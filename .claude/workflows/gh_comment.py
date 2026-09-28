@@ -213,7 +213,7 @@ def readback(repo: str, cid: int, body: str, fetch=fetch_comment) -> int:
 
 # The 72-character body that `-f body=@FILE` actually posted as comment
 # 5621913580 on #201 (2026-09-10, since deleted; reconstructed from the record).
-DEFECT_BODY = "@/private/tmp/claude-501/heatpump-optimizer-orchestrator/out/sync-201.md"
+DEFECT_BODY = "@<tmp>/heatpump-optimizer-orchestrator/out/sync-201.md"
 
 # Shapes this repository really posts. Hand-checked negatives; none may fire.
 REAL_NEGATIVES = (
@@ -366,7 +366,7 @@ def self_test() -> int:
             del os.environ[var]
         else:
             os.environ[var] = saved
-    check("arm5_refuses_body_directly_in_claude_uid", in_shared_root("/x/claude-501/body.md"))
+    check("arm5_refuses_body_directly_in_claude_uid", in_shared_root("/x/claude-uid/body.md"))
     fd, mk = tempfile.mkstemp()
     os.close(fd)
     check("arm5_refuses_plain_mkstemp_file", in_shared_root(mk))
