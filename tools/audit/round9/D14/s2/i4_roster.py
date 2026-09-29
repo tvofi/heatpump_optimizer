@@ -17,7 +17,7 @@ Count key: the verdict each reader DELIVERS when executed on the case (the intak
   never a reader's source text.
 
 Command (repository root):
-  PYTHONPATH=tests/hastub /home/claude/venv314/bin/python tools/audit/round9/D14/s2/i4_roster.py [--seams | --dims <ref>...]
+  PYTHONPATH=tests/hastub ~/venv314/bin/python tools/audit/round9/D14/s2/i4_roster.py [--seams | --dims <ref>...]
   --dims HEAD 8d731d77^ : the dimension roster (positive control: R7-INSTR-01, DIMS stopped at D12)
 Expected (baseline 1936d5ca): ledger_ids_no_d14_seat=1 (P11), exact;
   check_scopes_D14_ok=True while it is unowned; intake_admits_schema_refuses=11 of

@@ -4,8 +4,8 @@
 # retitles the PR, adds the PR's own delivery row, fixes ## Head, and re-pushes.
 set -uo pipefail
 TOPIC=$1; CODE=$2; TITLE=$3; MM=${4:-}
-R=tvofi/heatpump_optimizer; M=/Users/timmalmstrom/heatpump_optimizer
-BR=${BRNAME:-fix/$TOPIC}; WT=/Users/timmalmstrom/${BRNAME:-fix/$TOPIC}; WT=${WT/fix\//fix-}; B=/private/tmp/audit-7/v6612/$TOPIC-body.md
+R=tvofi/heatpump_optimizer; M=~/heatpump_optimizer
+BR=${BRNAME:-fix/$TOPIC}; WT=~/${BRNAME:-fix/$TOPIC}; WT=${WT/fix\//fix-}; B=/private/tmp/audit-7/v6612/$TOPIC-body.md
 cd $M
 git fetch -q origin "handoff/$TOPIC" || { echo "no handoff/$TOPIC"; exit 1; }
 T="origin/handoff/$TOPIC"

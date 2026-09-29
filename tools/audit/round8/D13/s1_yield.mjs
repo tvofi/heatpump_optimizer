@@ -23,7 +23,7 @@
 //   waveVerdictRe, blockClasses, frictionEntries (imported).
 //
 // COMMAND (tree root; needs the window JSON from s1_window.py):
-//   HPO_PLANDATA=/home/claude/audit-r8/tmp/D13-s1/plandata TMPDIR=/home/claude/audit-r8/tmp/D13-s1 \
+//   HPO_PLANDATA=~/audit-r8/tmp/D13-s1/plandata TMPDIR=~/audit-r8/tmp/D13-s1 \
 //   node tools/audit/round8/D13/s1_yield.mjs [--window <json>] [--reshape <pr>] [--respell '<pr>|<from>|<to>'] [--unbacktick <pr>:<id>]
 //
 // PERTURBATIONS (fixture-side, never live): --reshape <pr> rewrites that PR's every verdict first line
@@ -44,7 +44,7 @@ const PL = await import(path.join(ROOT, '.claude/workflows/policy_lint.mjs'))
 
 const argv = process.argv.slice(2)
 const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null }
-const WINDOW = opt('--window') ?? path.join(process.env.D13S1_TMP ?? '/home/claude/audit-r8/tmp/D13-s1', 'window.json')
+const WINDOW = opt('--window') ?? path.join(process.env.D13S1_TMP ?? '~/audit-r8/tmp/D13-s1', 'window.json')
 const win = JSON.parse(fs.readFileSync(WINDOW, 'utf8'))
 const R = (k, v, u = '') => console.log(`RESULT ${k}=${typeof v === 'object' ? JSON.stringify(v) : v}${u ? ' ' + u : ''}`)
 

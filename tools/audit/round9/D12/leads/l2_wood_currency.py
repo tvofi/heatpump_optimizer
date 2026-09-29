@@ -11,7 +11,7 @@ METRIC (one line): over 6 currency scale factors k (SEK=1, EUR~1/11.3, NOK~0.98,
   'SEK/m3' unit asks (D4-s2-02), and the published keys that name SEK.
 KEY: `cheaper_hour_count` returned by the production view, 96 x 15-min steps.
 RUN (export root):
-  PYTHONPATH=tests/hastub /home/claude/venv314/bin/python tools/audit/round9/D12/leads/l2_wood_currency.py
+  PYTHONPATH=tests/hastub ~/venv314/bin/python tools/audit/round9/D12/leads/l2_wood_currency.py
 PERTURBATION: --perturb convert  wood_fuel.wood_sek_per_kwh treats the typed wood price as SEK
   and converts it into the arm's currency (x k), i.e. the key's SEK taken literally
   -> factors_changing_count goes UP (every k != 1 arm moves).
