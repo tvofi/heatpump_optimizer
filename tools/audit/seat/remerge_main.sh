@@ -2,7 +2,7 @@
 # remerge_main.sh <pr> <worktree> <branch> <body>: merge origin/main into an open PR (claimnotes driver), drop inherited claims, push as the App
 set -uo pipefail
 PR=$1; W=$2; BR=$3; B=$4; shift 4
-cd /Users/timmalmstrom/heatpump_optimizer
+cd ~/heatpump_optimizer
 export GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com
 ( cd $W && git fetch -q origin main $BR && git reset -q --hard origin/$BR && git merge --no-edit -q origin/main ) || { echo "MERGE CONFLICT $PR"; exit 1; }
 ( cd $W && python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge" )

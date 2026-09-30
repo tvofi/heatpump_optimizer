@@ -13,7 +13,7 @@
 //
 // Run: PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 //   MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
-//   NODE_PATH=/home/claude/audit-r8/pw/node_modules \
+//   NODE_PATH=~/audit-r8/pw/node_modules \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //   HPO_PLANDATA=<plan payload> HPO_VP_W=375 HPO_VP_H=812 \
 //   node tools/audit/round8/D4/v1_reading_order.mjs

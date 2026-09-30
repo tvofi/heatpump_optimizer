@@ -31,7 +31,7 @@ Perturbation (--perturb): a one-line production edit applied in memory: in
 ``coordinator._on_off_service`` already does for the switch slot, #1526).
 Expected: input_select misrouted_mode_writes 5 -> 0 and ticks_mode_wrong 9 -> 0 (DOWN); the sensor cell keeps ticks_mode_wrong=9 (a read-only slot is not fixed by routing: its property half is "control must not write a read-only slot").
 
-Run:   PYTHONPATH=tests/hastub /home/claude/venv314/bin/python tools/audit/round9/D12/s2/mode_domain.py [--perturb]
+Run:   PYTHONPATH=tests/hastub ~/venv314/bin/python tools/audit/round9/D12/s2/mode_domain.py [--perturb]
 Expected (baseline): RESULT select_misrouted_mode_writes=0, input_select_misrouted_mode_writes=5 (+-1),
        input_select_ticks_mode_wrong=9, input_select_repair_raised=1, sensor the same, failing_mode_domains=2
 Baseline SHA: 1936d5ca72a06556eeed4e8e5bf3dea520e517e1
