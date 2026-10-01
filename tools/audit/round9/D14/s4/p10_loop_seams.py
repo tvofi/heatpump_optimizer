@@ -34,7 +34,7 @@ ARMS (--arm):
             original shape re-introduced in one line, in memory.
 COMMAND (repository root):
   PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-    /home/claude/venv314/bin/python tools/audit/round9/D14/s4/p10_loop_seams.py [--arm fallback] [--cycles N]
+    ~/venv314/bin/python tools/audit/round9/D14/s4/p10_loop_seams.py [--arm fallback] [--cycles N]
   --root <tree>: run from that tree's root instead (a pre-fix export); the
   fixture always comes from this harness's tree.
 EXPECTED: see REPORT.md. Counts of seams are exact given HOLD_MS; CPU ms and

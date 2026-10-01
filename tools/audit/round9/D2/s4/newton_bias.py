@@ -6,7 +6,7 @@ _LEARNER_TRUST_REGION) fed residual = (true - current)*base_u*dT*dt/C + white no
 minus the true scale, per cell of true scale x residual noise. Count key: the scale
 the production step returns. Perturbation: --perturb asym replaces the symmetric trust
 region with a one-sided lower clamp at 0.3 (the pre-#193 shape): the bias must go UP.
-Command: PYTHONPATH=tests/hastub /home/claude/venv/bin/python tools/audit/round9/D2/s4/newton_bias.py [--perturb none|asym]
+Command: PYTHONPATH=tests/hastub ~/venv/bin/python tools/audit/round9/D2/s4/newton_bias.py [--perturb none|asym]
 Baseline: 1936d5ca72a06556eeed4e8e5bf3dea520e517e1. Machine: box B6. Expected |bias| < 0.01 at base.
 """
 import os

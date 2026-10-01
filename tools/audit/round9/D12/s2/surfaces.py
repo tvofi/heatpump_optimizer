@@ -16,7 +16,7 @@ the pre-#1526 hard-coded ``("switch", ...)``: failing_surface_cells 0 -> 2
 (the input_boolean and climate switch-slot cells; UP). This proves the sweep
 can see a misroute rather than asserting one.
 
-Run:   PYTHONPATH=tests/hastub /home/claude/venv314/bin/python tools/audit/round9/D12/s2/surfaces.py [--perturb]
+Run:   PYTHONPATH=tests/hastub ~/venv314/bin/python tools/audit/round9/D12/s2/surfaces.py [--perturb]
 Expected (baseline): RESULT failing_surface_cells=0 cells; --perturb: 2 cells
 Baseline SHA: 1936d5ca72a06556eeed4e8e5bf3dea520e517e1
 Machine: box B7 cloud container, Linux 6.18, 4 vCPU; counts only.

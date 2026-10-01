@@ -42,7 +42,7 @@ CLOCK ARMS (--clock):
 
 COMMAND (repository root; HASTUB_TZ is set by the harness before the stub loads):
   PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-    /home/claude/venv314/bin/python tools/audit/round9/D14/s4/p7_dst_seams.py
+    ~/venv314/bin/python tools/audit/round9/D14/s4/p7_dst_seams.py
   options: --day spring|autumn|plain|all (default all)  --clock zoneinfo|fixed
            --root <tree>  (import production + tests/harness from another tree,
            e.g. a pre-fix worktree; the fixture always comes from this tree)

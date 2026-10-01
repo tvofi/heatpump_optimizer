@@ -3,7 +3,7 @@
 set -uo pipefail
 PR=$1; S=$2; E=$3; MODE=$4; shift 4
 R=tvofi/heatpump_optimizer; D=/private/tmp/audit-7/orchestrator/r7-resume
-cd /Users/timmalmstrom/heatpump_optimizer
+cd ~/heatpump_optimizer
 live=$(gh pr view $PR --json headRefOid --jq .headRefOid); [ "$live" = "$S" ] || { echo "HEAD MOVED: $live"; exit 1; }
 sed '1s/^# //' "$E/VERDICT.md" > $D/v/verdict-$PR.md; grep -q "$E" $D/v/verdict-$PR.md || printf '\nEvidence: %s/\n' "$E" >> $D/v/verdict-$PR.md
 bash tools/audit/app_comment.sh $R $PR $D/v/verdict-$PR.md 2>&1 | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || exit 1

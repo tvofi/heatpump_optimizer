@@ -14,8 +14,8 @@
 //
 // Run (from the repository root; ~10-15 min on 4 cores):
 //   T=$(mktemp -d) && HPO_PLANDATA=$T/plandata.json PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-//     /home/claude/venv314/bin/python tests/plan_view.py >/dev/null && \
-//   HPO_PLANDATA=$T/plandata.json NODE_PATH=/home/claude/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=/root/.cache/pw-browsers \
+//     ~/venv314/bin/python tests/plan_view.py >/dev/null && \
+//   HPO_PLANDATA=$T/plandata.json NODE_PATH=~/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=/root/.cache/pw-browsers \
 //     node tools/audit/round9/D4/s1/sweep.mjs [--states a,b] [--quick] [--perturb <name>] [--shots]
 //
 // Expected (exact; counts/pixels are contention-immune, font = Liberation Sans), canonical targeted run
