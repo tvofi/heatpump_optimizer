@@ -21,7 +21,7 @@ Null control: the plain day (no transition) under both arms.
 
 COMMAND (repository root):
   PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-    /home/claude/venv314/bin/python tools/audit/round9/D14/s4/p7_replay_clock.py [--zone-clock]
+    ~/venv314/bin/python tools/audit/round9/D14/s4/p7_replay_clock.py [--zone-clock]
 EXPECTED at 1936d5ca: default replay_wrong_sites=0 on spring and autumn;
   --zone-clock >0 on both; plain day 0 under both. Exact integers.
 Machine: Linux container, 4 cores, python 3.14 (box B9).

@@ -888,13 +888,13 @@ if [ "${1:-}" = "--self-test" ]; then
   # The shared-root refusal, over real directories because the predicate resolves
   # them. The defect's two shapes refuse; a seat's own subdirectory and a bare
   # `mktemp -d` pass, so a predicate refusing every temp path fails here.
-  SRD=$(mktemp -d); mkdir -p "$SRD/scratchpad/seat" "$SRD/t" "$SRD/h" "$SRD/claude-501"
+  SRD=$(mktemp -d); mkdir -p "$SRD/scratchpad/seat" "$SRD/t" "$SRD/h" "$SRD/claude-uid"
   shared_root "$SRD/scratchpad/body.md"; st $? 0 "a body directly in a scratchpad is refused"
   shared_root /tmp/body.md; st $? 0 "a body directly in /tmp is refused"
   TMPDIR="$SRD/t" shared_root "$SRD/t/body.md"; st $? 0 "a body directly in \$TMPDIR is refused"
   MKF=$(mktemp); shared_root "$MKF"; st $? 0 "a plain mktemp file is refused (the stated choice)"; rm -f "$MKF"
   HOME="$SRD/h" shared_root "$SRD/h/body.md"; st $? 0 "a body directly in \$HOME is refused"
-  shared_root "$SRD/claude-501/body.md"; st $? 0 "a body directly in a claude-<uid> root is refused"
+  shared_root "$SRD/claude-uid/body.md"; st $? 0 "a body directly in a claude-<uid> root is refused"
   : > "$SRD/scratchpad/real.md"; ln -s "$SRD/scratchpad/real.md" "$SRD/scratchpad/seat/link.md"
   shared_root "$SRD/scratchpad/seat/link.md"; st $? 0 "a link in a seat directory to a root file is refused"
   : > "$SRD/scratchpad/seat/real.md"; ln -s "$SRD/scratchpad/seat/real.md" "$SRD/h/link.md"

@@ -12,7 +12,7 @@ Sample: tools/audit/round9/D11/s2/reviews_snapshot.json (12 first-parent merges
 Perturbation (the fix CLAUDE.md's identity section describes): a seat's approval
   posted under its own App identity (hpo-approver[bot]) instead of the owner's
   account -> owner approvals counted drop to the human ones (seat_counted -> 0).
-Command: PYTHONPATH=tests/hastub /home/claude/venv314/bin/python tools/audit/round9/D11/s2/owner_review.py
+Command: PYTHONPATH=tests/hastub ~/venv314/bin/python tools/audit/round9/D11/s2/owner_review.py
 Expected: RESULT owner_approved_at_head=6, seat_counted_as_owner=6, perturbed_seat_counted=0 (exact on the snapshot).
 Baseline: 1936d5ca72a06556eeed4e8e5bf3dea520e517e1. Machine: B3.
 """
