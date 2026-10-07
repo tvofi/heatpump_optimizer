@@ -1,38 +1,37 @@
-Analyze (actions)	completed	success	112937899935
-Analyze (javascript-typescript)	completed	success	112937900325
-Analyze (python)	completed	success	112937900199
-CodeQL	completed	success	112938196211
-briefs	completed	success	112937895661
-browser	completed	success	112937895634
-budget-raise-gate	completed	cancelled	112937892585
-budget-raise-gate	completed	success	112937911447
-claims-autofix	completed	skipped	112957355374
-closure-scope	completed	success	112937893910
-closures	completed	success	112938013797
-closures-autofix	completed	skipped	112952056560
-coverage	completed	success	112937895704
-coverage-ratchet	completed	success	112948185861
-delivery-status	completed	failure	112937894446
-delivery-status-publish	completed	skipped	112937896401
-env-matrix	completed	success	112937895217
-fast (3.14)	completed	success	112937895765
-graders-head-copy	completed	success	112948186212
-hassfest	completed	success	112937892682
-instrument-self-tests	completed	success	112937894432
-mutation	completed	failure	112937895475
-mutation-autofix	completed	failure	112940895162
-mutation-ledger	completed	skipped	112937897744
-mutation-ledger-push	completed	skipped	112937898366
-mutation-nightly	completed	skipped	112937897326
-nightly-ha	completed	skipped	112937895826
-nightly-status	completed	failure	112937894533
-policy-docs	completed	success	112937894142
-pr-contract	completed	success	112937893966
-pr-contract	completed	success	112939140385
-recheck-gate	completed	skipped	112937896823
-record	completed	skipped	112937896059
-record-autofix	completed	skipped	112937896378
-slow	completed	skipped	112937897448
-typing	completed	success	112937895741
-validate-hacs	completed	success	112937893049
-wave-script	completed	success	112937894778
+Analyze (actions)	completed	success	113048536905
+Analyze (javascript-typescript)	completed	success	113048537151
+Analyze (python)	completed	success	113048537202
+CodeQL	completed	success	113048767988
+briefs	completed	success	113048537700
+browser	completed	success	113048537889
+budget-raise-gate	completed	cancelled	113048531990
+budget-raise-gate	completed	success	113048540757
+claims-autofix	completed	success	113056054741
+closure-scope	completed	success	113048536878
+closures	in_progress	-	113048634686
+coverage	completed	success	113048537855
+coverage-ratchet	completed	success	113054877086
+delivery-status	completed	failure	113048537088
+delivery-status-publish	completed	skipped	113048539024
+env-matrix	completed	success	113048537158
+fast (3.14)	completed	failure	113048537751
+graders-head-copy	completed	success	113054877076
+hassfest	completed	success	113048536292
+instrument-self-tests	completed	success	113048537091
+mutation	completed	failure	113048538119
+mutation-autofix	completed	failure	113050887311
+mutation-ledger	completed	skipped	113048539880
+mutation-ledger-push	completed	skipped	113048540794
+mutation-nightly	completed	skipped	113048540068
+nightly-ha	completed	skipped	113048540358
+nightly-status	completed	failure	113048537296
+policy-docs	completed	success	113048537163
+pr-contract	completed	success	113048532669
+pr-contract	completed	success	113049201623
+recheck-gate	completed	skipped	113048538974
+record	completed	skipped	113048538923
+record-autofix	completed	skipped	113048538756
+slow	completed	skipped	113048540188
+typing	completed	success	113048537721
+validate-hacs	completed	success	113048536054
+wave-script	completed	success	113048537022
