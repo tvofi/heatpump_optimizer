@@ -1,13 +1,8 @@
-Fix review: merge 29751f361c1644a3475dc5497369efc72a5faf2d
+Fix review: merge 0a68a28687921983ea47eb006ec7c75401e396cc
+bus-nonce: 8e10584601ff1dda8e0b5a4787cbbbef
 
-Round 3. The merge on c3e8d3de1edac76d4bbb2ab412b63b2919ab58a6 does not carry. Measured 29751f361c1644a3475dc5497369efc72a5faf2d.
+Delta review e4c51f12..0a68a286 of PR #2007. Head read live before posting: 0a68a28687921983ea47eb006ec7c75401e396cc.
 
-bus-nonce: 7ab59cd2b6fd1d6f0546865b332cd9e5
-
-The three-dot diff against origin/main bcea74883bec1e3395377ff70d8640737c97fc3e moves the row to dev/programme/delivery/2007.md. docs/delivery/2007.md is absent. pump_arbiter.py since c3e8d3de is that rename only. git merge-tree --write-tree origin/main 29751f361c1644a3475dc5497369efc72a5faf2d exited 0, stderr empty, tree f86600ce1fa0b0d6844c3ede489d800a9fb596c4.
-
-A probe at this head, same clock as the feature checks (2026-01-10 06:00 UTC): inside 06:00-08:00 the call is turn_on switch.pump_night_mode; outside 22:00-23:00 it is turn_off; a space boost is turn_off, and after the boost is released the same window is turn_on.
-
-The three-dot ledger is 13 killed_by files, 4 survivor_triage files, and 2 desired RETURN_DEL re-keys. No custom_components Python file differs between 1fa713f7 and bcea7488. The body's unpinned count is not re-derived: mutation job 112611052271 was in progress and its log had no inventory line, and the table was not run.
-
-CI red at posting: nightly-status (record-autofix failed last night) and delivery-status (UNCHECKED, 0 overdue, pending #1917, #2003, #2001). Both names are backticked in the live body, with typing, mutation, mutation-autofix, env-matrix, and pr-contract. The body's head line is this SHA.
+RESULT code-delta: the PR's own diff (custom_components, tests/features.py, tests/guard_pins.py, tests/mutation_ledger) is line-identical between e4c51f12 and 0a68a286; only main moved (09ba95d0/c327da7f merged, carrying 60c00052). The PR touches the same 28 files; tests/closures.json, both claim files and VERSION are untouched; git merge-tree --write-tree origin/main exits 0. The earlier merge verdict at 29751f36 and the _service refactor review (behaviour-equivalent; note only: _option_for and int(value) evaluate before the try, neither can raise) stand.
+RESULT ci (CI's check-runs at 0a68a286, not local runs): closures success on the rerun (job 112977624580, run 37662110687), closures-autofix skipped, pr-contract success (both runs), mutation, typing, env-matrix, coverage, coverage-ratchet, fast (3.14), closure-scope, hassfest, policy-docs, CodeQL success. Non-green: delivery-status and nightly-status (grade main, not this diff's); budget-raise-gate has a cancelled run with a success twin.
+RESULT red-checks: the body's Red checks section now names closures and closures-autofix (job ids 112866129364 and 112886615096, cause: main's inert-read record for eg_b7_seam_hubs.py, answered by merging 60c00052) and its Head section names 0a68a286. The step-11 block at e4c51f12 is cleared.
