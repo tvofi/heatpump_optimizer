@@ -1,7 +1,7 @@
 RESULT 'control canonical path': PASS (not refused)
-RESULT 'arabic-indic digits': PASS (not refused)
-RESULT 'fullwidth digits': PASS (not refused)
-RESULT 'leading zero': PASS (not refused)
-RESULT 'trailing newline in name': PASS (not refused)
-RESULT 'other dir': REFUSED: dev/programme/delivery2/1995.md: renamed, or outside dev/programme/delivery/<N>.md
-RESULT duplicate row for one PR at two paths: PASS (not refused)
+RESULT 'arabic-indic digits': REFUSED: 'dev/programme/delivery/١٩٩٥.md': renamed, or not a canonical dev/programme/delivery/<N>.md
+RESULT 'fullwidth digits': REFUSED: 'dev/programme/delivery/１９９５.md': renamed, or not a canonical dev/programme/delivery/<N>.md
+RESULT 'leading zero': REFUSED: 'dev/programme/delivery/01995.md': renamed, or not a canonical dev/programme/delivery/<N>.md
+RESULT 'trailing newline in name': REFUSED: 'dev/programme/delivery/1995.md\n': renamed, or not a canonical dev/programme/delivery/<N>.md
+RESULT 'other dir': REFUSED: 'dev/programme/delivery2/1995.md': renamed, or not a canonical dev/programme/delivery/<N>.md
+RESULT duplicate row for one PR at two paths: ["'dev/programme/delivery/01995.md': renamed, or not a canonical dev/programme/delivery/<N>.md"]
