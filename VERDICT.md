@@ -1,56 +1,46 @@
-Fix review: blocked 4e3f09b6a7230b9fdbaad3ea6b144a82466ccc87 mutation-unpinned: quiet_windows.py:507 GUARD_OFF, added by the c3d7f89f resolution, is ADDED UNPINNED; mutation-autofix printed skip-no-measurement, so no bot pin is coming
+Fix review: merge 1e91aa59b449c3d51cdee4160d1a10523741e5e2
 
-bus-nonce: 84c76c03dd30884caa54d28882efc376
+bus-nonce: 87d35353b29f443e942a66c07c29156f
 
-Round 7. This round judges the resolution delta since the merge verdict at `95ad5034d4e41b5440b3c08350a2964c57867a84`. Measured detached at `4e3f09b6a7230b9fdbaad3ea6b144a82466ccc87`, which the body names. Its parents are `95ad5034` and `5b1ea517a43740d0236caa35b76df21f645e8e40`. Merge base with origin/main `f060cb4c` is `59b5ac6e` (#2006). `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/ tools/audit/briefs/` is empty. `VERSION` and the manifest are untouched, and both read 6.7.16 on main and on this head.
+Round 8, a delta review of the three commits since the round-7 block at `4e3f09b6a7230b9fdbaad3ea6b144a82466ccc87`. Measured detached at `1e91aa59b449c3d51cdee4160d1a10523741e5e2`, which the body's `## Head` names. It is the live PR head. origin/main is `e7479ad19f9643a59dd61cfaca5e871c75bc1a6d`. `git diff $(git merge-base origin/main HEAD)...origin/main -- tools/audit/briefs/ dev/governance/roles/` is empty. `VERSION`, the manifest version and the `RELEASE_NOTES.md` heading are untouched (three-dot diff empty). `git merge-tree --write-tree origin/main HEAD` exits 0.
 
-## Resolution: nothing reverted
+## The round-7 block is cleared
 
-The branch's own non-merge commits since `95ad5034` are `c3d7f89f`, `1919f631` and `347721aa`. The branch merges are `a8d2e78e`, `e36aedf6`, `e23f8712`, `5b1ea517` and `4e3f09b6`. `git merge-tree` on each merge's parents:
-- `e36aedf6`, `e23f8712` and `4e3f09b6` exit 0, with a tree equal to the commit's.
-- `a8d2e78e` (main `421c77f9`) conflicts in `coordinator.py` and `tests/features.py`.
-- `5b1ea517` (main `59b5ac6e`, SW-6) conflicts in `tests/features.py`.
+The block was `mutation-unpinned: quiet_windows.py:507 GUARD_OFF`.
+- `93ddd53e` adds `tests/mutation_ledger/killed_by/quiet_windows.py/configured_specs.GUARD_OFF.b6ab8a95.json`. It records `killed_by: tests/manual_plan.py` and `old: "    if silent_unenforceable(config, get_state):"`. Line 507 of `quiet_windows.py` at this head is that line.
+- The pin's reason text says `failed=2`. My run printed `1 of 129 manual plan checks FAILED`. Round 6 flagged the same text, and the ledger reads the kill, not the count.
+- RESULT mutant_guard_off_507=fail  (line 507 replaced with `if False:`, `FAIL configured_specs returns the stored rows and the not-enforced marker`; restored, `git status` clean)
+- RESULT null_manual_plan=pass  (ALL 129 manual plan checks PASSED)
+- RESULT mutation_table_local=ok  (`python3 tests/mutation_table.py --scope changed --base origin/main` first line: `4693 unpinned site(s) of 5820 candidate sites, 4693 at the ratchet base e7479ad1...; the ledger agrees with the deterministic inventory`. It does not refuse; at `4e3f09b6` it refused 4695 against 4694.)
+- RESULT ci_mutation=success  (job 112944372646: the same agreeing line, no `INCONCLUSIVE`, no `REFUSED`. The `NULL_COMMENT` null controls survive every driver, which is what a comment mutant should do.)
 
-The PR's patch at `95ad5034` is `618d014f..95ad5034`. At this head it is `59b5ac6e..HEAD`. Both touch the same 91 files. In 88 of them the sorted +/- lines are identical. So neither features.py resolution dropped a line from either side, and no main change outside these three files was undone. The three that differ:
-- `coordinator.py`: the PR now removes main's #1913 inline body, with predicate `silent_unenforceable(cfg, hass.states.get)`. It calls `quiet_windows.configured_specs(config, hass.states.get)` instead. Before, it removed the pre-#1913 body.
-- `quiet_windows.py`: `configured_specs` takes `get_state` and calls `silent_unenforceable(config, get_state)`, main's predicate. `git diff origin/main HEAD -- quiet_windows.py` is only the branch's two added functions. Main's `silent_unenforceable` is untouched. Main's change survives where the body now lives.
-- `tests/closures.json`: `debug_collect.py` gains `quiet_windows.py` and `modbus_prefill.py`. An import trace of the harness at this head loads both modules. Otherwise only `features.py`'s recorded seconds differ, which is main's own value.
+## Merge resolutions
 
-The dropped `CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY` import is used neither on main nor on this head (grep counts 0 for both).
+- `b4838124` (main `09ba95d0`). `git merge-tree` of its parents reports content conflicts in `README.md`, `docs/architecture.md`, `docs/configuration.md`, `tests/deployment_shape.py`, `dev/audit/rounds/round4/D6/claims.json`, `claims.py` and the old `tools/audit/round4/D6/claims.md`, and a ledger-merge on `tests/closures.json`. The body names all of them and the resolution of each:
+  - The entity-count prose is 79, with 5 buttons and 6 switches. `dev/audit/rounds/round4/D6/claims.py` run at this head leaves the tree clean, so the committed `claims.json` and `claims.md` equal a fresh regeneration. The claims counter measures the same census the prose states.
+  - The `tests/deployment_shape.py` docstring conflict took main's text, which `6ac742aa` then recounted to 120 of 528 pairs. That commit changes only the docstring.
+  - `tools/audit/round4/D6/claims.md` is absent because main moved the D6 files.
+- `0cf18f23` merges `6ac742aa`. The final merge `1e91aa59` (main `e7479ad1`, #2018 and a record commit) is clean: `git merge-tree --write-tree 0cf18f23 e7479ad1` exits 0 with tree `94ab9815...`, equal to the commit's tree.
+- RESULT structure=pass  (`python3 tests/structure.py`: STRUCTURE RATCHET PASSED)
+- Nothing from either side reverted. The patch is unchanged from the round-6 pass, apart from the pin and the docstring recount.
+- Not run locally. `tests/entities.py` needs Python 3.12 or later, and this seat has 3.11. Its result is CI's (`fast (3.14)`, below).
 
-`git merge-tree --write-tree origin/main HEAD` exits 0.
+## CI at the head (API check-runs, 0 failed calls)
 
-## Harness at both ends
+All 31 runs are complete.
+- `mutation` success (112944372646). `closures` success (112944477769). `fast (3.14)` success (112944372714), which runs `entities.py` and `deployment_shape.py`. `coverage`, `env-matrix`, `hassfest`, `typing`, `browser` and `briefs` are green.
+- `pr-contract` success (112944371190, 112962506844). `closures-autofix` and `mutation-autofix` skipped.
+- `budget-raise-gate`: run 112944371180 was cancelled and I reran it, `gh run rerun 37665742426 --job 112944371180`. Both the twin (112944382424) and the rerun (112949596438) are success.
+- Red: `delivery-status` (112944371696) and `nightly-status` (112944372135). These are main's, and the body's `## Red checks` answers both.
 
-No finder harness is committed for #1939. The instrument is the fixer's `tests/debug_collect.py`, as in round 1.
+## Body
 
-RESULT debug_collect_head=30 count  (ALL 30 DEBUG COLLECT CHECKS PASSED)
-RESULT debug_collect_base=import-error  (at 59b5ac6e, `debugger.py` is absent)
-
-## Mutation proof (mine)
-
-RESULT mutant_domain_guard=fail  (debugger.py:109 replaced with `if False:`, debug_collect 1 of 30 FAILED; restored)
-RESULT mutant_guard_off_507=fail  (quiet_windows.py:507 replaced with `if False:`, manual_plan `FAIL configured_specs returns the stored rows and the not-enforced marker`; restored)
-RESULT null_manual_plan=pass  (ALL 129)
-
-`python3 tests/structure.py` printed `STRUCTURE RATCHET PASSED`. `env_drift.py --claims-only 59b5ac6e` printed `claims hygiene: ... ok`.
-
-## The block
-
-The resolution `c3d7f89f` adds the guard `if silent_unenforceable(config, get_state):` at `quiet_windows.py:507`. The mutation table records no disposition for it.
-
-RESULT added_unpinned=1  (local `python3 tests/mutation_table.py --scope changed --base origin/main`: `MUTATION TABLE REFUSED -- 4695 unpinned site(s) against 4694 at the ratchet base 59b5ac6e..., 1 of them added by this diff`)
-RESULT ci_mutation=failure  (job 112770100732, the same REFUSED line. The drive then printed `NOT RUN ...quiet_windows.py:507 GUARD_OFF -- not started: it would have overrun --budget-minutes`.)
-RESULT ci_mutation_autofix=skip-no-measurement  (job 112772526098: `THE REPAIR DID NOT HAPPEN. No commit will be pushed ... Pin the new sites yourself`)
-
-The body's `## Mutation proof` states that pinning the site is `mutation-autofix`'s job. The autofix ran on this head and reported that it did not repair the site. Under `ci-autofix.md`, a red autofix means no bot commit is coming. The site is killed: `tests/manual_plan.py` kills it, as shown above and in the body's Mutant C. So the repair is the fixer's: run `python3 tests/mutation_table.py --pin-killed --base origin/main` and commit `tests/mutation_ledger/`. The body's `## Red checks` names `mutation` for this head, but its answer is that wait, and the autofix has refuted it.
-
-## Other checks on this head (API check-runs, 0 failed calls)
-
-- `delivery-status` and `nightly-status`: failure. The body answers both, and they belong to main.
-- `budget-raise-gate`: one run was cancelled (112770101126) and its twin succeeded (112770109433). The cancelled run needs a rerun before the merge.
-- `closures`, `coverage` and `fast (3.14)`: in progress at measurement. The gate was not re-run here, because load was 255.
+- `## Delta since the last verdict` lists the three commits that follow `4e3f09b6` and what each changed, and it is accurate against `git log 4e3f09b6..HEAD`.
+- `## Red checks` names every check that went red in the range, with a cheaper detector for each: `closures`, `closures-autofix`, `fast`, `mutation`, `mutation-autofix`, `env-matrix`, `pr-contract`, `delivery-status` and `nightly-status`. The two `mutation` and `mutation-autofix` items for `4e3f09b6` are named and pinned in `93ddd53e`. None is left unanswered.
+- `## Friction` records the third `stress.py` recording failure, and `## Forward-carry` is "none".
+- The body's `## Head` names `1e91aa59`.
 
 ## Not blocking
 
-The bare claim list on this head is `config_flow` only. Main's five R9-DIAG-2S `coord_*` claims are not in it. The patch is unchanged from `95ad5034`, which round 6 passed. Under `claim-files.md`, lines main carries from earlier merges are inert until the stamp.
+- The body's top section describes `4e3f09b6`, which it says in its own words.
+- The `failed=2` text in the pin's reason is stale, as noted above.
