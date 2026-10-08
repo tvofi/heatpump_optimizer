@@ -4,9 +4,17 @@ The entry's merged data and options are parsed once, at coordinator construction
 
 ## Head
 
-`9c66410942bceb57ccb753b87d74721854d57ce7` merges the authored code head `c5e00ae35dcb5f63c31ca66ceb4b66c8e773f278` and then merges origin/main `dcc77dd0` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+`7a5ca1e400da56da7cac5e64a7a675f9bbbd1115` merges the authored code head `387128bb3de485f48df71bdefff616e1228c51db` and then merges origin/main `0b89f781f` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
 
-The authored code head is `c5e00ae35dcb5f63c31ca66ceb4b66c8e773f278` (pushed to `handoff/r9-eg-entry-config`). It is one ledger-only commit over the bot's `de81043a` (`ci: re-record closures`, `tests/closures.json` only), which sits on `0864a8d2`, the round-7 push of `bf372564`. c5e00ae3 adds the four `killed_by` rows CI's pin run measured at de81043a (see Mutation proof); it touches no production or test code.
+`17bb438f6ecbda20b59582b34b3fb780f81e2187` merges the authored code head `387128bb3de485f48df71bdefff616e1228c51db` and then merges origin/main `0b89f781f` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+`b2c7cb65a8045b23298248a8da27c15a75c455ce` merges the authored code head `2a7b4d0c4ab1013ec42251b9d5a6050f9bd0332f` and then merges origin/main `4647321d8` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+The authored code head is `387128bb3de485f48df71bdefff616e1228c51db` (pushed to `handoff/r9-eg-entry-config`). It is two commits over the round-7 PR head `9c66410942bceb57ccb753b87d74721854d57ce7`, answering the round-7 review's one block (fixer.md step 18).
+- 387128bb adds the new file to `tests/harness_headers.py`'s `inert_reads` in `tests/closures.json`, by hand and in sorted order. `harness_headers.py` reads every file under `dev/audit/harnesses/`, and prepr's CI predict refused the push on the `INERT READS UNDER-APPROXIMATED` it predicted. `derive_closures.sh --single tests/harness_headers.py` on this Darwin machine could not add it, because the inert dimension is recorded by Linux strace only. That run changed only `seconds`, and I reverted it. `tools/pr/ci_predict.py` now predicts no closures red.
+- 2a7b4d0c adds the 6840 equivalence probe as `dev/audit/harnesses/eg_b11_equiv_6840.py` and points the `survivor_triage` row's `reason` at that path in place of a path on one machine; no production or test code changes. `dev/audit/` is on `tests/closure.py`'s INERT list, so the new file needs no closure.
+
+9c664109 merged `c5e00ae35dcb5f63c31ca66ceb4b66c8e773f278` and origin/main `dcc77dd0` (update script's automatic merge). c5e00ae3 is one ledger-only commit over the bot's `de81043a` (`ci: re-record closures`, `tests/closures.json` only), which sits on `0864a8d2`, the round-7 push of `bf372564`. c5e00ae3 adds the four `killed_by` rows CI's pin run measured at de81043a (see Mutation proof); it touches no production or test code.
 
 `bf372564c17fc947ceae8e5029d66973ad22dbe3` sits over the round-6 head `95b083063f3ebce013d38726bd329c729438bc7c`, which is the bot's `ci: pin killed mutants` commit (ledger only, 58 pins) over `883eed10`. It adds two commits:
 - 25612bf3 adds one ledger row, a `survivor_triage` mark for the live survivor `coordinator.py:6840 CMP_BOUND`. It touches no production or test code (see Mutation proof).
@@ -30,12 +38,12 @@ The only input that tells the two apart is a non-finite rain, because inf/inf is
 
 A test that kills this mutant would have to feed an input that production never builds. So the site is marked `equivalent` under `survivor_triage`, with that argument and the measurement below in its `reason`. The mark is pinned to the line's text.
 
-The measurement is a differential probe: `~/hpo-seats/r9c-egb11/ev7/equiv_6840.py`, sha1 `3e661d154857a618f05e23f73516459ec5dd518c`, run as `PYTHONPATH=tests/hastub python3 <probe> <out>` at 95b08306. It builds three `git archive` trees:
+The measurement is a differential probe, now in the tree: `dev/audit/harnesses/eg_b11_equiv_6840.py`, run as `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/eg_b11_equiv_6840.py <out-dir>`. It was first run at 95b08306 from a seat copy (sha1 `3e661d15`). The tree copy differs only in its header and in finding the repository root from its own path. It was re-run at 9c664109, from the repository root and from another directory, with the same three lines as below. It builds three `git archive` trees:
 - the head;
 - the operator's mutant;
 - a boundary-only control, which also halves the rain when every step's snow is 0.
 
-In each tree it drives the real `_forecast_arrays` and the real `_weather_series` over 552 cases. The inputs are 23 rain values, including None, `"garbage"`, nan, ±inf, -3, -0.0, 0, 1e-12, 1e-9, 1.0000001e-9, 1e300 and 1.7e308. They also span 6 Open-Meteo snow answers (None, 0, -0.0, -2, nan, and Open-Meteo absent), timed and untimed rows, and the flag on and off. Every precipitation float is compared by `repr`. Output (`ev7/equiv_6840.txt`):
+In each tree it drives the real `_forecast_arrays` and the real `_weather_series` over 552 cases. The inputs are 23 rain values, including None, `"garbage"`, nan, ±inf, -3, -0.0, 0, 1e-12, 1e-9, 1.0000001e-9, 1e300 and 1.7e308. They also span 6 Open-Meteo snow answers (None, 0, -0.0, -2, nan, and Open-Meteo absent), timed and untimed rows, and the flag on and off. Every precipitation float is compared by `repr`. Output, the same at 95b08306 and 9c664109:
 - `RESULT mutant: cases=552 differing=0 (flag on 0, flag off 0)`
 - `RESULT control: cases=552 differing=264 (flag on 264, flag off 0)`
 - `boundary cases (flag on, every step's snow 0)=276, of them with rain on some step=264`
@@ -76,7 +84,18 @@ The fixer's own run of the same nine, at c27b616d against a baseline of 2218, re
 
 Each figure below names the head it was measured at. Interpreter: venv-ci python3 3.14.7. Scripts were run one at a time with `PYTHONPATH=tests/hastub`. origin/main was `816547ef` at the merge (2026-10-08).
 
-At c5e00ae3 (the code head), with the same interpreter:
+At 2a7b4d0c, with the same interpreter (at 387128bb, `tests/entities.py` `ALL 2227 ENTITY CHECKS PASSED` and `tests/closure.py selftest` `ALL 39` were re-run after the closures edit):
+- `tests/entities.py`: `ALL 2227 ENTITY CHECKS PASSED`.
+- `tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- `tests/harness_headers.py`: `ALL 109 HARNESS HEADER CHECKS PASSED`. This includes the check that every inlined `repo_root` matches `tools/audit/repo_root.py`.
+- `tests/env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`.
+- `tests/closure.py selftest`: `ALL 39 closure shrink pins PASSED`.
+- `tools/audit/seat/tmp_paths.py --check`: `0 refused, 0 stale allow entries at HEAD`.
+- `tests/closure.py select --diff $(git merge-base origin/main HEAD)`: `MODE: SCOPED -- 29 script(s) run, 4 scoped out`.
+- `tests/mutation_table.py --normalize`: `1223 disposition(s), 0 retired key(s)`; the edited triage row comes out byte-identical.
+- `dev/audit/harnesses/eg_b11_equiv_6840.py`: `RESULT mutant: cases=552 differing=0`, `RESULT control: cases=552 differing=264`, boundary 276 with 264 wet.
+
+At c5e00ae3:
 - `tests/mutation_table.py --normalize`: `1223 disposition(s), 0 retired key(s) naming no site`, and the four new rows come out byte-identical (`git status` empty after it).
 
 In CI at de81043a, whose tree differs from c5e00ae3 only by the four ledger rows: `fast (3.14)` success (jobs 113264492246, 113264490653), `typing` success, `coverage` and `coverage-ratchet` success, `closures` success, `pr-contract` success. At 0864a8d2: `fast (3.14)` success (job 113253372803), which is the `tests/entities.py` result the local run below could not give.
@@ -184,7 +203,7 @@ Below are the 63 sites `tools/pr/ci_predict.py` listed as added at b21ed75e, eac
 - custom_components/heatpump_optimizer/entry_config.py:282 RETURN_DEL: killed by `tests/entities.py` in CI's pin run at de81043a (job 113265218115), pinned in c5e00ae3 (Mutation proof)
 - custom_components/heatpump_optimizer/entry_config.py:296 RETURN_DEL: pinned by mutation-autofix in 95b08306
 - custom_components/heatpump_optimizer/legionella.py:194 GUARD_OFF: killed by `tests/features.py` in CI's pin run at de81043a (job 113265218115), pinned in c5e00ae3 (Mutation proof)
-- custom_components/heatpump_optimizer/pump_arbiter.py:572 RETURN_DEL: killed by `tests/structure.py` in CI's pin run at de81043a (job 113265218115), pinned in c5e00ae3 (Mutation proof)
+- custom_components/heatpump_optimizer/pump_arbiter.py:572 RETURN_DEL: killed by `tests/structure.py` in CI's pin run at de81043a (job 113265218115), pinned in c5e00ae3. The round-7 reviewer found the kill is `structure.py`'s `dead_top_level_symbols` count (deleting the return leaves `_inside_silent` unreferenced), not a behaviour test; main's earlier pin of the same line had `features.py`. Not this PR's defect: it belongs to the pin chain's choice of killer (Mutation proof)
 - custom_components/heatpump_optimizer/sensor.py:704 RETURN_DEL: pinned by mutation-autofix in 95b08306
 - custom_components/heatpump_optimizer/silent_mode.py:104 GUARD_OFF: pinned by mutation-autofix in 95b08306; also killed by `entities.py`'s gate check (Mutation proof)
 
