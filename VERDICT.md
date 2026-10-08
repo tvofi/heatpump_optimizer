@@ -1,8 +1,5 @@
-Fix review: blocked d30236a5a1a2ca3ee258908994690d63a5fb621d head-moved: measured d30236a5, head is b78e5810 (bot "ci: pin killed mutants")
+Fix review: merge 6eafd3a5ef72968f463a1a0818f309ff6c643584
 
-bus-nonce: 69a3261bb7b12b4961445c0fe874bcf2
+bus-nonce: 34df80510152edbf0c379cda85218127
 
-Reason: head moved to b78e58109ce293e87693955ce75b4d82b99e1c93 (github-actions[bot] "ci: pin killed mutants", 31 files, 186 insertions, killed_by pins only) while the review was open; mutation red at d30236a5 was the expected ADDED UNPINNED set the bot then pinned. Re-review b78e5810 as a bot-only delta.
-
-Checked at d30236a5 (all pass): (a) no non-bot code commits since dc4e3f13; own commits c75b7770, c79b4bdd were already in dc4e3f13. (b) all 8 merges reproduce by git merge-tree; head merge's tests/closures.json is resolved by the ledger driver (tree 27563ad9 == HEAD tree), set of inert_reads preserved, only ux5_idle_codes.py added. (c) three-dot diff differs from dc4e3f13's only in tests/closures.json inert_reads ordering from main's own change. 
-Open for b78e5810: body NOT refreshed (still base e2a4f7c6/head a5379d67, "this head has no run yet", cites optimizer.py:4035 not :1028; closures paragraph not fixed) - must name and answer reds delivery-status (non-required), budget-raise-gate cancelled twin (rerun needed; no budgets in diff), mutation; confirm closures/coverage/fast/mutation-pins green at the new head.
+Delta 9a8255b3..6eafd3a5: probe file ux5_idle_codes_sites.py + inert_reads entry + triage row reason; merge 6eafd3a5 reproduces by merge-tree (tree 883068dd), no main merge. Probe run from tree: A prev-vs-head 0/4000 (control 714); B each mutant fails its own check, restored passes; C n<=0 -> n<0 0 differing of 4000 (1522 at n==0), control 1522. My independent mutation drive (bound <=, guard off) red; old-vs-new idle_codes fuzz 0/60000; n==0 equivalence 0/3310, control 3310. CI venv (3.14): harness_headers ALL 109 PASSED, entities ALL 2214 PASSED. Body cites the in-tree probe, no machine paths; tmp_paths 0 refused. Check-runs at head settled: mutation, closures, fast, mutation-pins green; reds are delivery-status and nightly-status only (not required), named in body. coverage not waited per instruction. Evidence in this dir.
