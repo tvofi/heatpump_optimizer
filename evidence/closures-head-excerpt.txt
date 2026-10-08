@@ -1,15 +1,9 @@
-2026-10-07T23:38:36.5179792Z   [23:38:36] record tests/harness_headers.py 
-2026-10-07T23:42:09.8431991Z   [23:42:09] done   tests/harness_headers.py (exit 1)
-2026-10-07T23:47:09.1688197Z note: tests/block_duty.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1689568Z note: tests/boost_drift_replay.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1691401Z note: tests/card.mjs lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1692649Z note: tests/card_drift.mjs lists 5 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1693943Z note: tests/debug_collect.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1695134Z note: tests/entities.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1697713Z note: tests/env_drift.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1698427Z note: tests/golden.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1699096Z note: tests/harness_headers.py lists 2 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1699738Z note: tests/manual_plan.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1700339Z note: tests/plan_view.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1701141Z note: tests/solar_alignment.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-10-07T23:47:09.1701764Z note: tests/wood_advisor.py lists 1 file(s) this run did not touch (safe: over-scoped)
+  SCOPE_CASE: full
+##[endgroup]
+INERT READS UNDER-APPROXIMATED: a recording opened an INERT file the
+  committed `inert_reads` does not list for it; the merge fast path
+  would treat a change to it as unread (R9-F10.9d). Re-derive:
+  ./tests/derive_closures.sh --single <script>
+    tests/harness_headers.py: dev/audit/harnesses/r9_ro12_batch_mutants.sh
+##[error]Process completed with exit code 1.
+##[group]Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
