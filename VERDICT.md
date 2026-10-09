@@ -1,28 +1,74 @@
-Fix review: blocked d65c68c96c8f90633d423d12822f7045cbcb541d harness: class-open self-modulating draw that does not follow the ask now folds into cop_scale (1.000 -> 0.549); also root-cause-unanswered: fast went red on tests/layout.py, unanswered
+Fix review: blocked 9d77a97b1edc5ea02b808ab4cee0f4c630f119b3 root-cause-unanswered: briefs went red (FIXTURE VACUOUS wood_share:1152) and mutation plus fast/entities went red on two stale ledger pins, both caused by this round's thermal_model.py change and unanswered
 
-bus-nonce: 29ee30fa74ea2fa527b5694a32b85ca6
-seat: review-2066 (fix-review.md, round 1)
-evidence: ~/hpo-seats/review-2066/ev
+bus-nonce: 247494bc01a8cf279600c5f32c9d44af
+seat: review-2066 (fix-review.md, round 4, the re-cut; rounds 1-3 were not posted, and their records are in evidence/)
+evidence: ~/hpo-seats/review-2066/ev4
+measured at: 9d77a97b1 (code head 42920d3c5), stacked on #2065's head 325960ef6. Every probe ran at 325960ef6 (base) and at 9d77a97b1.
 
-Head. Dispatched at 43fa593d7; live head is d65c68c96, a record-only commit by tvofi (`git diff --stat 43fa593d7 d65c68c96` = dev/programme/delivery/2066.md, +1 line). The code tree is identical, so every figure below holds at the live head. The body's head line names 43fa593d7 (the code head), as expected for a record commit.
+## Blocker 1: briefs
 
-## Blockers
+`briefs` is red at 9d77a97b1 and was green at 1d011c887 and at #2065's head 325960ef6 (check-runs). The cause is this round:
+- `brief_lint.mjs` freezes an expected error for the 931dffe fixture. W1-G9's anchor `thermal_model.wood_share:1152` must keep failing ("'return' not found near :1152"), so that the anchored-path rule cannot be deleted silently (`REQUIRED_931DFFE`, tools/policy/brief_lint.mjs:1033).
+- Round 4 adds `nameplate_power_floor_kw` (+12 lines) at thermal_model.py:666. That moves `def wood_share` from 1657 to 1669 and brings a `return` inside the window around :1152.
+- The pinned error is therefore no longer produced: `FIXTURE VACUOUS: 931dffe acceptance pins missing: [W1-G9] path:line (anchored): wood_share:1152`.
 
-1. **class-open: a self-modulating pump whose draw does not follow the ask.** The dispatch describes the live pump as self-modulating. Every harness row the fixer wrote sets measured == commanded, so the population this fix opens was never measured. Reviewer probe 3 (my own instrument, not the finder's or the fixer's; synthetic numbers): 14 kW nameplate, 1 kW floor, true COP equal to the model's, so the right cop_scale is 1.000. The ask cycles 1.0-2.0 kW and the draw cycles 1.9-2.55 kW independently (DESIGN.md A4's independent case), over 96 ticks.
-   - RESULT base selfmod_independent_folded=0/96 cop_scale=1.000
-   - RESULT head selfmod_independent_folded=66/96 cop_scale=0.549
-   - Control, draw == ask: 0/96 (base) -> 96/96 (head), cop_scale 1.000 at both ends. The learner itself is sound; the change is the population it now admits.
-   The EWMA tracking gate walks onto a persistent ratio (by design), so the fix turns "COP unavailable" into "COP about 45 % low, driving every plan's cost, cop-health and the envelope" on the bug's own topology. This hazard already exists at base on a correctly sized nameplate (probe 3b, 4 kW: base 0.636, head 0.549). The fix widens it to every overstated-nameplate install. DESIGN.md assigns the guard to fix 3 ("extra draw is not low COP" as a new S5 code), but the body neither names this exposure nor carries it. Remedy (either one): (a) dispose of it in the body, and carry it to fix 3's brief as a precondition with probe 3 as its control, plus a release hold so that 1 does not ship without 3; or (b) close it in this diff with an S5 code.
-2. **root-cause-unanswered: `fast (3.14)` went red at d65c68c96 (job 113577108665).** `tests/layout.py` refuses the new harness's path: "reintroduces moved path tools/audit/harnesses/cop_duty_floor.py; it lives at dev/audit/harnesses/ since 2015". Run locally: base rc=0 (3 retired findings), head rc=1 (4; the only new one is this path). This red is caused by the PR. The body says "Red checks: none". Move the harness to `dev/audit/harnesses/cop_duty_floor.py`, fix the path in its docstring and in the body, and answer the trigger: `layout.py` is a 4 s script that the fixer's local cheap list did not include.
-3. **carry incomplete (step 10).** The S4 gap (`min3_running_folded` 3/15) is carried only to "the design note, out of tree, nothing new propagates". The note states the 1-vs-7 obligation but not this control row. Write the row into 7b's brief as its precondition and control. Do the same for blocker 1 toward fix 3.
+My runs of `node tools/policy/brief_lint.mjs`: 1d011c887 rc 0 (the pinned error present), 9d77a97b1 rc 1 (evidence/brief_lint_r3.out, evidence/brief_lint_head.out). The body's "Red checks" section does not name `briefs`.
 
-## Verified
+`pr-contract` independently refuses the body for the same omission: "check `briefs` is red and `## Red checks` does not name it" (evidence/ci_prcontract.log).
 
-- Finder's harness: none committed for this finding. The finder's seat (`hpo-seats/live-bugs-6617/seat`) has planning harnesses only, so the step 9 finding stands. `tools/audit/harnesses/cop_duty_floor.py` is the fixer's own instrument. The body does not label it as the fixer's. I re-ran it at both ends, and every row matches the body. Base: duty_floor 4.200, min1_running 0/15, min3_running 0/15, liveness 3/3. Head: 0.800, 15/15, 3/15, 3/3. Idle, standby and duty-cycled are 0 at both ends.
-- Mutation proof (my run, M1): with the min-keyed branch deleted at the head, the harness returns to base values (min1_running 0/15). I did not re-run the features.py block for M2-M5 locally (load); the fixer's logs are in hpo-seats/live-cop-floor/ev.
-- Null control (the dispatch's: a correctly configured floor is unchanged). Modulating pumps running at or above their floor are unchanged: mod 2/6 and mod 3/8 give 9/9 at both ends. On fixed-speed pumps (min == max, which `_power_errors` accepts) the result changes. With instantaneous metering, base folds duty-cycled steps and drags cop_scale to 0.834/0.827 at 50 %/70 % duty; the head refuses them (0/40, scale 1.000), which is a correction. With a duty-average meter the folds go from 15/15 to 6/15. Neither is disclosed. The body should state the min > 0.375 x max behaviour change for both readers (COP and flow-lift).
-- Dependency on #2065: none. There is no `draw_range`, `DrawRange` or `planned_range` reference in the tree, and the deferral is declared in the body. Merging the two heads conflicts textually only in tests/features.py; the structure_budgets ledger driver resolves (8809).
-- Design: `MeasuredCop` and the `COP_REFUSED_*` constants moved to accuracy.py and take values only. `diagnostics_view(record, params)` also takes values. The store stays at version 1 with additive `thermal_learning` keys and declared domains. structure is re-recorded downward with no raise. Coordinator: one `_view` line and one new method `_fold_measured_cop`, which got a seam_map row. DESIGN §5 says to avoid new methods, but seam_cut_total still nets down (760 -> 758); I note it and do not block on it.
-- Naming (not blocking): `cop_learner.duty_floor_kw` reports `flow_lift_power_floor_kw` (0.8 x p_min). In the same diagnostics snapshot, the existing `duty_floor_kw` is the optimizer result's clamp p_min (optimizer.py:1291, read by pump_arbiter). One name now carries two quantities; rename the diagnostics key, for example `power_floor_kw`.
-- VERSION, the manifest and RELEASE_NOTES are untouched, and no claim or golden file is touched. merge-tree against origin/main is clean (rc 0).
-- CI at d65c68c96: `mutation` red with MUTATION TABLE REFUSED, 12 sites added by this diff. The body's "Unpinned sites" section dispositions all 12, and mutation-autofix owns the repair (ci-autofix.md). `nightly-status` is red, which is not this PR's. `fast` is red (blocker 2). `closures` and `mutation-pins (2)` were still running when I posted.
+Remedy:
+- Name the red in the body and answer it. The cheaper detector is `brief_lint.mjs` itself, a seconds-long run, so state its standing cost.
+- Make the pin pass without moving production lines to suit a lint. One way is to re-anchor the frozen expectation so it cannot be satisfied by an unrelated `return`. That is an instrument change, so say so.
+- This is the known line-shift class ("line-pinned artifacts"). A frozen expected error checked against the live tree is fragile, so it goes to `root-cause.md` if it recurs.
+
+## Blocker 2: mutation and fast (tests/entities.py), stale ledger pins
+
+The body answers `mutation` as "unpinned sites ... mutation-autofix owns the pins". At this head that is not what refused. The lane's whole refusal is two stale dispositions (evidence/ci_mutation.log):
+- `thermal_model.py:ThermalParameters.flow_lift_power_floor_kw CLAMP_DROP c0871d84: disposition names no site the inventory generates (old pin 'return max(0.3 * self.max_electrical_power, 0.2)')`
+- the same anchor with `RETURN_DEL`
+
+Cause: round 4 moved that line out of `flow_lift_power_floor_kw` into the new `nameplate_power_floor_kw`, so the `killed_by` entries in tests/mutation_ledger/killed_by/thermal_model.py/ThermalParameters.flow_lift_power_floor_kw.{CLAMP_DROP,RETURN_DEL}.c0871d84.json name a site that no longer exists.
+
+The same refusal is the one failure in `fast`'s `tests/entities.py`: "1 of 2227 ENTITY CHECKS FAILED", the `--anchor re-drives one site` self-test, whose output quotes this refusal (evidence/ci_fast.log).
+
+mutation-autofix pins killed mutants. It does not re-key a stale disposition, so no bot commit will repair this. Remedy:
+- Re-key both entries to `ThermalParameters.nameplate_power_floor_kw` with the ledger's own tooling, keeping `--normalize`'s escape rewrites.
+- Re-run `tests/mutation_table.py` and `tests/entities.py` (both cheap enough to run locally).
+- Correct the body's account of the `mutation` red.
+
+The line-shift class strikes twice in one round here, which is the `root-cause.md` trigger.
+
+## Everything else at this head (measured; synthetic only)
+
+The corrected #201 rule is implemented as decided:
+- The new floor always applies (`MeasuredCop.judge_floor`).
+- A departure over 15 % with no `follows_ask` evidence folds only where both the ask and the draw clear `nameplate_power_floor_kw` (the old 0.3 x max), and is otherwise refused as `awaiting_draw_evidence`.
+- With evidence, `follows_ask` decides.
+- The `cop_learner` diagnostics row adds `draw_follows_ask`.
+- The body corrects "one day", and the docstring no longer claims "no error is beyond reach".
+- A5 is in DESIGN.md.
+- Hold-then-replay is carried to fix 3 in `dev/programme/carries/carry-2066.json`, with probe 6 and the 4 kW row as its control (`brief_lint` 0 errors on the file).
+
+Acceptance rows (base -> head):
+- matched control `selfmod_matched` 0/96 -> 96/96 1.000. `min1_running` 0/15 -> 15/15.
+- probe 7 `narrow_config_true0.75` 0.751 -> 0.751; `wide_config_steady_week_true0.75` 0.750 -> 0.750; varied control 0.750 -> 0.749.
+- probe 5 hourly/3h/flat: 1.000 x3 -> 0.978/1.000/1.000. Probe 3: 1.000 -> 0.976.
+- probe 6 `selfset_hourly` 1.600 -> 1.170 (no worse than 1.37). Harness `selfmod_independent_4kw` 0.636 -> 0.780; 0.81 was my prototype's figure, not a requirement, and the orchestrator ruled 0.780 accepted.
+- probe 6 heat-led true 0.7: noise 0.706 -> 0.705, lag 0.686 -> 0.688, outliers 0.700 -> 0.700, true 1.3 1.304 -> 1.304. Harness true_0.6/0.7/0.8/1.3: 0.604/0.704/0.805/1.307, and `true_0.7_reload150` 0.704.
+
+"No row worse than base", checked over every row of the harness and of my probes 2-7 at both ends (evidence/all_*.out, evidence/r1r2_*.out):
+- In production order (fold, then learn), no scale is further from its right value than at base, except probe 4 `follow_noise20`: 1.118 -> 1.123 (right value 1.000), one more fold (96 vs 95). That is 0.005 on an open-loop probe of a correct pump with ±20 % noise, and I do not block on it.
+- Partial following at slope 0.5-0.8 is 1.600 at both ends (a residual, unchanged); slope 0.3 improves, 1.600 -> 1.375.
+- One driver is outside production order: probe 3b runs the learner with no draw window at all, so there is never any evidence while the asks vary. It reads 0.636 -> 0.590 on the 4 kW nameplate. The cause is the decided rule itself: inside the 15 % tolerance the new, lower floor applies with or without evidence, so in-tolerance intervals of a self-setting pump fold where base's floor refused them. Production reaches that regime only for the first 48 running samples, and the production-order row is 0.780, better than base. A5's sentence "While there is no evidence, fix 1 behaves as base" is therefore true for departures only. Narrow it, or accept it as the ruling's consequence; I do not block on it.
+- Fixed-speed rows: duty-average meter 15/15 -> 6/15 folds, instantaneous meter scale 0.834/0.827 -> 1.000. This is the disclosed correction from round 1.
+
+Mutants (mine):
+- Deleting the no-evidence fallback (`if min(asked, drawn) >= nameplate floor: return None`) puts probe 7's narrow and steady rows back to 0/400 at 1.000.
+- Round 3's slope mutant still applies: with `follows_ask` always True, selfset rows read 0.615-0.707.
+Both branches are load-bearing.
+
+`fast` and layout (the other `fast` failure): the head refuses `tools/audit/harnesses/draw_range_evidence.py`, which is #2065's file, inherited through the stack. #2065's head shows the identical refusal (my `tests/layout.py` run at both). The body names it, attributes it to #2065, and gives the cheaper detector and its cost, so that red is answered. Once #2065 moves the file, this branch must re-merge #2065, and the head moves.
+
+CI settled at 9d77a97b1 (evidence/ci_settled_redlist.txt). Red: `briefs` and `pr-contract` (blocker 1); `mutation` and `fast` (blocker 2, plus #2065's layout path in `fast`); `nightly-status`. Every other check is green or skipped. `mutation` (unpinned sites) is mutation-autofix's, and `nightly-status` is red but not this PR's.
+
+Round 4, the re-cut. The remaining repair is instrument-only (the briefs anchor, the ledger re-key and the body's red-checks section), with no production logic change, so it should not need a fifth logic round.
