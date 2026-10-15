@@ -1,6 +1,6 @@
 # Round 9 — D4-s1 (UI/UX, the card) — finder report
 
-Baseline `1936d5ca72a06556eeed4e8e5bf3dea520e517e1` (v6.7.1), export `/home/claude/audit-r9-baseline`, box B10
+Baseline `1936d5ca72a06556eeed4e8e5bf3dea520e517e1` (v6.7.1), export `~/audit-r9-baseline`, box B10
 (4-core Linux container, Node v22.22.2, Playwright 1.56.1, Chromium 141.0.7390.37). Cells: D4.M1, D4.M2, D4.M3 on
 `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` (the only file `www/**` resolves to).
 
@@ -30,8 +30,8 @@ Canonical targeted command (all five sweep-backed numbers; ~90 s):
 
 ```
 T=$(mktemp -d) && HPO_PLANDATA=$T/plandata.json PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-  /home/claude/venv314/bin/python tests/plan_view.py >/dev/null && \
-HPO_PLANDATA=$T/plandata.json NODE_PATH=/home/claude/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=/root/.cache/pw-browsers \
+  ~/venv314/bin/python tests/plan_view.py >/dev/null && \
+HPO_PLANDATA=$T/plandata.json NODE_PATH=~/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=/root/.cache/pw-browsers \
   node tools/audit/round9/D4/s1/sweep.mjs --no-keys --modes normal \
   --states x_pin_ok,x_pin_fail,x_save_ok,x_save_fail,x_dhw_clamped,x_save_confirm,draft_dirty_menu_open,x_menu_right_edge,x_menu_right_edge_dhw,picker_open_filtered,x_live_default,x_live_default_expanded \
   [--perturb none|status_text_token|menu_clamp|picker_wrap|now_temp_below]

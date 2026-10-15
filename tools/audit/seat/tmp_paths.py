@@ -96,7 +96,7 @@ TOKEN_END = re.compile(r"[\s\"'`;,()\[\]]")
 
 # (file, text the line must contain, reason). Exact and per file.
 ALLOW = (
-    ("tools/pr/gh_comment.py", "/private/tmp/claude-501/heatpump-optimizer-orchestrator/out/sync-201.md",
+    ("tools/pr/gh_comment.py", "<tmp>/heatpump-optimizer-orchestrator/out/sync-201.md",
      "the literal body path of the #541 defect, kept as the fixture the poster must refuse"),
     ("tools/pr/gh_comment.py", '"/private/tmp/x/out/body.md"', "a fixture path the poster's self-test feeds it"),
     ("tools/pr/gh_comment.py", 'in_shared_root("/tmp/body.md")', "the self-test arm refusing a body directly in /tmp"),
