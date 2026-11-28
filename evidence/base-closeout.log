@@ -1,8 +1,8 @@
 closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)
   PASS  a run without --orch-root refuses (rc 2) naming it
   PASS  null control: a run naming the root passes that refusal
-  FAIL  self_group_for names the round's own closeout group
-  FAIL  a round-11 roster proceeds past its own group and names R10's as a blocker
+  PASS  self_group_for names the round's own closeout group
+  PASS  a round-11 roster proceeds past its own group and names R10's as a blocker
   PASS  a file that is not a roster names no self group (refuses)
   PASS  no --report-dir reports under the --roster-file's round
   PASS  no --report-dir and a roster file naming no round refuses, rc 2
@@ -10,6 +10,8 @@ closeout: REFUSE: --orch-root is required (it names the state directory this run
   PASS  a dry run with a group open exits 0 and says --apply would refuse B
   PASS  a dry run prints the plan
   PASS  a dry run writes nothing (remote refs, tree, report dir)
+  PASS  a round-11 dry run with only its own closeout group open does not refuse
+  PASS  null control: the same round-11 dry run names R10-CLOSEOUT-CLEANUP open
   PASS  --apply with a group open refuses (rc 2) naming it
   PASS  ...and wrote nothing
   PASS  roster_blockers names every other open group and skips this one
@@ -45,4 +47,5 @@ closeout: REFUSE: --orch-root is required (it names the state directory this run
   PASS  null: the same branch at the sha read is deleted
   PASS  step 3: a detached worktree whose HEAD moved after the read is kept
   PASS  null: the same worktree at the HEAD read is removed
-closeout self-test: 46 checks, 2 failed
+closeout self-test: 48 checks, 0 failed
+rc=0

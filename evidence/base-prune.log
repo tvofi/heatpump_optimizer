@@ -1,6 +1,8 @@
-  FAIL  tip_ages: a batch with one missing sha still reads the others
+  PASS  tip_ages: a batch with one missing sha still reads the others
   PASS  tip_ages: the missing sha is left out, never 0
   PASS  null control: a batch with every sha present reads the same ages
+  PASS  tip_ages: a lone missing sha costs one git call, never a re-read of itself
+  PASS  null control: a failed two-sha batch is re-read per sha (1 + 2 calls)
   PASS  main keeps
   PASS  merged into main deletes
   PASS  open PR keeps
@@ -80,4 +82,5 @@
   PASS  gh-api arm: a ref read at another sha than planned is not deleted
   PASS  gh-api arm: a refused tag aborts before any read or delete
   PASS  null control: the gh-api arm makes 2N writes (and N reads) for N unmoved refs
-SELF-TEST FAIL (81 checks)
+SELF-TEST PASS (84 checks)
+rc=0
