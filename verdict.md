@@ -1,32 +1,41 @@
-Design review: revise d2a98ca118b9f49d5d9e09982b4886ade5db1777 architecture-unsound
+Design review: revise ec124bc2939247bc1db50a483f3bf427a114c01a cost-unpriced
 
-Reviewed design/R11-CI-CASE-SELECT-P2 at d2a98ca118 (round 2), against base b0a4ae22de, in a detached worktree, with the diff ae96c033fb..d2a98ca118. Sibling notes read: design/R11-CI-CASE-SELECT 25fa1f76, design/r11-ci-3885-rest f139601cee, design/r11-ci-3885-queue 43ff5ae6c1.
+Reviewed design/R11-CI-CASE-SELECT-P2 at ec124bc293 (round 3) against base b0a4ae22de, in a detached worktree, with the diff d2a98ca118..ec124bc293. Sibling refs re-listed: design/R11-CI-CASE-SELECT 25fa1f76, design/r11-ci-3885-rest f139601cee (still no design-verdict ref), design/r11-ci-3885-queue 43ff5ae6c1. None moved since round 2.
 
-## Confirmed at the base
+This is the third note. Under design-review.md, the designer now re-cuts to the minimal shape below. The points that remain after that become carries, not a fourth round.
 
-- R1 and R2 are answered by cutting the gate. The cut removes both defects, and section 4 records the alternative.
-- G7: `_automations_hay`, `_cfgref_hay`, `_hra_tariff` and `_unnamed_fields` occur only at tests/entities.py:871-965. The next `R.section` after `Sensors` (543) is at 2687, so none is read after the span. Moving the F1 saving to P2a holds.
-- C5: `case_select.split()` gives `header_hash` equal to the table at f184477ba8 and different at b0a4ae22de, for both scripts. f184477ba8 is an ancestor of the base. Span counts are 65 and 66 for entities and 248 and 252 for features. `git grep -- --cases .github` is empty at the base.
-- G8: `git rev-list --first-parent --count 658fcae30b..b0a4ae22de -- tests/entities.py tests/features.py` gives 22.
+## Round-2 point 1: answered
 
-## Revise points
+- The main-side writer is withdrawn. The PR-side recorder has the shape of `closures-autofix`: tests.yml:2525-2540 runs on same-repo `pull_request` only, with `ref: ${{ github.head_ref }}`.
+- The section 1 counter-example is correct. An edge in a union of two recordings on two texts is not an edge recorded on the merged text. Blob equality at the merge base is the right validity arm.
+- Figures reproduce at b0a4ae22de over the note's enumerator. G12: entities 16 and features 13 editing merges, of 36. G13: entities 9 and features 5 concurrent.
+- ruleset_23698884.json:22 has `"strict_required_status_checks_policy": false`. merge_pr.sh:547 is `gh pr merge $PR --merge --match-head-commit $S`.
 
-1. design.md:63-65 (section 3 item 4), 72 and 127. **Item 4 puts a new write path into main, and the precedent it cites does not exist.**
-   - `closures-autofix` (.github/workflows/tests.yml:2525) runs only on `github.event_name == 'pull_request'` for same-repo heads (tests.yml:103-105). It checks out `github.head_ref`, so it commits to the PR branch, never to main. No job at the base pushes to main.
-   - Under decision 0011 (CLAUDE.md, Identity), only stamps write to main, over the deploy key. A CI job committing the table on every main push that touches a script is a new writer and a new identity on a protected branch. It also adds a self-triggering push, because the table is in `files`.
-   - Sections 1-3 make items 1-3's value depend on item 4. The stop rule says items 1-3 ship only with it.
-   - Fix wanted:
-     - Design freshness on the PR side, the way `closures-autofix` and 3885-rest's P2a re-record already work. Show that item 2's validity rule (merge base against `recorded_at` and `header_hash`) still holds for a table recorded at a PR head and merged under `merge_tables`, including after a concurrent PR moves the header.
-     - Price that design per PR, not per main push, in the stop rule.
-     - Or keep the main-side writer, but mark it `decision: owner` (0011 and branch protection), drop the `closures-autofix` analogy, and say what P2 ships if the owner refuses.
+## Revise point
+
+1. design.md:32-39 and 53-57, diagram line 76, and the stop rule at 63-69. **The note gives the wrong mechanism for the merge to main. As a result the stop rule counts a cost that does not occur and leaves out one that does.**
+   - merge_pr.sh:547 merges on the server. GitHub's merge does not run custom merge drivers, so `merge_tables` (`ledgermerge`, .gitattributes:33) never runs when a PR lands on main. It runs only in a local merge on a machine where the driver is installed.
+   - Every `record` rewrites the table's line-2 `recorded_at` (tests/case_select.py:761 `dumps(..., _head())`). So any two PRs that both record the table conflict on that line, whichever script each edited. The PR that merges second cannot merge until it is updated locally with the driver. The recorder then fires again, because `merge_tables` takes ours `blob`, and the PR gets a CI-1 rerun.
+   - Consequences:
+     - (a) The `stale` term at :65, the "What stays stale" bullet and the G13 stale-main interval do not arise while every record rewrites line 2. The server refuses the textual merge, so no stale main forms.
+     - (b) The stop rule leaves out the real cost: one local update with the driver installed, plus a recorder commit and CI-1 rerun, for each editing PR that has a concurrent recording merge on either script. Its diff then changes after review, so verdict carry under fix-review.md is affected.
+   - Enumerator, the note's own loop with both scripts as the pathspec: `git diff mb m^2 -- tests/entities.py tests/features.py` non-empty for 22 merges. Of those, `git diff mb m^1` on the same pathspec is non-empty for 16. So 16 of 22 editing PRs would go DIRTY, not 9+5 going stale.
+   - Fix wanted (the minimal re-cut):
+     - Keep item 2 (blob equality) and the PR-side recorder.
+     - Rewrite section 1's merge bullets: soundness at main comes from the line-2 conflict forcing a local driver merge before the server merge, not from `merge_tables` at the merge.
+     - Re-price section 2. Replace `stale` with a `dirty` term: per editing PR with a concurrent recording merge on either script, one local update, one recorder run of the script, and one CI-1 umbrella rerun, at the window's measured rate (16/22).
+     - Drop section 3's "require up-to-date" alternative and its `decision: orchestrator`. The conflict already requires it for every recording PR.
+     - Section 3's main-side alternative and its `decision: owner` stay.
 
 ## Decisions routed (not revise points)
 
-- decision: orchestrator, unchanged from round 1 and still open: plan ownership against design/r11-ci-3885-rest f139601cee, which still has no design-verdict ref. The stepping fixer's `handoff-wip/r11-ci-case-select-p2` 395ab196f5 should not hand off.
-- decision: orchestrator: whether item 4, re-cut per point 1, rides in P2 or as its own part (design.md:129).
+- decision: orchestrator, still open from rounds 1-2: plan ownership against design/r11-ci-3885-rest f139601cee, and handoff-wip/r11-ci-case-select-p2 395ab196f5, which compares the table with the head and is unsound by section 1.
+- decision: orchestrator: whether item 4 rides in P2 (design.md:109). The note recommends P2, and item 4 now shares item 2's arm.
 
 ## Notes for the fixer (carried)
 
-- Carry: R11-CI-CASE-SELECT-P2 (item carry-grammar): design.md:166-167 write `Carry: R11-CI-CASE-SELECT-P2 | dismissed: ...`. `carry_audit.py`'s grammar is `Carry: dismissed: <reason>`. Respell both lines before the note's lines are copied into a PR body.
+- Carry: R11-CI-CASE-SELECT-P2 (item recorded-at-line). The soundness of blob equality at main rests on every `record` changing line 2. Add a self-test row: two fixture tables recorded at different heads conflict in a plain `git merge-file`. Mutant: `save` keeps the old `recorded_at`, and the two tables merge textually with no conflict.
+- Carry: R11-CI-CASE-SELECT-P2 (item single-flag). design.md:43 says "records that script with `--single`". At the base, `--single` is a tests/derive_closures.sh flag (tests/README.md:75). tests/case_select.py:6 `record` takes only `[--union] [--table T]`. Name the command the recorder step actually runs.
+- Carry: R11-CI-CASE-SELECT-P2 (item driver-installed). The local update in the `dirty` path is sound only with `ledger_merge.py --install` done. A plain text merge resolved by hand can keep a fresh-looking `blob` with mixed spans. State where the driver is guaranteed, or have the plan re-check `blob` against `git hash-object` at the head.
 
 Seat token count: not reported by this harness.
