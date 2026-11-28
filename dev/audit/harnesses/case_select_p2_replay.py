@@ -3,7 +3,7 @@
 
     python3 dev/audit/harnesses/case_select_p2_replay.py plans --seed S --n N
     python3 dev/audit/harnesses/case_select_p2_replay.py run --seed S --n N --script tests/features.py \
-        --limit K --baseline LOG [--smallest]
+        --limit K --baseline LOG [--smallest | --anchors FILE]
 
 The population is every `tests/mutation_ledger/killed_by/` pin whose `killed_by`
 is a case script, counted at run time. `plans` draws a seeded sample of N,
@@ -37,7 +37,19 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+ROOT = repo_root(__file__)
 sys.path.insert(0, str(ROOT / "tests"))
 import case_select as C  # noqa: E402
 
@@ -154,7 +166,11 @@ def cmd_run(a) -> int:
     table = C.load()
     known = _fail_names(Path(a.baseline).read_text()) if a.baseline else set()
     chosen = [p for p in draw(pins(), a.seed, a.n) if p["killed_by"] == a.script]
-    if a.smallest:
+    if a.anchors:
+        # Named pins, e.g. the smallest plans a `plans` run printed.
+        want = [ln.strip() for ln in Path(a.anchors).read_text().splitlines() if ln.strip()]
+        chosen = [p for w in want for p in pins() if p["anchor"] == w]
+    elif a.smallest:
         # The pins whose plans leave the most spans out: the only ones a selection can miss.
         chosen.sort(key=lambda p: len(plans_for(a.script, p["file"], table)[0]))
     chosen = chosen[: a.limit]
@@ -196,6 +212,7 @@ if __name__ == "__main__":
     ap.add_argument("--script", default="tests/features.py")
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--baseline", default="")
+    ap.add_argument("--anchors", default="", help="a file of ledger anchors to run, one per line")
     ap.add_argument("--smallest", action="store_true", help="run the drawn pins with the smallest plans first")
     args = ap.parse_args()
     sys.exit(cmd_plans(args) if args.cmd == "plans" else cmd_run(args))
