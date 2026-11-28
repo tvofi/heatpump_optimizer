@@ -1,0 +1,17 @@
+== P1 enumerator
+288
+== c-deferred enumerator at base
+249
+== odd chars
+0
+== seed
+3
+== ref_privacy
+ref_privacy --check at HEAD: 33 file(s) with a push site, 12 guarded, 598 line(s) added since 83cb59373f5d judged, 0 refused
+== structure
+STRUCTURE RATCHET PASSED
+== archscore
+Architecture score: dS +0.0000 NULL
+== base role_pack on head tree
+35 passed, 0 failed
+== version files

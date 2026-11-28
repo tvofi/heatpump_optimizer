@@ -1,0 +1,23 @@
+  ok   simple commands: `2>&1` is no separator, `|`, `&&`, `;` and a newline are
+  ok   an instrument is a tracked file, by relative, ./ or absolute path; an untracked one is none
+  ok   a run is the command word or an interpreter's script, past assignments and wrappers; a file read as an argument is no run of it
+  ok   a quoted instrument path is the path; an unbalanced quote falls back to the separators
+  ok   every instrument's declared wait code is deferred, and only there
+  ok   sessions and subagent files read per class; the class given no dir prints NO-READ, never 0
+  ok   loads per rule from nested_memory lines, subagent files included, a rule never loaded at 0
+  ok   refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+  ok   prepr's REFUSE pr-body, an Edit, then exit 0 reads fix
+  ok   app_push's REFUSE then a git push carrying an ALLOW_ token reads override
+  ok   push.sh exit 2 in its column form is a refusal (not argparse's usage), never re-run: nothing
+  ok   bus.sh's `BUS refused` (no leading REFUSE) is a refusal by its exit, its line carried; re-run passing with no edit between, it reads nothing, not fix
+  ok   a hook denial is the hook's refusal
+  ok   a subagent's refusal is its own row, its outcome read in its own file (a git commit between: fix)
+  ok   structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background run)
+  ok   a Workflow call prints its script, time and notified status
+  ok   --since past every event reads 0 refusals and 0 loads (the window's null control)
+  ok   exit 3 is deferred only where the instrument declares it: from x.py it is a refusal
+  ok   exit 2 is usage only in argparse's form
+  ok   null control: an instrument that passed and an untracked command's non-zero exit log 0 refusals
+  ok   no stray refusal row in the quiet report
+  ok   a --repo that is no checkout refuses
+session_yield self-test: 22 passed, 0 failed

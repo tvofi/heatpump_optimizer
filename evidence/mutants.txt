@@ -1,0 +1,60 @@
+M0 session_yield.py rc=1 KILLED fails=2 'if rc in (126, 127):\n        return "not-run"'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background
+M1 session_yield.py rc=1 KILLED fails=4 'rc in WAIT_CODES.get(instrument, ())'
+     FAIL every instrument's declared wait code is deferred, and only there
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+M2 session_yield.py rc=1 KILLED fails=1 '("marked at exit 0" if MARKER.search(out) else "pass")'
+     FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background
+M3 session_yield.py rc=1 KILLED fails=2 'nxt.get("rc") == 0 and edited'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL bus.sh's `BUS refused` (no leading REFUSE) is a refusal by its exit, its line carried; re-run passing with no edit between, it reads no
+M4 session_yield.py rc=1 KILLED fails=2 'or any(OVERRIDES.search(c) for c in pushes)'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL app_push's REFUSE then a git push carrying an ALLOW_ token reads override
+M5 session_yield.py rc=1 KILLED fails=3 'if not last:\n                    ev["row"] = "masked"\n      '
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL push.sh exit 2 in its column form is a refusal (not argparse's usage), never re-run: nothing
+M6 session_yield.py rc=1 KILLED fails=2 'hook = HOOK.match(text) if err else None'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL a hook denial is the hook's refusal
+M7 session_yield.py rc=1 KILLED fails=1 'w["status"] = notified.get(w["id"], w["status"])'
+     FAIL a Workflow call prints its script, time and notified status
+M8 session_yield.py rc=1 KILLED fails=1 "counts[c][k] if read[c] else 'NO-READ'"
+     FAIL sessions and subagent files read per class; the class given no dir prints NO-READ, never 0
+M9 session_yield.py rc=1 KILLED fails=1 'collections.Counter(dict.fromkeys(rules, 0))'
+     FAIL --since past every event reads 0 refusals and 0 loads (the window's null control)
+M10 session_yield.py rc=1 KILLED fails=1 'if not (since <= t and (not until or t < until)):'
+     FAIL --since past every event reads 0 refusals and 0 loads (the window's null control)
+M11 session_yield.py rc=1 KILLED fails=1 'if i >= 0 and (since <= stamp or not stamp) and (not until o'
+     FAIL --since past every event reads 0 refusals and 0 loads (the window's null control)
+M12 session_yield.py rc=1 KILLED fails=1 'not (t == "&" and prev.endswith((">", "<")))'
+     FAIL simple commands: `2>&1` is no separator, `|`, `&&`, `;` and a newline are
+M13 session_yield.py rc=1 KILLED fails=2 'while w and Path(w[0]).name in WRAPPERS:'
+     FAIL a run is the command word or an interpreter's script, past assignments and wrappers; a file read as an argument is no run of it
+     FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background
+M14 session_yield.py rc=1 KILLED fails=2 'if TRACEBACK in out:\n        return "crash"'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background
+M15 session_yield.py rc=1 KILLED fails=3 'if rc == 2 and out.lstrip("\\n").startswith("usage:"):\n      '
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background
+M16 session_yield.py rc=1 KILLED fails=3 'for path in [main, *subs]:'
+     FAIL loads per rule from nested_memory lines, subagent files included, a rule never loaded at 0
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+M17 session_yield.py rc=1 KILLED fails=0 'elif inp.get("run_in_background"):\n                    ev["r'
+     IndentationError: unexpected indent
+M18 session_yield.py rc=1 KILLED fails=2 'if any(w[:1] == ["git"] and "push" in w[1:4] for w in bare):'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL app_push's REFUSE then a git push carrying an ALLOW_ token reads override
+M19 session_yield.py rc=1 KILLED fails=9 'if w and re.fullmatch(INTERPRETERS, Path(w[0]).name):'
+     FAIL an instrument is a tracked file, by relative, ./ or absolute path; an untracked one is none
+     FAIL a run is the command word or an interpreter's script, past assignments and wrappers; a file read as an argument is no run of it
+M20 session_yield.py rc=1 KILLED fails=2 'DEFERRED_ALL = frozenset({75})'
+     FAIL refusals by exit status: prepr exit 2, app_push 1, push.sh 2, bus.sh 1, the hook, the subagent's x.py
+     FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked, marked at exit 0, unread (a background
+M21 session_yield.py rc=1 KILLED fails=1 'raise Refusal(f"{repo} is no git checkout'
+     FAIL a --repo that is no checkout refuses
+M22 role_pack.py rc=1 KILLED fails=1 'errs += [f"{rel}: framed {got_paths.count(rel)} times" for r'
+     FAIL mutant refused by its rule -- the contract framed twice (each copy byte-equal): not refused
+M17b background->unread KILLED ["FAIL structural rows: usage, crash, not-run, killed, deferred (75 and merge_pr's declared 3), masked"]
