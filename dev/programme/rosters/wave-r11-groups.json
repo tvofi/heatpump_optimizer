@@ -9260,7 +9260,7 @@
     "Moved from R11-PRE-SHARED-FILES carry 15 (0-based at roster 8db83c0639) by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups). Text verbatim:\n\nFrom r11-pre-shared-files, body item f25ed2c6: fixer.md: cost: one `prepr.sh` run on a diff that changes `tools/pr/prepr.sh` traces that script's self-test under strace at the head and at the merge base, about 20 minutes each on a 4-processor seat, beside the untraced run of step 6's own self-test and the step replay. Carry: R11-PRE-SHARED-FILES (part 3, with the `touched_steps` carry above) (items f25ed2c6)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-selftest-scope-p3",
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
