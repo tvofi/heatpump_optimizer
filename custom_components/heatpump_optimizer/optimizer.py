@@ -5616,12 +5616,10 @@ class HeatPumpOptimizer:
             crosses the floor from the smooth guess can bend away from a
             basin the half price reaches: the backtest's 750 L storage house
             shipped a plan its own objective scores 0.83 worse. So the guess
-            is refined at the half price, one plain L-BFGS-B run inside the
-            multi-start's own budget, and joins the starts BESIDE the plain
-            guess it came from, never in its place: from a low tank start
-            the half-price basin is the worse one under the true objective
-            (#3881), and the cross-candidate minimum that ships can only
-            keep the better of the two if both are solved.
+            is refined at the half price (one L-BFGS-B run in the multi-start's
+            budget) and joins the starts BESIDE the plain guess, never in its
+            place: from a low tank the half-price basin is the worse (#3881),
+            and the minimum that ships keeps the better only if both solve.
             """
             first = len(h.extra_starts or ())
             if not self.model.params.two_zone_enabled:
