@@ -103619,6 +103619,30 @@ R.check(
     and _sw_noon.result.reason.startswith("power-response sweep held 2 of 5 levels"),
     f"{_sw_dear_out} {_sw_dear.result.reason!r} / {_sw_unpriced_out} / {_sw_noon.result.reason!r}",
 )
+
+
+def _sw_level_at(elapsed_h):
+    s = _sw_sid.SystemIdentification(_sw_cfg())
+    s.kind, s._sweep = _sw_sid.KIND_SWEEP, ((0, 1.0), (0, 2.5))
+    try:
+        return _sw_sid._sweep_level(s, _SW_T0, elapsed_h, 0.5, _SW_FLAT), s._step_power, s.phase
+    except IndexError as err:
+        return f"IndexError: {err}"
+
+
+_sw_lv = {h: _sw_level_at(h) for h in (0.0, 0.1, _sw_sid.CYCLE_HOURS, 2 * _sw_sid.CYCLE_HOURS,
+                                         3 * _sw_sid.CYCLE_HOURS, 9 * _sw_sid.CYCLE_HOURS)}
+R.check(
+    "a sweep's level index is clamped at both ends of its run: a pass at or minutes "
+    "into the step, before the first boundary, holds the first level (not the last), "
+    "and a tick landing a cycle or more past the last level holds the last one, still "
+    "running, rather than indexing past the levels",
+    _sw_lv[0.0][:2] == _sw_lv[0.1][:2] == _sw_lv[_sw_sid.CYCLE_HOURS][:2] == (True, 1.0)
+    and _sw_lv[2 * _sw_sid.CYCLE_HOURS][:2] == (True, 2.5)
+    and _sw_lv[3 * _sw_sid.CYCLE_HOURS][:2] == _sw_lv[9 * _sw_sid.CYCLE_HOURS][:2] == (True, 2.5)
+    and all(v[2] != _sw_sid.PHASE_DONE for v in _sw_lv.values()),
+    f"{_sw_lv}",
+)
 _sw_first_dear, _sw_first_dear_out = _sw_run(price=lambda k: 0.5 if k < 3 else 1.5,
                                              prices=lambda k: _SW_FLAT if k < 3 else np.linspace(0.5, 2.0, 96),
                                              cycles=5)
