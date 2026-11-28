@@ -1,0 +1,22 @@
+sessions read local 1, cloud NO-READ
+subagent files read local 0, cloud NO-READ
+load .claude/rules/brief-citations.md 0
+load .claude/rules/ci-autofix.md 0
+load .claude/rules/claim-files.md 0
+load .claude/rules/comment-readback.md 0
+load .claude/rules/defect-root-cause.md 0
+load .claude/rules/delivery-status-tracking.md 0
+load .claude/rules/finding-propagation.md 0
+load .claude/rules/gate-scoping.md 0
+load .claude/rules/ratchet-budgets.md 0
+load .claude/rules/writing-for-agents.md 0
+refusals 0 (fix 0, override 0, nothing 0)
+scope usage 0
+scope crash 0
+scope not-run 0
+scope killed 0
+scope deferred 0
+scope unread 0
+scope masked 4
+scope marked at exit 0 0
+workflows 0
