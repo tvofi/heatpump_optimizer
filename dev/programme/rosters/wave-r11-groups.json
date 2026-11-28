@@ -3024,8 +3024,8 @@
     "From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief. Carry: R11-CLOSEOUT-CLEANUP (items 3e628f26)"
    ],
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "66464081cbb2fb07db21bf3be5dbd23a74affdd4",
     "branch": "fix/r11-closeout-cleanup",
     "last_step": null,
     "next_step": "dispatch at round end, after every other round-11 group is closed",
@@ -9265,7 +9265,8 @@
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "fixer per carries 10, 14 and 15; carry 13 needs a route the owner's D1/D2 ruling admits",
-    "note": null
+    "note": null,
+    "pr": 3953
    }
   },
   {
@@ -9345,9 +9346,9 @@
     "Moved from R11-SEAM-cycle-solve carry 0 (0-based at roster 8db83c0639) by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups). PR 3738 (merged f52e700df1) and PR 3934 (ac9045c223) recorded it excluded by that group's design, under the carry's own release clause; the measurement is unbuilt. Text verbatim:\n\nLeft behind (carry census 2026-11-21): PR 3674's fix review routed this to R11-INTAKE-R10-RESIDUE, which is deferred and never received it; this group owns custom_components/heatpump_optimizer/whatif.py. Follow-up, review item f9a20486: the steady pair's hour scatter is measured only for the asks the item named. A hot-water window, quiet-hours or wood-slot change sent alone also takes the pair branch (`schedule_days` in whatif.py returns None, since no comfort target moves), and its figure is equally one day's, priced from the hour asked; nothing measures it for the same scatter, and the card sentence names only the weight and the floor. Control: the asks arm with those overrides added to the pair asks; precondition: the card still sends them alone. Not owed by the open pull request if its design excludes it: record the disposition at its merge. Carry: R11-SEAM-cycle-solve (items f9a20486)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-whatif-pair-scatter",
-    "commit": null,
+    "commit": "83cb59373f5d7dfb95e44096094beed13caea606",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "fixer per the carries; re-measure first",
     "note": null
@@ -9430,12 +9431,13 @@
     "Moved from R11-SEAM-tests carry 3 (0-based at roster 8db83c0639) by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups). Unbuilt at PRs 3825 and 3890. Text verbatim:\n\nClass I1 (#3755), D3 wave: the judge adds the wave's survivors as I1 instances, counted per group in dev/audit/rounds/round11/PLAN/D3-FOLD.json at e8aefbb452. The class's root-cause analysis under dev/governance/rules/defect-root-cause.md is owed by a root-cause seat beside these groups, never inside them; this group owns the class issue and records the analysis path on it. The sweep for each R11-D3-PINS group is the wave's own keys for its seam, re-run after its merge."
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-rca-class-i1",
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "root-cause seat per the carry",
-    "note": null
+    "note": null,
+    "pr": 3952
    }
   },
   {
