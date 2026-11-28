@@ -59,6 +59,11 @@ MUTANTS = {
             "run.sh: a scoped run sends a case script through the gate"),
     "M22": (RUN, "tests/case_select.py) ;; tests/*.py", "tests/*.py", "keyed on the case script"),
     "M23": (CS, "    if not seed or fraction <= 0:\n", "    if fraction <= 0:\n", "sample: one seed"),
+    "M24": (CS, "        inner = local | _bound_in(body, a)\n", "        inner = local\n",
+            "a parameter, a comprehension variable and a lambda parameter read no global"),
+    "M25": (CS, "        out |= got - own\n", "        out |= got\n", "a read after the span's own binding"),
+    "M26": (CS, "        out.add(node.target.id)  # `x += 1` loads x first", "        pass",
+            "an augmented assignment and a bare read do read the global"),
 }
 # M23 mutates the sampler, which lives beside case_select.
 SAMPLER = {"M23": "tests/case_sample.py"}
