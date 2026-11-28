@@ -8161,7 +8161,9 @@
    "architect_note": "",
    "source": "programme",
    "brief": "Issue #3881, found by pull request 3879 (R11-SEAM-two-zone-slab): the half-price continuation in optimizer.py's multi-start can ship a two-zone storage plan worse than the multi-start's plain result from a low tank start. The owning seam, the multi-start start set (R11-SEAM-solver), is done, and no open group owns it, so this group builds the fix in round 11 (owner ruling tvofi 2026-11-28: a product bug is fixed in the round that found it). Fix: make the continuation keep the better of its candidate and the plain result, a no-regression guard, with a failing test first. The carry below holds the control (continuation on and off, starts 35 to 55 C, four kernel classes), the re-measurement instruction and the question. Re-measure every carried figure at your own merge base before building; the tests/features.py R9-F2.1 P3 check asserts a gain at 55 C only, so it is not evidence the continuation is safe at every start. Overlap: R11-SEAM-dead-state, R11-SEAM-inputs-freshness, R11-SEAM-wallclock-dst, R11-LATE-P1-OPTIONS, R11-LATE-P2-ZONE-GATE and R11-LATE-P2-REPLAY-FINITE edit optimizer.py and tests/features.py; rebase on whichever of them has merged.",
-   "carry": [],
+   "carry": [
+    "Moved from the D0 carry file dev/programme/carries/carry-3881.json (landed by pull request 3892; R12-D0-CONTINUATION-GUARD's brief cites it) by the roster un-defer 2026-11-28 under owner ruling tvofi 2026-11-28: product bug, fixed in round 11, not round 12. The carry's brief and control, verbatim, field by field.\n\nfrom: PR #3879 (R11-SEAM-two-zone-slab, closes #3713): the two-zone valve-fed curve moved the plant the storage solve plans against, and the R9-F2.1 P3 check's two-zone tank start moved from 35 C to 55 C\n\neffect: invalidates\n\ncontrol: Established by measurement with its null control at #3879's head, per kernel class (SkylakeX, Haswell, Sandybridge, Nehalem, through tools/audit/seat/cloud-setup.sh --kernels): a scratch copy of tests/features.py's _f21_storage_solve with the buffer tank start as a parameter, run with the continuation on and with _multi_start_minimize's continuation patched out (continuation=False), over starts 35, 38, 40, 42, 45, 50 and 55 C. From 35 C the continuation's plan is 0.043 to 0.057 worse in objective on all four classes; at the merge base the same start gained +1.500 (Haswell); only 55 C gains on all four (+0.189 to +0.469). The single-zone null arm ships bit-identical plans with the continuation on and off, so the probe separates the continuation's effect from noise.\n\nremeasure: These figures are snapshots at #3879's head. Re-run the same sweep (continuation on and off, the seven starts, the four kernel classes) at your own merge base before quoting any of them, and read the RESULT f21_p3_two_zone line tests/features.py prints (continuation_gain) for the start the check uses now.\n\nbrief: The R9-F2.1 P3 check in tests/features.py asserts a strict continuation gain at one tank start (55 C), chosen because it is the one start measured to gain on all four kernel classes; it does not assert the continuation never loses. Do not read that check as evidence the continuation is safe at every start: from 35 C it ships a worse plan than the multi-start without it. Measure whether the optimizer's multi-start should keep the better of the continuation's candidate and the plain result (a no-regression guard), with the on/off sweep above as the control, before scoring the continuation's optimality."
+   ],
    "resume": {
     "stage": "not-started",
     "commit": null,
@@ -9434,7 +9436,7 @@
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "root-cause seat per the carry",
-    "note": null,
+    "note": "2026-11-28 owner ruling tvofi (bring the five friction issues back into round 11): wired #3314 (mutation-vacuous) and #3369 (other untaught family) here from the emptied R11-INTAKE-R10-RESIDUE, because this is the open carry_receivable root-cause group for a recurring verdict class (mutants the gate does not kill, dev/audit/config/bugclasses.json); no round-end proposal triage group is open to receive them",
     "pr": 3952
    }
   },
@@ -9525,7 +9527,7 @@
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "fixer per the carries; re-measure first",
-    "note": null
+    "note": "2026-11-28 owner ruling tvofi (bring the five friction issues back into round 11): wired #2389 (head-moved rework), #2999 (carry-missing) and #2731 (git transport and body read behind app_approve.sh and merge_train.py) here from the emptied R11-INTAKE-R10-RESIDUE, because this is the one open carry_receivable group on the head-move and carry-bookkeeping seam they record (review_carry.py, app_approve.sh, train.sh, pr-contract.yml); no round-end proposal triage group is open to receive them (R11-CLOSEOUT-CLEANUP is carries-open, so roster_lib.carry_receivable refuses it)"
    }
   },
   {
