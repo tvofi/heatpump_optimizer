@@ -1,0 +1,15 @@
+
+=== features block ===
+  ok   D16-s2-02 (note 5): a boost the plan books and the tank completes (observer credit, follower after it in the same cycle) clears the overdue notice within that cycle, last_cycle moved to now
+  ok   D16-s2-02 (note 5) null control: no cycle confirmed (cold tank, no window, no attempt) -> the overdue notice stays
+  ok   D16-s1-01 (note 7): a target off the entity's 10 Hz grid is sent on it (44.5 -> 40) and the map's evidence bucket is that of the value sent (decile 2), not of the unrounded target (decile 3)
+  ok   D16-s1-01 (note 7) null control: a target already on the grid (40) lands in its own bucket (decile 2)
+  ok   D16-s2-01 (note 10a): a tick fired after the solve's cut and before _apply_action in the same step writes nothing and leaves the cycle's own calls what they are without it
+  ok   D16-s2-01 (note 10a) null control: the cycle without a tick writes the step's own values (60 Hz, displace 9)
+  ok   D16-s2-01 (note 10b): across a boundary the action the cycle writes is the newer step's, cut from the new plan (displace 9, 60 Hz); a boost overlay re-laid on it changes nothing (idempotent), though a live boost does overlay
+  ok   D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's displace 2); the tick is what carries the newer step
+  ok   D16-s2-01 (note 10c): a tick after the experiment's override is refused by the gate (no re-cut, no tail): the experiment's action stays and nothing but it is published
+  ok   D16-s2-01 (note 10c) null control: the same tick with no experiment re-cuts and writes the new step (60 Hz, displace 9)
+
+ALL 10 FEATURES BLOCK PASSED
+rc=0

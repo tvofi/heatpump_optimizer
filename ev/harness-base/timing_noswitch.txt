@@ -1,0 +1,37 @@
+PORTED rig: unchanged (no step tail) (no switch)
+RESULT stale_share_supply=0.7490 ratio (stale=1074 graded=1434)
+RESULT loo_supply_min=0.7251 loo_supply_max=0.7637 loo_supply_drop_most_favourable=0.7541
+RESULT stale_share_mode=0.0000 ratio (stale=0 graded=906)
+RESULT loo_mode_min=0.0000 loo_mode_max=0.0000 loo_mode_drop_most_favourable=0.0000
+RESULT stale_share_flow_class=0.0000 ratio (stale=0 graded=0)
+RESULT loo_flow_class_min=0.0000 loo_flow_class_max=0.0000 loo_flow_class_drop_most_favourable=0.0000
+RESULT stale_share_mqtt_displace=0.5732 ratio (stale=822 graded=1434)
+RESULT loo_mqtt_displace_min=0.4135 loo_mqtt_displace_max=0.7303 loo_mqtt_displace_drop_most_favourable=0.6057
+RESULT stale_share_curve_offset=0.4644 ratio (stale=666 graded=1434)
+RESULT loo_curve_offset_min=0.2954 loo_curve_offset_max=0.6722 loo_curve_offset_drop_most_favourable=0.4964
+RESULT stale_share_frequency=0.4480 ratio (stale=293 graded=654)
+RESULT loo_frequency_min=0.2000 loo_frequency_max=0.6939 loo_frequency_drop_most_favourable=0.4921
+RESULT stale_share_space_pump=0.0000 ratio (stale=0 graded=906)
+RESULT loo_space_pump_min=0.0000 loo_space_pump_max=0.0000 loo_space_pump_drop_most_favourable=0.0000
+phase 1: stale_by_kind={"curve_offset": {"both": 14, "full": 14, "idle": 14, "min-cold-tank": 14, "partial": 56}, "frequency": {"full": 14}, "mqtt_displace": {"both": 14, "full": 14, "idle": 14, "min-cold-tank": 14, "partial": 70}, "supply": {"both": 28, "dhw-only": 28, "full": 42, "min-cold-tank": 14, "partial": 70}}
+phase 6: stale_by_kind={"curve_offset": {"both": 19, "dhw-only": 5, "full": 24, "idle": 19, "min-cold-tank": 14, "partial": 56}, "frequency": {"dhw-only": 5, "full": 24}, "mqtt_displace": {"both": 19, "dhw-only": 5, "full": 24, "idle": 19, "min-cold-tank": 14, "partial": 70}, "supply": {"both": 28, "dhw-only": 28, "full": 42, "min-cold-tank": 14, "partial": 70}}
+phase 11: stale_by_kind={"curve_offset": {"both": 24, "dhw-only": 10, "full": 34, "idle": 24, "min-cold-tank": 14, "partial": 56}, "frequency": {"both": 24, "dhw-only": 10, "full": 34}, "mqtt_displace": {"both": 24, "dhw-only": 10, "full": 34, "idle": 24, "min-cold-tank": 14, "partial": 70}, "supply": {"both": 28, "dhw-only": 28, "full": 42, "min-cold-tank": 14, "partial": 70}}
+phase 16: stale_by_kind={"curve_offset": {"dhw-only": 28, "idle": 42}, "frequency": {"both": 14, "full": 28}, "mqtt_displace": {"dhw-only": 28, "full": 28, "idle": 42}, "supply": {"both": 28, "dhw-only": 28, "full": 42, "min-cold-tank": 14, "partial": 69}}
+phase 21: stale_by_kind={"curve_offset": {"dhw-only": 28, "idle": 47, "min-cold-tank": 5, "partial": 5}, "frequency": {"both": 19, "full": 33, "min-cold-tank": 5, "partial": 15}, "mqtt_displace": {"dhw-only": 28, "full": 33, "idle": 47, "min-cold-tank": 5, "partial": 10}, "supply": {"both": 28, "dhw-only": 28, "full": 42, "min-cold-tank": 14, "partial": 64}}
+phase 26: stale_by_kind={"curve_offset": {"dhw-only": 28, "idle": 52, "min-cold-tank": 10, "partial": 10}, "frequency": {"full": 38, "min-cold-tank": 10, "partial": 20}, "mqtt_displace": {"dhw-only": 28, "full": 38, "idle": 52, "min-cold-tank": 10, "partial": 20}, "supply": {"both": 28, "dhw-only": 28, "full": 42, "min-cold-tank": 14, "partial": 59}}
+RESULT switch_on_with_wrong_mode=0 count (of 0 switch-on writes)
+both-step mode sequences (phase 1): [['Heating'], ['DHW (Hot Water)', 'Heating']]
+cell 3478: {"k_written": 3, "kind_written": "full", "step_k_minutes_not_partial_row": 13, "step_k_minutes": 13, "landed": [["number", "set_value", 55], ["mqtt", "publish", "4"], ["number", "set_value", 3], ["number", "set_value", 65.5]], "supply_in_force": "off", "mode_in_force": "Heating", "freq_in_force": "65.5", "freq_a_full_cut_writes": "90.0", "mqtt_in_force": "4", "mqtt_full_step": "6", "mqtt_cut_step": "4", "late_channels": ["frequency", "mqtt_displace", "supply"]}
+RESULT cell3478_step_k_off_row=13 minutes (of 13)
+RESULT cell3478_late_channels=3 count ['frequency', 'mqtt_displace', 'supply']
+cell 3530: {"first_switch_on_minute": null, "mode_at_switch_on": null, "mode_led": false, "booked_step_start_minute": 30}
+RESULT cell3530_mode_led=0 bool
+cell 3530 (mode moved while off): {"switch_on_minute": null, "mode_at_switch_on": null, "mode_led": false, "mode_writes_after": [[45.0, "Heating"]]}; null arm: {"switch_on_minute": null, "mode_at_switch_on": null, "mode_led": false, "mode_writes_after": []}
+RESULT cell3530_record_wrong_mode_at_on=1 bool (null arm 1)
+cell 3512: {"transitions": [], "runs_min": [], "pauses_min": [], "min_run": 10.0, "min_pause": 10.0, "short_runs": 0, "short_pauses": 0}
+RESULT cell3512_short_runs=0 count
+RESULT cell3512_short_pauses=0 count
+RESULT thread_factor=1.000
+RESULT load1=1.25
+RESULT swapins=0
+rc=0

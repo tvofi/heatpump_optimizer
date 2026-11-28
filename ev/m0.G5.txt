@@ -1,0 +1,51 @@
+
+=== features block ===
+
+-- #1067 W1067-G5 — the disinfection switch, observe first
+  ok   observe mode (the default) refuses to turn the switch on
+  ok   control mode with no switch refuses to write, and reads no state at all
+  ok   ON while the pump's mode blocks hot water is refused, and logged once
+  ok   a successful ON writes once, the memo stops the repeat, and the switch is owned
+  ok   a switch already on is not written and not claimed
+  ok   a write that raises warns, returns False and records neither memo nor ownership
+  ok   …so the next call retries the write, and success clears the failure
+  ok   every write asks Home Assistant to block until the service call has finished
+Could not turn_on the disinfection switch switch.pump_disinfection: 
+  ok   a write that does not finish within the timeout is a failed write: no memo, no ownership, retried next cycle
+  ok   the write timeout is bounded well inside one update cycle
+  ok   control for the test registry: a rejected write raises only for blocking=True, as in Home Assistant core
+  ok   a switch with no state is not written, is not a failed write, and is not claimed
+  ok   …and an unload keeps the record of an owned switch that has no state
+The disinfection switch switch.pump_disinfection did not read back on after turn_on
+  ok   an accepted ON that does not read back on is a failed write with no ownership
+The disinfection switch switch.pump_disinfection did not read back off after turn_off
+  ok   …and an unload OFF that does not read back off keeps the record
+  ok   control for the test registry: a blocking call to an id with no state returns without raising and without reaching a handler, as in booted core
+  ok   release writes nothing for a switch that is not owned, even one that reads on
+  ok   release of the configured owned switch: unavailable waits, on writes OFF, off ends ownership without a write
+  ok   the configured owned switch, unavailable past the grace, is still waited for
+Disinfection switch switch.pump_disinfection has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   an owned switch that is no longer configured and cannot be read is kept through the grace, then dropped into lost with no write
+  ok   the grace the repair's text calls half an hour is thirty minutes
+Could not turn_off the disinfection switch switch.pump_disinfection: entity unavailable
+  ok   a blind release (unload) writes OFF to every owned switch unread, and keeps only the record whose OFF failed
+  ok   control: the boost-start edge turns the switch ON exactly once across three commanded cycles, and owns it
+  ok   …and the ownership is in the cycle's store, where a restart reads it
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  ok   …and the boost close turns it OFF exactly once, and ownership ends when it reads off
+  ok   with the optimizer off a legionella action still current never turns the disinfection switch on (null control above: on, it does)
+DHW anti-legionella boost has been commanded for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  ok   the boost bound closes the window and turns the switch OFF once
+  ok   a boost the bound closed is not switched back on by the same command
+  ok   …and once the plan has moved on, the next commanded boost turns it on
+  ok   disabling disinfection during a boost turns the switch OFF
+DHW anti-legionella boost has been commanded for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  ok   a cycle whose price fetch raises past the boost bound still turns the switch OFF
+  ok   …and disabling disinfection during a boost turns it OFF on a cycle that raises
+  ok   …while inside the bound a raising cycle leaves the commanded boost ON, unwritten
+  ok   a cycle that reaches its step tail runs the follower once, and a raising one once
+
+ALL 34 FEATURES BLOCK PASSED
+rc=0

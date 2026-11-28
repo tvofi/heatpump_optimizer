@@ -1,0 +1,37 @@
+PORTED rig: step tail
+RESULT stale_share_supply=0.0000 ratio (stale=0 graded=1434)
+RESULT loo_supply_min=0.0000 loo_supply_max=0.0000 loo_supply_drop_most_favourable=0.0000
+RESULT stale_share_mode=0.0000 ratio (stale=0 graded=906)
+RESULT loo_mode_min=0.0000 loo_mode_max=0.0000 loo_mode_drop_most_favourable=0.0000
+RESULT stale_share_flow_class=0.0000 ratio (stale=0 graded=906)
+RESULT loo_flow_class_min=0.0000 loo_flow_class_max=0.0000 loo_flow_class_drop_most_favourable=0.0000
+RESULT stale_share_mqtt_displace=0.0000 ratio (stale=0 graded=1434)
+RESULT loo_mqtt_displace_min=0.0000 loo_mqtt_displace_max=0.0000 loo_mqtt_displace_drop_most_favourable=0.0000
+RESULT stale_share_curve_offset=0.0000 ratio (stale=0 graded=1434)
+RESULT loo_curve_offset_min=0.0000 loo_curve_offset_max=0.0000 loo_curve_offset_drop_most_favourable=0.0000
+RESULT stale_share_frequency=0.1526 ratio (stale=134 graded=878)
+RESULT loo_frequency_min=0.0000 loo_frequency_max=0.3187 loo_frequency_drop_most_favourable=0.1688
+RESULT stale_share_space_pump=0.0000 ratio (stale=0 graded=906)
+RESULT loo_space_pump_min=0.0000 loo_space_pump_max=0.0000 loo_space_pump_drop_most_favourable=0.0000
+phase 1: stale_by_kind={"frequency": {"partial": 14}}
+phase 6: stale_by_kind={"frequency": {"dhw-only": 10, "partial": 14}}
+phase 11: stale_by_kind={"frequency": {"both": 24, "dhw-only": 20, "partial": 14}}
+phase 16: stale_by_kind={"frequency": {"both": 14}}
+phase 21: stale_by_kind={"frequency": {"both": 19, "partial": 5}}
+phase 26: stale_by_kind={}
+RESULT switch_on_with_wrong_mode=0 count (of 60 switch-on writes)
+both-step mode sequences (phase 1): [['Heating'], ['DHW (Hot Water)', 'Heating']]
+cell 3478: {"k_written": 3, "kind_written": "full", "step_k_minutes_not_partial_row": 0, "step_k_minutes": 13, "landed": [["number", "set_value", 55], ["switch", "turn_on", null], ["mqtt", "publish", "4"]], "supply_in_force": "on", "mode_in_force": "Heating", "freq_in_force": "90.0", "freq_a_full_cut_writes": "90.0", "mqtt_in_force": "6", "mqtt_full_step": "6", "mqtt_cut_step": "4", "late_channels": []}
+RESULT cell3478_step_k_off_row=0 minutes (of 13)
+RESULT cell3478_late_channels=0 count []
+cell 3530: {"first_switch_on_minute": 30, "mode_at_switch_on": "Heating", "mode_led": true, "booked_step_start_minute": 30}
+RESULT cell3530_mode_led=1 bool
+cell 3530 (mode moved while off): {"switch_on_minute": 45.0, "mode_at_switch_on": "Heating", "mode_led": true, "mode_writes_after": [[45.0, "Heating"]]}; null arm: {"switch_on_minute": 45.0, "mode_at_switch_on": "Heating", "mode_led": true, "mode_writes_after": []}
+RESULT cell3530_record_wrong_mode_at_on=0 bool (null arm 0)
+cell 3512: {"transitions": [[30.0, "on"], [40.0, "off"], [50.0, "on"]], "runs_min": [10.0], "pauses_min": [10.0], "min_run": 10.0, "min_pause": 10.0, "short_runs": 0, "short_pauses": 0}
+RESULT cell3512_short_runs=0 count
+RESULT cell3512_short_pauses=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.30
+RESULT swapins=0
+rc=0

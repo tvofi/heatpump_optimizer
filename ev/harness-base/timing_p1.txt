@@ -1,0 +1,25 @@
+PORTED rig: unchanged (no step tail)
+RESULT stale_share_supply=0.0000 ratio (stale=0 graded=251)
+RESULT stale_share_mode=0.0000 ratio (stale=0 graded=154)
+RESULT stale_share_flow_class=0.0000 ratio (stale=0 graded=154)
+RESULT stale_share_mqtt_displace=0.5020 ratio (stale=126 graded=251)
+RESULT stale_share_curve_offset=0.4462 ratio (stale=112 graded=251)
+RESULT stale_share_frequency=0.2000 ratio (stale=14 graded=70)
+RESULT stale_share_space_pump=0.0000 ratio (stale=0 graded=154)
+phase 1: stale_by_kind={"curve_offset": {"both": 14, "full": 14, "idle": 14, "min-cold-tank": 14, "partial": 56}, "frequency": {"full": 14}, "mqtt_displace": {"both": 14, "full": 14, "idle": 14, "min-cold-tank": 14, "partial": 70}}
+RESULT switch_on_with_wrong_mode=0 count (of 9 switch-on writes)
+both-step mode sequences (phase 1): [['Heating'], ['DHW (Hot Water)', 'Heating']]
+cell 3478: {"k_written": 3, "kind_written": "full", "step_k_minutes_not_partial_row": 0, "step_k_minutes": 13, "landed": [["number", "set_value", 55], ["switch", "turn_on", null], ["mqtt", "publish", "4"], ["number", "set_value", 3], ["number", "set_value", 65.5]], "supply_in_force": "on", "mode_in_force": "Heating", "freq_in_force": "65.5", "freq_a_full_cut_writes": "90.0", "mqtt_in_force": "4", "mqtt_full_step": "6", "mqtt_cut_step": "4", "late_channels": ["frequency", "mqtt_displace"]}
+RESULT cell3478_step_k_off_row=0 minutes (of 13)
+RESULT cell3478_late_channels=2 count ['frequency', 'mqtt_displace']
+cell 3530: {"first_switch_on_minute": 30, "mode_at_switch_on": "Heating", "mode_led": true, "booked_step_start_minute": 30}
+RESULT cell3530_mode_led=1 bool
+cell 3530 (mode moved while off): {"switch_on_minute": 45.0, "mode_at_switch_on": "DHW (Hot Water)", "mode_led": false, "mode_writes_after": [[46.0, "Heating"]]}; null arm: {"switch_on_minute": 45.0, "mode_at_switch_on": "Heating", "mode_led": true, "mode_writes_after": []}
+RESULT cell3530_record_wrong_mode_at_on=1 bool (null arm 0)
+cell 3512: {"transitions": [[30.0, "on"], [40.0, "off"], [50.0, "on"]], "runs_min": [10.0], "pauses_min": [10.0], "min_run": 10.0, "min_pause": 10.0, "short_runs": 0, "short_pauses": 0}
+RESULT cell3512_short_runs=0 count
+RESULT cell3512_short_pauses=0 count
+RESULT thread_factor=1.000
+RESULT load1=1.25
+RESULT swapins=0
+rc=0

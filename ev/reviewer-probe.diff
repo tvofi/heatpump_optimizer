@@ -1,0 +1,28 @@
+diff --git a/tests/features.py b/tests/features.py
+index 115817695b..623609d20f 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -80799,6 +80799,23 @@ for _r11awb_sw in (True, False):
+         )
+ 
+ 
++
++async def _rvw_released():
++    """REVIEWER PROBE (rev-3897): the boundary tick on an entry released between the cycle and the tick."""
++    hass, c = _r11awb_coord(True)
++    plan = _r11awb_plan()
++    c._optimization_result = plan
++    await _r11awb_cycle(c, 1, plan)
++    _r11ar_settle(hass)
++    c._entry_released = True  # async_shutdown's latch, set before pump_arbiter.release drops the tick
++    await _r11awb_tick(c, 16)
++    return _r11ar_settle(hass)
++
++
++_rvw_got = _r11ar_try(lambda: _r11ar_aio.run(_rvw_released()))
++R.check("REVIEWER PROBE: a boundary tick on a released entry writes nothing", _r11ar_ok(_rvw_got, lambda g: g == []), f"{_rvw_got}")
++
++
+ # Note 9: a frequency write the rate limit refused at the boundary is sent by a later tick in the same step.
+ async def _r11awb_retry(refuse):
+     hass, c = _r11awb_coord(True)
