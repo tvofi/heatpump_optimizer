@@ -105000,11 +105000,11 @@ R.check(
 )
 
 
-# The hold's edges, on rows with no timestamps (the positional arm spreads
+# The hold's edges, on rows with no timestamps. The positional arm spreads
 # each hourly row over four steps whatever ``n_steps`` asks, so the series
-# can outrun its step starts): the step starting exactly at the next hour
-# stays forecast, steps past the last start stay forecast, no step starts
-# at all holds nothing, and no live reading holds nothing.
+# can outrun its step starts. The step starting exactly at the next hour
+# stays forecast, and so do steps past the last start. No step starts, or
+# no live reading, holds nothing.
 def _ifr_outdoor_untimed(reading, n_steps):
     c = _ifr_coord()
     c._weather_forecast = [{"temperature": -5.0}, {"temperature": -6.0}]
