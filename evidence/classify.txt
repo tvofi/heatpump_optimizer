@@ -1,0 +1,2 @@
+INTRODUCED Show the self-test scope refusing each mutant of its trace rules
+INTRODUCED Show the self-test scope refusing each mutant of its trace rules
