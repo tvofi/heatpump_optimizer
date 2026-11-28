@@ -26,7 +26,9 @@ Policy: the `.github/workflows/tests.yml` line is a gate-file and policy change 
 
 ## Head
 
-d928f6ad9819984b732a38ef82317b10afc42704, measured on origin/main ac9045c223721608e684c8a2213831aa34c1fa4f. Body written 2026-11-28 (UTC).
+3e987f2e6c320dacce67810f0b933d4bfb3e2685, merge base a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43 (origin/main after #3940). Body written 2026-11-28 (UTC).
+
+The head merges origin/main a59a1b0d9a into the earlier head d928f6ad98. One conflict: `tests/entities.py`, where both sides had appended a section before `sys.exit(R.close(...))`. The resolution keeps both, the #3885 `_csel_routes` run.sh routing pin first and then #3940's `The tests/features.py freeze` section. Neither side lost a line (`git diff origin/main` and `git diff d928f6ad98` on the file show additions only). `tests/closures.json` merged by its ledger driver and keeps both sides' entries. The table and the timings below were measured at d928f6ad98 on ac9045c223. The null controls and the self-test were re-run at this head.
 
 ## Mutation proof
 
@@ -46,10 +48,10 @@ No added line is outside `tests/` and `dev/`, so prepr's `MUTANT_CMD` draw has n
 ## Null control
 
 - **Null control 1 (every case runs off a pull request).** The routing pin gives the run.sh path for 8 (event, scope) pairs × 3 scripts. Only `pull_request`/`auto` routes the two scripts through `--sample`. `push` (auto and full), `schedule`/full, `workflow_dispatch`, `merge_group`, `pull_request`/full and local all run `python3 <script>`. Count against the unsampled run (`ci3885_sampling.py count`):
-  - `python3 tests/features.py`: 252 of the 252 span titles that split cuts printed as headings (exit 0, `ALL 6322 FEATURE CHECKS PASSED`). The log has 268 headings, because a nested `section` call prints one too, which is why titles are counted rather than headings.
-  - `python3 tests/entities.py`: 65 of 65.
-  - The sampled entities.py run (the would-be-false arm): 61 of 65, beside `CASES: SCOPED tests/entities.py -- 61 of 65 spans`.
-- **Null control 2 (byte-stable).** `ci3885_sampling.py stable <script> 3936-5a8b4e65fa92e3ddd3123b8d69b6ffd39438df73 <#3936 files>` printed "byte-identical over 3276 bytes" for entities.py and "byte-identical over 16090 bytes" for features.py, two runs each. Between the two sampled entities.py runs, the case set (the `-- ` headings, `CASES:` lines and summary) is byte-identical (`cmp`). Their full logs differ only inside nested negative-control fixture output: a set-iteration order inside `a8:register_once`, and a retry count inside `hb:positive_control`.
+  - `python3 tests/features.py` at this head: 252 of the 252 span titles that split cuts printed as headings (exit 0, `ALL 6322 FEATURE CHECKS PASSED`). The log has 268 headings, because a nested `section` call prints one too, which is why titles are counted rather than headings.
+  - `python3 tests/entities.py` at this head: 66 of 66 (#3940 added the freeze span). It reported `5 of 2800 ENTITY CHECKS FAILED`, none in a span this branch or the merge resolution wrote. Three are the freeze span's `lines` cap, which plain origin/main a59a1b0d9a also fails (features.py 104990 lines against the manifest's 104695); hotfix #3946 re-records it. Two are wall-clock checks (`hb:positive_control` and the late-writing coverage descendant), run on a macOS host at load 20-26.
+  - The sampled entities.py run at d928f6ad98 (the would-be-false arm): 61 of 65, beside `CASES: SCOPED tests/entities.py -- 61 of 65 spans`. At this head the same seed and #3936 file list plan 62 of 66: the new freeze span is not in the table, so it runs as `edited`.
+- **Null control 2 (byte-stable).** `ci3885_sampling.py stable <script> 3936-5a8b4e65fa92e3ddd3123b8d69b6ffd39438df73 <#3936 files>` printed "byte-identical over 3347 bytes" (3276 at d928f6ad98) for entities.py and "byte-identical over 16090 bytes" for features.py, two runs each. Between the two sampled entities.py runs, the case set (the `-- ` headings, `CASES:` lines and summary) is byte-identical (`cmp`). Their full logs differ only inside nested negative-control fixture output: a set-iteration order inside `a8:register_once`, and a retry count inside `hb:positive_control`.
 - **Draw null.** A different seed draws a different set, fraction 0 draws nothing, and fraction 1 draws everything (self-test rows).
 
 ## Figures
@@ -64,8 +66,9 @@ No added line is outside `tests/` and `dev/`, so prepr's `MUTANT_CMD` draw has n
   - `CENSUS: entities.py full 19, entities.py scoped 11, features.py full 18, features.py not selected 10, features.py scoped 2`.
   - No scoped plan ran under 0.97 of the script's recorded span seconds.
   - FULL reasons: gate files (ci.yml, tests.yml, tools/ci/), and the header arm on every production merge.
-- `python3 tests/case_select.py --self-test`: `CASE-SELECT SELF-TEST: PASSED (51 checks)`.
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- `python3 tests/case_select.py --self-test`: `CASE-SELECT SELF-TEST: PASSED (51 checks)`, at this head.
+- `python3 dev/audit/harnesses/ci3885_sampling.py mutants` at this head: `MUTANTS: 15 of 15 killed`. `routes`: PASS (24) at the tree, FAIL with the event test removed.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`, at this head.
 
 ## Red checks
 
