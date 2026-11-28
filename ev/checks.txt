@@ -1,0 +1,17 @@
+== features_freeze --check at head 16a7985938675d52ed51d9ba28d9ad8a60c90d5f
+FEATURES FREEZE: HOLDS (0 refusal(s))
+rc=0
+ac9045c223^1 104825
+98541868ad^1 104695
+98541868ad 104825
+ac9045c223 104990
+a59a1b0d9a 104990
+b0a4ae22de 105273
+16a7985938675d52ed51d9ba28d9ad8a60c90d5f 104990
+== git merge-tree --write-tree origin/main(b0a4ae22de) 16a7985938675d52ed51d9ba28d9ad8a60c90d5f
+5ddb7d6274ccb5c631c9f9f854ebc93baf0769e6
+rc=0
+== diff vs base: VERSION/manifest/notes untouched
+(empty above = untouched)
+== #3883 delta on tests/features.py
+ 1 file changed, 291 insertions(+), 8 deletions(-)

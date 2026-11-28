@@ -1,0 +1,15 @@
+== mutant M-rev: lines 104990 -> 104695 (the base value)
+lines: tests/features.py has 104990 lines, above the 104695 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate
+FEATURES FREEZE: REFUSED (1 refusal(s))
+rc=1
+== mutant M1: lines 104990 -> 104989
+lines: tests/features.py has 104990 lines, above the 104989 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate
+FEATURES FREEZE: REFUSED (1 refusal(s))
+rc=1
+== restored
+FEATURES FREEZE: HOLDS (0 refusal(s))
+rc=0
+== merge result of 16a7985938675d52ed51d9ba28d9ad8a60c90d5f with origin/main b0a4ae22de
+lines: tests/features.py has 105273 lines, above the 104990 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate
+FEATURES FREEZE: REFUSED (1 refusal(s))
+rc=1
