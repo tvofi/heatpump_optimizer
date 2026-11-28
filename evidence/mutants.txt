@@ -1,0 +1,14 @@
+readmit-not-joined KILLED | FAILS 3 ;    skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once  ;    skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), 
+green-test-off KILLED | FAILS 1 ;    skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide),
+carry-inverted KILLED | FAILS 1 ;    skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide),
+headred-cls-none KILLED | FAILS 1 ;    skip classes: a head wait that never completes is HeadRed [TIMEOUT]; a real red, or a red beside TIMEOUT, carr
+land-cls KILLED | FAILS 1 ;    skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
+carried-approval-cls SURVIVED | FAILS 0
+mandate-approval-cls SURVIVED | FAILS 0
+only-ignored KILLED | FAILS 1 ;    add --only: a started train's queue is the entry alone and the ready set is never read; null control: without
+issha-off KILLED | FAILS 1 ;    skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and rev
+fetch-del KILLED | FAILS 1 ;    skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once
+classify-onmain KILLED | FAILS 1 ;    skip readmit: `live_classify` is `classify`'s pull-request reading (on_main False): a step red the head introd
+verdict-match-off KILLED | FAILS 1 ;    skip readmit null: a skip for a real red (no class) at the same verdict stays ALREADY, nothing read; a TIMEOUT
+preflight-park-off SURVIVED | FAILS 0
+stop-caught-as-green SURVIVED | FAILS 0
