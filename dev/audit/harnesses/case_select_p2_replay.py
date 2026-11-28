@@ -68,8 +68,18 @@ def draw(population: list[dict], seed: str, n: int) -> list[dict]:
     return out
 
 
+_NEEDS: dict[str, dict] = {}
+_PLANS: dict[tuple[str, str], tuple] = {}
+
+
 def plans_for(script: str, f: str, table: dict) -> tuple[set[str], set[str], float, float, float]:
-    """(plan, null plan, plan seconds, null seconds, all seconds) with `f` the only diff."""
+    """(plan, null plan, plan seconds, null seconds, all seconds) with `f` the only diff, once per pair."""
+    if (script, f) not in _PLANS:
+        _PLANS[(script, f)] = _plans_for(script, f, table)
+    return _PLANS[(script, f)]
+
+
+def _plans_for(script: str, f: str, table: dict) -> tuple[set[str], set[str], float, float, float]:
     source = (ROOT / script).read_text()
     blob = table["scripts"][script]["blob"]
     ids, line, _ = C.plan(script, source, [f], table, base_blob=blob, head_blob=blob,
@@ -80,11 +90,13 @@ def plans_for(script: str, f: str, table: dict) -> tuple[set[str], set[str], flo
     if ids is None:
         raise SystemExit(f"replay: {line}")
     # The null: rule (i) off for f, i.e. the spans the plan left out, with their producers.
-    import ast
-    header = C.split(source)[0]
-    needs = C.static_needs(spans, header, C._aliases(ast.parse(source)))
-    for s in spans:
-        needs[s.id] |= set(e["spans"].get(s.id, {}).get("needs", ())) & allids
+    if script not in _NEEDS:
+        import ast
+        needs = C.static_needs(spans, C.split(source)[0], C._aliases(ast.parse(source)))
+        for s in spans:
+            needs[s.id] |= set(e["spans"].get(s.id, {}).get("needs", ())) & allids
+        _NEEDS[script] = needs
+    needs = _NEEDS[script]
     miss = allids - ids
     null = miss | C._closure(miss, needs)
     sec = lambda xs: sum(e["spans"][i]["seconds"] for i in xs if i in e["spans"])  # noqa: E731
