@@ -72244,7 +72244,8 @@ def _f21_ms_no_continuation(objective, starts, bounds, *a, **kw):
     return _f21_ms_real(objective, starts, bounds, *a, **kw)
 
 
-def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
+def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True,
+                       tank_c=None):
     # The two-zone cell's tank starts at 55 C. The seeds anchor on the
     # reference, so each reference change moves which start temperature the
     # plain solve reaches the storage basin from unaided: R10-BUFFER-STORE's
@@ -72276,7 +72277,9 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
     state = _f21_State(
         room_temperature=20.0, upper_floor_temperature=20.0,
         lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=55.0 if two_zone else 25.0,
+        buffer_tank_temperature=(
+            tank_c if tank_c is not None else 55.0 if two_zone else 25.0
+        ),
         outdoor_temperature=float(out[0]),
     )
     inputs = solve_inputs(
@@ -72341,6 +72344,31 @@ for _f21_tz in (True, False):
             f"shipped {_f21_j_plain:.6f} against {_f21_j_off:.6f}, schedules "
             f"equal {bool(np.array_equal(_f21_pw, _f21_pw_off))}",
         )
+# #3881: the gain above is asserted at 55 C only, and from a 35 C tank the
+# half-price basin is the worse one under the true objective -- the
+# continuation's plan scored 0.043 to 0.057 above the plain multi-start's on
+# SkylakeX, Haswell, Sandybridge and Nehalem before the moved start was kept
+# BESIDE the plain one (`dev/audit/harnesses/r11_carry_d0_continuation_sweep.py`
+# sweeps every start under each class). With both solved the cross-candidate
+# minimum cannot ship the worse, so this bound is exact on every kernel: the
+# shipped objective may not exceed the continuation-off arm's.
+_f21_j_low, _f21_j_low_off = (
+    _f21_storage_solve(True, continuation=c, tank_c=35.0)[1]
+    for c in (True, False)
+)
+print(
+    f"RESULT f21_p3_low_tank j_plain={_f21_j_low:.6f} "
+    f"j_continuation_off={_f21_j_low_off:.6f} "
+    f"regression={_f21_j_low - _f21_j_low_off:+.6f}"
+)
+R.check(
+    "R9-F2.1 P3 (#3881): from a 35 C tank the continuation ships no plan "
+    "worse than the same solve without it",
+    _f21_j_low <= _f21_j_low_off,
+    f"shipped {_f21_j_low:.6f} against {_f21_j_low_off:.6f} with the "
+    f"continuation removed: the continuation's start replaced the plain one "
+    f"instead of joining it",
+)
 _f21_probe = (
     np.full(5, 19.9), np.full(5, 19.9), np.full(5, 21.5), np.full(4, 21.5),
     np.full(4, 20.0), np.full(4, 23.0), np.full(4, 1.5),
@@ -72359,11 +72387,14 @@ R.check(
 # The continuation moves the plain first start, not a caller's extra start,
 # and under the budget the multi-start hands it: #234's two-zone solve, with
 # both solvers stubbed so only the hand-off is read.
-_f21_budgets, _f21_moved = [], []
+_f21_budgets, _f21_moved, _f21_given, _f21_out = [], [], [], []
 
 
 def _f21_ms(objective, starts, bounds, *a, move_starts, **kw):
-    _f21_moved.extend(move_starts([np.asarray(s, dtype=float) for s in starts], 7))
+    _f21_given.append([np.asarray(s, dtype=float) for s in starts])
+    _f21_out.append(
+        move_starts([np.asarray(s, dtype=float) for s in starts], 7))
+    _f21_moved.extend(_f21_out[-1])
     return _Min234(np.asarray(starts[0], dtype=float))
 
 
@@ -72391,6 +72422,20 @@ R.check(
     and np.all(_f21_moved[2] == -1.0) and not np.all(_f21_moved[3] == -1.0),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",
+)
+# #3881: the moved start joins the plain one it came from, never replaces it
+# -- every start the multi-start was handed reaches its solve unchanged, the
+# refined one inserted before the plain first start.
+_f21_k = len(_h234.extra_starts)
+_f21_two_out = _f21_out[0]
+R.check(
+    "R9-F2.1 P3 (#3881): the continuation keeps every plain start beside "
+    "the refined one",
+    len(_f21_two_out) == len(_f21_given[0]) + 1
+    and np.all(_f21_two_out[_f21_k] == -1.0)
+    and all(np.array_equal(a, b) for a, b in zip(
+        _f21_two_out[:_f21_k] + _f21_two_out[_f21_k + 1:], _f21_given[0])),
+    f"handed {len(_f21_given[0])} starts, solved {len(_f21_two_out)}",
 )
 R.check(
     "R9-F2.1 P3 (null arm, single-zone): a single-zone solve runs no "
