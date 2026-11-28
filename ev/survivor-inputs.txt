@@ -1,0 +1,4 @@
+'\n  replay:\n  replay:\n    timeout-minutes: 5\n' base 5 head 5
+'\n  replay:\n    timeout-minutes: 45  # cap\n' base None head None
+'\n  replay:\n   x\n    timeout-minutes: 7\n' base None head None
+'\n  replay:\n    \r\n    timeout-minutes: 7\n' base 7 head 7
