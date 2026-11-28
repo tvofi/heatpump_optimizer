@@ -206,6 +206,9 @@ custom_components/heatpump_optimizer/
 │                         #   plan step, and stands down on a manual change
 ├── arbiter_record.py     # The arbiter's held record per coordinator and
 │                         #   its store: what it wrote, reloaded on restart
+├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
+│                         #   and the space loop's own water for a settle span
+│                         #   after a hot-water -> space swap
 ├── duty_ledger.py        # The arbiter's step verdicts: what the pump did
 │                         #   over one step against the plan
 ├── supply_hold.py        # The supply switch's minimum run and pause, held

@@ -19,7 +19,7 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import draw_range, issues, pump_mode
+from . import draw_range, flow_anchor, issues, pump_mode
 from .const import DOMAIN
 from .drift import stored_instant
 from .plan_step import PLAN_STEP_MINUTES
@@ -111,6 +111,8 @@ class ArbiterState:
     cooling_asked: bool = False
     #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
     last_pass: draw_range.PassRecord | None = None
+    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+    served: flow_anchor.Served | None = None
     #: The step the action was last cut or refused for, and whether a rate
     #: limit refused its target (:func:`_step_writes`).
     step_cut: datetime | None = None
