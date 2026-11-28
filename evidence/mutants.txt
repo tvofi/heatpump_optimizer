@@ -1,0 +1,23 @@
+M1 append->pass: KILLED rc=1
+    FAIL a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)  :: ['a5717e8000c8482825148ad6be695f867d1c3648']
+    FAIL a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)  :: ['a75bf66ad7995f57bc6ea1c65b3b4b0d25da2a7b']
+M2 reaches->False: KILLED rc=1
+    FAIL a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)  :: ['ef26a5713839ccd07a4f621fb9f71029aa367b07', '284e02
+    FAIL a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)  :: ['03acc6c008b56ec8018d346a1198fcfdd8ffa72b', '09e3b60
+M3 guard off: KILLED rc=1
+    FAIL a checkout whose closure for env_drift differs from the fork point's never walks (#3885)  :: ['8871b833ab514a73e15e1be5126f412611056d2d', '585002826bd55fb0
+M4 candidates[:1]: KILLED rc=1
+    FAIL the lookup takes the entry the heavy push warmed, under the key that push wrote; the fork point alone misses and keeps its own key (#3885)  :: hit=8871b833
+M5 drop DRIFT_SELF: KILLED rc=1
+    FAIL the default rule is tests/closure.py's selection: a file outside the capture's closure does not reach it, one inside does (#3885)  :: outside=['.claude/rul
+X1 break->continue: SURVIVED rc=0
+X2 hit inputs not used: SURVIVED rc=0
+X3 cache-keys only ref: SURVIVED rc=0
+X4 limit+1: KILLED rc=1
+    FAIL a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)  :: ['35c32fed09eab20fc8b0905c204b77967ec32197']
+X5 resolve returns at's key of ref: KILLED rc=1
+    FAIL the lookup takes the entry the heavy push warmed, under the key that push wrote; the fork point alone misses and keeps its own key (#3885)  :: hit=35c32fed
+X6 diff against parent not ref: KILLED rc=1
+    FAIL a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)  :: ['59ee7b507a541082914e1aa525ff766eb2659cf3', '34e27e
+X7 closures at ref not sha: SURVIVED rc=0
+X8 capture_reaches base None: SURVIVED rc=0
