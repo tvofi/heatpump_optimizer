@@ -1,0 +1,15 @@
+  alone reference: comfort_weight 5 to 2.5 by hour 01, 05, 09, 13, 17, 21: +0.2 -53.7 +2.2 +2.0 -1.4 -13.4
+RESULT alone reference: comfort_weight 5 to 2.5: both signs True, range -53.7..+2.2, largest over smallest |figure| 255.5
+  alone dhw_windows 06-08:30,17-22 to 17-22 by hour 01, 05, 09, 13, 17, 21: +51.7 +61.6 +47.2 +45.5 +41.7 +10.5
+RESULT alone dhw_windows 06-08:30,17-22 to 17-22: both signs False, range +10.5..+61.6, largest over smallest |figure| 5.9
+  alone dhw_windows to none by hour 01, 05, 09, 13, 17, 21: -20.1 -6.9 -14.7 -36.4 -57.3 -7.0
+RESULT alone dhw_windows to none: both signs False, range -57.3..-6.9, largest over smallest |figure| 8.3
+  alone quiet off 16-19 by hour 01, 05, 09, 13, 17, 21: +0.0 -0.0 -0.0 -0.0 +0.0 +0.0
+RESULT alone quiet off 16-19: both signs False, range +0.0..+0.0, largest over smallest |figure| inf
+  alone quiet silent 16-20 at half power by hour 01, 05, 09, 13, 17, 21: +0.0 -0.0 -0.0 -0.0 +0.0 +0.0
+RESULT alone quiet silent 16-20 at half power: both signs False, range +0.0..+0.0, largest over smallest |figure| inf
+  alone wood 40 l over 2 h, 3 h ahead by hour 01, 05, 09, 13, 17, 21: +0.0 -0.0 -0.0 -0.0 +0.0 +0.0
+RESULT alone wood 40 l over 2 h, 3 h ahead: both signs False, range +0.0..+0.0, largest over smallest |figure| inf
+  alone null: dhw_windows 06-08:30,17-22 resent by hour 01, 05, 09, 13, 17, 21: +0.0 -0.0 -0.0 -0.0 +0.0 +0.0
+RESULT alone null: dhw_windows 06-08:30,17-22 resent: both signs False, range +0.0..+0.0, largest over smallest |figure| inf
+rc=0

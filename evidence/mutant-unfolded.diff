@@ -1,0 +1,15 @@
+diff --git a/dev/audit/harnesses/r11_advisor_measures.py b/dev/audit/harnesses/r11_advisor_measures.py
+index a975dc4bdc..b42ab491eb 100644
+--- a/dev/audit/harnesses/r11_advisor_measures.py
++++ b/dev/audit/harnesses/r11_advisor_measures.py
+@@ -341,9 +341,7 @@ def _alone_inputs(params, asked, given):
+                                "liters": wood["wood_slots"]}]
+     err, kw, sek = wood_fuel.simulate_wood_slots(wood, {}, n, DT, start)
+     assert err is None, err
+-    return replace(given, limits=replace(given.limits, power_caps_extra=quiet.caps, off_steps=quiet.off_steps,
+-                                         quiet_actions=quiet.actions),
+-                   forecast=given.forecast if kw is None else replace(given.forecast, external_heat_kw=np.asarray(kw))), sek
++    return given, 0.0  # MUTANT: ask's quiet rows and wood not folded
+ 
+ 
+ def arm_alone():

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/root/wt-base/dev/audit/harnesses/r10_advisor_steady_seams.py", line 285, in <module>
+    ARMS[arm]()
+    ~~~~~~~~~^^
+  File "/root/wt-base/dev/audit/harnesses/r10_advisor_steady_seams.py", line 237, in arm_pair
+    assert whatif.schedule_days((shadow(opt, params, {}), given), (shadow(opt, params, asked), given)) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+rc=1
