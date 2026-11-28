@@ -8167,7 +8167,7 @@
    "resume": {
     "stage": "not-started",
     "commit": null,
-    "branch": "fix/r11-carry-d0-continuation",
+    "branch": "handoff/r11-carry-d0-continuation",
     "last_step": null,
     "next_step": "dispatch the fixer: failing test first at a start where the continuation loses (35 C), the no-regression guard in the multi-start, the on/off sweep as control per carry",
     "note": "un-deferred by owner ruling tvofi 2026-11-28: product bug, fixed in round 11, not round 12",
