@@ -1,0 +1,21 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 8576734f34..3027fab234 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -7719,7 +7719,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # Off and a stale plan write only the restore of what is still armed: a failed
+         # one's retry, and the hand-back on staleness, which a latched fault holds.
+         stale = _plan_let_go(self)
+-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
++        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale)
+         if not self._current_action or self._mode == MODE_OFF:
+             return
+         if stale:
+
+== unmutated
+ALL 6396 FEATURE CHECKS PASSED
+rc=0
+== mutated
+  FAIL a stale plan under the hold hands nothing back: no supply, frequency or valve write  [(True, {'switch.hp': 1, 'number.freq': 1, 'number.valve': 1}, True)]
+1 of 6396 FEATURE CHECKS FAILED
+rc=1
