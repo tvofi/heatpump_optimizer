@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/root/wt-base/dev/audit/harnesses/r11_advisor_measures.py", line 313, in <module>
+    ARMS[arm]()
+    ~~~~~~~~~^^
+  File "/root/wt-base/dev/audit/harnesses/r11_advisor_measures.py", line 106, in arm_asks
+    fig, (space, dhw) = _pair(tanked, tanked_p, asked, replace(seams.inputs(hour, seams.start(dhw=tank)), held_start=True))
+                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/wt-base/dev/audit/harnesses/r11_advisor_measures.py", line 92, in _pair
+    assert whatif.schedule_days((seams.shadow(opt, params, {}), given), (seams.shadow(opt, params, asked), given)) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+rc=1
