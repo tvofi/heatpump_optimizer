@@ -1,36 +1,25 @@
-Fix review: blocked 9ea84ecca8a8fd28c9bd8d8bdb325942a95888bd mutation-vacuous: ctx-const closeout.py:131, run-uses-const closeout.py:411, tip-no-len prune_refs.py:280
+Fix review: merge 74bc9a1b5a47e15d451c8e6a70e98dc60fdcc6c4
 
-bus-nonce: 0c95b377dc2f414c36ff876e87cfa70c
+bus-nonce: 20d4c8799158e1cd3943d7db609bb4be
 
-Round 1 (first review of this PR; review scope full).
-
-## Block
-
-The PR's headline change is that `run()` uses the round's own closeout group, derived from the roster's name, in place of the `R10-CLOSEOUT-CLEANUP` constant. The self-test pins `self_group_for` and `roster_blockers` on their own. It does not pin the wiring that connects them to `run()`. Every `run()` arm in the self-test builds its roster as `tmp/wave-r10-groups.json` (`mk`, closeout.py:598-607). For that roster the derived group and the old constant are the same string. Reverting either production line below to the constant leaves all 46 checks passing:
-
-- ctx-const: `self.self_group = self_group_for(str(a.roster_file))` -> `self.self_group = "R10-CLOSEOUT-CLEANUP"` (closeout.py:131): rc=0, SURVIVED.
-- run-uses-const: `roster_blockers(c.roster, c.self_group)` -> `roster_blockers(c.roster, "R10-CLOSEOUT-CLEANUP")` (closeout.py:411): rc=0, SURVIVED.
-- tip-no-len: `if read(batch) and len(batch) > 1:` -> `if read(batch):` (prune_refs.py): rc=0, SURVIVED. This one is equivalent: a failed one-sha batch is read once more and gives the same result. It is listed only because survivor_list.py requires every survivor.
-
-What the fix owes: one `run()` (or `Ctx`) arm on a roster named `wave-r11-groups.json` that holds R11-CLOSEOUT-CLEANUP not-started and everything else done. It should assert that the dry run does not print `would REFUSE`. A null control should add R10-CLOSEOUT-CLEANUP not-started and assert that it is named. The ctx-const and run-uses-const mutants must then fail.
-
-## Findings
-
-- Follow-up: `dev/programme/HANDOVER.md:1643` documents the dry-run enumerator as `closeout.py --roster-file <roster> --repo ... --report-dir <dir> --verdicts-drained --successor <N>` with no `--orch-root`. At this head that command now exits 2 with `--orch-root is required`, so the documented command needs `--orch-root <dir>`. Carry: R11-CLOSEOUT-CLEANUP
-
-## Notes
-
-- Note: figure: the body says closure select gives "MODE: SCOPED, the two changed files". At this head it prints `MODE: SCOPED -- 0 script(s) run, 34 scoped out.` (ev/figures.txt). The changed tools are covered by the governance instrument-self-tests job, not by a closure script.
-- Note: test-shape: the two `--orch-root` mutants the body names are killed, but by an uncaught `FileNotFoundError` on `wave-r10-groups.json` (relative to the cwd) that crashes the self-test, not by the named check "a run without --orch-root refuses (rc 2) naming it" failing (ev/mut-orch-refusal.log). Any kill counts, but the check would read more clearly if it ran from a temp dir with a real roster.
+Round 2 (delta over the reviewed head 9ea84ecca8a8fd28c9bd8d8bdb325942a95888bd; review scope delta).
 
 ## Evidence
 
-- RESULT head: measured 9ea84ecca8a8fd28c9bd8d8bdb325942a95888bd in a detached worktree (ev/HEAD.txt). The body names this head, plus authored code head c64b6c335c; the delta between them is the delivery row only.
+- RESULT head: measured 74bc9a1b5a47e15d451c8e6a70e98dc60fdcc6c4 in a detached worktree (ev/HEAD.txt). It matches the body's `## Head`.
 - RESULT role currency: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- RESULT merge: `git merge-tree --write-tree origin/main 9ea84ecc...` exit 0, tree 9f70f68f83. Merges cleanly.
-- RESULT self-tests at head: `closeout.py --self-test` 46 checks, 0 failed; `prune_refs.py --self-test` SELF-TEST PASS (82 checks). This matches the body's 46.
-- RESULT mutants: 9 run, 6 killed, 3 survived (ev/mutants.txt, ev/mut-*.log). Killed: orch-refusal, orch-default, selfgroup-const, selfgroup-noraise, tip-no-retry, tip-return0. The body's two named mutants (tip_ages fallback, `--orch-root` refusal) reproduce as killed.
-- RESULT figures (ev/figures.txt): the `orch-root` grep lists only tools/audit/seat/closeout.py, as the body says; `tests/structure.py` prints STRUCTURE RATCHET PASSED; VERSION, the manifest and RELEASE_NOTES.md are untouched by the three-dot diff (3 files: the delivery row, closeout.py, prune_refs.py).
-- RESULT claims: no golden fixture or claim file is in the diff; production code is untouched, so env_drift is not engaged.
-- RESULT finder's harness: none is named (an instrument fix built from carries); the self-test arms are the fixer's own.
-- RESULT CI: `merge_train.py classify 9ea84ecc... --pr 3942` printed WAIT `pending: gate red: none` on every poll (ev/classify.log). The review packet's digest showed `governance / instrument-self-tests` and `tests / closures` still in progress at render. I stopped waiting because this block rests on test code, not on CI state. No owed red has concluded, so there is no `## Red checks` answer.
+- RESULT scope: `git diff 9ea84ecc 74bc9a1b` touches only `self_test()` in tools/audit/seat/closeout.py (+19/-2) and tools/audit/seat/prune_refs.py (+12). It changes no `custom_components/` line, so nothing widens the scope (ev/delta-stat.txt).
+- RESULT merge: `git merge-tree --write-tree origin/main 74bc9a1b...` exits 0 with tree 614e9dd1ca. It merges cleanly (ev/merge-tree.txt).
+- RESULT self-tests at head: `closeout.py --self-test` prints 48 checks, 0 failed, and `prune_refs.py --self-test` prints SELF-TEST PASS (84 checks). Both match the body's figures (ev/base-closeout.log, ev/base-prune.log).
+- RESULT previous block resolved: I applied the round-1 verdict's three survivors verbatim at this head (ev/mutants.txt, ev/mut-*.log).
+  - ctx-const (closeout.py:131) is killed, rc=1. It fails "a round-11 dry run with only its own closeout group open does not refuse" and "null control: the same round-11 dry run names R10-CLOSEOUT-CLEANUP open".
+  - run-uses-const (closeout.py:411) is killed, rc=1, on the same two checks.
+  - tip-no-len (prune_refs.py:280) is killed, rc=1. It fails "tip_ages: a lone missing sha costs one git call, never a re-read of itself".
+  - Survivors at this head: none.
+- RESULT null controls: the new R10-not-started arm requires the `would REFUSE` line's last field to equal exactly `R10-CLOSEOUT-CLEANUP`. The two-sha arm requires 1 + 2 git calls and the held sha's age. Both pass unmutated, and each fails or holds as the body states under its mutant (ev/mut-*.log).
+- RESULT figures (ev/figures.txt): `tests/structure.py` prints STRUCTURE RATCHET PASSED. `closure.py select` prints `MODE: SCOPED -- 0 script(s) run, 34 scoped out.`, as the body now says. The three-dot diff does not touch VERSION, the manifest or RELEASE_NOTES.md.
+- RESULT round-1 notes: the closure-select figure is corrected in the body. The HANDOVER `--orch-root` follow-up is carried to R11-CLOSEOUT-CLEANUP, a later part of this three-part split ("Part 1 of 3"). That is fixer.md's split-part exception, so the own-group carry is admissible.
+- RESULT claims: the diff holds no golden fixture or claim file and no production code, so env_drift is not engaged.
+- RESULT finder's harness: none is named (an instrument fix built from carries). The self-test arms are the fixer's own.
+- RESULT owed reds: `tests / nightly-status` is red, but it is not in the `merge_train.py owed-reds` set (ev/owed-reds.txt), so it is neither answered nor a block.
+- RESULT CI: `merge_train.py classify 74bc9a1b... --pr 3942` printed WAIT `pending: gate` from 20:19 to 20:41 UTC, then exited 0 with `GREEN 74bc9a1b5a47e15d451c8e6a70e98dc60fdcc6c4 pending: none red: none` at 20:42:19 UTC (ev/classify.log).
