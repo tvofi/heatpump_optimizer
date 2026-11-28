@@ -14,7 +14,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-OUTSIDE-HONEST-DHW-RUNS (stage in-progress, branch `handoff/r11-outside-honest-dhw-runs`): `git fetch origin handoff/r11-outside-honest-dhw-runs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CLOSEOUT-CLEANUP (stage in-progress, branch `fix/r11-closeout-cleanup`): `git fetch origin fix/r11-closeout-cleanup && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CLOSEOUT-CLEANUP (stage carries-open, branch `fix/r11-closeout-cleanup`): `git fetch origin fix/r11-closeout-cleanup && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-PRODUCT-TEXT-PINS (stage in-progress, branch `fix/r11-product-text-pins`): `git fetch origin fix/r11-product-text-pins && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-inputs-freshness (stage in-progress, branch `handoff/r11-seam-inputs-freshness`): `git fetch origin handoff/r11-seam-inputs-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-learners (stage in-progress, branch `handoff/r11-seam-learners`): `git fetch origin handoff/r11-seam-learners && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -33,8 +33,9 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D3-PINS-money (stage carries-open, branch `handoff/r11-d3-pins-money`): `git fetch origin handoff/r11-d3-pins-money && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-NO-READ-BUILDERS-C (stage in-progress, branch `handoff/r11-no-read-builders-c`): `git fetch origin handoff/r11-no-read-builders-c && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SELFTEST-SCOPE-P3 (stage in-progress, branch `handoff/r11-selftest-scope-p3`): `git fetch origin handoff/r11-selftest-scope-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-WHATIF-PAIR-SCATTER (stage in-progress, branch `handoff/r11-whatif-pair-scatter`): `git fetch origin handoff/r11-whatif-pair-scatter && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-WHATIF-PAIR-SCATTER (stage carries-open, branch `handoff/r11-whatif-pair-scatter`): `git fetch origin handoff/r11-whatif-pair-scatter && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-JUDGE-RETAKE (stage in-progress, branch `handoff/r11-d3-judge-retake`): `git fetch origin handoff/r11-d3-judge-retake && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-RCA-CLASS-I1 (stage in-progress, branch `handoff/r11-rca-class-i1`): `git fetch origin handoff/r11-rca-class-i1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECARRY-HEAD-RULE (stage in-progress, branch `handoff/r11-recarry-head-rule`): `git fetch origin handoff/r11-recarry-head-rule && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-CASE-SELECT-P2 (stage in-progress, branch `handoff/r11-ci-case-select-p2`): `git fetch origin handoff/r11-ci-case-select-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 

@@ -1,17 +1,17 @@
 # Flow board
 
-Window ends 2026-11-28T21:51:46+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-11-28T22:54:03+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
 | roster groups closed vs takt | 0 / 1.0 | 16 / 24.0 |
-| fly-ins closed | 0 | 3 |
-| main moves: group-carrying / record / roster-edit / fly-in | 0 / 0 / 0 / 0 | 4 / 0 / 0 / 3 |
-| first-pass fix-review yield | 1/1 (1.00) | 3/5 (0.60) |
-| blocked-class mix | none | ci-red:2, introduced-red:1, mutation-vacuous:2, test-gap:1, tests-frozen:1 |
-| lead time per size (h, n/p50/max) | none | L n=1 p50=23.77 max=23.77; M n=1 p50=147.23 max=147.23; S n=2 p50=35.61 max=48.22 |
+| fly-ins closed | 1 | 4 |
+| main moves: group-carrying / record / roster-edit / fly-in | 2 / 0 / 0 / 1 | 6 / 0 / 0 / 4 |
+| first-pass fix-review yield | 2/6 (0.33) | 5/11 (0.45) |
+| blocked-class mix | ci-red:2, introduced-red:1, main-conflict:1, test-freeze:1, tests-frozen:1 | ci-red:4, introduced-red:2, main-conflict:1, mutation-vacuous:2, test-freeze:1, test-gap:1, tests-frozen:2 |
+| lead time per size (h, n/p50/max) | M n=1 p50=6.67 max=6.67; S n=1 p50=3.31 max=3.31 | L n=1 p50=23.77 max=23.77; M n=2 p50=6.67 max=147.23; S n=3 p50=35.61 max=48.22 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
