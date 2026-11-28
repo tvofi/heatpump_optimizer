@@ -21359,22 +21359,32 @@ def _cycle_actuation_paths() -> list[tuple[str, bool]]:
             if name in module_funcs
         )
 
+    def self_refs(node) -> list[str]:
+        names = []
+        for ref in _d102_ast.walk(node):
+            if isinstance(ref, _d102_ast.Call) and isinstance(
+                ref.func, _d102_ast.Attribute
+            ) and isinstance(ref.func.value, _d102_ast.Name) and ref.func.value.id == "self":
+                names.append(ref.func.attr)
+            elif isinstance(ref, _d102_ast.Attribute) and isinstance(
+                ref.value, _d102_ast.Name
+            ) and ref.value.id == "self":
+                names.append(ref.attr)  # a bound method handed to the fence, not called
+        return [n for n in names if n in methods]
+
+    # The cycle and the duty toggle (N-solve-recompute) share their write tail
+    # (``_actuate_plan``): a seam either root reaches directly, or through one
+    # method that writes nothing itself, is a seam the cycle reaches.
+    reached = []
+    for root in ("_async_update_data", "async_apply_held"):
+        for name in self_refs(methods[root]):
+            hop = [name] if writes(methods[name]) else self_refs(methods[name])
+            reached += [n for n in hop if writes(methods[n])]
     out = []
-    for ref in _d102_ast.walk(methods["_async_update_data"]):
-        if isinstance(ref, _d102_ast.Call) and isinstance(
-            ref.func, _d102_ast.Attribute
-        ) and isinstance(ref.func.value, _d102_ast.Name) and ref.func.value.id == "self":
-            name = ref.func.attr
-        elif isinstance(ref, _d102_ast.Attribute) and isinstance(
-            ref.value, _d102_ast.Name
-        ) and ref.value.id == "self":
-            name = ref.attr  # a bound method handed to the fence, not called
-        else:
-            continue
-        if name in methods and writes(methods[name]):
-            pair = (name, gated(methods[name]))
-            if pair not in out:
-                out.append(pair)
+    for name in reached:
+        pair = (name, gated(methods[name]))
+        if pair not in out:
+            out.append(pair)
     return out
 
 
@@ -21388,6 +21398,7 @@ R.check(
             ("_apply_action", True),
             ("_async_drive_pumps", True),
             ("_command_frequency", True),
+            ("_command_valve_target", True),  # through async_run_optimization, one hop
         ]
     ),
     f"the enumeration rule returned {_d102_paths}",
@@ -52206,6 +52217,8 @@ _RC2_EXEMPT = {
 # The coordinator's own setters, which the services call with a refresh: each
 # is reached through a row above or says where its state lives.
 _RC2_SETTERS = {
+    "async_apply_held": "rows: the four duty switches; it writes no state, the boost store "
+        "holds what the press set",
     "async_set_mode": "rows: the switch and thermostat mode actions",
     "async_set_away": "rows: the away switch and the return time",
     "async_set_target_temperature": "row: the thermostat target, via entry options",
@@ -78013,6 +78026,7 @@ from heatpump_optimizer.const import (  # noqa: E402
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY as _SP_PUMP_SUPPLY,
     CONF_VALVE_OUTLET_TEMP_ENTITY as _SP_VALVE,
 )
+from heatpump_optimizer.flow_anchor import RETURN_SKIPPED_RUNG as _SP_SKIPPED  # noqa: E402
 from heatpump_optimizer.thermal_model import (  # noqa: E402
     FLOW_MIN_LIFT_K as _SP_LIFT,
     modulation_floor_flow_c as _sp_floor_of,
@@ -82790,7 +82804,7 @@ R.check(
     and _sp_write(1.5, (_SP_TANK, _SP_VALVE), extra=_RT) == _SP_READ[_SP_TANK] + _SP_LIFT
     and _sp_write(1.5, (_SP_FLOOR, _SP_VALVE), extra=_RT) == _SP_READ[_SP_FLOOR] + _SP_LIFT
     and _sp_write(1.5, (_SP_VALVE,), extra=_RT_FLOW) == _SP_READ[_SP_VALVE] + _SP_LIFT
-    and _pa.RETURN_SKIPPED_RUNG == _SP_VALVE,
+    and _SP_SKIPPED == _SP_VALVE,
     f"{_sp_write(1.5, (_SP_VALVE,), extra=_RT)}",
 )
 
@@ -91658,9 +91672,11 @@ R.check(
 )
 
 # The count gates' inputs, read at the mode write. Where the space set-point
-# is a water temperature (unit return or flow; the command's is the 55 degC
-# heating ceiling here) and a return sensor reads, the heated test is the inlet
-# over that set-point, at ``HEATED_MARGIN_K`` exactly. On the default indoor
+# is a water temperature (unit return or flow) and a return sensor reads, the
+# heated test is the inlet over the command's set-point, at ``HEATED_MARGIN_K``
+# exactly. On a return unit that command is the 55 degC heating ceiling here; on
+# a flow unit it is the swap's settled write (R11-OWNER-STEP-KICK), read from
+# the run. On the default indoor
 # unit the set-point is the planned room temperature (21), which any running
 # pump's return is over, so there, and without a return sensor, the test is the
 # age of the mode record the write replaced, at ``SOURCE_LEG_MIN_S`` exactly.
@@ -91675,6 +91691,11 @@ def _ds_plan(*steps):
 def _ds_gate(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **run):
     """The dhw->space row of one stop on an install with set-point entities and, optionally, a return
     sensor and a declared space set-point ``unit`` (the default is indoor)."""
+    return _ds_gate_run(freq, plan, return_c, room_c, unit, **run)[0]
+
+
+def _ds_gate_run(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **run):
+    """:func:`_ds_gate`'s whole run: the row, the service calls and the coordinator."""
     c = _DsArb({"space_setpoint_entity": "number.space", "dhw_setpoint_entity": "number.dhw",
                 **({"heat_pump_return_temp_entity": "sensor.ret"} if return_c is not None else {}),
                 **({"space_setpoint_unit": unit} if unit else {})})
@@ -91682,7 +91703,18 @@ def _ds_gate(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **
     c.hass.states.set("sensor.ret", FakeState(str(return_c), unit="°C"))
     for entity in ("number.space", "number.dhw"):
         c.hass.states.set(entity, FakeState("30", unit="°C", attributes={"min": 5.0, "max": 70.0, "step": 0.5}))
-    return _ds_episode(freq, c=c, **run)[0]
+    return _ds_episode(freq, c=c, **run)
+
+
+def _ds_swap_write(return_c):
+    """The space set-point a flow install writes with its mode write to Heating."""
+    calls = _ds_gate_run(return_c=return_c, unit="flow")[1]
+    heat = next(i for i, (_d, svc, data) in enumerate(calls)
+                if svc == "select_option" and data.get("option") == "Heating")
+    return next(float(data["value"]) for _d, _svc, data in calls[heat:] if data.get("entity_id") == "number.space")
+
+
+_DS_FLOW_CMD = _ds_swap_write(56.9)
 
 
 _DS_LEG_STOP = {2.25: "0", 9.0: "35"}
@@ -91690,8 +91722,9 @@ _ds_gates = {
     "the room at its planned set-point: no demand": _ds_gate(room_c=21.0),
     "the plan leaves the target duty inside the stop window": _ds_gate(
         plan=_ds_plan((0, 0.0, 1.0), (480, 1.5, 0.0), (659, 0.0, 1.0)), every=30),
-    **{f"a {unit} set-point and a return 1.9 K over it, after a seven-minute leg": _ds_gate(return_c=56.9, unit=unit)
-       for unit in ("return", "flow")},
+    "a return set-point and a return 1.9 K over it, after a seven-minute leg": _ds_gate(return_c=56.9, unit="return"),
+    "a flow set-point and a return 1.9 K over it, after a seven-minute leg": _ds_gate(
+        return_c=_DS_FLOW_CMD + 1.9, unit="flow"),
     "an indoor set-point, a return 9 K over the room's, and a 30 s leg": _ds_gate(
         _DS_LEG_STOP, _ds_plan((0, 0.0, 1.0), (90, 1.5, 0.0)), return_c=30.0, every=30),
     "no return sensor and a 30 s leg": _ds_gate(_DS_LEG_STOP, _ds_plan((0, 0.0, 1.0), (90, 1.5, 0.0)), every=30),
@@ -91700,7 +91733,8 @@ _ds_gates_open = {
     "the room under its planned set-point": _ds_gate(room_c=20.9),
     "the plan stays one second past the window": _ds_gate(
         plan=_ds_plan((0, 0.0, 1.0), (480, 1.5, 0.0), (661, 0.0, 1.0), (720, 1.5, 0.0)), every=30),
-    **{f"a {unit} set-point and a return 2.0 K over it": _ds_gate(return_c=57.0, unit=unit) for unit in ("return", "flow")},
+    "a return set-point and a return 2.0 K over it": _ds_gate(return_c=57.0, unit="return"),
+    "a flow set-point and a return 2.0 K over it": _ds_gate(return_c=_DS_FLOW_CMD + 2.0, unit="flow"),
     "an indoor set-point, the same return, and a 60 s leg": _ds_gate(
         _DS_LEG_STOP, _ds_plan((0, 0.0, 1.0), (120, 1.5, 0.0)), return_c=30.0, every=30),
     "an indoor set-point and a return only 0.5 K over the room's, after a seven-minute leg": _ds_gate(return_c=21.5),
@@ -91713,6 +91747,16 @@ R.check(
     "return sensor, on a replaced mode record younger than the least source leg",
     _ds_gates == {name: (0, 0, 0, 0, []) for name in _ds_gates},
     f"{_ds_gates}",
+)
+R.check(
+    "R11-OWNER-STEP-KICK: a flow install's swap writes the settled set-point, below the 55 degC ceiling, "
+    "whatever hot return it reads (the gate cells' precondition), so the 56.9 degC return the ceiling "
+    "masked now reads heated and books the stop; a return install's write is the ceiling's and books none",
+    _DS_FLOW_CMD < 55.0 - _fr_ds.HEATED_MARGIN_K
+    and _ds_swap_write(_DS_FLOW_CMD + 1.9) == _ds_swap_write(_DS_FLOW_CMD + 2.0) == _DS_FLOW_CMD
+    and _ds_gate(return_c=56.9, unit="flow")[:3] == (1, 0, 0)
+    and _ds_gate(return_c=56.9, unit="return") == (0, 0, 0, 0, []),
+    f"flow command {_DS_FLOW_CMD} {_ds_gate(return_c=56.9, unit='flow')}",
 )
 R.check(
     "null control: each gate one step the other side of its bound books the stop",
@@ -101951,6 +101995,158 @@ R.check(
 )
 
 
+# N-solve-recompute (carry, R11-SEAM-cycle-solve): a timed duty switch's toggle is laid on the plan in
+# hand. Boost and block state is no solve input: the overlay is applied after the solve. So the toggle
+# actuates and publishes the adopted plan without a fetch or a solve. It requests a refresh only with no
+# plan base, or with a refresh or solve in flight, whose trailing refresh or re-run lays the overlay after.
+async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
+    """One toggle through ``async_apply_held``: (solves, debouncer calls, actuations, published, action, gate)."""
+    _r9f13_dt.freeze(_R9F13_NOW)
+    _hass, _entry, coord = _r9f13_make(f"sg_duty_{based}_{refreshing}_{solving}")
+    n = {"solve": 0, "call": 0, "act": 0, "pub": 0}
+
+    async def _solve():
+        n["solve"] += 1
+
+    async def _call():
+        n["call"] += 1
+
+    async def _act():
+        n["act"] += 1
+
+    async def _none():
+        return None
+
+    coord.async_run_optimization, coord._debounced_refresh.async_call = _solve, _call
+    coord._apply_action, coord._command_frequency, coord._async_drive_pumps = _act, _none, _none
+    coord.async_update_listeners = lambda: n.__setitem__("pub", n["pub"] + 1)
+    if based:
+        boost_mod.adopt_plan(coord, {"power_normalized": 0.25, "dhw_power": 1.0, "heat_pump_on": True})
+    boost_mod.held_for(coord).set(boost_mod.CHANNEL_SPACE, True, _R9F13_NOW, block=True)
+    gate = solve_gate.gate_for(coord)
+    coord._refresh_task = object() if refreshing else None
+    gate.solving, coord._entry_released = solving, released
+    before = coord.data
+    await coord.async_apply_held()
+    _r9f13_dt.freeze(None)
+    return (n["solve"], n["call"], n["act"], n["pub"] if coord.data is not before else -n["pub"],
+            dict(coord._current_action or {}), (gate.trailing, gate.rerun))
+
+
+_sg_held = _sg_aio.run(_sg_duty())
+R.check(
+    "N-solve-recompute: a duty toggle on a held plan actuates and publishes it with the overlay laid "
+    "on (a space block zeroes the space power, hot water untouched), and never solves or requests a refresh",
+    _sg_held[:4] == (0, 0, 1, 1)
+    and _sg_held[4].get("power_normalized") == 0.0 and _sg_held[4].get("dhw_power") == 1.0,
+    f"solves, calls, actuations, publishes, action: {_sg_held[:5]}",
+)
+_sg_unbased = _sg_aio.run(_sg_duty(based=False))
+_sg_inflight = (_sg_aio.run(_sg_duty(refreshing=True)), _sg_aio.run(_sg_duty(solving=True)))
+_sg_released = _sg_aio.run(_sg_duty(released=True))
+R.check(
+    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh in flight it "
+    "trails it, with a solve in flight it re-runs it; a released entry writes nothing (#237) -- and none "
+    "of the four actuates beside them",
+    _sg_unbased[:4] == (0, 1, 0, 0) and _sg_released[2:4] == (0, 0)
+    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] == (True, False)
+    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] == (False, True),
+    f"unbased {_sg_unbased[:4]}, refreshing {_sg_inflight[0][:4]} {_sg_inflight[0][5]}, "
+    f"solving {_sg_inflight[1][:4]} {_sg_inflight[1][5]}",
+)
+
+
+async def _sg_cycle_tail():
+    """One refresh on a stubbed solve: the order the cycle runs its writes and its bookkeeping."""
+    _r9f13_dt.freeze(_R9F13_NOW)
+    _hass, _entry, coord = _r9f13_make("sg_cycle_tail")
+    ran = []
+
+    def _rec(name):
+        async def _step(*_a, **_k):
+            ran.append(name)
+        return _step
+
+    async def _solve():
+        boost_mod.adopt_plan(coord, {"power_normalized": 0.5})
+
+    coord.async_run_optimization = _solve
+    steps = ("_apply_action", "_command_frequency", "_async_drive_pumps", "_record_accuracy",
+             "_track_realised_peak", "_async_save_accuracy", "_async_save_energy_totals")
+    for name in steps:
+        setattr(coord, name, _rec(name))
+    coord._next_optimization = None
+    await coord._async_update_data()
+    _r9f13_dt.freeze(None)
+    due = _R9F13_NOW + timedelta(minutes=_r9f13_cmod._ctx_of(coord)._config.optimization_interval)
+    return ran == list(steps) and coord._next_optimization == due, ran, coord._next_optimization
+
+
+_sg_tail = _sg_aio.run(_sg_cycle_tail())
+R.check(
+    "N-solve-recompute: the cycle's write tail the toggle shares runs inside every refresh -- action, "
+    "frequency, pumps -- and is followed by the four bookkeeping steps, each once and in order, and "
+    "the next solve is stamped one configured interval on",
+    _sg_tail[0],
+    f"ran {_sg_tail[1]}, next {_sg_tail[2]}",
+)
+
+
+async def _sg_diagnose_publish():
+    """A diagnose press publishes the insight view without a cycle (D9-s1-01), through the shared publish."""
+    _hass, _entry, coord = _r9f13_make("sg_diagnose")
+    real, pubs = _r9f13_cmod._await_process, []
+
+    async def _no_report(*_a, **_k):
+        return None
+
+    _r9f13_cmod._await_process = _no_report
+    coord.data = {"plan": "held"}
+    coord.async_update_listeners = lambda: pubs.append(1)
+    try:
+        await coord.async_diagnose_interval()
+    finally:
+        _r9f13_cmod._await_process = real
+    return coord.data.get("plan"), "insight" in coord.data, len(pubs)
+
+
+_sg_diag = _sg_aio.run(_sg_diagnose_publish())
+R.check(
+    "N-solve-recompute: a diagnose press publishes the insight view on the held payload, once, without a cycle",
+    _sg_diag == ("held", True, 1),
+    f"{_sg_diag}",
+)
+
+
+def _sg_press(cls):
+    """Toggle a duty switch; the name of the coroutine its press hands the entry's background task."""
+    _hass, _entry, coord = _r9f13_make(f"sg_press_{cls.__name__}")
+    handed = []
+
+    class _Entry:
+        entry_id = "sg_press"
+
+        def async_create_background_task(self, _hass, coro, name=None):
+            handed.append(coro.cr_code.co_name)
+            coro.close()
+
+    ent = cls(coord, _Entry())
+    ent.async_write_ha_state = lambda: handed.append("published")
+    _sg_aio.run(ent.async_turn_on())
+    return handed
+
+
+from heatpump_optimizer import switch as _sg_switch  # noqa: E402
+
+_sg_presses = {c.__name__: _sg_press(c) for c in (_sg_switch.BoostSpaceSwitch, _sg_switch.BlockSpaceSwitch)}
+R.check(
+    "N-solve-recompute: a boost or block switch publishes its state, then hands the entry's background "
+    "task the held-plan toggle, not the publish-then-refresh helper's refresh",
+    all(v == ["published", "async_apply_held"] for v in _sg_presses.values()),
+    f"{_sg_presses}",
+)
+
+
 class _SgUpstreamDebouncer:
     """``homeassistant.helpers.debounce.Debouncer``'s call path as of 2025.2.0
     (cooldown, ``immediate=True``), the part the stub's inline one lacks.
@@ -104239,6 +104435,259 @@ R.check(
     and _fl_events.codes["E5"][2] == 19 * 3600 + 640
     and len(_fl_cycles.episodes) <= 2,
     f"events={len(_fl_events.episodes)} cycles={len(_fl_cycles.episodes)}",
+)
+
+# --- R11-OWNER-STEP-KICK: the step-start kick to the ceiling after a hot-water leg
+# (owner report 2026-11-22; design/R11-OWNER-STEP-KICK 09fecb1b, option D). After
+# a hot-water leg the pump-loop return reads the tank coil's water, so inlet +
+# lift sat at or above the ceiling and the first space writes asked for the top.
+# For FEEDBACK_START_HOLD after a dhw -> space swap the floor is anchored on the
+# space loop's own water (flow_anchor), never above today's floor. Readings are
+# invented: return 54 after the leg, space inlet 29, buffer 31, band 1.5-5.5 kW.
+from dataclasses import replace as _sk_replace  # noqa: E402
+from types import SimpleNamespace as _sk_ns  # noqa: E402
+
+from heatpump_optimizer import flow_anchor as _sk_fa  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _sk_pa  # noqa: E402
+from heatpump_optimizer.const import (  # noqa: E402
+    CONF_BUFFER_TANK_TEMP_ENTITY as _SK_TANK,
+    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY as _SK_RETURN,
+)
+
+_SK_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+_SK_SETTLE = _sk_pa.FEEDBACK_START_HOLD
+_SK_MAX_AGE = timedelta(minutes=_sk_pa.LEASE_MINUTES)
+_SK_RAN = 0.75  # the run threshold the record is handed, kW
+
+
+def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
+    """One pass's inputs on a flow set-point (range 20-70, default 55 ceiling)."""
+    config = {"space_setpoint_entity": "number.sk_flow"}
+    states = {"number.sk_flow": FakeState("40", attributes={"min": 20, "max": 60})}
+    for key, value in ((_SK_RETURN, ret), (_SK_TANK, tank)):
+        if value is not None:
+            config[key] = f"sensor.sk_{key}"
+            states[config[key]] = FakeState(str(value), unit="°C")
+    if unit is not None:
+        config["space_setpoint_unit"] = unit
+    return _sk_ns(
+        config=config, hass=FakeHass(states),
+        state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
+        thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
+        params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5),
+        plan=_sk_ns(timestamps=[_SK_T0], power_schedule=[kw]),
+        action=action,
+    )
+
+
+def _sk_rec(prev_duty="dhw", gap_s=60.0, space=(29.0, -40.0), duty="space"):
+    """The served record after a ``duty`` pass at _SK_T0, ``gap_s`` after a
+    ``prev_duty`` pass; ``space`` is (inlet, minutes before _SK_T0) or None."""
+    remembered = None if space is None else (space[0], _SK_T0 + timedelta(minutes=space[1]))
+    prev = _sk_fa.Served(prev_duty, _SK_T0 - timedelta(seconds=gap_s), None, remembered)
+    return _sk_fa.note(prev, duty, _SK_T0, _SK_SETTLE, 54.0, 0.0, _SK_RAN)
+
+
+def _sk_write(inp, rec=None, now=_SK_T0, duty="space", boosted=False):
+    return _sk_pa._flow_target(inp, duty, now, boosted=boosted, settle=rec)
+
+
+# T1, the failing check first: main writes the ceiling on the swap pass.
+_sk_swap = _sk_rec()
+_sk_t1 = _sk_write(_sk_inp(), _sk_swap)
+_sk_t1_oracle = _sk_write(_sk_inp(ret=29.0))
+R.check(
+    "STEP-KICK T1: a mid-band space pass right after a hot-water serve, the return at 54 degC, "
+    "maps from the remembered space inlet 29 degC, not the ceiling; null control: the same pass "
+    "with no served record writes the ceiling",
+    _sk_swap.swap_at == _SK_T0 and _sk_t1 == _sk_t1_oracle and _sk_t1 < 55.0
+    and _sk_write(_sk_inp()) == 55.0,
+    f"swap_at={_sk_swap.swap_at} write={_sk_t1} oracle={_sk_t1_oracle} unsettled={_sk_write(_sk_inp())}",
+)
+# T2, T10, T3: no hot-water serve before the pass is no swap, and the hot inlet still clamps.
+R.check(
+    "STEP-KICK T2/T10/T3: a previous space or Heating + DHW serve is no swap, and a hot "
+    "return with no swap still writes the ceiling",
+    all(_sk_rec(prev).swap_at is None and _sk_write(_sk_inp(), _sk_rec(prev)) == 55.0
+        for prev in ("space", "both", None))
+    and _sk_rec("both", duty="both").swap_at is None,
+    [(prev, _sk_rec(prev).swap_at, _sk_write(_sk_inp(), _sk_rec(prev))) for prev in ("space", "both", None)],
+)
+# T4: the window's far edge, and a live inlet at or below the anchor.
+_sk_late = [_sk_write(_sk_inp(), _sk_swap, now=_SK_T0 + _SK_SETTLE + d)
+            for d in (timedelta(0), timedelta(minutes=30))]
+R.check(
+    "STEP-KICK T4: from swap + settle on the write is today's, and inside the window a live "
+    "inlet at or below the remembered one writes from the live inlet",
+    _sk_late == [55.0, 55.0]
+    and _sk_write(_sk_inp(), _sk_swap, now=_SK_T0 + _SK_SETTLE - timedelta(seconds=1)) == _sk_t1_oracle
+    and _sk_write(_sk_inp(ret=27.0), _sk_swap) == _sk_write(_sk_inp(ret=27.0))
+    and _sk_write(_sk_inp(ret=29.0), _sk_swap) == _sk_t1_oracle,
+    f"late={_sk_late}",
+)
+# T5: the fallback anchors, and the remembered inlet's age.
+_sk_none = _sk_rec(space=None)
+_sk_old = _sk_rec(space=(29.0, -(_sk_pa.LEASE_MINUTES + 1)))
+R.check(
+    "STEP-KICK T5: with no remembered space inlet the buffer rung anchors, with no buffer either "
+    "the rated hold; a remembered inlet older than the lease reads as none",
+    _sk_write(_sk_inp(tank=31.0), _sk_none) == _sk_write(_sk_inp(ret=None, tank=31.0))
+    and _sk_write(_sk_inp(), _sk_none) == _sk_write(_sk_inp(ret=None))
+    and _sk_write(_sk_inp(kw=1.5), _sk_none) == _sk_pa.FLOW_HOLD_C
+    and _sk_write(_sk_inp(tank=31.0), _sk_old) == _sk_write(_sk_inp(ret=None, tank=31.0))
+    and _sk_write(_sk_inp(tank=31.0), _sk_rec(space=(29.0, -(_sk_pa.LEASE_MINUTES - 1)))) == _sk_t1_oracle,
+    f"buffer={_sk_write(_sk_inp(tank=31.0), _sk_none)} hold={_sk_write(_sk_inp(), _sk_none)} "
+    f"old={_sk_write(_sk_inp(tank=31.0), _sk_old)}",
+)
+# T6: a return target and an experiment step stand aside (I4, I6), at the gate every
+# caller reads the record through (_settle); null control: a plain flow target keeps it.
+_sk_probe = {"mode": "system_identification", "power": 3.5}
+
+
+def _sk_gated(inp, rec=_sk_swap):
+    return _sk_write(inp, _sk_pa._settle(_sk_pa.ArbiterState(served=rec), inp))
+
+
+R.check(
+    "STEP-KICK T6: a return target and a system-identification step write the same with "
+    "and without the swap; null control: the record passes the gate on a plain flow target, "
+    "and no arbiter state (an indoor set-point) is no record",
+    _sk_gated(_sk_inp(unit="return")) == _sk_write(_sk_inp(unit="return"))
+    and _sk_gated(_sk_inp(action=_sk_probe)) == _sk_write(_sk_inp(action=_sk_probe)) == 55.0
+    and _sk_pa._settle(_sk_pa.ArbiterState(served=_sk_swap), _sk_inp()) is _sk_swap
+    and _sk_pa._settle(None, _sk_inp()) is None,
+    f"return={_sk_gated(_sk_inp(unit='return'))}/{_sk_write(_sk_inp(unit='return'))} "
+    f"probe={_sk_gated(_sk_inp(action=_sk_probe))}",
+)
+# T7: the band top and a boost still write the ceiling (I5).
+R.check(
+    "STEP-KICK T7: at the band top, and under a boost, the swap pass writes the ceiling",
+    _sk_write(_sk_inp(kw=5.5), _sk_swap) == 55.0
+    and _sk_write(_sk_inp(), _sk_swap, boosted=True) == _sk_write(_sk_inp(), boosted=True) == 60.0,
+    f"top={_sk_write(_sk_inp(kw=5.5), _sk_swap)} boost={_sk_write(_sk_inp(), _sk_swap, boosted=True)}",
+)
+# T8: the record keys on the served duty alone; a both pass after hot water is a swap too.
+R.check(
+    "STEP-KICK T8: a served hot-water -> space or -> Heating + DHW change is a swap with no mode "
+    "written or read (a gate transport's swap)",
+    _sk_rec(duty="space").swap_at == _SK_T0 and _sk_rec(duty="both").swap_at == _SK_T0
+    and _sk_write(_sk_inp(), _sk_rec(duty="both"), duty="both") == _sk_t1_oracle,
+)
+# T9: the recency guard's two sides, and a serve stamped ahead of the clock.
+R.check(
+    "STEP-KICK T9: a hot-water serve 4 min 59 s before is a swap, one 5 min 0 s before (a longer "
+    "fault gap) is not, and one stamped ahead of the pass is an unknowable age, no swap",
+    _sk_rec(gap_s=299.0).swap_at == _SK_T0 and _sk_rec(gap_s=300.0).swap_at is None
+    and _sk_rec(gap_s=-1.0).swap_at is None and _SK_SETTLE == timedelta(minutes=5),
+)
+# The space inlet record: only a running space-only pass outside a settle span.
+_sk_run = _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, 2.0, _SK_RAN)
+R.check(
+    "STEP-KICK record: a running space pass remembers its inlet (a draw at the run threshold runs); "
+    "a stopped or unmetered one, a Heating + DHW one and one inside the settle span keep the older record",
+    _sk_run.space_inlet == (30.0, _SK_T0)
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, _SK_RAN, _SK_RAN).space_inlet == (30.0, _SK_T0)
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, _SK_RAN - 0.01, _SK_RAN).space_inlet is None
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, None, _SK_RAN).space_inlet is None
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, 0.0, _SK_RAN).space_inlet is None
+    and _sk_fa.note(None, "both", _SK_T0, _SK_SETTLE, 30.0, 2.0, _SK_RAN).space_inlet is None
+    and _sk_fa.note(_sk_swap, "space", _SK_T0 + timedelta(minutes=1), _SK_SETTLE, 50.0, 2.0, _SK_RAN).space_inlet
+    == _sk_swap.space_inlet
+    and _sk_fa.note(_sk_swap, "space", _SK_T0 + _SK_SETTLE, _SK_SETTLE, 30.0, 2.0, _SK_RAN).space_inlet
+    == (30.0, _SK_T0 + _SK_SETTLE),
+)
+# I1/I2 census: every live inlet x anchor x level x window position.
+_sk_cells, _sk_bad = 0, []
+for _sk_live in (20.0, 26.0, 29.0, 34.0, 45.0, 54.0, 62.0):
+    for _sk_space in (None, (22.0, -10.0), (29.0, -10.0), (50.0, -10.0)):
+        for _sk_tank in (None, 24.0, 31.0):
+            for _sk_kw in (0.0, 1.5, 2.5, 3.5, 5.0, 5.5):
+                for _sk_at in (-60.0, 0.0, 120.0, 299.0, 300.0, 900.0):
+                    _sk_cells += 1
+                    _sk_inp_c = _sk_inp(kw=_sk_kw, ret=_sk_live, tank=_sk_tank)
+                    _sk_now = _SK_T0 + timedelta(seconds=_sk_at)
+                    _sk_r = _sk_rec(space=_sk_space)
+                    _sk_on, _sk_off = _sk_write(_sk_inp_c, _sk_r, _sk_now), _sk_write(_sk_inp_c, None, _sk_now)
+                    _sk_inside = 0.0 <= _sk_at < 300.0
+                    if _sk_on > _sk_off or (not _sk_inside and _sk_on != _sk_off):
+                        _sk_bad.append((_sk_live, _sk_space, _sk_tank, _sk_kw, _sk_at, _sk_on, _sk_off))
+R.check(
+    "STEP-KICK I1/I2 census: on every cell the settled write is never above today's, and outside "
+    "[swap, swap + settle) it equals today's",
+    _sk_cells == 7 * 4 * 3 * 6 * 6 and not _sk_bad,
+    f"{_sk_cells} cells, bad {_sk_bad[:6]} ({len(_sk_bad)})",
+)
+
+# End to end through the production _arbitrate (the note, desired's settle and the
+# pass record): a running space pass at 29 degC, then a hot-water serve, then a
+# stopped space pass on a 54 degC return. The plan here has no hot-water slot, so
+# the hot-water serve is stood in on the record the arbiter keeps.
+_SK_FB_SET = _FB_SET
+
+
+def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None):
+    coord = _FbCoord(unit=unit, ceiling=55.0, lift=5.0, plan_kw=1.2, feedback=False)
+    coord.hass.states.set(_SK_FB_SET, FakeState("40", attributes={"min": 20, "max": 60, "step": 0.5}))
+    held = _sk_pa.state_for(coord)
+    held.loaded = True
+
+    def run(at, power, ret):
+        """One pass; the set-point entity then reads what was written, as the pump's does."""
+        coord.power = power
+        coord.hass.states.get(_FB_RETURN).state = f"{ret:.1f}"
+        seen = len(coord.hass.services.calls)
+        _fb_aio.run(_sk_pa._arbitrate(coord, held, coord.arbiter_inputs(), "control", at))
+        sent = [float(d["value"]) for _d, _s, d in coord.hass.services.calls[seen:]
+                if (d or {}).get("entity_id") == _SK_FB_SET]
+        for value in sent:
+            coord.hass.states.get(_SK_FB_SET).state = f"{value:.1f}"
+        return sent
+
+    t_a = _FB_T0 + timedelta(minutes=1)
+    run(t_a, 1.0, 29.0)
+    # A stopped space pass outside any settle span is not the loop's water.
+    run(t_a + timedelta(minutes=10), 0.0, 40.0)
+    t_b = t_a + timedelta(minutes=30)
+    if swap and held.served is not None:
+        held.served = _sk_replace(held.served, duty="dhw", at=t_b - timedelta(seconds=60))
+    if action is not None:
+        coord._current_action = action
+    return held, run(t_b, 0.0, ret_b)
+
+
+_sk_e_held, _sk_e_sent = _sk_e2e(True)
+_sk_n_held, _sk_n_sent = _sk_e2e(False)
+_sk_o_held, _sk_o_sent = _sk_e2e(False, ret_b=29.0)
+R.check(
+    "STEP-KICK end to end: _arbitrate remembers the running space pass's 29 degC over a later stopped "
+    "pass's 40, marks the swap, "
+    "writes what a 29 degC return writes and records that floor on the pass; null control, no "
+    "hot-water serve before the pass writes the ceiling and records the 54 degC floor",
+    _sk_e_held.served is not None and _sk_e_held.served.swap_at is not None
+    and _sk_e_held.served.space_inlet[0] == 29.0
+    and _sk_e_sent and _sk_o_sent and _sk_e_sent[-1] == _sk_o_sent[-1] < 55.0
+    and _sk_e_held.last_pass.floor_c == 34.0
+    and _sk_n_held.served is not None and _sk_n_held.served.swap_at is None and _sk_n_sent == [55.0]
+    and _sk_n_held.last_pass.floor_c == 59.0,
+    f"swap sent={_sk_e_sent} floor={_sk_e_held.last_pass and _sk_e_held.last_pass.floor_c} "
+    f"oracle={_sk_o_sent} no-swap sent={_sk_n_sent} floor={_sk_n_held.last_pass and _sk_n_held.last_pass.floor_c}",
+)
+
+# T6b: the pass record reads the served record through the same gate as the write
+# (_pass_record's own _settle call). A system-identification step or a return target on
+# the swap pass records the floor it records with no swap. Null control: a plain flow
+# target records the settled floor.
+_sk_pf = {
+    name: tuple(_sk_e2e(swap, **kw)[0].last_pass.floor_c for swap in (True, False))
+    for name, kw in (("flow", {}), ("probe", {"action": _sk_probe}), ("return", {"unit": "return"}))
+}
+R.check(
+    "STEP-KICK T6b: through _arbitrate, a system-identification step and a return target on the swap "
+    "pass record the unsettled floor they record with no swap; null control, a plain flow target "
+    "records the settled floor below it",
+    _sk_pf["probe"][0] == _sk_pf["probe"][1] and _sk_pf["return"][0] == _sk_pf["return"][1]
+    and _sk_pf["flow"][0] < _sk_pf["flow"][1],
+    f"(swap, no swap) floors: {_sk_pf}",
 )
 
 # --- R11-SEAM-learners: one freeze predicate (ADR-008, design/R11-SEAM-learners
