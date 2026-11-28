@@ -231,6 +231,32 @@ check(
 check("irradiance is never negative", bool(np.all(solar >= 0.0)))
 
 
+print("\n== outdoor alignment with no live reading ==")
+
+# The same seam's outdoor series, each forecast row's temperature encoding its
+# hour. With no live outdoor reading the current hour is held at nothing:
+# every step carries its own hour's forecast (the no-value arm of
+# plan_step.hold_current_hour, D17-s2-02, passes the series through untouched).
+coord_wx, now_wx, midnight_wx = make_coordinator(None)
+for _row in coord_wx._weather_forecast:
+    _row["temperature"] = float(datetime.fromisoformat(_row["datetime"]).hour)
+try:
+    outdoor_wx = [float(t) for t in coord_wx._forecast_arrays().outdoor_temps]
+except (TypeError, ValueError) as err:
+    outdoor_wx = [f"{type(err).__name__}: {err}"]
+offset_wx = int((now_wx - midnight_wx).total_seconds() / 60 / 15)
+# Each step's instant on the absolute clock, read back as the local hour its
+# covering row is stamped with: no wall-clock arithmetic across a DST change.
+want_wx = [float((midnight_wx.astimezone(UTC) + timedelta(minutes=15 * (offset_wx + k)))
+                 .astimezone(midnight_wx.tzinfo).hour) for k in range(8)]
+check(
+    "with no live outdoor reading, the current hour's steps carry that hour's "
+    "forecast and the next hour's steps the next",
+    outdoor_wx[:8] == want_wx,
+    f"got {outdoor_wx[:8]} want {want_wx}",
+)
+
+
 print("\n== current-state fallback (no pyranometer) ==")
 
 # solar_alignment used to scope itself to ``_forecast_arrays``. Disabling the
