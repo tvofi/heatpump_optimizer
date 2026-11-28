@@ -1,0 +1,8 @@
+2026-11-28T23:18:13.1892401Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-11-28T23:18:13.1930085Z   PINNED: b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba
+2026-11-28T23:18:13.2188081Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-11-28T23:18:13.2188694Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+2026-11-28T23:18:13.2224146Z   WORKSET: budget-raise-gate
+2026-11-28T23:18:13.2224397Z   FAST_SHARDS: ["1/4","2/4","3/4","4/4"]
+2026-11-28T23:18:16.9964079Z FAIL tests: no run at this head judged base 'main'
+2026-11-28T23:18:17.0109319Z ##[error]Process completed with exit code 1.
