@@ -1,0 +1,9 @@
+STRUCTURE RATCHET PASSED
+  MODE: SCOPED -- 2 script(s) run, 32 scoped out.
+Architecture score: dS +0.0000 NULL
+owed-reds:
+tests / coverage-ratchet
+tests / fast (3.14)
+tests / mutation
+tests / typing
+validate / validate-hacs
