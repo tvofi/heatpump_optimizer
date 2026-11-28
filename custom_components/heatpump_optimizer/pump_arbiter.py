@@ -904,8 +904,7 @@ def _boost_ceiling_c(inp: ArbiterInputs) -> float | None:
 
 def _flow_target(
     inp: ArbiterInputs, duty: str | None, now: datetime, *, boosted: bool = False,
-    sweep_floor_c: float | None = None,
-    settle: flow_anchor.Served | None = None,
+    sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None,
 ) -> float | None:
     """A flow set-point per duty: heat, gate, or the fallback's hold.
 
@@ -984,29 +983,19 @@ def _map_inputs(
     boost_c = _boost_ceiling_c(inp) if boosted else None
     # The level map's top is one the pump takes: under the high limit.
     heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)
-    if sweep_floor_c is not None:
-        floor_c = sweep_floor_c
-    else:
-        live = _flow_inlet_c(inp)
-        anchor = live if settle is None else settle.anchor_c(
-            live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
-        floor_c = min(_floor_on_c(inp, c) for c in (live, anchor))
+    live = _flow_inlet_c(inp)
+    anchor = live if settle is None else settle.anchor_c(
+        live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
+    floor_c = min(_floor_on_c(inp, c) for c in (live, anchor)) if sweep_floor_c is None else sweep_floor_c
     return MapInputs(_level_kw(inp, now, boost_c is not None), p_min, p_max, heat_c, floor_c, boost_c is not None)
 
 
 def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
-    """The set-point that commands the modulation floor on ``inlet_c``, °C:
-    the inlet (or the gate, where higher) plus the minimum lift, or the
-    rated hold with no inlet read."""
+    """The modulation floor's set-point on ``inlet_c``, °C: it (or the gate) plus the minimum lift; no read, the hold."""
     return _or_hold(modulation_floor_flow_c(
         inlet_c, _gate_c(inp),
         start_flow_min_lift_k(inp.config, getattr(inp.state, "space_start_hysteresis_k", None)),
     ), inp.config)
-
-
-def _live_floor_c(inp: ArbiterInputs) -> float:
-    """The modulation floor's set-point on the inlet as it reads now, °C (:func:`_floor_on_c`)."""
-    return _floor_on_c(inp, _flow_inlet_c(inp))
 
 
 def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any) -> bool:
@@ -1367,7 +1356,7 @@ def _hold_sweep(held: ArbiterState, inp: ArbiterInputs) -> None:
     if _experiment_kind(inp) != KIND_SWEEP:
         held.sweep_floor_c = None
     elif held.sweep_floor_c is None:
-        held.sweep_floor_c = _live_floor_c(inp)
+        held.sweep_floor_c = _floor_on_c(inp, _flow_inlet_c(inp))
 
 
 def sweep_band_k(inp: ArbiterInputs) -> float | None:
@@ -1375,7 +1364,7 @@ def sweep_band_k(inp: ArbiterInputs) -> float | None:
     ``None`` where no flow set-point is driven. What ``sysid`` gates a sweep on."""
     if not flow_setpoint_driven(inp.config):
         return None
-    return _heat_ceiling_c(inp.config) - _live_floor_c(inp)
+    return _heat_ceiling_c(inp.config) - _floor_on_c(inp, _flow_inlet_c(inp))
 
 
 def _note_served(held: ArbiterState, inp: ArbiterInputs, served: str | None, now: datetime) -> None:
