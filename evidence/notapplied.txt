@@ -1,0 +1,2 @@
+head count=0 mb count=1 :: measured, _, _ = trace_steps(root, was, hit, mb)
+head count=0 mb count=1 :: drift(parse_table(git("show", f"{mb}:{TABLE}")), measured, was, hit)

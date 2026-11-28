@@ -1,0 +1,20 @@
+== M1
+  FAIL compact_probes writes a directory it collapses to once when the recording already names it whole (null control: the collapse to a directory not named is still made)
+  FAIL write_table lists each read of a step once in every list kind, read back from the written table
+selftest_scope self-test: 176 checks, 2 failed
+== M2
+  FAIL write_table lists each read of a step once in every list kind, read back from the written table
+selftest_scope self-test: 176 checks, 1 failed
+== M3
+  FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.b0a532c352f444cb39cd5d95234de6fbaef1cb68']; null control: the head's step traced alone meets nobody, [])
+selftest_scope self-test: 176 checks, 1 failed
+== M4
+  FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.3b0c6c960c52b5b2121f8348cd583ef865d2714e']; null control: the head's step traced alone meets nobody, [])
+selftest_scope self-test: 176 checks, 1 failed
+== M5
+selftest_scope self-test: 176 checks, 0 failed
+== M6
+selftest_scope self-test: 176 checks, 0 failed
+== M7
+  FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=1); the table is left as it was
+selftest_scope self-test: 176 checks, 1 failed
