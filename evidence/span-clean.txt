@@ -1,0 +1,17 @@
+
+=== Feature modules ===
+  ok   keystone: _expire_away_override returns the live override's (True, return time) and a lapsed one's (False, None), saving only the lapse
+
+-- R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store
+Traceback (most recent call last):
+  File "/tmp/claude-0/wt/tests/case_select.py", line 392, in run
+    exec(_code(s.stmts, path, flags), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/wt/tests/features.py", line 100839, in <module>
+    _hdr_fix = {name: (_hdr_capture(name, True), _hdr_capture(name, False)) for name in ("cycling_cost", "everything_on")}
+                       ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/wt/tests/features.py", line 100834, in _hdr_capture
+    return SimpleNamespace(
+           ^^^^^^^^^^^^^^^
+NameError: name 'SimpleNamespace' is not defined
+rc=1
