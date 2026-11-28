@@ -40,3 +40,27 @@ floats land exactly on it, which happens on this x86_64 OpenBLAS-Haswell box
 and not on the judge's arm64 macOS host (same CPython, numpy and scipy
 versions). A pin that relies on the hit is
 per-architecture (`fixer.md` step 15).
+
+## R11-D3-JUDGE-GATE: the null, green
+
+Command (the wave's own instrument, unchanged):
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/fullgate.py null`,
+which commits a comment-only marker to `tariff.py` and runs
+`GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=<baseline> GATE_JOBS=1 ./tests/run.sh`.
+
+- First null (`null-overlay-red/null.json`): gate_rc 1, one script red,
+  `tests/harness_headers.py` 1 of 115: "every inlined walk matches the
+  canonical helper". The cause was this box's own overlay. The
+  `s1/wave/D3-g35/probes/<key>/` copies of `sysid_probe_common.py`, added for
+  the sysid probes above, sit under the `round*/D*/` corpus that script walks.
+  Main carries no `s1/wave/`.
+- With `s1/wave/` removed, so the tree is the baseline plus exactly main's
+  `D3/`: `harness_headers.py` alone printed `ALL 115 HARNESS HEADER CHECKS
+  PASSED`, and the full null re-run (`gates/null.json`, `gates/null.log`)
+  printed gate_rc 0, `ALL TEST SCRIPTS PASSED`, wall 3716 s, load1 0.82 to
+  0.92.
+
+None of the wave's three null-red scripts (closure.py selftest, entities.py,
+harness_headers.py over the stripped docs) is red on this unstripped tree. So
+every verdict below compares against a green null, and a mutant that turns any
+script red is a kill.
