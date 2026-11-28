@@ -1,41 +1,39 @@
-Design review: revise ec124bc2939247bc1db50a483f3bf427a114c01a cost-unpriced
+Design review: approve b8546515c2f8547966d325850ea02e8f39ba84c6
 
-Reviewed design/R11-CI-CASE-SELECT-P2 at ec124bc293 (round 3) against base b0a4ae22de, in a detached worktree, with the diff d2a98ca118..ec124bc293. Sibling refs re-listed: design/R11-CI-CASE-SELECT 25fa1f76, design/r11-ci-3885-rest f139601cee (still no design-verdict ref), design/r11-ci-3885-queue 43ff5ae6c1. None moved since round 2.
+Reviewed design/R11-CI-CASE-SELECT-P2 at b8546515c2 (round 4, the re-cut after the third revise) against base b0a4ae22de, in a detached worktree, with the diff ec124bc293..b8546515c2. It is judged against the minimal re-cut that b10d61321e asked for. Points that remain are carries, not a fifth note.
 
-This is the third note. Under design-review.md, the designer now re-cuts to the minimal shape below. The points that remain after that become carries, not a fourth round.
+## The re-cut against b10d61321e's fix list
 
-## Round-2 point 1: answered
-
-- The main-side writer is withdrawn. The PR-side recorder has the shape of `closures-autofix`: tests.yml:2525-2540 runs on same-repo `pull_request` only, with `ref: ${{ github.head_ref }}`.
-- The section 1 counter-example is correct. An edge in a union of two recordings on two texts is not an edge recorded on the merged text. Blob equality at the merge base is the right validity arm.
-- Figures reproduce at b0a4ae22de over the note's enumerator. G12: entities 16 and features 13 editing merges, of 36. G13: entities 9 and features 5 concurrent.
-- ruleset_23698884.json:22 has `"strict_required_status_checks_policy": false`. merge_pr.sh:547 is `gh pr merge $PR --merge --match-head-commit $S`.
-
-## Revise point
-
-1. design.md:32-39 and 53-57, diagram line 76, and the stop rule at 63-69. **The note gives the wrong mechanism for the merge to main. As a result the stop rule counts a cost that does not occur and leaves out one that does.**
-   - merge_pr.sh:547 merges on the server. GitHub's merge does not run custom merge drivers, so `merge_tables` (`ledgermerge`, .gitattributes:33) never runs when a PR lands on main. It runs only in a local merge on a machine where the driver is installed.
-   - Every `record` rewrites the table's line-2 `recorded_at` (tests/case_select.py:761 `dumps(..., _head())`). So any two PRs that both record the table conflict on that line, whichever script each edited. The PR that merges second cannot merge until it is updated locally with the driver. The recorder then fires again, because `merge_tables` takes ours `blob`, and the PR gets a CI-1 rerun.
-   - Consequences:
-     - (a) The `stale` term at :65, the "What stays stale" bullet and the G13 stale-main interval do not arise while every record rewrites line 2. The server refuses the textual merge, so no stale main forms.
-     - (b) The stop rule leaves out the real cost: one local update with the driver installed, plus a recorder commit and CI-1 rerun, for each editing PR that has a concurrent recording merge on either script. Its diff then changes after review, so verdict carry under fix-review.md is affected.
-   - Enumerator, the note's own loop with both scripts as the pathspec: `git diff mb m^2 -- tests/entities.py tests/features.py` non-empty for 22 merges. Of those, `git diff mb m^1` on the same pathspec is non-empty for 16. So 16 of 22 editing PRs would go DIRTY, not 9+5 going stale.
-   - Fix wanted (the minimal re-cut):
-     - Keep item 2 (blob equality) and the PR-side recorder.
-     - Rewrite section 1's merge bullets: soundness at main comes from the line-2 conflict forcing a local driver merge before the server merge, not from `merge_tables` at the merge.
-     - Re-price section 2. Replace `stale` with a `dirty` term: per editing PR with a concurrent recording merge on either script, one local update, one recorder run of the script, and one CI-1 umbrella rerun, at the window's measured rate (16/22).
-     - Drop section 3's "require up-to-date" alternative and its `decision: orchestrator`. The conflict already requires it for every recording PR.
-     - Section 3's main-side alternative and its `decision: owner` stay.
+- Keep item 2 (blob equality) and the PR-side recorder: kept (design.md:5-8).
+- Rewrite section 1's merge bullets: done (design.md:13-33). Soundness at main now rests on the line-2 conflict, which forces a local driver merge before the server merge. Anchors checked at the base:
+  - merge_pr.sh:545 "not clean"
+  - merge_pr.sh:547 --merge --match-head-commit
+  - tests/case_select.py:761 `save` writes `dumps(..., _head())`
+  - .gitattributes `tests/case_closures.json merge=ledgermerge`
+- Re-price section 2 with a `dirty` term in place of `stale`: done (design.md:37-51). The recorder run and the review delta are limited to the same-script subset, with a stated reason, and the fixer measures it on the replay. That is narrower than the verdict wrote, and it is sound: a script only one side moved keeps that side's entry, whose blob is the merged text.
+- Drop the "require up-to-date" alternative: done (design.md:75-76).
+- Keep the main-side alternative as `decision: owner`: kept (design.md:67-70, Carry: #3885).
+- G14 reproduces at b0a4ae22de over the note's enumerator (design.md:87-93): 36 merges, 22 editing, 16 concurrent, 13 same-script.
 
 ## Decisions routed (not revise points)
 
-- decision: orchestrator, still open from rounds 1-2: plan ownership against design/r11-ci-3885-rest f139601cee, and handoff-wip/r11-ci-case-select-p2 395ab196f5, which compares the table with the head and is unsound by section 1.
-- decision: orchestrator: whether item 4 rides in P2 (design.md:109). The note recommends P2, and item 4 now shares item 2's arm.
+- decision: orchestrator. Section 4 (design.md:78-83) states that the round-3 decisions are "now ruled by the orchestrator", but it cites no ruling. Before dispatch, record the ruling where the fixer will read it: the P2 brief or roster entry.
 
 ## Notes for the fixer (carried)
 
-- Carry: R11-CI-CASE-SELECT-P2 (item recorded-at-line). The soundness of blob equality at main rests on every `record` changing line 2. Add a self-test row: two fixture tables recorded at different heads conflict in a plain `git merge-file`. Mutant: `save` keeps the old `recorded_at`, and the two tables merge textually with no conflict.
-- Carry: R11-CI-CASE-SELECT-P2 (item single-flag). design.md:43 says "records that script with `--single`". At the base, `--single` is a tests/derive_closures.sh flag (tests/README.md:75). tests/case_select.py:6 `record` takes only `[--union] [--table T]`. Name the command the recorder step actually runs.
-- Carry: R11-CI-CASE-SELECT-P2 (item driver-installed). The local update in the `dirty` path is sound only with `ledger_merge.py --install` done. A plain text merge resolved by hand can keep a fresh-looking `blob` with mixed spans. State where the driver is guaranteed, or have the plan re-check `blob` against `git hash-object` at the head.
+- Carry: R11-CI-CASE-SELECT-P2 (item wip-head)
+  - design.md:81 supersedes handoff-wip/r11-ci-case-select-p2 at 395ab196f5. That ref is now d98168eb94 (harness and replay commits on top).
+  - Its table-vs-head comparison stays unsound by section 1. Reuse only the harnesses and replay commits that do not rest on that comparison, and name each one you reuse in the PR body.
+- Carry: R11-CI-CASE-SELECT-P2 (item features-freeze)
+  - The sibling design/r11-owner-features-split 3d8a5c1af9 (pending owner confirmation) freezes tests/features.py. New tests would go to seam scripts added to `case_select.SCRIPTS`.
+  - If that lands first, G14's features.py rate is a pre-freeze figure. Price the stop rule at your own merge base, with each new SCRIPTS member as its own script.
+  - The seams do not collide: that design owns tests/features.py, and P2 owns the plan.
+- Carry: R11-CI-CASE-SELECT-P2 (item concurrent-is-edit)
+  - G14's "concurrent" counts main edits to a script since mb (design.md:89), and design.md:42 prices a concurrent *recording* merge. A fork edit lands unrecorded, so the two can differ.
+  - On the replay, count only main merges that changed tests/case_closures.json since mb, and report both numbers.
+- Carry: R11-CI-CASE-SELECT-P2 (item digest-in-driver)
+  - The driver-installed answer (design.md:104-110) adds a digest that `merge_tables` must carry and never recompute. That changes tests/case_select.py `merge_tables` (line 768 at the base).
+  - Give it a mutation row: the driver recomputes the digest over merged spans, and a mixed-span entry passes the check.
+- The design's own carries (design.md:97-113) stand as written.
 
 Seat token count: not reported by this harness.
