@@ -3,7 +3,7 @@
 
     python3 dev/audit/harnesses/case_select_p2_replay.py plans --seed S --n N
     python3 dev/audit/harnesses/case_select_p2_replay.py run --seed S --n N --script tests/features.py \
-        --limit K --baseline LOG
+        --limit K --baseline LOG [--smallest]
 
 The population is every `tests/mutation_ledger/killed_by/` pin whose `killed_by`
 is a case script, counted at run time. `plans` draws a seeded sample of N,
@@ -14,7 +14,8 @@ prints the plan's size and seconds and the null plan's: the spans whose
 `files` miss the mutated file and that no such span reaches forward, plus
 what they need.
 
-`run` takes the first K drawn pins of one script and, for each, regenerates
+`run` takes the first K drawn pins of one script (`--smallest`: the K whose
+plans leave the most spans out) and, for each, regenerates
 the mutant (`tests/mutation_table.py candidates`, matched by ledger anchor) in
 THIS checkout's file. It runs the plan span-wise, stopping at the first FAIL
 whose name is not among the baseline's FAIL names (`--baseline`: an
@@ -152,7 +153,11 @@ def run_plan(script: str, ids: set[str] | None, known: set[str]) -> tuple[bool, 
 def cmd_run(a) -> int:
     table = C.load()
     known = _fail_names(Path(a.baseline).read_text()) if a.baseline else set()
-    chosen = [p for p in draw(pins(), a.seed, a.n) if p["killed_by"] == a.script][: a.limit]
+    chosen = [p for p in draw(pins(), a.seed, a.n) if p["killed_by"] == a.script]
+    if a.smallest:
+        # The pins whose plans leave the most spans out: the only ones a selection can miss.
+        chosen.sort(key=lambda p: len(plans_for(a.script, p["file"], table)[0]))
+    chosen = chosen[: a.limit]
     tally = {"KILLED": 0, "DEFECT": 0, "STALE": 0, "UNAPPLIED": 0, "null-killed": 0}
     for p in chosen:
         m = mutant(p)
@@ -191,5 +196,6 @@ if __name__ == "__main__":
     ap.add_argument("--script", default="tests/features.py")
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--baseline", default="")
+    ap.add_argument("--smallest", action="store_true", help="run the drawn pins with the smallest plans first")
     args = ap.parse_args()
     sys.exit(cmd_plans(args) if args.cmd == "plans" else cmd_run(args))
