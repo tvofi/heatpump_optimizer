@@ -58,7 +58,7 @@ recommended() {
 
 # The checkout's tools against origin/main (PC-1113-10's first addendum: a train run from a
 # checkout days behind main drove every recarry and merge with tools main had replaced). Every
-# tool the train runs is <checkout>'s: merge_train.py, remerge_main.sh, app_push.sh. So after a
+# tool the train runs is <checkout>'s: merge_train.py, remerge_main.sh, the App push. So after a
 # fetch of origin main INTO that checkout, pr_args.sh's pr_tools_fresh -- open_pr.sh's and
 # update_pr.sh's rule -- refuses a checkout that origin/main has commits over under tools/audit/seat
 # or tools/pr; HPO_ALLOW_STALE_TOOLS=1 names it and goes on. A plain git fetch, unretried: the
