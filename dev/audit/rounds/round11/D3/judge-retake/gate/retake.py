@@ -11,7 +11,8 @@
 #   from the wave's own gate record s1/wave/<box>/gates/<key>.json at handoff/audit-r11-verify-D3W 4bf6706bf7.
 # Perturbation: the one-line mutant edit; null control: a trailing comment on tariff.py, as the wave's
 #   fullgate.py null (s1/fullgate.py), whose gate it reproduces: same command, same lease, same parse.
-# Writes only <key>.{json,log} beside this file.
+# Writes null.{json,log} beside this file and each key's <key>.{json,log} into ../gates/, the shared
+#   record the other seat on this topic writes with s1/fullgate.py (same command, same parse).
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
@@ -21,6 +22,7 @@ from pathlib import Path
 BASE = "92d38ecb640bd462f2e19c0814d0f0b7df1ee692"
 HERE = Path(__file__).resolve().parent
 LABEL = "D3-judge-retake"
+GATES = HERE.parent / "gates"
 CMD = "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=%s GATE_JOBS=1 ./tests/run.sh" % BASE
 
 
@@ -72,7 +74,7 @@ def gate(root, key, mutant):
        "--owner-pid", str(os.getpid()))
     env = dict(os.environ, GATE_SCOPE="full", GOLDEN_MODE="drift", GOLDEN_REF=BASE, GATE_JOBS="1",
                HPO_GATE_LOCK_LABEL=LABEL)
-    log = HERE / f"{key}.log"
+    log = (HERE if key == "null" else GATES) / f"{key}.log"
     l0, t0, c0 = round(os.getloadavg()[0], 2), time.time(), os.times()
     try:
         with open(log, "w") as fh:
@@ -110,7 +112,7 @@ def main():
     new = sorted(set(rec["failed_scripts"]) - set(null["failed_scripts"]) | set(more))
     rec["killed_by"] = new
     rec["verdict"] = "KILLED" if (rec["gate_rc"] != 0 and new) else ("SURVIVED" if rec["gate_rc"] == 0 else "RED-AS-NULL")
-    (HERE / f"{a.key}.json").write_text(json.dumps(rec, indent=1) + "\n")
+    (GATES / f"{a.key}.json").write_text(json.dumps(rec, indent=1) + "\n")
     print(f"VERDICT {a.key} {rec['verdict']} {','.join(new)}")
     return 0
 
