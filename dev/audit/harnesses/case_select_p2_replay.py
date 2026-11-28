@@ -22,8 +22,12 @@ whose name is not among the baseline's FAIL names (`--baseline`: an
 unmutated full run's log of the same script, which for entities.py prints
 fixture FAIL lines). Then it runs the null plan the same way. A plan with no
 new FAIL is then run whole (`python3 <script>`): a full kill there is a
-DEFECT, no kill there marks the pin STALE at this head. It restores the file
-after each pin; run it in a worktree of its own.
+DEFECT, no kill there marks the pin STALE at this head. Each distinct plan is
+first run on the unmutated tree, and one that prints a new FAIL there is
+UNMUTATED-RED (the second null). It restores the file after each pin, on
+SIGTERM too, and refuses a tree with changes under custom_components/ or
+tests/, where a killed run's mutant would read as the original. Run it in a
+worktree of its own.
 """
 from __future__ import annotations
 
@@ -164,7 +168,16 @@ def run_plan(script: str, ids: set[str] | None, known: set[str]) -> tuple[bool, 
 
 
 def cmd_run(a) -> int:
+    import signal
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "custom_components", "tests"], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        # A run killed mid-pin leaves its mutant behind; the next run would read it as the original.
+        print(f"REPLAY REFUSED: the tree is not clean, so a mutant may be left in it:\n{dirty}")
+        return 2
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     table = C.load()
+    clean: dict[frozenset, tuple[bool, str]] = {}
     known = _fail_names(Path(a.baseline).read_text()) if a.baseline else set()
     chosen = [p for p in draw(pins(), a.seed, a.n) if p["killed_by"] == a.script]
     if a.anchors:
@@ -175,7 +188,7 @@ def cmd_run(a) -> int:
         # The pins whose plans leave the most spans out: the only ones a selection can miss.
         chosen.sort(key=lambda p: len(plans_for(a.script, p["file"], table)[0]))
     chosen = chosen[: a.limit]
-    tally = {"KILLED": 0, "DEFECT": 0, "STALE": 0, "UNAPPLIED": 0, "null-killed": 0}
+    tally = {"KILLED": 0, "DEFECT": 0, "STALE": 0, "UNAPPLIED": 0, "UNMUTATED-RED": 0, "null-killed": 0}
     for p in chosen:
         m = mutant(p)
         if m is None:
@@ -187,6 +200,14 @@ def cmd_run(a) -> int:
         lines = orig.splitlines(keepends=True)
         lines[m["line"] - 1] = m["new"] + ("\n" if not m["new"].endswith("\n") else "")
         ids, null, s1, s0, st = plans_for(a.script, p["file"], table)
+        if frozenset(ids) not in clean:
+            # The second null: the same plan on the unmutated tree prints no new FAIL.
+            clean[frozenset(ids)] = run_plan(a.script, ids, known)
+        red, rname = clean[frozenset(ids)]
+        if red:
+            tally["UNMUTATED-RED"] += 1
+            print(f"PIN {p['anchor']} UNMUTATED-RED plan {len(ids)} fails unmutated ({rname[:70]!r})", flush=True)
+            continue
         try:
             path.write_text("".join(lines))
             killed, name = run_plan(a.script, ids, known)
@@ -202,7 +223,7 @@ def cmd_run(a) -> int:
         print(f"PIN {p['anchor']} {verdict} plan {len(ids)} ({name[:70]!r}) null {len(null)} "
               f"{'KILLS' if nk else 'passes'} ({nname[:50]!r})", flush=True)
     print("RESULT " + " ".join(f"{k}={v}" for k, v in tally.items()))
-    return 1 if tally["DEFECT"] else 0
+    return 1 if tally["DEFECT"] or tally["UNMUTATED-RED"] else 0
 
 
 if __name__ == "__main__":
