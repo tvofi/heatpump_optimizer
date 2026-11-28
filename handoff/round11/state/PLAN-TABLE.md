@@ -208,14 +208,14 @@ gantt
 | R11-D3-PINS-sysid | CORE | 2 | not-started | #3755, #3921 | opus/opus | - | Tests-only pins for the learners seam: 62 production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-j... |  |
 | R11-OWNER-LANGUAGES | CORE | 3 | not-started | - | opus/opus | - | Owner item (round-11 start plan, folded in 2026-11-27): add three languages, Finnish, Norwegian Bokmal and Danish, to the integration and the dashboard card. |  |
 | R11-OWNER-FEATURES-SPLIT | CORE | 1 | done | - | opus/opus | - | Owner order (2026-11-27, folded into round 11): split tests/features.py by feature seam into several scripts. |  |
-| R11-NO-READ-BUILDERS-C | IN | 1 | not-started | - | opus/opus | - | Part C of the approved R11-PRE-NO-READ-BUILDERS design (the load count per rule, an instrument's refusal with its outcome, a run line per workflow script), w... |  |
-| R11-SELFTEST-SCOPE-P3 | IN | 1 | not-started | - | opus/opus | - | Part 3 of R11-PRE-SHARED-FILES (design/R11-PRE-SHARED-FILES), the self-test scope table seam: the generator writes each item once, precheck's step selection... |  |
+| R11-NO-READ-BUILDERS-C | IN | 1 | in-progress | - | opus/opus | - | Part C of the approved R11-PRE-NO-READ-BUILDERS design (the load count per rule, an instrument's refusal with its outcome, a run line per workflow script), w... |  |
+| R11-SELFTEST-SCOPE-P3 | IN | 1 | in-progress | - | opus/opus | - | Part 3 of R11-PRE-SHARED-FILES (design/R11-PRE-SHARED-FILES), the self-test scope table seam: the generator writes each item once, precheck's step selection... |  |
 | R11-DX0-OWNER-ACTS | IN | 1 | not-started | - | opus/opus | - | The owner's acts R11-PRE-SECURITY-PRIVACY leaves open (design/R11-PRE-SECURITY-PRIVACY notes n4, n7, n8): the first real DX0 scan with the read credential an... |  |
-| R11-WHATIF-PAIR-SCATTER | CORE | 1 | not-started | - | opus/opus | - | Measure the steady pair's hour scatter for a hot-water window, quiet-hours or wood-slot ask sent alone, which R11-SEAM-cycle-solve's design excluded (PR 3738... |  |
+| R11-WHATIF-PAIR-SCATTER | CORE | 1 | in-progress | - | opus/opus | - | Measure the steady pair's hour scatter for a hot-water window, quiet-hours or wood-slot ask sent alone, which R11-SEAM-cycle-solve's design excluded (PR 3738... |  |
 | R11-D3-JUDGE-RETAKE | IN | 1 | not-started | - | opus/opus | - | Re-take the D3 wave's survivor claim on a quiet Linux cloud box with a green null gate, and re-run the three sysid.py exact-float boundary probes on Linux x8... |  |
 | R11-RCA-CLASS-I1 | IN | 1 | not-started | - | opus/opus | - | The root-cause analysis of class I1 (#3755, production mutants the full gate does not kill) under dev/governance/rules/defect-root-cause.md, run by a root-ca... |  |
 | R12-D0-CONTINUATION-GUARD | CORE | 1 | not-started | - | opus/opus | - | Issue #3881, the next round's D0 (price optimality) stage: whether the half-price continuation may ship a candidate worse than the multi-start's plain result. |  |
-| R11-RECARRY-HEAD-RULE | IN | 1 | not-started | - | opus/opus | - | The two open halves of R11-PRE-SHARED-FILES carry 6 (PC-1113-10, PC-1113-19, the head-move half; triage: dev/programme/triage/r10-round-end.md#P774): `## Hea... |  |
+| R11-RECARRY-HEAD-RULE | IN | 1 | in-progress | - | opus/opus | - | The two open halves of R11-PRE-SHARED-FILES carry 6 (PC-1113-10, PC-1113-19, the head-move half; triage: dev/programme/triage/r10-round-end.md#P774): `## Hea... |  |
 | R11-CI-CASE-SELECT-P2 | IN | 1 | not-started | - | opus/opus | - | Outside item #3885. |  |
 | R11-CI-CASE-SELECT-P3 | IN | 2 | not-started | - | opus/opus | - | Outside item #3885. |  |
 
