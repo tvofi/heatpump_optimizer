@@ -1,8 +1,31 @@
-Fix review: merge a8dff54818f8749246fffb9e18344dbbb1318735
-bus-nonce: 323f54d89da09c7d5fc06c606ac00579
+Fix review: blocked e4ff14d6365e50afc2d3894224acf638a2f1d552 test-freeze: tests/features.py gains the unlisted R11-OWNER-FAULT-HOLD span and runs past the freeze manifest's line cap, so tests/entities.py fails in the required tests / fast (3.14) lane
 
-Delta re-review, git diff d92bb3a7 a8dff548 (branch-side commits are main merges only). All three earlier blocks are resolved:
-- tests/deployment_shape.py: the "184 of the 561" merge-chain figure is gone. The note carries no counts and names tests/entities.py's #1218 block as their source.
-- tests/entities.py #1218: the figures are derived and printed. A carried count in the note is refused, and a planted-corpus null control backs the refusal. At head CI prints 126 files and 192 of 561 pairs at >= 0.80.
-- claims.py: the header reads config_ranges_compared=104. harness_headers at head reports "ok ... config_ranges_compared matches header".
-Notes (non-blocking): local runs were blocked by the seat venv (overlay tried, see ev/delta.txt), so the authority is CI fast shards 1-4 green at head. The nightly-ha reds are not required checks.
+bus-nonce: 59aae969d9ea97b2482fe133722ffb82
+
+## Block
+
+Main's #3940 (R11-OWNER-FEATURES-SPLIT) froze `tests/features.py`: `tests/features_frozen_budgets.json` lists every allowed span id and caps `lines`, and `tests/entities.py` refuses a new span or growth past the cap. The merge of main `b0a4ae22de` into this branch had no textual conflict here. The branch's section `R.section("R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)")` (`tests/features.py:90985` at the head) is still in the frozen file, and the manifest does not list it.
+
+At the head, `tests / fast (3.14, 1/4)` (job 141110277813, CLAIM_HEAD this head) fails `tests/entities.py` with `5 of 2801 ENTITY CHECKS FAILED`. The first failure reads: `tests/features.py has span 'R11-OWNER-FAULT-HOLD: ...', which tests/features_frozen_budgets.json does not list; tests/features.py is frozen, so the section goes to a seam script` and `tests/features.py has 105842 lines, above the 104695 tests/features_frozen_budgets.json records`. The other four are the freeze's shape check and its null controls, each tripped by the same live span. Re-derived at the head: the manifest has 252 spans, none containing `FAULT-HOLD`, and `lines` is 104695. `git show <head>:tests/features.py | wc -l` reads 105842 (ev/freeze.txt).
+
+What would clear it: move the fault-hold section into its seam script (actuation, by the freeze message's `--seam`) and net the lines out of `tests/features.py`. The other route, a `lines` raise and a new span, goes through budget-raise-gate and needs the owner's approval. Moving the section changes the paths the PR's own instruments read: `dev/audit/harnesses/r11_owner_fault_hold_mutants.py` bounds `tests/features.py` at `START`/`END`, and the body's MUTANT_CMD names `tests/features.py`. Both need re-pointing, and the 41-mutant proof needs re-running against the new home.
+
+## Red checks
+
+- `tests / fast (3.14)` (in `merge_train.py owed-reds`): red at this head, as blocked above. Cause: the freeze landed on main (#3940, manifest re-recorded at `94d05d861c`) after the branch's last code head. The orchestrator's automatic merge `c90e08aa2c` had no textual conflict on `tests/features.py`, and the body says the scoped gate at that push was "not yet read". Process state: the branch was handed back with its head unmeasured against the merged freeze. Cheaper detector: `python3 tests/entities.py`, or the freeze check alone, on the merged tree before the push. CI's shard took 798 s for it. Countermeasure: the fixer's own pre-handoff run of `tests/entities.py` after every main merge, as fixer.md's steps 2-8 already require after any merge. This reviewer records no new instrument.
+
+## Findings
+
+none beyond the block. The unpinned survivors the body lists under `## Unpinned sites` are unchanged by this delta and are already routed there.
+
+## Evidence
+
+- Review scope: delta over the reviewed head a8dff548. The branch-side commits a8dff548..e4ff14d6 are merges only. The PR's own diff (merge-base...head) is 87 files, +1494/-180 at both heads. Its interdiff (ev/interdiff_pr_a8dff548_vs_e4ff14d6.txt) differs only in merge context: `pump_arbiter.py`'s import line gains main's `flow_anchor`, plus the closures entries, a timing figure, the claimed_drift header and `module_excess_loc` re-based. `git diff c90e08aa2c e4ff14d636` is empty, so the head tree is the code head.
+- Widened, production: `custom_components/heatpump_optimizer/pump_arbiter.py` `_arbitrate`. Risk: main's #3883 (`flow_anchor`, step-kick) added `_note_served` to the same function as this group's `_fault_stands` return, and a faulted pass that noted a served duty would fire a swap late. Read at the head: `_fault_stands` returns before `_note_served`, and `flow_anchor`'s module doc counts a fault hold as a gap. That is consistent with the body's merge-resolution note. Main's other new production code in this range writes no actuator: `services.py`'s one-zone refusal, and `flow_anchor.py`, which is pure. Not a defect.
+- Body figures for this delta, re-derived at the head: `fault_hold.` has 4 uses and `flow_anchor.` 12 in `pump_arbiter.py`. `module_excess_loc` is 21555 at the head against main's 21590.
+- Mutation proof at the head (PYTHONPATH=tests/hastub, venv-ci). `dev/audit/harnesses/r11_owner_fault_hold_mutants.py e4ff14d6...` reads `BASELINE 0 failing`, `RESULT mutants=41`, `RESULT survived=0`, rc=0 (ev/fault_hold_mutants.txt). Hand mutant: `coordinator.py`'s `stale and not fault_hold.held(self.entry)` reverted to `stale`. Full `tests/features.py` unmutated reads `ALL 6396 FEATURE CHECKS PASSED`. Mutated it reads `1 of 6396 FEATURE CHECKS FAILED`, failing `a stale plan under the hold hands nothing back: no supply, frequency or valve write` (ev/features_mutation.txt).
+- Merge with main: `git merge-tree --write-tree origin/main <head>` rc=0, with origin/main at b0a4ae22de, the PR's base (ev/merge_tree.txt).
+- CI as read at about 21:20Z (ev/ci_fast_1of4.txt, ev/classify.log): `merge_train.py classify` read `WAIT ... pending: gate red: none` throughout, because the aggregate fast context and `gate` had not concluded. Shard 1/4 is failure. Shards 2-4, policy-docs, env-matrix, instrument-self-tests, wave-script, briefs, closure-scope, budget-raise-gate, arch-score, codeql, hassfest and validate-hacs are success. closures, coverage, replay and mutation were in progress. The nightly-ha and nightly-status reds are not in the owed-reds set and are not answered.
+- review_packet render refused `introduced-red: unreadable` (instrument-self-tests in progress at render). That check later concluded success.
+- Role-file currency: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
+- carry_audit: `carry_audit.py check` over this verdict reads `CARRY-AUDIT: 0 finding item(s)`, rc=0. The PR body was checked in a stub here. The packet's render at the head read the full body as 3 routed and 0 unrouted (ev/carry_audit_body_at_head.txt).
