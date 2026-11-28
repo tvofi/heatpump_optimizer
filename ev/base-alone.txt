@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/root/wt-base/dev/audit/harnesses/r11_advisor_measures.py", line 313, in <module>
+    ARMS[arm]()
+    ~~~~^^^^^
+KeyError: 'alone'
+rc=1

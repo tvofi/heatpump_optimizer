@@ -1,0 +1,13 @@
+  pair dhw_setpoint 55 to 60 01:00 by start (base, rooms coasted, tank 44, tank 58): -8.7 -8.7 -9.8 -8.1
+  pair dhw_setpoint 55 to 60 09:00 by start (base, rooms coasted, tank 44, tank 58): -2.6 -2.6 -4.7 -7.6
+  pair dhw_setpoint 55 to 60 17:00 by start (base, rooms coasted, tank 44, tank 58): +32.2 +32.2 +31.1 +39.9
+RESULT pair dhw_setpoint 55 to 60: both signs True, widest spread by start 8.9, moved by the room and slab start (null) 0.0
+  pair dhw_setpoint 55 to 50 01:00 by start (base, rooms coasted, tank 44, tank 58): +29.6 +29.6 +20.9 +5.0
+  pair dhw_setpoint 55 to 50 09:00 by start (base, rooms coasted, tank 44, tank 58): +25.3 +25.3 +19.8 -11.6
+  pair dhw_setpoint 55 to 50 17:00 by start (base, rooms coasted, tank 44, tank 58): -18.6 -18.6 -12.7 -9.3
+RESULT pair dhw_setpoint 55 to 50: both signs True, widest spread by start 36.9, moved by the room and slab start (null) 0.0
+  pair dhw_min_temperature 45 to 50 01:00 by start (base, rooms coasted, tank 44, tank 58): +97.6 +97.6 +96.5 +96.7
+  pair dhw_min_temperature 45 to 50 09:00 by start (base, rooms coasted, tank 44, tank 58): +101.8 +101.8 +101.1 +97.1
+  pair dhw_min_temperature 45 to 50 17:00 by start (base, rooms coasted, tank 44, tank 58): +102.0 +102.0 +104.8 +100.0
+RESULT pair dhw_min_temperature 45 to 50: both signs False, widest spread by start 4.8, moved by the room and slab start (null) 0.0
+rc=0

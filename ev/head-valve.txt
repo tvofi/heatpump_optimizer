@@ -1,0 +1,21 @@
+  valve weekend comfort set: day-1 asked 09:00 Mon..Sun: -41.5 -41.5 -41.5 -41.5 -41.5 -41.5 -41.5
+  valve weekend comfort set: day+1 asked 09:00 Mon..Sun: +38.0 +38.0 +38.0 +38.0 +38.0 +38.0 +38.0
+  valve weekend comfort set: night-1 asked 09:00 Mon..Sun: -13.8 -13.8 -13.8 -13.8 -13.8 -13.8 -13.8
+  valve weekend comfort set: night+1 asked 09:00 Mon..Sun: +20.3 +20.3 +20.3 +20.3 +20.3 +20.3 +20.3
+  valve weekend comfort set: daystart-1h asked 09:00 Mon..Sun: +6.7 +6.7 +6.7 +6.7 +6.7 +6.7 +6.7
+  valve weekend comfort set: dayend-1h asked 09:00 Mon..Sun: -6.5 -6.5 -6.5 -6.5 -6.5 -6.5 -6.5
+  valve weekend comfort set: wkday+1 asked 09:00 Mon..Sun: -0.6 -0.6 -0.6 -0.6 -0.6 -0.6 -0.6
+  valve weekend comfort set: wknight-1 asked 09:00 Mon..Sun: -6.3 -6.3 -6.3 -6.3 -6.3 -6.3 -6.3
+RESULT valve weekend comfort set: asks whose figure moves with the weekday 0, days against the ask 7, days at 0.00 0 (of them idle on every step the ask moves 0), days leaving the schedule branch 0
+  valve null, no weekend comfort: day-1 asked 09:00 Mon..Sun: -56.5 -56.5 -56.5 -56.5 -56.5 -56.5 -56.5
+  valve null, no weekend comfort: day+1 asked 09:00 Mon..Sun: +53.5 +53.5 +53.5 +53.5 +53.5 +53.5 +53.5
+  valve null, no weekend comfort: night-1 asked 09:00 Mon..Sun: -21.1 -21.1 -21.1 -21.1 -21.1 -21.1 -21.1
+  valve null, no weekend comfort: night+1 asked 09:00 Mon..Sun: +28.8 +28.8 +28.8 +28.8 +28.8 +28.8 +28.8
+  valve null, no weekend comfort: daystart-1h asked 09:00 Mon..Sun: +6.1 +6.1 +6.1 +6.1 +6.1 +6.1 +6.1
+  valve null, no weekend comfort: dayend-1h asked 09:00 Mon..Sun: -5.5 -5.5 -5.5 -5.5 -5.5 -5.5 -5.5
+RESULT valve null, no weekend comfort: asks whose figure moves with the weekday 0, days against the ask 0, days at 0.00 0 (of them idle on every step the ask moves 0), days leaving the schedule branch 0
+RESULT valve friday: rows 96 against the ask 2 at 0.00 0 (of them idle on every step the ask moves 0) reading the pair 0
+RESULT valve holds: a thermostat set to 21.0 all day ends its second pass with the rooms at 21.02 and 21.00
+RESULT valve holds: a thermostat set to 22.0 all day ends its second pass with the rooms at 22.03 and 21.99
+RESULT valve holds: a thermostat set to 23.0 all day ends its second pass with the rooms at 23.03 and 22.99
+rc=0
