@@ -9216,7 +9216,8 @@
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "fixer per the carries; re-measure first",
-    "note": null
+    "note": null,
+    "pr": 3955
    }
   },
   {
@@ -9431,9 +9432,9 @@
     "Moved from R11-SEAM-tests carry 3 (0-based at roster 8db83c0639) by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups). Unbuilt at PRs 3825 and 3890. Text verbatim:\n\nClass I1 (#3755), D3 wave: the judge adds the wave's survivors as I1 instances, counted per group in dev/audit/rounds/round11/PLAN/D3-FOLD.json at e8aefbb452. The class's root-cause analysis under dev/governance/rules/defect-root-cause.md is owed by a root-cause seat beside these groups, never inside them; this group owns the class issue and records the analysis path on it. The sweep for each R11-D3-PINS group is the wave's own keys for its seam, re-run after its merge."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-rca-class-i1",
-    "commit": null,
+    "commit": "6050fc1ffac213c67c990db959c7ba3d164889bb",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "root-cause seat per the carry",
     "note": "2026-11-28 owner ruling tvofi (bring the five friction issues back into round 11): wired #3314 (mutation-vacuous) and #3369 (other untaught family) here from the emptied R11-INTAKE-R10-RESIDUE, because this is the open carry_receivable root-cause group for a recurring verdict class (mutants the gate does not kill, dev/audit/config/bugclasses.json); no round-end proposal triage group is open to receive them",
@@ -9527,7 +9528,8 @@
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "fixer per the carries; re-measure first",
-    "note": "2026-11-28 owner ruling tvofi (bring the five friction issues back into round 11): wired #2389 (head-moved rework), #2999 (carry-missing) and #2731 (git transport and body read behind app_approve.sh and merge_train.py) here from the emptied R11-INTAKE-R10-RESIDUE, because this is the one open carry_receivable group on the head-move and carry-bookkeeping seam they record (review_carry.py, app_approve.sh, train.sh, pr-contract.yml); no round-end proposal triage group is open to receive them (R11-CLOSEOUT-CLEANUP is carries-open, so roster_lib.carry_receivable refuses it)"
+    "note": "2026-11-28 owner ruling tvofi (bring the five friction issues back into round 11): wired #2389 (head-moved rework), #2999 (carry-missing) and #2731 (git transport and body read behind app_approve.sh and merge_train.py) here from the emptied R11-INTAKE-R10-RESIDUE, because this is the one open carry_receivable group on the head-move and carry-bookkeeping seam they record (review_carry.py, app_approve.sh, train.sh, pr-contract.yml); no round-end proposal triage group is open to receive them (R11-CLOSEOUT-CLEANUP is carries-open, so roster_lib.carry_receivable refuses it)",
+    "pr": 3954
    }
   },
   {
