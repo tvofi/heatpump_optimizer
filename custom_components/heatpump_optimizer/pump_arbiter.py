@@ -166,19 +166,15 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import boost, draw_range, duty_ledger, duty_switch, flow_limit, issues, off_restore, pump_mode, quiet_windows
+from . import boost, draw_range, duty_ledger, duty_switch, flow_anchor, flow_limit, issues, off_restore, pump_mode, quiet_windows
 from .const import (
-    CONF_BUFFER_TANK_TEMP_ENTITY,
-    CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_POWER_ENTITY,
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY,
-    CONF_VALVE_OUTLET_TEMP_ENTITY,
     DEFAULT_FLOW_HEAT_C,
     DOMAIN,
     FLOW_HEAT_C_MAX,
@@ -406,6 +402,8 @@ class ArbiterState:
     #: The floor set-point a sweep's levels are mapped on, read at its first
     #: pass (:func:`_hold_sweep`); ``None`` outside a sweep. Never persisted.
     sweep_floor_c: float | None = None
+    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+    served: flow_anchor.Served | None = None
 
 
 @dataclass(frozen=True)
@@ -640,7 +638,7 @@ def _planned_room(
 
 def _space_target(
     inp: ArbiterInputs, result: Any, now: datetime, duty: str | None, *, boosted: bool,
-    sweep_floor_c: float | None = None,
+    sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None,
 ) -> float | None:
     """The plan's own space set-point for ``duty``; see :func:`_flow_target`.
 
@@ -649,7 +647,7 @@ def _space_target(
     entity = _entities(inp.config)["space_setpoint"]
     if _flow_unit(inp.config):
         log_held(inp.hass, f"space_target_flow_declared:{entity}", False)
-        return _flow_target(inp, duty, now, boosted=boosted, sweep_floor_c=sweep_floor_c)
+        return _flow_target(inp, duty, now, boosted=boosted, sweep_floor_c=sweep_floor_c, settle=settle)
     room = _planned_room(result, now)
     low = setpoint_range_c(inp.hass, entity)[0]
     # An "indoor" entity that cannot hold the room target is a flow
@@ -736,35 +734,6 @@ def _band_kw(inp: ArbiterInputs) -> tuple[Any, Any]:
     )
 
 
-#: The sensors that measure the water the pump heats, best first: the
-#: set-point is a power command (tvofi, 2026-10-19), so its floor sits a
-#: lift above that water. One precedence for every plant, because what a
-#: slot measures follows the plant (tvofi asked for every combination):
-#:
-#: * pump-loop return -- the condenser's own inlet on any plant;
-#: * buffer tank -- with a buffer, with or without a mixing valve, the
-#:   pump heats the tank;
-#: * floor return -- on a direct-to-radiator plant the pump's inlet; behind
-#:   a buffer, the mixed circuit's return, below the tank, so the floor
-#:   errs toward less power;
-#: * valve outlet -- house-side supply, at or above the floor return and,
-#:   on a wood topology, mixed with the wood tank, so the last rung.
-#:
-#: The pump's outgoing temperature is not a rung: it is the set-point's own
-#: controlled variable, and a floor anchored on it would chase itself. No
-#: rung read leaves the rated :data:`FLOW_HOLD_C`, today's default.
-FLOW_INLET_KEYS = (
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_BUFFER_TANK_TEMP_ENTITY,
-    CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_VALVE_OUTLET_TEMP_ENTITY,
-)
-#: The rung a return target is not anchored on: the valve outlet is
-#: house-side supply, and supply plus a lift written as a return target
-#: over-commands by about the spread. A return target reads the other rungs
-#: in the same precedence; none read leaves the no-inlet floor, the hold in
-#: return terms.
-RETURN_SKIPPED_RUNG = CONF_VALVE_OUTLET_TEMP_ENTITY
 #: The controller's lower and upper limit on the space water set-point, as
 #: the two optional sensors the feedback loop's bounds read.
 SETPOINT_LIMIT_KEYS = (
@@ -795,17 +764,17 @@ def live_power_kw(hass: Any, config: Mapping[str, Any]) -> float | None:
     return reading.value if reading.ok else None
 
 
-def _flow_inlet_c(inp: ArbiterInputs) -> float | None:
-    """The first fresh reading of :data:`FLOW_INLET_KEYS` (without
-    :data:`RETURN_SKIPPED_RUNG` for a return target), °C, or ``None``.
+def _flow_inlet_c(inp: ArbiterInputs, keys: tuple[str, ...] = flow_anchor.FLOW_INLET_KEYS) -> float | None:
+    """The first fresh reading of ``keys`` (without
+    :data:`.flow_anchor.RETURN_SKIPPED_RUNG` for a return target), °C, or ``None``.
 
     Read through :class:`~.inputs.InputReader`, so a stale, implausible or
     unconfigured slot is absent rather than guessed, and a slot left unset
     falls to the next rung.
     """
     reader = _reader(inp.hass, inp.config)
-    skip = RETURN_SKIPPED_RUNG if _return_unit(inp.config) else None
-    readings = (reader.read(key) for key in FLOW_INLET_KEYS if key != skip)
+    skip = flow_anchor.RETURN_SKIPPED_RUNG if _return_unit(inp.config) else None
+    readings = (reader.read(key) for key in keys if key != skip)
     return next(
         (reading.value for reading in readings if reading.ok), None
     )
@@ -936,6 +905,7 @@ def _boost_ceiling_c(inp: ArbiterInputs) -> float | None:
 def _flow_target(
     inp: ArbiterInputs, duty: str | None, now: datetime, *, boosted: bool = False,
     sweep_floor_c: float | None = None,
+    settle: flow_anchor.Served | None = None,
 ) -> float | None:
     """A flow set-point per duty: heat, gate, or the fallback's hold.
 
@@ -964,7 +934,7 @@ def _flow_target(
     where that is higher.
     """
     if duty in ("space", "both"):
-        m = _map_inputs(inp, now, boosted, sweep_floor_c)
+        m = _map_inputs(inp, now, boosted, sweep_floor_c, settle)
         return _bounded(
             inp,
             "space_setpoint",
@@ -1000,26 +970,43 @@ class MapInputs(NamedTuple):
     boost: bool
 
 
-def _map_inputs(inp: ArbiterInputs, now: datetime, boosted: bool, sweep_floor_c: float | None = None) -> MapInputs:
+def _map_inputs(
+    inp: ArbiterInputs, now: datetime, boosted: bool, sweep_floor_c: float | None = None,
+    settle: flow_anchor.Served | None = None,
+) -> MapInputs:
     """The level, band, heat ceiling and floor a heating step maps, read once
     for the write (:func:`_flow_target`) and the pass record (:func:`_pass_record`).
-    ``sweep_floor_c``: the floor a sweep holds, in place of the inlet's now."""
+    ``sweep_floor_c``: the floor a sweep holds, in place of the inlet's now.
+
+    ``settle``: the served record, whose swap anchors a flow target's floor on
+    the space loop's water (:mod:`.flow_anchor`), never above today's floor (:func:`_settle`)."""
     p_min, p_max = _band_kw(inp)
     boost_c = _boost_ceiling_c(inp) if boosted else None
     # The level map's top is one the pump takes: under the high limit.
     heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)
-    floor_c = _live_floor_c(inp) if sweep_floor_c is None else sweep_floor_c
+    if sweep_floor_c is not None:
+        floor_c = sweep_floor_c
+    else:
+        live = _flow_inlet_c(inp)
+        anchor = live if settle is None else settle.anchor_c(
+            live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
+        floor_c = min(_floor_on_c(inp, c) for c in (live, anchor))
     return MapInputs(_level_kw(inp, now, boost_c is not None), p_min, p_max, heat_c, floor_c, boost_c is not None)
 
 
-def _live_floor_c(inp: ArbiterInputs) -> float:
-    """The set-point that commands the modulation floor on the inlet as it
-    reads now, °C: the inlet (or the gate, where higher) plus the minimum
-    lift, or the rated hold with no inlet read."""
+def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
+    """The set-point that commands the modulation floor on ``inlet_c``, °C:
+    the inlet (or the gate, where higher) plus the minimum lift, or the
+    rated hold with no inlet read."""
     return _or_hold(modulation_floor_flow_c(
-        _flow_inlet_c(inp), _gate_c(inp),
+        inlet_c, _gate_c(inp),
         start_flow_min_lift_k(inp.config, getattr(inp.state, "space_start_hysteresis_k", None)),
     ), inp.config)
+
+
+def _live_floor_c(inp: ArbiterInputs) -> float:
+    """The modulation floor's set-point on the inlet as it reads now, °C (:func:`_floor_on_c`)."""
+    return _floor_on_c(inp, _flow_inlet_c(inp))
 
 
 def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any) -> bool:
@@ -1317,7 +1304,8 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> 
         inp, result, now, duty, boosted=_boosted(coord, inp, now),
         # A water set-point's state only: an indoor one maps no level, and a
         # caller may hand no coordinator for it.
-        sweep_floor_c=state_for(coord).sweep_floor_c if _flow_unit(inp.config) else None)
+        sweep_floor_c=state_for(coord).sweep_floor_c if _flow_unit(inp.config) else None,
+        settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
     if _flow_unit(inp.config):
         space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord)))
     if duty == "space" and mode != pump_mode.MODE_HEAT:
@@ -1390,6 +1378,18 @@ def sweep_band_k(inp: ArbiterInputs) -> float | None:
     return _heat_ceiling_c(inp.config) - _live_floor_c(inp)
 
 
+def _note_served(held: ArbiterState, inp: ArbiterInputs, served: str | None, now: datetime) -> None:
+    """Hand :func:`flow_anchor.note` this commanding pass: its duty, its inlet and its metered power."""
+    held.served = flow_anchor.note(
+        held.served, served, now, FEEDBACK_START_HOLD, _flow_inlet_c(inp), finite_float(inp.measured_power_kw), _ran_kw(inp))
+
+
+def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served | None:
+    """The served record a heating floor settles on: none with no record (an indoor set-point), on a
+    return target (I4) or while an experiment commands the level (I6), whose fit owns its level map."""
+    return None if held is None or _return_unit(inp.config) or _experiment_kw(inp) is not None else held.served
+
+
 def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> None:
     """Record this Control pass on ``held`` and hand it to the window ``inp.draw``."""
     held.last_pass = _pass_record(held, inp, duty, boosted, now)
@@ -1402,7 +1402,7 @@ def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boost
     command = _flow_command(inp, held)
     if command is None:
         return None
-    m = _map_inputs(inp, now, boosted, held.sweep_floor_c)
+    m = _map_inputs(inp, now, boosted, held.sweep_floor_c, _settle(held, inp))
     return draw_range.PassRecord(
         now, command.written_c, command.gate_c, command.ceiling_c, m.floor_c,
         m.level_kw, finite_float(m.low_kw), finite_float(m.high_kw), m.heat_c,
@@ -1982,6 +1982,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     hold(coord, now)
     served = _served(coord, inp, duty, now)
     _hold_sweep(held, inp)
+    _note_served(held, inp, served, now)
     await _command(coord, inp, desired(coord, inp, served, now), now)
     boosted = _boosted(coord, inp, now)
     _note_pass(held, inp, served, boosted, now)
