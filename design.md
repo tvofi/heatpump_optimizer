@@ -1,167 +1,130 @@
-# Design note: R11-CI-CASE-SELECT-P2 (plan, selection, fail-safe, run.sh wiring), revision 2
+# Design note: R11-CI-CASE-SELECT-P2 (plan, selection, fail-safe, run.sh wiring), revision 3
 
 - Base, and the code read: `origin/main` b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba. There is no predecessor handoff
   (R11-OUTSIDE-CI-3885 is done). P1 merged as #3896 (658fcae30b).
-- This revision answers `design-verdict/R11-CI-CASE-SELECT-P2` 9fa2194501, which was revise at ae96c033fb. It replaces
-  that note's sections 1-3. It extends the approved `design/R11-CI-CASE-SELECT` 25fa1f76 (verdict b7e7f57f): rules
-  (i)-(v), the fail-safe list, P3 and both verdict carries stand, except where section 2 says otherwise.
-- **No finder harness: owner report** (tvofi, 2026-11-25, quoted in the approved note). The probes in section 6 are
-  the harness. None is committed, and the fixer lands them as `stats` arms.
+- This revision answers `design-verdict/R11-CI-CASE-SELECT-P2` 0ee46752b3 (revise at d2a98ca118). It replaces that
+  note's section 3 items 2 and 4, the diagram, the stop rule and section 7's first decision. Sections 1, 4-6 and the
+  figures G1-G11 of d2a98ca118 stand, and so does the approved `design/R11-CI-CASE-SELECT` 25fa1f76 (verdict
+  b7e7f57f), except where this note says otherwise.
+- **No finder harness: owner report** (tvofi, 2026-11-25, quoted in the approved note).
 
-## 1. The answers to the revise points
+## 1. Point 1: freshness moves to the pull request, and the validity rule is re-cut for it
 
-**R1: the run-time forward-closure gate is cut.** The reviewer's measurement was made per F-row, at the base. It
-reads the static binders (`static_effects`) of each (i)-only span, against the static reads of each span in
-`full` minus `lean`. Each name was then classed by the value it holds after the header, `Platform registration`
-and `Sensors` have run (probe 6b).
-- docs/configuration.md row (only `Sensors` is in (i)): later spans outside `lean` read G1 names that `Sensors`
-  binds. Of those, G2 hold no plain data (`ENTRY` FakeEntry, read by 20 spans; `sensors` and `room_sensors`, lists of
-  entities; `by_name`, a dict of entities; `empty` FakeCoordinator; `entity`; two `re.Match`). Another G3 needs
-  edges carry no static name, so they are dynamic (`@state`, `mods` or a fingerprint). P(escalate) is therefore 1.
-  The row's cost is the share of `lean` plus that of `full`, which is G4 against FULL's 1.00.
-- governance.yml row: the gate saves at most G5 (lean against full). const.py row: G6 spans are in (i), so every one
-  of them would have to digest as plain.
-- A restricted digest cannot help, because the names that block it are exactly the ones read outside `lean`. If a
-  gate is ever revived, a def digests by its code identity (co_code, co_consts and co_names, recursively), and a
-  module by its name plus the @state families. The two routed carries (digest-baseline, logging-ids) apply only to
-  that gate. Both are dismissed below.
-- **Where the F1 saving actually comes from.** It is 3885-rest's P2a (C1, splitting the omnibus span). The
-  configuration.md block, tests/entities.py:871 "_cfgref_hay", binds `_automations_hay`, `_cfgref_hay`, `_hra_tariff`
-  and `_unnamed_fields`. `grep -cw` finds each of these G7 times after `Sensors` ends. So once that block is its own
-  span, its static fwd set is empty and back*(i) needs no gate. **The fixer of P2a measures this. P2 does not.**
+**The main-side writer is withdrawn.** The verdict is right: no job at the base pushes to main, and
+`closures-autofix` (.github/workflows/tests.yml "closures-autofix:") commits to `github.head_ref` on same-repo
+pull requests only. The `closures-autofix` analogy now holds, because the new job is that job's shape.
 
-**R2: answered by R1.** With no gate there is no binds map, so a `mods` move cannot bypass one. The condition is
-carried to #3885 for any revival: a span with a non-empty `mods` move digests as opaque. The self-test row for it:
-S monkeypatches M.f, R calls M.f, S is (i)-only, and the result is ESCALATED. Its mutant drops `mods`.
+**Round 2's validity rule does not survive PR-side recording. This is a finding of this revision.** Two pull
+requests A and B branch from one main. A edits span Y so that it reads a name n. B edits span X so that it binds n.
+Neither moves the header, and the script merges as text with no conflict. Each re-records at its own head, so
+neither recording sees the edge Y needs X. `merge_tables` unites both sides' `needs`, so the union lacks it too. At
+the merged main every round-2 arm passes: `recorded_at` is an ancestor, the header equals `header_hash`, and every
+span hash matches (Y is A's text, X is B's). The next pull request that edits only X selects fwd(X) without Y:
+it runs SCOPED and wrong. A concurrent header move fails safe (the header arm fires), but a concurrent span edit
+does not.
 
-## 2. A finding the verdict did not name: C5, the table is stale at the base on every arm
+**The re-cut rule (item 2):** the table is valid for a script at the merge base only if the entry's `blob` equals
+`git rev-parse <merge-base>:<script>`. Otherwise the script runs FULL with `CASES: FULL <script> -- table stale:
+blob since <recorded_at>`. The `recorded_at` ancestor arm stays, for the production-file side the approved note
+gave it. The header and span-hash arms become implied by blob equality. They stay only as self-test rows.
+- Blob equality means the table was recorded from exactly the merge base's text, so every `needs` edge was observed
+  on that text. That is the only property selection relies on.
+- `merge_tables` already keeps this sound. When both sides moved `blob` it takes ours (tests/case_select.py
+  `merge_tables`, the "for key in" loop), which matches neither side's text when both edited the script, so a
+  concurrent edit always reads stale. When only one side moved it, the merged text is that side's, because main did
+  not touch the script, and the entry is fresh.
+- The `recorded_at` that `merge_tables` writes is the lexicographic max of the two SHAs. Both sides are ancestors
+  of the merged main, because the train merges with `--merge` (tools/audit/seat/merge_pr.sh "--merge
+  --match-head-commit"), so the arm holds whichever one is picked. Under a squash merge the arm would fire forever.
+  The fixer adds a self-test row that reads this.
 
-- C4 stands. In `git rev-list --first-parent 658fcae30b..b0a4ae22de -- <script>`, the two scripts together count
-  G8 commits.
-- **But the header arm the previous note kept also fires at this base.** For both scripts, the base's
-  `header_hash` differs from the table's. Since `recorded_at` f184477ba8, an ancestor of the base, the header moved
-  in G9 first-parent commits, and spans were edited G10 times (probe 6c). A plan that compares the table with the
-  head therefore prints `FULL` for both scripts today. It stays `FULL` until a Linux `--cases` re-record, and nothing
-  in CI runs one: `git grep -n -- --cases .github` is empty.
-- So C4 alone ships an inert plan, and so would any rule keyed to the recording. **P2's value depends on the table
-  being re-recorded on main.**
+**The recorder (item 4), PR-side.** A new step on `closures-autofix`'s pattern (same-repo `pull_request` only,
+committing to the head branch, retriggering under CI-1) runs only for a script whose blob differs between the merge
+base and the head **and** whose table entry's `blob` differs from the head's. It records that script with
+`--single`, without `--union`, at the head, and commits tests/case_closures.json alone.
+- **Termination.** At the retriggered head the entry's blob equals the head's, so the step does nothing.
+- **Self-selection.** tests/case_closures.json is excluded from the plan's changed set, because it is the plan's
+  input and not a script dependency. The fixer confirms with `stats` that no span of tests/entities.py or
+  tests/features.py lists it. If one does, that span runs on the retriggered head.
+- **Its own grading.** The recording run is a full run of the script. On that head it replaces the gate's run of
+  the script and grades by its exit code, so the editing PR pays the recorder overhead and nothing twice.
+- **A PR that merges main in** after a concurrent edit has a head table whose blob is ours. The step fires again
+  and re-records at the up-to-date head, so the PR merges fresh.
+- **What stays stale.** A PR that is not up to date with a concurrent edit to the same script when it merges leaves
+  main stale for that script. Branch protection does not require up-to-date
+  (tools/ci/fixtures/ruleset/ruleset_23698884.json "strict_required_status_checks_policy"). Main then runs FULL for
+  that script on every PR until the next editing PR merges fresh. In the window, G13 of the G12 editing merges were
+  concurrent (enumerator in the figures).
 
-## 3. Shape (owner: tests/case_select.py; callers tests/run.sh, tests/closure.py, and the CI workflow that records)
+## 2. The stop rule, priced per pull request
 
-tests/seam_map.json maps package seams only, and no concern needs two owners.
+For each script, over the replayed window (the approved evidence 5, 658fcae30b to the merge base):
 
-1. **What this pull request changed** is read from the merge base against the head, never from the table.
-   - The header differs between them: the script runs `FULL`.
-   - (ii) is the set of spans whose text differs between merge base and head.
-   - The blob arm is deleted. `blob` stays in the table as data.
-2. **Whether the table is valid for the merge base** is a separate arm. If `recorded_at` is not an ancestor of the
-   merge base, or if the merge base's header differs from `header_hash`, the script runs `FULL` with
-   `CASES: FULL <script> -- table stale: <arm> since <recorded_at>`. A span the table lacks, or whose hash at the
-   merge base differs, runs and is treated as (ii). `CASES: SCOPED` adds `<k> spans stale`.
-3. **Selection** is the approved rule, with the full forward closure: `back*(i ∪ ii ∪ fwd(i ∪ ii) ∪ pick(rest))`.
-   The fail-safe is FULL for the script. Composition with case_sample is a union of the sets.
-4. **Freshness.** A main push whose first-parent range changes a script's header or a span re-records that script
-   on Linux (`derive_closures.sh --cases --single`, without `--union`) and commits the table, as `closures-autofix`
-   does today for `tests/closures.json`.
-   - Cost: G11 script-seconds per recording, times the measured recorder overhead, times G8 pushes over the window.
-   - **Stop rule.** The fixer replays the window's pull requests (evidence 5) and ships item 4 only if the seconds
-     it saves on pull requests exceed what the recording costs on main. Otherwise the figures go to the
-     orchestrator and items 1-3 do not ship either.
+    saved  = Σ over PRs that select the script, do not edit it, and see a fresh main:  full − scoped
+    cost   = Σ over PRs that edit it:  full × overhead  +  one CI-1 retrigger run of the PR
+    stale  = the PRs that fall in a stale-main interval after a concurrent merge (they pay full, saving 0)
+
+Item 4 and items 1-3 ship together only if `saved > cost` for tests/entities.py or tests/features.py, counting
+`stale` at the window's measured rate. Otherwise the figures go to the orchestrator and nothing ships. The CI-1
+retrigger is priced at that PR's measured umbrella seconds, not the script's.
 
 ```
-main push touching a script -> CI recorder (Linux) -> tests/case_closures.json @ main
-PR: run.sh -> closure.select -> case_select plan(merge_base, head, table)
-      -> stale arm?  yes: CASES: FULL -- table stale
-      -> header moved in the PR?  yes: CASES: FULL
-      -> back*(i ∪ ii ∪ fwd(i ∪ ii) ∪ pick(rest)) -> CASES: SCOPED k of n, s stale
+PR edits S: plan(mb, head, table) -> blob(mb:S) == entry.blob ? SCOPED(ii...) : FULL stale
+            recorder step: blob(mb:S) != blob(head:S) and entry.blob != blob(head:S)
+              -> record S at head (Linux) -> commit table to head_ref -> CI-1 rerun -> no-op
+PR not editing S: plan -> entry.blob == blob(mb:S) ? back*(i ∪ fwd(i) ∪ pick) : FULL stale
+merge (--merge): merge_tables -> blob fresh iff main did not touch S since the PR's merge base
 ```
 
-5. **Order:** 3885-rest's P2a (C1) and P2b (C2) come first, then this group. Item 4 is new to the approved part
-   list. Whether it rides here or ahead as a part of its own is the orchestrator's decision (section 7).
+## 3. Alternatives for point 1, and why they lost
 
-## 4. Alternatives, and why they lost
+- **The main-side writer** (round 2): a new writer and identity on a protected branch (0011), and a push that
+  triggers itself. Kept only as **decision: owner**. If the owner allows it, it removes `stale`. If the owner
+  refuses, P2 ships the PR-side shape above, under section 2's stop rule. Carry: #3885
+- **Require up-to-date before merge, for PRs that edit a selected script** (in `merge_pr.sh`): this removes `stale`
+  at one update-and-rerun per concurrent PR (G13 in the window). It changes the merge procedure, which is
+  `standing-merge.md`'s, so it is **decision: orchestrator**, priced in the same replay. Carry: #3885
+- **Record at `merge_group`:** the queue's head is exactly the merged text, but a commit there never reaches main
+  without a main writer, so it collapses into the first alternative.
+- **Keep round 2's per-span arms with `--union` recording:** unsound by section 1's example, because a union of
+  edges recorded on two texts is not a recording of the merged text.
 
-- **The run-time digest gate** (the previous note). Measured P(escalate) is 1 on the headline row (R1).
-- **A taint gate**: digest only the names the changed file's bytes flow into. It needs a new recorder arm. It is
-  also unsound through opaque objects: an entity can read a file inside production code. The split (P2a) gets the
-  same row statically, with no run-time arm.
-- **Keep the table-versus-head comparison** and let autofix union `files`. C5 shows that this is FULL at the base,
-  and the union never repairs `header_hash`.
-- **Trust a stale header**, using static files from the head's AST. This is unsound: a header helper that starts
-  opening a file adds it to every caller's `files`, and no table records that.
+## 4. Self-test rows added (tests/case_select.py `--self-test`), failing first
 
-## 5. Sibling sites
+- The section 1 scenario as fixture tables merged through `merge_tables`: the result is FULL `stale: blob`.
+  Mutant: the validity check reads the header and span hashes instead of `blob`.
+- One-sided edit merged: fresh, SCOPED. Mutant: `merge_tables` takes theirs `blob` when both moved.
+- `recorded_at` after the merge is an ancestor on a `--merge` fixture repo.
+- The recorder step's predicate: the head with a fresh entry does nothing. Mutant: drop the entry-blob conjunct,
+  and the step loops (it re-records on every head).
+- Null: a fixture table recorded at the merge base's text gives SCOPED, with no FAIL.
 
-- The scripts under the approved 300 s floor are out of scope: `for f in tests/*.py; do grep -cE '^R\.section' $f;
-  done` shows dst_checks, optimality, rolling and wood_advisor.
-- `git grep -n '"blob"' -- tests tools` finds the readers: tests/case_select.py (`merge_tables`, `entry`) and the
-  plan. tools/ci/shards.py reads only span `seconds`.
+## 5. Hot files, routing
 
-## 6. The evidence, by file
-
-- **Failing first:** new rows in tests/case_select.py `--self-test`.
-  - (C4) Blob neither base nor head, header equal, one span edited: SCOPED with that span. Mutant: restore the blob
-    arm.
-  - (C5) The merge base's header differs from the table's: FULL `table stale: header`. The head's header differs
-    only from the merge base's: FULL. Mutant: compare the table with the head.
-  - Null: a fresh fixture table gives SCOPED, with no FAIL.
-- **Fixer's harness, under dev/audit/harnesses/:**
-  - probes 6a-6c as `stats` arms;
-  - the approved evidence 5 replay over the 658fcae30b..merge-base window, with both nulls;
-  - the measurement table (#3875, #3887, #3596) against a FULL run on the same runner;
-  - recorder overhead: a plain run and a recording run of each script on one host, interleaved, three of each.
-    Budget: 10% of script seconds.
-- **Probes** (out of tree, on the table and the base AST).
-  - **6a.** D = the spans whose `files` hold the changed file. back* walks `needs` and fwd walks the reverse. Each
-    set's share is Σ `seconds` over the set divided by Σ over the script.
-  - **6b.** For D, the static binders read by each span in full minus lean (`static_effects` replayed as
-    `static_needs` does). Each name's value is classed after exec of the header and lean, with
-    `PYTHONPATH=tests/hastub`.
-  - **6c.** For each first-parent commit since `recorded_at`, compare `split()`'s header hash and span hashes with
-    the previous commit's.
-- **No goldens move. No claim file changes.**
-
-## 7. Hot files, carries, routing
-
-- **Hot files:** tests/case_select.py, tests/case_closures.json and tests/run.sh, shared with the sampling group and
-  with P2a/P2b, so all of them go in series. Item 4 adds a CI workflow file, so the main push goes FULL.
-- No pinned grader in a restoring job gains a registration, so there is no p1/p2 split.
-- **Decision: orchestrator.** Item 4 is new to the approved parts. Rule whether it rides in P2 or goes ahead as its
-  own part. Carry: #3885
-- **Decision: orchestrator**, unchanged from the verdict:
-  - The stepping fixer's `handoff-wip/r11-ci-case-select-p2` 395ab196f5 keeps the blob arm and compares the table
-    with the head, so C4 and C5 both make it inert. Carry: #3885
-  - Plan ownership against `design/r11-ci-3885-rest` f139601cee. Carry: #3885
-- #3896's three P2 carries (selectivity, recorder overhead, pin-count) are absent from
-  dev/programme/carries/carry-3885.json at the base. They are received here, as section 6's arms, and the
-  pin-count enumerator is `grep -rhoE '"killed_by": *"[^"]+"' tests/mutation_ledger | sort | uniq -c`.
+- Hot files as in round 2, plus .github/workflows/tests.yml, which is the `closures-autofix` job's file, so the
+  merge push goes FULL.
+- **Decision: orchestrator**, still open from rounds 1 and 2: plan ownership against `design/r11-ci-3885-rest`
+  f139601cee, and the stepping fixer's `handoff-wip/r11-ci-case-select-p2` 395ab196f5, which compares the table
+  with the head and is unsound by section 1. Carry: #3885
+- **Decision: orchestrator:** whether item 4 rides in P2 or as its own part. It now shares item 2's arm, so this
+  note recommends P2. Carry: #3885
 
 ## Figures
 
-These are probes 6a-6c at b0a4ae22de against tests/case_closures.json at f184477ba8.
+These are measured at b0a4ae22de over `git rev-list --first-parent --merges 658fcae30b..b0a4ae22de`. For each merge
+m with a second parent, mb is `git merge-base m^1 m^2`. A merge is editing if `git diff mb m^2` touches the script,
+and concurrent if `git diff mb m^1` also touches it.
 
-- G1 34
-- G2 8 (G1 splits as 13 plain, 4 functions, 8 modules, 1 class and these 8)
-- G3 17
-- G4 0.00 + 1.00
-- G5 0.01 (lean 0.98, full 0.99, of 1388 s)
-- G6 62 of the base's 66 spans
-- G7 0
-- G8 22
-- G9 features 1, entities 2
-- G10 features 108, entities 32
-- G11 entities 1388 s, features 1022 s
-- **Correction disclosed.** The previous note's F3 0.85 (governance.yml, back*(i)) does not reproduce: probe 6a gives
-  0.98 on the same table. The F-figures are superseded by these.
+- G12: editing merges, tests/entities.py 16 and tests/features.py 13, of 36 merges
+- G13: concurrent among them, tests/entities.py 9 and tests/features.py 5
 
 ## Notes for the fixer
 
-- Carry: R11-CI-CASE-SELECT-P2 (item stale-since) -- print the stale-span count on every `CASES:` line and the
-  stale arm on every FULL, so a table that is never re-recorded shows on every pull request.
-- Carry: R11-CI-CASE-SELECT-P2 (item mergebase-text) -- (ii) and the header arm read the merge base's text through
-  `git show <merge-base>:<script>`. A shallow checkout lacks that text, so it is FULL, never SCOPED against the
-  head alone.
-- Carry: #3885 (item gate-mods) -- if a run-time digest gate is ever revived, a span with a non-empty `mods` move
-  digests as opaque, with R2's self-test row and mutant.
-- The verdict's item digest-baseline. Carry: R11-CI-CASE-SELECT-P2 | dismissed: the gate it constrains is cut (R1)
-- The verdict's item logging-ids. Carry: R11-CI-CASE-SELECT-P2 | dismissed: the gate it constrains is cut (R1)
+- Carry: R11-CI-CASE-SELECT-P2 (item stale-since) -- print the stale arm on every FULL and the stale-main
+  interval's start, so that a script left stale by a concurrent merge shows on every pull request.
+- Carry: R11-CI-CASE-SELECT-P2 (item mergebase-text) -- `blob` at the merge base is read through
+  `git rev-parse <mb>:<script>`. A shallow checkout lacks it, so it is FULL, never SCOPED.
+- Carry: #3885 (item gate-mods) -- unchanged from round 2.
+- The verdict's item digest-baseline. Carry: dismissed: the gate it constrains is cut (round 2, R1)
+- The verdict's item logging-ids. Carry: dismissed: the gate it constrains is cut (round 2, R1)
+- The verdict's item carry-grammar. Carry: dismissed: respelled in the two lines above
