@@ -9388,7 +9388,7 @@
     "Moved from R11-SEAM-tests carry 2 (0-based at roster 8db83c0639) by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups). Unbuilt at PRs 3825 and 3890. Text verbatim:\n\nR11-D3-JUDGE-LINUX (same record at a826f55f8c): three sysid.py exact-float boundary findings are unreproduced on arm64, where no input lands on the boundary. Re-run their probes on Linux x86 in the same box as the gate re-take; one that moves goes to R11-D3-PINS-sysid as a carry, one that does not is closed as void."
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-d3-judge-retake",
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
