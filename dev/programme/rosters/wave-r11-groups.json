@@ -495,13 +495,7 @@
    "severity": "medium",
    "size": "L",
    "wave": 1,
-   "issues": [
-    2389,
-    2731,
-    2999,
-    3314,
-    3369
-   ],
+   "issues": [],
    "fixes": [],
    "after": [],
    "files": [
@@ -8166,15 +8160,15 @@
    "findings": [],
    "architect_note": "",
    "source": "programme",
-   "brief": "Issue #3881, found by pull request 3879 (R11-SEAM-two-zone-slab): the half-price continuation in optimizer.py's multi-start can ship a two-zone storage plan worse than the multi-start's plain result from a low tank start. The owning seam, the multi-start start set (R11-SEAM-solver), is done, and no open group owns it. Its recorded destination is D0 (price optimality) at the next round's finders: dev/programme/carries/carry-3881.json, landed by pull request 3892, holds the control, the re-measurement instruction and the question (should the continuation keep the better of its candidate and the plain result). Deferred: round 11 is in its fix phase and the measurement is D0's. Re-measure every carried figure at your own merge base before building.",
+   "brief": "Issue #3881, found by pull request 3879 (R11-SEAM-two-zone-slab): the half-price continuation in optimizer.py's multi-start can ship a two-zone storage plan worse than the multi-start's plain result from a low tank start. The owning seam, the multi-start start set (R11-SEAM-solver), is done, and no open group owns it, so this group builds the fix in round 11 (owner ruling tvofi 2026-11-28: a product bug is fixed in the round that found it). Fix: make the continuation keep the better of its candidate and the plain result, a no-regression guard, with a failing test first. The carry below holds the control (continuation on and off, starts 35 to 55 C, four kernel classes), the re-measurement instruction and the question. Re-measure every carried figure at your own merge base before building; the tests/features.py R9-F2.1 P3 check asserts a gain at 55 C only, so it is not evidence the continuation is safe at every start. Overlap: R11-SEAM-dead-state, R11-SEAM-inputs-freshness, R11-SEAM-wallclock-dst, R11-LATE-P1-OPTIONS, R11-LATE-P2-ZONE-GATE and R11-LATE-P2-REPLAY-FINITE edit optimizer.py and tests/features.py; rebase on whichever of them has merged.",
    "carry": [],
    "resume": {
-    "stage": "deferred",
+    "stage": "not-started",
     "commit": null,
     "branch": "fix/r11-carry-d0-continuation",
     "last_step": null,
-    "next_step": "next round's D0 finders measure carry-3881.json; a confirmed finding is re-homed to the solver seam's group then",
-    "note": "deferred to the next round's D0 finders, the destination carry-3881.json records (pull request 3892); wired by the roster-wiring seat 2026-11-25 so the issue carries a disposition; overlap admitted (R11-SEAM-dead-state, R11-SEAM-inputs-freshness, R11-SEAM-wallclock-dst, R11-LATE-P1-OPTIONS, R11-LATE-P2-ZONE-GATE, R11-LATE-P2-REPLAY-FINITE): deferred to the next round's D0 finders, so it builds nothing in round 11 and cannot collide with these groups' optimizer.py and tests/features.py edits; a confirmed finding is re-homed at that round's plan",
+    "next_step": "dispatch the fixer: failing test first at a start where the continuation loses (35 C), the no-regression guard in the multi-start, the on/off sweep as control per carry",
+    "note": "un-deferred by owner ruling tvofi 2026-11-28: product bug, fixed in round 11, not round 12",
     "pr": null
    }
   },
@@ -9405,7 +9399,10 @@
    "class": "rca",
    "severity": "medium",
    "size": "S",
-   "issues": [],
+   "issues": [
+    3314,
+    3369
+   ],
    "fixes": [],
    "after": [],
    "files": [
@@ -9473,12 +9470,13 @@
    "brief": "Issue #3881, the next round's D0 (price optimality) stage: whether the half-price continuation may ship a candidate worse than the multi-start's plain result. The brief, control and re-measurement are dev/programme/carries/carry-3881.json; the pull request that lands this roster on main moves that file's carry into this group's carry list, deletes the file and wires #3881 here in the same commit (brief_lint refuses a carry file at an issue a live group lists).",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "handoff/r12-d0-continuation-guard",
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "next round's D0 stage per carry-3881.json; landing step: move the carry file into this group and wire #3881",
-    "note": null
+    "note": "closed 2026-11-28 by owner ruling tvofi 2026-11-28 (#3881 is a product bug fixed in round 11): moved into R11-CARRY-D0-CONTINUATION, which now holds #3881 and the carry-3881.json carry; this group has no destination of its own",
+    "absorbed_into": "R11-CARRY-D0-CONTINUATION"
    }
   },
   {
@@ -9488,7 +9486,11 @@
    "class": "instrument",
    "severity": "medium",
    "size": "M",
-   "issues": [],
+   "issues": [
+    2389,
+    2731,
+    2999
+   ],
    "fixes": [],
    "after": [],
    "files": [
