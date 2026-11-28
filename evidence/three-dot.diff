@@ -1,0 +1,18 @@
+diff --git a/dev/programme/delivery/3946.md b/dev/programme/delivery/3946.md
+new file mode 100644
+index 0000000000..1f240f9ab2
+--- /dev/null
++++ b/dev/programme/delivery/3946.md
+@@ -0,0 +1 @@
++- [#3946](https://github.com/tvofi/heatpump_optimizer/pull/3946) — **open**, Re-record the features.py freeze manifest at main's merge result (R11-HOTFIX-MAIN-FAST)
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 6b8017ab3f..ae53448367 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 104695,
++ "lines": 105273,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
