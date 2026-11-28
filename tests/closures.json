@@ -5051,6 +5051,7 @@
    "dev/audit/harnesses/roster_queue_stale_lint.py",
    "dev/audit/harnesses/sav_reasons_booking.py",
    "dev/audit/harnesses/scale_writer_seams.py",
+   "dev/audit/harnesses/selftest_table_once.py",
    "dev/audit/harnesses/silent_peer_waits.py",
    "dev/audit/harnesses/solve_inputs_parity.py",
    "dev/audit/harnesses/start_counter_edges.py",
