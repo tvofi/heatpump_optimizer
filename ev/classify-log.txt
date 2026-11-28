@@ -1,0 +1,13 @@
+23:06:38 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:07:55 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:09:12 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:10:29 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:11:46 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:13:03 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:14:21 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:15:38 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:16:55 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:18:12 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:19:29 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:20:46 rc=3 WAIT 13a8ae4a444e785f3b77815f829a2f1e8d7e3a1a pending: gate red: none
+23:22:03 rc=1 INTRODUCED Show the PR updater (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures
