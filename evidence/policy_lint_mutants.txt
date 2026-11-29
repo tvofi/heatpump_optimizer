@@ -1,0 +1,8 @@
+# policy_lint.mjs mutants at head e8ceb243c2e197ec8e8d8911a4c6d10969f16481 (rh_driver.py = entities.py's _recarry_head_fixture + its two R.check predicates)
+m1_call_disabled: CHECK1 FAIL {'clean': (1, 0), 'unpushed': (1, 0)} CHECK2 ok
+m2_no_status_check: CHECK1 ok {} CHECK2 ok
+m3_no_CARRY_check: CHECK1 ok {} CHECK2 ok
+m4_any_exit: CHECK1 FAIL {'hand': (0, 1), 'own_commit': (0, 1)} CHECK2 FAIL
+m5_no_not_main: CHECK1 ok {} CHECK2 ok
+m6_no_names_filter: CHECK1 FAIL {'names_main': (0, 1)} CHECK2 ok
+m7_no_sha_ne_head: CHECK1 ok {} CHECK2 ok
