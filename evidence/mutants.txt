@@ -1,0 +1,3 @@
+M1 fabric_learning.py:159 `observed < rate` -> `observed > rate`: 2 of 12 FEATURES BLOCK FAILED (KILLED)
+M2 fabric_learning.py:186 `list(profile)` -> `profile`: 1 of 12 FEATURES BLOCK FAILED (KILLED)
+control: ALL 12 FEATURES BLOCK PASSED

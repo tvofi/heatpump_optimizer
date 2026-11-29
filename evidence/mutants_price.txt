@@ -1,4 +1,0 @@
-KILLED price-fold-prune-off first-fail:   FAIL #3795: after window+N folded days both seen-sets hold the newest window  [days 120 qdays 90 window 90 -- an uptime must hold what a restart would]
-KILLED price-restore-prune-off first-fail:   FAIL #3795: a stored list longer than the window is pruned on load  [days 120 qdays 90 window 90]
-KILLED price-newest-oldest first-fail:   FAIL #3795: after window+N folded days both seen-sets hold the newest window  [days 90 qdays 90 window 90 -- an uptime must hold what a restart would]
-KILLED price-if-learned-true first-fail:   FAIL #3795: after window+N folded days both seen-sets hold the newest window  [days 120 qdays 120 window 90 -- an uptime must hold what a restart would]
