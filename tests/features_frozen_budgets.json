@@ -1,5 +1,5 @@
 {
- "lines": 104695,
+ "lines": 106062,
  "seam_pins": {},
  "spans": [
   "Input staleness watchdog (item 12)",
@@ -239,6 +239,7 @@
   "supply switch at step boundaries (#2492, R10-SAV-ACTUATION)",
   "supply switch: the cycle writes the step it lands in",
   "supply switch: minimum run and pause, restart",
+  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
   "duty-switch restart learning, part A (design duty-switch-restart-learning)",
   "R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store",
   "R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latches",
@@ -253,6 +254,7 @@
   "R11-SEAM-learners: the one freeze predicate",
   "R11-SEAM-learners: the unplanned-charge evidence",
   "#3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the why-now row and the narrative",
-  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix"
+  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix",
+  "R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry"
  ]
 }
