@@ -306,7 +306,7 @@ scope_script() {
 }
 
 # #3885 item 2: on a pull request under a scoped gate, the two long flat
-# scripts run through tests/case_select.py's span runner, which keeps every
+# scripts run through tests/case_select.py's span runner. It keeps every
 # span the diff reaches and a seeded 30% of the rest (HPO_CASE_SEED, the PR
 # number and head tests.yml exports). Every other event and scope, and a
 # local run, runs the script whole, as `python3 <script>`.
