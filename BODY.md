@@ -10,7 +10,7 @@ Alternatives not taken: re-admitting these classes in `already_held` with no liv
 
 ## Head
 
-5135ba5252a289e71197600e92cf1d419f57d7cb, measured on origin/main a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43 at 2026-11-28T17:03Z.
+`3206cad157cd5e15505cdba5060f4e041d0f5fd9`, one commit on `c31f470809dc10858b460e9c1c599987a45cb2a8` (the reviewed head, which merged main `81301a7` with no resolution) adding two self-test checks and touching no production line; measured on origin/main `6d57b453b2496799f874235108acc80738722f11` at 2026-11-29T05:17Z. `git merge-tree --write-tree origin/main HEAD` rc 0.
 
 ## Mutation proof
 
@@ -30,20 +30,23 @@ Each fix line deleted or neutralised at the head, then `_skip_readmit_self_test`
 - `live_classify`'s `return classify_cmd(self, h, pr, False)` deleted, or `False` swapped to `True` -> FAIL `skip readmit: \`live_classify\` is \`classify\`'s pull-request reading ...`
 - `train.sh`'s `${add_only:+"$add_only"}` removed -> `train.sh --self-test`: `REFUSE: self-test: add's argv shape wrong`
 
-The two approval-step `HEAD_MOVED` stops (carried approval, mandate approval) are the same one-token class marker as `land`'s and are not separately driven by a check; a survivor there leaves that skip unre-admittable, today's behaviour.
+- the carried approval's `cls=HEAD_MOVED` removed (`_post_carry`) -> FAIL `skip classes: the carried-approval post at a head the branch moved off stops [HEAD-MOVED] ...`
+- the mandate approval's `cls=HEAD_MOVED` removed (`_post_agent_approval`) -> FAIL `skip classes: the mandate-approval post at a head the branch moved off stops [HEAD-MOVED] ...`
+
+This round (verdict/3949 blocked c31f4708 mutation-vacuous, M6 and M7): the reviewer's own driver, `review/3949:evidence/mut_driver.py` (sha1 ae73b9dafb6fe625ecf61171846ebff334161b56), run unchanged at 3206cad1 with the full `merge_train.py --self-test` per mutant and the file restored after (`git status` clean): all 14 KILLED, M6 and M7 each `852 checks, 1 failed` on the check named above; at c31f4708 the same driver read M6 and M7 SURVIVED at `850 checks, 0 failed` (review/3949:evidence/mutants.txt).
 
 ## Null control
 
-At origin/main ac9045c2 `merge_train.py --self-test` prints `841 checks, 0 failed`; at the head `850 checks, 0 failed` (the eight new checks plus the TOOLS row `the train's review_carry script is in the tree`); at c2e71e7c, before the last two checks, a sorted diff of the two outputs' check lines showed only the seven then added and none changed. Within the new checks, the nulls: a skip with no class (a real red) at the same verdict stays `ALREADY` with no live read and no `review_carry.py` call; a READMIT_ON_GREEN skip whose live head reads RED (1) or WAIT (3), or whose verdict answers FRESH-REVIEW (1) or cannot decide (2), is `ADD REFUSED #9 readmit:` naming the live head, nothing spooled; a TIMEOUT skip re-added at a new verdict is admitted as before, with no re-read; `HeadRed` over `[GATE]` and over `[GATE, "TIMEOUT"]` carries no class; `add` without `--only` still joins the ready set to the first batch (carry 14).
+At origin/main ac9045c2 `merge_train.py --self-test` prints `841 checks, 0 failed`; at the head `850 checks, 0 failed` (the eight new checks plus the TOOLS row `the train's review_carry script is in the tree`); at c2e71e7c, before the last two checks, a sorted diff of the two outputs' check lines showed only the seven then added and none changed. The two new checks carry their own null: the same `_post_carry` / `_post_agent_approval` call at the unmoved head raises no Stop and posts exactly one review, so a check that passed by the post never being reached reads false. Within the earlier checks, the nulls: a skip with no class (a real red) at the same verdict stays `ALREADY` with no live read and no `review_carry.py` call; a READMIT_ON_GREEN skip whose live head reads RED (1) or WAIT (3), or whose verdict answers FRESH-REVIEW (1) or cannot decide (2), is `ADD REFUSED #9 readmit:` naming the live head, nothing spooled; a TIMEOUT skip re-added at a new verdict is admitted as before, with no re-read; `HeadRed` over `[GATE]` and over `[GATE, "TIMEOUT"]` carries no class; `add` without `--only` still joins the ready set to the first batch (carry 14).
 
 ## Figures
 
-- merge_train self-test at the head: `python3 tools/audit/seat/merge_train.py --self-test` -> 850 checks, 0 failed (at origin/main ac9045c2: 841, 0 failed).
+- merge_train self-test at the head: `python3 tools/audit/seat/merge_train.py --self-test` -> 852 checks, 0 failed (at c31f4708: 850; at origin/main ac9045c2: 841, 0 failed).
 - train.sh self-test: `bash tools/audit/seat/train.sh --self-test` -> ok.
 - gate scope: `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir "$D"` -> `MODE: SCOPED -- 2 script(s) run` (`tests/doc_claims.py`, `tests/entities.py`), both run green with `PYTHONPATH=tests/hastub`.
 - structure ratchet: `python3 tests/structure.py` -> STRUCTURE RATCHET PASSED.
 - architecture score: `python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)` -> `Architecture score: dS +0.0000 NULL`.
-- the skip seams, enumerated by `grep -n 'Stop("approve", "head moved\|raise HeadRed(\|"TIMEOUT" in red' tools/audit/seat/merge_train.py` over production lines (before `def _self_test`): the three `Stop("approve", "head moved...")` sites -> closed here (`HEAD_MOVED`); the two `raise HeadRed(` sites (`at_head`, `admit`) -> closed here (the class is set in `HeadRed` itself); `settle`'s `"TIMEOUT" in red` -> a proof-level `Stop("proof", ...)` that stops the batch, not a per-entry skip, so no same-verdict record exists to re-admit, left alone. `MainMoved` already carried `MAIN_MOVED`.
+- the skip seams, enumerated by `grep -n 'Stop("approve", "head moved\|raise HeadRed(\|"TIMEOUT" in red' tools/audit/seat/merge_train.py` over production lines (before `def _self_test`): the three `Stop("approve", "head moved...")` sites -> closed here (`HEAD_MOVED`), each now driven by a check (`land`, carried approval, mandate approval); the two `raise HeadRed(` sites (`at_head`, `admit`) -> closed here (the class is set in `HeadRed` itself); `settle`'s `"TIMEOUT" in red` -> a proof-level `Stop("proof", ...)` that stops the batch, not a per-entry skip, so no same-verdict record exists to re-admit, left alone. `MainMoved` already carried `MAIN_MOVED`.
 - the finder's harness: none exists; the group is a proposal measured on train 2's log, not an audit finding. `_skip_readmit_self_test` drives the five PRs' shape (a TIMEOUT, MAIN-MOVED or HEAD-MOVED skip re-added at the same verdict) at both ends: refused at origin/main (the test-first commit's FAIL lines above), admitted at the head.
 
 - diff mutants: `PREPR_SKIP_CLOSURES=1 MUTANT_IN_PLACE=1 MUTANT_CMD="python3 tools/audit/seat/merge_train.py --self-test" bash tools/pr/prepr.sh <body>` at c2e71e7c -> 14 SURVIVED of the first 40 mutants on added lines: 6 in `readmit_refusal`/`live_classify`, killed at 5135ba52 (each re-applied by hand above, each now FAILs a check); 8 in self-test code, dispositioned under `## Unpinned sites`. The same command at 5135ba52 -> `PRE-PR: 5135ba52... rc=0`, 8 SURVIVED, exactly those 8 (the registration and the seven fixture constants), none in production code.
