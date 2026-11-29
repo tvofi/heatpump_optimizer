@@ -1,13 +1,6 @@
-  ok     null control: without stop_on_signal the TERM ends the pass and its tool survives
-  ok     mutant stop_orphans_tool (sh reaps on the timeout only): the stopped pass leaves its tool running
-selftest_absorb self-test: 100 checks, 0 failed
-beat_jobs self-test: 311 checks, 0 failed
---- stale-approval mutant (orig / mut)
-orig rc 0 SELFTEST-ABSORB LAND merged #5 at 999999999999 review-at-new-head: ['999999']
-mut rc 0 SELFTEST-ABSORB LAND merged #5 at 999999999999 review-at-new-head: []
---- foreign PR on the standing ref
-foreign rc 1 SELFTEST-ABSORB LAND foreign #5: authored by 'someone', not re-bodied app_push runs: 1
---- merge-tree origin/main b0e56a52d1f97a23222ec51a9dfca20623cb1c85
-ce3657b2deeb902590f6aeee49c99ddeebe0b7d1
-rc=0
-head b0e56a52d1f97a23222ec51a9dfca20623cb1c85
+head 7a073f7ecac8cd1dec6686ff4eba42e3db08febf
+merge-tree --write-tree origin/main 7a073f7ecac8cd1dec6686ff4eba42e3db08febf: rc 0 (8a74fc7b6c67b4de879714e64b84382bc1a9a58c)
+selftest_absorb.py --self-test: 106 checks, 0 failed
+beat_jobs.py --self-test: 311 checks, 0 failed
+structure.py: STRUCTURE RATCHET PASSED
+MINT_ID mutant also survives: app_push.sh --self-test 235 checks 0 failed; body_patch.sh --self-test 109 checks 0 failed
