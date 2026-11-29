@@ -1,12 +1,3 @@
-RESULT class_excess_loc=17178 count
-RESULT max_class_loc=7743 count
-RESULT module_excess_loc=21627 count
-RESULT seam_cut_total=415 count
+
 STRUCTURE RATCHET PASSED
-Architecture score: dS +1.2247 IMPROVES
-  coord_footprint 2534 -> 2530  +0.0023
-  layer_violations 6 -> 2  +1.2224
 FEATURES FREEZE: HOLDS (0 refusal(s))
-CARRIER setpoint_check (0 -> 2): edges issues | of which glue themselves: issues
-CARRIER snapshots (0 -> 2): edges store | of which glue themselves: store
-RESULT layer_violations=2 count

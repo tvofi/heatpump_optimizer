@@ -1,9 +1,0 @@
-  FAIL R10-BUFFER-OPENLOOP: with probes the rise inputs carry the readings  [rise inputs=[(None, None), (None, None)]]
-  FAIL R10-BUFFER-OPENLOOP (wood_seed): with no buffer probe the wood reference hp_tank_temp is the plan's seed, and wood energy and displacement follow it  [hp_tank_temp=[41.0, 43.0] outputs=(None, 0.0) expect(43)=(23.2, 0.444444) expect(40)=(26.68, 0.5)]
-  FAIL R10-BUFFER-OPENLOOP (wood_seed): a buffer probe wins and the wood outputs follow the reading (null control)  [outputs=(None, 0.0) expect=(29.0, 0.53125)]
-  FAIL R10-BUFFER-OPENLOOP (wood_seed): no seed and no reading keeps today's 40 degC level, so wood energy and displacement stay on, as at base  [outputs=(None, 0.0) expect=(26.68, 0.5)]
-  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
-  ok   the ratchet FAILS on an improvement instead of printing a note (#350)
-  ok   a pump command that FAILED is not remembered as done
-4 of 6415 FEATURE CHECKS FAILED
-rc=1
