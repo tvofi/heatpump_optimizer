@@ -2840,6 +2840,7 @@
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
    "custom_components/heatpump_optimizer/device_prefill.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
    "custom_components/heatpump_optimizer/dhw_schedule.py",
@@ -6539,7 +6540,7 @@
   },
   "tests/card.mjs": {
    "rc": 0,
-   "seconds": 164.8
+   "seconds": 80.4
   },
   "tests/card_drift.mjs": {
    "rc": 0,
@@ -6587,7 +6588,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 3.7
+   "seconds": 1.6
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -6603,7 +6604,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 20.9
+   "seconds": 7.6
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -6631,7 +6632,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 295.2
+   "seconds": 145.0
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -6651,7 +6652,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 0.3
   },
   "tests/validate.py": {
    "rc": 0,
