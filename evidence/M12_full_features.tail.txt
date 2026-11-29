@@ -1,0 +1,13 @@
+
+=== Feature modules ===
+  ok   keystone: _expire_away_override returns the live override's (True, return time) and a lapsed one's (False, None), saving only the lapse
+... (full log trimmed; FAIL lines and tail kept)
+  FAIL a stale plan's schedule step is not applied  [published ['scheduled_update']]
+  FAIL a fresh plan actuates exactly as before  [published ['scheduled_update', 'scheduled_update']]
+  FAIL fixed-rule modes carry no horizon and ignore staleness  [published ['scheduled_update', 'scheduled_update', 'scheduled_update']]
+3 of 6461 FEATURE CHECKS FAILED
+
+real	18m44.626s
+user	17m56.089s
+sys	0m5.590s
+rc=1
