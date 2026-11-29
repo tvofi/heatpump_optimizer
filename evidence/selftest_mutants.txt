@@ -1,0 +1,5 @@
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing
+CASE-SELECT SELF-TEST: PASSED (51 checks)
+MUTANTS: 15 of 15 killed
