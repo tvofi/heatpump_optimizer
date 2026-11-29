@@ -1,0 +1,7 @@
+RESULT null.America_Chicago=fail:5/6396
+  FAIL D16-s3-02 null control (off): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL D16-s3-02 null control (unload): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL D16-s3-02 null control (remove): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL null: with the switch off a fire suppresses discretionary hot water (#3862)  [fire 15.086 kW-steps, no fire 15.086]
+  FAIL the scheduled solve is given the lift: held at the 1.0 K cap for room A, starting from the house's own margin over the 19.0 floor and never above 1.0  [escaped=None house=21.0 held=HeldLift(lift_c=1.0, entity_id='climate.a', gate=None, anchor_c=2.5) m=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0]]
+EXIT 1

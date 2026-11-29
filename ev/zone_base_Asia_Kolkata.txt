@@ -1,0 +1,6 @@
+RESULT null.Asia_Kolkata=fail:4/6396
+  FAIL D16-s3-02 null control (off): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL D16-s3-02 null control (unload): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL D16-s3-02 null control (remove): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL null: with the switch off a fire suppresses discretionary hot water (#3862)  [fire 15.923 kW-steps, no fire 15.923]
+EXIT 1
