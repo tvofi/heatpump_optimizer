@@ -6542,10 +6542,22 @@ async def nightly_a5_after_migration_fits_every_page():
     )
     # v10.1.3 to v10.1.9 persisted the repaired float; those installs migrate
     # no further, so the page itself must render the stored number as an option.
-    for stored in (60.0, 15.0, 60, "15", 45, float("nan"), True, None):
+    # Each stored value with the option it must show, written out rather than
+    # derived: a whole number offered shows as itself (a 15.0 that fell back to
+    # the default would save a 15-minute window as 60); anything else, the default.
+    default = "60"
+    for stored, expected in (
+        (60.0, "60"), (15.0, "15"), (60, "60"), ("15", "15"), ("15.0", "15"),
+        (45, default), (float("nan"), default), (True, default), (None, default),
+    ):
         options = {} if stored is None else {window: stored}
         flow, held, _ = fresh_options(options, entry_id="a5-window")
         shown = await flow.async_step_grid(None)
+        R.check(
+            f"a stored window {stored!r} shows the option {expected!r}",
+            schema_default(shown, window) == expected,
+            f"shown {schema_default(shown, window)!r}",
+        )
         try:
             shown["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
             fits = None
