@@ -1,0 +1,14 @@
+  ok   #3941's shape: fast in flight on a run that merged red main b, scope reaches its red -> INHERITED, tip red
+  ok   the re-run shape: same run after main went green -> INHERITED with tip=green (a fresh run repairs)
+  ok   null (#3952's shape): red base, but the head's scope selects none of its red scripts -> CLEAR
+  ok   an unread scope or red-script read counts as reached and says so, never CLEAR
+  ok   null: a run that merged green main c is CLEAR though fast is in flight
+  ok   null: a head green on fast is CLEAR even on a red base
+  ok   null: base red on another family (closures) does not make fast inherited
+  ok   walk: a cancelled base read walks to its red parent a
+  ok   replay honesty: b's red concluded after --at is unread there, and a's red alone is unreproduced -> CLEAR
+  ok   null (11-26 dbdc71fa's shape): one red main commit between greens is a flake, CLEAR
+  ok   unreadable: a run older than the history read is UNREAD rc 2, never CLEAR
+  ok   run_always reads tests/run.sh's always-run scripts
+  ok   family strips the matrix suffix only
+inherited_red self-test: OK
