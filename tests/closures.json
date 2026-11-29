@@ -2843,6 +2843,7 @@
   "tests/features_plan.py": [
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
+   "custom_components/heatpump_optimizer/approach.py",
    "custom_components/heatpump_optimizer/away.py",
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/boost.py",
@@ -2855,6 +2856,7 @@
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
    "custom_components/heatpump_optimizer/device_prefill.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
    "custom_components/heatpump_optimizer/dhw_schedule.py",
@@ -6580,7 +6582,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 39.5
+   "seconds": 85.6
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -6600,10 +6602,10 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.1
+   "seconds": 64.0
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2725.0
   },
   "tests/env_drift.py": {
@@ -6611,7 +6613,7 @@
    "seconds": 1.0
   },
   "tests/features.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2235.0
   },
   "tests/features_plan.py": {
@@ -6619,7 +6621,7 @@
    "seconds": 3.7
   },
   "tests/finite_boundary.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 96.8
   },
   "tests/frontend.py": {
@@ -6639,7 +6641,7 @@
    "seconds": 0.2
   },
   "tests/harness_headers.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 407.7
   },
   "tests/layout.py": {
