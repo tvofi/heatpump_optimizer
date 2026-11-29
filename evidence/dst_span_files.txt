@@ -1,1 +1,0 @@
-v4.0.4 — the quarter snap and DST windows, under a real timezone ['tests/case_select.py', 'tests/dst_checks.py', 'tests/features.py', 'tests/harness.py', 'tests/hastub/homeassistant/config_entries.py', 'tests/hastub/homeassistant/helpers/typing.py'] 63.04

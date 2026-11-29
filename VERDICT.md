@@ -1,35 +1,44 @@
-Fix review: blocked 8e2ac9d31c83ab80b904ad225d9913d4dff698c0 mutation-survivors: gate() exit status and FULL exec untested (X3 X4), run() failure exits (X1 X2 X5) on the new scoped path
+Fix review: blocked f1c93597a418b12531faa3524cc1de6474328d79 architecture-unsound: ships P2 items the approved design b8546515c2 section 2 stop rule withholds (measured failing, group closed unshipped), with mutants G3 S3 still surviving
 
-bus-nonce: 6c0300b677550424faf28370d3997f8f
+bus-nonce: 5ea0659f70d27a0c01c3a9dbae866e38
 
-Round 1 (first review; full scope).
+Round 4 on this PR (after blocks at d333d1b98d, 8e2ac9d31c and the docstring repair). A re-cut is owed from the fourth round (fix-review.md). Scope: the delta 8e2ac9d31c..f1c93597a4 (tests/case_select.py +57, dev/audit/harnesses/case_select_p2_mutants.py +11, test-only), plus each prior finding. `review_carry.py 8e2ac9d31c f1c93597a4` prints FRESH-REVIEW, because the branch's own commit 20cff38d22 changes its content.
 
 ## Block
 
-- `tests/case_select.py` `gate`, new in this PR: two mutants of its two load-bearing lines survive `PYTHONPATH=tests/hastub python3 tests/case_select.py --self-test` (`PASSED (55 checks)` for each):
-  - X4: `return run(script, ids, key=line)` changed to `run(...); return 0`. Every scoped run of `features.py`/`entities.py` then exits 0 whatever its FAIL lines say. `tests/run.sh` `run_always` decides by exit status (`leased "$@" || rc=$?; [ "$rc" -eq 0 ] || word=FAILED`), so a scoped CI run with failing checks would report as passed.
-  - X3: the FULL path `os.execv(sys.executable, [sys.executable, script])` changed to `return 0`. Every FULL plan on a scoped pull-request run (a changed `tests/harness.py`, `tests/hastub/`, the table, a header or blob mismatch, an opaque span) then runs nothing and passes. The body's "On FULL it prints the line and execs `python3 <script>`" is a claim that no check tests.
-- `run()` (P1 text, which this PR makes the scoped CI exit path): X1 (a raising span `return 1` changed to `return 0`), X2 (a non-int `SystemExit` mapped to 0) and X5 (`SystemExit` always 0, so `sys.exit(R.close(...))` of a failing plan exits 0) also survive. The only exit-status check, "runner equivalence: ... exit status included", compares a passing fixture (rc 0 == 0).
-- Owed: self-test checks that drive a fixture with one failing check (a) through `run --plan` and (b) through `gate` with a scoped plan and with a FULL plan. Each asserts a non-zero exit, and the FULL case also asserts output equal to `python3 <fixture>`. Then rerun `case_select_p2_mutants.py` with X1 to X5 added. The mutants, exact substitutions and outputs are in `ev/own_mutants.txt`.
+- architecture-unsound (step 15, a departure from the approved design note). The fixer's dispatch (dispatch/fixer-r11-ci-case-select-p2 f2c1692e82, PROMPT.md line 16) names the approved design as `design.md` at b8546515c2, design/R11-CI-CASE-SELECT-P2, which design-verdict/R11-CI-CASE-SELECT-P2 c32f48d04b approves. That note's section 2 says: "Items 1-4 ship together only if `saved > cost + dirty` for at least one script ... Otherwise the figures go to the orchestrator and nothing ships." (ev/design-b8546515-section2.txt).
+  - handoff-wip/r11-ci-case-select-p2 e54495641121 BLOCKED.md (2026-11-28T21:29Z, ev/BLOCKED-e5449564.md) measured the rule failing for both scripts at b0a4ae22de. The bounds were saved ≤ 21,342 s against cost ≥ 99,550 s for entities.py, and saved ≤ 51,405 s against cost ≥ 80,885 s for features.py. The cause is that tests/case_closures.json is in `GATE_FILES`, so a recorder commit makes the PR's rerun FULL.
+  - The roster (handoff/audit-r11-roster 5ebc5e42d8, group R11-CI-CASE-SELECT-P2, ev/roster-resume-5ebc5e42.json) reads `stage: done`, "closed unshipped by approved design b8546515c2 section 2's stop rule".
+  - This PR ships items 1-3 anyway: the plan, the selection rule and the run.sh wiring that turns on span selection in scoped CI. It does not ship item 4 (freshness), which it carries to P3. tests/case_closures.json stays in GATE_FILES at this head (tests/closure.py:539).
+  - The body cites only the parent design 25fa1f76. It never names b8546515c2, the stop rule, or BLOCKED.md. It prices no `saved > cost + dirty`.
+  - The body's own figures agree with BLOCKED.md. At `FRACTION` 0.3, features.py saves 80 s (#3887) and 17 s (#3596) and entities.py saves 18 s and 0 s. A production PR (#3875) saves 0.
+  - I found no ruling or owner review that waives the rule. RULINGS.md and HANDOVER.md on origin/main hold nothing for CASE-SELECT, and get_reviews is empty.
+  - Owed before merge: either the orchestrator/owner rules a departure from b8546515c2 section 2, recorded where the fixer reads it and cited in the body; or the group stays closed unshipped and the PR closes. This is not a code repair the fixer can make alone.
+- mutation-vacuous: G3 S3. Both were named as blocking at d333d1b98d (comment 7249898765) and are unchanged at this head. Driver: ev/own_mutants.sh, which copies tests/, applies one exact substitution and runs `--self-test`. Output: ev/own_mutants.txt.
+  - G3: `gate`'s `event=os.environ.get("HPO_CI_EVENT", ""),` becomes `event="pull_request",`, which removes the event fail-safe from the runner. SURVIVED, `PASSED (62 checks)`.
+    - The new `_exit_checks` gate cases all set `HPO_CI_EVENT=pull_request`, so none drives a non-pull_request event through `gate`.
+    - M10 kills the event arm of `plan` only.
+  - S3: `_free_reads` drops function and lambda defaults and decorators (`getattr(node, "decorator_list", []) + a.defaults + [...]` becomes `[]`). SURVIVED, `PASSED (62 checks)`.
+    - It is not equivalent. In ev/s3_demo.py, `f = lambda v=K: v` loses its static need on the span that binds K. Unmutated it gives `'lam reads K through a default': ['a binds K']`; mutated it gives `[]` (ev/s3_demo.txt).
+  - Owed: a gate self-test case with `HPO_CI_EVENT` unset or `push` that asserts the FULL exec, and one static-scoping check each for a default and a decorator read.
 
 ## Findings
 
-- Follow-up: the recorder's `files` for a span holds only the argv paths of the subprocesses it starts, never what the child reads. features.py's span "v4.0.4 — the quarter snap and DST windows, under a real timezone" (63 s) runs `tests/dst_checks.py`, which imports at least 14 `heatpump_optimizer` modules. Its recorded files hold no `custom_components/` path (`ev/dst_span_files.txt`). It is not under-selected at this head: for each single `custom_components/` file the table holds (112 for features.py, 125 for entities.py), the fraction-0 plan includes every subprocess-spawning span, which the forward closure pulls in through wide producers (`ev/subprocess_seam.txt`, `ev/probe3.py`; `ev/probe2.py` gives the 14 modules 252 of 252). This conforms to design 25fa1f76 (d), argv paths only. Any narrowing of producer width (P3 re-recording, a narrower static rule) can drop the span on a diff its child reads. Control: `ev/probe3.py`, with expected output `worst ... None`, against the DST span's recorded `files` lacking every module that `tests/dst_checks.py` imports. Re-measure by rerunning probe3 at P3's merge base after each table re-record. The outer gate's strace closure (`closure.py` `DRIVEN_BY_OTHERS`) already covers the child at script level, so it can supply the span's files. Carry: R11-CI-CASE-SELECT-P3
+- Follow-up: the design-trace item raised at d333d1b98d (design 25fa1f76 evidence 5) is still open at this head.
+  - The design asks for a dynamic replay of ≥200 pins with the per-pin 90% null. The PR runs 6.
+  - The design asks for a replay of 3 + 5 first-parent diffs comparing span outcomes. The PR does not run it.
+  - The body raises the first departure, and no owner acceptance exists.
+  - The architecture-unsound block above decides whether these items ship at all, so this is routed to the same decision, not blocked separately. Carry: R11-CI-CASE-SELECT-P3
 
 ## Evidence
 
-- Head measured: 8e2ac9d31c83ab80b904ad225d9913d4dff698c0 (`ev/HEAD.txt`), the body's `## Head`. Merge base 1059c04a8b693920217315c9ca6d52fd6fc25990. The role-contract diff between merge base and origin/main is empty.
-- RESULT self-test: `CASE-SELECT SELF-TEST: PASSED (55 checks)` (`ev/selftest.txt`), matching the body.
-- RESULT mutation proof (body's harness): `python3 dev/audit/harnesses/case_select_p2_mutants.py` gives `RESULT survivors=0`, M0 PASS and M1 to M26 each KILLED by its named check (`ev/mutants.txt`), matching the body.
-- RESULT reviewer mutants: X1 to X5 SURVIVED (`ev/own_mutants.txt`), the block above.
-- Merges with main: `git merge-tree --write-tree origin/main 8e2ac9d3...` exit 0, tree abca2abc, origin/main e041ac24 (`ev/merge-tree.txt`).
-- Cheap figures re-run at the head: `tests/structure.py` STRUCTURE RATCHET PASSED; `tests/comment_ratchet.py` OK; `bash -n tests/run.sh` OK; `tools/ci/shards.py --self-test` 28 checks, 0 failed.
-- `VERSION`, `custom_components/`, `RELEASE_NOTES.md` and `tests/golden/` are untouched in the three-dot diff. Neither claim file is touched, so step 4 is vacuous.
-- Fail-safe list against design 25fa1f76 "Fail-safe: FULL for the script": every arm is present in `plan`. `e["header"]` is not read by `plan`. Its only header-only files are the four `tests/hastub/**/__init__.py`, which are already FULL triggers.
-- Not re-derived: the body's measurement-table seconds (`case_select_p2_measure.py prs`), the 200-pin static replay, the dynamic replay `RESULT KILLED=5 ...` and the recorder-overhead percentages. These are heavy runs I did not repeat, so they are taken as the fixer's.
-- Finder's harness: none named (review packet). This is a CI-tooling design part, and the fixer's mutant driver is the committed harness.
-- CI at this head: `merge_train.py classify ... --pr 3958` read `WAIT ... pending: gate red: none` on every poll from 04:19 to 04:35 UTC (`ev/classify.log`). At that time `tests / closures` was in progress, and `tests / fast (3.14)` 1/4 to 4/4 were success. The body predicted a `fast` red, which did not happen. The verdict is blocked on code, so it does not wait for CI.
-
-## Red checks
-
-- `gate` (run 46221491750) concluded failure at 03:44Z, while `classify` reads `gate` as pending with no red, so whether it is owed is unsettled at this head. It is noted, not answered. `tests / nightly-status` failure is outside `merge_train.py owed-reds` and is owed nothing.
+- Head reviewed: f1c93597a418b12531faa3524cc1de6474328d79 (ev/HEAD.txt), the body's `## Head`. Merge base 1059c04a8b. `git diff <mb>...origin/main -- dev/governance/roles/` is empty (ev/roles-diff-lines.txt), so the contract is current.
+- RESULT self-test: `CASE-SELECT SELF-TEST: PASSED (62 checks)` (ev/selftest.txt). That is the body's 55 plus the 7 repair checks.
+- RESULT prior block X1-X5 (verdict 80c5851918): resolved. `_exit_checks` drives the failing, raising and string-SystemExit fixtures through `run`, `run --plan` and `gate` (scoped, the skip null, and FULL compared against `python3 <fixture>`). The fixer's harness gains X1-X5.
+- RESULT fixer mutation harness `python3 dev/audit/harnesses/case_select_p2_mutants.py` at this head: `RESULT survivors=0` over M0-M26 and X1-X5, each KILLED by its aimed check (ev/mutants.txt).
+- RESULT reviewer mutants: G3 SURVIVED, S3 SURVIVED (ev/own_mutants.txt).
+- Merges with main: `git merge-tree --write-tree origin/main f1c93597...` exits 0 at origin/main dc6e593d50, tree 5519398a37, with `LEDGER-MERGE: resolved tests/closures.json` (ev/merge-tree.txt).
+- VERSION, the manifest, RELEASE_NOTES.md, claim files and custom_components/ are untouched in the three-dot diff, so step 4 is vacuous.
+- Not re-derived: the body's measurement-table seconds, the 200-pin static replay, the 6-pin dynamic replay and the recorder-overhead percentages, all heavy. The stop-rule bounds are BLOCKED.md's, quoted, not re-run.
+- Finder's harness: none (owner report, per both design notes).
+- CI: the classify poll at this head read `WAIT f1c93597a418b12531faa3524cc1de6474328d79 pending: gate red: none` (ev/classify.log). This verdict blocks on code and design, so it does not wait for CI. Owed reds (`merge_train.py owed-reds`) were read; no owed red had concluded at the head when read.

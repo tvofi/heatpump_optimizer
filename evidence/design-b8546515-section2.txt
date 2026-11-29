@@ -1,0 +1,18 @@
+## 2. The stop rule, re-priced (replaces ec124bc293 section 2)
+
+For each of tests/entities.py and tests/features.py, over the replayed window (the approved evidence 5,
+658fcae30b to the merge base):
+
+    saved = Σ over PRs that select the script and do not edit it:  full − scoped
+    cost  = Σ over PRs that edit it:  full × overhead  +  one CI-1 retrigger run of the PR
+    dirty = Σ over editing PRs with a concurrent recording merge on either script:
+              one local update with the driver  +  one CI-1 umbrella rerun
+              +  (same script also edited on main)  one recorder run of the script  +  one fix-review delta
+
+Items 1-4 ship together only if `saved > cost + dirty` for at least one script, `dirty` taken at the window's
+measured rate (figure G14). Otherwise the figures go to the orchestrator and nothing ships. CI-1 reruns are priced
+at that PR's measured umbrella seconds. The fix-review term exists because the recorder commit changes the pull
+request's own diff, so `review_carry.py` (tools/audit/seat/review_carry.py) prints no `CARRY` and the next round is
+its delta (fix-review.md step 12). A cross-script driver merge leaves the pull request's own table entry unchanged,
+so its verdict may carry; the fixer measures which on the replay, never assumes it.
+

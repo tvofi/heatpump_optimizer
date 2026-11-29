@@ -1,2 +1,70 @@
+  ok   the splitter cuts at each top-level R.section literal, nested calls cut nothing
+  ok   the closing sys.exit(R.close(...)) is the tail, not part of the last span
+  ok   the header ends before the first span
+  ok   an edit moves only its own span's hash
+  ok   a header edit moves the header hash and no span hash
+  ok   tests/features.py: span count equals the count of lines starting R.section
+  ok   tests/entities.py: span count equals the count of lines starting R.section
+  ok   static: a span reading a name an earlier span binds needs it (alpha#2 reads x)
+  ok   static: an in-place L.append binds L for a later reader (zeta needs eps)
+  ok   static: an attribute store binds its root (delta needs gamma)
+  ok   static: every RNG draw binds @random, so a draw needs the previous draw and the seeder
+  ok   static scoping: a parameter, a comprehension variable and a lambda parameter read no global
+  ok   static scoping: a read after the span's own binding, or of its own loop target, needs no earlier span
+  ok   static scoping null: an augmented assignment and a bare read do read the global (x += 1 needs own; i, bound by two for loops, needs both)
+  ok   static: a span reading nothing earlier spans bind needs none (beta)
+  ok   runner equivalence: a full-plan run prints what python3 <script> prints, exit status included
+  ok   the runner prints one CASES: line
+  ok   null control: a plan naming eps alone drops zeta's section and check lines
+  ok   exit status: a full run of a fixture with a failing check exits 1, as python3 <script> does
+  ok   exit status: a plan running the failing span exits 1 (run --plan)
+  ok   exit status: a raising span exits 1, as under python3
+  ok   exit status: a non-int SystemExit code exits 1, as under python3
+  ok   gate: a scoped plan running the failing span exits 1
+  ok   gate null: a scoped plan that skips the failing span exits 0
+  ok   gate: a FULL plan runs python3 <script>: its output after the CASES: line, and its exit status 1
+  ok   record writes an entry for every span
+  ok   recorder (c): beta reads a constant of M and runs no M code, yet its files hold M
+  ok   recorder: gamma's rebinding of M.f gives delta needs [gamma]
+  ok   recorder: a module global moved inside M's own code (no store the AST sees) gives count needs [bump]
+  ok   recorder: every span carries its seconds
+  ok   dynamic: a module moved by gamma is needed by a span whose files hold it
+  ok   dynamic: an RNG mover needs the previous mover, skipping spans that did not draw
+  ok   union keeps an unchanged span's old files and needs, and replaces an edited one
+  ok   ledger arm: a span both sides re-recorded unites its files; a span one side edited takes that side
+  ok   the writer keeps the previous table's path indices and appends new paths
+  ok   one span per line: an edit of span t moves t's line and no other span's
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing
+  ok   the ledgermerge driver routes tests/case_closures.json to merge_tables
+  ok   plan (i): a span whose recorded files meet the diff runs, and nothing else at fraction 0
+  ok   plan: a diff no span reads runs no span (the null for rule i)
+  ok   plan (ii): a span the table lacks runs
+  ok   plan (ii)+(iii): an edited span runs, and the later span that reads what it binds (L.append)
+  ok   plan (iii): an edited span binding x selects alpha#2, which reads x and whose files miss the diff
+  ok   plan (v): a diff-selected span pulls in the span it needs (zeta needs eps)
+  ok   plan (v): an RNG consumer pulls in every earlier consumer back to the seeder, not the span between
+  ok   plan (v): a recorded need the static rule cannot see is followed (count needs bump)
+  ok   plan (iv): fraction 1 draws every span; a draw only adds to the plan
+  ok   sample: one seed draws one set, another seed another, near the fraction
+  ok   fail-safe: an event that is not pull_request runs the script whole
+  ok   fail-safe: tests/harness.py changed runs the script whole
+  ok   fail-safe: the stub changed runs the script whole
+  ok   fail-safe: the table changed runs the script whole
+  ok   fail-safe: no table runs the script whole
+  ok   fail-safe: no entry for the script runs the script whole
+  ok   fail-safe: a header edit with the table's blob at the merge base runs the script whole
+  ok   fail-safe: a blob that is neither the merge base's nor the head's runs the script whole
+  ok   fail-safe: no span runs the script whole
+  ok   fail-safe: an ambiguous id (alpha and alpha#2 both moved) runs the script whole
+  ok   fail-safe: an exec in the module namespace runs the script whole
+  ok   fail-safe: a write through globals() runs the script whole
+  ok   fail-safe: an RNG setter bound to a plain name runs the script whole
+  ok   fail-safe null: an exec into its own fresh namespace is not opaque
   ok   run.sh: a scoped run sends a case script through the gate, keyed on the case script; another script and an unscoped run go straight
-CASE-SELECT SELF-TEST: PASSED (55 checks)
+CASE-SELECT SELF-TEST: PASSED (62 checks)
+
+real	0m8.295s
+user	0m7.875s
+sys	0m0.384s

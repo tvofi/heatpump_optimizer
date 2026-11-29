@@ -1,2 +1,8 @@
-abca2abc5229258a15fb51063931d9c0bf06d4fa
-exit=0 origin/main=e041ac248ed15e81aa4094ce6e1fa15284149d2d
+dc6e593d50b45c2e0c6c5fa4426619d6b2c2460e
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/doc_claims.py: merged as a set (308 entries)
+  closures.tests/entities.py: merged as a set (613 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1627 entries)
+  re-run the gate that owns this file before pushing
+5519398a372aae4c25988b188dd04e2d648b4d86
+exit=0
