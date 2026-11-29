@@ -1653,6 +1653,7 @@
    "tests/entities.py",
    "tests/env_drift.py",
    "tests/features.py",
+   "tests/features_surface.py",
    "tests/finite_boundary.py",
    "tests/frontend.py",
    "tests/gate_lock.py",
@@ -2859,6 +2860,7 @@
    "custom_components/heatpump_optimizer/flow_meter.py",
    "custom_components/heatpump_optimizer/freq_control.py",
    "custom_components/heatpump_optimizer/frontend.py",
+   "custom_components/heatpump_optimizer/frost_hold.py",
    "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/heat_curve.py",
    "custom_components/heatpump_optimizer/heat_energy.py",
@@ -6553,7 +6555,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 23.4
+   "seconds": 10.6
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -6561,7 +6563,7 @@
   },
   "tests/card.mjs": {
    "rc": 0,
-   "seconds": 164.8
+   "seconds": 77.0
   },
   "tests/card_drift.mjs": {
    "rc": 0,
@@ -6573,7 +6575,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 317.8
+   "seconds": 44.3
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -6585,7 +6587,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 62.4
+   "seconds": 24.0
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -6593,7 +6595,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 60.2
+   "seconds": 29.9
   },
   "tests/entities.py": {
    "rc": 0,
@@ -6653,7 +6655,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 295.2
+   "seconds": 117.3
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -6669,11 +6671,11 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 50.4
+   "seconds": 22.4
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 37.7
+   "seconds": 0.4
   },
   "tests/validate.py": {
    "rc": 0,
