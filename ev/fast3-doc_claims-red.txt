@@ -1,0 +1,1 @@
+14718:2026-11-29T08:30:03.1493148Z   FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/entities.py: long units 406 -> 407; new: "Driven on run.sh's own functions under a pull request and a scoped ..."; REFUSE scope total: long units 2294 -> 2295]
