@@ -1,0 +1,7 @@
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: tools/ci/selftest_scope.py changes the gate itself, so every closure is suspect
+STRUCTURE RATCHET PASSED
+selftest_scope static: 130 gated step(s), 0 problem(s)
+tests / mutation
+tests / typing
+validate / validate-hacs

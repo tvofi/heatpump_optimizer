@@ -1,58 +1,58 @@
 # Review packet #3953
-head: 8f186f9034f162b5c86c8e81c06f108a6f51ec09
+head: 857ee803f0c24557850702e441f98c01b61cd3ab
 base: b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=141116032503 success
-arch-score / arch-score id=141115999416 success
-arm id=141115704120 skipped
-budget-raise-gate / budget-raise-gate id=141115999396 success
-cancel-superseded id=141115707268 success
-codeql id=141116000619 skipped
-codeql / Analyze (actions) id=141115977072 success
-codeql / Analyze (javascript-typescript) id=141115977029 success
-codeql / Analyze (python) id=141115977061 success
-gate id=141116640684 failure
-governance id=141116001154 skipped
-governance / env-matrix id=141115977102 in_progress
-governance / instrument-self-tests id=141115977089 in_progress
-governance / policy-docs id=141115977087 success
-governance / record id=141115978031 skipped
-governance / wave-script id=141115977110 success
-hassfest id=141116000963 skipped
-hassfest / hassfest id=141115976877 success
-kernel-points id=141116000173 skipped
-pr-contract id=141116642024 skipped
-prelude id=141115707037 success
-sweep-self id=141116896043 skipped
-tests id=141116000538 skipped
-tests / arch-instrument id=141116249363 in_progress
-tests / briefs id=141115976935 success
-tests / browser id=141116249336 success
-tests / closure-scope id=141115976952 success
-tests / closures id=141116249357 in_progress
-tests / coverage id=141116249387 in_progress
-tests / fast (3.14, 1/4) id=141116249354 in_progress
-tests / fast (3.14, 2/4) id=141116249393 in_progress
-tests / fast (3.14, 3/4) id=141116249410 in_progress
-tests / fast (3.14, 4/4) id=141116249407 in_progress
-tests / mutation id=141115976911 success
-tests / mutation-autofix id=141116209827 skipped
-tests / mutation-pins id=141116209444 skipped
-tests / nightly-ha id=141116250826 skipped
-tests / nightly-status id=141115976984 failure
-tests / replay id=141116250741 skipped
-tests / typing id=141116249339 success
-validate id=141116000757 skipped
-validate / validate-hacs id=141115976889 success
+CodeQL id=141201177380 success
+arch-score / arch-score id=141201149196 success
+arm id=141200930424 skipped
+budget-raise-gate / budget-raise-gate id=141201149202 success
+cancel-superseded id=141200913253 success
+codeql id=141201150273 skipped
+codeql / Analyze (actions) id=141201115845 success
+codeql / Analyze (javascript-typescript) id=141201115831 success
+codeql / Analyze (python) id=141201115810 success
+gate id=141201630800 failure
+governance id=141201150379 skipped
+governance / env-matrix id=141201115757 in_progress
+governance / instrument-self-tests id=141201115735 in_progress
+governance / policy-docs id=141201115729 success
+governance / record id=141201116801 skipped
+governance / wave-script id=141201115691 success
+hassfest id=141201149888 skipped
+hassfest / hassfest id=141201115753 success
+kernel-points id=141201150505 skipped
+pr-contract id=141201631904 skipped
+prelude id=141200913333 success
+sweep-self id=141202201786 skipped
+tests id=141201150441 skipped
+tests / arch-instrument id=141201411345 in_progress
+tests / briefs id=141201115755 success
+tests / browser id=141201411295 success
+tests / closure-scope id=141201115799 success
+tests / closures id=141201411398 in_progress
+tests / coverage id=141201411315 in_progress
+tests / fast (3.14, 1/4) id=141201411361 in_progress
+tests / fast (3.14, 2/4) id=141201411319 in_progress
+tests / fast (3.14, 3/4) id=141201411338 in_progress
+tests / fast (3.14, 4/4) id=141201411337 in_progress
+tests / mutation id=141201115769 success
+tests / mutation-autofix id=141201423534 skipped
+tests / mutation-pins id=141201423623 skipped
+tests / nightly-ha id=141201412733 skipped
+tests / nightly-status id=141201115702 failure
+tests / replay id=141201412352 skipped
+tests / typing id=141201411380 success
+validate id=141201150394 skipped
+validate / validate-hacs id=141201115873 success
 
 ## Refusals
-introduced-red: unreadable: head governance / instrument-self-tests job 141115977089: in_progress has not concluded: an introduced red cannot be ruled out (fail closed)
+introduced-red: unreadable: head governance / instrument-self-tests job 141201115735: in_progress has not concluded: an introduced red cannot be ruled out (fail closed)
 
 ## Advisories
-required-wait: required context `gate` reads concluded failure at 8f186f9034f162b5c86c8e81c06f108a6f51ec09 in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
+required-wait: required context `gate` reads concluded failure at 857ee803f0c24557850702e441f98c01b61cd3ab in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
 
 ## carry_audit at the head
 NOTE body item e9ba0eac: R11-SELFTEST-SCOPE-P3: R11-SELFTEST-SCOPE-P3 resolved on origin/handoff/audit-r11-roster
@@ -79,8 +79,14 @@ ok         python3 dev/audit/harnesses/selftest_table_once.py 33b1e089 a59a1b0d
              `tools/ci/selftest_scope.py` is in the tree at this head
   ok         python3 -I tools/ci/selftest_scope.py static
              `tools/ci/selftest_scope.py` is in the tree at this head
+  ok         sh tools/ci/selftest_scope_mutants.sh --self-test
+             `tools/ci/selftest_scope_mutants.sh` is in the tree at this head
+  ok         python3 tests/closure.py select --diff b0a4ae22de
+             `tests/closure.py` is in the tree at this head
+  ok         python3 tools/audit/archscore/score.py --diff b0a4ae22de
+             `tools/audit/archscore/score.py` is in the tree at this head
 
-FIGURES: 10 resolved, 0 not verified, 0 refused
+FIGURES: 13 resolved, 0 not verified, 0 refused
 
 ## Finder's harness: none named
 ### at the base
@@ -197,7 +203,7 @@ index fa9e1ef83f..5310709558 100644
     "dev/audit/harnesses/solve_inputs_parity.py",
     "dev/audit/harnesses/start_counter_edges.py",
 diff --git a/tools/ci/selftest_scope.py b/tools/ci/selftest_scope.py
-index 49fcb2dea6..5b09795505 100644
+index 49fcb2dea6..8094c883f3 100644
 --- a/tools/ci/selftest_scope.py
 +++ b/tools/ci/selftest_scope.py
 @@ -108,6 +108,7 @@ import shutil
@@ -258,14 +264,14 @@ index 49fcb2dea6..5b09795505 100644
 +    return wait
 +
 +
-+def base_drift(refuse: list[str], pending) -> set[str]:
++def base_drift(refuse: list[str], based) -> set[str]:
 +    """The refusals of `refuse` the merge base's own tree draws too, each
 +    printed as a note: main's drift step reads them already, so they are the
 +    selftest-absorb beat row's to absorb (tools/audit/seat/selftest_absorb.py),
 +    never a branch's to pay (the step-replay rule
 +    of tools/pr/ci_predict.py: a red at both ends is not the diff's). Graded
-+    over the merge base's trace `pending` (`base_trace`) and its own table."""
-+    based = pending()
++    over the merge base's trace `based` (what `base_trace`'s wait returns)
++    and its own table."""
 +    if based is None or not refuse:
          return set()
 -    print(f"selftest_scope precheck: {len(refuse)} refusal(s) at the head; tracing {sorted(hit)} "
@@ -278,19 +284,23 @@ index 49fcb2dea6..5b09795505 100644
      for line in sorted(shared):
          print(f"  note: the merge base draws it too, main's to absorb: {line}")
      return shared
-@@ -970,9 +992,10 @@ def precheck(root: Path, base: str) -> int:
+@@ -970,9 +992,13 @@ def precheck(root: Path, base: str) -> int:
          print(f"selftest_scope precheck: skip, {len(want)} step(s) untraced {want}: no strace here, "
                f"or this run is itself traced; main's drift step is the detector")
          return SKIP_RC
+-    measured, broken, failed = trace_steps(root, steps, set(want))
 +    pending = base_trace(root, base, want)   # one trace of the merge base for all of them
-     measured, broken, failed = trace_steps(root, steps, set(want))
++    try:
++        measured, broken, failed = trace_steps(root, steps, set(want))
++    finally:
++        based = pending()   # on every exit: a daemon thread an exit stops skips its clone's cleanup
      refuse = drift(table, measured, steps, set(want))[0]
 -    shared = base_drift(root, base, refuse, want)   # one trace of the merge base for all of them
-+    shared = base_drift(refuse, pending)
++    shared = base_drift(refuse, based)
      refuse = broken + [r for r in refuse if r not in shared]
      for line in refuse:
          print(f"  {line}")
-@@ -1013,8 +1036,11 @@ def retired_paths(root: Path) -> list[str]:
+@@ -1013,8 +1039,11 @@ def retired_paths(root: Path) -> list[str]:
  
  
  def write_table(out: Path, entries: dict[str, dict], root: Path = ROOT) -> None:
@@ -303,7 +313,7 @@ index 49fcb2dea6..5b09795505 100644
                     "probes": compact_probes(set(v["probes"]), set(v["dirs"]), tracked)}
                 for k, v in entries.items()}
      out.write_text(json.dumps({"_comment": TABLE_COMMENT, "workflow": WORKFLOW, "job": JOB,
-@@ -1528,7 +1554,29 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
+@@ -1528,7 +1557,29 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
         collapse({"a/x", "a/y", "c/z"}, {"a/x", "a/y", "c/z"}) == ["a/**", "c/z"])
      ck("compact_probes drops a probe under a listed directory and keeps the rest",
         compact_probes({"d/p", "e/p", "f/**"}, {"d"}, {"e/q"}) == ["e/p", "f/**"])
@@ -333,16 +343,16 @@ index 49fcb2dea6..5b09795505 100644
      with tempfile.TemporaryDirectory() as td:
          p = Path(td) / "t.json"
          p.write_text(json.dumps({"steps": {"a": {"files": []}}}))
-@@ -2225,7 +2273,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
+@@ -2225,7 +2276,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
          asked: list = []
          real = {k: globals()[k] for k in ("drift", "base_drift")}
          globals()["drift"] = lambda *a, **k: (["UNDER-SCOPED step a: one", "UNDER-SCOPED step a: two"], [])
 -        globals()["base_drift"] = lambda r, b, refuse, want: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
-+        globals()["base_drift"] = lambda refuse, pending: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
++        globals()["base_drift"] = lambda refuse, based: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
          try:
              rc_o, out_o = under(scripted, "", "precheck", "--base", pbase)
          finally:
-@@ -2252,6 +2300,40 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
+@@ -2252,6 +2303,68 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
             "unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)",
             rc_f == SKIP_RC and "skip, 1 step(s) ['a'] exited non-zero" in out_f
             and "1 step(s) traced ['a'], 0 refusal(s)" in out_f)
@@ -379,10 +389,59 @@ index 49fcb2dea6..5b09795505 100644
 +        ck("precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous "
 +           f"(met {met}; null control: the head's step traced alone meets nobody, {alone})",
 +           len(met) == 2 and alone == [] and "1 step(s) traced ['a']" in out_alone)
++        # precheck leaves only once the merge base's trace has ended, so that
++        # trace's own `finally` removes its scratch clone: a head trace that
++        # raises leaves no base trace running (an interpreter exit stops a
++        # daemon thread without its `finally`). Null control: the base's
++        # trace waits out its window, so leaving without the join finds it
++        # unended.
++        ended = threading.Event()
++        was_ts = globals()["trace_steps"]
++
++        def raising(r, st, w, rev=None):
++            if rev is None:
++                raise RuntimeError("the head's trace stops")
++            try:
++                threading.Event().wait(0.5)
++                return {}, [], []
++            finally:
++                ended.set()
++        globals()["trace_steps"] = raising
++        try:
++            under(scripted, "", "precheck", "--base", rv_base)
++            raised = ""
++        except RuntimeError as e:
++            raised = str(e)
++        finally:
++            globals()["trace_steps"] = was_ts
++        ck(f"precheck: a head trace that raises ({raised!r}) leaves the merge base's trace ended, never "
++           f"running on past precheck (ended: {ended.is_set()})",
++           raised == "the head's trace stops" and ended.is_set())
 +        pgit("checkout", "-q", gained)
          (pr / TABLE).write_bytes(before)
          if shutil.which("strace") is None or _traced():
              print("  skip precheck under the real tracer: no strace here, or this run is itself traced")
+diff --git a/tools/ci/selftest_scope_mutants.sh b/tools/ci/selftest_scope_mutants.sh
+index 3934423946..d8ab4626e0 100644
+--- a/tools/ci/selftest_scope_mutants.sh
++++ b/tools/ci/selftest_scope_mutants.sh
+@@ -117,8 +117,14 @@ scope_mutant "precheck grades no drift" '    refuse = drift(table, measured, ste
+ scope_mutant "precheck charges the branch main's own drift" 'refuse = broken + [r for r in refuse if r not in shared]' 'refuse = broken + refuse'
+ scope_mutant "precheck traces the merge base once for each refusal" 'refuse = broken + [r for r in refuse if r not in shared]' 'refuse = broken + [r for r in refuse if r not in base_drift(root, base, refuse, want)]'
+ scope_mutant "base_drift excuses a refusal the base does not draw" 'measured, was, hit)[0]) & set(refuse)' 'measured, was, hit)[0]) | set(refuse)'
+-scope_mutant "base_drift traces the head again" 'measured, _, _ = trace_steps(root, was, hit, mb)' 'measured, _, _ = trace_steps(root, was, hit)'
+-scope_mutant "base_drift grades the base against the head's table" 'drift(parse_table(git("show", f"{mb}:{TABLE}")), measured, was, hit)' 'drift(load_table(root / TABLE), measured, was, hit)'
++scope_mutant "base_trace traces the head again" 'trace_steps(root, was, hit, mb)[0]' 'trace_steps(root, was, hit)[0]'
++scope_mutant "base_trace grades the base against the head's table" 'parse_table(git("show", f"{mb}:{TABLE}"))' 'load_table(root / TABLE)'
++scope_mutant "precheck leaves the merge base's trace running when the head's raises" '    try:
++        measured, broken, failed = trace_steps(root, steps, set(want))
++    finally:
++        based = pending()' '    measured, broken, failed = trace_steps(root, steps, set(want))
++    if True:
++        based = pending()'
+ scope_mutant "the scratch clone lays the working tree over a named commit" 'listed = "" if rev else git("ls-files"' 'listed = git("ls-files"'
+ scope_mutant "precheck passes a step that failed under the tracer" 'return 1 if refuse else SKIP_RC if failed else 0' 'return 1 if refuse else 0'
+ scope_mutant "precheck skips over a refusal when a step failed" 'return 1 if refuse else SKIP_RC if failed else 0' 'return SKIP_RC if failed else 1 if refuse else 0'
 
 ## Before you return the verdict (P275)
 Run `python3 -I tools/audit/carry_audit.py check --body <PR body file> --comments <file holding [{"id": 0, "body": <verdict.md text>}]>`. Give every reported item its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>`;

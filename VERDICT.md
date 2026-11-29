@@ -1,48 +1,31 @@
-Fix review: blocked 8f186f9034f162b5c86c8e81c06f108a6f51ec09 introduced-red: governance / instrument-self-tests step 'Show the self-test scope refusing each mutant of its trace rules' fails at the head; two mutants of tools/ci/selftest_scope_mutants.sh no longer apply to the rewritten base_drift
+Fix review: merge 857ee803f0c24557850702e441f98c01b61cd3ab
 
-bus-nonce: 32b4f75505908ced52cd8e84b2fec892
+bus-nonce: 2d55a62b010bb7d90e18a5d8502891ff
+pending-ci: gate
 
-Round 1 (first review, full scope). Merge base b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba; `git diff <mb>...origin/main -- dev/governance/roles/` empty, the contract is current.
+## Round
 
-## Block
-
-- At this head, `python3 tools/audit/seat/merge_train.py classify 8f186f9034f162b5c86c8e81c06f108a6f51ec09 --pr 3953` reads `RED 8f186f9034f162b5c86c8e81c06f108a6f51ec09 pending: gate red: none introduced: 1` / `INTRODUCED Show the self-test scope refusing each mutant of its trace rules` (ev/classify.txt).
-- The failing step is `sh tools/ci/selftest_scope_mutants.sh --self-test` in `governance / instrument-self-tests`, job 141115977089, `##[error]Process completed with exit code 1.` (ev/ci_selftest_scope_mutants_job141115977089.log). It prints:
-  - `MUTANT NOT APPLIED: base_drift traces the head again`
-  - `MUTANT NOT APPLIED: base_drift grades the base against the head's table`
-- Cause: `tools/ci/selftest_scope_mutants.sh` lines 120-121 anchor on `measured, _, _ = trace_steps(root, was, hit, mb)` and `drift(parse_table(git("show", f"{mb}:{TABLE}")), measured, was, hit)`. This diff rewrote both out of `base_drift`: each string occurs once at the merge base b0a4ae22de and zero times at the head (ev/notapplied.txt). The PR does not touch `selftest_scope_mutants.sh`.
-- What it costs: the two properties those mutants pinned, the base trace running at the merge base (`rev=mb`) and the base graded against the base's own table, now have no mutant killing their removal. Their code moved into `base_trace` (`trace_steps(root, was, hit, mb)` inside the worker lambda, and `parse_table(git("show", f"{mb}:{TABLE}"))` inside `wait`).
-- Owed: re-anchor both mutants on `base_trace`'s new lines, then show each one applied and killed. This is a test and instrument defect, a block under fix-review.md step 11 and defect-root-cause.md (an `instrument-self-tests` step red that the diff's scope selects).
-- Cheaper detector: `sh tools/ci/selftest_scope_mutants.sh --self-test` runs locally in about 90 s (CI's 21:23:20 to 21:24:51). The body's mutation proof ran only `selftest_scope.py --self-test`, which does not read the mutant table.
-
-## Evidence
-
-- RESULT self-test: `python3 -I tools/ci/selftest_scope.py --self-test` at the head: `176 checks, 0 failed` (ev/selftest_head.log). The rendezvous check ran on this host, with two `rendezvous.met.*` marks; its null control read `[]`.
-- RESULT mutation proof, re-run at the head, each mutant alone, restored after each (ev/mutants.txt):
-  - M1, `compact_probes` back to the list concatenation: 2 failed (the compact_probes write-once check and the write_table check). Matches the body.
-  - M2, `write_table`'s per-kind `sorted(set(...))` removed: 1 failed (write_table). Matches.
-  - M3, `worker.start(); worker.join()`: 1 failed (rendezvous). Matches.
-  - M4, `base_trace` started after the head's `trace_steps`: 1 failed (rendezvous). Matches.
-  - M7 (mine), `base_trace` tracing every gated step at the base: 1 failed.
-  - M5 (mine) dropped `or not refuse` from `base_drift`'s guard, and M6 (mine) dropped the refused-step filter from `base_drift`'s `hit`. Both survive, and both are equivalent: with an empty `refuse` the `hit` filter yields nothing, and `drift(...)[0] & set(refuse)` already keeps only lines naming a step the head refused. Not findings.
-- RESULT harness, the PR's own `dev/audit/harnesses/selftest_table_once.py` (the fixer's instrument; the brief named no finder's harness), at both ends (ev/harness.log):
-  - Table 33b1e089: module a59a1b0d reads `doubled=319`, module at the head `doubled=0`.
-  - Table a59a1b0d: 323 against 0.
-  - Table b0a4ae22de, today's main and not in the body: 323 against 0.
-  - All of the body's figures re-derive exactly.
-  - Perturbation: the head's code with only M1 applied (scratch commit, not pushed) reads `doubled=323`, so the harness moves under its own perturbation.
-  - The head's code with only M2 applied reads `doubled=0`. The harness reads only the compact_probes path; M2 is pinned by the self-test alone (M2 above).
-- RESULT null control: `write_table` at the head regenerates the committed `tools/ci/selftest_closures.json` byte-identical (ev/harness.log).
-- RESULT class (step 6): the class is "the table lists a read twice". Its seam is the table's writer. Every write goes through `write_table` (`tools/ci/selftest_scope.py` lines 893, 1115 and 1193, plus the harness); `tools/audit/seat/selftest_absorb.py` writes only a test stub. One writer, closed by this diff.
-- RESULT concurrency: `trace_steps` takes its own `mkdtemp`, scratch clone, `RUNNER_TEMP` and env copy per call. `prepr.sh`'s shared resource is `gate_lock.py`'s pid-keyed slot pool, which is built for concurrent holders. The body's measured concurrent run (both traces `OK 1507.7s prepr`, wall 1748.6s) is a 53-minute strace run on a probe tree. I did not re-take it, and it is not re-derived here.
-- RESULT step 5: `VERSION`, the manifest, `RELEASE_NOTES.md` and `tests/golden` are untouched three-dot; there are no claim-file edits.
-- RESULT step 13: `git merge-tree --write-tree origin/main 8f186f9034f162b5c86c8e81c06f108a6f51ec09` exit 0, clean.
-- RESULT step 7: the body names head 8f186f9034f162b5c86c8e81c06f108a6f51ec09 (a delivery-row commit over code head a81d1afe52 and the main merge 3dbc19bbb3); that is the head measured here.
-- RESULT step 14: the only moved instrument is the harness's `tests/closures.json` INERT-list entry, which a new tracked harness file requires. No budget, golden or ledger moved. The body's `dS +0.0000` and `STRUCTURE RATCHET PASSED` were not re-run; CI's arch-score reads success.
-- RESULT step 16: no actuator path is touched (no `custom_components/` delta).
-- RESULT reds: `tests / nightly-status` is red and not in `merge_train.py owed-reds` (ev/owed.txt), so it is unowed. classify's `gate red: none`; the one INTRODUCED red is the Block above.
+Round 2 (round 1 blocked at 8f186f9034). Head 857ee803f0c24557850702e441f98c01b61cd3ab merges authored head de94a1d620; round-2 delta `git diff 8f186f9034 857ee803f0` touches only `tools/ci/selftest_scope.py` (precheck's join, its check) and `tools/ci/selftest_scope_mutants.sh` (the two re-anchored mutants plus one new one). Both round-1 items are resolved at this head: `MUTANT NOT APPLIED` is absent from the mutant table's run, and dropping the join fails the new check.
 
 ## Findings
 
-- Residual: `base_trace` runs the merge-base trace in a `daemon=True` thread. If the main thread leaves `precheck` before `pending()` joins it (an exception or interrupt in the head's `trace_steps` or `drift`), the interpreter stops the thread without running `trace_steps`'s `finally`. That leaks the base's `selftest-record-*` scratch clone and its traces (the docstring's "gigabytes" on a full record), and the base trace's child processes outlive `precheck`. Before this diff the base trace ran serially in the main thread, whose `finally` ran. Reproduced in miniature: a daemon thread's `finally: rmtree` does not run when the main thread exits (ev/daemon_leak_repro.txt). A normal return always joins, so verdicts are unaffected. This is a local-only tool path, not `custom_components/`, so it is not blocked on its own. Control: kill `precheck` mid-trace, then check for a surviving `/tmp/selftest-record-*`. Carry: R11-SELFTEST-SCOPE-P3
-- Residual: both traces now print their `OK/FAIL <secs> <step>` lines, and a failing step's 1500-character tail, to one stdout with no tree label. A base-side `FAIL` cannot be told from a head-side one in `prepr.sh`'s log; before this diff the base trace followed a `tracing ... at the merge base` header. Cosmetic: the rc and the note lines are unchanged. Carry: dismissed: cosmetic log interleaving, no verdict or note changes
+- Equivalent mutant: in `base_drift`, I dropped the `any(f" step {i}: " in r for r in refuse)` filter from `hit`. That leaves `177 checks, 0 failed`. The mutant is equivalent because `drift(...)[0] & set(refuse)` already keeps only lines of refused steps, so the filter only spares grading unrefused steps. The verdict cannot change. Carry: dismissed: equivalent mutant, the intersection with refuse makes the filter an optimisation only
+- Behaviour change, fail-closed: if `trace_steps` raises inside `base_trace`'s worker thread, `got` stays empty. `base_drift` then excuses nothing, and every head refusal is charged to the branch (rc 1) after a thread traceback on stderr. Before this PR the same exception ended precheck. The new path charges the branch rather than passing it, so the PR is not defective here. Carry: dismissed: fail-closed, never a false pass
+
+## Evidence
+
+- RESULT mutation proof (`ev/reviewer_mutants.log`, `python3 -I tools/ci/selftest_scope.py --self-test` per mutant, restored after each): compact_probes list concat gives 2 failed; write_table per-kind uniq removed gives 1 failed; write_table sorted but not unique gives 1 failed; base_trace made serial (`worker.start(); worker.join()`) gives 1 failed (rendezvous); precheck join unguarded gives 1 failed (raising-head check); base_drift `&` to `|` gives 5 failed; base_trace hit emptied gives 3 failed; base_trace tracing every gated step gives 1 failed; base_drift early-out forced gives 1 failed. One survivor, the equivalent mutant under Findings.
+- RESULT in-tree mutant table at the head (`ev/mutants_head.log`): `sh tools/ci/selftest_scope_mutants.sh --self-test` rc 0, `SELFTEST-SCOPE MUTANTS: every mutant refused`, 57 `== ` lines, no `NOT REFUSED` and no `MUTANT NOT APPLIED`. This matches the body.
+- RESULT self-test at the head (`ev/selftest_head.log`): `177 checks, 0 failed`, rc 0. `selftest_scope.py static`: `130 gated step(s), 0 problem(s)`.
+- RESULT finder's harness at both ends (`ev/harness_both_ends.log`, `dev/audit/harnesses/selftest_table_once.py`, the fixer's own build under carry 0, committed): table 33b1e089 gives doubled=319 under the base module and 0 under the head; table a59a1b0d gives 323 and 0; table b0a4ae22de (the current merge base) gives 323 and 0. The body's four figures re-derive exactly. The harness moves under its own perturbation, so it is not void.
+- RESULT null control (`ev/null_control_regen.log`): `write_table` regenerates main's committed `tools/ci/selftest_closures.json` byte-identical under both the base and the head module. On the committed table, flat at both ends, as the body states.
+- Class (step 6): the class is one writer. `write_table` is the only writer of the table. `record`, `check --write`, `prune` and `absorb` all reach it, and `selftest_absorb.py` runs `selftest_scope.py absorb --out`. `write_table` now writes every `LIST_KINDS` list sorted and unique, which covers every kind. Nothing is left open.
+- Concurrency read: `trace_steps` makes its own `mkdtemp` scratch dir and clone and its own `dict(os.environ, ...)` copy, and mutates no module global, so the two concurrent traces share no state. Interleaved OK/FAIL lines are the residual the body dismisses.
+- Figures I did not re-derive: the wall-clock figures (1492.9 s and 1512.8 s serial, `real 53m44.562s`, `wall=1748.6s` concurrent) need two ~25-minute strace runs of `prepr` on a probe commit. I did not run them. My only check is structural: the rendezvous check proves the two traces overlap, and the serial mutant fails it.
+- Re-derived cheap figures (`ev/cheap_figures.log`): `tests/closure.py select --diff b0a4ae22de` prints `MODE: FULL` (selftest_scope.py changes the gate itself); `tests/structure.py` prints `STRUCTURE RATCHET PASSED`. Arch-score is CI's: `arch-score / arch-score` success at this head.
+- Untouched: the three-dot diff touches no `VERSION`, no manifest, no `RELEASE_NOTES.md`, no `tests/golden/` and no claim file. No `*_budgets.json` moves. The only `tests/closures.json` change classifies the new harness. I skipped step 4's `env_drift.py --all` because no fixture or claim file is in the diff.
+- Merge: `git merge-tree --write-tree origin/main 857ee803f0` (origin/main 1059c04a8b) exits 0, tree f54176a112. The two-parent head 857ee803f0 is 8f186f9034 + de94a1d620.
+- Carries (step 10): carries 0 and 3 are built here. Carry 2's selection is kept and its precondition is stated. Carry 1 is `Carry: R11-SELFTEST-SCOPE-P3 (pending owner ruling D1, D2)`, an own-group carry under fixer.md's pending-owner-ruling exception. Its item 8689c635 is in `dev/programme/rosters/wave-r11-groups.json` on origin/handoff/audit-r11-roster. The packet's carry_audit routes 1 of 1.
+- Red checks (step 11): the owed-reds set is in `ev/owed_reds.txt`. The body answers `tests / fast (3.14, 1/4)` as inherited: the features freeze manifest sat behind `tests/features.py` at merge base b0a4ae22de, and main re-recorded it in 0c60d03229. It answers `governance / instrument-self-tests` at 8f186f9034 as this branch's defect, repaired, with cheaper detector `selftest_scope_mutants.sh --self-test`, which I confirmed at rc 0 above. `tests / nightly-status` is outside the owed set.
+- Head (step 7 and step 12): the body's Head section names 857ee803f0 merging de94a1d620, which is the head I measured. CI state at this head is in `ev/classify.log`.
+- CI (classify, about 30 min of polling, every run rc 3): `WAIT 857ee803f0c24557850702e441f98c01b61cd3ab pending: gate red: none`. No red. The `gate` failure the packet's digest read was from an earlier run; classify decides.
