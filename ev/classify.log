@@ -1,0 +1,16 @@
+08:43:31 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:44:38 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:45:44 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:46:51 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:47:58 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:49:04 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:50:11 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:51:18 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:52:25 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:53:32 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:54:38 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:55:45 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:56:52 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:57:59 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+08:59:06 rc=3 WAIT 085dd50be479462958db4f52ed5ba20cb816e8eb pending: gate red: none
+09:00:20 rc=4 APPROVAL-OWED 085dd50be479462958db4f52ed5ba20cb816e8eb 2 budget raise(s), first tests/ci_budgets.json: script_runs_full_case_pr: 68 -> 70 (a cap went up): a raise is the owner's (0013): tvofi's approval is on bd28b10a8059, not this head 085dd50be479: an approval covers only the commit it was given on

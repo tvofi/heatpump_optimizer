@@ -1,0 +1,11 @@
+auto merge-tree of 3cf7686dd5 and 258b090997 (drivers installed):
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21607 + both deltas = 21598
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+468f3457465d5f291f2a76b761edd82dd47a4b4d
+head tree: 468f3457465d5f291f2a76b761edd82dd47a4b4d
+
+git merge-tree --write-tree origin/main(=258b0909976bb13884ec10b5c61cf6105b660ad9) head:
+468f3457465d5f291f2a76b761edd82dd47a4b4d
+rc=0
