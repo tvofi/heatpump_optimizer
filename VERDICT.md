@@ -1,50 +1,39 @@
-Fix review: merge 809ae0c7a82bba5ceb23bd189bcc1d4e0cf299e1
-bus-nonce: 6b1fb4aadb8af37f3cdedcbdbb6a805a
+Fix review: merge ea503a33147bccdb227140c8ec1babac3d40785e
 
-Round: the fourth review of #3882. The three earlier verdicts on review/3882 are blocks: 96523195 tests-red, 49658957 merge-conflict and 1d027949 class-open. This is a delta review under the 2026-11-09 ruling: `git diff 1d027949b899f6f1491de54d1908a73d8d28c581 809ae0c7a82bba5ceb23bd189bcc1d4e0cf299e1`, plus whether the 1d027949 finding is resolved. The packet printed `Review scope: full`, because that verdict is on review/3882 and not on verdict/3882. The scope here is the delta the dispatch asked for. Measured in a detached worktree at 809ae0c7a82bba5ceb23bd189bcc1d4e0cf299e1, against main 265e061f65e452f8dd217a872f1e639d729a8467 (ev/main.txt).
+bus-nonce: ef2d91dc96ea387555e4058a75b6cef1
 
-## The delta
+## Round
 
-- The PR's own commits over 1d027949 are cee9cdf908 (two failing-first checks), b78d9c35a2 (the fix: `frost_hold._active` reads `if not (cfg.frost_hold and cfg.heat_pump_switch_entity):`) and 581d10e09a (it deletes the stale `_active.GUARD_OFF.6ce0bc82` pin).
-- The rest comes from main, through merges 76d06dc863, e2e3c17253, c021578709, eab74c53e5 and 809ae0c7a8. `git show --remerge-diff` shows only driver resolutions: `LEDGER-MERGE` for structure_budgets.json, closures.json and the D6 register, and `MERGE-CLAIM: resolved tests/golden/claimed_drift.txt`. The one hand resolution is e2e3c17253, which sets `unloaded_package_imports` from -2 to 0. 0 is what `tests/structure.py` measures, and it does not differ from main.
-- The three-dot interdiff between 1d027949 and 809ae0c7 differs only in these places:
-  - frost_hold.py: the fix.
-  - features.py: the two checks.
-  - The deleted pin.
-  - coordinator.py and pump_arbiter.py: two import-line hunks that main's #3931 shrank (`DHW_PROFILE_STORE_VERSION`, `quantise_setpoint_c`).
-  - structure_budgets.json: re-based on main's lower table, with the same raise as at 1d027949 (module_excess_loc +17, max_class_loc +1, class_excess_loc -3).
-- No other production change of this PR is in the delta. Nothing in main's production delta puts the reviewed functionality at a risk CI would not detect, so the scope stays narrow.
+This is the fifth review round of #3882, counting the verdicts on review/3882 (87e29eb0, d8f660ba and 20172e18 blocked; f3ddc6f4/abd5f0bc merge at 809ae0c7). Its scope is the delta 809ae0c7..ea503a33. `review_carry.py 809ae0c7 ea503a33` prints `FRESH-REVIEW` because 7d5ee558 is not the automatic merge of its parents (ev/review_carry.txt). A re-cut is not owed, because the last verdict was `merge`.
 
-## Prior finding (1d027949 class-open: no power switch) -- resolved
+## Evidence
 
-- RESULT harness: this is the finder's harness for that finding, `ev/probe_noswitch.py` from review/3882 20172e18. It was run at both ends from the worktree root (ev/probe_noswitch_1d027949.txt, ev/probe_noswitch_809ae0c7.txt).
-  - At 1d027949: `switch=None out=-3.0 gate(False)->None frost_holding=True`, and end to end `_served(duty=None)->'space' freeze_reason->'frost_hold'`.
-  - At 809ae0c7: `switch=None out=-3.0 gate(False)->False frost_holding=False ran_until=None`, and end to end `frost_holding=False _served(duty=None)->None freeze_reason->None`.
-  - Controls, the same at both ends: switch.hp at -3 C prints `gate(False)->None frost_holding=True` and `'space'`/`'frost_hold'`; the +5 C null control prints `False False`.
-- RESULT take_off: I extended the harness with ev/probe_takeoff.py, which is mine and not the finder's. It reuses the probe's `inp`.
-  - At 1d027949: `take_off switch=None out=-3.0 ->True frost_holding=True`.
-  - At 809ae0c7: `->False frost_holding=False`.
-  - Control: switch.hp at -3 C prints `->True` at both ends; +5 C prints `->False` at both ends.
-- RESULT mutation: I reverted the fix line to `if not cfg.frost_hold:` in a separate worktree at the head (ev/mutant-diff.txt). Under it, `PYTHONPATH=tests/hastub python3 tests/features.py` prints `2 of 6367 FEATURE CHECKS FAILED`, rc=1. Both failures are the PR's new checks (ev/features-mutant-excerpt.txt):
-  - `frost hold gate: no power switch configured: an OFF at -3 °C is not held  [[(None, True), (None, True)] != [(False, False), (False, False)]]`
-  - `frost hold: no power switch configured: the cut-off cuts  [(True, True) != (False, False)]`
-  - The worktree was restored afterwards.
-- Class: every writer of `frost_holding` is in frost_hold.py: `gate` at line 125 (a True write clears it), line 128 (`_active`) and `take_off` at line 148, after `_active`. Every reader in coordinator.py, pump_arbiter.py and diagnostics.py reads that field, or `holding`/`freeze_reason`, which read it. Both setting paths now pass through the one predicate, so the domain the finding named is closed. No other seam sets the latch.
+- Head: the PR head is `ea503a33147bccdb227140c8ec1babac3d40785e` (`git ls-remote origin refs/pull/3882/head`). Merge base with origin/main: 1059c04a8b. The role contracts are current: `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty.
+- Delta, by comparing the PR's own three-dot diff at 809ae0c7 (base 265e061f) with the diff at this head (base 1059c04a). Six files change: `custom_components/heatpump_optimizer/pump_arbiter.py`, `tests/features.py`, `tests/features_frozen_budgets.json`, `tests/structure_budgets.json` and two new killed_by pins (`frost_hold.py/_active.BOOLOP.294fc7ba`, `_active.GUARD_OFF.294fc7ba`). The only production delta is the a536e987 resolution against main's #3883 (ev/pump_arbiter_interdiff.txt). Three changes come from it. `ArbiterState` gains main's `served`. `desired` keeps `_hold_floor_c(inp) if frost else _space_target(..., settle=_settle(...))`. `_arbitrate` calls main's `_note_served(held, inp, served, now)` before `desired(..., frost=held.frost_holding)`, and `_note_served` calls the renamed `ran_kw`. This reads as a faithful union of both sides.
+- RESULT frost-hold block at head (`features_block.py` with markers `R.section("R11-OWNER-FROST-HOLD` .. `R.section("duty-switch restart learning, part A`, prelude from `--emit-prelude`): `ALL 67 FEATURES BLOCK PASSED`, the T11 check included (ev/frost_block_head.txt).
+- RESULT mutants on the delta lines, one at a time on the head worktree, file restored after each. Frost block 67 checks; main's STEP-KICK block 12 checks (markers `# --- R11-OWNER-STEP-KICK: the step-start kick` .. `# --- R11-SEAM-learners: one freeze predicate`):
+  - `_note_served(...)` dropped from `_arbitrate`: frost `1 of 67 FEATURES BLOCK FAILED`, T11 alone (`held (None, 25) | not held (None, 25)`). This reproduces the body's T11 mutation proof.
+  - `_hold_floor_c(inp) if frost` to `if False`: frost block fails (the first 6 FAIL lines read: the Tuya and GCHV hold rows and four floor checks, e.g. `55 != 25.0`). The body states 8 of 67; I read only the first 6 lines and did not re-count the total.
+  - `_note_served` moved after `_command` (order of the union): frost block passes, and STEP-KICK `1 of 12 FEATURES BLOCK FAILED` (`STEP-KICK end to end ...`). The resolution's order is load-bearing and pinned.
+  - `settle=` replaced by `None` in the merged `desired` line: STEP-KICK `1 of 12 FEATURES BLOCK FAILED`.
+  - `ran_kw(inp)` replaced by `None` in `_note_served`: STEP-KICK raises `TypeError` (killed). The frost block passes.
+  - Null control, a comment-only edit: `ALL 67 FEATURES BLOCK PASSED`.
+- Outside the delta: dropping the `and not frost` term of `desired`'s feedback guard passes the frost block. That line is unchanged since the 809ae0c7 merge verdict and carries the pinned `desired.BOOLOP.5c818d6f` / `GUARD_OFF.5c818d6f` (killed by `tests/features.py`). I did not run the whole of `tests/features.py` under that term-drop. It is outside this round's delta (fix-review.md step 12).
+- RESULT `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`, `max_class_loc 7754 <= 7754`, `module_excess_loc 21607 <= 21607`. Against main 1059c04a's table (21590, 7753) this is the same +17 / +1 raise the body justifies. The body's latest stated pair (21627 -> 21644 over 9ffb388f) belongs to the 581d10e0 head and is labelled as such.
+- RESULT `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`. I did not re-derive the manifest figure 105810 (main 105273 + 537) line by line. The check holding is the figure's own instrument.
+- RESULT `python3 tools/audit/archscore/score.py --diff <merge base>`: `coord_footprint 2533 -> 2534  -0.0006`, as the body states.
+- RESULT `budget-raise-gate / budget-raise-gate`: success at this head, every run.
+- Claim files: the three-dot diff adds the one `config_flow` line to `tests/golden/claimed_drift.txt`, unchanged since the last verdict, and does not touch `card_claimed_drift.txt`. I did not re-run `env_drift.py --all`: this host's baseline worktree add failed (`baseline worktree add failed ... exit 129`), and no golden-relevant line is in the delta.
+- VERSION, `manifest.json` and the `RELEASE_NOTES.md` heading: `git diff <merge base>...HEAD` over the three is empty.
+- Merge with main: `git merge-tree --write-tree origin/main ea503a33` exits 0 against origin/main 81301a74 (ev/merge_tree.txt).
+- RESULT CI: `merge_train.py classify ea503a33147bccdb227140c8ec1babac3d40785e --pr 3882` printed `WAIT ... pending: gate`, then `GREEN ea503a33147bccdb227140c8ec1babac3d40785e pending: none red: none`, rc 0 (ev/classify.log).
+- Forward-carry: the body's four carries are routed. `carry_audit` at the head reads `5 finding item(s): 5 routed, 0 unrouted, 0 bad destination(s)`. Carry 2 (T11) is built in this delta and verified by the `_note_served` mutant above.
 
-## Checked
+## Red checks
 
-- RESULT structure: `python3 tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED` (ev/structure-at-head.txt). It reports class_excess_loc 17201 <= 17201, max_class_loc 7760 <= 7760, module_excess_loc 21624 <= 21624 and unloaded_package_imports 0 <= 0. The raise over main's table is the one reviewed and approved at 1d027949: module_excess_loc +17 and max_class_loc +1. The delta adds no structural growth.
-- RESULT merge: `git merge-tree --write-tree origin/main 809ae0c7` exits 0 (ev/merge-tree.txt).
-- RESULT version: VERSION, manifest.json and RELEASE_NOTES.md are untouched in the three-dot diff. The claim files carry only the `claimed_drift.txt` line that was already present at 1d027949, merged by the driver. The delta changes no solver code, so `env_drift.py` was not re-run.
-- RESULT body: `## Head` names 809ae0c7a82bba5ceb23bd189bcc1d4e0cf299e1, the head measured here. Its repair paragraph quotes the same harness outputs I re-derived above.
+- `gate` (owed set) went red once at this head, run 141207979428: `FAIL run(s) [46218505263] at this head are still being judged; their gate decides`. Run 46218505263's own `gate` (141209363605) then concluded success, and every later `gate` run at this head is success. This is an ordering red with no defect behind it, so no cheaper detector applies.
+- `tests / nightly-ha (2025.2.0)`, `tests / nightly-ha (stable)` and `tests / nightly-status` are red, but none is in `merge_train.py owed-reds`, so none is owed or blocks.
 
-## Checks at the head (live, ev/checks-809ae0c7a82bba5ceb23bd189bcc1d4e0cf299e1.txt; required context: `gate`)
+## Findings
 
-- RESULT required: `gate` is not settled. Its run 140884116155 concluded failure with `FAIL run(s) [46113911461] at this head are still being judged; their gate decides` (ev/gate-job-excerpt.txt). Run 46113911461 still has `tests / closures` and `tests / mutation-pins (1)` in progress at 2026-11-28T07:21Z. `merge_train.py classify --pr 3882 809ae0c7` reads `WAIT 809ae0c7a82bba5ceb23bd189bcc1d4e0cf299e1 pending: gate red: none` (ev/classify.txt), and a pending check never refuses.
-- RESULT green: these lanes concluded success: fast (3.14) 1/4 to 4/4, coverage, typing, replay, browser, arch-instrument, briefs, closure-scope, graders-head-copy, arch-score, CodeQL, hassfest, validate-hacs and governance env-matrix, instrument-self-tests, policy-docs and wave-script.
-- Confirm (C8) grades the gate at the live head when it concludes.
-
-- Note: owed-red: `tests / mutation` reports `ADDED UNPINNED custom_components/heatpump_optimizer/frost_hold.py:101 BOOLOP` and `... GUARD_OFF` (ev/mutation-job-excerpt.txt). These are two killed mutants left unpinned: 581d10e09a deleted the old pin, and `mutation-autofix` re-pins killed sites. My BOOLOP-shaped mutant above is killed by 2 checks, and the body reports GUARD_OFF failing 7 of 66 checks of the block. Answered by naming it: `ci-autofix.md` (killed unpinned mutants). `tests / mutation-pins (1)` is the repair in flight, and a bot commit inside the ledger's paths carries this verdict (`review_carry.py`). Carry: dismissed: evidence, not a finding
-- Note: approval-owed: `budget-raise-gate` prints `REFUSED: tvofi's approval is on 1d027949b899, not this head 809ae0c7a82b` (ev/brg-job-excerpt.txt). The raise is unchanged from the approved one (module_excess_loc +17, max_class_loc +1). The approval has to be given again at the head and follows this review (APPROVAL-OWED). Carry: dismissed: evidence, not a finding
-- Note: non-required: `tests / nightly-ha (stable)`, `tests / nightly-ha (2025.2.0)` and `tests / nightly-status` are red. None is required. nightly-ha prints `FAIL a5:pages_ok [raised=['grid:InvalidData'] ...]`, the same as main 7b0ddc20's own nightly-ha (stable) (ev/nightly-ha-stable-excerpt.txt, ev/nightly-ha-stable-main-7b0ddc20.txt). The cause is inherited, so these block nothing. Carry: dismissed: evidence, not a finding
-- Note: recut-missing: this is the fourth round, and the body has no `## Re-cut` note. The three earlier blocks were a tests-red, a merge conflict and one class-open seam, now closed. That is paperwork for the dispatcher. Carry: dismissed: evidence, not a finding
+none
