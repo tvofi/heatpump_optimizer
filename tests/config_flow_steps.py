@@ -6464,6 +6464,114 @@ async def nightly_a5_resubmits_fit_every_page():
     )
 
 
+async def _migrated_seed_entry():
+    """The nightly lane's seed entry as ``async_migrate_entry`` leaves it.
+
+    The seed is one config-entry version behind, so real Home Assistant runs
+    the migration and its ``number_repairs`` before the a5 walk. The sweep
+    above walks a fresh stub entry that no migration touched, which is how
+    the 11-23 grid red reached only the nightly lane.
+    """
+    import heatpump_optimizer as integration
+
+    seed = _nightly._seed_payload(thermometers=True)
+    hass = FakeHass()
+    entry = FakeEntry(
+        data=dict(seed["data"]), options=dict(seed["options"]),
+        entry_id="a5-migrated", unique_id=seed["unique_id"],
+    )
+    entry.version = seed["version"]
+    hass.config_entries.entries.append(entry)
+    before = {**seed["data"], **seed["options"]}
+    migrated = await integration.async_migrate_entry(hass, entry)
+    return hass, entry, before, migrated
+
+
+def _options_flow_over(hass, entry):
+    flow = config_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    return flow
+
+
+async def nightly_a5_after_migration_fits_every_page():
+    """The nightly seed after its migration: every page takes its untouched
+    resubmit, and the grid page's peak-window select shows one of its options.
+
+    ``number_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
+    which the select (options ``'15'``/``'60'``) rendered as ``'60.0'`` and
+    refused: the Grid page could not be saved untouched (nightly
+    ``a5:pages_ok`` ``grid:InvalidData``, red from 2026-11-23, v10.1.3 on).
+    """
+    R.section("options: the nightly seed after migration saves every page untouched")
+    window = const.CONF_PEAK_TARIFF_WINDOW
+    hass, entry, before, migrated = await _migrated_seed_entry()
+    current = {**dict(entry.data), **dict(entry.options)}
+    R.check(
+        "precondition: the seed stores the window as text and the migration rewrites it",
+        migrated is True and isinstance(before.get(window), str) and current.get(window) != before.get(window),
+        f"migrated={migrated}; stored {before.get(window)!r} -> {current.get(window)!r}",
+    )
+    R.check(
+        "the migration stores the window as the whole number the grid page's save stores",
+        type(current.get(window)) is int and current.get(window) == config_flow._peak_window_as_int(
+            {window: before.get(window)}, {})[window],
+        f"stored {current.get(window)!r}",
+    )
+    shown_pages = []
+    for page in config_flow._OPTION_PAGES:
+        shown_pages.append(
+            (page.step, await getattr(_options_flow_over(hass, entry), f"async_step_{page.step}")(None)))
+    read, refused = _a5_refusals(shown_pages, current)
+    forms = sum(shown.get("type") == "form" for _, shown in shown_pages)
+    R.check(
+        "every options page's shown schema accepts the a5 resubmit of the migrated entry",
+        not refused and read == forms and read >= 20,
+        f"refused {refused[:4]}; read {read} of {forms} form page(s)",
+    )
+    flow = _options_flow_over(hass, entry)
+    await flow.async_step_grid(None)
+    saved = await flow.async_step_grid(_nightly.option_resubmit("grid", current))
+    # The save's own output, never the entry: this flow returns the options it
+    # would store and leaves the write to the manager.
+    after = dict(saved.get("data") or {})
+    R.check(
+        "the migrated entry's untouched grid save stores the window as it was, type included",
+        saved.get("type") == "create_entry" and window in after
+        and repr(after.get(window)) == repr(current.get(window)),
+        f"result {saved.get('type')}; window {current.get(window)!r} -> {after.get(window, '<absent>')!r}",
+    )
+    # v10.1.3 to v10.1.9 persisted the repaired float; those installs migrate
+    # no further, so the page itself must render the stored number as an option.
+    for stored in (60.0, 15.0, 60, "15", 45, float("nan"), True, None):
+        options = {} if stored is None else {window: stored}
+        flow, held, _ = fresh_options(options, entry_id="a5-window")
+        shown = await flow.async_step_grid(None)
+        try:
+            shown["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+            fits = None
+        except vol.Invalid as err:
+            fits = str(err)
+        R.check(
+            f"a stored window {stored!r} shows a grid page whose untouched submit is accepted",
+            fits is None,
+            f"refused: {fits}",
+        )
+    # Null control, through the same schema read: a window the select does
+    # not offer, posted explicitly, is refused -- the read can refuse.
+    flow, _, _ = fresh_options({window: 60.0}, entry_id="a5-window-null")
+    shown = await flow.async_step_grid(None)
+    try:
+        shown["data_schema"]({window: "60.0", const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+        null_refused = False
+    except vol.Invalid:
+        null_refused = True
+    R.check(
+        "null control: the grid schema refuses a posted window that is not one of its options",
+        null_refused,
+        "accepted '60.0'",
+    )
+
+
 # ---------------------------------------------------------------------------
 # #1067 W1067-G7: the Modbus pre-fill page. One step answered three times:
 # the prefix, then the suggestions to edit, then the save. The entity ids are
@@ -8785,6 +8893,7 @@ async def main() -> int:
     await absent_fallbacks_are_proven()
     await untouched_option_pages_do_not_reload()
     await nightly_a5_resubmits_fit_every_page()
+    await nightly_a5_after_migration_fits_every_page()
     await options_modbus_prefill()
     await options_device_prefill()
     await config_flow_quick_setup()
