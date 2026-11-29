@@ -1,0 +1,97 @@
+base lines=105810 spans=253
+family-named top-level bindings=1188; candidates=58 statements; moving=60 statements, 61 names, 367 lines, from 12 spans; stay by R3=0; re-imported in place by R4=1 ['_t2_coord']
+  _PaCoord                     1
+  _pa_                         8
+  _PA_                         4
+  _PaNS                        0
+  _r11ar_                      0
+  _p8_                         0
+  _r9f12_tp                    0
+  _StoreFakeEntry              0
+  Coord                        0
+  FakeHass                     0
+  FakeEntry                    0
+  _r9f13_                      3
+  _hsr_/_HsrT                  0
+  _T2_DATA/_t2_coord           2
+  _CT_/_ct_params              4
+  _StoreCfg/_StoreOpt          0
+  _CP_/_cp_/_Cp                12
+  _MR_/_mr_/_Mr                8
+  _FbCoord/_fb_/_FB_           9
+  _Sw/_sw_/_SW_                0
+  (prelude)                    10
+  (pulled in)                  0
+pulled-in statements=2; of them lowercase fixture values=0 []
+R6 stay (the value runs code at import): 0 
+R5 earlier same-name candidates kept in features.py: [('_t2_coord', 19900)]
+moving statements reading a module-identity name (__file__, __name__, globals, inspect, global): 0
+closures (transitive static_needs, spans): before -> after
+  119 -> 119  pump-duty arbiter — mode and set-points per plan step, held while the optimizer is active
+  132 -> 132  R11-SEAM-actuation-release: one restore owner for every written entity (ADR-004, D16 rulin
+  145 -> 145  R8-P3 — one COP law, one humidity, at every planning seam (#1520, #1530)
+  160 -> 160  R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on
+  168 -> 168  R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store
+  173 -> 173  R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latch
+  170 -> 170  R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs
+  179 -> 179  R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion
+
+[_PaCoord] _PaCoord
+
+[_pa_] _pa_dhw _pa_heat _pa_own _pa_result _pa_run _pa_settled _pa_space _pa_turn_off
+
+[_PA_] _PA_IDS _PA_MODBUS _PA_T0 _PA_TUYA
+
+[_PaNS] 
+
+[_r11ar_] 
+
+[_p8_] 
+
+[_r9f12_tp] 
+
+[_StoreFakeEntry] 
+
+[Coord] 
+
+[FakeHass] 
+
+[FakeEntry] 
+
+[_r9f13_] _R9F13_NOW _r9f13_inline _r9f13_make
+
+[_hsr_/_HsrT] 
+
+[_T2_DATA/_t2_coord] _T2_DATA _t2_coord
+
+[_CT_/_ct_params] _CT_PRICES _CT_RATE _CT_UA_KW _ct_params
+
+[_StoreCfg/_StoreOpt] 
+
+[_CP_/_cp_/_Cp] _CP_COORD_DATA _CP_LEAKY _CP_OPTS _CP_PROBE_CFG _CP_T0 _CP_TIGHT _CP_WEE _CpOnCfg _cp_begin _cp_cfg _cp_coord _cp_sysid_cycle
+
+[_MR_/_mr_/_Mr] _MR_MIN _MR_MIN0 _MR_PMAX _MR_T0 _MrParams _mr_now _mr_pass _mr_plain
+
+[_FbCoord/_fb_/_FB_] _FB_IDS _FB_LIMITS _FB_LIMIT_KEYS _FB_RETURN _FB_SET _FB_T0 _FbCoord _fb_draw_kw _fb_sim
+
+[_Sw/_sw_/_SW_] 
+
+[(prelude)] _CPD_CAP _DS_LEG _DS_OPTS _DS_T0 _LC_DATA _ML_OFF _SA_T0 _ds_pkg _ds_plan _sh_none
+
+[(pulled in)] 
+
+[stay by R3: name <- the test-bound global it reads]
+
+[spans losing statements]
+   R9 P2: the cycle's own outcome -- covering quarter, fenced steps, failed solves, an honest press (D2-s3-01, D1-s2-51, D1-s2-91, D1-s4-02, D10-s1-02)
+   R10-COMBI-TANK-STORE: the combi store, one node for space and hot water
+   v4.0.2 — entry lifecycle, the solve boundary, store writes
+   #1230 — _apply_dhw_min_run replays the whole horizon per weak slot
+   W5-G7 t2: the learning seam's guards and store arms (#195)
+   pump-duty arbiter — mode and set-points per plan step, held while the optimizer is active
+   supply switch at step boundaries (#2492, R10-SAV-ACTUATION)
+   supply switch: minimum run and pause, restart
+   duty-switch restart learning, part A (design duty-switch-restart-learning)
+   R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store
+   R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latches
+   R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion

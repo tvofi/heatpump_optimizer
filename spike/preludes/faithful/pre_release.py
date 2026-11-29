@@ -1,31 +1,6 @@
 from heatpump_optimizer.thermal_model import ThermalParameters as _r9f12_tp  # noqa: E402
 from harness import FakeEntry as _StoreFakeEntry, FakeHass as _StoreFakeHass
-import asyncio as _asyncio
-from harness import FakeEntry, FakeHass
-from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from homeassistant.util import dt as dt_util
-_T1_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
-def _t1_coord(**config):
-    """A live coordinator over the fake bus, with config overrides applied."""
-    c = HeatPumpOptimizerCoordinator(
-        FakeHass(), FakeEntry(data=dict(_T1_DATA, **config))
-    )
-    return c
-from homeassistant.util import dt as _rc2_dt_util  # noqa: E402
-from heatpump_optimizer import services as _f14_services  # noqa: E402
-from homeassistant.helpers import storage as _f14_storage  # noqa: E402
-class _T1DictStore:
-    def __init__(self, payload):
-        self._payload = payload
-
-    async def async_load(self):
-        return self._payload
-_T2_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
-def _t2_coord(**config):
-    """A live coordinator over the fake bus, with config overrides applied."""
-    return HeatPumpOptimizerCoordinator(
-        FakeHass(), FakeEntry(data=dict(_T2_DATA, **config))
-    )
 from heatpump_optimizer import setpoint_check as _p8_sp  # noqa: E402
 from heatpump_optimizer import issues as _p8_issues  # noqa: E402
 import asyncio as _pa_aio  # noqa: E402

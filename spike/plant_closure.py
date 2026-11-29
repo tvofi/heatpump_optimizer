@@ -11,7 +11,17 @@ Rules (the design note's, section "The symbol list"):
   R4 a moved name bound by more than one non-import statement in
      tests/features.py is re-imported at its old site, not in the header.
 
-usage: PYTHONPATH=tests/hastub python3 plant_closure.py REPO [--list] [--json OUT]
+  R5 one module holds one binding per name: of two candidates binding one name, the later moves;
+  R6 an assignment whose value calls more than a plain-value constructor stays (it would run a
+     solve, build a coordinator or consume a shared counter at `import plants`).
+--only FILE restricts candidates to the names in FILE (whitespace-separated): the cross-span
+seed set, `cross_span.py --seeds`.
+
+--unpatch simulates the monkeypatch wrapper in the after-closure (each `_pa.<attr> = v` read, not stored).
+
+--names A,B adds exact names (dup_scan.py's copies in a seam script) to the families.
+
+usage: PYTHONPATH=tests/hastub python3 plant_closure.py REPO [--names A,B] [--unpatch] [--only FILE] [--prelude F...] [--list] [--json OUT]
 """
 import ast
 import json
@@ -91,6 +101,8 @@ if "--prelude" in sys.argv:
             elif isinstance(n, (ast.Assign, ast.AnnAssign)):
                 for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
                     EXTRA |= {x.id for x in ast.walk(t) if isinstance(x, ast.Name)}
+if "--names" in sys.argv:  # exact names joining the families, e.g. a seam script's existing copies
+    EXTRA |= set(sys.argv[sys.argv.index("--names") + 1].split(","))
 if EXTRA:
     FAM.append(("(prelude)", "^(" + "|".join(sorted(map(re.escape, EXTRA))) + ")$"))
 fam_re = re.compile("|".join(r for _, r in FAM))
@@ -102,8 +114,12 @@ def is_import(st):
 
 
 def import_like(st):
-    """An import, or a top-level try/if that only imports (or binds None on failure)."""
+    """An import, `x = importlib.import_module(...)`, or a top-level try/if that only imports
+    (or binds None on failure)."""
     if is_import(st):
+        return True
+    if (isinstance(st, ast.Assign) and isinstance(st.value, ast.Call)
+            and ast.unparse(st.value.func) in ("importlib.import_module", "__import__")):
         return True
     if isinstance(st, (ast.Try, ast.If)):
         inner = [n for n in ast.walk(st) if isinstance(n, ast.stmt) and n is not st]
@@ -113,16 +129,52 @@ def import_like(st):
     return False
 
 
+ONLY = None
+if "--only" in sys.argv:
+    ONLY = set(Path(sys.argv[sys.argv.index("--only") + 1]).read_text().split())
+PLAIN = {"datetime", "timedelta", "dict", "list", "tuple", "frozenset", "set", "int", "float", "round", "range",
+         "getattr", "np.full", "np.arange", "np.sin", "np.zeros", "np.where", "np.linspace", "np.array",
+         "__import__", "_CpNS", "_HsrNS", "_PaNS", "_cp_sid.HousePlant", "_ct_windows", "_ct_Path",
+         "_fb_random.Random", "PumpSignals", "_mr_dr.DrawRange", "SimpleNamespace", "_DsPath"}
+# Pure by reading: a namespace, a frozen parameter dataclass, a window parser, a counter or RNG
+# created (not consumed). Everything else a value calls is flagged by R6 and printed.
+
+
+def runs_code(st):
+    """R6: an assignment whose value calls more than a plain-value constructor (a solve, a
+    coordinator, a fixture class, a shared counter or RNG) would run that at `import plants`."""
+    if not isinstance(st, (ast.Assign, ast.AnnAssign)) or st.value is None:
+        return []
+    out = []
+    for c in ast.walk(st.value):
+        if isinstance(c, ast.Call):
+            f = ast.unparse(c.func)
+            if f in PLAIN or f.endswith((".timestamp", ".total_seconds", ".count", ".InstallCapability")):
+                continue
+            out.append(f)
+    return out
+
+
+R6 = []
+
+
 def candidate(st):
-    """A def, class or UPPER_CASE constant binding only family names."""
+    """A def, class or UPPER_CASE constant binding only family names; with --only, only seed
+    names, and then a lowercase fixture value too (a seed is read by another span)."""
     if import_like(st):
         return False
     b = bound(st)
     if not b or not all(fam_re.search(n) for n in b):
         return False
+    if ONLY is not None and not b <= ONLY:
+        return False
     if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         return True
-    if isinstance(st, (ast.Assign, ast.AnnAssign)) and all(UP.match(n) for n in b):
+    if isinstance(st, (ast.Assign, ast.AnnAssign)) and (all(UP.match(n) for n in b)
+                                                       or (ONLY is not None and b <= ONLY)):
+        if runs_code(st):
+            R6.append((first_line(st), sorted(b)[0], runs_code(st)))
+            return False
         return True
     return False
 
@@ -163,6 +215,9 @@ def pullable(st):
     if import_like(st) or not isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Assign, ast.AnnAssign)):
         return False
     if isinstance(st, ast.Assign) and not all(isinstance(t, (ast.Name, ast.Tuple)) for t in st.targets):
+        return False
+    if runs_code(st):
+        R6.append((first_line(st), sorted(bound(st))[0], runs_code(st)))
         return False
     return not any(isinstance(n, ast.Name) and n.id == "R" for n in ast.walk(st))
 
@@ -233,11 +288,38 @@ for s in spans:
         if id(st) in moving:
             rb = [n for n in bound(st) if n in rebound]
             if rb:  # R4: re-import at the old site
-                keep.append(ast.ImportFrom(module="arbiter_plant", names=[ast.alias(n) for n in rb], level=0,
+                keep.append(ast.ImportFrom(module="plants", names=[ast.alias(n) for n in rb], level=0,
                                            lineno=st.lineno, col_offset=0))
             continue
         keep.append(st)
     after_spans.append(_S(s, keep))
+if "--unpatch" in sys.argv:
+    # The wrapper, simulated: a store to an attribute rooted at `_pa` (the module) becomes an
+    # expression reading the same value -- `with plants.patched(_pa, attr=value):` reads the
+    # value and restores the attribute on exit, so the span leaves `_pa` as it found it.
+    import copy as _copy
+
+    def _rooted_pa(t):
+        while isinstance(t, ast.Attribute):
+            t = t.value
+        return isinstance(t, ast.Name) and t.id == "_pa"
+
+    def _strip(stmts):
+        out = []
+        for st in stmts:
+            if isinstance(st, ast.Assign) and all(isinstance(t, ast.Attribute) and _rooted_pa(t) for t in st.targets):
+                UNPATCHED.append(st.lineno)
+                out.append(ast.Expr(value=st.value, lineno=st.lineno, col_offset=0))
+                continue
+            if isinstance(st, ast.Try):
+                st = _copy.copy(st)
+                st.body, st.finalbody, st.orelse = _strip(st.body), _strip(st.finalbody), _strip(st.orelse)
+            out.append(st)
+        return out
+    UNPATCHED = []
+    for s_ in after_spans:
+        s_.stmts = _strip(s_.stmts)
+    print(f"unpatch: {len(UNPATCHED)} attribute store(s) on _pa simulated as the wrapper: {UNPATCHED}")
 after = cs.static_needs(after_spans, header, aliases)
 TARGETS = [t for t in (s.id for s in spans) if re.search(
     r"^(pump-duty arbiter|R11-SEAM-actuation-release|R11-OWNER-FROST-HOLD|R11-OUTSIDE-HONEST-STARTS-RUNS|"
@@ -249,6 +331,8 @@ print(f"family-named top-level bindings={len(seeds)}; candidates={len(cand)} sta
 for f, _ in FAM + [("(pulled in)", None)]:
     print(f"  {f:28s} {fam_count.get(f, 0)}")
 print(f"pulled-in statements={len(pulled_live)}; of them lowercase fixture values={len(lower_pulled)} {lower_pulled}")
+print(f"R6 stay (the value runs code at import): {len(set((a, b) for a, b, _ in R6))} "
+      + " ".join(sorted(set(f"{b}@{a}" for a, b, _ in R6))))
 print(f"R5 earlier same-name candidates kept in features.py: {sorted(r5_kept)}")
 HAZ = {"__file__", "__name__", "__main__", "globals", "inspect", "getsource", "R"}
 haz = []

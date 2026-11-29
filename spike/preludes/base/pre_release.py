@@ -1,17 +1,8 @@
-from homeassistant.util import dt as _r9f13_dt  # noqa: E402
-from types import SimpleNamespace
-import asyncio as _asyncio
-from heatpump_optimizer import duty_switch as _fr_ds  # noqa: E402
-from harness import FakeEntry, FakeHass
-_LC_DATA = {
-    "price_source": "entity",
-    "price_entity": "sensor.prices",
-    "weather_entity": "weather.home",
-    # No outdoor sensor and no forecast: the frost hold would keep every OFF
-    # back, so the switch tests built on this entry opt out; the frost hold's
-    # own tests opt in (R11-OWNER-FROST-HOLD).
-    "frost_hold": False,
-}
+from heatpump_optimizer.thermal_model import ThermalParameters as _r9f12_tp  # noqa: E402
+from harness import FakeEntry as _StoreFakeEntry, FakeHass as _StoreFakeHass
+from homeassistant.util import dt as dt_util
+from heatpump_optimizer import setpoint_check as _p8_sp  # noqa: E402
+from heatpump_optimizer import issues as _p8_issues  # noqa: E402
 import asyncio as _pa_aio  # noqa: E402
 from types import SimpleNamespace as _PaNS  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _pa  # noqa: E402
@@ -108,29 +99,28 @@ class _PaCoord:
                 for d, sv, data in self.hass.services.calls]
 def _pa_run(coord, minutes):
     _pa_aio.run(_pa.apply(coord, _PA_T0 + timedelta(minutes=minutes)))
-_pa_ticks: list = []
-_pa.async_track_time_interval = (
-    lambda hass, action, interval: _pa_ticks.append(action) or (lambda: None)
-)
-_pa_orig_delete_issue = _pa.ir.async_delete_issue
-_pa.ir.async_delete_issue = _pa_orig_delete_issue
-_pa_orig_store = _pa._store
-_pa._store = _pa_orig_store
-from homeassistant.util import dt as _sa_dt
-from heatpump_optimizer import boost as _sa_boost
-from heatpump_optimizer import pump_arbiter as _sa_pa
-from heatpump_optimizer import store as _sa_store
-_SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
-import importlib
-import logging
-_sh_coord_mod = importlib.import_module(_sa_pa.__package__ + ".coordinator")
-_sh_none = SimpleNamespace(active=lambda _c, _n: False)
-from heatpump_optimizer import duty_switch as _ds_mod  # noqa: E402
-from heatpump_optimizer import duty_legs as _ds_legs  # noqa: E402
-from heatpump_optimizer import wear as _ds_wear  # noqa: E402
-from heatpump_optimizer import running_signal as _ds_rs  # noqa: E402
-from heatpump_optimizer.entry_config import EntryConfig as _DsConfig  # noqa: E402
-from heatpump_optimizer import pump_mode as _ds_pm  # noqa: E402
-import json  # noqa: E402
-from pathlib import Path as _DsPath  # noqa: E402
-from harness import FakeCoordinator as _DsFakeCoord, FakeEntry as _DsFakeEntry  # noqa: E402
+from heatpump_optimizer import off_restore as _pa_orr  # noqa: E402
+def _pa_own(coord, signals):
+    held = _pa.own(coord, signals)
+    return _pa_aio.run(held) if _pa_aio.iscoroutine(held) else held
+_pa_dhw = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_DHW], mode_observed=True)
+def _pa_settled(coord, minutes=0):
+    """Run one pass and report back exactly what was written, as a device would."""
+    _pa_run(coord, minutes)
+    for domain, _svc, data in coord.hass.services.calls:
+        value = data.get("option", data.get("value"))
+        coord.device(data["entity_id"], str(value))
+    coord.hass.services.calls.clear()
+_pa_heat = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_HEAT], mode_observed=True)
+from heatpump_optimizer import off_restore as _pa_or  # noqa: E402
+def _pa_space(coord):
+    """The values written to the space set-point, in order."""
+    return [data["value"] for _d, _sv, data in coord.hass.services.calls
+            if data.get("entity_id") == "number.water_set"]
+def _pa_turn_off(coord):
+    """The coordinator's own path into Off: the hook's restore, then the mode, then a pass."""
+    coord.entry.runtime_data = coord
+    sent = _pa_aio.run(_pa_or.async_mode_change(coord.hass, coord.entry, coord._config, coord._mode, _PA_OFF))
+    coord._mode = _PA_OFF
+    _pa_run(coord, 45)
+    return sent

@@ -1,0 +1,38 @@
+base lines=105810 spans=253
+family-named top-level bindings=1177; candidates=245 statements; moving=253 statements, 256 names, 1966 lines, from 17 spans; stay by R3=18; re-imported in place by R4=3 ['_hsr_under', '_pa_sw', '_t2_coord']
+  _PaCoord                     1
+  _pa_                         29
+  _PA_                         4
+  _PaNS                        0
+  _r11ar_                      54
+  _p8_                         10
+  _r9f12_tp                    0
+  _StoreFakeEntry              0
+  Coord                        0
+  FakeHass                     0
+  FakeEntry                    0
+  _r9f13_                      9
+  _hsr_/_HsrT                  29
+  _T2_DATA/_t2_coord           2
+  _CT_/_ct_params              11
+  _StoreCfg/_StoreOpt          0
+  _CP_/_cp_/_Cp                35
+  _MR_/_mr_/_Mr                21
+  _FbCoord/_fb_/_FB_           37
+  _Sw/_sw_/_SW_                7
+  (pulled in)                  7
+pulled-in statements=22; of them lowercase fixture values=16 ['_hsr_box', '_hsr_count', '_hsr_edges', '_hsr_flat', '_hsr_forced_seen', '_hsr_h', '_hsr_p2_polished', '_hsr_p2_real_restart', '_hsr_p2_weight', '_hsr_real_candidates', '_mr_saved_extend', '_p8_inlet', '_pa_qw_seen', '_pa_wa_seen', '_sw_n', '_sw_ts']
+R6 stay (the value runs code at import): 9 _FB_STEPS@96494 _hsr_live@100127 _hsr_own_obj@100219 _hsr_sel_masks@100068 _mr_built@46453 _pa_bound@65861 _pa_wa@68336 _sw_opt@71597 _sw_res@71664
+R5 earlier same-name candidates kept in features.py: [('_t2_coord', 19900)]
+moving statements reading a module-identity name (__file__, __name__, globals, inspect, global): 2
+    line 12454 ['_CT_PKG'] ['__file__']
+    line 67563 ['_r11ar_registry_scn'] ['__name__']
+closures (transitive static_needs, spans): before -> after
+  119 -> 116  pump-duty arbiter — mode and set-points per plan step, held while the optimizer is active
+  132 -> 120  R11-SEAM-actuation-release: one restore owner for every written entity (ADR-004, D16 rulin
+  145 -> 144  R8-P3 — one COP law, one humidity, at every planning seam (#1520, #1530)
+  160 -> 160  R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on
+  168 -> 168  R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store
+  173 -> 173  R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latch
+  170 -> 161  R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs
+  179 -> 179  R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion
