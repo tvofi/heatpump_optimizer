@@ -44924,6 +44924,100 @@ R.check(
     f"outside={_bl_other[:1]}",
 )
 
+# A walk ends at the first ancestor that reaches, even where an older one's
+# cumulative diff reverts the change (#3885 M6): b's diff to the fork point
+# is core.py, root's is only notes.md.
+_bl_repo2 = _tempfile.mkdtemp(prefix="bl_revert_")
+_bl_env2 = throwaway_git_init(_bl_repo2, "-q")
+
+
+def _bl_commit2(path, text, repo=_bl_repo2, env=_bl_env2):
+    Path(repo, path).parent.mkdir(parents=True, exist_ok=True)
+    Path(repo, path).write_text(text)
+    for _a in (["add", path], ["commit", "-qm", path], ["rev-parse", "HEAD"]):
+        _out = _subprocess.run(["git", *_a], cwd=repo, env=env, check=True,
+                               capture_output=True, text=True).stdout.strip()
+    return _out
+
+
+_bl_r0 = _bl_commit2("core.py", "a = 1\n")
+_bl_r1 = _bl_commit2("core.py", "a = 2\n")
+_bl_r2 = _bl_commit2("core.py", "a = 1\n")
+_bl_r3 = _bl_commit2("notes.md", "one\n")
+R.check(
+    "the walk stops at the first ancestor that reaches and never steps past it to one whose "
+    "diff reverts the change (#3885 M6)",
+    _env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches) == [_bl_r3, _bl_r2],
+    str(_env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches)),
+)
+# `--cache-keys` as CI calls it, through main() and the default (closure.py)
+# rule, in a repository whose closures are the checkout's: a light fork point
+# prints its key, then its light ancestor's and the heavy commit's, nearest
+# first; `--cache-key` prints the fork point's alone (#3885 M8).
+_bl_repo3 = _tempfile.mkdtemp(prefix="bl_keys_")
+_bl_env3 = throwaway_git_init(_bl_repo3, "-q")
+_bl_commit2("tests/closures.json", _closure.CLOSURES.read_text(), _bl_repo3, _bl_env3)
+_bl_k_heavy = _bl_commit2("tests/golden/claimed_drift.txt", "x\n", _bl_repo3, _bl_env3)
+_bl_k_light1 = _bl_commit2(_bl_other[0], "one\n", _bl_repo3, _bl_env3)
+_bl_k_light2 = _bl_commit2(_bl_other[0], "two\n", _bl_repo3, _bl_env3)
+Path(_bl_repo3, "tests", "env_drift.py").symlink_to(Path(_env_drift.__file__).resolve())
+
+
+def _bl_main(*argv):
+    _saved = (_env_drift.__file__, sys.argv)
+    _env_drift.__file__ = str(Path(_bl_repo3, "tests", "env_drift.py"))
+    sys.argv = ["env_drift.py", *argv]
+    try:
+        with _d7_contextlib.redirect_stdout(_d7_io.StringIO()) as _buf:
+            _rc = _env_drift.main()
+    finally:
+        _env_drift.__file__, sys.argv = _saved
+    return _rc, _buf.getvalue().split()
+
+
+def _bl_key(sha):
+    return _env_drift.cache_key(_env_drift.cache_key_inputs(_bl_repo3, sha, True))
+
+
+_bl_keys = _bl_main("--cache-keys", _bl_k_light2, "--all")
+_bl_one = _bl_main("--cache-key", _bl_k_light2, "--all")
+_bl_at_heavy = _bl_main("--cache-keys", _bl_k_heavy, "--all")
+R.check(
+    "--cache-keys prints the light fork point's key, then its light ancestor's and the heavy "
+    "push's, nearest first; --cache-key and a heavy ref print one (#3885 M8)",
+    _bl_keys == (0, [_bl_key(_bl_k_light2), _bl_key(_bl_k_light1), _bl_key(_bl_k_heavy)])
+    and _bl_one == (0, [_bl_key(_bl_k_light2)])
+    and _bl_at_heavy == (0, [_bl_key(_bl_k_heavy)]),
+    f"keys={len(_bl_keys[1])} one={len(_bl_one[1])} heavy={len(_bl_at_heavy[1])}",
+)
+_bl_dir3 = _tempfile.mkdtemp(prefix="bl_cache3_")
+_bl_in_heavy = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, True)
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir3, _env_drift.cache_key(_bl_in_heavy)),
+    _env_drift.cache_key(_bl_in_heavy), _bl_in_heavy, _bl_k_heavy, '{"s": 1}')
+_bl_look = _env_drift.cache_lookup(_bl_repo3, _bl_dir3, _bl_k_light2, True)
+_bl_cold = _env_drift.cache_lookup(_bl_repo3, _tempfile.mkdtemp(prefix="bl_cold_"), _bl_k_light2, True)
+R.check(
+    "the run's lookup (main()) hits the heavy push's entry from a light fork point and reports "
+    "the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9)",
+    _bl_look[3] == {"s": 1} and _bl_look[0]["baseline_commit"] == _bl_k_heavy
+    and _bl_look[1] == _env_drift.cache_key(_bl_in_heavy)
+    and _bl_look[2] == _env_drift.cache_entry_path(_bl_dir3, _bl_look[1])
+    and _bl_cold[3] is None and _bl_cold[0]["baseline_commit"] == _bl_k_light2
+    and _bl_cold[1] == _env_drift.cache_key(
+        _env_drift.cache_key_inputs(_bl_repo3, _bl_k_light2, True)),
+    f"hit={_bl_look[0]['baseline_commit'][:12]} {_bl_look[3]} cold={_bl_cold[0]['baseline_commit'][:12]}",
+)
+_bl_cur = json.loads(_closure.CLOSURES.read_text())["closures"]
+_bl_moved = {**_bl_cur, _env_drift.DRIFT_SELF: [*_bl_cur[_env_drift.DRIFT_SELF], "zz_new.py"]}
+R.check(
+    "a change to tests/closures.json is measured against the older commit's closures: equal ones "
+    "do not reach the capture, a moved env_drift entry does (#3885 M10)",
+    not _env_drift.capture_reaches(["tests/closures.json"], _bl_cur)
+    and _env_drift.capture_reaches(["tests/closures.json"], _bl_moved),
+    "",
+)
+
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")
 # tests/features.py is frozen in place: no new span, no line growth, and new
 # tests go to tests/features_<seam>.py, the seam its harness's module table
