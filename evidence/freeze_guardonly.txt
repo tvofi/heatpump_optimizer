@@ -1,0 +1,8 @@
+copy: tests/features_plan.py:45 binds _DS_T0, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+copy: tests/features_plan.py:46 binds _DS_OPTS, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+copy: tests/features_plan.py:47 binds _DS_LEG, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+copy: tests/features_plan.py:48 binds _ML_OFF, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+copy: tests/features_plan.py:95 binds _ds_plan, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+copy: tests/features_plan.py:131 binds _ds_pkg, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+FEATURES FREEZE: REFUSED (6 refusal(s))
+exit 1
