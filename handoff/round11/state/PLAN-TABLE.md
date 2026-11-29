@@ -183,7 +183,7 @@ gantt
 | R11-OWNER-FLOWCAP | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-FROST-HOLD | CORE | 1 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-FAULT-HOLD | CORE | 2 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
-| R11-OWNER-MODE-LEGS | CORE | 4 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
+| R11-OWNER-MODE-LEGS | CORE | 4 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-STEP-KICK | CORE | 5 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-COOLING-GUARD | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-FAULT-TEXT | CORE | 3 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
