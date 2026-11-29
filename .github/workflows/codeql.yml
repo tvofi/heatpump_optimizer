@@ -127,19 +127,23 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # The cap is per leg, read from the matrix `include` entries below.
-    # python 120, actions and javascript-typescript 45. `Analyze (python)` is a
+    # python 180, actions and javascript-typescript 45. `Analyze (python)` is a
     # required context, so a capped (cancelled) python job reddens main's gate.
     # History: 45 for every leg until main's python job outgrew it
     # (r10-hotfix-codeql-headroom raised python to 75 as a stopgap of about
-    # two weeks); 75 was outgrown in turn (R11-HOTFIX-CODEQL-PERMS). Over the
-    # 40 newest ci.yml push runs on main (2026-11-18T13:09Z to
-    # 2026-11-21T04:51Z) the python leg read 22 jobs capped at 75.1 minutes
-    # and 18 uncensored ones of 57.0 to 74.2 minutes, so the worst case is
-    # censored above 75; main 0ae95e4c9b's job was cancelled at query 35 of 52
-    # after about 38 minutes of extraction. 120 is that censored bound plus
-    # 45 minutes, which the evaluation's measured tail (17 queries unfinished
-    # at the cap) has to fit in. The time is the single-threaded extraction
-    # of tests/features.py and dev/ (a push run ignores neither) plus a query
+    # two weeks); 75 was outgrown in turn (R11-HOTFIX-CODEQL-PERMS, 120), and
+    # 120 in its turn (r11-main-gate-red). Over the 40 newest ci.yml push runs
+    # on main (2026-11-27T05:28Z to 2026-11-29T14:36Z) the python leg read 11
+    # jobs capped at 120.1 minutes, 3 uncensored ones of 103 to 117 minutes,
+    # 8 light-push skips and the rest cancelled early by a newer push, so the
+    # worst case is censored above 120; main 456613c0cf's job spent 44.4
+    # minutes extracting and was cancelled 74.7 minutes into the evaluation at
+    # query 6 of 52, where b0a4ae22de's 117-minute job had extracted in 34
+    # minutes and evaluated in 82. Evaluation scaled by that run's extraction
+    # ratio is about 107 minutes, about 153 in all; 180 is the censored bound
+    # plus 60, which that projection has to fit in. The time is the
+    # single-threaded extraction of tests/features.py and dev/ (a push run
+    # ignores neither) plus a query
     # evaluation that grows with it; the other two legs read about 40x under
     # 45, so they keep it. Re-derive, never carry: list
     # `codeql / Analyze (python)` jobs of main's ci.yml push runs
@@ -159,7 +163,7 @@ jobs:
         include:
           - { language: actions, timeout: 45 }
           - { language: javascript-typescript, timeout: 45 }
-          - { language: python, timeout: 120 }
+          - { language: python, timeout: 180 }
     steps:
       - name: Say what the prelude decided for this leg
         env:

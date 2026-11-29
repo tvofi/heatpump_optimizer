@@ -23626,10 +23626,11 @@ R.check(
 # `Analyze (python)` is a required context, so a cancelled analysis fails the
 # pull request and reddens main's gate. The cap is per leg, read from the
 # matrix's `include` entries: python's 45 became 75 (r10-hotfix-codeql-headroom)
-# and 75 became 120 (R11-HOTFIX-CODEQL-PERMS) when main's push jobs outran it:
-# 22 of the 40 newest were capped at 75.1 minutes, so the measured worst case
-# is censored above 75 and the floor below is the first whole minute past that
-# cap (the workflow's comment carries the job list's enumerator). The two legs
+# and 75 became 120 (R11-HOTFIX-CODEQL-PERMS), then 120 became 180
+# (r11-main-gate-red), each when main's push jobs outran it: 11 of the 40
+# newest were capped at 120.1 minutes, so the measured worst case is censored
+# above 120 and the floor below is the first whole minute past that cap (the
+# workflow's comment carries the job list's enumerator). The two legs
 # that read about 40x under the cap stay at exactly 45, which is the null
 # control (a blanket raise would move them and fails here). The cap is pinned
 # against the YAML, not left as prose in the workflow, because a one-line edit
@@ -23641,7 +23642,7 @@ _analyze_incl = (((_analyze_job.get("strategy") or {}).get("matrix") or {})
                  .get("include")) or []
 _leg_caps = {e.get("language"): e.get("timeout") for e in _analyze_incl
              if isinstance(e, dict)}
-_PY_WORST_CASE_MIN = 76
+_PY_WORST_CASE_MIN = 121
 R.check(
     "codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45",
     _analyze_cap == "${{ matrix.timeout }}"
@@ -23653,8 +23654,8 @@ R.check(
     and _leg_caps["javascript-typescript"] == 45
     and type(_leg_caps["javascript-typescript"]) is int,
     f"timeout-minutes={_analyze_cap!r}; include caps={_leg_caps!r}; the python "
-    "leg was capped at 75.1 min on 22 of main's 40 newest push jobs (worst case "
-    "censored above 75, R11-HOTFIX-CODEQL-PERMS); actions and "
+    "leg was capped at 120.1 min on 11 of main's 40 newest push jobs (worst case "
+    "censored above 120, r11-main-gate-red); actions and "
     "javascript-typescript read p99 <= 2.3 min and stay 45",
 )
 # D-5: O17's INERT list is admitted only with the soundness step, which runs
