@@ -1,0 +1,11 @@
+M1 condition deleted: rc=1 fails=2 ["FAIL null control (copy): a plant class's text planted in the plan sea", "FAIL null control (copy, the tree read): a seam script's copy of a bin"] 
+M2 dump->name match: rc=1 fails=4 ['FAIL tests/features.py keeps the freeze: every span id is in tests/fea', 'FAIL null control (seam home): a dhw span in features_model.py is refu', "FAIL null control (copy): a plant class's text planted in the plan sea", 'FAIL null control (copy, the resolution rule): a same-text def is a co'] 
+M3 fixpoint never drops: rc=1 fails=3 ['FAIL tests/features.py keeps the freeze: every span id is in tests/fea', "FAIL null control (copy): a plant class's text planted in the plan sea", 'FAIL null control (copy, the resolution rule): a same-text def is a co'] 
+M4 non-import always resolves: rc=1 fails=3 ['FAIL tests/features.py keeps the freeze: every span id is in tests/fea', "FAIL null control (copy): a plant class's text planted in the plan sea", 'FAIL null control (copy, the resolution rule): a same-text def is a co'] 
+M5 plants-import arm removed: rc=1 fails=1 ['FAIL null control (copy, the resolution rule): a same-text def is a co'] 
+M6 reference-import arm removed: rc=1 fails=2 ["FAIL null control (copy): a plant class's text planted in the plan sea", 'FAIL null control (copy, the resolution rule): a same-text def is a co'] 
+M7 tree_refusals no plants: rc=1 fails=1 ["FAIL null control (copy, the tree read): a seam script's copy of a bin"] 
+M8 reference drops frozen: rc=1 fails=1 ["FAIL null control (copy): a plant class's text planted in the plan sea"] 
+R1 global_reads keeps params/locals: rc=0 fails=0 [] 
+R2 import origin ignores module: rc=1 fails=1 ['FAIL null control (copy, the resolution rule): a same-text def is a co'] 
+restored clean

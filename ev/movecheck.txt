@@ -1,0 +1,9 @@
+plants non-import stmts not byte-identical (ast) to a base stmt: [(1, set())]
+moved names: 61
+moved but not imported by features.py: []
+imported from plants but not moved: []
+head rebinds {'_t2_coord'} at 19896 FunctionDef
+names bound >1 in base: {'_t2_coord': [19901, 52888]}
+head features.py non-import binding of global _pa read by {'_PaCoord'} at line 4130
+head features.py non-import binding of global _pa read by {'_pa_run'} at line 4130
+head features.py non-import binding of global _pa read by {'_pa_own'} at line 4130

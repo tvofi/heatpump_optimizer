@@ -1,0 +1,5 @@
+(empty above = VERSION, manifest, notes, goldens, claim files untouched)
+(empty = role contracts current)
+105472 /root/wt/tests/features.py
+ "lines": 105472,
+  "R8-P8 round 3: mutation survivors on lines this diff's files carry",

@@ -1,0 +1,2 @@
+head: copies of seam 'K = 2; def f(K): return K' against plants 'def f(K): return K' -> ['f']
+R1 mutant (params not excluded): []

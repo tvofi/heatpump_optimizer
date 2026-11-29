@@ -1,0 +1,3 @@
+before move, refusals: []
+plant: _fb_after_hold (read only by its own span, lines 95781-95827) moved to tests/plants.py; 7 lines; features.py 105472 -> 105466
+refusals after: []
