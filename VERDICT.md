@@ -1,31 +1,43 @@
-Fix review: blocked 362356a6806e176d052e9a1f57aebec456d5eff2 ci-red: tests/doc_claims.py comment ratchet refuses the new over-40-word sentences in tests/case_select.py and tests/run.sh
+Fix review: blocked 8a72d142a4b45756f92ef69a968ecef92c575fe4 mutation-vacuous: unit_of dropped, sampled FULL path runs nothing, sampled scoped path runs no span, no-spans arm, argc test dropped, scope_script skip dropped
 
-bus-nonce: 97dc262ff3126d7cd601c1bf1a69bb8c
+bus-nonce: fb3aa272e5e9009ce0a8fe21375e20b4
 
-Round: first (review scope full, no prior reviewed head).
+Round 1 (first review of #3956, scope full). Reviewed at head 8a72d142a4b45756f92ef69a968ecef92c575fe4, base 1059c04a8b.
 
 ## Block
 
-- `tests / fast (3.14, 3/4)` (job 141194584467, required: `fast (3.14)` is in `merge_train.py owed-reds`) is red at this head on `tests/doc_claims.py`: `FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)`, `REFUSE tests/case_select.py: long units 0 -> 2` (the module docstring's new "On a pull request under `GATE_SCOPE=auto`..." sentence and `plan()`'s "`{"mode": "full", ...}` when any fail-safe holds; else ..." sentence) and `REFUSE tests/run.sh: long units 14 -> 15` (the `cases_sampled` comment "#3885 item 2: on a pull request under a scoped gate, ..."). `merge_train.py classify` reads `RED ... red: gate`. I reproduced it locally: `python3 tests/doc_claims.py` at the head gives `1 of 445 checks FAILED` with the same REFUSE lines, and at the merge base 1059c04a8b gives `ALL 445 checks PASSED` (null control). So the PR introduced the red. To fix it, split the three sentences under 40 words and re-run `python3 tests/doc_claims.py`. No code change is needed.
+The PR's 15 named mutants are all killed, but the code CI actually runs on a pull request is not pinned. `tests/run.sh` routes the two scripts to `case_select.py run --sample`, which calls `sampled()`. No check in the tree drives `sampled()`: `tests/case_select.py --self-test` tests `plan()` and `draw()` only, and entities.py's `_csel_routes` pin tests only the run.sh route string. Survivors from my driver at this head (ev/survivors.txt, ev/reviewer-mutants.txt):
 
-## Findings
+- `sampled FULL path runs nothing`: `return run(script, None, note=p["reason"])` replaced with `return 0`. Self-test PASSED and routes PASS. Effect: every fail-safe FULL (no seed, header-hash move, gate file and the others) would run zero cases of features.py and entities.py on a PR, and the job would exit 0.
+- `sampled scoped path runs no span`: `run(script, set(p["rules"]), ...)` replaced with `run(script, set(), ...)`. Self-test PASSED. Effect: every scoped PR would run zero spans, and the job would exit 0.
+- `unit_of dropped`: `units = {closure.unit_of(f) ...}` replaced with `set(changed)`. Self-test PASSED. This mutant is not equivalent. `tests/mutation_ledger/` is in UNIT_DIRS and is recorded in tests/case_closures.json as that unit, so a change to a ledger file would then match no span's files and no `stray` entry, and the spans that read it would be sampled out. The self-test fixture has no unit dir.
+- `scope_script skip dropped`: the `tests/case_select.py) ;;` arm in run.sh's scope_script removed. Routes pin PASS (24). The body says this arm keeps "the shard, lease and manifest" keyed on the script (run.sh lines 323, 392, 434 call scope_script on the rewritten argv), but no check covers that claim.
+- `no-spans arm` (`if not spans` → `if False`) and `argc test dropped` (`[ "$#" -eq 2 ]` removed from cases_sampled): both survive. I judge them near-equivalent at today's call sites (zero spans runs zero spans either way, and every `run` line of the two scripts has two arguments). They are listed because the driver reports them, and they do not block on their own.
 
-- Rule (i) predicate "a span whose recorded files meet a changed unit" has an unguarded domain: files a span reads only through a child process. The per-span recorder (`Recorder._hook`) keeps the repository paths on a subprocess command line, not what the child opens. `tests/closures.json`'s strace recording does keep them, but the closure-not-recorded arm only catches a file that no span records. I ran `tests/case_select.py run tests/entities.py` under `strace -f` at this head (ev/childreads.py, ev/childreads.txt). 5 spans have child-process reads of tracked, non-gate files that their own recording lacks and some other span records. The arm stays silent for all of them: "Round 9: the judge's batch re-runner" (59, e.g. `.claude/rules/*.md`), "Nightly leftover A6/A11/A12/A13" (16, e.g. `tools/audit/seat/merge_train.py`, `tests/delivery_status.py`), "#558 D6 numeric schedule companion" (12), "The replay lane" (2, `tests/stress.py`, `custom_components/heatpump_optimizer/process_worker.py`) and "The case runner and recorder" (1, `tests/features.py`). With `tools/audit/seat/merge_train.py` as the diff, the Nightly span plans as `sample` (seed 1) or `needed` (seed 6), never `diff`. That contradicts the body's "a span the diff reaches is labelled before the draw and is never drawn". The span is not dropped at today's table: over 40 seeds and 3 files, and over 30 seeds for 5 more (file, span) pairs, with the live table and with a table whose edited spans were re-hashed (ev/childread_drops.txt), every one was pulled back by `needed` or `forward`. So no false green is shown today. But once P2b tightens `needs`, nothing guards it. Precondition for P2b/P2d: per-span recording must take child-process opens (strace per span, or the closure's tracer), or the closure-not-recorded arm must widen to "a changed unit a child of some span reads". Control: the strace run above, plus the 0-drop counts as the null. Carry: #3885
-
-## Notes
-
-- Note: root-cause-detectable: tests / fast (3.14): the body's `## Red checks` says `none`, but the head's required `fast` shard 3/4 is red. A cheaper detector exists: `python3 tests/doc_claims.py`, 40.5 s locally (`prepr.sh` runs it). Carry: dismissed: paperwork, owed by the fixer's next body with the fix
-- Note: policy: the `.github/workflows/tests.yml` `HPO_CASE_SEED` line is a gate-file and policy change and needs the owner's approving review, as the body states. Carry: dismissed: the owner's review gate, already stated in the body
+What would settle it: one self-test row that drives `sampled()` end to end over the fixture with a synthetic table: a FULL reason runs every span, and a scoped plan runs exactly `p["rules"]` (the count in the `CASES:` line matches). A fixture row with a `tests/mutation_ledger/` path in a span's files, changed as a file under it. And a routes or shard row in which the rewritten argv keeps its scope_script, shard_of and lease key on the script.
 
 ## Evidence
 
-- Head measured: 362356a6806e176d052e9a1f57aebec456d5eff2. It equals `refs/pull/3956/head` and the body's head. Merge base 1059c04a8b. Roles under `dev/governance/roles/` are unchanged against main.
-- RESULT merge: `git merge-tree --write-tree origin/main 362356a680` exit 0. stderr `LEDGER-MERGE: resolved tests/case_closures.json`, so it merges cleanly (ev/merge_tree.txt).
-- RESULT version: VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff. No golden or claim file moved.
-- RESULT self-test: `python3 tests/case_select.py --self-test` gives `CASE-SELECT SELF-TEST: PASSED (51 checks)` (ev/selftest_mutants.txt).
-- RESULT mutation: `python3 dev/audit/harnesses/ci3885_sampling.py mutants` gives `MUTANTS: 15 of 15 killed`, each naming the self-test row the body names. This is the fixer's harness: no finder's harness is named, since #3885 item 2 is an owner-ordered feature.
-- RESULT routes: `ci3885_sampling.py routes` gives `ROUTES at the tree: PASS (24)`, and with the `HPO_CI_EVENT = pull_request` test removed it gives FAIL (push/auto and workflow_dispatch/auto route through `--sample`). That is the body's null control 1, reproduced.
-- RESULT whole run: `case_select.py run tests/entities.py` (unsampled, under strace) gives `CASES: FULL tests/entities.py -- no plan, 66 spans`, `ALL 2802 ENTITY CHECKS PASSED` on this Linux container. The body's 66-span count matches.
-- Wiring checked: `tests.yml` sets `HPO_CASE_SEED` only on `pull_request`, inside the `fast` job only, so coverage and the other jobs run every span. `GATE_SCOPE_BASE` is `GOLDEN_REF`, the merge base on a PR. `cases_sampled` needs `$# -eq 2`, which matches `run "$PYTHON" tests/features.py|entities.py` (run.sh:599-600).
-- Figures not re-derived: the wall times (612.6 / 588.2 / 619.6 s), the census 30 and the 3347/16090-byte stability runs are cited from the body, not re-taken. The census `0.97` floor is likewise not re-derived.
-- CI: classify went WAIT ×38 and then `RED 362356a6806e176d052e9a1f57aebec456d5eff2 pending: none red: gate` (ev/classify.log). The `fast` 3/4 log tail is in ev/fast-3of4-141194584467.tail.log. The other required contexts were success: closures, coverage, coverage-ratchet, arch-instrument, mutation, instrument-self-tests, briefs, typing, browser, fast 1/4, 2/4, 4/4, pr-contract. `nightly-status` is red but outside owed-reds.
+- RESULT setup: `cloud-setup.sh --check` OK. `role_pack.py render fix-review` rc 0. `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty, so the contract is current. The review packet rendered with Refusals none (one advisory: required-wait).
+- RESULT self-test: `python3 tests/case_select.py --self-test` → `CASE-SELECT SELF-TEST: PASSED (51 checks)` at this head (ev/selftest.txt), matching the body.
+- RESULT fixer mutants: `ci3885_sampling.py mutants` → `MUTANTS: 15 of 15 killed`, each failing the row the body names (the fixer's harness, re-run by me).
+- RESULT routes: `ci3885_sampling.py routes` → `ROUTES at the tree: PASS (24)`, and FAIL with the event test removed, matching the body. My own run.sh mutants `script filter dropped` and `routing never samples` are killed by the pin.
+- RESULT reviewer mutants: `forward star from empty`, `no-changed-files arm` and `static needs dropped` are killed by the self-test. The survivors are listed under Block.
+- RESULT merge: `git merge-tree --write-tree origin/main 8a72d142a4` exits 0, so there is no conflict.
+- RESULT version: VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff.
+- RESULT claims: the diff moves no golden fixture or claim file, so env_drift has nothing to compare.
+- Finder's harness: none is named, because this is an owner-ruled CI item (#3885 item 2). `dev/audit/harnesses/ci3885_sampling.py` is the fixer's instrument, committed in this PR, and I disclose it as the builder's.
+- Figure, census: I could not re-derive it as quoted. `census 30 --ref a59a1b0d9a` (the body's main) at this head's tree printed `entities.py full 19, entities.py scoped 11, features.py full 18, features.py not selected 7, features.py scoped 5`, with a minimum scoped share of 0.93. The body says `features.py not selected 10, features.py scoped 2` and "no scoped plan under 0.97". At current origin/main: `entities full 14 / not selected 4 / scoped 12, features full 14 / not selected 11 / scoped 5`, minimum 0.94 (ev/census30*.txt). The body's measured result (no saving) still holds. Note: figure-stale: re-take the census line at the new head.
+- Figures not re-derived: the 612.6 / 588.2 / 619.6 s wall times (three ~600 s runs). I did not re-run them, and I did not run the gate or the mutation table, per the rule to cite CI's heavy runs.
+- Forward-carry: dev/programme/carries/carry-3885.json gains the item-2 entries with `control` and `remeasure` stated (null gain, header-hash arm, the two FULL-forcing arms). Carry: #3885.
+- CI: `merge_train.py classify 8a72d142a4 --pr 3956` printed `WAIT 8a72d142a4b45756f92ef69a968ecef92c575fe4 pending: gate red: none` throughout (ev/classify.txt). The block does not depend on CI. `tests / nightly-status` reads failure in the packet digest but is not in `owed-reds`, so it is neither answered nor a block.
+- The body's `## Red checks` answers the earlier fast 3/4 comment-ratchet red (detector `tests/comment_ratchet.py`), and the answer is there.
+- Policy: the body flags the tests.yml `HPO_CASE_SEED` line as a gate-file and policy change owed the owner's approval before merging. That approval is not this seat's to give.
+
+## Findings
+
+none beyond the Block, which this PR settles.
+
+## Friction
+
+none
