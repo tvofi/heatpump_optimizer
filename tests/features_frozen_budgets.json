@@ -1,5 +1,5 @@
 {
- "lines": 104695,
+ "lines": 105892,
  "seam_pins": {},
  "spans": [
   "Input staleness watchdog (item 12)",
@@ -249,6 +249,7 @@
   "#3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health",
   "#3616 R11-OUTSIDE-ROOMS-P2: a room short of its target lifts the solve's comfort floor",
   "R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion",
+  "R10-DRAW-MAP-EVIDENCE part B: the power-response sweep and the ceiling evidence",
   "Room history and the identifiability report",
   "R11-SEAM-learners: the one freeze predicate",
   "R11-SEAM-learners: the unplanned-charge evidence",
