@@ -1,0 +1,3 @@
+- d2bcb1f5ad 2026-11-28T17:05:27+01:00 roster_edit append-group R11-NO-READ-BUILDERS-C (tools/audit/seat/roster_edit.py)
+not-started d31aebd826 2026-11-28T17:16:18+01:00 roster_edit append-group R12-D0-CONTINUATION-GUARD (tools/audit/seat/roster_edit.py)
+absorbed 29040db038 2026-11-29T00:02:45+01:00 roster_edit batch of 17 (tools/audit/seat/roster_edit.py)
