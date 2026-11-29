@@ -1,0 +1,323 @@
+diff --git a/tests/features.py b/tests/features.py
+index acaa66a89d..944562713b 100644
++++ b/tests/features.py
+@@ -106,6 +106,68 @@ def _owned_params(params):
+     return {"params": lambda: box[0], "publish": publish}
+ 
+ 
++from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
++    _CPD_CAP,
++    _CP_COORD_DATA,
++    _CP_LEAKY,
++    _CP_OPTS,
++    _CP_PROBE_CFG,
++    _CP_T0,
++    _CP_TIGHT,
++    _CP_WEE,
++    _CT_PRICES,
++    _CT_RATE,
++    _CT_UA_KW,
++    _CpOnCfg,
++    _DS_LEG,
++    _DS_OPTS,
++    _DS_T0,
++    _FB_IDS,
++    _FB_LIMITS,
++    _FB_LIMIT_KEYS,
++    _FB_RETURN,
++    _FB_SET,
++    _FB_T0,
++    _FbCoord,
++    _LC_DATA,
++    _ML_OFF,
++    _MR_MIN,
++    _MR_MIN0,
++    _MR_PMAX,
++    _MR_T0,
++    _MrParams,
++    _PA_IDS,
++    _PA_MODBUS,
++    _PA_T0,
++    _PA_TUYA,
++    _PaCoord,
++    _R9F13_NOW,
++    _SA_T0,
++    _T2_DATA,
++    _cp_begin,
++    _cp_cfg,
++    _cp_coord,
++    _cp_sysid_cycle,
++    _ct_params,
++    _ds_pkg,
++    _ds_plan,
++    _fb_draw_kw,
++    _fb_sim,
++    _mr_now,
++    _mr_pass,
++    _mr_plain,
++    _pa_dhw,
++    _pa_heat,
++    _pa_own,
++    _pa_result,
++    _pa_run,
++    _pa_settled,
++    _pa_space,
++    _pa_turn_off,
++    _r9f13_inline,
++    _r9f13_make,
++    _sh_none,
++)
+ R = Results("Feature modules")
+ 
+ 
+@@ -1084,7 +1146,6 @@ from heatpump_optimizer import optimizer as _r9f13_omod  # noqa: E402
+ from heatpump_optimizer import pump_arbiter as _r9f13_arb  # noqa: E402
+ from heatpump_optimizer.optimizer import optimize_in_process as _r9f13_solve  # noqa: E402
+ 
+ _R9F13_GUARDED = (
+     "_command_frequency",
+     "_async_drive_pumps",
+@@ -1094,57 +1155,8 @@ _R9F13_GUARDED = (
+ )
+ 
+ 
+ 
+ 
+ 
+ 
+ # D2-s3-01: an entry covers [start, next start) on the step grid already;
+@@ -12087,22 +12099,8 @@ _CT_CP = _ct_tm.WATER_SPECIFIC_HEAT
+ _CT_MIX = _ct_tm.DHW_MIXED_USE_TEMP
+ 
+ 
+ 
+ 
+ 
+ 
+ def _ct_store(p):
+@@ -12402,9 +12400,6 @@ R.check(
+     f"kWh {_ct_o0[0]} vs {_ct_o2[0]}",
+ )
+ 
+ _CT_PRICES[:20] = 0.8
+ _CT_PRICES[64:80] = 4.0
+ 
+@@ -28012,19 +28007,6 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
+         ),
+     )
+ 
+ 
+ # The full lifecycle through the real handlers, driven the way Home
+ # Assistant drives them: the domain's async_setup once, then the entry's
+@@ -46452,7 +46434,6 @@ R.section("#1230 — _apply_dhw_min_run replays the whole horizon per weak slot"
+ # point would not pass the step bound).
+ _mr_built = _mk_golden(dhw=True, two_zone=False)
+ _mr_opt = _mr_built["optimizer"]
+ 
+ 
+ def _mr_fixture(n, n_weak, seed=0):
+@@ -52877,18 +52858,13 @@ R.check(
+ # private helper with a key the tree cannot produce.
+ R.section("W5-G7 t2: the learning seam's guards and store arms (#195)")
+ 
+ # A fixed wall clock, because several guards below are threshold checks on
+ # the interval length and an unfrozen clock measures the interval plus
+ # however long the constructor took.
+ _T2_BASE = datetime(2026, 2, 1, 3, 0, 0, tzinfo=UTC)
+ 
+ 
++from plants import _t2_coord  # noqa: E402
+ 
+ 
+ def _t2_count_saves(coord):
+@@ -65735,105 +65711,14 @@ from heatpump_optimizer import pump_arbiter as _pa  # noqa: E402
+ from harness import FakeEntry as _pa_entry  # noqa: E402
+ from heatpump_optimizer.const import MODE_AUTO as _PA_AUTO, MODE_OFF as _PA_OFF  # noqa: E402
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ from heatpump_optimizer import off_restore as _pa_orr  # noqa: E402
+@@ -65877,14 +65762,8 @@ R.check(
+ )
+ 
+ 
+ 
+ 
+ _pa_lock = _PaCoord(_PA_TUYA)
+ _pa_run(_pa_lock, 1)
+ _pa_owned = _pa_own(_pa_lock, _pa_dhw)
+@@ -66114,13 +65993,6 @@ R.check(
+ )
+ 
+ 
+ 
+ 
+ _pa_grace = _PaCoord(_PA_TUYA)
+@@ -66137,7 +66009,6 @@ R.check(
+     _pa.step_duty(_pa_result("dd"), _PA_T0 - timedelta(minutes=1)) is None
+     and _pa.step_duty(_pa_result("dd"), _PA_T0 + timedelta(minutes=45)) is None,
+ )
+ _pa_cool_sig = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_COOL], mode_observed=True)
+ R.check(
+     "a cooling mode is never the arbiter's, and a heating-only mode in observe still blocks hot water",
+@@ -66696,19 +66567,8 @@ R.check(
+ from heatpump_optimizer import off_restore as _pa_or  # noqa: E402
+ 
+ 
+ 
+ 
+ 
+ 
+ _pa_ro = _PaCoord(_PA_TUYA)
+@@ -89580,7 +89440,6 @@ from heatpump_optimizer import boost as _sa_boost
+ from heatpump_optimizer import pump_arbiter as _sa_pa
+ from heatpump_optimizer import store as _sa_store
+ 
+ _SA_DUTIES = "s-ss--s-s---ss-s"
+ 
+ 
+@@ -90472,7 +90331,6 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
+         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
+ 
+ 
+ 
+ 
+ def _sh_start(minute, **kw):
+@@ -91519,14 +91377,6 @@ R.check(
+ 
+ 
+ R.section("duty-switch restart learning, part A (design duty-switch-restart-learning)")
+ _DS_DHW, _DS_HEAT = _ds_pm.MODE_DHW, _ds_pm.MODE_HEAT
+ 
+ 
+@@ -92203,21 +92053,6 @@ R.check(
+     f"{_ds_flags_quiet} {_ds_flag_stale}",
+ )
+ 
+ 
+ 
+ def _ds_gate(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **run):
+@@ -92732,10 +92567,6 @@ R.check(
+     _ds_edges == ("ds", _ds_legs.LegRule("dhw", 0.0), ["dhw", "space"], ["dhw"]),
+     str(_ds_edges),
+ )
+ _ds_agree_cases = {
+     "space first": (_ds_learner(dhw_space=_DS_ON), 1.0, 0.0),
+     "today": (_ds_mod.DutySwitchLearner(), 1.0, 0.0),
+@@ -92854,12 +92685,6 @@ R.check(
+     and all(calls != [] for calls, _split in _ds_flat_runs[0]),
+     f"{[[split for _c, split in run] for run in _ds_flat_runs]}",
+ )
+ _ds_readers = sorted(
+     p.name for p in _ds_pkg.glob("*.py") if p.name != "duty_switch.py" and any(
+         isinstance(n, _ds_ast.ImportFrom) and (n.module == "duty_switch" or any(a.name == "duty_switch" for a in n.names))
+@@ -93092,8 +92917,6 @@ from heatpump_optimizer.thermal_model import ceiling_probe_install as _cp_eligib
+ 
+ R.section("R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store")
+ 
+ 
+ 
+ class _CpArb:
+@@ -93378,14 +93201,8 @@ R.check(
+     f"{list(_cp_junk.ceiling)} {_cp_junk.overdraws}",
+ )
+ 
+ 
+ 
+ 
+ 
+ R.check(
+@@ -93543,12 +93360,6 @@ R.check(
+     f"{_cp_fz_held} {_cp_fz.phase} {_cp_fz.result.reason!r}",
+ )
+ 
+ R.check(
+     "eligibility is install-level and shared with the arbiter's flow-command rule: a "
+     "meter and a flow set-point driven in Control",
+@@ -93559,13 +93370,6 @@ R.check(
+ )
+ 
+ 
+ 
+ 
+ _cp_c_probe = _cp_coord(**_CP_PROBE_CFG)
+@@ -93595,15 +93399,6 @@ R.check(
+ )
+ 
+ 
+ 
+ 
+ _cp_frz = _cp_coord(**_CP_PROBE_CFG)
+@@ -93713,7 +93508,6 @@ import time as _cpd_time  # noqa: E402
+ from dataclasses import replace as _cpd_replace  # noqa: E402
+ from pathlib import Path as _CpdPath  # noqa: E402
+ 
+ _CPD_ECHO = _CpNS(plan_writes_power=lambda: True)
+ 
+ 
+@@ -94140,12 +93934,6 @@ R.check(
+ )
+ 
+ 
+ 
+ 
+ R.check(
+@@ -94249,8 +94037,6 @@ class _CpLogs(_cp_logging.Handler):
+         self.lines.append(record.getMessage())
+ 
+ 
+ 
+ 
+ _cp_logs = _CpLogs()
+@@ -95966,128 +95752,13 @@ import random as _fb_random  # noqa: E402
+ 
+ from heatpump_optimizer import pump_arbiter as _fb_pa  # noqa: E402
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ def _fb_after_hold(sim, plan_kw=0.53):
+     """Over the last 30 minutes: the mean draw, whether every minute's draw
+@@ -102995,15 +102666,8 @@ from heatpump_optimizer.accuracy import (  # noqa: E402
+ from dataclasses import replace as _mr_dc_replace  # noqa: E402
+ from heatpump_optimizer.sysid import KIND_FIT as _MR_FIT, KIND_PROBE as _MR_PROBE  # noqa: E402
+ 
+ 
+ 
+ 
+ 
+ def _mr_rows(passes, keep=True):
+@@ -103113,7 +102777,6 @@ R.check(
+     and list(_mr_back.map.rows) == list(_mr_win.map.rows),
+     f"{_mr_doc['map_rows']} / {list(_mr_back.map.rows)}",
+ )
+ _mr_plain.observe(2.0, 2.0, 0.5, 4.0, (35.0, 45.0))
+ R.check(
+     "with no rows the record keeps no map key, so a store that never held one is "
+@@ -103195,10 +102858,6 @@ R.check(
+ )
+ 
+ 
+ 
+ 
+ # The fold's own wiring of the exclusion: each flag alone, through draw_range.fold.
+@@ -103258,7 +102917,6 @@ R.check(
+ # Origin: decided once, in pump_arbiter.pass_origin.
+ _mr_in = _FbCoord().arbiter_inputs()
+ _mr_exp = lambda kind: _mr_dc_replace(_mr_in, action={"mode": "system_identification", "power": 2.0, **kind})  # noqa: E731
+ _mr_run_at = lambda s, running=True: _mr_dc_setrun(  # noqa: E731
+     _mr_pa.FeedbackRun(_mr_now - timedelta(seconds=s), 30.0, _mr_now), running)
+ 
