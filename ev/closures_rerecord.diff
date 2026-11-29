@@ -1,0 +1,40 @@
+commit 91b50ad194086f556cc6405a5fb12ca424f46a39
+Author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Date:   Sun Nov 29 06:49:57 2026 +0000
+
+    ci: re-record closures
+
+diff --git a/tests/closures.json b/tests/closures.json
+index 1c65ec4b2b..cd72edd22a 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -2861,6 +2861,7 @@
+    "custom_components/heatpump_optimizer/flow_limit.py",
+    "custom_components/heatpump_optimizer/flow_meter.py",
+    "custom_components/heatpump_optimizer/freq_control.py",
++   "custom_components/heatpump_optimizer/frost_hold.py",
+    "custom_components/heatpump_optimizer/grid_fee.py",
+    "custom_components/heatpump_optimizer/heat_curve.py",
+    "custom_components/heatpump_optimizer/heat_energy.py",
+@@ -6540,7 +6541,7 @@
+   },
+   "tests/backtest.py": {
+    "rc": 0,
+-   "seconds": 61.6
++   "seconds": 187.5
+   },
+   "tests/block_duty.py": {
+    "rc": 0,
+@@ -6556,7 +6557,7 @@
+   },
+   "tests/card_drift.mjs": {
+    "rc": 0,
+-   "seconds": 6.0
++   "seconds": 15.7
+   },
+   "tests/config_flow_steps.py": {
+    "rc": 0,
+@@ -6628,7 +6629,7 @@
+   },
+   "tests/layout.py": {
+    "rc": 0,

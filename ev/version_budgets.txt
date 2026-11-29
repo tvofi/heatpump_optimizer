@@ -1,0 +1,43 @@
+merge-base d33d125f6d4c12a100041afb96dec3a21d8f1a81
+(empty above = untouched)
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 517f574a1d..b0f0947c0b 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 105810,
++ "lines": 106833,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 0885f538a9..9308975bcd 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 17188,
++ "class_excess_loc": 17202,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -12,13 +12,13 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 11,
+  "max_cc": 44,
+- "max_class_loc": 7754,
++ "max_class_loc": 7767,
+  "max_method_loc": 373,
+  "methods_over_150": 14,
+  "methods_over_200": 7,
+- "module_excess_loc": 21607,
++ "module_excess_loc": 21594,
+  "name_kept_members": 38,
+- "recorded_at": "e84856520dc4de8d70b68d67a206c6f2278351ad",
+- "seam_cut_total": 413,
++ "recorded_at": "6d57b453b2496799f874235108acc80738722f11",
++ "seam_cut_total": 412,
+  "unloaded_package_imports": 0
+ }
+wc features.py at head: 106833

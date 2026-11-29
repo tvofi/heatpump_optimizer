@@ -1,0 +1,11 @@
+review_carry: 3eafef42f -> fe593ee21  main=origin/main
+  branch-only commits: 4
+  why: the branch's own commits a2973e9db change its content: fe593ee21eb273dd306c5adb868cdf987a6988fc is not the reviewed head 3eafef42fc024b822a5407f2f79840bdb6a149b2 merged onto d33d125f6d4c12a100041afb96dec3a21d8f1a81
+  a2973e9db  tests: _fh_run's plan is a real result (_r11ar_plan), so the step tick's re-cut finds prices; features.py 106836 -> 106833 lines, manifest re-recorded
+  52b31a264  Merge remote-tracking branch 'origin/main' into fix/r11-seam-actuation-writes
+  91b50ad19  ci: re-record closures
+  fe593ee21  Merge remote-tracking branch 'origin/fix/r11-seam-actuation-writes' into fix/r11-seam-actuation-writes
+review_carry: FRESH-REVIEW
+production delta lines since 3eafef42: 0
+ tests/closures.json | 1 +
+ 1 file changed, 1 insertion(+)

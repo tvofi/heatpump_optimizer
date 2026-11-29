@@ -1,0 +1,33 @@
+commit a2973e9db858a7a50eaf5a74bc0675703cd602f6
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Nov 29 07:43:57 2026 +0100
+
+    tests: _fh_run's plan is a real result (_r11ar_plan), so the step tick's re-cut finds prices; features.py 106836 -> 106833 lines, manifest re-recorded
+
+diff --git a/tests/features.py b/tests/features.py
+index 5ee53d70c9..0a12b78584 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -92211,10 +92211,7 @@ async def _fh_run(duties, switch, events, out, *, until=20, extra=None, sensor=T
+     coord._input_health = None if callable(out) else _fh_health(out, None if out is not None else "stale")
+     coord._weather_forecast = forecast or []
+     coord._current_state.outdoor_temperature = 5.0  # the back-fill a stale sensor leaves
+-    coord._optimization_result = SimpleNamespace(
+-        timestamps=[_SA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
+-        power_schedule=[1.5 if c == "s" else 0.0 for c in duties],
+-        dhw_power_schedule=[0.0] * len(duties), optimal_setpoints=[21.0] * len(duties))
++    coord._optimization_result = _r11ar_plan(duties, _SA_T0)  # a real result: the step tick's re-cut reads prices, reasons and the rest
+     writes = []
+     try:
+         for m in range(until + 1):
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 89b5cd554d..b0f0947c0b 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 106836,
++ "lines": 106833,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
