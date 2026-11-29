@@ -1,0 +1,4 @@
+seat: designer R11-ARBITER-PLANT (cloud)
+time: 2026-11-29T14:38:48Z
+design head: 569de9a7ef2cadd5b722b9569c8a14ef8e37a348
+status: COMPLETE: design head 81c1fc8e52 (note), handoff record 569de9a7ef; ready for design review
