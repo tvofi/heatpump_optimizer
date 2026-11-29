@@ -1,33 +1,48 @@
-Fix review: merge a1fa38896bc5d82c4b30e72575a5244a865a64e1
+Fix review: blocked bae5435043852d56f3827acadaa8afdb4604d182 ci-red: required gate is red at this head on tests / fast (3.14, 1/4), inherited from main b0a4ae22 (features.py freeze), not this diff
 
-bus-nonce: 748b1f4f94c47d421e70576e4cefcc3a
+bus-nonce: 267d10e5ef7ab11b85396be833f44a1e
 
-## Summary
+Round: first (no `--reviewed-head`). Reviewed from a detached worktree at bae5435043852d56f3827acadaa8afdb4604d182. The code review passes. The only block is C8: a head whose required check is red takes no `merge` verdict.
 
-Round 1, full scope. Reviewed head a1fa38896bc5d82c4b30e72575a5244a865a64e1, the one the body names. The diff touches only `tests/replay.py` (`replay_timeout_minutes` and two controls) and its own delivery row. `custom_components/`, VERSION, the manifest version and the notes heading are untouched. No claim files or budgets move. The new regex has one parse per line. I measured it linear, and it reads exactly what the base read.
+## Block
 
-## Evidence
+- `merge_train.py classify bae5435043852d56f3827acadaa8afdb4604d182 --pr 3941` exited 1 and printed `RED bae5435043852d56f3827acadaa8afdb4604d182 pending: none red: gate` (`ev/classify_poll.txt`).
+- The gate job's log names one red: `FAIL tests / fast (3.14, 1/4): failure (this run)`.
+- That shard checked out `refs/remotes/pull/3941/merge` = `Merge bae5435043 into b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba`. It printed `3 of 2802 ENTITY CHECKS FAILED`, all three in `tests/features.py keeps the freeze`: `tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records` (`ev/fast_1of4_features_freeze.txt`, `ev/fast_1of4_log_tail.txt`).
+- This diff touches neither `tests/features.py` nor its manifest. At b0a4ae22 the file has 105273 lines against a manifest of 104695. At current origin/main (1059c04a8b, #3946 `fix/r11-hotfix-main-fast`) both read 105273 (`ev/merge_and_main.txt`).
+- Remedy for the orchestrator: re-run the fast lane and the gate on a merge ref against current main. No change to this branch is owed. Once classify reads GREEN at this head, the review below stands as `merge`; nothing in it depends on the red.
 
-- CI: `merge_train.py classify a1fa38896bc5d82c4b30e72575a5244a865a64e1 --pr 3941` printed `GREEN a1fa38896bc5d82c4b30e72575a5244a865a64e1 pending: none red: none`, rc 0, on two runs (ev/classify-1.txt, ev/classify-2.txt).
-- Red checks: the head's failures, `CodeQL` and `tests / nightly-status`, are not in the `owed-reds` set (ev/owed-reds.txt). They are neither answered nor a block.
-- Merge: `git merge-tree --write-tree origin/main <head>` rc 0, clean (ev/merge-tree.txt). `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract is current.
-- Mutation proof, re-run by me (driver ev/drv.sh, output ev/mutants.txt, head baseline ev/mut-0-head.txt). Each mutant changed the one production line, then I restored it:
-  - Base regex restored: `FAIL control:headroom:cap_read_is_linear read None in 1.310 s`.
-  - Third overlapping arm ` *\n` added: `FAIL ... cap_read_is_linear ... 1.619 s`.
-  - Tab arm dropped: `FAIL control:headroom:reads_the_replay_job`.
-  - The ` {0,3}\n` arm dropped: `FAIL ... reads_the_replay_job read None`.
-  - Survivors: ` {0,3}\n` narrowed to ` {0,2}\n` (see Findings), lazy `*?` made greedy (equivalent on any job with one four-space cap line, and the base had the same exposure), and the lookahead `(?! {4})[ \t]*\n` (a semantically equivalent spelling).
-- Equivalence: I ran the body's corpus driver from a retyped copy (ev/equiv.py). It printed `corpus 115840 strings, base matched 23265; head disagrees on 0; null control disagrees on 8400`, rc 0, which matches the body. My copy's sha1 is 5a848ebb…, not the body's 25e3d70d…: the copy is retyped and byte-level whitespace differs, so I verified the figure by its output, not its hash. My own random corpus of 200000 strings, including CR, colons and tab/space mixes (ev/equiv2.py), gave `base matched 15017 disagree 0`.
-- Real input: on `.github/workflows/tests.yml`, base and head both return span (78958, 79176) and group `60`. This matches the body.
-- Null control, at n blank four-space lines with no cap, on this host. Base: 0.010 s (16), 0.039 s (18), 0.145 s (20), 0.606 s (22). That is roughly 2x per line, the body's shape; the absolute times are host-dependent. Head: 0.000 s at each n. Head at 5000 lines: 0.0014 s, and 0.0013 s for 5000 mixed space-tab lines, so the search is linear.
-- The new control's 0.25 s bound sits about 5x under the base's time at n=23 on this host and far above the head's. I did not re-take the body's host-specific dst_checks, entities and replay full-script counts; per the contract I cite CI's gate and fast lanes, which are green.
-- Disjointness: the four-space arm needs a literal 4-space prefix. ` {0,3}\n` takes a line of at most 3 spaces. ` {0,3}\t[ \t]*\n` needs a tab within the first 4 characters. So no line has two parses.
+## Red checks
+
+- `gate` / `tests / fast (3.14, 1/4)`: both are in the owed-reds set (`ev/owed_reds.txt`). The cause is outside this diff: main at b0a4ae22 carried a `tests/features.py` line count above its freeze manifest. #3946 fixed it on main. The cheapest detector for this PR is none, because the PR does not touch the file.
+- `tests / nightly-status`: red, but not in the owed-reds set, so it is not answered.
 
 ## Findings
 
-- Residual: the narrowing mutant ` {0,3}\n` → ` {0,2}\n` survives `replay.controls()`, because no control spells a blank line of exactly three spaces. A regression of that shape reads None, which the caller already treats as red, so it fails loud rather than silently. The body's equivalence corpus does cover `"   \n"`. Carry: dismissed: test-strength gap on a test instrument whose failure mode is a visible red, not a silent misread
-- Residual: the advisory `CodeQL` check at this head reports "1 new alert including 1 high severity" in code the PR changed. I could not read its annotation without the code-scanning API, so I cannot confirm that alert 69 (`py/redos`) closes. `pr-contract`'s `codescan_wait.py` listing at this head printed `code-scanning alerts the body must answer:` with nothing after it. The linearity itself is measured above. Carry: dismissed: not in the owed-reds set and pr-contract lists no alert at this head; alert 69's closure is read on main after the merge
+- Residual: three mutants of the rewritten reader survive the committed controls (`control:headroom:reads_the_replay_job`, `control:headroom:cap_read_is_linear`). Only the body's out-of-tree equivalence corpus kills them (`ev/mutants_head.txt`):
+  - `fullmatch` changed to `match` (corpus disagrees on 18265);
+  - `strip(" \t")` changed to `strip()` (4525);
+  - accepting an unterminated trailing cap line (43229).
 
-## Friction
+  The same gaps survive the old regex's controls at merge base 98541868ad (`ev/mutants_base.txt`: dropping the trailing `\n`, or widening the blank arm to `\s`, leaves 41/41 controls passing). The PR does not make them worse. The reader's only input is `tests.yml`, which the head reads as 60, the same as the base regex. Carry: dismissed: pre-existing test gap at the merge base on a CI-only reader whose single real input reads identically at both ends, not introduced or widened by this diff
 
-none
+## Evidence
+
+- Step 1, mutation proof at the head (`ev/mutants_head.txt`, driver `ev/controls_driver.py`, each mutant restored and checked with `cmp`):
+  - the old backtracking regex reintroduced: `FAIL control:headroom:cap_read_is_linear read None in 1.190 s`;
+  - a blank line ends the job: `FAIL control:headroom:reads_the_replay_job`, corpus disagrees on 22547;
+  - only the first header read: `FAIL control:headroom:reads_the_replay_job`, corpus 21436;
+  - my own mutant, the four-space indent rule dropped: `FAIL control:headroom:reads_the_replay_job`, corpus 20452.
+
+  All three of the body's named mutants fail as claimed. The 22547 and 21436 counts reproduce exactly. The regex mutant's time differs by host (1.190 s here against the body's 6.117 s), and both are above the 0.25 s bound.
+- Step 2: the packet names no finder's harness ("none named"). The finding is CodeQL alert 69 (`py/redos`). `CodeQL` and `codeql / Analyze (python)` read success at this head. That success is what settles the alert, and I could not run it locally.
+- Steps 3 and 8, the equivalence corpus re-derived (`ev/head_corpus_controls.txt`): `corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660`, rc 0. This equals every figure in the body. My copy of the driver is transcribed from the body (`ev/corpus_driver.py`, sha1 cccc4423…), not the fixer's file (body sha1 054b3585…). The difference is whitespace in transcription, and the logic is as quoted. `replay.controls()` at the head: 42 checks, 0 failed. `replay_timeout_minutes(REPLAY_WORKFLOW.read_text())` reads 60.
+- Step 4: no golden or claim file is in the diff (`git diff merge-base...head --name-only` names only `dev/programme/delivery/3941.md` and `tests/replay.py`).
+- Step 5: `VERSION`, the manifest version and `RELEASE_NOTES.md` are untouched. `custom_components/` is untouched.
+- Step 6: this is a one-seam class (one regex site, the alert's). The body names no enumeration rule and states one seam, so no class rule is owed.
+- Step 7: the body names head bae5435043852d56f3827acadaa8afdb4604d182, the head I measured.
+- Step 13: `git merge-tree --write-tree origin/main bae5435043852d56f3827acadaa8afdb4604d182` gives rc 0 (tree 4a9ccfd177), with no conflict.
+- Step 14: the diff moves no budget, closure, ledger or golden.
+- Step 15: the line-wise reader is local to `tests/replay.py`, and its compiled pattern is a module constant beside `REPLAY_WORKFLOW`. No architecture concern.
+- Step 16: not applicable, since there is no actuator write.
+- Roles check: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.

@@ -1,0 +1,11 @@
+# merge base 98541868ad: analogue mutants of the old regex
+# merge base 98541868add741cd1967a82614d3b3b81b9178ef: analogue mutants of the old regex
+controls 41 checks, 0 failed
+   PASS control:headroom:reads_the_replay_job read 45
+== B-M5/M7 analogue: cap needs no trailing newline
+controls 41 checks, 0 failed
+   PASS control:headroom:reads_the_replay_job read 45
+== B-M6 analogue: blank arm takes any whitespace
+controls 41 checks, 0 failed
+   PASS control:headroom:reads_the_replay_job read 45
+RESTORED

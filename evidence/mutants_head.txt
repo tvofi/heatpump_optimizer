@@ -1,0 +1,44 @@
+# head bae5435043852d56f3827acadaa8afdb4604d182; mutants on tests/replay.py
+== MUTANT M1-old-regex-reintroduced
+   FAIL control:headroom:cap_read_is_linear read None in 1.199 s
+FAIL control:headroom:cap_read_is_linear read None in 1.199 s
+controls 42 checks, 1 failed
+corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660
+corpus rc=0
+RESTORED
+== MUTANT M2-blank-ends-job
+   FAIL control:headroom:reads_the_replay_job read None
+FAIL control:headroom:reads_the_replay_job read None
+controls 42 checks, 1 failed
+corpus 254400 strings, base matched 55785; head disagrees on 22547; null control disagrees on 14660
+corpus rc=1
+RESTORED
+== MUTANT M3-first-header-only
+   FAIL control:headroom:reads_the_replay_job read 45
+FAIL control:headroom:reads_the_replay_job read 45
+controls 42 checks, 1 failed
+corpus 254400 strings, base matched 55785; head disagrees on 21436; null control disagrees on 14660
+corpus rc=1
+RESTORED
+== MUTANT M4-indent-not-required
+   FAIL control:headroom:reads_the_replay_job read 45
+FAIL control:headroom:reads_the_replay_job read 45
+controls 42 checks, 1 failed
+corpus 254400 strings, base matched 55785; head disagrees on 20452; null control disagrees on 14660
+corpus rc=1
+RESTORED
+== MUTANT M5-fullmatch-to-match
+controls 42 checks, 0 failed
+corpus 254400 strings, base matched 55785; head disagrees on 18265; null control disagrees on 14660
+corpus rc=1
+RESTORED
+== MUTANT M6-strip-all-whitespace
+controls 42 checks, 0 failed
+corpus 254400 strings, base matched 55785; head disagrees on 4525; null control disagrees on 14660
+corpus rc=1
+RESTORED
+== MUTANT M7-unterminated-tail-cap-accepted
+controls 42 checks, 0 failed
+corpus 254400 strings, base matched 55785; head disagrees on 43229; null control disagrees on 14660
+corpus rc=1
+RESTORED
