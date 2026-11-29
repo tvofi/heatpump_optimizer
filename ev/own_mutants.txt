@@ -1,0 +1,11 @@
+Reviewer's own mutants at 8e2ac9d31c83ab80b904ad225d9913d4dff698c0, each one exact substitution in tests/case_select.py,
+run: PYTHONPATH=tests/hastub python3 tests/case_select.py --self-test (copy of tests/, tools/, custom_components/)
+X1 run(): `traceback.print_exc(); return 1` -> `return 0` (a raising span exits 0)          -> SELF-TEST: PASSED (55 checks)  SURVIVED
+X2 run(): SystemExit non-int code -> 0                                                       -> SELF-TEST: PASSED (55 checks)  SURVIVED
+X3 gate(): FULL path `os.execv(sys.executable,[...script])` -> `return 0` (FULL runs nothing) -> SELF-TEST: PASSED (55 checks)  SURVIVED
+X4 gate(): `return run(script, ids, key=line)` -> `run(...); return 0` (scoped rc dropped)    -> SELF-TEST: PASSED (55 checks)  SURVIVED
+X5 run(): `return e.code if isinstance(...)...` -> `return 0` (sys.exit(R.close()) of a failing plan exits 0) -> SELF-TEST: PASSED (55 checks)  SURVIVED
+run.sh run_always: `leased "$@" ... || rc=$?; [ "$rc" -eq 0 ] || word=FAILED` -- the exit status is the verdict.
+features.py ends `sys.exit(R.close("FEATURE CHECKS"))`.
+gate() and its two lines (X3, X4) are new in this PR; run()'s (X1, X2, X5) are P1's, and this PR makes them the scoped CI exit path.
+The only exit-status check, "runner equivalence: ... exit status included", compares a passing fixture: rc 0 == 0.

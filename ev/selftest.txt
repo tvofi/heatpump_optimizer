@@ -1,0 +1,2 @@
+  ok   run.sh: a scoped run sends a case script through the gate, keyed on the case script; another script and an unscoped run go straight
+CASE-SELECT SELF-TEST: PASSED (55 checks)
