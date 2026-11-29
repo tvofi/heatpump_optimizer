@@ -9,7 +9,9 @@ Carry 0: both halves are built here. (1) `## Head` at a recarried head goes thro
 
 ## Head
 
-`8405e1e9f089c999deb54e251facd4dd45587350` (branch cut from origin/main `a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43`, `2026-11-28T21:02:41Z`).
+`79d4057c1e8f79a937e443f5cba868f669eb8fcf` (fix head `8405e1e9f089c999deb54e251facd4dd45587350`, then main merged in at `83d09e508b`, the fixture's `.resolve()` at `c547643d16`, and the closure repair below; origin/main `d33d125f6d4c12a100041afb96dec3a21d8f1a81` at `2026-11-29T06:38:02Z`, `git merge-tree --write-tree origin/main HEAD` clean).
+
+Closure repair. `tests/entities.py`'s `_recarry_head_fixture` runs `tools/audit/seat/review_carry.py`, which sat inside the `tools/audit/seat/` INERT prefix, so CI's `closures` job was UNDER-SCOPED on it and closures-autofix ended skip-merge-failed (INERT and read). The file joins `tests/closure.py`'s `INERT_EXCEPT`, the route `topic_grammar.py` took, and `tests/closures.json`'s `tests/entities.py` entry now lists it. The recording was merged in two steps (`closure.py merge --partial --allow-failures`, the route the merge's own refusal names, #1071), because the run's one failing check was the classification check this merge satisfies; a plain `./tests/derive_closures.sh --single tests/entities.py` then recorded it at exit 0 and set the entry's `rc` back to 0.
 
 ## Mutation proof
 
@@ -29,13 +31,14 @@ Carry 0: both halves are built here. (1) `## Head` at a recarried head goes thro
 
 - `python3 -I tools/audit/seat/remerge_main_selftest.py`: `10 checks, 0 failed`.
 - `bash tools/audit/seat/train.sh --self-test`: `train.sh self-test: ok (… a checkout behind origin/main under tools/ refuses)`.
-- `PYTHONPATH=tests/hastub python3 tests/entities.py`: the two R11-RECARRY-HEAD-RULE checks are `ok`. The run prints `3 of 2802 ENTITY CHECKS FAILED`, and all three are the `tests/features.py` freeze (its line count is above `tests/features_frozen_budgets.json`'s `lines`). `git diff --quiet a59a1b0 HEAD -- tests/features.py tests/features_frozen_budgets.json` exits 0, so both files are byte-identical at the base: those three checks are inherited from main, not caused by this diff.
-- `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`, `tests/harness_headers.py`: rc 0. Scope is `tests/closure.py select` at the merge base, `MODE: SCOPED`.
+- `PYTHONPATH=tests/hastub python3 tests/entities.py`, run at this head under `./tests/derive_closures.sh --single tests/entities.py --record-only --out-dir D`: `ALL 2803 ENTITY CHECKS PASSED`, exit 0, the two R11-RECARRY-HEAD-RULE checks among them (`ok pr-contract's \`## Head\` and review_carry.py agree on every built recarry chain …`, and its mutant arm).
+- `PYTHONPATH=tests/hastub python3 tests/closure.py check --in-dir D --partial` over that recording: `closure: committed closures cover every file this run touched`, exit 0. Null control: the same `--single` at `c547643d` (before the `INERT_EXCEPT` entry) ended `closure: files on the INERT list are actually read by tests: tools/audit/seat/review_carry.py`, exit 1.
+- `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`, `tests/harness_headers.py`: rc 0. Those two ran at `8405e1e9`, where `tests/closure.py select` at the merge base read `MODE: SCOPED`. At this head the same command reads `MODE: FULL` (reason: `tests/closure.py changes the gate itself`), which leaves the full suite to CI.
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
 
 ## Red checks
 
-none
+- `tests / closures` at `e8ceb243`: UNDER-SCOPED, `tests/entities.py` reads `tools/audit/seat/review_carry.py` and its closure did not list it. Cheaper detector: one exists and was not in this branch's path — `tools/pr/prepr.sh` step 6d's `ci_predict.py` (self-test-reads / UNDER-SCOPED arm) predicts it locally in seconds against minutes of CI, and the repair is the one above. No new countermeasure: the detector exists, state (b) for that head. Carry: dismissed: the existing detector covers it
 
 ## Forward-carry
 
