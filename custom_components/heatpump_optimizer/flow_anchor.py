@@ -162,9 +162,7 @@ def settled_inlet_c(
 
 
 def _cell(value: Any) -> Any:
-    if isinstance(value, datetime):
-        return value.isoformat()
-    return round(value, 3) if isinstance(value, float) else value
+    return value.isoformat() if isinstance(value, datetime) else value
 
 
 @dataclass

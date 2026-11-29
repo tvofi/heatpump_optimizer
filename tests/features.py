@@ -104585,8 +104585,7 @@ _SK_FB_SET = _FB_SET
 def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None, after=0):
     coord = _sk_e2e.coord = _FbCoord(unit=unit, ceiling=55.0, lift=5.0, plan_kw=1.2, feedback=False)
     coord.hass.states.set(_SK_FB_SET, FakeState("40", attributes={"min": 20, "max": 60, "step": 0.5}))
-    held = _sk_pa.state_for(coord)
-    held.loaded = True
+    (held := _sk_pa.state_for(coord)).loaded = True
 
     def run(at, power, ret):
         """One pass; the set-point entity then reads what was written, as the pump's does."""
@@ -104600,10 +104599,8 @@ def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None, after=0):
             coord.hass.states.get(_SK_FB_SET).state = f"{value:.1f}"
         return sent
 
-    t_a = _FB_T0 + timedelta(minutes=1)
-    run(t_a, 1.0, 29.0)
-    # A stopped space pass outside any settle span is not the loop's water.
-    run(t_a + timedelta(minutes=10), 0.0, 40.0)
+    run(t_a := _FB_T0 + timedelta(minutes=1), 1.0, 29.0)
+    run(t_a + timedelta(minutes=10), 0.0, 40.0)  # a stopped space pass outside any settle span: not the loop's water
     t_b = t_a + timedelta(minutes=30)
     if swap and held.served is not None:
         held.served = _sk_replace(held.served, duty="dhw", at=t_b - timedelta(seconds=60))
@@ -104636,12 +104633,15 @@ _sk_ret_log = [*_sk_n_held.swaps.rows, *_sk_e2e(True, unit="return", after=11)[0
 _sk_e2e(True, after=11)
 _sk_log = dict(_fh_diag._VIEWS)["swap_passes"](_sk_e2e.coord)["passes"]
 _sk_log_min = [(datetime.fromisoformat(r["at"]) - datetime.fromisoformat(r["swap_at"])).seconds / 60 for r in _sk_log]
+_sk_sl, _sk_S, _sk_P = _sk_fa.SwapLog(), _sk_e_held.served, _sk_e_held.last_pass  # 33 hourly swaps, then a first pass at 2.5 spans
+for _sk_k, _sk_m in [*__import__("itertools").product(range(33), range(6)), (33, 12.5)]:
+    _sk_sl.take(_sk_replace(_sk_S, swap_at=_SK_T0 + timedelta(hours=_sk_k)), _sk_replace(_sk_P, at=_SK_T0 + timedelta(hours=_sk_k, minutes=_sk_m)), _SK_SETTLE)
 R.check(
-    "STEP-KICK swap log: passes at 0-4 min of the settle span and the first past it (5 min) are logged, none later, "
-    "the first with the settled write, floor and remembered inlet; null controls, no swap and a return target log none",
-    _sk_log_min == [0, 1, 2, 3, 4, 5] and _sk_log[0]["written_c"] == _sk_e_sent[-1] and _sk_log[0]["floor_c"] == 34.0
-    and _sk_log[0]["space_inlet_c"] == 29.0 and _sk_log[0]["level_kw"] == 1.2 and not _sk_ret_log,
-    f"minutes={_sk_log_min} first={_sk_log[:1]} no swap, return target: {_sk_ret_log}",
+    "STEP-KICK swap log: passes at 0-4 min of the settle span and the first past it (5 min) are logged, none later, the first "
+    "with the settled write, floor and remembered inlet; a pass past twice the span is no tail; the log keeps the last 32 swaps of six rows; null controls, no swap and a return target log none",
+    _sk_log_min == [0, 1, 2, 3, 4, 5] and _sk_log[0]["written_c"] == _sk_e_sent[-1] and _sk_log[0]["floor_c"] == 34.0 and _sk_log[0]["space_inlet_c"] == 29.0
+    and _sk_log[0]["level_kw"] == 1.2 and not _sk_ret_log and len(_sk_sl.rows) == 192 and _sk_sl.rows[0]["at"] == (_SK_T0 + timedelta(hours=1)).isoformat(),
+    f"minutes={_sk_log_min} first={_sk_log[:1]} no swap, return target: {_sk_ret_log} capped: {len(_sk_sl.rows)} {_sk_sl.rows[0]['at']}",
 )
 # T6b: the pass record reads the served record through the write's gate (_pass_record's _settle call):
 # an experiment step or a return target records its no-swap floor; null control, a flow target the settled one.
