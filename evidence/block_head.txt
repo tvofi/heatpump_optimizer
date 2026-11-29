@@ -1,0 +1,6 @@
+PASS a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)
+PASS a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)
+PASS a checkout whose closure for env_drift differs from the fork point's never walks (#3885)
+PASS the lookup takes the entry the heavy push warmed, under the key that push wrote; the fork point alone misses and keeps its own key (#3885)
+PASS the default rule is tests/closure.py's selection: a file outside the capture's closure does not reach it, one inside does (#3885)
+BLOCK FAILS 0
