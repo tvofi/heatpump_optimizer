@@ -18,7 +18,6 @@ import asyncio as _asyncio
 import json
 import sys
 from datetime import datetime, timedelta
-from pathlib import Path as _DsPath
 from types import SimpleNamespace
 
 import numpy as np
@@ -42,10 +41,7 @@ R = Results("Feature modules: the plan seam")
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
 # arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.
-_DS_T0 = datetime(2026, 1, 10, 0, 0, tzinfo=UTC)
-_DS_OPTS = ("Heating", "DHW (Hot Water)", "Heating + DHW")
-_DS_LEG = {"d": _ds_legs.DHW, "s": _ds_legs.SPACE}
-_ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}
+from plants import _DS_T0, _DS_OPTS, _DS_LEG, _ML_OFF, _ds_plan, _ds_pkg  # noqa: E402
 
 
 class _DsArb:
@@ -92,14 +88,6 @@ class _DsArb:
             defrosting=self.defrosting)
 
 
-def _ds_plan(*steps):
-    """A plan of (start second, space kW, hot-water kW) steps."""
-    return SimpleNamespace(
-        timestamps=[_DS_T0 + timedelta(seconds=s) for s, _space, _dhw in steps],
-        power_schedule=[space for _s, space, _dhw in steps], dhw_power_schedule=[dhw for _s, _space, dhw in steps],
-        optimal_setpoints=[21.0] * len(steps))
-
-
 def _ds_split(learner, plan=None, minutes=range(15), between=None, c=None):
     """The duty ``_share`` serves at each minute of ``minutes``; ``between(c, minute)`` runs before each read."""
     if c is None:
@@ -127,8 +115,6 @@ def _dsp_opt():
     cfg.duty_switch_unlatched = (False, False)
     return _DspOpt(_DspTM(params), cfg)
 
-
-_ds_pkg = _DsPath("custom_components/heatpump_optimizer")
 
 # --- R11-OWNER-MODE-LEGS (#3859): minimum heating and hot-water mode legs ------
 # Design: design/R11-OWNER-MODE-LEGS 0e59437a. Two rules, each driven through

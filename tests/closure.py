@@ -125,6 +125,10 @@ NOT_A_TEST = {
     # runs, kept out of features.py so CodeQL's extraction of that module
     # fits its job limit. Measured through features.py's closure.
     "worker_deadlines.py",
+    # The shared fixture plants (R11-ARBITER-PLANT): the fixtures tests/features.py
+    # and the seam scripts both read, imported and never run. Measured through
+    # the closure of each script importing it.
+    "plants.py",
     # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
     # never a test of its own; tests/entities.py runs its self-test.
     "case_select.py",
