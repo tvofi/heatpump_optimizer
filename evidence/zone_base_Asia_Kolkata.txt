@@ -1,14 +1,6 @@
+RESULT null.Asia_Kolkata=fail:4/6396
   FAIL D16-s3-02 null control (off): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
   FAIL D16-s3-02 null control (unload): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
   FAIL D16-s3-02 null control (remove): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
--- External-heat block override switch (#3862)
-  ok   an active or fading fire blocks with the switch off, and not with it on (#3862)
-  ok   null: a quiet detector blocks neither way (#3862)
-  ok   with detection disabled the switch is not effective and publishes block_ignored false (#3862)
-  ok   null: with detection enabled the switch is effective, and off publishes no key (#3862)
-  ok   the cached burn reaches the solve with the switch off, and the switch lifts it (#3862)
-  ok   null: with detection disabled the switch on leaves the cached burn in the solve (#3862)
-  ok   null: with the switch off a fire suppresses discretionary hot water (#3862)
-  ok   with the switch on the fire's hot-water plan equals the no-fire plan slot for slot (#3862)
-3 of 4817 X62 PREFIX FAILED
-rc=1
+  FAIL null: with the switch off a fire suppresses discretionary hot water (#3862)  [fire 15.923 kW-steps, no fire 15.923]
+EXIT 1
