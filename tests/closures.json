@@ -2839,6 +2839,7 @@
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/flow_limit.py",
    "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/frost_hold.py",
    "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/heat_curve.py",
    "custom_components/heatpump_optimizer/inputs.py",
@@ -2868,6 +2869,7 @@
    "custom_components/heatpump_optimizer/slot_drivers.py",
    "custom_components/heatpump_optimizer/store.py",
    "custom_components/heatpump_optimizer/strings.json",
+   "custom_components/heatpump_optimizer/supply_hold.py",
    "custom_components/heatpump_optimizer/sysid.py",
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
@@ -6498,7 +6500,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 23.4
+   "seconds": 10.5
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -6518,7 +6520,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 80.9
+   "seconds": 39.5
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -6530,7 +6532,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 62.4
+   "seconds": 22.7
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -6538,7 +6540,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 60.2
+   "seconds": 29.1
   },
   "tests/entities.py": {
    "rc": 0,
@@ -6610,11 +6612,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1827.4
+   "seconds": 732.5
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 50.4
+   "seconds": 23.2
   },
   "tests/typing_ruler.py": {
    "rc": 0,
