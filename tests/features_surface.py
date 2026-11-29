@@ -1939,6 +1939,44 @@ R.check(
     f"{_sw_tank_y}",
 )
 
+# The sweep's hot-water stand-down and the minimum mode legs (#3859). The
+# stand-down passes them by, as a boost, a block and a disinfection hold do.
+# A pass outside the experiment, on the same tank, leg and plan, still keeps
+# the heating leg the pump is in.
+_sw_ds, _sw_pm = _mr_pa.duty_switch, _mr_pa.pump_mode  # the arbiter's own, the module under test
+
+
+def _sw_legged(action):
+    """(planned duty, the duty a hot-water ask is served, the minimum hot-water
+    leg, the minutes the plan keeps hot water) on a tank at 30 degC below its
+    43 degC start, a heating leg one minute old."""
+    coord = _SwCoord(30.0)
+    coord._config = EntryConfig.from_mapping({**coord._config, "mode_leg_dhw_min_minutes": 10})
+    coord.state = _PaNS(outdoor_temperature=2.0, room_temperature=21.0, dhw_temperature=30.0,
+                        dhw_start_hysteresis_k=5.0)
+    coord._current_action = action
+    rec = _sw_ds.record_for(coord)
+    rec.loaded, rec.leg = True, (_sw_pm.MODE_HEAT, _SW_T0 - timedelta(minutes=1), None)
+    inp = coord.arbiter_inputs()
+    i = _mr_pa.plan_step_index(inp.plan, _SW_T0)
+    rule = _sw_ds.leg_rule(rec, inp.config)
+    legs = _sw_ds._plan_legs(inp.plan, rule, _mr_pa.PLAN_STEP_MINUTES)
+    return (_mr_pa._planned_duty(coord, inp, _SW_T0), _mr_pa._share(coord, inp, "dhw", _SW_T0),
+            rule.dhw_min, _sw_ds._kept_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
+
+
+_sw_leg_sweep = _sw_legged({**_sw_action("power_sweep"), "heat_pump_on": True})
+_sw_leg_plan = _sw_legged({"mode": "eco", "power": 2.0})
+R.check(
+    "a sweep pass on a tank below its start temperature serves hot water at once, "
+    "past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a "
+    "heating leg one minute old (null: a plan pass on the same tank, leg and plan, "
+    "asked for hot water, keeps the heating leg)",
+    _sw_leg_sweep == ("dhw", "dhw", 10.0, 0.0) and _sw_leg_plan == ("space", "space", 10.0, 0.0),
+    f"sweep {_sw_leg_sweep} plan {_sw_leg_plan}",
+)
+
+
 # The coordinator and the buttons.
 _sw_c_sweep = _cp_coord(samples=150, **_CP_PROBE_CFG)
 _sw_c_sweep._sysid.phase = _sw_sid.PHASE_IDLE
