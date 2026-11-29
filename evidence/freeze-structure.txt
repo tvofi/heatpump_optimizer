@@ -1,4 +1,0 @@
-FEATURES FREEZE: HOLDS (0 refusal(s))
-  ok   unloaded_package_imports 0 <= 0
-
-STRUCTURE RATCHET PASSED

@@ -29,6 +29,7 @@
   ok   with a heating minimum of 0, heating is entered from an old hot-water leg though the plan's step holds hot water, at the step's start and 5 min into it
   ok   a step that loses 1/3 to the hot-water minimum and 0.8 to a stop leaves heating a share of 0, never negative; null control, a 0.2 stop leaves 1 - 1/3 - 0.2
   ok   a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating minutes gone); null control, the same solve with the options at 0 reads None, today's arrays
+  ok   T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and a hold over a leg already 10.5 min old writes Heating at once
 
-ALL 27 FEATURE CHECKS (PLAN SEAM) PASSED
+ALL 28 FEATURE CHECKS (PLAN SEAM) PASSED
 rc=0
