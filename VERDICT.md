@@ -1,38 +1,43 @@
-Fix review: blocked 8a72d142a4b45756f92ef69a968ecef92c575fe4 mutation-vacuous: unit_of dropped, sampled FULL path runs nothing, sampled scoped path runs no span, no-spans arm, argc test dropped, scope_script skip dropped
+Fix review: blocked 12c87ed6ff66a5a4d594553320756d553c04a1e2 mutation-vacuous: FULL path swallows the exit status, scoped path swallows the exit status, CLI ignores HPO_CASE_SEED, CLI --sample runs whole
 
-bus-nonce: fb3aa272e5e9009ce0a8fe21375e20b4
+bus-nonce: a90c95c979dea1b0aed06704d9fbf304
 
-Round 1 (first review of #3956, scope full). Reviewed at head 8a72d142a4b45756f92ef69a968ecef92c575fe4, base 1059c04a8b.
+This is round 3 of #3956: verdicts e3365bbbe4 (8a72d142a4) and 84fccb2f55 (362356a680) came before it. I reviewed head 12c87ed6ff66a5a4d594553320756d553c04a1e2. The review covers its delta from 8a72d142a4 (8ab9044f0e plus a merge commit), because `review_carry.py 8a72d142a4 12c87ed6ff` prints FRESH-REVIEW. Base 1059c04a8b. From the fourth round, a re-cut is owed.
 
 ## Block
 
-The PR's 15 named mutants are all killed, but the code CI actually runs on a pull request is not pinned. `tests/run.sh` routes the two scripts to `case_select.py run --sample`, which calls `sampled()`. No check in the tree drives `sampled()`: `tests/case_select.py --self-test` tests `plan()` and `draw()` only, and entities.py's `_csel_routes` pin tests only the run.sh route string. Survivors from my driver at this head (ev/survivors.txt, ev/reviewer-mutants.txt):
+**1. Mutation proof: `sampled()` can drop the script's exit status, and nothing fails.** The delta claims to drive `sampled()` end to end. Its new `_sampled_rows` assert `r.returncode == 0`, but only over a fixture that passes. No row runs a failing script through `sampled()`. I ran my own driver (`ev/rev_mutants.py`, output in `ev/rev_mutants.txt`) against `tests/case_select.py --self-test` at this head. Survivors:
 
-- `sampled FULL path runs nothing`: `return run(script, None, note=p["reason"])` replaced with `return 0`. Self-test PASSED and routes PASS. Effect: every fail-safe FULL (no seed, header-hash move, gate file and the others) would run zero cases of features.py and entities.py on a PR, and the job would exit 0.
-- `sampled scoped path runs no span`: `run(script, set(p["rules"]), ...)` replaced with `run(script, set(), ...)`. Self-test PASSED. Effect: every scoped PR would run zero spans, and the job would exit 0.
-- `unit_of dropped`: `units = {closure.unit_of(f) ...}` replaced with `set(changed)`. Self-test PASSED. This mutant is not equivalent. `tests/mutation_ledger/` is in UNIT_DIRS and is recorded in tests/case_closures.json as that unit, so a change to a ledger file would then match no span's files and no `stray` entry, and the spans that read it would be sampled out. The self-test fixture has no unit dir.
-- `scope_script skip dropped`: the `tests/case_select.py) ;;` arm in run.sh's scope_script removed. Routes pin PASS (24). The body says this arm keeps "the shard, lease and manifest" keyed on the script (run.sh lines 323, 392, 434 call scope_script on the rewritten argv), but no check covers that claim.
-- `no-spans arm` (`if not spans` → `if False`) and `argc test dropped` (`[ "$#" -eq 2 ]` removed from cases_sampled): both survive. I judge them near-equivalent at today's call sites (zero spans runs zero spans either way, and every `run` line of the two scripts has two arguments). They are listed because the driver reports them, and they do not block on their own.
+- `FULL path swallows the exit status`: `return run(script, None, note=p["reason"])` becomes `run(...); return 0`. Self-test PASSED (56).
+- `scoped path swallows the exit status`: `return run(script, set(p["rules"]), note=note)` becomes `run(...); return 0`. Self-test PASSED (56).
+- `CLI ignores HPO_CASE_SEED`: `seed = opt("--seed", os.environ.get(SEED_ENV))` becomes `opt("--seed", None)`. Self-test PASSED.
+- `CLI --sample runs whole`: `return sampled(argv[1], seed, base, files)` becomes `return run(argv[1], None)`. Self-test PASSED.
 
-What would settle it: one self-test row that drives `sampled()` end to end over the fixture with a synthetic table: a FULL reason runs every span, and a scoped plan runs exactly `p["rules"]` (the count in the `CASES:` line matches). A fixture row with a `tests/mutation_ledger/` path in a span's files, changed as a file under it. And a routes or shard row in which the rewritten argv keeps its scope_script, shard_of and lease key on the script.
+Effect of the first two: on every pull request, run.sh sends tests/features.py and tests/entities.py through `case_select.py run --sample`. If either script has a failing check, the job would exit 0 and CI would go green over a red. `ev/exit_status_demo.txt` shows it through the real CLI. A script that exits 1 gives rc=1 at the head and rc=0 under the FULL-path mutant, and the self-test stays green under that mutant. Neither entities.py's `_csel_keys`/`_csel_routes` pins nor any other check in the tree reads this status: `git grep -- --sample` finds no other caller in tests/.
+
+The two CLI survivors fail safe: every span still runs, so only the saving is lost. I judge them not blocking on their own, and list them because my driver reports them. Carry: dismissed: settled within this PR by the CLI row named under What would settle it
+
+What would settle it: a `_sampled_rows` case over a fixture with one failing span, run on both the FULL path (no seed) and the scoped path (that span in the plan), asserting a non-zero returncode. Also a row that runs the CLI `run <script> --sample` with `HPO_CASE_SEED` set and no `--seed`, and asserts a `CASES: SCOPED` line.
+
+**2. The head is red on a required check this delta caused.** `tests / fast (3.14)` shard 3/4 (job 141279078171) fails on `tests/doc_claims.py`'s comment ratchet: `REFUSE tests/entities.py: long units 406 -> 407; new: "Driven on run.sh's own functions under a pull request and a scoped ..."`. That sentence is in the new `_csel_keys` docstring. I reproduced it locally: `python3 tests/comment_ratchet.py` at the head prints `comment_ratchet: FAIL`, rc=1 (`ev/comment_ratchet.txt`, `ev/fast3-doc_claims-red.txt`). A head that is red takes no merge verdict (C8).
+
+## Red checks
+
+- `tests / fast (3.14)` (owed-reds set, `ev/owed-reds.txt`) is red at 12c87ed6ff. It is the same class as the 362356a680 red the body answers. The body does not answer this one: root-cause-detectable. `python3 tests/comment_ratchet.py` is the cheaper detector and runs in seconds. It existed and it was not run on the delta before the handoff, which is the second time on this PR.
+- `tests / nightly-status` reads failure, but it is not in owed-reds, so it is neither answered nor a block. `gate` reads failure in the check list, while `merge_train.py classify` printed `WAIT 12c87ed6ff66a5a4d594553320756d553c04a1e2 pending: gate red: none` on every run from 09:01 to 09:07 UTC (`ev/classify.txt`). I stopped waiting once the block was established, because the block does not turn on CI.
 
 ## Evidence
 
-- RESULT setup: `cloud-setup.sh --check` OK. `role_pack.py render fix-review` rc 0. `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty, so the contract is current. The review packet rendered with Refusals none (one advisory: required-wait).
-- RESULT self-test: `python3 tests/case_select.py --self-test` → `CASE-SELECT SELF-TEST: PASSED (51 checks)` at this head (ev/selftest.txt), matching the body.
-- RESULT fixer mutants: `ci3885_sampling.py mutants` → `MUTANTS: 15 of 15 killed`, each failing the row the body names (the fixer's harness, re-run by me).
-- RESULT routes: `ci3885_sampling.py routes` → `ROUTES at the tree: PASS (24)`, and FAIL with the event test removed, matching the body. My own run.sh mutants `script filter dropped` and `routing never samples` are killed by the pin.
-- RESULT reviewer mutants: `forward star from empty`, `no-changed-files arm` and `static needs dropped` are killed by the self-test. The survivors are listed under Block.
-- RESULT merge: `git merge-tree --write-tree origin/main 8a72d142a4` exits 0, so there is no conflict.
-- RESULT version: VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff.
-- RESULT claims: the diff moves no golden fixture or claim file, so env_drift has nothing to compare.
-- Finder's harness: none is named, because this is an owner-ruled CI item (#3885 item 2). `dev/audit/harnesses/ci3885_sampling.py` is the fixer's instrument, committed in this PR, and I disclose it as the builder's.
-- Figure, census: I could not re-derive it as quoted. `census 30 --ref a59a1b0d9a` (the body's main) at this head's tree printed `entities.py full 19, entities.py scoped 11, features.py full 18, features.py not selected 7, features.py scoped 5`, with a minimum scoped share of 0.93. The body says `features.py not selected 10, features.py scoped 2` and "no scoped plan under 0.97". At current origin/main: `entities full 14 / not selected 4 / scoped 12, features full 14 / not selected 11 / scoped 5`, minimum 0.94 (ev/census30*.txt). The body's measured result (no saving) still holds. Note: figure-stale: re-take the census line at the new head.
-- Figures not re-derived: the 612.6 / 588.2 / 619.6 s wall times (three ~600 s runs). I did not re-run them, and I did not run the gate or the mutation table, per the rule to cite CI's heavy runs.
-- Forward-carry: dev/programme/carries/carry-3885.json gains the item-2 entries with `control` and `remeasure` stated (null gain, header-hash arm, the two FULL-forcing arms). Carry: #3885.
-- CI: `merge_train.py classify 8a72d142a4 --pr 3956` printed `WAIT 8a72d142a4b45756f92ef69a968ecef92c575fe4 pending: gate red: none` throughout (ev/classify.txt). The block does not depend on CI. `tests / nightly-status` reads failure in the packet digest but is not in `owed-reds`, so it is neither answered nor a block.
-- The body's `## Red checks` answers the earlier fast 3/4 comment-ratchet red (detector `tests/comment_ratchet.py`), and the answer is there.
-- Policy: the body flags the tests.yml `HPO_CASE_SEED` line as a gate-file and policy change owed the owner's approval before merging. That approval is not this seat's to give.
+- RESULT setup: `cloud-setup.sh --check` OK. `role_pack.py render fix-review` rc 0. `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty, so the contract is current. The review packet's Refusals were none.
+- RESULT prior findings: verdict e3365bbbe4's six survivors (unit_of dropped, sampled FULL runs nothing, sampled scoped runs no span, no-spans arm, argc test, scope_script skip) are all killed at this head. `ci3885_sampling.py mutants` printed `MUTANTS: 19 of 19 killed` (`ev/mutants.txt`). `routes` printed `ROUTES at the tree: PASS (2)` and `ROUTE MUTANTS: 3 of 3 killed` (`ev/routes.txt`). Both match the body. This is the fixer's harness, committed in this PR, and I disclose it as the builder's, not a finder's.
+- RESULT self-test: `python3 tests/case_select.py --self-test` printed `CASE-SELECT SELF-TEST: PASSED (56 checks)` (`ev/selftest.txt`), matching the body.
+- RESULT reviewer mutants killed: `scoped path runs every span`, `scoped path drops one span` and `sampled ignores fraction` are each killed by the new `sampled:` rows (`ev/rev_mutants.txt`). So the rows check the span set in both directions, but not the exit status.
+- RESULT merge: `git merge-tree --write-tree origin/main 12c87ed6ff` exited 0 (`ev/merge-tree.txt`). Its stderr has `LEDGER-MERGE: resolved tests/closures.json`, so there is no conflict.
+- RESULT version: VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff. No claim file or golden fixture moves.
+- Finder's harness: none is named, because this is an owner-ruled CI item (#3885 item 2).
+- Figures not re-derived: the census line (`census 30 --ref origin/main`), and the 612.6 / 588.2 / 619.6 s wall times. The delta moves no line `plan` executes, and the block does not turn on them. `ALL 2803 ENTITY CHECKS PASSED` was not re-run in full. CI's shard 1/4, which runs entities.py, is green.
+- Forward-carry: the body's three items route to `dev/programme/carries/carry-3885.json` (#3885), unchanged since round 2. carry_audit at the head: 3 routed, 0 unrouted.
+- Policy: the body flags the tests.yml `HPO_CASE_SEED` line as a gate-file and policy change that the owner must approve before merging. That approval is not this seat's to give.
 
 ## Findings
 

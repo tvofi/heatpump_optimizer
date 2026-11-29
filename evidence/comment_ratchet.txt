@@ -1,0 +1,5 @@
+RESULT base=1059c04a8b69 files=206 long_units_base=2294 long_units_head=2295
+REFUSE tests/entities.py: long units 406 -> 407; new: "Driven on run.sh's own functions under a pull request and a scoped ..."
+REFUSE scope total: long units 2294 -> 2295
+comment_ratchet: FAIL
+rc=1
