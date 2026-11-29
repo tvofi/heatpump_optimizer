@@ -1,0 +1,10 @@
+# tests/features.py, full run, every ok/FAIL line and the close (PYTHONPATH=tests/hastub:custom_components:tests)
+# base: origin/main b34a7a2386; after: spike/extract.py output (spike/prototype/) on the same tree
+base:  1 of 6403 FEATURE CHECKS FAILED rc=1 seconds=1098 
+after: 1 of 6403 FEATURE CHECKS FAILED rc=1 seconds=1088 
+check lines: base 6540, after 6540; diff (hex addresses masked):
+3734c3734
+<   FAIL _bootstrap drops the package directory so datetime is stdlib  [here=/home/user/wt_main/custom_components/heatpump_optimizer path0='/tmp/g511-_usiju_w']
+---
+>   FAIL _bootstrap drops the package directory so datetime is stdlib  [here=/home/user/wt_after2/custom_components/heatpump_optimizer path0='/tmp/g511-_t_3lulu']
+# tests/features_plan.py: base and after identical, ALL 28 PASSED
