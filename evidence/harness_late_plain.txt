@@ -1,0 +1,26 @@
+== base late
+session-start: 24 passed, 0 failed
+pre-edit: 21 passed, 1 failed
+  FAIL END TO END: a git that cannot answer fails OPEN (rc 141, wanted 0)
+pre-bash: 46 passed, 0 failed
+stop-selfcheck: 28 passed, 1 failed
+  FAIL WIRED: no hook anywhere exits 0, never a missing-file error (got 141, wanted 0)
+RESULT failed_cases=2
+== base plain
+session-start: 24 passed, 0 failed
+pre-edit: 22 passed, 0 failed
+pre-bash: 46 passed, 0 failed
+stop-selfcheck: 29 passed, 0 failed
+RESULT failed_cases=0
+== head late
+session-start: 24 passed, 0 failed
+pre-edit: 22 passed, 0 failed
+pre-bash: 46 passed, 0 failed
+stop-selfcheck: 29 passed, 0 failed
+RESULT failed_cases=0
+== head plain
+session-start: 24 passed, 0 failed
+pre-edit: 22 passed, 0 failed
+pre-bash: 46 passed, 0 failed
+stop-selfcheck: 29 passed, 0 failed
+RESULT failed_cases=0

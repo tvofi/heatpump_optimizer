@@ -1,0 +1,23 @@
+== class rule head
+.claude/hooks/pre-bash.sh:343:    bash "$0" >/dev/null 2>&1 <<<"$2"
+.claude/hooks/pre-edit.sh:160:    CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1 <<<"$2"
+.claude/hooks/pre-edit.sh:179:    PATH="$G:$PATH" CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1 \
+.claude/hooks/session-start.sh:154:  # `GIT_TEST_DATE_NOW` is git's own pin, inherited by every `bash "$0"` below.
+.claude/hooks/session-start.sh:209:  unset_out=$(env -u HPO_SEAT_ROLE bash "$0" </dev/null)
+.claude/hooks/session-start.sh:210:  set_out=$(HPO_SEAT_ROLE=fixer bash "$0" </dev/null)
+.claude/hooks/session-start.sh:220:  ans "$(HPO_SEAT_ROLE=planner bash "$0" </dev/null | tail -1)" "role pack:      REFUSE -- " "an unknown role prints a REFUSE line and still starts"
+.claude/hooks/stop-selfcheck.sh:87:    CLAUDE_PROJECT_DIR="$2" bash "$0" >/dev/null 2>&1 <<<"$3"
+.claude/hooks/stop-selfcheck.sh:96:    err=$(CLAUDE_PROJECT_DIR="$2" bash "$0" 2>&1 >/dev/null <<<'{}'); got=$?
+.claude/hooks/stop-selfcheck.sh:173:      (cd "$2" && CLAUDE_PROJECT_DIR="$3" sh -c "$CMD" >/dev/null 2>&1 <<<'{}'); st $? "$1" "$4"
+== class rule base
+.claude/hooks/pre-bash.sh:343:    printf '%s' "$2" | bash "$0" >/dev/null 2>&1
+.claude/hooks/pre-edit.sh:160:    printf '%s' "$2" | CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1
+.claude/hooks/pre-edit.sh:178:      | PATH="$G:$PATH" CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1
+.claude/hooks/session-start.sh:154:  # `GIT_TEST_DATE_NOW` is git's own pin, inherited by every `bash "$0"` below.
+.claude/hooks/session-start.sh:209:  unset_out=$(env -u HPO_SEAT_ROLE bash "$0" </dev/null)
+.claude/hooks/session-start.sh:210:  set_out=$(HPO_SEAT_ROLE=fixer bash "$0" </dev/null)
+.claude/hooks/session-start.sh:220:  ans "$(HPO_SEAT_ROLE=planner bash "$0" </dev/null | tail -1)" "role pack:      REFUSE -- " "an unknown role prints a REFUSE line and still starts"
+.claude/hooks/stop-selfcheck.sh:81:    printf '%s' "$3" | CLAUDE_PROJECT_DIR="$2" bash "$0" >/dev/null 2>&1
+.claude/hooks/stop-selfcheck.sh:90:    err=$(printf '{}' | CLAUDE_PROJECT_DIR="$2" bash "$0" 2>&1 >/dev/null); got=$?
+.claude/hooks/stop-selfcheck.sh:167:      (cd "$2" && printf '{}' | CLAUDE_PROJECT_DIR="$3" sh -c "$CMD" >/dev/null 2>&1); st $? "$1" "$4"
+== piped (prev-line) at head

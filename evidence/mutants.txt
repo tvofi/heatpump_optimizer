@@ -1,0 +1,7 @@
+Mutants at head 265fc477ce31a685b5c39dc0b37f6acb9c06093e, each one converted site reverted to its base pipe form alone, then `bash r11_hook_payload_pipe_race.sh <mut tree> late`:
+M1 stop-selfcheck.sh wired()        -> FAIL WIRED: no hook anywhere exits 0, never a missing-file error (got 141, wanted 0); RESULT failed_cases=1  KILLED
+M2 pre-edit.sh no-git case          -> FAIL END TO END: a git that cannot answer fails OPEN (rc 141, wanted 0); RESULT failed_cases=1  KILLED
+M3 stop-selfcheck.sh e2e            -> RESULT failed_cases=0  SURVIVED (hook drains stdin before first exit; body: not exposed)
+M4 stop-selfcheck.sh e2e_err        -> RESULT failed_cases=0  SURVIVED (same)
+M5 pre-edit.sh e2e                  -> RESULT failed_cases=0  SURVIVED (same)
+M6 pre-bash.sh e2e                  -> RESULT failed_cases=0  SURVIVED (same)
