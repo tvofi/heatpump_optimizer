@@ -5,6 +5,7 @@
   ok   a header edit moves the header hash and no span hash
   ok   tests/features.py: span count equals the count of lines starting R.section
   ok   tests/entities.py: span count equals the count of lines starting R.section
+  ok   tests/features_plan.py: span count equals the count of lines starting R.section
   ok   static: a span reading a name an earlier span binds needs it (alpha#2 reads x)
   ok   static: an in-place L.append binds L for a later reader (zeta needs eps)
   ok   static: an attribute store binds its root (delta needs gamma)
@@ -50,6 +51,10 @@
   ok   sampled: a fail-safe FULL plan runs every span, and its CASES: line counts them with the reason
   ok   sampled: a scoped plan at fraction 0.0 runs exactly the plan's spans, counted in its CASES: line
   ok   sampled: a scoped plan at fraction 0.3 runs exactly the plan's spans, counted in its CASES: line
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../tmp/case-plan-c330qpyr/fx.py -- 13 of 13 spans (no seed of shape <PR number>-<head sha> in HPO_CASE_SEED)'], '')]
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../tmp/case-plan-c330qpyr/fx.py -- 1 of 13 spans (seed 7-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, fraction 0.0, base 7f41ba584d7cbce922526c5d720e13c4dcda775a, 1 diff, 0 edited, 0 forward, 0 sample, 0 needed)'], '')]
+  ok   CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped
+  ok   CLI null: the same command with HPO_CASE_SEED unset runs every span (no seed)
   ok   ledger arm: a span both sides re-recorded unites its files; a span one side edited takes that side
   ok   the writer keeps the previous table's path indices and appends new paths
   ok   one span per line: an edit of span t moves t's line and no other span's
@@ -57,8 +62,8 @@ LEDGER-MERGE: resolved tests/case_closures.json
   tests/case_closures.json: merged by tests/case_select.py merge_tables
   re-run the gate that owns this file before pushing
   ok   the ledgermerge driver routes tests/case_closures.json to merge_tables
-CASE-SELECT SELF-TEST: PASSED (56 checks)
+CASE-SELECT SELF-TEST: 2 FAILED (61 checks)
 
-real	0m8.252s
-user	0m7.745s
+real	0m8.935s
+user	0m8.465s
 sys	0m0.437s
