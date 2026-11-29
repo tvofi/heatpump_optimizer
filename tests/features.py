@@ -92211,10 +92211,7 @@ async def _fh_run(duties, switch, events, out, *, until=20, extra=None, sensor=T
     coord._input_health = None if callable(out) else _fh_health(out, None if out is not None else "stale")
     coord._weather_forecast = forecast or []
     coord._current_state.outdoor_temperature = 5.0  # the back-fill a stale sensor leaves
-    coord._optimization_result = SimpleNamespace(
-        timestamps=[_SA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
-        power_schedule=[1.5 if c == "s" else 0.0 for c in duties],
-        dhw_power_schedule=[0.0] * len(duties), optimal_setpoints=[21.0] * len(duties))
+    coord._optimization_result = _r11ar_plan(duties, _SA_T0)  # a real result: the step tick's re-cut reads prices, reasons and the rest
     writes = []
     try:
         for m in range(until + 1):
