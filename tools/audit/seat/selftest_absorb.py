@@ -711,6 +711,9 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         and all(f"@{approver_h}" in c for c in curls if c[-1].endswith("/reviews"))
         and all(f"@{author_h}" in c for c in curls if c[-1].endswith("/merge"))
         and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0)
+    payloads = [Path(c[c.index("--data-binary") + 1][1:]) for c in curls]
+    res["land: each write's payload directory is removed once the write returns"] = (
+        len(payloads) == 2 and not any(d.parent.exists() for d in payloads))
     fetch = ["git", "-C", str(tmp / "repo"), "fetch", "-q", "origin", f"+refs/heads/{STANDING}:refs/remotes/origin/{STANDING}"]
     grows = [i for i, c in enumerate(f.calls) if " grows " in f" {' '.join(c)} "]
     res["land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"] = (
@@ -1149,6 +1152,9 @@ MUTANTS = {
     "approve_any_head": ('any(r.get("commit_id") == head for r in approvals', 'any(True for r in approvals',
                          "land: an approval at an older head is not one at this head: the approver App reviews the live "
                          "head, then the merge"),
+    "write_tempdir_leaked": ("    finally:\n        shutil.rmtree(d, ignore_errors=True)\n\n\ndef approvals",
+                             "    finally:\n        pass\n\n\ndef approvals",
+                             "land: each write's payload directory is removed once the write returns"),
     "standing_unfetched": ('                p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}',
                            '                0 and p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}',
                            "land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"),
