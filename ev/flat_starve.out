@@ -1,0 +1,6 @@
+# tree wtb (83cb59373f5d7dfb95e44096094beed13caea606)
+flat: kind=fit phases=['settling', 'settling', 'step', 'step', 'step', 'step', 'relax', 'relax', 'relax', 'relax'] reason=''
+spread: kind=fit phases=['settling', 'settling', 'step', 'step', 'step', 'step', 'relax', 'relax', 'relax', 'relax'] reason=''
+# tree wt (9e745e558d1de6b0989523405a26c223fd41c10e)
+flat: kind=ceiling_probe phases=['armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed'] reason="armed the ceiling probe: the pump's top is not learned yet"
+spread: kind=ceiling_probe phases=['settling', 'settling', 'step', 'step', 'step', 'step', 'done', 'done', 'done', 'done'] reason='ceiling probe ran 2.0 h at 4.00 kW'
