@@ -1,0 +1,6 @@
+  ok   module_excess_loc 21585 <= 21585
+  ok   name_kept_members 38 <= 38
+  ok   seam_cut_total 412 <= 412
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
