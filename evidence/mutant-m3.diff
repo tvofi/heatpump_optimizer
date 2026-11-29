@@ -1,0 +1,27 @@
+diff --git a/.github/workflows/codeql.yml b/.github/workflows/codeql.yml
+index 11b94242ed..9e0fa0cbbb 100644
+--- a/.github/workflows/codeql.yml
++++ b/.github/workflows/codeql.yml
+@@ -242,7 +242,7 @@ jobs:
+           # is the caller's context, so a callee sees the event and its inputs with
+           # nothing passed. Both lists are pinned by tests/entities.py.
+           config: |
+-            paths-ignore: ${{ (matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))) && '[".claude/workflows/*.js", "tests/**", "dev/**"]' || '[".claude/workflows/*.js"]' }}
++            paths-ignore: ${{ (matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr == ''))) && '[".claude/workflows/*.js", "tests/**", "dev/**"]' || '[".claude/workflows/*.js"]' }}
+ 
+       - name: Perform CodeQL Analysis
+         if: steps.standin.outputs.ok != 'true'
+diff --git a/tests/entities.py b/tests/entities.py
+index ba736b0733..b94e7eccf5 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -23713,8 +23713,7 @@ R.check(
+ # set and ran to the cap (r11-hotfix-codeql-python-hang). Without the event or language
+ # guard the full run would lose them too (null control: the guard text removed
+ # reads False).
+-_CODEQL_GUARD = ("matrix.language == 'python' && (github.event_name == 'pull_request' || "
+-                 "(github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))")
++_CODEQL_GUARD = "matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr == ''))"
+ # The whole expression is one anchored shape, `(<GUARD>) && '<PR>' || '<BASE>'`,
+ # evaluated for every event x leg, a dispatch both with and without `pr`. Only
+ # a pull request's python leg gets the tests/dev list, so main's push run and a
