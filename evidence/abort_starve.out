@@ -1,0 +1,8 @@
+# tree wtb (83cb59373f5d7dfb95e44096094beed13caea606)
+night 0: armed=True kind=fit phase=relax reason=''
+night 1: armed=False kind=fit phase=done reason='fit gave implausible signs'
+night 2: armed=True kind=ceiling_probe phase=aborted reason='no probe step of two cycles fits within the comfort bound'
+# tree wt (9e745e558d1de6b0989523405a26c223fd41c10e)
+night 0: armed=True kind=ceiling_probe phase=aborted reason='no probe step of two cycles fits within the comfort bound'
+night 1: armed=True kind=ceiling_probe phase=aborted reason='no probe step of two cycles fits within the comfort bound'
+night 2: armed=True kind=ceiling_probe phase=aborted reason='no probe step of two cycles fits within the comfort bound'

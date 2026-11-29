@@ -1,0 +1,1 @@
+carry_audit check --body ev/body_excerpt.md (the body's Forward-carry and Friction sections verbatim-in-substance) --comments ev/comments.json: rc=0, 2 routed, 0 unrouted
