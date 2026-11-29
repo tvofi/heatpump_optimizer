@@ -45457,10 +45457,11 @@ R.check(
 )
 
 # Condition 4, the copy refusal (R11-ARBITER-PLANT): a fixture two scripts read
-# lives in tests/plants.py and is imported. Control A plants a plant class's
-# text in the live plan seam script; control B gives that script features.py's
-# `_DsArb`, which makes its own `_ds_split` (same text, a differently written
-# `_DsArb` under it) a copy too; control C drives the resolution rule alone.
+# lives in tests/plants.py and is imported.
+# Control A plants a plant class's text in the live plan seam script.
+# Control B gives that script features.py's `_DsArb`. Its own `_ds_split` is
+# the same text over a differently written `_DsArb`, so it becomes a copy too.
+# Control C drives the resolution rule alone.
 import ast as _ffz_ast  # noqa: E402
 
 
