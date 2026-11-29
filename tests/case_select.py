@@ -33,9 +33,9 @@ reads, into `tests/case_closures.json`:
   drawing span needs the previous one.
 
 On a pull request under `GATE_SCOPE=auto`, `tests/run.sh` runs the two
-scripts through `run --sample` (#3885 item 2): `plan` keeps every span the
+scripts through `run --sample` (#3885 item 2). `plan` keeps every span the
 diff reaches and draws `FRACTION` of the rest, seeded by `HPO_CASE_SEED`
-(`<PR number>-<head sha>`); the same seed, base and table give the same plan
+(`<PR number>-<head sha>`). The same seed, base and table give the same plan
 on any machine. Any other event, or any fail-safe in `plan`, runs every span.
 `record` on Darwin only unions into an existing entry (`--union`); a full
 re-derivation replaces entries and runs on Linux (`tests/derive_closures.sh --cases`).
@@ -911,13 +911,13 @@ def plan(script: str, changed: list[str], seed: str | None, fraction: float = FR
          base: str | None = None) -> dict:
     """Which spans of `script` a pull request runs, each with the rule that chose it.
 
-    `{"mode": "full", "reason": ...}` when any fail-safe holds; else
-    `{"mode": "scoped", "rules": {id: rule}, ...}` where
-    run = back*(diff | edited | forward(diff | edited) | sample(rest)):
-    `diff` a span whose recorded files meet a changed unit, `edited` a span
-    the table lacks or whose text moved, `forward` a span needing one of
-    those, `sample` the seeded draw over every other span, and `needed` the
-    producers of anything selected. A span the diff reaches is never drawn.
+    `{"mode": "full", "reason": ...}` when any fail-safe holds.
+    Otherwise `{"mode": "scoped", "rules": {id: rule}, ...}` where
+    run = back*(diff | edited | forward(diff | edited) | sample(rest)).
+    `diff` is a span whose recorded files meet a changed unit, and `edited` a
+    span the table lacks or whose text moved. `forward` is a span needing one
+    of those, and `sample` the seeded draw over every other span. `needed`
+    is the producers of anything selected. A span the diff reaches is never drawn.
     `scope` and `closures` default to `tests/closure.py`'s plan for `changed`
     (against the closures committed at the merge base with `base`) and
     `tests/closures.json`'s read sets. `tests/closures.json` is the one gate
