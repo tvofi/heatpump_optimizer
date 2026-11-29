@@ -157,7 +157,7 @@ if [ "$SELF_TEST" = 1 ]; then
   # seam in production code: a generated file is refused on every branch, and
   # production code is allowed on every branch.
   e2e() { # want-rc, payload, label
-    printf '%s' "$2" | CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1
+    CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1 <<<"$2"
     local got=$?
     if [ "$got" -eq "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$3"
     else fail=$((fail+1)); printf '  FAIL %s (rc %s, wanted %s)\n' "$3" "$got" "$1"; fi
@@ -174,8 +174,10 @@ if [ "$SELF_TEST" = 1 ]; then
   G=$(mktemp -d)
   if [ -n "$G" ]; then
     printf '#!/bin/sh\nexit 127\n' >"$G/git"; chmod +x "$G/git"
-    printf '%s' "{\"tool_input\":{\"file_path\":\"$R/VERSION\"}}" \
-      | PATH="$G:$PATH" CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1
+    # A here-string, not a pipe: this path exits before reading stdin, and a
+    # piped printf losing that race exits 141 (stop-selfcheck.sh, R11-HOTFIX-STOP-SELFCHECK).
+    PATH="$G:$PATH" CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1 \
+      <<<"{\"tool_input\":{\"file_path\":\"$R/VERSION\"}}"
     nogit_rc=$?
     if [ "$nogit_rc" -eq 0 ]; then pass=$((pass+1))
       printf '  ok   END TO END: a git that cannot answer fails OPEN, not as not-main\n'
