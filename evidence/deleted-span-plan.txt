@@ -1,5 +1,0 @@
-fixture, span 'gamma rebinds M.f' deleted (delta reads M.f()==2): (set(), 'CASES: SCOPED tests/fx.py -- 0 of 12 spans (0 diff, 0 sample, 0 needed)')
-real table, diff = the script itself: CASES: SCOPED tests/features.py -- 252 of 252 spans (252 diff, 0 sample, 0 needed)
-real table, diff = the script itself: CASES: SCOPED tests/entities.py -- 66 of 66 spans (66 diff, 0 sample, 0 needed)
-real table, blob as the PR's CI reads it: CASES: FULL tests/features.py -- the table's blob is neither the merge base's text nor the head's
-real table, blob as the PR's CI reads it: CASES: FULL tests/entities.py -- the table's blob is neither the merge base's text nor the head's

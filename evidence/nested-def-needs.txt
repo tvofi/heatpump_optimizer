@@ -1,2 +1,0 @@
-base {'a': [], 'ifdef': [], 'calls ifdef': [], 'topdef': [], 'calls topdef': ['topdef']}
-wt {'a': [], 'ifdef': [], 'calls ifdef': [], 'topdef': [], 'calls topdef': ['topdef']}

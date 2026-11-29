@@ -15,10 +15,10 @@ M13  KILLED rc=1 by: fail-safe: no table runs the script whole  [('raised', 'Att
 M14  KILLED rc=1 by: fail-safe: no entry for the script runs the script whole  [('raised', 'TypeError("\'NoneType\' object is not s
 M15  KILLED rc=1 by: fail-safe: no span runs the script whole  [(set(), 'CASES: SCOPED tests/fx.py -- 0 of 0 spans (0 diff, 0 sampl
 M16  KILLED rc=1 by: fail-safe: a blob that is neither the merge base's nor the head's runs the script whole  [(set(), 'CASES: SCOP
-M17  KILLED rc=1 by: fail-safe: an ambiguous id (alpha and alpha#2 both moved) runs the script whole  [({'alpha', 'alpha#2'}, 'CASE
+M17  KILLED rc=1 by: fail-safe: an ambiguous id (alpha and alpha#2 both moved) runs the script whole  [({'alpha#2', 'alpha'}, 'CASE
 M18  KILLED rc=1 by: fail-safe: an exec in the module namespace runs the script whole  [({'no rng'}, 'CASES: SCOPED tests/fx.py -- 
 M19  KILLED rc=1 by: fail-safe: a write through globals() runs the script whole  [({'no rng'}, 'CASES: SCOPED tests/fx.py -- 1 of 1
-M20  KILLED rc=1 by: fail-safe: an RNG setter bound to a plain name runs the script whole  [({'draw one', 'no rng', 'seed', 'draw t
+M20  KILLED rc=1 by: fail-safe: an RNG setter bound to a plain name runs the script whole  [({'draw one', 'draw two', 'no rng', 'se
 M21  KILLED rc=1 by: run.sh: a scoped run sends a case script through the gate, keyed on the case script; another script and an uns
 M22  KILLED rc=1 by: run.sh: a scoped run sends a case script through the gate, keyed on the case script; another script and an uns
 M23  KILLED rc=1 by: sample: one seed draws one set, another seed another, near the fraction  [(120, 116)]
@@ -26,4 +26,3 @@ M24  KILLED rc=1 by: static scoping: a parameter, a comprehension variable and a
 M25  KILLED rc=1 by: static scoping: a read after the span's own binding, or of its own loop target, needs no earlier span  [{'a'}]
 M26  KILLED rc=1 by: static scoping null: an augmented assignment and a bare read do read the global (x += 1 needs own; i, bound by
 RESULT survivors=0
-rc=0
