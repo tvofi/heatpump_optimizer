@@ -1,0 +1,10 @@
+gate job 141520287006 (run 46302300151, 22:33 UTC) tail, via get_job_logs:
+FAIL tests / fast (3.14, 2/4): failure (this run)
+budget-raise-gate / budget-raise-gate: failure (run 46317018509)
+##[error]Process completed with exit code 1.
+
+tests / fast (3.14, 2/4) job 141520287689 (19:44-19:55 UTC) tail:
+  580s  TOTAL (3 lane(s)); entities.py 567s
+1 TEST SCRIPT(S) FAILED
+(the failing check inside tests/entities.py is the U5 run_part arm, recorded by round 4 in probe/rev-3930-3cae2834 ev/ci_fast2_failing_check.txt)
+origin/main at review: da9dee363d; #3974 not yet on main (git log origin/main --grep=3974: empty)

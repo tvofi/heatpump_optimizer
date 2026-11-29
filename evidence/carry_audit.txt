@@ -1,0 +1,5 @@
+NOTE body item 03fb44db: dismissed:of the 22 constant-index sites the census lists, 21 are sample, history or step-timestamp containers and not a series read as now, so a constant-index barrier would need a 21-entry allow-list keyed on container names, which silences any new forecast read that reuses those names (fixer.md step 14)
+NOTE body item 365e37dd: dismissed:built in this PR, nothing left to carry. The round's harnesses stay frozen as its evidence, and the two ports are landed under `dev/audit/harnesses/` (see Head)
+NOTE review 0 item b5620b0a: dismissed:the publication gate (C8) belongs to the relay and the owner; nothing is carried to a later stage
+NOTE review 0 item 138f4f70: dismissed:paperwork on this PR's own body; no later stage reads it
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
