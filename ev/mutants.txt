@@ -1,0 +1,21 @@
+MUTANT M1 rc=1 1 of 756 checks FAILED
+  FAIL the migration stores the window as the whole number the grid page's save stores  [stored 60.0]
+MUTANT M2 rc=1 12 of 756 checks FAILED
+  FAIL a stored window 60.0 shows the option '60'  [shown '60.0']
+  FAIL a stored window 60.0 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+  FAIL a stored window 15.0 shows the option '15'  [shown '15.0']
+  FAIL a stored window 15.0 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+MUTANT M3 rc=1 2 of 756 checks FAILED
+  FAIL a stored window 15.0 shows the option '15'  [shown '60']
+  FAIL a stored window '15.0' shows the option '15'  [shown '60']
+MUTANT M5 rc=1 1 of 756 checks FAILED
+  FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'holiday_day_end_hour': (21, 22, 22)}]
+MUTANT M6 rc=1 1 of 756 checks FAILED
+  FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'comfort_temp_day_weekend': (20.5, 21.0, 21.0)}]
+MUTANT M7 rc=1 1 of 756 checks FAILED
+  FAIL every options page's shown schema accepts the a5 resubmit of the migrated entry  [refused ["grid: not a valid value for dictionary value @ data['peak_tariff_window_minutes']"]; read 25 of 25 form page(s)]
+MUTANT M8 rc=1 4 of 756 checks FAILED
+  FAIL a stored window 45 shows the option '60'  [shown '45']
+  FAIL a stored window 45 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+  FAIL a stored window True shows the option '60'  [shown '1']
+  FAIL a stored window True shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
