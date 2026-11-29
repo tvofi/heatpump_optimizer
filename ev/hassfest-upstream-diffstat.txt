@@ -1,0 +1,11 @@
+ .gitattributes                        |  3 +++
+ .github/release-drafter.yml           | 10 ++++++++
+ .github/renovate.json                 | 30 +++++++++++++++-------
+ .github/workflows/actions-lock.yml    | 48 +++++++++++++++++++++++++++++++++++
+ .github/workflows/actions.lock        | 32 +++++++++++++++++++++++
+ .github/workflows/hassfest.yml        |  2 +-
+ .github/workflows/helpers.yml         |  6 ++---
+ .github/workflows/release-drafter.yml | 43 +++++++++++++++++++++++++++++++
+ .github/workflows/stale.yaml          |  2 +-
+ helpers/version/action.yml            |  2 +-
+ 10 files changed, 163 insertions(+), 15 deletions(-)
