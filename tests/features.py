@@ -103569,6 +103569,67 @@ R.check(
     _sw_probe_flat.kind == "ceiling_probe" and _sw_probe_flat.phase == _sw_sid.PHASE_ARMED
     and _sw_probe_flat_out == [None] * 10,
 )
+
+
+def _sw_starve(prices, house, max_kw, nights=2):
+    """[CE] 2's precondition (fix review of #3933): presses on an unconverged
+    house with an unlearned top, one per night, each night stepped ten cycles;
+    the kind, phase and reason each press ends in."""
+    s, store, out = _sw_sid.SystemIdentification(_sw_cfg()), _mr_dr.DrawRange(), []
+    for night in range(nights):
+        at = _SW_T0 + timedelta(days=night)
+        s.arm(at, learner_samples=150, probe=store)
+        for k in range(10):
+            s.step(at + timedelta(minutes=30 * k), 21.0, 2.0, 0.5, prices, 150, max_kw,
+                   cop=3.0, plan_power_kw=2.0, house=house)
+        out.append((s.kind, s.phase, s.result.reason))
+    return out
+
+
+_SW_SPREAD = np.linspace(0.5, 2.0, 96)
+_SW_LIGHT = HousePlant(ua=0.10, capacity=1.5, gains=0.3)
+_sw_starved = {
+    "flat": _sw_starve(_SW_FLAT, _SW_HEAVY, 4.0),
+    "no step": _sw_starve(_SW_SPREAD, _SW_LIGHT, 8.0),
+    "spread": _sw_starve(_SW_SPREAD, _SW_HEAVY, 4.0, nights=1),
+}
+R.check(
+    "[CE] 2's precondition: a probe-first arm that cannot learn the top hands the next "
+    "press to the fit -- on a flat price the armed probe stands down at its first night "
+    "cycle, where no two-cycle step fits it aborts as before -- and the next press runs "
+    "the fit; null, a spread price on the heavy house runs the probe itself",
+    _sw_starved["flat"][0] == ("ceiling_probe", _sw_sid.PHASE_ABORTED,
+                               "a flat price has no cheap hour to probe in; the next press arms the fit")
+    and _sw_starved["flat"][1][:2] == ("fit", _sw_sid.PHASE_RELAX)
+    and _sw_starved["no step"][0] == ("ceiling_probe", _sw_sid.PHASE_ABORTED,
+                                      "no probe step of two cycles fits within the comfort bound")
+    and _sw_starved["no step"][1][0] == "fit" and _sw_starved["no step"][1][1] != _sw_sid.PHASE_ARMED
+    and _sw_starved["spread"] == [("ceiling_probe", _sw_sid.PHASE_DONE, "ceiling probe ran 2.0 h at 4.00 kW")],
+    f"{_sw_starved}",
+)
+R.check(
+    "[CE] 2's precondition, the arm: a missed probe skips the probe-first arm only while "
+    "the fit may arm; a fit armed since clears it, and with the fit waiting or the house "
+    "converged the probe arms on its clock as before",
+    _sw_sid.armable(_sw_cfg(), _SW_T0, None, 150, _mr_dr.DrawRange(), None, probe_missed=True) == ("fit", "")
+    and _sw_sid.armable(_sw_cfg(), _SW_T0, None, 482, _mr_dr.DrawRange(), None, probe_missed=True)
+    == ("ceiling_probe", "")
+    and _sw_sid.armable(_sw_cfg(), _SW_T0, _SW_T0 - timedelta(days=1), 150, _mr_dr.DrawRange(), None,
+                        probe_missed=True) == ("ceiling_probe", ""),
+    "",
+)
+_sw_cleared = _sw_sid.SystemIdentification(_sw_cfg())
+_sw_cleared.probe_missed = True
+_sw_cleared.arm(_SW_T0, learner_samples=150, probe=_mr_dr.DrawRange())
+_sw_cleared_kind = _sw_cleared.kind
+_sw_cleared.phase = _sw_sid.PHASE_IDLE
+_sw_cleared.arm(_SW_T0, learner_samples=150, probe=_mr_dr.DrawRange())
+R.check(
+    "a press after the fit armed tries the probe first again (the miss is cleared by "
+    "the fit's arm, not by time)",
+    (_sw_cleared_kind, _sw_cleared.kind, _sw_cleared.probe_missed) == ("fit", "ceiling_probe", False),
+    f"{_sw_cleared_kind} {_sw_cleared.kind} {_sw_cleared.probe_missed}",
+)
 _sw_warm, _sw_warm_out = _sw_run(band=6.0, cycles=3)
 _sw_cooled, _sw_cooled_out = _sw_run(band=lambda k: 6.0 if k < 2 else 20.0, cycles=4)
 R.check(
