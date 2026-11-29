@@ -1,0 +1,16 @@
+== NULL
+merge_train self-test: 854 checks, 0 failed
+== R12_fourapproval
+  FAIL skip readmit null: the live head RED, WAIT or APPROVAL-OWED, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line; a head that is not GREEN never asks review_carry.py
+merge_train self-test: 854 checks, 1 failed
+== R14_ongreenguard
+  FAIL P189 HOLDER arm: an entry skipped [HOLDER] and re-added at the SAME verdict is ADDED by `add` and by the drain (batch 2), and a ci-skipped one at the same verdict is ALREADY on both sides
+merge_train self-test: 854 checks, 1 failed
+== R18_readmitnoop
+  FAIL carries 3/18: a cured pre-flight park rejoins at the same verdict (ADDED, spooled); the uncured one is ADD REFUSED rc 1 with no spool line; a ci skip at the same verdict stays ALREADY (null)
+  FAIL carry 19: a cured `policy` park rejoins at the same verdict (ADDED, spooled); uncured it is ADD REFUSED rc 1 naming the step and why, with no spool line (control)
+  FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdict> <live head>), and the drain takes it into batch 2
+  FAIL skip readmit null: the live head RED, WAIT or APPROVAL-OWED, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line; a head that is not GREEN never asks review_carry.py
+  FAIL skip readmit null: a `classify` read that fails closed (raises Stop) is ADD REFUSED rc 1 `readmit:` naming the head and the Stop's why, never an exception out of `add`; nothing spooled and review_carry.py never asked
+  FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+merge_train self-test: 854 checks, 6 failed
