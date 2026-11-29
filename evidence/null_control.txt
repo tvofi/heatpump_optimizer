@@ -1,0 +1,20 @@
+== head real_floor
+ALL 22 probe comparisons PASSED
+== main real_floor
+  FAIL every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's  [[('temperature_delta', ['measurement'], None)]]
+  FAIL every member of components.sensor.SensorDeviceClass exists upstream with the same value  [invented or wrong: [('TEMPERATURE_DELTA', 'temperature_delta', None)]]
+2 of 22 probe comparisons FAILED
+== head real_late_missing
+  FAIL every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's  [[('temperature_delta', ['measurement'], None)]]
+  FAIL every member of components.sensor.SensorDeviceClass exists upstream with the same value  [invented or wrong: [('TEMPERATURE_DELTA', 'temperature_delta', None)]]
+2 of 22 probe comparisons FAILED
+== main real_late_missing
+  FAIL every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's  [[('temperature_delta', ['measurement'], None)]]
+  FAIL every member of components.sensor.SensorDeviceClass exists upstream with the same value  [invented or wrong: [('TEMPERATURE_DELTA', 'temperature_delta', None)]]
+2 of 22 probe comparisons FAILED
+== head real_floor_stale
+  FAIL components.sensor.DEVICE_CLASS_STATE_CLASSES.temperature_delta is absent upstream before 2025.11.0  [Home Assistant 2025.2.0 already has it: correct its STUB_SINCE release]
+  FAIL components.sensor.SensorDeviceClass.TEMPERATURE_DELTA is absent upstream before 2025.11.0  [Home Assistant 2025.2.0 already has it: correct its STUB_SINCE release]
+2 of 24 probe comparisons FAILED
+== main real_floor_stale
+ALL 22 probe comparisons PASSED
