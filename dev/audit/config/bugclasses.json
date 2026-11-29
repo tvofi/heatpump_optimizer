@@ -6410,7 +6410,8 @@
     "non_round_note": "Process defect recorded beside the class (R10-ORCH-ROSTER-SCHEMA's body): a triage verdict deferred the size check by citing carry 6 of R10-FLOW-TOOLKIT-MODEL as an existing control while that carry was not-started, so a pending carry was read as a landed one. Not an audit finding and not counted",
     "non_round_instances": [],
     "rca": [
-      "R10-N-vocabulary-drift"
+      "R10-N-vocabulary-drift",
+      "r11-carries-open"
     ],
     "rules": [],
     "rca_planned": [],
