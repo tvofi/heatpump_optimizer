@@ -1,3 +1,0 @@
-delta: git merge-tree --write-tree 83cb59373f 8c3f64114f vs head
-tree=f06b52d8a72504d3401e6a81f7e7a0fc60984c95
-diffstat-lines=0

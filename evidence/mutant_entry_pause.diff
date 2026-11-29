@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/runs.py b/custom_components/heatpump_optimizer/runs.py
+index d2c32e05c6..6aff934770 100644
+--- a/custom_components/heatpump_optimizer/runs.py
++++ b/custom_components/heatpump_optimizer/runs.py
+@@ -323,7 +323,7 @@ def _entry_action(change: float, paid: float, entry_kwh: float, price: float) ->
+     entry's energy above the level besides, at the step's price."""
+     if not entry_kwh > 0.0:
+         return _shift(change, paid)
+-    return lambda bal, ran: (bal + change + (0.0 if ran else entry_kwh), paid + (0.0 if ran else price * entry_kwh))
++    return lambda bal, ran: (bal + change + entry_kwh, paid + (0.0 if ran else price * entry_kwh))
+ 
+ 
+ def advance(

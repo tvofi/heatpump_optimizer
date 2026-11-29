@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/accuracy.py b/custom_components/heatpump_optimizer/accuracy.py
+index 65d8392ba2..94ffbdf24c 100644
+--- a/custom_components/heatpump_optimizer/accuracy.py
++++ b/custom_components/heatpump_optimizer/accuracy.py
+@@ -1302,7 +1302,7 @@ class MeasuredCop:
+         ``drawn_kw`` ``None``: no per-cycle draw (a heat counter's install),
+         judged on the experiment alone, so its span fails the cycle's gate.
+         """
+-        if experiment or approach:
++        if experiment:
+             return COP_REFUSED_OFF_ASK
+         if drawn_kw is not None and min(asked_kw, drawn_kw) < power_floor_kw(draw, params):
+             return COP_REFUSED_DUTY_FLOOR
