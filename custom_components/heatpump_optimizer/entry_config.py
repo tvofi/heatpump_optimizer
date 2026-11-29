@@ -167,6 +167,8 @@ class EntryConfig(Mapping[str, Any]):
     weather_entity: str | None = _entity_slot()
     # The room thermometers (#3616): an entity list, not a slot.
     room_temperature_entities: tuple[str, ...] = _key((), _entities)
+    # The pump's fault-description entities (R11-OWNER-FAULT-TEXT), a list too.
+    heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
