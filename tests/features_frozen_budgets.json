@@ -1,5 +1,5 @@
 {
- "lines": 104695,
+ "lines": 107359,
  "seam_pins": {},
  "spans": [
   "Input staleness watchdog (item 12)",
@@ -239,6 +239,7 @@
   "supply switch at step boundaries (#2492, R10-SAV-ACTUATION)",
   "supply switch: the cycle writes the step it lands in",
   "supply switch: minimum run and pause, restart",
+  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
   "duty-switch restart learning, part A (design duty-switch-restart-learning)",
   "R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store",
   "R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latches",
@@ -246,6 +247,7 @@
   "R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs",
   "#3616: a floor-return reading far above the room does not seed the slab",
   "R10-START-COUNTER-EDGES: the start counter fed from running-signal edges",
+  "R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store",
   "#3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health",
   "#3616 R11-OUTSIDE-ROOMS-P2: a room short of its target lifts the solve's comfort floor",
   "R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion",
@@ -253,6 +255,7 @@
   "R11-SEAM-learners: the one freeze predicate",
   "R11-SEAM-learners: the unplanned-charge evidence",
   "#3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the why-now row and the narrative",
-  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix"
+  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix",
+  "R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)"
  ]
 }
