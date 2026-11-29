@@ -1,0 +1,8 @@
+KILLED   FULL path swallows the exit status rc=1 ["FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../tmp/case-plan-0ydoskon/fx.py -- 13 of 13 s
+KILLED   scoped path swallows the exit status rc=1 ["FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../tmp/case-plan-sb9v7yyh/fx.py -- 1 of
+KILLED   scoped path runs every span rc=1 ["FAIL sampled: a scoped plan at fraction 0.0 runs exactly the plan's spans, counted in its CASES: line  [(['beta reads a constant of M'], ['alpha', 'beta rea
+KILLED   scoped path drops one span rc=1 ["FAIL sampled: a scoped plan at fraction 0.0 runs exactly the plan's spans, counted in its CASES: line  [(['beta reads a constant of M'], [], ['CASES: SCOPED 
+KILLED   CLI ignores HPO_CASE_SEED rc=1 ["FAIL CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped  [(['CASES: PLAN ../../tmp/case-plan-tvc215r0/fx.py -- FULL (no seed of shape
+KILLED   CLI --sample runs whole rc=1 ["FAIL CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped  [(['CASES: FULL ../../tmp/case-plan-vkzgygvl/fx.py -- no plan, 13 spans'], '')
+KILLED   sampled ignores fraction rc=1 ["FAIL sampled: a scoped plan at fraction 0.0 runs exactly the plan's spans, counted in its CASES: line  [(['beta reads a constant of M'], ['alpha', 'beta reads 
+rc=0

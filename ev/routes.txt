@@ -1,0 +1,4 @@
+KILLED   scope_script skip dropped: the pins FAIL ({'lease tests/features.py': 'case_select run tests/features.py --sample | lease tests/case_select.py', 'shard tests/features.py': 'case_select run tests/features.py --sample | /opt/hpo/venv-ci/bin/python3 tests/case_select.py run tests/features.py --sample', 'lease tests/entities.py': 'case_select r)
+KILLED   argc test dropped: the pins FAIL ({'argc tests/features.py': 'case_select run tests/features.py --sample', 'argc tests/entities.py': 'case_select run tests/entities.py --sample'})
+ROUTE MUTANTS: 3 of 3 killed
+rc=0

@@ -1,0 +1,13 @@
+== mutant: unlink line deleted
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../tmp/case-plan-yykd5vea/fx.py -- 13 of 13 spans (no 
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../tmp/case-plan-yykd5vea/fx.py -- 1 of 13 spans (
+CASE-SELECT SELF-TEST: 2 FAILED (61 checks)
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../tmp/case-plan-izall1k1/fx.py -- 13 of 13 spans (no 
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../tmp/case-plan-izall1k1/fx.py -- 1 of 13 spans (
+CASE-SELECT SELF-TEST: 2 FAILED (61 checks)
+  FAIL CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped  [(['CASES: PLAN ../../tmp/case-plan-bqer2d39/fx.py -- 6 of 13 spans (seed 7-
+  FAIL CLI null: the same command with HPO_CASE_SEED unset runs every span (no seed)  [(['CASES: PLAN ../../tmp/case-plan-bqer2d39/fx.py -- FULL (no seed of sha
+CASE-SELECT SELF-TEST: 2 FAILED (61 checks)
+== harness mutants arm under the mutant, caller sets PYTHONDONTWRITEBYTECODE=1
+BASELINE RED: the unmutated self-test exits 1 with 2 failing: ['CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped', 'CLI null: the same command with HPO_CASE_SEED unset runs every span (no seed)']; no kill is counted over a red baseline
+rc=1
