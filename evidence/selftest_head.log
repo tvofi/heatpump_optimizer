@@ -157,7 +157,8 @@
   ok   precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
   ok   precheck: after `record --step a` the same diff passes
   ok   precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
-  ok   precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.62943c594af7d5201bbef10dc82b4501b916690f', 'rendezvous.met.ff5e2244de6a429168644fef1768fd901a3d315a']; null control: the head's step traced alone meets nobody, [])
+  ok   precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.0b27d209b154cf2e9b208ac1714e6095469c9a1c', 'rendezvous.met.329791f479807a3b44b90a0171d77c74de7b9cbe']; null control: the head's step traced alone meets nobody, [])
+  ok   precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: True)
   ok   precheck: under the real tracer the step's new read is refused the same
   ok   the bot: main's drift step is red on an unrecorded read, `absorb` of that run's artifact adds exactly it, and the drift step is green after
   ok   the bot: a green run's artifact writes nothing (the table is not rewritten)
@@ -174,8 +175,9 @@
   ok   the committed table names no landed retired path (160 retired; named: [])
   ok   the live job parses (140 steps) and its gating is consistent
   ok   the live job settles the index in an untraced step before its first traced one
-selftest_scope self-test: 176 checks, 0 failed
+selftest_scope self-test: 177 checks, 0 failed
 
-real	0m13.804s
-user	0m2.541s
-sys	0m1.059s
+real	0m14.620s
+user	0m2.548s
+sys	0m0.989s
+rc=0

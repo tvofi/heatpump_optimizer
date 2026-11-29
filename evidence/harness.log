@@ -1,9 +1,0 @@
-table 33b1e089, module a59a1b0d: RESULT doubled=319
-table 33b1e089, module 8f186f9034f162b5c86c8e81c06f108a6f51ec09: RESULT doubled=0
-table a59a1b0d, module a59a1b0d: RESULT doubled=323
-table a59a1b0d, module 8f186f9034f162b5c86c8e81c06f108a6f51ec09: RESULT doubled=0
-table b0a4ae22de, module a59a1b0d: RESULT doubled=323
-table b0a4ae22de, module 8f186f9034f162b5c86c8e81c06f108a6f51ec09: RESULT doubled=0
-table a59a1b0d, module f874722ac3ab5238886faa42de7ff97a3bcd9d63: RESULT doubled=323
-table a59a1b0d, module fbee32292a8c91506f5d63a6f47749b9301b9e5c: RESULT doubled=0
-regen byte-identical at head: True
