@@ -6547,7 +6547,7 @@
    "seconds": 29.1
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2725.0
   },
   "tests/env_drift.py": {
