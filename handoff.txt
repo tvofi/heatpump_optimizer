@@ -1,0 +1,9 @@
+R11-ARBITER-PLANT design handoff (designer.md step 9)
+
+design note:   design.md at 81c1fc8e5264258aff8845bdb21a6dc7fb502264
+spike head:    3a7469572f (spike/, never merges)
+read at:       origin/main b34a7a2386; #3907 head 9b009b7453; #3933 head d45d09c27b
+brief_lint:    0 errors (the note wrapped as the group's brief; one shape warning: no issue listed)
+carry_audit:   4 items, 4 routed, 0 unrouted
+seat tokens:   not reported by this harness
+next:          design review at the design SHA above (design-review.md)
