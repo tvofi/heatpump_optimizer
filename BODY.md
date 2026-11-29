@@ -14,6 +14,8 @@ What is written and when:
 
 `8d2278714110ffdda401f73517ebb99c03265f8d` is the code head. It re-derives `tests/features_plan.py`'s closures on the merged script: `derive_closures.sh --single tests/features_plan.py` (124 files) and `--cases --single tests/features_plan.py` (2 spans). The script passes 34 checks: main's 28 and this branch's 6.
 
+`9f1d0faa8900af8d29b83d7201ff921728845d74` (`handoff/r11-seam-actuation-writes`) is the new head: it regenerates `dev/audit/rounds/round4/D6/claims.json` and `claims.md`, where the C35 importer list now names `arbiter_record.py`; `tests/harness_headers.py` passes (112 of 112).
+
 `c398ad61824b5ad24167a3ad89d2df8b2fb916e8` merges origin/main `04c40aaed4` (#3869, R11-OWNER-MODE-LEGS) into `373e16f48b`. `review_packet.py handoff` refused `373e16f48b` because it no longer merged cleanly with main. #3869 created its own `tests/features_plan.py`, so three files conflicted:
 - `tests/features_plan.py` (add/add) is main's file. This branch's supply-switch plant (`_SA_T0`, `_sh_inputs`, `_sh_none`) and its span 'R11 seam actuation writes' are appended before main's `sys.exit`. Two imports are added (`Coord`, `FREQ_MIN_SAMPLES`), and the docstring names the second span. Main's span patches `_ds_legs._mode_runs` and restores it in a `finally`, so the appended span runs on unpatched modules. No name is shared: `_SA_T0`, `_sh_` and `_rb_` occur nowhere in main's file.
 - `tests/ci_budgets.json` and `tests/run.sh` take main's side. Main already counts the one seam script (`script_runs_per_push` 58, `script_runs_full_case_pr` 70), so this branch no longer changes `tests/ci_budgets.json` (three-dot, empty).
