@@ -1,0 +1,6 @@
+Span move check (b8799ad5ca): the old span "The pump's fault record (R11-OWNER-FAULT-TEXT)" in tests/features.py at 1fd2d7a67e (lines 103168..103733) and tests/features_surface.py at b7221a2a93e37b4f867a4ebe62ad15e62fcc42be each hold 26 R.check( calls.
+After the helper renames (_fl_*/_FL_*, _g7_mp -> Xmp, _fi_json -> Xjson, _ha_setup_entry/_ha_unload_entry, _integ) are normalized, a line diff shows only: the new module header/imports/helpers, the renames, and the closing sys.exit(R.close(...)). No check text, predicate or expected value changed.
+tests/features.py at head: 0 lines matching "R11-OWNER-FAULT-TEXT|fault record" (the span is gone); numstat vs merge base: +4 -0 (the four census entries).
+PYTHONPATH=tests/hastub python3 tests/features_surface.py at head: rc 0, ALL 26 FEATURE CHECKS (surface) PASSED.
+PYTHONPATH=tests/hastub python3 tests/golden.py --only config_flow at head: ok config_flow, ALL 1 GOLDEN SCENARIOS UNCHANGED.
+wc -l tests/features.py: head 105814, merge base b34a7a2386 105810 (+4, the budget's 105810 -> 105814).
