@@ -952,14 +952,14 @@ def base_trace(root: Path, base: str, want: list[str]):
     return wait
 
 
-def base_drift(refuse: list[str], pending) -> set[str]:
+def base_drift(refuse: list[str], based) -> set[str]:
     """The refusals of `refuse` the merge base's own tree draws too, each
     printed as a note: main's drift step reads them already, so they are the
     selftest-absorb beat row's to absorb (tools/audit/seat/selftest_absorb.py),
     never a branch's to pay (the step-replay rule
     of tools/pr/ci_predict.py: a red at both ends is not the diff's). Graded
-    over the merge base's trace `pending` (`base_trace`) and its own table."""
-    based = pending()
+    over the merge base's trace `based` (what `base_trace`'s wait returns)
+    and its own table."""
     if based is None or not refuse:
         return set()
     mb, was, table, measured = based
@@ -993,9 +993,12 @@ def precheck(root: Path, base: str) -> int:
               f"or this run is itself traced; main's drift step is the detector")
         return SKIP_RC
     pending = base_trace(root, base, want)   # one trace of the merge base for all of them
-    measured, broken, failed = trace_steps(root, steps, set(want))
+    try:
+        measured, broken, failed = trace_steps(root, steps, set(want))
+    finally:
+        based = pending()   # on every exit: a daemon thread an exit stops skips its clone's cleanup
     refuse = drift(table, measured, steps, set(want))[0]
-    shared = base_drift(refuse, pending)
+    shared = base_drift(refuse, based)
     refuse = broken + [r for r in refuse if r not in shared]
     for line in refuse:
         print(f"  {line}")
@@ -2273,7 +2276,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         asked: list = []
         real = {k: globals()[k] for k in ("drift", "base_drift")}
         globals()["drift"] = lambda *a, **k: (["UNDER-SCOPED step a: one", "UNDER-SCOPED step a: two"], [])
-        globals()["base_drift"] = lambda refuse, pending: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
+        globals()["base_drift"] = lambda refuse, based: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
         try:
             rc_o, out_o = under(scripted, "", "precheck", "--base", pbase)
         finally:
@@ -2333,6 +2336,34 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         ck("precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous "
            f"(met {met}; null control: the head's step traced alone meets nobody, {alone})",
            len(met) == 2 and alone == [] and "1 step(s) traced ['a']" in out_alone)
+        # precheck leaves only once the merge base's trace has ended, so that
+        # trace's own `finally` removes its scratch clone: a head trace that
+        # raises leaves no base trace running (an interpreter exit stops a
+        # daemon thread without its `finally`). Null control: the base's
+        # trace waits out its window, so leaving without the join finds it
+        # unended.
+        ended = threading.Event()
+        was_ts = globals()["trace_steps"]
+
+        def raising(r, st, w, rev=None):
+            if rev is None:
+                raise RuntimeError("the head's trace stops")
+            try:
+                threading.Event().wait(0.5)
+                return {}, [], []
+            finally:
+                ended.set()
+        globals()["trace_steps"] = raising
+        try:
+            under(scripted, "", "precheck", "--base", rv_base)
+            raised = ""
+        except RuntimeError as e:
+            raised = str(e)
+        finally:
+            globals()["trace_steps"] = was_ts
+        ck(f"precheck: a head trace that raises ({raised!r}) leaves the merge base's trace ended, never "
+           f"running on past precheck (ended: {ended.is_set()})",
+           raised == "the head's trace stops" and ended.is_set())
         pgit("checkout", "-q", gained)
         (pr / TABLE).write_bytes(before)
         if shutil.which("strace") is None or _traced():
