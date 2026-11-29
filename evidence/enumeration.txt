@@ -4,6 +4,3 @@
 3452:            raise Stop("approve", "head moved", cls=HEAD_MOVED)
 4254:            raise HeadRed(f"#{pr} red at its head: " + ", ".join(red), h, red)
 4501:            if "TIMEOUT" in red:
-2917:            raise Stop("approve", "head moved before the carried approval", cls=HEAD_MOVED)
-3110:            raise Stop("approve", "head moved before the mandate approval", cls=HEAD_MOVED)
-3452:            raise Stop("approve", "head moved", cls=HEAD_MOVED)
