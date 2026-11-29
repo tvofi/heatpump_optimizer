@@ -1,0 +1,2 @@
+flat: kind=ceiling_probe phases=['aborted', 'aborted', 'aborted', 'aborted', 'aborted', 'aborted', 'aborted', 'aborted', 'aborted', 'aborted'] reason='a flat price has no cheap hour to probe in; the next press arms the fit'
+spread: kind=ceiling_probe phases=['settling', 'settling', 'step', 'step', 'step', 'step', 'done', 'done', 'done', 'done'] reason='ceiling probe ran 2.0 h at 4.00 kW'

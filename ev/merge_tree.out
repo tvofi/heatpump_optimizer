@@ -1,0 +1,8 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21606 + both deltas = 21984
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1626 entries)
+  re-run the gate that owns this file before pushing
+6955541e91ae87f38a957a593602df67964daba7
+rc=0 origin/main=04c40aaed423bbfc946934a909a6b53792c9f226

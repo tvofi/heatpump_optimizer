@@ -1,0 +1,2 @@
+flat: kind=ceiling_probe phases=['armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed', 'armed'] reason="armed the ceiling probe: the pump's top is not learned yet"
+spread: kind=ceiling_probe phases=['settling', 'settling', 'step', 'step', 'step', 'step', 'done', 'done', 'done', 'done'] reason='ceiling probe ran 2.0 h at 4.00 kW'

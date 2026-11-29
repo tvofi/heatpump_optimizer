@@ -1,0 +1,3 @@
+night 0: armed=True kind=ceiling_probe phase=aborted reason='no probe step of two cycles fits within the comfort bound'
+night 1: armed=True kind=fit phase=relax reason='no probe step of two cycles fits within the comfort bound'
+night 2: armed=False kind=fit phase=done reason='fit gave implausible signs'
