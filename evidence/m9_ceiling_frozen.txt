@@ -1,0 +1,4 @@
+M9 (draw_range.fold `if not ceiling_frozen:` -> `if True:`) at head 9e745e558d1de6b0989523405a26c223fd41c10e:
+part B block: ALL 71 PASSED (main's guard, not part B's check)
+block R.section("R11-SEAM-learners: the unplanned-charge evidence") .. R.section("#3616 R11-OUTSIDE-ROOMS-3B: unmutated ALL 19 PASSED; mutated 1 of 19 FAILED (D2-s3-09 ceiling-frozen check).
+Ledger pin tests/mutation_ledger/killed_by/draw_range.py/fold.GUARD_OFF.d042d302.json kept, its `old` line matches the head.

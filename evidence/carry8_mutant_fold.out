@@ -24,6 +24,7 @@
   ok   r15: the levels are cut to the cheap night cycles left after the settle: armed at 02:00 three levels run (03:30 to 05:00), those first in run order since none holds a row; armed at 02:30 two do
   ok   after the settle a sweep with under two cheap cycles left, or one no two levels of which fit the comfort bound, aborts with its own reason
   ok   at a level boundary the hour and the price are read again: a price past the cutoff before the third level ends the sweep with two held, a price gone unread before the fourth with three, and an hour outside the night window ends it too; nothing is aborted and the levels held are counted
+  ok   a sweep's level index is clamped at both ends of its run: a pass at or minutes into the step, before the first boundary, holds the first level (not the last), and a tick landing a cycle or more past the last level holds the last one, still running, rather than indexing past the levels
   ok   the first level runs on the start's own judgement: a price that turned dear by its command still holds it, and the second boundary ends the sweep with one
   ok   successive presses complete the set: of three levels the night admits, the three holding the fewest rows at the arm run (2.5, 1.75 and 3.25 kW; the bottom and the top, with 2 and 3 rows, wait), still in run order
   ok   a probe's outcome is worded as before, and its step power is not the sweep's to set
@@ -35,10 +36,10 @@
   ok   the band a sweep is gated on is the heating ceiling less the floor a level maps on now (55 - (30 + lift)); a warmer inlet narrows it; an install driving no flow set-point reads none
   ok   the sweep's hot-water bound: with the tank below the pump's own start temperature (48 - 5 = 43 degC) the pass serves hot water; at it, above it, with no tank reading or no hysteresis read it stays space; a probe and a fit keep today's suspension on the same cold tank
   ok   the power feedback is off in a sweep's hold: a plan step at the level is the loop's, the same level under the sweep's action is not
-  ok   the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
+  FAIL the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
   ok   null: the same three intervals with no sweep pass in them route as before -- the window, a ceiling row marked probe, an idle reading
-  ok   a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
-  ok   the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
+  FAIL a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
+  FAIL the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
   ok   the idle rule by name: the gate held, no hot water asked, nothing blocked on the meter; one set-point step above the gate tolerance is not idle; and an interval with no reading is none
   ok   the yield report: per commanded level its fraction of the band, the set-point held, and its rows' steady minutes with the minute-weighted drawn and inlet means; a level whose compressor never ran is a level with zero steady minutes and no means, never a point; a hot-water stand-down is no level
   ok   the sweep's metered energy is each sweep pass's reading held to the next pass, the stand-down's draw included, closed by the first pass after it and no further (null: the 9.0 kW plan minute after it adds nothing)
@@ -48,11 +49,11 @@
   ok   the draw diagnostics publish the last sweep (none: null)
   ok   the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space
   ok   the cost: the published metered energy equals the meter's own minute readings summed over the run, and sits under the published bound (5 x 0.5 h x 4.0 kW)
-  ok   where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading
+  FAIL where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading  [[(3.2, 1768269600.0, 'sweep')] window 8]
   ok   null: the same night without its band-top level leaves the ceiling store empty
   ok   r17: the store takes the meter's reading at the close of the band-top interval, the probe's pairing; on this run it equals that segment's steady drawn mean
   ok   r2: the sweep night starts the compressor no more often than the same night under the plan at one level; and the floor it held is forgotten by the night's end
-  ok   null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
+  FAIL null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
@@ -98,4 +99,4 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
   ok   the feedback loop still runs through desired on a water set-point (the state it and the sweep's floor are read from)
   ok   the platform adds the sweep button beside the system-identification one, under its own key and translation key
 
-ALL 70 FEATURES BLOCK PASSED
+5 of 71 FEATURES BLOCK FAILED
