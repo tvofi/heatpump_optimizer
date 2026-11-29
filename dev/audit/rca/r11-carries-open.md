@@ -242,7 +242,7 @@ carry no `DISPOSED` line keyed is one
 `OWED carry: <G> carry[i] has no disposition line: mark-carry <G> i
 implemented <sha> | moved <GROUP> | dismissed <why>`. That opens the
 `postmerge-owed` ledger event the merge seat already reads. Prototype:
-`make_overlay.py` builds `overlay/postmerge.py` (one inserted block). Runs:
+`make_overlay.py` builds `overlay/postmerge.py` (one inserted block, and DISPOSED's pattern held in a variable so the copy is no second written grammar). Runs:
 
 | run | main `b34a7a2386` | overlay |
 |---|---|---|
