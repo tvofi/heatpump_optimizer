@@ -724,7 +724,9 @@ writes, at every 15-minute plan step:
   the buffer, floor return or valve outlet, else 35 °C, and never higher than
   the usual value. Without this the first minutes of every heating step after
   hot water wrote the ceiling. Not on a *Return temperature* entity, nor
-  during system identification.
+  during system identification. The diagnostics download lists the heating
+  passes of each such span, and the first one after it, under
+  `swap_passes`: the write, the level and the temperatures it was set from.
   The lift at the lowest level is 5 K over the inlet (`flow_min_lift_k`)
   and the ceiling 55 °C (`flow_heat_c`); both are on **Sensors and
   entities**, once the unit is *Flow* or *Return temperature* (the two
