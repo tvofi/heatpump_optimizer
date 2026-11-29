@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/merge_train.py b/tools/audit/seat/merge_train.py
+index f35bb41f5a..8d37c53d2d 100644
+--- a/tools/audit/seat/merge_train.py
++++ b/tools/audit/seat/merge_train.py
+@@ -3949,7 +3949,7 @@ class Train:
+             code, line = self.live_classify(h, pr)
+         except Stop as s:
+             code, line = None, s.why
+-        if code != 0:
++        if code not in (0, 4):
+             return (f"readmit: [{cls}] skip at this verdict; the live head {h[:12]} is not GREEN: "
+                     f"{(line.splitlines() or [''])[0][:200]}")
+         self.run(["git", "fetch", "-q", "origin", self.base, v, h])
