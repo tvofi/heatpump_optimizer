@@ -1,5 +1,39 @@
 
-=== features block ===
+=== Feature modules: the surface seam ===
+
+-- The pump's fault record (R11-OWNER-FAULT-TEXT)
+  ok   OK, E5, OK 40 s apart is one row of 40 s with E5; null control, OK then OK makes no row; ok, Ok and OK all read healthy
+  ok   E5 then E5, P3 closes the E5 row and opens the next at the same instant
+  ok   the 160-character budget is inclusive: two items joining to exactly 160 characters are both kept, one character more drops the second; a single item of exactly 160 is kept whole, without an ellipsis
+  ok   two faulted GCHV members keep their items in slot order and the (P6) and (H6) names whole; 30 items keep a whole-item prefix with +N counting the rest, within 168 characters; a single 300-character item keeps its last 160 characters behind an ellipsis
+  ok   the flag slot: on and off on a binary sensor read as a flag fault and healthy; 2080 and 2080.0 give 0x0820; heating on a sensor fault slot is no reading (strict); null control, the same state on a binary_sensor reads through the flag path
+  ok   the text slot: heating and idle record nothing; defrosting and Unit in heat mode are recorded as codes
+  ok   an empty item between or after commas records nothing: E5, reads E5 and E5,,E6 reads E5, E6; null control, a lone comma is no item, so the member reads healthy
+  ok   250 episodes keep the newest 200 and count 50 dropped; 40 texts tally 32 plus other, and the tallied seconds equal the sum over all 250 episodes
+  ok   a reading stamped before the open row's start closes it at its start: zero seconds, never a negative row or tally; null control, a reading 30 s after the start closes a 30 s row
+  ok   the store round-trips the record and declares every field; a row of the wrong shape is dropped alone; a field outside its declaration starts the record afresh at the load's time
+  ok   a stored document of 250 rows, which the store's declaration admits, loads as its newest 200; null control, a document of exactly 200 rows loads whole
+  ok   120 flaps in 120 s write at most 3 saves, the last state saved by the deferred timer; null control, with the limiter's window at zero every one of the 120 opens and closes is a save
+  ok   unavailable mid-episode does not close the row; open, the stop event, then a reload whose first read is the same code: the row continues with its original start
+  ok   open, then unload, then an event fired after close: no row and no save, the listener is gone and a second close saves nothing
+  ok   a setup that fails after the record's (only the entry's on_unload callbacks run) releases the listener and the deferred save, and its last save lands before the next setup loads: that setup holds the P3 row watched to its end, one listener, and one event is one save; null control, the unload path (close, then the callbacks) reads the same, the callbacks releasing nothing twice
+  ok   a stored P3 whose first read after a restart is OK closes at that read, marked late; the next row, watched from start to end, is not
+  ok   a restart whose first member reads OK and second still carries the code continues the row: the slot is read whole, never its first member alone
+  ok   no fault source: no record, no listener, no stop hook, no store, and the section is null
+  ok   the flag slot's section: source flag, the 30 s row with a null code, newest last; a code text equal to the entry's name comes out redacted, row and tally key alike, while E-codes are kept
+  ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
+  ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
+heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this one; no migration reads it, so its loader starts afresh
+  ok   a fault record saved at store version 1 loads whole and saves back at 1: its row, its open E5 continued by an E5 read, its start; null control, a document stamped version 2 is refused, so the record starts afresh with the E5 opened at the read
+  ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
+  ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+/root/wt/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+  callback()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
+  ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
 
 -- R10-DRAW-MAP-EVIDENCE part B: the power-response sweep and the ceiling evidence
   ok   the sweep's levels are the band's five fractions in run order, low first; a band with no minimum drops the level the plan books as off; a fixed-speed band is one level
@@ -18,6 +52,9 @@
   ok   the sweep's hold on the water: armed or settling, a band of 8 K passes and one under it reads 'the water is too warm for a sweep'; with no band read it says so; once the levels run, and for any other kind, nothing is held and the band is not even read
   ok   a sweep night on a flat price (owner ruling S1): it settles an hour on the plan, commands its five levels for one cycle each in run order, then hands back to the plan; it fits and adopts nothing, never sets the fit's last run or the probe's clock, and its outcome counts the levels held
   ok   null: the same flat night arms a probe that never starts (only the probe refuses a flat price)
+  ok   [CE] 2's precondition: a probe-first arm that cannot learn the top hands the next press to the fit -- on a flat price the armed probe stands down at its first night cycle, where no two-cycle step fits it aborts as before -- and the next press runs the fit; null, a spread price on the heavy house runs the probe itself
+  ok   [CE] 2's precondition, the arm: a missed probe skips the probe-first arm only while the fit may arm; a fit armed since clears it, and with the fit waiting or the house converged the probe arms on its clock as before
+  ok   a press after the fit armed tries the probe first again (the miss is cleared by the fit's arm, not by time)
   ok   an armed sweep on water too warm stays armed and publishes the reason as its hold; once the band opens it starts and the hold clears
   ok   an armed sweep's hold is the cycle's own: a cycle nothing stood down clears an earlier hold while the hour is wrong, and at 03:00 names the short night; a probe's hold is untouched by this (as before)
   ok   r15: the band is read through the settle, to the cycle that maps the levels; collapsed there, the sweep ends with the reason and commands nothing; collapsed only once the levels run (the water has warmed under a held floor), it runs on
@@ -36,10 +73,10 @@
   ok   the band a sweep is gated on is the heating ceiling less the floor a level maps on now (55 - (30 + lift)); a warmer inlet narrows it; an install driving no flow set-point reads none
   ok   the sweep's hot-water bound: with the tank below the pump's own start temperature (48 - 5 = 43 degC) the pass serves hot water; at it, above it, with no tank reading or no hysteresis read it stays space; a probe and a fit keep today's suspension on the same cold tank
   ok   the power feedback is off in a sweep's hold: a plan step at the level is the loop's, the same level under the sweep's action is not
-  FAIL the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
+  ok   the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
   ok   null: the same three intervals with no sweep pass in them route as before -- the window, a ceiling row marked probe, an idle reading
-  FAIL a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
-  FAIL the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
+  ok   a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
+  ok   the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
   ok   the idle rule by name: the gate held, no hot water asked, nothing blocked on the meter; one set-point step above the gate tolerance is not idle; and an interval with no reading is none
   ok   the yield report: per commanded level its fraction of the band, the set-point held, and its rows' steady minutes with the minute-weighted drawn and inlet means; a level whose compressor never ran is a level with zero steady minutes and no means, never a point; a hot-water stand-down is no level
   ok   the sweep's metered energy is each sweep pass's reading held to the next pass, the stand-down's draw included, closed by the first pass after it and no further (null: the 9.0 kW plan minute after it adds nothing)
@@ -49,11 +86,11 @@
   ok   the draw diagnostics publish the last sweep (none: null)
   ok   the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space
   ok   the cost: the published metered energy equals the meter's own minute readings summed over the run, and sits under the published bound (5 x 0.5 h x 4.0 kW)
-  FAIL where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading  [[(3.2, 1768269600.0, 'sweep')] window 8]
+  ok   where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading
   ok   null: the same night without its band-top level leaves the ceiling store empty
   ok   r17: the store takes the meter's reading at the close of the band-top interval, the probe's pairing; on this run it equals that segment's steady drawn mean
   ok   r2: the sweep night starts the compressor no more often than the same night under the plan at one level; and the floor it held is forgotten by the night's end
-  FAIL null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
+  ok   null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
@@ -80,6 +117,7 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
   ok   a sweep night on a tank below its start temperature serves hot water on every pass: no level is held and no row kept, the passes are still the sweep's (the window gets none of them), and the energy is metered
+  ok   a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating leg one minute old (null: a plan pass on the same tank, leg and plan, asked for hot water, keeps the heating leg)
   ok   the coordinator's route: the sweep press arms the sweep on a flow-metered install, its levels the hub's band beside the rows held, and is refused with the reason on one that cannot run it; the system-identification press on an unconverged, unlearned install arms the probe first and says so
   ok   through the coordinator's cycle: an armed sweep on warm water waits, held with the reason, and once the band opens that hold is gone; the band is read from the arbiter's inputs for a sweep's cycle only -- an armed probe's cycle reads no entity for it
   ok   the two buttons: the system-identification press asks for no sweep, the power-response press asks for one, and the sweep button is the system-identification button's kind (its gate and its busy state)
@@ -99,4 +137,4 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
   ok   the feedback loop still runs through desired on a water set-point (the state it and the sweep's floor are read from)
   ok   the platform adds the sweep button beside the system-identification one, under its own key and translation key
 
-5 of 71 FEATURES BLOCK FAILED
+ALL 101 FEATURE CHECKS (surface) PASSED
