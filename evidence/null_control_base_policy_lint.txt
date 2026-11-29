@@ -1,0 +1,7 @@
+clean contract_rc=1 carry_rc=0 | PR-BODY: 1 error(s) in /tmp/hpo-recarry-head-w6fmylw9/w/body.md
+unpushed contract_rc=1 carry_rc=0 | PR-BODY: 1 error(s) in /tmp/hpo-recarry-head-w6fmylw9/w/body.md
+hand contract_rc=1 carry_rc=1 | PR-BODY: 1 error(s) in /tmp/hpo-recarry-head-w6fmylw9/w/body.md
+own_commit contract_rc=1 carry_rc=1 | PR-BODY: 1 error(s) in /tmp/hpo-recarry-head-w6fmylw9/w/body.md
+names_main contract_rc=1 carry_rc=1 | PR-BODY: 1 error(s) in /tmp/hpo-recarry-head-w6fmylw9/w/body.md
+mutant_no_predicate contract_rc=1 carry_rc=None | PR-BODY: 1 error(s) in /tmp/hpo-recarry-head-w6fmylw9/w/body.md
+CHECK1 FAIL {'clean': (1, 0), 'unpushed': (1, 0)} CHECK2 FAIL
