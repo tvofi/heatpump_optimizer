@@ -1,0 +1,5 @@
+14212:2026-11-29T18:25:44.6046440Z   [18:25:44] FAILED python3 tests/case_select.py run tests/entities.py --sample (832s)
+14238:2026-11-29T18:25:58.6593054Z CASES: PLAN tests/entities.py -- FULL (.github/workflows/tests.yml changes how every span runs)
+17053:2026-11-29T18:25:58.7745001Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+17659:2026-11-29T18:25:58.7943432Z CASES: FULL tests/entities.py -- 66 of 66 spans (.github/workflows/tests.yml changes how every span runs)
+17661:2026-11-29T18:25:58.7943584Z 1 of 2823 ENTITY CHECKS FAILED

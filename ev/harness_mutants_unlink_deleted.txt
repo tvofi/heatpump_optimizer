@@ -1,0 +1,2 @@
+BASELINE RED: the unmutated self-test exits 1 with 2 failing: ["sampled: a FULL plan over a failing span returns the script's exit status 1", "sampled: a SCOPED plan over a failing span returns the script's exit status 1"]; no kill is counted over a red baseline
+rc=1
