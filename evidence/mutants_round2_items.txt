@@ -1,3 +1,0 @@
-M17 main() drops only=a.only (round-2 block item): SURVIVED rc=0 merge_train self-test: 852 checks, 0 failed
-M18 except Stop narrowed to KeyError (round-2 block item): SURVIVED rc=0 merge_train self-test: 852 checks, 0 failed
-restored: True
