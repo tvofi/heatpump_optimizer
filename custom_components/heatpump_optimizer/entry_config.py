@@ -23,6 +23,7 @@ from typing import Any
 from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
+from .plan_step import PLAN_STEP_MINUTES
 
 Parse = Callable[[Any, Any], Any]
 
@@ -105,6 +106,12 @@ def _as_stored(value: Any, default: Any) -> Any:
     return value
 
 
+def _leg_minutes(value: Any, default: float) -> float:
+    """A minimum mode leg within one plan step, else the default (``duty_legs.leg_minimum`` clamps again)."""
+    minutes = finite_float(value)
+    return minutes if minutes is not None and 0.0 <= minutes <= PLAN_STEP_MINUTES else default
+
+
 def _one_of(allowed: Container[str]) -> Parse:
     return lambda value, default: value if value in allowed else default
 
@@ -147,6 +154,7 @@ class EntryConfig(Mapping[str, Any]):
     indoor_temp_entity: str | None = _entity_slot()
     lower_floor_temp_entity: str | None = _entity_slot()
     mixing_valve_write_entity: str | None = _entity_slot()
+    outdoor_temp_entity: str | None = _entity_slot()
     heat_curve_displace_entity: str | None = _entity_slot()
     price_entity: str | None = _entity_slot()
     pv_export_price_entity: str | None = _entity_slot()
@@ -168,6 +176,7 @@ class EntryConfig(Mapping[str, Any]):
     dhw_quantile_targets_enabled: bool = _key(const.DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, _flag)
     ecl110_mqtt_retain: bool = _key(const.DEFAULT_ECL110_RETAIN, _flag)
     external_heat_detection_enabled: bool = _key(const.DEFAULT_EXTERNAL_HEAT_ENABLED, _flag)
+    frost_hold: bool = _key(const.DEFAULT_FROST_HOLD, _flag)
     fuse_guard_enabled: bool = _key(const.DEFAULT_FUSE_GUARD_ENABLED, _flag)
     immersion_feedback_enabled: bool = _key(const.DEFAULT_IMMERSION_FEEDBACK_ENABLED, _flag)
     internal_gains_learning_enabled: bool = _key(const.DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, _flag)
@@ -211,6 +220,7 @@ class EntryConfig(Mapping[str, Any]):
         const.DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY, finite_float)
     heat_curve_persistent_min_dwell_minutes: float = _key(
         const.DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, finite_float)
+    frost_hold_below_c: float = _key(const.DEFAULT_FROST_HOLD_BELOW_C, finite_float)
     external_heat_decay_minutes: float = _key(const.DEFAULT_EXTERNAL_HEAT_DECAY_MINUTES, finite_float)
     external_heat_min_rise: float = _key(const.DEFAULT_EXTERNAL_HEAT_MIN_RISE, finite_float)
     main_fuse_amperes: float = _key(const.DEFAULT_MAIN_FUSE_A, finite_float)
@@ -333,6 +343,8 @@ class EntryConfig(Mapping[str, Any]):
     quiet_off_windows: str = _key("", _spec)
     quiet_silent_windows: str = _key("", _spec)
     pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _one_of(frozenset(const.PUMP_DUTY_MODES)))
+    mode_leg_heat_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
+    mode_leg_dhw_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
     silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
     solar_location: Any = _key(None, _as_stored)
@@ -385,7 +397,7 @@ class EntryConfig(Mapping[str, Any]):
 #: The parses that read a value they refuse as the key's default, so a refused
 #: stored value and an absent key parse alike.
 _DEFAULTED_NUMBERS: tuple[Parse, ...] = (
-    finite_float, _nonzero_number, _interval_minutes, _lead_minutes, _whole,
+    finite_float, _nonzero_number, _interval_minutes, _lead_minutes, _leg_minutes, _whole,
 )
 
 

@@ -628,6 +628,8 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | What that set-point entity expects | Indoor temperature | Indoor temperature / Flow temperature / Return temperature | A declaration, not a write. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. *Return temperature* is a controller that takes the number as its return-water target (see [Pump duty control](#pump-duty-control)). |
 | Minimum lift above the inlet water (`flow_min_lift_k`) | 5 K | 0.5–15 K, 0.5 steps | Shown when the unit above is *Flow* or *Return temperature*. The heating value at the plan's lowest power is the measured inlet water plus this (see [Pump duty control](#pump-duty-control)). |
 | Heating flow ceiling (`flow_heat_c`) | 55 °C | 30–70 °C, 0.5 steps | Shown when the unit above is *Flow* or *Return temperature*. The heating value at full planned power, and the highest heating value written while the plan is in charge. A space boost or Boost mode writes the set-point entity's own maximum instead (up to 70 °C), capped by a value here other than 55 °C. A stored value at or below the 25 °C gate is read as 55 °C. |
+| Frost hold: keep the pump on when cold or without an outdoor reading (`frost_hold`) | On | on / off | Shown when a heat pump power switch is configured. An idle step below the threshold below, or with the outdoor reading stale or missing, leaves the power switch on instead of switching it off, so the pump can defrost; with *Pump duty control* at Control the space set-point is held at the pump's own minimum. Off keeps switching the pump off on idle steps ([Frost hold](how-it-works.md#frost-hold)). **Warning:** off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze. |
+| Frost hold below (`frost_hold_below_c`) | +2 °C | −15–10 °C | Shown when a heat pump power switch is configured. The hold ends 1 K above it. |
 | Follow the planned power on the measured draw (`space_setpoint_power_feedback`) | On | on / off | Shown when the unit above is *Flow* or *Return temperature*; acts only when a heat-pump power sensor is configured too. Closes the heating value on the measured draw (see [Pump duty control](#pump-duty-control)). Off writes the inlet plus the lift. |
 | Controller's minimum set-point sensor (`space_setpoint_low_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the lowest value the controller accepts for the set-point entity (for example a Luxtronik through ha-luxtronik-shi: “Temperature: return target minimum”, input 10104). *Follow the planned power* then never sends a value below it (see [Pump duty control](#pump-duty-control)). Empty changes nothing. |
 | Controller's maximum set-point sensor (`space_setpoint_high_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the controller accepts (for example a Luxtronik: “Temperature: return limit”, input 10103). No space water set-point above it is written: *Follow the planned power*, a boost and every heating step stay under it. With a maximum set-point typed in the next row as well, the lower of the two applies. Empty changes nothing. |
@@ -661,6 +663,8 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 |---|---|---|---|
 | Heat pump operating mode | from setup | the pump's mode entity | Read only unless **Pump duty control** is set to Control. Left empty, the optimizer assumes the pump can do everything. |
 | Pump duty control | Off | Off / Observe / Control | Whether the optimizer tells the pump which duty to serve on each plan step. See [Pump duty control](#pump-duty-control) below. |
+| Shortest heating leg between hot-water legs (`mode_leg_heat_min_minutes`) | 10 min | 0–15, 1 steps | With **Pump duty control** at Control, the pump stays in heating at least this long between two hot-water legs; a shorter heating stretch is served as hot water. 0 turns it off. See [Pump duty control](#pump-duty-control) below. |
+| Shortest hot-water leg (`mode_leg_dhw_min_minutes`) | 10 min | 0–15, 1 steps | With **Pump duty control** at Control, a hot-water leg is at least this long; a shorter one is lengthened. 0 turns it off. |
 | Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. |
 | Hot water start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own hot water start hysteresis, a temperature difference; the plan places no charge on a tank at or above the hot water target less this. |
 | Defrosting | from setup | a binary sensor | On while the pump reverses to melt frost off the outdoor coil. |
@@ -864,6 +868,18 @@ writes, at every 15-minute plan step:
   the whole step and the other follows in the next one. On a pump with no single-duty mode, each part is *Heating
   + DHW* with the other duty's set-point lowered to its gate. A boost or a
   disinfection cycle keeps *Heating + DHW* for the whole step.
+- **Legs have a shortest length.** A hot-water leg shorter than *Shortest
+  hot-water leg* is lengthened to it and the step's heating shrinks; a step
+  left with under 5 minutes of heating is served as hot water. A heating leg
+  shorter than *Shortest heating leg between hot-water legs* with hot water on
+  both sides is served as hot water. An idle step keeps the mode before it, so
+  a leg counts the idle steps after it. When a re-plan changes the step being
+  served, the pump leaves neither a hot-water leg nor a heating leg entered
+  from hot water before its shortest length, and enters no duty the plan keeps
+  for less than that duty's shortest leg. A boost, a block, a disinfection
+  cycle and a mode the plan does not command are never held. The plan prices
+  the heating minutes this moves to hot water as heat the house does not get.
+  Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The
   optimizer counts only some of the switches it writes, among the conditions
@@ -957,7 +973,12 @@ writes, at every 15-minute plan step:
 - **A pump switched off is left alone.** While the heat pump power switch
   reads off, nothing is compared or written: switched off, a pump can report
   set-points of its own (a Tuya pump reads 25 °C). Once it is on, a reset that
-  is still there is written back like any other difference.
+  is still there is written back like any other difference. This covers the
+  mode and the set-points, not the power switch: a plan step that runs the
+  pump switches it on, and below the frost hold's threshold an idle step
+  switches it back on too, including a switch a person turned off while the
+  optimizer is active ([Frost hold](how-it-works.md#frost-hold)). Turn the
+  optimizer off to keep the pump off.
 - **A disinfection cycle writes its own temperature.** While the plan's step
   runs the anti-legionella cycle, or the integration holds the pump's
   disinfection switch on, the hot water set-point written is the disinfection
