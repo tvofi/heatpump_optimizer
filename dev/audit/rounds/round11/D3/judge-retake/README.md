@@ -114,14 +114,16 @@ a merged key that precedes its stratum's canonical one. Seat A ran `s1/fullgate.
 The null shows the gate stays green with no mutant. It does not show that a
 mutant reaching a check turns the gate red here. Control: 8e82d7a0b3617003
 (`sysid.py:1549`, `hour >= cfg.start_hour` -> `hour > cfg.start_hour`), which the
-wave recorded KILLED by `tests/features.py`
+D3-s1 gate record on main names KILLED by `tests/features.py` alone
 (`s1/state/gates/8e82d7a0b3617003.json` on main). It was run by the same
 command on the same box (`control/8e82d7a0b3617003.json`, `.log`): KILLED, gate_rc 1,
 `2 TEST SCRIPT(S) FAILED`. The killers were `tests/features.py`, as in the wave,
 and `tests/harness_headers.py` (6 of 115: `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py`'s
 fitted/within10/interval_refused RESULT lines print 0 against headers of 7 to 16).
-The wave's box never named the second killer because its null was red on that
-script.
+On the box that took that record, `harness_headers.py` did not fail in this mutant's run at all
+(its `failed_scripts` is `features.py` alone), while its null failed five scripts, `harness_headers.py`
+among them (4 checks). Why the round-4 arm moved here and not there is not measured; that box ran a
+stripped tree (`fullgate.py`'s reset note), and this one an unstripped one.
 
 ## Result
 
@@ -131,10 +133,11 @@ script.
   stratum is owed a further re-take.
 - The wave's survivor claim holds on this sample. The concern behind the carry
   was a mutant killed only by an already-red check reading as a survivor. That
-  did not occur on any sampled key: a green null exposes such a kill (the
-  control's harness_headers.py arm), and no sampled key shows one.
+  did not occur on any sampled key: with a green null any red script is a
+  kill, and no sampled key turned one red.
 - Scope of the claim: the 32 strata of `keys.tsv` plus db9b59ec. It is not a
-  measurement of the other 368 survivors. Those rest on the judge's
+  measurement of the record's other survivors (verified or weakened in JUDGE.json, less the 32
+  sampled). Those rest on the judge's
   record-level comparison (`wave-judge/gatecmp.json`), which this sample does
   not contradict.
 
