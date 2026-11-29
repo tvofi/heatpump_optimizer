@@ -1,2 +1,0 @@
-cells=1170 contradictions=0 off_default_lift=0
-rc=0
