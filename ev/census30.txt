@@ -1,0 +1,91 @@
+e041ac248e Merge pull request #3941 from tvofi/fix/r11-replay-regex-lin
+    features.py: FULL (tests/replay.py is in the script's closure and in no span's recording)
+    entities.py: SCOPED 58/66 spans, 1.00 of seconds
+81301a7462 Merge pull request #3944 from tvofi/fix/r11-outside-ci-3885-
+    features.py: FULL (tools/ci/ghapi.py changes how every span runs)
+    entities.py: FULL (tools/ci/ghapi.py changes how every span runs)
+1059c04a8b Merge pull request #3946 from tvofi/fix/r11-hotfix-main-fast
+    features.py: not selected
+    entities.py: FULL (tests/features_frozen_budgets.json is in the script's closure and in n)
+6050fc1ffa Merge pull request #3952 from tvofi/fix/r11-rca-class-i1
+    features.py: not selected
+    entities.py: not selected
+83cb59373f Merge pull request #3951 from tvofi/fix/r11-whatif-pair-scat
+    features.py: not selected
+    entities.py: not selected
+12d571161c Merge pull request #3948 from tvofi/fix/r11-pre-token-ledger
+    features.py: not selected
+    entities.py: not selected
+66464081cb Merge pull request #3942 from tvofi/fix/r11-closeout-cleanup
+    features.py: not selected
+    entities.py: not selected
+b0a4ae22de Merge pull request #3883 from tvofi/fix/r11-owner-step-kick
+    features.py: FULL (the header reads custom_components/heatpump_optimizer/pump_arbiter.py,)
+    entities.py: FULL (the header reads custom_components/heatpump_optimizer/pump_arbiter.py,)
+fa284cd457 Merge pull request #3943 from tvofi/fix/r11-hotfix-mutation-
+    features.py: SCOPED 225/252 spans, 0.94 of seconds
+    entities.py: SCOPED 66/66 spans, 1.00 of seconds
+a59a1b0d9a Merge pull request #3940 from tvofi/fix/r11-owner-features-s
+    features.py: FULL (tests/closure.py changes how every span runs)
+    entities.py: FULL (tests/closure.py changes how every span runs)
+ac9045c223 Merge pull request #3934 from tvofi/fix/r11-seam-cycle-solve
+    features.py: FULL (tests/harness.py changes how every span runs)
+    entities.py: FULL (tests/harness.py changes how every span runs)
+98541868ad Merge pull request #3925 from tvofi/fix/r11-late-p2-zone-gat
+    features.py: FULL (the header reads custom_components/heatpump_optimizer/coordinator.py, )
+    entities.py: FULL (the header reads custom_components/heatpump_optimizer/coordinator.py, )
+cb2026c3b5 Merge pull request #3914 from tvofi/fix/r11-seam-wallclock-d
+    features.py: FULL (the header reads custom_components/heatpump_optimizer/coordinator.py, )
+    entities.py: FULL (the header reads custom_components/heatpump_optimizer/coordinator.py, )
+265e061f65 Merge pull request #3939 from tvofi/fix/r11-hotfix-main-muta
+    features.py: not selected
+    entities.py: SCOPED 61/66 spans, 1.00 of seconds
+43ec8e3273 Merge pull request #3931 from tvofi/fix/r11-seam-dead-state
+    features.py: FULL (the header reads custom_components/heatpump_optimizer/accuracy.py, and)
+    entities.py: FULL (the header reads custom_components/heatpump_optimizer/accuracy.py, and)
+c5222db1e2 Merge pull request #3938 from tvofi/fix/r11-d3-pin-harvest
+    features.py: SCOPED 217/252 spans, 0.94 of seconds
+    entities.py: SCOPED 66/66 spans, 1.00 of seconds
+9ffb388f7e Merge pull request #3937 from tvofi/fix/r11-owner-hotfile-co
+    features.py: SCOPED 221/252 spans, 0.99 of seconds
+    entities.py: SCOPED 66/66 spans, 1.00 of seconds
+0ea8355ff5 Merge pull request #3935 from tvofi/fix/r11-ci-3885-queue-l3
+    features.py: FULL (.github/workflows/ci.yml changes how every span runs)
+    entities.py: FULL (.github/workflows/ci.yml changes how every span runs)
+aee9548a47 Merge pull request #3936 from tvofi/fix/r11-owner-auto-carry
+    features.py: not selected
+    entities.py: SCOPED 65/66 spans, 1.00 of seconds
+6359567bc4 Merge pull request #3928 from tvofi/fix/r11-d3-pins-plant
+    features.py: SCOPED 252/252 spans, 1.00 of seconds
+    entities.py: SCOPED 66/66 spans, 1.00 of seconds
+e902170b22 Merge pull request #3932 from tvofi/fix/r11-seam-store-part2
+    features.py: FULL (the header reads custom_components/heatpump_optimizer/store.py, and a )
+    entities.py: FULL (the header reads custom_components/heatpump_optimizer/store.py, and a )
+e84856520d Merge pull request #3913 from tvofi/fix/r11-late-p1-options
+    features.py: FULL (the header reads custom_components/heatpump_optimizer/comfort_band.py,)
+    entities.py: FULL (the header reads custom_components/heatpump_optimizer/comfort_band.py,)
+ef797d7940 Merge pull request #3924 from tvofi/fix/r11-selftests-shard
+    features.py: not selected
+    entities.py: SCOPED 64/66 spans, 0.97 of seconds
+a7a868dd3f Merge pull request #3927 from tvofi/fix/r11-d3-pins-money
+    features.py: not selected
+    entities.py: SCOPED 58/66 spans, 0.97 of seconds
+b4ebe3dcf3 Merge pull request #3929 from tvofi/fix/r11-ci-3885-queue-l7
+    features.py: not selected
+    entities.py: SCOPED 63/66 spans, 1.00 of seconds
+c15062b29e Merge pull request #3926 from tvofi/fix/r11-ci-3885-queue-l4
+    features.py: FULL (.github/workflows/tests.yml changes how every span runs)
+    entities.py: FULL (.github/workflows/tests.yml changes how every span runs)
+190ffb10c2 Merge pull request #3923 from tvofi/fix/r11-ci-3885-queue-l5
+    features.py: FULL (.github/workflows/ci.yml changes how every span runs)
+    entities.py: FULL (.github/workflows/ci.yml changes how every span runs)
+8890fc2bad Merge pull request #3912 from tvofi/fix/r11-flow-fg4-replay-
+    features.py: FULL (.github/workflows/tests.yml changes how every span runs)
+    entities.py: FULL (.github/workflows/tests.yml changes how every span runs)
+7194ff84c0 Merge pull request #3911 from tvofi/fix/r11-flow-fg1-counts
+    features.py: not selected
+    entities.py: SCOPED 66/66 spans, 1.00 of seconds
+fd93aa3e9b Merge pull request #3908 from tvofi/fix/r11-prepr-step-timin
+    features.py: SCOPED 225/252 spans, 1.00 of seconds
+    entities.py: SCOPED 66/66 spans, 1.00 of seconds
+CENSUS: entities.py full 14, entities.py not selected 4, entities.py scoped 12, features.py full 14, features.py not selected 11, features.py scoped 5
