@@ -1,0 +1,8 @@
+grid_fee.peak_window_shown({peak_tariff_window_minutes: v}) at head 22fe4b9e6513c46fce730d2f266a22a47d5722bd, and under mutant
+grid_fee.py `shown = str(int(minutes)) if minutes.is_integer() else ""` -> `shown = str(stored)`:
+== head
+{'15.0': '15', '15': '15', "'15'": '15', "'15.0'": '15', '60.0': '60', '45': '60', 'nan': '60', 'True': '60', 'None': '60'}
+== M3
+{'15.0': '60', '15': '15', "'15'": '15', "'15.0'": '60', '60.0': '60', '45': '60', 'nan': '60', 'True': '60', 'None': '60'}
+Under M3 tests/config_flow_steps.py: ALL 746 checks PASSED (rc=0).
+The save's finish `_peak_window_as_int` (config_flow.py:2101) stores int(posted), so an untouched Save of a stored 15.0 under M3 posts '60' and stores 60.
