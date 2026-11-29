@@ -3,9 +3,9 @@
 **Measured result: the sample saves nothing at today's table.** That matches the stop rule in the design note on `design/r11-ci-3885-rest` (f139601cee, §5). entities.py on #3936's file list ran in 612.6 s whole, and in 588.2 s and 619.6 s sampled. The `needs` closure adds back almost every span the draw drops (61 of 65 ran). The plan, draw, seed and routing stand, and P2a/P2b own the gain. Whether to merge before them is the orchestrator's call (§5 stop rule) and the owner's (the tests.yml line, below).
 
 What changed:
-- `tests/case_select.py` gains `plan`, `draw` and `sampled`. Its CLI gains `plan <script>` and `run <script> --sample`. The run set is back*(diff ∪ edited ∪ forward(diff ∪ edited) ∪ sample(rest)), with rules (i)-(v) as `design/R11-CI-CASE-SELECT` 25fa1f76 defines them. The draw keeps a span when sha256(seed NUL span id) is below 0.3·2⁶⁴. It is keyed on the id, never the ordinal. A span the diff reaches is labelled before the draw and is never drawn.
+- `tests/case_select.py` gains `plan`, `draw` and `sampled`. Its CLI gains `plan <script>` and `run <script> --sample`. The run set is back*(diff ∪ edited ∪ forward(diff ∪ edited) ∪ sample(rest)), with rules (i)-(v) as `design/R11-CI-CASE-SELECT` 25fa1f76 defines them. The draw keeps a span when sha256(seed NUL span id) is below 0.3·2⁶⁴. It is keyed on the id, never the ordinal. A span the diff reaches is labelled before the draw and is never drawn. `sampled` takes `fraction`, `table`, `scope` and `closures` through to `plan`, so the self-test drives it over its fixture.
 - The seed is `HPO_CASE_SEED` = `<PR number>-<head sha>`. `tests.yml` exports it on `pull_request` only, never from `github.sha`. The plan prints it in its `CASES: PLAN` line, along with the base and one `case <rule> <id>` line per span. The `CASES: SCOPED|FULL ... k of n spans (...)` line carries the same seed. To replay a red locally: `python3 tests/case_select.py run <script> --sample --seed <seed> --base <base>`.
-- `tests/run.sh`: `run` sends the two scripts through `case_select.py run --sample` only when `HPO_CI_EVENT=pull_request` and `GATE_SCOPE=auto`. Every other event and scope runs `python3 <script>` unchanged. `scope_script` skips `tests/case_select.py`, so the shard, lease and manifest still key on the script.
+- `tests/run.sh`: `run` sends the two scripts through `case_select.py run --sample` only when `HPO_CI_EVENT=pull_request`, `GATE_SCOPE=auto` and the run line has exactly two arguments. Every other event and scope runs `python3 <script>` unchanged. `scope_script` skips `tests/case_select.py`, so the shard and lease key on the script; `tests/entities.py`'s `_csel_keys` pins both.
 - Fail-safes (FULL, with the reason printed):
   - no seed, or a seed of the wrong shape
   - no table entry, or a header_hash mismatch
@@ -26,53 +26,68 @@ Policy: the `.github/workflows/tests.yml` line is a gate-file and policy change 
 
 ## Head
 
-3e987f2e6c320dacce67810f0b933d4bfb3e2685, merge base a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43 (origin/main after #3940). Body written 2026-11-28 (UTC).
+`47ef1438446d9dd13ba933ff076efea875f4612c` merges origin/main `b34a7a2386fce8a0d095fdcbfb2768c8f36d2356` (the v10.1.9 stamp) into the authored code head `2ee503c8edc8d50381432118a7cfbc606a2705d1`. The `claimnotes` and `ledgermerge` drivers are installed. `tests/golden/claimed_drift.txt` merged with no conflict. The one conflict, in `tests/entities.py`, was two appended sections (`_csel_routes`/`_csel_keys` here, the #3885 carry-2 drift-baseline walk on main), and both are kept. `git diff --stat 2ee503c8ed 47ef143844 -- tests/case_select.py tests/run.sh dev/audit/harnesses/ci3885_sampling.py tests/case_closures.json` is empty, so the mutation figures below, taken at 2ee503c8ed, describe this head's code under test. `python3 tests/case_select.py --self-test` re-run at 47ef143844 prints `PASSED (61 checks)`. Merge base `b34a7a2386`. Body written 2026-11-29 (UTC).
 
-The head merges origin/main a59a1b0d9a into the earlier head d928f6ad98. One conflict: `tests/entities.py`, where both sides had appended a section before `sys.exit(R.close(...))`. The resolution keeps both, the #3885 `_csel_routes` run.sh routing pin first and then #3940's `The tests/features.py freeze` section. Neither side lost a line (`git diff origin/main` and `git diff d928f6ad98` on the file show additions only). `tests/closures.json` merged by its ledger driver and keeps both sides' entries. The table and the timings below were measured at d928f6ad98 on ac9045c223. The null controls and the self-test were re-run at this head.
+`2ee503c8ed` is one commit on `68b9c9b5cd3c8298a91be292d5624c8e68d74dd0` (merge-main.yml's "ci: merge main" on the reviewed head `12c87ed6ff66a5a4d594553320756d553c04a1e2`). It repairs the block in `verdict/3956` 32a15ae2db (mutation-vacuous).
+
+The delta from 68b9c9b5cd (`git diff --stat 68b9c9b5cd 2ee503c8ed`) is three files. None is a production or gate file:
+- `tests/case_select.py`, in `_sampled_rows`: `cs_mod`'s LIMIT is moved so the beta span fails. That span is in every plan as the diff's span. `sampled` then runs on the FULL path (no seed) and on the scoped path (seed, fraction 0), and each row asserts returncode 1 with the beta heading printed and one `CASES: FULL` or `CASES: SCOPED` line. A new `_cli_rows` runs `_main(['run', <fixture>, '--sample', '--base', 'HEAD', '--files', <list>])` in a child. The seed is only in `HPO_CASE_SEED`, and there is no `--seed`. `plan` is wrapped to read the fixture's table, scope and closures. The row asserts a `CASES: PLAN ... spans (seed <seed>,` line and a `CASES: SCOPED ... (seed <seed>,` line. Its null control runs the same command with `HPO_CASE_SEED` unset and asserts `CASES: FULL ... (no seed`.
+- `tests/entities.py`: the `_csel_keys` docstring sentence that the comment ratchet refused is split into three. No code changed.
+- `dev/audit/harnesses/ci3885_sampling.py`: the reviewer's four survivors are added to `MUTANTS`.
+
+Earlier history: `12c87ed6ff` merges the authored code head `8ab9044f0e`, on `8a72d142a4`, which merges `6ac853e638`, on `3e987f2e6c`, which merged origin/main a59a1b0d9a into d928f6ad98. The table and the timings below were measured at d928f6ad98 on ac9045c223.
 
 ## Mutation proof
 
-`python3 dev/audit/harnesses/ci3885_sampling.py mutants` edits one predicate of `plan`/`draw` at a time, runs `tests/case_select.py --self-test` and restores the file after each. Result: `MUTANTS: 15 of 15 killed`. Each mutant and the self-test row it fails:
+**The reviewer's harness at both ends.** It is verdict/3956's `evidence/rev_mutants.py` (sha1 89229ebfb96497e6bd358a90437462f0e26e077d), run as `python3 rev_mutants.py <worktree>`. It applies each of seven edits to `tests/case_select.py`, runs `--self-test`, and restores the file.
+- At 12c87ed6ff (before): 4 SURVIVED (FULL path swallows the exit status, scoped path swallows the exit status, CLI ignores HPO_CASE_SEED, CLI --sample runs whole) and 3 KILLED, rc 0. This matches verdict/3956's `rev_mutants.txt`.
+- At 2ee503c8ed (after): 7 KILLED, 0 SURVIVED. The killing rows:
+  - FULL path swallows the exit status: "sampled: a FULL plan over a failing span returns the script's exit status 1" (under the mutant, rc 0)
+  - scoped path swallows the exit status: "sampled: a SCOPED plan over a failing span returns the script's exit status 1"
+  - CLI ignores HPO_CASE_SEED: "CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped"
+  - CLI --sample runs whole: that row, and "CLI null: ..." (the mutant prints `CASES: FULL ... no plan`, not `(no seed`)
+  - scoped path runs every span, scoped path drops one span, sampled ignores fraction: the existing `sampled: a scoped plan at fraction ...` rows, as before
+
+The new rows are failing tests first: at 12c87ed6ff each of the four mutants passed the self-test, and at 2ee503c8ed each one fails a named new row.
+
+`python3 dev/audit/harnesses/ci3885_sampling.py mutants` edits one predicate of `plan`/`draw`/`sampled`/`_main` at a time, runs `tests/case_select.py --self-test`, and restores the file after each. At this head it prints `MUTANTS: 23 of 23 killed`: the 19 from 12c87ed6ff plus the reviewer's four. Each of the 19 is killed by the row named for it at 12c87ed6ff:
 - draw keyed on the ordinal: "draw: an inserted id moves no other id's draw"
 - rule (i) removed: "rule (i): a span whose recorded files meet the diff runs as diff"
 - rule (ii) removed, and rule (iii) removed: "rule (ii)+(iii): an edited span runs as edited and the span reading what it binds runs as forward"
 - rule (v) removed: "rule (v): alpha#2 alone in the diff pulls in alpha as needed"
 - draw over the diff's spans too: "rule (iv): at fraction 1 every other span is drawn, and the diff span stays diff"
-- each fail-safe arm removed (header-files, closure-not-recorded, gate/runner, header-hash, seed shape, script scope, repeated title): that arm's "fail-safe: ..." row. Each row asserts its own reason string, not only FULL.
-- the closures.json exclusion removed, and the script's own file kept in the header arm: the matching "fail-safe null: ..." row.
+- each fail-safe arm removed (header-files, closure-not-recorded, gate/runner, header-hash, seed shape, script scope, repeated title, no spans): that arm's "fail-safe: ..." row
+- closures.json exclusion removed, and the script's own file kept in the header arm: the matching "fail-safe null: ..." row
+- unit_of dropped: "rule (i): a file under a unit dir meets a span recording that unit (tests/mutation_ledger/)"
+- sampled FULL path runs nothing, and sampled scoped path runs no span: the `sampled:` rows
 
-`python3 dev/audit/harnesses/ci3885_sampling.py routes` drives entities.py's new `_csel_routes` pin against run.sh, then against run.sh with the `HPO_CI_EVENT = pull_request` test removed. The tree reads PASS (24 cells). The mutant reads FAIL: push/auto and workflow_dispatch/auto then route through `--sample`.
+`python3 dev/audit/harnesses/ci3885_sampling.py routes` at this head prints `ROUTES at the tree: PASS (2)` and `ROUTE MUTANTS: 3 of 3 killed` (the event test, scope_script's skip, and the argc test, each against `_csel_routes`/`_csel_keys`).
 
 No added line is outside `tests/` and `dev/`, so prepr's `MUTANT_CMD` draw has no site.
 
 ## Null control
 
-- **Null control 1 (every case runs off a pull request).** The routing pin gives the run.sh path for 8 (event, scope) pairs × 3 scripts. Only `pull_request`/`auto` routes the two scripts through `--sample`. `push` (auto and full), `schedule`/full, `workflow_dispatch`, `merge_group`, `pull_request`/full and local all run `python3 <script>`. Count against the unsampled run (`ci3885_sampling.py count`):
-  - `python3 tests/features.py` at this head: 252 of the 252 span titles that split cuts printed as headings (exit 0, `ALL 6322 FEATURE CHECKS PASSED`). The log has 268 headings, because a nested `section` call prints one too, which is why titles are counted rather than headings.
-  - `python3 tests/entities.py` at this head: 66 of 66 (#3940 added the freeze span). It reported `5 of 2800 ENTITY CHECKS FAILED`, none in a span this branch or the merge resolution wrote. Three are the freeze span's `lines` cap, which plain origin/main a59a1b0d9a also fails (features.py 104990 lines against the manifest's 104695); hotfix #3946 re-records it. Two are wall-clock checks (`hb:positive_control` and the late-writing coverage descendant), run on a macOS host at load 20-26.
-  - The sampled entities.py run at d928f6ad98 (the would-be-false arm): 61 of 65, beside `CASES: SCOPED tests/entities.py -- 61 of 65 spans`. At this head the same seed and #3936 file list plan 62 of 66: the new freeze span is not in the table, so it runs as `edited`.
-- **Null control 2 (byte-stable).** `ci3885_sampling.py stable <script> 3936-5a8b4e65fa92e3ddd3123b8d69b6ffd39438df73 <#3936 files>` printed "byte-identical over 3347 bytes" (3276 at d928f6ad98) for entities.py and "byte-identical over 16090 bytes" for features.py, two runs each. Between the two sampled entities.py runs, the case set (the `-- ` headings, `CASES:` lines and summary) is byte-identical (`cmp`). Their full logs differ only inside nested negative-control fixture output: a set-iteration order inside `a8:register_once`, and a retry count inside `hb:positive_control`.
-- **Draw null.** A different seed draws a different set, fraction 0 draws nothing, and fraction 1 draws everything (self-test rows).
+- **Exit status.** The same `child()` over the passing fixture asserts returncode 0 on the FULL path and at fractions 0 and 0.3. These rows are unchanged and pass at this head. So the new rows' rc 1 comes from the failing span, not from the harness. Under the two swallow mutants the failing-span rows read rc 0 and FAIL.
+- **CLI seed.** "CLI null: the same command with HPO_CASE_SEED unset runs every span (no seed)" runs the same `_main` argv in the same wrapped child with only the environment variable removed. It passes, so the seed row's `CASES: SCOPED` comes from `HPO_CASE_SEED`.
+- **Every case runs off a pull request** (unchanged since 12c87ed6ff). The routing pin covers 8 (event, scope) pairs × 3 scripts. Only `pull_request`/`auto` routes the two scripts through `--sample`. `ci3885_sampling.py count` at d928f6ad98: features.py printed 252 of the 252 span titles as headings, and the sampled entities.py ran 61 of 65.
+- **Byte-stable** (unchanged since 12c87ed6ff): `ci3885_sampling.py stable` printed "byte-identical" for both scripts, two runs each, at 3e987f2e6c.
+- **Draw null:** a different seed draws a different set, fraction 0 draws nothing, and fraction 1 draws everything (self-test rows).
 
 ## Figures
 
-- Table re-record: `PYTHONPATH=tests/hastub bash tests/derive_closures.sh --cases` at ac9045c223 → `recorded 252 span(s) of tests/features.py`, `recorded 65 span(s) of tests/entities.py`, both exit 0.
-- `python3 tests/case_select.py stats tests/features.py` and `stats tests/entities.py`: the per-script span seconds the census divides by.
-- Wall time, one representative PR head (#3936, merge aee9548a47, tooling only, file list `git diff --name-only aee9548a47^1 aee9548a47`). Sequential on this 4-core container, with `OMP_NUM_THREADS=1`:
-  - `python3 tests/entities.py`: 612.6 s
-  - `python3 tests/case_select.py run tests/entities.py --sample --seed 3936-5a8b4e65fa92e3ddd3123b8d69b6ffd39438df73 --files <list>`: 588.2 s, then 619.6 s. Plan: 61 of 65 spans (2 diff, 1 edited, 13 forward, 10 sample, 35 needed).
-  - features.py is not in that diff's script-level scope. No saving above the run-to-run spread.
-- `python3 dev/audit/harnesses/ci3885_sampling.py census 30` (main's last 30 first-parent merges, replayed against this tree's table, with each merge's first-parent closures as select's base):
-  - `CENSUS: entities.py full 19, entities.py scoped 11, features.py full 18, features.py not selected 10, features.py scoped 2`.
-  - No scoped plan ran under 0.97 of the script's recorded span seconds.
-  - FULL reasons: gate files (ci.yml, tests.yml, tools/ci/), and the header arm on every production merge.
-- `python3 tests/case_select.py --self-test`: `CASE-SELECT SELF-TEST: PASSED (51 checks)`, at this head.
-- `python3 dev/audit/harnesses/ci3885_sampling.py mutants` at this head: `MUTANTS: 15 of 15 killed`. `routes`: PASS (24) at the tree, FAIL with the event test removed.
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`, at this head.
+- `python3 tests/case_select.py --self-test` at this head: `CASE-SELECT SELF-TEST: PASSED (61 checks)`. That is 56 at 12c87ed6ff, plus this delta's four rows (two failing-span rows, the CLI row and the CLI null), plus one span-count row for `tests/features_plan.py`. The main merge added that script to `SCRIPTS` (`git diff 12c87ed6ff 68b9c9b5cd -- tests/case_select.py`).
+- The reviewer's `rev_mutants.py`: 4 SURVIVED / 3 KILLED at 12c87ed6ff, and 7 KILLED at 2ee503c8ed (above).
+- `ci3885_sampling.py mutants`: `MUTANTS: 23 of 23 killed`. `routes`: `ROUTES at the tree: PASS (2)`, `ROUTE MUTANTS: 3 of 3 killed`.
+- `python3 tests/comment_ratchet.py`: `comment_ratchet: OK` at 2ee503c8ed (`long_units_base=2294 long_units_head=2294`) and at 47ef143844.
+- `python3 tests/structure.py` at 47ef143844: `STRUCTURE RATCHET PASSED`.
+- `PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` at 47ef143844 passed every step it reached: gate mode, policy_lint, mutants, rules_sync, fragments, hooks, codeowners_gap and the machinery ratchet. It was stopped after the machinery ratchet, under the owner's heavy-local-seat cap (2026-11-29), so CI grades the rest.
+- Scope: `tests/closure.py select --diff <merge base>` printed `MODE: FULL` (`.github/workflows/tests.yml` changes the gate itself), so CI's full run is the gate. The delta's scripts were run locally as above. `tests/entities.py` was not re-run whole, because its delta is a docstring only; `routes` drives its two `_csel_*` pins.
+- Not re-taken at this head, because the delta moves no line that `plan` or `run` executes: the census, the table re-record (252 and 65 spans at ac9045c223), and the #3936 wall times (612.6 s whole; 588.2 s and 619.6 s sampled, 61 of 65 spans), measured at d928f6ad98 on a 4-core container with `OMP_NUM_THREADS=1`.
 
 ## Red checks
 
-none
+- `tests / fast (3.14)` shard 3/4 (job 141279078171) was red at 12c87ed6ff on `tests/doc_claims.py`'s comment ratchet: `tests/entities.py: long units 406 -> 407`, from the `_csel_keys` docstring. That sentence is split, and `python3 tests/comment_ratchet.py` passes at this head. Cause: the ratchet was not run on the 8ab9044f0e delta before its handoff. It ran on this delta before this handoff.
+- `tests / nightly-status` is not in owed-reds.
 
 ## Forward-carry
 
@@ -83,3 +98,4 @@ none
 ## Friction
 
 none
+
