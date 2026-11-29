@@ -1,0 +1,51 @@
+committed harness at head:
+BASELINE 0 failing
+KILLED hold-after comparison (fault_hold.py): 2 failing
+KILLED hold-after dropped (fault_hold.py): 12 failing
+KILLED unbounded read (fault_hold.py): 26 failing
+KILLED legible-off reset (fault_hold.py): 5 failing
+KILLED unusable resets (fault_hold.py): 2 failing
+KILLED unusable starts (fault_hold.py): 1 failing
+KILLED since bounded to now (fault_hold.py): 1 failing
+KILLED released guard (fault_hold.py): 3 failing
+KILLED opt-out (fault_hold.py): 4 failing
+KILLED off clears (fault_hold.py): 6 failing
+KILLED rising-edge repair (fault_hold.py): 6 failing
+KILLED falling-edge clear (fault_hold.py): 4 failing
+KILLED same-hass filter (fault_hold.py): 4 failing
+KILLED gate False-only (fault_hold.py): 2 failing
+KILLED gate held mark (fault_hold.py): 3 failing
+KILLED release clears (fault_hold.py): 1 failing
+KILLED apply consult (pump_arbiter.py): 17 failing
+KILLED _arbitrate return (pump_arbiter.py): 5 failing
+KILLED retry drop (pump_arbiter.py): 1 failing
+KILLED ignored-issue clear (pump_arbiter.py): 1 failing
+KILLED space_before drop (pump_arbiter.py): 1 failing
+KILLED _lead_mode skip (pump_arbiter.py): 1 failing
+KILLED release row skip (pump_arbiter.py): 2 failing
+STALE ledger faulted mark (pump_arbiter.py): the mutant's text is not on this tree once
+rc=2
+
+reviewer-patched copy, SKIP=23:
+BASELINE 0 failing
+KILLED ledger faulted mark (pump_arbiter.py): 2 failing
+KILLED verdict fault-first (duty_ledger.py): 5 failing
+KILLED observe keeps faulted (duty_ledger.py): 1 failing
+KILLED diagnostics row (diagnostics.py): 1 failing
+KILLED publish return (heat_curve.py): 3 failing
+KILLED cut-off consult (early_cutoff.py): 2 failing
+KILLED frequency guard (coordinator.py): 1 failing
+KILLED switch gate wired (coordinator.py): 2 failing
+KILLED cut-off entry wired (coordinator.py): 1 failing
+KILLED Off row held too (pump_arbiter.py): 1 failing
+KILLED stale hand-back held (coordinator.py): 1 failing
+KILLED consult released (fault_hold.py): 1 failing
+KILLED consult Off (fault_hold.py): 2 failing
+KILLED publish mode_off (heat_curve.py): 1 failing
+KILLED diagnostics since (fault_hold.py): 1 failing
+KILLED unload mark set (fault_hold.py): 2 failing
+KILLED unload mark read (fault_hold.py): 2 failing
+KILLED unload mark cleared (fault_hold.py): 1 failing
+RESULT mutants=41
+RESULT survived=0
+rc=0

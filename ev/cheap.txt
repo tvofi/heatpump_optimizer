@@ -1,0 +1,44 @@
+== structure
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+== freeze
+FEATURES FREEZE: HOLDS (0 refusal(s))
+== wc
+106412
+105810
+609	7	tests/features.py
+2	1	tests/features_frozen_budgets.json
+1	1	tests/structure_budgets.json
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 517f574a1d..1a6d1dd633 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 105810,
++ "lines": 106412,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+@@ -239,6 +239,7 @@
+   "supply switch at step boundaries (#2492, R10-SAV-ACTUATION)",
+   "supply switch: the cycle writes the step it lands in",
+   "supply switch: minimum run and pause, restart",
++  "R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)",
+   "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
+   "duty-switch restart learning, part A (design duty-switch-restart-learning)",
+   "R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store",
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 8b4eec560e..0af36b2c10 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -16,7 +16,7 @@
+  "max_method_loc": 373,
+  "methods_over_150": 14,
+  "methods_over_200": 7,
+- "module_excess_loc": 21598,
++ "module_excess_loc": 21563,
+  "name_kept_members": 38,
+  "recorded_at": "b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba",
+  "seam_cut_total": 413,
