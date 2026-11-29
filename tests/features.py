@@ -65754,6 +65754,7 @@ def _pa_result(duties):
 
 
 _PA_IDS = __import__("itertools").count()
+_ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}  # the minimum mode legs off (R11-OWNER-MODE-LEGS): its users pin the split alone
 
 
 class _PaCoord:
@@ -65768,7 +65769,7 @@ class _PaCoord:
             "heat_pump_mode_entity": "select.pump_mode",
             "dhw_setpoint_entity": "number.dhw_set",
             "space_setpoint_entity": "number.water_set",
-            "space_setpoint_unit": "flow" if flow else "indoor",
+            "space_setpoint_unit": "flow" if flow else "indoor", **_ML_OFF,
         })
         self._mode = _PA_AUTO
         self.stale = False
@@ -92049,7 +92050,7 @@ class _DsArb:
         })
         self._config = {
             "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
-            "compressor_freq_sensor": "sensor.freq", **(extra or {}),
+            "compressor_freq_sensor": "sensor.freq", **_ML_OFF, **(extra or {}),
         }
         self.plan = SimpleNamespace(
             timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
@@ -92639,7 +92640,7 @@ R.check(
 
 
 # Part B (the group's ruling on rule c): the arbiter's split of a both step reads
-# the learner's latches through ``duty_switch.both_step_duty``.
+# the learner's latches through ``duty_switch.served_leg``.
 def _ds_split(learner, plan=None, minutes=range(15), between=None, c=None):
     """The duty ``_share`` serves at each minute of ``minutes``; ``between(c, minute)`` runs before each read."""
     if c is None:
@@ -92724,14 +92725,14 @@ R.check(
 _ds_censored = _ds_learner(dhw_space=(6.0, 0.0, True, []), space_dhw=_DS_ON)
 _ds_cens_rule = _ds_censored.split()
 _ds_edges = (_ds_split(_ds_mod.DutySwitchLearner(), minutes=(7.5 - 1 / 60, 7.5)), _ds_cens_rule,
-             [leg for leg, _m in _ds_legs.both_step_legs(5.01, 9.99, 15.0, _ds_cens_rule, "space")],
-             [leg for leg, _m in _ds_legs.both_step_legs(5.01, 9.99, 15.0, (_ds_cens_rule[0], _ds_cens_rule[1] + 0.02),
-                                                         "space")])
+             [leg for leg, _m in _ds_legs.plan_legs([5.01, 1.0], [9.99, 0.0], rule=_ds_cens_rule)[0]],
+             [leg for leg, _m in _ds_legs.plan_legs([5.01, 1.0], [9.99, 0.0],
+                                                    rule=(_ds_cens_rule[0], _ds_cens_rule[1] + 0.02))[0]])
 R.check(
     "on the bounds: hot water's share ends at its own instant, a second later than one second before it; and a "
     "direction whose every off time was censored adds no off time to the whole-step bound (5.01 min second share "
     "split, under a 5.02 min minimum whole)",
-    _ds_edges == ("ds", ("dhw", 0.0), ["dhw", "space"], ["dhw"]),
+    _ds_edges == ("ds", _ds_legs.LegRule("dhw", 0.0), ["dhw", "space"], ["dhw"]),
     str(_ds_edges),
 )
 # One leg rule (R10-DUTY-SWITCH-PLANNER-PRICE carry c3ad1545): the planner's
@@ -92885,9 +92886,9 @@ R.check(
     "signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "running_now"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "both_step_duty", "detach",
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "detach",
                      "note_mode_write", "note_pass", "planner_fields", "record_for", "running_now",
-                     "starts_attributes"]
+                     "served_leg", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -94481,7 +94482,7 @@ _rp2_plan = _PaNS(
     timestamps=[_PA_T0], power_schedule=[3.0], dhw_power_schedule=[2.0],
     optimal_setpoints=[21.0],
 )
-_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan)
+_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF)
 
 
 def _rp2_share(minutes_in):
@@ -97498,7 +97499,7 @@ def _dsp_served(space, dhw, minute, floor):
         optimal_setpoints=[21.0], duty_floor_kw=floor,
     )
     now = _DSP_T0 + timedelta(minutes=minute)
-    inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan)
+    inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan, config=_ML_OFF)
     return _dsp_pa._share(_dsp_coord, inp, _dsp_pa.step_duty(plan, now), now)
 
 
@@ -98218,7 +98219,7 @@ R.check(
     "(leg_rule), so its ban is only the step before heating, a two-leg step's inside "
     "switch is heating to hot water and weighs nothing, and the step is not charged; "
     "control, the default rule bans the heating step too, weighs and charges it",
-    _DSP_SF == ("space", None)
+    _DSP_SF == _dsp_dl.LegRule("space", None)
     and _dsp_sf_ban == [False, True, False, False, False]
     and _dsp_dl.switch_ban(np.array([0, 0, 2.0, 0, 0]), (1.0, 0.0), None).tolist()
     == [False, True, True, False, False]
@@ -99049,8 +99050,8 @@ R.check(
     "3849's read is DEFAULT_RULE, hot water first and never merged; control: "
     "the same pairs read as latched serve space first",
     _dsp_i49.split() == _dsp_dl.DEFAULT_RULE
-    and _dsp_dl.leg_rule(*_dsp_i49.planner_pairs()) == ("space", None)
-    and _dsp_i49_on.split() == ("space", None),
+    and _dsp_dl.leg_rule(*_dsp_i49.planner_pairs()) == _dsp_dl.LegRule("space", None)
+    and _dsp_i49_on.split() == _dsp_dl.LegRule("space", None),
     f"{_dsp_i49.split()} {_dsp_dl.leg_rule(*_dsp_i49.planner_pairs())} {_dsp_i49_on.split()}",
 )
 R.check(
@@ -99058,10 +99059,10 @@ R.check(
     "priced switch the other way serves space first, as with that switch unpriced; "
     "control: both latched serve hot water first and merge into heating",
     _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0), (False, True))
-    == _dsp_dl.leg_rule((1.0, 0.0), (501.0, 0.0)) == ("space", None)
-    and _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0)) == ("dhw", 501.0 / 60.0)
-    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0), (True, False)) == ("dhw", None)
-    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0)) == ("dhw", 0.0),
+    == _dsp_dl.leg_rule((1.0, 0.0), (501.0, 0.0)) == _dsp_dl.LegRule("space", None)
+    and _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0)) == _dsp_dl.LegRule("dhw", 501.0 / 60.0)
+    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0), (True, False)) == _dsp_dl.LegRule("dhw", None)
+    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0)) == _dsp_dl.LegRule("dhw", 0.0),
 )
 # One rule, read twice: every learner state the census enumerates (each
 # direction empty, unlatched with a stop, latched with a stop, latched all kept)
@@ -99103,20 +99104,19 @@ _dsp_nomask_cfg.duty_switch_stop_probability = (1.0, 0.0)
 R.check(
     "a configuration that never sets the mask reads its pair as latched: hot "
     "water to heating alone stopping serves space first",
-    _dsp_om._leg_rule(_DspOpt(_DspTM(_DspTP()), _dsp_nomask_cfg)) == ("space", None),
+    _dsp_om._leg_rule(_DspOpt(_DspTM(_DspTP()), _dsp_nomask_cfg)) == _dsp_dl.LegRule("space", None),
 )
 _dsp_i49_rec = _dsp_ds._Record(None, None, learner=_dsp_i49, loaded=True)
 _dsp_i49_start = datetime(2026, 11, 21, 12, 30, tzinfo=UTC)
-_dsp_i49_legs = [
-    _dsp_ds.both_step_duty(_dsp_i49_rec, _dsp_i49_start, _dsp_i49_start + timedelta(minutes=m),
-                           2.0, 2.0, 15.0, "space")
-    for m in (0, 7, 8, 14)
-]
+_dsp_i49_res = SimpleNamespace(timestamps=[_dsp_i49_start, _dsp_i49_start + timedelta(minutes=15)],
+                               power_schedule=[2.0, 2.0], dhw_power_schedule=[2.0, 0.0], duty_floor_kw=None)
+_dsp_i49_legs = [_dsp_ds.served_leg(_dsp_i49_rec, _dsp_i49_res, 0, "both", _dsp_i49_start + timedelta(minutes=m),
+                                    SimpleNamespace(**_ML_OFF), 15.0) for m in (0, 7, 8, 14)]
 R.check(
     "the arbiter serves issue 3849's both step as before the learner existed: "
     "hot water for its share, then heating",
     _dsp_i49_legs == ["dhw", "dhw", "space", "space"]
-    and _dsp_i49_rec.order[1] == _dsp_dl.both_step_legs(2.0, 2.0, 15.0),
+    and _dsp_i49_rec.order[1] == _dsp_dl.plan_legs([2.0], [2.0], None, _dsp_dl.DEFAULT_RULE, 15.0)[0],
     f"{_dsp_i49_legs}",
 )
 _dsp_i49_solved = {
