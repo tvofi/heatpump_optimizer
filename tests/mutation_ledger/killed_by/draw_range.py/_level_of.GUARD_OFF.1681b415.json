@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_level_of GUARD_OFF 1681b415",
+  "killed_by": "tests/features.py",
+  "old": "    if rec.duty != \"space\" or rec.level_kw is None or rec.band_low_kw is None or rec.band_high_kw is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+}
