@@ -11,3 +11,7 @@ coordinate.
   unstripped baseline.
 - Each seat fetches this ref before it starts a key and skips any key whose `gates/<key>.json` is already here.
   The forward and backward orders meet in the middle, so neither seat repeats the other's work.
+- The handoff: seat A writes the README's verdict table, runs `tools/pr/prepr.sh` and pushes
+  `handoff/r11-d3-judge-retake` and its body once every key in `gate/keys.txt` has a `gates/<key>.json` on this ref.
+  Seat B, at its last key, pushes that key and stops. A seat that finds `handoff-body/r11-d3-judge-retake`
+  already on origin pushes nothing further.
