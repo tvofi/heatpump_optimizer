@@ -7,8 +7,8 @@ Synthetic throughout; no private data. The finding, the store program and
 the tail are outside pull request 3529's (Bankaifan), which has no finder
 harness; this one prints what the commit stage
 (``dhw_charges.commit_charges``) does to the plans the group's design note
-reads. Nothing here asserts; ``tests/features.py``'s block of the same name
-does.
+reads. Nothing here asserts; ``tests/features_plan.py``'s span of the same
+name does.
 
 ``fixtures``: the two golden plan scenarios that price a start
 (``cycling_cost``, ``everything_on``), each solved as the tree solves it and
