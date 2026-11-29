@@ -756,6 +756,9 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
                            "user": {"login": "hpo-approver[bot]"}}])
     rc, out = go(f)
     dismissed = [w for w in f.writes if w[1] == "pulls/5/reviews/8/dismissals"]
+    res["land: the dismissal of a refused head's approvals is written as the author App, never the approver"] = (
+        [c[c.index("-H") + 1] for c in f.calls if c[0] == "curl" and c[-1].endswith("/dismissals")]
+        == [f"@{author_h}"])
     res["land: a head verify refuses is never approved or merged: the approver App's approvals are dismissed, the "
         "table re-absorbed and pushed, the pull request re-bodied at the new head"] = (
         rc == 0 and any("VERIFY-REFUSED" in ln for ln in out) and len(dismissed) == 1 and dismissed[0][0] == "PUT"
@@ -784,6 +787,17 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         and f"`{'9' * 40}`" in create[0][2]["body"]
         and all(f"@{author_h}" in c for c in f.calls if c[0] == "curl")
         and out[-1] == f"SELFTEST-ABSORB LAND opened #77 at {'9' * 12}")
+    f = LandFake(defect, [DEFECT, GREEN], pr=None, writes={("POST", "/pulls"): 422})
+    rc, out = go(f)
+    res["land: an open the API refuses (POST) is red, open-refused, and claims nothing opened"] = (
+        rc == 1 and f.ran("app_push") == 1 and [w[0] for w in f.writes] == ["POST"]
+        and out[-1] == f"SELFTEST-ABSORB LAND open-refused at {'9' * 12}: HTTP 422")
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, head_table='{"steps": {"x": {}, "y": {}}}',
+                 writes={("PATCH", "/pulls/5"): 403})
+    rc, out = go(f)
+    res["land: a re-body the API refuses (PATCH) is red, open-refused, and claims nothing updated"] = (
+        rc == 1 and [w[0] for w in f.writes if w[1] == "pulls/5"] == ["PATCH"]
+        and out[-1] == f"SELFTEST-ABSORB LAND open-refused at {'9' * 12}: HTTP 403")
     f = LandFake({GREEN[0]: ("success", False), DEFECT[0]: ("failure", False)}, [GREEN, DEFECT], pr=None)
     rc, out = go(f)
     res["land null (green run 44379511133): nothing open, nothing owed: no push, no write, clean, rc 0"] = (
@@ -834,6 +848,7 @@ LAND_PERMS = "    permissions:\n      actions: read\n      contents: read\n     
 LAND_CALL = ('python3 -I tools/audit/seat/selftest_absorb.py land --repo "$REPO" --repo-dir . \\\n'
              '            --work "$RUNNER_TEMP/selftest-absorb" --author-header "$A/token.h" "${approver[@]}" \\\n'
              '            | tee "$RUNNER_TEMP/land.txt" || rc=$?\n')
+LAND_CONCURRENCY = "\nconcurrency:\n  group: selftest-absorb\n  cancel-in-progress: false\n"
 LAND_SECRETS = {"HPO_RECORD_PEM", "HPO_RECORD_APPID", "HPO_APPROVER_PEM", "HPO_APPROVER_APPID"}
 
 
@@ -852,6 +867,7 @@ def workflow_defects(text: str) -> list[str]:
          and "MINT_TRAP=caller" in jobs and "trap cleanup EXIT\n" in jobs
          and "MINT_ID=hpo-approver mint_identity\n" in jobs and "PRIV=$d mint_cleanup" in jobs),
         ("the land call", LAND_CALL in jobs),
+        ("one pass at a time, none cancelled", LAND_CONCURRENCY in text.split("\njobs:", 1)[0]),
         ("the program's exit as the step's", jobs.rstrip().endswith('exit "$rc"')),
         ("a trigger payload field but the event's name reaches the job",
          not re.search(r"github\.event\.(?!workflow_run\.event\b|name\b)", jobs.replace("github.event_name", ""))),
@@ -869,6 +885,8 @@ def workflow_cases(path: Path) -> dict[str, bool]:
         "a second mint routine": text.replace(". tools/pr/app_mint.sh\n", ". ./my_mint.sh\n", 1),
         "the exit swallowed": text.replace('          exit "$rc"\n', "          exit 0\n", 1),
         "the approver unminted": text.replace("MINT_ID=hpo-approver mint_identity", "mint_identity", 1),
+        "a pass cancelled": text.replace("  cancel-in-progress: false\n", "  cancel-in-progress: true\n", 1),
+        "no concurrency group": text.replace("\nconcurrency:\n  group: selftest-absorb\n", "\n", 1),
         "a push event": text.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n", 1),
         "a payload field in a step": text.replace("          REPO: ${{ github.repository }}\n",
                                                   "          REPO: ${{ github.repository }}\n"
@@ -1160,6 +1178,16 @@ MUTANTS = {
                            "land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"),
     "push_refusal_opens": ('    if not any(re.match(r"SELFTEST-ABSORB (pushed|unchanged) ", ln) for ln in blines):',
                            "    if False:", "land: a refused push opens nothing and is red"),
+    "land_open_refusal_ok": ('    if not 200 <= code < 300:\n        return 1, lines + [f"SELFTEST-ABSORB LAND open-refused',
+                             '    if False:\n        return 1, lines + [f"SELFTEST-ABSORB LAND open-refused',
+                             "land: an open the API refuses (POST) is red, open-refused, and claims nothing opened"),
+    "patch_refusal_ok": ('        code, _ = write(p, author, "PATCH", f"pulls/{num}", body)',
+                         '        code, _ = 200, write(p, author, "PATCH", f"pulls/{num}", body)',
+                         "land: a re-body the API refuses (PATCH) is red, open-refused, and claims nothing updated"),
+    "dismiss_as_approver": ('                write(p, author, "PUT", f"pulls/{num}/reviews/{r[\'id\']}/dismissals",',
+                            '                write(p, approver, "PUT", f"pulls/{num}/reviews/{r[\'id\']}/dismissals",',
+                            "land: the dismissal of a refused head's approvals is written as the author App, never the "
+                            "approver"),
     "record_owed_opens": ("    if brc != 1:", "    if brc not in (1, 4):",
                           "land: a refusal absorb cannot repair is RECORD-OWED, rc 4, and opens nothing"),
 }
