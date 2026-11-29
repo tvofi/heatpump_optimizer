@@ -1,3 +1,0 @@
-WARMED 7b0ddc205f25 key e8b7e3294c101f97 in /tmp/claude-0/-home-user-heatpump-optimizer/cdc8f401-9ca6-5f70-9251-e32928d360ad/scratchpad/dcache
-WARM rc=0 138 s
-AFTER rc=1 0 s

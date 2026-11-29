@@ -1,0 +1,4 @@
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+  MODE: FULL -- every test script runs, nothing is scoped out.
