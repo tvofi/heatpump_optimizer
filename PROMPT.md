@@ -7,9 +7,12 @@ Never write to any branch except your return refs and refs/heads/handoff-wip/rep
 Discovery reads (search, list, read across files) go through Agent subagents, as the frugal routing guard requires: when it refuses inline work, dispatch a haiku or sonnet Agent subagent to do it rather than bypassing the guard; never set FRUGAL_ALLOW_INLINE and never edit .claude/settings.json.
 
 Brief (snapshotted when this payload was rendered):
-REPAIR FIXER for PR #3872 (R11-OWNER-FAULT-HOLD, branch fix/r11-owner-fault-hold). PR head e4ff14d6365e50afc2d3894224acf638a2f1d552 (verdict/3872 blocked there on the features freeze). Your base is handoff/r11-owner-fault-hold at 753d8454affead44dfc77c58989a154618c15a71, which already carries the freeze repair (features_frozen_budgets lines 105273 -> 105842, +569 own growth, span "R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)"; module_excess_loc 21590 -> 21555).
-Two refusals stop it reaching the PR:
-1. 753d8454 no longer merges with origin/main (now >= 59376231): conflicts in tests/golden/claimed_drift.txt and tests/mutation_ledger/killed_by/ entries for duty_ledger.py and pump_arbiter.py. Install the claimnotes driver (python3 tests/env_drift.py --install-merge-driver), merge origin/main, resolve by union where both sides carry content (claim-files.md, ci-autofix.md; a mutation-ledger kill entry is kept from both sides), re-record the features freeze manifest with tests/features_freeze.py --record on the merged tree (own growth only), confirm FEATURES FREEZE: HOLDS and STRUCTURE RATCHET PASSED.
-2. carry_audit refuses body Forward-carry item 021db87b to R11-OWNER-FROST-HOLD (that stage now reads carries-open, not receivable). Re-point it to the seam's live owner group per finding-propagation.md (a group that is carry_receivable; else the producer), verified with python3 tools/audit/carry_audit.py on the body.
-Start the body from the prepared body at handoff-body (write it fresh): it must keep ## Head, ## Red checks (incl. budget-raise-gate red-by-design entry), ## Raise justification with Payments tried: and Architecture score: dS line (re-measure score.py --diff <merge-base> HEAD). Scoped prepr only (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1).
-Hand off by fast-forwarding handoff/r11-owner-fault-hold and handoff-body/r11-owner-fault-hold (fixer.md step 6); never open or edit the PR, never post a verdict. Report the 40-hex head. Heartbeat/checkpoint/inbox per the cloud comms standard.
+# Repair brief: PR #3872 (branch fix/r11-owner-fault-hold), features freeze raise
+
+update_pr refused: the diff raises `tests/features_frozen_budgets.json` (lines 105810 -> 106413, plus span caps) and the body carries no valid `## Raise justification`.
+
+Do, as fixer under dev/governance/roles/fixer.md:
+1. First try to pay for the raise: shrink or share the PR's own added features.py spans without deleting working coverage. Owner freeze ruling: a raise only by the PR's own growth.
+2. If a raise remains, run tools/audit/archscore/ before (merge base) and after (head), and write `## Raise justification` in the body: each payment tried and why it was not taken, the measured caps from the tool, and the line `Architecture score: dS <value>`.
+3. Run prepr scoped (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 unless code moved), then publish handoff/repair-3872 (code) and handoff-body/repair-3872 (body) with body_push.sh. Never open or edit the PR yourself.
+Report the handoff SHAs and the dS line.
