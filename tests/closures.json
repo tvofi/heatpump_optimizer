@@ -2340,6 +2340,7 @@
    "tools/audit/seat/record_row.py",
    "tools/audit/seat/ref_privacy.py",
    "tools/audit/seat/resume_doc.py",
+   "tools/audit/seat/review_carry.py",
    "tools/audit/seat/roster_edit.py",
    "tools/audit/seat/roster_lib.py",
    "tools/audit/seat/roster_queue.py",
@@ -6421,7 +6422,7 @@
    "seconds": 60.2
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 1067.1
   },
   "tests/env_drift.py": {
