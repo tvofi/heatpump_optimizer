@@ -45058,9 +45058,9 @@ R.check(
 
 def _csel_keys() -> dict[str, str]:
     """#3885 item 2: on the sampled route the argv names tests/case_select.py first, so run.sh's
-    scope_script must skip it. Driven on run.sh's own functions under a pull request and a scoped
-    gate, per script: the lease key leased() writes, a shard table placing the script in shard 2
-    seen from shard 1, and a run line with a third argument, which runs whole."""
+    scope_script must skip it. It drives run.sh's own functions under a pull request and a scoped
+    gate, per script. It reads the lease key leased() writes and a shard table placing the script in
+    shard 2, seen from shard 1. A run line with a third argument runs whole."""
     text = (_closure.ROOT / "tests/run.sh").read_text()
     fns = "".join(_re.findall(r"(?ms)^(?:scope_script|shard_of|in_scope|cases_sampled|run|run_always|leased|skip)"
                               r"\(\) \{.*?^\}\n", text))
