@@ -1,0 +1,68 @@
+=== arbiter_record.py
+22c22
+< +from . import draw_range, issues, pump_mode
+---
+> +from . import draw_range, flow_anchor, issues, pump_mode
+113a114,115
+> +    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+> +    served: flow_anchor.Served | None = None
+=== coordinator.py
+11,35d10
+< -        ctx = getattr(self, "_ctx", self)
+< -            boost.apply(
+< -                self,
+< -                boost.BoostOverlay(
+< -                    max_power=float(
+< -                        self._thermal_model.params.max_electrical_power),
+< -                    max_temp=float(ctx._opt_config.max_temp),
+< -                    ecl_max=float(self._ecl110_displace_max),
+< -                ),
+< -            )
+< +            self._overlay_boost()
+< -            # T7 #61 (control stage only): translate the commanded kW into
+< -            # the frequency that delivers it. After _apply_action so a
+< -            # failed write can never block the primary actuation, and
+< -            # never allowed to break the cycle.
+< -            await _best_effort_cycle_step(
+< -                self._command_frequency, "Frequency command skipped: %s")
+< -
+< -            await _best_effort_cycle_step(
+< -                self._async_drive_pumps, "Pump scheduling skipped: %s")
+< +            # After _apply_action, so a failed write never blocks the primary actuation.
+< +            async with pump_arbiter.state_for(self).tail_lock:
+< +                await self._async_step_tail()
+< -                minutes=ctx._config.optimization_interval
+< +                minutes=_ctx_of(self)._config.optimization_interval
+37a13,22
+> -        """The cycle's writes: overlay on the plan base, action, then frequency (T7 #61) and pumps."""
+> -        boost.apply(self, boost.BoostOverlay(max_power=float(self._thermal_model.params.max_electrical_power),
+> -                                             max_temp=float(_ctx_of(self)._opt_config.max_temp), ecl_max=float(self._ecl110_displace_max)))
+> +        """The cycle's and the duty toggle's writes: overlay on the plan base, action, then the step tail."""
+> +        self._overlay_boost()
+> -        await _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s")
+> -        await _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")
+> +        # After _apply_action, so a failed write never blocks the primary actuation.
+> +        async with pump_arbiter.state_for(self).tail_lock:
+> +            await self._async_step_tail()
+=== pump_arbiter.py
+9,10c9,10
+< -from . import boost, draw_range, duty_ledger, duty_switch, flow_limit, issues, off_restore, pump_mode, quiet_windows
+< +from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, flow_limit, issues, off_restore, pump_mode, quiet_windows
+---
+> -from . import boost, draw_range, duty_ledger, duty_switch, flow_anchor, flow_limit, issues, off_restore, pump_mode, quiet_windows
+> +from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, flow_anchor, flow_limit, issues, off_restore, pump_mode, quiet_windows
+102a103,104
+> -    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+> -    served: flow_anchor.Served | None = None
+144,145c146,147
+< -        start_flow_min_lift_k(inp.config, getattr(inp.state, "space_start_hysteresis_k", None)),
+< +        _floor_lift_k(inp),
+---
+> -        c, _gate_c(inp), start_flow_min_lift_k(inp.config, getattr(inp.state, "space_start_hysteresis_k", None)),
+> +        c, _gate_c(inp), _floor_lift_k(inp),
+184,185c186,187
+< -    space = _space_target(inp, result, now, duty, boosted=_boosted(coord, inp, now))
+< +    space = _space_target(inp, result, now, duty, boosted=_boost_live(coord, inp, now))
+---
+> -    space = _space_target(inp, result, now, duty, boosted=_boosted(coord, inp, now),  # indoor: maybe no coordinator
+> +    space = _space_target(inp, result, now, duty, boosted=_boost_live(coord, inp, now),  # indoor: maybe no coordinator

@@ -1,0 +1,72 @@
+31a32,43
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+32a45
+>         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
+33a47
+>         hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
+34a49,50
+>         plan_stale=False, entry_released=False,
+>         power_schedule=[0.0 if dhw else 1.5, 0.0], dhw_power_schedule=[1.5 if dhw else 0.0, 0.0])
+38a55,57
+>         state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
+>         thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
+>         timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)],
+48,49c67
+<     # (``_actuate_plan``), whose step tail (``_async_step_tail``, which the step
+<     # tick also runs) holds the frequency, valve and pump writers: a seam a root
+---
+>     PYTHONPATH=tests/hastub python tests/features_plan.py
+72a91
+>     hass = FakeHass({"switch.hp": FakeState(state, last_updated=_SA_T0 - timedelta(hours=1))})
+76a96
+>     plan = SimpleNamespace(
+84a105
+>     return lambda: _sa_pa.ArbiterInputs(
+88c109,110
+< # ---------------------------------------------------------------------------
+---
+> """
+> """Feature checks of the ``plan`` seam: what a plan step commands and the
+91a114,115
+> # The supply-switch rule-three plant, as the frozen script's "supply switch: minimum
+> # _SA_T0, and a boost state with nothing active.
+99a124
+> # run and pause, restart" span builds it: one pass's inputs at ``minute`` past
+107a133,134
+> Each span is a top-level ``R.section`` sharing this script's one namespace.
+> R = Results("Feature modules: plan")
+114a142,143
+> The frozen feature script takes no new section (dev/audit/harnesses/features_freeze.py
+> _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+140a170
+> _sh_none = SimpleNamespace(active=lambda _c, _n: False)
+142a173
+> cycle's tail that carries it out (R11-OWNER-FEATURES-SPLIT's seam script).
+146a178
+> def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off", nodhw=False):
+147a180,181
+> from __future__ import annotations
+> from datetime import datetime, timedelta
+149a184
+> from harness import FakeHass, FakeState, Results, UTC
+150a186
+> from heatpump_optimizer import pump_arbiter as _sa_pa
+151a188,190
+> from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+> from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
+> from types import SimpleNamespace
+153a193,195
+> import sys
+> states the freeze and the seam rule); one whose home seam is ``plan`` lands here.
+> sys.exit(R.close("PLAN FEATURE CHECKS"))
