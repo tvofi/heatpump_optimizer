@@ -9608,7 +9608,9 @@
    },
    "source": "outside",
    "brief": "Outside item #3885. Part P3 of the approved design design/R11-CI-CASE-SELECT at 25fa1f763e93 (design review approve at design-verdict/R11-CI-CASE-SELECT b7e7f57f8e): closures-autofix for the per-span table and the CASE UNDER-SCOPED refusal. Editing .github/workflows/tests.yml and dev/governance/rules/ci-autofix.md is policy: the owner approves before merging, and gate-scoping.md's note in P3 is policy too.",
-   "carry": [],
+   "carry": [
+    "From r11-ci-case-select-p2, body item 7e76f77d: R11-CI-CASE-SELECT-P3: the table goes stale on every script edit on main. #3896's table, recorded at f184477b, gave FULL for both scripts at a59a1b0d, with 64 of 252 and 17 of 66 span hashes moved and both header hashes moved. The header and blob arms make every pull request FULL until the table is re-recorded at a main that holds its fork's script text. So P3's `closures-autofix` union is not enough by itself, and the table also needs a re-derive on each main push that edits a case script. Control: `plan` on the P1 table gives FULL, and on this re-recorded table at the same text it gives SCOPED. Re-measure: count main's first-parent commits touching `tests/features.py` or `tests/entities.py` per day after this merges. Carry: R11-CI-CASE-SELECT-P3 (items 7e76f77d)"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": "handoff/r11-ci-case-select-p3",
