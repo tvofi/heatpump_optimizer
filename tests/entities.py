@@ -44951,9 +44951,9 @@ R.check(
     str(_env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches)),
 )
 # `--cache-keys` as CI calls it, through main() and the default (closure.py)
-# rule, in a repository whose closures are the checkout's: a light fork point
+# rule, in a repository whose closures are the checkout's. A light fork point
 # prints its key, then its light ancestor's and the heavy commit's, nearest
-# first; `--cache-key` prints the fork point's alone (#3885 M8).
+# first. `--cache-key` prints the fork point's alone (#3885 M8).
 _bl_repo3 = _tempfile.mkdtemp(prefix="bl_keys_")
 _bl_env3 = throwaway_git_init(_bl_repo3, "-q")
 _bl_commit2("tests/closures.json", _closure.CLOSURES.read_text(), _bl_repo3, _bl_env3)
@@ -45016,6 +45016,62 @@ R.check(
     not _env_drift.capture_reaches(["tests/closures.json"], _bl_cur)
     and _env_drift.capture_reaches(["tests/closures.json"], _bl_moved),
     "",
+)
+
+# Under the default rule the walk crosses an ancestor whose tree equals the
+# fork point's. The selection of no files is mode full, so the empty diff is
+# ruled out before it reaches `reaches` (#3885 M15). The empty commit is also
+# the HEAD the run below compares the light fork point against.
+for _a in (["commit", "-q", "--allow-empty", "-m", "empty"], ["rev-parse", "HEAD"]):
+    _bl_k_empty = _subprocess.run(["git", *_a], cwd=_bl_repo3, env=_bl_env3, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+R.check(
+    "under tests/closure.py's rule a tree-identical ancestor continues the walk, it does not end "
+    "it (#3885 M15)",
+    _env_drift.capture_reaches([])
+    and _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)
+    == [_bl_k_empty, _bl_k_light2, _bl_k_light1, _bl_k_heavy],
+    str([_s[:12] for _s in _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)]),
+)
+# main()'s run arm itself runs from the light fork point against a HEAD past
+# it, and stops at the baseline worktree. A cache holding only the heavy
+# push's entry is a HIT read under the heavy commit. An empty one is a MISS
+# (#3885 M11).
+for _bl_f in ("VERSION", _env_drift.CLAIM_FILE):
+    Path(_bl_repo3, _bl_f).write_text((_closure.ROOT / _bl_f).read_text())
+_bl_in_s = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, False)
+_bl_dir4 = _tempfile.mkdtemp(prefix="bl_cache4_")
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir4, _env_drift.cache_key(_bl_in_s)),
+    _env_drift.cache_key(_bl_in_s), _bl_in_s, _bl_k_heavy, '{"s": 1}')
+
+
+def _bl_run(cache):
+    _saved = (_env_drift.add_baseline_worktree, os.environ.get(_env_drift.CACHE_DIR_ENV),
+              os.environ.pop(_env_drift.CACHE_OFF_ENV, None))
+    _env_drift.add_baseline_worktree = lambda *_a: (None, "stopped by the check")
+    os.environ[_env_drift.CACHE_DIR_ENV] = cache
+    try:
+        return _bl_main(_bl_k_light2)
+    finally:
+        _env_drift.add_baseline_worktree = _saved[0]
+        os.environ.pop(_env_drift.CACHE_DIR_ENV)
+        if _saved[1] is not None:
+            os.environ[_env_drift.CACHE_DIR_ENV] = _saved[1]
+        if _saved[2] is not None:
+            os.environ[_env_drift.CACHE_OFF_ENV] = _saved[2]
+
+
+_bl_warm = " ".join(_bl_run(_bl_dir4)[1])
+_bl_cold_run = " ".join(_bl_run(_tempfile.mkdtemp(prefix="bl_cold4_"))[1])
+R.check(
+    "main()'s run from a light fork point hits the heavy push's entry, ref -> heavy commit; "
+    "an empty cache misses under the fork point's key (#3885 M11)",
+    "CACHE HIT" in _bl_warm and f"{_bl_k_light2} -> {_bl_k_heavy}" in _bl_warm
+    and "WORKTREE REFUSED" in _bl_warm
+    and "CACHE MISS" in _bl_cold_run and f"key {_env_drift.cache_key(_env_drift.cache_key_inputs(
+        _bl_repo3, _bl_k_light2, False))}" in _bl_cold_run,
+    _bl_warm[:400] + " | " + _bl_cold_run[:200],
 )
 
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")
