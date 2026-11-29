@@ -1,4 +1,0 @@
-manifest lines 104695 spans 252 fault-hold listed False
-head tests/features.py wc -l: 105842
-90985:R.section("R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)")
-manifest last change on main: 94d05d861c tests: re-record the features.py freeze manifest on main cb2026c3
