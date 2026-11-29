@@ -44884,6 +44884,57 @@ R.check(
     str({k: v for k, v in _csel_r.items() if _csel_want.get(k) != v} or len(_csel_r)),
 )
 
+
+
+def _csel_keys() -> dict[str, str]:
+    """#3885 item 2: on the sampled route the argv names tests/case_select.py first, so run.sh's
+    scope_script must skip it. Driven on run.sh's own functions under a pull request and a scoped
+    gate, per script: the lease key leased() writes, a shard table placing the script in shard 2
+    seen from shard 1, and a run line with a third argument, which runs whole."""
+    text = (_closure.ROOT / "tests/run.sh").read_text()
+    fns = "".join(_re.findall(r"(?ms)^(?:scope_script|shard_of|in_scope|cases_sampled|run|run_always|leased|skip)"
+                              r"\(\) \{.*?^\}\n", text))
+    out = {}
+    with _tempfile.TemporaryDirectory() as tds:
+        td = _gl_stub_tree(Path(tds) / "t")
+        for name in ("features", "entities", "case_select"):
+            (td / f"tests/{name}.py").write_text(
+                f"import sys; from pathlib import Path; Path('{td}/ran').write_text('{name} ' + ' '.join(sys.argv[1:]))\n")
+        (td / "shard.tsv").write_text("tests/features.py\t2\ntests/entities.py\t2\n")
+        script = td / "drive.sh"
+        script.write_text("PYTHON=%s; WORKDIR=%s; SCOPE_RUN=; JOBS=1; LANE=x; step=0; FAST_SHARD=$1; "
+                          "SHARD_TABLE=$2; shift 2\n%s\n\"$@\"\n" % (sys.executable, td / "wd", fns))
+        env = {k: v for k, v in _os.environ.items() if not k.startswith("HPO_GATE")}
+        env.update(HPO_GATE_LOCK_DIR=str(Path(tds) / "lock"), HPO_CI_EVENT="pull_request", GATE_SCOPE="auto")
+        for target in ("tests/features.py", "tests/entities.py"):
+            for case, shard, extra in (("lease", ("", ""), ()), ("shard", ("1/2", str(td / "shard.tsv")), ()),
+                                       ("argc", ("", ""), ("--x",))):
+                _rs_shutil.rmtree(td / "wd", ignore_errors=True)
+                (td / "wd").mkdir()
+                (td / "ran").unlink(missing_ok=True)
+                _subprocess.run(["bash", str(script), *shard, "run", sys.executable, target, *extra], cwd=td,
+                                env=env, timeout=120, capture_output=True, text=True)
+                ran = (td / "ran").read_text().strip() if (td / "ran").exists() else "nothing"
+                lease = (td / "wd/lease.x.1").read_text().strip() if (td / "wd/lease.x.1").exists() else "none"
+                man = (td / "wd/x.manifest").read_text().strip() if (td / "wd/x.manifest").exists() else ""
+                out[f"{case} {target}"] = {"lease": f"{ran} | lease {lease}", "shard": f"{ran} | {man.split(chr(9))[-1]}",
+                                           "argc": ran}[case]
+    return out
+
+
+_csel_k = _csel_keys()
+_csel_kwant = {}
+for _t in ("tests/features.py", "tests/entities.py"):
+    _csel_kwant[f"lease {_t}"] = f"case_select run {_t} --sample | lease {_t}"
+    _csel_kwant[f"shard {_t}"] = f"nothing | #skip {_t}"
+    _csel_kwant[f"argc {_t}"] = f"{_t.split('/')[1][:-3]} --x"
+R.check(
+    "run.sh's sampled route keys the lease and the shard on the script, never tests/case_select.py, and a run "
+    "line with a third argument runs the script whole (#3885)",
+    _csel_k == _csel_kwant,
+    str({k: v for k, v in _csel_k.items() if _csel_kwant.get(k) != v} or len(_csel_k)),
+)
+
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")
 # tests/features.py is frozen in place: no new span, no line growth, and new
 # tests go to tests/features_<seam>.py, the seam its harness's module table
