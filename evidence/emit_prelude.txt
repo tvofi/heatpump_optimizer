@@ -1,2 +1,0 @@
-features_block: prelude of 25 statement(s) written to /root/preludeB.py
-rc=0

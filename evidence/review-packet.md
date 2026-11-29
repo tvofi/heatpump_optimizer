@@ -1,60 +1,13 @@
 # Review packet #3897
-head: 83fcaa719837d631b73ec2349a3a158186dcf7d7
-base: 1059c04a8b693920217315c9ca6d52fd6fc25990
+head: 3eafef42fc024b822a5407f2f79840bdb6a149b2
+base: dc6e593d50b45c2e0c6c5fa4426619d6b2c2460e
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
-## Gate digest: red
-CodeQL id=141202068792 success
-arch-score id=141219869254 skipped
-arch-score / arch-score id=141219831686 success
-arm id=141201319421 skipped
-budget-raise-gate / budget-raise-gate id=141219875594 success
-cancel-superseded id=141219851204 success
-codeql id=141219878790 skipped
-codeql / Analyze (actions) id=141201629219 success
-codeql / Analyze (javascript-typescript) id=141201629269 success
-codeql / Analyze (python) id=141201629270 success
-gate id=141219844331 success
-governance id=141219867800 skipped
-governance / env-matrix id=141201629379 success
-governance / instrument-self-tests id=141201629355 success
-governance / policy-docs id=141201629304 success
-governance / record id=141201630931 skipped
-governance / wave-script id=141201629393 success
-hassfest id=141219880280 skipped
-hassfest / hassfest id=141201629241 success
-kernel-points id=141219865717 skipped
-pr-contract id=141219844911 skipped
-pr-contract / pr-contract id=141218359408 success
-prelude id=141219864688 success
-sweep-self id=141220562093 skipped
-tests id=141219845319 skipped
-tests / arch-instrument id=141202628896 success
-tests / briefs id=141201629289 success
-tests / browser id=141202628904 success
-tests / ci-ratchet id=141218359867 skipped
-tests / claims-autofix id=141207293500 skipped
-tests / closure-scope id=141201629274 success
-tests / closures id=141202628897 success
-tests / closures-autofix id=141218360095 skipped
-tests / coverage id=141202628895 success
-tests / coverage-ratchet id=141213955757 success
-tests / fast (3.14, 1/4) id=141202629006 success
-tests / fast (3.14, 2/4) id=141202628942 success
-tests / fast (3.14, 3/4) id=141202628949 success
-tests / fast (3.14, 4/4) id=141202628997 success
-tests / graders-head-copy id=141213955729 success
-tests / lane-proofs id=141213955747 success
-tests / mutation id=141201629277 success
-tests / mutation-autofix id=141216466211 skipped
-tests / mutation-pins id=141216466378 skipped
-tests / nightly-ha id=141202629846 skipped
-tests / nightly-status id=141201629267 failure
-tests / replay id=141202628909 success
-tests / typing id=141202628892 success
-validate id=141219857201 skipped
-validate / validate-hacs id=141201629198 success
+## Gate digest: pending
+arm id=141240724390 skipped
+cancel-superseded id=141240726702 queued
+prelude id=141240726842 queued
 
 ## Refusals
 none
@@ -742,42 +695,42 @@ index 0000000000..3f9df2e577
 +  "old": "    if power is None or (stopped and not _kept(rec, now)):",
 +  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if power is None or (stopped or not _kept(rec, now)):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=20."
 +}
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.dfecd53d.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.dfecd53d.json
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.cfc59dfb.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.cfc59dfb.json
 new file mode 100644
-index 0000000000..9392741464
+index 0000000000..841cacc155
 --- /dev/null
-+++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.dfecd53d.json
++++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.cfc59dfb.json
 @@ -0,0 +1,6 @@
 +{
-+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback BOOLOP dfecd53d",
++  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback BOOLOP cfc59dfb",
 +  "killed_by": "tests/features.py",
-+  "old": "    stopped = power is not None and power < _ran_kw(inp)",
-+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`stopped = power is not None or power < _ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=11."
++  "old": "    stopped = power is not None and power < ran_kw(inp)",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`stopped = power is not None or power < ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=11. Re-keyed by the #3897 merge of main: `_ran_kw` is public `ran_kw` (frost_hold reads it)."
 +}
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.2381393a.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.2381393a.json
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.cfc59dfb.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.cfc59dfb.json
+new file mode 100644
+index 0000000000..7f7da6df75
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.cfc59dfb.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND cfc59dfb",
++  "killed_by": "tests/features.py",
++  "old": "    stopped = power is not None and power < ran_kw(inp)",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stopped = power is not None and power <= ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2. Re-keyed by the #3897 merge of main: `_ran_kw` is public `ran_kw` (frost_hold reads it)."
++}
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.f5b72308.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.f5b72308.json
 deleted file mode 100644
-index e37f877108..0000000000
---- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.2381393a.json
+index c180917645..0000000000
+--- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.f5b72308.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
 -{
--  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND 2381393a",
+-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND f5b72308",
 -  "killed_by": "tests/features.py",
--  "old": "    if power is None or power < _ran_kw(inp):",
--  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if power is None or power <= _ran_kw(inp):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+-  "old": "    if power is None or power < ran_kw(inp):",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if power is None or power <= _ran_kw(inp):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2. Re-keyed by R11-OWNER-FROST-HOLD: `_ran_kw` was made public as `ran_kw` (frost_hold reads it)."
 -}
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.dfecd53d.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.dfecd53d.json
-new file mode 100644
-index 0000000000..90a49ab432
---- /dev/null
-+++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.dfecd53d.json
-@@ -0,0 +1,6 @@
-+{
-+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND dfecd53d",
-+  "killed_by": "tests/features.py",
-+  "old": "    stopped = power is not None and power < _ran_kw(inp)",
-+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stopped = power is not None and power <= _ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-+}
 diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.77521988.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.77521988.json
 new file mode 100644
 index 0000000000..32b5ee2fa7
@@ -790,6 +743,18 @@ index 0000000000..32b5ee2fa7
 +  "old": "    if power is None or (stopped and not _kept(rec, now)):",
 +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
 +}
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.f5b72308.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.f5b72308.json
+deleted file mode 100644
+index 943de138c3..0000000000
+--- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.f5b72308.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback GUARD_OFF f5b72308",
+-  "killed_by": "tests/features.py",
+-  "old": "    if power is None or power < ran_kw(inp):",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3. Re-keyed by R11-OWNER-FROST-HOLD: `_ran_kw` was made public as `ran_kw` (frost_hold reads it)."
+-}
 diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_floor_lift_k.RETURN_DEL.19985a24.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_floor_lift_k.RETURN_DEL.19985a24.json
 new file mode 100644
 index 0000000000..704f7c2c97
@@ -1044,23 +1009,18 @@ index 7cd785edc5..85126a745d 100644
    "killed_by": "tests/features.py",
    "old": "    while utc_elapsed_seconds(now, rec.samples[0][0]) > FEEDBACK_WINDOW.total_seconds():",
    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while utc_elapsed_seconds(now, rec.samples[0][0]) >= FEEDBACK_WINDOW.total_seconds():`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.2381393a.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
-similarity index 68%
-rename from tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.2381393a.json
-rename to tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
-index a38ea32280..dc269196ef 100644
---- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.2381393a.json
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
+new file mode 100644
+index 0000000000..dc269196ef
+--- /dev/null
 +++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
-@@ -1,6 +1,6 @@
- {
--  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback GUARD_OFF 2381393a",
+@@ -0,0 +1,6 @@
++{
 +  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_sampled GUARD_OFF af44adfd",
-   "killed_by": "tests/features.py",
--  "old": "    if power is None or power < _ran_kw(inp):",
--  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
++  "killed_by": "tests/features.py",
 +  "old": "    if power is None and rec.running:",
 +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=4."
- }
++}
 diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.RETURN_DEL.3410ce8b.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.RETURN_DEL.3410ce8b.json
 new file mode 100644
 index 0000000000..e93de3f070
@@ -1523,10 +1483,10 @@ index 0000000000..5acd2b3917
 ## Three-dot diff
 diff --git a/custom_components/heatpump_optimizer/arbiter_record.py b/custom_components/heatpump_optimizer/arbiter_record.py
 new file mode 100644
-index 0000000000..2920d55fdf
+index 0000000000..b3710e95cd
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/arbiter_record.py
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,214 @@
 +"""The pump arbiter's held record, per coordinator, and its store.
 +
 +What the arbiter wrote (:class:`ArbiterState`), the power-feedback loop's
@@ -1640,6 +1600,9 @@ index 0000000000..2920d55fdf
 +    cooling_asked: bool = False
 +    #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
 +    last_pass: draw_range.PassRecord | None = None
++    #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
++    frost_holding: bool = False
++    frost: Any = None
 +    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
 +    served: flow_anchor.Served | None = None
 +    #: The step the action was last cut or refused for, and whether a rate
@@ -1760,7 +1723,7 @@ index d9bce07216..fa456b1dc7 100644
      try:
          if not on and not await off_restore.async_arm(hass, entry, config, pump):
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 41aa71b030..260b4b4f97 100644
+index 04736b2307..8bb3cf6e2c 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -200,7 +200,9 @@ from .inputs import (
@@ -1795,7 +1758,7 @@ index 41aa71b030..260b4b4f97 100644
      except Exception as err:  # noqa: BLE001
          cause = f"{type(err).__name__}: {err}"
          if (message, cause) not in _FENCED_CAUSES:
-@@ -6131,16 +6133,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6133,16 +6135,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              _raise_update_failed("update_failed", f"Error updating data: {err}", err, error=str(err))
          finally:
              self._refresh_task = None
@@ -1819,7 +1782,7 @@ index 41aa71b030..260b4b4f97 100644
  
      async def async_apply_held(self) -> None:
          """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
-@@ -6460,9 +6464,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6462,9 +6466,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              # the trajectory was built from, not to "after the solve".
              self._file_lead_predictions(result, solve_now)
  
@@ -1830,7 +1793,7 @@ index 41aa71b030..260b4b4f97 100644
  
              # A step-response experiment overrides the plan for its duration.
              await self._run_system_identification(prices)
-@@ -6487,11 +6489,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6489,11 +6491,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                  "Quiet comfort learning skipped: %s",
              )
  
@@ -1842,7 +1805,7 @@ index 41aa71b030..260b4b4f97 100644
              _LOGGER.info(
                  "Optimization complete: savings=%.1f%%, cost=%.2f, status=%s, "
                  "dhw_enabled=%s, starts=%d, peak=%.1f kW",
-@@ -7610,8 +7607,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7612,8 +7609,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          displace_value: float,
          heat_pump_on: bool,
          reason: str = "optimizer",
@@ -1853,7 +1816,7 @@ index 41aa71b030..260b4b4f97 100644
          # #2 (gated): the standing learned curve bias joins after every
          # guard has had its say and before the configured displace clamp —
          # exactly where a user correcting an over-hot installer curve by
-@@ -7622,6 +7620,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7624,6 +7622,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)
          )
          displace_int = int(round(displace))
@@ -1863,7 +1826,7 @@ index 41aa71b030..260b4b4f97 100644
  
          legacy_payload = heat_curve.ecl110_legacy_payload(
              reason, heat_pump_on, displace_int, self._current_action
-@@ -7635,15 +7636,41 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7637,15 +7638,41 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              mode_off=self._mode == MODE_OFF,
          )
  
@@ -1913,7 +1876,7 @@ index 41aa71b030..260b4b4f97 100644
  
      async def _command_valve_target(self) -> None:
          """Write the valve target to its controller, in ``smart_write`` mode.
-@@ -7681,7 +7708,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7683,7 +7710,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              outdoor = ctx._current_state.outdoor_temperature
              target = self._thermal_model.flow_target_for_indoor(target, outdoor)
          valve = self._valve_target
@@ -1922,7 +1885,7 @@ index 41aa71b030..260b4b4f97 100644
              target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
              lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
          ):
-@@ -7735,12 +7762,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7737,12 +7764,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                            self._plan_age_minutes() or 0.0, self._solve_failures)
              return
  
@@ -1939,8 +1902,8 @@ index 41aa71b030..260b4b4f97 100644
 +            self._cut_action, functools.partial(self._async_step_tail, True)), on)
  
      async def _write_supply(self, on: bool) -> None:
-         """The cycle's and the step tick's one supply gate: cut-off, mode, minimums."""
-@@ -8767,28 +8794,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """The cycle's and the step tick's one supply gate: cut-off, mode, minimums, frost hold."""
+@@ -8769,28 +8796,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      async def _async_peak_guard_transition(self) -> None:
          """Actuate one suppression transition — and only transitions.
  
@@ -1974,7 +1937,7 @@ index 41aa71b030..260b4b4f97 100644
          self.async_update_listeners()
  
      def _fuse_kw(self) -> float | None:
-@@ -10756,7 +10770,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -10758,7 +10772,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          self._freq_map.observe(
              reported, float(self._measured_power), hz_min, hz_max
          )
@@ -1983,7 +1946,7 @@ index 41aa71b030..260b4b4f97 100644
          """The control stage's single write path — every rail in one place.
  
          Rate-limited to one write per five minutes, clamped to the
-@@ -10765,36 +10779,37 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -10767,36 +10781,37 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          map with no evidence writes NOTHING: None is never a frequency.
          """
          entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
@@ -2187,10 +2150,10 @@ index 48c5ea3d7d..4095ce977e 100644
          self.check_overdue()
          return self.hours_since()
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index b64b0d8a8d..656986ccc4 100644
+index f36417bdba..3d809a96dd 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
-@@ -141,22 +141,20 @@ the planned duty against what the pump did, read from what the integration
+@@ -136,22 +136,20 @@ the planned duty against what the pump did, read from what the integration
  already reads -- the measured electrical draw (running or not), the mode
  select (DHW only) and the tank temperature, closed into one verdict per
  step by :mod:`duty_ledger`. The last
@@ -2216,7 +2179,7 @@ index b64b0d8a8d..656986ccc4 100644
  
  from homeassistant.core import callback
  from homeassistant.helpers import issue_registry as ir
-@@ -166,7 +164,7 @@ from homeassistant.helpers.event import (
+@@ -161,7 +159,7 @@ from homeassistant.helpers.event import (
  )
  from homeassistant.util import dt as dt_util
  
@@ -2225,7 +2188,7 @@ index b64b0d8a8d..656986ccc4 100644
  from .const import (
      CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
      CONF_HEAT_PUMP_DEFROST_ENTITY,
-@@ -185,27 +183,35 @@ from .const import (
+@@ -180,27 +178,35 @@ from .const import (
      PUMP_DUTY_MODES,
      SPACE_SETPOINT_WATER_UNITS,
  )
@@ -2265,7 +2228,7 @@ index b64b0d8a8d..656986ccc4 100644
      flow_setpoint_driven,
      flow_setpoint_for_level,
      modulation_floor_flow_c,
-@@ -247,17 +253,9 @@ FLOW_HOLD_C = 35.0
+@@ -242,17 +248,9 @@ FLOW_HOLD_C = 35.0
  #: and may change on its own.
  RETURN_SUPPLY_OFFSET_K = 5.0
  SETPOINT_TOLERANCE = 0.3
@@ -2283,7 +2246,7 @@ index b64b0d8a8d..656986ccc4 100644
  
  
  _TICK = timedelta(minutes=1)
-@@ -329,78 +327,6 @@ class PumpCommand:
+@@ -324,81 +322,6 @@ class PumpCommand:
      silent: bool | None = None
  
  
@@ -2355,6 +2318,9 @@ index b64b0d8a8d..656986ccc4 100644
 -    cooling_asked: bool = False
 -    #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
 -    last_pass: draw_range.PassRecord | None = None
+-    #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
+-    frost_holding: bool = False
+-    frost: Any = None
 -    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
 -    served: flow_anchor.Served | None = None
 -
@@ -2362,8 +2328,8 @@ index b64b0d8a8d..656986ccc4 100644
  @dataclass(frozen=True)
  class ArbiterInputs:
      """One pass's read-only inputs from the coordinator (#1739).
-@@ -435,16 +361,6 @@ class ArbiterInputs:
-     draw: Any = None
+@@ -435,16 +358,6 @@ class ArbiterInputs:
+     outdoor_c: float | None = None
  
  
 -_STATES: WeakKeyDictionary[Any, ArbiterState] = WeakKeyDictionary()
@@ -2379,7 +2345,7 @@ index b64b0d8a8d..656986ccc4 100644
  _NIGHT_SLOTS = tuple(_NIGHT_KEYS)
  #: The mode slot's writable domains; its third, ``sensor``, is read-only.
  _MODE_DOMAINS = frozenset(("select", "input_select"))
-@@ -515,14 +431,6 @@ def _heat_ceiling_c(config: Any) -> float:
+@@ -515,14 +428,6 @@ def _heat_ceiling_c(config: Any) -> float:
      return ceiling if ceiling > FLOW_GATE_C else FLOW_HEAT_C
  
  
@@ -2394,7 +2360,7 @@ index b64b0d8a8d..656986ccc4 100644
  def duty_mode(config: Any) -> str:
      return EntryConfig.from_mapping(config).pump_duty_mode
  
-@@ -637,7 +545,8 @@ def _space_target(
+@@ -637,7 +542,8 @@ def _space_target(
  ) -> float | None:
      """The plan's own space set-point for ``duty``; see :func:`_flow_target`.
  
@@ -2404,7 +2370,7 @@ index b64b0d8a8d..656986ccc4 100644
      """
      entity = _entities(inp.config)["space_setpoint"]
      if _flow_unit(inp.config):
-@@ -660,7 +569,8 @@ def _space_target(
+@@ -660,7 +566,8 @@ def _space_target(
          entity, low,
      ):
          return None
@@ -2414,7 +2380,7 @@ index b64b0d8a8d..656986ccc4 100644
  
  
  def _step_kw(result: Any, now: datetime) -> float | None:
-@@ -851,8 +761,8 @@ def _full_draw_c(inp: ArbiterInputs, ceiling_c: float) -> float:
+@@ -851,8 +758,8 @@ def _full_draw_c(inp: ArbiterInputs, ceiling_c: float) -> float:
      above the water, so the pump may draw its top. A return target's
      controller is assumed to run harder the further the target sits above
      the measured return, so the ceiling commands the top only while the
@@ -2425,7 +2391,7 @@ index b64b0d8a8d..656986ccc4 100644
      such reading, no writable set-point is known to command the top, and the
      answer is one lift above the ceiling: no write reaches it, so
      ``draw_range`` folds none of those draws as ceiling evidence, as a
-@@ -861,9 +771,14 @@ def _full_draw_c(inp: ArbiterInputs, ceiling_c: float) -> float:
+@@ -861,9 +768,14 @@ def _full_draw_c(inp: ArbiterInputs, ceiling_c: float) -> float:
      """
      if not _return_unit(inp.config):
          return ceiling_c
@@ -2443,7 +2409,7 @@ index b64b0d8a8d..656986ccc4 100644
  
  
  def _or_hold(floor_c: float | None, config: Any) -> float:
-@@ -978,7 +893,7 @@ def _map_inputs(
+@@ -978,7 +890,7 @@ def _map_inputs(
      anchor = live if settle is None else settle.anchor_c(
          live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
      floor_c = min(_or_hold(modulation_floor_flow_c(
@@ -2452,7 +2418,7 @@ index b64b0d8a8d..656986ccc4 100644
      ), inp.config) for c in (live, anchor))
      return MapInputs(_level_kw(inp, now, boost_c is not None), p_min, p_max, heat_c, floor_c, boost_c is not None)
  
-@@ -1015,8 +930,8 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
+@@ -1015,8 +927,8 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
      the deadband instead of re-anchored to the rising inlet, and stays
      within :func:`_feedback_bounds`. A run's first
      :data:`FEEDBACK_START_HOLD` writes ``base``, so its first write is
@@ -2463,12 +2429,12 @@ index b64b0d8a8d..656986ccc4 100644
      """
      inlet = _flow_inlet_c(inp) if on else None
      if base is None or inlet is None:
-@@ -1026,18 +941,14 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
+@@ -1026,18 +938,14 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
      rec = held.feedback
      if rec is not None and utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds():
          rec = None  # passes that skipped the loop: a cooling or switched-off pump
--    if power is None or power < _ran_kw(inp):
-+    stopped = power is not None and power < _ran_kw(inp)
+-    if power is None or power < ran_kw(inp):
++    stopped = power is not None and power < ran_kw(inp)
 +    if power is None or (stopped and not _kept(rec, now)):
          if rec is not None and rec.running:
              _note_stop(held, rec, inlet, base)
@@ -2486,7 +2452,7 @@ index b64b0d8a8d..656986ccc4 100644
      if utc_elapsed_seconds(now, rec.start) < FEEDBACK_START_HOLD.total_seconds():
          rec.w_c, rec.sent_c = base, None
          return base
-@@ -1048,6 +959,28 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
+@@ -1048,6 +956,28 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
      return out
  
  
@@ -2515,14 +2481,14 @@ index b64b0d8a8d..656986ccc4 100644
  def _nudged(rec: FeedbackRun, inp: ArbiterInputs, now: datetime, minutes: float) -> float:
      """``rec.w_c`` moved against the draw error, or held inside the deadband.
  
-@@ -1274,25 +1207,26 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) ->
+@@ -1275,17 +1205,23 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *,
      silent = _silent_target(coord, inp, now)
      duty = _disinfecting(inp, duty)
      mode = _mode_for(inp, duty)
--    space = _space_target(inp, result, now, duty, boosted=_boosted(coord, inp, now),  # indoor: maybe no coordinator
-+    space = _space_target(inp, result, now, duty, boosted=_boost_live(coord, inp, now),  # indoor: maybe no coordinator
-                           settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
-     if _flow_unit(inp.config):
+-    space = _hold_floor_c(inp) if frost else _space_target(inp, result, now, duty, boosted=_boosted(coord, inp, now),  # indoor: maybe no coordinator
++    space = _hold_floor_c(inp) if frost else _space_target(inp, result, now, duty, boosted=_boost_live(coord, inp, now),  # indoor: maybe no coordinator
+                                                          settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
+     if _flow_unit(inp.config) and not frost:
          space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord)))
      if duty == "space" and mode != pump_mode.MODE_HEAT:
 -        return PumpCommand(mode, _bounded(inp, "dhw_setpoint", DHW_GATE_C, rounding="down"), space, silent)
@@ -2532,26 +2498,32 @@ index b64b0d8a8d..656986ccc4 100644
      return PumpCommand(mode, dhw, space, silent)
  
  
--def _boosted(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
--    """A space boost or the global boost mode is live on a water set-point.
 +def _boost_live(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
 +    """A space boost (``coord`` may be ``None``) or the global boost mode is live."""
 +    return inp.mode == MODE_BOOST or (
 +        coord is not None and boost.held_for(coord).active(boost.CHANNEL_SPACE, now))
++
++
+ def _hold_floor_c(inp: ArbiterInputs) -> float | None:
+     """A frost hold's space set-point, °C: the entity's minimum (unstated: :func:`_gate_floor_c` on a water
+     unit, 5 °C indoor, as :func:`desired`), raised to the controller's lower limit (:func:`_setpoint_limits_c`)."""
+@@ -1296,13 +1232,8 @@ def _hold_floor_c(inp: ArbiterInputs) -> float | None:
  
+ 
+ def _boosted(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
+-    """A space boost or the global boost mode is live on a water set-point.
+-
 -    Read for a water set-point only: an indoor one maps no level, and a
 -    caller may hand no coordinator for it.
 -    """
 -    return _flow_unit(inp.config) and (
 -        inp.mode == MODE_BOOST or boost.held_for(coord).active(boost.CHANNEL_SPACE, now))
-+
-+def _boosted(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
 +    """:func:`_boost_live` on a water set-point."""
 +    return _flow_unit(inp.config) and _boost_live(coord, inp, now)
  
  
  def pass_origin(inp: ArbiterInputs, duty: str | None, boost_on: bool, run: FeedbackRun | None, now: datetime) -> str:
-@@ -1637,7 +1571,7 @@ async def _write(
+@@ -1647,7 +1578,7 @@ async def _write(
      entity = _slot_entity(inp.config, slot)
      state = inp.hass.states.get(entity) if entity else None
      recorded = held.written.get(slot)
@@ -2560,7 +2532,7 @@ index b64b0d8a8d..656986ccc4 100644
          recorded and not _differs(slot, recorded[0], value)
      ):
          return True
-@@ -1817,6 +1751,8 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
+@@ -1827,6 +1758,8 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
          "night_end_minute": end_m,
      }
      for slot in _NIGHT_SLOTS:
@@ -2569,8 +2541,8 @@ index b64b0d8a8d..656986ccc4 100644
          await _write(coord, inp, slot, values[slot], now)
  
  
-@@ -1850,6 +1786,15 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
-     row["dhw_mode"] = row["dhw_mode"] or mode == pump_mode.MODE_DHW
+@@ -1861,6 +1794,15 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
+     row["frost"] = row.get("frost", False) or held.frost_holding
  
  
 +def _dhw_gate_c(inp: ArbiterInputs) -> float:
@@ -2585,7 +2557,7 @@ index b64b0d8a8d..656986ccc4 100644
  def _dhw_start_below_c(inp: ArbiterInputs) -> float | None:
      """The tank temperature below which the pump starts this step's charge, °C.
  
-@@ -1925,6 +1870,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
+@@ -1937,6 +1879,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
      set-points the pump reports while off are its own, and the pass after
      the switch-on compares and writes them as before. A failed write is
      logged by :func:`_write` and holds nothing: the switch follows at once.
@@ -2593,7 +2565,7 @@ index b64b0d8a8d..656986ccc4 100644
      """
      now, held = dt_util.now(), state_for(coord)
      if not on or duty_mode(coord.arbiter_inputs().config) != DUTY_CONTROL:
-@@ -1935,6 +1881,10 @@ async def _lead_mode(coord: Any, on: bool) -> None:
+@@ -1947,6 +1890,10 @@ async def _lead_mode(coord: Any, on: bool) -> None:
          if inp.entry_released or inp.mode == MODE_OFF or not _pump_off(inp, held):
              return
          duty = _step_duty(coord, held, inp, now)
@@ -2604,7 +2576,7 @@ index b64b0d8a8d..656986ccc4 100644
          await _write(coord, inp, "mode", _mode_for(inp, _served(coord, inp, duty, now)), now)
  
  
-@@ -2023,14 +1973,35 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
+@@ -2035,14 +1982,35 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
      coordinator's ``boost.BoostState``) is on, as ``boost.overlay`` makes the
      action the cycle writes.
      """
@@ -2644,7 +2616,7 @@ index b64b0d8a8d..656986ccc4 100644
  
  
  def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:
-@@ -2059,10 +2030,17 @@ class SupplyWiring:
+@@ -2071,10 +2039,17 @@ class SupplyWiring:
      inputs: Callable[[], ArbiterInputs]
      boosts: Any
      write: Callable[[bool], Awaitable[None]]
@@ -2663,7 +2635,7 @@ index b64b0d8a8d..656986ccc4 100644
  
      ``wiring.write`` is the coordinator's gated switch write, the cycle's
      own, so the tick passes the same cut-off hold and blocked-mode skip.
-@@ -2070,9 +2048,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
+@@ -2082,9 +2057,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
      held.supply = (plan_step_start(now or dt_util.now()), on)
      if held.supply_unsub is not None:
          return
@@ -2674,7 +2646,7 @@ index b64b0d8a8d..656986ccc4 100644
  
      async def _tick(_now: Any = None) -> None:
          await supply_tick(held, wiring)
-@@ -2081,7 +2057,9 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
+@@ -2093,7 +2066,9 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
  
  
  async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
@@ -2685,7 +2657,7 @@ index b64b0d8a8d..656986ccc4 100644
  
      The cycle writes once per interval: without this a step change reached
      the pump up to one interval late, and a step's duty verdict hung on the
-@@ -2090,7 +2068,18 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
+@@ -2102,7 +2077,18 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
      cut-off holds until the next cycle, as ``early_cutoff`` documents.
      """
      now = now or dt_util.now()
@@ -2704,7 +2676,7 @@ index b64b0d8a8d..656986ccc4 100644
      retry = held.supply_held or held.cooling_asked
      if held.supply is None or (held.supply[0] == step and not retry):
          return
-@@ -2106,6 +2095,32 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
+@@ -2118,6 +2104,32 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
          await wiring.write(on)
  
  
@@ -2737,7 +2709,7 @@ index b64b0d8a8d..656986ccc4 100644
  def _action_supply(inp: ArbiterInputs) -> bool | None:
      """The action's supply where the cycle would write it in a plan mode, or ``None``.
  
-@@ -2170,7 +2185,8 @@ def baseline_row(coord: Any, inp: ArbiterInputs, now: datetime) -> PumpCommand:
+@@ -2182,7 +2194,8 @@ def baseline_row(coord: Any, inp: ArbiterInputs, now: datetime) -> PumpCommand:
  
  
  async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> bool:
@@ -2747,7 +2719,7 @@ index b64b0d8a8d..656986ccc4 100644
  
      While the power switch reads off the pump takes no write
      (:func:`_pump_off`), so the row stays owed and the next cycle tries
-@@ -2186,6 +2202,10 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
+@@ -2198,6 +2211,10 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
          return False
      if not await _command(coord, inp, baseline_row(coord, inp, now), now, release=True):
          return False
@@ -2758,7 +2730,7 @@ index b64b0d8a8d..656986ccc4 100644
      for record in (held.written, held.misses, held.retry):
          for slot in [s for s in record if s != "space_setpoint"]:
              del record[slot]
-@@ -2225,64 +2245,19 @@ def _listen(coord: Any) -> None:
+@@ -2237,64 +2254,19 @@ def _listen(coord: Any) -> None:
      duty_switch.attach(duty_switch.record_for(coord))
  
  
@@ -3231,32 +3203,6 @@ index 0000000000..fb7710cbcb
 +
 +if __name__ == "__main__":
 +    sys.exit(main(sys.argv[1:]))
-diff --git a/dev/audit/rounds/round4/D6/claims.json b/dev/audit/rounds/round4/D6/claims.json
-index 1e8411b362..a8eced4991 100644
---- a/dev/audit/rounds/round4/D6/claims.json
-+++ b/dev/audit/rounds/round4/D6/claims.json
-@@ -310,7 +310,7 @@
-   "source": "docs/architecture.md:The Home Assistant boundary",
-   "claim": "the named modules are the complete set of module-level importers",
-   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
--  "result": "named=['__init__.py', 'accuracy.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], measured=['__init__.py', 'accuracy.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], unnamed=[]",
-+  "result": "named=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], measured=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], unnamed=[]",
-   "verdict": "true",
-   "truth": "unnamed module-level importers: "
-  },
-diff --git a/dev/audit/rounds/round4/D6/claims.md b/dev/audit/rounds/round4/D6/claims.md
-index d54677e975..aa0ae821c5 100644
---- a/dev/audit/rounds/round4/D6/claims.md
-+++ b/dev/audit/rounds/round4/D6/claims.md
-@@ -38,7 +38,7 @@ Generated by `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.
- | C32 | `docs/architecture.md` | fewer than half of the modules import the `homeassistant` package at module level | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | sentence present=True, the module-level importers are fewer than half the package=True | **true** |  |
- | C33 | `docs/architecture.md` | the module map is the package's module list | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | missing=[], phantom=[] | **true** | 0 modules are absent from the map:  |
- | C34 | `docs/architecture.md:The Home Assistant boundary` | the boundary sentence names each module once, and only modules on disk | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | named twice=[], not on disk=[] | **true** |  |
--| C35 | `docs/architecture.md:The Home Assistant boundary` | the named modules are the complete set of module-level importers | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | named=['__init__.py', 'accuracy.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], measured=['__init__.py', 'accuracy.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], unnamed=[] | **true** | unnamed module-level importers:  |
-+| C35 | `docs/architecture.md:The Home Assistant boundary` | the named modules are the complete set of module-level importers | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | named=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], measured=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'frontend.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'sensor.py', 'services.py', 'store.py', 'supply_hold.py', 'switch.py'], unnamed=[] | **true** | unnamed module-level importers:  |
- | C36 | `docs/architecture.md:The Home Assistant boundary` | everything outside the named set is free of homeassistant, so each module can be driven with no Home Assistant running | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | 0 modules outside the named set import homeassistant at module level | **true** | modules outside the named set import homeassistant at module level and cannot be imported without it:  |
- | C37 | `docs/architecture.md:module map` | __init__.py -- the 15 services | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | documented=15 measured=15 | **true** |  |
- | C38 | `docs/architecture.md:module map` | services.yaml -- The 15 service definitions | `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` | documented=15 measured=15 | **true** |  |
 diff --git a/dev/programme/delivery/3897.md b/dev/programme/delivery/3897.md
 new file mode 100644
 index 0000000000..9211482349
@@ -3265,7 +3211,7 @@ index 0000000000..9211482349
 @@ -0,0 +1 @@
 +- [#3897](https://github.com/tvofi/heatpump_optimizer/pull/3897) — **open**, R11-SEAM-actuation-writes: one step tick, grid- and delivery-checked actuator writes (R11-SEAM-actuation-writes)
 diff --git a/docs/architecture.md b/docs/architecture.md
-index c9441c3531..69105ba558 100644
+index 431bea52e8..a1332f73a5 100644
 --- a/docs/architecture.md
 +++ b/docs/architecture.md
 @@ -204,6 +204,8 @@ custom_components/heatpump_optimizer/
@@ -3277,13 +3223,13 @@ index c9441c3531..69105ba558 100644
  ├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
  │                         #   and the space loop's own water for a settle span
  │                         #   after a hot-water -> space swap
-@@ -307,7 +309,7 @@ custom_components/heatpump_optimizer/
+@@ -309,7 +311,7 @@ custom_components/heatpump_optimizer/
  These modules import `homeassistant` at module level: `__init__`,
  `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
  platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 -and the supporting modules `accuracy`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
 +and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
- `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
+ `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
  `store`, `supply_hold`. One module outside that set touches it at all: `inputs`
  reaches for `homeassistant.util.dt` inside a function, as the fallback when no
 diff --git a/tests/block_duty.py b/tests/block_duty.py
@@ -3385,7 +3331,7 @@ index ef895f036c..c84b6826d7 100644
 + "script_runs_per_push": 58
  }
 diff --git a/tests/closures.json b/tests/closures.json
-index fa9e1ef83f..07952680b2 100644
+index 43c78a9f61..1c65ec4b2b 100644
 --- a/tests/closures.json
 +++ b/tests/closures.json
 @@ -172,6 +172,7 @@
@@ -3396,7 +3342,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -370,6 +371,7 @@
+@@ -371,6 +372,7 @@
    "tests/block_duty.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3404,7 +3350,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -507,6 +509,7 @@
+@@ -509,6 +511,7 @@
    "tests/boost_drift_replay.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3412,7 +3358,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -626,6 +629,7 @@
+@@ -629,6 +632,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3420,7 +3366,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -759,6 +763,7 @@
+@@ -763,6 +767,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3428,7 +3374,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -888,6 +893,7 @@
+@@ -893,6 +898,7 @@
    "tests/config_flow_steps.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3436,7 +3382,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1044,6 +1050,7 @@
+@@ -1050,6 +1056,7 @@
    "tests/cycle_lane.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3444,7 +3390,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1161,6 +1168,7 @@
+@@ -1168,6 +1175,7 @@
    "tests/debug_collect.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3452,7 +3398,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1289,6 +1297,7 @@
+@@ -1297,6 +1305,7 @@
    "tests/deployment_shape.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3460,7 +3406,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1450,6 +1459,7 @@
+@@ -1459,6 +1468,7 @@
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3468,7 +3414,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1641,6 +1651,7 @@
+@@ -1651,6 +1661,7 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
@@ -3476,7 +3422,7 @@ index fa9e1ef83f..07952680b2 100644
     "tests/finite_boundary.py",
     "tests/frontend.py",
     "tests/gate_lock.py",
-@@ -1845,6 +1856,7 @@
+@@ -1855,6 +1866,7 @@
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3484,7 +3430,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2073,6 +2085,7 @@
+@@ -2084,6 +2096,7 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_frozen_budgets.json",
@@ -3492,7 +3438,7 @@ index fa9e1ef83f..07952680b2 100644
     "tests/finite_boundary.py",
     "tests/frontend.py",
     "tests/gate_lock.py",
-@@ -2405,6 +2418,7 @@
+@@ -2416,6 +2429,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3500,7 +3446,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2626,6 +2640,7 @@
+@@ -2638,6 +2652,7 @@
     "blueprints/automation/notifications.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3508,7 +3454,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2794,9 +2809,123 @@
+@@ -2807,9 +2822,123 @@
     "tools/devices/gen_device_fixtures.py",
     "tools/devices/measure_prefill_corpus.py"
    ],
@@ -3632,7 +3578,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2949,6 +3078,7 @@
+@@ -2963,6 +3092,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3640,7 +3586,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3171,6 +3301,7 @@
+@@ -3186,6 +3316,7 @@
    "tests/guard_pins.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3648,7 +3594,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3349,6 +3480,7 @@
+@@ -3365,6 +3496,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3656,7 +3602,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3766,6 +3898,7 @@
+@@ -3783,6 +3915,7 @@
    "tests/manual_plan.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3664,7 +3610,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3963,6 +4096,7 @@
+@@ -3981,6 +4114,7 @@
    "tests/plan_view.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3672,7 +3618,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4083,6 +4217,7 @@
+@@ -4102,6 +4236,7 @@
    "tests/solar_alignment.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3680,7 +3626,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4249,6 +4384,7 @@
+@@ -4269,6 +4404,7 @@
    "tests/structure.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3688,7 +3634,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4361,6 +4497,7 @@
+@@ -4382,6 +4518,7 @@
    "tests/typing_ruler.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3696,7 +3642,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4517,6 +4654,7 @@
+@@ -4539,6 +4676,7 @@
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3704,7 +3650,7 @@ index fa9e1ef83f..07952680b2 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -5037,6 +5175,8 @@
+@@ -5060,6 +5198,8 @@
     "dev/audit/harnesses/r10_verdict_item_barrier.py",
     "dev/audit/harnesses/r10_water_setpoint_feedback.py",
     "dev/audit/harnesses/r10_weekday_range_twins.py",
@@ -3713,15 +3659,15 @@ index fa9e1ef83f..07952680b2 100644
     "dev/audit/harnesses/r11_advisor_measures.py",
     "dev/audit/harnesses/r11_card_pipe_hit.mjs",
     "dev/audit/harnesses/r11_comments_production_reconcile.py",
-@@ -5048,6 +5188,7 @@
+@@ -5071,6 +5211,7 @@
     "dev/audit/harnesses/r11_fast_shards_mutants.py",
     "dev/audit/harnesses/r11_fast_shards_random.sh",
     "dev/audit/harnesses/r11_fast_shards_readers.py",
 +   "dev/audit/harnesses/r11_full_draw_lift.py",
     "dev/audit/harnesses/r11_honest_starts_runs.py",
+    "dev/audit/harnesses/r11_hook_payload_pipe_race.sh",
     "dev/audit/harnesses/r11_kernel_step_agree.py",
-    "dev/audit/harnesses/r11_main_cancel_mutants.py",
-@@ -6398,7 +6539,7 @@
+@@ -6423,7 +6564,7 @@
    },
    "tests/cycle_lane.py": {
     "rc": 0,
@@ -3730,7 +3676,7 @@ index fa9e1ef83f..07952680b2 100644
    },
    "tests/debug_collect.py": {
     "rc": 0,
-@@ -6422,7 +6563,7 @@
+@@ -6447,7 +6588,7 @@
    },
    "tests/entities.py": {
     "rc": 0,
@@ -3739,7 +3685,7 @@ index fa9e1ef83f..07952680b2 100644
    },
    "tests/env_drift.py": {
     "rc": 0,
-@@ -6432,6 +6573,10 @@
+@@ -6457,6 +6598,10 @@
     "rc": 0,
     "seconds": 2235.0
    },
@@ -3750,7 +3696,7 @@ index fa9e1ef83f..07952680b2 100644
    "tests/finite_boundary.py": {
     "rc": 0,
     "seconds": 96.8
-@@ -6442,7 +6587,7 @@
+@@ -6467,7 +6612,7 @@
    },
    "tests/golden.py": {
     "rc": 0,
@@ -3759,7 +3705,7 @@ index fa9e1ef83f..07952680b2 100644
    },
    "tests/guard_pins.py": {
     "rc": 0,
-@@ -6478,7 +6623,7 @@
+@@ -6503,7 +6648,7 @@
    },
    "tests/plan_view.py": {
     "rc": 0,
@@ -3768,7 +3714,7 @@ index fa9e1ef83f..07952680b2 100644
    },
    "tests/solar_alignment.py": {
     "rc": 0,
-@@ -6486,7 +6631,7 @@
+@@ -6511,7 +6656,7 @@
    },
    "tests/stress.py": {
     "rc": 0,
@@ -3777,7 +3723,7 @@ index fa9e1ef83f..07952680b2 100644
    },
    "tests/structure.py": {
     "rc": 0,
-@@ -6494,7 +6639,7 @@
+@@ -6519,7 +6664,7 @@
    },
    "tests/typing_ruler.py": {
     "rc": 0,
@@ -3799,10 +3745,10 @@ index e8030ab357..4ef6642c28 100644
      try:
          dt_util.freeze(night[0])
 diff --git a/tests/entities.py b/tests/entities.py
-index 38e04fd12b..3d91c71575 100644
+index e025f2cb8b..6e82498962 100644
 --- a/tests/entities.py
 +++ b/tests/entities.py
-@@ -44109,7 +44109,7 @@ _R11_LOGGER_HANDOVERS = {
+@@ -44112,7 +44112,7 @@ _R11_LOGGER_HANDOVERS = {
      # Prose docstrings that name a logger, each by the hash of its exact text,
      # so a reworded or replaced one is read again: none is a program any
      # evaluator runs (R11 #3729 round 6).
@@ -3812,7 +3758,7 @@ index 38e04fd12b..3d91c71575 100644
      ("log_latch.py", "text sha256:82178ac44c5d08e8"): 1,  # "Whether condition ``key`` holds, logging ..."
  }
 diff --git a/tests/features.py b/tests/features.py
-index 780cf1e66b..0e440e8b33 100644
+index d87e61200d..5ee53d70c9 100644
 --- a/tests/features.py
 +++ b/tests/features.py
 @@ -19980,10 +19980,9 @@ R.check(
@@ -3898,7 +3844,7 @@ index 780cf1e66b..0e440e8b33 100644
          ]
      ),
      f"the enumeration rule returned {_d102_paths}",
-@@ -29096,20 +29103,27 @@ R.check(
+@@ -29100,20 +29107,27 @@ R.check(
  _g_pub: list[str] = []
  
  
@@ -3930,7 +3876,7 @@ index 780cf1e66b..0e440e8b33 100644
  R.check(
      "a fresh plan actuates exactly as before",
      _g_pub == ["scheduled_update"],
-@@ -29117,7 +29131,7 @@ R.check(
+@@ -29121,7 +29135,7 @@ R.check(
  )
  _g_coord._last_optimization = _g_dt.now() - timedelta(days=1)
  _g_coord._mode = "boost"
@@ -3939,7 +3885,7 @@ index 780cf1e66b..0e440e8b33 100644
  R.check(
      "fixed-rule modes carry no horizon and ignore staleness",
      _g_pub == ["scheduled_update", "scheduled_update"],
-@@ -44853,7 +44867,7 @@ from heatpump_optimizer.const import MODE_COMFORT as _gm_comfort  # noqa: E402
+@@ -44862,7 +44876,7 @@ from heatpump_optimizer.const import MODE_COMFORT as _gm_comfort  # noqa: E402
  
  
  def _gm_cycle(late):
@@ -3948,7 +3894,7 @@ index 780cf1e66b..0e440e8b33 100644
      coord = _ghc_coord(entity=None, entry_id=f"ghc_mqtt_cycle_{late}", ecl110_command_topic="ecl/cmd")
      coord._mode = _gm_comfort
      coord._current_action = {"mode": "comfort", "heat_pump_on": False, "displace_value": 2.0}
-@@ -44868,6 +44882,7 @@ def _gm_cycle(late):
+@@ -44877,6 +44891,7 @@ def _gm_cycle(late):
          _gm_arb.cycle_supply = lambda _inp, _boosts, on, now=None: not on
      try:
          _asyncio.run(coord._apply_action())
@@ -3956,7 +3902,7 @@ index 780cf1e66b..0e440e8b33 100644
      finally:
          _gm_arb.cycle_supply = real
      return switch, [_gm_json.loads(p)["command"]["heat_pump_on"] for _, p in _ghc_mqtt(coord)]
-@@ -54991,13 +55006,9 @@ async def _t3_gt_ecl(**kwargs):
+@@ -55000,13 +55015,9 @@ async def _t3_gt_ecl(**kwargs):
      _t3_gt_idle._t3_published.append(("ecl110", kwargs))
  
  
@@ -3971,7 +3917,7 @@ index 780cf1e66b..0e440e8b33 100644
  _t3_drive(_t3_gt_idle, "_async_peak_guard_transition")
  R.check(
      "a transition before the first plan refreshes listeners and publishes nothing",
-@@ -57153,6 +57164,9 @@ class _T5Plan:
+@@ -57162,6 +57173,9 @@ class _T5Plan:
  def _t5_pumps(*, plan=None, action=None, fail=False, **config):
      """Run one pump tick at a fixed instant."""
      c = _t5_coord(**config)
@@ -3981,7 +3927,7 @@ index 780cf1e66b..0e440e8b33 100644
      if plan is not None:
          c._optimization_result = plan
      if action is not None:
-@@ -57193,6 +57207,7 @@ R.check(
+@@ -57202,6 +57216,7 @@ R.check(
  )
  
  _t5_pump_twice = _t5_coord(vvc_pump_entity="switch.vvc")
@@ -3989,7 +3935,7 @@ index 780cf1e66b..0e440e8b33 100644
  dt_util.freeze(_T5_NOW)
  try:
      _t5_drive(_t5_pump_twice, "_async_drive_pumps")
-@@ -63312,7 +63327,12 @@ def _g5_restart(old, **over):
+@@ -63321,7 +63336,12 @@ def _g5_restart(old, **over):
  def _g5_tick(coord, reason):
      """One observation cycle through the coordinator's own update path."""
      coord._current_action = {"dhw_reason": reason}
@@ -4003,7 +3949,7 @@ index 780cf1e66b..0e440e8b33 100644
  
  
  def _g5_writes(coord):
-@@ -63419,6 +63439,86 @@ R.check(
+@@ -63428,6 +63448,86 @@ R.check(
      f"writes={_g5_writes(_g5_c)}",
  )
  
@@ -4090,7 +4036,7 @@ index 780cf1e66b..0e440e8b33 100644
  # The mode block is read live, on the same cycle: a pump whose mode entity says
  # heating-only gets no ON although no solve has run since the mode changed.
  _g5_c = _g5_control()
-@@ -66943,6 +67043,7 @@ async def _r11ar_cycle(c, minute, post=False):
+@@ -66955,6 +67055,7 @@ async def _r11ar_cycle(c, minute, post=False):
      _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
      c._last_optimization = _R11AR_T0 + timedelta(minutes=minute)  # a fresh plan
      await c._apply_action()
@@ -4098,7 +4044,7 @@ index 780cf1e66b..0e440e8b33 100644
      await c._command_frequency()
      await c._command_valve_target()
      await c._async_drive_pumps()
-@@ -66988,11 +67089,23 @@ async def _r11ar_drive(c, null=False, duties="dd--dd--", disinfect=False, idle=T
+@@ -67000,11 +67101,23 @@ async def _r11ar_drive(c, null=False, duties="dd--dd--", disinfect=False, idle=T
      return written
  
  
@@ -4113,18 +4059,18 @@ index 780cf1e66b..0e440e8b33 100644
 +    return f"{at(start_h)}-{at(end_h)}"
 +
 +
- async def _r11ar_plant(null=False, modbus=False, disinfect=False, duty="control", idle=True):
+ async def _r11ar_plant(null=False, modbus=False, disinfect=False, duty="control", idle=True, frost=False):
 -    """(hass, entry, coord, written) after the write phase."""
 +    """(hass, entry, coord, written) after the write phase; the null arm's window covers the write phase's
 +    clock, the other arm's starts two hours after it."""
      base = {**_R11AR_BASE, "select.pump_mode": "Heat + DHW"} if modbus else _R11AR_BASE
      hass = _r11ar_hass(base, _R11AR_MODBUS if modbus else _R11AR_TUYA)
--    entry = _r11ar_Entry(data=_r11ar_config(duty=duty, windows="05:00-09:00" if null else "08:00-09:00"),
-+    entry = _r11ar_Entry(data=_r11ar_config(duty=duty, windows=_r11ar_window(0, 3) if null else _r11ar_window(2, 3)),
+-    entry = _r11ar_Entry(data=_r11ar_config(duty=duty, windows="05:00-09:00" if null else "08:00-09:00", frost=frost),
++    entry = _r11ar_Entry(data=_r11ar_config(duty=duty, windows=_r11ar_window(0, 3) if null else _r11ar_window(2, 3), frost=frost),
                           entry_id=f"r11ar_{next(_R11AR_IDS)}")
      c = _r11ar_coord(hass, entry)
      written = await _r11ar_drive(c, null, duties="ssssssss" if modbus else "dd--dd--", disinfect=disinfect, idle=idle)
-@@ -67651,6 +67764,215 @@ R.check(
+@@ -67672,6 +67785,215 @@ R.check(
  )
  
  
@@ -4340,7 +4286,7 @@ index 780cf1e66b..0e440e8b33 100644
  # ---- design note 3, a later key: a write racing the unload after the supply's restore landed ----
  async def _r11ar_late_race_scn(race):
      hass, entry, c, _written = await _r11ar_plant()
-@@ -68043,6 +68365,195 @@ R.check(
+@@ -68064,6 +68386,195 @@ R.check(
  )
  
  
@@ -4536,7 +4482,7 @@ index 780cf1e66b..0e440e8b33 100644
  # ---- B14 (D7-s1-05): the two day-count notices share one raiser ----
  def _r11ar_guard(probe=False):
      """A coordinator whose guard is overdue: hot water and the cycle on, 20 days since the last one, a 7-day interval."""
-@@ -68568,7 +69079,7 @@ _pa_run(_pa_rs2, 2)
+@@ -68589,7 +69100,7 @@ _pa_run(_pa_rs2, 2)
  R.check(
      "a write the pump ignored before a restart is retried after it, not read as a manual change",
      _pa_rs2.set_modes == []
@@ -4545,7 +4491,7 @@ index 780cf1e66b..0e440e8b33 100644
      f"{_pa_rs2.set_modes=}",
  )
  _pa_rm = _PaCoord(_PA_TUYA)
-@@ -68962,7 +69473,7 @@ R.check(
+@@ -68983,7 +69494,7 @@ R.check(
      f"{_pa.state_for(_pa_sd).written=} {_pa.state_for(_pa_sd_again).written=}",
  )
  _pa_stored = _PaCoord(_PA_TUYA)
@@ -4554,7 +4500,7 @@ index 780cf1e66b..0e440e8b33 100644
  _pa_aio.run(_pa._store(_pa_stored).async_save({
      "manual": "select.pump_mode: Heating (set by the optimizer: DHW)",
      "written": {},
-@@ -68972,7 +69483,7 @@ _pa_aio.run(_pa.release(_pa_stored))
+@@ -68993,7 +69504,7 @@ _pa_aio.run(_pa.release(_pa_stored))
  R.check(
      "a v6.6.12 stand-down on record clears its repair on load, and unloading writes nothing",
      _pa_stored.writes() == []
@@ -4563,7 +4509,7 @@ index 780cf1e66b..0e440e8b33 100644
      f"{_pa_stored.writes()} {getattr(_pa_stored.hass, 'issues', [])}",
  )
  _pa_sw = _PaCoord(_PA_TUYA)
-@@ -70977,7 +71488,7 @@ async def _p6_switch(eid):
+@@ -70998,7 +71509,7 @@ async def _p6_switch(eid):
  from heatpump_optimizer import circulation as _circ  # noqa: E402
  async def _p6_pump(eid):
      key = eid.split(".p6_", 1)[1]  # the census names each entity after the slot it fills
@@ -4572,7 +4518,7 @@ index 780cf1e66b..0e440e8b33 100644
      pump = _circ.SPACE if key == hp_const.CONF_SPACE_PUMP_ENTITY else _circ.DHW
      await _circ.command(coord.hass, coord.entry, coord._config, pump, True, "p6")
      await _circ.command(coord.hass, coord.entry, coord._config, pump, False, "p6")
-@@ -71138,7 +71649,7 @@ async def _p6_off_ecl(eid):
+@@ -71159,7 +71670,7 @@ async def _p6_off_ecl(eid):
  
  
  async def _p6_off_pumps(eid):
@@ -4581,7 +4527,7 @@ index 780cf1e66b..0e440e8b33 100644
      await coord._async_drive_pumps()
      return coord.hass.services.calls
  
-@@ -80173,6 +80684,478 @@ R.check(
+@@ -80197,6 +80708,478 @@ R.check(
  )
  
  
@@ -5060,7 +5006,7 @@ index 780cf1e66b..0e440e8b33 100644
  # ---- The round-3 design (design/R11-OUTSIDE-SELF-SETTING-PUMP at 0acbbc8b91):
  # a randomized dither of the scale, no fold while the verdict is pending.
  # Figures are the note's and the owner's three decisions, as literals:
-@@ -82607,6 +83590,7 @@ def _wrr_command(unit, extra=None, inlet=None, inlet_key=None):
+@@ -82631,6 +83614,7 @@ def _wrr_command(unit, extra=None, inlet=None, inlet_key=None):
      coord._current_action = {"power": 6.0, "dhw_power": 0.0}
      coord._measured_power = 2.3
      _bst_pa.state_for(coord).written["space_setpoint"] = (40.0, _BST_T0)
@@ -5068,7 +5014,7 @@ index 780cf1e66b..0e440e8b33 100644
      return _bst_pa._flow_command(coord.arbiter_inputs(), _bst_pa.state_for(coord))
  
  
-@@ -82626,15 +83610,18 @@ R.check(
+@@ -82650,15 +83634,18 @@ R.check(
      f"return {_wrr_ret} flow {_wrr_flow} indoor {_wrr_indoor}",
  )
  # D1 (review): a return target at the ceiling commands the pump's top only
@@ -5092,7 +5038,7 @@ index 780cf1e66b..0e440e8b33 100644
      "headroom over the measured return: at exactly that headroom it is, with less, with "
      "no return-side reading, or with only the valve outlet it is reported one lift above "
      "the ceiling, where no write reaches; a flow target's never moves",
-@@ -86365,7 +87352,7 @@ async def _ls_events_inside_learners():
+@@ -86392,7 +87379,7 @@ async def _ls_events_inside_learners():
      the house-loss await of one ``_update_current_state``."""
      coord = _ls_guard_coord()
      coord._current_action["displace_value"] = 2.0
@@ -5101,7 +5047,7 @@ index 780cf1e66b..0e440e8b33 100644
  
      async def _track(*args, **kwargs):
          coord._async_handle_ecl110_state_message(
-@@ -86376,7 +87363,7 @@ async def _ls_events_inside_learners():
+@@ -86403,7 +87390,7 @@ async def _ls_events_inside_learners():
          _ls_engage_guard(coord)
          return await learn(*args, **kwargs)
  
@@ -5110,7 +5056,7 @@ index 780cf1e66b..0e440e8b33 100644
      coord._async_learn_house_heat_loss = _learn
      await coord._update_current_state()
      expect = coord._thermal_model.update_ecl110_displace_state(
-@@ -89558,11 +90545,26 @@ _SA_DUTIES = "s-ss--s-s---ss-s"
+@@ -89585,11 +90572,26 @@ _SA_DUTIES = "s-ss--s-s---ss-s"
  
  def _sa_plan():
      n = len(_SA_DUTIES)
@@ -5138,7 +5084,7 @@ index 780cf1e66b..0e440e8b33 100644
      )
  
  
-@@ -89710,7 +90712,7 @@ async def _sa_guarded(guard=None):
+@@ -89737,7 +90739,7 @@ async def _sa_guarded(guard=None):
          armed_before = held.supply_unsub is not None and not dropped
          if guard == "unload":
              await _sa_pa.release(coord)
@@ -5147,7 +5093,7 @@ index 780cf1e66b..0e440e8b33 100644
      finally:
          _sa_dt.freeze(None)
          _sa_pa.async_track_time_interval = armed
-@@ -89742,8 +90744,12 @@ R.check(
+@@ -89769,8 +90771,12 @@ R.check(
      f"unload {_sa_g['unload']}; kept {_sa_g[None]}",
  )
  R.check(
@@ -5162,7 +5108,7 @@ index 780cf1e66b..0e440e8b33 100644
      f"no switch {_sa_g['no_switch']}; switch {_sa_g[None]}",
  )
  # The tick writes through the cycle's gate, ``_write_supply``, never around
-@@ -89767,7 +90773,7 @@ async def _sa_gate_tick(cut=False, blocked=False):
+@@ -89794,7 +90800,7 @@ async def _sa_gate_tick(cut=False, blocked=False):
      coord._mode = "auto"
      t0 = _SA_T0 - timedelta(minutes=15)
      duties = "s-ss"
@@ -5171,7 +5117,7 @@ index 780cf1e66b..0e440e8b33 100644
          timestamps=[t0 + timedelta(minutes=15 * i) for i in range(len(duties))],
          power_schedule=[1.5 if c == "s" else 0.0 for c in duties],
          dhw_power_schedule=[0.0] * len(duties),
-@@ -89921,7 +90927,7 @@ async def _mb_run(lead=True, duty="control", mode_entity=True, switch="off", via
+@@ -89948,7 +90954,7 @@ async def _mb_run(lead=True, duty="control", mode_entity=True, switch="off", via
          _mb_inputs = coord.arbiter_inputs
          coord.arbiter_inputs = lambda: _mb_replace(_mb_inputs(), disinfecting=True)
      t0 = _SA_T0 - timedelta(minutes=15)
@@ -5180,7 +5126,7 @@ index 780cf1e66b..0e440e8b33 100644
          timestamps=[t0, _SA_T0], power_schedule=[0.0, 1.5 if space else 0.0],
          dhw_power_schedule=[0.0, 0.0 if space else 2.0],
          optimal_setpoints=[21.0, 21.0],
-@@ -90118,7 +91124,7 @@ async def _ms_stale(minute):
+@@ -90145,7 +91151,7 @@ async def _ms_stale(minute):
      coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe"},
                                    entry_id=f"ms{next(_MS_IDS)}"))
      coord._mode = "auto"
@@ -5189,7 +5135,7 @@ index 780cf1e66b..0e440e8b33 100644
          timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)], power_schedule=[1.5, 0.0],
          dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0, 21.0])
      armed = _sa_pa.async_track_time_interval
-@@ -90161,7 +91167,7 @@ async def _ms_cycle(minute, *, sched=(1.5, 0.0), cut=True, mode="auto", boosted=
+@@ -90188,7 +91194,7 @@ async def _ms_cycle(minute, *, sched=(1.5, 0.0), cut=True, mode="auto", boosted=
      coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe"},
                                    entry_id=f"ms{next(_MS_IDS)}"))  # a persisted off-restore record is per entry id
      coord._mode = mode
@@ -5198,7 +5144,7 @@ index 780cf1e66b..0e440e8b33 100644
          timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)], power_schedule=list(sched),
          dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0, 21.0])
      armed, real = _sa_pa.async_track_time_interval, _sa_pa.cycle_supply
-@@ -90267,10 +91273,14 @@ async def _ms_run(duties, switch, events, until=20, off_at=None, entity="switch.
+@@ -90294,10 +91300,14 @@ async def _ms_run(duties, switch, events, until=20, off_at=None, entity="switch.
      hass = FakeHass({} if not entity else {entity: FakeState(switch[0], last_updated=_SA_T0 + timedelta(minutes=switch[1]))})
      coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": entity, "pump_duty_mode": "observe"}))
      coord._mode = "auto"
@@ -5216,7 +5162,7 @@ index 780cf1e66b..0e440e8b33 100644
      writes, frozen = [], None
      try:
          for m in range(until + 1):
-@@ -93949,12 +94959,13 @@ def _rp2_share(minutes_in):
+@@ -94486,12 +95496,13 @@ def _rp2_share(minutes_in):
  
  
  _rp2_real = (_rp2_share(5.9), _rp2_share(6.1), _pa.ArbiterState().log.maxlen)
@@ -5233,7 +5179,7 @@ index 780cf1e66b..0e440e8b33 100644
  R.check(
      "R10-PROD-RESIDUE-PINS #2365: a 40 % hot-water share splits at minute 12 of a "
      "30-minute step (6 of a 15-minute one) and the log holds a day of steps",
-@@ -96414,6 +97425,11 @@ def _fb_end_stale(coord, held):
+@@ -96951,6 +97962,11 @@ def _fb_end_stale(coord, held):
      _fb_pa._feedback(held, coord.arbiter_inputs(), _FB_NOW, 26.4, True)
  
  
@@ -5245,7 +5191,7 @@ index 780cf1e66b..0e440e8b33 100644
  def _fb_end_restart(coord, held):
      _fb_aio.run(_fb_pa._persist(coord))
      _fb_pa._STATES.pop(coord, None)
-@@ -96428,19 +97444,29 @@ def _fb_end_stop(coord, held):
+@@ -96965,19 +97981,29 @@ def _fb_end_stop(coord, held):
  _fb_own_ends = {
      "off pass": _fb_own_after(lambda c, h: _fb_pa._feedback(h, c.arbiter_inputs(), _FB_NOW, 26.4, False)),
      "no base": _fb_own_after(lambda c, h: _fb_pa._feedback(h, c.arbiter_inputs(), _FB_NOW, None, True)),
@@ -5278,13 +5224,13 @@ index 780cf1e66b..0e440e8b33 100644
  # controller (25.0) the arm captures and the write lands, after which the
  # armed key never consults it -- the controller reading 26.0 again with the
 diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
-index ae53448367..fe28eddbd1 100644
+index 517f574a1d..89b5cd554d 100644
 --- a/tests/features_frozen_budgets.json
 +++ b/tests/features_frozen_budgets.json
 @@ -1,5 +1,5 @@
  {
-- "lines": 105273,
-+ "lines": 106299,
+- "lines": 105810,
++ "lines": 106836,
   "seam_pins": {},
   "spans": [
    "Input staleness watchdog (item 12)",
@@ -6135,42 +6081,42 @@ index 0000000000..3f9df2e577
 +  "old": "    if power is None or (stopped and not _kept(rec, now)):",
 +  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if power is None or (stopped or not _kept(rec, now)):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=20."
 +}
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.dfecd53d.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.dfecd53d.json
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.cfc59dfb.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.cfc59dfb.json
 new file mode 100644
-index 0000000000..9392741464
+index 0000000000..841cacc155
 --- /dev/null
-+++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.dfecd53d.json
++++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.BOOLOP.cfc59dfb.json
 @@ -0,0 +1,6 @@
 +{
-+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback BOOLOP dfecd53d",
++  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback BOOLOP cfc59dfb",
 +  "killed_by": "tests/features.py",
-+  "old": "    stopped = power is not None and power < _ran_kw(inp)",
-+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`stopped = power is not None or power < _ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=11."
++  "old": "    stopped = power is not None and power < ran_kw(inp)",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`stopped = power is not None or power < ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=11. Re-keyed by the #3897 merge of main: `_ran_kw` is public `ran_kw` (frost_hold reads it)."
 +}
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.2381393a.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.2381393a.json
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.cfc59dfb.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.cfc59dfb.json
+new file mode 100644
+index 0000000000..7f7da6df75
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.cfc59dfb.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND cfc59dfb",
++  "killed_by": "tests/features.py",
++  "old": "    stopped = power is not None and power < ran_kw(inp)",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stopped = power is not None and power <= ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2. Re-keyed by the #3897 merge of main: `_ran_kw` is public `ran_kw` (frost_hold reads it)."
++}
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.f5b72308.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.f5b72308.json
 deleted file mode 100644
-index e37f877108..0000000000
---- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.2381393a.json
+index c180917645..0000000000
+--- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.f5b72308.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
 -{
--  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND 2381393a",
+-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND f5b72308",
 -  "killed_by": "tests/features.py",
--  "old": "    if power is None or power < _ran_kw(inp):",
--  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if power is None or power <= _ran_kw(inp):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+-  "old": "    if power is None or power < ran_kw(inp):",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if power is None or power <= _ran_kw(inp):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2. Re-keyed by R11-OWNER-FROST-HOLD: `_ran_kw` was made public as `ran_kw` (frost_hold reads it)."
 -}
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.dfecd53d.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.dfecd53d.json
-new file mode 100644
-index 0000000000..90a49ab432
---- /dev/null
-+++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.CMP_BOUND.dfecd53d.json
-@@ -0,0 +1,6 @@
-+{
-+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND dfecd53d",
-+  "killed_by": "tests/features.py",
-+  "old": "    stopped = power is not None and power < _ran_kw(inp)",
-+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stopped = power is not None and power <= _ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-+}
 diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.77521988.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.77521988.json
 new file mode 100644
 index 0000000000..32b5ee2fa7
@@ -6183,6 +6129,18 @@ index 0000000000..32b5ee2fa7
 +  "old": "    if power is None or (stopped and not _kept(rec, now)):",
 +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
 +}
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.f5b72308.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.f5b72308.json
+deleted file mode 100644
+index 943de138c3..0000000000
+--- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.f5b72308.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback GUARD_OFF f5b72308",
+-  "killed_by": "tests/features.py",
+-  "old": "    if power is None or power < ran_kw(inp):",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3. Re-keyed by R11-OWNER-FROST-HOLD: `_ran_kw` was made public as `ran_kw` (frost_hold reads it)."
+-}
 diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_floor_lift_k.RETURN_DEL.19985a24.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_floor_lift_k.RETURN_DEL.19985a24.json
 new file mode 100644
 index 0000000000..704f7c2c97
@@ -6437,23 +6395,18 @@ index 7cd785edc5..85126a745d 100644
    "killed_by": "tests/features.py",
    "old": "    while utc_elapsed_seconds(now, rec.samples[0][0]) > FEEDBACK_WINDOW.total_seconds():",
    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while utc_elapsed_seconds(now, rec.samples[0][0]) >= FEEDBACK_WINDOW.total_seconds():`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.2381393a.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
-similarity index 68%
-rename from tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.2381393a.json
-rename to tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
-index a38ea32280..dc269196ef 100644
---- a/tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback.GUARD_OFF.2381393a.json
+diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
+new file mode 100644
+index 0000000000..dc269196ef
+--- /dev/null
 +++ b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.GUARD_OFF.af44adfd.json
-@@ -1,6 +1,6 @@
- {
--  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback GUARD_OFF 2381393a",
+@@ -0,0 +1,6 @@
++{
 +  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_sampled GUARD_OFF af44adfd",
-   "killed_by": "tests/features.py",
--  "old": "    if power is None or power < _ran_kw(inp):",
--  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
++  "killed_by": "tests/features.py",
 +  "old": "    if power is None and rec.running:",
 +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=4."
- }
++}
 diff --git a/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.RETURN_DEL.3410ce8b.json b/tests/mutation_ledger/killed_by/pump_arbiter.py/_sampled.RETURN_DEL.3410ce8b.json
 new file mode 100644
 index 0000000000..e93de3f070
@@ -6939,13 +6892,13 @@ index ca69a70e02..9d1571d7a7 100644
    "_write_supply": "core",
    "_apply_buffer_cooling_rate": "core",
 diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
-index fe17e8e769..2d9b7636d3 100644
+index 0885f538a9..9308975bcd 100644
 --- a/tests/structure_budgets.json
 +++ b/tests/structure_budgets.json
 @@ -1,5 +1,5 @@
  {
-- "class_excess_loc": 17191,
-+ "class_excess_loc": 17205,
+- "class_excess_loc": 17188,
++ "class_excess_loc": 17202,
   "const_modules_over_50": 4,
   "coordinator_attrs": 133,
   "coordinator_multiassigned_attrs": 100,
@@ -6953,17 +6906,17 @@ index fe17e8e769..2d9b7636d3 100644
   "import_cycle_modules": 0,
   "in_function_copies": 11,
   "max_cc": 44,
-- "max_class_loc": 7753,
-+ "max_class_loc": 7766,
+- "max_class_loc": 7754,
++ "max_class_loc": 7767,
   "max_method_loc": 373,
   "methods_over_150": 14,
   "methods_over_200": 7,
-- "module_excess_loc": 21590,
-+ "module_excess_loc": 21580,
+- "module_excess_loc": 21607,
++ "module_excess_loc": 21594,
   "name_kept_members": 38,
 - "recorded_at": "e84856520dc4de8d70b68d67a206c6f2278351ad",
 - "seam_cut_total": 413,
-+ "recorded_at": "b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba",
++ "recorded_at": "6d57b453b2496799f874235108acc80738722f11",
 + "seam_cut_total": 412,
   "unloaded_package_imports": 0
  }
