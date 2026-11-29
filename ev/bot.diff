@@ -1,0 +1,74 @@
+diff --git a/tests/closures.json b/tests/closures.json
+index e160e14adc..67cab22337 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -1641,6 +1641,7 @@
+    "tests/entities.py",
+    "tests/env_drift.py",
+    "tests/features.py",
++   "tests/features_plan.py",
+    "tests/finite_boundary.py",
+    "tests/frontend.py",
+    "tests/gate_lock.py",
+@@ -2073,6 +2074,7 @@
+    "tests/env_drift.py",
+    "tests/features.py",
+    "tests/features_frozen_budgets.json",
++   "tests/features_plan.py",
+    "tests/finite_boundary.py",
+    "tests/frontend.py",
+    "tests/gate_lock.py",
+@@ -6491,7 +6493,7 @@
+   },
+   "tests/cycle_lane.py": {
+    "rc": 0,
+-   "seconds": 317.8
++   "seconds": 80.9
+   },
+   "tests/debug_collect.py": {
+    "rc": 0,
+@@ -6515,7 +6517,7 @@
+   },
+   "tests/entities.py": {
+    "rc": 0,
+-   "seconds": 1067.1
++   "seconds": 2725.0
+   },
+   "tests/env_drift.py": {
+    "rc": 0,
+@@ -6539,7 +6541,7 @@
+   },
+   "tests/golden.py": {
+    "rc": 0,
+-   "seconds": 0.5
++   "seconds": 1.1
+   },
+   "tests/guard_pins.py": {
+    "rc": 0,
+@@ -6575,7 +6577,7 @@
+   },
+   "tests/plan_view.py": {
+    "rc": 0,
+-   "seconds": 0.8
++   "seconds": 1.7
+   },
+   "tests/solar_alignment.py": {
+    "rc": 0,
+@@ -6583,7 +6585,7 @@
+   },
+   "tests/stress.py": {
+    "rc": 0,
+-   "seconds": 434.9
++   "seconds": 1827.4
+   },
+   "tests/structure.py": {
+    "rc": 0,
+@@ -6591,7 +6593,7 @@
+   },
+   "tests/typing_ruler.py": {
+    "rc": 0,
+-   "seconds": 37.7
++   "seconds": 0.8
+   },
+   "tests/validate.py": {
+    "rc": 0,
