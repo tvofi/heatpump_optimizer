@@ -1,0 +1,5 @@
+  MODE: SCOPED -- 2 script(s) run, 32 scoped out.
+  changed files (3), measured against the recorded closures in tests/closures.json:
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      SKIP  tests/arch_score.py  (closure: 166 files, no changed file is in its measured closure)
