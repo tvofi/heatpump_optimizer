@@ -1,0 +1,6 @@
+Mutants driven by this reviewer at bdbb266c61a5d3fcc814830bd01df6030ad43a0f, each against
+`PYTHONPATH=tests/hastub python3 tests/features_plan.py` in a detached worktree, restored after (git status clean):
+M1 pump_arbiter.py:1930  `return "space" if state_for(coord).frost_holding else ...` -> `if False` : rc=1, 1 of 28 FAILED, T2f fails ("frost" arm keeps DHW to 600) -- the body's perturbation reproduces. log mut_M1_served_frost.log
+M2 pump_arbiter.py:1916  `desired(..., frost=held.frost_holding)` -> `frost=False` : rc=0, 28 passed. Main's frost-hold code, not this PR's line; T2f claims only the mode written. log mut_M2_desired_frost.log
+M3 duty_switch.py `_kept_leg`'s hold test `if 0.0 <= age_min < keep or _kept_minutes(...) < need:` -> `if False:` : rc=1, 9 of 28 FAILED; T2f's "no frost" null arm reads [(0,DHW),(60,heat)] so the null separates. log mut_M3_kept_leg_off.log
+Baseline at head: ALL 28 FEATURE CHECKS (PLAN SEAM) PASSED rc=0 (fp_head.log).

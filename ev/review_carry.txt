@@ -1,0 +1,8 @@
+review_carry: cd137bdc4 -> bdbb266c6  main=origin/main
+  branch-only commits: 4
+  why: 7cedb027832c4a488be5f9757c4f0f0291b40bbf resolves tests/golden/claimed_drift.txt to something other than the union of its parents or main's driver output on them
+  bd28b10a8  ci: re-record closures
+  7cedb0278  Merge remote-tracking branch 'origin/main' into HEAD
+  d093d91f1  Merge remote-tracking branch 'origin/main' into HEAD
+  bdbb266c6  tests: T2f pins a frost hold over a young hot-water leg (R11-OWNER-FROST-HOLD item 8bcbefe1), built here
+review_carry: FRESH-REVIEW

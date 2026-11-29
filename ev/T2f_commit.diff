@@ -1,0 +1,52 @@
+commit bdbb266c61a5d3fcc814830bd01df6030ad43a0f
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Nov 29 06:43:43 2026 +0100
+
+    tests: T2f pins a frost hold over a young hot-water leg (R11-OWNER-FROST-HOLD item 8bcbefe1), built here
+
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index d517f8cc1c..aeca2290bc 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -29,6 +29,7 @@ from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
+ from heatpump_optimizer import boost as boost_mod
+ from heatpump_optimizer import duty_legs as _ds_legs
+ from heatpump_optimizer import duty_switch as _ds_mod
++from heatpump_optimizer import frost_hold as _ml_frost_hold
+ from heatpump_optimizer import optimizer as _dsp_om
+ from heatpump_optimizer import pump_arbiter as _sa_pa
+ from heatpump_optimizer import running_signal as _ds_rs
+@@ -642,4 +643,33 @@ R.check(
+     str(_dsp_ml),
+ )
+ 
++# T2f (R11-OWNER-FROST-HOLD's pin, built here as #3869 merges second): a frost hold standing while a hot-water leg
++# younger than its minimum is latched writes the frost row (Heating) at once, and does not keep the hot-water leg.
++# The hold is set by the production writer ``frost_hold.gate`` on the pass's OFF, as the coordinator's supply gate
++# does; with no outdoor reading the latch is set. Every number is invented.
++_ML_FROST = {**_ML_ON, "frost_hold": True, "frost_hold_below_c": 2.0, "heat_pump_switch_entity": "switch.hp"}
++
++
++def _ml_frost_from(second):
++    def hook(c, s):
++        c.hass.states.set("switch.hp", FakeState("on"))
++        if s >= second:
++            _ml_frost_hold.gate(_sa_pa.state_for(c), c.arbiter_inputs, False, _DS_T0 + timedelta(seconds=s))
++    return hook
++
++
++_ml_t2f = {
++    "frost": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FROST, hook=_ml_frost_from(60)),
++    "no frost": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FROST, hook=_ml_frost_from(10 ** 6)),
++    "frost, leg already 10.5 min old": _ml_writes({0: _ml_dhw2, 630: _ml_space2}, _ML_FROST, hook=_ml_frost_from(630)),
++}
++R.check(
++    "T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 "
++    "when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and "
++    "a hold over a leg already 10.5 min old writes Heating at once",
++    _ml_t2f == {"frost": [(0, _ML_D), (60, _ML_H)], "no frost": [(0, _ML_D), (600, _ML_H)],
++                "frost, leg already 10.5 min old": [(0, _ML_D), (630, _ML_H)]},
++    str(_ml_t2f),
++)
++
+ sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

@@ -1,0 +1,883 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 48050b4a0a..253d5e5c91 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -418,6 +418,9 @@ from .const import (
+     CONF_PUMP_DUTY_MODE,
+     DEFAULT_PUMP_DUTY_MODE,
+     PUMP_DUTY_MODES,
++    CONF_MODE_LEG_HEAT_MIN_MINUTES,
++    CONF_MODE_LEG_DHW_MIN_MINUTES,
++    DEFAULT_MODE_LEG_MIN_MINUTES,
+     CONF_SPACE_HYSTERESIS_ENTITY,
+     CONF_DHW_HYSTERESIS_ENTITY,
+     CONF_MOLD_GUARD_ENABLED,
+@@ -472,6 +475,7 @@ from .inputs import number_reading
+ from . import (
+     comfort_band,
+     device_prefill,
++    duty_legs,
+     grid_fee,
+     mixing_valve,
+     modbus_prefill,
+@@ -1105,20 +1109,6 @@ def _dhw_legionella_warning(
+     }
+ 
+ 
+-def _valid_months_spec(spec: Any) -> bool:
+-    """Whether a #13 month-mask spec parses; empty means every month."""
+-    text = str(spec or "").strip()
+-    if not text:
+-        return True
+-    try:
+-        for chunk in text.replace(";", ",").split(","):
+-            if chunk.strip():
+-                grid_fee.parse_month_range(chunk)
+-    except grid_fee.GridFeeError:
+-        return False
+-    return True
+-
+-
+ def _entity_of(
+     domain: str | list[str], device_class: str | None = None
+ ) -> selector.EntitySelector:
+@@ -1758,6 +1748,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # -- entities_pump
+     _F("entities_pump", CONF_HEAT_PUMP_MODE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_MODE_ENTITY]))),
+     _F("entities_pump", CONF_PUMP_DUTY_MODE, DEFAULT_PUMP_DUTY_MODE, _select(list(PUMP_DUTY_MODES), 'pump_duty_mode')),
++    *(_F("entities_pump", key, DEFAULT_MODE_LEG_MIN_MINUTES, _number(0, duty_legs.LEG_MIN_MAX_MINUTES, 1, 'min'))
++      for key in (CONF_MODE_LEG_HEAT_MIN_MINUTES, CONF_MODE_LEG_DHW_MIN_MINUTES)),
+     # The pump's own start hysteresis per duty: one picker each, a number or a sensor.
+     *(
+         _F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))
+@@ -4009,7 +4001,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+         self, submit: dict[str, Any], _current: dict[str, Any]
+     ) -> dict[str, str]:
+         errors: dict[str, str] = {}
+-        if not _valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):
++        if not grid_fee.valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):
+             errors[CONF_PEAK_TARIFF_MONTHS] = "invalid_peak_months"
+         if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS, "")):
+             errors[CONF_PEAK_TARIFF_HOURS] = "invalid_peak_hours"
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index 0b6c889226..572295cd9c 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -1075,6 +1075,12 @@ DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
+ CONF_PUMP_DUTY_MODE: Final = "pump_duty_mode"
+ DEFAULT_PUMP_DUTY_MODE: Final = "off"
+ PUMP_DUTY_MODES: Final = ("off", "observe", "control")
++#: The shortest heating leg between two hot-water legs and the shortest
++#: hot-water leg the arbiter serves and the planner prices, minutes, 0 off
++#: (duty_legs.LegRule; tvofi, 2026-11-22: "as settings, default 10 min").
++CONF_MODE_LEG_HEAT_MIN_MINUTES: Final = "mode_leg_heat_min_minutes"
++CONF_MODE_LEG_DHW_MIN_MINUTES: Final = "mode_leg_dhw_min_minutes"
++DEFAULT_MODE_LEG_MIN_MINUTES: Final = 10.0
+ #: The pump's own start hysteresis per duty, K, read from an entity as a
+ #: temperature difference (``inputs.read_temperature_delta_k``) with no age
+ #: gate: a setting changes only when someone changes it. Hot water: the pump
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 41aa71b030..ce480e0a36 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -6239,7 +6239,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             price_risk_lambda=ctx._config.price_risk_lambda,
+             baseline_load_kw=self._baseline_house_load(n_steps),
+             cycling_cost=self._effective_cycling_cost(),
+-            **duty_switch.planner_fields(self),
++            **duty_switch.planner_fields(self, ctx._config),
+             # The optimizer prices surplus consumption at this; an
+             # entity-supplied compensation can change between runs.
+             pv_export_price=self._pv_export_price(),
+diff --git a/custom_components/heatpump_optimizer/duty_legs.py b/custom_components/heatpump_optimizer/duty_legs.py
+index fca775ddef..896b499d32 100644
+--- a/custom_components/heatpump_optimizer/duty_legs.py
++++ b/custom_components/heatpump_optimizer/duty_legs.py
+@@ -21,11 +21,12 @@ hot water)``.
+ from __future__ import annotations
+ 
+ import math
+-from typing import Any
++from typing import Any, NamedTuple
+ 
+ import numpy as np
+ 
+ from .batchmath import AFTER as _AFTER, BEFORE as _BEFORE, row_sums
++from .const import finite_float
+ from .plan_step import PLAN_STEP_MINUTES
+ from .thermal_model import MIN_RUNNING_DRAW_KW
+ 
+@@ -36,19 +37,45 @@ SPLIT_MIN_MINUTES = 5.0
+ #: Leg codes of :func:`leg_ends`.
+ IDLE, SPACE, DHW = 0, 1, 2
+ 
+-#: How a both step is served: the duty served first, and the minutes past
+-#: :data:`SPLIT_MIN_MINUTES` the second share must reach to be served when
+-#: the switch into it stops the compressor (``None``: it is never merged).
+-LegRule = tuple[str, "float | None"]
++#: The longest minimum leg: one plan step. Whole steps are never shorter, so
++#: only a split step can make a short leg and the rule reads adjacent steps.
++LEG_MIN_MAX_MINUTES = PLAN_STEP_MINUTES
++
++
++class LegRule(NamedTuple):
++    """How a both step is served, and the shortest legs (R11-OWNER-MODE-LEGS).
++
++    ``first`` is the duty served first; ``extra`` the minutes past
++    :data:`SPLIT_MIN_MINUTES` the second share must reach to be served when
++    the switch into it stops the compressor (``None``: it is never merged).
++    ``heat_min`` and ``dhw_min`` are the shortest heating leg between two
++    hot-water legs and the shortest hot-water leg, in minutes, 0 off;
++    ``before`` is the leg code the pump is in as the plan starts, step 0's
++    left neighbour.
++    """
++
++    first: str
++    extra: float | None
++    heat_min: float = 0.0
++    dhw_min: float = 0.0
++    before: int = IDLE
++
++
+ #: The legs of one step, in order, each with its minutes.
+ Legs = tuple[tuple[str, float], ...]
+-#: The rule with no learned stop: hot water first, never merged.
+-DEFAULT_RULE: LegRule = ("dhw", None)
++#: The rule with no learned stop and no minimum leg: hot water first, never merged.
++DEFAULT_RULE = LegRule("dhw", None)
++_NAMES = {IDLE: "idle", SPACE: "space", DHW: "dhw"}
++
++
++def leg_minimum(minutes: Any) -> float:
++    """A minimum leg in ``[0, LEG_MIN_MAX_MINUTES]``; anything not a finite number is 0, off."""
++    value = finite_float(minutes)
++    return 0.0 if value is None else min(max(value, 0.0), LEG_MIN_MAX_MINUTES)
+ 
+ 
+ def leg_rule(
+-    stop_probability: tuple[float, float],
+-    off_seconds: tuple[float, float],
++    stop_probability: tuple[float, float], off_seconds: tuple[float, float],
+     unlatched: tuple[bool, bool] = (False, False),
+ ) -> LegRule:
+     """The leg order and whole-step rule of a both step, from the per-direction pairs.
+@@ -63,40 +90,24 @@ def leg_rule(
+     :data:`SPLIT_MIN_MINUTES` plus that direction's off time goes to the
+     first duty when the next step serves the second. Its delivery then moves
+     one step and is not dropped. With no latched stop this is
+-    :data:`DEFAULT_RULE`.
++    :data:`DEFAULT_RULE`; :func:`entry_rule` adds the minimum legs.
+     """
+     stops = [p > 0 and not free for p, free in zip(stop_probability, unlatched)]
+     first = "space" if stops[0] and not stops[1] else "dhw"
+     into = 0 if first == "dhw" else 1
+-    return first, (off_seconds[into] / 60.0 if stops[into] else None)
++    return LegRule(first, off_seconds[into] / 60.0 if stops[into] else None)
+ 
+ 
+-def both_step_legs(
+-    space_kw: float,
+-    dhw_kw: float,
+-    step_minutes: float = PLAN_STEP_MINUTES,
+-    rule: LegRule = DEFAULT_RULE,
+-    next_duty: str | None = None,
+-) -> Legs:
+-    """The legs of a step both circuits run in, in order, each with its minutes.
+-
+-    Hot water's share is the step's hot-water power over its total (tvofi,
+-    2026-09-27); a share under :data:`SPLIT_MIN_MINUTES` on either side
+-    collapses the step onto the other duty. Otherwise ``rule``
+-    (:func:`leg_rule`) orders the legs, and merges them onto the first where
+-    ``next_duty``, the next step's duty, serves the second.
++def entry_rule(split: LegRule, cfg: Any, before: int) -> LegRule:
++    """``split`` with the entry's minimum legs and ``before``, the leg the pump is in as the plan starts.
++
++    The one reading of ``cfg.mode_leg_heat_min_minutes`` and
++    ``cfg.mode_leg_dhw_min_minutes`` the arbiter (``duty_switch.leg_rule``)
++    and the planner (``optimizer._leg_rule``) share, so the legs a solve
++    prices are the legs the arbiter serves.
+     """
+-    dhw_min = step_minutes * dhw_kw / (space_kw + dhw_kw)
+-    if dhw_min < SPLIT_MIN_MINUTES:
+-        return (("space", step_minutes),)
+-    if step_minutes - dhw_min < SPLIT_MIN_MINUTES:
+-        return (("dhw", step_minutes),)
+-    first, extra = rule
+-    second = "space" if first == "dhw" else "dhw"
+-    first_min = dhw_min if first == "dhw" else step_minutes - dhw_min
+-    if extra is not None and next_duty in (second, "both") and step_minutes - first_min < SPLIT_MIN_MINUTES + extra:
+-        return ((first, step_minutes),)
+-    return ((first, first_min), (second, step_minutes - first_min))
++    return split._replace(heat_min=leg_minimum(cfg.mode_leg_heat_min_minutes),
++                          dhw_min=leg_minimum(cfg.mode_leg_dhw_min_minutes), before=before)
+ 
+ 
+ def _runs(kw: np.ndarray, floor: float | None) -> np.ndarray:
+@@ -105,43 +116,137 @@ def _runs(kw: np.ndarray, floor: float | None) -> np.ndarray:
+     return on if floor is None else on & ~(kw < floor)
+ 
+ 
+-def leg_ends(
+-    space_kw: Any,
+-    dhw_kw: Any,
+-    floor: float | None = None,
+-    step_minutes: float = PLAN_STEP_MINUTES,
+-    rule: LegRule = DEFAULT_RULE,
+-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+-    """Per step: the first leg, the last leg, and whether the step has two.
+-
+-    The arbiter's rule elementwise: ``step_duty`` reads each circuit alone
+-    against the plan's ``floor``, and a both step splits by
+-    :func:`both_step_legs` under ``rule``, the next step's duty read from the
+-    plan itself (none after the last). ``space_kw`` may be a ``[B, n]`` batch
+-    against one ``[n]`` hot-water plan.
+-    """
+-    space = np.asarray(space_kw, dtype=float)
+-    dhw = np.asarray(dhw_kw, dtype=float)
++def _split(
++    space: np.ndarray, dhw: np.ndarray, floor: float | None, step_minutes: float, rule: LegRule,
++) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
++    """Per step, before the minimum legs: first leg, last leg, two legs, the first leg's minutes."""
+     s_on, d_on = _runs(space, floor), _runs(dhw, floor)
+     both = s_on & d_on
+     dhw_min = step_minutes * dhw / np.where(both, space + dhw, 1.0)
+     to_space = both & (dhw_min < SPLIT_MIN_MINUTES)
+     to_dhw = both & ~to_space & (step_minutes - dhw_min < SPLIT_MIN_MINUTES)
+     split = both & ~to_space & ~to_dhw
+-    first, extra = rule
+-    lead, trail = (DHW, SPACE) if first == "dhw" else (SPACE, DHW)
++    lead, trail = (DHW, SPACE) if rule.first == "dhw" else (SPACE, DHW)
+     whole = np.zeros(split.shape, dtype=bool)
+-    if extra is not None:
+-        second_on, second_min = (s_on, step_minutes - dhw_min) if first == "dhw" else (d_on, dhw_min)
++    if rule.extra is not None:
++        second_on, second_min = (s_on, step_minutes - dhw_min) if rule.first == "dhw" else (d_on, dhw_min)
+         next_second = np.zeros(np.shape(second_on), dtype=bool)
+         next_second[..., :-1] = second_on[..., 1:]
+-        whole = split & next_second & (second_min < SPLIT_MIN_MINUTES + extra)
++        whole = split & next_second & (second_min < SPLIT_MIN_MINUTES + rule.extra)
+     two = split & ~whole
+     single = np.where(
+         (s_on & ~d_on) | to_space | (whole & (lead == SPACE)), SPACE,
+         np.where((d_on & ~s_on) | to_dhw | (whole & (lead == DHW)), DHW, IDLE),
+     )
+-    return np.where(two, lead, single), np.where(two, trail, single), two
++    first_min = np.where(two, dhw_min if lead == DHW else step_minutes - dhw_min, step_minutes)
++    return np.where(two, lead, single), np.where(two, trail, single), two, first_min
++
++
++def _mode_runs(
++    first: np.ndarray, last: np.ndarray, two: np.ndarray, first_min: np.ndarray, before: int, step_minutes: float,
++) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
++    """Per leg slot (two per step): its run's minutes, the code left of the run, the code right of it.
++
++    A run is mode time: an idle step writes no mode, so it continues the leg
++    before it (``before`` ahead of step 0), and so does a single step's empty
++    second slot. A first run continuing ``before`` is joined to the leg the
++    pump is in, of unknown length (``inf``); nothing is known right of the
++    plan's last run (``IDLE``).
++    """
++    codes = np.stack([first, np.where(two, last, IDLE)], axis=-1).reshape(*first.shape[:-1], -1)
++    minutes = np.stack([first_min, step_minutes - first_min], axis=-1).reshape(codes.shape)
++    idx = np.arange(codes.shape[-1])
++    known = np.maximum.accumulate(np.where(codes != IDLE, idx, -1), axis=-1)
++    codes = np.where(known >= 0, np.take_along_axis(codes, np.maximum(known, 0), axis=-1), before)
++    change, edge = np.diff(codes, axis=-1) != 0, np.ones(codes.shape[:-1] + (1,), dtype=bool)
++    starts, ends = np.concatenate([edge, change], axis=-1), np.concatenate([change, edge], axis=-1)
++    s_idx = np.maximum.accumulate(np.where(starts, idx, 0), axis=-1)
++    e_idx = np.flip(np.minimum.accumulate(np.flip(np.where(ends, idx, idx[-1]), -1), axis=-1), -1)
++    cum = np.concatenate([np.zeros(codes.shape[:-1] + (1,)), np.cumsum(minutes, axis=-1)], axis=-1)
++    run = np.take_along_axis(cum, e_idx + 1, axis=-1) - np.take_along_axis(cum, s_idx, axis=-1)
++    run = np.where((s_idx == 0) & (codes == before), math.inf, run)
++    left = np.where(s_idx > 0, np.take_along_axis(codes, np.maximum(s_idx - 1, 0), axis=-1), before)
++    right = np.where(e_idx < idx[-1], np.take_along_axis(codes, np.minimum(e_idx + 1, idx[-1]), axis=-1), IDLE)
++    return run, left, right
++
++
++def _with_minimums(
++    first: np.ndarray, last: np.ndarray, two: np.ndarray, first_min: np.ndarray, rule: LegRule, step_minutes: float,
++) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
++    """The legs after the minimum-leg rule, to a fixed point.
++
++    R1: a hot-water run shorter than ``dhw_min`` in a split step is lengthened
++    to it, the heating leg shrinking; a heating leg left under
++    :data:`SPLIT_MIN_MINUTES` serves the step whole hot water. R2: a heating
++    run with hot water on both sides and shorter than ``heat_min`` serves its
++    step whole hot water. Both only turn legs into hot water or lengthen it,
++    so the loop ends; one pass is not enough (a merge makes a new sandwich
++    next door), and it is capped at two passes a step.
++    """
++    heat_min, dhw_min = leg_minimum(rule.heat_min), leg_minimum(rule.dhw_min)
++    if not (heat_min > 0 or dhw_min > 0):
++        return first, last, two, first_min
++    lead_dhw = rule.first == "dhw"
++    d_slot = np.arange(first.shape[-1]) * 2 + (0 if lead_dhw else 1)
++    s_slot = d_slot + (1 if lead_dhw else -1)
++    for _ in range(2 * first.shape[-1] + 1):
++        run, left, right = _mode_runs(first, last, two, first_min, rule.before, step_minutes)
++        dhw_run, space_run = run[..., d_slot], run[..., s_slot]
++        dhw_leg = first_min if lead_dhw else step_minutes - first_min
++        short = two & (dhw_run < dhw_min)
++        longer = dhw_leg + (dhw_min - dhw_run)
++        sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)
++        whole = (short & (step_minutes - longer < SPLIT_MIN_MINUTES)) | sandwich
++        lengthen = short & ~whole
++        if not (whole.any() or lengthen.any()):
++            break
++        first, last, two = np.where(whole, DHW, first), np.where(whole, DHW, last), two & ~whole
++        stretched = np.where(lengthen, longer if lead_dhw else step_minutes - longer, first_min)
++        first_min = np.where(whole, step_minutes, stretched)
++    return first, last, two, first_min
++
++
++def _legs(
++    space_kw: Any, dhw_kw: Any, floor: float | None, step_minutes: float, rule: LegRule,
++) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
++    """:func:`_split` then :func:`_with_minimums`: the legs the arbiter serves."""
++    space, rule = np.asarray(space_kw, dtype=float), LegRule(*rule)
++    dhw = np.broadcast_to(np.asarray(dhw_kw, dtype=float), space.shape)
++    return _with_minimums(*_split(space, dhw, floor, step_minutes, rule), rule, step_minutes)
++
++
++def leg_ends(
++    space_kw: Any,
++    dhw_kw: Any,
++    floor: float | None = None,
++    step_minutes: float = PLAN_STEP_MINUTES,
++    rule: LegRule = DEFAULT_RULE,
++) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
++    """Per step: the first leg, the last leg, and whether the step has two.
++
++    The arbiter's rule elementwise. ``step_duty`` reads each circuit alone
++    against the plan's ``floor``. A both step's hot-water share is its
++    hot-water power over its total (tvofi, 2026-09-27); a share under
++    :data:`SPLIT_MIN_MINUTES` on either side collapses the step onto the
++    other duty. ``rule`` orders the legs, merges them onto the first where
++    the next step serves the second, and applies the minimum legs.
++    ``space_kw`` may be a ``[B, n]`` batch against one ``[n]`` hot-water plan.
++    """
++    first, last, two, _first_min = _legs(space_kw, dhw_kw, floor, step_minutes, rule)
++    return first, last, two
++
++
++def plan_legs(
++    space_kw: Any, dhw_kw: Any, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
++    step_minutes: float = PLAN_STEP_MINUTES,
++) -> tuple[Legs, ...]:
++    """Each step's legs of one plan, in order, each with its minutes: :func:`leg_ends` as legs."""
++    first, last, two, first_min = _legs(space_kw, dhw_kw, floor, step_minutes, rule)
++    return tuple(
++        ((_NAMES[int(f)], float(m)), (_NAMES[int(l)], step_minutes - float(m))) if t
++        else ((_NAMES[int(f)], float(step_minutes)),)
++        for f, l, t, m in zip(first, last, two, first_min)
++    )
+ 
+ 
+ def priced_pair(values: Any, upper: float = math.inf) -> tuple[float, float]:
+@@ -226,29 +331,44 @@ def lost_share(
+     return min(1.0, stop_probability[0] * off_seconds[0] / (step_minutes * 60.0))
+ 
+ 
++def _space_minutes(first: np.ndarray, two: np.ndarray, first_min: np.ndarray, step_minutes: float) -> np.ndarray:
++    """Per step, the minutes its legs serve heating."""
++    return np.where(two, np.where(first == SPACE, first_min, step_minutes - first_min),
++                    np.where(first == SPACE, step_minutes, 0.0))
++
++
+ def availability(
+     space_start_kw: np.ndarray,
+     dhw_kw: np.ndarray,
+     lost: float,
+     floor: float | None = None,
+     rule: LegRule = DEFAULT_RULE,
++    step_minutes: float = PLAN_STEP_MINUTES,
+ ) -> np.ndarray | None:
+-    """Per step, the share of it the compressor can run after a priced stop.
+-
+-    One step is charged per hot-water block end: the step holding the heating
+-    leg that follows the hot-water leg in ``space_start_kw`` under ``rule``, the profile the
+-    solve starts from, because which step that is is the solve's own variable.
+-    ``None`` when nothing is charged, so the caller makes today's calls on
+-    today's arrays instead of multiplying by ones.
++    """Per step, the share of it heating can run: less a priced stop, less what the minimum legs moved.
++
++    One step is charged ``lost`` per hot-water block end: the step holding
++    the heating leg that follows the hot-water leg in ``space_start_kw``
++    under ``rule``, the profile the solve starts from, because which step that
++    is is the solve's own variable. The minimum legs move a step's heating
++    minutes to hot water at its fixed draw (R11-OWNER-MODE-LEGS), so the
++    house gets fewer: those minutes over the step come off it too. ``None``
++    when nothing is charged, so the caller makes today's calls on today's
++    arrays instead of multiplying by ones.
+     """
+-    if not lost > 0:
+-        return None
+-    first, last, two = leg_ends(space_start_kw, dhw_kw, floor, rule=rule)
++    space, rule = np.asarray(space_start_kw, dtype=float), LegRule(*rule)
++    dhw = np.asarray(dhw_kw, dtype=float)
++    split = _split(space, dhw, floor, step_minutes, rule)
++    first, last, two, first_min = _with_minimums(*split, rule, step_minutes)
++    moved = (_space_minutes(split[0], split[2], split[3], step_minutes)
++             - _space_minutes(first, two, first_min, step_minutes)) / step_minutes
+     charged = two & (first == DHW)
+     charged[1:] |= (last[:-1] == DHW) & (first[1:] == SPACE)
+-    if not charged.any():
++    charged &= lost > 0
++    if not (charged.any() or (moved > 0).any()):
+         return None
+-    return np.where(charged, 1.0 - lost, 1.0)
++    avail: np.ndarray = np.clip(1.0 - moved - np.where(charged, lost, 0.0), 0.0, 1.0)
++    return avail
+ 
+ 
+ def space_headroom(
+diff --git a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+index ee7c06f34b..70c9c98a24 100644
+--- a/custom_components/heatpump_optimizer/duty_switch.py
++++ b/custom_components/heatpump_optimizer/duty_switch.py
+@@ -7,7 +7,7 @@ return the hot-water leg has just heated. Whether it does, and for how long
+ the pump then stays off, is learned per install and per direction. It is
+ recorded, persisted and published on the compressor-starts sensor. Its
+ latches are read twice, through one leg rule: the arbiter's split of a both
+-step (:func:`both_step_duty`, part B) and the planner (:func:`planner_fields`),
++step (:func:`served_leg`, part B) and the planner (:func:`planner_fields`),
+ which prices the switch through ``duty_legs``; both feed
+ ``duty_legs.leg_rule`` the same pairs and unlatched mask
+ (:meth:`DutySwitchLearner.split`), so the plan prices the legs the arbiter
+@@ -470,6 +470,13 @@ class _Record:
+     order: tuple[datetime, duty_legs.Legs] | None = None
+     #: Whether the compressor ran as the last scheduled solve started (:func:`running_now`).
+     solved_running: bool = False
++    #: The landed mode the pump is in, since when, and the mode before it: the
++    #: one record of mode legs (R11-OWNER-MODE-LEGS), heard from every landed
++    #: mode write and kept in memory only, so a restart holds nothing.
++    leg: tuple[Any, datetime, Any] | None = None
++    #: The leg code the last solve started in (:func:`planner_fields`): its
++    #: plan's step 0 has that on its left, for the arbiter as for the planner.
++    solve_before: int = duty_legs.IDLE
+ 
+     def feed(self, edge: tuple[datetime, bool | None] | None) -> None:
+         """Hand a confirmed edge, if any, to the learner."""
+@@ -504,7 +511,9 @@ def detach(coord: Any) -> None:
+ 
+ 
+ def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: SwitchContext) -> None:
+-    """The arbiter's mode write landed. A report before the load is dropped."""
++    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing."""
++    if rec.leg is None or rec.leg[0] != new:
++        rec.leg = (new, when, old if rec.leg is None else rec.leg[0])
+     if not rec.loaded:
+         return
+     running = running_signal.running_now(rec.signal) is True
+@@ -548,21 +557,80 @@ def starts_attributes(coord: Any) -> dict[str, float]:
+     return (rec.learner if rec is not None else DutySwitchLearner()).published(dt_util.now())
+ 
+ 
+-def both_step_duty(rec: _Record, start: datetime, now: datetime, space_kw: float, dhw_kw: float,
+-                   step_min: float, next_duty: str | None) -> str:
+-    """The duty the both step starting at ``start`` serves at ``now``: its
+-    first leg for that leg's minutes, then its last, the legs being
+-    ``duty_legs.both_step_legs`` under :meth:`DutySwitchLearner.split`, decided
+-    once per step, of a step ``step_min`` long. A record not yet loaded splits by ``duty_legs.DEFAULT_RULE``,
+-    as before the learner existed, and latches nothing."""
+-    if rec.loaded:
+-        if rec.order is None or rec.order[0] != start:
+-            rec.order = (start, duty_legs.both_step_legs(space_kw, dhw_kw, step_min, rec.learner.split(),
+-                                                         next_duty=next_duty))
+-        legs = rec.order[1]
+-    else:
+-        legs = duty_legs.both_step_legs(space_kw, dhw_kw, step_min)
+-    return legs[0][0] if now - start < timedelta(minutes=legs[0][1]) else legs[-1][0]
++_LEG_CODE = {pump_mode.MODE_HEAT: duty_legs.SPACE, pump_mode.MODE_DHW: duty_legs.DHW}
++
++
++def leg_rule(rec: _Record, cfg: Any) -> duty_legs.LegRule:
++    """The rule a pass serves legs by: :meth:`DutySwitchLearner.split`, or
++    ``duty_legs.DEFAULT_RULE`` while the record is not loaded (as before the
++    learner existed), with the entry's minimum legs and the last solve's left
++    neighbour, so arbiter and planner read one rule."""
++    split = rec.learner.split() if rec.loaded else duty_legs.DEFAULT_RULE
++    return duty_legs.entry_rule(split, cfg, rec.solve_before)
++
++
++def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[duty_legs.Legs, ...]:
++    """Every step's legs of the plan, the hot-water plan padded with zeros to the space one's length."""
++    space = list(result.power_schedule or [])
++    dhw = (list(getattr(result, "dhw_power_schedule", None) or []) + [0.0] * len(space))[:len(space)]
++    return duty_legs.plan_legs(space, dhw, getattr(result, "duty_floor_kw", None), rule, step_min)
++
++
++def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
++               step_min: float) -> str | None:
++    """The duty plan step ``i`` of ``result`` serves at ``now``, ``duty`` being the step's.
++
++    A both step serves its first leg for that leg's minutes, then its last,
++    the legs being ``duty_legs.plan_legs`` under :func:`leg_rule`, decided
++    once per step of ``step_min`` minutes (a record not loaded latches
++    nothing). Then the minimum legs (:func:`_kept_leg`) may keep the leg the
++    pump is in.
++    """
++    start, rule = result.timestamps[i], leg_rule(rec, cfg)
++    legs = _plan_legs(result, rule, step_min)
++    if duty == "both" and rec.loaded and (rec.order is None or rec.order[0] != start):
++        rec.order = (start, legs[i])
++    if rec.order is not None and rec.order[0] == start:
++        legs = (*legs[:i], rec.order[1], *legs[i + 1:])
++    if duty == "both":
++        duty = legs[i][0][0] if now - start < timedelta(minutes=legs[i][0][1]) else legs[i][-1][0]
++    return _kept_leg(rec, duty, now, rule, legs[i:], start)
++
++
++def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,
++              legs: tuple[duty_legs.Legs, ...], start: datetime) -> str | None:
++    """``wanted``, or the single duty the pump is in while the minimum legs keep it.
++
++    A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
++    leg entered from hot water while younger than ``rule.heat_min``. Nor is
++    the leg left for a duty the plan (``legs``, from the step starting at
++    ``start``) keeps for less than that duty's minimum. A minimum of 0 keeps
++    nothing. Only a single duty is kept or entered: idle, both and the
++    baseline pass through, and a leg whose age is unknowable (a stamp ahead
++    of now) holds nothing.
++    """
++    if rec.leg is None:
++        return wanted
++    mode, since, previous = rec.leg
++    current = pump_mode.SINGLE_DUTY.get(mode)
++    if wanted not in ("space", "dhw") or current is None or current == wanted:
++        return wanted
++    age_min = utc_elapsed_seconds(now, since) / 60.0
++    keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
++    need = rule.dhw_min if wanted == "dhw" else rule.heat_min
++    if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:
++        return current
++    return wanted
++
++
++def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
++    """Minutes from ``now`` the plan keeps ``duty``, idle continuing it; unbounded past the plan's end."""
++    at = -utc_elapsed_seconds(now, start) / 60.0
++    for leg, minutes in (leg for step in legs for leg in step):
++        if at + minutes > 0.0 and leg not in (duty, "idle"):
++            return max(at, 0.0)
++        at += minutes
++    return math.inf
+ 
+ 
+ def running_now(rec: _Record, action: Any) -> bool:
+@@ -584,7 +652,20 @@ def running_now(rec: _Record, action: Any) -> bool:
+     return running
+ 
+ 
+-def planner_fields(coord: Any) -> dict[str, tuple[Any, Any]]:
+-    """The ``OptimizationConfig`` fields a solve prices a duty switch by; a pump never arbitrated reads zeros."""
+-    rec = _RECORDS.get(coord)
+-    return (rec.learner if rec is not None else DutySwitchLearner()).config_fields()
++def planner_fields(coord: Any, cfg: Any) -> dict[str, Any]:
++    """The ``OptimizationConfig`` fields a solve prices duty switches and serves legs by (:func:`_fields`)."""
++    return _fields(_RECORDS.get(coord), cfg)
++
++
++def _fields(rec: _Record | None, cfg: Any) -> dict[str, Any]:
++    """The pump's pairs, unlatched mask and minimum legs; a pump never arbitrated reads zero pairs and starts idle.
++
++    The leg the pump is in is kept as the solve's left neighbour
++    (``solve_before``), which the arbiter's :func:`leg_rule` reads back.
++    """
++    fields: dict[str, Any] = (rec.learner if rec is not None else DutySwitchLearner()).config_fields()
++    before = duty_legs.IDLE if rec is None or rec.leg is None else _LEG_CODE.get(rec.leg[0], duty_legs.IDLE)
++    if rec is not None:
++        rec.solve_before = before
++    return {**fields, "mode_leg_heat_min_minutes": cfg.mode_leg_heat_min_minutes,
++            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before}
+diff --git a/custom_components/heatpump_optimizer/entry_config.py b/custom_components/heatpump_optimizer/entry_config.py
+index 620a43e0a1..a6155f91f5 100644
+--- a/custom_components/heatpump_optimizer/entry_config.py
++++ b/custom_components/heatpump_optimizer/entry_config.py
+@@ -23,6 +23,7 @@ from typing import Any
+ from . import mixing_valve
+ from . import const
+ from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
++from .plan_step import PLAN_STEP_MINUTES
+ 
+ Parse = Callable[[Any, Any], Any]
+ 
+@@ -105,6 +106,12 @@ def _as_stored(value: Any, default: Any) -> Any:
+     return value
+ 
+ 
++def _leg_minutes(value: Any, default: float) -> float:
++    """A minimum mode leg within one plan step, else the default (``duty_legs.leg_minimum`` clamps again)."""
++    minutes = finite_float(value)
++    return minutes if minutes is not None and 0.0 <= minutes <= PLAN_STEP_MINUTES else default
++
++
+ def _one_of(allowed: Container[str]) -> Parse:
+     return lambda value, default: value if value in allowed else default
+ 
+@@ -333,6 +340,8 @@ class EntryConfig(Mapping[str, Any]):
+     quiet_off_windows: str = _key("", _spec)
+     quiet_silent_windows: str = _key("", _spec)
+     pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _one_of(frozenset(const.PUMP_DUTY_MODES)))
++    mode_leg_heat_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
++    mode_leg_dhw_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
+     silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
+     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
+     solar_location: Any = _key(None, _as_stored)
+@@ -385,7 +394,7 @@ class EntryConfig(Mapping[str, Any]):
+ #: The parses that read a value they refuse as the key's default, so a refused
+ #: stored value and an absent key parse alike.
+ _DEFAULTED_NUMBERS: tuple[Parse, ...] = (
+-    finite_float, _nonzero_number, _interval_minutes, _lead_minutes, _whole,
++    finite_float, _nonzero_number, _interval_minutes, _lead_minutes, _leg_minutes, _whole,
+ )
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/grid_fee.py b/custom_components/heatpump_optimizer/grid_fee.py
+index 785dfb70fa..5926bbed65 100644
+--- a/custom_components/heatpump_optimizer/grid_fee.py
++++ b/custom_components/heatpump_optimizer/grid_fee.py
+@@ -141,6 +141,18 @@ def parse_month_range(token: str) -> frozenset[int]:
+     return _parse_cyclic_range(token, _MONTHS, 1, 12, "month")
+ 
+ 
++def valid_months_spec(spec: Any) -> bool:
++    """Whether a #13 month-mask spec parses; empty means every month."""
++    text = str(spec or "").strip()
++    try:
++        for chunk in text.replace(";", ",").split(","):
++            if chunk.strip():
++                parse_month_range(chunk)
++    except GridFeeError:
++        return False
++    return True
++
++
+ def parse_day_range(token: str) -> frozenset[int]:
+     """``"Mon-Fri"`` or ``"Sat"`` as the set of ``datetime.weekday()`` values."""
+     return _parse_cyclic_range(token, _DAYS, 0, 7, "weekday")
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index f19377797c..4e49f76aa0 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -264,27 +264,24 @@ def _priced_stops(opt: HeatPumpOptimizer) -> tuple[float, float] | None:
+ 
+ 
+ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
+-    """The leg rule the arbiter serves a both step by: the latched of the pairs this solve prices."""
+-    return duty_legs.leg_rule(
++    """The leg rule the arbiter serves a both step by: the latched pairs and the minimum legs this solve prices."""
++    return duty_legs.entry_rule(duty_legs.leg_rule(
+         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
+-        opt.config.duty_switch_unlatched)
++        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before)
+ 
+ 
+ def _stop_availability(
+     opt: HeatPumpOptimizer, start: np.ndarray, dhw_plan: np.ndarray, p_max: float
+ ) -> np.ndarray | None:
+-    """The running share a priced stop leaves each step of the profile a solve starts from.
++    """The running share a priced stop and the minimum legs leave each step of the profile a solve starts from.
+ 
+     Read on the levels that profile ships, so the charged step holds a
+     heating leg the arbiter serves. ``None`` unless a stop with a measured off
+-    time is priced: the caller then makes today's calls.
++    time is priced or a minimum leg moves heating minutes: the caller then
++    makes today's calls.
+     """
+     stops = _priced_stops(opt)
+-    if stops is None:
+-        return None
+-    lost = duty_legs.lost_share(
+-        stops, duty_legs.priced_pair(opt.config.duty_switch_off_seconds)
+-    )
++    lost = 0.0 if stops is None else duty_legs.lost_share(stops, duty_legs.priced_pair(opt.config.duty_switch_off_seconds))
+     space, tank = _realize_joint(
+         opt.config.clamp_planned_levels,
+         np.minimum(start, np.maximum(0.0, p_max - dhw_plan)),
+@@ -2776,6 +2773,11 @@ class OptimizationConfig:
+     duty_switch_stop_probability: tuple[float, float] = (0.0, 0.0)
+     duty_switch_off_seconds: tuple[float, float] = (0.0, 0.0)
+     duty_switch_unlatched: tuple[bool, bool] = (False, False)
++    #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, and the
++    #: leg code the pump is in as the solve starts.
++    mode_leg_heat_min_minutes: float = 0.0
++    mode_leg_dhw_min_minutes: float = 0.0
++    duty_leg_before: int = 0
+ 
+     # --- Capacity tariff (item 8) --------------------------------------
+     #: Currency per kW of new monthly peak, already divided by the number of
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index b64b0d8a8d..873aea2181 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -39,11 +39,12 @@ own tank thermostat must not spend them. A disinfection cycle the
+ integration holds on (``DisinfectionSwitch.memo``) turns a space-only step
+ into Heating + DHW, so the planned anti-legionella run can make hot water.
+ *Idle* writes no mode: see :func:`desired`. A both step is split by
+-:func:`_share` into the legs of ``duty_legs.both_step_legs``: by default DHW
++:func:`_share` into the legs of ``duty_legs.plan_legs``: by default DHW
+ only for the step's hot-water share of its 15 minutes, then Heating, each
+ through its own row above; a share under ``duty_legs.SPLIT_MIN_MINUTES`` goes
+ to the other duty (tvofi, 2026-09-27); a learned stop reorders or merges the
+-legs by ``duty_legs.leg_rule``, the rule the planner prices.
++legs by ``duty_legs.leg_rule``, the rule the planner prices, and so do the
++minimum mode legs, which ``duty_switch.served_leg`` also holds at execution.
+ A block drops its duty out of :func:`_planned_duty` and again out of
+ whatever :func:`_share` and the hot-water lease return, so a blocked
+ duty is served as idle and a lease expiry cannot hand it back. The
+@@ -1683,7 +1684,7 @@ def _report_write(
+     if slot != "mode":
+         return
+     context, mode = _switch_context(boosts, held, inp, now), held.written["mode"][0]
+-    target = {pump_mode.MODE_HEAT: "space", pump_mode.MODE_DHW: "dhw"}.get(mode)
++    target = pump_mode.SINGLE_DUTY.get(mode)
+     if command is not None and target is not None and inp.plan is not None:
+         room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
+         planned = _planned_room(inp.plan, now)
+@@ -1939,7 +1940,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
+ 
+ 
+ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
+-    """On a planned both step, the first duty for its share, then the other.
++    """The duty the plan step serves now: ``duty_switch.served_leg``, its legs and minimum legs.
+ 
+     Hot water goes first unless ``duty_switch`` has learned that only the
+     switch from hot water to heating stops the compressor; the order, and
+@@ -1947,18 +1948,15 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
+ 
+     Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
+     2026-09-27). The share is the step's hot-water power over its total.
+-    A boost, a disinfection hold or a non-plan mode keeps Heating + DHW.
++    A boost, a block, a disinfection hold or a non-plan mode keeps ``duty``.
+     """
+     held = boost.held_for(coord)
+-    result = inp.plan
+-    i = plan_step_index(result, now)
+-    if (i is None or duty != "both" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
+-            or held.active(boost.CHANNEL_SPACE, now) or held.active(boost.CHANNEL_DHW, now)):
++    i = plan_step_index(inp.plan, now)
++    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
++            or any(held.active(c, now) or held.block_active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
+         return duty
+-    start = result.timestamps[i]
+-    return duty_switch.both_step_duty(
+-        duty_switch.record_for(coord), start, now, result.power_schedule[i], result.dhw_power_schedule[i],
+-        PLAN_STEP_MINUTES, step_duty(result, utc_shift(start, timedelta(minutes=PLAN_STEP_MINUTES))))
++    return duty_switch.served_leg(
++        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
+ 
+ 
+ def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
+diff --git a/custom_components/heatpump_optimizer/pump_mode.py b/custom_components/heatpump_optimizer/pump_mode.py
+index 250e272d95..77bf6af873 100644
+--- a/custom_components/heatpump_optimizer/pump_mode.py
++++ b/custom_components/heatpump_optimizer/pump_mode.py
+@@ -101,6 +101,11 @@ FULL_CAPABILITY = ModeCapability(
+ )
+ 
+ 
++#: The duty each single-duty mode serves, the one reading of a landed mode
++#: as a duty (the duty-switch learner's directions, the mode legs).
++SINGLE_DUTY: dict[str, str] = {MODE_HEAT: "space", MODE_DHW: "dhw"}
++
++
+ #: Every mode the reference unit exposes, keyed by its device enum value.
+ #: Every entry is built with a MODE_* constant, so the `is not None` guard
+ #: closing this comprehension drops nothing: `key` is `str | None` for the
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 1c2385b2b7..7500ed5986 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -1289,6 +1289,8 @@
+         "data": {
+           "heat_pump_mode_entity": "Heat pump operating mode",
+           "pump_duty_mode": "Pump duty control",
++          "mode_leg_heat_min_minutes": "Shortest heating leg between hot-water legs (min)",
++          "mode_leg_dhw_min_minutes": "Shortest hot-water leg (min)",
+           "space_hysteresis_entity": "Heating start hysteresis (optional)",
+           "dhw_hysteresis_entity": "Hot water start hysteresis (optional)",
+           "heat_pump_defrost_entity": "Defrosting",
+@@ -1303,7 +1305,9 @@
+         },
+         "data_description": {
+           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+-          "pump_duty_mode": "Off (the default) never writes the pump's operating mode or set-points. Observe writes none either and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps; on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
++          "pump_duty_mode": "Off (the default) never writes the pump's operating mode or set-points. Observe writes none either and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps; on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
++          "mode_leg_heat_min_minutes": "The pump stays in heating at least this long between two hot-water runs; a shorter heating stretch is served as hot water instead. Each switch into hot water can trip the pump's own protection on some installs. 0 turns this off.",
++          "mode_leg_dhw_min_minutes": "A hot-water run is at least this long; a shorter one is lengthened. 0 turns this off.",
+           "space_hysteresis_entity": "Optional. A sensor or number holding the pump's own heating start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): its controller starts heating only once the target sits that far above the water. On a flow or return set-point the lift written above the measured water at the lowest planned level is then never smaller than it, so a planned heating step is one the pump starts. A controller that publishes only the start threshold itself (a Luxtronik's Demand border, input 10107, for example) needs a template sensor of the return target minus that threshold. Left empty or unreadable, the configured lift stands.",
+           "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge planned for the current step is kept, as it may already be running; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
+           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index c1df940cdb..b6b21f57b7 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -1289,6 +1289,8 @@
+         "data": {
+           "heat_pump_mode_entity": "Betriebsart der Wärmepumpe",
+           "pump_duty_mode": "Steuerung der Pumpenfunktion",
++          "mode_leg_heat_min_minutes": "Kürzester Heizabschnitt zwischen Warmwasserabschnitten (min)",
++          "mode_leg_dhw_min_minutes": "Kürzester Warmwasserabschnitt (min)",
+           "space_hysteresis_entity": "Starthysterese Heizen (optional)",
+           "dhw_hysteresis_entity": "Starthysterese Warmwasser (optional)",
+           "heat_pump_defrost_entity": "Abtauen",
+@@ -1303,7 +1305,9 @@
+         },
+         "data_description": {
+           "heat_pump_mode_entity": "Optional. Die eigene Modusauswahl der Wärmepumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, außer die Steuerung der Pumpenfunktion steht auf Steuern. Eine Wärmepumpe im Kühl- oder reinen Warmwassermodus kann das Haus nicht heizen, und eine im reinen Heizmodus kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan Wärme versprechen, die die Wärmepumpe gerade nicht liefern kann. Bleibt sie leer, geht der Optimierer davon aus, dass die Wärmepumpe alles kann.",
+-          "pump_duty_mode": "Aus (Standard) schreibt nie den Betriebsmodus oder die Sollwerte der Wärmepumpe. Beobachten schreibt ebenfalls nichts und führt in den Diagnosedaten ein 24-Stunden-Protokoll darüber, welche Funktion jeder Planschritt angefordert hat und was die Wärmepumpe getan hat (aus der Leistungsentität, dem Modus und der Speichertemperatur). Bei jeder der drei Einstellungen wird der Ein/Aus-Schalter der Wärmepumpe, falls du einen eingerichtet hast, weiterhin vom Plan geschaltet. Steuern schreibt den oben gewählten Betriebsmodus (nur Warmwasser bei reinen Warmwasserschritten, nur Heizen bei reinen Raumheizungsschritten, unverändert bei Leerlaufschritten; bei einem Schritt, der beides plant, nur Warmwasser für den Warmwasseranteil des Schritts und danach Heizen, wobei ein Anteil unter 5 Minuten der anderen Funktion zugeschlagen wird; Heizen + Warmwasser, solange ein Boost oder ein Anti-Legionellen-Zyklus beides verlangt, und immer dann, wenn der Plan nicht die Führung hat), die Entität für den Warmwasser-Sollwert (der auf der Warmwasserseite konfigurierte Warmwasser-Sollwert oder während eines Zyklus die Anti-Legionellen-Temperatur) und die Entität für den Raumheizungs-Sollwert (bei einem Vorlauf-Sollwert ein Ziel, das der geplanten Leistung folgt – die Heizungsvorlauftemperatur (55 °C, oder Obergrenze der Heizungsvorlauftemperatur) bei voller Leistung, in Richtung 5 °C (oder Mindesthub über dem Eingangswasser) über dem ersten aktuellen Wert von Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass (35 °C, wenn keiner konfiguriert ist) an der Modulationsuntergrenze – bei Schritten, die das Haus heizen, 25 °C bei Schritten, die es nicht tun (20 °C bei einem Rücklauftemperatur-Sollwert oder das eigene Minimum der Entität, falls höher), und 35 °C oder die Wetterkurve, je nachdem, was höher ist, wenn der Plan nicht die Führung hat; bei einem Raum-Sollwert die geplante Raumtemperatur). Wo der Modus keine Einzelfunktion anbietet, etwa beim GCHV-Modbus-Paket, wird stattdessen der Sollwert der anderen Funktion gesenkt: der für Warmwasser auf 30 °C, ein Vorlauf-Sollwert auf dieselben 25 °C (20 °C bei Rücklauftemperatur), ein Raum-Sollwert auf 5 °C, jeweils nie unter das eigene Minimum der Entität. Ein reiner Warmwasserabschnitt ist auf 90 Minuten begrenzt (30 unter -10 °C Außentemperatur), außer der Raum hat bereits seine geplante Temperatur. Wo Leistung begrenzt (Nachtmodus) ein Schalter ist und Ruhefenster geplant sind, hält Steuern diesen Schalter außerdem innerhalb eines Ruhefensters an und außerhalb aus. Solange Optimierer aktiv eingeschaltet ist, wird jede Änderung an diesen Entitäten, die der Optimierer nicht vorgenommen hat, sofort zurückgeschrieben; schalte Optimierer aktiv aus, um die Wärmepumpe von Hand zu ändern. Ein Wert, den die Wärmepumpe nicht übernimmt, löst eine Warnung aus und wird alle 5 Minuten erneut gesendet.",
++          "pump_duty_mode": "Aus (Standard) schreibt nie den Betriebsmodus oder die Sollwerte der Wärmepumpe. Beobachten schreibt ebenfalls nichts und führt in den Diagnosedaten ein 24-Stunden-Protokoll darüber, welche Funktion jeder Planschritt angefordert hat und was die Wärmepumpe getan hat (aus der Leistungsentität, dem Modus und der Speichertemperatur). Bei jeder der drei Einstellungen wird der Ein/Aus-Schalter der Wärmepumpe, falls du einen eingerichtet hast, weiterhin vom Plan geschaltet. Steuern schreibt den oben gewählten Betriebsmodus (nur Warmwasser bei reinen Warmwasserschritten, nur Heizen bei reinen Raumheizungsschritten, unverändert bei Leerlaufschritten; bei einem Schritt, der beides plant, nur Warmwasser für den Warmwasseranteil des Schritts und danach Heizen, wobei ein Anteil unter 5 Minuten der anderen Funktion zugeschlagen wird; die kürzesten Abschnitte unten verlängern oder verschmelzen Abschnitte, und die Wärmepumpe verlässt weder einen Warmwasserabschnitt noch einen Heizabschnitt zwischen zwei Warmwasserabschnitten früher, noch beginnt sie einen, den der Plan kürzer hält; Heizen + Warmwasser, solange ein Boost oder ein Anti-Legionellen-Zyklus beides verlangt, und immer dann, wenn der Plan nicht die Führung hat), die Entität für den Warmwasser-Sollwert (der auf der Warmwasserseite konfigurierte Warmwasser-Sollwert oder während eines Zyklus die Anti-Legionellen-Temperatur) und die Entität für den Raumheizungs-Sollwert (bei einem Vorlauf-Sollwert ein Ziel, das der geplanten Leistung folgt – die Heizungsvorlauftemperatur (55 °C, oder Obergrenze der Heizungsvorlauftemperatur) bei voller Leistung, in Richtung 5 °C (oder Mindesthub über dem Eingangswasser) über dem ersten aktuellen Wert von Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass (35 °C, wenn keiner konfiguriert ist) an der Modulationsuntergrenze – bei Schritten, die das Haus heizen, 25 °C bei Schritten, die es nicht tun (20 °C bei einem Rücklauftemperatur-Sollwert oder das eigene Minimum der Entität, falls höher), und 35 °C oder die Wetterkurve, je nachdem, was höher ist, wenn der Plan nicht die Führung hat; bei einem Raum-Sollwert die geplante Raumtemperatur). Wo der Modus keine Einzelfunktion anbietet, etwa beim GCHV-Modbus-Paket, wird stattdessen der Sollwert der anderen Funktion gesenkt: der für Warmwasser auf 30 °C, ein Vorlauf-Sollwert auf dieselben 25 °C (20 °C bei Rücklauftemperatur), ein Raum-Sollwert auf 5 °C, jeweils nie unter das eigene Minimum der Entität. Ein reiner Warmwasserabschnitt ist auf 90 Minuten begrenzt (30 unter -10 °C Außentemperatur), außer der Raum hat bereits seine geplante Temperatur. Wo Leistung begrenzt (Nachtmodus) ein Schalter ist und Ruhefenster geplant sind, hält Steuern diesen Schalter außerdem innerhalb eines Ruhefensters an und außerhalb aus. Solange Optimierer aktiv eingeschaltet ist, wird jede Änderung an diesen Entitäten, die der Optimierer nicht vorgenommen hat, sofort zurückgeschrieben; schalte Optimierer aktiv aus, um die Wärmepumpe von Hand zu ändern. Ein Wert, den die Wärmepumpe nicht übernimmt, löst eine Warnung aus und wird alle 5 Minuten erneut gesendet.",
++          "mode_leg_heat_min_minutes": "Die Wärmepumpe bleibt mindestens so lange im Heizbetrieb zwischen zwei Warmwasserläufen; ein kürzerer Heizabschnitt wird stattdessen als Warmwasser gefahren. Jeder Wechsel zu Warmwasser kann bei manchen Anlagen den eigenen Schutz der Wärmepumpe auslösen. 0 schaltet dies aus.",
++          "mode_leg_dhw_min_minutes": "Ein Warmwasserlauf dauert mindestens so lange; ein kürzerer wird verlängert. 0 schaltet dies aus.",
+           "space_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe fürs Heizen als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Ihre Regelung beginnt erst zu heizen, wenn das Ziel so weit über dem Wasser liegt. Bei einem Vorlauf- oder Rücklauf-Sollwert ist die Anhebung über dem gemessenen Wasser auf der niedrigsten geplanten Stufe dann nie kleiner, sodass ein geplanter Heizschritt auch wirklich von der Pumpe gestartet wird. Eine Regelung, die nur die Startschwelle selbst veröffentlicht (zum Beispiel bei einer Luxtronik der Bedarfsgrenzwert, Eingang 10107), braucht einen Template-Sensor aus Rücklaufziel minus dieser Schwelle. Bleibt sie leer oder unlesbar, gilt die konfigurierte Anhebung.",
+           "dhw_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe für Warmwasser als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Die Pumpe startet eine Ladung erst, wenn der Speicher unter dem Warmwasser-Sollwert minus diesem Wert liegt. Der Plan setzt dann keine Ladung auf einen wärmeren Speicher (eine für den aktuellen Schritt geplante Ladung bleibt, da sie schon laufen kann; eine Desinfektionsladung wird an der Desinfektionstemperatur gemessen), und das Funktionsprotokoll markiert einen Warmwasser-Leerlaufschritt auf so einem Speicher als not-startable statt idle-instead. Ein Warmwasser-Minimum über dieser Starttemperatur kann die Pumpe nicht halten und löst eine Warnung aus. Bleibt sie leer, unlesbar oder 0, gilt jede geplante Ladung als startend.",
+           "heat_pump_defrost_entity": "Optional. Ein, solange die Wärmepumpe den Kreislauf umkehrt, um Frost vom Außenwärmetauscher zu schmelzen. Der während einer Abtauung bezogene Strom geht in den Wärmetauscher statt ins Haus. Beachte, dass viele Wärmepumpen nur alle paar Minuten abgefragt werden, kurze Abtauvorgänge also komplett übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index 1c2385b2b7..7500ed5986 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -1289,6 +1289,8 @@
+         "data": {
+           "heat_pump_mode_entity": "Heat pump operating mode",
+           "pump_duty_mode": "Pump duty control",
++          "mode_leg_heat_min_minutes": "Shortest heating leg between hot-water legs (min)",
++          "mode_leg_dhw_min_minutes": "Shortest hot-water leg (min)",
+           "space_hysteresis_entity": "Heating start hysteresis (optional)",
+           "dhw_hysteresis_entity": "Hot water start hysteresis (optional)",
+           "heat_pump_defrost_entity": "Defrosting",
+@@ -1303,7 +1305,9 @@
+         },
+         "data_description": {
+           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+-          "pump_duty_mode": "Off (the default) never writes the pump's operating mode or set-points. Observe writes none either and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps; on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
++          "pump_duty_mode": "Off (the default) never writes the pump's operating mode or set-points. Observe writes none either and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps; on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
++          "mode_leg_heat_min_minutes": "The pump stays in heating at least this long between two hot-water runs; a shorter heating stretch is served as hot water instead. Each switch into hot water can trip the pump's own protection on some installs. 0 turns this off.",
++          "mode_leg_dhw_min_minutes": "A hot-water run is at least this long; a shorter one is lengthened. 0 turns this off.",
+           "space_hysteresis_entity": "Optional. A sensor or number holding the pump's own heating start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): its controller starts heating only once the target sits that far above the water. On a flow or return set-point the lift written above the measured water at the lowest planned level is then never smaller than it, so a planned heating step is one the pump starts. A controller that publishes only the start threshold itself (a Luxtronik's Demand border, input 10107, for example) needs a template sensor of the return target minus that threshold. Left empty or unreadable, the configured lift stands.",
+           "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge planned for the current step is kept, as it may already be running; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
+           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index 26f4104541..e240a38528 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -1289,6 +1289,8 @@
+         "data": {
+           "heat_pump_mode_entity": "Värmepumpens driftläge",
+           "pump_duty_mode": "Styrning av pumpens uppgift",
++          "mode_leg_heat_min_minutes": "Kortaste värmeperiod mellan varmvattenperioder (min)",
++          "mode_leg_dhw_min_minutes": "Kortaste varmvattenperiod (min)",
+           "space_hysteresis_entity": "Starthysteres uppvärmning (valfritt)",
+           "dhw_hysteresis_entity": "Starthysteres varmvatten (valfritt)",
+           "heat_pump_defrost_entity": "Avfrostning",
+@@ -1303,7 +1305,9 @@
+         },
+         "data_description": {
+           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
+-          "pump_duty_mode": "Av (standard) skriver aldrig pumpens driftläge eller börvärden. Observera skriver inte heller något och för en 24-timmarslogg, i diagnostiken, över vilken uppgift varje planerat steg bad om och vad pumpen gjorde (från effektentiteten, driftläget och tanktemperaturen). Med något av de tre styrs strömbrytaren för värmepumpen, om du har ställt in en, ändå av planen. Styrning skriver driftläget ovan (bara varmvatten på steg med bara varmvatten, bara värme på steg med bara rumsvärme, oförändrat på vilande steg; på ett steg som planerar båda bara varmvatten under stegets varmvattendel och sedan värme, där en andel under 5 minuter går till den andra uppgiften; Värme + varmvatten medan en boost eller en legionellacykel kräver båda, och närhelst planen inte styr), varmvattnets börvärdesentitet (varmvattnets börvärde från varmvattensidan, eller legionellatemperaturen under en cykel) och rumsvärmens börvärdesentitet (för ett framledningsbörvärde ett mål som följer den planerade effekten — värmeframledningen (55 °C, eller Högsta framledning vid värme) vid full effekt, mot 5 °C (eller Minsta höjning över inkommande vatten) över den första färska avläsningen av värmepumpens retur, ackumulatortanken, golvreturen eller ventilens utlopp (35 °C när ingen är inställd) vid moduleringsgolvet — på steg som värmer huset, 25 °C på steg som inte gör det (20 °C för ett Returtemperatur-börvärde, eller entitetens eget minimum om det är högre), och 35 °C eller värmekurvan, det som är högst, när planen inte styr; för ett inomhusbörvärde den planerade rumstemperaturen). Där driftläget saknar ett läge för bara en uppgift, som i GCHV Modbus-paketet, sänks i stället den andra uppgiftens börvärde: varmvattnets till 30 °C, ett framledningsbörvärde till samma 25 °C (20 °C för Returtemperatur), ett inomhusbörvärde till 5 °C, aldrig under entitetens eget minimum. En sträcka med bara varmvatten begränsas till 90 minuter (30 under -10 °C ute), om inte rummet redan har sin planerade temperatur. Där Begränsad effekt (nattläge) är en brytare och tysta tidsfönster är schemalagda håller Styrning också den brytaren på inom ett tyst fönster och av utanför ett. Medan Optimeraren aktiv är på skrivs varje ändring av entiteterna som optimeraren inte gjorde tillbaka direkt; stäng av Optimeraren aktiv för att ändra pumpen för hand. Ett värde som pumpen inte behåller ger en varning och skickas igen var 5:e minut.",
++          "pump_duty_mode": "Av (standard) skriver aldrig pumpens driftläge eller börvärden. Observera skriver inte heller något och för en 24-timmarslogg, i diagnostiken, över vilken uppgift varje planerat steg bad om och vad pumpen gjorde (från effektentiteten, driftläget och tanktemperaturen). Med något av de tre styrs strömbrytaren för värmepumpen, om du har ställt in en, ändå av planen. Styrning skriver driftläget ovan (bara varmvatten på steg med bara varmvatten, bara värme på steg med bara rumsvärme, oförändrat på vilande steg; på ett steg som planerar båda bara varmvatten under stegets varmvattendel och sedan värme, där en andel under 5 minuter går till den andra uppgiften; de kortaste perioderna nedan förlänger eller slår ihop perioder, och pumpen lämnar varken en varmvattenperiod, eller en värmeperiod mellan två varmvattenperioder, tidigare eller går in i en som planen håller kortare; Värme + varmvatten medan en boost eller en legionellacykel kräver båda, och närhelst planen inte styr), varmvattnets börvärdesentitet (varmvattnets börvärde från varmvattensidan, eller legionellatemperaturen under en cykel) och rumsvärmens börvärdesentitet (för ett framledningsbörvärde ett mål som följer den planerade effekten — värmeframledningen (55 °C, eller Högsta framledning vid värme) vid full effekt, mot 5 °C (eller Minsta höjning över inkommande vatten) över den första färska avläsningen av värmepumpens retur, ackumulatortanken, golvreturen eller ventilens utlopp (35 °C när ingen är inställd) vid moduleringsgolvet — på steg som värmer huset, 25 °C på steg som inte gör det (20 °C för ett Returtemperatur-börvärde, eller entitetens eget minimum om det är högre), och 35 °C eller värmekurvan, det som är högst, när planen inte styr; för ett inomhusbörvärde den planerade rumstemperaturen). Där driftläget saknar ett läge för bara en uppgift, som i GCHV Modbus-paketet, sänks i stället den andra uppgiftens börvärde: varmvattnets till 30 °C, ett framledningsbörvärde till samma 25 °C (20 °C för Returtemperatur), ett inomhusbörvärde till 5 °C, aldrig under entitetens eget minimum. En sträcka med bara varmvatten begränsas till 90 minuter (30 under -10 °C ute), om inte rummet redan har sin planerade temperatur. Där Begränsad effekt (nattläge) är en brytare och tysta tidsfönster är schemalagda håller Styrning också den brytaren på inom ett tyst fönster och av utanför ett. Medan Optimeraren aktiv är på skrivs varje ändring av entiteterna som optimeraren inte gjorde tillbaka direkt; stäng av Optimeraren aktiv för att ändra pumpen för hand. Ett värde som pumpen inte behåller ger en varning och skickas igen var 5:e minut.",
++          "mode_leg_heat_min_minutes": "Pumpen stannar i värmedrift minst så här länge mellan två varmvattenkörningar; en kortare värmeperiod körs som varmvatten i stället. Varje byte till varmvatten kan på vissa installationer lösa ut pumpens eget skydd. 0 stänger av detta.",
++          "mode_leg_dhw_min_minutes": "En varmvattenkörning är minst så här lång; en kortare förlängs. 0 stänger av detta.",
+           "space_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för uppvärmning som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): dess styrning börjar värma först när målet ligger så mycket över vattnet. För ett framlednings- eller returbörvärde blir lyftet över det uppmätta vattnet på den lägsta planerade nivån då aldrig mindre, så ett planerat värmesteg är ett som pumpen startar. En styrning som bara publicerar själva startgränsen (till exempel en Luxtroniks Demand border, ingång 10107) behöver en mallsensor av returmålet minus den gränsen. Lämnas fältet tomt eller oläsbart gäller det konfigurerade lyftet.",
+           "dhw_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för varmvatten som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): pumpen startar en laddning först när tanken ligger under varmvattenbörvärdet minus detta. Planen lägger då ingen laddning på en varmare tank (en laddning som planerats för det aktuella steget behålls, eftersom den kan redan pågå; en desinfektionsladdning bedöms mot desinfektionstemperaturen), och pumploggen märker ett vilande varmvattensteg på en sådan tank not-startable i stället för idle-instead. Ett varmvattenminimum över den starttemperaturen kan pumpen inte hålla och ger en varning. Lämnas fältet tomt, oläsbart eller 0 antas varje planerad laddning starta.",
+           "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
