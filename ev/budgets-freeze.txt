@@ -1,0 +1,42 @@
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 517f574a1d..36a0da1fd3 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 105810,
++ "lines": 106924,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+@@ -247,6 +247,7 @@
+   "R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs",
+   "#3616: a floor-return reading far above the room does not seed the slab",
+   "R10-START-COUNTER-EDGES: the start counter fed from running-signal edges",
++  "R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store",
+   "#3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health",
+   "#3616 R11-OUTSIDE-ROOMS-P2: a room short of its target lifts the solve's comfort floor",
+   "R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion",
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 2d41e825bb..c74ea07895 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -15,8 +15,8 @@
+  "max_class_loc": 7754,
+  "max_method_loc": 373,
+  "methods_over_150": 14,
+- "methods_over_200": 7,
+- "module_excess_loc": 21606,
++ "methods_over_200": 6,
++ "module_excess_loc": 21655,
+  "name_kept_members": 38,
+  "recorded_at": "ac9045c223721608e684c8a2213831aa34c1fa4f",
+  "seam_cut_total": 413,
+FEATURES FREEZE: HOLDS (0 refusal(s))
+106924 tests/features.py
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21655 count
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21655 <= 21655
+STRUCTURE RATCHET PASSED
+VERSION/manifest/notes diff:

@@ -1,0 +1,19 @@
+reviewed head d5b7cd56dab2a1c4b98a49a8d5b0c75660da6479, this head 0449bbad15be1b3d2daee59ddd3975cd4bd1404e
+review_carry: d5b7cd56d -> 0449bbad1  main=origin/main
+  branch-only commits: 6
+  why: 20d40cda88a38a92d255240b07e72c4082ee8b3a is not the automatic merge of its parents
+  4491d2e15  Merge remote-tracking branch 'origin/main' into fix3805-local
+  efe1c3be7  R11-OUTSIDE-HONEST-DHW-RUNS: re-record the tests/features.py freeze for this PR's own growth
+  fb64bafc2  Merge commit 'efe1c3be7cd39dc7cc69760afbb4dc4abf592c14' into fix/r11-outside-honest-dhw-runs-pr
+  20d40cda8  Merge origin/main dc6e593d50 into R11-OUTSIDE-HONEST-DHW-RUNS (#3805)
+  6a7a83cc7  Merge commit '20d40cda88a38a92d255240b07e72c4082ee8b3a' into fix/r11-outside-honest-dhw-runs-pr
+  0449bbad1  Merge remote-tracking branch 'origin/main' into fix/r11-outside-honest-dhw-runs-pr
+review_carry: FRESH-REVIEW
+0449bbad15 Merge remote-tracking branch 'origin/main' into fix/r11-outside-honest-dhw-runs-pr
+6a7a83cc71 Merge commit '20d40cda88a38a92d255240b07e72c4082ee8b3a' into fix/r11-outside-honest-dhw-runs-pr
+fb64bafc2d Merge commit 'efe1c3be7cd39dc7cc69760afbb4dc4abf592c14' into fix/r11-outside-honest-dhw-runs-pr
+
+per-file +/- sha1 comparison, merge-base...head at each end:
+mb 66464081cbb2fb07db21bf3be5dbd23a74affdd4 / 258b0909976bb13884ec10b5c61cf6105b660ad9
+DIFFERS tests/features_frozen_budgets.json
+DIFFERS tests/structure_budgets.json
