@@ -216,6 +216,8 @@ from .const import (
     SPACE_SETPOINT_UNITS,
     SPACE_SETPOINT_WATER_UNITS,
     CONF_FLOW_HEAT_C,
+    CONF_FROST_HOLD,
+    CONF_FROST_HOLD_BELOW_C,
     DEFAULT_FLOW_HEAT_C,
     FLOW_HEAT_C_MAX,
     FLOW_LIMIT_C_MIN,
@@ -226,6 +228,8 @@ from .const import (
     CONF_SPACE_SETPOINT_POWER_FEEDBACK,
     DEFAULT_FLOW_MIN_LIFT_K,
     DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK,
+    DEFAULT_FROST_HOLD,
+    DEFAULT_FROST_HOLD_BELOW_C,
     CONF_WIND_SENSITIVITY,
     CONF_RAIN_HEAT_LOSS_MULTIPLIER,
     CONF_OPTIMIZATION_INTERVAL,
@@ -420,6 +424,9 @@ from .const import (
     CONF_FAULT_HOLD,
     DEFAULT_FAULT_HOLD,
     PUMP_DUTY_MODES,
+    CONF_MODE_LEG_HEAT_MIN_MINUTES,
+    CONF_MODE_LEG_DHW_MIN_MINUTES,
+    DEFAULT_MODE_LEG_MIN_MINUTES,
     CONF_SPACE_HYSTERESIS_ENTITY,
     CONF_DHW_HYSTERESIS_ENTITY,
     CONF_MOLD_GUARD_ENABLED,
@@ -474,6 +481,7 @@ from .inputs import number_reading
 from . import (
     comfort_band,
     device_prefill,
+    duty_legs,
     grid_fee,
     mixing_valve,
     modbus_prefill,
@@ -1107,20 +1115,6 @@ def _dhw_legionella_warning(
     }
 
 
-def _valid_months_spec(spec: Any) -> bool:
-    """Whether a #13 month-mask spec parses; empty means every month."""
-    text = str(spec or "").strip()
-    if not text:
-        return True
-    try:
-        for chunk in text.replace(";", ",").split(","):
-            if chunk.strip():
-                grid_fee.parse_month_range(chunk)
-    except grid_fee.GridFeeError:
-        return False
-    return True
-
-
 def _entity_of(
     domain: str | list[str], device_class: str | None = None
 ) -> selector.EntitySelector:
@@ -1472,12 +1466,9 @@ def _first_screen_schema(hass: HomeAssistant) -> vol.Schema:
 #
 # Two tables -- one of pages, one of fields -- and every option page is a
 # query over them: which fields does this step declare, and which menu does
-# this step appear in. Before this, each page hand-listed its own markers,
-# repeated ``default=current.get(KEY, DEFAULT_KEY)`` for each one, declared
-# the two-armed entity default as its own identical nested helper, and named
-# its clearable keys a third time in a clearing loop. Three hand-kept copies
-# of one fact is how a page came to null a key its schema never presented
-# (#542) and how the clearable roster came to name one no page offers.
+# this step appear in. No page hand-lists its markers, defaults or clearable
+# keys: three hand-kept copies of one fact let a page null a key its schema
+# never presented (#542).
 #
 # What is deliberately NOT in the tables: validation, error text and the
 # after-save routing. Those differ per page for reasons the page owns, and a
@@ -1646,6 +1637,11 @@ def _single_zone(config: Mapping[str, Any]) -> bool:
     return not two_zone_from_config(config)
 
 
+def _power_switch(config: Mapping[str, Any]) -> bool:
+    """A power switch is configured: the frost hold's one actuator (``frost_hold``)."""
+    return bool(config.get(CONF_HEAT_PUMP_SWITCH_ENTITY))
+
+
 def _water_space_setpoint(config: Mapping[str, Any]) -> bool:
     """Whether the space set-point is declared a water temperature (a flow or
     a return target), the only unit the pump-duty arbiter writes a heating
@@ -1691,6 +1687,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # The ceiling's minimum sits above pump_arbiter.FLOW_GATE_C (25 °C): a
     # ceiling at the gate would write "off" on every heating step.
     _F("entities", CONF_FLOW_HEAT_C, DEFAULT_FLOW_HEAT_C, _WATER_LIMIT_C, when=_water_space_setpoint, group="indoor"),
+    _F("entities", CONF_FROST_HOLD, DEFAULT_FROST_HOLD, selector.BooleanSelector(), when=_power_switch, group="indoor"),
+    _F("entities", CONF_FROST_HOLD_BELOW_C, DEFAULT_FROST_HOLD_BELOW_C, _number(-15, 10, 0.5, '°C'), when=_power_switch, group="indoor"),
     # Closing that flow on the measured draw (R10-WATER-SETPOINT-FEEDBACK):
     # on by default, and it acts only where a power meter is configured too.
     _F("entities", CONF_SPACE_SETPOINT_POWER_FEEDBACK, DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, selector.BooleanSelector(), when=_water_space_setpoint, group="indoor"),
@@ -1723,6 +1721,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- entities_pump
     _F("entities_pump", CONF_HEAT_PUMP_MODE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_MODE_ENTITY]))),
     _F("entities_pump", CONF_PUMP_DUTY_MODE, DEFAULT_PUMP_DUTY_MODE, _select(list(PUMP_DUTY_MODES), 'pump_duty_mode')),
+    *(_F("entities_pump", key, DEFAULT_MODE_LEG_MIN_MINUTES, _number(0, duty_legs.LEG_MIN_MAX_MINUTES, 1, 'min'))
+      for key in (CONF_MODE_LEG_HEAT_MIN_MINUTES, CONF_MODE_LEG_DHW_MIN_MINUTES)),
     # The pump's own start hysteresis per duty: one picker each, a number or a sensor.
     *(
         _F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))
@@ -2693,9 +2693,7 @@ class HeatPumpOptimizerConfigFlow(
     ) -> ConfigFlowResult:
         """Handle a reconfigure flow initialized by the user (D10-14).
 
-        A rotated token, a renamed sensor, a second pump where the first
-        used to be: before this step existed the only way through was to
-        delete the entry and walk all of setup again. Home Assistant
+        Home Assistant
         (2024.4+) starts the step from the entry's own page -- the manager
         stamps ``context={"source": "reconfigure", "entry_id": ...}`` and
         the entry's ``supports_reconfigure`` is what offers the button --
@@ -3842,10 +3840,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
         One page for everything between the heat sources and the emitters —
         the mixing valve, the buffer tank as a store, and the wood-furnace
-        tank with its probes. These used to be spread across three pages
-        (building, mixing valve, and the wood block on the learning page),
-        which meant describing one physical system in three places.
-        The purely structural properties (windows, wind and rain) live on
+        tank with its probes. The purely structural properties (windows, wind and rain) live on
         *Building type and emitters* instead.
 
         The write-target kind (#398) is validated here rather than trusted:
@@ -3975,7 +3970,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         self, submit: dict[str, Any], _current: dict[str, Any]
     ) -> dict[str, str]:
         errors: dict[str, str] = {}
-        if not _valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):
+        if not grid_fee.valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):
             errors[CONF_PEAK_TARIFF_MONTHS] = "invalid_peak_months"
         if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS, "")):
             errors[CONF_PEAK_TARIFF_HOURS] = "invalid_peak_hours"

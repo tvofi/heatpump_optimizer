@@ -867,6 +867,14 @@ DEFAULT_FLOW_MIN_LIFT_K: Final = 5.0
 #: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
 #: on by default, as tvofi ruled (2026-11-09) for an install with a water
 #: unit and a power meter, the only installs it acts on.
+#: Frost hold (``frost_hold``): on an install with a power switch, an idle
+#: step below this outdoor temperature, or with no outdoor reading, keeps the
+#: pump on instead of switching it off, so it can defrost and protect itself.
+#: On by default; the threshold is the owner's (tvofi, 2026-11-22).
+CONF_FROST_HOLD: Final = "frost_hold"
+DEFAULT_FROST_HOLD: Final = True
+CONF_FROST_HOLD_BELOW_C: Final = "frost_hold_below_c"
+DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
 CONF_SPACE_SETPOINT_POWER_FEEDBACK: Final = "space_setpoint_power_feedback"
 DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
 #: The controller's own lower and upper limit on the water set-point it is
@@ -1079,6 +1087,12 @@ PUMP_DUTY_MODES: Final = ("off", "observe", "control")
 #: holds (fault_hold.py); on by default, off keeps the old behaviour.
 CONF_FAULT_HOLD: Final = "fault_hold"
 DEFAULT_FAULT_HOLD: Final = True
+#: The shortest heating leg between two hot-water legs and the shortest
+#: hot-water leg the arbiter serves and the planner prices, minutes, 0 off
+#: (duty_legs.LegRule; tvofi, 2026-11-22: "as settings, default 10 min").
+CONF_MODE_LEG_HEAT_MIN_MINUTES: Final = "mode_leg_heat_min_minutes"
+CONF_MODE_LEG_DHW_MIN_MINUTES: Final = "mode_leg_dhw_min_minutes"
+DEFAULT_MODE_LEG_MIN_MINUTES: Final = 10.0
 #: The pump's own start hysteresis per duty, K, read from an entity as a
 #: temperature difference (``inputs.read_temperature_delta_k``) with no age
 #: gate: a setting changes only when someone changes it. Hot water: the pump
