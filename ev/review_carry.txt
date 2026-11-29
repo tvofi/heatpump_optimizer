@@ -1,0 +1,7 @@
+review_carry: f0b3699d7 -> e40167a88  main=origin/main
+  branch-only commits: 3
+  why: the branch's own commits dd63503ab 62f91662e change its content: e40167a88b7613eb2a91bd1253a818719509646a is not the reviewed head f0b3699d7d5de7e45ec8020c63ea4b08ed47d008 merged onto b34a7a2386fce8a0d095fdcbfb2768c8f36d2356
+  62f91662e  inputs: entry_reader names pump_arbiter._reader beside it; land the two #3930 harness ports
+  dd63503ab  closures: record the two landed harness ports as harness_headers.py inert reads
+  e40167a88  Merge commit 'dd63503ab966a46f9edd5c63020872f47b7b469f' into fix/r11-seam-inputs-freshness
+review_carry: FRESH-REVIEW
