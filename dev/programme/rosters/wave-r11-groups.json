@@ -7596,8 +7596,8 @@
     "From r11-owner-fault-hold, body item 041d2bd4: Carry 1, FAULT-TEXT's carry (flag-prefill-reach): FAULT-TEXT has not merged (`origin/main` has no pre-fill Fault alarm text), and this group merges first, so per that carry FAULT-TEXT adds the hold's 10 minutes to the pre-fill rows on its rebase; it stands in this group's own `carry` in `dev/programme/rosters/wave-r11-groups.json` and lands in R11-OWNER-FAULT-TEXT's. Carry: R11-OWNER-FAULT-TEXT (items 041d2bd4)"
    ],
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "7095f4ac45c2db6932edaf2af89d610ae9286a20",
     "branch": "handoff/r11-owner-fault-text",
     "last_step": null,
     "next_step": "fixer",
