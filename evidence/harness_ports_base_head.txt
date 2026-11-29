@@ -1,0 +1,25 @@
+== base current_weather
+RESULT h0_match=1
+RESULT wind_mismatch_hours=72 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=10.0 m/s
+== base outdoor_companion
+RESULT step0_outdoor_spread_K=0.000
+RESULT step4_outdoor_spread_K=0.000
+RESULT unset_step0_outdoor_spread_K=0.000
+RESULT unset_step4_outdoor_spread_K=0.000
+== head current_weather
+RESULT h0_match=1
+RESULT wind_mismatch_hours=0 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=40.0 m/s
+== head outdoor_companion
+RESULT step0_outdoor_spread_K=35.000
+RESULT step4_outdoor_spread_K=0.000
+RESULT unset_step0_outdoor_spread_K=0.000
+RESULT unset_step4_outdoor_spread_K=0.000
+== base --perturb covering
+RESULT h0_match=1
+RESULT wind_mismatch_hours=0 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=40.0 m/s
