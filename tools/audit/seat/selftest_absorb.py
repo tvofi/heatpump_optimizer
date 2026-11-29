@@ -68,6 +68,7 @@ conflicting, TABLE alone modified in place) and `verify` both pass at its live
 head: the approver App reviews that head once, the author App merges it with
 `sha` pinned to it, and a merge the ruleset refuses for now (405, 409) is
 `pending` for a later pass (each CI completion on main or STANDING). One
+another author opened on STANDING is refused before any write or push. One
 either refuses has the approver App's approvals dismissed and is re-cut by
 `beat --push` and re-bodied (`pr_body`); with none open, an owed table is
 pushed and the pull request opened. The tokens are header files minted by
@@ -431,7 +432,8 @@ def land(p: Pass, author: Path, approver: Path | None, max_runs: int = 12) -> tu
 
     THE HOLD (record-autofix's, tvofi 2026-10-07): an open pull request the guard and `verify` pass at its live
     head is not rebuilt, since a rebuild on every main merge restarts its checks and stales its review; it is
-    approved and merged. One either refuses has the approver App's approvals dismissed and is re-cut by `beat
+    approved and merged. One another author opened is refused first, before any dismissal or push. One either
+    refuses has the approver App's approvals dismissed and is re-cut by `beat
     --push` at main's tip and re-bodied. Last line `SELFTEST-ABSORB LAND <word>`; rc 0 merged, pending,
     review-manual, opened, updated or clean; 1 a refused write; 2 unreadable; 4 record-owed."""
     lines: list[str] = []
@@ -439,6 +441,9 @@ def land(p: Pass, author: Path, approver: Path | None, max_runs: int = 12) -> tu
         listing = p.gh(OPEN.format(owner=p.repo.split("/")[0]))
         num = int(listing[0]["number"]) if listing else 0
         pr = p.gh(f"pulls/{num}") if num else {}
+        if num and (pr.get("user") or {}).get("id") != AUTHOR_ID:  # not this job's: no write, no push to its branch
+            return 1, [f"SELFTEST-ABSORB LAND foreign #{num}: authored by {(pr.get('user') or {}).get('login')!r}, "
+                       "not dismissed, pushed or re-bodied"]
         if num:
             head = str((pr.get("head") or {}).get("sha") or "")
             why = automerge_refusals(pr, p.gh(f"pulls/{num}/files?per_page=100"), p.repo)
@@ -470,9 +475,6 @@ def land(p: Pass, author: Path, approver: Path | None, max_runs: int = 12) -> tu
     if not owed or not re.fullmatch(r"[0-9a-f]{40}", head):
         return 2, lines + [f"SELFTEST-ABSORB UNREADABLE the standing ref's head after the push: rc={rc_}",
                            "SELFTEST-ABSORB LAND unreadable"]
-    if num and (pr.get("user") or {}).get("id") != AUTHOR_ID:
-        return 1, lines + [f"SELFTEST-ABSORB LAND foreign #{num}: authored by {(pr.get('user') or {}).get('login')!r}, "
-                           "not re-bodied"]
     body = {"title": TITLE, "body": pr_body(head, int(owed[1]), int(owed[2]), owed[3])}
     if num:
         code, _ = write(p, author, "PATCH", f"pulls/{num}", body)
@@ -709,6 +711,22 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         and all(f"@{approver_h}" in c for c in curls if c[-1].endswith("/reviews"))
         and all(f"@{author_h}" in c for c in curls if c[-1].endswith("/merge"))
         and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0)
+    payloads = [Path(c[c.index("--data-binary") + 1][1:]) for c in curls]
+    res["land: each write's payload directory is removed once the write returns"] = (
+        len(payloads) == 2 and not any(d.parent.exists() for d in payloads))
+    fetch = ["git", "-C", str(tmp / "repo"), "fetch", "-q", "origin", f"+refs/heads/{STANDING}:refs/remotes/origin/{STANDING}"]
+    grows = [i for i, c in enumerate(f.calls) if " grows " in f" {' '.join(c)} "]
+    res["land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"] = (
+        fetch in f.calls and bool(grows) and f.calls.index(fetch) < grows[0])
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, reviews=[
+        {"id": 8, "state": "APPROVED", "commit_id": "0" * 40, "user": {"login": "hpo-approver[bot]"}}])
+    rc, out = go(f)
+    review = [w for w in f.writes if w[1] == "pulls/5/reviews"]
+    res["land: an approval at an older head is not one at this head: the approver App reviews the live head, "
+        "then the merge"] = (
+        rc == 0 and len(review) == 1 and review[0][0] == "POST" and review[0][2]["commit_id"] == head
+        and [w[1] for w in f.writes] == ["pulls/5/reviews", "pulls/5/merge"]
+        and out[-1] == f"SELFTEST-ABSORB LAND merged #5 at {head[:12]}")
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, reviews=[
         {"id": 1, "state": "APPROVED", "commit_id": head, "user": {"login": "hpo-approver[bot]"}}])
     rc, out = go(f)
@@ -749,11 +767,13 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
     res["land: a head the guard refuses is not verified, approved or merged"] = (
         any(ln.startswith("SELFTEST-ABSORB REFUSED #5 ") for ln in out) and f.ran(" grows ") == 0
         and not [w for w in f.writes if w[1].endswith("/merge") or w[1] == "pulls/5/reviews"])
-    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=pr(user={"login": "someone", "type": "User", "id": 3}))
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=pr(user={"login": "someone", "type": "User", "id": 3}),
+                 reviews=[{"id": 8, "state": "APPROVED", "commit_id": head, "user": {"login": "hpo-approver[bot]"}}])
     rc, out = go(f)
-    res["land: a pull request on the standing ref by another author is neither re-bodied nor merged (red)"] = (
-        rc == 1 and not [w for w in f.writes if w[1].startswith("pulls/5") and "dismissals" not in w[1]]
-        and out[-1].startswith("SELFTEST-ABSORB LAND foreign #5"))
+    res["land: a pull request on the standing ref by another author is refused before any write: no dismissal, "
+        "no re-absorb, no push to its branch, no re-body, no merge (red)"] = (
+        rc == 1 and not f.writes and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0
+        and out == [f"SELFTEST-ABSORB LAND foreign #5: authored by 'someone', not dismissed, pushed or re-bodied"])
     f = LandFake(defect, [DEFECT, GREEN], pr=None)
     rc, out = go(f)
     create = [w for w in f.writes if w[1] == "pulls"]
@@ -1126,9 +1146,18 @@ MUTANTS = {
     "no_dismissal": ('            for r in approvals(p, num):\n                write(', '            for r in []:\n                write(',
                      "land: a head verify refuses is never approved or merged: the approver App's approvals are "
                      "dismissed, the table re-absorbed and pushed, the pull request re-bodied at the new head"),
-    "foreign_rebodied": ('    if num and (pr.get("user") or {}).get("id") != AUTHOR_ID:', "    if False:",
-                         "land: a pull request on the standing ref by another author is neither re-bodied nor merged "
-                         "(red)"),
+    "foreign_written": ('        if num and (pr.get("user") or {}).get("id") != AUTHOR_ID:', "        if False:",
+                        "land: a pull request on the standing ref by another author is refused before any write: no "
+                        "dismissal, no re-absorb, no push to its branch, no re-body, no merge (red)"),
+    "approve_any_head": ('any(r.get("commit_id") == head for r in approvals', 'any(True for r in approvals',
+                         "land: an approval at an older head is not one at this head: the approver App reviews the live "
+                         "head, then the merge"),
+    "write_tempdir_leaked": ("    finally:\n        shutil.rmtree(d, ignore_errors=True)\n\n\ndef approvals",
+                             "    finally:\n        pass\n\n\ndef approvals",
+                             "land: each write's payload directory is removed once the write returns"),
+    "standing_unfetched": ('                p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}',
+                           '                0 and p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}',
+                           "land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"),
     "push_refusal_opens": ('    if not any(re.match(r"SELFTEST-ABSORB (pushed|unchanged) ", ln) for ln in blines):',
                            "    if False:", "land: a refused push opens nothing and is red"),
     "record_owed_opens": ("    if brc != 1:", "    if brc not in (1, 4):",

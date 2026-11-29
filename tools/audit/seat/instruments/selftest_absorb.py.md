@@ -26,7 +26,8 @@
   pull request merges on this job's word) holds an open pull request on the
   standing ref that `automerge_refusals` and `verify` pass at its head: the
   approver App reviews it once per head and the author App merges it pinned to
-  that head (`pending` while the ruleset refuses); one either refuses has the
+  that head (`pending` while the ruleset refuses); one another author opened
+  is refused (`foreign`, rc 1) before any write or push; one either refuses has the
   approver's approvals dismissed and is re-cut and re-bodied (`pr_body`); none
   open, an owed table is pushed and the pull request opened. Last line
   `SELFTEST-ABSORB LAND <word>`; rc 0 merged, pending, review-manual, opened,
