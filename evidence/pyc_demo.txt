@@ -1,5 +1,0 @@
-first import 3
-same second, same size -> 3
-null control: PYTHONDONTWRITEBYTECODE=1
-first import 3
-same second, same size -> 4

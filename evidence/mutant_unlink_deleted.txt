@@ -1,0 +1,17 @@
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../case-plan-3ulmpcbf/fx.py -- 13 of 13 spans (no seed
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../case-plan-3ulmpcbf/fx.py -- 1 of 13 spans (seed
+CASE-SELECT SELF-TEST: 2 FAILED (62 checks)
+--
+  FAIL CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped  [(['CASES: PLAN ../../case-plan-jvefxwed/fx.py -- 6 of 13 spans (seed 7-aaaa
+  FAIL CLI null: the same command with HPO_CASE_SEED unset runs every span (no seed)  [(['CASES: PLAN ../../case-plan-jvefxwed/fx.py -- FULL (no seed of shape <
+CASE-SELECT SELF-TEST: 2 FAILED (62 checks)
+--
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../case-plan-6raqsg9r/fx.py -- 13 of 13 spans (no seed
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../case-plan-6raqsg9r/fx.py -- 1 of 13 spans (seed
+CASE-SELECT SELF-TEST: 2 FAILED (62 checks)
+--
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../case-plan-03a_xyu_/fx.py -- 13 of 13 spans (no seed
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../case-plan-03a_xyu_/fx.py -- 1 of 13 spans (seed
+CASE-SELECT SELF-TEST: 2 FAILED (62 checks)
+--
+CASE-SELECT SELF-TEST: PASSED (62 checks)

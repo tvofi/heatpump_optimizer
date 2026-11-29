@@ -1,0 +1,6 @@
+== origin/main da9dee363da26fbce2711517275e13be426ffbda, HPO_FAST_SHARD=2/4
+FAIL arch: only the pair runs, and its accounting passes: rc=0 ran []
+RESULT FAIL (2 failed)
+== origin/main unset
+ok   arch: only the pair runs, and its accounting passes: rc=0 ran ['tests/arch_score.py', 'tests/arch_score_head.py']
+RESULT PASS (0 failed)

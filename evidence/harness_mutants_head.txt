@@ -1,3 +1,4 @@
+BASELINE: the unmutated self-test passes
 KILLED  draw keyed on the ordinal: rc=1, 1 failing: ["draw: an inserted id moves no other id's draw (keyed on the id, never the ordinal)"]
 KILLED  rule (i) diff removed: rc=1, 2 failing: ['rule (i): a span whose recorded files meet the diff runs as diff; at fraction 0 nothing else does', 'rule (iv): at fraction 1 every other span is drawn, and the diff span stays diff']
 KILLED  rule (ii) edited removed: rc=1, 1 failing: ['rule (ii)+(iii): an edited span runs as edited and the span reading what it binds runs as forward']
