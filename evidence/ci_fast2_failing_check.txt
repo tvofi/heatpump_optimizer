@@ -1,0 +1,7 @@
+2026-11-29T19:55:41.9196457Z   ok   and an umbrella that does not list workflow_dispatch is refused for each unit tests.yml produces (null control)
+2026-11-29T19:55:41.9196592Z   ok   no tests / * job gate.py requires carries a job-level skip `if:` (U5)
+2026-11-29T19:55:41.9197111Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+2026-11-29T19:55:41.9197278Z   ok   the coverage job reuses only an entry main's push run saved, keyed on the runner's OS
+2026-11-29T19:55:41.9197548Z   ok   the budget-raise gate is one unguarded called job that declares the umbrella's inputs and grades with the base's copy of its program
+2026-11-29T19:55:41.9197780Z   ok   and the same file with its restore removed is refused (null control)
+2026-11-29T19:55:41.9313627Z 1 of 2821 ENTITY CHECKS FAILED

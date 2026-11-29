@@ -1,7 +1,8 @@
-review_carry: f0b3699d7 -> e40167a88  main=origin/main
-  branch-only commits: 3
-  why: the branch's own commits dd63503ab 62f91662e change its content: e40167a88b7613eb2a91bd1253a818719509646a is not the reviewed head f0b3699d7d5de7e45ec8020c63ea4b08ed47d008 merged onto b34a7a2386fce8a0d095fdcbfb2768c8f36d2356
-  62f91662e  inputs: entry_reader names pump_arbiter._reader beside it; land the two #3930 harness ports
-  dd63503ab  closures: record the two landed harness ports as harness_headers.py inert reads
-  e40167a88  Merge commit 'dd63503ab966a46f9edd5c63020872f47b7b469f' into fix/r11-seam-inputs-freshness
+review_carry: e40167a88 -> 0108abf7f  main=origin/main
+  branch-only commits: 4
+  why: 18ca77d82acd35f70f561bba14cf4b7ffdc2f051 is not the automatic merge of its parents
+  18ca77d82  Merge remote-tracking branch 'origin/main' into HEAD
+  10d9546cc  tests: re-record features_plan.py's closure
+  58350d2da  Merge commit '10d9546cc2829dc38671c729746c5615617a85b8' into fix/r11-seam-inputs-freshness
+  0108abf7f  Merge remote-tracking branch 'origin/main' into fix/r11-seam-inputs-freshness
 review_carry: FRESH-REVIEW
