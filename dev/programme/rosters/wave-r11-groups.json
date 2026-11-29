@@ -9264,7 +9264,7 @@
     "branch": "handoff/r11-selftest-scope-p3",
     "commit": "59376231bf3c64b1791ab1c2ef2f04a1812fab0a",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
-    "next_step": "fixer per carries 10, 14 and 15; carry 13 needs a route the owner's D1/D2 ruling admits",
+    "next_step": "fixer on carry 8689c635, ruled 2026-11-29 (tvofi, chat, relayed by the coordinator; option 1, yes to both): D1 the selftest scope table file alone is exempt from code ownership, the rest of /tools/ci/ stays code-owned; D2 automerge admits a PR whose diff is that table file alone, from its own job, separate from record-autofix",
     "note": null,
     "pr": 3953
    }
