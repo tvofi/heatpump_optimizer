@@ -44951,9 +44951,9 @@ R.check(
     str(_env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches)),
 )
 # `--cache-keys` as CI calls it, through main() and the default (closure.py)
-# rule, in a repository whose closures are the checkout's: a light fork point
+# rule, in a repository whose closures are the checkout's. A light fork point
 # prints its key, then its light ancestor's and the heavy commit's, nearest
-# first; `--cache-key` prints the fork point's alone (#3885 M8).
+# first. `--cache-key` prints the fork point's alone (#3885 M8).
 _bl_repo3 = _tempfile.mkdtemp(prefix="bl_keys_")
 _bl_env3 = throwaway_git_init(_bl_repo3, "-q")
 _bl_commit2("tests/closures.json", _closure.CLOSURES.read_text(), _bl_repo3, _bl_env3)
@@ -45018,10 +45018,10 @@ R.check(
     "",
 )
 
-# The walk crosses an ancestor whose tree equals the fork point's under the
-# default rule: closure.select([]) is mode full, so the empty diff is ruled
-# out before it reaches `reaches` (#3885 M15). _bl_k_empty is also the HEAD
-# the run below compares the light fork point against.
+# Under the default rule the walk crosses an ancestor whose tree equals the
+# fork point's. The selection of no files is mode full, so the empty diff is
+# ruled out before it reaches `reaches` (#3885 M15). The empty commit is also
+# the HEAD the run below compares the light fork point against.
 for _a in (["commit", "-q", "--allow-empty", "-m", "empty"], ["rev-parse", "HEAD"]):
     _bl_k_empty = _subprocess.run(["git", *_a], cwd=_bl_repo3, env=_bl_env3, check=True,
                                   capture_output=True, text=True).stdout.strip()
@@ -45033,9 +45033,10 @@ R.check(
     == [_bl_k_empty, _bl_k_light2, _bl_k_light1, _bl_k_heavy],
     str([_s[:12] for _s in _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)]),
 )
-# main()'s run arm itself, from the light fork point against a HEAD past it,
-# stopped at the baseline worktree: a cache holding only the heavy push's
-# entry is a HIT read under the heavy commit, an empty one a MISS (#3885 M11).
+# main()'s run arm itself runs from the light fork point against a HEAD past
+# it, and stops at the baseline worktree. A cache holding only the heavy
+# push's entry is a HIT read under the heavy commit. An empty one is a MISS
+# (#3885 M11).
 for _bl_f in ("VERSION", _env_drift.CLAIM_FILE):
     Path(_bl_repo3, _bl_f).write_text((_closure.ROOT / _bl_f).read_text())
 _bl_in_s = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, False)
