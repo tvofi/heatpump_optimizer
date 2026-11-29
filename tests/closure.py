@@ -685,6 +685,13 @@ INERT_EXCEPT = (
     # plan_page.py: tools/audit/seat/ stays INERT, this file joins the recorded
     # closure, so an edit to the grammar selects tests/entities.py.
     "tools/audit/seat/topic_grammar.py",
+    # R11-RECARRY-HEAD-RULE: tests/entities.py's `_recarry_head_fixture` runs
+    # review_carry.py beside policy_lint.mjs's `carriedHead`. CI's closures job
+    # on #3954 was UNDER-SCOPED on it and closures-autofix ended skip-merge-failed
+    # (INERT and read). Same route as topic_grammar.py: tools/audit/seat/ stays
+    # INERT, this file joins the recorded closure, so a carry-rule edit selects
+    # tests/entities.py.
+    "tools/audit/seat/review_carry.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared
