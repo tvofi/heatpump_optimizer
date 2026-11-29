@@ -2986,6 +2986,7 @@
   "tests/features_surface.py": [
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
+   "custom_components/heatpump_optimizer/approach.py",
    "custom_components/heatpump_optimizer/away.py",
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/battery.py",
@@ -3002,6 +3003,7 @@
    "custom_components/heatpump_optimizer/debugger.py",
    "custom_components/heatpump_optimizer/defrost.py",
    "custom_components/heatpump_optimizer/device_prefill.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_learning.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -6809,7 +6811,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 1.2
+   "seconds": 7.0
   },
   "tests/finite_boundary.py": {
    "rc": 0,
