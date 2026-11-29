@@ -45,6 +45,11 @@
   ok   fail-safe: no changed file runs every span
   ok   fail-safe: a repeated title with a moved instance runs every span
   ok   fail-safe null: the repeated title unmoved plans scoped
+  ok   rule (i): a file under a unit dir meets a span recording that unit (tests/mutation_ledger/)
+  ok   fail-safe: a script the splitter cuts no span from runs whole, even with a table entry
+  ok   sampled: a fail-safe FULL plan runs every span, and its CASES: line counts them with the reason
+  ok   sampled: a scoped plan at fraction 0.0 runs exactly the plan's spans, counted in its CASES: line
+  ok   sampled: a scoped plan at fraction 0.3 runs exactly the plan's spans, counted in its CASES: line
   ok   ledger arm: a span both sides re-recorded unites its files; a span one side edited takes that side
   ok   the writer keeps the previous table's path indices and appends new paths
   ok   one span per line: an edit of span t moves t's line and no other span's
@@ -52,4 +57,8 @@ LEDGER-MERGE: resolved tests/case_closures.json
   tests/case_closures.json: merged by tests/case_select.py merge_tables
   re-run the gate that owns this file before pushing
   ok   the ledgermerge driver routes tests/case_closures.json to merge_tables
-CASE-SELECT SELF-TEST: PASSED (51 checks)
+CASE-SELECT SELF-TEST: PASSED (56 checks)
+
+real	0m8.252s
+user	0m7.745s
+sys	0m0.437s

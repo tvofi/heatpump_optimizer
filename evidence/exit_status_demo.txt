@@ -1,0 +1,6 @@
+== head
+CASES: PLAN ../demo/f.py -- FULL (the splitter finds no span)
+rc=1
+== mutant: FULL path swallows the exit status
+CASES: PLAN ../demo/f.py -- FULL (the splitter finds no span)
+rc=0
