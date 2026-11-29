@@ -42,7 +42,16 @@ The 8 survivors prepr's diff arm reads at 9d692d26 (line numbers at that commit)
 
 ## Red checks
 
-none
+None of the three is this diff's. The diff touches `tools/audit/seat/merge_train.py`, `tools/audit/seat/train.sh` and `dev/programme/delivery/3949.md` only. For each one, main is the null control.
+
+- `tests / fast (3.14, 1/4)`: red only at the old head 78d4d9d0 (job 141178996356, run 46180854614, merge ref against main b0a4ae22). `tests/entities.py` failed the features freeze: `tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records`. Null control: main's own b0a4ae22 has the same count, 105273 against 104695 (`git show b0a4ae22:tests/features.py | wc -l`). Main first went over at a59a1b0d (#3940, 104990 lines, job 141046932402). The diff touches neither file. Cause and fix belong to main: a baseline race between merges, analysed in #3946 (R11-HOTFIX-MAIN-FAST). #3946 re-recorded the manifest at 1059c04a; the merge base 81301a74 records 105273 against 105273. The same shard at the current head dc3e3327 passes (job 141246317296). Cheaper detector: for this diff, none exists, because it cannot reach `tests/features.py` or its manifest. The main-side detector and its countermeasure are #3946's.
+- `tests / nightly-status` (not required): it grades main's scheduled nightly, run 46208530028 at main 6050fc1 (#3952's merge, before #3946). Causes in that run:
+  - `mutation-ledger (1..4)` and `mutation-nightly` refuse because the baseline `tests/entities.py` is red, the same features freeze as above.
+  - `slow`: 4 of 6328 feature checks fail (`D16-s3-02` null controls off/unload/remove; `null: with the switch off a fire suppresses discretionary hot water (#3862)`).
+  - `nightly-ha (2025.2.0)` and `nightly-ha (stable)`: `a5:pages_ok raised=['grid:InvalidData']`.
+
+  None of these is in a file this diff touches. Null control: the same check is red on #3958 (job 141241417481) and #3903 (job 141268937116). The owner is main, and the lane's own fix and proof (`gh workflow run nightly.yml --ref main`) are main's. Cheaper detector: for this diff, none exists.
+- `code-scanning alert 69 (py/redos)`: the regex in `replay_timeout_minutes` (`tests/replay.py`) can backtrack exponentially. It came from f5b2950c (11-26), and this branch inherits it from merge base 81301a74. Main replaced it with a line-by-line read in #3941 (e041ac24), after this branch's merge base. The PR's merge ref 9bb49e08 and origin/main carry no such regex. Null control: the alert is open on `refs/heads/main` itself, with main's python analysis at e041ac24 reporting it at `tests/replay.py:989`. The diff touches neither `tests/replay.py` nor any regex. Cheaper detector: for this diff, none exists. The defect's detector was CodeQL on main, and #3941 carries its fix.
 
 ## Forward-carry
 
