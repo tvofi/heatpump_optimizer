@@ -1,0 +1,7 @@
+head 1fda195a3653aa0dbe5369f1331f59472edce7f4
+gate (job 141360738922, run 46260085057): FAIL pr-contract / pr-contract: failure (run 46260084976)
+pr-contract / pr-contract (job 141359789743): DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)
+  ERROR [pr-body] check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat
+tests / nightly-status (job 141340990954): NIGHTLY FAILED: mutation-ledger (1..4), mutation-nightly, nightly-ha (2025.2.0), nightly-ha (stable), slow
+  scheduled run 46208530028, 2026-11-29T00:53:06+00:00, head 6050fc1 (main), run conclusion 'failure'
+All other required contexts at this head: success (tests / closures, tests / coverage, fast 1-3/3, typing, mutation, codeql x3, hassfest, validate-hacs, governance x3, arch-score, budget-raise-gate, briefs, browser, closure-scope, arch-instrument, coverage-ratchet).
