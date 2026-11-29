@@ -4,7 +4,7 @@ Policy-adjacent record. Approval is the orchestrator's under mandate 6893738184.
 
 ## Head
 
-fdd8b9110bc7ee5d23fbb464ab38348f640ceec8 (`handoff/r11-roster-land`): one file, `dev/programme/rosters/wave-r11-groups.json`. The roster branch touches no other path.
+8e0dcda906d294363253f14505ec327ff30afa89 (`handoff/r11-roster-land`): the roster file `dev/programme/rosters/wave-r11-groups.json` (the roster branch touches no other path), plus deleting `dev/programme/carries/carry-3881.json` and its `tests/closures.json` line, because R11-CARRY-D0-CONTINUATION now holds that carry verbatim and two destinations fail brief_lint.
 
 ## Mutation proof
 
@@ -20,7 +20,7 @@ none
 
 ## Red checks
 
-none
+The `tests / briefs` run on the earlier head failed on carry-3881.json (two destinations for #3881), fixed here. Its W1-G2, W1-G5, W1-G6, W1-G8, W1-G9, W1-G11, W1-G13 and W1-G14 lines are not failures: they are the brief_lint fixture self-test (`FIXTURE ok: 12 error(s) pin the 931dffe acceptance`), and they print identically at origin/main 456613c0cf, where `node tools/policy/brief_lint.mjs` ends `TOTAL: 0 error(s) across 42 file(s)`. This head ends `TOTAL: 0 error(s) across 41 file(s)`.
 
 ## Forward-carry
 
