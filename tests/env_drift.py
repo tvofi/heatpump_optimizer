@@ -599,6 +599,20 @@ def cache_resolve(repo: str, directory: str, inputs: dict,
     return inputs["baseline_commit"], inputs, cache_key(inputs), None, why_first
 
 
+def cache_lookup(repo: str, directory: str, ref_sha: str,
+                 everything: bool) -> tuple[dict, str, str, dict | None, str]:
+    """The run's lookup: (key inputs, key, entry path, payloads, why not) for
+    `ref_sha` resolved across baseline_candidates. A hit is read under the key
+    it was written with; a miss keeps the ref's own, under which the capture
+    is then stored."""
+    key_inputs = cache_key_inputs(repo, ref_sha, everything)
+    _sha, hit_inputs, key, payloads, why_not = cache_resolve(
+        repo, directory, key_inputs, baseline_candidates(repo, ref_sha))
+    if payloads is not None:
+        key_inputs = hit_inputs
+    return key_inputs, key, cache_entry_path(directory, key), payloads, why_not
+
+
 def _canonical(value) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
 
@@ -3043,15 +3057,8 @@ def main() -> int:
             print(f"  repository ({directory}); a cache there would be committed.")
         else:
             try:
-                key_inputs = cache_key_inputs(repo, ref_sha, everything)
-                hit_sha, hit_inputs, hit_key, cached_baseline, why_not = cache_resolve(
-                    repo, directory, key_inputs, baseline_candidates(repo, ref_sha))
-                # A hit is read under the key it was written with; a miss
-                # keeps the ref's own, under which the capture is stored.
-                if cached_baseline is not None:
-                    key_inputs = hit_inputs
-                key = hit_key
-                entry_path = cache_entry_path(directory, key)
+                key_inputs, key, entry_path, cached_baseline, why_not = cache_lookup(
+                    repo, directory, ref_sha, everything)
             except Exception as err:  # noqa: BLE001 - never fail the gate for a cache
                 print(f"DRIFT BASELINE CACHE OFF: could not build a key "
                       f"({err.__class__.__name__}: {err}); capturing from scratch")
