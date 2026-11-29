@@ -1,5 +1,5 @@
 {
- "lines": 105273,
+ "lines": 105525,
  "seam_pins": {},
  "spans": [
   "Input staleness watchdog (item 12)",
@@ -253,6 +253,7 @@
   "R11-SEAM-learners: the one freeze predicate",
   "R11-SEAM-learners: the unplanned-charge evidence",
   "#3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the why-now row and the narrative",
-  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix"
+  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix",
+  "R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry"
  ]
 }
