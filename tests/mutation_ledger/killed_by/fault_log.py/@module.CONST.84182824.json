@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/fault_log.py:<module> CONST 84182824",
-  "killed_by": "tests/features.py",
+  "killed_by": "tests/features_surface.py",
   "old": "SAVE_MIN_S = 60.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SAVE_MIN_S = 120.0`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Re-measured 2026-11-29 when the fault-record span moved from tests/features.py to tests/features_surface.py: CONST (`SAVE_MIN_S = 120.0`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. First recorded by `mutation_table.py --pin-killed` against tests/features.py."
 }
