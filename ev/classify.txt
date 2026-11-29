@@ -1,0 +1,75 @@
+21:14:46Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:16:03Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:17:20Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:18:36Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:19:53Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:21:10Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:22:27Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:23:43Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:25:00Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:26:17Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:27:34Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:28:51Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:30:08Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:31:25Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:32:42Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:33:59Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:35:16Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:36:32Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:37:49Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:39:06Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:40:23Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:41:40Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:42:57Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:44:14Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3
+21:45:31Z
+WAIT ca3319aa3228ff005ac36b34cc8a66f7b5a7080e pending: gate red: none
+rc=3

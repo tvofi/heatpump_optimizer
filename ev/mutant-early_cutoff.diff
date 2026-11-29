@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/early_cutoff.py b/custom_components/heatpump_optimizer/early_cutoff.py
+index 690a75bc53..e96be2eb89 100644
+--- a/custom_components/heatpump_optimizer/early_cutoff.py
++++ b/custom_components/heatpump_optimizer/early_cutoff.py
+@@ -168,7 +168,7 @@ async def arm(
+         # Once per record, listener or not: the wiring below reaches the
+         # coordinator and has to be dropped with the entry.
+         on_unload(lambda: detach(held))
+-    held.wiring = CutoffInputs(inputs, boosts, frost_off)
++    held.wiring = CutoffInputs(inputs, boosts)
+     inp = inputs()
+     cfg = EntryConfig.from_mapping(inp.config)
+     # In UTC: local wall-clock arithmetic is an hour off across a DST change.

@@ -1,0 +1,8 @@
+NOTE body item 38315a07: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+NOTE body item 052736ff: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+NOTE body item bb93ede7: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+NOTE body item 8aa1f17f: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+NOTE body item a59501db: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+NOTE body item c9ec1bae: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+NOTE body item ca6ed131: dismissed:not built in this pull request; its destination is the roster group R11-SEAM-cycle-reporting-p2, which builds roster carries 0 to 6
+CARRY-AUDIT: 7 finding item(s): 7 routed, 0 unrouted, 0 bad destination(s)

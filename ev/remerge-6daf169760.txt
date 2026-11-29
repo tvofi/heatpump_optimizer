@@ -1,0 +1,5 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17193 + both deltas = 17187
+  max_class_loc: 7759 + both deltas = 7745
+  re-run the gate that owns this file before pushing
+== 6daf169760 Merge remote-tracking branch 'origin/main' into seat/dirty-3845

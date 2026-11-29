@@ -1,0 +1,16 @@
+diff --git a/custom_components/heatpump_optimizer/fault_log.py b/custom_components/heatpump_optimizer/fault_log.py
+index c92b37f29b..27b42fdfaa 100644
+--- a/custom_components/heatpump_optimizer/fault_log.py
++++ b/custom_components/heatpump_optimizer/fault_log.py
+@@ -285,7 +285,10 @@ async def _save(rec: _Record) -> None:
+     rec.saved_at = time.monotonic()
+     # A lost save never breaks its caller (the next open or close saves again);
+     # D1-s3-05: its failure is held on the kept store, not logged at DEBUG.
+-    await save_held(rec.store, "the fault record", lambda: rec.store.async_save(stored(rec.log)))
++    try:
++        await rec.store.async_save(stored(rec.log))
++    except Exception as err:  # noqa: BLE001
++        import logging; logging.getLogger(__name__).debug("Could not save the fault record: %s", err)
+ 
+ 
+ async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> None:

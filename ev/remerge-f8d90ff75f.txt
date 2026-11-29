@@ -1,0 +1,5 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17193 + both deltas = 17187
+  max_class_loc: 7759 + both deltas = 7745
+  re-run the gate that owns this file before pushing
+== f8d90ff75f Merge commit '6daf169760bd4f4552dc1ae3575da5c7dc1be014' into fix/r11-seam-cycle-reporting-pr

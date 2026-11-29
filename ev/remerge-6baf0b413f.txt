@@ -1,0 +1,4 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21600 + both deltas = 21586
+  re-run the gate that owns this file before pushing
+== 6baf0b413f Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-pr

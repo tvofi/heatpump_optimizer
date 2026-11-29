@@ -1,0 +1,2 @@
+LEDGER-MERGE: resolved tests/closures.json
+== a630fab70d Merge remote-tracking branch 'origin/main' into HEAD
