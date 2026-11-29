@@ -1,0 +1,30 @@
+M1 window parse _whole->finite_float: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the migration stores the window as the whole number the grid page's save stores  [stored 60.0]
+M2 grid row renderer -> str(cur.get): rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL a stored window 60.0 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+       FAIL a stored window 15.0 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+       FAIL a stored window 45 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+       FAIL a stored window nan shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+M3 renderer drops int() normalisation: rc=0 SURVIVED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+M4 renderer fallback not default: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL a stored window 45 shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+       FAIL a stored window nan shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+       FAIL a stored window True shows a grid page whose untouched submit is accepted  [refused: not a valid value for dictionary value @ data['peak_tariff_window_minutes']]
+M5 harness posts stored value: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL every options page's shown schema accepts the a5 resubmit of the migrated entry  [refused ["grid: not a valid value for dictionary value @ data['peak_tariff_window_minutes']"]; read 25 of 25 form page(s)]
+C CONF_COMFORT_TEMP_DAY_WEEKEND reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'comfort_temp_day_weekend': (20.5, 21.0, 21.0)}]
+C CONF_COMFORT_TEMP_NIGHT_WEEKEND reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'comfort_temp_night_weekend': (20.0, 19.5, 19.5)}]
+C CONF_DAY_START_HOUR_WEEKEND reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'day_start_hour_weekend': (9, 7, 7)}]
+C CONF_DAY_END_HOUR_WEEKEND reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'day_end_hour_weekend': (23, 22, 22)}]
+C CONF_HOLIDAY_COMFORT_DAY reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'holiday_comfort_temp_day': (22.0, 21.0, 21.0)}]
+C CONF_HOLIDAY_COMFORT_NIGHT reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'holiday_comfort_temp_night': (20.0, 19.5, 19.5)}]
+C CONF_HOLIDAY_DAY_START_HOUR reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'holiday_day_start_hour': (8, 7, 7)}]
+C CONF_HOLIDAY_DAY_END_HOUR reads weekday only: rc=1 KILLED | RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+       FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it  [result create_entry None; (stored, shown, saved) {'holiday_day_end_hour': (21, 22, 22)}]
