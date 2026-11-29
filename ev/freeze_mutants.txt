@@ -1,0 +1,7 @@
+Head 4721cd36754ee34204e4307916c8dc1bc0e5317d, worktree at the head, restored from backup after each mutant (git status clean after).
+control: python3 dev/audit/harnesses/features_freeze.py --check -> FEATURES FREEZE: HOLDS (0 refusal(s))
+mutant 1: R11-OUTSIDE-START-APPROACH span id removed from tests/features_frozen_budgets.json spans -> span: ... which tests/features_frozen_budgets.json does not list ... FEATURES FREEZE: REFUSED (1 refusal(s))
+mutant 2: lines 107359 -> 107358 -> lines: tests/features.py has 107359 lines, above the 107358 ... FEATURES FREEZE: REFUSED (1 refusal(s))
+restored: FEATURES FREEZE: HOLDS (0 refusal(s))
+structure: PYTHONPATH=tests/hastub python3 tests/structure.py -> STRUCTURE RATCHET PASSED
+production mutant: accuracy.py:1305 `if experiment or approach:` -> `if experiment:` -> 2 of 24 FEATURES BLOCK FAILED (rc 1); restored, control ALL 24 FEATURES BLOCK PASSED (rc 0)

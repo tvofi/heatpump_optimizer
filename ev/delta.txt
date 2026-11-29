@@ -1,0 +1,33 @@
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 517f574a1d..11acf00500 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 105810,
++ "lines": 107359,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+@@ -247,6 +247,7 @@
+   "R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs",
+   "#3616: a floor-return reading far above the room does not seed the slab",
+   "R10-START-COUNTER-EDGES: the start counter fed from running-signal edges",
++  "R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store",
+   "#3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health",
+   "#3616 R11-OUTSIDE-ROOMS-P2: a room short of its target lifts the solve's comfort floor",
+   "R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion",
+@@ -254,6 +255,7 @@
+   "R11-SEAM-learners: the one freeze predicate",
+   "R11-SEAM-learners: the unplanned-charge evidence",
+   "#3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the why-now row and the narrative",
+-  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix"
++  "R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix",
++  "R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)"
+  ]
+ }
+
+delta tree a183a2f683 = merge-tree(head^2, 4eb26dc4af):
+ tests/features_frozen_budgets.json | 6 ++++--
+ tests/golden/claimed_drift.txt     | 2 +-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
