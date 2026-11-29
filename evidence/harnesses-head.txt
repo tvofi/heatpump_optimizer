@@ -1,0 +1,15 @@
+== dev/audit/harnesses/ci3885_light.py
+usage: ci3885_light.py [-h] {mutants,gaps,cost,share,dup,stalepin} ...
+ci3885_light.py: error: the following arguments are required: cmd
+rc=0
+== dev/audit/harnesses/r10_ci_gate_core.py
+['    python3 dev/audit/harnesses/r10_ci_gate_core.py replay [--model] [--no-b3-fill]', '    python3 dev/audit/harnesses/r10_ci_gate_core.py sim [--model]       # about 8 min', '    python3 dev/audit/harnesses/r10_ci_gate_core.py b3 [--plant]', '    python3 dev/audit/harnesses/r10_ci_gate_core.py mutants', '']
+rc=0
+== dev/audit/harnesses/superseded_runs.py
+                          [--selftest]
+superseded_runs.py: error: --cache is required
+rc=0
+== dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py
+null control: round 2's pins gate planted -> ['tests / mutation-pins: job-level if reads inputs.pins']
+GATE SATISFIABLE
+rc=0
