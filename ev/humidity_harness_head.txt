@@ -1,0 +1,9 @@
+arm watchdog_off: age 540 min production=55.0 configured=55.0
+arm scale_3: age 540 min production=55.0 configured=55.0
+RESULT limit_scale1=360 min
+RESULT config_arms_disagree=0 count
+RESULT null_disagree=0 count
+RESULT fresh_disagree=0 count
+RESULT thread_factor=1.000
+RESULT load1=0.88
+RESULT swapins=0

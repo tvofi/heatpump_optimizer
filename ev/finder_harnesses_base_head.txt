@@ -1,0 +1,110 @@
+== wtb D1/s2/weather_stuck.py
+RESULT cells=5 count
+RESULT cells_all_rows_past=5 count
+RESULT stuck_published_fresh=5 count
+RESULT thread_factor=1.008
+RESULT load1=2.45
+RESULT swapins=0
+== wtb D1/s2/pv_stale.py
+RESULT future_published=1 count
+RESULT limit_minutes=30.0
+RESULT cells_past_limit=6 count
+RESULT stale_cells_published=6 count
+RESULT thread_factor=1.004
+RESULT load1=2.45
+RESULT swapins=0
+== wtb D14/s2/staleness_flags.py
+RESULT quiet_stale_flags=6 keys
+RESULT quiet_input_problem_on=1
+RESULT quiet_learners_frozen=0
+RESULT null_stale_flags=0 keys
+RESULT null_input_problem_on=0
+RESULT null_learners_frozen=0
+RESULT polled_stale_flags=0 keys
+RESULT polled_input_problem_on=0
+RESULT polled_learners_frozen=0
+RESULT thread_factor=1.000
+RESULT load1=2.49
+RESULT swapins=0
+== wtb D1/leads/humidity_reader_settings.py
+RESULT limit_scale1=360 min
+RESULT config_arms_disagree=2 count
+RESULT null_disagree=0 count
+RESULT fresh_disagree=0 count
+RESULT thread_factor=1.000
+RESULT load1=2.49
+RESULT swapins=0
+== wtb D1/s3/parsers_fuzz.py --arm ecl110
+RESULT ecl110_raised=0 messages
+RESULT ecl110_bool_accepted=3 messages
+RESULT ecl110_numeric_null_control=2 messages
+RESULT ecl110_cycle_after_ok=1
+RESULT ecl110_subscribe_raised=0 cases
+RESULT thread_factor=1.000
+RESULT load1=2.49
+RESULT swapins=0
+== wtb D17/s2/outdoor_sensor.py
+RESULT step0_outdoor_spread_K=0.000 K
+RESULT plan_kwh_spread=0.0000 kWh
+RESULT null_no_forecast_step0_spread_K=0.000 K
+RESULT wall_s=6.8 s (provisional)
+RESULT thread_factor=1.00 (counts only; single-thread pin)
+RESULT load1=2.57
+RESULT swapins=0
+== wtb D14/s2/current_weather.py
+AttributeError: module 'heatpump_optimizer.coordinator' has no attribute '_covering_index'. Did you mean: 'covering_index'?
+== wt D1/s2/weather_stuck.py
+RESULT cells=5 count
+RESULT cells_all_rows_past=5 count
+RESULT stuck_published_fresh=0 count
+RESULT thread_factor=1.011
+RESULT load1=2.57
+RESULT swapins=0
+== wt D1/s2/pv_stale.py
+RESULT future_published=0 count
+RESULT limit_minutes=30.0
+RESULT cells_past_limit=6 count
+RESULT stale_cells_published=0 count
+RESULT thread_factor=1.002
+RESULT load1=2.61
+RESULT swapins=0
+== wt D14/s2/staleness_flags.py
+RESULT quiet_stale_flags=0 keys
+RESULT quiet_input_problem_on=0
+RESULT quiet_learners_frozen=0
+RESULT null_stale_flags=0 keys
+RESULT null_input_problem_on=0
+RESULT null_learners_frozen=0
+RESULT polled_stale_flags=0 keys
+RESULT polled_input_problem_on=0
+RESULT polled_learners_frozen=0
+RESULT thread_factor=1.000
+RESULT load1=2.61
+RESULT swapins=0
+== wt D1/leads/humidity_reader_settings.py
+RESULT limit_scale1=360 min
+RESULT config_arms_disagree=0 count
+RESULT null_disagree=0 count
+RESULT fresh_disagree=0 count
+RESULT thread_factor=1.000
+RESULT load1=2.61
+RESULT swapins=0
+== wt D1/s3/parsers_fuzz.py --arm ecl110
+RESULT ecl110_raised=0 messages
+RESULT ecl110_bool_accepted=0 messages
+RESULT ecl110_numeric_null_control=2 messages
+RESULT ecl110_cycle_after_ok=1
+RESULT ecl110_subscribe_raised=0 cases
+RESULT thread_factor=1.000
+RESULT load1=2.61
+RESULT swapins=0
+== wt D17/s2/outdoor_sensor.py
+RESULT step0_outdoor_spread_K=0.000 K
+RESULT plan_kwh_spread=0.0000 kWh
+RESULT null_no_forecast_step0_spread_K=0.000 K
+RESULT wall_s=7.6 s (provisional)
+RESULT thread_factor=1.00 (counts only; single-thread pin)
+RESULT load1=2.59
+RESULT swapins=0
+== wt D14/s2/current_weather.py
+AttributeError: module 'heatpump_optimizer.coordinator' has no attribute '_covering_index'. Did you mean: 'covering_index'?

@@ -1,0 +1,28 @@
+== wtb
+RESULT h0_match=1
+RESULT wind_mismatch_hours=72 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=10.0 m/s
+RESULT thread_factor=1.000
+RESULT load1=2.52
+RESULT swapins=0
+rows  [(-5.0, -5.0), (-5.0, -5.0), (-5.0, -5.0)]
+RESULT step0_outdoor_spread_K=0.000
+RESULT step4_outdoor_spread_K=0.000
+rows unset_ [(-5.0, -5.0), (-5.0, -5.0), (-5.0, -5.0)]
+RESULT unset_step0_outdoor_spread_K=0.000
+RESULT unset_step4_outdoor_spread_K=0.000
+== wt
+RESULT h0_match=1
+RESULT wind_mismatch_hours=0 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=40.0 m/s
+RESULT thread_factor=1.000
+RESULT load1=2.56
+RESULT swapins=0
+rows  [(-25.0, -5.0), (-3.0, -5.0), (10.0, -5.0)]
+RESULT step0_outdoor_spread_K=35.000
+RESULT step4_outdoor_spread_K=0.000
+rows unset_ [(-5.0, -5.0), (-5.0, -5.0), (-5.0, -5.0)]
+RESULT unset_step0_outdoor_spread_K=0.000
+RESULT unset_step4_outdoor_spread_K=0.000
