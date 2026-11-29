@@ -28,12 +28,19 @@ none
 
 ## Forward-carry
 
-- P1, postmerge owes each undisposed carry and each held issue by name with its op; prototype `overlay/postmerge.py`; tooling freeze, so round-end instrument triage. Carry: #3766
-- P2, one `DISPOSED` grammar in `roster_lib` with a `moved <GROUP>` arm, and `.github/PULL_REQUEST_TEMPLATE.md`'s `## Forward-carry` naming the line; the template is policy, so the owner approves it before merge. Carry: #3766
-- P3, `append-group` refuses an `R<M>-` id with M above the roster's round unless `--reason` cites a dated owner deferral; prototype `round_name_proto.py`. Carry: #3766
-- Disposal of the 35 pending carries and 25 held issues at `2a229c4189` by the orchestrator, by hand, per section 8 of the document. Carry: #3766
-- `UNDISPATCHED` reads `carries-open` against `CARRY_DEST_CLOSED` as a second reading of the same stage; goes into P1's triage entry. Carry: #3766
+n/a: no live round-11 group owns the postmerge, roster_lib or PR-template seam (every live group is a product, owner or D3-pin group; the groups owning it are `deferred` or carries-open and take no carry), so this PR keeps each finding in its record and adds no destination. They are listed under "Kept in the record" below.
+
+## Kept in the record
+
+The producing PR keeps these findings; they sit in `dev/audit/rca/r11-carries-open.md` for the round-end instrument triage, with no destination named because none is live.
+
+- P1, postmerge owes each undisposed carry and each held issue by name with its op; prototype `overlay/postmerge.py`; tooling freeze, so round-end instrument triage.
+- P2, one `DISPOSED` grammar in `roster_lib` with a `moved <GROUP>` arm, and `.github/PULL_REQUEST_TEMPLATE.md`'s `## Forward-carry` naming the line; the template is policy, so the owner approves it before merge.
+- P3, `append-group` refuses an `R<M>-` id with M above the roster's round unless `--reason` cites a dated owner deferral; prototype `round_name_proto.py`.
+- Disposal of the 35 pending carries and 25 held issues at `2a229c4189` by the orchestrator, by hand, per section 8 of the document.
+- `UNDISPATCHED` reads `carries-open` against `CARRY_DEST_CLOSED` as a second reading of the same stage; goes into P1's triage entry.
+- `defect-root-cause` friction, `unenforced`: no contract, template or instrument a fixer reads names the `Carry N: built here|dismissed (KEY)` line that `postmerge.py` marks from, and 64 of 66 merged bodies with carries lack it. Covered by P2.
 
 ## Friction
 
-`defect-root-cause`: `unenforced`: no contract, template or instrument a fixer reads names the `Carry N: built here|dismissed (KEY)` line that `postmerge.py` marks from, and 64 of 66 merged bodies with carries lack it. Carry: #3766
+n/a: the one friction event is kept in the record under "Kept in the record", with no live owner of the seam.
