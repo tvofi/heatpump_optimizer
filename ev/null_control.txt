@@ -1,0 +1,13 @@
+ok   a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)
+ok   a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)
+ok   a checkout whose closure for env_drift differs from the fork point's never walks (#3885)
+ok   the lookup takes the entry the heavy push warmed, under the key that push wrote; the fork point alone misses and keeps its own key (#3885)
+ok   the default rule is tests/closure.py's selection: a file outside the capture's closure does not reach it, one inside does (#3885)
+ok   the walk stops at the first ancestor that reaches and never steps past it to one whose diff reverts the change (#3885 M6)
+ok   --cache-keys prints the light fork point's key, then its light ancestor's and the heavy push's, nearest first; --cache-key and a heavy ref print one (#3885 M8)
+ok   the run's lookup (main()) hits the heavy push's entry from a light fork point and reports the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9)
+ok   a change to tests/closures.json is measured against the older commit's closures: equal ones do not reach the capture, a moved env_drift entry does (#3885 M10)
+ok   under tests/closure.py's rule a tree-identical ancestor continues the walk, it does not end it (#3885 M15)
+ok   main()'s run from a light fork point hits the heavy push's entry, ref -> heavy commit; an empty cache misses under the fork point's key (#3885 M11)
+RESULT 11/11 PASS
+rc=0
