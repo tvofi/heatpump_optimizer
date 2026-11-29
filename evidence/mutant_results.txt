@@ -1,0 +1,16 @@
+M17 rc=1 merge_train self-test: 854 checks, 1 failed 1
+M18 rc=1 merge_train self-test: 854 checks, 1 failed 1
+NULL rc=0 merge_train self-test: 854 checks, 0 failed 0
+R10_nosha rc=1 merge_train self-test: 854 checks, 1 failed 1
+R11_verdictmatch rc=1 merge_train self-test: 854 checks, 2 failed 2
+R12_fourapproval rc=0 merge_train self-test: 854 checks, 0 failed 0
+R13_carriedcls rc=1 merge_train self-test: 854 checks, 1 failed 1
+R1_noOnGreen rc=1 merge_train self-test: 854 checks, 4 failed 4
+R2_headredcls rc=1 merge_train self-test: 854 checks, 1 failed 1
+R3_landcls rc=1 merge_train self-test: 854 checks, 1 failed 1
+R4_mandatecls rc=1 merge_train self-test: 854 checks, 1 failed 1
+R5_carryrc rc=1 merge_train self-test: 854 checks, 1 failed 1
+R6_nofetch rc=1 merge_train self-test: 854 checks, 1 failed 1
+R7_onmain rc=1 merge_train self-test: 854 checks, 1 failed 1
+R8_greenwait rc=1 merge_train self-test: 854 checks, 1 failed 1
+R9_onlyignored rc=1 merge_train self-test: 854 checks, 2 failed 2
