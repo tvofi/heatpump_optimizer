@@ -1,0 +1,3 @@
+# m8
+  FAIL the setup pre-fill page posts no after_save: its navigation is always finish_setup  [fields=['after_save', 'silent_mode_power_fraction', 'silent_mode_windows']]
+1 of 731 checks FAILED
