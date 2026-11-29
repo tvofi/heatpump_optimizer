@@ -1256,6 +1256,12 @@ def option_resubmit(step: str, current: dict) -> dict:
         value = current.get(row.key)
         if value is None:
             continue
+        if isinstance(row.default, cf._Computed):
+            # The frontend posts what the form shows, in the widget's own
+            # shape. The peak-window select shows the stored whole number 60
+            # as the option text '60', and real Home Assistant validates that
+            # text, never the stored int.
+            value = row.default.of(current, None)
         if row.group:
             nested[row.group][row.key] = value
         else:

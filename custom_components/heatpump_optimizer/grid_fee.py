@@ -32,7 +32,9 @@ only decides what it means.
 from __future__ import annotations
 
 import logging
+import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -52,6 +54,7 @@ from .const import (
     CONF_PEAK_TARIFF_WEEKDAYS_ONLY,
     CONF_PEAK_TARIFF_WINDOW,
     DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR,
+    DEFAULT_PEAK_TARIFF_WINDOW,
 )
 from .currency import money_scale
 from .dhw_schedule import (
@@ -93,6 +96,27 @@ MODE_NONE = "none"
 MODE_RULES = "rules"
 MODE_ENTITY = "entity"
 MODES = (MODE_NONE, MODE_RULES, MODE_ENTITY)
+
+#: The peak-tariff measurement windows the grid page offers, minutes as text.
+PEAK_WINDOW_OPTIONS = ("15", "60")
+
+
+def peak_window_shown(current: Mapping[str, Any]) -> str:
+    """The stored measurement window as the option text the grid page offers.
+
+    The window is stored as whole minutes, but a migration from v10.1.3 to
+    v10.1.9 stored a float, which ``str`` renders as ``'60.0'``: no option,
+    so the page could not be saved untouched. Any stored whole number is shown
+    as its option; anything else shows the default.
+    """
+    stored = current.get(CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW)
+    try:
+        minutes = float(stored)
+    except (TypeError, ValueError):
+        minutes = math.nan
+    shown = str(int(minutes)) if minutes.is_integer() else ""
+    return shown if shown in PEAK_WINDOW_OPTIONS else str(DEFAULT_PEAK_TARIFF_WINDOW)
+
 
 _MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
