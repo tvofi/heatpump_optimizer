@@ -1,37 +1,33 @@
-MUTANT on-green join: KILLED FAILS 3
-      FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once 
-      FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), 
-      FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and rev
-MUTANT headred cls: KILLED FAILS 1
-      FAIL skip classes: a head wait that never completes is HeadRed [TIMEOUT]; a real red, or a red beside TIMEOUT, carr
-MUTANT headred cls any-timeout: KILLED FAILS 1
-      FAIL skip classes: a head wait that never completes is HeadRed [TIMEOUT]; a real red, or a red beside TIMEOUT, carr
-MUTANT land head-moved: KILLED FAILS 1
-      FAIL skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
-MUTANT carried head-moved: KILLED FAILS 1
-      FAIL skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
-MUTANT mandate head-moved: KILLED FAILS 1
-      FAIL skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
-MUTANT green gate: KILLED FAILS 1
-      FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide),
-MUTANT green gate ==1 only: KILLED FAILS 1
-      FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide),
-MUTANT carry gate: KILLED FAILS 1
-      FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide),
-MUTANT carry ==1 only: KILLED FAILS 1
-      FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide),
-MUTANT verdict-only flag: KILLED FAILS 1
-      FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once
-MUTANT fetch: KILLED FAILS 1
-      FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once
-MUTANT sha guard: anchor count 5, SKIPPED
-MUTANT same-verdict guard: KILLED FAILS 1
-      FAIL skip readmit null: a skip for a real red (no class) at the same verdict stays ALREADY, nothing read; a TIMEOUT
-MUTANT class guard: SURVIVED FAILS 0
-MUTANT stop except: SURVIVED FAILS 0
-MUTANT pf park: SURVIVED FAILS 0
-MUTANT live_classify on_main: KILLED FAILS 1
-      FAIL skip readmit: `live_classify` is `classify`'s pull-request reading (on_main False): a step red the head introd
-MUTANT only: KILLED FAILS 1
-      FAIL add --only: a started train's queue is the entry alone and the ready set is never read; null control: without
-MUTANT only plumb: SURVIVED FAILS 0
+KILLED M1 READMIT_ON_GREEN out of SAME_VERDICT: rc=1 merge_train self-test: 850 checks, 3 failed
+     FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+     FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+     FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+KILLED M2 green check dropped: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+KILLED M3 carry result ignored: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+KILLED M4 HeadRed no TIMEOUT class: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip classes: a head wait that never completes is HeadRed [TIMEOUT]; a real red, or a red beside TIMEOUT, carries no class
+KILLED M5 land head-moved class: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
+SURVIVED M6 carried-approval head-moved class: rc=0 merge_train self-test: 850 checks, 0 failed
+SURVIVED M7 mandate-approval head-moved class: rc=0 merge_train self-test: 850 checks, 0 failed
+KILLED M8 --only ignored: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL add --only: a started train's queue is the entry alone and the ready set is never read; null control: without it the ready set joins the first batch (carry 14)
+KILLED M9 fetch dropped: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+KILLED M10 readmit_refusal not called: rc=1 merge_train self-test: 850 checks, 5 failed
+     FAIL carries 3/18: a cured pre-flight park rejoins at the same verdict (ADDED, spooled); the uncured one is ADD REFUSED rc 1 with no spool line; a ci skip at the same verdict stays ALREADY (null)
+     FAIL carry 19: a cured `policy` park rejoins at the same verdict (ADDED, spooled); uncured it is ADD REFUSED rc 1 naming the step and why, with no spool line (control)
+     FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+KILLED M11 unreadable head not refused: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+KILLED M12 live_classify on_main True: rc=1 merge_train self-test: 850 checks, 1 failed
+     FAIL skip readmit: `live_classify` is `classify`'s pull-request reading (on_main False): a step red the head introduced reads RED even where the required set reads green
+KILLED M13 preflight park branch dropped: rc=1 merge_train self-test: 850 checks, 2 failed
+     FAIL carries 3/18: a cured pre-flight park rejoins at the same verdict (ADDED, spooled); the uncured one is ADD REFUSED rc 1 with no spool line; a ci skip at the same verdict stays ALREADY (null)
+     FAIL carry 19: a cured `policy` park rejoins at the same verdict (ADDED, spooled); uncured it is ADD REFUSED rc 1 naming the step and why, with no spool line (control)
+KILLED M14 verdict-mismatch guard dropped: rc=1 merge_train self-test: 850 checks, 2 failed
+     FAIL carry 19 null: a park re-added at a NEW verdict behaves as today -- admitted with no pre-flight re-read at the add, spooled at the new verdict, drained into the next batch
+     FAIL skip readmit null: a skip for a real red (no class) at the same verdict stays ALREADY, nothing read; a TIMEOUT skip re-added at a NEW verdict is admitted as today, with no live re-read
+rc=0
