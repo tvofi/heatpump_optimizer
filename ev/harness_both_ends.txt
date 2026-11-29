@@ -1,0 +1,26 @@
+== r11_inputs_freshness_current_weather base (da9dee363d)
+RESULT h0_match=1
+RESULT wind_mismatch_hours=72 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=10.0 m/s
+RESULT thread_factor=1.000
+RESULT load1=0.93
+RESULT swapins=0
+== r11_inputs_freshness_current_weather head (0108abf7f7)
+RESULT h0_match=1
+RESULT wind_mismatch_hours=0 hours (of 72)
+RESULT outdoor_sibling_mismatch_hours=0 hours (of 72)
+RESULT booked_planned_wind_h30=40.0 m/s
+RESULT thread_factor=1.000
+RESULT load1=0.93
+RESULT swapins=0
+== r11_inputs_freshness_outdoor_companion base (da9dee363d)
+RESULT step0_outdoor_spread_K=0.000
+RESULT step4_outdoor_spread_K=0.000
+RESULT unset_step0_outdoor_spread_K=0.000
+RESULT unset_step4_outdoor_spread_K=0.000
+== r11_inputs_freshness_outdoor_companion head (0108abf7f7)
+RESULT step0_outdoor_spread_K=35.000
+RESULT step4_outdoor_spread_K=0.000
+RESULT unset_step0_outdoor_spread_K=0.000
+RESULT unset_step4_outdoor_spread_K=0.000
