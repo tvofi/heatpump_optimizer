@@ -1,5 +1,5 @@
 {
- "lines": 104695,
+ "lines": 105814,
  "seam_pins": {},
  "spans": [
   "Input staleness watchdog (item 12)",
@@ -239,6 +239,7 @@
   "supply switch at step boundaries (#2492, R10-SAV-ACTUATION)",
   "supply switch: the cycle writes the step it lands in",
   "supply switch: minimum run and pause, restart",
+  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
   "duty-switch restart learning, part A (design duty-switch-restart-learning)",
   "R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store",
   "R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latches",
