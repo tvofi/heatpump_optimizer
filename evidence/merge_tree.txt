@@ -1,3 +1,5 @@
-# head e8ceb243c2e197ec8e8d8911a4c6d10969f16481
-3f26668a330e181752d9d1477b7ebe6559475b8a
-rc=0 origin/main=e041ac248ed15e81aa4094ce6e1fa15284149d2d
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (613 entries)
+  re-run the gate that owns this file before pushing
+98351323d52cade921d2329dde17e77e54be890c
+rc=0 origin/main=258b0909976bb13884ec10b5c61cf6105b660ad9

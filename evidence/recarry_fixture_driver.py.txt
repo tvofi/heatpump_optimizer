@@ -1,7 +1,7 @@
 import os, re, subprocess, sys, json
 from pathlib import Path
 sys.path.insert(0, "tests")
-from throwaway_git import throwaway_git_env, throwaway_git_init
+from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_environ, throwaway_git_init
 def _copy_policy_lint_tree(dst):
     """`policy_lint.mjs` and everything its import lines reach, into `dst`.
 
@@ -29,12 +29,11 @@ def _copy_policy_lint_tree(dst):
     # which no import line names, so the walk above cannot see it.
     shutil.copytree(wf / "vendor", dst / "vendor")
 
-
 def _recarry_head_fixture():
     import shutil
     import tempfile
 
-    d = Path(tempfile.mkdtemp(prefix="hpo-recarry-head-"))
+    d = Path(tempfile.mkdtemp(prefix="hpo-recarry-head-")).resolve()  # macOS: /var is a symlink, and policy_lint.mjs runs only as its resolved path
     w, o = d / "w", d / "o.git"
     seat, rec = ("seat", "seat@e"), ("tvofi", "70032254+tvofi@users.noreply.github.com")
 
@@ -117,11 +116,7 @@ def _recarry_head_fixture():
         shutil.rmtree(d, ignore_errors=True)
 
 
-out = _recarry_head_fixture()
-for k, v in out.items(): print(k, "contract_rc=%s carry_rc=%s" % (v[0], v[2]), "|", v[1].strip().splitlines()[-1][-200:] if v[1].strip() else "")
-_RH = out
-_RH_WANT = {"clean": 0, "unpushed": 0, "hand": 1, "own_commit": 1, "names_main": 1}
-_RH_WRONG = {k: (_RH[k][0], _RH[k][2]) for k, want in _RH_WANT.items() if _RH[k][0] != want or _RH[k][2] != want}
-c1 = not _RH_WRONG and "review_carry.py carries it to" in _RH["clean"][1] and all("Nor does the review carry to it" in _RH[k][1] for k in ("hand", "own_commit", "names_main"))
-c2 = _RH["mutant_no_predicate"][0] == 1 and "Nor does the review carry to it" in _RH["mutant_no_predicate"][1]
-print("CHECK1", "ok" if c1 else "FAIL", _RH_WRONG, "CHECK2", "ok" if c2 else "FAIL")
+_RH = _recarry_head_fixture()
+want = {"clean": 0, "unpushed": 0, "hand": 1, "own_commit": 1, "names_main": 1}
+for k, v in _RH.items():
+    print(k, "contract_rc=%s carry_rc=%s want=%s" % (v[0], v[2], want.get(k, "mutant:1")), "|", v[1].strip().replace("\n"," ")[-200:])

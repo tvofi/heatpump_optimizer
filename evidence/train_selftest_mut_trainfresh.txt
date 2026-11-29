@@ -1,0 +1,5 @@
+train.sh: REFUSE: self-test: the checkout's freshness misjudged: |stale: 0 ran train.sh: REFUSE: STALE CHECKOUT f68611c1e40c behind origin/main e83d2584d434 by 1 commit(s) touching tools/audit/seat tools/pr: update the checkout holding /tmp/tmp.tyGQEzS5Nf/c, or set HPO_ALLOW_STALE_TOOLS=1
+train.sh: set: --overlap --approval-carry --skip-bad --free-holders --bot-prs --pre-flight
+mandate: none (owner reviews only)|add: 0 ran train.sh: REFUSE: STALE CHECKOUT f68611c1e40c behind origin/main e83d2584d434 by 1 commit(s) touching tools/audit/seat tools/pr: update the checkout holding /tmp/tmp.tyGQEzS5Nf/c, or set HPO_ALLOW_STALE_TOOLS=1
+mandate: none (owner reviews only)
+rc=2
