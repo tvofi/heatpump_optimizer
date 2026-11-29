@@ -1,1 +1,2 @@
-production three-dot diff old vs new: identical rc=1
+PROD-SAME: three-dot custom_components +/- lines identical at bdbb266c61 and 085dd50be4
+513 /root/prod_085dd50be479462958db4f52ed5ba20cb816e8eb.txt

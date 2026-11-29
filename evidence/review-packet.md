@@ -1,69 +1,59 @@
 # Review packet #3869
-head: cd137bdc44ddd7ad3429506d93a8bb79acf1f503
-base: 1059c04a8b693920217315c9ca6d52fd6fc25990
+head: 085dd50be479462958db4f52ed5ba20cb816e8eb
+base: 258b0909976bb13884ec10b5c61cf6105b660ad9
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=141202289218 success
-arch-score id=141202097803 skipped
-arch-score / arch-score id=141201577417 success
-arm id=141201304791 skipped
-budget-raise-gate / budget-raise-gate id=141202097058 success
-cancel-superseded id=141201559632 success
-codeql id=141202098229 skipped
-codeql / Analyze (actions) id=141201577306 success
-codeql / Analyze (javascript-typescript) id=141201577364 success
-codeql / Analyze (python) id=141201577307 success
-gate id=141202651444 failure
-governance id=141202098292 skipped
-governance / env-matrix id=141201577421 success
-governance / instrument-self-tests id=141201577419 success
-governance / policy-docs id=141201577408 success
-governance / record id=141201578697 skipped
-governance / wave-script id=141201577486 success
-hassfest id=141202098455 skipped
-hassfest / hassfest id=141201577331 success
-kernel-points id=141202097976 skipped
-pr-contract id=141202652874 skipped
-prelude id=141201559816 success
-sweep-self id=141203424795 skipped
-tests id=141202098279 skipped
-tests / arch-instrument id=141202878107 success
-tests / briefs id=141201577269 success
-tests / browser id=141202878221 success
-tests / claims-autofix id=141209210047 skipped
-tests / closure-scope id=141201577320 success
-tests / closures id=141202878208 in_progress
-tests / coverage id=141202878062 success
-tests / coverage-ratchet id=141213215962 success
-tests / fast (3.14, 1/4) id=141202878212 success
-tests / fast (3.14, 2/4) id=141202878211 success
-tests / fast (3.14, 3/4) id=141202878207 success
-tests / fast (3.14, 4/4) id=141202878243 success
-tests / graders-head-copy id=141213215995 in_progress
-tests / lane-proofs id=141213215950 success
-tests / mutation id=141201577428 success
-tests / mutation-autofix id=141207001942 skipped
-tests / mutation-pins id=141207001525 skipped
-tests / nightly-ha (2025.2.0) id=141202878171 failure
-tests / nightly-ha (stable) id=141202878142 failure
-tests / nightly-status id=141201577433 failure
-tests / replay id=141202878238 in_progress
-tests / typing id=141202878083 success
-validate id=141202097993 skipped
-validate / validate-hacs id=141201577254 success
+CodeQL id=141271848956 success
+arch-score / arch-score id=141271544997 success
+budget-raise-gate / budget-raise-gate id=141271544911 failure
+cancel-superseded id=141271065407 success
+codeql / Analyze (actions) id=141271544993 success
+codeql / Analyze (javascript-typescript) id=141271544954 success
+codeql / Analyze (python) id=141271544972 success
+governance / env-matrix id=141271544943 success
+governance / instrument-self-tests id=141271545024 success
+governance / policy-docs id=141271544970 success
+governance / record id=141271546571 skipped
+governance / wave-script id=141271545082 success
+hassfest / hassfest id=141271544886 success
+kernel-points id=141271545982 skipped
+prelude id=141271065567 success
+tests / arch-instrument id=141273442482 success
+tests / briefs id=141271544961 success
+tests / browser id=141273442505 success
+tests / claims-autofix id=141279895423 skipped
+tests / closure-scope id=141271545037 success
+tests / closures id=141273442528 in_progress
+tests / coverage id=141273442475 success
+tests / coverage-ratchet id=141284559209 success
+tests / fast (3.14, 1/4) id=141273442616 success
+tests / fast (3.14, 2/4) id=141273442537 success
+tests / fast (3.14, 3/4) id=141273442545 success
+tests / fast (3.14, 4/4) id=141273442556 success
+tests / graders-head-copy id=141284559224 queued
+tests / lane-proofs id=141284559214 success
+tests / mutation id=141271544944 success
+tests / mutation-autofix id=141284489633 skipped
+tests / mutation-pins id=141284489141 skipped
+tests / nightly-ha (2025.2.0) id=141273442533 failure
+tests / nightly-ha (stable) id=141273442501 failure
+tests / nightly-status id=141271545012 failure
+tests / replay id=141273442502 success
+tests / typing id=141273442539 success
+validate / validate-hacs id=141271544919 success
 
 ## Refusals
 none
 
 ## Advisories
-required-wait: required context `gate` reads concluded failure at cd137bdc44ddd7ad3429506d93a8bb79acf1f503 in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
+none
 
 ## carry_audit at the head
 NOTE body item 53489090: dismissed:a detector's cost test belongs to a root-cause seat (`defect-root-cause.md`), and this seat may write only its handoff refs; the relay routes it.
 NOTE body item 05701723: R11-OWNER-FAULT-HOLD
-NOTE body item 4148e760: R11-OWNER-FROST-HOLD
+NOTE body item d89b17c8: dismissed:built here
 NOTE body item 55610a50: dismissed:measured flat, the generator does not reach the lease; the soak on the owner's install is the reading that can.
 CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
 
@@ -1078,10 +1068,10 @@ index 0000000000..e83ba9f24f
 
 ## Three-dot diff
 diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
-index 48050b4a0a..253d5e5c91 100644
+index 051f88b068..86a13816d9 100644
 --- a/custom_components/heatpump_optimizer/config_flow.py
 +++ b/custom_components/heatpump_optimizer/config_flow.py
-@@ -418,6 +418,9 @@ from .const import (
+@@ -422,6 +422,9 @@ from .const import (
      CONF_PUMP_DUTY_MODE,
      DEFAULT_PUMP_DUTY_MODE,
      PUMP_DUTY_MODES,
@@ -1091,7 +1081,7 @@ index 48050b4a0a..253d5e5c91 100644
      CONF_SPACE_HYSTERESIS_ENTITY,
      CONF_DHW_HYSTERESIS_ENTITY,
      CONF_MOLD_GUARD_ENABLED,
-@@ -472,6 +475,7 @@ from .inputs import number_reading
+@@ -476,6 +479,7 @@ from .inputs import number_reading
  from . import (
      comfort_band,
      device_prefill,
@@ -1099,7 +1089,7 @@ index 48050b4a0a..253d5e5c91 100644
      grid_fee,
      mixing_valve,
      modbus_prefill,
-@@ -1105,20 +1109,6 @@ def _dhw_legionella_warning(
+@@ -1109,20 +1113,6 @@ def _dhw_legionella_warning(
      }
  
  
@@ -1120,7 +1110,7 @@ index 48050b4a0a..253d5e5c91 100644
  def _entity_of(
      domain: str | list[str], device_class: str | None = None
  ) -> selector.EntitySelector:
-@@ -1758,6 +1748,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1766,6 +1756,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      # -- entities_pump
      _F("entities_pump", CONF_HEAT_PUMP_MODE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_MODE_ENTITY]))),
      _F("entities_pump", CONF_PUMP_DUTY_MODE, DEFAULT_PUMP_DUTY_MODE, _select(list(PUMP_DUTY_MODES), 'pump_duty_mode')),
@@ -1129,7 +1119,7 @@ index 48050b4a0a..253d5e5c91 100644
      # The pump's own start hysteresis per duty: one picker each, a number or a sensor.
      *(
          _F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))
-@@ -4009,7 +4001,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+@@ -4012,7 +4004,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
          self, submit: dict[str, Any], _current: dict[str, Any]
      ) -> dict[str, str]:
          errors: dict[str, str] = {}
@@ -1139,10 +1129,10 @@ index 48050b4a0a..253d5e5c91 100644
          if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS, "")):
              errors[CONF_PEAK_TARIFF_HOURS] = "invalid_peak_hours"
 diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
-index 0b6c889226..572295cd9c 100644
+index 70cf88588b..a9d9228ef2 100644
 --- a/custom_components/heatpump_optimizer/const.py
 +++ b/custom_components/heatpump_optimizer/const.py
-@@ -1075,6 +1075,12 @@ DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
+@@ -1083,6 +1083,12 @@ DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
  CONF_PUMP_DUTY_MODE: Final = "pump_duty_mode"
  DEFAULT_PUMP_DUTY_MODE: Final = "off"
  PUMP_DUTY_MODES: Final = ("off", "observe", "control")
@@ -1156,10 +1146,10 @@ index 0b6c889226..572295cd9c 100644
  #: temperature difference (``inputs.read_temperature_delta_k``) with no age
  #: gate: a setting changes only when someone changes it. Hot water: the pump
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 41aa71b030..ce480e0a36 100644
+index 04736b2307..dc9a582876 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -6239,7 +6239,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6241,7 +6241,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              price_risk_lambda=ctx._config.price_risk_lambda,
              baseline_load_kw=self._baseline_house_load(n_steps),
              cycling_cost=self._effective_cycling_cost(),
@@ -1670,7 +1660,7 @@ index ee7c06f34b..70c9c98a24 100644
 +    return {**fields, "mode_leg_heat_min_minutes": cfg.mode_leg_heat_min_minutes,
 +            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before}
 diff --git a/custom_components/heatpump_optimizer/entry_config.py b/custom_components/heatpump_optimizer/entry_config.py
-index 620a43e0a1..a6155f91f5 100644
+index 910039de0a..365ee8a8f8 100644
 --- a/custom_components/heatpump_optimizer/entry_config.py
 +++ b/custom_components/heatpump_optimizer/entry_config.py
 @@ -23,6 +23,7 @@ from typing import Any
@@ -1694,7 +1684,7 @@ index 620a43e0a1..a6155f91f5 100644
  def _one_of(allowed: Container[str]) -> Parse:
      return lambda value, default: value if value in allowed else default
  
-@@ -333,6 +340,8 @@ class EntryConfig(Mapping[str, Any]):
+@@ -336,6 +343,8 @@ class EntryConfig(Mapping[str, Any]):
      quiet_off_windows: str = _key("", _spec)
      quiet_silent_windows: str = _key("", _spec)
      pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _one_of(frozenset(const.PUMP_DUTY_MODES)))
@@ -1703,7 +1693,7 @@ index 620a43e0a1..a6155f91f5 100644
      silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
      solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
      solar_location: Any = _key(None, _as_stored)
-@@ -385,7 +394,7 @@ class EntryConfig(Mapping[str, Any]):
+@@ -388,7 +397,7 @@ class EntryConfig(Mapping[str, Any]):
  #: The parses that read a value they refuse as the key's default, so a refused
  #: stored value and an absent key parse alike.
  _DEFAULTED_NUMBERS: tuple[Parse, ...] = (
@@ -1787,7 +1777,7 @@ index f19377797c..4e49f76aa0 100644
      # --- Capacity tariff (item 8) --------------------------------------
      #: Currency per kW of new monthly peak, already divided by the number of
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index b64b0d8a8d..873aea2181 100644
+index f36417bdba..aa8e2911e1 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
 @@ -39,11 +39,12 @@ own tank thermostat must not spend them. A disinfection cycle the
@@ -1805,7 +1795,7 @@ index b64b0d8a8d..873aea2181 100644
  A block drops its duty out of :func:`_planned_duty` and again out of
  whatever :func:`_share` and the hot-water lease return, so a blocked
  duty is served as idle and a lease expiry cannot hand it back. The
-@@ -1683,7 +1684,7 @@ def _report_write(
+@@ -1693,7 +1694,7 @@ def _report_write(
      if slot != "mode":
          return
      context, mode = _switch_context(boosts, held, inp, now), held.written["mode"][0]
@@ -1814,7 +1804,7 @@ index b64b0d8a8d..873aea2181 100644
      if command is not None and target is not None and inp.plan is not None:
          room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
          planned = _planned_room(inp.plan, now)
-@@ -1939,7 +1940,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
+@@ -1951,7 +1952,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
  
  
  def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
@@ -1823,7 +1813,7 @@ index b64b0d8a8d..873aea2181 100644
  
      Hot water goes first unless ``duty_switch`` has learned that only the
      switch from hot water to heating stops the compressor; the order, and
-@@ -1947,18 +1948,15 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
+@@ -1959,18 +1960,15 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
  
      Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
      2026-09-27). The share is the step's hot-water power over its total.
@@ -1865,10 +1855,10 @@ index 250e272d95..77bf6af873 100644
  #: Every entry is built with a MODE_* constant, so the `is not None` guard
  #: closing this comprehension drops nothing: `key` is `str | None` for the
 diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
-index 1c2385b2b7..7500ed5986 100644
+index 96894e0acd..2c2dee94c5 100644
 --- a/custom_components/heatpump_optimizer/strings.json
 +++ b/custom_components/heatpump_optimizer/strings.json
-@@ -1289,6 +1289,8 @@
+@@ -1293,6 +1293,8 @@
          "data": {
            "heat_pump_mode_entity": "Heat pump operating mode",
            "pump_duty_mode": "Pump duty control",
@@ -1877,7 +1867,7 @@ index 1c2385b2b7..7500ed5986 100644
            "space_hysteresis_entity": "Heating start hysteresis (optional)",
            "dhw_hysteresis_entity": "Hot water start hysteresis (optional)",
            "heat_pump_defrost_entity": "Defrosting",
-@@ -1303,7 +1305,9 @@
+@@ -1307,7 +1309,9 @@
          },
          "data_description": {
            "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
@@ -1889,10 +1879,10 @@ index 1c2385b2b7..7500ed5986 100644
            "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge planned for the current step is kept, as it may already be running; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
            "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
 diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
-index c1df940cdb..b6b21f57b7 100644
+index e092265ea6..fec7cf2cd2 100644
 --- a/custom_components/heatpump_optimizer/translations/de.json
 +++ b/custom_components/heatpump_optimizer/translations/de.json
-@@ -1289,6 +1289,8 @@
+@@ -1293,6 +1293,8 @@
          "data": {
            "heat_pump_mode_entity": "Betriebsart der Wärmepumpe",
            "pump_duty_mode": "Steuerung der Pumpenfunktion",
@@ -1901,7 +1891,7 @@ index c1df940cdb..b6b21f57b7 100644
            "space_hysteresis_entity": "Starthysterese Heizen (optional)",
            "dhw_hysteresis_entity": "Starthysterese Warmwasser (optional)",
            "heat_pump_defrost_entity": "Abtauen",
-@@ -1303,7 +1305,9 @@
+@@ -1307,7 +1309,9 @@
          },
          "data_description": {
            "heat_pump_mode_entity": "Optional. Die eigene Modusauswahl der Wärmepumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, außer die Steuerung der Pumpenfunktion steht auf Steuern. Eine Wärmepumpe im Kühl- oder reinen Warmwassermodus kann das Haus nicht heizen, und eine im reinen Heizmodus kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan Wärme versprechen, die die Wärmepumpe gerade nicht liefern kann. Bleibt sie leer, geht der Optimierer davon aus, dass die Wärmepumpe alles kann.",
@@ -1913,10 +1903,10 @@ index c1df940cdb..b6b21f57b7 100644
            "dhw_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe für Warmwasser als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Die Pumpe startet eine Ladung erst, wenn der Speicher unter dem Warmwasser-Sollwert minus diesem Wert liegt. Der Plan setzt dann keine Ladung auf einen wärmeren Speicher (eine für den aktuellen Schritt geplante Ladung bleibt, da sie schon laufen kann; eine Desinfektionsladung wird an der Desinfektionstemperatur gemessen), und das Funktionsprotokoll markiert einen Warmwasser-Leerlaufschritt auf so einem Speicher als not-startable statt idle-instead. Ein Warmwasser-Minimum über dieser Starttemperatur kann die Pumpe nicht halten und löst eine Warnung aus. Bleibt sie leer, unlesbar oder 0, gilt jede geplante Ladung als startend.",
            "heat_pump_defrost_entity": "Optional. Ein, solange die Wärmepumpe den Kreislauf umkehrt, um Frost vom Außenwärmetauscher zu schmelzen. Der während einer Abtauung bezogene Strom geht in den Wärmetauscher statt ins Haus. Beachte, dass viele Wärmepumpen nur alle paar Minuten abgefragt werden, kurze Abtauvorgänge also komplett übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
 diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
-index 1c2385b2b7..7500ed5986 100644
+index 96894e0acd..2c2dee94c5 100644
 --- a/custom_components/heatpump_optimizer/translations/en.json
 +++ b/custom_components/heatpump_optimizer/translations/en.json
-@@ -1289,6 +1289,8 @@
+@@ -1293,6 +1293,8 @@
          "data": {
            "heat_pump_mode_entity": "Heat pump operating mode",
            "pump_duty_mode": "Pump duty control",
@@ -1925,7 +1915,7 @@ index 1c2385b2b7..7500ed5986 100644
            "space_hysteresis_entity": "Heating start hysteresis (optional)",
            "dhw_hysteresis_entity": "Hot water start hysteresis (optional)",
            "heat_pump_defrost_entity": "Defrosting",
-@@ -1303,7 +1305,9 @@
+@@ -1307,7 +1309,9 @@
          },
          "data_description": {
            "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
@@ -1937,10 +1927,10 @@ index 1c2385b2b7..7500ed5986 100644
            "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge planned for the current step is kept, as it may already be running; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
            "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
 diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
-index 26f4104541..e240a38528 100644
+index ebca957ee3..7c59759743 100644
 --- a/custom_components/heatpump_optimizer/translations/sv.json
 +++ b/custom_components/heatpump_optimizer/translations/sv.json
-@@ -1289,6 +1289,8 @@
+@@ -1293,6 +1293,8 @@
          "data": {
            "heat_pump_mode_entity": "Värmepumpens driftläge",
            "pump_duty_mode": "Styrning av pumpens uppgift",
@@ -1949,7 +1939,7 @@ index 26f4104541..e240a38528 100644
            "space_hysteresis_entity": "Starthysteres uppvärmning (valfritt)",
            "dhw_hysteresis_entity": "Starthysteres varmvatten (valfritt)",
            "heat_pump_defrost_entity": "Avfrostning",
-@@ -1303,7 +1305,9 @@
+@@ -1307,7 +1309,9 @@
          },
          "data_description": {
            "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
@@ -2186,10 +2176,10 @@ index 0000000000..885064dd0e
 @@ -0,0 +1 @@
 +- [#3869](https://github.com/tvofi/heatpump_optimizer/pull/3869) — **open**, R11-OWNER-MODE-LEGS: minimum heating and DHW mode legs as settings (R11-OWNER-MODE-LEGS)
 diff --git a/docs/configuration.md b/docs/configuration.md
-index f92200cd82..ed11c45bf5 100644
+index 71878597f7..1c3e87ba55 100644
 --- a/docs/configuration.md
 +++ b/docs/configuration.md
-@@ -661,6 +661,8 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
+@@ -663,6 +663,8 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
  |---|---|---|---|
  | Heat pump operating mode | from setup | the pump's mode entity | Read only unless **Pump duty control** is set to Control. Left empty, the optimizer assumes the pump can do everything. |
  | Pump duty control | Off | Off / Observe / Control | Whether the optimizer tells the pump which duty to serve on each plan step. See [Pump duty control](#pump-duty-control) below. |
@@ -2198,7 +2188,7 @@ index f92200cd82..ed11c45bf5 100644
  | Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. |
  | Hot water start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own hot water start hysteresis, a temperature difference; the plan places no charge on a tank at or above the hot water target less this. |
  | Defrosting | from setup | a binary sensor | On while the pump reverses to melt frost off the outdoor coil. |
-@@ -864,6 +866,18 @@ writes, at every 15-minute plan step:
+@@ -866,6 +868,18 @@ writes, at every 15-minute plan step:
    the whole step and the other follows in the next one. On a pump with no single-duty mode, each part is *Heating
    + DHW* with the other duty's set-point lowered to its gate. A boost or a
    disinfection cycle keeps *Heating + DHW* for the whole step.
@@ -2286,10 +2276,26 @@ index ef895f036c..9e889a0d95 100644
 + "script_runs_per_push": 58
  }
 diff --git a/tests/closures.json b/tests/closures.json
-index fa9e1ef83f..e160e14adc 100644
+index 550777f443..5d04504a88 100644
 --- a/tests/closures.json
 +++ b/tests/closures.json
-@@ -2794,6 +2794,98 @@
+@@ -1651,6 +1651,7 @@
+    "tests/entities.py",
+    "tests/env_drift.py",
+    "tests/features.py",
++   "tests/features_plan.py",
+    "tests/finite_boundary.py",
+    "tests/frontend.py",
+    "tests/gate_lock.py",
+@@ -2084,6 +2085,7 @@
+    "tests/env_drift.py",
+    "tests/features.py",
+    "tests/features_frozen_budgets.json",
++   "tests/features_plan.py",
+    "tests/finite_boundary.py",
+    "tests/frontend.py",
+    "tests/gate_lock.py",
+@@ -2807,6 +2809,100 @@
     "tools/devices/gen_device_fixtures.py",
     "tools/devices/measure_prefill_corpus.py"
    ],
@@ -2323,6 +2329,7 @@ index fa9e1ef83f..e160e14adc 100644
 +   "custom_components/heatpump_optimizer/flow_lift.py",
 +   "custom_components/heatpump_optimizer/flow_limit.py",
 +   "custom_components/heatpump_optimizer/freq_control.py",
++   "custom_components/heatpump_optimizer/frost_hold.py",
 +   "custom_components/heatpump_optimizer/grid_fee.py",
 +   "custom_components/heatpump_optimizer/heat_curve.py",
 +   "custom_components/heatpump_optimizer/inputs.py",
@@ -2352,6 +2359,7 @@ index fa9e1ef83f..e160e14adc 100644
 +   "custom_components/heatpump_optimizer/slot_drivers.py",
 +   "custom_components/heatpump_optimizer/store.py",
 +   "custom_components/heatpump_optimizer/strings.json",
++   "custom_components/heatpump_optimizer/supply_hold.py",
 +   "custom_components/heatpump_optimizer/sysid.py",
 +   "custom_components/heatpump_optimizer/tariff.py",
 +   "custom_components/heatpump_optimizer/thermal_model.py",
@@ -2388,7 +2396,7 @@ index fa9e1ef83f..e160e14adc 100644
    "tests/finite_boundary.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
-@@ -4790,6 +4882,7 @@
+@@ -4814,6 +4910,7 @@
     "dev/audit/harnesses/learner_inputs_swap.py",
     "dev/audit/harnesses/livehead_cancels.py",
     "dev/audit/harnesses/merge_subject_guard_block.mjs",
@@ -2396,7 +2404,48 @@ index fa9e1ef83f..e160e14adc 100644
     "dev/audit/harnesses/mutant_guard.py",
     "dev/audit/harnesses/mutant_run_diff_shards.py",
     "dev/audit/harnesses/mutation_draw_cost.py",
-@@ -6432,6 +6525,10 @@
+@@ -6404,7 +6501,7 @@
+   },
+   "tests/block_duty.py": {
+    "rc": 0,
+-   "seconds": 23.4
++   "seconds": 10.5
+   },
+   "tests/boost_drift_replay.py": {
+    "rc": 0,
+@@ -6424,7 +6521,7 @@
+   },
+   "tests/cycle_lane.py": {
+    "rc": 0,
+-   "seconds": 317.8
++   "seconds": 39.5
+   },
+   "tests/debug_collect.py": {
+    "rc": 0,
+@@ -6436,7 +6533,7 @@
+   },
+   "tests/doc_claims.py": {
+    "rc": 0,
+-   "seconds": 62.4
++   "seconds": 22.7
+   },
+   "tests/dst_checks.py": {
+    "rc": 0,
+@@ -6444,11 +6541,11 @@
+   },
+   "tests/edge.py": {
+    "rc": 0,
+-   "seconds": 60.2
++   "seconds": 29.1
+   },
+   "tests/entities.py": {
+    "rc": 0,
+-   "seconds": 1067.1
++   "seconds": 2725.0
+   },
+   "tests/env_drift.py": {
+    "rc": 0,
+@@ -6458,6 +6555,10 @@
     "rc": 0,
     "seconds": 2235.0
    },
@@ -2407,11 +2456,48 @@ index fa9e1ef83f..e160e14adc 100644
    "tests/finite_boundary.py": {
     "rc": 0,
     "seconds": 96.8
+@@ -6468,7 +6569,7 @@
+   },
+   "tests/golden.py": {
+    "rc": 0,
+-   "seconds": 0.5
++   "seconds": 1.1
+   },
+   "tests/guard_pins.py": {
+    "rc": 0,
+@@ -6504,7 +6605,7 @@
+   },
+   "tests/plan_view.py": {
+    "rc": 0,
+-   "seconds": 0.8
++   "seconds": 1.7
+   },
+   "tests/solar_alignment.py": {
+    "rc": 0,
+@@ -6512,15 +6613,15 @@
+   },
+   "tests/stress.py": {
+    "rc": 0,
+-   "seconds": 434.9
++   "seconds": 732.5
+   },
+   "tests/structure.py": {
+    "rc": 0,
+-   "seconds": 50.4
++   "seconds": 23.2
+   },
+   "tests/typing_ruler.py": {
+    "rc": 0,
+-   "seconds": 37.7
++   "seconds": 0.8
+   },
+   "tests/validate.py": {
+    "rc": 0,
 diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
-index f3970065f4..92f71ca453 100644
+index cca37c391a..2cd2195e87 100644
 --- a/tests/config_flow_steps.py
 +++ b/tests/config_flow_steps.py
-@@ -5499,8 +5499,8 @@ async def self_check():
+@@ -5502,8 +5502,8 @@ async def self_check():
          config_flow.validate_tibber_token = real_validate
  
      # Mutation 3: the options grid page's month-mask validation is a no-op.
@@ -2422,7 +2508,7 @@ index f3970065f4..92f71ca453 100644
      try:
          await seed_base_entry()
          flow, entry, _ = fresh_options()
-@@ -5520,7 +5520,7 @@ async def self_check():
+@@ -5523,7 +5523,7 @@ async def self_check():
              )
          )
      finally:
@@ -2432,10 +2518,10 @@ index f3970065f4..92f71ca453 100644
      # Mutation 4: the reconfigure guard runs on the entry's OWN identity --
      # the exemption removed. The wrapper runs the REAL guard against the
 diff --git a/tests/entities.py b/tests/entities.py
-index 38e04fd12b..0ad21c3f2b 100644
+index 7f4c513dd3..0477924175 100644
 --- a/tests/entities.py
 +++ b/tests/entities.py
-@@ -16212,7 +16212,7 @@ def _mig_raw_numbers(read):
+@@ -16215,7 +16215,7 @@ def _mig_raw_numbers(read):
  
  _MIG_NUMERIC_PARSES = {
      const.finite_float, _mig_entry._nonzero_number, _mig_entry._interval_minutes,
@@ -2445,10 +2531,10 @@ index 38e04fd12b..0ad21c3f2b 100644
  _mig_parse = {f.name: f.metadata["parse"] for f in _mig_fields(_MigEC) if f.metadata}
  _mig_class = {
 diff --git a/tests/features.py b/tests/features.py
-index 780cf1e66b..1a0948b95e 100644
+index d87e61200d..acaa66a89d 100644
 --- a/tests/features.py
 +++ b/tests/features.py
-@@ -65742,6 +65742,7 @@ def _pa_result(duties):
+@@ -65751,6 +65751,7 @@ def _pa_result(duties):
  
  
  _PA_IDS = __import__("itertools").count()
@@ -2456,7 +2542,7 @@ index 780cf1e66b..1a0948b95e 100644
  
  
  class _PaCoord:
-@@ -65756,7 +65757,7 @@ class _PaCoord:
+@@ -65765,7 +65766,7 @@ class _PaCoord:
              "heat_pump_mode_entity": "select.pump_mode",
              "dhw_setpoint_entity": "number.dhw_set",
              "space_setpoint_entity": "number.water_set",
@@ -2465,7 +2551,7 @@ index 780cf1e66b..1a0948b95e 100644
          })
          self._mode = _PA_AUTO
          self.stale = False
-@@ -91509,7 +91510,7 @@ class _DsArb:
+@@ -92046,7 +92047,7 @@ class _DsArb:
          })
          self._config = {
              "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
@@ -2474,7 +2560,7 @@ index 780cf1e66b..1a0948b95e 100644
          }
          self.plan = SimpleNamespace(
              timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
-@@ -92099,7 +92100,7 @@ R.check(
+@@ -92636,7 +92637,7 @@ R.check(
  
  
  # Part B (the group's ruling on rule c): the arbiter's split of a both step reads
@@ -2483,7 +2569,7 @@ index 780cf1e66b..1a0948b95e 100644
  def _ds_split(learner, plan=None, minutes=range(15), between=None, c=None):
      """The duty ``_share`` serves at each minute of ``minutes``; ``between(c, minute)`` runs before each read."""
      if c is None:
-@@ -92184,14 +92185,14 @@ R.check(
+@@ -92721,14 +92722,14 @@ R.check(
  _ds_censored = _ds_learner(dhw_space=(6.0, 0.0, True, []), space_dhw=_DS_ON)
  _ds_cens_rule = _ds_censored.split()
  _ds_edges = (_ds_split(_ds_mod.DutySwitchLearner(), minutes=(7.5 - 1 / 60, 7.5)), _ds_cens_rule,
@@ -2502,7 +2588,7 @@ index 780cf1e66b..1a0948b95e 100644
      str(_ds_edges),
  )
  # One leg rule (R10-DUTY-SWITCH-PLANNER-PRICE carry c3ad1545): the planner's
-@@ -92345,9 +92346,9 @@ R.check(
+@@ -92882,9 +92883,9 @@ R.check(
      "signal it hears imports none of them nor it; the pure half of wear stays pure",
      _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
      and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "running_now"]
@@ -2514,7 +2600,7 @@ index 780cf1e66b..1a0948b95e 100644
      and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
      and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
      and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
-@@ -93941,7 +93942,7 @@ _rp2_plan = _PaNS(
+@@ -94478,7 +94479,7 @@ _rp2_plan = _PaNS(
      timestamps=[_PA_T0], power_schedule=[3.0], dhw_power_schedule=[2.0],
      optimal_setpoints=[21.0],
  )
@@ -2523,7 +2609,7 @@ index 780cf1e66b..1a0948b95e 100644
  
  
  def _rp2_share(minutes_in):
-@@ -96957,7 +96958,7 @@ def _dsp_served(space, dhw, minute, floor):
+@@ -97494,7 +97495,7 @@ def _dsp_served(space, dhw, minute, floor):
          optimal_setpoints=[21.0], duty_floor_kw=floor,
      )
      now = _DSP_T0 + timedelta(minutes=minute)
@@ -2532,7 +2618,7 @@ index 780cf1e66b..1a0948b95e 100644
      return _dsp_pa._share(_dsp_coord, inp, _dsp_pa.step_duty(plan, now), now)
  
  
-@@ -97675,7 +97676,7 @@ R.check(
+@@ -98212,7 +98213,7 @@ R.check(
      "(leg_rule), so its ban is only the step before heating, a two-leg step's inside "
      "switch is heating to hot water and weighs nothing, and the step is not charged; "
      "control, the default rule bans the heating step too, weighs and charges it",
@@ -2541,7 +2627,7 @@ index 780cf1e66b..1a0948b95e 100644
      and _dsp_sf_ban == [False, True, False, False, False]
      and _dsp_dl.switch_ban(np.array([0, 0, 2.0, 0, 0]), (1.0, 0.0), None).tolist()
      == [False, True, True, False, False]
-@@ -98506,8 +98507,8 @@ R.check(
+@@ -99043,8 +99044,8 @@ R.check(
      "3849's read is DEFAULT_RULE, hot water first and never merged; control: "
      "the same pairs read as latched serve space first",
      _dsp_i49.split() == _dsp_dl.DEFAULT_RULE
@@ -2552,7 +2638,7 @@ index 780cf1e66b..1a0948b95e 100644
      f"{_dsp_i49.split()} {_dsp_dl.leg_rule(*_dsp_i49.planner_pairs())} {_dsp_i49_on.split()}",
  )
  R.check(
-@@ -98515,10 +98516,10 @@ R.check(
+@@ -99052,10 +99053,10 @@ R.check(
      "priced switch the other way serves space first, as with that switch unpriced; "
      "control: both latched serve hot water first and merge into heating",
      _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0), (False, True))
@@ -2567,7 +2653,7 @@ index 780cf1e66b..1a0948b95e 100644
  )
  # One rule, read twice: every learner state the census enumerates (each
  # direction empty, unlatched with a stop, latched with a stop, latched all kept)
-@@ -98560,20 +98561,19 @@ _dsp_nomask_cfg.duty_switch_stop_probability = (1.0, 0.0)
+@@ -99097,20 +99098,19 @@ _dsp_nomask_cfg.duty_switch_stop_probability = (1.0, 0.0)
  R.check(
      "a configuration that never sets the mask reads its pair as latched: hot "
      "water to heating alone stopping serves space first",
@@ -2596,10 +2682,10 @@ index 780cf1e66b..1a0948b95e 100644
  _dsp_i49_solved = {
 diff --git a/tests/features_plan.py b/tests/features_plan.py
 new file mode 100644
-index 0000000000..d517f8cc1c
+index 0000000000..aeca2290bc
 --- /dev/null
 +++ b/tests/features_plan.py
-@@ -0,0 +1,645 @@
+@@ -0,0 +1,675 @@
 +"""Feature checks of the plan seam (tests/features_<seam>.py, R11-OWNER-FEATURES-SPLIT).
 +
 +    PYTHONPATH=tests/hastub python tests/features_plan.py
@@ -2631,6 +2717,7 @@ index 0000000000..d517f8cc1c
 +from heatpump_optimizer import boost as boost_mod
 +from heatpump_optimizer import duty_legs as _ds_legs
 +from heatpump_optimizer import duty_switch as _ds_mod
++from heatpump_optimizer import frost_hold as _ml_frost_hold
 +from heatpump_optimizer import optimizer as _dsp_om
 +from heatpump_optimizer import pump_arbiter as _sa_pa
 +from heatpump_optimizer import running_signal as _ds_rs
@@ -3244,20 +3331,50 @@ index 0000000000..d517f8cc1c
 +    str(_dsp_ml),
 +)
 +
++# T2f (R11-OWNER-FROST-HOLD's pin, built here as #3869 merges second): a frost hold standing while a hot-water leg
++# younger than its minimum is latched writes the frost row (Heating) at once, and does not keep the hot-water leg.
++# The hold is set by the production writer ``frost_hold.gate`` on the pass's OFF, as the coordinator's supply gate
++# does; with no outdoor reading the latch is set. Every number is invented.
++_ML_FROST = {**_ML_ON, "frost_hold": True, "frost_hold_below_c": 2.0, "heat_pump_switch_entity": "switch.hp"}
++
++
++def _ml_frost_from(second):
++    def hook(c, s):
++        c.hass.states.set("switch.hp", FakeState("on"))
++        if s >= second:
++            _ml_frost_hold.gate(_sa_pa.state_for(c), c.arbiter_inputs, False, _DS_T0 + timedelta(seconds=s))
++    return hook
++
++
++_ml_t2f = {
++    "frost": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FROST, hook=_ml_frost_from(60)),
++    "no frost": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FROST, hook=_ml_frost_from(10 ** 6)),
++    "frost, leg already 10.5 min old": _ml_writes({0: _ml_dhw2, 630: _ml_space2}, _ML_FROST, hook=_ml_frost_from(630)),
++}
++R.check(
++    "T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 "
++    "when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and "
++    "a hold over a leg already 10.5 min old writes Heating at once",
++    _ml_t2f == {"frost": [(0, _ML_D), (60, _ML_H)], "no frost": [(0, _ML_D), (600, _ML_H)],
++                "frost, leg already 10.5 min old": [(0, _ML_D), (630, _ML_H)]},
++    str(_ml_t2f),
++)
++
 +sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
-index 4ee8adafb5..32dee23f22 100644
+index a74899b5a6..32dee23f22 100644
 --- a/tests/golden/claimed_drift.txt
 +++ b/tests/golden/claimed_drift.txt
-@@ -67,6 +67,7 @@
+@@ -67,7 +67,7 @@
  # v10.1.8: timed duty switches no longer buy a solve; DST-correct DHW countdown; one-zone zone-field refusal. The stamp empties the list; the
  # next branch restates its own footprint, claims included.
  #
+-config_flow # R11-OWNER-FROST-HOLD (#3855): the entities page gains the frost_hold toggle and the frost_hold_below_c threshold, shown where a power switch is configured, so the seed gains frost_hold and the seeded render gains both rows; every leaf that moves is "present on one side only", ADDED at this head (19 insertions, 0 deletions). Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture actuates a power switch, so every other fixture is byte-identical to the merge base (env_drift.py --all, one environment), which is the null.
 +config_flow  # R11-OWNER-MODE-LEGS: two option rows on entities_pump, add-only
  # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
  # (option (a)): the move's margin is inside the noise band (objective rel
  # -1.2171e-03, deterministic on one box), so which runner sees it move is the
-@@ -795,6 +796,15 @@
+@@ -796,6 +796,15 @@ config_flow # R11-OWNER-FROST-HOLD (#3855): the entities page gains the frost_ho
  # against the merge base, one environment). Claimed rather than re-recorded, as
  # R10-COP-GATE-D's keys were: the committed files were patched in those three
  # paths alone, each null because a coord fixture holds no plan.
@@ -3274,10 +3391,10 @@ index 4ee8adafb5..32dee23f22 100644
  # the curve counts the slab in series with the floor circuit, weighs the two
  # floors as the steady two-zone solution weighs them in the room the thermostat
 diff --git a/tests/golden/config_flow.json b/tests/golden/config_flow.json
-index 10a29606fd..d01284ca68 100644
+index e6cbf05819..0edd3fed20 100644
 --- a/tests/golden/config_flow.json
 +++ b/tests/golden/config_flow.json
-@@ -2403,6 +2403,30 @@
+@@ -2422,6 +2422,30 @@
      "required": "Optional",
      "selector": "EntitySelector"
     },
@@ -3308,7 +3425,7 @@ index 10a29606fd..d01284ca68 100644
     "pump_duty_mode": {
      "config": {
       "mode": "'dropdown'",
-@@ -5158,6 +5182,30 @@
+@@ -5177,6 +5201,30 @@
     "required": "Optional",
     "selector": "EntitySelector"
    },
@@ -4302,17 +4419,17 @@ index f5c88083a3..64e8945e26 100755
    # The block-switch mutants, without features.py's solves (R9-SW-5). A
    # selectable script left out of every lane fails the gate twice: unwired
 diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
-index fe17e8e769..ac6e8b9648 100644
+index 2d41e825bb..8b4eec560e 100644
 --- a/tests/structure_budgets.json
 +++ b/tests/structure_budgets.json
 @@ -16,9 +16,9 @@
   "max_method_loc": 373,
   "methods_over_150": 14,
   "methods_over_200": 7,
-- "module_excess_loc": 21590,
-+ "module_excess_loc": 21582,
+- "module_excess_loc": 21606,
++ "module_excess_loc": 21598,
   "name_kept_members": 38,
-- "recorded_at": "e84856520dc4de8d70b68d67a206c6f2278351ad",
+- "recorded_at": "ac9045c223721608e684c8a2213831aa34c1fa4f",
 + "recorded_at": "b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba",
   "seam_cut_total": 413,
   "unloaded_package_imports": 0

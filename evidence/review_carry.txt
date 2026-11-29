@@ -1,17 +1,6 @@
-review_carry: 6d2f69197 -> cd137bdc4  main=origin/main
-  branch-only commits: 13
-  why: the branch's own commits aee04b9c6 c73164d13 a0dde5788 fa996a47a change its content: cd137bdc44ddd7ad3429506d93a8bb79acf1f503 is not the reviewed head 6d2f691972e5ef7ab122c521fa357e73b3040c50 merged onto 1059c04a8b693920217315c9ca6d52fd6fc25990
-  fbf241edf  Merge remote-tracking branch 'origin/main' into fix/r11-owner-mode-legs
-  72f967d95  Merge remote-tracking branch 'origin/main' into fix/r11-owner-mode-legs
-  07f8b104d  Merge origin/main into fix/r11-owner-mode-legs
-  fa996a47a  mode-legs: T7b pins the both-zero fast path and the fixed point's break
-  a0dde5788  mode-legs: pin the T7b kills
-  594400640  ci: merge main
-  bfb5d4732  Merge origin/main into fix/r11-owner-mode-legs
-  c73164d13  structure: re-record module_excess_loc 21590 -> 21582 at the main merge
-  693182df6  Merge commit 'c73164d130c6efc84bf1b14c3e4d033b1aa8fe0e' into fix/r11-owner-mode-legs
-  a71cf1731  Merge origin/main into fix/r11-owner-mode-legs
-  aee04b9c6  tests: the mode-legs checks move to tests/features_plan.py (features.py freeze)
-  c06e701d0  Merge origin/main into fix/r11-owner-mode-legs
-  cd137bdc4  Merge commit 'c06e701d04ce5421c33cfcf4ac5dec874c9bc45c' into fix/r11-owner-mode-legs
+review_carry: bdbb266c6 -> 085dd50be  main=origin/main
+  branch-only commits: 2
+  why: tests/closures.json at 085dd50be479462958db4f52ed5ba20cb816e8eb is not the reviewed head bdbb266c61a5d3fcc814830bd01df6030ad43a0f merged onto 258b0909976bb13884ec10b5c61cf6105b660ad9, main's driver output on them, nor what a carried bot commit wrote
+  3cf7686dd  ci: re-record closures
+  085dd50be  ci: merge main
 review_carry: FRESH-REVIEW
