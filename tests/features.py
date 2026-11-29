@@ -91537,10 +91537,10 @@ R.check("fault_hold off: the control pass writes as today", bool(_fz_pump_writes
 # 14. The option: offered beside the fault alarm, on by default, translated.
 from heatpump_optimizer import config_flow as _fz_cf  # noqa: E402
 _fz_rows = [f for f in _fz_cf._OPTION_FIELDS if f.key == "fault_hold"]
-R.check("the options flow offers fault_hold on the pump page, on by default, after the fault alarm",
+R.check("the options flow offers fault_hold on the pump page, on by default, after the fault alarm and its fault text",
         len(_fz_rows) == 1 and _fz_rows[0].default is True and _fz_rows[0].step == "entities_pump"
         and [f.key for f in _fz_cf._OPTION_FIELDS].index("fault_hold")
-        == [f.key for f in _fz_cf._OPTION_FIELDS].index("heat_pump_fault_entity") + 1,
+        == [f.key for f in _fz_cf._OPTION_FIELDS].index("heat_pump_fault_text_entities") + 1,
         f"{_fz_rows}")
 _fz_tr = {}
 for _fz_lang in ("en", "sv", "de"):
