@@ -1,25 +1,25 @@
-Fix review: blocked 3e1de5b09c27fbb6cca3475671136eedd86620da closures-phantom: tests/closures.json still lists the deleted dev/programme/carries/carry-3881.json under tests/entities.py, which tests/closure.py check refuses as PHANTOM
+Fix review: merge 1405c6d7706eefdec11ae711440e6a71652c284d
 
-bus-nonce: 062ee47838323d47be5dc60b169d42c4
+bus-nonce: 920734ee889c608d8add3b889ef5fef6
+pending-ci: tests / closures, gate
 
-## Block
+## Round
 
-- Commit 8e0dcda906 deletes `dev/programme/carries/carry-3881.json`. Its message says "Drops its tests/closures.json entry", and the body says the same ("plus deleting ... and its `tests/closures.json` line"). The commit touches only the carry file. `tests/closures.json:2054` still lists `dev/programme/carries/carry-3881.json` in the `tests/entities.py` closure at this head. `tests/closure.py check`, the step `tests.yml` runs as "Fail if tests/closures.json under-approximates", applies its #1310 existence rule to the committed table and refuses this:
-  - at the head: `PHANTOM: a committed closure lists a file that does not exist; ... tests/entities.py: dev/programme/carries/carry-3881.json ... python3 tests/closure.py prune` (ev/closure-check-head.txt).
-  - null control at merge base 456613c0cf (file present): no PHANTOM; the command gets past the table check to `closure: no fresh recordings to check against` (ev/closure-check-base.txt; both runs used an empty --in-dir, so only the phantom check separates them).
-  The repair is mechanical: run `python3 tests/closure.py prune` on the branch, or remove that one line, then re-run `closure.py check` to show no PHANTOM.
+First round (review scope: full; no reviewed head).
 
 ## Evidence
 
-- Round: first round, so the review covers the whole three-dot diff `456613c0cf...3e1de5b09c` (3 files: the roster, the carry-3881 delete and the delivery row).
-- Role contract check: `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty, so the contract is current.
-- Roster claim: the head blob of `dev/programme/rosters/wave-r11-groups.json` (dd06e7d4e9) is identical to `origin/handoff/audit-r11-roster` at c67a91412b and to fdd8b9110b. Main's blob is a361aacfe9.
-- `grep -c PINS-sysid` on the roster: 4 at the head and 0 at the merge base, which matches the body.
-- Carry resolution, with a null control: a probe body holding `Carry: #3921` gives `CARRY-AUDIT: ... 1 routed, 0 bad destination(s)` at the head. At the merge base it gives `BAD-DEST ... #3921 has no owner`.
-- brief_lint: `TOTAL: 0 error(s) across 41 file(s)` at the head and `TOTAL: 0 error(s) across 42 file(s)` at the base, which matches the body (ev/brief-lint-*.txt).
-- Mutation analogue: restoring carry-3881.json at the head gives `TOTAL: 1 error(s) across 42 file(s)`, `issue 3881 already has a live roster group (... R11-CARRY-D0-CONTINUATION)`. Deleting the file is therefore required, not vacuous (ev/brief-lint-mutant-restore-carry-3881.txt).
-- Verbatim claim: the R11-CARRY-D0-CONTINUATION carry entry (roster line 8176) reproduces carry-3881.json's from, effect, control, remeasure and brief fields word for word.
-- VERSION, the manifest and RELEASE_NOTES.md: the three-dot diff over them is empty.
-- Merge with main: `git merge-tree --write-tree origin/main <head>` exits 0 (ev/merge-tree.txt).
-- CI: `merge_train.py classify` printed `WAIT 3e1de5b09c27fbb6cca3475671136eedd86620da pending: gate red: none` (ev/classify.txt). I did not wait for green because this block stands on a local, deterministic check, whatever the CI state. The review packet's `introduced-red` refusal was the unreadable signal for a queued `instrument-self-tests` job, not a red.
-- Finder's harness: none named. The PR is a data-only roster landing.
+- RESULT head: measured 1405c6d7706eefdec11ae711440e6a71652c284d, merge base 456613c0cfa0b800cc1f82488e13e28901cadc49 (= origin/main at review); the body's head line names it. `git diff <mb>...origin/main -- dev/governance/roles/` is empty because the merge base is origin/main.
+- RESULT merge: `git merge-tree --write-tree origin/main 1405c6d7` exits 0, with no conflict.
+- RESULT roster provenance: the blob `dev/programme/rosters/wave-r11-groups.json` at the head (dd06e7d4e9) is identical to the blob at origin/handoff/audit-r11-roster (c67a91412b) and at 8e0dcda906. Main's last roster commit (079ac8dd90) is an ancestor of the roster branch, and main's blob a361aacfe9 appears in that branch's history, so the overwrite loses no edit made on main. By group count, main has 131 groups and the head 156: 0 removed, 25 added, including the 7 R11-D3-PINS-* groups.
+- RESULT null control (body): `grep -c PINS-sysid` gives 4 at the head and 0 at origin/main, as the body states.
+- RESULT carry-3881 deletion: all five fields (from, effect, control, remeasure, brief) of main's `dev/programme/carries/carry-3881.json` appear verbatim in R11-CARRY-D0-CONTINUATION (issues [3881]) at the head. Putting the file back at the head makes `node tools/policy/brief_lint.mjs` exit 1 with `TOTAL: 1 error(s) across 42 file(s)` and the error `carry: issue 3881 already has a live roster group ... Two destinations` (ev/brief_lint-carry3881-restored.txt). At the head it exits 0 with `TOTAL: 0 error(s) across 41 file(s)` (ev/brief_lint-head.txt), the figure the body quotes. Outside the roster, the only remaining `carry-3881` mention is the historical delivery row dev/programme/delivery/3892.md, not a citation.
+- RESULT closures: `python3 tests/closure.py prune` at the head prunes 0 phantom entries, so it is a fixed point (ev/prune-head.txt). The tests/closures.json diff is exactly the one carry-3881.json line.
+- RESULT mutation: n/a. The diff has no custom_components/, tools/ or test code: 4 files, all dev/programme/ JSON or md plus tests/closures.json. CI `tests / mutation` is success at the head.
+- RESULT versions: VERSION, custom_components/ (manifest) and RELEASE_NOTES.md are untouched by the three-dot diff.
+- RESULT claim files: untouched by the diff. env_drift is not owed because no fixture moved and no production code changed.
+- RESULT figures: figure_lint reports 0 resolved, 0 not verified, 0 refused. carry_audit at the head reports 0 items.
+- RESULT harness: no finder's harness is named. This is a roster data landing, not a finding fix, so steps 2, 3 and 6 have no harness or class to run.
+- RESULT red checks: owed-reds (ev/owed-reds.txt) includes `tests / briefs`, `tests / closures` and `gate`. The body answers the earlier-head `tests / briefs` red (carry-3881's two destinations) and the earlier-head `tests / closures` PHANTOM, naming the cheaper detector as `tests/closure.py check` in prepr step 6, which PREPR_SKIP_CLOSURES=1 skipped. Both are fixed at this head: `tests / briefs` is success. `tests / nightly-status` is a failure but is not in the owed set, so no answer is owed.
+- RESULT CI at the head: classify printed `WAIT 1405c6d7706eefdec11ae711440e6a71652c284d pending: gate red: none` on every run from 16:57 to 17:30 UTC, more than 30 minutes (ev/classify.log). It printed no context names. The live check runs show `tests / closures` (job 141419128301) still in_progress. `gate` (job 141419690985) concluded failure only as `FAIL run(s) [46285881649] at this head are still being judged; their gate decides`, which is an early refusal while run 46285881649 is unfinished, not a red. Every other required context is success. The pending-ci contexts above are read from the live checks because classify named none.
+- RESULT review packet: rendered with REFUSE introduced-red (instrument-self-tests in_progress at render). Live, `governance / instrument-self-tests` concluded success at 17:13:32Z.
