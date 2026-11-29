@@ -9349,7 +9349,8 @@
     "commit": "83cb59373f5d7dfb95e44096094beed13caea606",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "fixer per the carries; re-measure first",
-    "note": null
+    "note": null,
+    "pr": 3951
    }
   },
   {
@@ -9625,8 +9626,8 @@
   {
    "group": "R11-ARBITER-PLANT",
    "lane": "CORE",
-   "kind": "instrument",
-   "class": "instrument",
+   "kind": "refactor",
+   "class": "test",
    "severity": "medium",
    "size": "L",
    "issues": [],
@@ -9658,7 +9659,7 @@
     "branch": "fix/r11-arbiter-plant",
     "last_step": null,
     "next_step": "design note at design/R11-ARBITER-PLANT, then design review, then the fixer",
-    "note": "overlap admitted (R11-CARRY-D0-CONTINUATION): tests/features.py shared with other not-started round-11 groups; the extraction moves the arbiter plant out of it and the design note names the rebase order",
+    "note": "overlap admitted (R11-CARRY-D0-CONTINUATION): tests/features.py shared with other not-started round-11 groups; the extraction moves the arbiter plant out of it and the design note names the rebase order | set-field kind instrument -> refactor | set-field class instrument -> test",
     "pr": null
    }
   }
