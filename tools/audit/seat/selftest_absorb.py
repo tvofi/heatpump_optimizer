@@ -833,8 +833,8 @@ def workflow_defects(text: str) -> list[str]:
          and "MINT_ID=hpo-approver mint_identity\n" in jobs and "PRIV=$d mint_cleanup" in jobs),
         ("the land call", LAND_CALL in jobs),
         ("the program's exit as the step's", jobs.rstrip().endswith('exit "$rc"')),
-        ("a pull-request-controlled string reaches the job",
-         not re.search(r"head_branch|head_repository|head_sha|pull_requests|display_title|head_commit", jobs)),
+        ("a trigger payload field but the event's name reaches the job",
+         not re.search(r"github\.event\.(?!workflow_run\.event\b|name\b)", jobs.replace("github.event_name", ""))),
         ("the secrets read", set(re.findall(r"secrets\.([A-Z_]+)", text)) == LAND_SECRETS)) if not ok]
     return out
 
@@ -850,6 +850,9 @@ def workflow_cases(path: Path) -> dict[str, bool]:
         "the exit swallowed": text.replace('          exit "$rc"\n', "          exit 0\n", 1),
         "the approver unminted": text.replace("MINT_ID=hpo-approver mint_identity", "mint_identity", 1),
         "a push event": text.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n", 1),
+        "a payload field in a step": text.replace("          REPO: ${{ github.repository }}\n",
+                                                  "          REPO: ${{ github.repository }}\n"
+                                                  "          BR: ${{ github.event.workflow_run.head_branch }}\n", 1),
     }
     missed = sorted(k for k, t in plants.items() if t == text or not workflow_defects(t))
     if workflow_defects(text) or missed:
