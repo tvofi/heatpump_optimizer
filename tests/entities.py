@@ -32881,7 +32881,7 @@ def _recarry_head_fixture():
     import shutil
     import tempfile
 
-    d = Path(tempfile.mkdtemp(prefix="hpo-recarry-head-"))
+    d = Path(tempfile.mkdtemp(prefix="hpo-recarry-head-")).resolve()  # macOS: /var is a symlink, and policy_lint.mjs runs only as its resolved path
     w, o = d / "w", d / "o.git"
     seat, rec = ("seat", "seat@e"), ("tvofi", "70032254+tvofi@users.noreply.github.com")
 
