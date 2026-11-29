@@ -1251,6 +1251,50 @@ def _sampled_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str
               r.returncode == 0 and heads == {title[i] for i in want} and len(cases) == 1
               and cases[0].startswith("CASES: SCOPED") and f"-- {len(want)} of {len(spans)} spans (seed" in cases[0],
               (sorted(want), sorted(heads), cases, r.stderr[-400:]))
+    # The beta span, in every plan as the diff's span, fails once cs_mod's LIMIT moves.
+    open(os.path.join(tmp, "cs_mod.py"), "w").write(_MOD.replace("LIMIT = 3", "LIMIT = 4"))
+    try:
+        for sd, mode in ((None, "FULL"), (seed, "SCOPED")):
+            r, heads, cases = child(sd, 0.0)
+            check(f"sampled: a {mode} plan over a failing span returns the script's exit status 1",
+                  r.returncode == 1 and title["beta reads a constant of M"] in heads and len(cases) == 1
+                  and cases[0].startswith(f"CASES: {mode}"), (r.returncode, cases, r.stderr[-400:]))
+    finally:
+        open(os.path.join(tmp, "cs_mod.py"), "w").write(_MOD)
+    _cli_rows(check, tmp, script, table, cl, seed)
+
+
+def _cli_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str) -> None:
+    """`run <script> --sample`, the command run.sh issues, through `_main` with the seed in HPO_CASE_SEED.
+
+    `plan` is wrapped in the child to read the fixture's table, scope and closures; the
+    seed and the route are the CLI's own. The null control unsets the seed."""
+    changed = os.path.join(tmp, "changed.txt")
+    open(changed, "w").write("m.py\n")
+    prog = ("import sys; sys.path.insert(0, %r); import case_select as C; from pathlib import Path\n"
+            "real = C.plan\n"
+            "C.plan = lambda s, ch, sd, fr=C.FRACTION, *a, base=None: real(s, ch, sd, fr, Path(%r), "
+            "{'mode': 'scoped'}, %r, base=base)\n"
+            "sys.exit(C._main(['run', %r, '--sample', '--base', 'HEAD', '--files', %r]))"
+            ) % (str(ROOT / "tests"), str(table), cl, script, changed)
+
+    def cli(env_seed):
+        env = {k: v for k, v in os.environ.items() if k != SEED_ENV}
+        env["PYTHONPATH"] = str(ROOT / "tests")
+        if env_seed:
+            env[SEED_ENV] = env_seed
+        r = subprocess.run([sys.executable, "-c", prog], capture_output=True, text=True, cwd=ROOT, env=env)
+        return r, [ln for ln in r.stdout.splitlines() if ln.startswith("CASES: ")]
+
+    r, lines = cli(seed)
+    check(f"CLI: run --sample with the seed only in {SEED_ENV} plans and runs scoped",
+          r.returncode == 0 and any(ln.startswith("CASES: PLAN") and f"spans (seed {seed}," in ln for ln in lines)
+          and any(ln.startswith("CASES: SCOPED") and f"(seed {seed}," in ln for ln in lines),
+          (lines, r.stderr[-400:]))
+    r, lines = cli(None)
+    check(f"CLI null: the same command with {SEED_ENV} unset runs every span (no seed)",
+          r.returncode == 0 and any(ln.startswith("CASES: FULL") and "(no seed" in ln for ln in lines),
+          (lines, r.stderr[-400:]))
 
 
 def _self_test() -> int:

@@ -33037,6 +33037,120 @@ R.check(
     "forgeable, so a forged author must still be held by the subject, the "
     "parent count and the path set, each by itself",
 )
+# R11-RECARRY-HEAD-RULE (PC-1113-10, PC-1113-19): A HEAD THE REVIEW CARRIES TO IS
+# A HEAD THE BODY DESCRIBES. A recarry pushes main merged into the reviewed head
+# under a body naming the reviewed one; `checkPrBody` asks `review_carry.py`
+# (app_approve.sh --carry beneath it) of each commit `## Head` names, so the
+# contract and the verdict carry answer one predicate. The control is an
+# AGREEMENT PAIR over built chains: on every arm the contract passes exactly when
+# `review_carry.py` prints CARRY, and the arms span both answers. Built over a
+# bare origin, because app_approve.sh asks `git ls-remote` whether the head is a
+# branch tip of origin. The mutant is the tree without review_carry.py: the clean
+# recarry is then refused, so the carry arm is what admits it.
+def _recarry_head_fixture():
+    import shutil
+    import tempfile
+
+    d = Path(tempfile.mkdtemp(prefix="hpo-recarry-head-")).resolve()  # macOS: /var is a symlink, and policy_lint.mjs runs only as its resolved path
+    w, o = d / "w", d / "o.git"
+    seat, rec = ("seat", "seat@e"), ("tvofi", "70032254+tvofi@users.noreply.github.com")
+
+    def g(*a, who=seat):
+        return subprocess.run(
+            ["git", "-C", str(w), *a], capture_output=True, text=True,
+            env={**throwaway_git_env(), "GIT_AUTHOR_NAME": who[0], "GIT_AUTHOR_EMAIL": who[1],
+                 "GIT_COMMITTER_NAME": who[0], "GIT_COMMITTER_EMAIL": who[1]},
+        ).stdout.strip()
+
+    def commit(msg, edits, parent=None, who=seat):
+        if parent:
+            g("checkout", "-q", "--detach", parent)
+        for rel, text in edits.items():
+            (w / rel).write_text(text)
+        g("add", "-A")
+        g("commit", "-q", "-m", msg, who=who)
+        return g("rev-parse", "HEAD")
+
+    def recarry(onto, push=True, hand=None):
+        g("checkout", "-q", "--detach", onto)
+        g("merge", "-q", "--no-ff", "--no-edit", "origin/main", who=rec)
+        if hand:
+            (w / "other.txt").write_text(hand)
+            g("commit", "-q", "--amend", "-a", "--no-edit", who=rec)
+        h = g("rev-parse", "HEAD")
+        if push:
+            g("push", "-q", "-f", "origin", f"{h}:refs/heads/fix/x")
+        return h
+
+    def body(names):
+        return "".join(f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
+                       for h in ("Head", "Mutation proof", "Null control", "Figures",
+                                 "Red checks", "Forward-carry", "Friction"))
+
+    def run(head, named):
+        (w / "body.md").write_text(body(f"`{named}`"))
+        p = subprocess.run(["node", str(w / "tools/policy/policy_lint.mjs"), "--pr-body", str(w / "body.md"),
+                            "--head", head], cwd=str(w), capture_output=True, text=True,
+                           env={**os.environ, **throwaway_git_env()})
+        q = subprocess.run(["python3", str(w / "tools/audit/seat/review_carry.py"), named, head],
+                           cwd=str(w), capture_output=True, text=True, env={**os.environ, **throwaway_git_env()}) \
+            if (w / "tools/audit/seat/review_carry.py").exists() else None
+        return p.returncode, p.stdout, None if q is None else q.returncode
+
+    try:
+        for sub in ("tools/policy", "tools/audit/seat", "tools/pr", "tests/golden"):
+            (w / sub).mkdir(parents=True)
+        _copy_policy_lint_tree(w / "tools/policy")
+        for f in ("tools/audit/seat/review_carry.py", "tools/audit/seat/gh_read.py", "tools/pr/app_approve.sh"):
+            shutil.copy(f, w / f)
+        (w / "tests/closures.json").write_text('{"closures": {}}\n')
+        (w / "tests/golden/claimed_drift.txt").write_text("# claims-for: 1.0\n")
+        (w / "tests/golden/card_claimed_drift.txt").write_text("# claims-for: 1.0\n")
+        (w / "other.txt").write_text("v1\n")
+        (w / ".gitignore").write_text("body.md\n")
+        throwaway_git_init(o, "-q", "--bare", "-b", "main")
+        throwaway_git_init(w, "-q", "-b", "main")
+        g("remote", "add", "origin", str(o))
+        base = commit("base", {})
+        g("push", "-q", "origin", f"{base}:refs/heads/main")
+        fixhead = commit("fix: own", {"other.txt": "fix\n"}, parent=base)
+        g("push", "-q", "origin", f"{fixhead}:refs/heads/fix/x")
+        mainline = commit("main moved", {"main.txt": "m\n"}, parent=base)
+        g("push", "-q", "origin", f"{mainline}:refs/heads/main")
+        g("fetch", "-q", "origin")
+        out = {}
+        out["clean"] = run(recarry(fixhead), fixhead)
+        out["unpushed"] = run(recarry(fixhead, push=False), fixhead)
+        out["hand"] = run(recarry(fixhead, hand="hand\n"), fixhead)
+        own = commit("fix: more", {"other.txt": "more\n"}, parent=recarry(fixhead))
+        g("push", "-q", "-f", "origin", f"{own}:refs/heads/fix/x")
+        out["own_commit"] = run(own, fixhead)
+        out["names_main"] = run(recarry(fixhead), base)
+        clean = recarry(fixhead)
+        (w / "tools/audit/seat/review_carry.py").unlink()
+        out["mutant_no_predicate"] = run(clean, fixhead)
+        return out
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+_RH = _recarry_head_fixture()
+_RH_WANT = {"clean": 0, "unpushed": 0, "hand": 1, "own_commit": 1, "names_main": 1}
+_RH_WRONG = {k: (_RH[k][0], _RH[k][2], _RH[k][1].strip()[-240:]) for k, want in _RH_WANT.items()
+             if _RH[k][0] != want or _RH[k][2] != want}
+R.check(
+    "pr-contract's `## Head` and review_carry.py agree on every built recarry chain: a clean merge of main "
+    "into the named head passes, pushed or not; a hand-resolved merge, a branch commit on it, and a body "
+    "naming only main's commit refuse (R11-RECARRY-HEAD-RULE)",
+    not _RH_WRONG and "review_carry.py carries it to" in _RH["clean"][1]
+    and all("Nor does the review carry to it" in _RH[k][1] for k in ("hand", "own_commit", "names_main")),
+    f"arms whose contract rc or review_carry rc is not the wanted one: {_RH_WRONG}",
+)
+R.check(
+    "and with review_carry.py absent the clean recarry is refused: the carry arm is what admits it (mutant)",
+    _RH["mutant_no_predicate"][0] == 1 and "Nor does the review carry to it" in _RH["mutant_no_predicate"][1],
+    f"rc={_RH['mutant_no_predicate'][0]}; {_RH['mutant_no_predicate'][1].strip()[-240:]!r}",
+)
 # The identity and messages are the autofix jobs' own. `checkPrBody` holds
 # them as constants rather than reading tests.yml, because the checkout it
 # runs in is the pull request's: a branch that edited the workflow would widen
@@ -45058,9 +45172,9 @@ R.check(
 
 def _csel_keys() -> dict[str, str]:
     """#3885 item 2: on the sampled route the argv names tests/case_select.py first, so run.sh's
-    scope_script must skip it. Driven on run.sh's own functions under a pull request and a scoped
-    gate, per script: the lease key leased() writes, a shard table placing the script in shard 2
-    seen from shard 1, and a run line with a third argument, which runs whole."""
+    scope_script must skip it. It drives run.sh's own functions under a pull request and a scoped
+    gate, per script. It reads the lease key leased() writes and a shard table placing the script in
+    shard 2, seen from shard 1. A run line with a third argument runs whole."""
     text = (_closure.ROOT / "tests/run.sh").read_text()
     fns = "".join(_re.findall(r"(?ms)^(?:scope_script|shard_of|in_scope|cases_sampled|run|run_always|leased|skip)"
                               r"\(\) \{.*?^\}\n", text))
@@ -45103,6 +45217,242 @@ R.check(
     "line with a third argument runs the script whole (#3885)",
     _csel_k == _csel_kwant,
     str({k: v for k, v in _csel_k.items() if _csel_kwant.get(k) != v} or len(_csel_k)),
+)
+
+
+# #3885 carry 2: a pull request forked at a light main commit looks its drift
+# baseline up at the nearest first-parent ancestor the gate holds equal to it,
+# where a push recorded one, instead of capturing the fork point cold.
+_bl_repo = _tempfile.mkdtemp(prefix="bl_walk_")
+
+
+_bl_env = throwaway_git_init(_bl_repo, "-q")
+
+
+def _bl_git(*args):
+    return _subprocess.run(["git", *args], cwd=_bl_repo, env=_bl_env,
+                           check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _bl_commit(path, text):
+    Path(_bl_repo, path).write_text(text)
+    _bl_git("add", path)
+    _bl_git("commit", "-qm", path)
+    return _bl_git("rev-parse", "HEAD")
+
+
+_bl_root = _bl_commit("core.py", "a = 1\n")
+_bl_heavy = _bl_commit("core.py", "a = 2\n")
+_bl_light1 = _bl_commit("notes.md", "one\n")
+_bl_light2 = _bl_commit("notes.md", "two\n")
+
+
+def _bl_reaches(files, base):
+    return "core.py" in files
+
+
+R.check(
+    "a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)",
+    _env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches)
+    == [_bl_light2, _bl_light1, _bl_heavy],
+    str(_env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches)),
+)
+R.check(
+    "a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)",
+    _env_drift.baseline_candidates(_bl_repo, _bl_heavy, _bl_reaches) == [_bl_heavy]
+    and _env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches, limit=2)
+    == [_bl_light2, _bl_light1],
+    str(_env_drift.baseline_candidates(_bl_repo, _bl_heavy, _bl_reaches)),
+)
+Path(_bl_repo, "tests").mkdir()
+Path(_bl_repo, "tests", "closures.json").write_text(
+    json.dumps({"closures": {"tests/env_drift.py": ["notes.md"]}}))
+_bl_guarded = _env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches)
+Path(_bl_repo, "tests", "closures.json").unlink()
+R.check(
+    "a checkout whose closure for env_drift differs from the fork point's never walks (#3885)",
+    _bl_guarded == [_bl_light2],
+    str(_bl_guarded),
+)
+_bl_inputs = _env_drift.cache_key_inputs(_bl_repo, _bl_light2, True)
+_bl_dir = _tempfile.mkdtemp(prefix="bl_cache_")
+_bl_heavy_inputs = _env_drift.cache_key_inputs(_bl_repo, _bl_heavy, True)
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir, _env_drift.cache_key(_bl_heavy_inputs)),
+    _env_drift.cache_key(_bl_heavy_inputs), _bl_heavy_inputs, _bl_heavy, '{"s": 1}')
+_bl_hit = _env_drift.cache_resolve(
+    _bl_repo, _bl_dir, _bl_inputs, [_bl_light2, _bl_light1, _bl_heavy])
+_bl_miss = _env_drift.cache_resolve(_bl_repo, _bl_dir, _bl_inputs, [_bl_light2])
+R.check(
+    "the lookup takes the entry the heavy push warmed, under the key that push wrote; "
+    "the fork point alone misses and keeps its own key (#3885)",
+    _bl_hit[0] == _bl_heavy and _bl_hit[3] == {"s": 1}
+    and _bl_hit[1] == _bl_heavy_inputs
+    and _bl_miss[0] == _bl_light2 and _bl_miss[3] is None
+    and _bl_miss[2] == _env_drift.cache_key(_bl_inputs),
+    f"hit={_bl_hit[0][:12]} {_bl_hit[3]} miss={_bl_miss[0][:12]} {_bl_miss[4]}",
+)
+_bl_ed = set(json.loads(_closure.CLOSURES.read_text())["closures"]["tests/env_drift.py"])
+_bl_other = sorted(
+    _f for _c in json.loads(_closure.CLOSURES.read_text())["closures"].values()
+    for _f in _c if _f not in _bl_ed and not _closure.is_gate_file(_f)
+    and not _f.startswith("custom_components/"))
+R.check(
+    "the default rule is tests/closure.py's selection: a file outside the capture's closure "
+    "does not reach it, one inside does (#3885)",
+    bool(_bl_other) and not _env_drift.capture_reaches(_bl_other[:1])
+    and _env_drift.capture_reaches(["tests/golden/claimed_drift.txt"]),
+    f"outside={_bl_other[:1]}",
+)
+
+# A walk ends at the first ancestor that reaches, even where an older one's
+# cumulative diff reverts the change (#3885 M6): b's diff to the fork point
+# is core.py, root's is only notes.md.
+_bl_repo2 = _tempfile.mkdtemp(prefix="bl_revert_")
+_bl_env2 = throwaway_git_init(_bl_repo2, "-q")
+
+
+def _bl_commit2(path, text, repo=_bl_repo2, env=_bl_env2):
+    Path(repo, path).parent.mkdir(parents=True, exist_ok=True)
+    Path(repo, path).write_text(text)
+    for _a in (["add", path], ["commit", "-qm", path], ["rev-parse", "HEAD"]):
+        _out = _subprocess.run(["git", *_a], cwd=repo, env=env, check=True,
+                               capture_output=True, text=True).stdout.strip()
+    return _out
+
+
+_bl_r0 = _bl_commit2("core.py", "a = 1\n")
+_bl_r1 = _bl_commit2("core.py", "a = 2\n")
+_bl_r2 = _bl_commit2("core.py", "a = 1\n")
+_bl_r3 = _bl_commit2("notes.md", "one\n")
+R.check(
+    "the walk stops at the first ancestor that reaches and never steps past it to one whose "
+    "diff reverts the change (#3885 M6)",
+    _env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches) == [_bl_r3, _bl_r2],
+    str(_env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches)),
+)
+# `--cache-keys` as CI calls it, through main() and the default (closure.py)
+# rule, in a repository whose closures are the checkout's. A light fork point
+# prints its key, then its light ancestor's and the heavy commit's, nearest
+# first. `--cache-key` prints the fork point's alone (#3885 M8).
+_bl_repo3 = _tempfile.mkdtemp(prefix="bl_keys_")
+_bl_env3 = throwaway_git_init(_bl_repo3, "-q")
+_bl_commit2("tests/closures.json", _closure.CLOSURES.read_text(), _bl_repo3, _bl_env3)
+_bl_k_heavy = _bl_commit2("tests/golden/claimed_drift.txt", "x\n", _bl_repo3, _bl_env3)
+_bl_k_light1 = _bl_commit2(_bl_other[0], "one\n", _bl_repo3, _bl_env3)
+_bl_k_light2 = _bl_commit2(_bl_other[0], "two\n", _bl_repo3, _bl_env3)
+Path(_bl_repo3, "tests", "env_drift.py").symlink_to(Path(_env_drift.__file__).resolve())
+
+
+def _bl_main(*argv):
+    _saved = (_env_drift.__file__, sys.argv)
+    _env_drift.__file__ = str(Path(_bl_repo3, "tests", "env_drift.py"))
+    sys.argv = ["env_drift.py", *argv]
+    try:
+        with _d7_contextlib.redirect_stdout(_d7_io.StringIO()) as _buf:
+            _rc = _env_drift.main()
+    finally:
+        _env_drift.__file__, sys.argv = _saved
+    return _rc, _buf.getvalue().split()
+
+
+def _bl_key(sha):
+    return _env_drift.cache_key(_env_drift.cache_key_inputs(_bl_repo3, sha, True))
+
+
+_bl_keys = _bl_main("--cache-keys", _bl_k_light2, "--all")
+_bl_one = _bl_main("--cache-key", _bl_k_light2, "--all")
+_bl_at_heavy = _bl_main("--cache-keys", _bl_k_heavy, "--all")
+R.check(
+    "--cache-keys prints the light fork point's key, then its light ancestor's and the heavy "
+    "push's, nearest first; --cache-key and a heavy ref print one (#3885 M8)",
+    _bl_keys == (0, [_bl_key(_bl_k_light2), _bl_key(_bl_k_light1), _bl_key(_bl_k_heavy)])
+    and _bl_one == (0, [_bl_key(_bl_k_light2)])
+    and _bl_at_heavy == (0, [_bl_key(_bl_k_heavy)]),
+    f"keys={len(_bl_keys[1])} one={len(_bl_one[1])} heavy={len(_bl_at_heavy[1])}",
+)
+_bl_dir3 = _tempfile.mkdtemp(prefix="bl_cache3_")
+_bl_in_heavy = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, True)
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir3, _env_drift.cache_key(_bl_in_heavy)),
+    _env_drift.cache_key(_bl_in_heavy), _bl_in_heavy, _bl_k_heavy, '{"s": 1}')
+_bl_look = _env_drift.cache_lookup(_bl_repo3, _bl_dir3, _bl_k_light2, True)
+_bl_cold = _env_drift.cache_lookup(_bl_repo3, _tempfile.mkdtemp(prefix="bl_cold_"), _bl_k_light2, True)
+R.check(
+    "the run's lookup (main()) hits the heavy push's entry from a light fork point and reports "
+    "the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9)",
+    _bl_look[3] == {"s": 1} and _bl_look[0]["baseline_commit"] == _bl_k_heavy
+    and _bl_look[1] == _env_drift.cache_key(_bl_in_heavy)
+    and _bl_look[2] == _env_drift.cache_entry_path(_bl_dir3, _bl_look[1])
+    and _bl_cold[3] is None and _bl_cold[0]["baseline_commit"] == _bl_k_light2
+    and _bl_cold[1] == _env_drift.cache_key(
+        _env_drift.cache_key_inputs(_bl_repo3, _bl_k_light2, True)),
+    f"hit={_bl_look[0]['baseline_commit'][:12]} {_bl_look[3]} cold={_bl_cold[0]['baseline_commit'][:12]}",
+)
+_bl_cur = json.loads(_closure.CLOSURES.read_text())["closures"]
+_bl_moved = {**_bl_cur, _env_drift.DRIFT_SELF: [*_bl_cur[_env_drift.DRIFT_SELF], "zz_new.py"]}
+R.check(
+    "a change to tests/closures.json is measured against the older commit's closures: equal ones "
+    "do not reach the capture, a moved env_drift entry does (#3885 M10)",
+    not _env_drift.capture_reaches(["tests/closures.json"], _bl_cur)
+    and _env_drift.capture_reaches(["tests/closures.json"], _bl_moved),
+    "",
+)
+
+# Under the default rule the walk crosses an ancestor whose tree equals the
+# fork point's. The selection of no files is mode full, so the empty diff is
+# ruled out before it reaches `reaches` (#3885 M15). The empty commit is also
+# the HEAD the run below compares the light fork point against.
+for _a in (["commit", "-q", "--allow-empty", "-m", "empty"], ["rev-parse", "HEAD"]):
+    _bl_k_empty = _subprocess.run(["git", *_a], cwd=_bl_repo3, env=_bl_env3, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+R.check(
+    "under tests/closure.py's rule a tree-identical ancestor continues the walk, it does not end "
+    "it (#3885 M15)",
+    _env_drift.capture_reaches([])
+    and _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)
+    == [_bl_k_empty, _bl_k_light2, _bl_k_light1, _bl_k_heavy],
+    str([_s[:12] for _s in _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)]),
+)
+# main()'s run arm itself runs from the light fork point against a HEAD past
+# it, and stops at the baseline worktree. A cache holding only the heavy
+# push's entry is a HIT read under the heavy commit. An empty one is a MISS
+# (#3885 M11).
+for _bl_f in ("VERSION", _env_drift.CLAIM_FILE):
+    Path(_bl_repo3, _bl_f).write_text((_closure.ROOT / _bl_f).read_text())
+_bl_in_s = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, False)
+_bl_dir4 = _tempfile.mkdtemp(prefix="bl_cache4_")
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir4, _env_drift.cache_key(_bl_in_s)),
+    _env_drift.cache_key(_bl_in_s), _bl_in_s, _bl_k_heavy, '{"s": 1}')
+
+
+def _bl_run(cache):
+    _saved = (_env_drift.add_baseline_worktree, os.environ.get(_env_drift.CACHE_DIR_ENV),
+              os.environ.pop(_env_drift.CACHE_OFF_ENV, None))
+    _env_drift.add_baseline_worktree = lambda *_a: (None, "stopped by the check")
+    os.environ[_env_drift.CACHE_DIR_ENV] = cache
+    try:
+        return _bl_main(_bl_k_light2)
+    finally:
+        _env_drift.add_baseline_worktree = _saved[0]
+        os.environ.pop(_env_drift.CACHE_DIR_ENV)
+        if _saved[1] is not None:
+            os.environ[_env_drift.CACHE_DIR_ENV] = _saved[1]
+        if _saved[2] is not None:
+            os.environ[_env_drift.CACHE_OFF_ENV] = _saved[2]
+
+
+_bl_warm = " ".join(_bl_run(_bl_dir4)[1])
+_bl_cold_run = " ".join(_bl_run(_tempfile.mkdtemp(prefix="bl_cold4_"))[1])
+R.check(
+    "main()'s run from a light fork point hits the heavy push's entry, ref -> heavy commit; "
+    "an empty cache misses under the fork point's key (#3885 M11)",
+    "CACHE HIT" in _bl_warm and f"{_bl_k_light2} -> {_bl_k_heavy}" in _bl_warm
+    and "WORKTREE REFUSED" in _bl_warm
+    and "CACHE MISS" in _bl_cold_run and f"key {_env_drift.cache_key(_env_drift.cache_key_inputs(
+        _bl_repo3, _bl_k_light2, False))}" in _bl_cold_run,
+    _bl_warm[:400] + " | " + _bl_cold_run[:200],
 )
 
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")

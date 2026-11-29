@@ -11360,12 +11360,17 @@
   "train-launcher": {
    "run_sha": "355bdc1a9838e18c3149643e9127300c16aec234aa95e15e88d57bb5da836aeb",
    "files": [
+    "tests/throwaway_git.sh",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/train.sh"
    ],
    "probes": [
     ".",
+    "config",
+    "objects",
+    "refs",
+    "tests",
     "tools",
     "tools/.git",
     "tools/HEAD",

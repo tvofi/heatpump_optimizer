@@ -75,6 +75,12 @@ MUTANTS = (
     ("sampled FULL path runs nothing", 'return run(script, None, note=p["reason"])', "return 0"),
     ("sampled scoped path runs no span", 'return run(script, set(p["rules"]), note=note)',
      "return run(script, set(), note=note)"),
+    ("FULL path swallows the exit status", 'return run(script, None, note=p["reason"])',
+     'run(script, None, note=p["reason"]); return 0'),
+    ("scoped path swallows the exit status", 'return run(script, set(p["rules"]), note=note)',
+     'run(script, set(p["rules"]), note=note); return 0'),
+    ("CLI ignores HPO_CASE_SEED", 'seed = opt("--seed", os.environ.get(SEED_ENV))', 'seed = opt("--seed", None)'),
+    ("CLI --sample runs whole", "return sampled(argv[1], seed, base, files)", "return run(argv[1], None)"),
 )
 
 
