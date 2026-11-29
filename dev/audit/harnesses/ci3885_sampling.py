@@ -85,6 +85,15 @@ MUTANTS = (
 
 
 def mutants() -> int:
+    # Bytecode on, as CI runs: a fixture that only passes with PYTHONDONTWRITEBYTECODE set is red there.
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
+    base = subprocess.run([sys.executable, str(CS), "--self-test"], capture_output=True, text=True, cwd=ROOT, env=env)
+    base_fails = [ln.strip()[5:].split("  [")[0] for ln in base.stdout.splitlines() if ln.startswith("  FAIL")]
+    if base.returncode or base_fails:
+        print(f"BASELINE RED: the unmutated self-test exits {base.returncode} with {len(base_fails)} failing: "
+              f"{base_fails[:2]}; no kill is counted over a red baseline")
+        return 1
+    print("BASELINE: the unmutated self-test passes")
     orig = CS.read_text()
     bad = 0
     try:
@@ -94,7 +103,8 @@ def mutants() -> int:
                 bad += 1
                 continue
             CS.write_text(orig.replace(a, b))
-            r = subprocess.run([sys.executable, str(CS), "--self-test"], capture_output=True, text=True, cwd=ROOT)
+            r = subprocess.run([sys.executable, str(CS), "--self-test"], capture_output=True, text=True, cwd=ROOT,
+                               env=env)
             fails = [ln.strip()[5:].split("  [")[0] for ln in r.stdout.splitlines() if ln.startswith("  FAIL")]
             print(f"{'KILLED ' if r.returncode and fails else 'SURVIVED'} {name}: rc={r.returncode}, "
                   f"{len(fails)} failing: {fails[:2]}")

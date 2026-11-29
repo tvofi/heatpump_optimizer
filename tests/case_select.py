@@ -1222,10 +1222,21 @@ def _plan_rows(check, spans: list[Span], hh: str) -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _write_mod(path: str, text: str) -> None:
+    """Write the fixture module and drop its cached bytecode.
+
+    A child that imported the old text left a .pyc keyed on the source's mtime and size. A
+    same-size rewrite within one mtime second validates that .pyc, so the next child runs
+    the old text (verdict/3956 e89f62ec5a)."""
+    import importlib.util
+    open(path, "w").write(text)
+    Path(importlib.util.cache_from_source(path)).unlink(missing_ok=True)
+
+
 def _sampled_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str) -> None:
     """`sampled`, the pull request's entry point, driven end to end in a child over the fixture:
     the spans it runs are the plan's, counted in the CASES: line and the headings printed."""
-    open(os.path.join(tmp, "cs_mod.py"), "w").write(_MOD)
+    _write_mod(os.path.join(tmp, "cs_mod.py"), _MOD)
     open(os.path.join(tmp, "harness_stub.py"), "w").write(_HARNESS)
     spans = split(_FIXTURE)[2]
     title = {s.id: s.title for s in spans}
@@ -1252,7 +1263,7 @@ def _sampled_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str
               and cases[0].startswith("CASES: SCOPED") and f"-- {len(want)} of {len(spans)} spans (seed" in cases[0],
               (sorted(want), sorted(heads), cases, r.stderr[-400:]))
     # The beta span, in every plan as the diff's span, fails once cs_mod's LIMIT moves.
-    open(os.path.join(tmp, "cs_mod.py"), "w").write(_MOD.replace("LIMIT = 3", "LIMIT = 4"))
+    _write_mod(os.path.join(tmp, "cs_mod.py"), _MOD.replace("LIMIT = 3", "LIMIT = 4"))
     try:
         for sd, mode in ((None, "FULL"), (seed, "SCOPED")):
             r, heads, cases = child(sd, 0.0)
@@ -1260,7 +1271,7 @@ def _sampled_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str
                   r.returncode == 1 and title["beta reads a constant of M"] in heads and len(cases) == 1
                   and cases[0].startswith(f"CASES: {mode}"), (r.returncode, cases, r.stderr[-400:]))
     finally:
-        open(os.path.join(tmp, "cs_mod.py"), "w").write(_MOD)
+        _write_mod(os.path.join(tmp, "cs_mod.py"), _MOD)
     _cli_rows(check, tmp, script, table, cl, seed)
 
 
