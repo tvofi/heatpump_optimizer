@@ -11452,6 +11452,33 @@ def _skip_readmit_self_test(check) -> None:
     check("skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]",
           moved is not None and moved.step == "approve" and moved.cls == HEAD_MOVED)
 
+    def post_at(live, post):
+        with tempfile.TemporaryDirectory() as d:
+            reviews = []
+
+            def prun(argv, **k):
+                if argv[:3] == ["gh", "pr", "review"]:
+                    reviews.append(Path(argv[argv.index("--body-file") + 1]).read_text())
+                return 0, live if argv[:3] == ["gh", "pr", "view"] else ""
+            tp = Train("o/r", Path(d), None, "", (), 1, run=prun, log=lambda m: None)
+            tp.fork_head = lambda pr: None
+            tp.pages = lambda url: (0, [{"state": "APPROVED", "commit_id": H8, "body": b} for b in reviews], None)
+            try:
+                post(tp)
+                return None, len(reviews)
+            except Stop as s:
+                return s, len(reviews)
+    posts = {"carried": lambda tp: tp._post_carry(9, H8, "carried body\n"),
+             "mandate": lambda tp: tp._post_agent_approval(9, H8, {"pr": 9, "verdict": V7}, "code-owned",
+                                                           ["a.py"], "mandate comment 1234567", "approve")}
+    movedp = {k: post_at(V7, p) for k, p in posts.items()}
+    stillp = {k: post_at(H8, p) for k, p in posts.items()}
+    for k in posts:
+        (s, n), (s0, n0) = movedp[k], stillp[k]
+        check(f"skip classes: the {k}-approval post at a head the branch moved off stops [HEAD-MOVED] with "
+              "nothing posted; null control: at the unmoved head it posts once and does not stop",
+              s is not None and s.step == "approve" and s.cls == HEAD_MOVED and n == 0 and s0 is None and n0 == 1)
+
     # `add --only` (11-28: an add on an empty state dir started an 8-PR train when
     # one was meant): the started train is the entry alone, ready_batch unread.
     def only_add(only):
