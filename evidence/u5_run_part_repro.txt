@@ -1,0 +1,24 @@
+== wt_head (0108abf7f765306bc26ac53988927c15fc253f0a) HPO_FAST_SHARD=unset
+ok   unset: the pair runs (null): rc=0 ran 38 script(s), pair ran: ['tests/arch_score.py', 'tests/arch_score_head.py']
+ok   fast: the pair is skipped by name, and nothing else moves: rc=0 ran 36, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+ok   arch: only the pair runs, and its accounting passes: rc=0 ran ['tests/arch_score.py', 'tests/arch_score_head.py']
+RESULT PASS (0 failed)
+rc=0
+== wt_head (0108abf7f765306bc26ac53988927c15fc253f0a) HPO_FAST_SHARD=2/4
+FAIL unset: the pair runs (null): rc=0 ran 0 script(s), pair ran: []
+ok   fast: the pair is skipped by name, and nothing else moves: rc=0 ran 0, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+FAIL arch: only the pair runs, and its accounting passes: rc=0 ran []
+RESULT FAIL (2 failed)
+rc=1
+== wt_main (1d9255838fc8e435594697b15e752b9572a6922a) HPO_FAST_SHARD=unset
+ok   unset: the pair runs (null): rc=0 ran 37 script(s), pair ran: ['tests/arch_score.py', 'tests/arch_score_head.py']
+ok   fast: the pair is skipped by name, and nothing else moves: rc=0 ran 35, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+ok   arch: only the pair runs, and its accounting passes: rc=0 ran ['tests/arch_score.py', 'tests/arch_score_head.py']
+RESULT PASS (0 failed)
+rc=0
+== wt_main (1d9255838fc8e435594697b15e752b9572a6922a) HPO_FAST_SHARD=2/4
+FAIL unset: the pair runs (null): rc=0 ran 0 script(s), pair ran: []
+ok   fast: the pair is skipped by name, and nothing else moves: rc=0 ran 0, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+FAIL arch: only the pair runs, and its accounting passes: rc=0 ran []
+RESULT FAIL (2 failed)
+rc=1

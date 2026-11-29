@@ -1,43 +1,58 @@
-Fix review: merge e40167a88b7613eb2a91bd1253a818719509646a
+Fix review: blocked 0108abf7f765306bc26ac53988927c15fc253f0a required-red: tests / fast (3.14, 2/4) is red at this head on the U5 run_part harness's inherited HPO_FAST_SHARD, a main-borne defect that main fails too; the delta's code, moved tests and closure re-record review clean
 
-bus-nonce: 4eed3eb2f4763a96b47044b9166463e7
-pending-ci: gate
+bus-nonce: 3cae2834d3db72110deea6ec430c7c6d
 
-## Round
+## Block
 
-Round 3, a delta review under fix-review step 12. The last reviewed head is `f0b3699d7d` (verdict `8f6d731a85`, `blocked prior-finding-open`). `review_carry.py f0b3699d7d e40167a88b` prints `FRESH-REVIEW` because the branch's own commits `62f91662e9` and `dd63503ab9` change its content (`ev/review_carry.txt`). The delta is `git diff f0b3699d7d e40167a88b` (`ev/delta.diff`). It touches four files: a 2-line docstring in `custom_components/heatpump_optimizer/inputs.py`, two new files under `dev/audit/harnesses/`, and two `tests/closures.json` entries.
+Round 4. This is a delta review under step 12, from the round-3 `merge` verdict at `e40167a88b`.
 
-## Prior findings
+`merge_train.py classify 0108abf7f7 --pr 3930` prints `RED 0108abf7f765306bc26ac53988927c15fc253f0a pending: none red: gate` (rc 1; `ev/classify.txt`). Card C8 and `bus.sh post` refuse a `merge` verdict at a red, so this head cannot take one.
 
-- Code (C5), the `entry_reader` docstring that called it "the one place" the two staleness options reach a reader: resolved. The docstring at `inputs.py:1015-1018` now names `pump_arbiter._reader` as the arbiter's own place. `grep -rn 'InputReader(' custom_components/` at the head still returns exactly two constructors, `inputs.py:1020` (`entry_reader`) and `pump_arbiter.py:744` (`_reader`). Both pass `enabled=` and `scale=` from an `EntryConfig`, so the new docstring is true. The four coordinator readers are at `coordinator.py:5244`, `:6658`, `:9104` and `:9747`, and all of them go through `entry_reader`. The PR body's first bullet now names both constructors too, and its claim that the arbiter reads "from its own `EntryConfig`" matches `pump_arbiter.py:741-748`, where `cfg = EntryConfig.from_mapping(config)`.
-- Harness (step 9, fixer.md step 18), the two out-of-tree ports: resolved. Both are landed: `dev/audit/harnesses/r11_inputs_freshness_current_weather.py` and `dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py`. Both are classified under `tests/closures.json` `inert_reads` / `tests/harness_headers.py`. At the head, `closure.orphan_files()` returns `[]` and `tests/harness_headers.py` reads `ALL 112 HARNESS HEADER CHECKS PASSED` (`ev/head_checks.txt`).
-
-## Evidence
-
-- Head reviewed: `e40167a88b7613eb2a91bd1253a818719509646a` (`ev/HEAD.txt`), the same head the PR body's `## Head` names.
-- Role contracts: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- Merge with main: `git merge-tree --write-tree origin/main e40167a88b` exits 0 (`ev/merge_tree.out`).
-- Mutation proof (step 1): the production delta since `f0b3699d7d` is two docstring lines, with no code line (`ev/prod_delta.txt`). No mutant can be drawn from it. The previous round re-ran the full `tests/features.py` on byte-identical code, and its R1 (`scale=` deleted) and R2 (`enabled=` deleted) both failed their named checks. That proof stands at this head, and I did not re-run it.
-- Ported harnesses, run with `PYTHONPATH=tests/hastub` in detached worktrees at the merge base `b34a7a2386` and at the head (`ev/harness_ports_base_head.txt`):
-  - current_weather port at the base: `wind_mismatch_hours=72 (of 72)`, `booked_planned_wind_h30=10.0`, `outdoor_sibling_mismatch_hours=0`, `h0_match=1`.
-  - The same port at the head: `wind_mismatch_hours=0`, `booked_planned_wind_h30=40.0`, `outdoor_sibling_mismatch_hours=0`, `h0_match=1`.
-  - Perturbation: `--perturb covering` at the base reads `wind_mismatch_hours=0` and `booked_planned_wind_h30=40.0`, so the harness moves under its own perturbation and is not void.
-  - outdoor companion at the base: `step0_outdoor_spread_K=0.000`, `step4_outdoor_spread_K=0.000`.
-  - The same companion at the head: `step0_outdoor_spread_K=35.000`, `step4_outdoor_spread_K=0.000`.
-  - Null arms: the companion's `unset_` arms read `0.000` at both ends.
-  - Every figure the body quotes for the two ports re-derives.
-- Disclosure (step 9): the current_weather port is the fixer's. It renames `cmod._covering_index` to `cmod.covering_index` against the round's `D14/s2/current_weather.py`. The companion is described in its header as a reviewer's revision of the fixer's unkept probe. Both are instruments built in the PR, not the finder's harness, and both are disclosed as such.
-- Metrics at the head: `python3 tests/structure.py` reads `STRUCTURE RATCHET PASSED`. `tests/closure.py select --diff b34a7a2386` reads `MODE: SCOPED -- 30 script(s) run, 5 scoped out.` (`ev/head_checks.txt`). The only metric file the delta moves is `tests/closures.json`, which gains two inert entries. That movement is earned, because it classifies the two files the delta adds (step 14).
-- Version and claims (steps 4 and 5): the three-dot diff contains no `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, `claimed_drift.txt` or `card_claimed_drift.txt`.
-- Owed-reds set: `ev/owed_reds.txt`.
-- CI: see `## CI`.
-
-## CI
-
-- `merge_train.py classify e40167a88b --pr 3930` printed `WAIT e40167a88b7613eb2a91bd1253a818719509646a pending: gate red: none` (rc 3) on every poll, about 70 s apart, from 17:00:49 to 17:30:50 UTC (`ev/classify.log`). No red was printed. I stopped waiting after about 30 minutes, as the brief directs, and this verdict carries `pending-ci: gate`.
-- At render time, `review_packet.py` refused with `introduced-red: unreadable` because `governance / instrument-self-tests` was in progress. That job is not in the owed-reds set (`ev/owed_reds.txt`).
-- The packet's digest showed `budget-raise-gate / budget-raise-gate` failure. That check is red by design until an approving review lands at this head: the raise is the `tests/features_frozen_budgets.json` and `tests/structure_budgets.json` rows that `## Raise justification` lists. The body answers it under `## Red checks`.
+- **What is red.** The required context `tests / fast (3.14)` is in the `owed-reds` set (`ev/owed_reds.txt`). Its shard `2/4` (job 141470341258) fails `tests/entities.py` with `1 of 2821 ENTITY CHECKS FAILED`. The one failing check is `RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)`, and it prints `FAIL arch: only the pair runs, and its accounting passes: rc=0 ran []` (`ev/ci_fast2_failing_check.txt`).
+- **Cause.** `dev/audit/harnesses/r10_ci_layout_u5/run_part.py` runs `tests/run.sh` with a stub `PYTHON` that exits 0. It strips `RUN_PART`, `GATE_SCOPE` and `HPO_CI_METRICS` from the child's environment, but it keeps the job's `HPO_FAST_SHARD=2/4` (`ev/ci_fast2_env.txt`). The stubbed `shards.py route` then writes an empty table, `shard_of` maps every script to shard 1, and a child run as shard 2 runs nothing.
+- **Reproduction.** Unset, the harness reads `RESULT PASS (0 failed)` both at this head and at origin/main `1d9255838f`. With `HPO_FAST_SHARD=2/4` and CI's plan, it reads `RESULT FAIL (2 failed)`, `arch ... ran []`, at both (`ev/u5_run_part_repro.txt`).
+- **Not this PR's.** The PR's three-dot diff does not touch the harness, `tests/run.sh` or `tools/ci/shards.py`.
+- **Fix in flight.** Draft PR #3974 fixes the harness. Its body records the same red on main's own push run (46297756318) and states (d): `tests/entities.py` moved into shard 2/4 at the #3964/#3968 merges.
+- **What clears the block.** Once #3974 lands on main and this PR's train merge picks it up, a re-run of the same gate clears it. No change to this PR's code is owed for this block.
 
 ## Findings
 
-none
+- The required red `tests / fast (3.14, 2/4)` at this head is the U5 harness's leaked `HPO_FAST_SHARD`. Main's push run is red on the same check. The fix is open as #3974, and it lands by its own merge, not by this PR. Carry: dismissed: owned and fixed by the open hotfix PR #3974, which records the defect, its state (d) and its null control; nothing to carry to a later stage
+- Note: stale-body: `## Head` does not describe the hand-resolution in `18ca77d82a`, which `review_carry.py` names as `not the automatic merge of its parents`. That resolution moved this PR's span `R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry` out of `tests/features.py` into `tests/features_plan.py`. It also took main's inline `datetime.now(...)` stamps in place of the PR's `_np_t0`, `_wx_t0` and `_fd_wx_t0` hoists, and main's wording in `docs/architecture.md`. `## Raise justification` and `## Red checks` still claim a `tests/features_frozen_budgets.json` raise of `lines` 105810 -> 106062 and a `tests/features.py` diff of +260/-8. At this head the three-dot diff touches no `tests/features_frozen_budgets.json`, and `tests/features.py` reads 15/15 (numstat). The only raises left are `tests/structure_budgets.json` `module_excess_loc` 21590 -> 21610 and `seam_cut_total` 413 -> 415. Carry: dismissed: paperwork on this PR's own body, refreshed with the next head; no later stage reads it
+
+## Evidence
+
+- Round 4 (step 12 delta). The previous verdict is `merge e40167a88b` (round 3). `review_carry.py e40167a88b 0108abf7f7` prints `FRESH-REVIEW`, because `18ca77d82a` is a hand-resolved merge (`ev/review_carry.txt`).
+- Delta since `e40167a88b`:
+  - `18ca77d82a` merges main `7095f4ac45` by hand. Its `--remerge-diff` is in `ev/remerge_18ca77d82a.diff`.
+  - `10d9546cc2` re-records `tests/features_plan.py`'s closure (`ev/closure_rerecord_10d9546cc2.diff`).
+  - `58350d2da9` and `0108abf7f7` are merges; the latter merges main `14c2dbc9fb`.
+  - The delta changes no `custom_components/` code line. The production three-dot diff is the round-3 diff.
+- The moved span is byte-identical to the round-3 span, blank lines aside. The one addition is a 12-line fixture header that rebuilds the imports the seam script no longer shares with `tests/features.py` (`ev/block_move.diff`).
+- At the head, `PYTHONPATH=tests/hastub python3 tests/features_plan.py` reads `ALL 40 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0 (`ev/fp_head.txt`).
+- Mutation proof (step 1), with my driver `ev/mut_driver.py` (the reviewer's instrument; exact-text replace, run, restore; `git diff --quiet -- custom_components` rc 0 after each run). Against `tests/features_plan.py` (`ev/mut_fp.txt`), all killed:
+  - M5, `stale_keys` quiet filter off.
+  - M5c, `details()` quiet skip off.
+  - M6, `InputHealth.live` returns `None`: kills 2 checks.
+  - M6b, `hold_current_hour` over the whole series.
+  - M8, HA clock fallback restored in `_utcnow`.
+  - M2, `read_state_power_kw` age gate off.
+- Against `tests/features.py` lines 1-600 plus its `R.close` line, the body's driver (`ev/mut_f600.txt`):
+  - Unmutated: `ALL 40 FEATURE CHECKS PASSED`.
+  - R1, `scale=` deleted: `FAIL the age limit can be relaxed`.
+  - R2, `enabled=` deleted: `FAIL the watchdog can be switched off entirely`.
+  - The round-1 survivor stays killed.
+- Closure (step 14): at the head, `tests/closures.json` `closures["tests/features_plan.py"]` holds 123 files, `coordinator.py`, `inputs.py` and `plan_step.py` among them. So the re-record is earned by the moved span, which reads them. `tests/closure.py select --diff 14c2dbc9fb` reads `MODE: SCOPED -- 31 script(s) run, 5 scoped out.` and runs `tests/features_plan.py`. CI's `tests / closures` and `tests / closure-scope` are success.
+- Metrics at the head:
+  - `python3 tests/structure.py` reads `STRUCTURE RATCHET PASSED`.
+  - `features_freeze.py --check` reads `FEATURES FREEZE: HOLDS (0 refusal(s))`.
+  - The three-dot `tests/structure_budgets.json` diff is `module_excess_loc` 21590 -> 21610 (+20), `seam_cut_total` 413 -> 415 (+2), `class_excess_loc` 17187 -> 17177 and `max_class_loc` 7754 -> 7743. These are the same deltas round 3 saw.
+  - `budget-raise-gate` is red. The last approving review under mandate 6893738184 is at `bc071aa672`, so one is owed at this head after the verdict.
+- Version and claims (steps 4, 5): the three-dot diff contains no `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, `claimed_drift.txt` or `card_claimed_drift.txt`.
+- Merge with main: `git merge-tree --write-tree origin/main 0108abf7f7` exits 0 at origin/main `1d9255838f` (`ev/merge_tree.txt`).
+- Role contracts: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty (`ev/roles_diff_lines.txt`: 0).
+- CI: `review_packet.py` refused `required-red: required context gate concluded failure`. `classify` read RED at render time and again at 21:42:43 UTC (`ev/classify.txt`).
+  - Other red at render time: `budget-raise-gate` (approval owed, above).
+  - Other red at render time: `tests / nightly-status`, which is not in the owed-reds set.
+  - Every other required context is success.
+- Round count: this is the fourth round. The block is a main-borne CI red, not a defect in the fix, so a re-cut buys nothing until #3974 lands.
