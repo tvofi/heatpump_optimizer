@@ -1,22 +1,35 @@
-Fix review: blocked 1ce14cdedade21353eab5e6faba1abf7f0545e9a mutation-vacuous: R12
+Fix review: merge b13b2d0b9c145a9a8945fcc3efb7421fd979a3b8
 
-bus-nonce: c49c4ad55497f1ab6f25587885aa7c45
+bus-nonce: 098d3d3641fffd5f149e489af0b18ef3
+pending-ci: gate
 
-## Block
+## Round
 
-Round 5 (the body's re-cut after round 4's `mutation-vacuous: M17, M18`). M17 and M18 are now killed, but one targeted mutant on a production line this PR adds survives the full self-test at this head:
-
-- R12, `Train.readmit_refusal` (`tools/audit/seat/merge_train.py:3952` at 1ce14cdedade21353eab5e6faba1abf7f0545e9a): `if code != 0:` -> `if code not in (0, 4):`. Under it, a READMIT_ON_GREEN skip whose live head classifies APPROVAL-OWED (rc 4, which `classify_cmd` can return for a pull request's head: red state plus `approval_owed`) is admitted, not refused. `merge_train.py --self-test` still prints `854 checks, 0 failed` (ev/R12_selftest_tail.txt, ev/R12.diff). The body and the docstring say the live head "must be GREEN". The `ra_add` stub's `lclass` only ever answers 0, 1, 3 or a Stop (its label table `['GREEN', 'RED', '', 'WAIT']` has no index 4), so nothing checks the refusal at APPROVAL-OWED. What the fix owes: one more null in the "live head RED or WAIT" check, `green=4` -> `ADD REFUSED #9 readmit:` rc 1, nothing spooled, review_carry.py never asked. Or, if admitting at APPROVAL-OWED is the intended behaviour, change the production line and the body to say so, with a check that pins it.
+Round 6, on the round-5 block (4f37e5e8, blocked 1ce14cde mutation-vacuous: R12). The body carries the `## Re-cut` the fourth and later rounds owe. Scope: the delta from 1ce14cde. That delta is `tools/audit/seat/merge_train.py`, all in `_skip_readmit_self_test` (`git diff 1ce14cde 1e374016`), with no production line. On top of it I re-ran every earlier mutant on the whole diff, plus five new ones.
 
 ## Evidence
 
-- Head reviewed: 1ce14cdedade21353eab5e6faba1abf7f0545e9a (ev/HEAD.txt). Its tree is identical to the authored head 9d692d260894960484f74ed3ac82522e7649cbe0 (`git diff 9d692d26 1ce14cdedade21353eab5e6faba1abf7f0545e9a` is empty). Merge base 81301a74629aaf6b23763caf75b6c8ba9398edb4. The diff from round 4's dc3e3327 is `merge_train.py` only, +45/-3, all in `_skip_readmit_self_test`, as the body says.
-- `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty, so the role contract is current.
-- `git merge-tree --write-tree origin/main 1ce14cdedade21353eab5e6faba1abf7f0545e9a` gives rc 0 (ev/merge_tree.txt).
-- VERSION, the manifest, RELEASE_NOTES.md and tests/golden are untouched in the three-dot diff (0 lines).
-- Re-derived at the head: `python3 tools/audit/seat/merge_train.py --self-test` gives `854 checks, 0 failed`; `bash tools/audit/seat/train.sh --self-test` gives ok. Both match the body.
-- Targeted mutants (ev/muts.py, ev/run.sh, ev/mutant_results.txt). Each ran the full self-test in its own worktree at the head. NULL: 0 failed. KILLED: M17 (1 failed) and M18 (1 failed), both copied from the body's spec. Also killed: R1 (drop READMIT_ON_GREEN from READMIT_SAME_VERDICT, 4), R2 (HeadRed cls on any TIMEOUT, 1), R3 (land without HEAD_MOVED, 1), R4 (mandate approval, 1), R13 (carried approval, 1), R5 (review_carry rc 2 counted as carry, 1), R6 (no fetch before review_carry, 1), R7 (live_classify on_main True, 1), R8 (WAIT admitted, 1), R9 (`--only` ignored, 2), R10 (is_sha guard off, 1), R11 (verdict match dropped, 2). SURVIVED: R12.
-- Class: every `raise Stop` or `HeadRed` for a moved head or a CI-wait timeout outside the self-tests (`merge_train.py` lines 2917, 3110, 3452 and HeadRed 1298) carries HEAD_MOVED or CI_TIMEOUT. MainMoved keeps its existing class.
-- The body's 8 prepr survivors are in self-test fixtures and are dispositioned there. Not re-run: they are CI-heavy and cited by the body.
-- CI: `merge_train.py classify 1ce14cdedade21353eab5e6faba1abf7f0545e9a --pr 3949` still printed `WAIT 1ce14cdedade21353eab5e6faba1abf7f0545e9a pending: gate red: none` (rc 3) at the last read, so there is no red yet and none is owed an answer (ev/classify.log). I stopped waiting because the block rests on code and tests, not CI.
-- Finder's harness: none. The body says the group is a proposal measured on train 2's log; the packet shows the same.
+- RESULT mutation: the round-5 driver `review/3949:evidence/muts.py`, run unchanged and extended with R14, R16, R17 and R18 (`ev/muts.py`, `ev/run.sh`). Each mutant ran the full `merge_train.py --self-test` in its own detached worktree at b13b2d0b. NULL: `854 checks, 0 failed`. All 19 mutants were KILLED (`ev/mutant_results.txt`):
+  - M17, M18, R1 to R13: KILLED.
+  - R12 (`code not in (0, 4)`): KILLED by `skip readmit null: the live head RED, WAIT or APPROVAL-OWED ...`, which settles the round-5 block.
+  - New mutants, all KILLED: R14 (removes the `cls not in READMIT_ON_GREEN` guard; P189 HOLDER arm fails), R16 (the pre-flight park always passes), R17 (MAIN_MOVED dropped from READMIT_ON_GREEN), R18 (the `add` readmit call is deleted; 6 checks fail).
+  - Failing check names are in `ev/mutant_fail_lines.txt`.
+- RESULT train.sh: `bash tools/audit/seat/train.sh --self-test` prints `ok` at the head. A mutant that drops `${add_only:+"$add_only"}` from the `add` call is refused: `self-test: add's argv shape wrong` rc 2, KILLED.
+- RESULT figures re-derived at the head, all equal to the body:
+  - `tests/structure.py`: STRUCTURE RATCHET PASSED.
+  - `archscore/score.py --diff <merge-base>`: `Architecture score: dS +0.0000 NULL`.
+  - `closure.py select`: `MODE: SCOPED -- 2 script(s) run, 32 scoped out.`
+  - `doc_claims.py`: ALL 445 checks PASSED.
+  - `entities.py`: ALL 2801 ENTITY CHECKS PASSED (`ev/entities_tail.txt`).
+  - `merge_train.py --self-test`: 854 checks, 0 failed (`ev/NULL_selftest.log`).
+- RESULT merge: `git merge-tree --write-tree origin/main b13b2d0b` rc 0 with origin/main at b34a7a23 (`ev/merge_tree.txt`).
+- RESULT versions and claims: the three-dot diff touches none of `VERSION`, the manifest, `RELEASE_NOTES.md` or `tests/golden/`.
+- RESULT role contracts: `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty.
+- RESULT finder's harness: none. The group is a proposal measured on train 2's log, not an audit finding, so step 2 has nothing to run at either end. The self-test nulls are the fixer's and are disclosed as the fixer's.
+- RESULT CI at b13b2d0b: classify printed `WAIT b13b2d0b9c145a9a8945fcc3efb7421fd979a3b8 pending: gate red: none` from 13:01 to 13:31 UTC (`ev/classify.log`).
+  - The provisional `gate` job 141354655226 failed with `FAIL run(s) [46264101953] at this head are still being judged; their gate decides`. That run's `tests / closures` is still in_progress.
+  - Every other required check has concluded success: fast 1/4 to 4/4, typing, coverage-ratchet, mutation, validate-hacs, instrument-self-tests.
+  - `tests / nightly-status` is red, but it is not in the set `merge_train.py owed-reds` prints, so it is owed no answer.
+- RESULT red checks: the owed red `tests / fast (3.14, 1/4)` at the old head 78d4d9d0 is answered in the body's `## Red checks`, with a cheaper detector named as none for this diff and main's #3946 named as the owner. Fast 1/4 is green at this head.
+- RESULT self-audit: `carry_audit.py check` on this verdict prints `CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)` rc 0. The PR body's own audit, from the review packet at the head, prints the same zero counts.
+- RESULT head: the live branch tip re-read before return is b13b2d0b9c145a9a8945fcc3efb7421fd979a3b8, the head measured.

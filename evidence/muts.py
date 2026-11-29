@@ -15,6 +15,11 @@ M = {
  "R11_verdictmatch": ("if rec.get(\"state\") != \"skipped\" or str(item.get(\"verdict\") or \"\") != str(rec.get(\"verdict\") or \"\"):", "if rec.get(\"state\") != \"skipped\":"),
  "R13_carriedcls": ('"head moved before the carried approval", cls=HEAD_MOVED)', '"head moved before the carried approval")'),
  "R12_fourapproval": ("        if code != 0:\n            return (f\"readmit: [{cls}]", "        if code not in (0, 4):\n            return (f\"readmit: [{cls}]"),
+ "R14_ongreenguard": ("        if cls not in READMIT_ON_GREEN:\n            return None\n", "        if False:\n            return None\n"),
+ "R16_preflightpass": ('return None if status == "PASS" else f"{step}: {why} (the pre-flight park', 'return None if True else f"{step}: {why} (the pre-flight park'),
+ "R17_mainmovedcls": ("READMIT_ON_GREEN = (CI_TIMEOUT, MAIN_MOVED, HEAD_MOVED)", "READMIT_ON_GREEN = (CI_TIMEOUT, HEAD_MOVED)"),
+ "R18_readmitnoop": ("            why = t.readmit_refusal(item, queue_seen_read(t.state).get(str(pr)) or {})\n", "            pass\n"),
+
 }
 name, path = sys.argv[1], sys.argv[2]
 if name == "NULL": sys.exit(0)
