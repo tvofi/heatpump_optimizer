@@ -1,0 +1,8 @@
+2026-11-29T02:30:03.7374314Z   ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
+2026-11-29T02:30:03.7374917Z   ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
+2026-11-29T02:30:03.7375433Z   RESULT base=1059c04a8b69 files=207 long_units_base=2294 long_units_head=2295
+2026-11-29T02:30:03.7375927Z   ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
+2026-11-29T02:30:03.7376913Z   FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/case_select.py: long units 0 -> 1; new: "At the span's top level, a read after an earlier statement of ..."; REFUSE scope total: long units 2294 -> 2295]
+2026-11-29T02:30:03.7377583Z 
+2026-11-29T02:30:03.7377815Z 1 of 445 checks FAILED
+2026-11-29T02:30:03.7378295Z >>> FAILED: python3 tests/doc_claims.py

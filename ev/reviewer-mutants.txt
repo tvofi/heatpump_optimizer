@@ -1,0 +1,8 @@
+G1 gate runs nothing on a SCOPED plan rc= 0 SURVIVED []
+G2 gate ignores the plan (runs whole) rc= 0 SURVIVED []
+G3 gate event read from wrong var rc= 0 SURVIVED []
+S1 function global treated local rc= 0 SURVIVED []
+S2 comprehension first iter in inner scope rc= 0 SURVIVED []
+S3 default args not read rc= 0 SURVIVED []
+S4 with-target own in body off rc= 0 SURVIVED []
+rc=0
