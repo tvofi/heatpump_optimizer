@@ -1,0 +1,10 @@
+== base HPO_FAST_SHARD=
+ok   unset: the pair runs (null): rc=0 ran 38 script(s), pair ran: ['tests/arch_score.py', 'tests/arch_score_head.py']
+ok   fast: the pair is skipped by name, and nothing else moves: rc=0 ran 36, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+ok   arch: only the pair runs, and its accounting passes: rc=0 ran ['tests/arch_score.py', 'tests/arch_score_head.py']
+RESULT PASS (0 failed)
+== base HPO_FAST_SHARD=2/4
+FAIL unset: the pair runs (null): rc=0 ran 0 script(s), pair ran: []
+ok   fast: the pair is skipped by name, and nothing else moves: rc=0 ran 0, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+FAIL arch: only the pair runs, and its accounting passes: rc=0 ran []
+RESULT FAIL (2 failed)
