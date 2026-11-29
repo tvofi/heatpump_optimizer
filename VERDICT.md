@@ -1,0 +1,31 @@
+Fix review: blocked 362356a6806e176d052e9a1f57aebec456d5eff2 ci-red: tests/doc_claims.py comment ratchet refuses the new over-40-word sentences in tests/case_select.py and tests/run.sh
+
+bus-nonce: 97dc262ff3126d7cd601c1bf1a69bb8c
+
+Round: first (review scope full, no prior reviewed head).
+
+## Block
+
+- `tests / fast (3.14, 3/4)` (job 141194584467, required: `fast (3.14)` is in `merge_train.py owed-reds`) is red at this head on `tests/doc_claims.py`: `FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)`, `REFUSE tests/case_select.py: long units 0 -> 2` (the module docstring's new "On a pull request under `GATE_SCOPE=auto`..." sentence and `plan()`'s "`{"mode": "full", ...}` when any fail-safe holds; else ..." sentence) and `REFUSE tests/run.sh: long units 14 -> 15` (the `cases_sampled` comment "#3885 item 2: on a pull request under a scoped gate, ..."). `merge_train.py classify` reads `RED ... red: gate`. I reproduced it locally: `python3 tests/doc_claims.py` at the head gives `1 of 445 checks FAILED` with the same REFUSE lines, and at the merge base 1059c04a8b gives `ALL 445 checks PASSED` (null control). So the PR introduced the red. To fix it, split the three sentences under 40 words and re-run `python3 tests/doc_claims.py`. No code change is needed.
+
+## Findings
+
+- Rule (i) predicate "a span whose recorded files meet a changed unit" has an unguarded domain: files a span reads only through a child process. The per-span recorder (`Recorder._hook`) keeps the repository paths on a subprocess command line, not what the child opens. `tests/closures.json`'s strace recording does keep them, but the closure-not-recorded arm only catches a file that no span records. I ran `tests/case_select.py run tests/entities.py` under `strace -f` at this head (ev/childreads.py, ev/childreads.txt). 5 spans have child-process reads of tracked, non-gate files that their own recording lacks and some other span records. The arm stays silent for all of them: "Round 9: the judge's batch re-runner" (59, e.g. `.claude/rules/*.md`), "Nightly leftover A6/A11/A12/A13" (16, e.g. `tools/audit/seat/merge_train.py`, `tests/delivery_status.py`), "#558 D6 numeric schedule companion" (12), "The replay lane" (2, `tests/stress.py`, `custom_components/heatpump_optimizer/process_worker.py`) and "The case runner and recorder" (1, `tests/features.py`). With `tools/audit/seat/merge_train.py` as the diff, the Nightly span plans as `sample` (seed 1) or `needed` (seed 6), never `diff`. That contradicts the body's "a span the diff reaches is labelled before the draw and is never drawn". The span is not dropped at today's table: over 40 seeds and 3 files, and over 30 seeds for 5 more (file, span) pairs, with the live table and with a table whose edited spans were re-hashed (ev/childread_drops.txt), every one was pulled back by `needed` or `forward`. So no false green is shown today. But once P2b tightens `needs`, nothing guards it. Precondition for P2b/P2d: per-span recording must take child-process opens (strace per span, or the closure's tracer), or the closure-not-recorded arm must widen to "a changed unit a child of some span reads". Control: the strace run above, plus the 0-drop counts as the null. Carry: #3885
+
+## Notes
+
+- Note: root-cause-detectable: tests / fast (3.14): the body's `## Red checks` says `none`, but the head's required `fast` shard 3/4 is red. A cheaper detector exists: `python3 tests/doc_claims.py`, 40.5 s locally (`prepr.sh` runs it). Carry: dismissed: paperwork, owed by the fixer's next body with the fix
+- Note: policy: the `.github/workflows/tests.yml` `HPO_CASE_SEED` line is a gate-file and policy change and needs the owner's approving review, as the body states. Carry: dismissed: the owner's review gate, already stated in the body
+
+## Evidence
+
+- Head measured: 362356a6806e176d052e9a1f57aebec456d5eff2. It equals `refs/pull/3956/head` and the body's head. Merge base 1059c04a8b. Roles under `dev/governance/roles/` are unchanged against main.
+- RESULT merge: `git merge-tree --write-tree origin/main 362356a680` exit 0. stderr `LEDGER-MERGE: resolved tests/case_closures.json`, so it merges cleanly (ev/merge_tree.txt).
+- RESULT version: VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff. No golden or claim file moved.
+- RESULT self-test: `python3 tests/case_select.py --self-test` gives `CASE-SELECT SELF-TEST: PASSED (51 checks)` (ev/selftest_mutants.txt).
+- RESULT mutation: `python3 dev/audit/harnesses/ci3885_sampling.py mutants` gives `MUTANTS: 15 of 15 killed`, each naming the self-test row the body names. This is the fixer's harness: no finder's harness is named, since #3885 item 2 is an owner-ordered feature.
+- RESULT routes: `ci3885_sampling.py routes` gives `ROUTES at the tree: PASS (24)`, and with the `HPO_CI_EVENT = pull_request` test removed it gives FAIL (push/auto and workflow_dispatch/auto route through `--sample`). That is the body's null control 1, reproduced.
+- RESULT whole run: `case_select.py run tests/entities.py` (unsampled, under strace) gives `CASES: FULL tests/entities.py -- no plan, 66 spans`, `ALL 2802 ENTITY CHECKS PASSED` on this Linux container. The body's 66-span count matches.
+- Wiring checked: `tests.yml` sets `HPO_CASE_SEED` only on `pull_request`, inside the `fast` job only, so coverage and the other jobs run every span. `GATE_SCOPE_BASE` is `GOLDEN_REF`, the merge base on a PR. `cases_sampled` needs `$# -eq 2`, which matches `run "$PYTHON" tests/features.py|entities.py` (run.sh:599-600).
+- Figures not re-derived: the wall times (612.6 / 588.2 / 619.6 s), the census 30 and the 3347/16090-byte stability runs are cited from the body, not re-taken. The census `0.97` floor is likewise not re-derived.
+- CI: classify went WAIT ×38 and then `RED 362356a6806e176d052e9a1f57aebec456d5eff2 pending: none red: gate` (ev/classify.log). The `fast` 3/4 log tail is in ev/fast-3of4-141194584467.tail.log. The other required contexts were success: closures, coverage, coverage-ratchet, arch-instrument, mutation, instrument-self-tests, briefs, typing, browser, fast 1/4, 2/4, 4/4, pr-contract. `nightly-status` is red but outside owed-reds.
