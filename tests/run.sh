@@ -578,6 +578,9 @@ lane_units() {
   # merge aborted every sibling at the first shrink. Cheap, no recording.
   run_always "$PYTHON" tests/closure.py selftest
   run "$PYTHON" tests/features.py
+  # The plan seam's feature checks (R11-OWNER-FEATURES-SPLIT): features.py is
+  # frozen, so a new span whose home is the plan seam runs in its own script.
+  run "$PYTHON" tests/features_plan.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
