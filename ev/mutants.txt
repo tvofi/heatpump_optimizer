@@ -1,0 +1,15 @@
+KILLED ghapi.py: meter.slept(path, clock() - t0) -> pass | ["FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 1.0, 0.0, []), want (1, 1.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2)])"]
+KILLED ghapi.py: meter.api_s += clock() - t0 -> pass | ["FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 0.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2.0)]), want (1, 1.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2)])", 'FAIL Meter: an answer at once sleeps nothing (null control): got (0.0, 0.0, []), want (0.25, 0.0, [])']
+KILLED ghapi.py: self.api_s += self.clock() - t0 -> pass | ["FAIL Meter: an injected get's whole call is API time: got (1, 0.0, 0.0), want (1, 3.0, 0.0)"]
+KILLED ghapi.py: self.naps.append((path.split("?")[0], round(seconds, 3))) -> pass | ["FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 1.0, 2.0, []), want (1, 1.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2)])"]
+KILLED ghapi.py: self.calls += 1 -> pass | ["FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (0, 1.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2.0)]), want (1, 1.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2)])", "FAIL Meter: an injected get's whole call is API time: got (0, 3.0, 0.0), want (1, 3.0, 0.0)"]
+SURVIVED ghapi.py: self.naps.append((path.split("?")[0], round(seconds, 3))) -> self.naps.append((path, round(seconds, 3 | []
+KILLED prelude.py: changed, meter, fast=shards.outputs) -> changed, get or ghapi.get, fast=shards.o | ['FAIL L3: ... its GET time is API time, apart from local work and sleep: got (0, 0.0, 6.5, 0.0, 6.5), want (3, 6.0, 0.5, 0.0, 6.5)']
+KILLED prelude.py: outcome = "rate-limited" -> pass | ["FAIL L3: a rate-limited prelude still reports, as rate-limited: got (3, ['fail']), want (3, ['rate-limited'])"]
+KILLED prelude.py: outcome = "defer" if out.get("defer") else "ok" -> outcome = "ok" | ["FAIL L3: ... naming the runs it deferred to, its attempt and outcome: got ([40, 41], 2, 'ok'), want ([40, 41], 2, 'defer')"]
+KILLED prelude.py: fh.write(f"### prelude timing\n\n`{line}`\n") -> pass | ['FAIL L3: ... and the same line is in the step summary: got False, want True']
+KILLED prelude.py: print(line, file=sys.stderr) -> pass | ['FAIL L3: a deferring prelude prints ONE timing line: got (0, 0), want (0, 1)', "FAIL L3: ... naming the runs it deferred to, its attempt and outcome: got (None, None, None), want ([40, 41], 2, 'defer')"]
+SURVIVED prelude.py: "local_s": r(max(0.0, wall_s - meter.api_s - meter.sleep_s)), -> "local_s": r(max(0.0, wall_s - meter.api | []
+NOAPPLY prelude.py count=2 int(env.get("GITHUB_RUN_ATTEMPT") or 1)
+KILLED prelude.py: "api_calls": meter.calls, -> "api_calls": 0, | ['FAIL L3: ... its GET time is API time, apart from local work and sleep: got (0, 6.0, 0.5, 0.0, 6.5), want (3, 6.0, 0.5, 0.0, 6.5)']
+KILLED prelude.py: int(env.get("GITHUB_RUN_ATTEMPT") or 1) in main's report -> 1 | FAIL L3: ... naming the runs it deferred to, its attempt and outcome
