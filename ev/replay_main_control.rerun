@@ -1,0 +1,6 @@
+#3945 R11-PRODUCT-TEXT-PINS rc=0
+    mark QUEUED mark-carry R11-PRODUCT-TEXT-PINS --match b30f48ba implemented a07ed5fb1a783c8f59c8790b8f8d85181974dfa1  # postmerge a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+    mark QUEUED mark-carry R11-PRODUCT-TEXT-PINS --match 6f36db0c implemented a07ed5fb1a783c8f59c8790b8f8d85181974dfa1  # postmerge a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+    mark QUEUED mark-carry R11-PRODUCT-TEXT-PINS --match bb5336e8 implemented a07ed5fb1a783c8f59c8790b8f8d85181974dfa1  # postmerge a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+    postmerge #3945 a07ed5fb1a783c8f59c8790b8f8d85181974dfa1: nothing owed
+TALLY cases=1 owed=0 clean=1

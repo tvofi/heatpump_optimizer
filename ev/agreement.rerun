@@ -1,0 +1,16 @@
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 93 items, 0 divergent
+  pair finder-report-form: 2 readers, 280 items, 0 divergent
+  pair merge-subject-pr: 4 readers, 2109 items, 0 divergent
+  merge-subject guard: 1347 first-parent commit(s) past 07a09406a, 89 merge call(s) in 12 file(s)
+  pair dead-member-liveness: 2 readers, 185 items, 0 divergent
+  pair governance-workflow-jobs: 2 readers, 54 items, 0 divergent
+  pair budget-raise: 2 readers, 88 items, 0 divergent
+  pair entity-names: 2 readers, 145 items, 0 divergent
+  pair attribution: 2 readers, 370 items, 0 divergent
+  pair raise-justification: 2 readers, 50 items, 0 divergent
+  pair stored-figure-block: 2 readers, 39 items, 0 divergent
+  discovery: 758 governance code files, 2776 distinct grammars, 34 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=8.8
+AGREEMENT ok
+agreement_py restore: 22 closure file(s), 22 covered by the wave-script restore list, 0 missing

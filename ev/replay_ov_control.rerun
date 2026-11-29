@@ -1,0 +1,7 @@
+#3945 R11-PRODUCT-TEXT-PINS rc=1
+    mark QUEUED mark-carry R11-PRODUCT-TEXT-PINS --match b30f48ba implemented a07ed5fb1a783c8f59c8790b8f8d85181974dfa1  # postmerge a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+    mark QUEUED mark-carry R11-PRODUCT-TEXT-PINS --match 6f36db0c implemented a07ed5fb1a783c8f59c8790b8f8d85181974dfa1  # postmerge a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+    mark QUEUED mark-carry R11-PRODUCT-TEXT-PINS --match bb5336e8 implemented a07ed5fb1a783c8f59c8790b8f8d85181974dfa1  # postmerge a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[3] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 3 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[4] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 4 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+TALLY cases=1 owed=1 clean=0

@@ -1,0 +1,31 @@
+235
+3664 R11-PRE-HANDOFF-BOOKKEEPING: r11 pre handoff bookkeeping
+3425 R10-TICK-RESIDUE: r10 tick residue
+3061 review_packet: carry-landed refusal, head-note repair and closing self
+3324 R10-CLOSEOUT-INSTRUMENTS: closeout instruments
+3648 R11-PRE-RELAY-REBUILD: r11 pre relay rebuild
+3345 R10-TICK-LEVELS: tick levels, part 2
+3701 R11-PRE-HANDOFF-BOOKKEEPING (part 2): r11 pre handoff bookkeeping p2 p
+3470 R10-TRAIN-RESIDUE-P2: r10 train residue p2
+3560 R10-CI-PRIORITY-PAUSE: r10 ci priority pause
+3953 Self-test scope table: write each read once, canonical repo_root walk
+3583 R10-RCA-FEATURES-WEEKEND-CLOCK: root cause of the weekend-clock defect
+3249 R10-DISPATCH-AT-HANDOFF: dispatch at handoff
+3569 R10-DUTY-SWITCH-PLANNER-PRICE: r10 duty switch planner price
+3424 R10-TRAIN-RESIDUE: r10 train residue
+3669 R11-START-EVALUATION-LAND: r11 start evaluation land
+3672 R11-PRE-NEW-DIMENSIONS (part 2): r11 pre new dimensions p2
+2735 triage: s6 batch 5 rules P63 (S6-V4 recurrence)
+3063 merge_train part 4: add --front, --remove, PR-head required set (R10-T
+3910 Cut non-finite numbers in replay_doc
+3547 R10-PREPR-RESIDUE (part 2): r10 prepr residue p2
+3951 R11-WHATIF-PAIR-SCATTER: steady-pair what-if asks measured, harness ca
+1773 record: the delivery row for #1767 (the fixer's hand-off claimed one; 
+3465 R10-RELAY-ARM-ORDER: r10 relay arm order
+3429 R10-RCA-DEPENDABOT-STALE-HASH: r10 rca dependabot stale hash
+3037 R10-FLOW-BODY-ONLY: a handoff updates only with the body pushed for it
+3957 hotfix: the hook self-tests read their payload from a here-string, not
+3521 R10-OUTSIDE-CONTRIBUTOR-CYCLE (part 2): r10 outside contributor cycle 
+3498 R10-TRAIN-RESIDUE-P2: r10 train residue p2
+3151 R10-MUTANT-RUN-DRIVER: mutant run driver
+3574 R10-SAV-VALUATION-RESIDUE: r10 sav valuation residue
