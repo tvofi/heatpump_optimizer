@@ -7438,8 +7438,8 @@
     "From repair-3872, body item 6497127d: Carry 3 (from r11-repair-3869, body item 05701723, restating carry 0's pin \"the fault hold wins with a young leg latched\"): not buildable here. `git grep -c _kept_leg origin/main -- custom_components` prints nothing at origin/main `1059c04a8b`, so MODE-LEGS has not landed. With this group merging first, the pin is MODE-LEGS', as carry 0 states. Carry: R11-OWNER-MODE-LEGS (items 6497127d)"
    ],
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "04c40aaed423bbfc946934a909a6b53792c9f226",
     "branch": "handoff/r11-owner-mode-legs",
     "last_step": null,
     "next_step": "fixer",
