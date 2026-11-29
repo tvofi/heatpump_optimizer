@@ -1,3 +1,0 @@
-KILLED coord-reanchor-counts-dropped first-fail:   FAIL an inexpressible measurement resets, not clips onto a bound  [scale 1.0, 300 samples]
-KILLED coord-gains-assign-dropped rc=1 last: TypeError: 'NoneType' object is not subscriptable
-KILLED coord-buffer-apply-observed first-fail:   FAIL a tighter-looking interval is taken 12.5x harder than a leakier one  [down -0.200000 up +0.200000 ratio 1.0000 -- 0.25 against 0.02]
