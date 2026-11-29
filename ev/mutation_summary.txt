@@ -1,0 +1,4 @@
+ * [new tag]               archive/handoff-body/r10-prepr-unpinned-red -> archive/handoff-body/r10-prepr-unpinned-red
+ * [new tag]               archive/handoff/r10-prepr-unpinned-red -> archive/handoff/r10-prepr-unpinned-red
+MUTATION TABLE REFUSED -- 1487 unpinned site(s) against 1391 at the ratchet base da9dee363da26fbce2711517275e13be426ffbda, 96 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+##[error]Process completed with exit code 1.

@@ -1,0 +1,12 @@
+  ok   main fetches the in-flight run's jobs and grades with them: a superseded failure exits 0, a newer failed or unreadable lane stays FAILED, and a green concluded run fetches nothing
+  FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+  ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
+  ok   a red script whose output has no FAIL line still names its reason
+  ok   run_script returns the stdout whose FAIL line names the red check (#1134)
+  ok   a budget refusal names a tail-cut site as one that survived every shared driver, a never-started one as not started, and a tail-cut-only run as no verdict measured -- all refused, none PASSED
+  ok   a run whose mutants all timed out or went unstarted is refused by cause, and a partial PASSED counts the timed-out ones
+1 of 2821 ENTITY CHECKS FAILED
+>>> FAILED: python3 tests/entities.py
+ALL 161 BLOCK DUTY CHECKS PASSED
+ALL 28 wood-advisor checks PASSED
+1 TEST SCRIPT(S) FAILED
