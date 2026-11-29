@@ -177,7 +177,7 @@ gantt
 | R11-OWNER-MODE-LEGS | CORE | 3 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-STEP-KICK | CORE | 1 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-COOLING-GUARD | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
-| R11-OWNER-FAULT-TEXT | CORE | 2 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
+| R11-OWNER-FAULT-TEXT | CORE | 2 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-EXTHEAT-OVERRIDE | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OUTSIDE-3849 | CORE | 1 | done | **#3849** | opus/opus | - | Outside issue #3849 (Bankaifan), owner high priority 2026-11-22, fixer above the cap. |  |
 | R11-HOTFIX-REPLAN-ROSTER-REF | IN | 1 | done | - | opus/opus | - | Hotfix, S (owner-raised 2026-11-22, instruments are round-generic). |  |
