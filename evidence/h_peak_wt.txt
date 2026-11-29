@@ -1,4 +1,0 @@
-PORTED rig: step tail
-RESULT at_min=16 step=1 published=6 plan_step_displace=6 cut_step_displace=4
-RESULT release_publishes_other_step=0
-rc=0

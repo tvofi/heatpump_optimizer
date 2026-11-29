@@ -1,40 +1,40 @@
-Fix review: blocked 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa introduced-red: governance / instrument-self-tests is red at the head, because D5 seat s7 (tests/fe*) holds 4524 text units against ledger.max_units 4500 (4439 at the merge base)
+Fix review: blocked 1abad6450b240ca1c73f789d9243b5ad8652834d test-red: tests/harness_headers.py fails at the head because the diff adds arbiter_record.py and leaves dev/audit/rounds/round4/D6/claims.json and claims.md stale
 
-bus-nonce: f79fc610072dd81779a4fd1e28ffa3c5
+bus-nonce: 58d3cd0896695315ff65f11de5f30715
 
 ## Block
 
-- `python3 tools/audit/seat/merge_train.py classify 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa --pr 3897` exits 1: `RED 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none introduced: 2`, `INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline`, `INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures`. The check runs at this head have `governance / instrument-self-tests` (job 141339411927) and `gate` (job 141342521883) concluded `failure`. defect-root-cause.md makes an instrument-self-tests step red at the head the pull request's finding and a block (fix-review.md step 11).
-- Reproduced locally. `python3 -I tools/audit/check_scopes.py --repo .` exits 1 at the head with `FAIL D5 ... s7:2f/0loc/4524u` and `over ledger.max_units 4500: s7 holds 4524 units`. At the merge base b34a7a2386 it exits 0 with s7 at 4439u. s7's glob is `tests/fe*`, which now matches main's `tests/features_plan.py` (#3869) as well as `tests/features.py`. This branch adds 85 units to the two files.
-- This is the same red the body's `## Red checks` reports at f532e6f0e8. The re-cut at 6ec1a7e485 repaired it then (s7 at 4329 units). The merge with 04c40aaed4 put main's `tests/features_plan.py` in s7 and this branch's span into that file, and nothing re-measured the scope afterwards. The body's statement that the re-cut "holds on the merged tree" (measured at 2e21301fd1) is stale at this head. Repair: the D5 ledger rule's re-cut of s7 (or the equivalent), re-measured with `check_scopes.py` at the new head. Deleting the new checks' comments to fit was already refused in the body, and it stays refused.
+`tests / fast (3.14, 4/4)` (job 141390228550) is red at 1abad6450b, and `merge_train.py classify 1abad6450b240ca1c73f789d9243b5ad8652834d --pr 3897` exits 1: `RED 1abad6450b240ca1c73f789d9243b5ad8652834d pending: none red: gate`. `tests / fast (3.14)` is in the `merge_train.py owed-reds` set (`ev/owed_reds.txt`).
+
+The failing check is `tests/harness_headers.py`: `FAIL the executed harnesses leave their committed output byte-identical [uncommitted: M dev/audit/rounds/round4/D6/claims.json; M dev/audit/rounds/round4/D6/claims.md]`, `1 of 112 HARNESS HEADER CHECKS FAILED`.
+
+This diff causes it. Re-run here at the head with `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py`: exit 0. The only change is claim C35, the module-level `homeassistant` importers, in both files. `arbiter_record.py` is now in `named=` and `measured=`, and the verdict stays `true` (`ev/d6_claims_drift_at_head.diff`). The PR adds `custom_components/heatpump_optimizer/arbiter_record.py`, which imports `homeassistant.util.dt` at module level (line 20). It also updates the `docs/architecture.md` boundary sentence. It does not commit the harness's regenerated output.
+
+Repair: commit the two regenerated files. Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` at the repaired head and commit `claims.json` and `claims.md` as it writes them. No production or test code changes.
+
+The PR body's `## Red checks` does not name this red, so the root-cause trigger (`defect-root-cause.md`) is owed at the repair head. A cheaper detector exists: run the D6 harness, or `tests/harness_headers.py`, before handoff. It finds this in about 4 minutes, against 15 minutes for the CI lane. The fixer names its standing cost.
 
 ## Findings
 
-- Test gap on a new release refusal. `coordinator.py:6138`'s `if not self._entry_released:` guards the new `finally`-path follower call, and nothing downstream checks release (`LegionellaGuard.async_track_cycle` -> `_drive_switch` -> `DisinfectionSwitch.release` writes unconditionally). Its negation (M25: `if not self._entry_released:` -> `if True:`, the guard dropped) survives the PR's four blocks, the G5 block and the whole of `tests/features.py`: `ALL 6461 FEATURE CHECKS PASSED`, rc 0 (ev/M25_full_features.tail.txt). The body's mutant for this line is `if False:` (GUARD_OFF), which only shows that the call is needed. No check drives a released entry through this path, so a regression that lets a released or unloading entry write the disinfection switch (#237) would pass. The repair round owes a check that releases the entry before the `finally` runs (for example, a refresh cancelled by `async_shutdown`) and asserts no switch write. Carry: dismissed: owed by this PR's own repair round, which the block above opens; not a later stage
-- Round count. This is at least the seventh fix-review round of #3897: verdict/3897 carries six verdicts (fd105dca, 8372c146, e7b4ce97, cb015ca6, fd4ea5b0, 91b12eb6), and this one follows them. fix-review.md says a re-cut is owed from the fourth round. That call is the orchestrator's. Carry: dismissed: the orchestrator's dispatch decision, not a stage's brief
+- Note: root-cause-unanswered: `tests / fast (3.14)` (harness_headers, the stale D6 claims output) has no answer in `## Red checks`. It is owed in the body at the repair head. Carry: dismissed: owed by the fixer in this PR's own body at the repair head; the next review checks it
 
 ## Evidence
 
-- Head reviewed: 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa, the same as the body's `## Head`. Merge base: b34a7a2386. `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty, so the contract is current. Review scope: full. `review_carry.py 83fcaa71 90d79566` prints FRESH-REVIEW. The production delta since the last `merge` verdict (83fcaa71), computed as the difference of the two three-dot diffs, is only the #3882 merge resolution: `frost_holding`/`frost` on `ArbiterState` (not in `persist_record`'s payload), `ran_kw`, and `frost` in `desired`.
-- `git merge-tree --write-tree origin/main 90d79566`: exit 0, clean (ev/merge_tree.txt).
-- VERSION, the manifest version, RELEASE_NOTES.md and both claim files are untouched (three-dot diff empty).
-- `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all b34a7a2386`: `NO UNCLAIMED DRIFT: 56 scenario(s)`, `NO STALE FIXTURE`, rc 0 (ev/env_drift_all.txt).
-- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED. `features_freeze.py --check`: HOLDS (0 refusals). Budget raises (three-dot): `class_excess_loc` 17187 -> 17201 and `max_class_loc` 7754 -> 7767 in structure_budgets.json; `lines` 105810 -> 106833 in features_frozen_budgets.json. `budget-raise-gate` is red at the head, by construction, pending approval. I found no payment the body missed: the +13 coordinator lines are `_cycle_on`, `_cut_action`, `_overlay_boost` and `_async_step_tail`, each reading coordinator state. `arch-score` is green.
-- Unmutated blocks at the head (ev/blocks_head_unmutated.txt): release span through block A `ALL 101 FEATURES BLOCK PASSED`; blocks B and G `ALL 89`; `tests/features_plan.py` `ALL 34 FEATURE CHECKS (PLAN SEAM) PASSED`; G5 block `ALL 34`.
-- My targeted mutants, one at a time (ev/mutants_round1.txt, ev/mutants_g5.txt). These are my instruments, not the finder's.
-  - Killed by the PR's blocks: M01 (tick lock skip), M02 (step gate off), M03 (no re-cut), M04 (pending never set), M06 (transition at the same step), M07 and M08 (tick step half and pending), M09 (the frequency rate-limit return -> False, as the body states), M11 (boundary dedup off), M13 (nudge 0), M14, M15 and M24 (`delivers_to` on valve, frequency and circulation), M16 (frequency grid), M17 (`unavailable` accepted), M21 (grid step), M27 (no step stamp).
-  - Killed by the G5 block: M10 (the `finally` call -> pass), M22, M23 and M28 (`FollowerCycle`'s followed flag).
-  - Killed by the full `tests/features.py`: M12 (`_plan_let_go` dropped from the publish), 3 checks fail, `a stale plan's schedule step is not applied` among them (ev/M12_full_features.tail.txt).
-  - Survived the block runs and were not re-run on the full script: M05 (`_covering_step`'s bound, which the body says is killed in the `#2261..R10-CEILING-PROBE` region by `--through`); M18, M19 and M20 (`delivers_to`'s None arm and `on_entity_grid`'s range ends, which carry ledger pins killed by tests/features.py and tests/guard_pins.py); M26 (`_cycle_on` without `cycle_supply`). Not verified by me. CI's `tests / mutation` was still running at the verdict.
-  - Survived everything I ran: M25 (above, under Findings).
-- Finder harnesses, each at the merge base b34a7a2386 and at the head (the head's ports run against the base's production by absolute path) (ev/cells_*.txt, ev/h_*_{wtb,wt}.txt):
-  - `cells.py --no-gates`: clause_grid 50 -> 0; cold_tank_charge 2 -> 0; boost_indoor_between 2 -> 0; unavailable_recorded 5 -> 0. failing_rows reads 60 -> 13, not the body's 50 -> 0. The 13 rows (idle mode, `both` ordering, baseline) and the 5 NULL baseline-on rows are identical at both ends and come from main, not from this diff.
-  - `repairs_surfaces.py`: bad_fix_writes 0 -> 0 at this base (the body reads 8 -> 0 at an older base), so main has already settled it.
-  - `timing.py` via the port: mqtt_displace 0.5732 -> 0; curve_offset 0.4644 -> 0; frequency 0.4297 -> 0.1316 (the body reads 0.4480 -> 0.1526); cell3530_record_wrong_mode_at_on 0 -> 0 (the body reads 1 -> 0); stale_share_supply 0.2510 at both ends. With the port's `--no-switch`, supply is 0.7490 at both ends.
-  - `disinfect.py`: on_in_window 0 -> 30; null_on 0 at both ends. `effect.py`: min-cold-tank starts at k8 30 -> 3 and at k10 38 -> 6 (the body reads 30 -> 4 and 38 -> 6); null 0.6336 at both ends.
-  - `r11_full_draw_lift.py`: contradictions 210 -> 0 (rc 1 -> 0). `r11_actuation_lost_writes.py`: 1/1/1 -> 0/0/0; `--double fake` 0 at both ends.
-  - `probe_peak_guard.py`: published 4 -> 6; release_publishes_other_step 1 -> 0.
-  - `m6_restore.py`: unrestored_duty_change 6 at both ends (the body reads 7; main's switch.hp arm is now 0). The other arms are 0 at both ends.
-  - The figures that differ from the body moved with main's base, not with this diff.
-- Live checks at this head (MCP `get_check_runs`): failure on `gate`, `governance / instrument-self-tests`, `budget-raise-gate` (by construction) and `tests / nightly-status` (outside the owed-reds set, so not answered); `tests / mutation`, `tests / coverage`, `tests / closures`, `tests / arch-instrument`, `tests / replay` and `tests / fast` 1, 2 and 4 still running or queued. The packet's render refused with `introduced-red: unreadable` while instrument-self-tests was in progress; classify has since read it as INTRODUCED.
-- carry_audit at the head: `CARRY-AUDIT: 9 finding item(s): 9 routed, 0 unrouted`. figure_lint: 19 resolved.
+- Head reviewed: 1abad6450b240ca1c73f789d9243b5ad8652834d (`ev/HEAD.txt`), merge base b34a7a2386, first round (review scope full). The role contracts are current: `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty.
+- Merge with main: `git merge-tree --write-tree origin/main <head>` exits 0 at origin/main 456613c0cf. It is clean, with no conflict (`ev/merge_tree.txt`).
+- CI at this head: classify reads RED, `red: gate` (`ev/classify.txt`). Failing check runs:
+  - `gate`
+  - `tests / fast (3.14, 4/4)`, the block above
+  - `budget-raise-gate`, red by construction for the `class_excess_loc` / `max_class_loc` / features-frozen `lines` raises under mandate 6893738184; the body names it
+  - `tests / nightly-status`, not in the owed-reds set and not answered
+- RESULT mutation (targeted, step 1): `coordinator.py:10801` `return target != self._freq_watchdog.commanded` -> `return False`. Blocks `# ---- R11-SEAM-actuation-writes B` through G run with `tools/audit/seat/features_block.py`:
+  - Unmutated: `ALL 26 FEATURES BLOCK PASSED` (`ev/blocks_B_to_G_head.out`).
+  - Mutant: `1 of 26 FEATURES BLOCK FAILED`. The failing check is `D16-s2-01 (note 9): a frequency write refused by its rate limit at the boundary is sent by a later minute's tick in the same step` (`ev/blocks_B_to_G_mutant_rate_limit.out`). This matches the body's claim.
+- RESULT structure at the head: `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`. It reads `class_excess_loc=17201`, `max_class_loc=7767` and `module_excess_loc=21585`. These equal the budget file at the head and the body's code-head figures: 17187 -> 17201, 7754 -> 7767, 21598 -> 21585.
+- `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, `tests/golden/claimed_drift.txt` and `card_claimed_drift.txt` are untouched (empty three-dot diff).
+- Not done in this round, because the block above settles the verdict and the head must move to clear it:
+  - the full diff-mutant table, which is cited from CI `tests / mutation` (success)
+  - the finder harnesses at both ends
+  - the class enumeration
+  - judging the budget raise's payments
+  The next round reviews the repair head's delta. The structure and mutation figures above carry only while the code diff is unchanged.
