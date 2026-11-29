@@ -1,0 +1,35 @@
+origin/main da9dee363da26fbce2711517275e13be426ffbda
+merge-tree rc=0
+merge-base 14c2dbc9fb0451a71100fbf8ee16cf9c4015fdf4
+roles diff lines: 0
+version/claims files in three-dot:
+(end)
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index f57e3d1478..05352056f0 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 17187,
++ "class_excess_loc": 17177,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -12,13 +12,13 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 11,
+  "max_cc": 44,
+- "max_class_loc": 7754,
++ "max_class_loc": 7743,
+  "max_method_loc": 373,
+  "methods_over_150": 14,
+  "methods_over_200": 7,
+- "module_excess_loc": 21590,
++ "module_excess_loc": 21610,
+  "name_kept_members": 38,
+  "recorded_at": "b34a7a2386fce8a0d095fdcbfb2768c8f36d2356",
+- "seam_cut_total": 413,
++ "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
+15	15	tests/features.py

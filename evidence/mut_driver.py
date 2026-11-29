@@ -1,35 +1,34 @@
-"""Reviewer's mutant driver for PR #3930 round 4: apply one exact-text replacement, run a command, restore."""
-import subprocess, sys, pathlib, os
-tree = pathlib.Path(sys.argv[1]); muts = [
- ("M5 quiet filter off (stale_keys)", "custom_components/heatpump_optimizer/inputs.py",
-  "if r.stale and not r.quiet)", "if r.stale)"),
- ("M5c details quiet skip off", "custom_components/heatpump_optimizer/inputs.py",
-  "if reading.entity_id is None or reading.ok or reading.quiet:", "if reading.entity_id is None or reading.ok:"),
- ("M6 InputHealth.live returns None", "custom_components/heatpump_optimizer/inputs.py",
-  "return reading.value if reading is not None and reading.ok else None", "return None"),
- ("M8 HA clock fallback", "custom_components/heatpump_optimizer/inputs.py",
-  "        return datetime.now(UTC)\n\n    def _age_minutes", "        from homeassistant.util import dt as _d\n        return _d.utcnow()\n\n    def _age_minutes"),
- ("M2 PV age gate off", "custom_components/heatpump_optimizer/inputs.py",
-  "        if not self.read(key, entity_id=entity_id).ok:\n            return None\n        return state_power_kw", "        return state_power_kw"),
- ("M6b hold whole series", "custom_components/heatpump_optimizer/plan_step.py",
-  "if i < len(starts) and starts[i].timestamp() < end else v", "if True else v"),
- ("R1 scale deleted", "custom_components/heatpump_optimizer/inputs.py",
-  "        scale=config.staleness_max_age_scale,\n", ""),
- ("R2 enabled deleted", "custom_components/heatpump_optimizer/inputs.py",
-  "        enabled=config.staleness_watchdog_enabled,\n", ""),
+# Reviewer's instrument (reviewer-rev-3930, round 5): exact-text mutant, run a script, restore.
+import subprocess, sys, os, pathlib
+P = "custom_components/heatpump_optimizer/"
+MUTANTS = [
+ ("N1b ecl110 bool admitted at parse (dict arm)", P+"coordinator.py", "parsed = [None if isinstance(raw, (bool, type(None))) else float(raw)", "parsed = [None if isinstance(raw, (type(None),)) else float(raw)"),
+ ("N1c ecl110 bool admitted at both arms", P+"coordinator.py", "elif type(data) in (int, float):  # a JSON bool is a flag (D1-s3-02)\n        displace_raw = data\n    parsed = [None if isinstance(raw, (bool, type(None))) else float(raw)", "elif isinstance(data, (int, float)):  # a JSON bool is a flag (D1-s3-02)\n        displace_raw = data\n    parsed = [None if isinstance(raw, (type(None),)) else float(raw)"),
+ ("N6 humidity on watchdog defaults", P+"coordinator.py", "        reading = entry_reader(\n            self.hass, getattr(self, \"_ctx\", self)._config, now=dt_util.utcnow\n        ).read(CONF_INDOOR_HUMIDITY_ENTITY", "        reading = InputReader(self.hass, {}).read(CONF_INDOOR_HUMIDITY_ENTITY"),
+ ("N1 ecl110 bool admitted at bare arm", P+"coordinator.py", "elif type(data) in (int, float):  # a JSON bool", "elif isinstance(data, (int, float)):  # a JSON bool"),
+ ("N2 current_weather on row 0", P+"coordinator.py", "    row = covering_forecast_row(forecast, now)\n    if row is None:\n        return 0.0, 0.0", "    row = forecast[0] if forecast else None\n    if row is None:\n        return 0.0, 0.0"),
+ ("N3 ended-rows reply accepted", P+"coordinator.py", "    if covering_forecast_row(rows, now) is None:\n        return f\"Forecast", "    if False:\n        return f\"Forecast"),
+ ("N4 quiet mark off", P+"inputs.py", "reading.quiet = reading.key in PUSHED_FLAG_KEYS and not", "reading.quiet = False and not"),
+ ("N5 covering row past end returns last", P+"coordinator.py", "    return None if index is None else timed[index][1]", "    return timed[-1][1] if index is None else timed[index][1]"),
 ]
-cmd = sys.argv[2]; only = sys.argv[3:] 
-for name, rel, old, new in muts:
-    if only and not any(name.startswith(o) for o in only): continue
-    p = tree / rel; src = p.read_text()
-    if src.count(old) != 1: print(f"{name}: SITE NOT UNIQUE ({src.count(old)})"); continue
+script = sys.argv[1]
+env = dict(os.environ, PYTHONPATH="tests/hastub")
+def run():
+    r = subprocess.run([sys.executable, script], capture_output=True, text=True, env=env, timeout=900)
+    lines = (r.stdout + r.stderr).strip().splitlines()
+    fails = [l for l in lines if l.startswith("FAIL")]
+    summ = [l for l in lines if "FEATURE CHECKS" in l or "Traceback" in l or "Error" in l[:40]]
+    return r.returncode, (summ[-1] if summ else (lines[-1] if lines else "")), fails
+print("UNMUTATED", run()[:2])
+for name, path, old, new in MUTANTS:
+    p = pathlib.Path(path); src = p.read_text()
+    assert src.count(old) == 1, (name, src.count(old))
     p.write_text(src.replace(old, new))
     try:
-        r = subprocess.run(cmd, shell=True, cwd=tree, capture_output=True, text=True, timeout=1500)
-        out = r.stdout + r.stderr
-        fails = [l.strip() for l in out.splitlines() if l.strip().startswith("FAIL")]
-        summ = [l for l in out.splitlines() if "CHECKS" in l and ("PASSED" in l or "FAILED" in l)]
-        print(f"{name}: rc={r.returncode} {'KILLED' if r.returncode else 'SURVIVED'} {summ[-1:] } {fails[:3]}" + ("" if fails or r.returncode==0 else " tail=" + out[-300:].replace(chr(10),' | ')), flush=True)
+        rc, last, fails = run()
     finally:
         p.write_text(src)
-r = subprocess.run("git diff --quiet -- custom_components", shell=True, cwd=tree); print("restored-clean rc", r.returncode)
+    print(f"{name}: rc={rc} {'KILLED' if rc else 'SURVIVED'} | {last}")
+    for f in fails[:3]: print("    ", f[:200])
+rc = subprocess.run(["git", "diff", "--quiet", "--", "custom_components"]).returncode
+print("restored: git diff --quiet rc", rc)

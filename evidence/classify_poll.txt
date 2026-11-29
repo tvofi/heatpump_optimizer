@@ -1,0 +1,5 @@
+22:29:37 rc=3 WAIT 0108abf7f765306bc26ac53988927c15fc253f0a pending: gate red: none
+22:30:49 rc=3 WAIT 0108abf7f765306bc26ac53988927c15fc253f0a pending: gate red: none
+22:32:01 rc=3 WAIT 0108abf7f765306bc26ac53988927c15fc253f0a pending: gate red: none
+22:33:13 rc=3 WAIT 0108abf7f765306bc26ac53988927c15fc253f0a pending: gate red: none
+22:34:27 rc=1 RED 0108abf7f765306bc26ac53988927c15fc253f0a pending: none red: gate

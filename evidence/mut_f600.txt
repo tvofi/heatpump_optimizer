@@ -1,3 +1,0 @@
-R1 scale deleted: rc=1 KILLED ['1 of 40 FEATURE CHECKS FAILED'] ['FAIL the age limit can be relaxed']
-R2 enabled deleted: rc=1 KILLED ['1 of 40 FEATURE CHECKS FAILED'] ['FAIL the watchdog can be switched off entirely']
-restored-clean rc 0
