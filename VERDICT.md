@@ -1,30 +1,35 @@
-Fix review: blocked c7b613d98872b18459df94aecc511ba348aefaec class-open: tests/features.py _R11AR_T0 (D16-s3-02 null control off/unload/remove) pins a UTC instant read by a local dhw_windows hour, red in the same Nightly Kolkata step
+Fix review: merge ca91cc87a1b67d1c3070676f08a12dc1234ba56f
 
-bus-nonce: 5fd56bc21dab0e75739347d0f5b35222
+bus-nonce: 757403833b28053863fb3cd66f194515
 
-## Block
+## Round
 
-Round 1 (first review of this PR; full scope).
+Round 2. Round 1 (c7b613d98872, comment 7259255557) blocked `class-open` on `_R11AR_T0` (the D16-s3-02 null controls off/unload/remove). This round reviews the delta `git diff c7b613d98872 ca91cc87a1b6` (`ev/round2_delta.diff`): one line in `tests/features.py:66835` that pins `_R11AR_T0` in `_r11ar_dt.DEFAULT_TIME_ZONE`. That is the remedy round 1 asked for. I also re-ran the whole PR in full under the finder's zone harness.
 
-- The PR repairs the Nightly `slow` step "Zone-sensitive scripts under Asia/Kolkata" for one check of a class it names itself: a block that pins a UTC instant while the property under test reads the configured zone's local hour. That step's own output (run 46208530028, job 141176700025, `ev/nightly_46208530028_slow_kolkata_fails.txt`) is the enumeration: `4 of 6328 FEATURE CHECKS FAILED`, three of them `D16-s3-02 null control (off|unload|remove)`. Those three are neither in the diff nor dispositioned in the body, which reads as if the #3862 null were the step's only red.
-- Same class, measured: `_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)` (`tests/features.py:66835`); the null arm starts the plan at `_R11AR_T0 + 2h` = 08:00 UTC and relies on `dhw_windows: "08:00-09:00"` covering the clock so the circulation pump stays on. Under Kolkata 08:00 UTC is 13:30 local, the window does not cover it, and `switch.vvc` is written. At this head under Asia/Kolkata the three checks FAIL; with only `_R11AR_T0`'s tzinfo set to `homeassistant.util.dt.DEFAULT_TIME_ZONE` all three pass (`ev/run_d16_asis.Kolkata.txt`, `ev/run_d16_pinned.Kolkata.txt`, `ev/d16_pin_experiment.diff`). After this PR merges, the Kolkata step stays red with `3 of 6328`.
-- Remedy within this PR's scope: pin `_R11AR_T0` in the configured zone the same way (line-neutral under the features.py freeze, e.g. by reusing an existing `homeassistant.util.dt` alias already imported above line 66835 rather than adding an import line), or disposition the seam in the body.
+## Notes
+
+- Note: body-stale: the body still says the Nightly slow step is red on the #3862 null alone, and its Null control and Figures sections cover only `_X62_AT`. The second seam, `_R11AR_T0` (the three D16-s3-02 null controls, commit f2c602d69c), appears only in that commit's message. The Head section also still lists the superseded heads d65becce73 and abbc423704.
+- Note: figure-unverified: the body's driver `features_slice.py` is a scratch script that is not committed. I did not use it. I re-derived the figures with the committed `dev/audit/harnesses/host_zone_features.py`, running the full `tests/features.py`.
 
 ## Findings
 
-- Out of scope: the fixer's driver `features_slice.py` (the body's Figures section) is a scratch, uncommitted harness; the committed instrument for this class is `dev/audit/harnesses/host_zone_features.py --suite`, which the body names. Carry: dismissed: the committed zone sweep covers the check; the slice is only a speed-up and figure_lint marks its command unverified
+- Out of scope: under `America/Chicago`, `tests/features.py` has one red at both the merge base and this head: `the scheduled solve is given the lift: held at the 1.0 K cap for room A, starting from the house's own margin over the 19.0 floor and never above 1.0  [escaped=None house=21.0 held=HeldLift(lift_c=1.0, entity_id='climate.a', gate=None, anchor_c=2.5) ...]` (`tests/features.py:102237`). The held anchor is 2.5 K, but the check expects house - 19.0 = 2.0 K. The red is the same before and after this diff, so the PR does not cause it. It is in the room-lift section, which the diff does not touch. No CI lane runs Chicago: Nightly's zone step is Kolkata only. It probably belongs to the same local-hour class (a T5 instant read against a day/night comfort target), but I have not diagnosed the cause. Carry: dismissed: pre-existing at the merge base and outside this diff; no live round-11 group owns the room-lift or zone seam (carry_audit refuses R11-CLOSEOUT-CLEANUP, carries-open, and lists no valid target), so it is raised here for the orchestrator to triage
 
 ## Evidence
 
-- RESULT head=c7b613d98872b18459df94aecc511ba348aefaec base=456613c0cfa0b800cc1f82488e13e28901cadc49 (merge base; base diff is the one `_X62_AT` line plus the delivery row).
-- RESULT merge-tree: `git merge-tree --write-tree origin/main <head>` rc 0, no conflict (`ev/merge-tree.txt`).
-- RESULT null control (my own prefix driver, `ev/DRIVERS.txt`: features.py lines 1..77512 at each SHA, run from detached worktrees): base under Asia/Kolkata `FAIL null: with the switch off a fire suppresses discretionary hot water (#3862)  [fire 15.923 kW-steps, no fire 15.923]` -- the body's and the nightly's figure, reproduced; head under Asia/Kolkata, America/Chicago and UTC: both #3862 DHW checks `ok` (`ev/run_*.txt`).
-- RESULT the change is inert in the gate's own environment: with `HASTUB_TZ` unset `DEFAULT_TIME_ZONE is timezone.utc`, so `_X62_AT` is byte-identical to the base's there; `ZoneInfo` tzinfo is used (not pytz), so `datetime(..., tzinfo=zone)` carries the right offset.
-- RESULT mutation proof: n/a, no production line; the revert (the base) is the kill, shown red above.
-- RESULT freeze: `wc -l tests/features.py` = 105810 at base and head; `tests/features_frozen_budgets.json` `lines` = 105810.
-- RESULT scope: `python3 tests/closure.py select --files tests/features.py` in a clean checkout: `MODE: SCOPED -- 3 script(s) run, 32 scoped out`, as the body states.
-- RESULT VERSION, manifest, RELEASE_NOTES.md, golden and claim files untouched by the three-dot diff.
-- CI: `merge_train.py classify` still WAIT at the last poll (`WAIT c7b613d98872b18459df94aecc511ba348aefaec pending: gate red: none`, `ev/classify.log`); not waited out, since the block is on the tests, not on CI.
-- Not re-derived: `tests/doc_claims.py` `ALL 445 checks PASSED` and `tests/structure.py` rc 0 at this head (CI's).
-- Note: body-stale: the body states Nightly slow "has been red on" the #3862 null; the step reads 4 reds, 3 of them D16-s3-02.
-- Red checks: live at 16:33Z `tests / nightly-status` failure (grades main's Nightly, the red this PR partly repairs) and the rollup `gate` failure, in-progress lanes still running; neither is in `merge_train.py owed-reds`, so no answer is owed; the Nightly red the PR repairs is outside `merge_train.py owed-reds` (coverage-ratchet, fast (3.14), mutation, typing, validate-hacs).
+- RESULT head=ca91cc87a1b67d1c3070676f08a12dc1234ba56f, base=456613c0cfa0b800cc1f82488e13e28901cadc49 (merge base). The three-dot diff is `tests/features.py` (2 lines: `_R11AR_T0`, `_X62_AT`) plus the delivery row `dev/programme/delivery/3969.md`.
+- RESULT finder's harness, the full `tests/features.py` from detached worktrees (`PYTHONPATH=tests/hastub python3 dev/audit/harnesses/host_zone_features.py --zones <zone>`):
+  - base, Asia/Kolkata: `null.Asia_Kolkata=fail:4/6396`. The four reds are D16-s3-02 null control off/unload/remove and `null: ... (#3862) [fire 15.923 kW-steps, no fire 15.923]`, the nightly's own figure (`ev/zone_base_Asia_Kolkata.txt`).
+  - head, Asia/Kolkata: `null.Asia_Kolkata=pass:6396` (`ev/zone_head_Kolkata_UTC_Chicago.txt`). All four nightly reds are gone and the zone adds none.
+  - head, UTC: `null.UTC=pass:6396`. Gate environment is unchanged: with `HASTUB_TZ` unset, `DEFAULT_TIME_ZONE` is UTC, so both instants are byte-identical to the base's.
+  - America/Chicago: base `fail:5/6396` (the same four plus the room-lift check), head `fail:1/6396` (the room-lift check only), in two separate head runs (`ev/zone_base_America_Chicago.txt`, `ev/zone_head_America_Chicago_rerun.txt`).
+- RESULT mutation proof: there is no production line. The revert of both test lines (the base) is the kill: 4 reds under Kolkata, 5 under Chicago. The single-line revert of `_R11AR_T0` is round 1's head c7b613d98872, where the round-1 reviewer measured the three D16-s3-02 reds under Kolkata.
+- RESULT class enumeration: the rule the body names is the Kolkata Nightly step's `tests/features.py` run. It returns nothing at this head (6396/6396), so no seam of that set is open.
+- RESULT freeze: `wc -l tests/features.py` is 105810 at base and head, and `tests/features_frozen_budgets.json` `lines` is 105810.
+- RESULT scope: `python3 tests/closure.py select --files tests/features.py` prints `MODE: SCOPED -- 3 script(s) run, 32 scoped out.`
+- RESULT `tests/doc_claims.py`: `ALL 445 checks PASSED` at the head. `tests/structure.py` rc 0, `STRUCTURE RATCHET PASSED` (`ev/structure_tail.txt`).
+- RESULT VERSION, manifest, RELEASE_NOTES.md, golden fixtures and claim files are untouched (empty diff). No claim is owed.
+- RESULT merge-tree: `git merge-tree --write-tree origin/main ca91cc87a1b6` rc 0, no conflict (`ev/merge-tree.txt`).
+- RESULT forward-carry: the body states none, and there is no carry to check.
+- RESULT CI: `merge_train.py classify ca91cc87a1b67d1c3070676f08a12dc1234ba56f --pr 3969` exited 0 at 20:03:31Z: `GREEN ca91cc87a1b67d1c3070676f08a12dc1234ba56f pending: none red: none` (`ev/classify.log`). `governance / instrument-self-tests` concluded success.
+- Red checks: `tests / nightly-status` is red at the head. It grades main's Nightly, which is the red this PR repairs. It is not in `merge_train.py owed-reds`, so no answer is owed.

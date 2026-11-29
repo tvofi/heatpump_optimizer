@@ -1,0 +1,5 @@
+RESULT null.Asia_Kolkata=pass:6396
+RESULT null.UTC=pass:6396
+RESULT null.America_Chicago=fail:1/6396
+  FAIL the scheduled solve is given the lift: held at the 1.0 K cap for room A, starting from the house's own margin over the 19.0 floor and never above 1.0  [escaped=None house=21.0 held=HeldLift(lift_c=1.0, entity_id='climate.a', gate=None, anchor_c=2.5) m=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0]]
+EXIT 1

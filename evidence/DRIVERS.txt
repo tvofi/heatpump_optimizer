@@ -1,2 +1,0 @@
-prefix drivers: tests/features.py lines 1..77512 (up to '# 3b. An entity-reported fire') + sys.exit(R.close(...)), run with PYTHONPATH=tests/hastub HASTUB_TZ=<zone> TZ=<zone> from a detached worktree at base 456613c0cf / head c7b613d988
-d16 drivers: head tests/features.py lines 1..(first 'D16-s3-02 null control'+6), as-is and with _R11AR_T0 tzinfo=DEFAULT_TIME_ZONE, under Asia/Kolkata
