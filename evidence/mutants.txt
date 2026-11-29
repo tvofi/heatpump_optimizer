@@ -1,0 +1,19 @@
+KILLED ghapi.get drop slept -> FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 1.0, 0.0, []), want (1, 1.0, 2.0, [('repos/o/r/actions/r
+KILLED ghapi.get drop api_s -> FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 0.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2.0)]), wan
+KILLED ghapi.get sleep t0 not reset -> FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 1.0, 2.5, [('repos/o/r/actions/runs/1/jobs', 2.5)]), wan
+KILLED Meter.__call__ drop api_s -> FAIL Meter: an injected get's whole call is API time: got (1, 0.0, 0.0), want (1, 3.0, 0.0)
+KILLED Meter.__call__ drop calls -> FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (0, 1.0, 2.0, [('repos/o/r/actions/runs/1/jobs', 2.0)]), wan
+KILLED Meter.slept drop sleep_s -> FAIL Meter: two attempts' transport time is API time, the backoff is sleep: got (1, 1.0, 0.0, [('repos/o/r/actions/runs/1/jobs', 2.0)]), wan
+SURVIVED Meter.slept no query strip rc=0
+SURVIVED Meter.__call__ drop headers rc=0
+SURVIVED Meter real path drops headers rc=0
+KILLED prelude raw get to outputs -> FAIL L3: ... its GET time is API time, apart from local work and sleep: got (0, 0.0, 6.5, 0.0, 6.5), want (3, 6.0, 0.5, 0.0, 6.5)
+KILLED prelude drop report -> FAIL L3: a deferring prelude prints ONE timing line: got (0, 0), want (0, 1)
+KILLED prelude report no summary write -> FAIL L3: ... and the same line is in the step summary: got False, want True
+KILLED prelude report to stdout -> FAIL L3: a deferring prelude prints ONE timing line: got (0, 0), want (0, 1)
+KILLED timing defer empty -> FAIL L3: ... naming the runs it deferred to, its attempt and outcome: got ([], 2, 'defer'), want ([40, 41], 2, 'defer')
+KILLED timing attempt const -> FAIL L3: ... naming the runs it deferred to, its attempt and outcome: got ([40, 41], 1, 'defer'), want ([40, 41], 2, 'defer')
+SURVIVED timing local_s ignores sleep rc=0
+KILLED main outcome always ok -> FAIL L3: ... naming the runs it deferred to, its attempt and outcome: got ([40, 41], 2, 'ok'), want ([40, 41], 2, 'defer')
+KILLED main drop rate-limited -> FAIL L3: a rate-limited prelude still reports, as rate-limited: got (3, ['fail']), want (3, ['rate-limited'])
+REFUSED main attempt ignores env: site count 2
