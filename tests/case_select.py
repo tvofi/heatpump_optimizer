@@ -1286,6 +1286,7 @@ def _self_test() -> int:
         check("null control: a plan naming eps alone drops zeta's section and check lines",
               "-- eps appends" in one.stdout and "-- zeta reads L" not in one.stdout
               and "  ok   zeta" in dropped and "CASES: SCOPED" in one.stdout, (one.stdout[-400:], one.stderr[-300:]))
+        _exit_checks(check, tmp, env)
         # The recorder, in a child so its audit hook and monitoring slot die with it.
         tab = os.path.join(tmp, "table.json")
         rec = subprocess.run([sys.executable, "-c", (
@@ -1372,6 +1373,62 @@ def _self_test() -> int:
     failed = results.count(False)
     print(f"CASE-SELECT SELF-TEST: {'PASSED' if not failed else f'{failed} FAILED'} ({len(results)} checks)")
     return 1 if failed else 0
+
+
+def _exit_checks(check, tmp: str, env: dict) -> None:
+    """The exit status of `run` and `gate`, which `tests/run.sh` run_always reads as the verdict."""
+    bad = _FIXTURE.replace('R.check("alpha one", x == 1)', 'R.check("alpha one", x == 2)')
+    variants = {"fxbad": bad, "fxraise": _FIXTURE.replace("b = 2\n", "b = 2\nraise RuntimeError('boom')\n"),
+                "fxtext": _FIXTURE.replace('sys.exit(R.close("FIXTURE"))', 'sys.exit("FIXTURE " + str(R.close("x")))')}
+    paths = {}
+    for name, text in variants.items():
+        paths[name] = os.path.join(tmp, "tests", name + ".py")
+        open(paths[name], "w").write(text)
+
+    def py(*args):
+        return subprocess.run([sys.executable, *args], capture_output=True, text=True, env=env)
+
+    def rcs(name, *extra):
+        return py(paths[name]).returncode, py(__file__, "run", paths[name], *extra).returncode
+
+    check("exit status: a full run of a fixture with a failing check exits 1, as python3 <script> does",
+          rcs("fxbad") == (1, 1), rcs("fxbad"))
+    plan_file = os.path.join(tmp, "plan-alpha")
+    open(plan_file, "w").write("alpha\n")
+    got = py(__file__, "run", paths["fxbad"], "--plan", plan_file)
+    check("exit status: a plan running the failing span exits 1 (run --plan)",
+          got.returncode == 1 and "  FAIL alpha one" in got.stdout, (got.returncode, got.stdout[-300:]))
+    check("exit status: a raising span exits 1, as under python3", rcs("fxraise") == (1, 1), rcs("fxraise"))
+    check("exit status: a non-int SystemExit code exits 1, as under python3", rcs("fxtext") == (1, 1), rcs("fxtext"))
+    _, hh, spans, _ = split(bad)
+    e = {"blob": "blob", "header_hash": hh, "header": [], "spans": {
+        s.id: {"hash": s.hash, "files": ["tests/cs_mod.py"] if s.id == "alpha" else [], "needs": [], "seconds": 1.0}
+        for s in spans}}
+    tab = os.path.join(tmp, "gate-table.json")
+    open(tab, "w").write(dumps({"tests/fxbad.py": e}))
+
+    def gate_run(changed: str, table: str):
+        return subprocess.run([sys.executable, "-c", (
+            "import sys, json; sys.path.insert(0, %r); import case_select as C\n"
+            "from pathlib import Path\n"
+            "C.ROOT = Path(%r).resolve(); import closure; closure.ROOT = C.ROOT\n"
+            "closure.changed_files = lambda base: [%r]\n"
+            "C.load = lambda table=None: json.load(open(%r)) if %r else None\n"
+            "C._git_blob = lambda p: 'blob'; C._head = lambda: ''\n"
+            "sys.exit(C.gate(%r, 'B'))") % (str(ROOT / "tests"), tmp, changed, table, table, paths["fxbad"])],
+            capture_output=True, text=True, env=dict(env, HPO_CI_EVENT="pull_request", CLAIM_HEAD=""), cwd=tmp)
+    scoped, skipped, full = gate_run("tests/cs_mod.py", tab), gate_run("other.py", tab), gate_run("other.py", "")
+    check("gate: a scoped plan running the failing span exits 1",
+          scoped.returncode == 1 and "CASES: SCOPED tests/fxbad.py" in scoped.stdout
+          and "  FAIL alpha one" in scoped.stdout, (scoped.returncode, scoped.stdout[-300:], scoped.stderr[-300:]))
+    check("gate null: a scoped plan that skips the failing span exits 0",
+          skipped.returncode == 0 and "CASES: SCOPED tests/fxbad.py -- 0 of" in skipped.stdout,
+          (skipped.returncode, skipped.stdout[-300:], skipped.stderr[-300:]))
+    direct = py(paths["fxbad"])
+    lines = full.stdout.splitlines()
+    check("gate: a FULL plan runs python3 <script>: its output after the CASES: line, and its exit status 1",
+          full.returncode == direct.returncode == 1 and lines[:1] and lines[0].startswith("CASES: FULL tests/fxbad.py")
+          and lines[1:] == direct.stdout.splitlines(), (full.returncode, full.stdout[-300:], full.stderr[-300:]))
 
 
 def _plan_checks(check) -> None:

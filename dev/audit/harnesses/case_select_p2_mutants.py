@@ -77,6 +77,17 @@ MUTANTS = {
     "M25": (CS, "        out |= got - own\n", "        out |= got\n", "a read after the span's own binding"),
     "M26": (CS, "        out.add(node.target.id)  # `x += 1` loads x first", "        pass",
             "an augmented assignment and a bare read do read the global"),
+    # The fix review's X1-X5: the exit status run.sh's run_always reads as the verdict.
+    "X1": (CS, '            traceback.print_exc()\n            return 1',
+           '            traceback.print_exc()\n            return 0', 'a raising span exits 1'),
+    "X2": (CS, 'else (0 if e.code is None else 1)',
+           'else 0', 'a non-int SystemExit code exits 1'),
+    "X3": (CS, 'os.execv(sys.executable, [sys.executable, script])',
+           'return 0', 'gate: a FULL plan runs python3'),
+    "X4": (CS, '    return run(script, ids, key=line)',
+           '    run(script, ids, key=line); return 0', 'gate: a scoped plan running the failing span'),
+    "X5": (CS, 'return e.code if isinstance(e.code, int) else (0 if e.code is None else 1)',
+           'return 0', 'a plan running the failing span exits 1'),
 }
 # M23 mutates the sampler, which lives beside case_select.
 SAMPLER = {"M23": "tests/case_sample.py"}
