@@ -111,6 +111,9 @@ class ArbiterState:
     cooling_asked: bool = False
     #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
     last_pass: draw_range.PassRecord | None = None
+    #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
+    frost_holding: bool = False
+    frost: Any = None
     #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
     served: flow_anchor.Served | None = None
     #: The step the action was last cut or refused for, and whether a rate
