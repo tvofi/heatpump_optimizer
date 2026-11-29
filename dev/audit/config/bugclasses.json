@@ -5883,6 +5883,24 @@
       "doc": [
         "dev/audit/rca/R11-RCA-BOTMERGE-ROW.md"
       ]
+    },
+    "r11-carries-open": {
+      "class": "N-vocabulary-drift",
+      "level": "instance-or-process",
+      "subject": "a merged group's pending carries and wired open issues land carries-open in silence: postmerge's DISPOSED grammar is read by no writer, and a round-12 group id is read as round 11; 22 of 22 merges with pending carries printed nothing owed",
+      "trigger": "class: instance of N-vocabulary-drift (#3766), a barriered class; 23 carries-open entries in 7.7 days",
+      "date": "2026-11-29",
+      "status": "proposed",
+      "parts_missing": [
+        "barrier not built: P1 (postmerge owes each undisposed carry and held issue), P2 (one DISPOSED grammar with a moved arm), P3 (append-group round-prefix refusal); tooling freeze, round-end instrument triage"
+      ],
+      "process_state": "(c) postmerge ran on every merge and printed nothing owed; the roster schema barrier was followed and its unit excludes a PR body and a group id's prefix",
+      "countermeasure": "proposed P1-P3: owe each carry at merge, one grammar in roster_lib, a round-prefix refusal at append-group; under 1 + 4.4 min against about 25 min x 0.97 per merge of a group with carries",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/r11-carries-open.md",
+      "doc": [
+        "dev/audit/rca/r11-carries-open.md"
+      ]
     }
   },
   "N-registry-leak": {
