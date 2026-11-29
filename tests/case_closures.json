@@ -1,5 +1,5 @@
 {"version": 1,
- "recorded_at": "c398ad61824b5ad24167a3ad89d2df8b2fb916e8",
+ "recorded_at": "dc73afe7b49e52e36bdf4e274aba12688ac99fd6",
  "files": [
   "blueprints/automation/notifications.yaml",
   "custom_components/heatpump_optimizer/__init__.py",
@@ -607,7 +607,9 @@
   "tests/features_plan.py",
   "custom_components/heatpump_optimizer/arbiter_record.py",
   "custom_components/heatpump_optimizer/frost_hold.py",
-  "custom_components/heatpump_optimizer/learning_freeze.py"
+  "custom_components/heatpump_optimizer/learning_freeze.py",
+  "custom_components/heatpump_optimizer/fault_log.py",
+  "tests/features_surface.py"
  ],
  "scripts": {
   "tests/entities.py": {
@@ -941,6 +943,13 @@
    "spans": {
     "minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)": {"files": [1, 2, 3, 4, 7, 11, 12, 13, 14, 15, 16, 17, 20, 21, 24, 25, 29, 30, 32, 33, 34, 36, 37, 39, 41, 43, 44, 46, 47, 49, 51, 52, 53, 54, 55, 59, 61, 62, 64, 66, 67, 68, 69, 71, 72, 75, 76, 77, 82, 83, 84, 91, 94, 95, 96, 98, 99, 100, 101, 102, 103, 104, 105, 107, 112, 121, 134, 135, 136, 137, 140, 141, 145, 146, 147, 148, 149, 150, 151, 153, 155, 599, 601, 602, 603, 604, 605], "hash": "ffa1ea436c0b3852ca35732b70913d2ce05b55f2", "needs": [], "seconds": 3.47},
     "R11 seam actuation writes \u2014 the added write rails, each driven at its own branch": {"files": [1, 2, 3, 4, 5, 7, 9, 11, 12, 14, 15, 16, 17, 20, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 71, 72, 73, 74, 75, 77, 81, 82, 83, 84, 88, 90, 91, 92, 93, 94, 96, 98, 99, 100, 101, 105, 106, 107, 112, 121, 128, 134, 135, 136, 138, 140, 142, 143, 146, 147, 149, 151, 152, 155, 599, 601, 602, 603, 604, 605, 606], "hash": "083a90dd52ddad6b28f7dce79ea78b9645a6773b", "needs": ["minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)"], "seconds": 0.04}
+   }
+  },
+  "tests/features_surface.py": {
+   "blob": "b2b4dba42939c9d1707ac9fcd0911db5465e7d9b", "header_hash": "beaf6e41ed8263d739c426da69338118dbe9633a",
+   "header": [1, 14, 21, 25, 30, 37, 39, 53, 54, 55, 62, 100, 107, 112, 117, 121, 122, 134, 135, 136, 139, 141, 145, 151, 153, 154, 155, 162, 608],
+   "spans": {
+    "The pump's fault record (R11-OWNER-FAULT-TEXT)": {"files": [1, 2, 3, 4, 5, 7, 9, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 82, 83, 84, 86, 88, 90, 91, 92, 93, 94, 96, 98, 99, 100, 101, 105, 106, 107, 112, 121, 123, 127, 128, 129, 130, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 150, 151, 152, 153, 155, 162, 599, 600, 601, 602, 606, 607, 608], "hash": "395a06d46d1eac2bf22e57f3a941ff41ccb058b0", "needs": [], "seconds": 0.46}
    }
   }
  }
