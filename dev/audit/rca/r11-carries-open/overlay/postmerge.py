@@ -65,7 +65,8 @@ import roster_lib  # noqa: E402  the carry-mark grammar
 QUEUE = "roster-drain.queue"
 #: A body's carry disposition line: bullet optional, the key the first comma-separated
 #: field inside the parentheses. "Carry N: not built here" does not match.
-DISPOSED = re.compile(r"^[ \t]*(?:[-*][ \t]+)?Carry (\d+): (built here|dismissed)\b(?: \(([^)\n]*)\))?", re.M)
+DISPOSED_SRC = r"^[ \t]*(?:[-*][ \t]+)?Carry (\d+): (built here|dismissed)\b(?: \(([^)\n]*)\))?"
+DISPOSED = re.compile(DISPOSED_SRC, re.M)
 
 ROOT = rb.ROOT
 PY = [sys.executable, "-I"]

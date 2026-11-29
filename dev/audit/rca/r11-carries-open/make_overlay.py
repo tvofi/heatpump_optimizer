@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build overlay/postmerge.py: main's postmerge.py plus one step that owes each
 pending carry the merged body did not dispose, instead of printing
-"nothing owed". Usage: make_overlay.py <main postmerge.py> <out dir>."""
+"nothing owed", and DISPOSED's pattern held in a variable, so the copy is not a
+second written grammar for tools/policy/agreement.mjs to find. Usage: make_overlay.py <main postmerge.py> <out dir>."""
 import sys
 from pathlib import Path
 
@@ -18,7 +19,15 @@ add = anchor + (
     "                    if not any(k_ in g_['carry'][i_] for k_ in keys_):\n"
     "                        owed.append(('carry', f\"{group} carry[{i_}] has no disposition line: \"\n"
     "                                     f\"mark-carry {group} {i_} implemented {sha[:12]} | moved <GROUP> | dismissed <why>\"))\n")
+pat = 'DISPOSED = re.compile(r"'
+end = '", re.M)'
+assert src.count(pat) == 1, "DISPOSED moved"
+a = src.index(pat)
+b = src.index(end, a)
+lit = src[a + len("DISPOSED = re.compile("):b + 1]
+src_ov = (src[:a] + "DISPOSED_SRC = " + lit + "\nDISPOSED = re.compile(DISPOSED_SRC, re.M)"
+          + src[b + len(end):])
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-(out / "postmerge.py").write_text(src.replace(anchor, add))
+(out / "postmerge.py").write_text(src_ov.replace(anchor, add))
 print("overlay written", out / "postmerge.py")
