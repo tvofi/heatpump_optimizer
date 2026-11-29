@@ -1,0 +1,6 @@
+L135 'if False:' -> features_surface rc=1 1 FAIL
+L145 'if False:' -> features_surface rc=1 1 FAIL
+L154 'if False:' -> features_surface rc=1 1 FAIL
+L106 'if False:' -> features_surface rc=1 1 FAIL
+L93 'return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** max(0, int(samples) + 1)' -> features_surface rc=1 2 FAIL
+L180 'if False:' -> features_surface rc=1 0 FAIL

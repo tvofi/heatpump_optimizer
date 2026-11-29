@@ -1,0 +1,5 @@
+2026-11-29T19:50:40.8647219Z   GOLDEN_MODE: drift
+2026-11-29T19:50:41.5553881Z   MODE: SCOPED -- 27 script(s) run, 9 scoped out.
+2026-11-29T19:59:53.0919199Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+2026-11-29T19:59:53.1057013Z 1 of 2821 ENTITY CHECKS FAILED
+2026-11-29T19:59:53.1057128Z >>> FAILED: python3 tests/entities.py
