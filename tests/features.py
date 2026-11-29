@@ -91348,7 +91348,6 @@ _fz_unl_hass = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_unl_entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
 _fz.holding(_fz_unl_entry, _fz_unl_hass, {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0)
 _fz_rep["unload"] = (_fz.release(_fz_unl_hass, _fz_unl_entry), [i[1] for i in getattr(_fz_unl_hass, "issues", [])])
-_fz_rep["released"] = _fz_latch({_FZ_FAULT: _fz_on70}, [])[1]
 _fz_relh = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_rep["released"] = (_fz.holding(_pa_entry(entry_id="fhrel"), _fz_relh, {"heat_pump_fault_entity": _FZ_FAULT},
                                    off=False, released=True, now=_PA_T0), getattr(_fz_relh, "issues", []))
