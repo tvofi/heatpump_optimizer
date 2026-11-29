@@ -1,0 +1,4 @@
+MUTANT [return cands] rc=1 1 of 2 FEATURES BLOCK FAILED
+MUTANT [return cands[:first] + [moved] + cands[first + 1:]] rc=1 1 of 2 FEATURES BLOCK FAILED
+MUTANT [return cands[:first] + cands[first:] + [moved]] rc=1 1 of 2 FEATURES BLOCK FAILED
+MUTANT [return [moved] + cands] rc=1 1 of 2 FEATURES BLOCK FAILED

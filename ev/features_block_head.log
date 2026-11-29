@@ -1,0 +1,7 @@
+
+=== features block ===
+  ok   R9-F2.1 P3: the continuation refines the first plain start, after the extra starts, within the multi-start's own iteration budget
+  ok   R9-F2.1 P3 (null arm, single-zone): a single-zone solve runs no continuation -- its floor price never changed
+
+ALL 2 FEATURES BLOCK PASSED
+rc=0
