@@ -1,0 +1,14 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 260b4b4f97..0b9a7b7881 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -6143,8 +6143,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._overlay_boost()
+         await self._apply_action()
+         # After _apply_action, so a failed write never blocks the primary actuation.
+-        async with pump_arbiter.state_for(self).tail_lock:
+-            await self._async_step_tail()
++        await self._async_step_tail()
+ 
+     async def async_apply_held(self) -> None:
+         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
