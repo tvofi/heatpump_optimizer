@@ -1,0 +1,9 @@
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+structure rc=0
+FEATURES FREEZE: HOLDS (0 refusal(s))
+freeze rc=0
+claims hygiene: origin/main ok
+53
+0

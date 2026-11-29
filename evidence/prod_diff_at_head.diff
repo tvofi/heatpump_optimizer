@@ -1,0 +1,1057 @@
+diff --git a/custom_components/heatpump_optimizer/__init__.py b/custom_components/heatpump_optimizer/__init__.py
+index 2ef73de4ed..33f388c169 100644
+--- a/custom_components/heatpump_optimizer/__init__.py
++++ b/custom_components/heatpump_optimizer/__init__.py
+@@ -360,6 +360,9 @@ async def async_setup_entry(
+         hass, entry, coordinator
+     )
+ 
++    # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
++    await (await _async_lazy(hass, "fault_log")).async_setup(hass, entry, EntryConfig.from_mapping(config))
++
+     # Serve and register the Lovelace dashboard card (idempotent; runs once).
+     await (await _async_lazy(hass, "frontend")).async_register_frontend(
+         hass, coordinator.integration_version
+@@ -451,6 +454,7 @@ async def async_unload_entry(
+         restore = (await _async_lazy(hass, "off_restore")).async_restore
+         await restore(hass, entry, coordinator.effective_config, "unload")
+         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
++        await (await _async_lazy(hass, "fault_log")).async_close(entry)
+         await coordinator.async_shutdown()
+         # Once more behind the released latch: a write that raced the first
+         # pass armed again, and nothing can arm after it.
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 86a13816d9..366e737afb 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -63,6 +63,8 @@ from .const import (
+     CONF_HEAT_PUMP_DEFROST_ENTITY,
+     CONF_HEAT_PUMP_ONLINE_ENTITY,
+     CONF_HEAT_PUMP_FAULT_ENTITY,
++    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
++    FAULT_TEXT_ENTITIES_MAX,
+     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+@@ -1114,7 +1116,7 @@ def _dhw_legionella_warning(
+ 
+ 
+ def _entity_of(
+-    domain: str | list[str], device_class: str | None = None
++    domain: str | list[str], device_class: str | None = None, *, multiple: bool = False
+ ) -> selector.EntitySelector:
+     """An entity picker, optionally narrowed to a device class.
+ 
+@@ -1131,9 +1133,8 @@ def _entity_of(
+     }
+     if device_class is not None:
+         entity_filter["device_class"] = [device_class]
+-    return selector.EntitySelector(
+-        selector.EntitySelectorConfig(filter=[entity_filter])
+-    )
++    config = selector.EntitySelectorConfig(filter=[entity_filter])
++    return selector.EntitySelector({**config, "multiple": True} if multiple else config)
+ 
+ 
+ def _room_thermometers() -> selector.EntitySelector:
+@@ -1411,31 +1412,18 @@ def _user_sensors_fields(hass: HomeAssistant) -> dict[Any, Any]:
+ 
+     Flat, and deliberately so: this is the reconfigure path's key source and
+     ``_first_screen_schema`` merges it, both of which want the bare markers.
+-    ``_user_sensors_sections`` is what the setup page renders (#824).
++    ``_user_sensors_sections`` is what the setup page renders (#824). The keys
++    are ``_USER_SENSORS_GROUPS``'s, each rendered by its registry row; two
++    carry a default.
+     """
++    defaults = {
++        CONF_SOLAR_FORECAST_SOURCE: DEFAULT_SOLAR_FORECAST_SOURCE,
++        CONF_SOLAR_LOCATION: _default_location(hass, {}),
++    }
+     return {
+-        vol.Optional(CONF_INDOOR_TEMP_ENTITY): _prefill_row(CONF_INDOOR_TEMP_ENTITY).widget,
+-        vol.Optional(CONF_OUTDOOR_TEMP_ENTITY): _prefill_row(CONF_OUTDOOR_TEMP_ENTITY).widget,
+-        vol.Optional(CONF_HEAT_PUMP_SWITCH_ENTITY): _prefill_row(CONF_HEAT_PUMP_SWITCH_ENTITY).widget,
+-        vol.Optional(CONF_SOLAR_RADIATION_ENTITY): _prefill_row(CONF_SOLAR_RADIATION_ENTITY).widget,
+-        vol.Optional(
+-            CONF_SOLAR_FORECAST_SOURCE,
+-            default=DEFAULT_SOLAR_FORECAST_SOURCE,
+-        ): _prefill_row(CONF_SOLAR_FORECAST_SOURCE).widget,
+-        vol.Optional(
+-            CONF_SOLAR_LOCATION,
+-            default=_default_location(hass, {}),
+-        ): _prefill_row(CONF_SOLAR_LOCATION).widget,
+-        vol.Optional(CONF_FLOOR_RETURN_TEMP_ENTITY): _prefill_row(CONF_FLOOR_RETURN_TEMP_ENTITY).widget,
+-        vol.Optional(CONF_LOWER_FLOOR_TEMP_ENTITY): _prefill_row(CONF_LOWER_FLOOR_TEMP_ENTITY).widget,
+-        vol.Optional(CONF_DHW_TEMP_ENTITY): _prefill_row(CONF_DHW_TEMP_ENTITY).widget,
+-        vol.Optional(
+-            CONF_BUFFER_TANK_TEMP_ENTITY
+-        ): _prefill_row(CONF_BUFFER_TANK_TEMP_ENTITY).widget,
+-        vol.Optional(CONF_HEAT_PUMP_MODE_ENTITY): _prefill_row(CONF_HEAT_PUMP_MODE_ENTITY).widget,
+-        vol.Optional(CONF_HEAT_PUMP_DEFROST_ENTITY): _prefill_row(CONF_HEAT_PUMP_DEFROST_ENTITY).widget,
+-        vol.Optional(CONF_HEAT_PUMP_ONLINE_ENTITY): _prefill_row(CONF_HEAT_PUMP_ONLINE_ENTITY).widget,
+-        vol.Optional(CONF_HEAT_PUMP_FAULT_ENTITY): _prefill_row(CONF_HEAT_PUMP_FAULT_ENTITY).widget,
++        (vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):
++            _prefill_row(key).widget
++        for _group, keys in _USER_SENSORS_GROUPS for key in keys
+     }
+ 
+ 
+@@ -1475,23 +1463,18 @@ _USER_SENSORS_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+ 
+ 
+ def _user_sensors_sections(hass: HomeAssistant) -> dict[Any, Any]:
+-    """The setup page's fourteen pickers, grouped as the options flow groups them."""
++    """The setup page's fourteen pickers, grouped as the options flow groups them.
++
++    ``_user_sensors_fields`` is built from the same table, so no picker can be
++    left out of a section: the grouping cannot drop one (the defect #824's
++    flat-field fallback guarded against while the two were separate lists).
++    """
+     flat = _user_sensors_fields(hass)
+     by_key = {str(getattr(marker, "schema", marker)): marker for marker in flat}
+-    placed: set[str] = set()
+-    fields: dict[Any, Any] = {}
+-    for group, keys in _USER_SENSORS_GROUPS:
+-        bucket = {by_key[k]: flat[by_key[k]] for k in keys if k in by_key}
+-        placed.update(k for k in keys if k in by_key)
+-        if bucket:
+-            fields[group] = section(vol.Schema(bucket), {"collapsed": False})
+-    # Any field the table above forgot stays visible and flat rather than
+-    # vanishing -- a grouping that silently drops a picker is worse than an
+-    # ungrouped page, which is the defect this replaces.
+-    for key, marker in by_key.items():
+-        if key not in placed:
+-            fields[marker] = flat[marker]
+-    return fields
++    return {
++        group: section(vol.Schema({by_key[k]: flat[by_key[k]] for k in keys}), {"collapsed": False})
++        for group, keys in _USER_SENSORS_GROUPS
++    }
+ 
+ 
+ def _first_screen_schema(hass: HomeAssistant) -> vol.Schema:
+@@ -1766,6 +1749,9 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("entities_pump", CONF_HEAT_PUMP_DEFROST_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DEFROST_ENTITY]))),
+     _F("entities_pump", CONF_HEAT_PUMP_ONLINE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_ONLINE_ENTITY]))),
+     _F("entities_pump", CONF_HEAT_PUMP_FAULT_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_FAULT_ENTITY]))),
++    # The fault's own code text, 1 to FAULT_TEXT_ENTITIES_MAX entities, read only
++    # by ``fault_log``; options-only like the flags below.
++    _F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, _STORED, _entity_of(['sensor', 'text', 'input_text'], multiple=True)),
+     # The pump's own electric heat and its night mode. Options-only, with no
+     # row in ``topology._SLOTS`` -- the precedent is the compressor-frequency
+     # pair above, which is options-only for the same reason: they are not
+@@ -2667,6 +2653,12 @@ def _clear_absent(
+     return cleaned
+ 
+ 
++async def _fault_text_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
++    """A fault-text list is at most ``FAULT_TEXT_ENTITIES_MAX`` entities: the selector caps nothing."""
++    too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX
++    return {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "too_many_fault_text_entities"} if too_many else {}
++
++
+ async def _room_list_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+     """A room list is at most ``rooms.ROOMS_MAX`` entities."""
+     too_many = len(submit.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ()) > rooms.ROOMS_MAX
+@@ -3796,7 +3788,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
+         return errors
+ 
+-    async_step_entities_pump = _registry_step("entities_pump")
++    async_step_entities_pump = _registry_step("entities_pump", _fault_text_errors)
+ 
+     async_step_rooms = _registry_step("rooms", _room_list_errors)
+ 
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index a9d9228ef2..8b7b65233f 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -142,12 +142,20 @@ CONF_HOUSE_POWER_ENTITY: Final = "house_power_entity"
+ #     the outdoor coil; the interval's electricity bought no room heat at all.
+ #   * Online. The one signal that closes a real gap in cloud mode — see the
+ #     horizon comment below.
+-#   * Fault. Non-zero means the unit is reporting a problem. The code itself
+-#     is discarded by the source integration, so what reaches us is a flag.
++#   * Fault. Non-zero means the unit is reporting a problem. This slot is
++#     read as a flag; the codes themselves come from the fault-text slot
++#     below, which only ``fault_log.py`` reads.
+ CONF_HEAT_PUMP_MODE_ENTITY: Final = "heat_pump_mode_entity"
+ CONF_HEAT_PUMP_DEFROST_ENTITY: Final = "heat_pump_defrost_entity"
+ CONF_HEAT_PUMP_ONLINE_ENTITY: Final = "heat_pump_online_entity"
+ CONF_HEAT_PUMP_FAULT_ENTITY: Final = "heat_pump_fault_entity"
++#: The pump's fault-description entities (R11-OWNER-FAULT-TEXT): 1 to
++#: ``FAULT_TEXT_ENTITIES_MAX`` sensors whose state is ``OK`` or a comma list of
++#: codes -- the Tuya integration's "Fault Description", the GCHV package's four
++#: "HP Alarm bitmap" sensors. Options-only; the options step enforces the cap,
++#: which a multiple entity selector does not.
++CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: Final = "heat_pump_fault_text_entities"
++FAULT_TEXT_ENTITIES_MAX: Final = 4
+ 
+ # --- What the pump's own electric heat and its night mode are doing --------
+ #
+diff --git a/custom_components/heatpump_optimizer/device_prefill.py b/custom_components/heatpump_optimizer/device_prefill.py
+index a8b23a184c..595118d0f6 100644
+--- a/custom_components/heatpump_optimizer/device_prefill.py
++++ b/custom_components/heatpump_optimizer/device_prefill.py
+@@ -56,6 +56,8 @@ from . import name_match
+ from .const import (
+     CONF_DHW_TEMP_ENTITY,
+     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
++    CONF_HEAT_PUMP_FAULT_ENTITY,
++    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
+     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+     CONF_OUTDOOR_TEMP_ENTITY,
+@@ -128,6 +130,10 @@ _TUYA_HEAT_PUMP: dict[tuple[str, str], tuple[str, float]] = {
+     ("sensor", "Tin"): (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, 1.0),
+     ("switch", "night_mode"): (CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, 1.0),
+     ("number", "DHWSET"): ("r404", 1.0),
++    # R11-OWNER-FAULT-TEXT (owner ruling 2026-11-22): the model's Fault Alarm
++    # and its dp 20 "Fault Description" (``OK`` or a comma list of codes).
++    ("binary_sensor", "fault"): (CONF_HEAT_PUMP_FAULT_ENTITY, 1.0),
++    ("sensor", "fault_description"): (CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, 1.0),
+ }
+ 
+ #: The pairs above that no other model file in that repo defines at
+diff --git a/custom_components/heatpump_optimizer/diagnostics.py b/custom_components/heatpump_optimizer/diagnostics.py
+index 4cc9aa86ee..2272c40c5e 100644
+--- a/custom_components/heatpump_optimizer/diagnostics.py
++++ b/custom_components/heatpump_optimizer/diagnostics.py
+@@ -77,7 +77,7 @@ from homeassistant.core import HomeAssistant
+ from homeassistant.util import dt as dt_util
+ 
+ from . import heat_curve
+-from . import accuracy, boost, debugger, draw_range, early_cutoff, frost_hold, pump_arbiter, replay_doc, room_record
++from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_log, frost_hold, pump_arbiter, replay_doc, room_record
+ from .const import CONF_COP_SCALE, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
+ from .drift import stored_age_seconds
+ from .inputs import OUTRANKS_STALE, describe_problem, health_summary
+@@ -382,6 +382,8 @@ _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
+     # Why the observed-COP sensor has nothing yet: it is unavailable then, and
+     # Home Assistant hides an unavailable entity's attributes.
+     ("cop_learner", lambda c: accuracy.diagnostics_view(c.measured_cop, c.thermal_params, c.accuracy.draw)),
++    # The pump's fault codes, start and end: null with no fault source configured.
++    ("fault_log", lambda c: fault_log.diagnostics_view(c.entry)),
+     # #3862: the switch as held, and whether it lifts the block (False with detection off).
+     ("external_heat_block_ignore", lambda c: {
+         "switch_on": boost.extheat_block_ignored(c),
+diff --git a/custom_components/heatpump_optimizer/entry_config.py b/custom_components/heatpump_optimizer/entry_config.py
+index 365ee8a8f8..a31f3c1bee 100644
+--- a/custom_components/heatpump_optimizer/entry_config.py
++++ b/custom_components/heatpump_optimizer/entry_config.py
+@@ -144,6 +144,7 @@ class EntryConfig(Mapping[str, Any]):
+     grid_fee_entity: str | None = _entity_slot()
+     heat_pump_capacity_limited_entity: str | None = _entity_slot()
+     heat_pump_defrost_entity: str | None = _entity_slot()
++    heat_pump_fault_entity: str | None = _entity_slot()
+     heat_pump_mode_entity: str | None = _entity_slot()
+     heat_pump_power_entity: str | None = _entity_slot()
+     heat_pump_supply_temp_entity: str | None = _entity_slot()
+@@ -166,6 +167,8 @@ class EntryConfig(Mapping[str, Any]):
+     weather_entity: str | None = _entity_slot()
+     # The room thermometers (#3616): an entity list, not a slot.
+     room_temperature_entities: tuple[str, ...] = _key((), _entities)
++    # The pump's fault-description entities (R11-OWNER-FAULT-TEXT), a list too.
++    heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
+ 
+     # Switches.
+     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
+diff --git a/custom_components/heatpump_optimizer/fault_log.py b/custom_components/heatpump_optimizer/fault_log.py
+new file mode 100644
+index 0000000000..70f1d77aef
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/fault_log.py
+@@ -0,0 +1,374 @@
++"""The pump's fault record (R11-OWNER-FAULT-TEXT): each fault's code, start and end.
++
++One record per config entry, in a ``WeakKeyDictionary`` keyed by the entry
++(``off_restore``'s precedent), with its own ``QuarantiningStore``. The source is
++one rule per install:
++
++* ``text``: the fault-text slot, 1 to 4 entities whose state is ``OK`` or a
++  comma list of codes. A member is healthy when its state is in
++  :data:`HEALTHY`; every other text is recorded as the code, because the slot
++  exists for vocabularies this integration does not know.
++* ``bitmap`` / ``flag``: no text slot, so the fault-alarm flag slot, read as
++  ``InputReader.read_bool`` reads it. An integral number is kept as hex (the
++  register), anything else as a time span with no code.
++* neither: no record, no listener, no store.
++
++A state-change listener stamps every change with the state's ``last_changed``,
++so a fault that clears inside an update cycle is still a row. The record is
++saved on every row opened or closed, at most once per :data:`SAVE_MIN_S`: a
++save asked for inside that window is deferred to its end, never dropped.
++
++Only ``__init__`` (setup, unload) and ``diagnostics`` (the view) import this.
++The pure core -- :func:`note`, :func:`code_text`, :func:`flag_text`,
++:func:`loaded`, :func:`stored` -- runs without Home Assistant.
++"""
++from __future__ import annotations
++
++import logging
++import time
++from collections.abc import Awaitable, Callable, Mapping, Sequence
++from dataclasses import dataclass, field
++from datetime import datetime, timezone
++from typing import Any
++from weakref import WeakKeyDictionary
++
++from homeassistant.const import EVENT_HOMEASSISTANT_STOP
++from homeassistant.core import HomeAssistant, callback
++from homeassistant.helpers.event import async_call_later, async_track_state_change_event
++
++from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
++from .entry_config import EntryConfig
++from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
++from .store import QuarantiningStore, admitted, load_mapping
++
++_LOGGER = logging.getLogger(__name__)
++
++FAULT_LOG_STORE_VERSION = 1
++#: Closed rows kept, oldest evicted first (a row is at most ~361 B in memory).
++EPISODES_MAX = 200
++#: Distinct code texts tallied; the rest fold into :data:`OTHER`.
++CODES_MAX = 32
++OTHER = "other"
++#: A row's code text keeps whole items within this many characters.
++TEXT_MAX_CHARS = 160
++#: At most one save per this many seconds; a 1 Hz flap writes once a minute.
++SAVE_MIN_S = 60.0
++#: A member reading one of these, stripped and case-folded, reports no fault.
++HEALTHY: frozenset[str] = frozenset(
++    {"ok", "none", "normal", "no fault", ""} | BOOL_FALSE | AMBIGUOUS_ACTIVITY_TOKENS
++)
++#: The widest register read as a code (32 bits); a larger number is a flag, so
++#: a row's text stays within its bound.
++REGISTER_MAX = 0xFFFFFFFF
++#: A flag-slot fault with no code: recorded as a span, shown with a null code.
++NO_CODE = ""
++_UNREAD = ("unavailable", "unknown")
++
++
++@dataclass
++class Log:
++    """The pure record: closed rows, the open one, the per-code tally."""
++
++    since_s: int
++    source: str | None = None
++    #: ``[start_s, end_s, text, late]``, oldest first.
++    episodes: list[list[Any]] = field(default_factory=list)
++    dropped: int = 0
++    #: ``[start_s, text]`` while a fault is open.
++    open: list[Any] | None = None
++    #: ``text -> [count, total_s, last_end_s]``.
++    codes: dict[str, list[int]] = field(default_factory=dict)
++
++
++def _tally(log: Log, text: str, start_s: int, end_s: int) -> None:
++    if text == NO_CODE:
++        return
++    key = text if text in log.codes or len(log.codes) < CODES_MAX else OTHER
++    row = log.codes.setdefault(key, [0, 0, 0])
++    row[0] += 1
++    row[1] += end_s - start_s
++    row[2] = end_s
++
++
++def note(log: Log, now_s: int, text: str | None, *, late: bool = False) -> bool:
++    """Apply one reading: ``text`` is the fault's code text, ``None`` healthy.
++
++    Whether a row opened or closed. A change of text while open closes the row
++    and opens the next at the same instant. ``late`` marks the row this
++    reading closes as one that ended while nothing was watching.
++    """
++    if log.open is not None and log.open[1] == text:
++        return False
++    if log.open is None and text is None:
++        return False
++    if log.open is not None:
++        start_s, was = log.open
++        end_s = max(now_s, start_s)
++        log.episodes.append([start_s, end_s, was, late])
++        _tally(log, was, start_s, end_s)
++        if len(log.episodes) > EPISODES_MAX:
++            del log.episodes[0]
++            log.dropped += 1
++        log.open = None
++    if text is not None:
++        log.open = [now_s, text]
++    return True
++
++
++def _clip(item: str) -> str:
++    """An item longer than the cap keeps its tail: GCHV names end in the code."""
++    return item if len(item) <= TEXT_MAX_CHARS else "…" + item[-TEXT_MAX_CHARS:]
++
++
++def code_text(states: Sequence[str | None]) -> str | None:
++    """The fault members' items in slot order, or ``None`` when every member is healthy.
++
++    ``None`` members (never read) count as healthy. Items are kept whole while
++    the text stays within :data:`TEXT_MAX_CHARS`; `` +N`` counts those dropped.
++    """
++    items = [
++        part.strip()
++        for state in states
++        if state is not None and state.strip().casefold() not in HEALTHY
++        for part in state.split(",")
++        if part.strip()
++    ]
++    if not items:
++        return None
++    kept: list[str] = []
++    length = 0
++    for item in map(_clip, items):
++        add = len(item) + (2 if kept else 0)
++        if kept and length + add > TEXT_MAX_CHARS:
++            break
++        kept.append(item)
++        length += add
++    dropped = len(items) - len(kept)
++    return ", ".join(kept) + (f" +{dropped}" if dropped else "")
++
++
++def flag_text(entity_id: str, state: str) -> tuple[str, str | None] | None:
++    """The flag slot's reading as ``(source, text)``, or ``None`` when it is no reading.
++
++    The canonical strict read: free text that only names an activity is no
++    evidence. An integral number is a register (``bitmap``), healthy at zero,
++    and a positive one is the fault's code, in hex.
++    """
++    flag = parse_bool(state, strict=not is_flag_domain(entity_id))
++    if flag is None:
++        return None
++    try:
++        number: float | None = float(state)
++    except (TypeError, ValueError):
++        number = None
++    source = "bitmap" if number is not None and number.is_integer() else "flag"
++    if not flag:
++        return (source, None)
++    if source == "bitmap" and number is not None and 0 < number <= REGISTER_MAX:
++        return (source, f"0x{int(number):04X}")
++    return (source, NO_CODE)
++
++
++def stored(log: Log) -> dict[str, Any]:
++    """The record as its store document, copied: the store serialises it off the loop."""
++    return {
++        "since_s": log.since_s, "source": log.source, "episodes": [list(r) for r in log.episodes],
++        "dropped": log.dropped, "open": None if log.open is None else list(log.open),
++        "codes": {k: list(v) for k, v in log.codes.items()},
++    }
++
++
++def loaded(raw: Any, now_s: int) -> Log:
++    """A store document as a record; one outside its declaration starts afresh at ``now_s``."""
++    if not isinstance(raw, Mapping) or not raw or not admitted("fault_log", raw):
++        return Log(now_s)
++    episodes = [list(row) for row in raw.get("episodes") or () if len(row) == 4][-EPISODES_MAX:]
++    opened = raw.get("open")
++    return Log(
++        since_s=int(raw.get("since_s", now_s)),
++        source=raw.get("source"),
++        episodes=episodes,
++        dropped=int(raw.get("dropped", 0)),
++        open=list(opened) if isinstance(opened, list) and len(opened) == 2 else None,
++        codes={k: list(v) for k, v in (raw.get("codes") or {}).items() if len(v) == 3},
++    )
++
++
++def sources(config: EntryConfig) -> tuple[str, list[str]] | None:
++    """``("text", members)`` or ``("flag", [slot])`` from the entry's config, else ``None``."""
++    members = list(config.heat_pump_fault_text_entities)
++    if members:
++        return ("text", members[:FAULT_TEXT_ENTITIES_MAX])
++    flag = config.heat_pump_fault_entity
++    return ("flag", [flag]) if flag else None
++
++
++@dataclass
++class _Record:
++    hass: HomeAssistant
++    store: QuarantiningStore[dict[str, Any]]
++    kind: str
++    entities: list[str]
++    log: Log
++    #: Each text member's last readable state; an unavailable one keeps it.
++    last: dict[str, str] = field(default_factory=dict)
++    #: True until the first reading after load decides the restored open row.
++    fresh: bool = True
++    closed: bool = False
++    #: What release cancels: the state listener.
++    releases: list[Callable[[], None]] = field(default_factory=list)
++    timer: Callable[[], None] | None = None
++    saved_at: float | None = None
++    #: The save a failed setup's on_unload callback leaves running.
++    ending: Awaitable[None] | None = None
++
++
++_RECORDS: WeakKeyDictionary[Any, _Record] = WeakKeyDictionary()
++
++
++def _now_s() -> int:
++    return int(datetime.now(timezone.utc).timestamp())
++
++
++def _seconds(state: Any) -> int:
++    """When ``state`` last changed, in epoch seconds; now where it carries no stamp."""
++    stamp = getattr(state, "last_changed", None)
++    return int(stamp.timestamp()) if isinstance(stamp, datetime) else _now_s()
++
++
++def _reading(rec: _Record, entity_id: str, state: Any) -> tuple[bool, str | None]:
++    """``(readable, text)`` after ``entity_id`` reads ``state``."""
++    raw = getattr(state, "state", None)
++    if not isinstance(raw, str) or raw.strip().lower() in _UNREAD:
++        return (False, None)
++    if rec.kind == "text":
++        rec.last[entity_id] = raw
++        rec.log.source = "text"
++        return (True, code_text([rec.last.get(e) for e in rec.entities]))
++    read = flag_text(entity_id, raw)
++    if read is None:
++        return (False, None)
++    rec.log.source = read[0]
++    return (True, read[1])
++
++
++def _apply(rec: _Record, changes: Sequence[tuple[str, Any]]) -> None:
++    """Note what ``changes`` leave the source reading, stamped by the latest of them.
++
++    Setup hands every member at once, so a restored open row is decided on the
++    whole slot, never on its first member alone.
++    """
++    read = [(_seconds(state), text) for entity_id, state in changes
++            for ok, text in [_reading(rec, entity_id, state)] if ok]
++    if not read:
++        return
++    late, rec.fresh = rec.fresh, False
++    if note(rec.log, max(s for s, _t in read), read[-1][1], late=late):
++        _request_save(rec)
++
++
++def _request_save(rec: _Record) -> None:
++    """Save now, or once the window since the last save has passed."""
++    if rec.closed or rec.timer is not None:
++        return
++    wait = 0.0 if rec.saved_at is None else rec.saved_at + SAVE_MIN_S - time.monotonic()
++    if wait <= 0:
++        rec.hass.async_create_task(_save(rec))
++        return
++
++    @callback
++    def _due(_now: Any) -> None:
++        rec.timer = None
++        rec.hass.async_create_task(_save(rec))
++
++    rec.timer = async_call_later(rec.hass, wait, _due)
++
++
++async def _save(rec: _Record) -> None:
++    rec.saved_at = time.monotonic()
++    try:
++        await rec.store.async_save(stored(rec.log))
++    except Exception as err:  # noqa: BLE001 - the next open or close saves again
++        _LOGGER.debug("Could not save the fault record: %s", err)
++
++
++async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> None:
++    """Build the entry's record afresh, load it, read once, subscribe, hook the stop."""
++    old = _RECORDS.pop(entry, None)
++    if old is not None and old.ending is not None:
++        await old.ending  # the previous record's last save lands before this load
++    source = sources(config)
++    if source is None:
++        return
++    kind, entities = source
++    store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
++        hass, FAULT_LOG_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_fault_log")
++    raw = await load_mapping(store, "the fault record")
++    rec = _RECORDS[entry] = _Record(
++        hass, store, kind, entities, loaded(raw, _now_s()))
++    _apply(rec, [(e, s) for e in entities if (s := hass.states.get(e)) is not None])
++
++    @callback
++    def _changed(event: Any) -> None:
++        if not rec.closed:
++            _apply(rec, [(event.data.get("entity_id"), event.data.get("new_state"))])
++
++    rec.releases.append(async_track_state_change_event(hass, entities, _changed))
++
++    async def _stop(_event: Any) -> None:
++        await async_close(entry)
++
++    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
++
++    @callback
++    def _ended() -> None:
++        """A setup that fails after this one runs only these callbacks, never the unload."""
++        if _release(rec):
++            rec.ending = hass.async_create_task(_save(rec))
++
++    entry.async_on_unload(_ended)
++
++
++def _release(rec: _Record) -> bool:
++    """Unsubscribe and cancel the deferred save, once: whether this call did it."""
++    if rec.closed:
++        return False
++    rec.closed = True
++    for release in (*rec.releases, rec.timer):
++        if release is not None:
++            release()
++    return True
++
++
++async def async_close(entry: Any) -> None:
++    """Unsubscribe, cancel the deferred save, then save; a second call does nothing."""
++    rec = _RECORDS.get(entry)
++    if rec is not None and _release(rec):
++        await _save(rec)
++
++
++def _iso(seconds: int) -> str:
++    return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
++
++
++def diagnostics_view(entry: Any) -> dict[str, Any] | None:
++    """The download's section: ``None`` with no source configured."""
++    rec = _RECORDS.get(entry)
++    if rec is None:
++        return None
++    log = rec.log
++    now_s = _now_s()
++    return {
++        "source": log.source,
++        "entities": list(rec.entities),
++        "open": None if log.open is None else {
++            "start": _iso(log.open[0]), "seconds": max(0, now_s - log.open[0]),
++            "code": log.open[1] or None},
++        "episodes": [
++            {"start": _iso(s), "end": _iso(e), "seconds": e - s, "code": t or None, "late": late}
++            for s, e, t, late in log.episodes
++        ],
++        "dropped": log.dropped,
++        "codes": {k: {"count": n, "seconds": total, "last_end": _iso(end)} for k, (n, total, end) in log.codes.items()},
++        "since": _iso(log.since_s),
++    }
+diff --git a/custom_components/heatpump_optimizer/modbus_prefill.py b/custom_components/heatpump_optimizer/modbus_prefill.py
+index 177dda306a..cf9eff2afa 100644
+--- a/custom_components/heatpump_optimizer/modbus_prefill.py
++++ b/custom_components/heatpump_optimizer/modbus_prefill.py
+@@ -55,6 +55,8 @@ from .const import (
+     CONF_DHW_WINDOWS,
+     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+     CONF_HEAT_PUMP_COP_NOMINAL,
++    CONF_HEAT_PUMP_FAULT_ENTITY,
++    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
+     CONF_HEAT_PUMP_MAX_POWER,
+     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+@@ -99,6 +101,8 @@ _NAMED = {
+     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: (
+         "binary_sensor.{p}_night_mode_frequency_reduction_active"
+     ),
++    # "HP Alarm": an OR over the four alarm registers, warnings included.
++    CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.{p}_alarm",
+ }
+ 
+ #: Day bitmaps put Monday on bit 7 and Sunday on bit 1; bit 0 is no day.
+@@ -265,6 +269,12 @@ def infer(
+     for slot in _NAMED:
+         if slot in snap and slot != "unit_capacity" and not current.get(slot):
+             suggestions[slot] = snap[slot][0]
++    # The one list slot, suggested as a one-member list while empty. Only a
++    # device table fills it; the GCHV package's four alarm-text sensors are the
++    # person's to pick (docs/configuration.md).
++    listed = snap.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES)
++    if listed is not None and not current.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES):
++        suggestions |= {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: [listed[0]]}
+     return suggestions
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/store.py b/custom_components/heatpump_optimizer/store.py
+index 46fbd27dff..9d43b668a4 100644
+--- a/custom_components/heatpump_optimizer/store.py
++++ b/custom_components/heatpump_optimizer/store.py
+@@ -582,6 +582,19 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+         **{f"house/{f}": Domain("text", whole="a bad cell nulls the house columns")
+            for f in ("outdoor", "return", "power", "space")},
+     },
++    # fault_log.py: closed rows [start_s, end_s, code, late], the open row
++    # [start_s, code] and the per-code tally [count, total_s, last_end_s].
++    "fault_log": {
++        path: domain._replace(whole="fault_log.loaded starts the record afresh on any field outside this")
++        for path, domain in {
++            "since_s": _COUNT, "dropped": _COUNT,
++            "source": Domain("choice", null=True, choices=("text", "bitmap", "flag")),
++            "episodes/#/0": _COUNT, "episodes/#/1": _COUNT, "episodes/#/2": Domain("text", null=True),
++            "episodes/#/3": _FLAG,
++            "open": _ABSENT, "open/0": _COUNT, "open/1": Domain("text", null=True),
++            "codes/~": _TEXT, **{f"codes/*/{i}": _COUNT for i in range(3)},
++        }.items()
++    },
+     "manual_plan": {
+         **{f"{k}_slots": _ABSENT for k in ("space", "dhw")},
+         **{f"{k}_slots/#/{e}": _AT for k in ("space", "dhw") for e in ("start", "end")},
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 2c2dee94c5..60f28bf10f 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -230,7 +230,7 @@
+           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+           "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+-          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself."
++          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex."
+         },
+         "sections": {
+           "indoor": {
+@@ -275,7 +275,7 @@
+               "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+               "floor_return_temp_entity": "Optional. A sensor in the floor loop itself: the water coming back from the floor loops, after any buffer tank or mixing valve. It gauges how much heat the slab is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than the floor, and the plan would believe the slab is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in the floor loop.",
+               "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+-              "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself.",
++              "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
+               "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+               "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
+@@ -351,7 +351,9 @@
+           "dhw_temp_entity": "Hot water tank temperature sensor",
+           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
+           "heat_pump_return_temp_entity": "Return water temperature",
+-          "heat_pump_capacity_limited_entity": "Capacity limited (night mode)"
++          "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
++          "heat_pump_fault_entity": "Fault alarm",
++          "heat_pump_fault_text_entities": "Fault text"
+         },
+         "data_description": {
+           "prefill_device": "The pump's own device. Its entities are mapped to settings by that integration's published definitions, or by their names where nothing is published - not from a reading of your unit - so check the suggestions before keeping them. Leave it empty to continue setup without the pre-fill.",
+@@ -370,7 +372,9 @@
+           "dhw_temp_entity": "The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.",
+           "heat_pump_supply_temp_entity": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
+           "heat_pump_return_temp_entity": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
+-          "heat_pump_capacity_limited_entity": "The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty."
++          "heat_pump_capacity_limited_entity": "The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
++          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
++          "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics."
+         }
+       }
+     },
+@@ -1300,6 +1304,7 @@
+           "heat_pump_defrost_entity": "Defrosting",
+           "heat_pump_online_entity": "Pump online",
+           "heat_pump_fault_entity": "Fault alarm",
++          "heat_pump_fault_text_entities": "Fault text",
+           "heat_pump_backup_heater_entity": "Space backup heater",
+           "heat_pump_dhw_booster_entity": "Hot water tank booster",
+           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
+@@ -1316,7 +1321,8 @@
+           "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge planned for the current step is kept, as it may already be running; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
+           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+           "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+-          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself.",
++          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
++          "heat_pump_fault_text_entities": "Optional. Up to 4 entities whose state is the pump's fault description: OK, or a comma list of codes such as \"E5, P3\" - the Tuya integration's Fault Description, or the GCHV Modbus package's four HP Alarm bitmap sensors. Each fault's codes, start and end are kept for the last 200 faults and appear in Download diagnostics. Any text other than OK, normal or an idle word is recorded as a code, whatever the entity is, so pick a fault description rather than a status sensor.",
+           "heat_pump_backup_heater_entity": "Optional. On while the pump's own electric backup heater is running in the space heating circuit. Resistive kilowatts on the meter are not the compressor being inefficient, so while this is on the optimizer stops reading the meter as an efficiency measurement. The heat still counts: it is real heat into the house, and the house learners keep running. Useful mainly if your pump publishes no power meter, where there is otherwise no way to notice the element at all.",
+           "heat_pump_dhw_booster_entity": "Optional. On while the electric heater in the hot water tank is running. Treated the same way as the backup heater above, and each time it switches on it is also recorded as a hot water rescue - if those keep recurring, and you have turned on the immersion feedback option, the plan starts heating the tank a little earlier instead of paying resistive prices for the difference.",
+           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
+@@ -1577,6 +1583,8 @@
+           "heat_pump_return_temp_entity": "Return water temperature",
+           "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
++          "heat_pump_fault_entity": "Fault alarm",
++          "heat_pump_fault_text_entities": "Fault text",
+           "after_save": "After saving",
+           "prefill_offer": "Offer this pre-fill at setup"
+         },
+@@ -1599,6 +1607,8 @@
+           "heat_pump_return_temp_entity": "The package's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
+           "compressor_freq_sensor": "The package's actual compressor frequency sensor, suggested only while this slot is empty.",
+           "heat_pump_capacity_limited_entity": "The package's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
++          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
++          "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics.",
+           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
+           "prefill_offer": "When on, setting up a new entry offers this page if a heat-pump device added to this install can fill any of these settings. Off by default: the setup wizard is unchanged while it is off, and this switch is stored, so it survives a restart."
+         }
+@@ -1650,7 +1660,8 @@
+       "heat_curve_unreadable": "That entity holds no reading now, so the value it would be returned to on off is unknown. Choose an entity that reports a value, or save again once it does.",
+       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
+       "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
+-      "too_many_rooms": "At most 32 room thermometers can be listed."
++      "too_many_rooms": "At most 32 room thermometers can be listed.",
++      "too_many_fault_text_entities": "At most 4 fault text entities can be listed."
+     },
+     "abort": {
+       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index fec7cf2cd2..e1972f35b7 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -230,7 +230,7 @@
+           "heat_pump_mode_entity": "Optional. Die eigene Betriebsartwahl der Pumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, es sei denn, die Steuerung der Pumpenaufgabe ist auf „Steuern“ gesetzt. Eine Pumpe im Kühl- oder reinen Warmwasserbetrieb kann das Haus nicht heizen, und eine im reinen Heizbetrieb kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan also Wärme versprechen, die die Pumpe gerade nicht liefern kann. Bleibt das Feld leer, geht der Optimierer davon aus, dass die Pumpe alles kann.",
+           "heat_pump_defrost_entity": "Optional. Ein, solange die Pumpe den Kreislauf umkehrt, um Reif vom Außenregister zu schmelzen. Der während einer Abtauung eingekaufte Strom geht ins Register statt ins Haus. Beachte, dass viele Pumpen nur alle paar Minuten abgefragt werden, sodass kurze Abtauungen völlig übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
+           "heat_pump_online_entity": "Optional, aber bei einer cloudverbundenen Pumpe dringend empfohlen. Ein, solange die Pumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre zuletzt bekannten Werte weiter veröffentlichen, obwohl die Pumpe selbst vom Netzwerk getrennt ist; dadurch wirken alle anderen Sensoren völlig aktuell, und dies ist das einzige Signal, das etwas anderes anzeigt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar und dies bringt wenig.",
+-          "heat_pump_fault_entity": "Optional. Ein, solange die Pumpe eine Störung meldet. Verwendet wird nur, ob eine Störung vorliegt, nie der Code selbst."
++          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex."
+         },
+         "sections": {
+           "indoor": {
+@@ -275,7 +275,7 @@
+               "dhw_temp_entity": "Optional, aber empfohlen. Die tatsächliche Speichertemperatur. Ermöglicht außerdem, dass ein manueller Warmwasser-Boost den Legionellen-Timer zurücksetzt.",
+               "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst: das Wasser, das aus den Fußbodenkreisen zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme der Estrich hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als der Boden, und der Plan hielte den Estrich für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor im Fußbodenkreis gibt.",
+               "heat_pump_defrost_entity": "Optional. Ein, solange die Pumpe den Kreislauf umkehrt, um Reif vom Außenregister zu schmelzen. Der während einer Abtauung eingekaufte Strom geht ins Register statt ins Haus. Beachte, dass viele Pumpen nur alle paar Minuten abgefragt werden, sodass kurze Abtauungen völlig übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
+-              "heat_pump_fault_entity": "Optional. Ein, solange die Pumpe eine Störung meldet. Verwendet wird nur, ob eine Störung vorliegt, nie der Code selbst.",
++              "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex.",
+               "heat_pump_mode_entity": "Optional. Die eigene Betriebsartwahl der Pumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, es sei denn, die Steuerung der Pumpenaufgabe ist auf „Steuern“ gesetzt. Eine Pumpe im Kühl- oder reinen Warmwasserbetrieb kann das Haus nicht heizen, und eine im reinen Heizbetrieb kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan also Wärme versprechen, die die Pumpe gerade nicht liefern kann. Bleibt das Feld leer, geht der Optimierer davon aus, dass die Pumpe alles kann.",
+               "heat_pump_online_entity": "Optional, aber bei einer cloudverbundenen Pumpe dringend empfohlen. Ein, solange die Pumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre zuletzt bekannten Werte weiter veröffentlichen, obwohl die Pumpe selbst vom Netzwerk getrennt ist; dadurch wirken alle anderen Sensoren völlig aktuell, und dies ist das einzige Signal, das etwas anderes anzeigt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar und dies bringt wenig.",
+               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird.",
+@@ -351,7 +351,9 @@
+           "dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
+           "heat_pump_supply_temp_entity": "Vorlauftemperatur",
+           "heat_pump_return_temp_entity": "Rücklauftemperatur",
+-          "heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)"
++          "heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
++          "heat_pump_fault_entity": "Störungsmeldung",
++          "heat_pump_fault_text_entities": "Störungstext"
+         },
+         "data_description": {
+           "prefill_device": "Das eigene Gerät der Pumpe. Seine Entitäten werden anhand der veröffentlichten Definitionen dieser Integration oder, wo nichts veröffentlicht ist, anhand ihrer Namen den Einstellungen zugeordnet – nicht aus einer Auslesung deines Geräts –, prüfe die Vorschläge daher, bevor du sie übernimmst. Lass es leer, um die Einrichtung ohne Vorausfüllung fortzusetzen.",
+@@ -370,7 +372,9 @@
+           "dhw_temp_entity": "Der Temperatursensor des Warmwasserspeichers der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
+           "heat_pump_supply_temp_entity": "Der Sensor für die Austrittswassertemperatur (T1) der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
+           "heat_pump_return_temp_entity": "Der Sensor für die Eintrittswassertemperatur (Tw-in) der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
+-          "heat_pump_capacity_limited_entity": "Der Sensor der Wärmepumpe für aktiven Nachtmodus (Frequenzreduzierung), wird nur vorgeschlagen, solange dieser Platz leer ist."
++          "heat_pump_capacity_limited_entity": "Der Sensor der Wärmepumpe für aktiven Nachtmodus (Frequenzreduzierung), wird nur vorgeschlagen, solange dieser Platz leer ist.",
++          "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
++          "heat_pump_fault_text_entities": "Der Störungsbeschreibungs-Sensor der Wärmepumpe (Fault Description der Tuya-Integration), nur vorgeschlagen, solange dieser Platz leer ist. Codes, Beginn und Ende jeder Störung werden dann für Diagnose herunterladen gespeichert."
+         }
+       }
+     },
+@@ -1300,6 +1304,7 @@
+           "heat_pump_defrost_entity": "Abtauen",
+           "heat_pump_online_entity": "Pumpe online",
+           "heat_pump_fault_entity": "Störungsmeldung",
++          "heat_pump_fault_text_entities": "Störungstext",
+           "heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
+           "heat_pump_dhw_booster_entity": "Heizstab im Warmwasserspeicher",
+           "heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
+@@ -1316,7 +1321,8 @@
+           "dhw_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe für Warmwasser als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Die Pumpe startet eine Ladung erst, wenn der Speicher unter dem Warmwasser-Sollwert minus diesem Wert liegt. Der Plan setzt dann keine Ladung auf einen wärmeren Speicher (eine für den aktuellen Schritt geplante Ladung bleibt, da sie schon laufen kann; eine Desinfektionsladung wird an der Desinfektionstemperatur gemessen), und das Funktionsprotokoll markiert einen Warmwasser-Leerlaufschritt auf so einem Speicher als not-startable statt idle-instead. Ein Warmwasser-Minimum über dieser Starttemperatur kann die Pumpe nicht halten und löst eine Warnung aus. Bleibt sie leer, unlesbar oder 0, gilt jede geplante Ladung als startend.",
+           "heat_pump_defrost_entity": "Optional. Ein, solange die Wärmepumpe den Kreislauf umkehrt, um Frost vom Außenwärmetauscher zu schmelzen. Der während einer Abtauung bezogene Strom geht in den Wärmetauscher statt ins Haus. Beachte, dass viele Wärmepumpen nur alle paar Minuten abgefragt werden, kurze Abtauvorgänge also komplett übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
+           "heat_pump_online_entity": "Optional und bei einer cloudverbundenen Wärmepumpe dringend empfohlen. Ein, solange die Wärmepumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre letzten bekannten Werte weiter veröffentlichen, obwohl die Wärmepumpe selbst vom Netzwerk getrennt ist, sodass alle anderen Sensoren völlig aktuell aussehen; dies ist das einzige Signal, das etwas anderes sagt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar, und dies bringt wenig.",
+-          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Verwendet wird nur, ob eine Störung vorliegt, nie der Code selbst.",
++          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex.",
++          "heat_pump_fault_text_entities": "Optional. Bis zu 4 Entitäten, deren Zustand die Störungsbeschreibung der Wärmepumpe ist: OK oder eine kommagetrennte Liste von Codes wie \"E5, P3\" - die Fault Description der Tuya-Integration oder die vier HP Alarm bitmap-Sensoren des GCHV-Modbus-Pakets. Codes, Beginn und Ende jeder Störung werden für die letzten 200 Störungen gespeichert und erscheinen in Diagnose herunterladen. Jeder andere Text als OK, normal oder ein Ruhe-Wort wird als Code gespeichert, gleich welche Entität es ist, daher eine Störungsbeschreibung wählen und keinen Statussensor.",
+           "heat_pump_backup_heater_entity": "Optional. Ein, solange der eigene elektrische Zuheizer der Wärmepumpe im Raumheizkreis läuft. Resistive Kilowatt am Zähler bedeuten nicht, dass der Verdichter ineffizient ist; solange dies eingeschaltet ist, wertet der Optimierer den Zähler daher nicht als Effizienzmessung. Die Wärme zählt weiterhin: Sie ist echte Wärme im Haus, und die Hauslernmodelle laufen weiter. Vor allem nützlich, wenn deine Wärmepumpe keinen Leistungsmesser veröffentlicht, da es sonst keine Möglichkeit gibt, das Heizelement überhaupt zu bemerken.",
+           "heat_pump_dhw_booster_entity": "Optional. Ein, solange der elektrische Heizstab im Warmwasserspeicher läuft. Wird wie der Zuheizer oben behandelt, und jedes Einschalten wird zusätzlich als Warmwasser-Notfall erfasst – wiederholt sich das und du hast die Option für die Heizstab-Rückmeldung eingeschaltet, beginnt der Plan, den Speicher etwas früher zu heizen, statt für die Differenz resistive Preise zu zahlen.",
+           "heat_pump_capacity_limited_entity": "Optional. Ein, solange die Wärmepumpe mit reduzierter Verdichterdrehzahl läuft, was die meisten Geräte Nachtmodus oder Flüstermodus nennen. Was die Wärmepumpe dann aufnimmt und abgibt, entspricht nicht ihrem uneingeschränkten Verhalten, daher lernt der Optimierer aus diesen Intervallen weder Effizienz noch Leistung. Für Kosten und Wärmebilanz verwendet er weiterhin die gemessene Leistung, denn ein drehzahlbegrenzter Verdichter nimmt genau das auf, was der Zähler anzeigt.",
+@@ -1577,6 +1583,8 @@
+           "heat_pump_return_temp_entity": "Rücklauftemperatur",
+           "compressor_freq_sensor": "Sensor der Ist-Frequenz (für die Steuerung empfohlen)",
+           "heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
++          "heat_pump_fault_entity": "Störungsmeldung",
++          "heat_pump_fault_text_entities": "Störungstext",
+           "after_save": "Nach dem Speichern",
+           "prefill_offer": "Diese Vorbefüllung bei der Einrichtung anbieten"
+         },
+@@ -1599,6 +1607,8 @@
+           "heat_pump_return_temp_entity": "Der Sensor für die Eintrittswassertemperatur (Tw-in) des Pakets, nur vorgeschlagen, solange dieser Platz leer ist.",
+           "compressor_freq_sensor": "Der Sensor für die tatsächliche Verdichterfrequenz des Pakets, nur vorgeschlagen, solange dieser Platz leer ist.",
+           "heat_pump_capacity_limited_entity": "Der Sensor des Pakets für aktiven Nachtmodus (Frequenzreduzierung), nur vorgeschlagen, solange dieser Platz leer ist.",
++          "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
++          "heat_pump_fault_text_entities": "Der Störungsbeschreibungs-Sensor der Wärmepumpe (Fault Description der Tuya-Integration), nur vorgeschlagen, solange dieser Platz leer ist. Codes, Beginn und Ende jeder Störung werden dann für Diagnose herunterladen gespeichert.",
+           "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt.",
+           "prefill_offer": "Wenn aktiviert, bietet das Einrichten eines neuen Eintrags diese Seite an, falls ein zu dieser Installation hinzugefügtes Wärmepumpen-Gerät eine dieser Einstellungen füllen kann. Standardmäßig aus: Der Einrichtungsassistent bleibt unverändert, solange sie aus ist, und dieser Schalter wird gespeichert, übersteht also einen Neustart."
+         }
+@@ -1650,7 +1660,8 @@
+       "heat_curve_unreadable": "Diese Entität hat gerade keinen Wert, daher ist unbekannt, auf welchen Wert sie beim Ausschalten zurückgesetzt würde. Wähle eine Entität, die einen Wert meldet, oder speichere erneut, sobald sie es tut.",
+       "heat_curve_out_of_range": "Diese Entität zeigt einen Wert außerhalb ihres eigenen angegebenen Bereichs, daher kann sie nicht sicher verschoben werden. Prüfe die Entität zuerst in ihrer Integration.",
+       "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
+-      "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden."
++      "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
++      "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden."
+     },
+     "abort": {
+       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernte Momentaufnahme wiederherstellen“ aus.",
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index 2c2dee94c5..60f28bf10f 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -230,7 +230,7 @@
+           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+           "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+-          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself."
++          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex."
+         },
+         "sections": {
+           "indoor": {
+@@ -275,7 +275,7 @@
+               "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+               "floor_return_temp_entity": "Optional. A sensor in the floor loop itself: the water coming back from the floor loops, after any buffer tank or mixing valve. It gauges how much heat the slab is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than the floor, and the plan would believe the slab is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in the floor loop.",
+               "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+-              "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself.",
++              "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
+               "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+               "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
+@@ -351,7 +351,9 @@
+           "dhw_temp_entity": "Hot water tank temperature sensor",
+           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
+           "heat_pump_return_temp_entity": "Return water temperature",
+-          "heat_pump_capacity_limited_entity": "Capacity limited (night mode)"
++          "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
++          "heat_pump_fault_entity": "Fault alarm",
++          "heat_pump_fault_text_entities": "Fault text"
+         },
+         "data_description": {
+           "prefill_device": "The pump's own device. Its entities are mapped to settings by that integration's published definitions, or by their names where nothing is published - not from a reading of your unit - so check the suggestions before keeping them. Leave it empty to continue setup without the pre-fill.",
+@@ -370,7 +372,9 @@
+           "dhw_temp_entity": "The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.",
+           "heat_pump_supply_temp_entity": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
+           "heat_pump_return_temp_entity": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
+-          "heat_pump_capacity_limited_entity": "The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty."
++          "heat_pump_capacity_limited_entity": "The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
++          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
++          "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics."
+         }
+       }
+     },
+@@ -1300,6 +1304,7 @@
+           "heat_pump_defrost_entity": "Defrosting",
+           "heat_pump_online_entity": "Pump online",
+           "heat_pump_fault_entity": "Fault alarm",
++          "heat_pump_fault_text_entities": "Fault text",
+           "heat_pump_backup_heater_entity": "Space backup heater",
+           "heat_pump_dhw_booster_entity": "Hot water tank booster",
+           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
+@@ -1316,7 +1321,8 @@
+           "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge planned for the current step is kept, as it may already be running; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
+           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+           "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+-          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself.",
++          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
++          "heat_pump_fault_text_entities": "Optional. Up to 4 entities whose state is the pump's fault description: OK, or a comma list of codes such as \"E5, P3\" - the Tuya integration's Fault Description, or the GCHV Modbus package's four HP Alarm bitmap sensors. Each fault's codes, start and end are kept for the last 200 faults and appear in Download diagnostics. Any text other than OK, normal or an idle word is recorded as a code, whatever the entity is, so pick a fault description rather than a status sensor.",
+           "heat_pump_backup_heater_entity": "Optional. On while the pump's own electric backup heater is running in the space heating circuit. Resistive kilowatts on the meter are not the compressor being inefficient, so while this is on the optimizer stops reading the meter as an efficiency measurement. The heat still counts: it is real heat into the house, and the house learners keep running. Useful mainly if your pump publishes no power meter, where there is otherwise no way to notice the element at all.",
+           "heat_pump_dhw_booster_entity": "Optional. On while the electric heater in the hot water tank is running. Treated the same way as the backup heater above, and each time it switches on it is also recorded as a hot water rescue - if those keep recurring, and you have turned on the immersion feedback option, the plan starts heating the tank a little earlier instead of paying resistive prices for the difference.",
+           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
+@@ -1577,6 +1583,8 @@
+           "heat_pump_return_temp_entity": "Return water temperature",
+           "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
++          "heat_pump_fault_entity": "Fault alarm",
++          "heat_pump_fault_text_entities": "Fault text",
+           "after_save": "After saving",
+           "prefill_offer": "Offer this pre-fill at setup"
+         },
+@@ -1599,6 +1607,8 @@
+           "heat_pump_return_temp_entity": "The package's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
+           "compressor_freq_sensor": "The package's actual compressor frequency sensor, suggested only while this slot is empty.",
+           "heat_pump_capacity_limited_entity": "The package's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
++          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
++          "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics.",
+           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
+           "prefill_offer": "When on, setting up a new entry offers this page if a heat-pump device added to this install can fill any of these settings. Off by default: the setup wizard is unchanged while it is off, and this switch is stored, so it survives a restart."
+         }
+@@ -1650,7 +1660,8 @@
+       "heat_curve_unreadable": "That entity holds no reading now, so the value it would be returned to on off is unknown. Choose an entity that reports a value, or save again once it does.",
+       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
+       "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
+-      "too_many_rooms": "At most 32 room thermometers can be listed."
++      "too_many_rooms": "At most 32 room thermometers can be listed.",
++      "too_many_fault_text_entities": "At most 4 fault text entities can be listed."
+     },
+     "abort": {
+       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index 7c59759743..377d35bff2 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -230,7 +230,7 @@
+           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
+           "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
+           "heat_pump_online_entity": "Valfritt, men varmt rekommenderat för en molnansluten pump. På medan pumpen faktiskt går att nå. En molnintegration kan fortsätta publicera sina senast kända värden medan pumpen själv har tappat nätverket, vilket får alla andra givare att se alldeles färska ut. Det här är den enda signal som avslöjar det. Vid lokal anslutning (LAN) blir givarna otillgängliga av sig själva och fältet tillför då lite.",
+-          "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Bara om det finns ett fel används, aldrig själva felkoden."
++          "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex."
+         },
+         "sections": {
+           "indoor": {
+@@ -275,7 +275,7 @@
+               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
+               "floor_return_temp_entity": "Valfri. En givare i själva golvslingan: vattnet som kommer tillbaka från golvslingorna, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme plattan håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än golvet, och planen skulle tro att plattan redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i golvslingan.",
+               "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
+-              "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Bara om det finns ett fel används, aldrig själva felkoden.",
++              "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex.",
+               "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
+               "heat_pump_online_entity": "Valfritt, men varmt rekommenderat för en molnansluten pump. På medan pumpen faktiskt går att nå. En molnintegration kan fortsätta publicera sina senast kända värden medan pumpen själv har tappat nätverket, vilket får alla andra givare att se alldeles färska ut. Det här är den enda signal som avslöjar det. Vid lokal anslutning (LAN) blir givarna otillgängliga av sig själva och fältet tillför då lite.",
+               "heat_pump_switch_entity": "Valfritt. En strömbrytare som används för att stänga av värmepumpen under dyra timmar.",
+@@ -351,7 +351,9 @@
+           "dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
+           "heat_pump_supply_temp_entity": "Framledningstemperatur",
+           "heat_pump_return_temp_entity": "Returtemperatur",
+-          "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)"
++          "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
++          "heat_pump_fault_entity": "Felindikering",
++          "heat_pump_fault_text_entities": "Feltext"
+         },
+         "data_description": {
+           "prefill_device": "Pumpens egen enhet. Dess entiteter mappas till inställningar av integrationens publicerade definitioner, eller av deras namn där inget publiceras - inte från en avläsning av din enhet - så kontrollera förslagen innan du behåller dem. Lämna tomt för att fortsätta installationen utan förifyllningen.",
+@@ -370,7 +372,9 @@
+           "dhw_temp_entity": "Värmepumpens givare för varmvattenberedarens temperatur, föreslås bara medan fältet är tomt.",
+           "heat_pump_supply_temp_entity": "Värmepumpens givare för utgående vattentemperatur (T1), föreslås bara medan fältet är tomt.",
+           "heat_pump_return_temp_entity": "Värmepumpens givare för ingående vattentemperatur (Tw-in), föreslås bara medan fältet är tomt.",
+-          "heat_pump_capacity_limited_entity": "Värmepumpens givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt."
++          "heat_pump_capacity_limited_entity": "Värmepumpens givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt.",
++          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
++          "heat_pump_fault_text_entities": "Pumpens felbeskrivningsgivare (Tuya-integrationens Fault Description), föreslås bara medan fältet är tomt. Varje fels koder, start och slut sparas då för Ladda ned diagnostik."
+         }
+       }
+     },
+@@ -1300,6 +1304,7 @@
+           "heat_pump_defrost_entity": "Avfrostning",
+           "heat_pump_online_entity": "Pumpen är uppkopplad",
+           "heat_pump_fault_entity": "Felindikering",
++          "heat_pump_fault_text_entities": "Feltext",
+           "heat_pump_backup_heater_entity": "Elpatron för värme",
+           "heat_pump_dhw_booster_entity": "Elpatron i varmvattenberedaren",
+           "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
+@@ -1316,7 +1321,8 @@
+           "dhw_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för varmvatten som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): pumpen startar en laddning först när tanken ligger under varmvattenbörvärdet minus detta. Planen lägger då ingen laddning på en varmare tank (en laddning som planerats för det aktuella steget behålls, eftersom den kan redan pågå; en desinfektionsladdning bedöms mot desinfektionstemperaturen), och pumploggen märker ett vilande varmvattensteg på en sådan tank not-startable i stället för idle-instead. Ett varmvattenminimum över den starttemperaturen kan pumpen inte hålla och ger en varning. Lämnas fältet tomt, oläsbart eller 0 antas varje planerad laddning starta.",
+           "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
+           "heat_pump_online_entity": "Valfritt, men varmt rekommenderat för en molnansluten pump. På medan pumpen faktiskt går att nå. En molnintegration kan fortsätta publicera sina senast kända värden medan pumpen själv har tappat nätverket, vilket får alla andra givare att se alldeles färska ut. Det här är den enda signal som avslöjar det. Vid lokal anslutning (LAN) blir givarna otillgängliga av sig själva och fältet tillför då lite.",
+-          "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Bara om det finns ett fel används, aldrig själva felkoden.",
++          "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex.",
++          "heat_pump_fault_text_entities": "Valfritt. Upp till 4 entiteter vars tillstånd är pumpens felbeskrivning: OK, eller en kommaseparerad lista med koder som \"E5, P3\" - Tuya-integrationens Fault Description, eller GCHV-Modbuspaketets fyra HP Alarm bitmap-givare. Varje fels koder, start och slut sparas för de senaste 200 felen och visas i Ladda ned diagnostik. All annan text än OK, normal eller ett viloord sparas som en kod, vilken entitet det än är, så välj en felbeskrivning och inte en statusgivare.",
+           "heat_pump_backup_heater_entity": "Valfritt. På medan pumpens egen elpatron går i värmekretsen. Resistiva kilowatt på mätaren betyder inte att kompressorn är ineffektiv, så medan detta är på slutar optimeringen läsa mätaren som ett mått på verkningsgrad. Värmen räknas fortfarande: det är verklig värme in i huset, och husets inlärning fortsätter. Framför allt användbart om din pump inte publicerar någon effektmätare alls, för då finns det annars inget sätt att märka patronen.",
+           "heat_pump_dhw_booster_entity": "Valfritt. På medan elpatronen i varmvattenberedaren går. Hanteras på samma sätt som elpatronen för värme ovan, och varje gång den slår till noteras det dessutom som en varmvattenräddning - om de återkommer, och du har slagit på återkopplingen för elpatron, börjar planen värma beredaren något tidigare i stället för att betala resistiva priser för mellanskillnaden.",
+           "heat_pump_capacity_limited_entity": "Valfritt. På medan pumpen går med sänkt kompressorvarvtal, vilket de flesta aggregat kallar nattläge eller tystläge. Vad pumpen drar och levererar då är inte vad den skulle göra obegränsad, så optimeringen slutar lära sig verkningsgrad och kapacitet av de intervallen. Den fortsätter använda den uppmätta effekten för kostnad och energiredovisning, eftersom en varvtalsbegränsad kompressor ändå drar exakt det mätaren säger.",
+@@ -1577,6 +1583,8 @@
+           "heat_pump_return_temp_entity": "Returtemperatur",
+           "compressor_freq_sensor": "Sensor för faktisk frekvens (rekommenderas för styrning)",
+           "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
++          "heat_pump_fault_entity": "Felindikering",
++          "heat_pump_fault_text_entities": "Feltext",
+           "after_save": "Efter sparande",
+           "prefill_offer": "Erbjud förifyllningen vid installation"
+         },
+@@ -1599,6 +1607,8 @@
+           "heat_pump_return_temp_entity": "Paketets givare för ingående vattentemperatur (Tw-in), föreslås bara medan fältet är tomt.",
+           "compressor_freq_sensor": "Paketets givare för kompressorns faktiska frekvens, föreslås bara medan fältet är tomt.",
+           "heat_pump_capacity_limited_entity": "Paketets givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt.",
++          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
++          "heat_pump_fault_text_entities": "Pumpens felbeskrivningsgivare (Tuya-integrationens Fault Description), föreslås bara medan fältet är tomt. Varje fels koder, start och slut sparas då för Ladda ned diagnostik.",
+           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
+           "prefill_offer": "När det är på erbjuder en ny installation den här sidan om en värmepumpsenhet som lagts till i installationen kan fylla någon av de här inställningarna. Avstängt som standard: installationsguiden är oförändrad så länge det är av, och reglaget sparas, så det överlever en omstart."
+         }
+@@ -1650,7 +1660,8 @@
+       "heat_curve_unreadable": "Den entiteten har inget värde just nu, så värdet den skulle återställas till vid avstängning är okänt. Välj en entitet som rapporterar ett värde, eller spara igen när den gör det.",
+       "heat_curve_out_of_range": "Den entiteten visar ett värde utanför sitt eget angivna intervall, så den kan inte förskjutas säkert. Kontrollera entiteten i dess integration först.",
+       "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
+-      "too_many_rooms": "Högst 32 rumstermometrar kan anges."
++      "too_many_rooms": "Högst 32 rumstermometrar kan anges.",
++      "too_many_fault_text_entities": "Högst 4 feltextentiteter kan anges."
+     },
+     "abort": {
+       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
