@@ -3025,7 +3025,7 @@
     "From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief. Carry: R11-CLOSEOUT-CLEANUP (items 3e628f26)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "commit": "66464081cbb2fb07db21bf3be5dbd23a74affdd4",
     "branch": "fix/r11-closeout-cleanup",
     "last_step": null,
