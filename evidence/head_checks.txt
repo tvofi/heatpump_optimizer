@@ -1,0 +1,5 @@
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+
+ALL 112 HARNESS HEADER CHECKS PASSED
+  MODE: SCOPED -- 30 script(s) run, 5 scoped out.
+STRUCTURE RATCHET PASSED
