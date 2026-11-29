@@ -45526,6 +45526,27 @@ R.check(
     str(_ffz_c),
 )
 
+# `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
+# copies a binding only that file holds is refused with it, and held without it.
+import tempfile as _ffz_tempfile  # noqa: E402
+
+with _ffz_tempfile.TemporaryDirectory() as _ffz_tmp:
+    _ffz_tests = Path(_ffz_tmp) / "tests"
+    _ffz_tests.mkdir()
+    (Path(_ffz_tmp) / _ffz.FROZEN_SCRIPT).write_text("X = 0\n")
+    (Path(_ffz_tmp) / _ffz.MANIFEST).write_text(json.dumps({"lines": 1, "seam_pins": {}, "spans": []}))
+    (_ffz_tests / "features_plan.py").write_text("K = 1\n")
+    _ffz_tree_bare = _ffz.tree_refusals(Path(_ffz_tmp))
+    (Path(_ffz_tmp) / _ffz.PLANTS).write_text("K = 1\n")
+    _ffz_tree_plants = _ffz.tree_refusals(Path(_ffz_tmp))
+R.check(
+    "null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is "
+    "refused once that file is in the tree, and not before",
+    _ffz_tree_bare == [] and len(_ffz_tree_plants) == 1
+    and _ffz_tree_plants[0].startswith("copy: tests/features_plan.py:1 binds K,"),
+    f"{_ffz_tree_bare} {_ffz_tree_plants}",
+)
+
 sys.path.insert(0, str(_FFZ_ROOT / "tools" / "policy"))
 import budget_raise_gate as _ffz_brg  # noqa: E402
 
