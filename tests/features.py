@@ -91430,6 +91430,33 @@ R.check(
 )
 
 
+# T11, the design's frost-entry carry (R11-OWNER-STEP-KICK is on main). A hold
+# entered right after hot water serves space. So ``flow_anchor.note`` stamps the
+# swap (``Served.swap_at``), as at any switch into space. The held row is still
+# the floor, not the settled ``_map_inputs`` row. Null control: the same idle
+# step not held serves nothing and stamps no swap.
+from heatpump_optimizer import flow_anchor as _fh_fa  # noqa: E402
+
+
+def _fh_after_dhw(frost):
+    coord = _PaCoord(_PA_TUYA, duties="----", flow=True)
+    coord.hass.states.get("number.water_set").attributes = {"min": 25, "max": 63}
+    held = _pa.state_for(coord)
+    held.served = _fh_fa.Served("dhw", _PA_T0 - timedelta(minutes=1))
+    held.frost_holding = frost
+    _pa_run(coord, 0)
+    got = {data["entity_id"]: data.get("value") for _d, _s, data in coord.hass.services.calls}
+    return held.served.swap_at, got.get("number.water_set")
+
+
+_fh_t11, _fh_t11_null = _fh_after_dhw(True), _fh_after_dhw(False)
+R.check(
+    "frost hold T11: a hold entered a minute after hot water stamps the swap into space and writes "
+    "the floor, not the settled row; null control: the same step not held stamps no swap",
+    _fh_t11 == (_PA_T0, 25.0) and _fh_t11_null[0] is None,
+    f"held {_fh_t11} | not held {_fh_t11_null}",
+)
+
 # A switch-on into a hold leads with the hold's mode (``_lead_mode``): Heating
 # on Tuya, not the Heating + DHW an unresolved duty would give.
 def _fh_lead(frost):
