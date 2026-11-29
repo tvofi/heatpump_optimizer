@@ -1,0 +1,31 @@
+M1 >= to >: rc=1 KILLED
+    FAIL at its release a STUB_SINCE member absent upstream fails  [absent at 2025.11.0 and still excused]
+    1 of 107 contracts FAILED
+M2 del->pass: rc=1 KILLED
+    FAIL at the floor a STUB_SINCE member absent upstream is excused  [2 failure(s)]
+    1 of 107 contracts FAILED
+M3 drop not-version: rc=1 KILLED
+    FAIL a report naming no version excuses nothing  [an unversioned real report excused a member]
+    1 of 107 contracts FAILED
+M4 stale check passes: rc=1 KILLED
+    FAIL at the floor a STUB_SINCE member PRESENT upstream fails: the record is stale  [a member the floor already has passed as excused]
+    1 of 107 contracts FAILED
+M5 compare skips excusal: rc=1 KILLED
+    FAIL at the floor a STUB_SINCE member absent upstream is excused  [2 failure(s)]
+    FAIL at the floor a STUB_SINCE member PRESENT upstream fails: the record is stale  [a member the floor already has passed as excused]
+    2 of 107 contracts FAILED
+M6 run_probes drops version: rc=1 KILLED
+    FAIL an emitted probe report names its provider version  [keys ['probes', 'provider', 'upstream']]
+    1 of 107 contracts FAILED
+M7 stale branch never taken: rc=1 KILLED
+    FAIL at the floor a STUB_SINCE member PRESENT upstream fails: the record is stale  [a member the floor already has passed as excused]
+    1 of 107 contracts FAILED
+M8 probe key ignored: rc=0 SURVIVED
+M9 release() ignores minor: rc=1 KILLED
+    FAIL every STUB_SINCE release is newer than the floor and names a probe  [{('components.sensor.SensorDeviceClass', 'TEMPERATURE_DELTA'): '2025.11.0', ('components.sensor.DEVICE_CLASS_STATE_CLASSES', 'temperature_delta'): '2025.11.0'}]
+    FAIL at the floor a STUB_SINCE member absent upstream is excused  [2 failure(s)]
+    FAIL at the floor a STUB_SINCE member PRESENT upstream fails: the record is stale  [a member the floor already has passed as excused]
+    3 of 107 contracts FAILED
+M10 excusal applied to equal rel too: rc=1 KILLED
+    ['ValueError: dictionary update sequence element #0 has length 1; 2 is required']
+M11 continue->del for stale: rc=0 SURVIVED
