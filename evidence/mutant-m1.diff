@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/codeql.yml b/.github/workflows/codeql.yml
+index 11b94242ed..b6d3a78ac1 100644
+--- a/.github/workflows/codeql.yml
++++ b/.github/workflows/codeql.yml
+@@ -171,7 +171,7 @@ jobs:
+         include:
+           - { language: actions, timeout: 45 }
+           - { language: javascript-typescript, timeout: 45 }
+-          - { language: python, timeout: 165 }
++          - { language: python, timeout: 120 }
+     steps:
+       - name: Say what the prelude decided for this leg
+         env:
