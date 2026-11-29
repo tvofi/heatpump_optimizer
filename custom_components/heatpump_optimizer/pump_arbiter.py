@@ -2031,11 +2031,11 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
 
     Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
     2026-09-27). The share is the step's hot-water power over its total.
-    A boost, a block, a disinfection hold or a non-plan mode keeps ``duty``.
+    A boost, block, disinfection hold, sweep stand-down or non-plan mode keeps ``duty``.
     """
     held = boost.held_for(coord)
     i = plan_step_index(inp.plan, now)
-    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
+    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting or _sweep_tank_cold(inp)
             or any(held.active(c, now) or held.block_active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
