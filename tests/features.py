@@ -91015,15 +91015,15 @@ R.section("R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)")
 # FAULT_HOLD_AFTER (10 min) and every actuator consults it. Each check's null
 # control is the same fixture with the alarm on for less than the hold, or off,
 # or the option off: today's writes.
-from heatpump_optimizer import fault_hold as _fh  # noqa: E402
+from heatpump_optimizer import fault_hold as _fz  # noqa: E402
 from heatpump_optimizer import duty_ledger as _fz_dl  # noqa: E402
 from heatpump_optimizer import heat_curve as _fz_hc  # noqa: E402
 from heatpump_optimizer import issues as _fz_issues  # noqa: E402
 
-_FH_FAULT = "binary_sensor.pump_fault"
+_FZ_FAULT = "binary_sensor.pump_fault"
 
 
-def _fz_coord(since=-11, state="on", duties="dds-", duty="control", hold=True, entity=_FH_FAULT, switch=None):
+def _fz_coord(since=-11, state="on", duties="dds-", duty="control", hold=True, entity=_FZ_FAULT, switch=None):
     """A control ``_PaCoord`` whose fault alarm reads ``state`` since minute ``since`` of 06:00."""
     c = _PaCoord(_PA_TUYA, duties=duties, duty=duty)
     extra = {"heat_pump_fault_entity": entity, "fault_hold": hold}
@@ -91044,7 +91044,7 @@ def _fz_pump_writes(c):
     return [w for w in c.writes() if w[0] in ("select", "number", "switch")]
 
 
-def _fz_issue(c, issue_id=_fh.ISSUE):
+def _fz_issue(c, issue_id=_fz.ISSUE):
     return [i for i in getattr(c.hass, "issues", []) if i[1] == issue_id]
 
 
@@ -91060,6 +91060,13 @@ R.check("a fault alarm on for 11 minutes: the control pass writes nothing into t
 R.check("null control: the same pass with the alarm on for 9 minutes writes the step's row",
         bool(_fz_pump_writes(_fz_short)) and _fz_pump_writes(_fz_short) == _fz_pump_writes(_fz_clear),
         f"{_fz_pump_writes(_fz_short)} vs {_fz_pump_writes(_fz_clear)}")
+_fz_frow = {m: _fz_coord(since=m) for m in (-11, -9)}
+for _fz_c in _fz_frow.values():
+    _pa.state_for(_fz_c).frost_holding = True
+    _pa_run(_fz_c, 0)
+R.check("a frost hold under the fault writes no hold row; null control: with the alarm on for 9 minutes it does",
+        _fz_pump_writes(_fz_frow[-11]) == [] and bool(_fz_pump_writes(_fz_frow[-9])),
+        f"{[_fz_pump_writes(c) for c in _fz_frow.values()]}")
 
 # 2. A step boundary Heating -> DHW under the hold writes no mode.
 def _fz_settle(c, minutes):
@@ -91117,17 +91124,40 @@ R.check("null control: with no fault the same reset is written back at once",
 _fz_g = _fz_coord(since=-30)
 _fz_gs = _pa.ArbiterState()
 _sa_dt.freeze(_PA_T0)
-_fz_gate = (_fh.gate(_fz_g.entry, _fz_gs, _fz_g.arbiter_inputs(), False), _fz_gs.supply_held,
-            _fh.gate(_fz_g.entry, _pa.ArbiterState(), _fz_g.arbiter_inputs(), True),
-            _fh.gate(_fz_g.entry, _pa.ArbiterState(), _fz_g.arbiter_inputs(), None))
+_fz_gate = (_fz.gate(_fz_g.entry, _fz_gs, _fz_g.arbiter_inputs(), False), _fz_gs.supply_held,
+            _fz.gate(_fz_g.entry, _pa.ArbiterState(), _fz_g.arbiter_inputs(), True),
+            _fz.gate(_fz_g.entry, _pa.ArbiterState(), _fz_g.arbiter_inputs(), None))
 _fz_gn = _fz_coord(since=-9)
 _fz_gns = _pa.ArbiterState()
-_fz_gate_null = (_fh.gate(_fz_gn.entry, _fz_gns, _fz_gn.arbiter_inputs(), False), _fz_gns.supply_held)
+_fz_gate_null = (_fz.gate(_fz_gn.entry, _fz_gns, _fz_gn.arbiter_inputs(), False), _fz_gns.supply_held)
 _sa_dt.freeze(None)
 R.check("the switch gate leaves an OFF under the hold and marks it held for the step tick; ON and None pass",
         _fz_gate == (None, True, True, None), f"{_fz_gate}")
 R.check("null control: the same OFF with the alarm on for 9 minutes passes, unmarked",
         _fz_gate_null == (False, False), f"{_fz_gate_null}")
+
+
+# 4b. The real coordinator's gate (``_write_supply``), with the frost hold
+# latched (no outdoor reading): frost's switch-on passes the fault, frost's
+# leave stays a leave, and with frost opted out the fault leaves the OFF.
+async def _fz_frost(switch, frost=True, since=-30):
+    hass = FakeHass({"switch.hp": FakeState(switch, last_updated=_PA_T0 - timedelta(hours=1)),
+                     _FZ_FAULT: FakeState("on", last_updated=_PA_T0 + timedelta(minutes=since))})
+    coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe",
+                                        "heat_pump_fault_entity": _FZ_FAULT, "frost_hold": frost}))
+    coord._mode, coord._input_health, coord._weather_forecast = "auto", None, []
+    _sa_dt.freeze(_PA_T0)
+    try:
+        await coord._write_supply(False)
+    finally:
+        _sa_dt.freeze(None)
+    return [c[1] for c in hass.services.calls if c[0] == "switch"], _pa.state_for(coord).supply_held
+
+
+_fz_fr = [_asyncio.run(_fz_frost(*a)) for a in (("off",), ("on",), ("on", False), ("on", False, -9))]
+R.check("fault over frost in _write_supply: frost's switch-on passes, its leave stays a leave, opted out the OFF is left; "
+        "null control: a 9-minute alarm writes the OFF",
+        _fz_fr == [(["turn_on"], False), ([], False), ([], True), (["turn_off"], False)], f"{_fz_fr}")
 
 
 async def _fz_switch_run(fault):
@@ -91136,9 +91166,9 @@ async def _fz_switch_run(fault):
     armed = _sa_pa.async_track_time_interval
     _sa_pa.async_track_time_interval = lambda _h, fn, _i: (ticks.append(fn), (lambda: None))[1]
     hass = FakeHass({"switch.hp": FakeState("on", last_updated=_SA_T0 - timedelta(hours=1)),
-                     _FH_FAULT: FakeState("on" if fault else "off", last_updated=_SA_T0 - timedelta(minutes=30))})
+                     _FZ_FAULT: FakeState("on" if fault else "off", last_updated=_SA_T0 - timedelta(minutes=30))})
     coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe",
-                                        "heat_pump_fault_entity": _FH_FAULT}, entry_id=f"fh{next(_PA_IDS)}"))
+                                        "heat_pump_fault_entity": _FZ_FAULT}, entry_id=f"fh{next(_PA_IDS)}"))
     coord._mode = "auto"
     coord._optimization_result = SimpleNamespace(
         timestamps=[_SA_T0 + timedelta(minutes=15 * i) for i in range(2)],
@@ -91150,7 +91180,7 @@ async def _fz_switch_run(fault):
             _sa_dt.freeze(now)
             coord._last_optimization = now
             if m == 3:
-                hass.states.set(_FH_FAULT, FakeState("off", last_updated=now))
+                hass.states.set(_FZ_FAULT, FakeState("off", last_updated=now))
             if m == 0:
                 _sa_boost.adopt_plan(coord, {"heat_pump_on": False, "power": 0.0})
                 await coord._apply_action()
@@ -91190,25 +91220,25 @@ R.check("null control: with the option off the same switch-on writes the step's 
 
 
 # 5. The early cut-off does not switch a faulted pump off.
-def _fz_cut(fault_since):
+def _fz_cut(fault_since, frost=False):
     plan = SimpleNamespace(timestamps=[_PA_T0 + timedelta(minutes=15 * i) for i in range(8)],
                            power_schedule=[1.5] * 8, dhw_power_schedule=[0.0] * 8,
                            room_temp_trajectory=[21.0] * 9, duty_floor_kw=None)
     hass = FakeHass({"switch.hp": FakeState("on", last_updated=_PA_T0 - timedelta(hours=1)),
                      "sensor.room": FakeState("21.0"),
-                     _FH_FAULT: FakeState("on", last_updated=_PA_T0 + timedelta(minutes=fault_since))})
+                     _FZ_FAULT: FakeState("on", last_updated=_PA_T0 + timedelta(minutes=fault_since))})
     hass.async_create_task = lambda coro: _asyncio.run(coro)
     held, entry = _sa_ec.CutoffState(), _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
     inp = _pa.ArbiterInputs(
         hass=hass, config={"indoor_temp_entity": "sensor.room", "heat_pump_switch_entity": "switch.hp",
-                           "optimization_interval": 30, "heat_pump_fault_entity": _FH_FAULT},
+                           "optimization_interval": 30, "heat_pump_fault_entity": _FZ_FAULT},
         mode=_PA_AUTO, plan=plan, plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
         thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry)
     cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
     _sa_dt.freeze(_PA_T0)
-    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), cfg, lambda _f: None, _PA_T0, entry=entry))
+    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), cfg, lambda _f: None, _PA_T0, entry=entry, frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
     _sa_ec.on_room_event(held, held.wiring, SimpleNamespace(data={"new_state": FakeState("22.5", unit="°C")}))
     _sa_dt.freeze(None)
@@ -91219,13 +91249,16 @@ _fz_ec = _fz_cut(-30)
 _fz_ec_null = _fz_cut(5)
 R.check("a warm room under the hold does not cut the pump", _fz_ec == ([], "fault"), f"{_fz_ec}")
 R.check("null control: the alarm on for 7 minutes, the same reading cuts", _fz_ec_null[0] == ["turn_off"], f"{_fz_ec_null}")
+_fz_ec_frost = (_fz_cut(-30, frost=True), _fz_cut(5, frost=True))
+R.check("with a frost hold too, the fault is consulted first; null control: a 7-minute alarm leaves it to frost_hold",
+        _fz_ec_frost == (([], "fault"), ([], "frost_hold")), f"{_fz_ec_frost}")
 
 
 # 6. Every displace (cycle, peak-guard engage and release) goes through
 # ``heat_curve.publish``: nothing is sent under the hold.
 def _fz_publish(fault_since, released=False):
-    hass = FakeHass({_FH_FAULT: FakeState("on", last_updated=_PA_T0 + timedelta(minutes=fault_since))})
-    cfg = EntryConfig.from_mapping({"heat_pump_fault_entity": _FH_FAULT,
+    hass = FakeHass({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 + timedelta(minutes=fault_since))})
+    cfg = EntryConfig.from_mapping({"heat_pump_fault_entity": _FZ_FAULT,
                                     "ecl110_displace_set_topic": "ecl/displace/set"})
     entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
     _sa_dt.freeze(_PA_T0)
@@ -91237,15 +91270,15 @@ def _fz_publish(fault_since, released=False):
 _fz_pub = _fz_publish(-30)
 _fz_pub_null = _fz_publish(-5)
 _fz_pub_rel = _fz_publish(-30, released=True)
-R.check("a displace under the hold is not published", _fz_pub == ([], [_fh.ISSUE]), f"{_fz_pub}")
+R.check("a displace under the hold is not published", _fz_pub == ([], [_fz.ISSUE]), f"{_fz_pub}")
 R.check("null control: the alarm on for 5 minutes, the displace is published",
         "mqtt" in _fz_pub_null[0] and _fz_pub_null[1] == [], f"{_fz_pub_null}")
 R.check("an unloaded entry's displace raises no fault repair", _fz_pub_rel[1] == [], f"{_fz_pub_rel}")
 
 _fz_fq = _freq_coord(mode="control")
 _fz_fq_null = _freq_coord(mode="control")
-_fh.holding(_fz_fq.entry, FakeHass({_FH_FAULT: FakeState("on", last_updated=_PA_T0)}),
-            {"heat_pump_fault_entity": _FH_FAULT}, off=False, now=_PA_T0 + timedelta(minutes=11))
+_fz.holding(_fz_fq.entry, FakeHass({_FZ_FAULT: FakeState("on", last_updated=_PA_T0)}),
+            {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0 + timedelta(minutes=11))
 _fz_fq_read = []
 for _fz_c in (_fz_fq, _fz_fq_null):
     _fz_c._freq_entity_reading = lambda c=_fz_c: (_fz_fq_read.append(c), (None, 0.0, 0.0, "number"))[1]
@@ -91258,7 +91291,7 @@ R.check("null control: the same control-stage coordinator with no latch goes on 
 
 # 7. The latch: Off -> On and a reload hold at once on an old fault; an
 # unusable reading never starts a hold and never ends one.
-def _fz_latch(states, steps, entity=_FH_FAULT, hold=True):
+def _fz_latch(states, steps, entity=_FZ_FAULT, hold=True):
     """``holding`` at each (minute, off, state-or-None) step; the state, given, is set first."""
     hass = FakeHass(states)
     entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
@@ -91267,17 +91300,17 @@ def _fz_latch(states, steps, entity=_FH_FAULT, hold=True):
     for minute, off, state in steps:
         if state is not None:
             hass.states.set(entity, state)
-        out.append(_fh.holding(entry, hass, cfg, off=off, now=_PA_T0 + timedelta(minutes=minute)))
+        out.append(_fz.holding(entry, hass, cfg, off=off, now=_PA_T0 + timedelta(minutes=minute)))
     return out, [i[1] for i in getattr(hass, "issues", [])], entry
 
 
 _fz_on70 = FakeState("on", last_updated=_PA_T0 - timedelta(minutes=70))
-_fz_r2 = _fz_latch({_FH_FAULT: _fz_on70}, [(0, False, None), (1, True, None), (2, False, None)])
-_fz_reload = _fz_latch({_FH_FAULT: _fz_on70}, [(0, False, None)])
+_fz_r2 = _fz_latch({_FZ_FAULT: _fz_on70}, [(0, False, None), (1, True, None), (2, False, None)])
+_fz_reload = _fz_latch({_FZ_FAULT: _fz_on70}, [(0, False, None)])
 R.check("a fault on for 70 minutes on an on-change source holds at the first consult, after Off -> On and after a reload",
         _fz_r2[0] == [True, False, True] and _fz_reload[0] == [True], f"{_fz_r2[0]} {_fz_reload[0]}")
 R.check("null control: the same source reading off holds at no consult",
-        _fz_latch({_FH_FAULT: FakeState("off", last_updated=_PA_T0 - timedelta(minutes=70))},
+        _fz_latch({_FZ_FAULT: FakeState("off", last_updated=_PA_T0 - timedelta(minutes=70))},
                   [(0, False, None), (2, False, None)])[0] == [False, False])
 _fz_unus = {
     word: _fz_latch({}, [(0, False, FakeState("on", last_updated=_PA_T0)), (5, False, FakeState(word, last_updated=_PA_T0 + timedelta(minutes=5))),
@@ -91287,53 +91320,53 @@ _fz_unus = {
 R.check("unavailable and unknown keep the latch's start: the hold comes at minute 10 of the first on, not the second",
         all(v == [False, False, True, True] for v in _fz_unus.values()), f"{_fz_unus}")
 _fz_unus_end = {
-    word: _fz_latch({_FH_FAULT: _fz_on70}, [(0, False, None), (1, False, FakeState(word, last_updated=_PA_T0 + timedelta(minutes=1)))])[0]
+    word: _fz_latch({_FZ_FAULT: _fz_on70}, [(0, False, None), (1, False, FakeState(word, last_updated=_PA_T0 + timedelta(minutes=1)))])[0]
     for word in ("unavailable", "unknown")
 }
 R.check("an unusable reading never ends an active hold", all(v == [True, True] for v in _fz_unus_end.values()), f"{_fz_unus_end}")
 _fz_status = _fz_latch({"sensor.pump_status": FakeState("heating", last_updated=_PA_T0 - timedelta(hours=2))},
                        [(0, False, None)], entity="sensor.pump_status")[0]
-_fz_unav = _fz_latch({_FH_FAULT: FakeState("unavailable", last_updated=_PA_T0 - timedelta(hours=2))}, [(0, False, None)])[0]
+_fz_unav = _fz_latch({_FZ_FAULT: FakeState("unavailable", last_updated=_PA_T0 - timedelta(hours=2))}, [(0, False, None)])[0]
 R.check("a status word that is not a flag, and an unavailable alarm, never start a hold",
         _fz_status == [False] and _fz_unav == [False], f"{_fz_status} {_fz_unav}")
-_fz_edge = [_fz_latch({_FH_FAULT: FakeState("on", last_updated=_PA_T0 - _fh.FAULT_HOLD_AFTER + timedelta(seconds=d))},
+_fz_edge = [_fz_latch({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 - _fz.FAULT_HOLD_AFTER + timedelta(seconds=d))},
                       [(0, False, None)])[0][0] for d in (0, 1)]
 R.check("the hold starts exactly at FAULT_HOLD_AFTER and not a second before it", _fz_edge == [True, False], f"{_fz_edge}")
 _fz_skew = _fz_latch({}, [(0, False, FakeState("on", last_updated=_PA_T0 + timedelta(minutes=5))), (10, False, None)])[0]
 R.check("a fault stamp ahead of the consult is bounded to it: the hold starts 10 minutes after the first legible on",
         _fz_skew == [False, True], f"{_fz_skew}")
 R.check("a legible off ends the hold",
-        _fz_latch({_FH_FAULT: _fz_on70}, [(0, False, None), (1, False, FakeState("off", last_updated=_PA_T0 + timedelta(minutes=1)))])[0] == [True, False])
+        _fz_latch({_FZ_FAULT: _fz_on70}, [(0, False, None), (1, False, FakeState("off", last_updated=_PA_T0 + timedelta(minutes=1)))])[0] == [True, False])
 
 # 8. The repair: raised on the rising edge, cleared on the falling edge, at Off and at unload.
 _fz_rep = {}
 for _fz_name, _fz_steps in (("rise", [(0, False, None)]),
                             ("fall", [(0, False, None), (1, False, FakeState("off", last_updated=_PA_T0 + timedelta(minutes=1)))]),
                             ("off", [(0, False, None), (1, True, None)])):
-    _fz_rep[_fz_name] = _fz_latch({_FH_FAULT: _fz_on70}, _fz_steps)[1]
-_fz_unl_hass = FakeHass({_FH_FAULT: _fz_on70})
+    _fz_rep[_fz_name] = _fz_latch({_FZ_FAULT: _fz_on70}, _fz_steps)[1]
+_fz_unl_hass = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_unl_entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
-_fh.holding(_fz_unl_entry, _fz_unl_hass, {"heat_pump_fault_entity": _FH_FAULT}, off=False, now=_PA_T0)
-_fz_rep["unload"] = (_fh.release(_fz_unl_hass, _fz_unl_entry), [i[1] for i in getattr(_fz_unl_hass, "issues", [])])
-_fz_rep["released"] = _fz_latch({_FH_FAULT: _fz_on70}, [])[1]
-_fz_relh = FakeHass({_FH_FAULT: _fz_on70})
-_fz_rep["released"] = (_fh.holding(_pa_entry(entry_id="fhrel"), _fz_relh, {"heat_pump_fault_entity": _FH_FAULT},
+_fz.holding(_fz_unl_entry, _fz_unl_hass, {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0)
+_fz_rep["unload"] = (_fz.release(_fz_unl_hass, _fz_unl_entry), [i[1] for i in getattr(_fz_unl_hass, "issues", [])])
+_fz_rep["released"] = _fz_latch({_FZ_FAULT: _fz_on70}, [])[1]
+_fz_relh = FakeHass({_FZ_FAULT: _fz_on70})
+_fz_rep["released"] = (_fz.holding(_pa_entry(entry_id="fhrel"), _fz_relh, {"heat_pump_fault_entity": _FZ_FAULT},
                                    off=False, released=True, now=_PA_T0), getattr(_fz_relh, "issues", []))
-_fz_rep["nine"] = _fz_latch({_FH_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=9))}, [(0, False, None)])[1]
-R.check("the fault repair is raised on the hold's rising edge", _fz_rep["rise"] == [_fh.ISSUE], f"{_fz_rep}")
+_fz_rep["nine"] = _fz_latch({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=9))}, [(0, False, None)])[1]
+R.check("the fault repair is raised on the hold's rising edge", _fz_rep["rise"] == [_fz.ISSUE], f"{_fz_rep}")
 R.check("and cleared on its falling edge, at Off and at unload",
         _fz_rep["fall"] == [] and _fz_rep["off"] == [] and _fz_rep["unload"] == (True, []), f"{_fz_rep}")
 R.check("an unloaded entry and a 9-minute fault raise none",
         _fz_rep["released"] == (False, []) and _fz_rep["nine"] == [], f"{_fz_rep}")
-_fz_two = FakeHass({_FH_FAULT: _fz_on70})
+_fz_two = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_e1, _fz_e2 = _pa_entry(entry_id="fh2a"), _pa_entry(entry_id="fh2b")
 for _fz_e in (_fz_e1, _fz_e2):
-    _fh.holding(_fz_e, _fz_two, {"heat_pump_fault_entity": _FH_FAULT}, off=False, now=_PA_T0)
-_fh.holding(_fz_e1, _fz_two, {"heat_pump_fault_entity": _FH_FAULT}, off=True, now=_PA_T0)
+    _fz.holding(_fz_e, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0)
+_fz.holding(_fz_e1, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=True, now=_PA_T0)
 _fz_two_kept = [i[1] for i in getattr(_fz_two, "issues", [])]
-_fh.holding(_fz_e2, _fz_two, {"heat_pump_fault_entity": _FH_FAULT}, off=True, now=_PA_T0)
+_fz.holding(_fz_e2, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=True, now=_PA_T0)
 R.check("the one domain-wide repair stays while another entry still holds, and goes with the last",
-        _fz_two_kept == [_fh.ISSUE] and getattr(_fz_two, "issues", []) == [], f"{_fz_two_kept}")
+        _fz_two_kept == [_fz.ISSUE] and getattr(_fz_two, "issues", []) == [], f"{_fz_two_kept}")
 
 # 9. The ledger: a step in which any pass held is device-fault; a short fault
 # keeps today's verdict; the onset step keeps its own.
@@ -91362,9 +91395,10 @@ _fz_lg_clear = _fz_ledger(-30, clear=20)
 R.check("a step whose fault clears inside it stays device-fault: any held pass marks the step",
         _fz_lg_clear[:2] == ["device-fault"] * 2 and _fz_lg_clear[2:] == _fz_lg_short[2:], f"{_fz_lg_clear}")
 _fz_row = {"start": _PA_T0, "planned": "both", "tank": 50.0, "measured": True, "ran": True, "dhw_mode": True}
-R.check("device-fault is decided before every other verdict, a both step included",
-        _fz_dl.step_verdict({**_fz_row, "faulted": True}, 50.0)["verdict"] == "device-fault"
-        and _fz_dl.step_verdict(_fz_row, 50.0)["verdict"] == "delivered")
+_fz_vd = [_fz_dl.step_verdict({**_fz_row, **mark}, 50.0)["verdict"]
+          for mark in ({"faulted": True}, {"faulted": True, "frost": True}, {"frost": True}, {})]
+R.check("device-fault is decided before every other verdict, a both step and a frost hold included",
+        _fz_vd == ["device-fault", "device-fault", "frost-hold", "delivered"], f"{_fz_vd}")
 
 # 9b. The diagnostics download carries the latch (``diagnostics._VIEWS``).
 from heatpump_optimizer import diagnostics as _fz_diag  # noqa: E402
@@ -91383,7 +91417,7 @@ _fz_doff = _fz_coord(since=-30, duty="off")
 _pa_run(_fz_doff, 0)
 _fz_doff_null = _fz_coord(since=-30, duty="off", hold=False)
 _pa_run(_fz_doff_null, 0)
-R.check("with duty off a pass still latches the fault", _fh.held(_fz_doff.entry) and not _fh.held(_fz_doff_null.entry))
+R.check("with duty off a pass still latches the fault", _fz.held(_fz_doff.entry) and not _fz.held(_fz_doff_null.entry))
 
 # 11. A numeric bitmap holds like the binary alarm; zero does not.
 _fz_bits = {raw: _fz_latch({"sensor.fault_code": FakeState(raw, last_updated=_PA_T0 - timedelta(minutes=30))},
@@ -91414,11 +91448,11 @@ def _fz_handback(fault, how):
     try:
         if how == "unload":
             _pa_unload(c)
-            return _fz_row_writes(c), _fh.held(c.entry)
+            return _fz_row_writes(c), _fz.held(c.entry)
         _pa_enter_off(c)
         at_change = _fz_row_writes(c)
         _pa_run(c, 2)  # Off's own pass: its consult clears the latch
-        return at_change, _fh.held(c.entry)
+        return at_change, _fz.held(c.entry)
     finally:
         _sa_dt.freeze(None)
 
@@ -91440,7 +91474,7 @@ def _fz_reunload(consult):
         _pa_unload(c)
         _fz_fault(c, "off", 1)
         if consult:
-            _fh.holding(c.entry, c.hass, c._config, off=False)
+            _fz.holding(c.entry, c.hass, c._config, off=False)
         c.hass.services.calls.clear()
         _pa_aio.run(_pa_orr.async_restore(c.hass, c.entry, c._config, "unload"))
         return _fz_row_writes(c)
@@ -91465,20 +91499,20 @@ R.check("null control: with no fault the same mode change writes the baseline ro
 # cycle restores nothing, and the keys stay armed for after the clear.
 async def _fz_stale_scn(fault):
     hass = _r11ar_hass()
-    hass.states.set(_FH_FAULT, FakeState("off", last_updated=_R11AR_T0 - timedelta(hours=2)))
-    entry = _r11ar_Entry(data={**_r11ar_config(), "heat_pump_fault_entity": _FH_FAULT},
+    hass.states.set(_FZ_FAULT, FakeState("off", last_updated=_R11AR_T0 - timedelta(hours=2)))
+    entry = _r11ar_Entry(data={**_r11ar_config(), "heat_pump_fault_entity": _FZ_FAULT},
                          entry_id=f"fhst_{next(_R11AR_IDS)}")
     c = _r11ar_coord(hass, entry)
     await _r11ar_drive(c)
     now = _R11AR_T0 + timedelta(minutes=61)
     if fault:
-        hass.states.set(_FH_FAULT, FakeState("on", last_updated=now - timedelta(minutes=30)))
+        hass.states.set(_FZ_FAULT, FakeState("on", last_updated=now - timedelta(minutes=30)))
     _r11ar_dt.freeze(now)
     c._last_optimization = now - timedelta(hours=10)
     await c._apply_action()
     calls = _r11ar_settle(hass)
     _r11ar_dt.freeze(None)
-    return c._plan_is_stale(), {e: _r11ar_n(calls, e) for e in _R11AR_FOUR[:3]}, _fh.held(entry)
+    return c._plan_is_stale(), {e: _r11ar_n(calls, e) for e in _R11AR_FOUR[:3]}, _fz.held(entry)
 
 
 _fz_st = _r11ar_aio.run(_fz_stale_scn(True))
@@ -91489,7 +91523,7 @@ R.check("null control: the same stale cycle with no fault writes the supply swit
         _fz_st_null[0] is True and _fz_st_null[1]["switch.hp"] == 1, f"{_fz_st_null!r}")
 
 # 13. The opt-out: no hold, no repair over a 60-minute fault.
-_fz_opt = _fz_latch({_FH_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=60))},
+_fz_opt = _fz_latch({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=60))},
                     [(0, False, None), (30, False, None)], hold=False)
 R.check("fault_hold off: a 60-minute fault holds nothing and raises nothing", _fz_opt[:2] == ([False, False], []), f"{_fz_opt[:2]}")
 _fz_optc = _fz_coord(since=-60, hold=False)
@@ -91508,7 +91542,7 @@ _fz_tr = {}
 for _fz_lang in ("en", "sv", "de"):
     _fz_doc = _json.loads((_Path(_fz_cf.__file__).parent / "translations" / f"{_fz_lang}.json").read_text(encoding="utf-8"))
     _fz_tr[_fz_lang] = (bool(_fz_doc["options"]["step"]["entities_pump"]["data"].get("fault_hold")),
-                        set(_fz_doc["issues"].get(_fh.ISSUE, {})) == {"title", "description"})
+                        set(_fz_doc["issues"].get(_fz.ISSUE, {})) == {"title", "description"})
 R.check("the option and the repair are translated in every shipped language",
         _fz_tr == {k: (True, True) for k in ("en", "sv", "de")}, f"{_fz_tr}")
 
@@ -91532,7 +91566,7 @@ def _fz_then(mode):
     _pa_run(c, 0)
     c._mode = mode
     _pa_run(c, 1)
-    return _fh.held(c.entry), len(_fz_issue(c))
+    return _fz.held(c.entry), len(_fz_issue(c))
 
 
 _fz_cs_off = _fz_then(_PA_OFF)
@@ -91545,18 +91579,18 @@ R.check("null control: the same next pass in auto keeps the latch and the repair
 
 def _fz_publish_then(mode_off):
     """Calls, latch and repairs of a publish after a held one, the second at ``mode_off``."""
-    hass = FakeHass({_FH_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=30))})
-    cfg = EntryConfig.from_mapping({"heat_pump_fault_entity": _FH_FAULT,
+    hass = FakeHass({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=30))})
+    cfg = EntryConfig.from_mapping({"heat_pump_fault_entity": _FZ_FAULT,
                                     "ecl110_displace_set_topic": "ecl/displace/set"})
     entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
     _sa_dt.freeze(_PA_T0)
     try:
         _asyncio.run(_fz_hc.publish(hass, entry, cfg, -3, {"displace": -3}))
-        first = ([c[0] for c in hass.services.calls], _fh.held(entry))
+        first = ([c[0] for c in hass.services.calls], _fz.held(entry))
         _asyncio.run(_fz_hc.publish(hass, entry, cfg, 0, {"displace": 0}, mode_off=mode_off))
     finally:
         _sa_dt.freeze(None)
-    return first, ([c[0] for c in hass.services.calls], _fh.held(entry), [i[1] for i in getattr(hass, "issues", [])])
+    return first, ([c[0] for c in hass.services.calls], _fz.held(entry), [i[1] for i in getattr(hass, "issues", [])])
 
 
 _fz_cs_pub = _fz_publish_then(True)
@@ -91564,7 +91598,7 @@ _fz_cs_pub_null = _fz_publish_then(False)
 R.check("the Off displace under a held latch is published, and clears the latch and the fault repair",
         _fz_cs_pub == (([], True), (["mqtt"], False, [])), f"{_fz_cs_pub}")
 R.check("null control: the same second displace outside Off is not published and the hold stays",
-        _fz_cs_pub_null == (([], True), ([], True, [_fh.ISSUE])), f"{_fz_cs_pub_null}")
+        _fz_cs_pub_null == (([], True), ([], True, [_fz.ISSUE])), f"{_fz_cs_pub_null}")
 
 _fz_dv_since = {m: _fz_coord(since=m) for m in (-30, -45)}
 for _fz_c in _fz_dv_since.values():
@@ -91733,7 +91767,7 @@ def _fh_cut(frost):
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
         measured_power_kw=None, disinfecting=False)
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
-    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, None, lambda: frost)
+    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, None, _pa_entry(entry_id="fh-cut"), lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
     _fh_ec._exempt, _fh_ec.threshold = (lambda *_a: None), (lambda *_a: 21.0)
     try:
@@ -91852,11 +91886,11 @@ R.check(
 )
 # The cut-off's wiring defaults to no hold: an arm with no frost answer cuts as before.
 _fh_arm_held = _fh_ec.CutoffState()
-_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, None, lambda _f: None, _SA_T0))
+_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, None, lambda _f: None, _SA_T0, entry=_pa_entry(entry_id="fh-arm")))
 R.check(
     "frost hold: an early cut-off armed or wired with no frost answer never holds",
     _fh_arm_held.wiring.frost_off() is False
-    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, None).frost_off() is False,
+    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, None, _pa_entry(entry_id="fh-wire")).frost_off() is False,
     f"{_fh_arm_held.wiring}",
 )
 
