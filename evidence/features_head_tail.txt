@@ -1,5 +1,0 @@
-  ok   every declaration in store.DOMAINS that declares a number (a real, an int, a choice of numbers) loads a stored true as absent and in_domain refuses it; every other declaration keeps it; a numeric choice's member loads as stored; the census placed every declaration and drove each numeric kind
-  ok   a stored energy-totals start that is empty or not text is no start; an ISO day is (D3-g03)
-  ok   a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)
-
-ALL 6421 FEATURE CHECKS PASSED

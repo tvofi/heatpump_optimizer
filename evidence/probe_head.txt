@@ -1,4 +1,0 @@
-# arm=baseline days=400
-RESULT retained_keys_day400=180 keys (window holds 180)
-RESULT retained_keys_slope=0.00 keys/day
-RESULT payload_keys=180 keys

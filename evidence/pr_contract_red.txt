@@ -1,5 +1,0 @@
-pr-contract / pr-contract job 141358024076 at dc637424e0d6c79895abaed64019a74c8296e786 (log excerpt via get_job_logs):
-2026-11-29T13:18:19.6475216Z python3 -I tools/ci/codescan_wait.py --pr "$PR_NUMBER" --base "$BASE_REF" > /tmp/pr-alerts.txt
-2026-11-29T13:28:19.8323917Z FAIL closed: this run's codeql jobs were not listed finished after 600 s
-2026-11-29T13:28:19.8476412Z ##[error]Process completed with exit code 1.
-later steps: preflight 'clean   no refusal'; FIGURES: 15 resolved, 2 not verified, 0 refused; no version edit; CARRY-AUDIT: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s)
