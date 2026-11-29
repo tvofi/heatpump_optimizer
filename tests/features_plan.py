@@ -672,4 +672,33 @@ R.check(
     str(_ml_t2f),
 )
 
+# T2x (R11-OWNER-MODE-LEGS carry 0 to R11-OWNER-FAULT-HOLD, built here because #3872 merges second): a fault hold
+# standing over a hot-water leg younger than its minimum writes nothing, so the hold wins over the leg. The alarm has
+# been on since 23:50:30, so ``fault_hold`` latches at 00:00:30, one pass after the leg starts. Every number is invented.
+_ML_FAULT = {**_ML_ON, "fault_hold": True, "heat_pump_fault_entity": "binary_sensor.pump_fault"}
+
+
+def _ml_fault(state, clears_at=None):
+    def hook(c, s):
+        if s == 0:
+            c.hass.states.set("binary_sensor.pump_fault", FakeState(state, last_updated=_DS_T0 - timedelta(seconds=570)))
+        if clears_at is not None and s == clears_at:
+            c.hass.states.set("binary_sensor.pump_fault", FakeState("off", last_updated=_DS_T0 + timedelta(seconds=s)))
+    return hook
+
+
+_ml_t2x = {
+    "fault": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("on")),
+    "no fault": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("off")),
+    "fault clears at 00:05": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("on", 300)),
+}
+R.check(
+    "T2x, a fault hold standing from 00:00:30 over a 1-min hot-water leg writes no mode, not even Heating at 00:10 "
+    "when the leg's minimum ends; null controls, the same re-solve with no fault switches at 00:10, and a fault "
+    "clearing at 00:05 hands the still-young leg back to its minimum, Heating at 00:10",
+    _ml_t2x == {"fault": [(0, _ML_D)], "no fault": [(0, _ML_D), (600, _ML_H)],
+                "fault clears at 00:05": [(0, _ML_D), (600, _ML_H)]},
+    str(_ml_t2x),
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
