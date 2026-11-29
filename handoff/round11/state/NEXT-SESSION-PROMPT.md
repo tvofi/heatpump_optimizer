@@ -32,7 +32,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-D0-CONTINUATION (stage in-progress, branch `handoff/r11-carry-d0-continuation`): `git fetch origin handoff/r11-carry-d0-continuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-money (stage carries-open, branch `handoff/r11-d3-pins-money`): `git fetch origin handoff/r11-d3-pins-money && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-NO-READ-BUILDERS-C (stage in-progress, branch `handoff/r11-no-read-builders-c`): `git fetch origin handoff/r11-no-read-builders-c && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-NO-READ-BUILDERS-C (stage carries-open, branch `handoff/r11-no-read-builders-c`): `git fetch origin handoff/r11-no-read-builders-c && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SELFTEST-SCOPE-P3 (stage carries-open, branch `handoff/r11-selftest-scope-p3`): `git fetch origin handoff/r11-selftest-scope-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-WHATIF-PAIR-SCATTER (stage carries-open, branch `handoff/r11-whatif-pair-scatter`): `git fetch origin handoff/r11-whatif-pair-scatter && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-JUDGE-RETAKE (stage in-progress, branch `handoff/r11-d3-judge-retake`): `git fetch origin handoff/r11-d3-judge-retake && git worktree add --detach $SEAT/wt FETCH_HEAD`
