@@ -1,0 +1,21 @@
+ 110 files changed, 4287 insertions(+), 322 deletions(-)
+commit 1db9ae2f9d2eb2c6c9901b61309c210426a8366e
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Nov 29 19:47:47 2026 +0100
+
+    tests: record the features.py freeze manifest's lines at the measured 105804 (down move)
+
+ tests/features_frozen_budgets.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit dcc5352d11c749ed8e017725d9c79c53ee0f0968
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Nov 29 20:07:21 2026 +0100
+
+    tests: re-record features_surface.py's closure (approach.py, dhw_charges.py)
+
+ tests/closures.json | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+own-diff files differing between rounds:
+tests/case_closures.json tests/closures.json tests/features_frozen_budgets.json tests/golden/claimed_drift.txt (context only) tests/structure_budgets.json (base 21590 vs 21598, same +49)
+custom_components own diff: PROD-IDENTICAL

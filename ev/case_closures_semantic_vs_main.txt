@@ -1,0 +1,10 @@
+files only a []
+files only b ['custom_components/heatpump_optimizer/approach.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/frost_hold.py']
+diff /tests/features_plan.py/blob d517f8cc1c521e82f648df8c0cbfebac4322e436 5f583400a434a426930f9cc344ee67e8e37c15b4
+diff /tests/features_plan.py/header - [] + ['custom_components/heatpump_optimizer/approach.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/frost_hold.py', 'custom_components/heatpump_optimizer/supply_hold.py', 'tests/profiles.py']
+diff /tests/features_plan.py/header_hash de9969deea827c35a9fcc2b46b904734708d7b44 6522afbb8ab4c80804512c3bab8eca3f58f1152c
+only b /tests/features_plan.py/spans/R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store
+only b /tests/features_plan.py/spans/R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)
+diff /tests/features_plan.py/spans/minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)/files - [] + ['custom_components/heatpump_optimizer/approach.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/frost_hold.py', 'custom_components/heatpump_optimizer/supply_hold.py', 'tests/profiles.py']
+diff /tests/features_plan.py/spans/minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)/hash 014edbe3a6e73510a480a008ed45a0184fb38260 24b4d725ed5535eacda13225b58b4f8535ee529b
+diff /tests/features_plan.py/spans/minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)/seconds 2.06 15.99

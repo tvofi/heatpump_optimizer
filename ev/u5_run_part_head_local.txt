@@ -1,0 +1,4 @@
+ok   unset: the pair runs (null): rc=1 ran 38 script(s), pair ran: ['tests/arch_score.py', 'tests/arch_score_head.py']
+ok   fast: the pair is skipped by name, and nothing else moves: rc=1 ran 36, pair skipped ['tests/arch_score.py', 'tests/arch_score_head.py'], named the job: True, other scripts as unset: True
+FAIL arch: only the pair runs, and its accounting passes: rc=1 ran ['tests/arch_score.py', 'tests/arch_score_head.py']
+RESULT FAIL (1 failed)

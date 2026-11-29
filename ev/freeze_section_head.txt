@@ -1,0 +1,8 @@
+== The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
+ok   tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is 
+ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and uniqu
+ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by n
+ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed pas
+ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.p
+ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` 
+ALL 6 ENTITY CHECKS PASSED
