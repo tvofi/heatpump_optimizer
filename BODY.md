@@ -4,7 +4,7 @@ Process state: (c). `postmerge.py` ran on every merge and printed `nothing owed`
 
 ## Head
 
-`757a1b33b9eabf75531faee1450a4b2bea3afba6`
+`a81795d2de9a6ebccdfb1e9122401207946ba8b1` is this PR's head: `2a509d25d2` plus one commit that indexes `r11-carries-open` in `dev/audit/config/bugclasses.json` `_rca`.
 
 ## Mutation proof
 
@@ -24,6 +24,8 @@ n/a: documentation change, no production or test code. The P1 overlay is the mea
 
 ## Red checks
 
+- `governance / wave-script` (job 141405433739, head `2a509d25d2`): `fold_ledger: UNKNOWN-RCA: N-vocabulary-drift cites r11-carries-open, which _rca does not index`, 1 violation. Cause: the class's `rca` list gained `r11-carries-open` but `_rca` had no entry for it. Repaired at the head: an `_rca` entry (`instance-or-process`, status proposed, `in_tree_home` `dev/audit/rca/r11-carries-open.md`); `python3 -I tools/audit/fold_ledger.py check` went from 1 violation to 0 locally. Cheaper detector: `prepr.sh` already runs `fold_ledger.py check` (line 4707), so this is its lane; it was not run before the handoff. Carry: dismissed: repaired in this pull request.
+- `gate`: red only because `governance / wave-script` is; same repair.
 - `governance / wave-script` (job 141387528375, head `ba4b9a0cda`): `RESULT divergent=0 unregistered=1`, `AGREEMENT REFUSED`. Cause: `dev/audit/rca/r11-carries-open/overlay/postmerge.py` copied `postmerge.py`'s `DISPOSED` pattern as a second written grammar, and `tools/policy/agreement.mjs` reads `dev/audit/rca/` as `tools/audit/rca/` (a legacy-layout alias), so the copy counted as an unregistered duplicate. Repaired at the head: `make_overlay.py` writes the pattern into a variable (`DISPOSED_SRC`) that `re.compile` receives, which the grammar finder does not read. `node tools/policy/agreement.mjs` at the head reports `unregistered=0`. Cheaper detector: that same run before the handoff; its standing cost is the 1.8 s the lane already takes, and `prepr.sh` runs it. Carry: dismissed: repaired in this pull request.
 - `governance / instrument-self-tests` (job 141387528435, head `ba4b9a0cda`): step "Show the CI predictor", `ci_predict self-test: 5 failed`, each the same `AGREEMENT UNREGISTERED` line as above, planted into the self-test's fixture trees. Same cause and repair as `governance / wave-script`.
 - `tests / nightly-status` (job 141387528468): `nightly-ha (2025.2.0)`, `nightly-ha (stable)` and `slow` failed in run 46208530028. It is not a required context on `main-protect`, and the lanes it reads run on `main`, not on this diff, which changes no code those lanes run. The cause is outside this group; owner the nightly lanes.
@@ -48,3 +50,4 @@ The producing PR keeps these findings; they sit in `dev/audit/rca/r11-carries-op
 ## Friction
 
 n/a: the one friction event is kept in the record under "Kept in the record", with no live owner of the seam.
+
