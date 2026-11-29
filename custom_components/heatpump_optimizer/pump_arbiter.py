@@ -1488,9 +1488,7 @@ def _experiment_duty(inp: ArbiterInputs, experiment_kw: float) -> str:
     for a pass on which the pump's own tank thermostat would start a charge
     (:func:`_sweep_tank_cold`).
     """
-    if _sweep_tank_cold(inp):
-        return "dhw"
-    return "space" if planned_draw_runs(experiment_kw) else "idle"
+    return "dhw" if _sweep_tank_cold(inp) else ("space" if planned_draw_runs(experiment_kw) else "idle")
 
 
 def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
@@ -1997,8 +1995,10 @@ def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime
 
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """The duty this pass serves: a both step's share, its block dropped again; a frost
-    hold is space past any block (it protects the unit)."""
-    return "space" if state_for(coord).frost_holding else _without_block(coord, _share(coord, inp, duty, now), now)
+    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
+    if state_for(coord).frost_holding:
+        return "space"
+    return _without_block(coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
@@ -2031,11 +2031,11 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
 
     Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
     2026-09-27). The share is the step's hot-water power over its total.
-    A boost, block, disinfection hold, sweep stand-down or non-plan mode keeps ``duty``.
+    A boost, block, disinfection hold or non-plan mode keeps ``duty`` (a sweep's stand-down: :func:`_served`).
     """
     held = boost.held_for(coord)
     i = plan_step_index(inp.plan, now)
-    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting or _sweep_tank_cold(inp)
+    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
             or any(held.active(c, now) or held.block_active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
