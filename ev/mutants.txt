@@ -1,0 +1,34 @@
+M0   PASS
+M1   KILLED rc=1 by: plan (i): a span whose recorded files meet the diff runs, and nothing else at fraction 0  [(set(), 'CASES: SCO
+M2   KILLED rc=1 by: plan (ii)+(iii): an edited span runs, and the later span that reads what it binds (L.append)
+M3   KILLED rc=1 by: fail-safe: a header edit with the table's blob at the merge base runs the script whole  [(set(), 'CASES: SCOPE
+M4   KILLED rc=1 by: plan (iii): an edited span binding x selects alpha#2, which reads x and whose files miss the diff  [{'alpha'}]
+M5   KILLED rc=1 by: plan (v): a diff-selected span pulls in the span it needs (zeta needs eps)  [{'zeta reads L'}]
+M6   KILLED rc=1 by: plan (v): a recorded need the static rule cannot see is followed (count needs bump)  [{'count reads M', 'gamma
+M7   KILLED rc=1 by: plan (v): an RNG consumer pulls in every earlier consumer back to the seeder, not the span between  [({'draw t
+M8   KILLED rc=1 by: plan (ii)+(iii): an edited span runs, and the later span that reads what it binds (L.append)  [{'eps appends'}
+M9   KILLED rc=1 by: plan (iv): fraction 1 draws every span; a draw only adds to the plan
+M10  KILLED rc=1 by: fail-safe: an event that is not pull_request runs the script whole  [(set(), 'CASES: SCOPED tests/fx.py -- 0 o
+M11  KILLED rc=1 by: fail-safe: tests/harness.py changed runs the script whole  [(set(), 'CASES: SCOPED tests/fx.py -- 0 of 13 span
+M12  KILLED rc=1 by: fail-safe: the table changed runs the script whole  [(set(), 'CASES: SCOPED tests/fx.py -- 0 of 13 spans (0 di
+M13  KILLED rc=1 by: fail-safe: no table runs the script whole  [('raised', 'AttributeError("\'NoneType\' object has no attribute \
+M14  KILLED rc=1 by: fail-safe: no entry for the script runs the script whole  [('raised', 'TypeError("\'NoneType\' object is not s
+M15  KILLED rc=1 by: fail-safe: no span runs the script whole  [(set(), 'CASES: SCOPED tests/fx.py -- 0 of 0 spans (0 diff, 0 sampl
+M16  KILLED rc=1 by: fail-safe: a blob that is neither the merge base's nor the head's runs the script whole  [(set(), 'CASES: SCOP
+M17  KILLED rc=1 by: fail-safe: an ambiguous id (alpha and alpha#2 both moved) runs the script whole  [({'alpha#2', 'alpha'}, 'CASE
+M18  KILLED rc=1 by: fail-safe: an exec in the module namespace runs the script whole  [({'no rng'}, 'CASES: SCOPED tests/fx.py -- 
+M19  KILLED rc=1 by: fail-safe: a write through globals() runs the script whole  [({'no rng'}, 'CASES: SCOPED tests/fx.py -- 1 of 1
+M20  KILLED rc=1 by: fail-safe: an RNG setter bound to a plain name runs the script whole  [({'no rng', 'draw one', 'draw two', 'se
+M21  KILLED rc=1 by: run.sh: a scoped run sends a case script through the gate, keyed on the case script; another script and an uns
+M22  KILLED rc=1 by: run.sh: a scoped run sends a case script through the gate, keyed on the case script; another script and an uns
+M23  KILLED rc=1 by: sample: one seed draws one set, another seed another, near the fraction  [(120, 116)]
+M24  KILLED rc=1 by: static scoping: a parameter, a comprehension variable and a lambda parameter read no global  [{'a'}]
+M25  KILLED rc=1 by: static scoping: a read after the span's own binding, or of its own loop target, needs no earlier span  [{'a'}]
+M26  KILLED rc=1 by: static scoping null: an augmented assignment and a bare read do read the global (x += 1 needs own; i, bound by
+X1   KILLED rc=1 by: exit status: a raising span exits 1, as under python3  [(1, 0)]
+X2   KILLED rc=1 by: exit status: a non-int SystemExit code exits 1, as under python3  [(1, 0)]
+X3   KILLED rc=1 by: gate: a FULL plan runs python3 <script>: its output after the CASES: line, and its exit status 1  [(0, 'CASES:
+X4   KILLED rc=1 by: gate: a scoped plan running the failing span exits 1  [(0, 'CASE tests/fxbad.py diff    alpha\nCASE tests/fxba
+X5   KILLED rc=1 by: exit status: a plan running the failing span exits 1 (run --plan)  [(0, '-- alpha\n  FAIL alpha one\n-- not a 
+RESULT survivors=0
+EXIT=0

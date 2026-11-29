@@ -1,0 +1,8 @@
+{
+ "stage": "done",
+ "branch": "handoff/r11-ci-case-select-p2",
+ "commit": null,
+ "last_step": "created 2026-11-28 at the coordinator's request (orphan-carry rewire): the approved design's remaining parts had no roster row",
+ "next_step": "fixer per the approved design; re-measure first",
+ "note": "closed unshipped by approved design b8546515c2 section 2's stop rule: at merge base b0a4ae22de saved < cost for tests/entities.py and tests/features.py (bounds in handoff-wip/r11-ci-case-select-p2 e54495641121090d35970ec232bd786f8d6ad356 BLOCKED.md). The GATE_FILES lever is a departure from design 25fa1f76 and goes to round-end proposal triage. Carry: #3885"
+}

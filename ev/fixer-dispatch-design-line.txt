@@ -1,0 +1,1 @@
+Approved design (decision 0014): design.md at b8546515c2f8547966d325850ea02e8f39ba84c6, the design/R11-CI-CASE-SELECT-P2 tip (`git fetch origin b8546515c2f8547966d325850ea02e8f39ba84c6 && git show b8546515c2f8547966d325850ea02e8f39ba84c6:design.md`).

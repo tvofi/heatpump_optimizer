@@ -1,0 +1,3 @@
+{'a binds K': [], 'lam reads K through a default': ['a binds K']}
+--- S3 mutant:
+{'a binds K': [], 'lam reads K through a default': []}
