@@ -1,0 +1,13 @@
+diff --git a/tests/features.py b/tests/features.py
+index 5ee53d70c9..a75596901e 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -92214,7 +92214,7 @@ async def _fh_run(duties, switch, events, out, *, until=20, extra=None, sensor=T
+     coord._optimization_result = SimpleNamespace(
+         timestamps=[_SA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
+         power_schedule=[1.5 if c == "s" else 0.0 for c in duties],
+-        dhw_power_schedule=[0.0] * len(duties), optimal_setpoints=[21.0] * len(duties))
++        dhw_power_schedule=[0.0] * len(duties), optimal_setpoints=[21.0] * len(duties), prices=[1.0] * len(duties))
+     writes = []
+     try:
+         for m in range(until + 1):

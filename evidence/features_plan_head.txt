@@ -1,6 +1,0 @@
-
-ALL 6 PLAN FEATURE CHECKS PASSED
-
-real	0m0.749s
-user	0m0.961s
-sys	0m0.052s

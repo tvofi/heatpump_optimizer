@@ -1,7 +1,0 @@
-
-=== features block ===
-  ok   N-solve-recompute: a duty toggle on a held plan actuates and publishes it with the overlay laid on (a space block zeroes the space power, hot water untouched), and never solves or requests a refresh
-  ok   N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh in flight it trails it, with a solve in flight it re-runs it; a released entry writes nothing (#237) -- and none of the four actuates beside them
-  ok   N-solve-recompute: the cycle's write tail the toggle shares runs inside every refresh -- action, frequency, pumps -- and is followed by the four bookkeeping steps, each once and in order, and the next solve is stamped one configured interval on
-
-ALL 3 FEATURES BLOCK PASSED
