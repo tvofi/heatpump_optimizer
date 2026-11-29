@@ -1,0 +1,2 @@
+ALL 445 checks PASSED
+rc=0
