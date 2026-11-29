@@ -11,6 +11,8 @@ the mode select (DHW only) and the tank temperature (a rise of
   pump's own start temperature, the step's target less ``dhw_hysteresis_entity``;
 * ``device-fault``: a pass inside the step found the pump's fault alarm
   holding actuation (``fault_hold``);
+* ``frost-hold``: a pass inside the step kept the pump on against the plan
+  (``frost_hold``), unless the step is also ``device-fault``;
 * ``unknown`` (no power meter and no tank rise) or ``baseline``.
 
 A concurrent Heating + DHW run reads as
@@ -37,7 +39,7 @@ RUN_SETTLE = timedelta(minutes=1)
 
 
 def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool | None,
-            dhw_mode: bool, start_below: Any, faulted: bool) -> None:
+            dhw_mode: bool, start_below: Any, faulted: bool, frost: bool = False) -> None:
     """Fold this pass into the current step's row; close the last one.
 
     ``planned`` is re-frozen whenever a new plan is adopted inside the step.
@@ -55,7 +57,7 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
         if row is not None:
             held.log.append(step_verdict(row, tank))
         held.step = row = {"start": start, "planned": duty, "plan": inp.plan, "tank": tank,
-                           "measured": False, "ran": False, "dhw_mode": False, "faulted": False}
+                           "measured": False, "ran": False, "dhw_mode": False, "faulted": False, "frost": False}
         row["start_below"] = start_below
     elif row["plan"] is not inp.plan:
         row["planned"], row["plan"] = duty, inp.plan
@@ -64,6 +66,7 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
         row["ran"] = row["ran"] or ran
     row["dhw_mode"] = row["dhw_mode"] or dhw_mode
     row["faulted"] = row["faulted"] or faulted
+    row["frost"] = row.get("frost", False) or frost
 
 
 def _not_startable(row: dict[str, Any]) -> bool:
@@ -94,6 +97,8 @@ def step_verdict(row: dict[str, Any], tank: Any) -> dict[str, Any]:
     planned = row["planned"]
     if row.get("faulted"):
         result = "device-fault"
+    elif row.get("frost"):
+        result = "frost-hold"  # held on against the plan's idle step (frost_hold)
     elif planned is None:
         result = "baseline"
     elif actual is None:
