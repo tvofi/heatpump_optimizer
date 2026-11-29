@@ -1,0 +1,3 @@
+== archscore
+Architecture score: dS +0.0006 IMPROVES
+  coord_footprint 2533 -> 2532  +0.0006
