@@ -1,0 +1,6 @@
+PHANTOM: a committed closure lists a file that does not exist;
+  no run can open it, so nothing re-records it, and `select`
+  reads the dead entry as a measurement that never happened
+  (#1310). Repair the table without a re-derivation:
+    tests/entities.py: dev/programme/carries/carry-3881.json
+  python3 tests/closure.py prune
