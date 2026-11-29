@@ -1217,7 +1217,8 @@
       "RCA-1485-ledger-line-shift",
       "RCA-1595-nan-ratchets",
       "RCA-R8-I1a-kill-rule",
-      "RCA-vacuous-acceptance-arm"
+      "RCA-vacuous-acceptance-arm",
+      "R11-RCA-CLASS-I1"
     ],
     "rules": [],
     "rca_planned": [
@@ -5315,6 +5316,22 @@
       "doc": [
         "dev/audit/rca/R10-RCA-SELFTEST-SCOPE-DRIFT.md",
         "dev/audit/rca/R10-RCA-FAMILY-SELFTEST-SCOPE-DRIFT.md"
+      ]
+    },
+    "R11-RCA-CLASS-I1": {
+      "class": "I1",
+      "level": "class",
+      "subject": "class I1 (#3755), round-11 D3 wave: 401 production survivors, 398 of them unpinned stock at the wave baseline 92d38ecb64 (none a miscounted kill); the nightly mutation-ledger drain had already listed 163 of them -- lives, which go only to a step summary no seat reads",
+      "trigger": "class (401 judged instances in round 11; barriered class; judge rca owed)",
+      "date": "2026-11-28",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) the burn-in R9-I1 found missing exists and is obeyed (14 of 14 drain runs 2026-11-17..27); its unit pins kills (325) and lists survivors (569 drives, 62.5%, 111 repeats) for a human verdict with no receiver, so the next round's D3 re-measures them",
+      "countermeasure": "P-R11-RCA-CLASS-I1: survivor_seen rows written by mutation-ledger-push (not a disposition), drain_pool skips a recorded survivor until an expiry, D3.md step 1 takes the CI-measured queue (policy, owner). Cost about 0 standing s and about -132 runner-min/night against at least 77 box-h per round at P=1; full-scope PR gate refused (about 304 runner-h per PR)",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-RCA-CLASS-I1.md",
+      "doc": [
+        "dev/audit/rca/R11-RCA-CLASS-I1.md"
       ]
     },
     "R11-RCA-SELFTEST-TABLE-DRIFT": {
