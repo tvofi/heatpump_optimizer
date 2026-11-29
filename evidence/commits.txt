@@ -1,0 +1,5 @@
+a86080e7785676189e03157ae217e4e1317a9c64 df3dbd867c142d727d11c8eb9681ff67ea4a6d9e 1059c04a8b693920217315c9ca6d52fd6fc25990 Merge remote-tracking branch 'origin/main' into fix/r11-outside-ci-3885-l3-timing
+df3dbd867c142d727d11c8eb9681ff67ea4a6d9e 5a36e9c39b8ed865e219d67c13cffd3578d7cae8 record: the delivery row for #3944
+5a36e9c39b8ed865e219d67c13cffd3578d7cae8 8aace38e81fd60959c68863292714b3cecbc1101 a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43 Merge remote-tracking branch 'origin/main' into fix/r11-outside-ci-3885-l3-timing
+8aace38e81fd60959c68863292714b3cecbc1101 59c100b6f8e0d4d78ceaf91dcd019caea467c292 ci(#3885 L3): ghapi.get's meter reads its clock only when metered; no dead constant
+59c100b6f8e0d4d78ceaf91dcd019caea467c292 ac9045c223721608e684c8a2213831aa34c1fa4f ci(#3885 L3): the prelude reports its GET time, backoff time and the runs it deferred to
