@@ -1842,6 +1842,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "AGENTS.md",
@@ -6546,7 +6547,7 @@
    "seconds": 29.1
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2725.0
   },
   "tests/env_drift.py": {
