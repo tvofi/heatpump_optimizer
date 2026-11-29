@@ -1,0 +1,16 @@
+2026-11-29T19:46:01.0969867Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-29T19:46:01.0970082Z   CLAIM_HEAD: 0108abf7f765306bc26ac53988927c15fc253f0a
+2026-11-29T19:46:01.0970288Z   GOLDEN_REF: 14c2dbc9fb0451a71100fbf8ee16cf9c4015fdf4
+2026-11-29T19:46:01.0970468Z   HPO_CI_METRICS: 
+2026-11-29T19:46:01.0970594Z   HPO_FAST_SHARD: 2/4
+2026-11-29T19:46:01.0972393Z   HPO_FAST_PLAN: {"n":4,"s":{"tests/arch_score.py":2,"tests/arch_score_head.py":2,"tests/backtest.py":4,"tests/block_duty.py":2,"tests/boost_drift_replay.py":4,"tests/card.mjs":3,"tests/card_drift.mjs":3,"tests/closure.py":4,"tests/config_flow_steps.py":3,"tests/cycle_lane.py":3,"tests/debug_collect.py":3,"tests/deployment_shape.py":4,"tests/doc_claims.py":3,"tests/edge.py":2,"tests/entities.py":2,"tests/env_drift.py":4,"tests/features.py":3,"tests/features_plan.py":3,"tests/features_surface.py":2,"tests/finite_boundary.py":4,"tests/frontend.py":3,"tests/golden.py":2,"tests/guard_pins.py":4,"tests/ha_contract.py":4,"tests/harness_headers.py":4,"tests/layout.py":3,"tests/manual_plan.py":4,"tests/md_tables.mjs":2,"tests/open_meteo.py":4,"tests/optimality.py":4,"tests/plan_view.py":3,"tests/rolling.py":2,"tests/setup_qa_render.mjs":3,"tests/solar_alignment.py":4,"tests/stress.py":1,"tests/structure.py":4,"tests/typing_ruler.py":3,"tests/validate.py":2,"tests/wood_advisor.py":2}}
+2026-11-29T19:46:01.0974038Z   GOLDEN_MODE: drift
+2026-11-29T19:46:01.0974166Z   GATE_SCOPE: auto
+2026-11-29T19:46:01.0974332Z   GATE_SCOPE_BASE: 14c2dbc9fb0451a71100fbf8ee16cf9c4015fdf4
+2026-11-29T19:46:01.0974518Z   RUN_PART: fast
+2026-11-29T19:46:01.0974646Z   HPO_CI_EVENT: pull_request
+2026-11-29T19:46:01.0974785Z   OMP_NUM_THREADS: 1
+2026-11-29T19:46:01.0974915Z   OPENBLAS_NUM_THREADS: 1
+2026-11-29T19:46:01.0975190Z   MKL_NUM_THREADS: 1
+2026-11-29T19:46:01.0975316Z ##[endgroup]
+2026-11-29T19:46:01.1146472Z lane count: nproc=1 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS='1'); lanes = min(that, 3)
