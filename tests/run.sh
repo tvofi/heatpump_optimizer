@@ -581,6 +581,8 @@ lane_units() {
   # The plan seam's feature checks (R11-OWNER-FEATURES-SPLIT): features.py is
   # frozen, so a new span whose home is the plan seam runs in its own script.
   run "$PYTHON" tests/features_plan.py
+  # A seam script of the features.py freeze (dev/audit/harnesses/features_freeze.py).
+  run "$PYTHON" tests/features_surface.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
