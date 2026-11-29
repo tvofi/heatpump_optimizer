@@ -1,74 +1,75 @@
 # Review packet #3907
-head: 8c3f64114f6eb60679562cbd6e0f6a1fdab4b588
-base: a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43
+head: 4eb26dc4af608fb60e504989ea344677ac0e862f
+base: 83cb59373f5d7dfb95e44096094beed13caea606
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=141060342091 success
-arch-score / arch-score id=141060145871 success
-arm id=141059781520 skipped
-budget-raise-gate / budget-raise-gate id=141060145882 failure
-cancel-superseded id=141059868066 success
-codeql id=141060120628 skipped
-codeql / Analyze (actions) id=141060145802 success
-codeql / Analyze (javascript-typescript) id=141060145810 success
-codeql / Analyze (python) id=141060145825 success
-gate id=141060597777 failure
-governance id=141060120748 skipped
-governance / env-matrix id=141060145862 success
-governance / instrument-self-tests id=141060145929 success
-governance / policy-docs id=141060145944 success
-governance / record id=141060147220 skipped
-governance / wave-script id=141060145901 success
-hassfest id=141060120090 skipped
-hassfest / hassfest id=141060145803 success
-kernel-points id=141060147347 skipped
-pr-contract id=141060599260 skipped
-prelude id=141059868357 success
-sweep-self id=141060863926 skipped
-tests id=141060120579 skipped
-tests / arch-instrument id=141060416067 success
-tests / briefs id=141060145834 success
-tests / browser id=141060416109 success
-tests / ci-ratchet id=141073373604 skipped
-tests / claims-autofix id=141066035499 success
-tests / closure-scope id=141060145817 success
-tests / closures id=141060416096 success
-tests / closures-autofix id=141073327039 skipped
-tests / coverage id=141060416141 success
-tests / coverage-ratchet id=141073372098 success
-tests / fast (3.14, 1/4) id=141060416123 failure
-tests / fast (3.14, 2/4) id=141060416166 success
-tests / fast (3.14, 3/4) id=141060416129 success
-tests / fast (3.14, 4/4) id=141060416134 success
-tests / graders-head-copy id=141073372129 success
-tests / lane-proofs id=141073372053 success
-tests / mutation id=141060145860 failure
-tests / mutation-pins (1) id=141060540138 in_progress
-tests / mutation-pins (10) id=141060540129 queued
-tests / mutation-pins (11) id=141060540151 queued
-tests / mutation-pins (12) id=141060540103 queued
-tests / mutation-pins (2) id=141060540121 in_progress
-tests / mutation-pins (3) id=141060540173 in_progress
-tests / mutation-pins (4) id=141060540162 in_progress
-tests / mutation-pins (5) id=141060540163 queued
-tests / mutation-pins (6) id=141060540130 queued
-tests / mutation-pins (7) id=141060540118 queued
-tests / mutation-pins (8) id=141060540154 queued
-tests / mutation-pins (9) id=141060540136 queued
-tests / nightly-ha id=141060417735 skipped
-tests / nightly-status id=141060145829 failure
-tests / replay id=141060416097 success
-tests / typing id=141060416111 success
-validate id=141060120592 skipped
-validate / validate-hacs id=141060145785 success
+CodeQL id=141149950506 success
+arch-score id=141213002405 skipped
+arch-score / arch-score id=141149702229 success
+arm id=141149396466 skipped
+budget-raise-gate / budget-raise-gate id=141213001344 success
+cancel-superseded id=141212793581 success
+codeql id=141213002355 skipped
+codeql / Analyze (actions) id=141149702122 success
+codeql / Analyze (javascript-typescript) id=141149702094 success
+codeql / Analyze (python) id=141149702129 success
+gate id=141213519236 failure
+governance id=141213002107 skipped
+governance / env-matrix id=141149702178 success
+governance / instrument-self-tests id=141149702199 success
+governance / policy-docs id=141149702180 success
+governance / record id=141149702987 skipped
+governance / wave-script id=141149702140 success
+hassfest id=141213002171 skipped
+hassfest / hassfest id=141149702042 success
+kernel-points id=141213002526 skipped
+pr-contract id=141213520687 skipped
+prelude id=141212793325 success
+sweep-self id=141213739885 skipped
+tests id=141213002077 skipped
+tests / arch-instrument id=141149951641 success
+tests / briefs id=141149702124 success
+tests / browser id=141149951623 success
+tests / ci-ratchet id=141166069847 skipped
+tests / claims-autofix id=141156676831 success
+tests / closure-scope id=141149702136 success
+tests / closures id=141149951638 success
+tests / closures-autofix id=141166069407 skipped
+tests / coverage id=141149951625 success
+tests / coverage-ratchet id=141158536606 success
+tests / fast (3.14, 1/4) id=141149951718 failure
+tests / fast (3.14, 2/4) id=141149951648 success
+tests / fast (3.14, 3/4) id=141149951704 success
+tests / fast (3.14, 4/4) id=141149951689 success
+tests / graders-head-copy id=141158536613 success
+tests / lane-proofs id=141158536643 success
+tests / mutation id=141149702145 failure
+tests / mutation-pins (1) id=141150013312 success
+tests / mutation-pins (10) id=141150013343 queued
+tests / mutation-pins (11) id=141150013337 queued
+tests / mutation-pins (12) id=141150013379 queued
+tests / mutation-pins (2) id=141150013286 success
+tests / mutation-pins (3) id=141150013325 success
+tests / mutation-pins (4) id=141150013334 success
+tests / mutation-pins (5) id=141150013314 in_progress
+tests / mutation-pins (6) id=141150013287 in_progress
+tests / mutation-pins (7) id=141150013350 in_progress
+tests / mutation-pins (8) id=141150013296 in_progress
+tests / mutation-pins (9) id=141150013291 queued
+tests / nightly-ha id=141149953227 skipped
+tests / nightly-status id=141149702158 failure
+tests / replay id=141149951652 success
+tests / typing id=141149951629 success
+validate id=141213002425 skipped
+validate / validate-hacs id=141149702065 success
 
 ## Refusals
 none
 
 ## Advisories
-required-wait: required context `gate` reads concluded failure at 8c3f64114f6eb60679562cbd6e0f6a1fdab4b588 in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
+required-wait: required context `gate` reads concluded failure at 4eb26dc4af608fb60e504989ea344677ac0e862f in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
 
 ## carry_audit at the head
 CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
@@ -3554,7 +3555,7 @@ index 0000000000..a3b37bb848
 @@ -0,0 +1 @@
 +- [#3907](https://github.com/tvofi/heatpump_optimizer/pull/3907) — **open**, R11-OUTSIDE-START-APPROACH: a space run's approach to its floor, learned and priced (R11-OUTSIDE-START-APPROACH)
 diff --git a/docs/architecture.md b/docs/architecture.md
-index 9a8c828a66..7a2194a823 100644
+index c9441c3531..89c14e996e 100644
 --- a/docs/architecture.md
 +++ b/docs/architecture.md
 @@ -137,6 +137,7 @@ custom_components/heatpump_optimizer/
@@ -3574,7 +3575,7 @@ index 9a8c828a66..7a2194a823 100644
  ├── drift.py              # The CUSUM primitive shared by every drift detector
  ├── snapshots.py          # Weekly learner snapshots and the rollback alarm
 diff --git a/tests/closures.json b/tests/closures.json
-index 5e1d7a268c..15d3ea2c44 100644
+index fa9e1ef83f..56759d3249 100644
 --- a/tests/closures.json
 +++ b/tests/closures.json
 @@ -172,6 +172,7 @@
@@ -3593,7 +3594,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -324,9 +326,11 @@
+@@ -325,9 +327,11 @@
    "tests/backtest.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3605,7 +3606,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
     "custom_components/heatpump_optimizer/dhw_schedule.py",
-@@ -369,6 +373,7 @@
+@@ -370,6 +374,7 @@
    "tests/block_duty.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3613,7 +3614,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -389,6 +394,7 @@
+@@ -390,6 +395,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3621,7 +3622,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -505,6 +511,7 @@
+@@ -507,6 +513,7 @@
    "tests/boost_drift_replay.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3629,7 +3630,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -518,6 +525,7 @@
+@@ -520,6 +527,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3637,7 +3638,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -623,6 +631,7 @@
+@@ -626,6 +634,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3645,7 +3646,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -636,6 +645,7 @@
+@@ -639,6 +648,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3653,7 +3654,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -755,6 +765,7 @@
+@@ -759,6 +769,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3661,7 +3662,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -768,6 +779,7 @@
+@@ -772,6 +783,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3669,7 +3670,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -883,6 +895,7 @@
+@@ -888,6 +900,7 @@
    "tests/config_flow_steps.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3677,7 +3678,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -903,6 +916,7 @@
+@@ -908,6 +921,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3685,7 +3686,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -1038,6 +1052,7 @@
+@@ -1044,6 +1058,7 @@
    "tests/cycle_lane.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3693,7 +3694,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1051,6 +1066,7 @@
+@@ -1057,6 +1072,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3701,7 +3702,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -1154,6 +1170,7 @@
+@@ -1161,6 +1177,7 @@
    "tests/debug_collect.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3709,7 +3710,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1169,6 +1186,7 @@
+@@ -1176,6 +1193,7 @@
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3717,7 +3718,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -1281,6 +1299,7 @@
+@@ -1289,6 +1307,7 @@
    "tests/deployment_shape.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3725,7 +3726,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1309,6 +1328,7 @@
+@@ -1317,6 +1336,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3733,7 +3734,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -1441,6 +1461,7 @@
+@@ -1450,6 +1470,7 @@
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3741,7 +3742,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1461,6 +1482,7 @@
+@@ -1470,6 +1491,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3749,7 +3750,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -1738,9 +1760,11 @@
+@@ -1748,9 +1770,11 @@
    "tests/edge.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3761,7 +3762,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
     "custom_components/heatpump_optimizer/dhw_schedule.py",
-@@ -1835,6 +1859,7 @@
+@@ -1845,6 +1869,7 @@
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3769,7 +3770,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -1863,6 +1888,7 @@
+@@ -1873,6 +1898,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3777,7 +3778,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -2394,6 +2420,7 @@
+@@ -2405,6 +2431,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3785,7 +3786,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2422,6 +2449,7 @@
+@@ -2433,6 +2460,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3793,7 +3794,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -2614,6 +2642,7 @@
+@@ -2626,6 +2654,7 @@
     "blueprints/automation/notifications.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3801,7 +3802,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2634,6 +2663,7 @@
+@@ -2646,6 +2675,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3809,7 +3810,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -2784,6 +2814,7 @@
+@@ -2797,6 +2827,7 @@
    "tests/finite_boundary.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3817,7 +3818,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2804,6 +2835,7 @@
+@@ -2817,6 +2848,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3825,7 +3826,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -2935,6 +2967,7 @@
+@@ -2949,6 +2981,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3833,7 +3834,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -2963,6 +2996,7 @@
+@@ -2977,6 +3010,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3841,7 +3842,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -3156,6 +3190,7 @@
+@@ -3171,6 +3205,7 @@
    "tests/guard_pins.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3849,7 +3850,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3169,6 +3204,7 @@
+@@ -3184,6 +3219,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3857,7 +3858,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -3333,6 +3369,7 @@
+@@ -3349,6 +3385,7 @@
     "VERSION",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3865,7 +3866,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3353,6 +3390,7 @@
+@@ -3369,6 +3406,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3873,7 +3874,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -3749,6 +3787,7 @@
+@@ -3766,6 +3804,7 @@
    "tests/manual_plan.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3881,7 +3882,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3765,6 +3804,7 @@
+@@ -3782,6 +3821,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3889,7 +3890,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -3900,9 +3940,11 @@
+@@ -3918,9 +3958,11 @@
    "tests/optimality.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3901,7 +3902,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
     "custom_components/heatpump_optimizer/dhw_schedule.py",
-@@ -3945,6 +3987,7 @@
+@@ -3963,6 +4005,7 @@
    "tests/plan_view.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3909,7 +3910,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -3958,6 +4001,7 @@
+@@ -3976,6 +4019,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3917,7 +3918,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -4064,6 +4108,7 @@
+@@ -4083,6 +4127,7 @@
    "tests/solar_alignment.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3925,7 +3926,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4077,6 +4122,7 @@
+@@ -4096,6 +4141,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -3933,7 +3934,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -4179,9 +4225,11 @@
+@@ -4199,9 +4245,11 @@
    "tests/stress.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3945,7 +3946,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
     "custom_components/heatpump_optimizer/dhw_schedule.py",
-@@ -4229,6 +4277,7 @@
+@@ -4249,6 +4297,7 @@
    "tests/structure.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3953,7 +3954,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4249,6 +4298,7 @@
+@@ -4269,6 +4318,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3961,7 +3962,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -4340,6 +4390,7 @@
+@@ -4361,6 +4411,7 @@
    "tests/typing_ruler.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3969,7 +3970,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4360,6 +4411,7 @@
+@@ -4381,6 +4432,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3977,7 +3978,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -4451,9 +4503,11 @@
+@@ -4473,9 +4525,11 @@
    "tests/validate.py": [
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3989,7 +3990,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
     "custom_components/heatpump_optimizer/dhw_schedule.py",
-@@ -4495,6 +4549,7 @@
+@@ -4517,6 +4571,7 @@
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "custom_components/heatpump_optimizer/__init__.py",
     "custom_components/heatpump_optimizer/accuracy.py",
@@ -3997,7 +3998,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/batchmath.py",
     "custom_components/heatpump_optimizer/battery.py",
-@@ -4509,6 +4564,7 @@
+@@ -4531,6 +4586,7 @@
     "custom_components/heatpump_optimizer/currency.py",
     "custom_components/heatpump_optimizer/curve_learning.py",
     "custom_components/heatpump_optimizer/defrost.py",
@@ -4005,7 +4006,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
-@@ -5024,6 +5080,7 @@
+@@ -5048,6 +5104,7 @@
     "dev/audit/harnesses/r11_fast_shards_mutants.py",
     "dev/audit/harnesses/r11_fast_shards_random.sh",
     "dev/audit/harnesses/r11_fast_shards_readers.py",
@@ -4013,7 +4014,7 @@ index 5e1d7a268c..15d3ea2c44 100644
     "dev/audit/harnesses/r11_honest_starts_runs.py",
     "dev/audit/harnesses/r11_kernel_step_agree.py",
     "dev/audit/harnesses/r11_main_cancel_mutants.py",
-@@ -6396,7 +6453,7 @@
+@@ -6421,7 +6478,7 @@
     "seconds": 60.2
    },
    "tests/entities.py": {
@@ -4022,13 +4023,13 @@ index 5e1d7a268c..15d3ea2c44 100644
     "seconds": 1067.1
    },
    "tests/env_drift.py": {
-@@ -6404,11 +6461,11 @@
+@@ -6429,11 +6486,11 @@
     "seconds": 1.0
    },
    "tests/features.py": {
 -   "rc": 0,
 +   "rc": 1,
-    "seconds": 1616.7
+    "seconds": 2235.0
    },
    "tests/finite_boundary.py": {
 -   "rc": 0,
@@ -4036,11 +4037,11 @@ index 5e1d7a268c..15d3ea2c44 100644
     "seconds": 96.8
    },
    "tests/frontend.py": {
-@@ -6421,14 +6478,14 @@
+@@ -6446,14 +6503,14 @@
    },
    "tests/guard_pins.py": {
     "rc": 0,
--   "seconds": 18.2
+-   "seconds": 20.9
 +   "seconds": 8.7
    },
    "tests/ha_contract.py": {
@@ -4050,11 +4051,11 @@ index 5e1d7a268c..15d3ea2c44 100644
    "tests/harness_headers.py": {
 -   "rc": 0,
 +   "rc": 1,
-    "seconds": 320.0
+    "seconds": 407.7
    },
    "tests/layout.py": {
 diff --git a/tests/entities.py b/tests/entities.py
-index 8911ccba36..79d6bbe37e 100644
+index 38e04fd12b..dc329c5d74 100644
 --- a/tests/entities.py
 +++ b/tests/entities.py
 @@ -4225,8 +4225,6 @@ def _p2_registry(sources):
@@ -4067,7 +4068,7 @@ index 8911ccba36..79d6bbe37e 100644
                       "a month-report reconciliation tolerance in kWh and SEK, not a power",
                   "narrative.py::build":
 diff --git a/tests/features.py b/tests/features.py
-index c8644d7cf5..0ce51f5de4 100644
+index 780cf1e66b..98879c6409 100644
 --- a/tests/features.py
 +++ b/tests/features.py
 @@ -12476,7 +12476,9 @@ _ct_blind = [n.lineno for n in _ct_walk_calls
@@ -4089,7 +4090,7 @@ index c8644d7cf5..0ce51f5de4 100644
  
  
  _sp_blind = _Split(PumpSignals())
-@@ -82651,7 +82654,7 @@ def _wrr_folded(command, experiment_s=None):
+@@ -82652,7 +82655,7 @@ def _wrr_folded(command, experiment_s=None):
      """A fresh store after one running 3.0 kW space interval held at ``command``."""
      d = _dr.DrawRange()
      _dr.fold(d, 3.0, (5.0, 0.0), _dr_params(1.5, 5.5), frozen=False, distorted=False,
@@ -4098,7 +4099,7 @@ index c8644d7cf5..0ce51f5de4 100644
      return d
  
  
-@@ -92655,7 +92658,7 @@ def _cp_params(lo=1.0, hi=5.0):
+@@ -92686,7 +92689,7 @@ def _cp_params(lo=1.0, hi=5.0):
  
  def _cp_fold(d, drawn, command, experiment_s, split=(5.0, 0.0), hi=5.0):
      _cp_dr.fold(d, drawn, split, _cp_params(hi=hi), frozen=False, distorted=False,
@@ -4107,7 +4108,7 @@ index c8644d7cf5..0ce51f5de4 100644
  
  
  def _cp_store(values, newest_s=_CP_NOW):
-@@ -93106,7 +93109,7 @@ def _cp_pump(house, nights, late=False, noise=0.02, seed=3):
+@@ -93137,7 +93140,7 @@ def _cp_pump(house, nights, late=False, noise=0.02, seed=3):
                  drawn = (3.0 if pending["command"] is _CP_CEIL else 1.5) * (1.0 + noise * rng.standard_normal())
                  _cp_dr.fold(store, drawn, (pending["power"], 0.0), _cp_params(), frozen=False,
                              distorted=False, defrost=False, command=pending["command"],
@@ -4116,7 +4117,7 @@ index c8644d7cf5..0ce51f5de4 100644
              pending = {"mode": mode, "power": power, "when": now.timestamp(),
                         "command": _CP_CEIL if power >= 5.0 else _CP_MID}
              prev_mode = mode
-@@ -96769,6 +96772,7 @@ R.check(
+@@ -96800,6 +96803,7 @@ R.check(
      "a plausible target raised a notice",
  )
  
@@ -4124,7 +4125,7 @@ index c8644d7cf5..0ce51f5de4 100644
  R.section(
      "R10-DUTY-SWITCH-PLANNER-PRICE: the planner prices a duty switch that stops "
      "the compressor (pull request 3420, Bankaifan)"
-@@ -97356,10 +97360,12 @@ def _dsp_same_plan(a, b):
+@@ -97387,10 +97391,12 @@ def _dsp_same_plan(a, b):
  # with a start priced as a start that install plans runs, and on the 2 degC day
  # the plan it ships makes no priced switch at all (the mild day of the two
  # descents below), so the checks of a charged step and of the banned candidate
@@ -4140,7 +4141,7 @@ index c8644d7cf5..0ce51f5de4 100644
      "fixed-speed": dict(clamp=True, p_min=5.5),
  }
  _dsp_base = {name: _dsp_solve(None, **kw) for name, kw in _DSP_INSTALLS.items()}
-@@ -98572,12 +98578,16 @@ R.check(
+@@ -98603,12 +98609,16 @@ R.check(
  # plan the true objective scores above the one that kept it. Such a solve
  # therefore descends twice, with the switch operand and as a solve that
  # prices no stop would, and the true objective judges the candidates of both.
@@ -4163,7 +4164,7 @@ index c8644d7cf5..0ce51f5de4 100644
  _dsp_real_plans, _dsp_real_term = _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn
  _dsp_descents = []
  
-@@ -98605,18 +98615,68 @@ def _dsp_arm(arm, **kw):
+@@ -98636,18 +98646,68 @@ def _dsp_arm(arm, **kw):
  
  _dsp_days = {
      day: {arm: _dsp_arm(arm, **kw) for arm in ("both", "operand", "unpriced", "no operand")}
@@ -4242,7 +4243,7 @@ index c8644d7cf5..0ce51f5de4 100644
  )
  R.check(
      "the relaxed descent still leaves a priced switch: with the switch operand "
-@@ -100658,6 +100718,789 @@ R.check(
+@@ -100689,6 +100749,789 @@ R.check(
  _sce_dt.freeze(None)
  
  
@@ -5032,7 +5033,7 @@ index c8644d7cf5..0ce51f5de4 100644
  # -- R11-OUTSIDE-HONEST-METERED-FLOOR: the learned floor moves the plan -------
  # Group C of design/R11-OUTSIDE-HONEST-STARTS-RUNS for pull request 3529 by
  # Bankaifan: configured 0.53 kW against a metered running draw from 1.1 kW.
-@@ -100953,7 +101796,7 @@ R.check(
+@@ -100984,7 +101827,7 @@ R.check(
      and _mf_set_attrs == _mf_cfg_attrs
      and _mf_min_attrs == {
          "pump_min_power": {"configured_min_kw": 0.53, "planned_min_kw": 1.1,
@@ -5041,7 +5042,7 @@ index c8644d7cf5..0ce51f5de4 100644
          "pump_min_power_source": "metered", "pump_min_power_reason": "measured"}
      and _mf_sensor._pump_min_power(_mf_within.as_dict())["pump_min_power"]["samples"]
      == _mf_within.min_samples != _mf_within.samples
-@@ -101070,6 +101913,244 @@ R.check(
+@@ -101101,6 +101944,244 @@ R.check(
  )
  
  
@@ -5286,7 +5287,7 @@ index c8644d7cf5..0ce51f5de4 100644
  R.section("#3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health")
  
  # Phase 1 of room-level support (design/R11-OUTSIDE-ROOMS-P2): a list of room
-@@ -104262,7 +105343,7 @@ def _cf_fold(drawn, floor_kw=None):
+@@ -104545,7 +105626,7 @@ def _cf_fold(drawn, floor_kw=None):
      frozen = _lf.reason(_lf.Facts(), (), _LF_K.CEILING,
                          _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn))) is not None
      _cf_dr.fold(d, drawn, (6.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False,
@@ -5295,7 +5296,7 @@ index c8644d7cf5..0ce51f5de4 100644
      return frozen, len(d.ceiling), len(d.samples) - window
  
  
-@@ -104806,6 +105887,474 @@ R.check(
+@@ -105089,6 +106170,474 @@ R.check(
      str(_oc_rows),
  )
  
@@ -5771,11 +5772,11 @@ index c8644d7cf5..0ce51f5de4 100644
  # Python counts ``True`` as an int, so six loaders admitted a stored ``true`` as
  # 1.0. The store's load boundary reads it as absent, by the store's DOMAINS
 diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
-index 610597bd75..c31e88878f 100644
+index 4ee8adafb5..80354ba616 100644
 --- a/tests/golden/claimed_drift.txt
 +++ b/tests/golden/claimed_drift.txt
 @@ -67,6 +67,8 @@
- # v10.1.7: Unread state deleted; round-11 mutant kills pinned. The stamp empties the list; the
+ # v10.1.8: timed duty switches no longer buy a solve; DST-correct DHW countdown; one-zone zone-field refusal. The stamp empties the list; the
  # next branch restates its own footprint, claims included.
  #
 +cycling_cost  # R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed as runs: hot-water steps under the floor 14 -> 0, combined draw 11 -> 0, charges 9 -> 3, starts 4 -> 3, energy 40.97 -> 42.45 kWh, predicted_cost 32.07 -> 33.76 (up: the committed charges buy what the trickles under the floor did not), worst gap under the hot-water requirement 0.557 -> 0.439 K
@@ -6989,7 +6990,7 @@ index 9ef48a1684..cbe002a3b8 100644
    "reason": "R10 mutation-anchor: the `killed_by: tests/entities.py` pin was vacuous. Re-driven at 0be5e2de5 by dev/audit/harnesses/r10_anchor_vacuous.py with the 2 ledger row(s) the mutant itself makes stale hidden from its tree, 0 of 1 site(s) were killed by tests/entities.py: the recorded kill was a check refusing a ledger row the mutant made stale (the --anchor self-test, or the survivor_triage staleness check), not one that saw the mutation. Was: Recorded by `mutation_table.py --pin-killed` against 52011c69ae04f8a725c82040669b7c158290f834: CMP_BOUND (`if drawn_kw is not None and not (frozen or distorted or defrost) and command is not None and command.written_c < command.gate_c + GATE_TOLERANCE_K and not planned_draw_runs(dhw, modulation_floor=0.0):`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=1. Not re-driven here against the other drivers in its closure, so a gap until one is shown to kill it.",
    "verdict": "gap"
 diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
-index 6363b1e4b1..e374181a04 100644
+index fe17e8e769..54f2fcd56a 100644
 --- a/tests/structure_budgets.json
 +++ b/tests/structure_budgets.json
 @@ -1,5 +1,5 @@
@@ -7010,9 +7011,9 @@ index 6363b1e4b1..e374181a04 100644
   "max_method_loc": 373,
   "methods_over_150": 14,
 - "methods_over_200": 7,
-- "module_excess_loc": 21598,
+- "module_excess_loc": 21590,
 + "methods_over_200": 6,
-+ "module_excess_loc": 21647,
++ "module_excess_loc": 21639,
   "name_kept_members": 38,
   "recorded_at": "e84856520dc4de8d70b68d67a206c6f2278351ad",
   "seam_cut_total": 413,
