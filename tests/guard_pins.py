@@ -1724,7 +1724,29 @@ def _money_pins() -> dict[str, bool]:
         "12cd6ddd quarter seed": _money_safe(_pin_12cd6ddd),
         "a38612ad zero shape renormalised": _money_safe(_pin_a38612ad),
         "b539d450 empty attrs reason": _money_safe(_pin_b539d450),
-    
+
+    }
+
+
+def _hold_hour_pins() -> dict[str, bool]:
+    """plan_step.hold_current_hour's guard and both bounds (D17-s2-02)."""
+    from heatpump_optimizer.plan_step import hold_current_hour as hold
+
+    top = datetime(2026, 1, 5, 10, 0, tzinfo=UTC)
+    starts = [top + timedelta(minutes=15 * i) for i in range(5)]
+
+    def held(series, value, at=starts):
+        return hold(list(series), at, value)
+
+    return {
+        "no live value leaves the series": _money_safe(
+            lambda: held([1.0] * 5, None) == [1.0] * 5),
+        "no step starts leaves the series": _money_safe(
+            lambda: held([1.0] * 3, 9.0, []) == [1.0] * 3),
+        "the next hour's first step stays forecast": _money_safe(
+            lambda: held([1.0] * 5, 9.0) == [9.0] * 4 + [1.0]),
+        "steps past the last start stay forecast": _money_safe(
+            lambda: held([1.0] * 4, 9.0, starts[:2]) == [9.0, 9.0, 1.0, 1.0]),
     }
 
 
@@ -1794,6 +1816,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
+    for name, ok in _hold_hour_pins().items():
+        R.check(f"R11-SEAM-inputs-freshness hold_current_hour: {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
