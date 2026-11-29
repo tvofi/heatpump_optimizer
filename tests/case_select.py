@@ -52,7 +52,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "tests" / "case_closures.json"
 VERSION = 1
-SCRIPTS = ("tests/features.py", "tests/entities.py", "tests/features_plan.py")
+SCRIPTS = ("tests/features.py", "tests/entities.py", "tests/features_plan.py",
+           "tests/features_surface.py")
 _TOOL_ID = 4  # a sys.monitoring tool slot no debugger, profiler or coverage tool claims
 
 # In-place methods that change their receiver (design 25fa1f76, section 3).
