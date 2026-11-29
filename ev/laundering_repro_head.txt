@@ -1,0 +1,6 @@
+ok   tests/features.py keeps the freeze: every span id is in test
+ok   the freeze manifest is its recorder's shape: an integer `lin
+ok   null control (span ids): a section appended, inserted mid-fi
+ok   null control (lines): one line added inside an existing span
+ok   null control (seam home): a dhw span in features_model.py is
+FAIL null control (laundering): the manifest has its own budget-r
