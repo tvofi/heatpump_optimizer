@@ -1,0 +1,12 @@
+M6 break->continue: KILLED rc=1 ["FAIL the walk stops at the first ancestor that reaches and never steps past it to one whose diff reverts the change (#3885 M6) | ['b76393a2af17d4e9d0b0f63a9c5997a80255cfcc', '5a8d2466a9e0b7a1f60f7b9a6494bb2c77e54799', '5591f3e4b5e63e88f6f833014bc0424e29d5b3c3']"]
+M7 cache_lookup candidates->[ref_sha]: KILLED rc=1 ["FAIL the run's lookup (main()) hits the heavy push's entry from a light fork point and reports the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9) | hit=da6ce35d7046 None cold=da6ce35d7046"]
+M8 --cache-keys shas->[ref_sha]: KILLED rc=1 ["FAIL --cache-keys prints the light fork point's key, then its light ancestor's and the heavy push's, nearest first; --cache-key and a heavy ref print one (#3885 M8) | keys=1 one=1 heavy=1"]
+M9 key_inputs=hit_inputs->pass: KILLED rc=1 ["FAIL the run's lookup (main()) hits the heavy push's entry from a light fork point and reports the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9) | hit=44566fce1677 {'s': 1} cold=44566fce1677"]
+M10 select drops base: KILLED rc=1 ["FAIL a change to tests/closures.json is measured against the older commit's closures: equal ones do not reach the capture, a moved env_drift entry does (#3885 M10) | "]
+M11 main() bypasses cache_lookup: SURVIVED rc=0 ['9/9 PASS']
+M12 closure-entry guard removed: KILLED rc=1 ["FAIL a checkout whose closure for env_drift differs from the fork point's never walks (#3885) | ['7894d2dbe1d7d486d2bbea8f38e804c83bbf509b', '2dcffa7dad66a7bcee4542bb58491f3905131707', '516b0ea0416f8e368bb7dd7b38f5210631dabf12']"]
+M13 limit ignored: KILLED rc=1 ["FAIL a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control) | ['c907d25c039fa5ebcdbabcbd1bcf8d577a6a994a']"]
+M14 capture_reaches mode check dropped: SURVIVED rc=0 ['9/9 PASS']
+M15 empty-diff guard dropped: SURVIVED rc=0 ['9/9 PASS']
+M16 cache_resolve hit returns ref inputs: KILLED rc=1 ["FAIL the lookup takes the entry the heavy push warmed, under the key that push wrote; the fork point alone misses and keeps its own key (#3885) | hit=12db90633e72 {'s': 1} miss=5269b08aeef4 no entry for this key"]
+restored True
