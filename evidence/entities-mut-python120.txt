@@ -1,0 +1,18 @@
+tree: m1 (head de5d7953d39b987e56ca68c81b305eef49aed21a + mutation below)
+diff --git a/.github/workflows/codeql.yml b/.github/workflows/codeql.yml
+index bc8fa472b0..44ef63a4f9 100644
+--- a/.github/workflows/codeql.yml
++++ b/.github/workflows/codeql.yml
+@@ -163,7 +163,7 @@ jobs:
+         include:
+           - { language: actions, timeout: 45 }
+           - { language: javascript-typescript, timeout: 45 }
+-          - { language: python, timeout: 180 }
++          - { language: python, timeout: 120 }
+     steps:
+       - name: Say what the prelude decided for this leg
+         env:
+---
+2167:  FAIL codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45  [timeout-minutes='${{ matrix.timeout }}'; include caps={'actions': 45, 'javascript-typescript': 45, 'python': 120}; the python leg was capped at 120.1 min on 11 of main's 40 newest push jobs (worst case censored above 120, r11-main-gate-red); actions and javascript-typescript read p99 <= 2.3 min and stay 45]
+1 of 2821 ENTITY CHECKS FAILED
+exit=1

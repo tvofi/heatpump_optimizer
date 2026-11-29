@@ -1,0 +1,18 @@
+tree: m3 (head de5d7953d39b987e56ca68c81b305eef49aed21a + mutation below)
+diff --git a/.github/workflows/codeql.yml b/.github/workflows/codeql.yml
+index bc8fa472b0..a6fde6cf1b 100644
+--- a/.github/workflows/codeql.yml
++++ b/.github/workflows/codeql.yml
+@@ -163,7 +163,7 @@ jobs:
+         include:
+           - { language: actions, timeout: 45 }
+           - { language: javascript-typescript, timeout: 45 }
+-          - { language: python, timeout: 180 }
++          - { language: python, timeout: 121 }
+     steps:
+       - name: Say what the prelude decided for this leg
+         env:
+---
+2167:  ok   codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45
+ALL 2821 ENTITY CHECKS PASSED
+exit=0
