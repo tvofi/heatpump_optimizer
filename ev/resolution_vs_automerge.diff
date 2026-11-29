@@ -1,0 +1,82 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 59d8a1839b..2726a03f5f 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -7692,11 +7692,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         await _best_effort_cycle_step(
+             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
+         )
+-<<<<<<< 456613c0cf
+-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), _ctx_of(self)._opt_config, self.entry.async_on_unload, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+-=======
+-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload), "Early cut-off arm skipped: %s")
+->>>>>>> 564e9dd1cf
++        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+         # Off and a stale plan write nothing but the restore of what is still
+         # armed: the retry of one that failed, and the hand-back on staleness.
+         stale = _plan_let_go(self)
+diff --git a/custom_components/heatpump_optimizer/early_cutoff.py b/custom_components/heatpump_optimizer/early_cutoff.py
+index 9b9c7b2d68..690a75bc53 100644
+--- a/custom_components/heatpump_optimizer/early_cutoff.py
++++ b/custom_components/heatpump_optimizer/early_cutoff.py
+@@ -133,12 +133,8 @@ class CutoffInputs:
+ 
+     inputs: Callable[[], ArbiterInputs]
+     boosts: BoostState
+-<<<<<<< 456613c0cf
+-    opt_config: Any
+     #: Whether a frost hold keeps the pump on instead (``frost_hold.take_off``).
+     frost_off: Callable[[], bool] = lambda: False
+-=======
+->>>>>>> 564e9dd1cf
+ 
+ 
+ #: Weak-keyed, so a value must not reach its key: ``wiring.inputs`` is the
+@@ -172,11 +168,7 @@ async def arm(
+         # Once per record, listener or not: the wiring below reaches the
+         # coordinator and has to be dropped with the entry.
+         on_unload(lambda: detach(held))
+-<<<<<<< 456613c0cf
+-    held.wiring = CutoffInputs(inputs, boosts, opt_config, frost_off)
+-=======
+-    held.wiring = CutoffInputs(inputs, boosts)
+->>>>>>> 564e9dd1cf
++    held.wiring = CutoffInputs(inputs, boosts, frost_off)
+     inp = inputs()
+     cfg = EntryConfig.from_mapping(inp.config)
+     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
+diff --git a/dev/audit/harnesses/early_cutoff_closed_loop.py b/dev/audit/harnesses/early_cutoff_closed_loop.py
+index 56512fd8dc..db46ea05cb 100644
+--- a/dev/audit/harnesses/early_cutoff_closed_loop.py
++++ b/dev/audit/harnesses/early_cutoff_closed_loop.py
+@@ -104,13 +104,13 @@ def wx(n: int, sun: float = 0.0, out: float = OUT) -> WeatherSeries:
+                          solar_radiation=np.full(n, sun))
+ 
+ 
+-def _literal_threshold(inp: object, cfg: OptimizationConfig, now: datetime) -> float:
++def _literal_threshold(inp: object, now: datetime) -> float:
+     local = dt_util.as_local(now)
+-    return float(cfg.get_comfort_temp(local.hour + local.minute / 60.0, when=local)) + early_cutoff.MARGIN_K
++    return float(inp.opt_config.get_comfort_temp(local.hour + local.minute / 60.0, when=local)) + early_cutoff.MARGIN_K
+ 
+ 
+-def _middle_threshold(inp: object, cfg: OptimizationConfig, now: datetime) -> float:
+-    base = _literal_threshold(inp, cfg, now) - early_cutoff.MARGIN_K
++def _middle_threshold(inp: object, now: datetime) -> float:
++    base = _literal_threshold(inp, now) - early_cutoff.MARGIN_K
+     planned = early_cutoff._planned_room(getattr(inp, "plan", None), now)
+     return float("inf") if planned and max(planned) > base else base + early_cutoff.MARGIN_K
+ 
+@@ -156,10 +156,10 @@ def run(label: str, plant_kind: str, cutoff: bool) -> None:
+                             mode=MODE_AUTO, plan=r, plan_stale=False, entry_released=False,
+                             state=st, thermal=ctrl, params=ctrl.params,
+                             action={"heat_pump_on": on}, measured_power_kw=None,
+-                            disinfecting=False)
++                            disinfecting=False, opt_config=cfg)
+         if cutoff:
+             dt_util.freeze(t0)
+-            asyncio.run(early_cutoff.arm(held, lambda inp=inp: inp, BoostState(), cfg,
++            asyncio.run(early_cutoff.arm(held, lambda inp=inp: inp, BoostState(),
+                                          unloads.append, t0))
+         for m in range(30):
+             level = plan[m // 15]

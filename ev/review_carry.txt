@@ -1,0 +1,18 @@
+review_carry: 564e9dd1c -> 884e9da76  main=origin/main
+  branch-only commits: 14
+  why: 884e9da7628da715b91c535540b981a18b926edb is not the automatic merge of its parents
+  6baf0b413  Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-pr
+  6daf16976  Merge remote-tracking branch 'origin/main' into seat/dirty-3845
+  775250ed7  ci: merge main
+  f8d90ff75  Merge commit '6daf169760bd4f4552dc1ae3575da5c7dc1be014' into fix/r11-seam-cycle-reporting-pr
+  a19681e6a  Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-pr
+  85b3c4785  Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-pr
+  ccee1e05d  tests: R11-SEAM-cycle-reporting's checks move to tests/features_surface.py
+  6b7a84d7f  tests: tests/features_surface.py's closures and CI script-run counts
+  5f0028971  tests/closures.json: entities.py's closure reads tests/features_surface.py
+  936bd6547  Merge origin/main into repair-3845
+  50d661bc8  Merge commit '936bd65473001d84ce9a401a38f3e2ffc055105d' into fix/r11-seam-cycle-reporting-pr
+  1779bbf30  Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-pr
+  e94327735  ci: re-record closures
+  884e9da76  Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-pr
+review_carry: FRESH-REVIEW
