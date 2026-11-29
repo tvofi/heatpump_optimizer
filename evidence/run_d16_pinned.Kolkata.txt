@@ -1,0 +1,5 @@
+  ok   D16-s3-02 null control (off): commands equal to the baseline leave all four unchanged
+  ok   D16-s3-02 null control (unload): commands equal to the baseline leave all four unchanged
+  ok   D16-s3-02 null control (remove): commands equal to the baseline leave all four unchanged
+ALL 4324 D16 PREFIX PASSED
+rc=0

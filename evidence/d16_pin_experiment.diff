@@ -1,0 +1,14 @@
+diff --git a/tests/x62_d16_asis.py b/tests/x62_d16_pinned.py
+index 509371c751..7c4c3564c1 100644
+--- a/tests/x62_d16_asis.py
++++ b/tests/x62_d16_pinned.py
+@@ -66832,7 +66832,8 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _R11a
+ from heatpump_optimizer.inputs import InputReader as _r11ar_Reader  # noqa: E402
+ from heatpump_optimizer.optimizer import OptimizationResult as _r11ar_Result  # noqa: E402
+ 
+-_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)
++import homeassistant.util.dt as _d16dt
++_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=_d16dt.DEFAULT_TIME_ZONE)
+ _R11AR_IDS = _r11ar_it.count()
+ _R11AR_TUYA = ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Cooling + DHW"]
+ #: The Modbus select: no single heating duty, so a space-only step gates the tank set-point.
