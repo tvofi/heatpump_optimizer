@@ -45,6 +45,10 @@ The Comfort rows, section `options: a stored weekend or holiday value survives a
 none at this head. The red it repairs is Nightly `nightly-ha` (not required). Cheaper detector: `tests/config_flow_steps.py`'s a5 sweep already applied every page's shown schema in the PR gate, but over a fresh stub entry no migration touched, so 90c577f1f8's PR could not see it; the new section drives the production `async_migrate_entry` over the nightly's own seed, in the PR gate, for the seconds one migration and 25 page renders cost.
 - `mutation` at 7732abdd974a: red by construction on the 1 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
+## Unpinned sites
+
+- `custom_components/heatpump_optimizer/grid_fee.py:118 RETURN_DEL`: killed, not yet in the ledger. With the return deleted, the section `options: the nightly seed after migration saves every page untouched` fails 10 of 16 checks, starting with `FAIL every options page's shown schema accepts the a5 resubmit of the migrated entry`. The section is in `tests/config_flow_steps.py`, which drives the site, so the nightly ledger pins it at its first draw.
+
 ## Forward-carry
 
 none
