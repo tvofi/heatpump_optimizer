@@ -1,0 +1,16 @@
+== broader: any $0 invocation in hooks
+.claude/hooks/pre-bash.sh:245:  }" "$0"
+.claude/hooks/pre-edit.sh:113:  }' "$0" | python3 - "$1" "$2"
+.claude/hooks/session-start.sh:183:  ans "$(env -i HOME="$T" PATH="$T/sys:/usr/bin:/bin" HPO_PREFIX="$T/hpo" bash -c 'eval "$(bash "$1" --env-lines)"; command -v python3' _ "$0" </dev/null)" "$T/hpo/venv-ci/bin/python3" "the REFUSE line's remedy, eval of this hook's --env-lines, gets venv-ci's python3"
+== pipes into a hook path anywhere tracked
+== policy_lint hooks invocation
+44://   node .claude/workflows/policy_lint.mjs --hooks [settings.json]  # wired and self-testing
+64:import { execFileSync, spawnSync } from 'node:child_process'
+100:    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(env ? { env } : {}),
+329:// `--self-test` 11/11 and `FIXTURE ok` both stayed green with the call site
+3377:// number already matched as `\d+`, and execFileSync passes argv directly with no
+3396:    raw = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', '-K', '-', 'https://api.github.com' + pathname], {
+3542:    execFileSync('git', ['merge-base', '--is-ancestor', sha, 'origin/main'], { cwd: ROOT, stdio: 'ignore' })
+4021:    // The spawn that decides it in pr-contract, over a stub of outside.py.
+4041:      console.log('\nFIXTURE VACUOUS: outsideAdmission spawned for an App or Dependabot author, admitted an unreadable pull file, or did not pass --early --pull-json and the file\'s number')
+4699:  // or emptying its return, left `--self-test` 11/11 and this line green. It was

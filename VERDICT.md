@@ -1,0 +1,23 @@
+Fix review: merge 265fc477ce31a685b5c39dc0b37f6acb9c06093e
+
+bus-nonce: 51c396c5b154699f9a2a3786eaee3767
+
+Round 1 (first review; full scope). Reviewed at head 265fc477ce31a685b5c39dc0b37f6acb9c06093e, the body's head, merge base 1059c04a8b693920217315c9ca6d52fd6fc25990. `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract is current.
+
+## Findings
+
+- The four defensive conversions (stop-selfcheck.sh `e2e` and `e2e_err`, pre-edit.sh `e2e`, pre-bash.sh `e2e`) survive their revert under the `late` arm: `RESULT failed_cases=0` for each. The body says so itself: each hook drains stdin before its first exit, so these sites are not exposed, and they were converted so the class stops depending on statement order. The two exposed sites are killed. Carry: dismissed: disclosed in the body as unexposed by design; the exposed sites are pinned by the harness's late arm
+- A static `policy_lint.mjs --hooks` refusal of a piped payload into a measured hook invocation is costed and left unbuilt in the body's `## Red checks`; the body routes the build-or-refuse decision to the root-cause seat. Carry: dismissed: the root-cause seat owns the build-or-refuse record (defect-root-cause.md), and the PR records its cost test
+
+## Evidence
+
+- RESULT mutation: M1 (stop-selfcheck.sh `wired()` reverted to the pipe) gives `FAIL WIRED: no hook anywhere exits 0, never a missing-file error (got 141, wanted 0)`, `RESULT failed_cases=1`. M2 (pre-edit.sh no-git case reverted) gives `FAIL END TO END: a git that cannot answer fails OPEN (rc 141, wanted 0)`, `RESULT failed_cases=1`. Both are killed. M3 to M6 survive, as listed under Findings (ev/mutants.txt).
+- RESULT harness, base 1059c04a, `late`: `RESULT failed_cases=2`, the same two cases the body names, both rc 141. `plain`: `RESULT failed_cases=0`. Head, `late`: 0, `plain`: 0. Every figure matches the body (ev/harness_late_plain.txt). The harness is the fixer's own: it was built for this hotfix and committed in this PR as dev/audit/harnesses/r11_hook_payload_pipe_race.sh. No separate finder's harness exists for a main red. Its perturbation moves the base (2 fails) and its null control does not (0), so it is not void.
+- RESULT natural arm, 5000 runs: at the head `rc141_runs=0`, `herestring_nonzero_runs=0`; at the base also `rc141_runs=0` (ev/natural_head.txt, natural_base.txt). The body's `rc141_runs=1` of 5000 is a stochastic rate from its own container, and this box did not reproduce it. The figure is not re-derived; this is not a block. The deterministic `late` arm carries the proof.
+- RESULT class: the body's enumeration rule returns 10 hits at both base and head. At the base 6 sites are piped and all 6 are converted; at the head 0 are piped. The 3 `</dev/null` sites and the 1 comment match the body (ev/class_rule.txt). A broader sweep found no other path: any `"$0"` use in the hooks, plus any tracked pipe into a `.claude/hooks/` path. The one other self-invocation, session-start.sh:183, is fed `</dev/null` (ev/class_broader.txt).
+- RESULT self-tests at the head: stop-selfcheck `29 passed, 0 failed`, pre-edit `22 passed, 0 failed`, pre-bash `46 passed, 0 failed`, session-start `24 passed, 0 failed`. `policy_lint.mjs --hooks`: `HOOKS ok: 4 wired hook(s) exist and pass their own --self-test`. `structure.py`: `STRUCTURE RATCHET PASSED`. `closure.py select`: `MODE: SCOPED -- 2 script(s) run` (doc_claims.py, entities.py). `doc_claims.py`: `ALL 445 checks PASSED`. entities.py did not run here (`ModuleNotFoundError: homeassistant`): this box's limit. CI's gate is cited for it instead.
+- RESULT VERSION, manifest, RELEASE_NOTES and both claim files are byte-identical to the merge base, and no golden fixture moved, so step 4 has nothing to compare. The tests/closures.json change adds one row, the new harness as an inert read, which is what `ci_predict.py --apply-inert` wrote.
+- RESULT merge: `git merge-tree --write-tree origin/main 265fc477ce` exits 0, with no conflict.
+- RESULT production: the diff touches no `custom_components/` file and adds no actuator path (step 16 n/a).
+- RESULT red checks: `tests / nightly-status` is red but not in the owed-reds set (ev/owed_reds.txt), so it is neither answered nor a block. The two `gate` failures are aggregator runs; classify reads them as pending, not red. The body's `## Red checks` answers main's `governance / policy-docs` red with a cost test.
+- RESULT CI: `merge_train.py classify 265fc477ce31a685b5c39dc0b37f6acb9c06093e --pr 3957` exit 0: `GREEN 265fc477ce31a685b5c39dc0b37f6acb9c06093e pending: none red: none` (ev/classify.log). The heavy runs are CI's and were not re-run here.

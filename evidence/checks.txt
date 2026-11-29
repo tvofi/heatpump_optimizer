@@ -1,0 +1,21 @@
+stop-selfcheck: 29 passed, 0 failed
+pre-edit: 22 passed, 0 failed
+pre-bash: 46 passed, 0 failed
+session-start: 24 passed, 0 failed
+
+HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+      SKIP  tests/wood_advisor.py  (closure: 120 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+STRUCTURE RATCHET PASSED
+VERSION/manifest/notes/claims untouched
+  MODE: SCOPED -- 2 script(s) run, 32 scoped out.
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+    from homeassistant.config_entries import ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'
+
+ALL 445 checks PASSED
