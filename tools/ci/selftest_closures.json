@@ -10445,19 +10445,46 @@
   "selftest-absorb": {
    "run_sha": "5da184dd54cb73a918555ff17e77f723cddb3c5332b9deea5d61fd184abf3bef",
    "files": [
+    ".github/CODEOWNERS",
     ".github/workflows/governance.yml",
+    ".github/workflows/selftest-absorb.yml",
+    ".github/workflows/tests.yml",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "dev/governance/config/corpus_excluded.json",
+    "dev/governance/config/policy_budgets.json",
+    "tests/card_drift.mjs",
+    "tests/closures.json",
+    "tests/layout.json",
+    "tests/structure_budgets.json",
     "tools/audit/seat/selftest_absorb.py",
     "tools/ci/selftest_scope.py",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/counts.mjs",
+    "tools/policy/dependabot_contract.mjs",
+    "tools/policy/legacy_control_files.json",
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/render_md.mjs",
+    "tools/policy/vendor/markdown-it.min.js",
     "tools/pr/app_push.sh"
    ],
    "probes": [
     ".",
+    "dev/governance/dimensions",
+    "package.json",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/package.json",
+    "tools/policy",
+    "tools/policy/fixtures",
+    "tools/policy/package.json",
+    "tools/policy/vendor",
+    "tools/policy/vendor/package.json"
    ],
-   "dirs": [],
-   "index": false,
+   "dirs": [
+    "dev/governance/dimensions"
+   ],
+   "index": true,
    "objects": false,
    "git": []
   },
