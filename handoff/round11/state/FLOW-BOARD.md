@@ -1,17 +1,17 @@
 # Flow board
 
-Window ends 2026-11-29T19:29:25+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-11-29T19:53:17+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
 | roster groups closed vs takt | 0 / 1.0 | 12 / 24.0 |
-| fly-ins closed | 0 | 9 |
-| main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 1 / 0 | 11 / 0 / 1 / 9 |
-| first-pass fix-review yield | 0/1 (0.00) | 8/24 (0.33) |
-| blocked-class mix | mutation-survivor:1 | architecture-unsound:1, ci-red:12, class-open:1, closures-phantom:1, features-freeze:1, introduced-red:5, main-conflict:1, mutation-survivor:1, mutation-survivors:1, mutation-vacuous:9, prior-finding-open:1, regression:1, required-red:1, test-freeze:1, test-gap:1, test-red:3, tests-frozen:2, tests-red:1 |
-| lead time per size (h, n/p50/max) | M n=1 p50=170.15 max=170.15 | M n=8 p50=147.23 max=170.15; S n=3 p50=4.47 max=16.14 |
+| fly-ins closed | 1 | 9 |
+| main moves: group-carrying / record / roster-edit / fly-in | 0 / 0 / 1 / 1 | 11 / 0 / 1 / 9 |
+| first-pass fix-review yield | 1/2 (0.50) | 9/25 (0.36) |
+| blocked-class mix | introduced-red:1, mutation-survivor:1 | architecture-unsound:1, ci-red:12, class-open:1, closures-phantom:1, features-freeze:1, introduced-red:6, main-conflict:1, mutation-survivor:1, mutation-survivors:1, mutation-vacuous:9, prior-finding-open:1, regression:1, required-red:1, test-freeze:1, test-gap:1, test-red:3, tests-frozen:2, tests-red:1 |
+| lead time per size (h, n/p50/max) | none | M n=8 p50=147.23 max=170.15; S n=3 p50=4.47 max=16.14 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
