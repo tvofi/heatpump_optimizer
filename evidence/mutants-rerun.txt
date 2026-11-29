@@ -1,0 +1,11 @@
+M06-finally-follow-missed: KILLED | ALL 101 FEATURES BLOCK PASSED / ALL 26 FEATURES BLOCK PASSED / ALL 34 FEATURE CHECKS (PLAN SEAM) PASSED / 3 of 34 FEATURES BLOCK FAILED / ALL 124 FEATURES BLOCK PASSED
+    FAIL a cycle whose price fetch raises past the boost bound still turns the switch OFF  [outcome=raised writes=[('turn_on', 'switch.pump_disinfection')] state=on]
+    FAIL …and disabling disinfection during a boost turns it OFF on a cycle that raises  [outcome=raised writes=[('turn_on', 'switch.pump_disinfection')]]
+    FAIL a cycle that reaches its step tail runs the follower once, and a raising one once  [ok_cycle=ok runs_after_ok=1 failed=raised runs=1]
+M09-covering-bound: KILLED | ALL 101 FEATURES BLOCK PASSED / ALL 26 FEATURES BLOCK PASSED / ALL 34 FEATURE CHECKS (PLAN SEAM) PASSED / ALL 34 FEATURES BLOCK PASSED
+    Traceback (most recent call last):
+    IndexError: list index out of range
+M13-grid-high-clamp: SURVIVED | ALL 101 FEATURES BLOCK PASSED / ALL 26 FEATURES BLOCK PASSED / ALL 34 FEATURE CHECKS (PLAN SEAM) PASSED / ALL 34 FEATURES BLOCK PASSED / ALL 124 FEATURES BLOCK PASSED
+M20-tail-under-lock: SURVIVED | ALL 101 FEATURES BLOCK PASSED / ALL 26 FEATURES BLOCK PASSED / ALL 34 FEATURE CHECKS (PLAN SEAM) PASSED / ALL 34 FEATURES BLOCK PASSED / ALL 124 FEATURES BLOCK PASSED
+M21-step_writes-released: SURVIVED | ALL 101 FEATURES BLOCK PASSED / ALL 26 FEATURES BLOCK PASSED / ALL 34 FEATURE CHECKS (PLAN SEAM) PASSED / ALL 34 FEATURES BLOCK PASSED / ALL 124 FEATURES BLOCK PASSED
+restore check: clean
