@@ -1,0 +1,5 @@
+  FAIL D16-s3-02 null control (off): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL D16-s3-02 null control (unload): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+  FAIL D16-s3-02 null control (remove): commands equal to the baseline leave all four unchanged  [before {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'off'} after {'switch.hp': 'on', 'number.freq': '70', 'number.valve': '22', 'switch.vvc': 'on'} writes {'switch.hp': 0, 'number.freq': 1, 'number.valve': 1, 'switch.vvc': 1}]
+3 of 4324 D16 PREFIX FAILED
+rc=1
