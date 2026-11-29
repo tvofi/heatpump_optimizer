@@ -1,5 +1,5 @@
 {
- "lines": 105273,
+ "lines": 106387,
  "seam_pins": {},
  "spans": [
   "Input staleness watchdog (item 12)",
@@ -246,6 +246,7 @@
   "R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs",
   "#3616: a floor-return reading far above the room does not seed the slab",
   "R10-START-COUNTER-EDGES: the start counter fed from running-signal edges",
+  "R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store",
   "#3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health",
   "#3616 R11-OUTSIDE-ROOMS-P2: a room short of its target lifts the solve's comfort floor",
   "R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion",
