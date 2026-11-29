@@ -1,33 +1,52 @@
 # Review packet #3964
-head: 3e1de5b09c27fbb6cca3475671136eedd86620da
+head: 1405c6d7706eefdec11ae711440e6a71652c284d
 base: 456613c0cfa0b800cc1f82488e13e28901cadc49
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
-## Gate digest: pending
-arch-score / arch-score id=141404999233 queued
-arm id=141403433356 skipped
-budget-raise-gate / budget-raise-gate id=141404999343 queued
-cancel-superseded id=141403410153 success
-codeql / Analyze (actions) id=141404999205 queued
-codeql / Analyze (javascript-typescript) id=141404999203 queued
-codeql / Analyze (python) id=141404999258 queued
-governance / env-matrix id=141404999191 queued
-governance / instrument-self-tests id=141404999346 queued
-governance / policy-docs id=141404999202 queued
-governance / record id=141405000936 skipped
-governance / wave-script id=141404999192 queued
-hassfest / hassfest id=141404999255 queued
-kernel-points id=141405000889 skipped
-prelude id=141403410347 in_progress
-tests / briefs id=141404999400 queued
-tests / closure-scope id=141404999440 queued
-tests / mutation id=141404999365 queued
-tests / nightly-status id=141404999600 queued
-validate / validate-hacs id=141404999178 queued
+## Gate digest: red
+CodeQL id=141418777454 success
+arch-score / arch-score id=141418601788 in_progress
+arm id=141418304746 skipped
+budget-raise-gate / budget-raise-gate id=141418601873 success
+cancel-superseded id=141418284943 success
+codeql id=141418603016 skipped
+codeql / Analyze (actions) id=141418516671 success
+codeql / Analyze (javascript-typescript) id=141418516665 success
+codeql / Analyze (python) id=141418516693 success
+governance id=141418603203 skipped
+governance / env-matrix id=141418516713 in_progress
+governance / instrument-self-tests id=141418516660 in_progress
+governance / policy-docs id=141418516669 in_progress
+governance / record id=141418518530 skipped
+governance / wave-script id=141418516633 in_progress
+hassfest id=141418603534 skipped
+hassfest / hassfest id=141418516619 success
+kernel-points id=141418602923 skipped
+prelude id=141418285227 success
+tests id=141418602937 skipped
+tests / arch-instrument id=141419128241 in_progress
+tests / briefs id=141418516616 success
+tests / browser id=141419128233 queued
+tests / closure-scope id=141418516646 success
+tests / closures id=141419128301 queued
+tests / coverage id=141419128276 queued
+tests / fast (3.14, 1/4) id=141419128343 queued
+tests / fast (3.14, 2/4) id=141419128385 queued
+tests / fast (3.14, 3/4) id=141419128287 queued
+tests / fast (3.14, 4/4) id=141419128302 queued
+tests / mutation id=141418516690 success
+tests / mutation-autofix id=141419007340 skipped
+tests / mutation-pins id=141419007387 skipped
+tests / nightly-ha id=141419130003 skipped
+tests / nightly-status id=141418516658 failure
+tests / replay id=141419130047 skipped
+tests / typing id=141419128249 success
+validate id=141418602889 skipped
+validate / validate-hacs id=141418516591 success
 
 ## Refusals
-introduced-red: unreadable: head governance / instrument-self-tests job 141404999346: queued has not concluded: an introduced red cannot be ruled out (fail closed)
+introduced-red: unreadable: head governance / instrument-self-tests job 141418516660: in_progress has not concluded: an introduced red cannot be ruled out (fail closed)
 
 ## Advisories
 none
@@ -2530,6 +2549,18 @@ index a361aacfe9..dd06e7d4e9 100644
     }
    }
   ]
+diff --git a/tests/closures.json b/tests/closures.json
+index 9a52b86442..6a451b4ba7 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -2051,7 +2051,6 @@
+    "dev/governance/roles/verifier.md",
+    "dev/programme/HANDOVER.md",
+    "dev/programme/carries/carry-1645.json",
+-   "dev/programme/carries/carry-3881.json",
+    "dev/programme/carries/carry-3885.json",
+    "dev/programme/rosters/critical-path.json",
+    "dev/programme/rosters/wave-r9-groups.json",
 
 ## Before you return the verdict (P275)
 Run `python3 -I tools/audit/carry_audit.py check --body <PR body file> --comments <file holding [{"id": 0, "body": <verdict.md text>}]>`. Give every reported item its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>`;

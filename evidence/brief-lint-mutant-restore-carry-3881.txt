@@ -1,3 +1,0 @@
-== dev/programme/carries/carry-3881.json ==
-  ERROR   [carry-3881.json] carry: issue 3881 already has a live roster group (wave-r11-groups.json R11-CARRY-D0-CONTINUATION), whose `brief` is that stage's destination. Two destinations is the failure this file replaces: carry it to the group instead.
-TOTAL: 1 error(s) across 42 file(s)
