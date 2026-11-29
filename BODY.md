@@ -6,6 +6,8 @@ Policy-adjacent record. Approval is the orchestrator's under mandate 6893738184.
 
 8e0dcda906d294363253f14505ec327ff30afa89 (`handoff/r11-roster-land`): the roster file `dev/programme/rosters/wave-r11-groups.json` (the roster branch touches no other path), plus deleting `dev/programme/carries/carry-3881.json` and its `tests/closures.json` line, because R11-CARRY-D0-CONTINUATION now holds that carry verbatim and two destinations fail brief_lint.
 
+888d66965bec9508375a67cf9d1b08ed2b61168f (`handoff/r11-roster-land`) is the new head: `python3 tests/closure.py prune` dropped the phantom `dev/programme/carries/carry-3881.json` line from `tests/closures.json`.
+
 ## Mutation proof
 
 n/a: roster data record, no production or test code.
