@@ -1,0 +1,42 @@
+M1 READMIT_SAME_VERDICT without READMIT_ON_GREEN: KILLED rc=1 merge_train self-test: 852 checks, 3 failed
+    FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+    FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+    FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+M2 cls-not-in arm unconditional: KILLED rc=1 merge_train self-test: 852 checks, 3 failed
+    FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+    FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+    FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+M3 GREEN test off: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+M4 carry test off: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+M5 HeadRed cls None: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip classes: a head wait that never completes is HeadRed [TIMEOUT]; a real red, or a red beside TIMEOUT, carries no class
+M6 carried approval cls removed: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip classes: the carried-approval post at a head the branch moved off stops [HEAD-MOVED] with nothing posted; null control: at the unmoved head it posts once and does not stop
+M7 mandate approval cls removed: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip classes: the mandate-approval post at a head the branch moved off stops [HEAD-MOVED] with nothing posted; null control: at the unmoved head it posts once and does not stop
+M8 land cls removed: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
+M9 --only ignored: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL add --only: a started train's queue is the entry alone and the ready set is never read; null control: without it the ready set joins the first batch (carry 14)
+M10 is_sha guard off: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+M11 fetch deleted: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+M12 live_classify on_main True: KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip readmit: `live_classify` is `classify`'s pull-request reading (on_main False): a step red the head introduced reads RED even where the required set reads green
+M13 verdict-equality guard dropped (reviewer's own): KILLED rc=1 merge_train self-test: 852 checks, 2 failed
+    FAIL carry 19 null: a park re-added at a NEW verdict behaves as today -- admitted with no pre-flight re-read at the add, spooled at the new verdict, drained into the next batch
+    FAIL skip readmit null: a skip for a real red (no class) at the same verdict stays ALREADY, nothing read; a TIMEOUT skip re-added at a NEW verdict is admitted as today, with no live re-read
+M14 --verdict-only dropped (reviewer's own): KILLED rc=1 merge_train self-test: 852 checks, 1 failed
+    FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+M15 readmit_refusal call removed in train_add (reviewer's own): KILLED rc=1 merge_train self-test: 852 checks, 5 failed
+    FAIL carries 3/18: a cured pre-flight park rejoins at the same verdict (ADDED, spooled); the uncured one is ADD REFUSED rc 1 with no spool line; a ci skip at the same verdict stays ALREADY (null)
+    FAIL carry 19: a cured `policy` park rejoins at the same verdict (ADDED, spooled); uncured it is ADD REFUSED rc 1 naming the step and why, with no spool line (control)
+    FAIL skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdic
+    FAIL skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line
+M16 preflight PASS check inverted (reviewer's own): KILLED rc=1 merge_train self-test: 852 checks, 2 failed
+    FAIL carries 3/18: a cured pre-flight park rejoins at the same verdict (ADDED, spooled); the uncured one is ADD REFUSED rc 1 with no spool line; a ci skip at the same verdict stays ALREADY (null)
+    FAIL carry 19: a cured `policy` park rejoins at the same verdict (ADDED, spooled); uncured it is ADD REFUSED rc 1 naming the step and why, with no spool line (control)
+restored: True
