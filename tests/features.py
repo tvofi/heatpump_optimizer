@@ -270,18 +270,18 @@ R.check(
     old_outdoor.read("outdoor_temp_entity").ok,
 )
 
-# Fail closed, not open.
-disabled = reader(
-    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(600, NOW))},
-    enabled=False,
+# Fail closed, not open. Both options are the install's, read through entry_reader (D1-s2-52).
+disabled = inputs_mod.entry_reader(FakeHass(
+    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(600, NOW))}),
+    EntryConfig.from_mapping({**CONFIG, "staleness_watchdog_enabled": False}), now=lambda: NOW,
 )
 R.check(
     "the watchdog can be switched off entirely",
     disabled.read("indoor_temp_entity").ok,
 )
-scaled = reader(
-    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(120, NOW))},
-    scale=4.0,
+scaled = inputs_mod.entry_reader(FakeHass(
+    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(600, NOW))}),
+    EntryConfig.from_mapping({**CONFIG, "staleness_max_age_scale": 4.0}), now=lambda: NOW,
 )
 R.check("the age limit can be relaxed", scaled.read("indoor_temp_entity").ok)
 
