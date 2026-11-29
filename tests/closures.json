@@ -6615,7 +6615,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 3.7
+   "seconds": 13.5
   },
   "tests/finite_boundary.py": {
    "rc": 0,
