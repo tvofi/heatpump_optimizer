@@ -11375,7 +11375,7 @@ def _skip_readmit_self_test(check) -> None:
     def ra_add(cls, green=0, carry=0, head=H8, at=V7, drain=False):
         """`add` of #9 at <at> against a live train whose record says #9 was skipped
         [<cls>] at V7; the live head is <head>, `classify` there answers <green>
-        (0 GREEN, 1 RED, 3 WAIT; a Stop instance: the read raises it), review_carry.py
+        (0 GREEN, 1 RED, 3 WAIT, 4 APPROVAL-OWED; a Stop instance: the read raises it), review_carry.py
         V7 -> head exits <carry>. An exception out of `add` is returned as its rc."""
         with tempfile.TemporaryDirectory() as d:
             st, rl, argvs = Path(d), [], []
@@ -11392,7 +11392,7 @@ def _skip_readmit_self_test(check) -> None:
             def lclass(h, pr):
                 if isinstance(green, Stop):
                     raise green
-                return green, f"{['GREEN', 'RED', '', 'WAIT'][green]} {h} pending: none red: x"
+                return green, f"{['GREEN', 'RED', '', 'WAIT', 'APPROVAL-OWED'][green]} {h} pending: none red: x"
             tr.live_classify = lclass
             (st / QUEUE_OPEN).write_text(f"{os.getpid()}\n")
             tr._seen = {"9": {"verdict": V7, "state": "skipped", **({"class": cls} if cls else {})}}
@@ -11419,11 +11419,15 @@ def _skip_readmit_self_test(check) -> None:
               and [a[-5:] for a in r[4]] == [[V7, H8, "--main", "origin/main", "--verdict-only"]]
               for r in readd.values()))
     nulls = {"red": ra_add(CI_TIMEOUT, green=1), "wait": ra_add(MAIN_MOVED, green=3),
+             "owed": ra_add(HEAD_MOVED, green=4),
              "fresh": ra_add(HEAD_MOVED, carry=1), "nocarry": ra_add(CI_TIMEOUT, carry=2)}
-    check("skip readmit null: the live head RED or WAIT, or a verdict that does not carry (FRESH-REVIEW, cannot "
-          "decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line",
+    check("skip readmit null: the live head RED, WAIT or APPROVAL-OWED, or a verdict that does not carry "
+          "(FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line; "
+          "a head that is not GREEN never asks review_carry.py",
           all(r[0] == 1 and r[1][0].startswith("ADD REFUSED #9 readmit:") and H8[:12] in r[1][0] and r[2] == []
               for r in nulls.values())
+          and all(nulls[k][4] == [] for k in ("red", "wait", "owed"))
+          and "not GREEN: APPROVAL-OWED" in nulls["owed"][1][0]
           and "not GREEN" in nulls["red"][1][0] and "does not carry" in nulls["fresh"][1][0])
     rc_st, say_st, sp_st, _m, car_st = ra_add(CI_TIMEOUT, green=Stop("classify", "check-runs unreadable: 502"))
     check("skip readmit null: a `classify` read that fails closed (raises Stop) is ADD REFUSED rc 1 `readmit:` "
