@@ -14,7 +14,7 @@ Alternatives that lost: (b) alone leaves every `60.0` install blocked; (a) alone
 
 ## Head
 
-`c142c86d6599d8f565c0a9935520ac94ef6d9350`, two commits on origin/main `b34a7a2386`: `7732abdd97` (the grid window) and `c142c86d65` (the Comfort rows).
+`5c8f751960096018b0be30ffe5295b8a767abe40`, on the PR head `a378e8d806` (github-actions[bot] `ci: pin killed mutants`, kept: its pin of `grid_fee.py/peak_window_shown.RETURN_DEL`), which follows `22fe4b9e65` (delivery row) and `eb6a06bab5` (merge of origin/main `456613c0cf`) over `7732abdd97` (the grid window) and `c142c86d65` (the Comfort rows). `5c8f751960` repairs the review block at `22fe4b9e`: the stored-window loop now checks the option each stored value shows, not only that the untouched submit is accepted.
 
 ## Mutation proof
 
@@ -23,6 +23,7 @@ Alternatives that lost: (b) alone leaves every `60.0` install blocked; (a) alone
 - M2 the renderer (`grid_fee.peak_window_shown`) back to `str(current.get(...))`: 5 FAIL, `a stored window 60.0 / 15.0 / 45 / nan / True shows a grid page whose untouched submit is accepted`
 - M4 the harness posts the stored value again: `FAIL every options page's shown schema accepts the a5 resubmit of the migrated entry [refused ["grid: ..."]]`
 - M3 (the renderer's bool guard dropped) survived: `True` renders `'1'`, no option, so the default shows either way; the guard was redundant and is deleted, not pinned.
+- The renderer's whole-number normalisation (`grid_fee.py:118`, `shown = str(int(minutes)) if minutes.is_integer() else ""` mutated to `shown = str(stored)`; the reviewer's M3), whole `tests/config_flow_steps.py` at `5c8f751960`: mutant `2 of 756 checks FAILED`, `FAIL a stored window 15.0 shows the option '15' [shown '60']` and `FAIL a stored window '15.0' shows the option '15' [shown '60']`, rc 1; unmutated `ALL 756 checks PASSED`, rc 0. At `22fe4b9e` this mutant survived (746 of 746): the loop checked only that the untouched submit was accepted, which the default also passes. The expected option per stored value is written out in the test (`60.0`/`60` -> `'60'`, `15.0`/`'15'`/`'15.0'` -> `'15'`, `45`/`nan`/`True`/`None` -> the default `'60'`), not derived from the renderer.
 
 The Comfort rows, section `options: a stored weekend or holiday value survives an untouched Comfort save` run alone (driver `mutate_weekend.sh`, scratch): one mutant per row, that row alone back to `cur.get(<weekday key>, <default>)`; all eight KILLED, each by `FAIL the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it` naming that row's key (e.g. `{'holiday_day_end_hour': (21, 22, 22)}`, stored/shown/saved).
 
@@ -37,17 +38,18 @@ The Comfort rows, section `options: a stored weekend or holiday value survives a
 
 - Census of the class (step 8): `_OPTION_FIELDS` rows whose widget is a `SelectSelector` and whose key is in `number_repairs`' `_DEFAULTED_NUMBERS` set: 1 of 19 select rows, `grid peak_tariff_window_minutes` (closed here). Control through the same predicate: 96 `NumberSelector` rows on repairable keys. Command: `select_census.py` (scratch), over `config_flow._OPTION_FIELDS` and `fields(entry_config.EntryConfig)`.
 - Scope: `python3 tests/closure.py select --files <the five files>`: `MODE: SCOPED -- 29 script(s) run, 6 scoped out`.
-- This head: `tests/config_flow_steps.py` `ALL 746 checks PASSED`; `tests/structure.py` rc 0 (`module_excess_loc` at its budget; the first cut, with the renderer in `config_flow.py`, read `FAIL module_excess_loc 21619 > 21598 (+21)`, paid by the move); `tests/doc_claims.py` `ALL 445 checks PASSED`.
+- `5c8f751960`: `tests/config_flow_steps.py` `ALL 756 checks PASSED` (746 at `22fe4b9e`, plus nine shown-option checks and the `'15.0'` row's submit check). At the first cut: `tests/structure.py` rc 0 (`module_excess_loc` at its budget; the first cut, with the renderer in `config_flow.py`, read `FAIL module_excess_loc 21619 > 21598 (+21)`, paid by the move); `tests/doc_claims.py` `ALL 445 checks PASSED`.
 - The scoped `tests/run.sh` on this box, at the first cut: 12 of 29 scripts concluded, then stopped for machine load (load average 105, swap 2.3 of 3 GB): ok `env_drift.py --claims-only` and `--all`, `closure.py selftest`, `validate.py`, `edge.py`, `backtest.py`, `arch_score_head.py`, `boost_drift_replay.py`, `plan_view.py`, `card_drift.mjs`; red `optimality.py` (`one|summer_negative|shoulder: a recorded claim still has a gap`, the arm64-only stale claim its source records) and `card.mjs` (node `JavaScript heap out of memory`, the box). Neither reads a line this diff moves; CI's gate is the authority for the rest.
 
 ## Red checks
 
 none at this head. The red it repairs is Nightly `nightly-ha` (not required). Cheaper detector: `tests/config_flow_steps.py`'s a5 sweep already applied every page's shown schema in the PR gate, but over a fresh stub entry no migration touched, so 90c577f1f8's PR could not see it; the new section drives the production `async_migrate_entry` over the nightly's own seed, in the PR gate, for the seconds one migration and 25 page renders cost.
-- `mutation` at 7732abdd974a: red by construction on the 1 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at 7732abdd974a: red by construction on the 1 site(s) under `## Unpinned sites`; mutation-autofix pinned that site at `a378e8d806` (`ci: pin killed mutants`), so it is expected green at this head; not re-read here.
 
 ## Unpinned sites
 
-- `custom_components/heatpump_optimizer/grid_fee.py:118 RETURN_DEL`: killed, not yet in the ledger. With the return deleted, the section `options: the nightly seed after migration saves every page untouched` fails 10 of 16 checks, starting with `FAIL every options page's shown schema accepts the a5 resubmit of the migrated entry`. The section is in `tests/config_flow_steps.py`, which drives the site, so the nightly ledger pins it at its first draw.
+- `custom_components/heatpump_optimizer/grid_fee.py:118 RETURN_DEL`: killed; pinned by mutation-autofix at `a378e8d806` (`grid_fee.py/peak_window_shown.RETURN_DEL.c828efc7.json`). With the return deleted, the section `options: the nightly seed after migration saves every page untouched` fails 10 of 16 checks, starting with `FAIL every options page's shown schema accepts the a5 resubmit of the migrated entry`.
+- `grid_fee.py:118` whole-number normalisation (`str(stored)` mutant, the review block at `22fe4b9e`): killed at `5c8f751960` by `FAIL a stored window 15.0 shows the option '15' [shown '60']` (evidence under `## Mutation proof`); not in the ledger, so the nightly ledger pins it at its first draw if the mutation operator draws it.
 
 ## Forward-carry
 
