@@ -1,0 +1,4 @@
+  FAIL the age limit can be relaxed
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+2 of 6415 FEATURE CHECKS FAILED
+rc=1 secs=877

@@ -1,0 +1,5 @@
+  FAIL the watchdog can be switched off entirely
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+  FAIL the humidity read obeys the entry's watchdog switch (D1-s2-52)  [default, watchdog off: (None, None)]
+3 of 6415 FEATURE CHECKS FAILED
+rc=1 secs=885
