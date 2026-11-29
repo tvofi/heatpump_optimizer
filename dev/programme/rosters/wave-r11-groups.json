@@ -7331,8 +7331,8 @@
     "From #3869 (r11-repair-3869), body item 4148e760: Carry 1 (roster, from R11-OWNER-FROST-HOLD item 8bcbefe1, \"frost wins with a young DHW leg latched\"): not buildable at this head. `git grep -c \"frost_holding\" origin/main -- custom_components` prints nothing at `origin/main` 0f63320c96cb, and nothing at this head; the hold is on `handoff/r11-owner-frost-hold` 3071796b only. Its pin, a frost hold standing while a young latched hot-water leg is held by `duty_switch._kept_leg` writes the frost mode, is owed by whichever of the two merges second. Destination: R11-OWNER-FROST-HOLD's `carry` in the same roster file and branch, written by the relay. Carry: R11-OWNER-FROST-HOLD (items 4148e760)"
    ],
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "6d57b453b2496799f874235108acc80738722f11",
     "branch": "handoff/r11-owner-frost-hold",
     "last_step": null,
     "next_step": "fixer",
