@@ -1,0 +1,6 @@
+table 33b1e089, module b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba: RESULT doubled=319
+table 33b1e089, module 857ee803f0c24557850702e441f98c01b61cd3ab: RESULT doubled=0
+table a59a1b0d, module b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba: RESULT doubled=323
+table a59a1b0d, module 857ee803f0c24557850702e441f98c01b61cd3ab: RESULT doubled=0
+table b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba, module b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba: RESULT doubled=323
+table b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba, module 857ee803f0c24557850702e441f98c01b61cd3ab: RESULT doubled=0
