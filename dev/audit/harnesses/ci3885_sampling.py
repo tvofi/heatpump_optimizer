@@ -10,10 +10,11 @@
 `mutants` edits one predicate of tests/case_select.py's plan at a time, in
 place, runs `tests/case_select.py --self-test` and prints the checks that fail;
 the file is restored after each. A site not found exactly once is refused,
-never counted. `routes` drives tests/entities.py's own run.sh routing pin
-(`_csel_routes`, sourced from the script) against tests/run.sh, then against
-run.sh with the event test removed, and prints both verdicts: the mutant must
-fail. `stable` plans SCRIPT twice with SEED over the paths listed in FILES and
+never counted. `routes` drives tests/entities.py's own run.sh pins
+(`_csel_routes`, the route per event and scope, and `_csel_keys`, the lease
+and shard key and the argument count, sourced from the script) against
+tests/run.sh, then against run.sh under each of RUN_SH_MUTANTS, and prints
+each verdict: every mutant must fail them. `stable` plans SCRIPT twice with SEED over the paths listed in FILES and
 compares the printed lines byte for byte. `count` counts the span titles
 `case_select.split` cuts from SCRIPT that the run log prints as `-- `
 headings (a nested `section` call prints a heading too, so headings are not
@@ -69,6 +70,11 @@ MUTANTS = (
     ("seed shape removed", "if not seed or not _SEED_SHAPE.match(seed):", "if not seed:"),
     ("script-scope arm removed", 'if scope.get("mode") != "scoped":', "if False:"),
     ("repeated-title arm removed", "if len(group) > 1 and moved:", "if False:"),
+    ("no-spans arm removed", "if not spans:\n        return full", "if False:\n        return full"),
+    ("unit_of dropped", "units = {closure.unit_of(f) for f in changed}", "units = set(changed)"),
+    ("sampled FULL path runs nothing", 'return run(script, None, note=p["reason"])', "return 0"),
+    ("sampled scoped path runs no span", 'return run(script, set(p["rules"]), note=note)',
+     "return run(script, set(), note=note)"),
 )
 
 
@@ -93,14 +99,23 @@ def mutants() -> int:
     return 1 if bad else 0
 
 
+RUN_SH_MUTANTS = (
+    ("the event test removed", '[ "${HPO_CI_EVENT:-}" = pull_request ] && [ "$GATE_SCOPE" = auto ]',
+     '[ "$GATE_SCOPE" = auto ]'),
+    ("scope_script skip dropped", "      tests/case_select.py) ;;\n", ""),
+    ("argc test dropped", ' && [ "$#" -eq 2 ]', ""),
+)
+
+
 def _pin_source() -> str:
     src = (ROOT / "tests" / "entities.py").read_text()
     i = src.index("def _gl_stub_tree")
-    stub = src[i:src.index("\n\n\n", i)]
-    j = src.index("def _csel_routes")
-    k = src.index("\nR.check(", j)
-    k = src.index("\n)\n", k) + 3
-    return stub + "\n\n\n" + src[j:k]
+    out = [src[i:src.index("\n\n\n", i)]]
+    for fn in ("def _csel_routes", "def _csel_keys"):
+        j = src.index(fn)
+        k = src.index("\nR.check(", j)
+        out.append(src[j:src.index("\n)\n", k) + 3])
+    return "\n\n\n".join(out)
 
 
 def _routes_verdict() -> tuple[bool, str]:
@@ -109,6 +124,7 @@ def _routes_verdict() -> tuple[bool, str]:
     import os as _os  # noqa: F401
     import subprocess as _subprocess  # noqa: F401
     import tempfile as _tempfile  # noqa: F401
+    import shutil as _rs_shutil  # noqa: F401
     seen: list[tuple[bool, str]] = []
 
     class R:
@@ -117,25 +133,30 @@ def _routes_verdict() -> tuple[bool, str]:
             seen.append((bool(ok), str(detail)))
 
     exec(_pin_source(), {**locals(), "Path": Path, "sys": sys, "R": R})
-    return seen[-1]
+    return all(ok for ok, _ in seen) and len(seen) == 2, " / ".join(d for ok, d in seen if not ok) or str(len(seen))
 
 
 def routes() -> int:
     run_sh = ROOT / "tests" / "run.sh"
     orig = run_sh.read_text()
-    site = '[ "${HPO_CI_EVENT:-}" = pull_request ] && [ "$GATE_SCOPE" = auto ]'
-    if orig.count(site) != 1:
-        print(f"REFUSED: the routing predicate is found {orig.count(site)} times in tests/run.sh")
-        return 1
     ok, detail = _routes_verdict()
     print(f"ROUTES at the tree: {'PASS' if ok else 'FAIL'} ({detail[:200]})")
+    bad = 0 if ok else 1
     try:
-        run_sh.write_text(orig.replace(site, '[ "$GATE_SCOPE" = auto ]'))
-        mok, mdetail = _routes_verdict()
+        for name, a, b in RUN_SH_MUTANTS:
+            if orig.count(a) != 1:
+                print(f"REFUSED {name}: site found {orig.count(a)} times in tests/run.sh")
+                bad += 1
+                continue
+            run_sh.write_text(orig.replace(a, b))
+            mok, mdetail = _routes_verdict()
+            run_sh.write_text(orig)
+            print(f"{'SURVIVED' if mok else 'KILLED  '} {name}: the pins {'PASS' if mok else 'FAIL'} ({mdetail[:300]})")
+            bad += mok
     finally:
         run_sh.write_text(orig)
-    print(f"ROUTES with the event test removed: {'PASS' if mok else 'FAIL'} ({mdetail[:300]})")
-    return 0 if ok and not mok else 1
+    print(f"ROUTE MUTANTS: {len(RUN_SH_MUTANTS) - bad + (0 if ok else 1)} of {len(RUN_SH_MUTANTS)} killed")
+    return 1 if bad else 0
 
 
 def stable(script: str, seed: str, files: str) -> int:

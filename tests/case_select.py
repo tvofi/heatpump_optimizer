@@ -1011,12 +1011,18 @@ def _merge_base(ref: str) -> str:
     return r.stdout.strip() or ref
 
 
-def sampled(script: str, seed: str | None, base: str, files: list[str] | None = None) -> int:
-    """Plan `script` against the diff from `base` and run it: the pull request's entry point."""
+def sampled(script: str, seed: str | None, base: str, files: list[str] | None = None,
+            fraction: float = FRACTION, table: Path = TABLE, scope: dict | None = None,
+            closures: dict | None = None) -> int:
+    """Plan `script` against the diff from `base` and run it: the pull request's entry point.
+
+    `fraction`, `table`, `scope` and `closures` pass through to `plan`; the
+    self-test sets them to drive this function over its fixture."""
     import closure  # noqa: PLC0415 - a sibling module, imported where the plan needs it
 
     mb = _merge_base(base)
-    p = plan(script, files if files is not None else closure.changed_files(base), seed, base=base)
+    p = plan(script, files if files is not None else closure.changed_files(base), seed, fraction,
+             table, scope, closures, base=base)
     print("\n".join(plan_lines(p, mb)))
     sys.stdout.flush()
     if p["mode"] != "scoped":
@@ -1193,9 +1199,58 @@ def _plan_rows(check, spans: list[Span], hh: str) -> None:
         open(script, "w").write(dup)
         check("fail-safe null: the repeated title unmoved plans scoped",
               plan(script, ["h.py"], seed, FRACTION, e_dup, ok, cl)["mode"] == "scoped")
+        open(script, "w").write(_FIXTURE)
+        files.clear()
+        files.update({s.id: ["tests/mutation_ledger/"] if s.id == "beta reads a constant of M" else ["h.py"]
+                      for s in spans})
+        t3 = make(spans, name="t3.json")
+        p = plan(script, ["tests/mutation_ledger/survivor_triage/x.json"], seed, 0.0, t3, ok, cl)
+        check("rule (i): a file under a unit dir meets a span recording that unit (tests/mutation_ledger/)",
+              p["mode"] == "scoped" and p["rules"] == {"beta reads a constant of M": "diff"}, p)
+        bare = os.path.join(tmp, "bare.py")
+        open(bare, "w").write("x = 1\n")
+        bh = split(open(bare).read())[1]
+        save({os.path.relpath(bare, ROOT): {"blob": "b", "header_hash": bh, "header": [], "spans": {}}},
+             Path(tmp) / "b.json", keep_order=False)
+        check("fail-safe: a script the splitter cuts no span from runs whole, even with a table entry",
+              why(plan(bare, ["m.py"], seed, FRACTION, Path(tmp) / "b.json", ok, cl), "finds no span"))
+        files.clear()
+        files.update({s.id: ["m.py"] if s.id == "beta reads a constant of M" else ["h.py"] for s in spans})
+        _sampled_rows(check, tmp, script, make(spans, name="t4.json"), cl, seed)
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _sampled_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str) -> None:
+    """`sampled`, the pull request's entry point, driven end to end in a child over the fixture:
+    the spans it runs are the plan's, counted in the CASES: line and the headings printed."""
+    open(os.path.join(tmp, "cs_mod.py"), "w").write(_MOD)
+    open(os.path.join(tmp, "harness_stub.py"), "w").write(_HARNESS)
+    spans = split(_FIXTURE)[2]
+    title = {s.id: s.title for s in spans}
+
+    def child(sd, fr):
+        r = subprocess.run([sys.executable, "-c", (
+            "import sys; sys.path.insert(0, %r); import case_select as C; from pathlib import Path\n"
+            "sys.exit(C.sampled(%r, %r, 'HEAD', ['m.py'], %r, Path(%r), {'mode': 'scoped'}, %r))")
+            % (str(ROOT / "tests"), script, sd, fr, str(table), cl)],
+            capture_output=True, text=True, cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT / "tests")))
+        heads = {ln[3:] for ln in r.stdout.splitlines() if ln.startswith("-- ")} & set(title.values())
+        cases = [ln for ln in r.stdout.splitlines() if ln.startswith("CASES: FULL") or ln.startswith("CASES: SCOPED")]
+        return r, heads, cases
+
+    r, heads, cases = child(None, FRACTION)
+    check("sampled: a fail-safe FULL plan runs every span, and its CASES: line counts them with the reason",
+          r.returncode == 0 and heads == set(title.values()) and len(cases) == 1
+          and f"-- {len(spans)} of {len(spans)} spans (no seed" in cases[0], (r.stdout[-400:], r.stderr[-400:]))
+    for fr in (0.0, FRACTION):
+        want = plan(script, ["m.py"], seed, fr, table, {"mode": "scoped"}, cl)["rules"]
+        r, heads, cases = child(seed, fr)
+        check(f"sampled: a scoped plan at fraction {fr} runs exactly the plan's spans, counted in its CASES: line",
+              r.returncode == 0 and heads == {title[i] for i in want} and len(cases) == 1
+              and cases[0].startswith("CASES: SCOPED") and f"-- {len(want)} of {len(spans)} spans (seed" in cases[0],
+              (sorted(want), sorted(heads), cases, r.stderr[-400:]))
 
 
 def _self_test() -> int:
