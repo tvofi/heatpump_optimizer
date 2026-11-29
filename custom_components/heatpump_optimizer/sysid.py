@@ -106,6 +106,7 @@ PROBE_DAYS_UNLEARNED = 7.0
 PROBE_DAYS_LEARNED = 30.0
 #: A probe step shorter than this many cycles meters too few intervals.
 PROBE_MIN_CYCLES = 2
+PROBE_FLAT_REASON = "a flat price has no cheap hour to probe in"
 #: The power-response sweep (R10-DRAW-MAP-EVIDENCE part B): armed only by its
 #: own button, it commands up to five levels of the band for one cycle each.
 #: The arbiter holds one set-point per level with the power feedback off, so
@@ -1352,6 +1353,7 @@ def armable(
     probe: DrawRange | None,
     probe_run: datetime | None,
     sweep: Sequence[tuple[int, float]] | None = None,
+    probe_missed: bool = False,
 ) -> tuple[str | None, str]:
     """The kind one arm runs now and why, or ``None`` and why none can (#2808).
 
@@ -1369,25 +1371,35 @@ def armable(
     ever running. Then the fit while the house learner is unconverged and its
     own clock allows; then the probe on its clock (``_probe_waits``). An
     install that cannot probe arms as it always did.
+
+    ``probe_missed``: the last probe could not learn the top and no fit has
+    armed since, so the probe waits behind the fit.
     """
     if sweep is not None:
         return _sweep_armable(probe, sweep)
     now_s = now.timestamp()
     waits = None if probe is None else _probe_waits(probe, probe_run, now_s)
-    if probe is not None and waits is None and probe.learned_max_kw(now_s) is None:
+    if probe is not None and waits is None and not probe_missed and probe.learned_max_kw(now_s) is None:
         return KIND_PROBE, "the pump's top is not learned yet"
-    if learner_samples < cfg.converged_samples:
-        days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
-        if days is None or days >= cfg.min_days_between_runs:
-            return KIND_FIT, waits or ""
-        why = f"ran {days:.1f} days ago; waiting for the {cfg.min_days_between_runs:.0f} day minimum"
-    else:
-        why = "house already converged"
+    why = _fit_waits(cfg, now, last_run, learner_samples)
+    if why is None:
+        return KIND_FIT, waits or ""
     if probe is None:
         return None, f"{why}, and no metered flow set-point to probe the ceiling on"
     if waits is not None:
         return None, f"{why}; {waits}"
     return KIND_PROBE, ""
+
+
+def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learner_samples: int) -> str | None:
+    """Why the fit may not arm now, or ``None``: the house learner converged,
+    or the fit's own clock waits."""
+    if learner_samples >= cfg.converged_samples:
+        return "house already converged"
+    days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
+    if days is None or days >= cfg.min_days_between_runs:
+        return None
+    return f"ran {days:.1f} days ago; waiting for the {cfg.min_days_between_runs:.0f} day minimum"
 
 
 def _sweep_armable(probe: DrawRange | None, sweep: Sequence[tuple[int, float]]) -> tuple[str | None, str]:
@@ -1487,7 +1499,7 @@ def _hour_price_refusal(
         return "outside the night window"
     cutoff = _cheap_cutoff(cfg, price_horizon)
     if needs_spread and (cutoff is None or np.ptp(price_horizon) <= 0.0):
-        return "a flat price has no cheap hour to probe in"
+        return PROBE_FLAT_REASON
     return "electricity is not cheap enough" if cutoff is not None and price > cutoff else None
 
 
@@ -1556,6 +1568,12 @@ def _may_start(
     hold from an earlier one no longer describes it.
     """
     ok, reason = experiment.conditions_met(now, outdoor_temp, price, price_horizon, learner_samples)
+    if experiment.kind == KIND_PROBE and reason == PROBE_FLAT_REASON and _fit_waits(
+        experiment.config, now, experiment.last_run, learner_samples,
+    ) is None:
+        # [CE] 2's precondition: a probe that cannot learn the top yields to the fit.
+        experiment.abort(f"{PROBE_FLAT_REASON}; the next press arms the fit")
+        experiment.probe_missed = True
     if experiment.kind != KIND_SWEEP:
         return ok, reason
     experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon) if ok else None
@@ -1582,6 +1600,7 @@ def _begin_bounded(
         )
         if hours is None:
             experiment.abort("no probe step of two cycles fits within the comfort bound")
+            experiment.probe_missed = True
             return
         experiment._step_power, experiment._step_hours, experiment.probe_run = max_power_kw, hours, now
         return
@@ -1726,13 +1745,15 @@ class SystemIdentification:
         self._baseline_temp: float | None = None
         self._step_power: float = 0.0
         #: The armed kind; its step length (a probe's is searched); the probe
-        #: step's last start; the last arm press; a freeze's hold (#2808).
+        #: step's last start; whether the last probe missed the top (a fit's
+        #: arm clears it); the last arm press; a freeze's hold (#2808).
         self.kind: str = KIND_FIT
         self._step_hours: float = self.config.step_hours
         #: A sweep's levels as (map rows held at the arm, kW) in run order:
         #: the candidates until the step begins, then the levels it runs.
         self._sweep: tuple[tuple[int, float], ...] = ()
         self.probe_run: datetime | None = None
+        self.probe_missed: bool = False
         self.last_attempt: datetime | None = None
         self.held: str | None = None
         #: Slab pair (C_s, k_s) and initial-guess room pair (UA, C_r) from
@@ -1785,12 +1806,14 @@ class SystemIdentification:
         if self.active:
             return False
         self.last_attempt, self.held = now, None
-        kind, why = armable(self.config, now, self.last_run, learner_samples, probe, self.probe_run, sweep)
+        kind, why = armable(self.config, now, self.last_run, learner_samples, probe, self.probe_run, sweep,
+                            self.probe_missed)
         if kind is None:
             _LOGGER.info("System identification not armed: %s", why)
             self.result = SysIdResult(completed=False, reason=why)
             return False
         self.kind, self._step_hours, self._sweep = kind, self.config.step_hours, tuple(sweep or ())
+        self.probe_missed = self.probe_missed and kind != KIND_FIT
         if why:
             self.result = SysIdResult(completed=False, reason=f"armed the {KIND_LABELS[kind]}: {why}")
         self._slab_pair = None

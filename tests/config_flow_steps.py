@@ -4548,6 +4548,9 @@ REGISTRY_SEED = {
     # A water space set-point reveals its lift and ceiling.
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
 }
+#: The render check's seed: a power switch also reveals the frost hold's two
+#: rows. Kept apart, as the clearable roster needs the switch offered undefaulted.
+REGISTRY_RENDER_SEED = {**REGISTRY_SEED, const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
 
 
 def bare_options(pre_options=None):
@@ -4680,7 +4683,7 @@ async def registry_drives_every_page():
     undeclared = {}
     unrendered = {}
     for page in pages:
-        flow = bare_options(REGISTRY_SEED)
+        flow = bare_options(REGISTRY_RENDER_SEED)
         form = await getattr(flow, f"async_step_{page}")(None)
         rendered = rendered_keys(form)
         declared = {row.key for row in rows if row.step == page}
@@ -4694,7 +4697,7 @@ async def registry_drives_every_page():
             # check would be comparing the page with itself.
             declared |= {
                 str(getattr(marker, "schema", marker))
-                for marker in row.widget(dict(REGISTRY_SEED))
+                for marker in row.widget(dict(REGISTRY_RENDER_SEED))
             }
         if rendered - declared:
             undeclared[page] = sorted(rendered - declared)
@@ -7495,6 +7498,22 @@ async def config_flow_device_prefill_offer():
         "the offered page presents the same keys the options flow does for that device",
         set(shown) == set(suggestions),
         f"{sorted(shown)}",
+    )
+    # bb5336e8: the wizard's page posts no after-save choice, its navigation
+    # being always finish_setup, so the second submit's ``self._data.update``
+    # cannot store one. The schema is the null control on the rendered set:
+    # it refuses the key outright, so a stale form posting it is refused
+    # before the step runs.
+    try:
+        preview["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+        refused_after_save = False
+    except vol.Invalid:
+        refused_after_save = True
+    check(
+        "device_prefill", "happy",
+        "the wizard's pre-fill page renders no after-save choice and its schema refuses one",
+        const.CONF_AFTER_SAVE not in rendered_keys(preview) and refused_after_save,
+        f"keys={sorted(rendered_keys(preview))} refused={refused_after_save}",
     )
 
     # What the user keeps lands in the entry's own setup data, and the wizard
