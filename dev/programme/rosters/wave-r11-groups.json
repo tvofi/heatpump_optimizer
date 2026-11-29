@@ -9668,6 +9668,48 @@
     "note": "overlap admitted (R11-CARRY-D0-CONTINUATION): tests/features.py shared with other not-started round-11 groups; the extraction moves the arbiter plant out of it and the design note names the rebase order | set-field kind instrument -> refactor | set-field class instrument -> test",
     "pr": null
    }
+  },
+  {
+   "group": "R11-GH-READ-PRCONTRACT-WIRE",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "S",
+   "effort": "medium",
+   "issues": [
+    2731
+   ],
+   "fixes": [],
+   "after": [],
+   "files": [
+    ".github/workflows/pr-contract.yml",
+    "tools/audit/seat/gh_read_run.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "findings": [],
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "source": "programme",
+   "brief": "Instrument carry for the round-end instrument triage: it is not dispatched mid-round (instrument carries are triaged with the round's proposals, per the owner's 2026-11-17 ruling). Issue #2731, the half of R10-FLY-GH-READ-RETRY still open: pr-contract.yml's body and metadata reads are raw gh api calls, and one non-JSON answer from gh api (#2579) failed the job. PR 3361 landed tools/audit/seat/gh_read_run.py and NON_JSON in gh_read.py, and deferred the wiring because pr-contract restores its pinned programs from the base, so field_coverage.mjs's pending entries for the runner must be graded first (dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md). Build: route pr-contract.yml's gh api reads through gh_read_run.py, add the runner to the job's base restore, and drop the pending declaration in tools/policy/field_coverage.mjs. The git fetch and push transport half is already on main (merge_train.py _reads_retried and gh_read.run_git_retry; app_approve.sh git_transient). Each step owes failing test first, a spent-budget fixture and a classifier census, as PR 1 of that group did. .github/workflows/pr-contract.yml is code-owned: the PR merges only on the owner's approving review at its head, and the owner approves before merging. Re-measure the read sites at the group's own base.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-gh-read-prcontract-wire",
+    "commit": null,
+    "last_step": "created 2026-11-29 by the orchestrator's decision under mandate 6893738184: #2731 had no live owner once R11-RECARRY-HEAD-RULE closed its own halves",
+    "next_step": "held for the round-end instrument triage; not dispatched mid-round",
+    "note": "instrument carry for the round-end instrument triage; pr-contract.yml needs the owner's review"
+   }
   }
  ]
 }
