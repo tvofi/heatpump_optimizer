@@ -11369,12 +11369,14 @@ def _skip_readmit_self_test(check) -> None:
     out, or a read at a head that moved (MAIN-MOVED, HEAD-MOVED), is the
     environment's at the same verdict once the live head classifies GREEN and the
     verdict carries to it (review_carry.py). And `add --only`."""
+    import io
     V7, H8 = "7" * 40, "8" * 40
 
     def ra_add(cls, green=0, carry=0, head=H8, at=V7, drain=False):
         """`add` of #9 at <at> against a live train whose record says #9 was skipped
         [<cls>] at V7; the live head is <head>, `classify` there answers <green>
-        (0 GREEN, 1 RED, 3 WAIT), review_carry.py V7 -> head exits <carry>."""
+        (0 GREEN, 1 RED, 3 WAIT; a Stop instance: the read raises it), review_carry.py
+        V7 -> head exits <carry>. An exception out of `add` is returned as its rc."""
         with tempfile.TemporaryDirectory() as d:
             st, rl, argvs = Path(d), [], []
 
@@ -11387,11 +11389,18 @@ def _skip_readmit_self_test(check) -> None:
                 return 0, ""
             tr = Train("o/r", st, None, "", (), 1, run=rrun, log=rl.append)
             tr.admit_add = lambda item: None
-            tr.live_classify = lambda h, pr: (green, f"{['GREEN', 'RED', '', 'WAIT'][green]} {h} pending: none red: x")
+            def lclass(h, pr):
+                if isinstance(green, Stop):
+                    raise green
+                return green, f"{['GREEN', 'RED', '', 'WAIT'][green]} {h} pending: none red: x"
+            tr.live_classify = lclass
             (st / QUEUE_OPEN).write_text(f"{os.getpid()}\n")
             tr._seen = {"9": {"verdict": V7, "state": "skipped", **({"class": cls} if cls else {})}}
             queue_seen_write(st, tr._seen)
-            rc = train_add(tr, {"pr": 9, "verdict": at}, ["true"], launch=lambda *a: (0, "no"))
+            try:
+                rc = train_add(tr, {"pr": 9, "verdict": at}, ["true"], launch=lambda *a: (0, "no"))
+            except Exception as e:  # noqa: BLE001 -- a raise out of `add` is the defect the null reads
+                rc = e
             spool = [e["pr"] for e in spool_read(st)[0]]
             more = None
             if drain:
@@ -11416,6 +11425,12 @@ def _skip_readmit_self_test(check) -> None:
           all(r[0] == 1 and r[1][0].startswith("ADD REFUSED #9 readmit:") and H8[:12] in r[1][0] and r[2] == []
               for r in nulls.values())
           and "not GREEN" in nulls["red"][1][0] and "does not carry" in nulls["fresh"][1][0])
+    rc_st, say_st, sp_st, _m, car_st = ra_add(CI_TIMEOUT, green=Stop("classify", "check-runs unreadable: 502"))
+    check("skip readmit null: a `classify` read that fails closed (raises Stop) is ADD REFUSED rc 1 `readmit:` "
+          "naming the head and the Stop's why, never an exception out of `add`; nothing spooled and "
+          "review_carry.py never asked",
+          rc_st == 1 and say_st and say_st[0].startswith("ADD REFUSED #9 readmit:") and H8[:12] in say_st[0]
+          and "check-runs unreadable: 502" in say_st[0] and sp_st == [] and car_st == [])
     rc_red, say_red, sp_red, _m, car_red = ra_add(None)
     rc_v9, say_v9, sp_v9, _m, car_v9 = ra_add(CI_TIMEOUT, green=1, carry=1, at="9" * 40)
     rc_nh, say_nh, sp_nh, _m, car_nh = ra_add(MAIN_MOVED, head="")
@@ -11496,6 +11511,33 @@ def _skip_readmit_self_test(check) -> None:
     check("add --only: a started train's queue is the entry alone and the ready set is never read; "
           "null control: without it the ready set joins the first batch (carry 14)",
           only_add(True) == ([[9]], []) and only_add(False) == ([[9, 4]], [1]))
+
+    def only_cli(*flag):
+        """`main(["add", "9", V7, ..., *flag])` on an empty state dir: the CLI's own
+        parse reaches `train_add`, whose Train is stubbed off the network and whose
+        launch is recorded; the started queue is returned."""
+        with tempfile.TemporaryDirectory() as d:
+            launched, real = [], globals()["train_add"]
+
+            def rec_launch(argv, state):
+                launched.append([int(e["pr"]) for e in json.loads(Path(argv[-1]).read_text())])
+                return 0, "stub"
+
+            def via(t, item, argv, launch=None, settle=None, **kw):
+                t.run, t.log = (lambda *a, **k: (0, "")), (lambda m: None)
+                t.admit_add, t.held_for_stamp = (lambda item: None), (lambda n: None)
+                t.ready_batch = lambda ready, have: [{"pr": 4, "verdict": V7}]
+                return real(t, item, argv, launch=rec_launch, settle=0, **kw)
+            globals()["train_add"] = via
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    main(["add", "9", V7, "--state-dir", d, "--repo", "o/r", *flag, "--", "--x"])
+            finally:
+                globals()["train_add"] = real
+            return launched
+    check("add --only through the CLI: `main([\"add\", ..., \"--only\"])` starts a train over the entry alone; "
+          "null control: the same CLI add without --only takes the ready set into the first batch",
+          only_cli("--only") == [[9]] and only_cli() == [[9, 4]])
 
 
 def _spool_edit_self_test(check, stub, H: str) -> None:
