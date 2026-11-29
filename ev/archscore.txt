@@ -1,0 +1,2 @@
+Architecture score: dS +0.0270 IMPROVES
+  coord_footprint 2534 -> 2487  +0.0270
