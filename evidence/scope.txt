@@ -1,4 +1,0 @@
-## at code head 5411fd2, --diff 98541868ad
-  MODE: SCOPED -- 4 script(s) run, 30 scoped out.
-## at bae5435, --diff merge-base(origin/main)
-  MODE: SCOPED -- 4 script(s) run, 30 scoped out.

@@ -1,43 +1,8 @@
-== 0-none
-   42 checks 0 failed
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660
-== 1-regex-back
-   42 checks 1 failed
-   FAIL control:headroom:cap_read_is_linear read None in 0.891 s
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660
-== 2-blank-ends-job
-   42 checks 1 failed
-   FAIL control:headroom:reads_the_replay_job read None
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 22547; null control disagrees on 14660
-== 3-first-header-only
-   42 checks 1 failed
-   FAIL control:headroom:reads_the_replay_job read 45
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 21436; null control disagrees on 14660
-== 4-strip-spaces-only
-   42 checks 1 failed
-   FAIL control:headroom:reads_the_replay_job read 45
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 14660; null control disagrees on 14660
-== 5-no-fullmatch
-   42 checks 0 failed
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 18265; null control disagrees on 14660
-== 6-search
-   42 checks 1 failed
-   FAIL control:headroom:reads_the_replay_job read 45
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 34870; null control disagrees on 14660
-== 7-indent-3
-   42 checks 0 failed
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 4525; null control disagrees on 14660
-== 8-no-break
-   42 checks 1 failed
-   FAIL control:headroom:reads_the_replay_job read 45
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 20452; null control disagrees on 14660
-== 9-strip-all
-   42 checks 0 failed
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 4525; null control disagrees on 14660
-== 10-cap-d-star
-   42 checks 0 failed
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660
-== 11-start-plus-len
-   42 checks 0 failed
-   corpus: corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660
-RESTORED
+regex_back | FAILS [('control:headroom:cap_read_is_linear', 'read None in 1.149 s')] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660 rc 0
+blank_ends_job | FAILS [('control:headroom:reads_the_replay_job', 'read None')] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 22547; null control disagrees on 14660 rc 1
+first_header_only | FAILS [('control:headroom:reads_the_replay_job', 'read 45')] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 21436; null control disagrees on 14660 rc 1
+no_job_end | FAILS [('control:headroom:reads_the_replay_job', 'read 45')] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 20452; null control disagrees on 14660 rc 1
+strip_spaces_only | FAILS [('control:headroom:reads_the_replay_job', 'read 45')] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 14660; null control disagrees on 14660 rc 1
+search_not_fullmatch | FAILS [] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 18265; null control disagrees on 14660 rc 1
+startswith_3sp | FAILS [] | corpus: corpus 254400 strings, base matched 55785; head disagrees on 4525; null control disagrees on 14660 rc 1
+RESTORED True
