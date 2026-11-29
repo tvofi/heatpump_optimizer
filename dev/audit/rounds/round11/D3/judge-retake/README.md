@@ -56,7 +56,7 @@ which commits a comment-only marker to `tariff.py` and runs
   Main carries no `s1/wave/`.
 - With `s1/wave/` removed, so the tree is the baseline plus exactly main's
   `D3/`: `harness_headers.py` alone printed `ALL 115 HARNESS HEADER CHECKS
-  PASSED`, and the full null re-run (`gates/null.json`, `gates/null.log`)
+  PASSED`, and the full null re-run (`gates/null.json`, `gates/null.log.gz`)
   printed gate_rc 0, `ALL TEST SCRIPTS PASSED`, wall 3716 s, load1 0.82 to
   0.92.
 
@@ -116,7 +116,7 @@ mutant reaching a check turns the gate red here. Control: 8e82d7a0b3617003
 (`sysid.py:1549`, `hour >= cfg.start_hour` -> `hour > cfg.start_hour`), which the
 D3-s1 gate record on main names KILLED by `tests/features.py` alone
 (`s1/state/gates/8e82d7a0b3617003.json` on main). It was run by the same
-command on the same box (`control/8e82d7a0b3617003.json`, `.log`): KILLED, gate_rc 1,
+command on the same box (`control/8e82d7a0b3617003.json`, `.log.gz`): KILLED, gate_rc 1,
 `2 TEST SCRIPT(S) FAILED`. The killers were `tests/features.py`, as in the wave,
 and `tests/harness_headers.py` (6 of 115: `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py`'s
 fitted/within10/interval_refused RESULT lines print 0 against headers of 7 to 16).
@@ -151,3 +151,14 @@ stripped tree (`fullgate.py`'s reset note), and this one an unstripped one.
 - A container restart stopped b25e80c59b31c20d's gate partway. The tree was
   restored to the baseline, and the stale lease and a leftover `env_drift`
   worktree were cleared. The key was re-run in full.
+
+## Storage
+
+Each gate's raw `run.sh` output is kept gzipped (`gzip -9 -n`): `gates/<key>.log.gz`,
+`gate/null.log.gz` and `control/<key>.log.gz`. Each was checked against the sha1 of
+its uncompressed log before the raw file was removed, and `zcat` returns it byte for
+byte. The drivers (`s1/fullgate.py`, `gate/retake.py`) write the raw `.log`; the
+verdict is read from the `.json` beside it, which is stored as written.
+Uncompressed, the logs were 582960 of the branch's 584525 added lines
+(`git diff -M -w --numstat`), and `machinery_ratchet.py`'s
+`churn_per_kilo_product_lines` refused that.
