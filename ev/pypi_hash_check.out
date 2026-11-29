@@ -1,0 +1,19 @@
+build: cython==3.3.2 hashes=39 pypi_files=39 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+build: packaging==26.4 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+ci: pyyaml==6.0.4 hashes=75 pypi_files=75 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+coverage: coverage==7.17.5 hashes=119 pypi_files=119 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+nightly-ha: py-spy==0.4.4 hashes=9 pypi_files=9 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: boto3==1.44.12 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: botocore==1.44.12 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: certifi==2026.11.20 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: charset-normalizer==3.5.3 hashes=172 pypi_files=172 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: cronsim==2.9 hashes=1 pypi_files=1 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: grpcio==1.85.4 hashes=61 pypi_files=61 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: hass-nabucasa==2.9.0 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: homeassistant==2026.11.3 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: librt==0.17.0 hashes=123 pypi_files=123 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: packaging==26.4 hashes=2 pypi_files=2 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: pyyaml==6.0.4 hashes=75 pypi_files=75 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: regex==2026.11.25 hashes=114 pypi_files=114 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+typing: uv==0.13.10 hashes=19 pypi_files=19 not_on_pypi=0 kept_old=0 missing_vs_pypi=0
+RESULT changed-pins=18 bad=0
