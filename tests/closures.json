@@ -3456,6 +3456,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "DISCLAIMER.md",
@@ -6560,7 +6561,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 3.7
+   "seconds": 1.6
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -6576,7 +6577,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 20.9
+   "seconds": 7.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -6608,7 +6609,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.7
+   "seconds": 0.8
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -6624,7 +6625,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 0.3
   },
   "tests/validate.py": {
    "rc": 0,
