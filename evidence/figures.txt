@@ -1,0 +1,5 @@
+RESULT module_excess_loc=21598 count
+  ok   module_excess_loc 21598 <= 21598
+STRUCTURE RATCHET PASSED
+  MODE: SCOPED -- 29 script(s) run, 6 scoped out.
+claims hygiene: origin/main ok

@@ -1,5 +1,0 @@
-RESULT reconfigure_round_trips=1
-RESULT options_close_round_trips=1
-RESULT duplicate_aborts=1
-
-ALL 746 checks PASSED
