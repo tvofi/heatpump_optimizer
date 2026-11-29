@@ -1,0 +1,19 @@
+  ok   pragmas 10 <= 10
+       custom_components/heatpump_optimizer/config_flow.py: 1
+       custom_components/heatpump_optimizer/coordinator.py: 1
+       custom_components/heatpump_optimizer/dhw_planner.py: 2
+       custom_components/heatpump_optimizer/inputs.py: 1
+       custom_components/heatpump_optimizer/optimizer.py: 5
+  ok   package coverage 98.24 % >= 96.0 % (28263/28769 statements, at or above the ceiling)
+  ok   config_flow.py coverage 100.00 % >= 100.0 %
+  FAIL every module >= 95.0 %  (6 below)
+       room_history.py: 65.94 %
+       rooms.py: 74.29 %
+       room_record.py: 78.26 %
+       duty_legs.py: 88.82 %
+       slab_seed.py: 89.66 %
+       comfort_floor.py: 90.00 %
+
+COVERAGE RATCHET BREACHED
+  - 6 module(s) below the 95.0 % per-module floor: room_history.py 65.94 %, rooms.py 74.29 %, room_record.py 78.26 %, duty_legs.py 88.82 %, slab_seed.py 89.66 %, comfort_floor.py 90.00 %. The Silver rule asks above 95 % coverage for ALL integration modules; the package floor above is a ratio and cannot see one module fall. Cover the module, or remove a genuinely unreachable branch (#542) -- do not lower this record quietly.
+##[error]Process completed with exit code 1.

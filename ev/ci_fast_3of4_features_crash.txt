@@ -1,0 +1,51 @@
+  ok   item D6: a warm start from a (1.0, 5.0) plan into a (1.0, 3.0) solve holds no step above 3.0; a plan inside the band is handed unchanged
+  ok   carry 6: each pump_max_power source and reason code has its user string in strings.json, en and sv (null: the rule table's codes are the set checked)
+  ok   the recorded outcome names the kind, the phase, the refusal and the last press, outside the unrecorded set, where the bulky view stays
+  ok   the fit's clock is inclusive: exactly 30 days after its last run arms it; 200 learner samples is converged, 199 is not
+  ok   the probe's clock is inclusive: exactly 7 days after the newest store sample arms it
+  ok   a fit armed unconverged stands down at the start once the learner reaches 200 samples
+  ok   the lapse is inclusive: a top exactly 45 days old still stands
+  ok   the store's edges: a set-point exactly CEILING_TOLERANCE_K under the ceiling is the ceiling, a draw exactly at the idle margin is the idle draw
+  ok   an overdraw counts at a set-point exactly CEILING_TOLERANCE_K under the ceiling
+  ok   the store keeps the newest 48 samples (CEILING_WINDOW)
+  ok   a stored row at the standby floor is dropped, one above it kept; a negative count reads 0
+  ok   a plan action's power is not the experiment's: the plan's own step (5.0 kW) decides duty and level although the action reads 0 kW
+  ok   no experiment view, no outcome row
+  ok   a probe armed on a declared plant seeds no fit: no slab pair, no re-seeded gains prior
+  ok   a house no two-cycle probe fits is aborted at the step with the reason, injecting nothing and starting no probe clock
+  ok   a draw exactly AGREE_TOLERANCE over the learned top is no overdraw
+  ok   the duration search's bound is inclusive: a peak exactly at the bound keeps the 2.0 h step, one ulp under it shortens to 1.5 h
+  ok   the fit's degenerate-house fallback is strict: a loss or a mass of exactly 1e-6 is no house to size on, and steps 0.3 of the maximum
+  ok   the probe prices its heat at the fit's COP floor (0.1): at a reported COP of 0.05 the 0.5 kW it injects fits no step on this house, where 0.25 kW would fit 2.0 h
+  ok   a step inside a quiet off or silent window is named; outside one, or with none set, it is not
+  ok   inside a quiet off window the coordinator holds an armed probe with the reason and aborts a started one; a window elsewhere in the day holds nothing
+  ok   hold_reason ranks a mode that cannot heat first, then the learners' freeze, then an unread room, then a quiet window, and is None when none holds
+  ok   arm_from_config hands the entry's switch to arm as its argument (ADR-003): off arms nothing and writes nothing onto the collaborator's config
+  ok   arm_from_config logs the armed kind once when it arms, and says nothing of arming when it does not
+  ok   arm_refusal answers a press on an armed experiment with 'already armed or running', not the result's reason (null control: the switch off answers ARM_REFUSED_DISABLED)
+  ok   R10-HOTFIX-AWAY-PRESENCE a presence entity whose interpreted away state flips, or a holiday calendar whose dates change, asks for a refresh at once, one per change
+  ok   R10-HOTFIX-AWAY-PRESENCE null control: a change that leaves the interpreted away state or the holiday dates as they were asks for no refresh
+  ok   R10-HOTFIX-AWAY-PRESENCE no presence entity or calendar, no listener; one each when both are set, and the entry's unload drops both
+  ok   R10-HOTFIX-AWAY-PRESENCE an entry with no unload list gets no listener: none is registered that its unload could not drop
+  ok   R10-HOTFIX-AWAY-PRESENCE the republished reload handover says the next solve is due now, not the pre-reload cycle's time
+  ok   R10-HOTFIX-AWAY-PRESENCE null control: the handover keeps its own plan age (the plan is still the pre-reload one)
+  ok   R10-TWO-ZONE-HHL a two-zone HousePlant is the zones' loss and mass, whatever the whole-house coefficient
+  ok   R10-TWO-ZONE-HHL null control: a single-zone HousePlant still follows the whole-house coefficient
+
+-- R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latches
+Traceback (most recent call last):
+  File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tests/features.py", line 94493, in <module>
+    _rp2_real = (_rp2_share(5.9), _rp2_share(6.1), _pa.ArbiterState().log.maxlen)
+                 ~~~~~~~~~~^^^^^
+  File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tests/features.py", line 94490, in _rp2_share
+    return _pa._share(_rp2_coord, _rp2_inp, "both", _PA_T0 + timedelta(minutes=minutes_in))
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/custom_components/heatpump_optimizer/pump_arbiter.py", line 2038, in _share
+    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting or _sweep_tank_cold(inp)
+                                                                                      ~~~~~~~~~~~~~~~~^^^^^
+  File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/custom_components/heatpump_optimizer/pump_arbiter.py", line 1499, in _sweep_tank_cold
+    tank, below = finite_float(getattr(inp.state, "dhw_temperature", None)), _dhw_start_below_c(inp)
+                                       ^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'state'
+>>> FAILED: python3 tests/features.py
+
