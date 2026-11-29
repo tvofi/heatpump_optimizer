@@ -1,0 +1,6 @@
+("Round 9: the judge's batch re-runner", 59, ['.claude/rules/brief-citations.md', '.claude/rules/ci-autofix.md', '.claude/rules/claim-files.md', '.claude/rules/comment-readback.md', '.claude/rules/defect-root-cause.md', '.claude/rules/delivery-status-tracking.md', '.claude/rules/finding-propagation.md', '.claude/rules/gate-scoping.md'])
+('Nightly leftover A6/A11/A12/A13', 16, ['custom_components/heatpump_optimizer/services.yaml', 'tests/ci_budgets.json', 'tests/delivery_status.py', 'tests/layout.json', 'tests/structure_budgets.json', 'tools/audit/machinery_ratchet.py', 'tools/audit/seat/ledger.py', 'tools/audit/seat/merge_train.py'])
+('#558 D6 numeric schedule companion', 12, ['.claude/workflows/audit-find.js', '.claude/workflows/audit-fix.js', '.claude/workflows/audit-plan.js', '.claude/workflows/audit-verify.js', '.claude/workflows/audit-wave.js', '.claude/workflows/web-decomp-stage.js', '.claude/workflows/web-stamp.js', '.claude/workflows/web-triage.js'])
+('The replay lane: controls, sanitiser, fixture, wiring', 2, ['custom_components/heatpump_optimizer/process_worker.py', 'tests/stress.py'])
+('The case runner and recorder (R11-CI-CASE-SELECT)', 1, ['tests/features.py'])
+spans with child reads 6 spans with unrecorded child reads hidden from the stray arm 5
