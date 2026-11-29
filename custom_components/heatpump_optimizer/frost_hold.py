@@ -26,8 +26,8 @@ event loop.
 **The one writer** of the hold's ``ArbiterState`` fields: ``frost_holding``,
 which ``pump_arbiter`` reads, and the :class:`FrostRecord` only this module reads. The coordinator's supply gate calls :func:`gate` after
 ``supply_hold.hold_supply``, so the minimum run and pause never delay or
-carry a hold, and a held write (``None``) is never reinterpreted; only
-``fault_hold.gate`` follows it, which passes the hold's ON and leaves its OFF. The early
+carry a hold, and a held write (``None``) is never reinterpreted. Only
+``fault_hold.gate`` follows it: it passes the hold's ON and leaves its OFF. The early
 cut-off asks :func:`take_off` before it cuts.
 
 **The learners** (:func:`freeze_reason`): a held pump runs on its own curve,
