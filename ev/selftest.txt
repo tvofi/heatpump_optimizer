@@ -1,0 +1,69 @@
+  ok   the splitter cuts at each top-level R.section literal, nested calls cut nothing
+  ok   the closing sys.exit(R.close(...)) is the tail, not part of the last span
+  ok   the header ends before the first span
+  ok   an edit moves only its own span's hash
+  ok   a header edit moves the header hash and no span hash
+  ok   tests/features.py: span count equals the count of lines starting R.section
+  ok   tests/entities.py: span count equals the count of lines starting R.section
+  ok   tests/features_plan.py: span count equals the count of lines starting R.section
+  ok   static: a span reading a name an earlier span binds needs it (alpha#2 reads x)
+  ok   static: an in-place L.append binds L for a later reader (zeta needs eps)
+  ok   static: an attribute store binds its root (delta needs gamma)
+  ok   static: every RNG draw binds @random, so a draw needs the previous draw and the seeder
+  ok   static: a span reading nothing earlier spans bind needs none (beta)
+  ok   runner equivalence: a full-plan run prints what python3 <script> prints, exit status included
+  ok   the runner prints one CASES: line
+  ok   null control: a plan naming eps alone drops zeta's section and check lines
+  ok   record writes an entry for every span
+  ok   recorder (c): beta reads a constant of M and runs no M code, yet its files hold M
+  ok   recorder: gamma's rebinding of M.f gives delta needs [gamma]
+  ok   recorder: a module global moved inside M's own code (no store the AST sees) gives count needs [bump]
+  ok   recorder: every span carries its seconds
+  ok   dynamic: a module moved by gamma is needed by a span whose files hold it
+  ok   dynamic: an RNG mover needs the previous mover, skipping spans that did not draw
+  ok   union keeps an unchanged span's old files and needs, and replaces an edited one
+  ok   draw: the same seed draws the same ids
+  ok   draw: the drawn share of 4000 ids is within 0.03 of FRACTION
+  ok   draw: another seed draws another set
+  ok   draw: an inserted id moves no other id's draw (keyed on the id, never the ordinal)
+  ok   draw: fraction 0 draws nothing and fraction 1 draws every id
+  ok   rule (i): a span whose recorded files meet the diff runs as diff; at fraction 0 nothing else does
+  ok   rule (iv): at fraction 1 every other span is drawn, and the diff span stays diff
+  ok   a seeded plan is byte-stable: the same inputs print the same lines
+  ok   rule (iv): the sample is exactly the draw over the spans the diff cannot reach
+  ok   rule (ii)+(iii): an edited span runs as edited and the span reading what it binds runs as forward
+  ok   rule (v): alpha#2 alone in the diff pulls in alpha as needed
+  ok   fail-safe null: the same inputs with no trigger plan scoped
+  ok   fail-safe: no seed, or a seed of another shape, runs every span
+  ok   fail-safe: a header edit runs every span
+  ok   fail-safe: a missing table runs every span
+  ok   fail-safe: a changed gate or runner file runs every span
+  ok   fail-safe null: tests/closures.json, which select scopes against the merge base, is no trigger
+  ok   fail-safe null: the script's own file in the header's reads is no trigger (its spans' hashes are)
+  ok   fail-safe: a script-level FULL scope runs every span
+  ok   fail-safe: a changed file the header reads runs every span
+  ok   fail-safe: a changed file in the script's closure and in no span's recording runs every span
+  ok   fail-safe: no changed file runs every span
+  ok   fail-safe: a repeated title with a moved instance runs every span
+  ok   fail-safe null: the repeated title unmoved plans scoped
+  ok   rule (i): a file under a unit dir meets a span recording that unit (tests/mutation_ledger/)
+  ok   fail-safe: a script the splitter cuts no span from runs whole, even with a table entry
+  ok   sampled: a fail-safe FULL plan runs every span, and its CASES: line counts them with the reason
+  ok   sampled: a scoped plan at fraction 0.0 runs exactly the plan's spans, counted in its CASES: line
+  ok   sampled: a scoped plan at fraction 0.3 runs exactly the plan's spans, counted in its CASES: line
+  FAIL sampled: a FULL plan over a failing span returns the script's exit status 1  [(0, ['CASES: FULL ../../tmp/case-plan-c330qpyr/fx.py -- 13 of 13 spans (no seed of shape <PR number>-<head sha> in HPO_CASE_SEED)'], '')]
+  FAIL sampled: a SCOPED plan over a failing span returns the script's exit status 1  [(0, ['CASES: SCOPED ../../tmp/case-plan-c330qpyr/fx.py -- 1 of 13 spans (seed 7-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, fraction 0.0, base 7f41ba584d7cbce922526c5d720e13c4dcda775a, 1 diff, 0 edited, 0 forward, 0 sample, 0 needed)'], '')]
+  ok   CLI: run --sample with the seed only in HPO_CASE_SEED plans and runs scoped
+  ok   CLI null: the same command with HPO_CASE_SEED unset runs every span (no seed)
+  ok   ledger arm: a span both sides re-recorded unites its files; a span one side edited takes that side
+  ok   the writer keeps the previous table's path indices and appends new paths
+  ok   one span per line: an edit of span t moves t's line and no other span's
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing
+  ok   the ledgermerge driver routes tests/case_closures.json to merge_tables
+CASE-SELECT SELF-TEST: 2 FAILED (61 checks)
+
+real	0m8.935s
+user	0m8.465s
+sys	0m0.437s
