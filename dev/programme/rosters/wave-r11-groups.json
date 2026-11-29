@@ -9621,7 +9621,7 @@
     "branch": "handoff/r11-ci-case-select-p3",
     "commit": null,
     "last_step": "created 2026-11-28 at the coordinator's request (orphan-carry rewire): the approved design's remaining parts had no roster row",
-    "next_step": "fixer per the approved design; re-measure first",
+    "next_step": "design revision first (designer.md): repair by whole-script re-record per design/R11-CI-CASE-SELECT-P2 b8546515 section 3, not a per-span union; built once #3956 merges; P2 was closed unshipped on its section 2 stop rule (#3958)",
     "note": "overlap admitted (R11-CI-CASE-SELECT-P2): remaining parts of an approved outside design with no roster row; same seam as R11-OUTSIDE-CI-3885, which is done"
    }
   },
