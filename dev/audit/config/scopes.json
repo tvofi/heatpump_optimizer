@@ -425,7 +425,7 @@
    "s7": [
     {
      "files": [
-      "tests/fe*"
+      "tests/features.py"
      ],
      "steps": [
       "M1",
