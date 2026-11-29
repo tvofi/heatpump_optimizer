@@ -1,0 +1,15 @@
+12:18:18 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:19:25 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:20:31 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:21:38 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:22:45 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:23:51 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:24:58 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:26:05 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:27:11 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:28:19 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:29:26 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:30:33 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:31:40 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:32:46 rc=3 WAIT 90d7956652dcdc8cd3d34d8a09ac4ac2e909c6aa pending: gate red: none
+12:33:54 rc=1 INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures

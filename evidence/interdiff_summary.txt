@@ -1,8 +1,0 @@
-DIFF custom_components/heatpump_optimizer/arbiter_record.py
-SAME custom_components/heatpump_optimizer/circulation.py
-SAME custom_components/heatpump_optimizer/coordinator.py
-SAME custom_components/heatpump_optimizer/inputs.py
-SAME custom_components/heatpump_optimizer/legionella.py
-DIFF custom_components/heatpump_optimizer/pump_arbiter.py
-SAME custom_components/heatpump_optimizer/setpoint_check.py
-SAME custom_components/heatpump_optimizer/store.py

@@ -1,0 +1,4 @@
+PORTED rig: unchanged (no step tail)
+RESULT at_min=16 step=1 published=4 plan_step_displace=6 cut_step_displace=4
+RESULT release_publishes_other_step=1
+rc=1

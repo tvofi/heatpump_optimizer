@@ -1,0 +1,4 @@
+RESULT set_pump_lost_command=0 (double=ha)
+RESULT frequency_lost_command=0 (double=ha)
+RESULT valve_lost_command=0 (double=ha)
+rc=0
