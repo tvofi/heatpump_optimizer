@@ -325,11 +325,12 @@ def _global_reads(stmts: list) -> set[str]:
     """The module-level names one span reads before it binds them itself.
 
     Python's scoping decides: a name a def, lambda or comprehension binds is
-    local there. At the span's top level, a read after an earlier statement of
-    the same span bound the name definitely (assignment to the bare name, def,
-    class, import) reads the span's own value, and so does a read inside a
-    `for` or `with` body of the name that statement's target binds. Class
-    bodies are read as module scope, which over-reads and never misses.
+    local there. At the span's top level, a read after an earlier statement
+    of the same span bound the name definitely reads the span's own value.
+    Such a binding is an assignment to the bare name, a def, a class or an
+    import. So does a read inside a `for` or `with` body of the name that
+    statement's target binds. Class bodies are read as module scope, which
+    over-reads and never misses.
     """
     out: set[str] = set()
     own: set[str] = set()
