@@ -1,0 +1,16 @@
+01:19:00 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:20:02 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:21:04 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:22:06 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:23:08 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:24:10 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:25:12 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:26:14 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:27:16 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:28:18 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:29:20 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:30:22 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:31:24 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:32:26 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:33:28 rc=3 WAIT 61de925b2d06005896c039a305d37d10d96c401a pending: gate red: none
+01:34:30 rc=1 RED 61de925b2d06005896c039a305d37d10d96c401a pending: none red: gate
