@@ -1,53 +1,30 @@
-Fix review: merge 61de925b2d06005896c039a305d37d10d96c401a
+Fix review: merge e93d27e79c8834cbcc8a872a0cbcd8f9c837d901
 
-bus-nonce: 4f03a8fdbd9d7baed2de55c5a48d0474
+bus-nonce: a19ba8da020ea9b82f52802e7a9268cf
 pending-ci: gate
-
-Round 1 (first review; no earlier reviewed head). Reviewed at head 61de925b2d06005896c039a305d37d10d96c401a, merge base b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba.
 
 ## Evidence
 
-- Head: the live branch tip read `61de925b2d06005896c039a305d37d10d96c401a` at verdict time (git ls-remote). `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the role contract is current. `git merge-tree --write-tree origin/main <head>` exits 0 against origin/main 1059c04a8b, so there is no conflict.
-- Scope of the diff: three production files changed only in docstrings and one comment (presets.py, setpoint_check.py, thermal_model.py), new checks in tests/entities.py and tests/config_flow_steps.py, a structure re-record, and the delivery row. VERSION, the manifest, RELEASE_NOTES.md, tests/golden/ and both claim files are byte-identical to the merge base, so step 5 holds. No executable production line moved, so no fixture can drift. I did not run env_drift.py --all for that reason.
-- Mutation proof (step 1), re-run here in detached worktrees at the head under PYTHONPATH=tests/hastub. At this head the unmutated suite reads 3 of 2807 failing (the features.py freeze, see Red checks). Each mutant's failures beyond those 3:
-  - m1: narrative.py reverted from dabc6d30af. Fails "no dhw_preheat sentence claims a price and no dhw_window sentence claims the present, in any language".
-  - m2: the rain description reverted in strings.json only. Fails the rain-rate check and the en.json parity check.
-  - m3: `precipitation > 0.0`. Fails the rain-rate check and "the rain-rate check refuses a text that names other rates".
-  - m4: `/ 1.0`. Fails the same two checks.
-  - m5: `len(prices) < 3`. Fails "the no-prices message's step count is the run's own minimum" (runs={3: None, 4: None}).
-  - m6: the preview built with _prefill_schema. config_flow_steps.py reads 9 of 731 failing, the new check included.
-  - All six agree with the body.
-- My own mutants:
-  - m7: the rain description reverted consistently in all four files (strings.json and translations/en, sv, de). Only the new rain-rate check fails, and parity stays green, so the new pin covers the case the base could not catch.
-  - m8: the device_prefill error re-render built with _prefill_schema. Fails the existing "the setup pre-fill page posts no after_save" check, so the step's second rendered form is covered too.
-- Null control at the base (step 3): merge base b0a4ae22, with the narrative revert, the four-file rain revert and `< 3` applied together, reads 3 of 2801 failing. Those are the same 3 inherited freeze checks and nothing else. So at the base all three defects survive tests/entities.py, and at the head m1, m5 and m7 each fail.
-- Unmutated head: tests/config_flow_steps.py reads ALL 731 checks PASSED. tests/entities.py reads 3 of 2807 failing, all three in the features.py freeze block.
-- Figures (step 8): the body's 2800 and 2794 were taken on merge base ac9045c2. At this head's base b0a4ae22 I re-derived 2807 at the head and 2801 at the base, the same difference of 6 new checks. The mutant failure counts match the body once the inherited 3 are taken out.
-- Structure (step 14): tests/structure.py at the head prints STRUCTURE RATCHET PASSED, with class_excess_loc=17190 and module_excess_loc=21589. With thermal_model.py restored to the merge base it prints 17191 and 21590 and fails both. So the move down by one is earned by the shortened comment, not by the instrument. arch-score is success in CI; I did not re-run it.
-- Class (step 6): each carry names a single site, so these are one-seam items. A rule returning nothing means a one-seam class; I did not read that as compliance. The open sibling I found:
-  - The same "fewer than four electricity price steps" sentence in simulate_plan_no_prices, guarded at coordinator.py:11132.
-  - Its bound is already pinned behaviourally by features.py's "a what-if needs four priced quarters: three answer no_prices, four do not".
-  - The carry does not name it.
-- Docstrings: I checked each one against the code it describes.
-  - preset_from_config reads structure, era, foundation, heated area, and the upper and lower emitters from answers.
-  - setpoint_check._space sets only space_setpoint_unreadable.
-  - pump_arbiter documents that it writes the space set-point.
-  - In the rain docstring, "in proportion between" matches `min(p/2, 1)` above 0.1, which the new check pins at the midpoint.
-- Step 16 does not apply: the diff adds no refusal on an actuator write. Forward-carry: the body names none, and the PR settles all five of the group's carries.
-
-## Red checks
-
-- `gate` and `tests / fast (3.14, 1/4)` (owed set: gate and tests / fast (3.14)). These are inherited and not caused by this branch.
-  - The failing checks are tests/entities.py's features.py freeze: "tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records", plus its two null controls.
-  - Both numbers are main's own at b0a4ae22. This diff touches neither tests/features.py nor its manifest.
-  - Main re-recorded the manifest at 105273 in 0c60d03229, landed by #3946 (1059c04a8b). The head merges cleanly with that main, so the red clears once main is merged, with no fixer work.
-  - classify reads `RED 61de925b2d06005896c039a305d37d10d96c401a pending: none red: gate`, hence the pending-ci line above.
-  - The body's "## Red checks: none" predates this re-run. That is paperwork for the inherited red, and no answer is owed by this branch.
+- Round: first (no earlier verdict on this PR). Head measured: e93d27e79c8834cbcc8a872a0cbcd8f9c837d901 (`ev/HEAD.txt`), equal to `refs/pull/3945/head` read back by `git ls-remote` before the verdict. Merge base e041ac248ed15e81aa4094ce6e1fa15284149d2d; `git diff <base>...origin/main -- dev/governance/roles/` is empty, so the contract is current.
+- Merge: `git merge-tree --write-tree origin/main <head>` exit 0, no conflict (`ev/merge-tree.txt`).
+- VERSION, the manifest version and RELEASE_NOTES.md are untouched in the three-dot diff, and so is `tests/golden/`. No claim file moves and no fixture is claimed, so the `env_drift.py` comparison has nothing to compare.
+- RESULT head entities: `PYTHONPATH=tests/hastub python3 tests/entities.py`: ALL 2808 ENTITY CHECKS PASSED (`ev/entities-head.log`). The body's 2800 was taken at 6a53fe2094. The 8 more checks arrived with the main merges since then. This PR's own check count is unchanged.
+- RESULT head config flow: `tests/config_flow_steps.py`: ALL 731 checks PASSED (`ev/cfs-head.log`).
+- RESULT structure: `tests/structure.py`: STRUCTURE RATCHET PASSED. `class_excess_loc` is 17190 and `module_excess_loc` is 21589, equal to the re-recorded budgets. Each falls by one because the stale 3-line rain comment in `effective_heat_loss_coefficient` becomes 1 line while its docstring gains 1 line. The fall comes from deleting stale text, not from the instrument (step 14).
+- Mutation proof, re-run by this seat. Each mutant is a detached worktree at the head; the diffs are in `ev/mutant-m*.diff`:
+  - m1, dabc6d30af's narrative.py change reverse-applied: 1 of 2808 FAILED, "no dhw_preheat sentence claims a price and no dhw_window sentence claims the present, in any language" (all six claiming).
+  - m3, `precipitation > 0.1` changed to `> 0.0`: 2 of 2808 FAILED (the rain-rate check and its refusal control).
+  - m5, coordinator `len(prices) < 4` changed to `< 3`: 1 of 2808 FAILED, the no-prices step-count check (`runs={3: None, 4: None}`, uncut horizon 96).
+  - m6, the wizard preview changed back to `_prefill_schema`: 9 of 731 FAILED, the new after-save check (`refused=False`) plus the eight preview-label checks.
+  - m7, this seat's own mutant outside the body's set: the rain divisor `/ 2.0` changed to `/ 1.5`. 1 of 2808 FAILED, the rain-rate check: the 2 mm/h text no longer matches the code.
+  - No survivor in any of the five.
+- The base end (step 2): the body's m0 (base plus a consistent revert passes 2794) was not re-run by this seat. At the base, none of the new checks exist (they are all added by this diff). So the base reading follows from the diff and m1, m3 and m5 rather than from a re-run.
+- The class (step 6): the narrative check iterates every language in `TEMPLATES` and asserts en, sv and de are among them. The rain check iterates `strings.json` plus every `translations/*.json` (de, en, sv: all three present). No language or translation file falls outside the read.
+- No actuator write path is added (step 16). The production `.py` changes are docstrings and one comment only.
+- Owed reds: the set is in `ev/owed-reds.txt`. The CI state at this head is in `ev/classify-log.txt` and `ev/classify.txt`. The final line is quoted below.
+- CI: `merge_train.py classify e93d27e79c8834cbcc8a872a0cbcd8f9c837d901 --pr 3945` printed WAIT for about 30 minutes of polling, last line `WAIT e93d27e79c8834cbcc8a872a0cbcd8f9c837d901 pending: gate red: none`. No red was reported, so no `## Red checks` answer is owed at this reading.
+- Self-audit: `carry_audit.py check` over this verdict prints 0 finding items, rc 0 (`ev/carry-audit.txt`). The PR body's own carry audit at the head, in the review packet, printed 0 finding items as well.
 
 ## Findings
 
-- Follow-up: the no-prices step-count pin reads the count from the English strings.json message only. A sv or de message stating another count would not fail it. Today sv says "fyra" and de says "vier", both correct. Carry: dismissed: the carry names the run_optimization sentence, which the pin holds; the translations are correct at this head and are translations of the pinned source.
-
-## Notes
-
-- Note: stale-body: the body's figures and its "## Red checks: none" were taken at merge base ac9045c2 before the 01:02 re-run; at this head the counts are 2807 and 2801, and the gate is red on the inherited freeze answered above.
+none

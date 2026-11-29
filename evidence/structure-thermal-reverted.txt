@@ -1,4 +1,0 @@
-RESULT class_excess_loc=17191 count
-RESULT module_excess_loc=21590 count
-FAIL class_excess_loc 17191 > 17190 (+1)
-FAIL module_excess_loc 21590 > 21589 (+1)
