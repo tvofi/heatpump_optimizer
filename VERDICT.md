@@ -1,43 +1,32 @@
-Fix review: blocked bc071aa672a13878f6eed52069557d91022ebf12 mutation-vacuous: inputs.py entry_reader scale=config.staleness_max_age_scale deleted survives features.py, entities.py and guard_pins.py
+Fix review: blocked f0b3699d7d5de7e45ec8020c63ea4b08ed47d008 prior-finding-open: entry_reader's one-place docstring is false beside pump_arbiter._reader, and the two out-of-tree harness ports are still unlanded
 
-bus-nonce: 9722a5479d23f853997f36c1214c56cd
+bus-nonce: 07ed3a37474b352f62661aa9f4275488
 
 ## Block
 
-- The body says `inputs.entry_reader` is the one place the watchdog switch and the age scale reach an `InputReader` (D1-s2-52, ADR-001 reader arm). The committed tests pin only the switch. Mutant M10 deletes the `scale=config.staleness_max_age_scale,` line from `entry_reader`. Every reader routed through it (current state, wood, humidity, PV meter) then reads with scale 1.0 whatever the entry configures. The mutant survives the PR's block `# --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---` (`ALL 16 FEATURES BLOCK PASSED`), full `tests/features.py` (`ALL 6415 FEATURE CHECKS PASSED`, rc 0), `tests/entities.py` (`ALL 2802 ENTITY CHECKS PASSED`, rc 0) and `tests/guard_pins.py` (`ALL 159 GUARD PIN CHECKS PASSED`). The mutant is not equivalent: the finder's own harness `dev/audit/rounds/round11/D1/leads/humidity_reader_settings.py` reads `config_arms_disagree=0` at the head and `config_arms_disagree=1` under M10, through its `scale_3` arm (`age 540 min production=None configured=55.0`). The check `the humidity read obeys the entry's watchdog switch (D1-s2-52)` drives only the watchdog-off arm. Owed: a committed check of the scale arm (for example the humidity read at 1.5x the scale-1 limit under `staleness_max_age_scale: 3.0`, delivered, with the default arm withheld as its null), shown failing under M10. Evidence: `ev/M10.diff`, `ev/features_full_M10.tail`, `ev/ent_M10.log`, `ev/humidity_harness_M10.txt`, `ev/humidity_harness_head.txt`.
-- My driver's other survivor is M7 (`type(data) in (int, float)` -> `isinstance(data, (int, float))` alone). It is equivalent: `displace_raw` starts as `None`, and the `isinstance(raw, (bool, type(None)))` arm maps a bare `True` to `None` either way. The body's M7 reverts both arms together, and that mutant is killed (`ev/mutants_block.txt`).
+Round 2. The previous verdict was `blocked bc071aa672` `mutation-vacuous`. That block is resolved: Evidence has the details. Step 12 requires each prior finding to be resolved, and the previous verdict routed two findings to this PR's next round. The only authored commit since then, `3e97067239`, changes `tests/features.py` alone and settles neither finding.
+
+- **Code (C5: paperwork on `custom_components/` blocks).** The docstring of `custom_components/heatpump_optimizer/inputs.py:1015-1018` says `entry_reader` is "The one place those two options reach a reader". That is false at this head. `pump_arbiter._reader` (`custom_components/heatpump_optimizer/pump_arbiter.py:741-748`) also builds an `InputReader` with `enabled=cfg.staleness_watchdog_enabled` and `scale=cfg.staleness_max_age_scale`, and it passes no `now=`. `grep -rn 'InputReader(' custom_components/` returns exactly those two constructors (`ev/reader_constructions.txt`). The PR body repeats the same claim. Owed: either move the arbiter onto `entry_reader`, adapting its `Mapping` config to an `EntryConfig` where needed, or correct the docstring and the body to name both constructors. Moving the arbiter also hands it the caller's clock that ADR-002 part 2 gives the other readers.
+- **Harness (fix-review step 9, fixer.md step 18).** Two body figures still come from out-of-tree probes. `$SCRATCH/probes/current_weather_port.py` (sha1 52feb315) gives `wind_mismatch_hours` 72 -> 0 and `booked_planned_wind_h30` 10.0 -> 40.0. `$SCRATCH/probes/outdoor_companion.py` (sha1 594947b9) gives `step0_outdoor_spread_K` 0.000 -> 35.000. Both rebuild a round harness for a rerun that a later round or seat must repeat, so each lands in this PR, classified. Neither is in the tree: the three-dot diff touches nothing under `dev/audit/` or `tools/audit/` (`ev/ports_landed.txt`). The body's `## Forward-carry` dismissal ("the ports are cited by sha1") does not land them: a sha1 of a file outside the tree cannot be rerun.
 
 ## Findings
 
-- `pump_arbiter._reader` (custom_components/heatpump_optimizer/pump_arbiter.py:740) is a second constructor that applies the watchdog switch and age scale to an `InputReader`, and it passes no clock. So the body's claim that `entry_reader` is "the one place" those options reach a reader is false at this head. The arbiter does honour both options, so nothing reads wrongly today. Without a clock it now falls back to `datetime.now(UTC)` where it used to get `dt_util.utcnow`. The next round either moves the arbiter onto `entry_reader`, where the config shape allows it, or corrects the claim. Carry: dismissed: owed by this PR's own next round, which the block above already requires
-- Two figures in the body come from out-of-tree probes. `$SCRATCH/probes/current_weather_port.py` (sha1 52feb315) is the port of `D14/s2/current_weather.py`, and `$SCRATCH/probes/outdoor_companion.py` (sha1 594947b9) is the companion for the flat `D17/s2/outdoor_sensor.py`. fixer.md step 18 says a rerun instrument lands in the PR. I rebuilt both independently and their figures reproduce (Evidence). Carry: dismissed: owed by this PR's own next round under fixer.md step 18, not another stage
+none beyond the block above
 
 ## Evidence
 
-- Round: first review of this PR (packet: `Review scope: full (first round: no --reviewed-head)`).
-- Head: `bc071aa672a13878f6eed52069557d91022ebf12`. Its parents are `be41977ac4` (the merge of code head `3442a247c2`) and main `d33d125f6d`, as `## Head` states. `ev/HEAD.txt`.
-- Merge with main: `git merge-tree --write-tree origin/main bc071aa672` (origin/main `258b0909976b`) exits 0, with `LEDGER-MERGE: resolved tests/structure_budgets.json`. GitHub reports `mergeable_state: dirty`, but the measured merge has no conflict. `ev/merge_tree.out`, `ev/merge_tree.err`.
+- Round: 2 (delta review, step 12). Reviewed head: `bc071aa672`. `review_carry.py bc071aa672 f0b3699d7d` prints `FRESH-REVIEW`; the branch's own commit `3e97067239` changed the content (`ev/review_carry.txt`). The production own-diff is byte-identical between the reviewed head and this head (`git diff <base>...<head> -- custom_components`, index lines excepted). The non-test delta is the main merge's re-record of `tests/structure_budgets.json`: `module_excess_loc` 21598 -> 21618, the same +20 as before, and `class_excess_loc` 17187 -> 17177.
+- Authored delta `git diff ef8b6ad0db 3e97067239`: `tests/features.py` +7/-7. The watchdog-switch and age-scale checks now build their reader through `inputs_mod.entry_reader(..., EntryConfig.from_mapping({**CONFIG, <option>: <value>}))`, at age 600 min (`ev/authored_delta.diff`).
+- Mutation proof, re-run with full `tests/features.py` (`PYTHONPATH=tests/hastub`) in a detached worktree at the head and in two tree copies:
+  - Unmutated: `ALL 6415 FEATURE CHECKS PASSED`, rc 0, 881 s.
+  - R1, `scale=config.staleness_max_age_scale,` deleted: `FAIL the age limit can be relaxed`, rc 1.
+  - R2, `enabled=config.staleness_watchdog_enabled,` deleted: `FAIL the watchdog can be switched off entirely` and `FAIL the humidity read obeys the entry's watchdog switch (D1-s2-52)`, rc 1.
+  - Both mutant runs also fail `the path that proceeds still stamps a resolvable recorded_at (#363)`. That failure comes from the copies having no `.git`, not from the mutant. The head worktree passes it.
+  - The previous block's survivor is killed. Logs and diffs: `ev/features_full_{wt,R1,R2}.txt`, `ev/R1.diff`, `ev/R2.diff`.
+- Finder's harness `dev/audit/rounds/round11/D1/leads/humidity_reader_settings.py`: `config_arms_disagree=0` at the head and `config_arms_disagree=1` under R1, through `arm scale_3: age 540 min production=None`. `null_disagree=0` and `fresh_disagree=0` in both trees (`ev/humidity_harness_head_R1.txt`).
+- Metrics at the head: `STRUCTURE RATCHET PASSED`; `FEATURES FREEZE: HOLDS (0 refusal(s))` (`ev/metrics_head.txt`).
+- Merge with main: `git merge-tree --write-tree origin/main f0b3699d7d` exits 0 at origin/main `456613c0cf` (`ev/merge_tree.out`).
 - Role contracts: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- Mutation proof, re-run with my own driver (`ev/mutate_driver.py`, reviewer's instrument) under the PR's block command. Killed: M1 humidity on `InputReader(self.hass, {})`, M2 PV gate off, M3 ended-reply arm off, M4 `current_weather` on row 0, M5 quiet mark off, M5b quiet ignoring `source_polls`, M5c `details()` quiet skip off, M6 live outdoor not handed on, M6b hold over the whole series, M7b bool admitted at the parse, M8 HA clock import restored. Survived: M7 (equivalent, above), M9 (wood reader on `InputReader(self.hass, ctx._config)`) and M10. Full `tests/features.py` kills M9 (4 `R10-BUFFER-OPENLOOP` checks) but not M10. `ev/mutants_block.txt`, `ev/features_full_M9.tail`, `ev/features_full_M10.tail`.
-- Finder's harnesses, each run from its own tree, merge base `d33d125f6d` -> head (`ev/finder_harnesses_base_head.txt`):
-  - `weather_stuck.py`: `stuck_published_fresh` 5 -> 0
-  - `pv_stale.py`: `stale_cells_published` 6 -> 0 and `future_published` 1 -> 0
-  - `staleness_flags.py`: `quiet_stale_flags` 6 -> 0 and `quiet_input_problem_on` 1 -> 0; null and polled arms 0 at both ends
-  - `humidity_reader_settings.py`: `config_arms_disagree` 2 -> 0; `null_disagree` and `fresh_disagree` 0 at both ends
-  - `parsers_fuzz.py --arm ecl110`: `ecl110_bool_accepted` 3 -> 0; `ecl110_numeric_null_control` 2 at both ends
-  - `outdoor_sensor.py`: flat (`step0_outdoor_spread_K=0.000`) at both ends; its null reads 0.000 at both ends
-  - `current_weather.py`: `AttributeError ... _covering_index` at both ends
-  
-  All of these match the body.
-- Rebuilt ports (`ev/ports_base_head.txt`):
-  - `current_weather_port.py`, the two-name rename, sha1 52feb315, the same as the body's: `wind_mismatch_hours` 72 -> 0, `booked_planned_wind_h30` 10.0 -> 40.0, `h0_match=1` and `outdoor_sibling_mismatch_hours=0` at both ends.
-  - `outdoor_companion_rev.py`, my own build, which sets the outdoor option on the walked entry: `step0_outdoor_spread_K` 0.000 -> 35.000 and `step4_outdoor_spread_K` 0.000 at both ends. The unset null arm reads 0.000 at both ends.
-- Metrics at the head (`ev/metrics_head.txt`):
-  - `tests/structure.py`: `RESULT module_excess_loc=21627`, `seam_cut_total=415`, `class_excess_loc=17178`, `max_class_loc=7743`, `STRUCTURE RATCHET PASSED`
-  - `features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`; the `tests/features.py` numstat against the merge base is 260/8, which equals the +252 `lines` raise
-  - `m7_layer_edges.py`: `layer_violations=2`, with carriers `setpoint_check` and `snapshots`
-  - `score.py --diff d33d125f6d`: `Architecture score: dS +1.2247 IMPROVES`, `layer_violations 6 -> 2 +1.2224` and `coord_footprint 2534 -> 2530 +0.0023`. The body quotes `2533 -> 2529`: the same delta, measured against an older main.
-- Nothing in `VERSION`, `RELEASE_NOTES.md`, `manifest.json`, `tests/golden/claimed_drift.txt` or `tests/golden/card_claimed_drift.txt` is in the three-dot diff.
-- Class rule for D1-s2-52: every production `InputReader(` construction is `entry_reader`'s or `pump_arbiter._reader` (`grep -rn 'InputReader(' custom_components/`). Unaged `state_power_kw` reads remain at coordinator.py:8712 (an event's `new_state`), running_signal.py:94 (meter change) and quiet_windows.py:374. These are outside the PV slot the body's `consumers.py` rule names.
-- No new actuator-write refusal is in the diff (step 16): `forecast_reply_problem` keeps the held forecast and marks it stale; it skips no write.
-- CI: `merge_train.py classify bc071aa672 --pr 3930` printed `WAIT bc071aa672a13878f6eed52069557d91022ebf12 pending: gate red: none` (rc 3) on every poll from 07:48 to 08:10 UTC, and again at the verdict. A blocked verdict does not wait for it. `ev/log.txt`, `ev/final.txt`.
+- Version and claims: the three-dot diff contains no `VERSION`, `manifest.json`, `RELEASE_NOTES.md` or claim file.
+- CI: `merge_train.py classify f0b3699d7d --pr 3930` printed `WAIT f0b3699d7d5de7e45ec8020c63ea4b08ed47d008 pending: gate red: none` (rc 3) on every poll from about 15:30 to 15:45 UTC. The verdict is blocked, so I stopped waiting. The owed-reds set is in `ev/owed_reds.txt`.
+- review_packet refused `introduced-red: unreadable` because `governance / instrument-self-tests` was still queued at render time. It was unconcluded when I stopped polling.
