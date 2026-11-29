@@ -20,7 +20,9 @@ On the tree's binder rule (design section 5). Each target span's prelude was bui
 
 ## Head
 
-`f48684aa14381cf09c63d10904c1db529f358746`
+`6015135e9a1d7bbbb474b36cb63ccc8933dab52f`
+
+Origin/main 7095f4ac45 merged in over the handed-off f48684aa14 (by the orchestrator's conflict seat): the one conflict, `tests/features_frozen_budgets.json`, re-recorded by `features_freeze.py --record` on the merged tree; no reviewed code changed.
 
 Merge base and origin/main tip: 456613c0cfa0b800cc1f82488e13e28901cadc49, read 2026-11-29T17:38Z. `git merge-tree --write-tree origin/main HEAD`: clean.
 
