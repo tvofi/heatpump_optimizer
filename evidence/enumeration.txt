@@ -1,21 +1,6 @@
-_self_test at 5223
 2917:            raise Stop("approve", "head moved before the carried approval", cls=HEAD_MOVED)
 3110:            raise Stop("approve", "head moved before the mandate approval", cls=HEAD_MOVED)
 3394:            raise HeadRed("red at the head: " + ", ".join(red), h, red)
 3452:            raise Stop("approve", "head moved", cls=HEAD_MOVED)
 4254:            raise HeadRed(f"#{pr} red at its head: " + ", ".join(red), h, red)
 4501:            if "TIMEOUT" in red:
---- wider: any head-moved / TIMEOUT stop
-1243:CI_TIMEOUT = "TIMEOUT"               # the train's own wait on a head's required contexts ran out of polls
-1298:        super().__init__("ci", why, cls=CI_TIMEOUT if red == ["TIMEOUT"] else None)
-1748:    <head> (else `HEAD MOVED, not adding`, rc 1); then every `gate` /
-1758:            t.log(f"HEAD MOVED, not adding #{pr}: refs/pull/{pr}/head is {ref.strip()[:12]}, not {head[:12]}")
-2549:        return ["TIMEOUT"]
-2685:        refusal (a head moved only by blobs that did not touch policy is
-2917:            raise Stop("approve", "head moved before the carried approval", cls=HEAD_MOVED)
-3013:            return "the head moved"
-3110:            raise Stop("approve", "head moved before the mandate approval", cls=HEAD_MOVED)
-3298:                self.log(f"#{pr} recarry: app_push refused but the head moved to {h[:8]}; the push landed, not a stop")
-3452:            raise Stop("approve", "head moved", cls=HEAD_MOVED)
-4501:            if "TIMEOUT" in red:
-4698:                    self.log(f"REJOIN #{pr}: the head moved off {h[:8]}; stays skipped")
