@@ -1,5 +1,5 @@
 {"version": 1,
- "recorded_at": "03bb4a5ade3491eec191e7bdad883dfd6ab12d2c",
+ "recorded_at": "dc73afe7b49e52e36bdf4e274aba12688ac99fd6",
  "files": [
   "blueprints/automation/notifications.yaml",
   "custom_components/heatpump_optimizer/__init__.py",
@@ -600,12 +600,10 @@
   "tools/replay/export.py",
   "tools/replay/synthesize.py",
   "tools/site/package-lock.json",
-  "custom_components/heatpump_optimizer/arbiter_record.py",
   "custom_components/heatpump_optimizer/comfort_floor.py",
   "custom_components/heatpump_optimizer/dhw_start.py",
   "custom_components/heatpump_optimizer/flow_anchor.py",
   "custom_components/heatpump_optimizer/flow_limit.py",
-  "custom_components/heatpump_optimizer/learning_freeze.py",
   "tests/features_plan.py"
  ],
  "scripts": {
@@ -935,10 +933,10 @@
    }
   },
   "tests/features_plan.py": {
-   "blob": "117accbf743199dc022103120eb264b90133fc5b", "header_hash": "463928deadd2957e49471e0788f1d07c654bf4a1",
-   "header": [1, 2, 3, 4, 5, 7, 9, 11, 12, 14, 15, 16, 17, 20, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 71, 72, 73, 74, 75, 77, 80, 81, 82, 83, 84, 88, 90, 91, 92, 93, 94, 96, 98, 99, 100, 101, 105, 106, 107, 112, 121, 122, 123, 128, 134, 135, 136, 138, 139, 140, 141, 142, 143, 145, 146, 147, 149, 151, 152, 153, 154, 155, 599, 600, 601, 602, 603, 604, 605],
+   "blob": "d517f8cc1c521e82f648df8c0cbfebac4322e436", "header_hash": "de9969deea827c35a9fcc2b46b904734708d7b44",
+   "header": [1, 2, 3, 4, 7, 12, 14, 17, 20, 22, 24, 25, 29, 30, 32, 33, 34, 36, 37, 39, 41, 46, 47, 49, 51, 52, 53, 54, 59, 61, 62, 64, 68, 69, 71, 72, 75, 77, 82, 83, 84, 91, 94, 98, 99, 100, 105, 107, 112, 121, 122, 134, 135, 136, 138, 139, 141, 143, 145, 146, 147, 149, 151, 152, 153, 154, 155, 599, 600, 601, 602, 603],
    "spans": {
-    "R11 seam actuation writes \u2014 the added write rails, each driven at its own branch": {"files": [2, 3, 4, 5, 7, 9, 11, 12, 14, 15, 16, 17, 20, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 71, 72, 73, 74, 75, 77, 81, 82, 83, 84, 88, 90, 91, 92, 93, 94, 96, 98, 99, 100, 101, 105, 106, 107, 112, 121, 128, 134, 135, 136, 138, 140, 142, 143, 146, 147, 149, 151, 152, 155, 599, 600, 602, 603, 604, 605], "hash": "2004cc0b3b9c1490164184bb8acb76764572c651", "needs": [], "seconds": 0.1}
+    "minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)": {"files": [1, 2, 3, 4, 7, 11, 12, 13, 14, 16, 17, 20, 21, 24, 25, 29, 30, 32, 33, 34, 36, 37, 39, 41, 43, 44, 46, 47, 49, 51, 52, 53, 54, 55, 59, 61, 62, 64, 66, 67, 68, 69, 71, 72, 75, 76, 77, 82, 83, 84, 91, 94, 95, 98, 99, 100, 101, 102, 103, 104, 105, 107, 112, 121, 134, 135, 136, 137, 140, 141, 145, 146, 147, 148, 149, 150, 151, 153, 155, 599, 601, 602, 603], "hash": "014edbe3a6e73510a480a008ed45a0184fb38260", "needs": [], "seconds": 2.06}
    }
   }
  }

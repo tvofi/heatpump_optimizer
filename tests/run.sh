@@ -578,8 +578,8 @@ lane_units() {
   # merge aborted every sibling at the first shrink. Cheap, no recording.
   run_always "$PYTHON" tests/closure.py selftest
   run "$PYTHON" tests/features.py
-  # tests/features.py is frozen (dev/audit/harnesses/features_freeze.py): its
-  # seam scripts run beside it, one per seam that holds a span.
+  # The plan seam's feature checks (R11-OWNER-FEATURES-SPLIT): features.py is
+  # frozen, so a new span whose home is the plan seam runs in its own script.
   run "$PYTHON" tests/features_plan.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
