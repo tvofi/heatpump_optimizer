@@ -1,0 +1,8 @@
+RT row 08:31:00 plan inlet 54.0 written 42.5 replay(before,after) (55.0, 42.5) mappable True
+RT row 08:32:00 plan inlet 54.0 written 42.5 replay(before,after) (55.0, 42.5) mappable True
+RT row 08:33:00 plan inlet 54.0 written 42.5 replay(before,after) (55.0, 42.5) mappable True
+RT row 08:34:00 plan inlet 54.0 written 42.5 replay(before,after) (55.0, 42.5) mappable True
+RT row 08:35:00 plan inlet 54.0 written 42.5 replay(before,after) (55.0, 42.5) mappable True
+RT row 08:36:00 plan inlet 54.0 written 55.0 replay(before,after) (55.0, 55.0) mappable True
+RT replay_log {'log_swaps': 1, 'log_replayable': 1, 'log_fidelity_hits': 1, 'log_hot_inlet_before': 1, 'log_hot_inlet_after': 0, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': True, 'log_leg_r_pass': False}
+ALL 13 FEATURES BLOCK PASSED

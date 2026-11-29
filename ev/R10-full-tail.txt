@@ -1,0 +1,6 @@
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rev10/custom_components/heatpump_optimizer/flow_anchor.py", line 187, in take
+    if served is None or rec.duty not in SPACE_DUTIES or not _within(swap, rec.at, 2 * settle):
+                         ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'duty'
+rc=1

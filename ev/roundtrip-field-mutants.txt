@@ -1,0 +1,6 @@
+R2-inlet:  {'log_swaps': 1, 'log_replayable': 1, 'log_fidelity_hits': 1, 'log_hot_inlet_before': 1, 'log_hot_inlet_after': 0, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': True, 'log_leg_r_pass': False}
+R3-gate:  {'log_swaps': 1, 'log_replayable': 1, 'log_fidelity_hits': 0, 'log_hot_inlet_before': 1, 'log_hot_inlet_after': 0, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': False, 'log_leg_r_pass': False}
+R4-heat:  {'log_swaps': 1, 'log_replayable': 1, 'log_fidelity_hits': 1, 'log_hot_inlet_before': 1, 'log_hot_inlet_after': 0, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': True, 'log_leg_r_pass': False}
+R5-band:  {'log_swaps': 1, 'log_replayable': 1, 'log_fidelity_hits': 0, 'log_hot_inlet_before': 1, 'log_hot_inlet_after': 1, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': False, 'log_leg_r_pass': False}
+R6-origin:  {'log_swaps': 1, 'log_replayable': 0, 'log_fidelity_hits': 0, 'log_hot_inlet_before': 0, 'log_hot_inlet_after': 0, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': False, 'log_leg_r_pass': False}
+R7-spaceat:  {'log_swaps': 1, 'log_replayable': 1, 'log_fidelity_hits': 1, 'log_hot_inlet_before': 1, 'log_hot_inlet_after': 0, 'log_i1_violations': 0, 'log_i2_violations': 0, 'log_fidelity_ok': True, 'log_leg_r_pass': False}
