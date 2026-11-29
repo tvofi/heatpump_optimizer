@@ -1014,8 +1014,8 @@ def entry_reader(
 ) -> InputReader:
     """The entity reader under the install's staleness rules: its watchdog switch and age scale.
 
-    The one place those two options reach a reader, so a new caller cannot read
-    entities with the watchdog's defaults by leaving them out (D1-s2-52).
+    The coordinator's place for those two options, as ``pump_arbiter._reader`` is the
+    arbiter's, so neither reads entities with the watchdog's defaults (D1-s2-52).
     """
     return InputReader(
         hass,
