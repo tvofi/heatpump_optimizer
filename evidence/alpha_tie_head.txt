@@ -1,0 +1,3 @@
+ties=20000 tie_differing=2455 one_ulp_nonties=40000
+RESULT tie_max_ulps=1
+RESULT nonties_differing=0

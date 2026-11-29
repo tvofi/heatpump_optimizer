@@ -1,27 +1,6 @@
-08:41:50 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:43:06 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:44:23 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:45:39 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:46:56 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:48:12 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:49:28 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:50:45 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:52:02 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:53:18 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:54:35 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:55:52 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:57:08 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:58:25 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-08:59:41 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:00:58 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:02:14 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:03:31 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:04:48 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:06:05 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:07:22 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:08:39 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:09:56 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:11:14 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:12:31 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:13:48 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
-09:15:05 rc=3 WAIT 43a1c3ac44a2d49157b705f4c3e567704f799fbc pending: gate red: none
+2026-11-29T12:43:29Z rc=4 APPROVAL-OWED dc637424e0d6c79895abaed64019a74c8296e786 1 budget raise(s), first tests/features_frozen_budgets.json: lines: 105810 -> 106175 (a cap went up): a raise is the owner's (0013): no decisive review by tvofi (id 70032254) on this pull request
+APPROVAL-OWED dc637424e0d6c79895abaed64019a74c8296e786 1 budget raise(s), first tests/features_frozen_budgets.json: lines: 105810 -> 106175 (a cap went up): a raise is the owner's (0013): no decisive review by tvofi (id 70032254) on this pull request
+RED dc637424e0d6c79895abaed64019a74c8296e786 pending: none red: gate
+2026-11-29T13:43:18Z rc=1 RED dc637424e0d6c79895abaed64019a74c8296e786 pending: none red: gate
+2026-11-29T13:44:25Z rc=1 RED dc637424e0d6c79895abaed64019a74c8296e786 pending: none red: gate
+2026-11-29T13:45:32Z rc=1 RED dc637424e0d6c79895abaed64019a74c8296e786 pending: none red: gate

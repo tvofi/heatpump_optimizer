@@ -1,0 +1,7 @@
+takes_max_step_fraction=False alpha=0.02 trust_region=0.5 limit=0.05 current=[0.3, 3.0]
+RESULT points=181440
+RESULT none=0
+RESULT binds=0
+RESULT max_moved_fraction=0.010000000000
+RESULT bound=0.010000000000
+RESULT digest=3187402b35f5e993a2e0b090b885338973619521

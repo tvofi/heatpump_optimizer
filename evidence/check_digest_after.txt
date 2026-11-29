@@ -1,0 +1,54 @@
+## Gate digest: red
+CodeQL id=141309461809 success
+arch-score id=141361849067 skipped
+arch-score / arch-score id=141357571272 success
+budget-raise-gate / budget-raise-gate id=141361847028 success
+cancel-superseded id=141361817884 success
+codeql id=141361857312 skipped
+codeql / Analyze (actions) id=141357571346 success
+codeql / Analyze (javascript-typescript) id=141357540936 success
+codeql / Analyze (python) id=141357540282 success
+gate id=141361817619 failure
+governance id=141361847941 skipped
+governance / env-matrix id=141357540759 success
+governance / instrument-self-tests id=141357540029 success
+governance / policy-docs id=141357540433 success
+governance / record id=141357541177 skipped
+governance / wave-script id=141357540446 success
+hassfest id=141361847926 skipped
+hassfest / hassfest id=141357540151 success
+kernel-points id=141361848607 skipped
+pr-contract id=141361819374 skipped
+pr-contract / pr-contract id=141358024076 failure
+prelude id=141361818128 success
+sweep-self id=141362068850 skipped
+tests id=141361818368 skipped
+tests / arch-instrument id=141357541040 success
+tests / briefs id=141357540855 success
+tests / browser id=141357540994 success
+tests / ci-ratchet id=141357541992 skipped
+tests / claims-autofix id=141357541610 skipped
+tests / closure-scope id=141357540046 success
+tests / closures id=141357540972 success
+tests / closures-autofix id=141357541705 skipped
+tests / coverage id=141357540979 success
+tests / coverage-ratchet id=141357541689 success
+tests / fast (3.14, 1/4) id=141357541368 success
+tests / fast (3.14, 2/4) id=141357541188 success
+tests / fast (3.14, 3/4) id=141357541323 success
+tests / fast (3.14, 4/4) id=141357540997 success
+tests / graders-head-copy id=141357541744 success
+tests / lane-proofs id=141357541639 success
+tests / mutation id=141357540117 success
+tests / mutation-autofix id=141357541448 skipped
+tests / mutation-pins id=141357541129 skipped
+tests / nightly-ha id=141357541145 skipped
+tests / nightly-status id=141357539242 failure
+tests / replay id=141357541012 success
+tests / typing id=141357541227 success
+validate id=141361849909 skipped
+validate / validate-hacs id=141357570656 success
+
+## Refusals
+required-red: required context `gate` concluded failure at dc637424e0d6c79895abaed64019a74c8296e786 (merge_train.py classify --pr reads RED pending: none red: gate)
+
