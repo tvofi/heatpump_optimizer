@@ -6572,6 +6572,52 @@ async def nightly_a5_after_migration_fits_every_page():
     )
 
 
+async def comfort_stored_weekend_survives_untouched_save():
+    """A stored weekend or holiday value is what the Comfort page shows and saves.
+
+    Each of these rows shows a value computed from its weekday key. Before this
+    fix the row computed it even when its own key was stored, so an untouched
+    Save replaced a stored weekend 20.5 with the weekday's 21.0.
+    """
+    R.section("options: a stored weekend or holiday value survives an untouched Comfort save")
+    c = const
+    stored = {
+        c.CONF_COMFORT_TEMP_DAY_WEEKEND: 20.5, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 20.0,
+        c.CONF_DAY_START_HOUR_WEEKEND: 9, c.CONF_DAY_END_HOUR_WEEKEND: 23,
+        c.CONF_HOLIDAY_COMFORT_DAY: 22.0, c.CONF_HOLIDAY_COMFORT_NIGHT: 20.0,
+        c.CONF_HOLIDAY_DAY_START_HOUR: 8, c.CONF_HOLIDAY_DAY_END_HOUR: 21,
+    }
+    weekday = {c.CONF_COMFORT_TEMP_DAY: 21.0, c.CONF_COMFORT_TEMP_NIGHT: 19.5,
+               c.CONF_DAY_START_HOUR: 7, c.CONF_DAY_END_HOUR: 22}
+    flow, _, _ = fresh_options({**weekday, **stored}, entry_id="comfort-weekend")
+    shown = await flow.async_step_comfort(None)
+    shows = {k: schema_default(shown, k) for k in stored}
+    saved = await flow.async_step_comfort(
+        {**_untouched_post(shown["data_schema"]), c.CONF_AFTER_SAVE: c.AFTER_SAVE_CLOSE})
+    after = dict(saved.get("data") or {})
+    moved = {k: (v, shows[k], after.get(k, "<absent>")) for k, v in stored.items()
+             if shows[k] != v or after.get(k) != v}
+    R.check(
+        "the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it",
+        saved.get("type") == "create_entry" and not moved,
+        f"result {saved.get('type')} {saved.get('errors')}; (stored, shown, saved) {moved}",
+    )
+    # Null control, same read: an unstored weekend row still shows the weekday
+    # value and the save drops it as unstored, so the read tells the two apart.
+    flow, _, _ = fresh_options(dict(weekday), entry_id="comfort-weekday-only")
+    shown = await flow.async_step_comfort(None)
+    saved = await flow.async_step_comfort(
+        {**_untouched_post(shown["data_schema"]), c.CONF_AFTER_SAVE: c.AFTER_SAVE_CLOSE})
+    after = dict(saved.get("data") or {})
+    weekend_shown = schema_default(shown, c.CONF_COMFORT_TEMP_DAY_WEEKEND)
+    R.check(
+        "null control: an unstored weekend row shows the weekday value and the save stores none",
+        saved.get("type") == "create_entry" and weekend_shown == 21.0
+        and not any(k in after for k in stored),
+        f"shown {weekend_shown!r}; stored {sorted(k for k in stored if k in after)}",
+    )
+
+
 # ---------------------------------------------------------------------------
 # #1067 W1067-G7: the Modbus pre-fill page. One step answered three times:
 # the prefix, then the suggestions to edit, then the save. The entity ids are
@@ -8894,6 +8940,7 @@ async def main() -> int:
     await untouched_option_pages_do_not_reload()
     await nightly_a5_resubmits_fit_every_page()
     await nightly_a5_after_migration_fits_every_page()
+    await comfort_stored_weekend_survives_untouched_save()
     await options_modbus_prefill()
     await options_device_prefill()
     await config_flow_quick_setup()
