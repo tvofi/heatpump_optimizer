@@ -181,7 +181,7 @@ gantt
 | R11-OUTSIDE-ROOMS-3B | IN | 1 | done | #3616 | fable/fable | - | Owner item from #3616 (outside reporter), placed by the orchestrator under mandate 6893738184: the room lift made visible. |  |
 | R11-OWNER-CARD-EXTERNAL-HEAT | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-21), folded into round 11: the card's header status pill, which reads "Heating now" or "Idle", says "External heat detected" or si... |  |
 | R11-OWNER-FLOWCAP | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
-| R11-OWNER-FROST-HOLD | CORE | 1 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
+| R11-OWNER-FROST-HOLD | CORE | 1 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-FAULT-HOLD | CORE | 2 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-MODE-LEGS | CORE | 4 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
 | R11-OWNER-STEP-KICK | CORE | 5 | carries-open | - | opus/opus | - | Owner item (tvofi, 2026-11-22), owner priority: dispatches above every cap. |  |
@@ -197,7 +197,7 @@ gantt
 | R11-SEAM-store-p2 | CORE | 1 | done | #3744, #3757, #3758 | opus/opus | - | R11-SEAM-store, part 2 of 2 (the persisted store seam). |  |
 | R11-OUTSIDE-START-APPROACH | CORE | 2 | in-progress | - | opus/opus | - | Outside comment 6944433306 on #3670 by Bankaifan (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-CI-3885 | IN | 1 | done | #3885 | opus/opus | - | Outside issue #3885 (GitHub Actions product team): reduce the runner-minutes ci.yml spends. |  |
-| R11-CARRY-D0-CONTINUATION | CORE | 1 | not-started | #3881 | opus/opus | - | Issue #3881, found by pull request 3879 (R11-SEAM-two-zone-slab): the half-price continuation in optimizer.py's multi-start can ship a two-zone storage plan... |  |
+| R11-CARRY-D0-CONTINUATION | CORE | 1 | in-progress | #3881 | opus/opus | - | Issue #3881, found by pull request 3879 (R11-SEAM-two-zone-slab): the half-price continuation in optimizer.py's multi-start can ship a two-zone storage plan... |  |
 | R11-SEAM-cycle-reporting-p2 | CORE | 2 | not-started | - | opus/opus | - | R11-SEAM-cycle-reporting, part 2 of 2 (the cycle seam). |  |
 | R11-D3-PINS-actuation | CORE | 3 | not-started | #3755, #3915 | opus/opus | - | Tests-only pins for the actuation seam: 23 production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-... |  |
 | R11-D3-PINS-fabric | CORE | 3 | not-started | #3755, #3916 | opus/opus | - | Tests-only pins for the learners seam: 47 production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-j... |  |
@@ -209,7 +209,7 @@ gantt
 | R11-OWNER-LANGUAGES | CORE | 3 | not-started | - | opus/opus | - | Owner item (round-11 start plan, folded in 2026-11-27): add three languages, Finnish, Norwegian Bokmal and Danish, to the integration and the dashboard card. |  |
 | R11-OWNER-FEATURES-SPLIT | CORE | 1 | done | - | opus/opus | - | Owner order (2026-11-27, folded into round 11): split tests/features.py by feature seam into several scripts. |  |
 | R11-NO-READ-BUILDERS-C | IN | 1 | in-progress | - | opus/opus | - | Part C of the approved R11-PRE-NO-READ-BUILDERS design (the load count per rule, an instrument's refusal with its outcome, a run line per workflow script), w... |  |
-| R11-SELFTEST-SCOPE-P3 | IN | 1 | in-progress | - | opus/opus | - | Part 3 of R11-PRE-SHARED-FILES (design/R11-PRE-SHARED-FILES), the self-test scope table seam: the generator writes each item once, precheck's step selection... |  |
+| R11-SELFTEST-SCOPE-P3 | IN | 1 | carries-open | - | opus/opus | - | Part 3 of R11-PRE-SHARED-FILES (design/R11-PRE-SHARED-FILES), the self-test scope table seam: the generator writes each item once, precheck's step selection... |  |
 | R11-DX0-OWNER-ACTS | IN | 1 | not-started | - | opus/opus | - | The owner's acts R11-PRE-SECURITY-PRIVACY leaves open (design/R11-PRE-SECURITY-PRIVACY notes n4, n7, n8): the first real DX0 scan with the read credential an... |  |
 | R11-WHATIF-PAIR-SCATTER | CORE | 1 | carries-open | - | opus/opus | - | Measure the steady pair's hour scatter for a hot-water window, quiet-hours or wood-slot ask sent alone, which R11-SEAM-cycle-solve's design excluded (PR 3738... |  |
 | R11-D3-JUDGE-RETAKE | IN | 1 | in-progress | - | opus/opus | - | Re-take the D3 wave's survivor claim on a quiet Linux cloud box with a green null gate, and re-run the three sysid.py exact-float boundary probes on Linux x8... |  |
