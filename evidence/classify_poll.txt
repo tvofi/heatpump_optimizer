@@ -1,4 +1,0 @@
-01:14:38 rc=3 WAIT bae5435043852d56f3827acadaa8afdb4604d182 pending: gate red: none
-01:15:40 rc=3 WAIT bae5435043852d56f3827acadaa8afdb4604d182 pending: gate red: none
-01:16:42 rc=1 RED bae5435043852d56f3827acadaa8afdb4604d182 pending: none red: gate
-DONE
