@@ -3352,8 +3352,8 @@
    ],
    "brief": "Stale product docstrings, a stray entry-data key in the config flow's device_prefill step, and corrected user text with no behavioural pin, carried below verbatim. Fix the docstrings, decide the stray key with a test, and pin the corrected sentences so that reverting them fails tests/entities.py. config_flow.py is shared with R11-OUTSIDE-ROOMS-P1: land after it or rebase onto it.",
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "a07ed5fb1a783c8f59c8790b8f8d85181974dfa1",
     "branch": "fix/r11-product-text-pins",
     "last_step": null,
     "next_step": "dispatch fixer; config_flow.py is hot with R11-OUTSIDE-ROOMS-P1",
