@@ -9653,7 +9653,8 @@
    "source": "programme",
    "brief": "Design first (L group: the architect note at design/R11-ARBITER-PLANT and its design review precede the fixer). Extract the pump-duty arbiter test plant (_PaCoord, _pa_*, _PA_*, the _r11ar_ fixture, and the _p8_/_r9f12_tp/_StoreFakeEntry helpers they need) from tests/features.py into a new shared module in the tests directory (working name arbiter-plant; the file does not exist yet and the design note fixes its file name), imported by features.py and the seam scripts. Then arbiter-test growth can leave features.py with no copy. Measured: release span closure = 35 spans, features.py 65820-106120 (case_select.static_needs at ee747006). Re-measure at your own merge base. Ruled by the orchestrator under mandate 6893738184 as #3897's forward-carry. Widened 2026-11-28 by #3907's forward-carry: also extract the shared fixtures Coord/FakeHass/FakeEntry, _r9f13_*, _hsr_*/_HsrT*, _T2_DATA/_t2_coord, _CT_*/_ct_params and _StoreCfg/_StoreOpt into the importable tests helper, so freeze seam moves need no fixture copies. Measured: HONEST-DHW-RUNS closure 55 spans, START-APPROACH 30 spans (case_select.static_needs at 4eb26dc4).",
    "carry": [
-    "From #3897 (r11-seam-actuation-writes), body item 7fac3ada: Carry: R11-ARBITER-PLANT (design-first: extract the _pa_/_r11ar_ plant to its own new test module so arbiter-test growth can leave features.py) (items 7fac3ada)"
+    "From #3897 (r11-seam-actuation-writes), body item 7fac3ada: Carry: R11-ARBITER-PLANT (design-first: extract the _pa_/_r11ar_ plant to its own new test module so arbiter-test growth can leave features.py) (items 7fac3ada)",
+    "From #3882 (r11-owner-frost-hold), body item 788ffda3: Carry: R11-ARBITER-PLANT (move R11-OWNER-FROST-HOLD's span to the surface seam script #3845 creates, once #3845 lands) (items 788ffda3)"
    ],
    "resume": {
     "stage": "not-started",
