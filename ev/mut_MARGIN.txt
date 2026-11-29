@@ -1,0 +1,11 @@
+mutated custom_components/heatpump_optimizer/dhw_charges.py
+43c43
+< _STORE_MARGIN_K = 0.02
+---
+> _STORE_MARGIN_K = 0.04
+== MARGIN
+  FAIL acceptance: on an install that can duty-cycle, with a start priced, no shipped hot-water step lies between the running rule and the floor but a charge's last; the same solves with the planner handed no ChargeRuns ship such steps (the plan before this group, the control)  [{'cycling_cost': (14, 14), 'everything_on': (0, 10)}]
+  FAIL the committed plans hold the tank no further under its floor than the uncommitted ones (0.05 K, the planners' tolerance), and the combined draw starts no more often  [{'cycling_cost': (0.557, 0.557, 5.898612999999999, 5.898612999999999), 'everything_on': (0.522, 0.55, 5.0, 4.660883)}]
+  FAIL the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's and the combi exchange's tolerances are the planners' 0.05 K (design choices, pinned by value)  [0.25 1.0 0.04 0.05]
+3 of 91 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1

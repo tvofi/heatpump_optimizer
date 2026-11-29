@@ -1,0 +1,9 @@
+mutated custom_components/heatpump_optimizer/optimizer.py
+348c348
+<     received = space if descent else runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
+---
+>     received = runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
+== M4
+  FAIL the true objective's received draw is runs.received of the shipped plan; a descent and no approach receive the shipped array itself  [[0.         1.187      0.26166667 0.        ]]
+1 of 91 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1

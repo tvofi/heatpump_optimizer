@@ -1,0 +1,9 @@
+mutated custom_components/heatpump_optimizer/optimizer.py
+710c710
+<         ), key=lambda c: c[0])[1:]
+---
+>         ), key=lambda c: 0)[1:]
+== SHIPMIN
+  FAIL a solve that prices a stop commits both descents and ships the lower: on the duty-cycle days at 2 and -1 degC every commit call scores one committed plan per descent and ships the one that scores lowest  [[[24.506652, 24.464695], [24.558531, 24.554828], [29.70709, 29.755027], [29.123383, 29.123377]]]
+1 of 91 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1

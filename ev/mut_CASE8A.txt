@@ -1,0 +1,9 @@
+mutated custom_components/heatpump_optimizer/coordinator.py
+6314c6314
+<             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
+---
+>             approach=None,
+== CASE8A
+  FAIL the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator that learned no runs hands None on both roads  [record None want Approach(entry=array([2.35849057, 2.23962264, 2.12075472, 2.00188679, 1.88301887,
+1 of 91 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
