@@ -119,6 +119,12 @@ scope_mutant "precheck traces the merge base once for each refusal" 'refuse = br
 scope_mutant "base_drift excuses a refusal the base does not draw" 'measured, was, hit)[0]) & set(refuse)' 'measured, was, hit)[0]) | set(refuse)'
 scope_mutant "base_trace traces the head again" 'trace_steps(root, was, hit, mb)[0]' 'trace_steps(root, was, hit)[0]'
 scope_mutant "base_trace grades the base against the head's table" 'parse_table(git("show", f"{mb}:{TABLE}"))' 'load_table(root / TABLE)'
+scope_mutant "precheck leaves the merge base's trace running when the head's raises" '    try:
+        measured, broken, failed = trace_steps(root, steps, set(want))
+    finally:
+        based = pending()' '    measured, broken, failed = trace_steps(root, steps, set(want))
+    if True:
+        based = pending()'
 scope_mutant "the scratch clone lays the working tree over a named commit" 'listed = "" if rev else git("ls-files"' 'listed = git("ls-files"'
 scope_mutant "precheck passes a step that failed under the tracer" 'return 1 if refuse else SKIP_RC if failed else 0' 'return 1 if refuse else 0'
 scope_mutant "precheck skips over a refusal when a step failed" 'return 1 if refuse else SKIP_RC if failed else 0' 'return SKIP_RC if failed else 1 if refuse else 0'
