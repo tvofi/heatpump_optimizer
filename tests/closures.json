@@ -2077,6 +2077,7 @@
    "tests/env_drift.py",
    "tests/features.py",
    "tests/features_frozen_budgets.json",
+   "tests/features_surface.py",
    "tests/finite_boundary.py",
    "tests/frontend.py",
    "tests/gate_lock.py",
