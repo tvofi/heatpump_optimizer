@@ -40,6 +40,15 @@ Departures, raised: FROST-HOLD (`e91a4e30`), which the design orders ahead of th
 
 ## Head
 
+`753d8454affead44dfc77c58989a154618c15a71` answers the `test-freeze` block at `e4ff14d6365e` (the required `tests / fast (3.14)` red: `tests/entities.py`'s check "tests/features.py keeps the freeze"). Measured against origin/main `1059c04a8b693920217315c9ca6d52fd6fc25990`, 2026-11-29 02:40 UTC. Two commits on `e4ff14d636`, `git log --first-parent e4ff14d636..753d8454af`:
+
+- `ea40e6997a` merges origin/main `1059c04a8b` (45 commits, including R11-OWNER-FEATURES-SPLIT's freeze manifest and its re-records). There was no textual conflict, and production code is unchanged by the merge outside main's own files.
+- `753d8454af` re-records `tests/features_frozen_budgets.json` with `python3 dev/audit/harnesses/features_freeze.py --record`. It appends this group's span id and raises `lines` by this PR's own growth of `tests/features.py`, nothing more. That is a raise of a `*_budgets.json` (`## Raise justification`).
+
+Delta for review: `git diff e4ff14d636 753d8454af -- tests/features_frozen_budgets.json`.
+
+Earlier heads:
+
 `3b863a1a6795aadefc3b727751407fa0f62c1ed5` merges origin/main `e91329c2c27c4ce4013b262a8a62986574c02336` (#3863, `dhw_start.py`) into `1d348a4f10`. Conflicts in the count lines only (`docs/architecture.md`, D6 `claims.py`/`claims.md`, `tests/deployment_shape.py`), each the union of both history clauses, and every count re-derived on the merged tree, never carried: `ls custom_components/heatpump_optimizer/*.py | wc -l` 106; `claims.py` rc=0 with `arch_modules_on_disk=106`, `arch_map_listed=106`, `arch_map_missing=0`, `ha_module_level_importers=37` (main's 36 plus `fault_hold`; `dhw_start.py` imports none), `config_ranges_compared=104`, and all 12 RESULT header lines matching its run; `claims.md`/`claims.json` are that run's output. `git ls-files custom_components/heatpump_optimizer/ | wc -l` 125. #1218 note by `tests/entities.py`'s `_d308_pairs` predicate on the merged `tests/closures.json`: 192 of 561 pairs at >= 0.80 (origin/main alone 190), 435 comparable, 17 at exactly 1.00 sharing 125 (106 `.py`; 124 on main) / 115 / 106 / 29 / 123 files. The HA-free sentence reads 68 (106 less 37 less `inputs`), main's text, unchanged. Resolution delta: `git diff 1d348a4f10 3b863a1a67`.
 
 `1d348a4f10f41090eec6098cf1a3cb462db0551b` answers review `064db266`'s block at `d92bb3a785` (which merges origin/main `dbdc71fa` into `8538142710`, itself bringing in `923fd45df8`). Delta for review: `git diff d92bb3a785 1d348a4f10`, two files, no production code:
@@ -99,6 +108,22 @@ Third merge, `9924e94422` (`origin/main` `f52e700df1`): conflicts in the count l
 
 Fourth merge, `07223afa29` (`origin/main` `6a58ba5cb3`, through #3888 and the duty-switch, duty-legs and optimizer changes): no textual conflict outside the two ledger files, which the `ledgermerge` driver merged (`tests/closures.json` as sets; `tests/structure_budgets.json` `module_excess_loc` re-summed, `tests/structure.py` passes on the merged tree). Pushed because `body_push`'s predictor refused `9924e94422`: `governance / wave-script AGREEMENT UNMERGED`, since GitHub's merge has no ledger driver.
 
+## Raise justification
+
+The raise in `tests/features_frozen_budgets.json` is `lines` 105273 -> 105842, plus one `spans` id, `R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)`. 569 = `wc -l` of `tests/features.py` at this head (105842) minus its count at origin/main `1059c04a8b` (105273). It is exactly this PR's diff of the file: `git diff --numstat 1059c04a8b HEAD -- tests/features.py` reads `572 3`. That is the span's 567 lines, plus 2 net in `_pa_unload` (the second restore, which `async_unload_entry` runs; round 2's block) and 0 net on `_EcCoord.arm`'s `entry=`. Null control: before the re-record, `python3 dev/audit/harnesses/features_freeze.py --check` printed both refusals (`span: ... 'R11-OWNER-FAULT-HOLD: ...'`, `lines: ... 105842 lines, above the 105273`) and `FEATURES FREEZE: REFUSED (2 refusal(s))`. After it, `FEATURES FREEZE: HOLDS (0 refusal(s))`.
+
+Payments tried: a move of the span to a seam script; a partial move; netting the growth out in `tests/features.py`. Each in the owner's order, with why it was not taken:
+
+1. **Move the span to its own seam script** (the owner's preference). `features_freeze.py --seam tests/features.py` gives the span's home as `surface`, so the script would be `tests/features_surface.py`. Not taken. The span's checks drive fixtures defined at module level in six other frozen spans of `tests/features.py`, and a seam script may neither import nor name that file (`refusals`' `header` arm). The fixtures are `_PaCoord`, `_pa_result` and `_pa_run` (the pump-duty arbiter span); `_pa_unload` and `_pa_enter_off`; `_freq_coord` with the `_t2_coord` and `_T2_DATA` it resolves at call time; `_LC_DATA`; the supply-switch span's `_sa_*` modules and `_SA_T0`; and #3812's `_r11ar_*` coordinator rig (`_r11ar_hass`, `_r11ar_config`, `_r11ar_coord`, `_r11ar_drive`, `_r11ar_settle`, `_r11ar_n`). The rule used to find them: every module-level name the span reads, closed transitively over the definitions of `tests/features.py` (an `ast` walk; it over-counts, since a name redefined later counts once). That left two ways to move the span. (a) Copy the fixtures into the seam script, which makes two owners of each fixture, against fixer.md step 17's "no concept duplicated". (b) Move them into a shared test module that both scripts import. That edits six spans whose case closures and mutation rows are keyed to `tests/features.py`, and is a refactor of the frozen file well outside this group's scope. Either way the first seam script also raises `script_runs_per_push` and `script_runs_full_case_pr` by 2 each in `tests/ci_budgets.json` (`features_freeze.py`'s docstring), so the move would trade this raise for a second, not remove it.
+2. **Move part of the span.** The latch, repair, bitmap, opt-out and option arms (sections 7, 8, 11, 13's first half and 14) need only `harness` fixtures. Not taken. It would split one finding's census across two processes. It would still raise `ci_budgets.json` as in 1. And it would leave the actuation arms, most of the span, in `tests/features.py` under a raise anyway.
+3. **Net the growth out elsewhere in `tests/features.py`.** No candidate. Deleting or compressing working tests to fit is refused (CLAUDE.md rule 2), and shortening lines that do not change the code would move the metric without improving anything (fixer.md step 17).
+
+Architecture score: dS +0.0006 IMPROVES
+
+`python3 tools/audit/archscore/score.py --diff origin/main HEAD` at `753d8454af` (origin/main `1059c04a8b`): `coord_footprint 2533 -> 2532 +0.0006`. This is the PR's whole production diff. The raise itself changes no file the score reads.
+
+Approval: the raise merges on the owner's approving review at its head, or under a mandate in force scoped `budget-raise` or `all` by the orchestrator (decision 0013). This seat does not approve it.
+
 ## Mutation proof
 
 `python3 dev/audit/harnesses/r11_owner_fault_hold_mutants.py HEAD`, at `d8961f7a99` (tree identical to `0c8bbfaa77`, where it ran; production unchanged since): 41 hand mutants, each deleting or weakening one production predicate in a `git archive` copy, driving the fault-hold block of `tests/features.py` and `tests/block_duty.py`. Unmutated baseline: `BASELINE 0 failing`. `RESULT mutants=41`, `RESULT survived=0`.
@@ -116,6 +141,14 @@ Every behaviour check is paired with today's behaviour on the same fixture: the 
 Round 2: the two-pass unload check fails at `da1f90c785` (above), so the head separates; the mark-lifetime check's null control is the sequence with no consult between the unloads, which leaves the row owed.
 
 ## Figures
+
+At `753d8454af` (origin/main `1059c04a8b`, `PYTHONPATH=tests/hastub`, venv `/opt/hpo/venv-ci`):
+
+- `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`. Before the re-record, on `ea40e6997a`, it read `REFUSED (2 refusal(s))` (`## Raise justification`).
+- `git merge-tree --write-tree origin/main HEAD`: rc=0.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)`: `MODE: SCOPED -- 31 script(s) run, 3 scoped out`.
+- `timeout 2400 python3 tests/entities.py`: `ALL 2801 ENTITY CHECKS PASSED`, "tests/features.py keeps the freeze" among them. That check is `features_freeze.tree_refusals`, the function `--check` prints, which read the two refusals on `ea40e6997a`.
 
 At `3b863a1a67` (`PYTHONPATH=tests/hastub`, origin/main `e91329c2c2`), the D6 and #1218 figures are in `## Head`; at `1d348a4f10` (origin/main `dbdc71faea`):
 
@@ -137,12 +170,16 @@ Earlier, at `0c8d0bd41e6b` (venv `/opt/hpo/venv-ci`, `PYTHONPATH=tests/hastub`):
 
 ## Architecture score
 
-`python3 tools/audit/archscore/score.py --diff af4d89f76325 HEAD` at `f8b1b7b9ea`: `Architecture score: dS +0.0006 IMPROVES`, `coord_footprint` 2521 → 2520. No gate metric rises.
+At `753d8454af`: `python3 tools/audit/archscore/score.py --diff origin/main HEAD` reads `Architecture score: dS +0.0006 IMPROVES`, `coord_footprint 2533 -> 2532` (origin/main `1059c04a8b`).
+
+Earlier: `python3 tools/audit/archscore/score.py --diff af4d89f76325 HEAD` at `f8b1b7b9ea`: `Architecture score: dS +0.0006 IMPROVES`, `coord_footprint` 2521 → 2520. No gate metric rises.
 
 Not re-measured after the fifth merge and the unload fix: the fix adds one module-level set and one function to `fault_hold.py` and changes one call in `pump_arbiter.py`; `tests/structure.py` reads every gate metric flat.
 
 ## Red checks
 
+- `budget-raise-gate` at `753d8454af` (predicted by `prepr.sh`'s `pr-body` step: 2 budget raises in `tests/features_frozen_budgets.json`, `lines` 105273 -> 105842 and one new `spans` id). Red by construction until the raise is approved at this head: by the owner's approving review, or by the orchestrator under a mandate scoped `budget-raise` or `all`, reading `## Raise justification`. There is no cheaper detector: this gate is where the approval is recorded, and `prepr.sh` already predicts the red locally before the push.
+- `tests / fast (3.14)` at `e4ff14d6365e`: `tests/entities.py` failed "tests/features.py keeps the freeze". The span id was unlisted and the file had 105842 lines against the manifest's 105273. Answered at `753d8454af` (`## Raise justification`). The freeze reached this branch through the merge at `c90e08aa2c`, after the span was written, so the branch's earlier local `tests/entities.py` runs (`## Figures`, at `0c8d0bd41e6b`) predate it. A cheaper detector exists: `python3 dev/audit/harnesses/features_freeze.py --check`, about 5 s on this host (`time`, real 0m5.1s), against the 15-minute fast lane. Neither `tools/pr/prepr.sh`, `tools/pr/ci_predict.py`, `tools/ci/` nor `tools/audit/seat/` names it (`grep -rn features_freeze` over them prints nothing). A root-cause seat owns the countermeasure (defect-root-cause.md: a separate seat).
 - `tests / fast (3.14)` at `d6a54399a63b`: `tests/env_drift.py --all` ended `1 UNCLAIMED DRIFT(S)`, `config_flow`, three leaves `present on one side only` (`_seed.fault_hold`, `_seeded.entities_pump.fault_hold`, `entities_pump.fault_hold`): the new option was never re-recorded into `tests/golden/config_flow.json`. Answered in `8d8b30aabf`: `golden.py --record --only config_flow` (13 lines added, none removed) and one `config_flow` claim line in `tests/golden/claimed_drift.txt` stating the direction (ADDED). `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all af4d89f76325` at this head: `NO UNCLAIMED DRIFT: 56 scenario(s) checked`, `NO STALE FIXTURE`, config_flow `CLAIMED` with exactly those three leaves. The cheaper detector exists: `PYTHONPATH=tests/hastub python3 tests/golden.py --only config_flow`, seconds, reports the same DIFF; the fixer's lanes ran `tests/features.py` and the block but not `tests/golden.py`, and a scoped prepr (`PREPR_SKIP_CODE=1`) runs neither. Its standing cost is one golden run per head that adds an option key; the countermeasure is that run, recorded here, before every handoff of this branch.
 - `tests / mutation` and `tests / mutation-autofix` at `d6a54399a63b`: red by construction on the sites under `## Unpinned sites`; mutation-autofix pins the killed sites after the push.
 - `pr-contract` and `gate` at `d6a54399a63b`: the body there did not name the two reds above; `gate` aggregates the required checks. No CI has run at this head yet.
@@ -151,56 +188,17 @@ Not re-measured after the fifth merge and the unload fix: the fix adds one modul
 
 ## Unpinned sites
 
-The sites `tools/pr/ci_predict.py --base origin/main` lists at `0c8d0bd41e6b`. Every fault-hold predicate among them is killed by `r11_owner_fault_hold_mutants.py` (`## Figures`).
-
-- custom_components/heatpump_optimizer/coordinator.py:7754 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:10796 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/duty_ledger.py:62 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/duty_ledger.py:62 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/duty_ledger.py:62 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/duty_ledger.py:95 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/duty_ledger.py:97 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/early_cutoff.py:315 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:79 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:83 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:85 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:88 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:88 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:90 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:92 CLAMP_DROP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:94 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:94 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:94 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:99 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:99 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:104 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:104 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:108 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:113 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:113 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:119 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:125 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:125 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:136 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:140 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:150 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:151 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:154 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/fault_hold.py:159 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/heat_curve.py:287 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:1837 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:1889 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:1908 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:1912 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:1940 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:2190 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/pump_arbiter.py:2190 GUARD_OFF: pinned by mutation-autofix
+At `753d8454af`, `python3 tools/pr/ci_predict.py --base origin/main` prints `CI PREDICT: no closures, fast, governance or instrument red predicted against 1059c04a8b69` and lists no unpinned site the diff adds. The 42 sites the body listed at `0c8d0bd41e6b` are now pinned in the diff's `tests/mutation_ledger/killed_by/` rows (mutation-autofix). Null control: an unpinned site would print a `CI PREDICT: N unpinned site(s) the diff adds` line, as the run at `0c8d0bd41e6b` did with N=42.
 
 ## Forward-carry
 
 - Carry 0 (from R11-OWNER-MODE-LEGS, body item 411606ae, the pin "the fault hold wins with a young leg latched"): not buildable here. MODE-LEGS' `_kept_leg` is not on main (`af4d89f76325`; its head is `handoff/r11-owner-mode-legs`). The hold returns before `_command` in `_arbitrate` (`_fault_stands`), downstream of `_served`, so a latched leg writes nothing under it by construction. Whichever of the two lands second owes the pin, as that body states; with this group first it is MODE-LEGS'. It lands in R11-OWNER-MODE-LEGS's `carry` in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OWNER-MODE-LEGS
 - Carry 2 (from R11-OWNER-FROST-HOLD, body item 0846c1b4, the composition owed by this group's merge if FROST-HOLD lands first): `frost_hold` is not on `origin/main` (`6a58ba5cb30b`; FROST-HOLD is #3882, open), so there is nothing to compose with at this head. FROST-HOLD's design (`e91a4e30`) places frost before this group, but this group lands on a main without `frost_hold`. Whichever of the two merges second composes them as design `57d5d278`'s "Interaction with the frost hold" states: `hold_supply → frost_hold.gate → fault_hold.gate` (frost's ON passes); frost's cut-off arm consulted after `fault_hold.consult` in `early_cutoff.on_room_event`; `device-fault` decided before `frost-hold` in `duty_ledger.step_verdict`; and no frost row written while `_fault_stands` holds. Lands in R11-OWNER-FROST-HOLD's `carry` in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OWNER-FROST-HOLD
 - Carry 1, FAULT-TEXT's carry (flag-prefill-reach): FAULT-TEXT has not merged (`origin/main` has no pre-fill Fault alarm text), and this group merges first, so per that carry FAULT-TEXT adds the hold's 10 minutes to the pre-fill rows on its rebase; it stands in this group's own `carry` in `dev/programme/rosters/wave-r11-groups.json` and lands in R11-OWNER-FAULT-TEXT's. Carry: R11-OWNER-FAULT-TEXT
+
+- Carry 3 (from r11-repair-3869, body item 05701723, restating carry 0's pin "the fault hold wins with a young leg latched"): not buildable here. `git grep -c _kept_leg origin/main -- custom_components` prints nothing at origin/main `1059c04a8b`, so MODE-LEGS has not landed. With this group merging first, the pin is MODE-LEGS', as carry 0 states. Carry: R11-OWNER-MODE-LEGS
+- Carry 4 (from r11-repair-3882, body item b30b5660, restating carry 2's frost composition): not buildable here. `git grep -l frost_hold origin/main -- custom_components` prints nothing at origin/main `1059c04a8b`, so FROST-HOLD has not landed. Whichever of the two merges second composes them on the seams that carry names (`_write_supply`'s gate order, `early_cutoff.on_room_event`, `duty_ledger.step_verdict`'s verdict order, `_served`/`_arbitrate`'s hold row, `frost_hold.log_skip`). Carry: R11-OWNER-FROST-HOLD
+- Carry 5 (from r11-repair-3870b, body item b9c2dda5, restating carry 1): not buildable here. At origin/main `1059c04a8b`, the `heat_pump_fault_entity` rows of `strings.json` and the Fault alarm rows of `docs/configuration.md` still read "Only whether there is a fault is used". They name neither the learning freeze nor the duty-switch void, so FAULT-TEXT has not landed, and it adds the hold's 10 minutes on its rebase. Carry: R11-OWNER-FAULT-TEXT
 
 ## Friction
 
