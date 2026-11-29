@@ -1,0 +1,186 @@
+eam` names its home)", 'lines: tests/features.py has 105275 lines, above the 104745 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate'] ["span: tests/features.py has span 'planted freeze probe', which tests/features_frozen_budgets.json does not list; tests/features.py is frozen, so the section goes to a seam script (`--seam` names its home)", 'lines: tests/features.py has 105275 lines, above the 104745 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate'] ["span: tests/features.py has span 'Input staleness watchdog (item 12)#2', which tests/features_frozen_budgets.json does not list; tests/features.py is frozen, so the section goes to a seam script (`--seam` names its home)", 'lines: tests/features.py has 105274 lines, above the 104745 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate']]
+2026-11-29T01:11:44.4526341Z   ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+2026-11-29T01:11:44.4528630Z   FAIL null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused  [['lines: tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', "seam: tests/features_model.py holds span 'planted dhw span', whose home is tests/features_dhw.py"] ['lines: tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'header: tests/features_dhw.py imports or names tests/features.py; a seam script shares no process and no kill path with the frozen file'] ['lines: tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'seam: tests/features_misc.py is named for no seam; the seams are inputs, model, plan, dhw, actuation, surface, cycle']]
+2026-11-29T01:11:44.4529355Z   ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none
+2026-11-29T01:11:44.4529361Z 
+2026-11-29T01:11:44.4529484Z 3 of 2802 ENTITY CHECKS FAILED
+2026-11-29T01:11:44.4529583Z >>> FAILED: python3 tests/entities.py
+2026-11-29T01:11:44.4529588Z 
+2026-11-29T01:11:44.4529800Z SKIP: tests/block_duty.py (scoped out: no changed file is in its measured closure of 135 file(s))
+2026-11-29T01:11:44.4529808Z 
+2026-11-29T01:11:44.4529917Z SKIP: tests/doc_claims.py (fast shard 4/4 runs it)
+2026-11-29T01:11:44.4529951Z 
+2026-11-29T01:11:44.4530190Z SKIP: tests/md_tables.mjs (scoped out: no changed file is in its measured closure of 10 file(s))
+2026-11-29T01:11:44.4530195Z 
+2026-11-29T01:11:44.4530404Z SKIP: tests/wood_advisor.py (scoped out: no changed file is in its measured closure of 120 file(s))
+2026-11-29T01:11:44.4530410Z 
+2026-11-29T01:11:44.4530627Z SKIP: tests/config_flow_steps.py (scoped out: no changed file is in its measured closure of 154 file(s))
+2026-11-29T01:11:44.4530633Z 
+2026-11-29T01:11:44.4530946Z SKIP: tests/cycle_lane.py (scoped out: no changed file is in its measured closure of 115 file(s))
+2026-11-29T01:11:44.4530952Z 
+2026-11-29T01:11:44.4531149Z SKIP: tests/structure.py (scoped out: no changed file is in its measured closure of 110 file(s))
+2026-11-29T01:11:44.4531159Z 
+2026-11-29T01:11:44.4531361Z SKIP: tests/typing_ruler.py (scoped out: no changed file is in its measured closure of 110 file(s))
+2026-11-29T01:11:44.4531365Z 
+2026-11-29T01:11:44.4531570Z SKIP: tests/ha_contract.py (scoped out: no changed file is in its measured closure of 36 file(s))
+2026-11-29T01:11:44.4531574Z 
+2026-11-29T01:11:44.4531782Z SKIP: tests/manual_plan.py (scoped out: no changed file is in its measured closure of 132 file(s))
+2026-11-29T01:11:44.4531786Z 
+2026-11-29T01:11:44.4531982Z SKIP: tests/open_meteo.py (scoped out: no changed file is in its measured closure of 4 file(s))
+2026-11-29T01:11:44.4531987Z 
+2026-11-29T01:11:44.4532197Z SKIP: tests/solar_alignment.py (scoped out: no changed file is in its measured closure of 114 file(s))
+2026-11-29T01:11:44.4532206Z 
+2026-11-29T01:11:44.4532402Z SKIP: tests/guard_pins.py (scoped out: no changed file is in its measured closure of 116 file(s))
+2026-11-29T01:11:44.4532408Z 
+2026-11-29T01:11:44.4532528Z SKIP: tests/debug_collect.py (fast shard 3/4 runs it)
+2026-11-29T01:11:44.4532532Z 
+2026-11-29T01:11:44.4532744Z SKIP: tests/finite_boundary.py (scoped out: no changed file is in its measured closure of 141 file(s))
+2026-11-29T01:11:44.4532750Z 
+2026-11-29T01:11:44.4532853Z SKIP: tests/layout.py (fast shard 3/4 runs it)
+2026-11-29T01:11:44.4532857Z 
+2026-11-29T01:11:44.4533074Z SKIP: tests/deployment_shape.py (scoped out: no changed file is in its measured closure of 149 file(s))
+2026-11-29T01:11:44.4533078Z 
+2026-11-29T01:11:44.4533255Z SKIP: tests/golden.py (GOLDEN_MODE=drift checks fixtures via env_drift.py instead)
+2026-11-29T01:11:44.4533260Z 
+2026-11-29T01:11:44.4533459Z SKIP: tests/env_drift.py (scoped out: no changed file is in its measured closure of 219 file(s))
+2026-11-29T01:11:44.4533464Z 
+2026-11-29T01:11:44.4533638Z SKIP: tests/arch_score.py (RUN_PART=fast: CI's tests / arch-instrument job runs it)
+2026-11-29T01:11:44.4533644Z 
+2026-11-29T01:11:44.4533826Z SKIP: tests/arch_score_head.py (RUN_PART=fast: CI's tests / arch-instrument job runs it)
+2026-11-29T01:11:44.4533830Z 
+2026-11-29T01:11:44.4534093Z SKIP: tests/validate.py (scoped out: no changed file is in its measured closure of 41 file(s))
+2026-11-29T01:11:44.4534101Z 
+2026-11-29T01:11:44.4534292Z SKIP: tests/edge.py (scoped out: no changed file is in its measured closure of 41 file(s))
+2026-11-29T01:11:44.4534297Z 
+2026-11-29T01:11:44.4534489Z SKIP: tests/backtest.py (scoped out: no changed file is in its measured closure of 43 file(s))
+2026-11-29T01:11:44.4534494Z 
+2026-11-29T01:11:44.4534714Z SKIP: tests/boost_drift_replay.py (scoped out: no changed file is in its measured closure of 116 file(s))
+2026-11-29T01:11:44.4534719Z 
+2026-11-29T01:11:44.4535062Z SKIP: tests/optimality.py (scoped out: no changed file is in its measured closure of 43 file(s))
+2026-11-29T01:11:44.4535072Z 
+2026-11-29T01:11:44.4535227Z SKIP: tests/rolling.py (set SLOW=1 to include the closed-loop simulation)
+2026-11-29T01:11:44.4535272Z 
+2026-11-29T01:11:44.4535468Z SKIP: tests/plan_view.py (scoped out: no changed file is in its measured closure of 118 file(s))
+2026-11-29T01:11:44.4535473Z 
+2026-11-29T01:11:44.4535665Z SKIP: tests/frontend.py (scoped out: no changed file is in its measured closure of 6 file(s))
+2026-11-29T01:11:44.4535712Z 
+2026-11-29T01:11:44.4535902Z SKIP: tests/card.mjs (scoped out: no changed file is in its measured closure of 129 file(s))
+2026-11-29T01:11:44.4535906Z 
+2026-11-29T01:11:44.4536057Z SKIP: tests/setup_qa_render.mjs (scoped out: not in the scoped run set)
+2026-11-29T01:11:44.4536062Z 
+2026-11-29T01:11:44.4536266Z SKIP: tests/card_drift.mjs (scoped out: no changed file is in its measured closure of 130 file(s))
+2026-11-29T01:11:44.4536270Z 
+2026-11-29T01:11:44.4536450Z SKIP: tests/stress.py (pull_request: the push to main and the nightly run it, #3885)
+2026-11-29T01:11:44.4536455Z 
+2026-11-29T01:11:44.4536575Z SKIP: tests/harness_headers.py (fast shard 3/4 runs it)
+2026-11-29T01:11:44.4536581Z 
+2026-11-29T01:11:44.4536666Z ########## wall clock ##########
+2026-11-29T01:11:44.4536755Z      514s  python3 tests/entities.py
+2026-11-29T01:11:44.4538442Z      515s  TOTAL (3 lane(s))
+2026-11-29T01:11:44.4538763Z 
+2026-11-29T01:11:44.4539000Z ########## NOT RUN: scoped out of this gate ##########
+2026-11-29T01:11:44.5222492Z   tests/arch_score.py      did NOT run -- no changed file is in its measured closure (closure: 166 files)
+2026-11-29T01:11:44.5222701Z   tests/arch_score_head.py did NOT run -- no changed file is in its measured closure (closure: 151 files)
+2026-11-29T01:11:44.5222895Z   tests/backtest.py        did NOT run -- no changed file is in its measured closure (closure: 43 files)
+2026-11-29T01:11:44.5223084Z   tests/block_duty.py      did NOT run -- no changed file is in its measured closure (closure: 135 files)
+2026-11-29T01:11:44.5223291Z   tests/boost_drift_replay.py did NOT run -- no changed file is in its measured closure (closure: 116 files)
+2026-11-29T01:11:44.5223476Z   tests/card.mjs           did NOT run -- no changed file is in its measured closure (closure: 129 files)
+2026-11-29T01:11:44.5223665Z   tests/card_drift.mjs     did NOT run -- no changed file is in its measured closure (closure: 130 files)
+2026-11-29T01:11:44.5223866Z   tests/config_flow_steps.py did NOT run -- no changed file is in its measured closure (closure: 154 files)
+2026-11-29T01:11:44.5224050Z   tests/cycle_lane.py      did NOT run -- no changed file is in its measured closure (closure: 115 files)
+2026-11-29T01:11:44.5224241Z   tests/deployment_shape.py did NOT run -- no changed file is in its measured closure (closure: 149 files)
+2026-11-29T01:11:44.5224416Z   tests/edge.py            did NOT run -- no changed file is in its measured closure (closure: 41 files)
+2026-11-29T01:11:44.5224599Z   tests/env_drift.py       did NOT run -- no changed file is in its measured closure (closure: 219 files)
+2026-11-29T01:11:44.5224782Z   tests/finite_boundary.py did NOT run -- no changed file is in its measured closure (closure: 141 files)
+2026-11-29T01:11:44.5224965Z   tests/frontend.py        did NOT run -- no changed file is in its measured closure (closure: 6 files)
+2026-11-29T01:11:44.5225142Z   tests/golden.py          did NOT run -- no changed file is in its measured closure (closure: 221 files)
+2026-11-29T01:11:44.5225329Z   tests/guard_pins.py      did NOT run -- no changed file is in its measured closure (closure: 116 files)
+2026-11-29T01:11:44.5225514Z   tests/ha_contract.py     did NOT run -- no changed file is in its measured closure (closure: 36 files)
+2026-11-29T01:11:44.5225723Z   tests/harness_headers.py did NOT run -- no changed file is in its measured closure (closure: 432 files)
+2026-11-29T01:11:44.5226128Z   tests/layout.py          did NOT run -- no changed file is in its measured closure (closure: 3 files)
+2026-11-29T01:11:44.5226317Z   tests/manual_plan.py     did NOT run -- no changed file is in its measured closure (closure: 132 files)
+2026-11-29T01:11:44.5226559Z   tests/md_tables.mjs      did NOT run -- no changed file is in its measured closure (closure: 10 files)
+2026-11-29T01:11:44.5226746Z   tests/open_meteo.py      did NOT run -- no changed file is in its measured closure (closure: 4 files)
+2026-11-29T01:11:44.5226935Z   tests/optimality.py      did NOT run -- no changed file is in its measured closure (closure: 43 files)
+2026-11-29T01:11:44.5227194Z   tests/plan_view.py       did NOT run -- no changed file is in its measured closure (closure: 118 files)
+2026-11-29T01:11:44.5227380Z   tests/solar_alignment.py did NOT run -- no changed file is in its measured closure (closure: 114 files)
+2026-11-29T01:11:44.5227551Z   tests/stress.py          did NOT run -- no changed file is in its measured closure (closure: 48 files)
+2026-11-29T01:11:44.5227738Z   tests/structure.py       did NOT run -- no changed file is in its measured closure (closure: 110 files)
+2026-11-29T01:11:44.5227921Z   tests/typing_ruler.py    did NOT run -- no changed file is in its measured closure (closure: 110 files)
+2026-11-29T01:11:44.5228100Z   tests/validate.py        did NOT run -- no changed file is in its measured closure (closure: 41 files)
+2026-11-29T01:11:44.5228278Z   tests/wood_advisor.py    did NOT run -- no changed file is in its measured closure (closure: 120 files)
+2026-11-29T01:11:44.5317262Z 
+2026-11-29T01:11:44.5317529Z   Each line above is a claim that no file changed by this branch is in
+2026-11-29T01:11:44.5317743Z   that script's MEASURED closure (tests/closures.json, recorded by
+2026-11-29T01:11:44.5317945Z   tests/derive_closures.sh from real instrumented runs). The claim is
+2026-11-29T01:11:44.5318089Z   re-checked in full: every push to main touching production runs this
+2026-11-29T01:11:44.5318232Z   suite unscoped, so a closure that is wrong turns main red at that push.
+2026-11-29T01:11:44.5318375Z   Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+2026-11-29T01:11:44.5318382Z 
+2026-11-29T01:11:44.5318463Z 1 TEST SCRIPT(S) FAILED
+2026-11-29T01:11:44.5386285Z ##[error]Process completed with exit code 1.
+2026-11-29T01:11:44.5438999Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-29T01:11:44.5439064Z with:
+2026-11-29T01:11:44.5439130Z   name: ci-metrics-fast
+2026-11-29T01:11:44.5439216Z   path: /home/runner/work/_temp/ci-metrics-fast.tsv
+2026-11-29T01:11:44.5439286Z   if-no-files-found: ignore
+2026-11-29T01:11:44.5439343Z   retention-days: 7
+2026-11-29T01:11:44.5439404Z   compression-level: 6
+2026-11-29T01:11:44.5439464Z   overwrite: false
+2026-11-29T01:11:44.5439527Z   include-hidden-files: false
+2026-11-29T01:11:44.5439582Z   archive: true
+2026-11-29T01:11:44.5439636Z env:
+2026-11-29T01:11:44.5439736Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-29T01:11:44.5439855Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-29T01:11:44.5439946Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-29T01:11:44.5440042Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-29T01:11:44.5440174Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-29T01:11:44.5440274Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-29T01:11:44.5440360Z   CLAIM_HEAD: bae5435043852d56f3827acadaa8afdb4604d182
+2026-11-29T01:11:44.5440443Z   GOLDEN_REF: b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba
+2026-11-29T01:11:44.5440502Z ##[endgroup]
+2026-11-29T01:11:44.6409891Z With the provided path, there will be 1 file uploaded
+2026-11-29T01:11:44.6412783Z Artifact name is valid!
+2026-11-29T01:11:44.6413040Z Root directory input is valid!
+2026-11-29T01:11:44.9234761Z Uploading artifact: ci-metrics-fast.zip
+2026-11-29T01:11:44.9269612Z Beginning upload of artifact content to blob storage
+2026-11-29T01:11:45.1214788Z Uploaded bytes 201
+2026-11-29T01:11:45.1968754Z Finished uploading artifact content to blob storage!
+2026-11-29T01:11:45.1969520Z SHA256 digest of uploaded artifact is 9b7aa3b55a585e47d970baf42442738edfaf557df330aa9002e46258a3276690
+2026-11-29T01:11:45.1970399Z Finalizing artifact upload
+2026-11-29T01:11:45.6102674Z Artifact ci-metrics-fast successfully finalized. Artifact ID 15289875644
+2026-11-29T01:11:45.6103137Z Artifact ci-metrics-fast has been successfully uploaded! Final size is 201 bytes. Artifact ID is 15289875644
+2026-11-29T01:11:45.6103650Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/46181210167/artifacts/15289875644
+2026-11-29T01:11:45.6262669Z Post job cleanup.
+2026-11-29T01:11:45.6819069Z [command]/usr/bin/git version
+2026-11-29T01:11:45.6850971Z git version 2.56.1
+2026-11-29T01:11:45.6871644Z Temporarily overriding HOME='/home/runner/work/_temp/eab4c051-5aab-4973-8d99-1c4dece16e18' before making global git config changes
+2026-11-29T01:11:45.6872489Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T01:11:45.6874542Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-11-29T01:11:45.6901183Z Removing SSH command configuration
+2026-11-29T01:11:45.6905323Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T01:11:45.6934180Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T01:11:45.7175771Z Removing HTTP extra header
+2026-11-29T01:11:45.7178953Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T01:11:45.7206380Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T01:11:45.7442565Z Removing includeIf entries pointing to credentials config files
+2026-11-29T01:11:45.7446803Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T01:11:45.7468218Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-11-29T01:11:45.7468917Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-11-29T01:11:45.7469258Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T01:11:45.7469524Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T01:11:45.7475119Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-11-29T01:11:45.7494431Z /home/runner/work/_temp/git-credentials-8b700f19-19e4-4be0-b3e4-db878152c497.config
+2026-11-29T01:11:45.7502154Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8b700f19\-19e4\-4be0\-b3e4\-db878152c497\.config
+2026-11-29T01:11:45.7536896Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-11-29T01:11:45.7556640Z /home/runner/work/_temp/git-credentials-8b700f19-19e4-4be0-b3e4-db878152c497.config
+2026-11-29T01:11:45.7563023Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8b700f19\-19e4\-4be0\-b3e4\-db878152c497\.config
+2026-11-29T01:11:45.7590492Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T01:11:45.7609738Z /github/runner_temp/git-credentials-8b700f19-19e4-4be0-b3e4-db878152c497.config
+2026-11-29T01:11:45.7616005Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8b700f19\-19e4\-4be0\-b3e4\-db878152c497\.config
+2026-11-29T01:11:45.7661289Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T01:11:45.7681352Z /github/runner_temp/git-credentials-8b700f19-19e4-4be0-b3e4-db878152c497.config
+2026-11-29T01:11:45.7687483Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8b700f19\-19e4\-4be0\-b3e4\-db878152c497\.config
+2026-11-29T01:11:45.7715700Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T01:11:45.7949428Z Removing credentials config '/home/runner/work/_temp/git-credentials-8b700f19-19e4-4be0-b3e4-db878152c497.config'
+2026-11-29T01:11:45.8081957Z Cleaning up orphan processes
