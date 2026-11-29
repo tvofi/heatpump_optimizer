@@ -1,0 +1,3 @@
+RESULT KILLED C1 buffer apply dropped rc=1 fails=4 first=  FAIL buffer cooling learner: a sample a true hour on across the fold is accepted last=ZeroDivisionError: division by zero
+RESULT KILLED C2 re-anchor counters write-back dropped rc=1 fails=7 first=  FAIL an inexpressible measurement resets, not clips onto a bound  [scale 1.0, 300 samples] last=RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+restored: clean

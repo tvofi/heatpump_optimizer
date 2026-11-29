@@ -1,0 +1,18 @@
+RESULT KILLED M1 buffer min-hours < -> <= rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M2 buffer returns old rate rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M3 ALPHA_UP 0.03 rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M4 gains in-place write rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M5 gains clip dropped rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M6 HOUSE_LOSS_ALPHA 0.04 rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M7 trust region 1.0 rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M8 void zeroing off rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M9 confidence max dropped rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M10 anchor two-zone off rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M11 anchor rounding 3 rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M12 scale-reset zeroing dropped rc=1 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+RESULT KILLED M13 _newest_days identity rc=1 fails=0 first=4 of 34 FEATURE CHECKS (PLAN SEAM) FAILED
+RESULT KILLED M14 fold prune dropped rc=1 fails=0 first=1 of 34 FEATURE CHECKS (PLAN SEAM) FAILED
+RESULT KILLED M15 restore prune dropped (days) rc=1 fails=0 first=1 of 34 FEATURE CHECKS (PLAN SEAM) FAILED
+RESULT KILLED M16 retention 89 rc=1 fails=0 first=1 of 34 FEATURE CHECKS (PLAN SEAM) FAILED
+RESULT SURVIVED NULL comment rc=0 fails=0 first=Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°
+restored: clean
