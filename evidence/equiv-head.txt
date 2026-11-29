@@ -1,2 +1,0 @@
-corpus 254400 strings, base matched 55785; head disagrees on 0; null control disagrees on 14660
-rc=0
