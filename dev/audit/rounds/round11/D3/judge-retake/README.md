@@ -64,3 +64,87 @@ None of the wave's three null-red scripts (closure.py selftest, entities.py,
 harness_headers.py over the stripped docs) is red on this unstripped tree. So
 every verdict below compares against a green null, and a mutant that turns any
 script red is a kill.
+
+## R11-D3-JUDGE-GATE: the 33 keys
+
+Rule (the carry's): one key per production file and gap kind in JUDGE.json's `verdicts`, the first
+verified or weakened one of each (32 strata; `keys.tsv`, derived by `jq` over that file), plus db9b59ec,
+a merged key that precedes its stratum's canonical one. Seat A ran `s1/fullgate.py run --src complete
+--key <key>` forward; seat B ran `gate/retake.py` backward (`COORD.md`). Each verdict is read from
+`gates/<key>.json`, written by the driver from the gate's own exit code and log.
+
+| stratum | key | site | verdict | gate_rc | summary | driver |
+|---|---|---|---|---|---|---|
+| coordinator.py constant | fafb0d2c15e72efb | coordinator.py:822 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| coordinator.py guard | ab918806fc8b4af6 | coordinator.py:10331 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| coordinator.py boundary | 37e0face2a901e71 | coordinator.py:7419 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| coordinator.py clamp | 473508040d23cc21 | coordinator.py:4528 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| defrost.py constant | 3b9eddc7ba9a7488 | defrost.py:124 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| defrost.py boundary | d1197dfed14a6927 | defrost.py:313 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| defrost.py guard | 3e3fbb5fcbbe9bcc | defrost.py:566 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| defrost.py clamp | 681130c48add1573 | defrost.py:804 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| dhw_planner.py boundary | df4de55e12588fdf | dhw_planner.py:2055 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| dhw_planner.py clamp | 3685cdbd27c1680f | dhw_planner.py:2076 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| dhw_planner.py guard | b25e80c59b31c20d | dhw_planner.py:1184 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| flow_lift.py constant | 2aa0f17a216035ee | flow_lift.py:51 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| grid_fee.py guard | 9297f123a6265555 | grid_fee.py:483 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| grid_fee.py boundary | b5f0a73275608684 | grid_fee.py:360 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| optimizer.py constant | eee37674711fa45f | optimizer.py:2006 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | fullgate.py |
+| optimizer.py guard | be95c184bf4746ff | optimizer.py:4211 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| optimizer.py boundary | e53563e772b70dbc | optimizer.py:4229 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| optimizer.py clamp | 7f048d7823b17826 | optimizer.py:4250 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| price_model.py constant | 0ea7620ce058c489 | price_model.py:66 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| price_model.py guard | b9b6cf1d15a84248 | price_model.py:337 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| price_model.py boundary | a5c9796d35117839 | price_model.py:342 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| price_model.py clamp | 3a064c11321daba7 | price_model.py:417 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| sysid.py constant | 88732fcb7c604858 | sysid.py:549 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| sysid.py guard | 0d5a6ef5041b90f9 | sysid.py:1606 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| sysid.py clamp | 80cb9a8152f72e57 | sysid.py:2411 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| sysid.py boundary | 822c0c6477ed703e | sysid.py:1708 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| tariff.py boundary | 246043395831f540 | tariff.py:128 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| tariff.py guard | de935c38786265e7 | tariff.py:437 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| thermal_model.py clamp | 43b54266f12bfb21 | thermal_model.py:4453 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| thermal_model.py guard | dfe094233a9164e0 | thermal_model.py:4455 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| tariff.py clamp | 5f094dbca9a593e9 | tariff.py:750 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| thermal_model.py boundary | 3d4899a05eb126c3 | thermal_model.py:940 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+| coordinator.py boundary (merged) | db9b59ec36304943 | coordinator.py:10331 | SURVIVED | 0 | ALL TEST SCRIPTS PASSED | retake.py |
+
+## Positive control: the gate on this box kills a mutant
+
+The null shows the gate stays green with no mutant. It does not show that a
+mutant reaching a check turns the gate red here. Control: 8e82d7a0b3617003
+(`sysid.py:1549`, `hour >= cfg.start_hour` -> `hour > cfg.start_hour`), which the
+wave recorded KILLED by `tests/features.py`
+(`s1/state/gates/8e82d7a0b3617003.json` on main). It was run by the same
+command on the same box (`control/8e82d7a0b3617003.json`, `.log`): KILLED, gate_rc 1,
+`2 TEST SCRIPT(S) FAILED`. The killers were `tests/features.py`, as in the wave,
+and `tests/harness_headers.py` (6 of 115: `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py`'s
+fitted/within10/interval_refused RESULT lines print 0 against headers of 7 to 16).
+The wave's box never named the second killer because its null was red on that
+script.
+
+## Result
+
+- 33 of 33 sampled keys SURVIVED: gate_rc 0, `ALL TEST SCRIPTS PASSED`, against
+  a green null on each box. The positive control shows the same gate kills a
+  mutant it reaches. Under the carry's rule no key is a non-finding, and no
+  stratum is owed a further re-take.
+- The wave's survivor claim holds on this sample. The concern behind the carry
+  was a mutant killed only by an already-red check reading as a survivor. That
+  did not occur on any sampled key: a green null exposes such a kill (the
+  control's harness_headers.py arm), and no sampled key shows one.
+- Scope of the claim: the 32 strata of `keys.tsv` plus db9b59ec. It is not a
+  measurement of the other 368 survivors. Those rest on the judge's
+  record-level comparison (`wave-judge/gatecmp.json`), which this sample does
+  not contradict.
+
+## Incidents on this box
+
+- After key 473508040d23cc21's gate, which printed `ALL TEST SCRIPTS PASSED`,
+  `fullgate.py`'s `git reset` hit a stale `index.lock`. The lock was created at
+  23:47:14Z mid-gate, and no git process held it. No record was written, so the
+  key was re-run in full after the lock was removed and the lease released.
+  The record above is the re-run.
+- A container restart stopped b25e80c59b31c20d's gate partway. The tree was
+  restored to the baseline, and the stale lease and a leftover `env_drift`
+  worktree were cleared. The key was re-run in full.
