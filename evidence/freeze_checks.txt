@@ -1,0 +1,12 @@
+== head check
+FEATURES FREEZE: HOLDS (0 refusal(s))
+rc=0
+== M1 lines-1
+lines: tests/features.py has 105273 lines, above the 105272 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate
+FEATURES FREEZE: REFUSED (1 refusal(s))
+== null: main a59a1b0d9a manifest at head tree
+lines: tests/features.py has 105273 lines, above the 104695 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate
+FEATURES FREEZE: REFUSED (1 refusal(s))
+== re-record determinism
+== merge with current origin/main
+FEATURES FREEZE: HOLDS (0 refusal(s))

@@ -1,39 +1,33 @@
-Fix review: blocked 8cf09735323a09c7da96f2a68b0f292031561e25 required-red: gate concluded failure at this head, merge_train classify reads RED
+Fix review: merge 8cf09735323a09c7da96f2a68b0f292031561e25
 
-bus-nonce: aabdf2c20ddafae1d655f23872079ae9
+bus-nonce: 0836ccfc246f77934a6681e8f20bba18
 
-## Block
+## Summary
 
-- `python3 tools/audit/seat/merge_train.py classify 8cf09735323a09c7da96f2a68b0f292031561e25 --pr 3946` printed `RED 8cf09735323a09c7da96f2a68b0f292031561e25 pending: none red: gate` (rc=1) at 23:3x UTC on two runs about two minutes apart. `gate` is a required context and is in `merge_train.py owed-reds`. A head still red takes no merge verdict (C8).
-- The gate job (id 141152447705, KIND=review, WORKSET=budget-raise-gate, FAST_SHARDS 1/4..4/4) printed `FAIL tests: no run at this head judged base 'main'`. The `tests` lanes at this head are the earlier run's `fast (3.14, 1/3..3/3)`; the top-level `tests` check (id 141152448108) is `skipped`. This is CI plumbing, not code: the content of the fix is verified below. A `tests` run at this head that judges base `main`, followed by a green `gate`, clears the block. The diff needs no change.
-
-## Findings
-
-- Note: root-cause-unanswered: gate. The body's `## Red checks` answers `budget-raise-gate`, `nightly-status` and the main red it repairs, but not the required `gate` red at this head. Carry: dismissed: owed by this PR's own body at its next head, and the block above routes it there
-- Root-cause candidate (named in the body): the freeze manifest was recorded with `features_freeze.py --record` at #3940's branch head instead of at its merge result. The body hands the cost test and countermeasure to a separate defect-root-cause seat, but names no in-tree destination (`## Forward-carry: none`). Carry: dismissed: defect-root-cause.md step 2 makes that seat the orchestrator's dispatch, not a stage brief; recorded here for the dispatcher
+Round 1 (first review, full scope). The diff is one JSON value: `tests/features_frozen_budgets.json` `lines` 104695 -> 105273, plus the delivery row `dev/programme/delivery/3946.md`. The new value is exactly `tests/features.py`'s line count at the head and at current origin/main 6050fc1ffa (105273 at both). `spans` and `seam_pins` are byte-identical to the base. A fresh `features_freeze.py --record` at the head reproduces the committed manifest with no diff, so it was not hand-edited. The raise records lines that were already on main (#3925, #3934, #3883). The diff adds none to `tests/features.py`.
 
 ## Evidence
 
-- Merge: `git merge-tree --write-tree origin/main 8cf09735323a09c7da96f2a68b0f292031561e25` exit 0, tree d99030a6a06250655ae6bd8a54b310e6fabddeba; merge base b0a4ae22de, which is origin/main.
-- Three-dot diff: `tests/features_frozen_budgets.json` `lines` 104695 -> 105273 and the new `dev/programme/delivery/3946.md`. VERSION, the manifest version and RELEASE_NOTES.md are untouched.
-- Head check: `features_freeze.py --check` printed `FEATURES FREEZE: HOLDS (0 refusal(s))`, rc 0.
-- Re-derivation: `features_freeze.py --record` at the head leaves the tree byte-identical, so the manifest equals the instrument's own record at the merge base.
-- Mutant M1 (my own): `lines` 105273 -> 105272 printed `REFUSED (1 refusal(s))`. It is killed.
-- Null control: the base manifest (b0a4ae22de, `lines` 104695) on the head tree printed `... has 105273 lines, above the 104695 ... records` and `REFUSED (1 refusal(s))`.
-- Body figures re-derived with `git show <ref>:tests/features.py | wc -l`:
-  - cb2026c3b5: 104695
-  - 98541868ad^: 104695, 98541868ad: 104825 (+130)
-  - ac9045c223^: 104825, ac9045c223: 104990 (+165)
-  - a59a1b0d9a: 104990
-  - b0a4ae22de and the head: 105273 (+283)
-  - All match the body.
-- Architecture score: `score.py --diff origin/main HEAD` at the head printed `Architecture score: dS +0.0000 NULL`, which matches the body (measured there at 4f6d53ba25).
-- Raise payments: I judged the three listed payments.
-  - Payment 1 (move the 295 lines to seam scripts) costs a second, larger budget raise (`tests/ci_budgets.json`).
-  - Payment 2 (net them out) deletes working tests.
-  - Payment 3 (revert) discards a sound freeze.
-  - I found no unlisted payment: `tests/features.py` grows by nothing in this diff, and the raise records lines already on main. `budget-raise-gate` is success at this head (id 141152447876).
-- Head chain: 8cf09735 has parents 16a7985938 (main side) and 0c60d03229, the authored code head the body names. `git diff 0c60d032 8cf09735` adds 1 file and 1 line: the delivery record.
-- Unverified locally: `tests/entities.py` (the script whose freeze section was red on main) cannot run in this container, `ModuleNotFoundError: homeassistant` (ev/entities-local.log). I rely on CI's `tests / fast` shards at this head, all success, not on a local run.
-- CI digest at render: ev/review-packet.md. The gate log lines are in ev/gate-job-141152447705.txt. The red `tests / nightly-status` is not in owed-reds.
-- Round: first (no prior reviewed head).
+- RESULT freeze-head: `python3 dev/audit/harnesses/features_freeze.py --check` at the head prints `FEATURES FREEZE: HOLDS (0 refusal(s))` (ev/freeze_checks.txt).
+- RESULT mutation M1: `lines` 105273 -> 105272 prints `lines: tests/features.py has 105273 lines, above the 105272 ... records` / `FEATURES FREEZE: REFUSED (1 refusal(s))`. The manifest's only moved number is tight to the measured file, so it is earned by the measurement, not by a loose instrument (step 14).
+- RESULT null control: main's manifest (104695, from a59a1b0d9a) on the head tree prints `FEATURES FREEZE: REFUSED (1 refusal(s))`, which is the refusal main's `tests / fast` red printed.
+- RESULT re-record: `features_freeze.py --record` at the head leaves `git diff --stat` empty.
+- RESULT merged with current origin/main 6050fc1ffa (a local merge in a detached worktree): `FEATURES FREEZE: HOLDS (0 refusal(s))`. `git merge-tree --write-tree origin/main <head>` rc=0, tree d99030a6a0 (ev/merge_tree.txt).
+- The body's figures re-derived with `git show <ref>:tests/features.py | wc -l`: #3940 head a30b4c9bb1 = 104695; 98541868ad = 104825 (+130); ac9045c223 = 104990 (+180/-15, net 165); a59a1b0d9a = 104990; b0a4ae22de = 105273 (+291/-8, net 283); head = 105273 (ev/figures.txt).
+- The three-dot diff touches neither VERSION, the manifest version, RELEASE_NOTES.md nor `custom_components/` (0 diff lines). The roles diff against main is empty, so this contract is current.
+- Raise payments: I judged all three. Moving the 295 (now 578) recorded lines into seam scripts would split existing spans' tests and need a new closure, a ci_budgets raise and ledger re-keys, which is larger than this raise. Netting the lines out would delete working tests. A revert would remove a sound freeze. I found no payment that improves the code at hotfix size: the lines this records are on main already, and the raise undoes no ratchet the freeze ever enforced on them. `budget-raise-gate / budget-raise-gate` is success at the head (job 141163267740).
+- Steps 2/3/6/9: there is no finder harness. The finding is main's own red `tests / fast` check (job 141046932402), and the freeze check is that check's instrument, run above at both ends. The class is one seam: the only freeze manifest is `features_frozen_budgets.json` `lines`, and the `spans` condition did not fire.
+- Not re-derived: `tests/entities.py` cannot run in this container (`ModuleNotFoundError: homeassistant`, ev/entities_merged.txt). I cite CI's `tests / fast (3.14, 1/3|2/3|3/3)` success at this head (jobs 141162873981, 141162874152, 141162873739). I also cite `Architecture score: dS +0.0000` from the body, from CI's `arch-score / arch-score` success (job 141162872720), and did not re-run it.
+- CI at this head: `merge_train.py classify` prints `RED 8cf09735323a09c7da96f2a68b0f292031561e25 pending: none red: gate` (ev/classify2.txt, ev/classify3.txt, 00:06 UTC). The only red required context is `gate` from run 46192610774 (job 141163267748, event `pull_request_review`). That run's two gate runs from `pull_request` events, 46192548339 (job 141162874146) and 46192549674 (job 141162490740), are success at this head. Every test, governance, codeql, hassfest, validate, pr-contract, arch-score and budget-raise-gate job at this head is success. `tests / nightly-status` is red but is not in the owed-reds set, so it is not answered here.
+
+## Red checks
+
+- `gate` (job 141163267748; it is in `merge_train.py owed-reds`, ev/owed_reds.txt). It prints `FAIL tests: no run at this head judged base 'main'`. That run's prelude, on the `pull_request_review` event, planned `FAST_SHARDS ["1/4","2/4","3/4","4/4"]`. The head's tests run 46192548339 ran `fast (3.14, 1/3..3/3)`. So `tools/ci/gate.py` (line 252) finds no source run carrying the 4-shard job names it requires. This is the review-event gate fault already recorded on #3948's merge comment as proposals P-gate-shard-mismatch and P-review-event-gate-no-base-run. The fault is in CI machinery and is independent of this diff. The cheapest detector is the gate itself; no cheaper detector exists before the handoff (root-cause-unrecorded on this PR, recorded under those proposals).
+
+## Findings
+
+- The required `gate` goes red on `pull_request_review` events, because the review-event prelude plans a different fast-shard count from the head's `pull_request` run, and `gate.py` requires its own run's shard names from the source run. A merge of this PR needs the same handling #3948 got. Carry: dismissed: already carried as proposals P-gate-shard-mismatch and P-review-event-gate-no-base-run (#3948 merge comment); an instrument fault outside this diff
+
+## Notes
+
+Note: stale-body: `## Red checks` names `tests / fast (3.14, 1/4)` for main's red at a59a1b0d9a. That was the shard plan then, and it is not a defect of this head.

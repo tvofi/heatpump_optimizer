@@ -1,0 +1,72 @@
+4f6d53ba25 tests/features.py=104990 manifest_lines=104990
+a59a1b0d9a tests/features.py=104990 manifest_lines=104695
+fatal: path 'tests/features_frozen_budgets.json' exists on disk, but not in '98541868ad'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;print(json.load(sys.stdin)["lines"])
+                          ~~~~~~~~~^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+98541868ad tests/features.py=104825 manifest_lines=
+fatal: path 'tests/features_frozen_budgets.json' exists on disk, but not in 'ac9045c223'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;print(json.load(sys.stdin)["lines"])
+                          ~~~~~~~~~^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+ac9045c223 tests/features.py=104990 manifest_lines=
+b0a4ae22de tests/features.py=105273 manifest_lines=104695
+origin/main tests/features.py=105273 manifest_lines=104695
+8cf09735323a09c7da96f2a68b0f292031561e25 tests/features.py=105273 manifest_lines=105273
+--- three-dot diff
+diff --git a/dev/programme/delivery/3946.md b/dev/programme/delivery/3946.md
+new file mode 100644
+index 0000000000..1f240f9ab2
+--- /dev/null
++++ b/dev/programme/delivery/3946.md
+@@ -0,0 +1 @@
++- [#3946](https://github.com/tvofi/heatpump_optimizer/pull/3946) — **open**, Re-record the features.py freeze manifest at main's merge result (R11-HOTFIX-MAIN-FAST)
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 6b8017ab3f..ae53448367 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 104695,
++ "lines": 105273,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+--- spans/seam_pins vs base
+identical
+--- VERSION/manifest/notes diff lines: 0
+--- roles diff vs main: 0
+#3940 head (a59a1b0d9a^2) a30b4c9bb1f61909541582435be66cc7fb7b3953 tests/features.py=104695
+diff 98541868ad^1..98541868ad features.py: 130	0	tests/features.py
+diff ac9045c223^1..ac9045c223: 180	15	tests/features.py
+b0a4ae22de^1..b0a4ae22de: 291	8	tests/features.py
