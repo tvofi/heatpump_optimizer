@@ -1,1 +1,0 @@
-review_packet: UNAVAILABLE: git merge-base --is-ancestor b2ce461c origin/handoff/audit-r11-roster: fatal: Not a valid object name b2ce461c  (rc 3, nothing written; command: python3 -I tools/audit/seat/review_packet.py render --pr 3805 --head d5b7cd56dab2a1c4b98a49a8d5b0c75660da6479 --out $HOME/review-packet.md)

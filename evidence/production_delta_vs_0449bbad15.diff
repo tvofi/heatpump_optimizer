@@ -1,0 +1,13 @@
+422c422
+< @@ -2028,6 +2037,10 @@ def _combi_dhw_exo(
+---
+> @@ -2025,6 +2034,10 @@ def _combi_dhw_exo(
+433c433
+< @@ -2043,23 +2056,51 @@ def _combi_flux_exchange(
+---
+> @@ -2040,23 +2053,51 @@ def _combi_flux_exchange(
+494c494
+< @@ -4486,8 +4527,7 @@ class HeatPumpOptimizer:
+---
+> @@ -4488,8 +4529,7 @@ class HeatPumpOptimizer:
+diff rc=1

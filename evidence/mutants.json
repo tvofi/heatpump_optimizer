@@ -1,0 +1,78 @@
+[
+ {
+  "mutant": "NULL",
+  "rc": 0,
+  "summary": [
+   "ALL 76 FEATURE CHECKS (PLAN SEAM) PASSED"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M1_combi_kept_lt",
+  "rc": 1,
+  "summary": [
+   "1 of 76 FEATURE CHECKS (PLAN SEAM) FAILED"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M2_charge_runs_none",
+  "rc": 1,
+  "summary": [
+   "    np.array_equal(_hdr_x.out, _hdr_x.commits[0]) and _hdr_under(_hdr_x.out, 1.0) == 0",
+   "                               ~~~~~~~~~~~~~~^^^",
+   "IndexError: list index out of range"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M3_whole_charges_mask",
+  "rc": 1,
+  "summary": [
+   "1 of 76 FEATURE CHECKS (PLAN SEAM) FAILED"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M4_planner_drops_running",
+  "rc": 1,
+  "summary": [
+   "1 of 76 FEATURE CHECKS (PLAN SEAM) FAILED"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M5_commit_returns_plan",
+  "rc": 1,
+  "summary": [
+   "    _hdr_h_seen[0] is not None and np.array_equal(_hdr_h_out, _hdr_h_seen[-1]) and _hdr_under(_hdr_h_out, 1.0) == 0",
+   "    ~~~~~~~~~~~^^^",
+   "IndexError: list index out of range"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M6_may_start_ignored",
+  "rc": 1,
+  "summary": [
+   "3 of 76 FEATURE CHECKS (PLAN SEAM) FAILED"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M7_rounds_commit",
+  "rc": 1,
+  "summary": [
+   "2 of 76 FEATURE CHECKS (PLAN SEAM) FAILED"
+  ],
+  "fails": []
+ },
+ {
+  "mutant": "M8_kept_always",
+  "rc": 1,
+  "summary": [
+   "2 of 76 FEATURE CHECKS (PLAN SEAM) FAILED"
+  ],
+  "fails": []
+ }
+]
