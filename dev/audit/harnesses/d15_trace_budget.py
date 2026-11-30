@@ -153,6 +153,10 @@ def budget(path: Path) -> None:
               f"replay_half={replay_24h} fits={allowed - need >= replay_24h} unit=byte")
     print(f"RESULT rest_sections={'the download' if whole else 'coordinator only (bare bundle)'} "
           f"rest={rest} limit={allowed} unit=byte")
+    week = {**parts, "payload_snapshots": full_snaps, "trace": trace,
+            "lifecycle": _indent("lifecycle", dbg.get("lifecycle") or []), "replay": replay_24h}
+    print("RESULT section_bytes_168h " + " ".join(f"{k}={v}" for k, v in sorted(week.items()))
+          + " unit=byte")
     print(f"RESULT trace_columns_inputs={len(cols)} unit=count")
     print(f"RESULT trace_day_inputs={trace_inputs // 7} trace_week_inputs={trace_inputs} unit=byte")
     print(f"RESULT trace_week_with_arbiter_bound={trace} unit=byte")
