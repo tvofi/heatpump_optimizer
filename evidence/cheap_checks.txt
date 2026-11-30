@@ -1,0 +1,7 @@
+STRUCTURE RATCHET PASSED
+FEATURES FREEZE: HOLDS (0 refusal(s))
+Architecture score: dS +0.0006 IMPROVES
+  coord_footprint 2486 -> 2485  +0.0006
+106473
+105871
+0

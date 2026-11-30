@@ -132,4 +132,7 @@ KILLED unload mark cleared (fault_hold.py): 1 failing
     - the unload's held mark lasts only until the entry's next consult: the next unload writes the owed row  [[]]
 RESULT mutants=41
 RESULT survived=0
-rc=0
+
+real	10m9.611s
+user	10m46.122s
+sys	0m13.319s
