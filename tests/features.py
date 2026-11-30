@@ -166,6 +166,7 @@ from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plan
     _pa_turn_off,
     _r9f13_inline,
     _r9f13_make,
+    _sh_inputs,
     _sh_none,
 )
 R = Results("Feature modules")
@@ -91317,22 +91318,6 @@ for _ms_name, _ms_args, _ms_kw in (
         _ms_a == _ms_b and (_ms_kw.get("entity", 1) is None or _ms_a),
         f"{_ms_a} != {_ms_b}",
     )
-
-
-# Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,
-# except on a hot-water step whose tank is below its minimum or under a
-# disinfection hold (``supply_hold.tank_reason``, the early cut-off's own).
-def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off", nodhw=False):
-    hass = FakeHass({"switch.hp": FakeState(state, last_updated=_SA_T0 - timedelta(hours=1))})
-    plan = SimpleNamespace(
-        timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)],
-        power_schedule=[0.0 if dhw else 1.5, 0.0], dhw_power_schedule=[1.5 if dhw else 0.0, 0.0])
-    return lambda: _sa_pa.ArbiterInputs(
-        hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
-        plan_stale=False, entry_released=False,
-        state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
-        action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
 

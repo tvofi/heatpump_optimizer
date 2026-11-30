@@ -50,6 +50,7 @@ R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)"
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
 # arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.
 from plants import _DS_T0, _DS_OPTS, _DS_LEG, _ML_OFF, _ds_plan, _ds_pkg  # noqa: E402
+from plants import _SA_T0, _sh_inputs, _sh_none  # noqa: E402
 
 
 class _DsArb:
@@ -665,28 +666,6 @@ R.check(
                 "frost, leg already 10.5 min old": [(0, _ML_D), (630, _ML_H)]},
     str(_ml_t2f),
 )
-
-
-# The supply-switch rule-three plant, as the frozen script's "supply switch: minimum
-# run and pause, restart" span builds it: one pass's inputs at ``minute`` past
-# _SA_T0, and a boost state with nothing active.
-_SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
-
-
-def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off", nodhw=False):
-    hass = FakeHass({"switch.hp": FakeState(state, last_updated=_SA_T0 - timedelta(hours=1))})
-    plan = SimpleNamespace(
-        timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)],
-        power_schedule=[0.0 if dhw else 1.5, 0.0], dhw_power_schedule=[1.5 if dhw else 0.0, 0.0])
-    return lambda: _sa_pa.ArbiterInputs(
-        hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
-        plan_stale=False, entry_released=False,
-        state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
-        action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
-
-
-_sh_none = SimpleNamespace(active=lambda _c, _n: False)
 
 
 R.section("R11 seam actuation writes — the added write rails, each driven at its own branch")
