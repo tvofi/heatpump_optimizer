@@ -9866,7 +9866,8 @@
     "tests/features.py",
     "tests/golden/claimed_drift.txt",
     "dev/audit/harnesses/r10_combi_tank.py",
-    "dev/audit/harnesses/r11_honest_dhw_runs.py"
+    "dev/audit/harnesses/r11_honest_dhw_runs.py",
+    "dev/audit/harnesses/r11_honest_starts_runs.py"
    ],
    "hot_files": [],
    "fixture": false,
@@ -9897,7 +9898,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "designer (L, opus): design first, its first step the measurement (decision 0014); fixer only on Design review: approve",
-    "note": "cut 2026-11-30 under mandate 6893738184 as the live owner of R11-CLOSEOUT-CLEANUP carries 20 and 22 (candidate stage seam)",
+    "note": "cut 2026-11-30 under mandate 6893738184 as the live owner of R11-CLOSEOUT-CLEANUP carries 20 and 22 (candidate stage seam) | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py', 'dev/audit/harnesses/r11_honest_starts_runs.py']",
     "pr": null
    }
   }
