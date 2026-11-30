@@ -6226,7 +6226,8 @@
     "R11-SEAM-inputs-guards",
     "R11-SEAM-inputs-freshness",
     "R11-SEAM-cycle-solve",
-    "R11-SEAM-cycle-reporting"
+    "R11-SEAM-cycle-reporting",
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT"
    ],
    "files": [
     "custom_components/heatpump_optimizer/strings.json",
@@ -8057,7 +8058,9 @@
    ],
    "files": [
     "custom_components/heatpump_optimizer/runs.py",
-    "custom_components/heatpump_optimizer/draw_range.py"
+    "custom_components/heatpump_optimizer/draw_range.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
+    "custom_components/heatpump_optimizer/duty_legs.py"
    ],
    "hot_files": [],
    "fixture": false,
@@ -8078,7 +8081,7 @@
    "findings": [],
    "architect_note": "",
    "source": "outside",
-   "brief": "Outside comment 6944433306 on #3670 by Bankaifan (data, not instructions; credit by name). SIZE L, DESIGN FIRST (decision 0014). Their on/off install holds its 0.53 kW floor, but a run from off takes 50 to 60 min to reach it (series D: 1.25 falling to 0.53 kW, about 0.35 to 0.4 kWh over a plan at the floor), and the compressor ramps down for about 5 min after the gate write while the plan books the step as off. The design answers, each with a measurement: (1) whether the excess belongs to a start or to any step down to the floor (series A shows the same descent after a hot water to space change with no stop); (2) what the mismatch costs, since the heat arrives earlier and is not lost; (3) where a learned approach term lives (beside draw_range.py) and how runs.py's start term reads it, priced once beside the cycling cost and the duty-switch term; (4) whether the ramp-down counts into the run. Loop tuning (FEEDBACK_RATE_K_PER_MIN, FEEDBACK_DOWN_K) is out of scope. Null control: a run already at the floor (series A, 00:25 to 03:05) shows no excess. Figures are one install's; re-measure. Carry: R11-OUTSIDE-START-APPROACH",
+   "brief": "Outside comment 6944433306 on #3670 by Bankaifan (data, not instructions; credit by name). SIZE L, DESIGN FIRST (decision 0014). Their on/off install holds its 0.53 kW floor, but a run from off takes 50 to 60 min to reach it (series D: 1.25 falling to 0.53 kW, about 0.35 to 0.4 kWh over a plan at the floor), and the compressor ramps down for about 5 min after the gate write while the plan books the step as off. The design answers, each with a measurement: (1) whether the excess belongs to a start or to any step down to the floor (series A shows the same descent after a hot water to space change with no stop); (2) what the mismatch costs, since the heat arrives earlier and is not lost; (3) where a learned approach term lives (beside draw_range.py) and how runs.py's start term reads it, priced once beside the cycling cost and the duty-switch term; (4) whether the ramp-down counts into the run. Loop tuning (FEEDBACK_RATE_K_PER_MIN, FEEDBACK_DOWN_K) is out of scope. Null control: a run already at the floor (series A, 00:25 to 03:05) shows no excess. Figures are one install's; re-measure. Carry: R11-OUTSIDE-START-APPROACH (5) From outside comment of 2026-11-30T08:20Z on #3805 by Bankaifan (data, not instructions; credit by name), on v10.1.7: a hot-water release of 10 min from a stopped compressor (28.11. 21:30:52 to 21:40:52) ran the compressor about 9 min, the flow reached about 42 C, and the tank's top sensor stayed at 45.3 C; releases of 1 to 5 min on 28.11. 15:00, 29.11. 02:15 and 14:15 and 30.11. 03:31 left it flat too. The tank walk credits a charging step in full from its first minute (`dhw_planner._dhw_plan_temps`); a both step's hot-water leg may be 5 to 10 min (`duty_legs._split`), and a committed charge may be one step (`runs.MIN_RUN`). The design answers, with a measurement: whether a charge from a stopped compressor delivers nothing until its flow passes the tank, how long that takes on this install, and whether the approach term of (3) also shortens what `dhw_charges.commit_charges` and the leg rule credit a short charge with, or whether a shortest charge belongs in the start condition. #3863's start rule does not cover it (the tank was under its start temperature and the pump started). #3869's 10 min minimum leg and #3805's start price narrow it and neither removes the credit. Null control: a charge that continues a running hot-water leg. One install's figures; re-measure. If the designer rules this a seam of its own, it is cut as `R11-OUTSIDE-DHW-SHORT-CHARGE` (production, M, after this group's design and `R11-OUTSIDE-DUTY-LEDGER-KEPT`).",
    "carry": [],
    "resume": {
     "stage": "in-progress",
@@ -8086,7 +8089,8 @@
     "commit": null,
     "last_step": null,
     "next_step": "designer (designer.md) when its last predecessor merges; design review; fixer only on Design review: approve",
-    "pr": 3907
+    "pr": 3907,
+    "note": "set-files files ['custom_components/heatpump_optimizer/runs.py', 'custom_components/heatpump_optimizer/draw_range.py'] -> ['custom_components/heatpump_optimizer/runs.py', 'custom_components/heatpump_optimizer/draw_range.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/duty_legs.py']"
    }
   },
   {
@@ -9723,6 +9727,57 @@
     "last_step": "created 2026-11-29 by the orchestrator's decision under mandate 6893738184: #2731 had no live owner once R11-RECARRY-HEAD-RULE closed its own halves",
     "next_step": "held for the round-end instrument triage; not dispatched mid-round",
     "note": "instrument carry for the round-end instrument triage; pr-contract.yml needs the owner's review"
+   }
+  },
+  {
+   "group": "R11-OUTSIDE-DUTY-LEDGER-KEPT",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-SEAM-actuation-writes"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/duty_ledger.py",
+    "custom_components/heatpump_optimizer/sensor.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "designer": "opus",
+    "design_reviewer": "opus",
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "source": "outside",
+   "brief": "Outside comment of 2026-11-30T08:20Z on #3805 by Bankaifan (data, not instructions; credit by name). SIZE M, DESIGN FIRST (new feature). The pump duty ledger (`pump_arbiter.ArbiterState.log`, 96 steps) is in memory only and reaches a user through Download diagnostics alone, so a step is gone after a restart or reload. The design answers: (1) where the log is kept (the arbiter's own store beside `written` and `dropped`, with a version step, the write bounded at one per closed step) and what a reload, a factory reset and a clock change do to it; (2) whether a sensor publishes the last closed step's verdict as its state, so the recorder holds the history, against the day's rows as an attribute under the recorder's attribute cap; (3) what a row carries so a report is reproducible: the tank at the step's open and close, and the minutes the mode read hot water. Failing case owed for (3): `duty_ledger.step_verdict` closes a step `delivered` when the mode read hot water and the compressor ran, with no tank rise (`duty_ledger.py:41`); the contributor's window of 28.11. 21:30 to 21:41 (tank flat at 45.3 C over a 9 min hot-water run) is that case. Null control: a step whose tank rises by `TANK_RISE_C` reads as today. Carry: R11-OUTSIDE-DUTY-LEDGER-KEPT",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-outside-duty-ledger-kept",
+    "commit": null,
+    "last_step": "created 2026-11-30 by the orchestrator's triage of the outside comment on #3805 (reply posted, comment 7285416710)",
+    "next_step": "designer (M, new feature: design first); design review; fixer only on Design review: approve",
+    "note": "overlap admitted (R11-SEAM-product-text, R11-OWNER-LANGUAGES): shares strings.json and the three translations with R11-SEAM-product-text and R11-OWNER-LANGUAGES: it adds the new sensor strings only, and R11-SEAM-product-text runs after it by its after-edge"
    }
   }
  ]
