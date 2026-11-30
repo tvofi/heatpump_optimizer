@@ -1,0 +1,2 @@
+17304:2026-11-30T01:55:37.0041240Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+17909:2026-11-30T01:55:37.0213973Z 1 of 2821 ENTITY CHECKS FAILED
