@@ -1,0 +1,7 @@
+
+STRUCTURE RATCHET PASSED
+FEATURES FREEZE: HOLDS (0 refusal(s))
+106415
+609	7	tests/features.py
+NOTE body item 519c70f7: dismissed:restates carry 1
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
