@@ -1,0 +1,25 @@
+{
+ "key": "a5c9796d35117839",
+ "mutant": {
+  "kind": "CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "line": 342,
+  "old": "            if self.days[idx] < SHAPE_CONFIDENCE_DAYS:",
+  "new": "            if self.days[idx] <= SHAPE_CONFIDENCE_DAYS:",
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.expected_daily_min CMP_BOUND cb6981eb"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 2794.7,
+ "child_cpu_s": 4648.8,
+ "load1_start": 0.93,
+ "load1_end": 0.92,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}
