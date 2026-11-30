@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize CMP_BOUND 674746fd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            pinned = (dhw_power > 1e-6) & (space_power >= headroom - 1e-3)",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`pinned = (dhw_power >= 1e-6) & (space_power >= headroom - 1e-3)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
