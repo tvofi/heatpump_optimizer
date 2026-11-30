@@ -553,6 +553,14 @@ def _sweep_gate_checks(clean: Results) -> list[tuple[str, bool, str]]:
          and abs(weighed[0] - SWEEP_GAIN) < 0.1 < abs(by_presence[0] - SWEEP_GAIN)
          and sweep_fit(levels["kept"][:1]) is None and sweep_fit([]) is None,
          f"weighed={weighed} by_presence={by_presence}"),
+        ("debug ingest: levels with no weight between them give no fit, and weights summing "
+         "to one give the line through them",
+         sweep_fit([(1.0, 1.0, 0.0), (2.0, 2.0, 0.0)]) is None
+         and sweep_fit([(1.0, 3.0, 0.5), (2.0, 5.0, 0.5)]) == (2.0, 1.0),
+         str(sweep_fit([(1.0, 3.0, 0.5), (2.0, 5.0, 0.5)]))),
+        ("debug ingest: a lifecycle row holding exactly its instant and its event passes",
+         "lifecycle-rows" in _quiet_ingest({**copy.deepcopy(base), "lifecycle": [
+             {"t": "2026-01-15T12:00:00+00:00", "event": "start"}]}).passed, ""),
         ("debug ingest: a download with a sweep on record passes sweep-levels, one without "
          "leaves it unfinished, and a record that is not a sweep's fails it",
          "sweep-levels" in held.passed and "sweep-levels" in clean.unfinished

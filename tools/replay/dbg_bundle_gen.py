@@ -236,6 +236,9 @@ def gate_checks() -> list[tuple[str, bool, str]]:
          f"{decoded['minutes'][0]} {decoded['minutes'][-1]} {len(blocks)}"),
         ("debug generator: each traced minute holds the cell of the state in force then",
          not wrong and len(columns) > 3, str(wrong[:5])),
+        ("debug generator: before an entity's first row no state is in force",
+         _value_at([], window[0]) is None
+         and _value_at(one["states"][entity], window[0] - debugger.TRACE_EVERY * 10 ** 6) is None, ""),
         ("debug generator: schema id is hpo-debug/2",
          SCHEMA == "hpo-debug/2", SCHEMA),
         ("debug generator: extend_fixture(1) keeps the committed window",
