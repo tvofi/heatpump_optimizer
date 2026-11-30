@@ -1456,5 +1456,16 @@ mkcase ufail; : > "$W/ufail/node-fails"; cp "$W/body.md" "$W/ufail/body.md"
   bash "$W/tool/app_push_reuse.sh" --reuse o/r "$W/tool-wt" "$BR" "$W/ufail/body.md" > "$W/ufail/out" 2> "$W/ufail/err" ); st $? 1 "--reuse, the verdict reusing: a body the contract refuses refuses after the reduced prepr"
 st "$(grep -c '^git .*push' "$W/ufail/log")$(calls ufail curl)" 00 "and nothing was minted or pushed"
 
+# app_mint.sh's MINT_ID (.github/workflows/selftest-absorb.yml mints the approver
+# App with it): the id names the identity files read, and the default is the
+# author App. Both Apps' files sit in one directory with different ids, so a
+# mint that ignored MINT_ID reads the author's.
+mkdir -p "$W/twoapps"; cp "$W/id/hpo-author.appid.txt" "$W/id/hpo-author.pem" "$W/twoapps/"
+printf '515151\n' > "$W/twoapps/hpo-approver.appid.txt"; cp "$W/id/hpo-author.pem" "$W/twoapps/hpo-approver.pem"
+mintid() { ( die() { echo "die $*"; exit 1; }; . "$W/tool/app_mint.sh"; HPO_IDENTITY_DIR="$W/twoapps" MINT_ID="$1" mint_identity
+  echo "$MINT_APPID ${MINT_KEY#"$W/twoapps/"}" ); }
+st "$(mintid hpo-approver)" "515151 hpo-approver.pem" "app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's"
+st "$(mintid '')" "424242 hpo-author.pem" "(null control: no MINT_ID reads hpo-author.{appid.txt,pem})"
+
 echo "app_push self-test: $N checks, $FAILS failed"
 [ "$FAILS" -eq 0 ]
