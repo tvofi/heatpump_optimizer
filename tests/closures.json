@@ -1315,6 +1315,7 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/nightly_ha.py",
    "tests/replay.py",
+   "tools/replay/debug_ingest.py",
    "tools/replay/export.py"
   ],
   "tests/deployment_shape.py": [
@@ -6783,7 +6784,7 @@
    "seconds": 29.9
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 1182.3
   },
   "tests/env_drift.py": {
