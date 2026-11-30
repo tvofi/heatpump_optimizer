@@ -1,0 +1,25 @@
+{
+ "key": "db9b59ec36304943",
+ "mutant": {
+  "kind": "CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "line": 10331,
+  "old": "        if energy <= 0:",
+  "new": "        if energy < 0:",
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._accumulate_energy CMP_BOUND 8a2d264d"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 2920.8,
+ "child_cpu_s": 4878.4,
+ "load1_start": 0.2,
+ "load1_end": 0.92,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}

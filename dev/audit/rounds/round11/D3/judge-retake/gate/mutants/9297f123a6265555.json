@@ -1,0 +1,1 @@
+{"kind": "GUARD_OFF", "file": "custom_components/heatpump_optimizer/grid_fee.py", "line": 483, "old": "    if not product_id or product_id == DSO_PRODUCT_NONE:", "new": "    if False:", "anchor": "custom_components/heatpump_optimizer/grid_fee.py:apply_catalog GUARD_OFF 481898b9"}
