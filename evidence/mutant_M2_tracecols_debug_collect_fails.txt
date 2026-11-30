@@ -1,0 +1,11 @@
+  FAIL a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]
+  FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13290B]
+  FAIL a16:debug_inline  [TypeError('not serializable')]
+  FAIL a16:debug_capped  [bundle 268983B against the 40000B cap; the download -1B]
+  FAIL a16:debug_inline  [the download 13290B against the 100B cap; 1 row(s) inline]
+  FAIL a16:debug_capped  [bundle 268983B against the 100B cap; the download 1294B]
+  FAIL a16:debug_capped  [bundle 268983B against the 40000B cap; the download 1271B]
+  FAIL a reload keeps the stored trace block and opens the next one beside it  [[{'start': '2026-01-12T00:09:00+00:00', 'n': 1, 'gap': '0', 'cols': {'heat_pump_mode_entity': 'heat', 'indoor_temp_entity': '21.5'}}]]
+  FAIL a cycle row carries the learner freeze, its reason and the input verdict, inside the debug store's declared domain  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0, 'learners_frozen': True, 'freeze_reason': 'defrost', 'input_health': 'stale', 'version': '9.9.9'}]
+  FAIL a stored trace block outside its domain is dropped alone; the rest loads
+3 of 194 DEBUG COLLECT CHECKS FAILED
