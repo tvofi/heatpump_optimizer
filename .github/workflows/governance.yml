@@ -1725,14 +1725,13 @@ jobs:
       # pull request's selection and hid other steps' reds. Red on any refusal
       # the absorbed table still makes (an UNMEASURED or EXTRA step, a STALE one
       # with no new read), which only `record` repairs. This job holds the
-      # workflow's read-only floor and no secret, so it commits nothing (the
-      # owner's ruling of 2026-11-18 on design decisions D1/D2, option (b):
-      # `record-autofix` stages delivery rows only, pinned by
-      # tests/entities.py): the
-      # selftest-absorb beat row (tools/audit/seat/selftest_absorb.py) absorbs
-      # main's red runs at main's tip and pushes the one standing ref
-      # handoff/selftest-absorb. A green push with nothing to absorb writes
-      # no absorbed table.
+      # workflow's read-only floor and no secret, so it commits nothing
+      # (`record-autofix` stages delivery rows only, pinned by
+      # tests/entities.py): .github/workflows/selftest-absorb.yml
+      # (tools/audit/seat/selftest_absorb.py `land`; owner ruling 2026-11-29)
+      # absorbs main's red runs at main's tip, pushes the one standing ref
+      # handoff/selftest-absorb and merges its table-only pull request. A
+      # green push with nothing to absorb writes no absorbed table.
       - name: Refuse a self-test read set the committed table misses
         id: drift
         if: ${{ !cancelled() && env.SELFTEST_TRACE != '' }}
