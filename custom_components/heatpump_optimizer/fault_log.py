@@ -24,7 +24,6 @@ The pure core -- :func:`note`, :func:`code_text`, :func:`flag_text`,
 """
 from __future__ import annotations
 
-import logging
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -39,9 +38,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
 from .entry_config import EntryConfig
 from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
-from .store import QuarantiningStore, admitted, load_mapping
-
-_LOGGER = logging.getLogger(__name__)
+from .store import QuarantiningStore, admitted, load_mapping, save_held
 
 FAULT_LOG_STORE_VERSION = 1
 #: Closed rows kept, oldest evicted first (a row is at most ~361 B in memory).
@@ -286,10 +283,9 @@ def _request_save(rec: _Record) -> None:
 
 async def _save(rec: _Record) -> None:
     rec.saved_at = time.monotonic()
-    try:
-        await rec.store.async_save(stored(rec.log))
-    except Exception as err:  # noqa: BLE001 - the next open or close saves again
-        _LOGGER.debug("Could not save the fault record: %s", err)
+    # A lost save never breaks its caller (the next open or close saves again);
+    # D1-s3-05: its failure is held on the kept store, not logged at DEBUG.
+    await save_held(rec.store, "the fault record", lambda: rec.store.async_save(stored(rec.log)))
 
 
 async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> None:
