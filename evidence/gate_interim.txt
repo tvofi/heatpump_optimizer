@@ -1,0 +1,2 @@
+2026-11-30T16:08:46.9291061Z   WORKSET: arch-score budget-raise-gate
+2026-11-30T16:08:49.5058290Z FAIL run(s) [46454780934] at this head are still being judged; their gate decides
