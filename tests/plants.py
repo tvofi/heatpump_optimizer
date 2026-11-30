@@ -152,6 +152,18 @@ def _t2_coord(**config):
     )
 
 
+def _t2_quarterly(day, base=1.0):
+    """The same day at 15-minute resolution, all 96 marks present."""
+    return [
+        {
+            "starts_at": f"{day}T{h:02d}:{15 * q:02d}:00",
+            "total": base + 0.5 * (h % 6) + 0.1 * q,
+        }
+        for h in range(24)
+        for q in range(4)
+    ]
+
+
 _PA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
 
 

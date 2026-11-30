@@ -20,13 +20,19 @@ transport swaps duties with no mode write. The record is not persisted, so a
 restart never fires a swap late; neither does any gap between the two serves
 longer than the settle span (a fault hold, a switch-off, an idle pass).
 
+Each swap's passes are logged (:class:`SwapLog`, in the diagnostics), so a
+downloaded bundle replays a swap from the level, band and inlet the arbiter
+mapped, which the recorded entity states do not carry.
+
 Pure: no ``homeassistant`` import; the arbiter reads the entities and passes
 values in.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections import deque
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Any
 
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
@@ -71,6 +77,10 @@ RETURN_SKIPPED_RUNG = CONF_VALVE_OUTLET_TEMP_ENTITY
 
 #: The served duties that heat the space loop.
 SPACE_DUTIES = ("space", "both")
+#: The swap passes the diagnostics keep. A settle span of passes a minute
+#: apart and the pass after it is about six rows a swap, so some thirty
+#: swaps: a day on an install that swaps hourly.
+SWAP_LOG_ROWS = 192
 
 
 def _within(start: datetime | None, now: datetime, span: timedelta) -> bool:
@@ -149,3 +159,48 @@ def settled_inlet_c(
     if live_c is None or not _within(swap_at, now, settle):
         return live_c
     return space_c if space_c is not None else side_c
+
+
+def _cell(value: Any) -> Any:
+    return value.isoformat() if isinstance(value, datetime) else value
+
+
+@dataclass
+class SwapLog:
+    """The space passes of each swap's settle span, and the first one past it.
+
+    A row is the pass record's write and what it was mapped from, its time,
+    the swap's and the remembered space inlet the anchor read: what a replay
+    maps the write from, with the settled anchor and without. The pass past the span, taken
+    inside as long again, is the control a replay compares with today's
+    write. Kept for the diagnostics alone; never persisted.
+    """
+
+    rows: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=SWAP_LOG_ROWS))
+    #: The swap whose pass past the settle span is logged.
+    tailed: datetime | None = None
+
+    def take(self, served: Served | None, rec: Any, settle: timedelta) -> None:
+        """Log ``rec`` (a ``draw_range.PassRecord``; ``None``, no flow set-point) where it
+        serves space inside ``served``'s settle span, or is the first such pass past it."""
+        swap = None if served is None else served.swap_at
+        if served is None or rec is None or rec.duty not in SPACE_DUTIES or not _within(swap, rec.at, 2 * settle):
+            return
+        if not _within(swap, rec.at, settle):
+            if self.tailed == swap:
+                return
+            self.tailed = swap
+        space = served.space_inlet or (None, None)
+        row = {
+            "at": rec.at, "swap_at": swap, "space_inlet_c": space[0], "space_inlet_at": space[1],
+            "written_c": rec.written_c, "gate_c": rec.gate_c, "ceiling_c": rec.ceiling_c, "floor_c": rec.floor_c,
+            "level_kw": rec.level_kw, "band_low_kw": rec.band_low_kw, "band_high_kw": rec.band_high_kw,
+            "heat_ceiling_c": rec.heat_ceiling_c, "inlet_c": rec.inlet_c, "drawn_kw": rec.drawn_kw,
+            "duty": rec.duty, "origin": rec.origin,
+        }
+        self.rows.append({name: _cell(value) for name, value in row.items()})
+
+
+def diagnostics_view(log: SwapLog) -> dict[str, Any]:
+    """The logged swap passes, oldest first."""
+    return {"passes": list(log.rows)}
