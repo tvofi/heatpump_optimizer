@@ -1,0 +1,27 @@
+{
+ "key": "fafb0d2c15e72efb",
+ "mutant": {
+  "kind": "CONST",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "line": 822,
+  "old": "SOLVE_FAILURE_ISSUE_COUNT = 3",
+  "new": "SOLVE_FAILURE_ISSUE_COUNT = 6",
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:<module> CONST 91309606"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 3472.4,
+ "child_cpu_s": 5755.1,
+ "load1_start": 0.72,
+ "load1_end": 1.01,
+ "provisional": true,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "more_fails_than_null": [],
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}
