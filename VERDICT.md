@@ -1,58 +1,46 @@
-Fix review: merge 6909d2f1e6588d4fbea65655c1658b08c8a348bf
+Fix review: merge fc4d57c55aaeeb63e5baf052224b1cf41d55b783
 
-bus-nonce: 195eace34eaba2028576990287ba3edb
-pending-ci: gate
+bus-nonce: 36bec51cea7bb1657064fdfc794c7f67
 
 ## Scope
 
-This is a delta round. The previous verdict was `Fix review: merge 91beabcecc22c2e8fb55c46e1f112bfe8ab19dc0` (`verdict/3897`). `review_carry.py 91beabcecc 6909d2f1e6` prints FRESH-REVIEW, because `7918f4f468` is not the automatic merge of its parents (`ev/review_carry.txt`). So this round reviews the delta (fix-review.md step 12). It ran in a detached worktree at 6909d2f1e6. The merge base is 958c1df78f. `git diff 958c1df78f...origin/main -- dev/governance/roles/` is empty (`ev/roles-drift.txt`).
+This is round 5 of the review. It is a delta round over the reviewed head 6909d2f1e6 (fix-review.md step 12). `review_carry.py 6909d2f1e6 fc4d57c55a` prints FRESH-REVIEW (`ev/review_carry.txt`). `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty (`ev/roles-drift.txt`).
 
-The delta has three commits:
-- `6030139484`, by the CI autofix job (`ci: re-record closures`), only touches `tests/closures.json`. It adds `fabric_learning.py` to one closure and re-times some scripts.
-- `7918f4f468` merges origin/main 958c1df78f, which brings #3805, #3976 and #3960. Two conflicts were resolved by hand (`ev/remerge-7918f4f46.txt`):
-  - `tests/features_plan.py` takes the union. Main moved its R11-OUTSIDE-HONEST-DHW-RUNS span into this file. This branch's supply-switch plant and its 'R11 seam actuation writes' span sit between main's mode-legs span and that span. The docstring names all three spans.
-  - `tests/features_frozen_budgets.json` `lines` is re-recorded to 106894.
-- `6909d2f1e6` is a merge whose tree is byte-identical to `7918f4f468` (`ev/outer-merge-vs-codehead.txt`).
+To isolate the PR's own delta, I merged the reviewed head onto the current base: `git merge-tree --write-tree 36e00b6655 6909d2f1e6`, giving tree 3c5a0a51d1. I then diffed that tree against the head (`ev/own-delta.txt`). The delta is:
+- `custom_components/heatpump_optimizer/arbiter_record.py` and `pump_arbiter.py`: the resolution of main's #3845 `save_held` routing. `persist_record(held, store, owner)` now saves through `store.save_held` and holds a failure on the config entry. `night_before` stays in the payload. The unused module logger is dropped.
+- `tests/features_surface.py`: the D1-s3-05 census file set names `arbiter_record.py` instead of `pump_arbiter.py`.
+- `tests/structure_budgets.json`: `module_excess_loc` 21444, re-recorded.
+- `tests/case_closures.json`: reorder and re-record only.
 
-Neither resolution touches `custom_components/`. The branch's own production diff is the same at both heads: the three-dot diff over `custom_components/` at 91beabcecc (against 908956ba3c) is byte-identical to the one at 6909d2f1e6 (against 958c1df78f) (`ev/prod-three-dot-diff-P-vs-H.txt`, empty). Main's production change (`dhw_charges.py`, `dhw_planner.py`, `optimizer.py`, `runs.py`) touches no file this PR touches and merged without a conflict. So there is no production delta to widen the review to.
+Widened, as the production delta requires, to exactly one path and one risk: `custom_components/heatpump_optimizer/arbiter_record.py:persist_record`. The risk is the latch owner. `log_latch._HELD_CONDITIONS` is a `WeakKeyDictionary`, so an owner that cannot take a weak reference would raise inside `save_held`'s except arm, on the failure path only, which CI does not drive. The config entry is already the `log_held` owner at `coordinator.py:5947`, `coordinator.py:11138` and `heat_curve.py:366-401`. So the owner is the production precedent, not a new kind. The payload is byte-for-byte the reviewed one.
 
 ## Evidence
 
-- Merge: `git merge-tree --write-tree origin/main 6909d2f1e6` exits 0, with main at 4ef8f59891 (`ev/merge-tree.txt`).
-- Untouched: VERSION, the manifest, RELEASE_NOTES.md and `tests/golden/` (the three-dot stat is empty, `ev/untouched.txt`).
-- Body head: the first `## Head` entry names 6909d2f1e6588d4fbea65655c1658b08c8a348bf, the head measured here.
-- `tests/features_plan.py`:
-  - At the head: `ALL 82 FEATURE CHECKS (PLAN SEAM) PASSED` (`ev/features_plan-head.txt`).
-  - At main 958c1df78f: `ALL 76 ... PASSED` (`ev/features_plan-main.txt`).
-  - At the branch parent 6030139484: `ALL 40 ... PASSED`, which is main's earlier mode-legs span plus this branch's 6 checks (`ev/features_plan-6030139484.txt`).
-  - Control on the union: I deleted the branch's plant and span from the head's file (its lines 684-855) and re-ran the script. It printed `ALL 76 ... PASSED` (`ev/features_plan-span-removed.txt`). So all 6 of the branch's checks run at the head, beside all 76 of main's. The file was restored, and `git status` is clean.
-- Freeze: `features_freeze.py --check` prints `FEATURES FREEZE: HOLDS (0 refusal(s))` (`ev/features_freeze-check.txt`).
-  - `wc -l tests/features.py` reads 106894 at the head and 105871 on main, which equals the re-recorded `lines`.
-  - The growth is +1023, the same growth judged at 91beabcecc (105813 -> 106836).
-- Structure: `tests/structure.py` prints `STRUCTURE RATCHET PASSED` (`ev/structure-head.txt`).
-- Architecture score: `tools/audit/archscore/score.py --diff 958c1df78f` reads `Architecture score: dS +0.0012 IMPROVES` (`coord_footprint 2486 -> 2484`) (`ev/archscore-head.txt`).
-- Budgets, three-dot against 958c1df78f (`ev/budgets-three-dot.txt`):
-  - `class_excess_loc` 17091 -> 17105 (+14) and `max_class_loc` 7658 -> 7671 (+13). These are the same raises judged under mandate 6893738184 at 1d64b7fbfd and carried at 91beabcecc.
-  - `module_excess_loc` 21468 -> 21454 and `seam_cut_total` 413 -> 412 fall.
-  - The delta adds no new raise, so no new payment hunt is owed.
-- Red checks: the owed set is `merge_train.py owed-reds` (`ev/owed-reds.txt`). At packet render, the reds were `budget-raise-gate` (the raise's approval, which follows this verdict) and `tests / nightly-status`. Neither is in the owed set. The CI state is under `## CI`.
-- Packet refusal `introduced-red: unreadable` named `governance / instrument-self-tests` as still in progress at render time. Classify decides it (`## CI`).
+- RESULT mutation M1 (`persist_record`'s `save_held` replaced by a swallowing `try/except Exception: pass`): KILLED. The D1-s3-05 census fails, 1 of 50 (`ev/features_surface-M1-swallow.txt`, `ev/mutants.md`).
+- RESULT mutation M2 (`_persist` owner `coord.entry` -> `None`): SURVIVED, 50 of 50 pass (`ev/features_surface-M2-owner-none.txt`). This is under Findings.
+- Baseline at the head: `ALL 50 FEATURE CHECKS (surface) PASSED` (`ev/features_surface-head.txt`).
+- The body's figures, re-derived:
+  - The census null at 1ea7c29634: the census FAILS, and its dump lists 19 held sites and swallowed `[]` (`ev/features_surface-1ea7c29634.txt`). At the head, 50 of 50 pass.
+  - The ledger driver's 21442: the synthetic merge above printed `module_excess_loc: 21468 + both deltas = 21442`.
+  - The body's dS claims:
+    - At the head, `score.py --diff 36e00b6655` reads `dS +0.0006 IMPROVES`, with `coord_footprint 2482 -> 2481` (`ev/archscore-head.txt`).
+    - Control for the body's "handing it the coordinator ... read dS +0.0000 NULL": with the owner changed to `coord`, the same command reads `dS +0.0000 NULL` (`ev/archscore-owner-coord.txt`). So the owner choice earns its dS (step 14).
+- Structure: `tests/structure.py` prints `STRUCTURE RATCHET PASSED`, and measures `module_excess_loc=21444`, equal to the recorded figure (`ev/structure-head.txt`).
+- Budgets, three-dot against merge base 36e00b6655 (`ev/budgets-three-dot.txt`):
+  - `class_excess_loc` 17087 -> 17101 (+14), `max_class_loc` 7650 -> 7663 (+13), and features `lines` 105871 -> 106894 (+1023). These are the same raises judged under mandate at 1d64b7fbfd and carried since. The delta adds no new raise.
+  - `module_excess_loc` 21456 -> 21444 and `seam_cut_total` 413 -> 412 fall.
+- Merge: `git merge-tree --write-tree origin/main fc4d57c55a` exits 0 with main at 39c91a61a1 (`ev/merge-tree.txt`).
+- Untouched: VERSION, the manifest, RELEASE_NOTES.md and `tests/golden/` all have an empty three-dot stat (`ev/untouched.txt`).
+- Body head: the first `## Head` entry names fc4d57c55aaeeb63e5baf052224b1cf41d55b783, which is the head measured here, and `gh api pulls/3897` reports the same head.
+- CI: `merge_train.py classify fc4d57c55a --pr 3897` exited 4 (`ev/classify-1.txt`). Quoted: `APPROVAL-OWED fc4d57c55aaeeb63e5baf052224b1cf41d55b783 3 budget raise(s), first tests/features_frozen_budgets.json: lines: 105871 -> 106894 (a cap went up): a raise is the owner's (0013): tvofi's approval is on 6909d2f1e658, not this head fc4d57c55aae: an approval covers only the commit it was given on`. So I judge the head GREEN. Live check-runs are in `ev/check-runs.txt`.
 
-## CI
+## Red checks
 
-- I ran `merge_train.py classify 6909d2f1e6 --pr 3897` every ~77 s from 13:38 to 14:07 UTC. Every run printed `WAIT 6909d2f1e6588d4fbea65655c1658b08c8a348bf pending: gate red: none` (`ev/poll.log`).
-- The live check-runs at 14:08 UTC (`ev/check-runs.txt`):
-  - `governance / instrument-self-tests` concluded success, which settles the packet's `introduced-red: unreadable` refusal.
-  - The reds are `budget-raise-gate` (the raise's approval) and `tests / nightly-status`. Neither is in the owed set.
-  - `tests / mutation`, `tests / fast (3.14, 3/4)`, `tests / coverage`, `tests / closures`, `tests / replay` and `tests / arch-instrument` were still in progress.
-- So this verdict is returned with `pending-ci: gate`, for the relay to post once the head is green.
+- `budget-raise-gate / budget-raise-gate` and `gate` are red at this head only on the owner's approval, which an earlier head carried and the head move voided (`merge_train.approval_owed`, quoted above). This is not a defect, and no cheaper detector applies: the approval follows this verdict.
+- `tests / nightly-status` is red, but it is not in the `merge_train.py owed-reds` set (`ev/owed-reds.txt`). It is owed nothing.
 
 ## Findings
 
-These are the previous verdict's residuals. The delta touches neither line, so they stand as carried.
-- Residual: M20 survives. It removes the cycle's `async with pump_arbiter.state_for(self).tail_lock:` around `_async_step_tail()` in `_actuate_plan`. Design invariant 7 is pinned only on the tick's side. Control: the M20 mutant of the 1d64b7fbfd verdict's `ev/mutants.py`. Carry: #3755
-- Residual: M21 survives. It removes `not inp.entry_released and` from `_step_writes`' `run = ...`. Whether the mutant is equivalent has not been measured. Control: the M21 mutant of that verdict. Carry: #3755
-
-## Notes
-
-- Note: stale-body: the `## Head` entry for 6909d2f1e6 says any resolution inside the code head "is described below". The hand resolution in `7918f4f468` (the `tests/features_plan.py` union and `features_frozen_budgets.json` `lines` 106894) is described nowhere in the body. I re-derived it here: the check counts, the span-removal control and the freeze check above. Carry: dismissed: paperwork for the orchestrator at merge (card C5); the resolution is verified in this verdict's evidence
+- Residual: M2 survives. Changing `pump_arbiter._persist`'s `save_held` owner from `coord.entry` to `None` passes every check in `tests/features_surface.py`. The census reads only the call shape, and the latch is pinned only generically in `save_held`'s own checks. So a duty-record save failing on every pass would log at ERROR every time instead of latching. Control: the M2 mutant in `ev/mutants.md`. Carry: #3755
+- Residual: M20 survives (from the previous verdict, untouched by the delta). It removes the cycle's `async with pump_arbiter.state_for(self).tail_lock:` around `_async_step_tail()` in `_actuate_plan`. Control: the M20 mutant of the 1d64b7fbfd verdict's `ev/mutants.py`. Carry: #3755
+- Residual: M21 survives (from the previous verdict, untouched by the delta). It removes `not inp.entry_released and` from `_step_writes`' `run = ...`, and nobody has measured whether the mutant is equivalent. Control: the M21 mutant of that verdict. Carry: #3755
