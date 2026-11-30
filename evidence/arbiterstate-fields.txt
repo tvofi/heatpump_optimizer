@@ -1,2 +1,0 @@
-ArbiterState main-only: [] head-only: ['night_before', 'step_cut', 'step_pending', 'tail_lock', 'wiring']
-FeedbackRun main-only: [] head-only: ['stopped']

@@ -8,6 +8,5 @@ NOTE body item b9513ed2: dismissed:pending orchestrator ruling on this group's o
 NOTE body item 7fac3ada: R11-ARBITER-PLANT
 NOTE body item 838d43f3: dismissed:carry_audit's grammar is the orchestrator's; Carry 3 above names its destination for the relay
 NOTE review 0 item ef28be35: #3755
-NOTE review 0 item f453ef5f: #3755
+NOTE review 0 item 9b47f64b: #3755
 CARRY-AUDIT: 11 finding item(s): 11 routed, 0 unrouted, 0 bad destination(s)
-rc=0
