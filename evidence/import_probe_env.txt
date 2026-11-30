@@ -1,3 +1,0 @@
-harness alone moved env: []
-plants on top of harness moved env: [('KMP_DUPLICATE_LIB_OK', 'True')]
-after coordinator import, plants moved env: []

@@ -1,4 +1,0 @@
-renamed copy g of f: []
-copy inside try: []
-augmented global via attribute (K.x read): ['f']
-copy whose read is shadowed later by own def K: []

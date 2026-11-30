@@ -1,3 +1,0 @@
-R10 mutant: R10 param shadows seam's own K: [] | R13 local shadows seam's own K: ['f'] | R12 import os.path vs import os: ['f'] | 
-R12 mutant: R10 param shadows seam's own K: ['f'] | R13 local shadows seam's own K: ['f'] | R12 import os.path vs import os: [] | 
-R13 mutant: R10 param shadows seam's own K: ['f'] | R13 local shadows seam's own K: [] | R12 import os.path vs import os: ['f'] | 

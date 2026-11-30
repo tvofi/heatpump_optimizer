@@ -1,0 +1,11 @@
+plants.py _ds_plan mutant (returns an empty plan), tests/features_plan.py:
+  FAIL T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: one Heating write; with the options at 0 the cycle writes hot water and the tick Heating 12 s on; null control, the same plan adopted at 00:00 writes hot water at 00:00 and Heating at 00:10  [{'fixed': [(0, 'HEATDHW')], 'off': [(0, 'HEATDHW')], 'adopted at 00:00': [(0, 'HEATDHW')]}]
+  FAIL T1b, a re-solve's single duty is entered only if the plan keeps it for its minimum: hot water with 4 min left is not written (with the options at 0 it is, for a 4-min leg); null controls, 11 min left is written at once and left for Heating at the step's end, and 4 min followed by an idle step, which keeps the mode, is written  [{'fixed': [(0, 'HEATDHW')], 'off': [(0, 'HEATDHW')], 're-solved at 00:04': [(0, 'HEATDHW')], 'next step idle': [(0, 'HEATDHW')]}]
+  FAIL T2, a hot-water leg younger than its minimum is not left: the re-solve at 00:01 switches to Heating at 00:10, not 00:01 (options at 0: 00:01); null controls, a leg already past its minimum and a space boost pressed at 00:01 switch at once  [{'fixed': [(0, 'HEATDHW')], 'off': [(0, 'HEATDHW')], 'leg already 10.5 min old': [(0, 'HEATDHW')], 'space boost': [(0, 'HEATDHW'), (60, 'heat')]}]
+IndexError: index -1 is out of bounds for axis 0 with size 0
+rc=1
+
+restored:
+
+ALL 76 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
