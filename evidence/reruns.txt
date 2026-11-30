@@ -1,6 +1,0 @@
-head 7a073f7ecac8cd1dec6686ff4eba42e3db08febf
-merge-tree --write-tree origin/main 7a073f7ecac8cd1dec6686ff4eba42e3db08febf: rc 0 (8a74fc7b6c67b4de879714e64b84382bc1a9a58c)
-selftest_absorb.py --self-test: 106 checks, 0 failed
-beat_jobs.py --self-test: 311 checks, 0 failed
-structure.py: STRUCTURE RATCHET PASSED
-MINT_ID mutant also survives: app_push.sh --self-test 235 checks 0 failed; body_patch.sh --self-test 109 checks 0 failed
