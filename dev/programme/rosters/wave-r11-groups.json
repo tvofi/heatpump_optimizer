@@ -9485,7 +9485,7 @@
     "record": "sonnet"
    },
    "source": "audit",
-   "brief": "Issue #3881, the next round's D0 (price optimality) stage: whether the half-price continuation may ship a candidate worse than the multi-start's plain result. The brief, control and re-measurement are dev/programme/carries/carry-3881.json; the pull request that lands this roster on main moves that file's carry into this group's carry list, deletes the file and wires #3881 here in the same commit (brief_lint refuses a carry file at an issue a live group lists).",
+   "brief": "Issue #3881, the next round's D0 (price optimality) stage: whether the half-price continuation may ship a candidate worse than the multi-start's plain result. The brief, control and re-measurement are dev/programme/carries/carry-3881.json (at f520ce0365; removed from main by 8e0dcda906 once R11-CARRY-D0-CONTINUATION held its text); the pull request that lands this roster on main moves that file's carry into this group's carry list, deletes the file and wires #3881 here in the same commit (brief_lint refuses a carry file at an issue a live group lists).",
    "carry": [],
    "resume": {
     "stage": "absorbed",
