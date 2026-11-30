@@ -2254,7 +2254,6 @@ def _listen(coord: Any) -> None:
     duty_switch.attach(duty_switch.record_for(coord))
 
 
-
 def _store(coord: Any) -> Any:
     """The coordinator's record store (:func:`~.arbiter_record.store_of`)."""
     return store_of(coord.hass, coord.entry.entry_id)
