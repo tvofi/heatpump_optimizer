@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._effective_dhw_windows CMP_BOUND d8dd626d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        busy_hours = [h for h in range(24) if pattern[h] >= threshold]",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`busy_hours = [h for h in range(24) if pattern[h] > threshold]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
