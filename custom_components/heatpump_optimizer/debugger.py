@@ -95,8 +95,10 @@ SELF_TEST_BUDGET = timedelta(minutes=15)
 #: section 3, "8 MB"). Home Assistant writes the download as
 #: ``json.dumps(..., indent=2)`` with the entry's payload under ``data``, so the
 #: bundle is measured that way, at that depth (``download_bytes``), and
-#: ``DOWNLOAD_HEADROOM_BYTES`` stands for the rest of the file: Home Assistant's
-#: own system and custom-component sections and this entry's other keys.
+#: ``DOWNLOAD_HEADROOM_BYTES`` stands for what is not measured: Home Assistant's
+#: own system and custom-component sections, and what redaction adds to the
+#: bundle. This entry's other keys are measured (``rest_bytes``) and taken off
+#: the cap before the bundle is cut to it.
 INLINE_CAP_BYTES = 8 * 1024 * 1024
 DOWNLOAD_HEADROOM_BYTES = 256 * 1024
 #: The replay half's window, newest first: the collection's week, then the
@@ -113,6 +115,9 @@ _TRACE_WORDS = frozenset({"unavailable", "unknown"})
 #: A pass record's columns are prefixed so no config key can collide with one.
 #: No trace key holds a dot, so none is spelled like an entity id.
 ARBITER_PREFIX = "arbiter/"
+#: Why a traced week has no arbiter column: the record exists only on a flow
+#: set-point install, from its first pass under Control.
+_ARBITER_ABSENT = "absent: no arbitration pass under Control on a flow set-point install"
 #: A reload storm cannot grow the lifecycle rows past this; the newest are kept.
 LIFECYCLE_ROWS = 500
 _INPUTS = ("indoor_temp", "outdoor_temp", "dhw_temp")
@@ -294,10 +299,9 @@ def trace_cell(entity_id: str, state: str | None) -> str:
 
 
 def pass_record(coordinator: Any) -> Any:
-    """The arbiter's newest pass record, where this release publishes one: part A's
-    ``pump_arbiter.pass_record``; ``None`` from a release without it."""
-    reader = getattr(pump_arbiter, "pass_record", None)
-    return reader(coordinator) if callable(reader) else None
+    """The arbiter's newest pass record (``ArbiterState.last_pass``): ``None`` off
+    a flow set-point install, and before its first pass under Control."""
+    return pump_arbiter.state_for(coordinator).last_pass
 
 
 def arbiter_cells(record: Any) -> dict[str, str]:
@@ -380,7 +384,7 @@ def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "first_minute": first.isoformat(), "minutes": minutes,
         "missing_minutes": int((last - first) / TRACE_EVERY) + 1 - minutes, "columns": keys,
-        "arbiter": "present" if arbiter else "absent: this release's arbiter publishes no pass record",
+        "arbiter": "present" if arbiter else _ARBITER_ABSENT,
     }
 
 
@@ -556,6 +560,16 @@ def download_bytes(bundle: dict[str, Any]) -> int:
     return len(json.dumps({"data": {"debug": bundle}}, indent=2, default=_wire).encode())
 
 
+def rest_bytes(sections: Mapping[str, Any]) -> int:
+    """The bytes the entry's other keys take in the download, measured as
+    ``download_bytes`` measures the bundle: at their depth under ``data``, less
+    the frame both share, so the two sum to the file before Home Assistant's
+    own sections. ``debug`` is written last, as ``diagnostics`` writes it."""
+    def frame(rest: Mapping[str, Any]) -> int:
+        return len(json.dumps({"data": {**rest, "debug": None}}, indent=2, default=_wire).encode())
+    return frame(sections) - frame({})
+
+
 def capped(bundle: dict[str, Any], store_key: str, cap: int | None = None) -> dict[str, Any]:
     """``bundle`` when its download fits the inline cap; else its manifest and where
     the ring is stored."""
@@ -653,8 +667,8 @@ def replay_document(
 _OVER_CAP = "over the inline cap at every window tried"
 
 
-def _fits(bundle: dict[str, Any]) -> bool:
-    return download_bytes(bundle) + DOWNLOAD_HEADROOM_BYTES <= INLINE_CAP_BYTES
+def _fits(bundle: dict[str, Any], limit: int) -> bool:
+    return download_bytes(bundle) + DOWNLOAD_HEADROOM_BYTES <= limit
 
 
 def _placed(base: dict[str, Any], doc: dict[str, Any] | None, ran: str | None,
@@ -703,9 +717,10 @@ def _trace_cuts(variant: tuple[dict[str, Any], list[str]], window: tuple[Any, An
 
 
 def fit_download(bundle: dict[str, Any], build: Callable[[datetime], dict[str, Any]] | None,
-                 end: datetime, start: datetime) -> dict[str, Any]:
-    """``bundle`` with its replay half, cut to the inline cap in the note's drop order
-    (executor); the manifest's ``dropped`` lists each cut, ``replay`` what ran.
+                 end: datetime, start: datetime, limit: int | None = None) -> dict[str, Any]:
+    """``bundle`` with its replay half, cut to ``limit`` (none: the inline cap) in the
+    note's drop order (executor); the manifest's ``dropped`` lists each cut,
+    ``replay`` what ran. ``capped`` judges the result against the same limit.
 
     Payload snapshots thinned to the first and the newest go before a shorter
     replay window, each window down ``REPLAY_SPANS`` before the trace's oldest
@@ -715,8 +730,9 @@ def fit_download(bundle: dict[str, Any], build: Callable[[datetime], dict[str, A
     """
     docs = [] if build is None else [build(since) for since in dict.fromkeys(
         max(start, end - span) for span in REPLAY_SPANS)]
+    limit = INLINE_CAP_BYTES if limit is None else limit
     attempts = list(_attempts(bundle, docs))
-    return next((attempt for attempt in attempts if _fits(attempt)), attempts[-1])
+    return next((attempt for attempt in attempts if _fits(attempt, limit)), attempts[-1])
 
 
 class DebugCollector:
@@ -904,10 +920,11 @@ class DebugCollector:
         }
 
     async def async_bundle(
-        self, coordinator: Any, diagnostics: Any = None, entry: Any = None
+        self, coordinator: Any, diagnostics: Any = None, entry: Any = None,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """The ``hpo-debug/2`` bundle; with ``entry``, its replay half filled and the
-        whole cut to the inline cap (``fit_download``)."""
+        whole cut to ``limit`` (none: the inline cap) by ``fit_download``."""
         stores = await self._read()
         now = dt_util.utcnow()
         bundle = {
@@ -948,7 +965,7 @@ class DebugCollector:
         for attempt in (build, None):
             try:
                 return await self._hass.async_add_executor_job(
-                    fit_download, bundle, attempt, end, start)
+                    fit_download, bundle, attempt, end, start, limit)
             except replay_doc.Refused as err:
                 bundle["manifest"]["replay"] = str(err)
             except Exception as err:  # noqa: BLE001 - diagnostics never breaks

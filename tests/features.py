@@ -103125,6 +103125,34 @@ R.check(
     and not _mr_dr.DrawRange.from_dict(_mr_plain.as_dict()).map.rows
     and list(_mr_dr.DrawRange.from_dict(_mr_plain.as_dict()).samples) == [(2.0, 2.0)],
 )
+# Carry 6 (R11-SEAM-cycle-reporting-p2): the download's draw-range view carries
+# the rows a band fit reads, built by the store record's own row builders.
+from types import SimpleNamespace as _MrNS  # noqa: E402
+
+_mr_cap_ns = _MrNS(plan_writes_power=lambda: False, can_duty_cycle=lambda: False)
+_mr_params = ThermalParameters(max_electrical_power=4.0, min_electrical_power=0.5)
+_mr_win.observe(2.0, 2.0, 0.5, 4.0, (35.0, 45.0))
+_mr_win.observe(1.25, 1.5, 0.5, 4.0, None)
+_mr_view = _mr_dr.diagnostics_view(_mr_win, _mr_params, _mr_cap_ns, 0.0)
+_mr_stored = _mr_win.as_dict()
+_mr_view_plain = _mr_dr.diagnostics_view(_mr_dr.DrawRange(), _mr_params, _mr_cap_ns, 0.0)
+_mr_old = _mr_dr.DrawRange.from_dict({"samples": [[2.0, 2.0]], "config": [0.5, 4.0]})
+R.check(
+    "the draw-range view carries the map rows as the store record's column strings and "
+    "the running window as one string per column, equal cell for cell to the stored "
+    "samples; a window stored before its commands has only its two columns; an empty "
+    "store has neither key",
+    _mr_view["map_rows"] == _mr_stored["map_rows"]
+    and _mr_view["window_rows"] == {"drawn_kw": "2.0,1.25", "asked_kw": "2.0,1.5",
+                                    "written_c": "35.0,", "ceiling_c": "45.0,"}
+    and [[float(c) if c else None for c in row] for row in zip(
+        *(col.split(",") for col in _mr_view["window_rows"].values()))] == _mr_stored["samples"]
+    and tuple(_mr_view["window_rows"]) == _mr_dr.WINDOW_COLUMNS
+    and _mr_dr.diagnostics_view(_mr_old, _mr_params, _mr_cap_ns, 0.0)["window_rows"]
+    == {"drawn_kw": "2.0", "asked_kw": "2.0"}
+    and "map_rows" not in _mr_view_plain and "window_rows" not in _mr_view_plain,
+    f"{_mr_view.get('window_rows')} / {sorted(_mr_view_plain)}",
+)
 _mr_bad = {k: v for k, v in _mr_doc["map_rows"].items()}
 _mr_bad["written_c"] = "x," + _mr_bad["written_c"].split(",", 1)[1]
 _mr_nan = dict(_mr_doc["map_rows"], drawn_mean_kw="nan," + _mr_doc["map_rows"]["drawn_mean_kw"].split(",", 1)[1])

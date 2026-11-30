@@ -770,9 +770,20 @@ def _ha_download(payload):
                           indent=2, default=str).encode())
 
 
+def _sections(payload):
+    """A download's keys beside the debug bundle, as ``rest_bytes`` measures them."""
+    return {key: value for key, value in payload.items() if key != "debug"}
+
+
+def _entry_file(payload):
+    """The entry's part of the download, before Home Assistant's own sections."""
+    return len(json.dumps({"data": payload}, indent=2, default=debugger._wire).encode())
+
+
 async def _near_cap():
-    """A bundle carried inline at exactly its cap, with the headroom set to the
-    size of the rest of the file: the downloaded file must then fit the cap."""
+    """A bundle carried inline at exactly its cap: the bundle, the entry's other
+    keys as measured, and the headroom set to Home Assistant's own share of the
+    file. The downloaded file must then fit the cap."""
     dt_util.freeze(T0)
     coord = FakeCoordinator()
     coord.integration_version = "0.0.0"
@@ -787,26 +798,41 @@ async def _near_cap():
     saved = debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES
     try:
         debugger._COLLECTORS.pop(coord)
-        rest = _ha_download(await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry))
+        bare = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+        rest = debugger.rest_bytes(_sections(bare))
         debugger._COLLECTORS[coord] = collector
         bundle = await collector.async_bundle(
             coord, diagnostics_mod._coordinator_snapshot(coord), entry)
-        debugger.DOWNLOAD_HEADROOM_BYTES = rest
-        debugger.INLINE_CAP_BYTES = debugger.download_bytes(bundle) + rest
+        debugger.DOWNLOAD_HEADROOM_BYTES = _ha_download(bare) - _entry_file(bare)
+        debugger.INLINE_CAP_BYTES = (debugger.download_bytes(bundle) + rest
+                                     + debugger.DOWNLOAD_HEADROOM_BYTES)
         payload = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
-        return payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES
+        exact = (debugger.download_bytes(payload["debug"])
+                 + debugger.rest_bytes(_sections(payload)) == _entry_file(payload))
+        again = diagnostics_mod._without_values(diagnostics_mod.async_redact_data(
+            diagnostics_mod._without_private_ids(_sections(payload)),
+            diagnostics_mod.TO_REDACT), frozenset(diagnostics_mod._private_values(
+                [dict(entry.data), dict(entry.options)])))
+        return (payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES,
+                exact, again == _sections(payload) and rest > 0)
     finally:
         debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES = saved
         debugger._COLLECTORS.pop(coord, None)
         dt_util.freeze(None)
 
 
-near, near_file, near_cap = asyncio.run(_near_cap())
+near, near_file, near_cap, near_exact, near_idem = asyncio.run(_near_cap())
 R.check(
     "a bundle carried inline at exactly its cap gives a download, written with indent=2 "
     "as Home Assistant writes it, that fits the cap",
     "inline" not in near and len(near["cycle_rows"]) == 300 and near_file <= near_cap,
     f"download {near_file}B against the cap {near_cap}B",
+)
+R.check(
+    "the bundle's bytes and the other sections' sum to the entry's part of the file "
+    "exactly, and redacting the redacted sections again changes nothing",
+    near_exact and near_idem,
+    f"exact={near_exact} idempotent={near_idem}",
 )
 R.check(
     "the headroom for the rest of the download is 256 KiB",
@@ -1069,7 +1095,9 @@ R.check(
     str(no_price["debug"]["manifest"].get("replay")),
 )
 whole = asyncio.run(_replay_download(raw=True))
-whole_size = debugger.download_bytes(whole) + debugger.DOWNLOAD_HEADROOM_BYTES
+# The file's cap: the bundle, the headroom, and the entry's other keys as measured.
+_replay_rest = debugger.rest_bytes(_sections(asyncio.run(_replay_download())))
+whole_size = debugger.download_bytes(whole) + debugger.DOWNLOAD_HEADROOM_BYTES + _replay_rest
 short = asyncio.run(_replay_download(cap=whole_size - 1))
 R.check(
     "a replay half that would take the download past the inline cap gives way to the "
@@ -1078,7 +1106,7 @@ R.check(
     and short["debug"]["replay"]["window"]["start"] == (T0 + timedelta(hours=18)).isoformat()
     and len(short["debug"]["replay"]["states"]["sensor.indoor_temp"]) == 7
     and debugger.download_bytes(short["debug"]) + debugger.DOWNLOAD_HEADROOM_BYTES
-    <= whole_size - 1,
+    + _replay_rest <= whole_size - 1,
     str(short["debug"].get("manifest", {}).get("replay")),
 )
 bare_size = debugger.download_bytes({**whole, "replay": None,
@@ -1087,7 +1115,8 @@ bare_size = debugger.download_bytes({**whole, "replay": None,
                                                   "window tried", "dropped": [
                                                       "replay: over the inline cap at every "
                                                       "window tried"]}})
-none_fit = asyncio.run(_replay_download(cap=bare_size + debugger.DOWNLOAD_HEADROOM_BYTES + 10))
+none_fit = asyncio.run(_replay_download(
+    cap=bare_size + debugger.DOWNLOAD_HEADROOM_BYTES + _replay_rest + 10))
 R.check(
     "when no window fits the inline cap the replay half is empty, the manifest says so, "
     "and the rest of the bundle stays inline",
@@ -2262,6 +2291,7 @@ R.check(
 # -- part F (R10-DRAW-MAP-EVIDENCE): the minute trace, lifecycle rows, schema 2 --
 sys.path.insert(0, "tools/replay")
 import dataclasses  # noqa: E402
+from heatpump_optimizer import draw_range  # noqa: E402
 
 import debug_ingest  # noqa: E402
 
@@ -2325,25 +2355,28 @@ R.check(
         "missing"] == _summary["missing_minutes"],
     str(_summary),
 )
-_had = getattr(debugger.pump_arbiter, "pass_record", None)
-_none = debugger.arbiter_cells(debugger.pass_record(_coord()))
-debugger.pump_arbiter.pass_record = lambda coord: {
+def _passed(record):
+    """``pass_record`` over a coordinator whose arbiter state holds ``record``."""
+    coord = _coord()
+    debugger.pump_arbiter.state_for(coord).last_pass = record
+    return debugger.arbiter_cells(debugger.pass_record(coord))
+
+
+_none = _passed(None)
+_arb = debugger.arbiter_cells({
     "origin": "sweep", "written_c": 41.234, "defrost": True, "held": False, "t": T0,
-    "note": "Storgatan 12"}
-try:
-    _arb = debugger.arbiter_cells(debugger.pass_record(_coord()))
-    _PassRecord = dataclasses.make_dataclass("_PassRecord", [("origin", str), ("kw", float)])
-    debugger.pump_arbiter.pass_record = lambda coord: _PassRecord("gate", 1.005)
-    _arb_dc = debugger.arbiter_cells(debugger.pass_record(_coord()))
-    debugger.pump_arbiter.pass_record = lambda coord: _PassRecord
-    _arb_cls = debugger.arbiter_cells(debugger.pass_record(_coord()))
-    _arb_summary = debugger.trace_summary([{"start": T0.isoformat(), "n": 1, "gap": "0",
-                                            "cols": _arb}])
-finally:
-    if _had is None:
-        del debugger.pump_arbiter.pass_record
-    else:
-        debugger.pump_arbiter.pass_record = _had
+    "note": "Storgatan 12"})
+_PassRecord = dataclasses.make_dataclass("_PassRecord", [("origin", str), ("kw", float)])
+_arb_dc = _passed(_PassRecord("gate", 1.005))
+_arb_cls = _passed(_PassRecord)
+# The arbiter's own record, as a Control pass leaves it on ``ArbiterState``.
+_real_pass = draw_range.PassRecord(
+    at=T0, written_c=41.234, gate_c=20.0, ceiling_c=55.0, floor_c=None, level_kw=1.5,
+    band_low_kw=0.6, band_high_kw=3.0, heat_ceiling_c=55.0, inlet_c=30.126, drawn_kw=None,
+    outdoor_c=-2.0, duty="space", mode="heat", defrost=True, origin="sweep")
+_arb_real = _passed(_real_pass)
+_arb_summary = debugger.trace_summary([{"start": T0.isoformat(), "n": 1, "gap": "0",
+                                        "cols": _arb_real}])
 R.check(
     "the arbiter's pass record, a mapping or a dataclass instance, becomes prefixed columns "
     "where the arbiter publishes one, through the same cell rules; none where it does not "
@@ -2354,6 +2387,18 @@ R.check(
     and _arb_summary["arbiter"] == "present"
     and _arb_dc == {"arbiter/origin": "gate", "arbiter/kw": "1"} and _arb_cls == {},
     f"{_none} {_arb} {_arb_dc} {_arb_cls}",
+)
+R.check(
+    "the trace's hook reads the arbiter's own state: a pass record on ArbiterState.last_pass "
+    "lands as arbiter cells, its defrost flag 1, its mode, duty and origin as text, its "
+    "instant and an unread value as gaps; no record, no cells (carry 3)",
+    _arb_real.get("arbiter/defrost") == "1" and _arb_real.get("arbiter/mode") == "heat"
+    and _arb_real.get("arbiter/duty") == "space" and _arb_real.get("arbiter/origin") == "sweep"
+    and _arb_real.get("arbiter/written_c") == "41.23" and _arb_real.get("arbiter/at") == "~"
+    and _arb_real.get("arbiter/floor_c") == "~"
+    and set(_arb_real) == {f"arbiter/{f.name}" for f in dataclasses.fields(draw_range.PassRecord)}
+    and _none == {},
+    str(_arb_real),
 )
 
 
@@ -2604,6 +2649,64 @@ R.check(
     _nobuild["manifest"]["dropped"] == ["payload_snapshots: kept the first and the newest of 7"]
     and _nobuild["replay"] is None,
     str(_nobuild["manifest"]),
+)
+
+
+# Carry 2: the cap is cut and judged against what the rest of the file measures.
+# The entry's other keys here weigh more than the headroom constant, and the cap
+# is one byte under the whole file: the measured limit must reach the drop order
+# (one trace day goes), or ``capped`` alone sees the overrun and summarises.
+async def _heavy_download(fits=None, days=4):
+    dt_util.freeze(T0)
+    coord = FakeCoordinator()
+    coord.integration_version = "0.0.0"
+    entry = FakeEntry(entry_id="heavy", options={CONF_DEBUG_COLLECT: True})
+    entry.runtime_data = coord
+    hass = _disk_hass(tempfile.gettempdir())
+    collector = debugger.DebugCollector(hass, "heavy", lambda c: c.close())
+    collector.started_at = T0
+    collector.rows = [_row()] * 5
+    collector.trace = _fit_bundle(days)["trace"]
+    snapshot = {"weighs": ["w" * 1000] * 300}
+    saved = (debugger.INLINE_CAP_BYTES, debugger._fits, diagnostics_mod._coordinator_snapshot)
+    diagnostics_mod._coordinator_snapshot = lambda _coord: snapshot
+    try:
+        bare = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+        rest = debugger.rest_bytes(_sections(bare))
+        debugger._COLLECTORS[coord] = collector
+        whole = debugger.download_bytes(await collector.async_bundle(coord, snapshot, entry))
+        debugger.INLINE_CAP_BYTES = whole + rest + debugger.DOWNLOAD_HEADROOM_BYTES - 1
+        if fits is not None:
+            debugger._fits = fits
+        payload = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+        return payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES, rest
+    finally:
+        debugger.INLINE_CAP_BYTES, debugger._fits, diagnostics_mod._coordinator_snapshot = saved
+        debugger._COLLECTORS.pop(coord, None)
+        dt_util.freeze(None)
+
+
+_heavy, _heavy_file, _heavy_cap, _heavy_rest = asyncio.run(_heavy_download())
+R.check(
+    "with the entry's other sections heavier than the headroom, a download one byte over "
+    "its cap drops the oldest trace day and stays inline, and the file fits the cap (carry 2)",
+    _heavy_rest > debugger.DOWNLOAD_HEADROOM_BYTES and "inline" not in _heavy
+    and _heavy["manifest"]["dropped"] == ["trace: the oldest 1 of 4 blocks"]
+    and len(_heavy["trace"]) == 3 and len(_heavy["cycle_rows"]) == 5
+    and _heavy_file <= _heavy_cap,
+    f"rest={_heavy_rest} file={_heavy_file} cap={_heavy_cap} "
+    f"dropped={_heavy.get('manifest', {}).get('dropped')} inline={_heavy.get('inline')}",
+)
+_real_fits = debugger._fits
+_unmeasured, _un_file, _un_cap, _un_rest = asyncio.run(_heavy_download(
+    fits=lambda bundle, _limit: _real_fits(bundle, debugger.INLINE_CAP_BYTES)))
+R.check(
+    "its null: with the drop order fitting to the constant cap and only the last judge "
+    "measured, the same download drops no trace day and comes back as the summary",
+    _unmeasured.get("inline") is False and "trace" not in _unmeasured
+    and _unmeasured["manifest"]["dropped"] == []
+    and _unmeasured["cap_bytes"] == _un_cap - _un_rest,
+    str({k: v for k, v in _unmeasured.items() if k != "manifest"}),
 )
 
 

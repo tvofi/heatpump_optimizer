@@ -413,24 +413,33 @@ async def async_get_config_entry_diagnostics(
     # the debug bundle's payload snapshots and store documents included. The
     # value pass then finds what they removed under any other key.
     private = frozenset(_private_values([dict(entry.data), dict(entry.options)]))
-    redacted: dict[str, Any] = _without_values(async_redact_data(_without_private_ids(
-        {
-            "exported_at": now.isoformat(),
-            "entry": {
-                "version": entry.version,
-                "options_keys": sorted(entry.options.keys()),
-            },
-            **config_view(entry.data, entry.options),
-            "coordinator": snapshot,
-            # The heat-curve entity arm and its off restore.
-            "heat_curve": heat_curve.diagnostics(entry, coord.effective_config) if coord is not None else None,
-            **_published_sections(coord, now),
-            "domain": DOMAIN,
-            # #1940: capped, so a week too large to inline is its summary.
-            "debug": debugger.capped(
-                await collector.async_bundle(coord, snapshot, entry),
-                f"{DOMAIN}_{entry.entry_id}_debug",
-            ) if collector else None,
-        }
-    ), TO_REDACT), private)
-    return redacted
+
+    def redact(payload: dict[str, Any]) -> dict[str, Any]:
+        return _without_values(
+            async_redact_data(_without_private_ids(payload), TO_REDACT), private)
+
+    # Every key but the debug bundle, redacted first: the passes are idempotent,
+    # so the last one over the whole file cannot grow what is measured here.
+    sections = redact({
+        "exported_at": now.isoformat(),
+        "entry": {
+            "version": entry.version,
+            "options_keys": sorted(entry.options.keys()),
+        },
+        **config_view(entry.data, entry.options),
+        "coordinator": snapshot,
+        # The heat-curve entity arm and its off restore.
+        "heat_curve": heat_curve.diagnostics(entry, coord.effective_config) if coord is not None else None,
+        **_published_sections(coord, now),
+        "domain": DOMAIN,
+    })
+    if collector is None:
+        return {**sections, "debug": None}
+    # #1940: the bundle is cut, and then judged, against the cap less what the
+    # other sections measure; a week still too large to inline is its summary.
+    limit = debugger.INLINE_CAP_BYTES - debugger.rest_bytes(sections)
+    bundle = debugger.capped(
+        await collector.async_bundle(coord, snapshot, entry, limit),
+        f"{DOMAIN}_{entry.entry_id}_debug", limit,
+    )
+    return redact({**sections, "debug": bundle})

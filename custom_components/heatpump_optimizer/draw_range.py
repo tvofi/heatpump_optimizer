@@ -132,6 +132,9 @@ MAP_COLUMNS = (
 )
 #: The two text columns; every other cell is a number or empty (unread).
 _MAP_TEXT = ("origin", "duty")
+#: A running sample's columns in ``diagnostics_view``: the first two always, the
+#: commanded pair only where the window's commands are known.
+WINDOW_COLUMNS = ("drawn_kw", "asked_kw", "written_c", "ceiling_c")
 
 
 @dataclass(frozen=True)
@@ -536,13 +539,18 @@ class DrawRange:
             "ceiling_samples": len(self.ceiling),
         }
 
-    def as_dict(self) -> dict[str, Any]:
+    def window_rows(self) -> list[list[Any]]:
+        """The running samples as stored: ``[drawn, asked]``, and beside each the
+        set-point held and its ceiling where the commands describe the window."""
         rows = [
             [round(d, 3), round(a, 3)] + ([None, None] if cmd is None else [cmd[0], cmd[1]])
             for (d, a), cmd in zip(self.samples, self._aligned())
         ]
+        return rows if self.commands_known else [r[:2] for r in rows]
+
+    def as_dict(self) -> dict[str, Any]:
         return {
-            "samples": rows if self.commands_known else [r[:2] for r in rows],
+            "samples": self.window_rows(),
             "engaged": self.engaged,
             # Absent, not null, on a store-only record: nothing keyed it yet.
             **({} if self.config is None else {"config": list(self.config)}),
@@ -951,6 +959,14 @@ def diagnostics_view(
     view["effective_min_kw"] = None if effective is None else round(effective[0], 3)
     view["effective_max_kw"] = None if effective is None else round(effective[1], 3)
     view["learned_max_kw"] = None if learned is None else round(learned, 3)
+    # The rows a band fit reads, as the store keeps them and absent when empty:
+    # one comma-joined string per column, which the download writes on one line.
+    if draw.map.rows:
+        view["map_rows"] = draw.map.as_columns()
+    if rows := draw.window_rows():
+        view["window_rows"] = {
+            name: ",".join(_cell(cell) for cell in column)
+            for name, column in zip(WINDOW_COLUMNS, zip(*rows))}
     return view
 
 
