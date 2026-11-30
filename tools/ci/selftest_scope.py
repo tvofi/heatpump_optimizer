@@ -67,12 +67,15 @@ this head's, printing every read it adds and then the refusals `drift` still
 makes of the sources' own steps. A table that already holds them is left
 byte-identical. Two callers run it. Main's drift step, `check --absorb-out`:
 a refusal the absorbed table repairs is a note (`ABSORB OWED`), not a red,
-and the absorbed table is the `selftest-absorbed` artifact. The beatd row
-`selftest-absorb` (tools/audit/seat/selftest_absorb.py), the actor that
-commits it: the `selftest-closures` artifacts of main's red or owed runs,
-absorbed at main's tip, force-pushed as the one standing ref
-handoff/selftest-absorb. `grows` is that pull request's review: the new table
-covers every read of the old (dev/governance/roles/fix-review.md).
+and the absorbed table is the `selftest-absorbed` artifact. The
+selftest-absorb workflow (tools/audit/seat/selftest_absorb.py `land`,
+.github/workflows/selftest-absorb.yml), the actor that commits it: the
+`selftest-closures` artifacts of main's red or owed runs, absorbed at main's
+tip, force-pushed as the one standing ref handoff/selftest-absorb, and the
+table-only pull request merged on its guard and review (owner ruling
+2026-11-29: this table alone is outside code ownership). `grows` is that
+review: the new table covers every read of the old
+(dev/governance/roles/fix-review.md).
 THE SEAT'S HALF, `precheck`: before a handoff, the gated steps whose own
 script the diff changes are traced as `record` traces them and graded by
 `drift`, the check no pull-request run makes (tools/pr/ci_predict.py's
