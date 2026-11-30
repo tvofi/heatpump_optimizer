@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index df9a170ef4..75e54e5541 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -707,7 +707,7 @@ def _commit_runs(
+                 opt, h, scope, space, dhw,
+                 first if space is relaxed[0] else _projection(opt, space, dhw, hi, cycled), maxiter, rescope)
+             for space in relaxed
+-        ), key=lambda c: c[0])[1:]
++        ), key=lambda c: -c[0])[1:]
+     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
+         _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
+         return first, scope

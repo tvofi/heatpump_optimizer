@@ -1,0 +1,3 @@
+bdaa5d8c7491c3824f5278e9b464efbb184e5a8a:tests/features.py:99149:# That it ships the lower of the two is pinned at the commit stage, in
+bdaa5d8c7491c3824f5278e9b464efbb184e5a8a:tests/features_plan.py:1873:    "a solve that prices a stop commits both descents and ships the lower: on the "
+bdaa5d8c7491c3824f5278e9b464efbb184e5a8a:tests/features_plan.py:1885:    "and the choice is live: on some commit call the unpriced descent's committed plan "

@@ -1,0 +1,11 @@
+review_carry: f34404169 -> bdaa5d8c7  main=origin/main
+  branch-only commits: 7
+  why: 0318aa81413d952b2c1ba22c224c15bdc0978283 is not the automatic merge of its parents
+  030f36576  ci: re-record closures
+  0318aa814  Merge remote-tracking branch 'origin/main' into HEAD
+  05d1f9a20  Merge commit '0318aa81413d952b2c1ba22c224c15bdc0978283' into fix/r11-outside-start-approach
+  38a556747  Merge remote-tracking branch 'origin/main' into fix/r11-outside-start-approach
+  ad641aa48  tests: restore START-APPROACH commit-stage checks dropped by the main merge
+  a72f84627  Merge commit 'ad641aa4883457aa7ea18de700d295ccee9e1633' into fix/r11-outside-start-approach
+  bdaa5d8c7  Merge remote-tracking branch 'origin/main' into fix/r11-outside-start-approach
+review_carry: FRESH-REVIEW

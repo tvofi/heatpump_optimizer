@@ -1,0 +1,18 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17091 + both deltas = 17082
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/backtest.py: merged as a set (47 entries)
+  closures.tests/edge.py: merged as a set (45 entries)
+  closures.tests/entities.py: merged as a set (619 entries)
+  closures.tests/features_surface.py: merged as a set (143 entries)
+  closures.tests/harness_headers.py: merged as a set (438 entries)
+  closures.tests/optimality.py: merged as a set (47 entries)
+  closures.tests/stress.py: merged as a set (52 entries)
+  closures.tests/validate.py: merged as a set (45 entries)
+  recorded.tests/block_duty.py.seconds: kept 22.2; a re-timing inside 2x of 10.5 is noise
+  recorded.tests/edge.py.seconds: kept 64.0; a re-timing inside 2x of 29.1 is noise
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing

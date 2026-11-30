@@ -1,0 +1,7 @@
+99146-# plan the true objective scores above the one that kept it. Such a solve
+99147-# therefore descends twice, with the switch operand and as a solve that
+99148-# prices no stop would, and the true objective judges the candidates of both.
+99149:# That it ships the lower of the two is pinned at the commit stage, in
+99150-# tests/features_plan.py's R11-OUTSIDE-HONEST-DHW-RUNS span.
+99151-_dsp_real_plans, _dsp_real_term = _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn
+99152-_dsp_descents = []
