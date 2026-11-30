@@ -53364,16 +53364,7 @@ def _t2_hourly(day, base=1.0):
     ]
 
 
-def _t2_quarterly(day, base=1.0):
-    """The same day at 15-minute resolution, all 96 marks present."""
-    return [
-        {
-            "starts_at": f"{day}T{h:02d}:{15 * q:02d}:00",
-            "total": base + 0.5 * (h % 6) + 0.1 * q,
-        }
-        for h in range(24)
-        for q in range(4)
-    ]
+from plants import _t2_quarterly  # noqa: E402
 
 
 def _t2_prices(entries, **config):

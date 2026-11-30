@@ -659,17 +659,7 @@ R.check(
 )
 
 R.section("#3795: the seen-sets hold the persisted retention window")
-# The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
-def _t2_quarterly(day, base=1.0):
-    """The same day at 15-minute resolution, all 96 marks present."""
-    return [
-        {
-            "starts_at": f"{day}T{h:02d}:{15 * q:02d}:00",
-            "total": base + 0.5 * (h % 6) + 0.1 * q,
-        }
-        for h in range(24)
-        for q in range(4)
-    ]
+from plants import _t2_quarterly  # noqa: E402
 # -- #3795: the seen-sets hold the persisted retention window, no more -----
 # `store_payload` keeps the newest days of each set, so a restart bounded
 # them and an uptime did not: one long-lived learner kept every day it had
