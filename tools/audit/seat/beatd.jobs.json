@@ -411,8 +411,7 @@
       "timeout_s": 900,
       "heartbeat_s": null,
       "env_pass": [
-        "GH_TOKEN",
-        "HPO_IDENTITY_DIR"
+        "GH_TOKEN"
       ],
       "class": null,
       "kind": "periodic"

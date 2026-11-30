@@ -4,14 +4,17 @@
     python3 -I tools/audit/seat/selftest_absorb.py beat --repo-dir DIR [--repo OWNER/NAME]
         [--work DIR] [--max-runs N] [--run ID]... [--at SHA] [--push]
     python3 -I tools/audit/seat/selftest_absorb.py verify --repo-dir DIR --head SHA [--repo OWNER/NAME] [--work DIR]
+    python3 -I tools/audit/seat/selftest_absorb.py land --repo-dir DIR --author-header FILE
+        [--approver-header FILE] [--repo OWNER/NAME] [--work DIR] [--max-runs N]
     python3 tools/audit/seat/selftest_absorb.py --self-test
 
 WHY (P-R11-SELFTEST-ABSORB; dev/audit/rca/R11-RCA-SELFTEST-TABLE-DRIFT.md
 section 7). Main's push run measures every self-test step's reads and, where
 tools/ci/selftest_closures.json misses one, computes the repaired table -- and
 nothing committed it: each red became a hand hotfix measured at one sha and
-outrun by the merges that added reads. This is the actor half, run by the
-beatd row `selftest-absorb` (tools/audit/seat/beat_jobs.py).
+outrun by the merges that added reads. This is the actor half, run by
+.github/workflows/selftest-absorb.yml (`land`, below) and, as a monitor that
+pushes nothing, by the beatd row `selftest-absorb` (tools/audit/seat/beat_jobs.py).
 
 ONE PASS:
   1. Reads main's newest ci.yml push runs (or the --run ids) and, per run, the
@@ -54,6 +57,23 @@ re-run there over the message's `--run` ids writes a table byte-identical to
 the head's (`cmp`); and the parent's own `selftest_scope.py grows` finds no
 read of the parent's table the head's drops. `SELFTEST-ABSORB VERIFIED`, rc 0;
 else `SELFTEST-ABSORB VERIFY-REFUSED <why>`, rc 1; rc 2 unreadable.
+
+THE LAND (R11-SELFTEST-SCOPE-P3, carry 8689c635; owner ruling 2026-11-29,
+option 1) is .github/workflows/selftest-absorb.yml's pass, and the only pass
+that pushes: the table alone is outside code ownership (D1), and a pull
+request whose diff is that table alone, from this job, merges on its word
+(D2). `land` holds an open pull request on STANDING that `automerge_refusals`
+(the author App by id, STANDING -> main in one repository, open, not
+conflicting, TABLE alone modified in place) and `verify` both pass at its live
+head: the approver App reviews that head once, the author App merges it with
+`sha` pinned to it, and a merge the ruleset refuses for now (405, 409) is
+`pending` for a later pass (each CI completion on main or STANDING). One
+another author opened on STANDING is refused before any write or push. One
+either refuses has the approver App's approvals dismissed and is re-cut by
+`beat --push` and re-bodied (`pr_body`); with none open, an owed table is
+pushed and the pull request opened. The tokens are header files minted by
+tools/pr/app_mint.sh (`write`). The beatd row runs `beat` without `--push`,
+a monitor: a second pusher would re-cut the held head on every main merge.
 """
 from __future__ import annotations
 
@@ -286,14 +306,195 @@ def verify(p: Pass, head: str) -> tuple[int, list[str]]:
                f"{','.join(runs)}, and it drops no read of its parent's table"]
 
 
+# ------------------------------------------------------------------ the land
+
+#: The author App, by login, type and id (tools/audit/seat/record_row.py's RECORD_AUTHOR and RECORD_AUTHOR_ID,
+#: read off `GET /users/hpo-author%5Bbot%5D`), and the approver App whose review the ruleset counts.
+AUTHOR, AUTHOR_ID, APPROVER = "hpo-author[bot]", 331381602, "hpo-approver[bot]"
+TITLE = "ci: absorb main's measured self-test reads"
+OPEN = f"pulls?head={{owner}}%3A{STANDING.replace('/', '%2F')}&state=open"
+API = "https://api.github.com/repos"
+
+
+def automerge_refusals(pr: dict, files: list[dict], repo: str) -> list[str]:
+    """Every reason the table pull request `pr` may NOT merge on the job's word (owner ruling 2026-11-29, D2).
+
+    Empty means it passes: open, authored by the author App by login, type and id, from STANDING of `repo` into
+    main, not conflicting, and its `/pulls/{n}/files` diff is TABLE alone, modified in place. Its content is
+    `verify`'s, which `land` runs only on a head this passes."""
+    why = []
+    user = pr.get("user") or {}
+    if (user.get("login"), user.get("type"), user.get("id")) != (AUTHOR, "Bot", AUTHOR_ID):
+        why.append(f"author is {user.get('login')!r} (id {user.get('id')}), not {AUTHOR} (id {AUTHOR_ID})")
+    head, base = pr.get("head") or {}, pr.get("base") or {}
+    if (head.get("ref"), base.get("ref"), (head.get("repo") or {}).get("full_name"),
+            (base.get("repo") or {}).get("full_name")) != (STANDING, "main", repo, repo):
+        why.append(f"not {STANDING} -> main within {repo}")
+    if pr.get("state") != "open":
+        why.append(f"state {pr.get('state')!r}")
+    if pr.get("mergeable") is False:
+        why.append("conflicts with main")
+    if [(f.get("filename"), f.get("status"), f.get("previous_filename")) for f in files] != \
+            [(TABLE, "modified", None)]:
+        why.append(f"the diff is not {TABLE} alone, modified in place: "
+                   f"{[(f.get('filename'), f.get('status')) for f in files]}")
+    return why
+
+
+def pr_body(head: str, n: int, m: int, ids: str) -> str:
+    """The table pull request's body, in the shape `pr-contract` grades; `## Head` names `head`."""
+    return "\n".join([
+        "The selftest-absorb job (`.github/workflows/selftest-absorb.yml`): main's push runs measured self-test "
+        f"reads `{TABLE}` misses, and this pull request commits them -- {n} read(s) added to {m} step(s), "
+        f"absorbed from run(s) {ids} by the parent's own `selftest_scope.py absorb`. The diff is that table alone, "
+        "which is outside code ownership (`.github/CODEOWNERS`, owner ruling 2026-11-29 D1); the job merges it "
+        "once `selftest_absorb.py`'s automerge guard and `verify` pass at the head (D2).",
+        "",
+        "## Head",
+        "",
+        f"`{head}` (the standing ref's commit on main's tip; its message names the `--at` and `--run` ids the "
+        "review regenerates)",
+        "",
+        "## Mutation proof",
+        "",
+        f"n/a: generated data only -- the one file is `{TABLE}`, written by `selftest_scope.py absorb`; there is "
+        "no code here to mutate.",
+        "",
+        "## Null control",
+        "",
+        "n/a: no quantified claim beyond the review below, whose control is the regeneration it runs.",
+        "",
+        "## Figures",
+        "",
+        f"- the review, re-run at the head: `python3 -I tools/audit/seat/selftest_absorb.py verify --repo-dir . "
+        f"--head {head}` -- the head changes the table alone, a regeneration at its parent over its runs is "
+        "byte-identical, and `selftest_scope.py grows` finds no read of the parent's table dropped.",
+        "",
+        "## Red checks",
+        "",
+        "none",
+        "",
+        "## Forward-carry",
+        "",
+        "none",
+        "",
+        "## Friction",
+        "",
+        "none",
+        "",
+    ])
+
+
+def write(p: Pass, header: Path, method: str, path: str, payload: dict) -> tuple[int, dict]:
+    """One API write as the App whose token header file `header` is (tools/pr/app_mint.sh's token.h): the
+    token rides curl's `-H @file`, never argv or the environment. (HTTP code, response; 0 on no answer)."""
+    d = Path(tempfile.mkdtemp())
+    try:
+        (d / "in.json").write_text(json.dumps(payload))
+        rc, code, _ = p.run(["curl", "-sS", "-o", str(d / "out.json"), "-w", "%{http_code}", "-X", method,
+                             "-H", f"@{header}", "-H", "Accept: application/vnd.github+json",
+                             "--data-binary", f"@{d / 'in.json'}", f"{API}/{p.repo}/{path}"])
+        try:
+            got = json.loads((d / "out.json").read_text())
+        except (OSError, ValueError):
+            got = {}
+        return (int(code) if rc == 0 and code.strip().isdigit() else 0), got if isinstance(got, dict) else {}
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def approvals(p: Pass, num: int) -> list[dict]:
+    return [r for r in p.gh(f"pulls/{num}/reviews?per_page=100")
+            if r.get("state") == "APPROVED" and (r.get("user") or {}).get("login") == APPROVER]
+
+
+def merge_open(p: Pass, author: Path, approver: Path | None, num: int, head: str) -> tuple[int, str]:
+    """A head the guard and verify passed: one approving review at it, then the merge pinned to it."""
+    if approver is None:
+        return 0, f"review-manual #{num} at {head[:12]}: no approver token"
+    if not any(r.get("commit_id") == head for r in approvals(p, num)):
+        code, _ = write(p, approver, "POST", f"pulls/{num}/reviews", {
+            "commit_id": head, "event": "APPROVE",
+            "body": f"Automerge guard: table-only selftest-absorb pull request at {head}; "
+                    "tools/audit/seat/selftest_absorb.py's automerge guard and verify passed (tvofi, 2026-11-29)."})
+        if not 200 <= code < 300:
+            return 1, f"review-refused #{num} at {head[:12]}: HTTP {code}"
+    code, got = write(p, author, "PUT", f"pulls/{num}/merge", {"sha": head, "merge_method": "merge"})
+    if code == 200:
+        return 0, f"merged #{num} at {head[:12]}"
+    if code in (405, 409):  # the ruleset's required checks or review not yet met, or the head moved: a later pass
+        return 0, f"pending #{num} at {head[:12]}: merge HTTP {code}"
+    return 1, f"merge-refused #{num} at {head[:12]}: HTTP {code} {str(got.get('message', ''))[:120]}"
+
+
+def land(p: Pass, author: Path, approver: Path | None, max_runs: int = 12) -> tuple[int, list[str]]:
+    """The job's pass: the open table pull request merged when it passes, else main's reads absorbed and opened.
+
+    THE HOLD (record-autofix's, tvofi 2026-10-07): an open pull request the guard and `verify` pass at its live
+    head is not rebuilt, since a rebuild on every main merge restarts its checks and stales its review; it is
+    approved and merged. One another author opened is refused first, before any dismissal or push. One either
+    refuses has the approver App's approvals dismissed and is re-cut by `beat
+    --push` at main's tip and re-bodied. Last line `SELFTEST-ABSORB LAND <word>`; rc 0 merged, pending,
+    review-manual, opened, updated or clean; 1 a refused write; 2 unreadable; 4 record-owed."""
+    lines: list[str] = []
+    try:
+        listing = p.gh(OPEN.format(owner=p.repo.split("/")[0]))
+        num = int(listing[0]["number"]) if listing else 0
+        pr = p.gh(f"pulls/{num}") if num else {}
+        if num and (pr.get("user") or {}).get("id") != AUTHOR_ID:  # not this job's: no write, no push to its branch
+            return 1, [f"SELFTEST-ABSORB LAND foreign #{num}: authored by {(pr.get('user') or {}).get('login')!r}, "
+                       "not dismissed, pushed or re-bodied"]
+        if num:
+            head = str((pr.get("head") or {}).get("sha") or "")
+            why = automerge_refusals(pr, p.gh(f"pulls/{num}/files?per_page=100"), p.repo)
+            if not why:
+                p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}:refs/remotes/origin/{STANDING}")
+                vrc, vlines = verify(p, head)
+                lines += vlines
+                if vrc:
+                    why = [vlines[0]]
+            if not why:
+                rc, word = merge_open(p, author, approver, num, head)
+                return rc, lines + [f"SELFTEST-ABSORB LAND {word}"]
+            lines.append(f"SELFTEST-ABSORB REFUSED #{num} at {head[:12]}: {'; '.join(why)}")
+            for r in approvals(p, num):
+                write(p, author, "PUT", f"pulls/{num}/reviews/{r['id']}/dismissals",
+                      {"message": "The selftest-absorb guard refused this head; its review is manual.",
+                       "event": "DISMISS"})
+    except (Unreadable, KeyError, ValueError, TypeError) as e:
+        return 2, lines + [f"SELFTEST-ABSORB UNREADABLE {e}", "SELFTEST-ABSORB LAND unreadable"]
+    brc, blines = beat(p, [], max_runs, None, True)
+    lines += blines
+    if brc != 1:
+        return brc, lines + [f"SELFTEST-ABSORB LAND {({0: 'clean', 4: 'record-owed'}).get(brc, 'unreadable')}"]
+    if not any(re.match(r"SELFTEST-ABSORB (pushed|unchanged) ", ln) for ln in blines):
+        return 1, lines + ["SELFTEST-ABSORB LAND push-refused"]
+    owed = re.match(r"SELFTEST-ABSORB OWED (\d+) read\(s\), (\d+) step\(s\) at \S+ from run\(s\) ([\d,]+);", blines[0])
+    rc_, have, _ = p.git("-C", str(p.repo_dir), "ls-remote", "origin", f"refs/heads/{STANDING}")
+    head = have.split()[0] if rc_ == 0 and have.strip() else ""
+    if not owed or not re.fullmatch(r"[0-9a-f]{40}", head):
+        return 2, lines + [f"SELFTEST-ABSORB UNREADABLE the standing ref's head after the push: rc={rc_}",
+                           "SELFTEST-ABSORB LAND unreadable"]
+    body = {"title": TITLE, "body": pr_body(head, int(owed[1]), int(owed[2]), owed[3])}
+    if num:
+        code, _ = write(p, author, "PATCH", f"pulls/{num}", body)
+        word = f"updated #{num}"
+    else:
+        code, got = write(p, author, "POST", "pulls", {**body, "head": STANDING, "base": "main"})
+        word = f"opened #{got.get('number')}"
+    if not 200 <= code < 300:
+        return 1, lines + [f"SELFTEST-ABSORB LAND open-refused at {head[:12]}: HTTP {code}"]
+    return 0, lines + [f"SELFTEST-ABSORB LAND {word} at {head[:12]}"]
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["--self-test"]:
         return self_test()
-    if argv[:1] not in (["beat"], ["verify"]):
+    if argv[:1] not in (["beat"], ["verify"], ["land"]):
         print(__doc__.split("\n\n")[0], file=sys.stderr)
         return 2
     opt = {"--repo": "tvofi/heatpump_optimizer", "--repo-dir": None, "--work": None, "--max-runs": "12", "--at": None,
-           "--head": None}
+           "--head": None, "--author-header": None, "--approver-header": None}
     runs, i, args = [], 0, argv[1:]
     while i < len(args):
         if args[i] == "--push":
@@ -314,6 +515,14 @@ def main(argv: list[str]) -> int:
     stop_on_signal()
     repo_dir = Path(opt["--repo-dir"]).resolve()
     work = Path(opt["--work"] or repo_dir.parent / "selftest-absorb-work").resolve()
+    if argv[0] == "land":
+        if not opt["--author-header"]:
+            print("selftest_absorb: land needs --author-header", file=sys.stderr)
+            return 2
+        rc, lines = land(Pass(opt["--repo"], repo_dir, work), Path(opt["--author-header"]),
+                         Path(opt["--approver-header"]) if opt["--approver-header"] else None, int(opt["--max-runs"]))
+        print("\n".join(lines))
+        return rc
     if argv[0] == "verify":
         if not opt["--head"]:
             print("selftest_absorb: verify needs --head", file=sys.stderr)
@@ -408,6 +617,307 @@ class Fake:
 
     def ran(self, word: str) -> int:
         return sum(word in " ".join(c) for c in self.calls)
+
+
+class LandFake(Fake):
+    """Fake's world plus the standing pull request: `pr` is its API object (None: none open), `writes`
+    {(METHOD, path suffix): HTTP code}; every curl write is recorded as (method, path, payload)."""
+
+    def __init__(self, *a, pr=None, files=None, reviews=(), writes=None, standing="9" * 40, **kw):
+        super().__init__(*a, **kw)
+        self.pr, self.files, self.reviews = pr, files, list(reviews)
+        self.codes, self.writes, self.standing = dict(writes or {}), [], standing
+
+    def __call__(self, argv, cwd=None):
+        a = " ".join(argv)
+        if argv[:2] == ["gh", "api"] and "/pulls" in a:
+            self.calls.append(list(argv))
+            if self.gh_rc:
+                return self.gh_rc, "", "HTTP 502"
+            if "pulls?head=" in a:
+                return 0, json.dumps([self.pr] if self.pr else []), ""
+            if a.endswith("/files?per_page=100"):
+                return 0, json.dumps(self.files if self.files is not None else
+                                     [{"filename": TABLE, "status": "modified"}]), ""
+            if "/reviews" in a:
+                return 0, json.dumps(self.reviews), ""
+            return 0, json.dumps(self.pr), ""
+        if argv[0] == "curl":
+            self.calls.append(list(argv))
+            method, url = argv[argv.index("-X") + 1], argv[-1]
+            data = json.loads(Path(argv[argv.index("--data-binary") + 1][1:]).read_text())
+            self.writes.append((method, url.split("/repos/o/r/", 1)[1], data))
+            code = next((c for (m, suffix), c in self.codes.items() if m == method and url.endswith(suffix)),
+                        201 if method == "POST" else 200)
+            out = {"number": 77} if method == "POST" and url.endswith("/pulls") else {"message": "x"}
+            Path(argv[argv.index("-o") + 1]).write_text(json.dumps(out))
+            return 0, str(code), ""
+        if argv[0] == "git" and "ls-remote" in argv and self.standing and argv[2].endswith("repo"):
+            self.calls.append(list(argv))
+            return 0, f"{self.standing}\trefs/heads/{STANDING}\n", ""
+        return super().__call__(argv, cwd)
+
+
+def land_cases(mod, tmp: Path) -> dict[str, bool]:
+    """The table pull request's job: guard, mechanical review, approval, pinned merge, and the open."""
+    res = {}
+    defect = {DEFECT[0]: ("failure", False), GREEN[0]: ("success", False)}
+    head = "9" * 40
+    msg = (f"selftest-absorb: x\n\nRegenerate: python3 -I tools/audit/seat/selftest_absorb.py beat --repo-dir . "
+           f"--at {NEWER} --run {DEFECT[0]}\n")
+    author_h, approver_h = tmp / "author.h", tmp / "approver.h"
+
+    def pr(**kw):
+        base = {"number": 5, "state": "open", "mergeable": True,
+                "user": {"login": "hpo-author[bot]", "type": "Bot", "id": 331381602},
+                "head": {"ref": STANDING, "sha": head, "repo": {"full_name": "o/r"}},
+                "base": {"ref": "main", "repo": {"full_name": "o/r"}}}
+        base.update(kw)
+        return base
+
+    def go(f, approver=True):
+        return mod.land(mod.Pass("o/r", tmp / "repo", tmp / "work", f), author_h, approver_h if approver else None)
+
+    one = [{"filename": TABLE, "status": "modified"}]
+    good = pr()
+    res["the guard: the job's own pull request, from the standing ref, changing the table alone, passes"] = (
+        mod.automerge_refusals(good, one, "o/r") == [])
+    for name, p_, files in (
+            ("another author (a bot of another id)",
+             pr(user={"login": "hpo-author[bot]", "type": "Bot", "id": 1}), one),
+            ("another head branch", pr(head={"ref": "fix/x", "sha": head, "repo": {"full_name": "o/r"}}), one),
+            ("a fork's branch of the same name",
+             pr(head={"ref": STANDING, "sha": head, "repo": {"full_name": "fork/r"}}), one),
+            ("another base", pr(base={"ref": "dev", "repo": {"full_name": "o/r"}}), one),
+            ("a conflict with main", pr(mergeable=False), one),
+            ("a closed pull request", pr(state="closed"), one),
+            ("a second file beside the table", good, one + [{"filename": "tools/ci/gate.py", "status": "modified"}]),
+            ("a rename onto the table", good, [{"filename": TABLE, "status": "renamed",
+                                                "previous_filename": "tools/ci/x.json"}]),
+            ("the table deleted", good, [{"filename": TABLE, "status": "removed"}]),
+            ("an empty diff", good, [])):
+        res[f"the guard refuses {name}"] = bool(mod.automerge_refusals(p_, files, "o/r"))
+
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
+    rc, out = go(f)
+    review = [w for w in f.writes if w[1] == "pulls/5/reviews"]
+    merge = [w for w in f.writes if w[1] == "pulls/5/merge"]
+    curls = [c for c in f.calls if c[0] == "curl"]
+    res["land: an open table pull request the guard and verify pass is approved by the approver App at its head and "
+        "merged by the author App pinned to it; nothing is re-absorbed or pushed"] = (
+        rc == 0 and out[-1] == f"SELFTEST-ABSORB LAND merged #5 at {head[:12]}"
+        and len(review) == 1 and review[0][2]["commit_id"] == head and review[0][2]["event"] == "APPROVE"
+        and merge == [("PUT", "pulls/5/merge", {"sha": head, "merge_method": "merge"})]
+        and all(f"@{approver_h}" in c for c in curls if c[-1].endswith("/reviews"))
+        and all(f"@{author_h}" in c for c in curls if c[-1].endswith("/merge"))
+        and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0)
+    payloads = [Path(c[c.index("--data-binary") + 1][1:]) for c in curls]
+    res["land: each write's payload directory is removed once the write returns"] = (
+        len(payloads) == 2 and not any(d.parent.exists() for d in payloads))
+    fetch = ["git", "-C", str(tmp / "repo"), "fetch", "-q", "origin", f"+refs/heads/{STANDING}:refs/remotes/origin/{STANDING}"]
+    grows = [i for i, c in enumerate(f.calls) if " grows " in f" {' '.join(c)} "]
+    res["land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"] = (
+        fetch in f.calls and bool(grows) and f.calls.index(fetch) < grows[0])
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, reviews=[
+        {"id": 8, "state": "APPROVED", "commit_id": "0" * 40, "user": {"login": "hpo-approver[bot]"}}])
+    rc, out = go(f)
+    review = [w for w in f.writes if w[1] == "pulls/5/reviews"]
+    res["land: an approval at an older head is not one at this head: the approver App reviews the live head, "
+        "then the merge"] = (
+        rc == 0 and len(review) == 1 and review[0][0] == "POST" and review[0][2]["commit_id"] == head
+        and [w[1] for w in f.writes] == ["pulls/5/reviews", "pulls/5/merge"]
+        and out[-1] == f"SELFTEST-ABSORB LAND merged #5 at {head[:12]}")
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, reviews=[
+        {"id": 1, "state": "APPROVED", "commit_id": head, "user": {"login": "hpo-approver[bot]"}}])
+    rc, out = go(f)
+    res["land: one approving review per head: a head the approver App already approved is not reviewed again"] = (
+        rc == 0 and not [w for w in f.writes if w[1] == "pulls/5/reviews"]
+        and out[-1].startswith("SELFTEST-ABSORB LAND merged"))
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 405})
+    rc, out = go(f)
+    res["land: a merge the ruleset refuses (required checks still running) is PENDING, green, and the head held"] = (
+        rc == 0 and out[-1] == f"SELFTEST-ABSORB LAND pending #5 at {head[:12]}: merge HTTP 405"
+        and f.ran("app_push") == 0)
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 500})
+    rc, out = go(f)
+    res["land: any other merge refusal is red"] = rc == 1 and out[-1].startswith("SELFTEST-ABSORB LAND merge-refused #5")
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("POST", "/reviews"): 422})
+    rc, out = go(f)
+    res["land: a refused review is red and nothing is merged"] = (
+        rc == 1 and not [w for w in f.writes if w[1].endswith("/merge")]
+        and out[-1].startswith("SELFTEST-ABSORB LAND review-refused #5"))
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
+    rc, out = go(f, approver=False)
+    res["land: no approver identity: no review, no merge attempt, the pull request keeps the manual review"] = (
+        rc == 0 and not f.writes
+        and out[-1] == f"SELFTEST-ABSORB LAND review-manual #5 at {head[:12]}: no approver token")
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, head_table='{"steps": {"x": {}, "y": {}}}',
+                 reviews=[{"id": 8, "state": "APPROVED", "commit_id": "0" * 40,
+                           "user": {"login": "hpo-approver[bot]"}}])
+    rc, out = go(f)
+    dismissed = [w for w in f.writes if w[1] == "pulls/5/reviews/8/dismissals"]
+    res["land: the dismissal of a refused head's approvals is written as the author App, never the approver"] = (
+        [c[c.index("-H") + 1] for c in f.calls if c[0] == "curl" and c[-1].endswith("/dismissals")]
+        == [f"@{author_h}"])
+    res["land: a head verify refuses is never approved or merged: the approver App's approvals are dismissed, the "
+        "table re-absorbed and pushed, the pull request re-bodied at the new head"] = (
+        rc == 0 and any("VERIFY-REFUSED" in ln for ln in out) and len(dismissed) == 1 and dismissed[0][0] == "PUT"
+        and not [w for w in f.writes if w[1].endswith("/merge") or w[1] == "pulls/5/reviews"]
+        and f.ran("app_push") == 1 and [w[0] for w in f.writes if w[1] == "pulls/5"] == ["PATCH"]
+        and out[-1] == f"SELFTEST-ABSORB LAND updated #5 at {'9' * 12}")
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, files=one + [{"filename": "x.py", "status": "added"}])
+    rc, out = go(f)
+    res["land: a head the guard refuses is not verified, approved or merged"] = (
+        any(ln.startswith("SELFTEST-ABSORB REFUSED #5 ") for ln in out) and f.ran(" grows ") == 0
+        and not [w for w in f.writes if w[1].endswith("/merge") or w[1] == "pulls/5/reviews"])
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=pr(user={"login": "someone", "type": "User", "id": 3}),
+                 reviews=[{"id": 8, "state": "APPROVED", "commit_id": head, "user": {"login": "hpo-approver[bot]"}}])
+    rc, out = go(f)
+    res["land: a pull request on the standing ref by another author is refused before any write: no dismissal, "
+        "no re-absorb, no push to its branch, no re-body, no merge (red)"] = (
+        rc == 1 and not f.writes and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0
+        and out == [f"SELFTEST-ABSORB LAND foreign #5: authored by 'someone', not dismissed, pushed or re-bodied"])
+    f = LandFake(defect, [DEFECT, GREEN], pr=None)
+    rc, out = go(f)
+    create = [w for w in f.writes if w[1] == "pulls"]
+    res["land: no open pull request and a red run: the table pushed as the standing ref and the pull request opened "
+        "from it into main as the author App, its body naming the pushed head"] = (
+        rc == 0 and f.ran("app_push") == 1 and len(create) == 1 and create[0][0] == "POST"
+        and create[0][2]["head"] == STANDING and create[0][2]["base"] == "main"
+        and f"`{'9' * 40}`" in create[0][2]["body"]
+        and all(f"@{author_h}" in c for c in f.calls if c[0] == "curl")
+        and out[-1] == f"SELFTEST-ABSORB LAND opened #77 at {'9' * 12}")
+    f = LandFake(defect, [DEFECT, GREEN], pr=None, writes={("POST", "/pulls"): 422})
+    rc, out = go(f)
+    res["land: an open the API refuses (POST) is red, open-refused, and claims nothing opened"] = (
+        rc == 1 and f.ran("app_push") == 1 and [w[0] for w in f.writes] == ["POST"]
+        and out[-1] == f"SELFTEST-ABSORB LAND open-refused at {'9' * 12}: HTTP 422")
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, head_table='{"steps": {"x": {}, "y": {}}}',
+                 writes={("PATCH", "/pulls/5"): 403})
+    rc, out = go(f)
+    res["land: a re-body the API refuses (PATCH) is red, open-refused, and claims nothing updated"] = (
+        rc == 1 and [w[0] for w in f.writes if w[1] == "pulls/5"] == ["PATCH"]
+        and out[-1] == f"SELFTEST-ABSORB LAND open-refused at {'9' * 12}: HTTP 403")
+    f = LandFake({GREEN[0]: ("success", False), DEFECT[0]: ("failure", False)}, [GREEN, DEFECT], pr=None)
+    rc, out = go(f)
+    res["land null (green run 44379511133): nothing open, nothing owed: no push, no write, clean, rc 0"] = (
+        rc == 0 and not f.writes and f.ran("app_push") == 0 and out[-1] == "SELFTEST-ABSORB LAND clean")
+    f = LandFake(defect, [DEFECT, GREEN], pr=None, added=(0, 0), remain=2)
+    rc, out = go(f)
+    res["land: a refusal absorb cannot repair is RECORD-OWED, rc 4, and opens nothing"] = (
+        rc == 4 and not f.writes and out[-1] == "SELFTEST-ABSORB LAND record-owed")
+    f = LandFake(defect, [DEFECT, GREEN], pr=None, push_rc=1)
+    rc, out = go(f)
+    res["land: a refused push opens nothing and is red"] = (
+        rc == 1 and not f.writes and out[-1] == "SELFTEST-ABSORB LAND push-refused")
+    f = LandFake(defect, [DEFECT, GREEN], pr=None, gh_rc=1)
+    rc, out = go(f)
+    res["land: an unreadable API is UNREADABLE, rc 2, and writes nothing"] = rc == 2 and not f.writes
+    body = mod.pr_body(head, 738, 7, DEFECT[0])
+    res["the body names the head, the runs and the review's command, and closes nothing"] = (
+        f"`{head}`" in body and DEFECT[0] in body and f"selftest_absorb.py verify --repo-dir . --head {head}" in body
+        and not re.search(r"(?i)\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\s+#\d", body))
+    return res
+
+
+def code_owners(text: str, path: str) -> list[str]:
+    """The owners GitHub's last-matching CODEOWNERS line gives `path` (tools/pr/app_approve.sh's matcher, for
+    the anchored directory and file patterns that file uses; a wildcard is matched with fnmatch)."""
+    import fnmatch
+    got: list[str] = []
+    for line in text.splitlines():
+        words = line.split("#", 1)[0].split()
+        if not words:
+            continue
+        pat, p_ = words[0], words[0].strip("/")
+        if any(ch in p_ for ch in "*?["):
+            hit = fnmatch.fnmatch(path, p_) or fnmatch.fnmatch(path, p_ + "/*")
+        elif pat.startswith("/") or "/" in p_:
+            hit = path == p_ or path.startswith(p_ + "/")
+        else:
+            hit = p_ in path.split("/")
+        if hit:
+            got = words[1:]
+    return got
+
+
+LAND_WORKFLOW = ".github/workflows/selftest-absorb.yml"
+LAND_ON = ('on:\n  workflow_run:\n    workflows: ["CI"]\n    types: [completed]\n'
+           f'    branches: [main, {STANDING}]\n  workflow_dispatch:\n\npermissions: {{}}\n')
+LAND_PERMS = "    permissions:\n      actions: read\n      contents: read\n      pull-requests: read\n    steps:\n"
+LAND_CALL = ('python3 -I tools/audit/seat/selftest_absorb.py land --repo "$REPO" --repo-dir . \\\n'
+             '            --work "$RUNNER_TEMP/selftest-absorb" --author-header "$A/token.h" "${approver[@]}" \\\n'
+             '            | tee "$RUNNER_TEMP/land.txt" || rc=$?\n')
+LAND_CONCURRENCY = "\nconcurrency:\n  group: selftest-absorb\n  cancel-in-progress: false\n"
+LAND_SECRETS = {"HPO_RECORD_PEM", "HPO_RECORD_APPID", "HPO_APPROVER_PEM", "HPO_APPROVER_APPID"}
+
+
+def workflow_defects(text: str) -> list[str]:
+    """What the job's wiring misses: main's copy on CI's completion, the record-writer environment, a read-only
+    GITHUB_TOKEN, app_mint.sh's one mint for both Apps, this program's land call, and its exit as the job's."""
+    jobs = text.split("\njobs:", 1)[-1]
+    out = [why for why, ok in (
+        ("triggers or top-level permissions", LAND_ON in text),
+        ("main's ref guard", "      github.ref == 'refs/heads/main'\n" in jobs),
+        ("the record-writer environment", "    environment: record-writer\n" in jobs),
+        ("the read-only job permissions", jobs.count("    permissions:\n") == 1 and LAND_PERMS in jobs),
+        ("main's checkout, no credential left", "          ref: main\n" in jobs
+         and "          persist-credentials: false\n" in jobs and "ref: ${{" not in jobs),
+        ("app_mint.sh's mint, caller-trapped, for both Apps", ". tools/pr/app_mint.sh\n" in jobs
+         and "MINT_TRAP=caller" in jobs and "trap cleanup EXIT\n" in jobs
+         and "MINT_ID=hpo-approver mint_identity\n" in jobs and "PRIV=$d mint_cleanup" in jobs),
+        ("the land call", LAND_CALL in jobs),
+        ("one pass at a time, none cancelled", LAND_CONCURRENCY in text.split("\njobs:", 1)[0]),
+        ("the program's exit as the step's", jobs.rstrip().endswith('exit "$rc"')),
+        ("a trigger payload field but the event's name reaches the job",
+         not re.search(r"github\.event\.(?!workflow_run\.event\b|name\b)", jobs.replace("github.event_name", ""))),
+        ("the secrets read", set(re.findall(r"secrets\.([A-Z_]+)", text)) == LAND_SECRETS)) if not ok]
+    return out
+
+
+def workflow_cases(path: Path) -> dict[str, bool]:
+    text = path.read_text() if path.is_file() else ""
+    plants = {
+        "a pull request's head checked out": text.replace("          ref: main\n",
+                                                          "          ref: ${{ github.event.workflow_run.head_sha }}\n", 1),
+        "a write grant": text.replace("      contents: read\n", "      contents: write\n", 1),
+        "no ref guard": text.replace("      github.ref == 'refs/heads/main'\n      && ", "      ", 1),
+        "a second mint routine": text.replace(". tools/pr/app_mint.sh\n", ". ./my_mint.sh\n", 1),
+        "the exit swallowed": text.replace('          exit "$rc"\n', "          exit 0\n", 1),
+        "the approver unminted": text.replace("MINT_ID=hpo-approver mint_identity", "mint_identity", 1),
+        "a pass cancelled": text.replace("  cancel-in-progress: false\n", "  cancel-in-progress: true\n", 1),
+        "no concurrency group": text.replace("\nconcurrency:\n  group: selftest-absorb\n", "\n", 1),
+        "a push event": text.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n", 1),
+        "a payload field in a step": text.replace("          REPO: ${{ github.repository }}\n",
+                                                  "          REPO: ${{ github.repository }}\n"
+                                                  "          BR: ${{ github.event.workflow_run.head_branch }}\n", 1),
+    }
+    missed = sorted(k for k, t in plants.items() if t == text or not workflow_defects(t))
+    if workflow_defects(text) or missed:
+        print(f"    {LAND_WORKFLOW}: defects {workflow_defects(text)}, plants read clean {missed}")
+    return {f"{LAND_WORKFLOW}: main's copy on CI's completion, record-writer's Apps through app_mint.sh, a read-only "
+            "GITHUB_TOKEN, the land call's exit the job's; each plant reads as a defect":
+            bool(text) and not workflow_defects(text) and not missed}
+
+
+def body_contract(body: str, head: str) -> int | None:
+    """`policy_lint.mjs --pr-body` over `body`, the table the diff's one path (None: no node to run it)."""
+    import os
+    root = Path(__file__).resolve().parents[3]
+    if not shutil.which("node"):
+        return None
+    d = Path(tempfile.mkdtemp())
+    (d / "body.md").write_text(body)
+    (d / "paths.txt").write_text(TABLE + "\n")
+    env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_TOKEN", "GH_TOKEN")}
+    r = subprocess.run(["node", str(root / "tools/policy/policy_lint.mjs"), "--pr-body", str(d / "body.md"),
+                        "--head", head, "--title", TITLE, "--paths-file", str(d / "paths.txt"),
+                        "--existing-file", str(d / "paths.txt"), "--author", "hpo-author[bot]",
+                        "--required-file", os.devnull], capture_output=True, text=True, env=env, cwd=root)
+    shutil.rmtree(d, ignore_errors=True)
+    if r.returncode:
+        print(r.stdout[-3000:] + r.stderr[-2000:], file=sys.stderr)
+    return r.returncode
 
 
 def cases(mod) -> dict[str, bool]:
@@ -562,6 +1072,7 @@ def cases(mod) -> dict[str, bool]:
         and f"\n  {JOB.split(' / ')[1]}:\n" in wf)
     res["app_push.sh force-pushes the standing ref this file names"] = (
         f"STANDING_ABSORB={STANDING}\n" in (root / "tools/pr/app_push.sh").read_text())
+    res.update(land_cases(mod, tmp))
     shutil.rmtree(tmp, ignore_errors=True)
     return res
 
@@ -609,6 +1120,76 @@ MUTANTS = {
                                "verify: a regeneration that reads CLEAN (absorbs nothing) is VERIFY-REFUSED, naming it"),
     "clean_absorbs": ('    if newest[2] == "clean":\n', '    if newest[2] == "never":\n',
                       "null (green run 44379511133): CLEAN, rc 0; no download, clone, absorb or push"),
+    # The table pull request's job (owner ruling 2026-11-29, D2): the guard, the hold, the review, the merge.
+    "guard_any_author": ('    if (user.get("login"), user.get("type"), user.get("id")) != (AUTHOR, "Bot", AUTHOR_ID):',
+                         "    if False:", "the guard refuses another author (a bot of another id)"),
+    "guard_any_branch": ('(base.get("repo") or {}).get("full_name")) != (STANDING, "main", repo, repo):',
+                         '(base.get("repo") or {}).get("full_name")) == (STANDING, "x", repo, repo):',
+                         "the guard refuses a fork's branch of the same name"),
+    "guard_open_any": ('    if pr.get("state") != "open":', "    if False:", "the guard refuses a closed pull request"),
+    "guard_conflict_ok": ('    if pr.get("mergeable") is False:', "    if False:", "the guard refuses a conflict with main"),
+    "guard_any_files": ('f.get("previous_filename")) for f in files] != \\\n', 'f.get("previous_filename")) for f in files][:1] != \\\n',
+                        "the guard refuses a second file beside the table"),
+    "guard_any_status": ('            [(TABLE, "modified", None)]:', '            [(TABLE, f.get("status"), None) for f in files[:1]]:',
+                         "the guard refuses the table deleted"),
+    "land_unguarded": ("            why = automerge_refusals(pr, p.gh(", "            why = [] and automerge_refusals(pr, p.gh(",
+                       "land: a head the guard refuses is not verified, approved or merged"),
+    "land_unverified": ("                if vrc:\n                    why = [vlines[0]]", "                if False:\n                    why = [vlines[0]]",
+                        "land: a head verify refuses is never approved or merged: the approver App's approvals are "
+                        "dismissed, the table re-absorbed and pushed, the pull request re-bodied at the new head"),
+    "land_no_hold": ("                rc, word = merge_open(p, author, approver, num, head)\n                return rc,",
+                     "                rc, word = merge_open(p, author, approver, num, head)\n                if False: return rc,",
+                     "land: an open table pull request the guard and verify pass is approved by the approver App at "
+                     "its head and merged by the author App pinned to it; nothing is re-absorbed or pushed"),
+    "review_every_pass": ('    if not any(r.get("commit_id") == head for r in approvals(p, num)):', "    if True:",
+                          "land: one approving review per head: a head the approver App already approved is not "
+                          "reviewed again"),
+    "review_as_author": ('        code, _ = write(p, approver, "POST", f"pulls/{num}/reviews", {',
+                         '        code, _ = write(p, author, "POST", f"pulls/{num}/reviews", {',
+                         "land: an open table pull request the guard and verify pass is approved by the approver App at "
+                         "its head and merged by the author App pinned to it; nothing is re-absorbed or pushed"),
+    "review_refusal_ignored": ("        if not 200 <= code < 300:\n            return 1, f\"review-refused",
+                               "        if False:\n            return 1, f\"review-refused",
+                               "land: a refused review is red and nothing is merged"),
+    "merge_unpinned": ('{"sha": head, "merge_method": "merge"}', '{"merge_method": "merge"}',
+                       "land: an open table pull request the guard and verify pass is approved by the approver App at "
+                       "its head and merged by the author App pinned to it; nothing is re-absorbed or pushed"),
+    "pending_is_red": ("    if code in (405, 409):", "    if code in (409,):",
+                       "land: a merge the ruleset refuses (required checks still running) is PENDING, green, and the "
+                       "head held"),
+    "any_refusal_pending": ("    if code in (405, 409):", "    if code != 200:", "land: any other merge refusal is red"),
+    "no_approver_merges": ("    if approver is None:\n        return 0,", "    if approver is None and False:\n        return 0,",
+                           "land: no approver identity: no review, no merge attempt, the pull request keeps the manual "
+                           "review"),
+    "no_dismissal": ('            for r in approvals(p, num):\n                write(', '            for r in []:\n                write(',
+                     "land: a head verify refuses is never approved or merged: the approver App's approvals are "
+                     "dismissed, the table re-absorbed and pushed, the pull request re-bodied at the new head"),
+    "foreign_written": ('        if num and (pr.get("user") or {}).get("id") != AUTHOR_ID:', "        if False:",
+                        "land: a pull request on the standing ref by another author is refused before any write: no "
+                        "dismissal, no re-absorb, no push to its branch, no re-body, no merge (red)"),
+    "approve_any_head": ('any(r.get("commit_id") == head for r in approvals', 'any(True for r in approvals',
+                         "land: an approval at an older head is not one at this head: the approver App reviews the live "
+                         "head, then the merge"),
+    "write_tempdir_leaked": ("    finally:\n        shutil.rmtree(d, ignore_errors=True)\n\n\ndef approvals",
+                             "    finally:\n        pass\n\n\ndef approvals",
+                             "land: each write's payload directory is removed once the write returns"),
+    "standing_unfetched": ('                p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}',
+                           '                0 and p.git("-C", str(p.repo_dir), "fetch", "-q", "origin", f"+refs/heads/{STANDING}',
+                           "land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"),
+    "push_refusal_opens": ('    if not any(re.match(r"SELFTEST-ABSORB (pushed|unchanged) ", ln) for ln in blines):',
+                           "    if False:", "land: a refused push opens nothing and is red"),
+    "land_open_refusal_ok": ('    if not 200 <= code < 300:\n        return 1, lines + [f"SELFTEST-ABSORB LAND open-refused',
+                             '    if False:\n        return 1, lines + [f"SELFTEST-ABSORB LAND open-refused',
+                             "land: an open the API refuses (POST) is red, open-refused, and claims nothing opened"),
+    "patch_refusal_ok": ('        code, _ = write(p, author, "PATCH", f"pulls/{num}", body)',
+                         '        code, _ = 200, write(p, author, "PATCH", f"pulls/{num}", body)',
+                         "land: a re-body the API refuses (PATCH) is red, open-refused, and claims nothing updated"),
+    "dismiss_as_approver": ('                write(p, author, "PUT", f"pulls/{num}/reviews/{r[\'id\']}/dismissals",',
+                            '                write(p, approver, "PUT", f"pulls/{num}/reviews/{r[\'id\']}/dismissals",',
+                            "land: the dismissal of a refused head's approvals is written as the author App, never the "
+                            "approver"),
+    "record_owed_opens": ("    if brc != 1:", "    if brc not in (1, 4):",
+                          "land: a refusal absorb cannot repair is RECORD-OWED, rc 4, and opens nothing"),
 }
 
 
@@ -669,6 +1250,17 @@ def self_test() -> int:
         shutil.rmtree(d, ignore_errors=True)
         return mod
     res = cases(sys.modules[__name__])
+    # Once, not per mutant: no mutant edits the body, and node takes about a second per run.
+    res["the body passes policy_lint.mjs's own body contract at its head, the table its one path"] = (
+        body_contract(pr_body("9" * 40, 738, 7, DEFECT[0]), "9" * 40) == 0)
+    root = path.parents[3]
+    owners = (root / ".github/CODEOWNERS").read_text()
+    res["CODEOWNERS (D1): the table alone is unowned, the rest of /tools/ci/ stays owned; null: without the "
+        "exemption line the table is owned"] = (
+        code_owners(owners, TABLE) == [] and code_owners(owners, "tools/ci/gate.py") == ["@tvofi"]
+        and code_owners(owners, TABLE + ".bak") == ["@tvofi"]
+        and code_owners(owners.replace(f"\n/{TABLE}\n", "\n", 1), TABLE) == ["@tvofi"])
+    res.update(workflow_cases(root / LAND_WORKFLOW))
     failed = 0
     for name, ok in res.items():
         print(f"  {'ok  ' if ok else 'FAIL'} {name}")
