@@ -1,0 +1,20 @@
+MUTANT case8a-solve-record rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator
+MUTANT case8b-whatif-solve rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator
+MUTANT floor-ask-gate rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL approach learner folds nothing from a frozen, a distorted or a defrost interval, nor an entry asked above the floor (a higher ask draws more by asking more)  [[None, None, None]]
+MUTANT mean-excess-max rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL runs.received: a 15-minute run from off takes the mean of the first three bins, the pause after it the ramp's share; unknown age books nothing; no approach is the shipped array itself  [[0.         1.717      0.26
+      FAIL a charge before a space run leaves the run an entry while the combined draw starts once  [[0.    1.717 1.528]]
+      FAIL runs.received of a batch is the one-row answer per row, bit for bit, the live age continued at step 0  [[[0.26166667 1.717      0.26166667 0.        ]
+      FAIL the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total,
+MUTANT judge-approach-arm rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL the COP fold refuses the interval filed inside the approach as off its ask, and not with none learned; a charge between two space runs leaves the second an entry  [cop awaiting_draw_evidence null awaiting_draw_evi
+      FAIL the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total,
+MUTANT promise-received rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL the coordinator files the expected draw as the interval's predicted power, above the shipped floor on an entry, and the promise costed on the received schedule; with no learned approach the shipped total and the s
+MUTANT objective-guard rc=1 KILLED | No electricity price data available; skipping optimization until prices can be fetched
+      FAIL the true objective's received draw is runs.received of the shipped plan; a descent and no approach receive the shipped array itself  [[0.         1.187      0.26166667 0.        ]]
+done
+MUTANT hot-water-dwell-clock rc=0 SURVIVED | No electricity price data available; skipping optimization until prices can be fetched

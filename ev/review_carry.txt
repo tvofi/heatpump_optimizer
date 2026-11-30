@@ -1,0 +1,16 @@
+review_carry: 8cd47bdde -> f34404169  main=origin/main
+  branch-only commits: 12
+  why: b34c2f32492cdfaee2ba00412097dd54136a2e5d is not the automatic merge of its parents
+  016e301c8  Merge remote-tracking branch 'origin/main' into HEAD
+  8151f0e91  Merge remote-tracking branch 'origin/main' into HEAD
+  1db9ae2f9  tests: record the features.py freeze manifest's lines at the measured 105804 (down move)
+  dcc5352d1  tests: re-record features_surface.py's closure (approach.py, dhw_charges.py)
+  51ec1012c  Merge commit 'dcc5352d11c749ed8e017725d9c79c53ee0f0968' into fix/r11-outside-start-approach
+  6a354d0ed  Merge remote-tracking branch 'origin/main' into fix/r11-outside-start-approach
+  156b68e75  Merge remote-tracking branch 'origin/main' into HEAD
+  235b29b1c  Merge commit '156b68e7518b8f31c2fcf40585785d5e17bd4da3' into fix/r11-outside-start-approach
+  434cf6932  Merge remote-tracking branch 'origin/main' into HEAD
+  97ded21e7  Merge commit '434cf6932265337002efdefab5fc8a10379b3225' into fix/r11-outside-start-approach
+  b34c2f324  Merge origin/main fd489d1698 into fix/r11-outside-start-approach
+  f34404169  Merge commit 'b34c2f32492cdfaee2ba00412097dd54136a2e5d' into fix/r11-outside-start-approach
+review_carry: FRESH-REVIEW

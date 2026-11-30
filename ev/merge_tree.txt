@@ -1,0 +1,4 @@
+head f344041697405d7e408a5879cd6386f3415d3fa5
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+889f16b02fba8e74dd87a4eeda8d3d1808297e7c
+exit=0

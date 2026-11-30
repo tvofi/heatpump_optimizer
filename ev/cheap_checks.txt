@@ -1,0 +1,8 @@
+head f344041697405d7e408a5879cd6386f3415d3fa5
+105803 tests/features.py
+FEATURES FREEZE: HOLDS (0 refusal(s))
+STRUCTURE RATCHET PASSED
+RAISE tests/structure_budgets.json: module_excess_loc: 21419 -> 21468 (a cap went up)
+RESULT budget_raises=1 count
+PASS: an agent approved this head f34404169740 under tvofi's account, declared as an agent's, under mandate 6893738184 (scope all, from 2026-11-15T11:38Z until 2026-12-15T12:00Z)
+claims hygiene: fd489d1698a7aad62c845798ad80dc31ef24e2f9 ok

@@ -1,0 +1,24 @@
+PR-own diff, production, old head 8cd47bdde5abdef26f961447aa12fed763eaeee3 vs this head f344041697405d7e408a5879cd6386f3415d3fa5 (lines differing):
+0
+== tests/structure_budgets.json at 8cd47bdde5abdef26f961447aa12fed763eaeee3
+- "class_excess_loc": 17187,
++ "class_excess_loc": 17182,
+- "in_function_copies": 11,
++ "in_function_copies": 10,
+- "methods_over_200": 7,
+- "module_excess_loc": 21598,
++ "methods_over_200": 6,
++ "module_excess_loc": 21647,
+== at f344041697405d7e408a5879cd6386f3415d3fa5
+- "class_excess_loc": 17091,
++ "class_excess_loc": 17086,
+- "in_function_copies": 11,
++ "in_function_copies": 10,
+- "methods_over_200": 7,
+- "module_excess_loc": 21419,
++ "methods_over_200": 6,
++ "module_excess_loc": 21468,
+== tests/features_frozen_budgets.json at 8cd47bdde5abdef26f961447aa12fed763eaeee3
+== at f344041697405d7e408a5879cd6386f3415d3fa5
+- "lines": 105813,
++ "lines": 105803,
