@@ -1,0 +1,1 @@
+untouched-check-rc=0 (empty above = VERSION/manifest/notes/goldens/claims/custom_components untouched)
