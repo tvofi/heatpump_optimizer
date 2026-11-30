@@ -63,6 +63,8 @@ from .const import (
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
+    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
+    FAULT_TEXT_ENTITIES_MAX,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
@@ -422,6 +424,9 @@ from .const import (
     CONF_PUMP_DUTY_MODE,
     DEFAULT_PUMP_DUTY_MODE,
     PUMP_DUTY_MODES,
+    CONF_MODE_LEG_HEAT_MIN_MINUTES,
+    CONF_MODE_LEG_DHW_MIN_MINUTES,
+    DEFAULT_MODE_LEG_MIN_MINUTES,
     CONF_SPACE_HYSTERESIS_ENTITY,
     CONF_DHW_HYSTERESIS_ENTITY,
     CONF_MOLD_GUARD_ENABLED,
@@ -476,6 +481,7 @@ from .inputs import number_reading
 from . import (
     comfort_band,
     device_prefill,
+    duty_legs,
     grid_fee,
     mixing_valve,
     modbus_prefill,
@@ -1109,22 +1115,8 @@ def _dhw_legionella_warning(
     }
 
 
-def _valid_months_spec(spec: Any) -> bool:
-    """Whether a #13 month-mask spec parses; empty means every month."""
-    text = str(spec or "").strip()
-    if not text:
-        return True
-    try:
-        for chunk in text.replace(";", ",").split(","):
-            if chunk.strip():
-                grid_fee.parse_month_range(chunk)
-    except grid_fee.GridFeeError:
-        return False
-    return True
-
-
 def _entity_of(
-    domain: str | list[str], device_class: str | None = None
+    domain: str | list[str], device_class: str | None = None, *, multiple: bool = False
 ) -> selector.EntitySelector:
     """An entity picker, optionally narrowed to a device class.
 
@@ -1141,9 +1133,8 @@ def _entity_of(
     }
     if device_class is not None:
         entity_filter["device_class"] = [device_class]
-    return selector.EntitySelector(
-        selector.EntitySelectorConfig(filter=[entity_filter])
-    )
+    config = selector.EntitySelectorConfig(filter=[entity_filter])
+    return selector.EntitySelector({**config, "multiple": True} if multiple else config)
 
 
 def _room_thermometers() -> selector.EntitySelector:
@@ -1421,31 +1412,18 @@ def _user_sensors_fields(hass: HomeAssistant) -> dict[Any, Any]:
 
     Flat, and deliberately so: this is the reconfigure path's key source and
     ``_first_screen_schema`` merges it, both of which want the bare markers.
-    ``_user_sensors_sections`` is what the setup page renders (#824).
+    ``_user_sensors_sections`` is what the setup page renders (#824). The keys
+    are ``_USER_SENSORS_GROUPS``'s, each rendered by its registry row; two
+    carry a default.
     """
+    defaults = {
+        CONF_SOLAR_FORECAST_SOURCE: DEFAULT_SOLAR_FORECAST_SOURCE,
+        CONF_SOLAR_LOCATION: _default_location(hass, {}),
+    }
     return {
-        vol.Optional(CONF_INDOOR_TEMP_ENTITY): _prefill_row(CONF_INDOOR_TEMP_ENTITY).widget,
-        vol.Optional(CONF_OUTDOOR_TEMP_ENTITY): _prefill_row(CONF_OUTDOOR_TEMP_ENTITY).widget,
-        vol.Optional(CONF_HEAT_PUMP_SWITCH_ENTITY): _prefill_row(CONF_HEAT_PUMP_SWITCH_ENTITY).widget,
-        vol.Optional(CONF_SOLAR_RADIATION_ENTITY): _prefill_row(CONF_SOLAR_RADIATION_ENTITY).widget,
-        vol.Optional(
-            CONF_SOLAR_FORECAST_SOURCE,
-            default=DEFAULT_SOLAR_FORECAST_SOURCE,
-        ): _prefill_row(CONF_SOLAR_FORECAST_SOURCE).widget,
-        vol.Optional(
-            CONF_SOLAR_LOCATION,
-            default=_default_location(hass, {}),
-        ): _prefill_row(CONF_SOLAR_LOCATION).widget,
-        vol.Optional(CONF_FLOOR_RETURN_TEMP_ENTITY): _prefill_row(CONF_FLOOR_RETURN_TEMP_ENTITY).widget,
-        vol.Optional(CONF_LOWER_FLOOR_TEMP_ENTITY): _prefill_row(CONF_LOWER_FLOOR_TEMP_ENTITY).widget,
-        vol.Optional(CONF_DHW_TEMP_ENTITY): _prefill_row(CONF_DHW_TEMP_ENTITY).widget,
-        vol.Optional(
-            CONF_BUFFER_TANK_TEMP_ENTITY
-        ): _prefill_row(CONF_BUFFER_TANK_TEMP_ENTITY).widget,
-        vol.Optional(CONF_HEAT_PUMP_MODE_ENTITY): _prefill_row(CONF_HEAT_PUMP_MODE_ENTITY).widget,
-        vol.Optional(CONF_HEAT_PUMP_DEFROST_ENTITY): _prefill_row(CONF_HEAT_PUMP_DEFROST_ENTITY).widget,
-        vol.Optional(CONF_HEAT_PUMP_ONLINE_ENTITY): _prefill_row(CONF_HEAT_PUMP_ONLINE_ENTITY).widget,
-        vol.Optional(CONF_HEAT_PUMP_FAULT_ENTITY): _prefill_row(CONF_HEAT_PUMP_FAULT_ENTITY).widget,
+        (vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):
+            _prefill_row(key).widget
+        for _group, keys in _USER_SENSORS_GROUPS for key in keys
     }
 
 
@@ -1485,23 +1463,18 @@ _USER_SENSORS_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 
 def _user_sensors_sections(hass: HomeAssistant) -> dict[Any, Any]:
-    """The setup page's fourteen pickers, grouped as the options flow groups them."""
+    """The setup page's fourteen pickers, grouped as the options flow groups them.
+
+    ``_user_sensors_fields`` is built from the same table, so no picker can be
+    left out of a section: the grouping cannot drop one (the defect #824's
+    flat-field fallback guarded against while the two were separate lists).
+    """
     flat = _user_sensors_fields(hass)
     by_key = {str(getattr(marker, "schema", marker)): marker for marker in flat}
-    placed: set[str] = set()
-    fields: dict[Any, Any] = {}
-    for group, keys in _USER_SENSORS_GROUPS:
-        bucket = {by_key[k]: flat[by_key[k]] for k in keys if k in by_key}
-        placed.update(k for k in keys if k in by_key)
-        if bucket:
-            fields[group] = section(vol.Schema(bucket), {"collapsed": False})
-    # Any field the table above forgot stays visible and flat rather than
-    # vanishing -- a grouping that silently drops a picker is worse than an
-    # ungrouped page, which is the defect this replaces.
-    for key, marker in by_key.items():
-        if key not in placed:
-            fields[marker] = flat[marker]
-    return fields
+    return {
+        group: section(vol.Schema({by_key[k]: flat[by_key[k]] for k in keys}), {"collapsed": False})
+        for group, keys in _USER_SENSORS_GROUPS
+    }
 
 
 def _first_screen_schema(hass: HomeAssistant) -> vol.Schema:
@@ -1766,6 +1739,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- entities_pump
     _F("entities_pump", CONF_HEAT_PUMP_MODE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_MODE_ENTITY]))),
     _F("entities_pump", CONF_PUMP_DUTY_MODE, DEFAULT_PUMP_DUTY_MODE, _select(list(PUMP_DUTY_MODES), 'pump_duty_mode')),
+    *(_F("entities_pump", key, DEFAULT_MODE_LEG_MIN_MINUTES, _number(0, duty_legs.LEG_MIN_MAX_MINUTES, 1, 'min'))
+      for key in (CONF_MODE_LEG_HEAT_MIN_MINUTES, CONF_MODE_LEG_DHW_MIN_MINUTES)),
     # The pump's own start hysteresis per duty: one picker each, a number or a sensor.
     *(
         _F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))
@@ -1774,6 +1749,9 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_pump", CONF_HEAT_PUMP_DEFROST_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DEFROST_ENTITY]))),
     _F("entities_pump", CONF_HEAT_PUMP_ONLINE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_ONLINE_ENTITY]))),
     _F("entities_pump", CONF_HEAT_PUMP_FAULT_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_FAULT_ENTITY]))),
+    # The fault's own code text, 1 to FAULT_TEXT_ENTITIES_MAX entities, read only
+    # by ``fault_log``; options-only like the flags below.
+    _F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, _STORED, _entity_of(['sensor', 'text', 'input_text'], multiple=True)),
     # The pump's own electric heat and its night mode. Options-only, with no
     # row in ``topology._SLOTS`` -- the precedent is the compressor-frequency
     # pair above, which is options-only for the same reason: they are not
@@ -1802,14 +1780,14 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
     _F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedule"),
     _F("comfort", CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR, _number(1, 24, 1, slider=True), required=True, group="schedule"),
-    _F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
-    _F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT)), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
-    _F("comfort", CONF_DAY_START_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR)), _number(0, 23, 1, slider=True), group="weekend"),
-    _F("comfort", CONF_DAY_END_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR)), _number(1, 24, 1, slider=True), group="weekend"),
-    _F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
-    _F("comfort", CONF_HOLIDAY_COMFORT_NIGHT, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT)), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
-    _F("comfort", CONF_HOLIDAY_DAY_START_HOUR, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR)), _number(0, 23, 1, slider=True), group="holiday"),
-    _F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR)), _number(1, 24, 1, slider=True), group="holiday"),
+    _F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
+    _F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT_WEEKEND, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
+    _F("comfort", CONF_DAY_START_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR_WEEKEND, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _number(0, 23, 1, slider=True), group="weekend"),
+    _F("comfort", CONF_DAY_END_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR_WEEKEND, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="weekend"),
+    _F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_DAY, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
+    _F("comfort", CONF_HOLIDAY_COMFORT_NIGHT, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_NIGHT, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
+    _F("comfort", CONF_HOLIDAY_DAY_START_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_START_HOUR, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _number(0, 23, 1, slider=True), group="holiday"),
+    _F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_END_HOUR, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="holiday"),
     _F("comfort", CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),
     _F("comfort", CONF_INDOOR_HUMIDITY_ENTITY, _STORED, _entity_of('sensor', 'humidity'), group="mold"),
     _F("comfort", CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI, _number(0.3, 0.98, 0.01), group="mold"),
@@ -1948,7 +1926,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid", CONF_PEAK_TARIFF_ENABLED, DEFAULT_PEAK_TARIFF_ENABLED, bool),
     _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _number(0, 500, 1)),
     _F("grid", CONF_PEAK_TARIFF_COUNT, DEFAULT_PEAK_TARIFF_COUNT, _number(1, 10, 1, slider=True)),
-    _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: str(cur.get(CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW))), _select(['15', '60'], 'peak_window')),
+    _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),
     _F("grid", CONF_PEAK_TARIFF_MONTHS, DEFAULT_PEAK_TARIFF_MONTHS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
     _F("grid", CONF_PEAK_TARIFF_HOURS, DEFAULT_PEAK_TARIFF_HOURS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
     _F("grid", CONF_PEAK_TARIFF_WEEKDAYS_ONLY, DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, bool),
@@ -2673,6 +2651,12 @@ def _clear_absent(
         if row.default is _STORED and not cleaned.get(row.key):
             cleaned[row.key] = None
     return cleaned
+
+
+async def _fault_text_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+    """A fault-text list is at most ``FAULT_TEXT_ENTITIES_MAX`` entities: the selector caps nothing."""
+    too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX
+    return {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "too_many_fault_text_entities"} if too_many else {}
 
 
 async def _room_list_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
@@ -3804,7 +3788,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
         return errors
 
-    async_step_entities_pump = _registry_step("entities_pump")
+    async_step_entities_pump = _registry_step("entities_pump", _fault_text_errors)
 
     async_step_rooms = _registry_step("rooms", _room_list_errors)
 
@@ -4012,7 +3996,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         self, submit: dict[str, Any], _current: dict[str, Any]
     ) -> dict[str, str]:
         errors: dict[str, str] = {}
-        if not _valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):
+        if not grid_fee.valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):
             errors[CONF_PEAK_TARIFF_MONTHS] = "invalid_peak_months"
         if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS, "")):
             errors[CONF_PEAK_TARIFF_HOURS] = "invalid_peak_hours"

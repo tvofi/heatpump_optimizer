@@ -1743,6 +1743,50 @@ async def options_room_list():
     )
 
 
+async def options_fault_text_list():
+    """R11-OWNER-FAULT-TEXT: the fault-text list on Heat pump telemetry, capped at four."""
+    R.section("options: the fault-text list saves up to four entities and refuses a fifth")
+    key = const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES
+    flow, entry, _ = fresh_options()
+    shown = await flow.async_step_entities_pump(None)
+    widget = next((v for k, v in shown["data_schema"].schema.items() if str(k) == key), None)
+    check(
+        "opt_fault_text",
+        "happy",
+        "the telemetry page renders the fault-text field, a selector taking several sensor, text or "
+        "input_text entities, beside the fault alarm",
+        shows(shown, "entities_pump") and widget is not None and widget.config.get("multiple") is True
+        and widget.config["filter"][0]["domain"] == ["sensor", "text", "input_text"]
+        and [str(k) for k in shown["data_schema"].schema].index(key)
+        == [str(k) for k in shown["data_schema"].schema].index(const.CONF_HEAT_PUMP_FAULT_ENTITY) + 1,
+        f"{shown.get('step_id')!r}",
+    )
+    members = [f"sensor.hp_alarm_bitmap_{i}" for i in range(1, 6)]
+    refused = await submit(flow, "entities_pump", {key: members})
+    check(
+        "opt_fault_text",
+        "error",
+        "five fault-text entities are refused with their own error; null control, four save",
+        shows(refused, "entities_pump")
+        and refused.get("errors", {}).get(key) == "too_many_fault_text_entities"
+        and key not in entry.options
+        and shows_menu(await submit(flow, "entities_pump", {key: members[:4]}), "advanced")
+        and entry.options.get(key) == members[:4],
+        f"errors={refused.get('errors')!r} saved={entry.options.get(key)!r}",
+    )
+    await recover(flow, "entities_pump", {key: members[:4], **SAVE_CLOSE})
+    flow2, entry2, _ = fresh_options(pre_options={key: ["sensor.fd"]})
+    await flow2.async_step_entities_pump(None)
+    await submit(flow2, "entities_pump", {})
+    check(
+        "opt_fault_text",
+        "happy",
+        "an emptied submit clears the stored list (null control: the list was stored)",
+        key in entry2.options and entry2.options[key] is None,
+        f"options={entry2.options.get(key, 'absent')!r}",
+    )
+
+
 async def options_menus():
     R.section("options: the two menus")
     flow, entry, _ = fresh_options()
@@ -3673,12 +3717,10 @@ async def residual_statement_branches():
         f"suggested={suggested_value(form, const.CONF_HOUSE_POWER_ENTITY)!r}",
     )
 
-    # _user_sensors_sections' forgotten-field fallback: a picker the grouping
-    # table does not name stays visible and flat rather than vanishing from
-    # the setup page. The grouping table is rebound for this one check -- it
-    # is the only seam the function reads -- and restored immediately; the
-    # intact-table control beside it is what makes the fallback's firing
-    # specific to a forgotten field rather than unconditional.
+    # One table: the setup page's flat fields and its sections are both built
+    # from _USER_SENSORS_GROUPS. A picker cannot sit in one and not the other,
+    # the drift #824's flat fallback guarded against. Rebinding the table moves
+    # both alike; the intact table beside it is the control.
     real_groups = config_flow._USER_SENSORS_GROUPS
     try:
         config_flow._USER_SENSORS_GROUPS = (
@@ -3687,28 +3729,31 @@ async def residual_statement_branches():
                 (const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY),
             ),
         )
-        forgotten = config_flow._user_sensors_sections(FakeHass())
+        one_sections = config_flow._user_sensors_sections(FakeHass())
+        one_flat = {str(getattr(k, "schema", k)) for k in config_flow._user_sensors_fields(FakeHass())}
     finally:
         config_flow._USER_SENSORS_GROUPS = real_groups
-    forgotten_keys = {str(getattr(k, "schema", k)) for k in forgotten}
-    intact_keys = {
+    intact = config_flow._user_sensors_sections(FakeHass())
+    intact_flat = {str(getattr(k, "schema", k)) for k in config_flow._user_sensors_fields(FakeHass())}
+    in_sections = {
         str(getattr(k, "schema", k))
-        for k in config_flow._user_sensors_sections(FakeHass())
+        for value in intact.values() for k in value.schema.schema
     }
     check(
         "user_sensors",
         "happy",
-        "a picker the grouping table forgot stays on the page, flat",
-        const.CONF_SOLAR_RADIATION_ENTITY in forgotten_keys
-        and const.CONF_HEAT_PUMP_MODE_ENTITY in forgotten_keys,
-        f"flat top-level keys={sorted(forgotten_keys)}",
+        "the flat fields and the sections are one table: rebound to one group, both hold exactly its two pickers",
+        set(one_sections) == {"indoor"}
+        and one_flat == {const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY},
+        f"sections={sorted(one_sections)} flat={sorted(one_flat)}",
     )
     check(
         "user_sensors",
         "happy",
-        "the intact grouping table hides nothing: only the three sections",
-        intact_keys == {"indoor", "solar", "plant"},
-        f"keys={sorted(intact_keys)}",
+        "the intact grouping table hides nothing: only the three sections, holding every flat field",
+        set(intact) == {"indoor", "solar", "plant"} and in_sections == intact_flat and len(intact_flat) == 14
+        and all(value.options == {"collapsed": False} for value in intact.values()),
+        f"keys={sorted(intact)} missing={sorted(intact_flat - in_sections)}",
     )
 
     # _omit_unstored_computed's recompute-failure arm: a value whose computed
@@ -4797,6 +4842,8 @@ async def registry_walk_recurses():
         const.CONF_HEAT_PUMP_DEFROST_ENTITY,
         const.CONF_HEAT_PUMP_ONLINE_ENTITY,
         const.CONF_HEAT_PUMP_FAULT_ENTITY,
+        # R11-OWNER-FAULT-TEXT: the fault's code text, a list beside the alarm.
+        const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
         # #1067: the pump's own electric heat and its night mode, on the same
         # page. Named here rather than counted for the reason above -- a
         # count would go on agreeing while a picker stopped rendering.
@@ -5502,8 +5549,8 @@ async def self_check():
         config_flow.validate_tibber_token = real_validate
 
     # Mutation 3: the options grid page's month-mask validation is a no-op.
-    real_months = config_flow._valid_months_spec
-    config_flow._valid_months_spec = lambda spec: True
+    real_months = config_flow.grid_fee.valid_months_spec
+    config_flow.grid_fee.valid_months_spec = lambda spec: True
     try:
         await seed_base_entry()
         flow, entry, _ = fresh_options()
@@ -5523,7 +5570,7 @@ async def self_check():
             )
         )
     finally:
-        config_flow._valid_months_spec = real_months
+        config_flow.grid_fee.valid_months_spec = real_months
 
     # Mutation 4: the reconfigure guard runs on the entry's OWN identity --
     # the exemption removed. The wrapper runs the REAL guard against the
@@ -5907,7 +5954,9 @@ _NOOP_ALT = {
 }
 # diagnostics.py echoes the stored entry verbatim, so every key differs there
 # by construction; config_flow.py is the writer under test; const.py names.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "diagnostics.py")
+# device_prefill.py reads no configuration: it is handed registry records, and
+# a key there is a role its tables resolve.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
 
 
 def _noop_hass(now):
@@ -6461,6 +6510,172 @@ async def nightly_a5_resubmits_fit_every_page():
         "null control: a planted page whose schema refuses the payload is read and refused by the same sweep",
         p_read == read + 1 and len(p_refused) == len(refused) + 1 and "planted" in p_refused[-1],
         f"read {p_read}, refused {p_refused[-1:]}",
+    )
+
+
+async def _migrated_seed_entry():
+    """The nightly lane's seed entry as ``async_migrate_entry`` leaves it.
+
+    The seed is one config-entry version behind, so real Home Assistant runs
+    the migration and its ``number_repairs`` before the a5 walk. The sweep
+    above walks a fresh stub entry that no migration touched, which is how
+    the 11-23 grid red reached only the nightly lane.
+    """
+    import heatpump_optimizer as integration
+
+    seed = _nightly._seed_payload(thermometers=True)
+    hass = FakeHass()
+    entry = FakeEntry(
+        data=dict(seed["data"]), options=dict(seed["options"]),
+        entry_id="a5-migrated", unique_id=seed["unique_id"],
+    )
+    entry.version = seed["version"]
+    hass.config_entries.entries.append(entry)
+    before = {**seed["data"], **seed["options"]}
+    migrated = await integration.async_migrate_entry(hass, entry)
+    return hass, entry, before, migrated
+
+
+def _options_flow_over(hass, entry):
+    flow = config_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    return flow
+
+
+async def nightly_a5_after_migration_fits_every_page():
+    """The nightly seed after its migration: every page takes its untouched
+    resubmit, and the grid page's peak-window select shows one of its options.
+
+    ``number_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
+    which the select (options ``'15'``/``'60'``) rendered as ``'60.0'`` and
+    refused: the Grid page could not be saved untouched (nightly
+    ``a5:pages_ok`` ``grid:InvalidData``, red from 2026-11-23, v10.1.3 on).
+    """
+    R.section("options: the nightly seed after migration saves every page untouched")
+    window = const.CONF_PEAK_TARIFF_WINDOW
+    hass, entry, before, migrated = await _migrated_seed_entry()
+    current = {**dict(entry.data), **dict(entry.options)}
+    R.check(
+        "precondition: the seed stores the window as text and the migration rewrites it",
+        migrated is True and isinstance(before.get(window), str) and current.get(window) != before.get(window),
+        f"migrated={migrated}; stored {before.get(window)!r} -> {current.get(window)!r}",
+    )
+    R.check(
+        "the migration stores the window as the whole number the grid page's save stores",
+        type(current.get(window)) is int and current.get(window) == config_flow._peak_window_as_int(
+            {window: before.get(window)}, {})[window],
+        f"stored {current.get(window)!r}",
+    )
+    shown_pages = []
+    for page in config_flow._OPTION_PAGES:
+        shown_pages.append(
+            (page.step, await getattr(_options_flow_over(hass, entry), f"async_step_{page.step}")(None)))
+    read, refused = _a5_refusals(shown_pages, current)
+    forms = sum(shown.get("type") == "form" for _, shown in shown_pages)
+    R.check(
+        "every options page's shown schema accepts the a5 resubmit of the migrated entry",
+        not refused and read == forms and read >= 20,
+        f"refused {refused[:4]}; read {read} of {forms} form page(s)",
+    )
+    flow = _options_flow_over(hass, entry)
+    await flow.async_step_grid(None)
+    saved = await flow.async_step_grid(_nightly.option_resubmit("grid", current))
+    # The save's own output, never the entry: this flow returns the options it
+    # would store and leaves the write to the manager.
+    after = dict(saved.get("data") or {})
+    R.check(
+        "the migrated entry's untouched grid save stores the window as it was, type included",
+        saved.get("type") == "create_entry" and window in after
+        and repr(after.get(window)) == repr(current.get(window)),
+        f"result {saved.get('type')}; window {current.get(window)!r} -> {after.get(window, '<absent>')!r}",
+    )
+    # v10.1.3 to v10.1.9 persisted the repaired float; those installs migrate
+    # no further, so the page itself must render the stored number as an option.
+    # Each stored value with the option it must show, written out rather than
+    # derived: a whole number offered shows as itself (a 15.0 that fell back to
+    # the default would save a 15-minute window as 60); anything else, the default.
+    default = "60"
+    for stored, expected in (
+        (60.0, "60"), (15.0, "15"), (60, "60"), ("15", "15"), ("15.0", "15"),
+        (45, default), (float("nan"), default), (True, default), (None, default),
+    ):
+        options = {} if stored is None else {window: stored}
+        flow, held, _ = fresh_options(options, entry_id="a5-window")
+        shown = await flow.async_step_grid(None)
+        R.check(
+            f"a stored window {stored!r} shows the option {expected!r}",
+            schema_default(shown, window) == expected,
+            f"shown {schema_default(shown, window)!r}",
+        )
+        try:
+            shown["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+            fits = None
+        except vol.Invalid as err:
+            fits = str(err)
+        R.check(
+            f"a stored window {stored!r} shows a grid page whose untouched submit is accepted",
+            fits is None,
+            f"refused: {fits}",
+        )
+    # Null control, through the same schema read: a window the select does
+    # not offer, posted explicitly, is refused -- the read can refuse.
+    flow, _, _ = fresh_options({window: 60.0}, entry_id="a5-window-null")
+    shown = await flow.async_step_grid(None)
+    try:
+        shown["data_schema"]({window: "60.0", const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+        null_refused = False
+    except vol.Invalid:
+        null_refused = True
+    R.check(
+        "null control: the grid schema refuses a posted window that is not one of its options",
+        null_refused,
+        "accepted '60.0'",
+    )
+
+
+async def comfort_stored_weekend_survives_untouched_save():
+    """A stored weekend or holiday value is what the Comfort page shows and saves.
+
+    Each of these rows shows a value computed from its weekday key. Before this
+    fix the row computed it even when its own key was stored, so an untouched
+    Save replaced a stored weekend 20.5 with the weekday's 21.0.
+    """
+    R.section("options: a stored weekend or holiday value survives an untouched Comfort save")
+    c = const
+    stored = {
+        c.CONF_COMFORT_TEMP_DAY_WEEKEND: 20.5, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 20.0,
+        c.CONF_DAY_START_HOUR_WEEKEND: 9, c.CONF_DAY_END_HOUR_WEEKEND: 23,
+        c.CONF_HOLIDAY_COMFORT_DAY: 22.0, c.CONF_HOLIDAY_COMFORT_NIGHT: 20.0,
+        c.CONF_HOLIDAY_DAY_START_HOUR: 8, c.CONF_HOLIDAY_DAY_END_HOUR: 21,
+    }
+    weekday = {c.CONF_COMFORT_TEMP_DAY: 21.0, c.CONF_COMFORT_TEMP_NIGHT: 19.5,
+               c.CONF_DAY_START_HOUR: 7, c.CONF_DAY_END_HOUR: 22}
+    flow, _, _ = fresh_options({**weekday, **stored}, entry_id="comfort-weekend")
+    shown = await flow.async_step_comfort(None)
+    shows = {k: schema_default(shown, k) for k in stored}
+    saved = await flow.async_step_comfort(
+        {**_untouched_post(shown["data_schema"]), c.CONF_AFTER_SAVE: c.AFTER_SAVE_CLOSE})
+    after = dict(saved.get("data") or {})
+    moved = {k: (v, shows[k], after.get(k, "<absent>")) for k, v in stored.items()
+             if shows[k] != v or after.get(k) != v}
+    R.check(
+        "the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it",
+        saved.get("type") == "create_entry" and not moved,
+        f"result {saved.get('type')} {saved.get('errors')}; (stored, shown, saved) {moved}",
+    )
+    # Null control, same read: an unstored weekend row still shows the weekday
+    # value and the save drops it as unstored, so the read tells the two apart.
+    flow, _, _ = fresh_options(dict(weekday), entry_id="comfort-weekday-only")
+    shown = await flow.async_step_comfort(None)
+    saved = await flow.async_step_comfort(
+        {**_untouched_post(shown["data_schema"]), c.CONF_AFTER_SAVE: c.AFTER_SAVE_CLOSE})
+    after = dict(saved.get("data") or {})
+    weekend_shown = schema_default(shown, c.CONF_COMFORT_TEMP_DAY_WEEKEND)
+    R.check(
+        "null control: an unstored weekend row shows the weekday value and the save stores none",
+        saved.get("type") == "create_entry" and weekend_shown == 21.0
+        and not any(k in after for k in stored),
+        f"shown {weekend_shown!r}; stored {sorted(k for k in stored if k in after)}",
     )
 
 
@@ -7499,6 +7714,22 @@ async def config_flow_device_prefill_offer():
         set(shown) == set(suggestions),
         f"{sorted(shown)}",
     )
+    # bb5336e8: the wizard's page posts no after-save choice, its navigation
+    # being always finish_setup, so the second submit's ``self._data.update``
+    # cannot store one. The schema is the null control on the rendered set:
+    # it refuses the key outright, so a stale form posting it is refused
+    # before the step runs.
+    try:
+        preview["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+        refused_after_save = False
+    except vol.Invalid:
+        refused_after_save = True
+    check(
+        "device_prefill", "happy",
+        "the wizard's pre-fill page renders no after-save choice and its schema refuses one",
+        const.CONF_AFTER_SAVE not in rendered_keys(preview) and refused_after_save,
+        f"keys={sorted(rendered_keys(preview))} refused={refused_after_save}",
+    )
 
     # What the user keeps lands in the entry's own setup data, and the wizard
     # continues to the menu it would have reached without the offer.
@@ -8179,10 +8410,16 @@ def _page_stored_entities(step, base):
 
 def _stored_seed(row, tag):
     """A distinct stored value for a ``_STORED`` row: an entity id for a
-    picker, an in-range number for the one optional number
-    (``space_setpoint_high_limit_c``), which clears the same way."""
+    picker (a one-element list for a list slot), an in-range number for the
+    one optional number (``space_setpoint_high_limit_c``), which clears the
+    same way."""
     if isinstance(row.widget, selector.NumberSelector):
         return float(row.widget.config["min"]) + 1.0
+    # A list slot (a selector taking several entities) stores a list: a
+    # string seeded there is a value no save writes, and the page's own
+    # cap check refuses every submit carrying it.
+    if row.widget.config.get("multiple"):
+        return [f"sensor.stored_{tag}"]
     return f"sensor.stored_{tag}"
 
 
@@ -8769,6 +9006,8 @@ async def main() -> int:
     await absent_fallbacks_are_proven()
     await untouched_option_pages_do_not_reload()
     await nightly_a5_resubmits_fit_every_page()
+    await nightly_a5_after_migration_fits_every_page()
+    await comfort_stored_weekend_survives_untouched_save()
     await options_modbus_prefill()
     await options_device_prefill()
     await config_flow_quick_setup()
@@ -8780,6 +9019,7 @@ async def main() -> int:
     await options_rejected_page_rerenders_the_clear()
     await options_cleared_price_entity_is_refused()
     await options_room_list()
+    await options_fault_text_list()
     stored_options_of_the_wrong_type()
 
     rendered, recovered = LEDGER.error_triples()

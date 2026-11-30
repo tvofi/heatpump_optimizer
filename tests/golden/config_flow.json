@@ -1079,6 +1079,7 @@
   "heat_pump_dhw_booster_entity": "sensor.seed_heat_pump_dhw_booster_entity",
   "heat_pump_energy_entity": "sensor.seed_heat_pump_energy_entity",
   "heat_pump_fault_entity": "sensor.seed_heat_pump_fault_entity",
+  "heat_pump_fault_text_entities": "sensor.seed_heat_pump_fault_text_entities",
   "heat_pump_heat_energy_entity": "sensor.seed_heat_pump_heat_energy_entity",
   "heat_pump_mode_entity": "sensor.seed_heat_pump_mode_entity",
   "heat_pump_online_entity": "sensor.seed_heat_pump_online_entity",
@@ -2390,6 +2391,15 @@
     "required": "Optional",
     "selector": "EntitySelector"
    },
+   "heat_pump_fault_text_entities": {
+    "config": {
+     "filter": "[{'domain': ['sensor', 'text', 'input_text']}]",
+     "multiple": "True"
+    },
+    "default": "'sensor.seed_heat_pump_fault_text_entities'",
+    "required": "Optional",
+    "selector": "EntitySelector"
+   },
    "heat_pump_mode_entity": {
     "config": {
      "filter": "[{'domain': ['select', 'sensor', 'input_select']}]"
@@ -2421,6 +2431,30 @@
     "default": "'sensor.seed_heat_pump_supply_temp_entity'",
     "required": "Optional",
     "selector": "EntitySelector"
+   },
+   "mode_leg_dhw_min_minutes": {
+    "config": {
+     "max": "15",
+     "min": "0",
+     "mode": "'box'",
+     "step": "'any'",
+     "unit_of_measurement": "'min'"
+    },
+    "default": "10.0",
+    "required": "Optional",
+    "selector": "NumberSelector"
+   },
+   "mode_leg_heat_min_minutes": {
+    "config": {
+     "max": "15",
+     "min": "0",
+     "mode": "'box'",
+     "step": "'any'",
+     "unit_of_measurement": "'min'"
+    },
+    "default": "10.0",
+    "required": "Optional",
+    "selector": "NumberSelector"
    },
    "pump_duty_mode": {
     "config": {
@@ -5145,6 +5179,15 @@
    "required": "Optional",
    "selector": "EntitySelector"
   },
+  "heat_pump_fault_text_entities": {
+   "config": {
+    "filter": "[{'domain': ['sensor', 'text', 'input_text']}]",
+    "multiple": "True"
+   },
+   "default": null,
+   "required": "Optional",
+   "selector": "EntitySelector"
+  },
   "heat_pump_mode_entity": {
    "config": {
     "filter": "[{'domain': ['select', 'sensor', 'input_select']}]"
@@ -5176,6 +5219,30 @@
    "default": null,
    "required": "Optional",
    "selector": "EntitySelector"
+  },
+  "mode_leg_dhw_min_minutes": {
+   "config": {
+    "max": "15",
+    "min": "0",
+    "mode": "'box'",
+    "step": "'any'",
+    "unit_of_measurement": "'min'"
+   },
+   "default": "10.0",
+   "required": "Optional",
+   "selector": "NumberSelector"
+  },
+  "mode_leg_heat_min_minutes": {
+   "config": {
+    "max": "15",
+    "min": "0",
+    "mode": "'box'",
+    "step": "'any'",
+    "unit_of_measurement": "'min'"
+   },
+   "default": "10.0",
+   "required": "Optional",
+   "selector": "NumberSelector"
   },
   "pump_duty_mode": {
    "config": {

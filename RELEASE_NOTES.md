@@ -1,3 +1,64 @@
+## v10.1.10
+
+**Patch stamp: 5 merges since v10.1.9 (`git log --first-parent --merges --format=%h v10.1.9..HEAD | wc -l`): the pump's fault codes are recorded and shown in Download diagnostics, an untouched Grid peak-tariff or Comfort save no longer fails or overwrites stored values, and the rest is tooling and test pins.**
+
+### Action needed
+
+Nothing asks you to act. To record fault codes, pick up to four fault-text entities under *Heat pump telemetry*, beside *Fault alarm*; with none picked, the Fault alarm flag is recorded instead.
+
+### #3870 Pump fault codes in Download diagnostics (R11-OWNER-FAULT-TEXT)
+
+A new *Heat pump telemetry* option takes 1 to 4 fault-text entities. Each fault code is recorded with its start and end time (the newest 200, plus a count per code) and shown in Download diagnostics. The heat-pump pre-fill now suggests the fault-alarm entity. Closes #3857.
+
+### #3968 Grid peak-tariff and Comfort pages save untouched again
+
+Release defect from v10.1.3: on an install whose stored peak-tariff measurement window was migrated as `60.0`, the Grid peak-tariff options page could not be saved untouched (`InvalidData`). The window is now stored as whole minutes, and an install already holding `60.0` is shown its option again. Release defect from v10.1.2: an untouched Comfort save replaced a stored weekend or holiday comfort value with the weekday value; each row now keeps its own stored value.
+
+### Tooling and tests
+
+- #3969 tests: the #3862 null's clock is pinned in the configured zone (Nightly slow).
+- #3964 roster: the round-11 roster landed (carry #3921 for R11-D3-PINS-sysid).
+- #3949 merge_train re-admits a same-verdict skip after a CI-wait timeout or a moved head.
+
+## v10.1.9
+
+**Patch stamp: 17 merges since v10.1.8 (`git log --first-parent --merges --format=%h v10.1.8..HEAD | wc -l`): the pump is kept on below +2 °C outdoors (frost hold), minimum heating and hot-water mode legs become settings, the heating floor after a hot-water-to-heating swap is anchored on the space loop's water, two stale product docstrings are corrected and user sentences pinned, and the rest is tooling and test pins.**
+
+### Action needed
+
+Nothing asks you to act. Two new behaviours are on by default: *Frost hold below* (+2 °C) and the minimum mode legs (10 min each). Turn *Frost hold* off to keep the old behaviour; with it off, the pump can stay off for hours in freezing weather.
+
+### #3882 Frost hold: keep the pump on below +2 °C outdoors (R11-OWNER-FROST-HOLD)
+
+On every install with a heat pump power switch, the optimizer no longer switches the pump off on idle steps while it is below the *Frost hold below* option (+2 °C by default) outdoors, or while the outdoor reading is stale or missing; the hold clears at the threshold + 1 K. With *Pump duty* in control the pump is held at its own minimum set-point; otherwise it runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs. Quiet off windows are held too.
+
+### #3869 Minimum heating and hot-water mode legs as settings (R11-OWNER-MODE-LEGS)
+
+Two options set the shortest heating leg and the shortest hot-water leg, 10 min by default, 0 to 15 min. The planner and the pump arbiter read one rule, so a served duty is not swapped before its leg has run.
+
+### #3883 Heating floor after a hot-water swap (R11-OWNER-STEP-KICK)
+
+After the served duty swaps from hot water to heating, the start hold's heating floor is anchored on the space loop's own water instead of the tank-heated pump-loop return, and never above the previous floor.
+
+### #3945 Product text corrected and pinned (R11-PRODUCT-TEXT-PINS)
+
+Two stale module docstrings (`setpoint_check.py`, `presets.py`) are corrected; the rain-threshold descriptions and the hot-water narrative sentences in every language are checked against the code that decides them.
+
+### Tooling, tests and CI
+
+- #3950: the drift baseline resolves to the nearest warmed first-parent ancestor (#3885 carry 2).
+- #3954: a verdict is carried only across heads the recarry rule admits.
+- #3959, #3952: root-cause records for the inherited CI-red block class and class I1.
+- #3955: session_yield's step reads are recorded (no-read builders, part C).
+- #3957: the hook self-tests read their payload from a here-string.
+- #3953: the self-test scope table writes each read once.
+- #3941: the replay-job timeout regex parses each line once.
+- #3944: CI waits are measured by API time (#3885 L3).
+- #3946: the features.py freeze manifest is re-recorded at main's merge result.
+- #3951: steady-pair what-if asks are measured and harness callers re-pointed to reference_days.
+- #3948: ledger_unread's closed lower bound is pinned.
+- #3942: closeout derives the round's own group; prune_refs reports per-SHA tip ages.
+
 ## v10.1.8
 
 **Patch stamp: 6 merges since v10.1.7 (`git log --first-parent --merges --format=%h v10.1.7..HEAD | wc -l`): timed boost and block switches no longer start a full solve, the DHW next-window countdown is right across daylight-saving changes, a one-zone install refuses two-zone fields in `set_thermal_params` and no longer shows floor temperatures, and the rest is tooling and test pins.**

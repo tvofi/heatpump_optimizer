@@ -23,6 +23,7 @@ from typing import Any
 from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
+from .plan_step import PLAN_STEP_MINUTES
 
 Parse = Callable[[Any, Any], Any]
 
@@ -105,6 +106,12 @@ def _as_stored(value: Any, default: Any) -> Any:
     return value
 
 
+def _leg_minutes(value: Any, default: float) -> float:
+    """A minimum mode leg within one plan step, else the default (``duty_legs.leg_minimum`` clamps again)."""
+    minutes = finite_float(value)
+    return minutes if minutes is not None and 0.0 <= minutes <= PLAN_STEP_MINUTES else default
+
+
 def _one_of(allowed: Container[str]) -> Parse:
     return lambda value, default: value if value in allowed else default
 
@@ -137,6 +144,7 @@ class EntryConfig(Mapping[str, Any]):
     grid_fee_entity: str | None = _entity_slot()
     heat_pump_capacity_limited_entity: str | None = _entity_slot()
     heat_pump_defrost_entity: str | None = _entity_slot()
+    heat_pump_fault_entity: str | None = _entity_slot()
     heat_pump_mode_entity: str | None = _entity_slot()
     heat_pump_power_entity: str | None = _entity_slot()
     heat_pump_supply_temp_entity: str | None = _entity_slot()
@@ -159,6 +167,8 @@ class EntryConfig(Mapping[str, Any]):
     weather_entity: str | None = _entity_slot()
     # The room thermometers (#3616): an entity list, not a slot.
     room_temperature_entities: tuple[str, ...] = _key((), _entities)
+    # The pump's fault-description entities (R11-OWNER-FAULT-TEXT), a list too.
+    heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
@@ -227,7 +237,9 @@ class EntryConfig(Mapping[str, Any]):
     peak_tariff_offpeak_factor: float = _key(const.DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, finite_float)
     peak_tariff_peaks_averaged: float = _key(const.DEFAULT_PEAK_TARIFF_COUNT, finite_float)
     peak_tariff_price_per_kw: float = _key(const.DEFAULT_PEAK_TARIFF_PRICE, finite_float)
-    peak_tariff_window_minutes: float = _key(const.DEFAULT_PEAK_TARIFF_WINDOW, finite_float)
+    # Whole minutes, as the grid page's save stores it: a float here would be
+    # rendered by that page's select as text it does not offer.
+    peak_tariff_window_minutes: int = _key(const.DEFAULT_PEAK_TARIFF_WINDOW, _whole)
     price_risk_lambda: float = _key(const.DEFAULT_PRICE_RISK_LAMBDA, finite_float)
     price_weight: float = _key(const.DEFAULT_PRICE_WEIGHT, finite_float)
     pv_export_price: float = _key(const.DEFAULT_PV_EXPORT_PRICE, finite_float)
@@ -336,6 +348,8 @@ class EntryConfig(Mapping[str, Any]):
     quiet_off_windows: str = _key("", _spec)
     quiet_silent_windows: str = _key("", _spec)
     pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _one_of(frozenset(const.PUMP_DUTY_MODES)))
+    mode_leg_heat_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
+    mode_leg_dhw_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
     silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
     solar_location: Any = _key(None, _as_stored)
@@ -388,7 +402,7 @@ class EntryConfig(Mapping[str, Any]):
 #: The parses that read a value they refuse as the key's default, so a refused
 #: stored value and an absent key parse alike.
 _DEFAULTED_NUMBERS: tuple[Parse, ...] = (
-    finite_float, _nonzero_number, _interval_minutes, _lead_minutes, _whole,
+    finite_float, _nonzero_number, _interval_minutes, _lead_minutes, _leg_minutes, _whole,
 )
 
 

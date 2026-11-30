@@ -46,7 +46,12 @@ name: CodeQL
 # A pull request's python leg also ignores tests/ and dev/ (r10-codeql-pr-paths,
 # orchestrator ruling under mandate 6715477401, scope all, not tvofi in person):
 # the extraction of tests/features.py and its query evaluation had the leg at
-# 2173-3623 s against 48-104 s for its siblings. Main's push run keeps the full
+# 2173-3623 s against 48-104 s for its siblings. A pull request's CI that arrives
+# as a dispatch (ci.yml's `pr` input set: a bot-authored head) is that pull
+# request's leg too: keyed on the `pull_request` event alone it extracted the
+# full set, and PR #3960's dispatched leg ran to the 120-minute cap
+# (r11-hotfix-codeql-python-hang). A dispatch with `pr` empty (a train proof, a
+# run on main) keeps the full set. Main's push run keeps the full
 # path set, and since there is no scheduled run (below) it is the ONLY full
 # python analysis: a finding it raises in tests/ or dev/ that the pull request
 # leg missed is a red on main. The required context keeps its name and its
@@ -127,7 +132,7 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # The cap is per leg, read from the matrix `include` entries below.
-    # python 120, actions and javascript-typescript 45. `Analyze (python)` is a
+    # python 165, actions and javascript-typescript 45. `Analyze (python)` is a
     # required context, so a capped (cancelled) python job reddens main's gate.
     # History: 45 for every leg until main's python job outgrew it
     # (r10-hotfix-codeql-headroom raised python to 75 as a stopgap of about
@@ -141,7 +146,14 @@ jobs:
     # at the cap) has to fit in. The time is the single-threaded extraction
     # of tests/features.py and dev/ (a push run ignores neither) plus a query
     # evaluation that grows with it; the other two legs read about 40x under
-    # 45, so they keep it. Re-derive, never carry: list
+    # 45, so they keep it. 120 was outgrown in turn
+    # (r11-hotfix-codeql-python-hang): main's analyzed push jobs read 110.5,
+    # 103.3 and 117.3 minutes (2026-11-26 to 2026-11-28; on the 26th and 28th
+    # extraction 1928 and 2033 s, evaluation 76m44s and 81m39s), then main b34a7a2386's was cancelled at
+    # 120.0 after 2599 s of extraction with 6 of 52 queries done, its
+    # evaluation unfinished at 75.8 minutes. Same runner image, CodeQL 2.27.6,
+    # Python 3.14.4 and extractor 7.2.1 on all four: growth, not a hang. 165 is
+    # that censored bound plus 45, by the rule above. Re-derive, never carry: list
     # `codeql / Analyze (python)` jobs of main's ci.yml push runs
     # (`gh api "repos/<repo>/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=40"`,
     # then `gh api repos/<repo>/actions/runs/<id>/jobs?filter=all` per run),
@@ -159,7 +171,7 @@ jobs:
         include:
           - { language: actions, timeout: 45 }
           - { language: javascript-typescript, timeout: 45 }
-          - { language: python, timeout: 120 }
+          - { language: python, timeout: 165 }
     steps:
       - name: Say what the prelude decided for this leg
         env:
@@ -225,11 +237,12 @@ jobs:
           languages: ${{ matrix.language }}
           queries: security-extended
           # The unparseable workflow scripts everywhere; tests/ and dev/ as well on a
-          # pull request's python leg only (header). `github.event_name` here is the
-          # caller's, so a callee sees the event with nothing passed. Both lists are
-          # pinned by tests/entities.py.
+          # pull request's python leg only (header): a pull_request event, or a
+          # dispatch carrying ci.yml's `pr` input (a bot head's CI). `github` here
+          # is the caller's context, so a callee sees the event and its inputs with
+          # nothing passed. Both lists are pinned by tests/entities.py.
           config: |
-            paths-ignore: ${{ (github.event_name == 'pull_request' && matrix.language == 'python') && '[".claude/workflows/*.js", "tests/**", "dev/**"]' || '[".claude/workflows/*.js"]' }}
+            paths-ignore: ${{ (matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))) && '[".claude/workflows/*.js", "tests/**", "dev/**"]' || '[".claude/workflows/*.js"]' }}
 
       - name: Perform CodeQL Analysis
         if: steps.standin.outputs.ok != 'true'

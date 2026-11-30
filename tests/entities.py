@@ -2835,7 +2835,6 @@ R.check(
 )
 from heatpump_optimizer.coordinator import (
     COP_LEARNING_MAX_STEP,
-    HOUSE_LOSS_MAX_STEP,
     PLAN_STALE_FLOOR_MINUTES,
     SOLVE_FAILURE_ISSUE_COUNT,
     house_loss_confidence,
@@ -2844,7 +2843,6 @@ R.check(
     "facade symbols stay importable from heatpump_optimizer.coordinator",
     HeatPumpOptimizerCoordinator is coordinator_module.HeatPumpOptimizerCoordinator
     and COP_LEARNING_MAX_STEP == coordinator_module.COP_LEARNING_MAX_STEP
-    and HOUSE_LOSS_MAX_STEP == coordinator_module.HOUSE_LOSS_MAX_STEP
     and PLAN_STALE_FLOOR_MINUTES == coordinator_module.PLAN_STALE_FLOOR_MINUTES
     and SOLVE_FAILURE_ISSUE_COUNT == coordinator_module.SOLVE_FAILURE_ISSUE_COUNT
     and house_loss_confidence is coordinator_module.house_loss_confidence,
@@ -4021,7 +4019,13 @@ def _p2_registry(sources):
                  # #2234: which age TABLE applies, never the age itself.
                  "inputs.py::source_polls":
                      "compares last_reported with last_updated, the re-report "
-                     "that marks a polling source; the age stays state_stamp's"}),
+                     "that marks a polling source; the age stays state_stamp's",
+                 # R11-OWNER-FAULT-TEXT: where a fault row starts or ends.
+                 "fault_log.py::_seconds":
+                     "stamps a fault row's start or end at the instant the "
+                     "fault's VALUE changed (last_changed); state_stamp answers "
+                     "when the entity was last heard from, which a re-reported "
+                     "code resets"}),
         # D12-s2-01: whether a step's draw means "on", held at four sites.
         dict(fact="on_threshold_kw", finding="D12-s2-01",
              match=_p2_match_node(
@@ -16215,7 +16219,7 @@ def _mig_raw_numbers(read):
 
 _MIG_NUMERIC_PARSES = {
     const.finite_float, _mig_entry._nonzero_number, _mig_entry._interval_minutes,
-    _mig_entry._lead_minutes, _mig_entry._whole, _mig_entry._refused_number,
+    _mig_entry._lead_minutes, _mig_entry._leg_minutes, _mig_entry._whole, _mig_entry._refused_number,
 }
 _mig_parse = {f.name: f.metadata["parse"] for f in _mig_fields(_MigEC) if f.metadata}
 _mig_class = {
@@ -23627,8 +23631,10 @@ R.check(
 # pull request and reddens main's gate. The cap is per leg, read from the
 # matrix's `include` entries: python's 45 became 75 (r10-hotfix-codeql-headroom)
 # and 75 became 120 (R11-HOTFIX-CODEQL-PERMS) when main's push jobs outran it:
-# 22 of the 40 newest were capped at 75.1 minutes, so the measured worst case
-# is censored above 75 and the floor below is the first whole minute past that
+# 22 of the 40 newest were capped at 75.1 minutes. 120 became 165
+# (r11-hotfix-codeql-python-hang): main b34a7a2386's job was cancelled at 120.0
+# after uncensored jobs of 103.3-117.3 minutes. The measured worst case is so
+# censored above 120, and the floor below is the first whole minute past that
 # cap (the workflow's comment carries the job list's enumerator). The two legs
 # that read about 40x under the cap stay at exactly 45, which is the null
 # control (a blanket raise would move them and fails here). The cap is pinned
@@ -23641,7 +23647,7 @@ _analyze_incl = (((_analyze_job.get("strategy") or {}).get("matrix") or {})
                  .get("include")) or []
 _leg_caps = {e.get("language"): e.get("timeout") for e in _analyze_incl
              if isinstance(e, dict)}
-_PY_WORST_CASE_MIN = 76
+_PY_WORST_CASE_MIN = 121
 R.check(
     "codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45",
     _analyze_cap == "${{ matrix.timeout }}"
@@ -23653,8 +23659,8 @@ R.check(
     and _leg_caps["javascript-typescript"] == 45
     and type(_leg_caps["javascript-typescript"]) is int,
     f"timeout-minutes={_analyze_cap!r}; include caps={_leg_caps!r}; the python "
-    "leg was capped at 75.1 min on 22 of main's 40 newest push jobs (worst case "
-    "censored above 75, R11-HOTFIX-CODEQL-PERMS); actions and "
+    "leg was capped at 120.0 min on main b34a7a2386's push job (worst case "
+    "censored above 120, r11-hotfix-codeql-python-hang); actions and "
     "javascript-typescript read p99 <= 2.3 min and stay 45",
 )
 # D-5: O17's INERT list is admitted only with the soundness step, which runs
@@ -23705,25 +23711,44 @@ R.check(
     f"ignored={_CODEQL_IGNORED}; parseable under an ignore pattern={_CODEQL_PARSEABLE}",
 )
 # r10-codeql-pr-paths: the pull-request python list is the full-run list plus
-# tests/ and dev/, chosen only for a pull_request event on the python leg. Without
-# the event or language guard the full run would lose them too (null control: the
-# guard text removed reads False).
-_CODEQL_GUARD = "github.event_name == 'pull_request' && matrix.language == 'python'"
+# tests/ and dev/, chosen only for a pull request's python leg. That is a
+# pull_request event, or a dispatch carrying ci.yml's `pr` input (a bot head's
+# CI). Keyed on the event alone, PR #3960's dispatched leg extracted the full
+# set and ran to the cap (r11-hotfix-codeql-python-hang). Without the event or language
+# guard the full run would lose them too (null control: the guard text removed
+# reads False).
+_CODEQL_GUARD = ("matrix.language == 'python' && (github.event_name == 'pull_request' || "
+                 "(github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))")
 # The whole expression is one anchored shape, `(<GUARD>) && '<PR>' || '<BASE>'`,
-# and is evaluated for every event x leg: only a pull_request on python gets the
-# tests/dev list, so main's push run keeps the full set. A negated or `|| true`
-# guard fails the anchor and, evaluated, the push rows (null control: both red).
+# evaluated for every event x leg, a dispatch both with and without `pr`. Only
+# a pull request's python leg gets the tests/dev list, so main's push run and a
+# dispatch without `pr` keep the full set. A negated or `|| true` guard
+# fails the anchor and, evaluated, the push rows (null control: both red).
 _CODEQL_SHAPE = re.fullmatch(
     r"paths-ignore: \$\{\{ \(" + re.escape(_CODEQL_GUARD) + r"\) && '(\[[^']*\])' \|\| '(\[[^']*\])' \}\}\s*",
     _CODEQL_CONFIG)
-_CODEQL_SELECTED = {(ev, lg): json.loads(_CODEQL_SHAPE.group(1 if (ev == "pull_request" and lg == "python") else 2))
-                    for ev in ("push", "pull_request", "merge_group", "workflow_dispatch")
-                    for lg in ("actions", "javascript-typescript", "python")} if _CODEQL_SHAPE else {}
-_CODEQL_EXPECT = {(ev, lg): (_CODEQL_PR_LIST if (ev == "pull_request" and lg == "python") else _CODEQL_BASE_LIST)
-                  for ev in ("push", "pull_request", "merge_group", "workflow_dispatch")
-                  for lg in ("actions", "javascript-typescript", "python")}
+# Each row is (event, the dispatch's `pr` input, leg); the guard text is evaluated
+# on it, its `&&`/`||` read as Python's and/or over the row's context values.
+_CODEQL_ROWS = [(ev, pr, lg)
+                for ev, pr in (("push", ""), ("pull_request", ""), ("merge_group", ""),
+                               ("workflow_dispatch", "3960"), ("workflow_dispatch", ""))
+                for lg in ("actions", "javascript-typescript", "python")]
+
+
+def _codeql_guard_on(ev, pr, lg):
+    expr = (_CODEQL_GUARD.replace("&&", " and ").replace("||", " or ")
+            .replace("github.event.inputs.pr", repr(pr)).replace("github.event_name", repr(ev))
+            .replace("matrix.language", repr(lg)))
+    return bool(eval(expr, {"__builtins__": {}}))  # noqa: S307 -- a pinned constant
+
+
+_CODEQL_SELECTED = {row: json.loads(_CODEQL_SHAPE.group(1 if _codeql_guard_on(*row) else 2))
+                    for row in _CODEQL_ROWS} if _CODEQL_SHAPE else {}
+_CODEQL_EXPECT = {(ev, pr, lg): (_CODEQL_PR_LIST if lg == "python" and (
+                      ev == "pull_request" or (ev == "workflow_dispatch" and pr)) else _CODEQL_BASE_LIST)
+                  for ev, pr, lg in _CODEQL_ROWS}
 R.check(
-    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only; a full run ignores workflow scripts alone",
+    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts alone",
     len(_CODEQL_LISTS) == 2 and _CODEQL_PR_LIST == _CODEQL_BASE_LIST + ["tests/**", "dev/**"]
     and _CODEQL_CONFIG.count(_CODEQL_GUARD) == 1
     and bool(_CODEQL_SHAPE) and _CODEQL_SELECTED == _CODEQL_EXPECT,
@@ -28290,6 +28315,173 @@ R.check(
     "every optimizer REASON_ constant has a narrative template",
     _reason_values <= set(narrative_mod.TEMPLATES["en"]),
     f"untemplated: {sorted(_reason_values - set(narrative_mod.TEMPLATES['en']))}",
+)
+
+# R11-PRODUCT-TEXT-PINS: three corrected user sentences, each read from the
+# shipped artifact and held to the code that decides what it describes, so
+# reverting the text fails here rather than passing as prose.
+import numpy as _ptp_np  # noqa: E402
+from heatpump_optimizer import coordinator as _ptp_coord_mod  # noqa: E402
+from heatpump_optimizer.thermal_model import (  # noqa: E402
+    ThermalModel as _PtpModel,
+    ThermalParameters as _PtpParams,
+)
+
+# (1) The narrative's hot-water sentences (dabc6d30af). The witness plan's
+# dearest step is a hot-water charge outside any window. Its window charge is
+# a later step, not the present one. classify_dhw_steps tags the first
+# dhw_preheat and the second dhw_window. So a dhw_preheat sentence claiming
+# cheap electricity states what the classifier never decided, and so does a
+# dhw_window sentence claiming "now". The vocabulary is per language. The
+# texts the correction replaced are the detector's own control: a detector
+# that missed them would read as a pass.
+_ptp_prices = _ptp_np.array([0.5, 3.0, 0.4])
+_ptp_codes = optimizer_mod.classify_dhw_steps(
+    _ptp_np.array([0.0, 2.0, 2.0]),
+    _ptp_np.array([False, False, True]),
+    _ptp_np.zeros(3),
+    None,
+    3,
+    idle=optimizer_mod.IdleContext(prices=_ptp_prices),
+)
+R.check(
+    "the hot-water witness: the dearest step is dhw_preheat, a later "
+    "in-window step is dhw_window",
+    _ptp_codes[1] == optimizer_mod.REASON_DHW_PREHEAT
+    and int(_ptp_np.argmax(_ptp_prices)) == 1
+    and _ptp_codes[2] == optimizer_mod.REASON_DHW_WINDOW,
+    f"codes={_ptp_codes}",
+)
+_PTP_PRICE_CLAIM = re.compile(r"(cheap|billig|günstig)", re.IGNORECASE)
+_PTP_NOW_CLAIM = re.compile(r"\b(now|nu|jetzt)\b", re.IGNORECASE)
+_ptp_replaced = {
+    "dhw_preheat": (
+        "charging the tank while electricity is cheap: {kwh} kWh ({cost} {currency})",
+        "tanken laddas medan elen är billig: {kwh} kWh ({cost} {currency})",
+        "Speicher laden, solange Strom günstig ist: {kwh} kWh ({cost} {currency})",
+    ),
+    "dhw_window": (
+        "hot water needed now: {kwh} kWh ({cost} {currency})",
+        "varmvatten behövs nu: {kwh} kWh ({cost} {currency})",
+        "Warmwasser jetzt benötigt: {kwh} kWh ({cost} {currency})",
+    ),
+}
+_ptp_claim = {"dhw_preheat": _PTP_PRICE_CLAIM, "dhw_window": _PTP_NOW_CLAIM}
+R.check(
+    "the hot-water claim detector reads every replaced sentence as a claim",
+    all(_ptp_claim[k].search(s) for k, ss in _ptp_replaced.items() for s in ss),
+    repr({k: [bool(_ptp_claim[k].search(s)) for s in ss] for k, ss in _ptp_replaced.items()}),
+)
+_ptp_claiming = sorted(
+    f"{lang}.{key}"
+    for lang, table in narrative_mod.TEMPLATES.items()
+    for key, rx in _ptp_claim.items()
+    if rx.search(table[key])
+)
+R.check(
+    "no dhw_preheat sentence claims a price and no dhw_window sentence "
+    "claims the present, in any language",
+    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= {"en", "sv", "de"},
+    f"claiming: {_ptp_claiming}",
+)
+
+# (2) set_thermal_parameters' rain multiplier description names two rain
+# rates: the one from which the whole multiplier applies, then the one at or
+# below which none does. Both are read from every shipped text, in that
+# order, and effective_heat_loss_coefficient is driven at each and between.
+_ptp_texts = {
+    _p.name: json.loads(_p.read_text(encoding="utf-8"))["services"][
+        "set_thermal_parameters"]["fields"]["rain_heat_loss_multiplier"]["description"]
+    for _p in [ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))]
+}
+_ptp_rates = {
+    _n: tuple(float(_m.replace(",", ".")) for _m in re.findall(r"(\d+(?:[.,]\d+)?)\s*mm/h", _t))
+    for _n, _t in _ptp_texts.items()
+}
+_ptp_params = _PtpParams(rain_heat_loss_multiplier=1.15, wind_sensitivity=0.0)
+_ptp_model = _PtpModel(_ptp_params)
+_ptp_dry = _ptp_model.effective_heat_loss_coefficient(0.2, 0.0, 0.0)
+
+
+def _ptp_rain_factor(mm_h):
+    return _ptp_model.effective_heat_loss_coefficient(0.2, 0.0, mm_h) / _ptp_dry
+
+
+def _ptp_rain_agrees(rates):
+    if len(rates) != 2 or not rates[1] < rates[0]:
+        return False
+    full, none = rates
+    extra = _ptp_params.rain_heat_loss_multiplier - 1.0
+    half = (none + full) / 2.0
+    return (
+        abs(_ptp_rain_factor(full) - 1.15) < 1e-12
+        and abs(_ptp_rain_factor(2.0 * full) - 1.15) < 1e-12
+        and _ptp_rain_factor(none) == 1.0
+        and _ptp_rain_factor(none + 1e-6) > 1.0
+        and abs(_ptp_rain_factor(half) - (1.0 + extra * half / full)) < 1e-12
+    )
+
+
+R.check(
+    "every rain-multiplier description states the full and the zero rain "
+    "rate effective_heat_loss_coefficient applies, in proportion between",
+    len(_ptp_texts) >= 4 and all(_ptp_rain_agrees(r) for r in _ptp_rates.values()),
+    f"rates={_ptp_rates}",
+)
+R.check(
+    "the rain-rate check refuses a text that names other rates",
+    not _ptp_rain_agrees((1.0, 0.1)) and not _ptp_rain_agrees((2.0, 0.0))
+    and not _ptp_rain_agrees(()),
+)
+
+# (3) run_optimization's no-prices error says how many price steps the solve
+# needs. The number is read from the shipped English message and the
+# coordinator's own run is driven on a horizon cut one step short of it and
+# at it: short answers no_prices, at it does not. That the service handler
+# maps no_prices to this message is features.py's "run_optimization on a
+# stale list raises the same no-prices error".
+_PTP_WORDS = dict(zip(
+    ("two", "three", "four", "five", "six", "seven", "eight"), range(2, 9)))
+_ptp_msg = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))[
+    "exceptions"]["run_optimization_no_prices"]["message"]
+_ptp_word = re.search(r"fewer than (\w+) electricity price steps", _ptp_msg)
+_ptp_need = _PTP_WORDS.get(_ptp_word.group(1)) if _ptp_word else None
+
+
+def _ptp_run_on(steps):
+    _h, _e, coord = _d801_coordinator(_FLOW_CONFIG)
+    # Prices from this hour on, so the uncut horizon covers now; its length
+    # is the check's own precondition, read back below.
+    start = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    coord._prices = [
+        {**row, "starts_at": (start + timedelta(hours=h)).isoformat()}
+        for h, row in enumerate(coord._prices)
+    ]
+    real = coord._forecast_arrays
+    _ptp_full.append(len(real().prices))
+
+    def cut(now=None):
+        return _ptp_coord_mod.ForecastArrays(*(a[:steps] for a in real(now)))
+
+    coord._forecast_arrays = cut
+    try:
+        return asyncio.run(coord.async_run_optimization())
+    except Exception as err:  # noqa: BLE001 -- the check reads only "not no_prices"
+        return f"raised {type(err).__name__}"
+
+
+_ptp_full = []
+_ptp_runs = (
+    {n: _ptp_run_on(n) for n in (_ptp_need - 1, _ptp_need)} if _ptp_need else {}
+)
+R.check(
+    "the no-prices message's step count is the run's own minimum: one step "
+    "short answers no_prices, that many does not",
+    bool(_ptp_runs)
+    and min(_ptp_full) > _ptp_need
+    and _ptp_runs[_ptp_need - 1] == "no_prices"
+    and _ptp_runs[_ptp_need] != "no_prices",
+    f"need={_ptp_need} uncut={_ptp_full} runs={_ptp_runs} message={_ptp_msg!r}",
 )
 
 # Home Assistant looks a state translation up by the state string itself, so
@@ -32869,6 +33061,120 @@ R.check(
     f"arms not refused for their own reason: {_AH_WRONG}. The identity is "
     "forgeable, so a forged author must still be held by the subject, the "
     "parent count and the path set, each by itself",
+)
+# R11-RECARRY-HEAD-RULE (PC-1113-10, PC-1113-19): A HEAD THE REVIEW CARRIES TO IS
+# A HEAD THE BODY DESCRIBES. A recarry pushes main merged into the reviewed head
+# under a body naming the reviewed one; `checkPrBody` asks `review_carry.py`
+# (app_approve.sh --carry beneath it) of each commit `## Head` names, so the
+# contract and the verdict carry answer one predicate. The control is an
+# AGREEMENT PAIR over built chains: on every arm the contract passes exactly when
+# `review_carry.py` prints CARRY, and the arms span both answers. Built over a
+# bare origin, because app_approve.sh asks `git ls-remote` whether the head is a
+# branch tip of origin. The mutant is the tree without review_carry.py: the clean
+# recarry is then refused, so the carry arm is what admits it.
+def _recarry_head_fixture():
+    import shutil
+    import tempfile
+
+    d = Path(tempfile.mkdtemp(prefix="hpo-recarry-head-")).resolve()  # macOS: /var is a symlink, and policy_lint.mjs runs only as its resolved path
+    w, o = d / "w", d / "o.git"
+    seat, rec = ("seat", "seat@e"), ("tvofi", "70032254+tvofi@users.noreply.github.com")
+
+    def g(*a, who=seat):
+        return subprocess.run(
+            ["git", "-C", str(w), *a], capture_output=True, text=True,
+            env={**throwaway_git_env(), "GIT_AUTHOR_NAME": who[0], "GIT_AUTHOR_EMAIL": who[1],
+                 "GIT_COMMITTER_NAME": who[0], "GIT_COMMITTER_EMAIL": who[1]},
+        ).stdout.strip()
+
+    def commit(msg, edits, parent=None, who=seat):
+        if parent:
+            g("checkout", "-q", "--detach", parent)
+        for rel, text in edits.items():
+            (w / rel).write_text(text)
+        g("add", "-A")
+        g("commit", "-q", "-m", msg, who=who)
+        return g("rev-parse", "HEAD")
+
+    def recarry(onto, push=True, hand=None):
+        g("checkout", "-q", "--detach", onto)
+        g("merge", "-q", "--no-ff", "--no-edit", "origin/main", who=rec)
+        if hand:
+            (w / "other.txt").write_text(hand)
+            g("commit", "-q", "--amend", "-a", "--no-edit", who=rec)
+        h = g("rev-parse", "HEAD")
+        if push:
+            g("push", "-q", "-f", "origin", f"{h}:refs/heads/fix/x")
+        return h
+
+    def body(names):
+        return "".join(f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
+                       for h in ("Head", "Mutation proof", "Null control", "Figures",
+                                 "Red checks", "Forward-carry", "Friction"))
+
+    def run(head, named):
+        (w / "body.md").write_text(body(f"`{named}`"))
+        p = subprocess.run(["node", str(w / "tools/policy/policy_lint.mjs"), "--pr-body", str(w / "body.md"),
+                            "--head", head], cwd=str(w), capture_output=True, text=True,
+                           env={**os.environ, **throwaway_git_env()})
+        q = subprocess.run(["python3", str(w / "tools/audit/seat/review_carry.py"), named, head],
+                           cwd=str(w), capture_output=True, text=True, env={**os.environ, **throwaway_git_env()}) \
+            if (w / "tools/audit/seat/review_carry.py").exists() else None
+        return p.returncode, p.stdout, None if q is None else q.returncode
+
+    try:
+        for sub in ("tools/policy", "tools/audit/seat", "tools/pr", "tests/golden"):
+            (w / sub).mkdir(parents=True)
+        _copy_policy_lint_tree(w / "tools/policy")
+        for f in ("tools/audit/seat/review_carry.py", "tools/audit/seat/gh_read.py", "tools/pr/app_approve.sh"):
+            shutil.copy(f, w / f)
+        (w / "tests/closures.json").write_text('{"closures": {}}\n')
+        (w / "tests/golden/claimed_drift.txt").write_text("# claims-for: 1.0\n")
+        (w / "tests/golden/card_claimed_drift.txt").write_text("# claims-for: 1.0\n")
+        (w / "other.txt").write_text("v1\n")
+        (w / ".gitignore").write_text("body.md\n")
+        throwaway_git_init(o, "-q", "--bare", "-b", "main")
+        throwaway_git_init(w, "-q", "-b", "main")
+        g("remote", "add", "origin", str(o))
+        base = commit("base", {})
+        g("push", "-q", "origin", f"{base}:refs/heads/main")
+        fixhead = commit("fix: own", {"other.txt": "fix\n"}, parent=base)
+        g("push", "-q", "origin", f"{fixhead}:refs/heads/fix/x")
+        mainline = commit("main moved", {"main.txt": "m\n"}, parent=base)
+        g("push", "-q", "origin", f"{mainline}:refs/heads/main")
+        g("fetch", "-q", "origin")
+        out = {}
+        out["clean"] = run(recarry(fixhead), fixhead)
+        out["unpushed"] = run(recarry(fixhead, push=False), fixhead)
+        out["hand"] = run(recarry(fixhead, hand="hand\n"), fixhead)
+        own = commit("fix: more", {"other.txt": "more\n"}, parent=recarry(fixhead))
+        g("push", "-q", "-f", "origin", f"{own}:refs/heads/fix/x")
+        out["own_commit"] = run(own, fixhead)
+        out["names_main"] = run(recarry(fixhead), base)
+        clean = recarry(fixhead)
+        (w / "tools/audit/seat/review_carry.py").unlink()
+        out["mutant_no_predicate"] = run(clean, fixhead)
+        return out
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+_RH = _recarry_head_fixture()
+_RH_WANT = {"clean": 0, "unpushed": 0, "hand": 1, "own_commit": 1, "names_main": 1}
+_RH_WRONG = {k: (_RH[k][0], _RH[k][2], _RH[k][1].strip()[-240:]) for k, want in _RH_WANT.items()
+             if _RH[k][0] != want or _RH[k][2] != want}
+R.check(
+    "pr-contract's `## Head` and review_carry.py agree on every built recarry chain: a clean merge of main "
+    "into the named head passes, pushed or not; a hand-resolved merge, a branch commit on it, and a body "
+    "naming only main's commit refuse (R11-RECARRY-HEAD-RULE)",
+    not _RH_WRONG and "review_carry.py carries it to" in _RH["clean"][1]
+    and all("Nor does the review carry to it" in _RH[k][1] for k in ("hand", "own_commit", "names_main")),
+    f"arms whose contract rc or review_carry rc is not the wanted one: {_RH_WRONG}",
+)
+R.check(
+    "and with review_carry.py absent the clean recarry is refused: the carry arm is what admits it (mutant)",
+    _RH["mutant_no_predicate"][0] == 1 and "Nor does the review carry to it" in _RH["mutant_no_predicate"][1],
+    f"rc={_RH['mutant_no_predicate'][0]}; {_RH['mutant_no_predicate'][1].strip()[-240:]!r}",
 )
 # The identity and messages are the autofix jobs' own. `checkPrBody` holds
 # them as constants rather than reading tests.yml, because the checkout it
@@ -44143,7 +44449,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "once per event by the function's own state (a refit, an issue raised, a "
     "rollback per alarm, a malformed month closed so it is not retried)": {
-        ("coordinator.py", "_reanchor_house_heat_loss_scale"): 2,
+        # One line per learner reset, on a load or a restore whose stored
+        # anchors the coordinator hands in; the anchors it then saves gate the next.
+        ("fabric_learning.py", "reanchor_learned"): 2,
         # One line per learner voided: a sensor swap, voided once because the
         # save records the new id, or a reset the user asked for.
         ("coordinator.py", "_void_heat_loss_learners"): 1,
@@ -44839,6 +45147,339 @@ R.check(
     "own output, the recorder sees reads no code runs and moves no store shows, and the table merges per span",
     _csel_run.returncode == 0 and "CASE-SELECT SELF-TEST: PASSED" in _csel_run.stdout,
     (_csel_run.stdout + _csel_run.stderr)[-600:],
+)
+
+
+def _csel_routes() -> dict[tuple[str, str, str], str]:
+    """#3885 item 2: run.sh's own run/run_always/cases_sampled, sourced and driven
+    against a stub tree under each (HPO_CI_EVENT, GATE_SCOPE), for features.py,
+    entities.py and a third script: which file ran, with which arguments."""
+    text = (_closure.ROOT / "tests/run.sh").read_text()
+    fns = "".join(_re.findall(r"(?ms)^(?:scope_script|in_scope|cases_sampled|run|run_always|leased|skip)\(\) \{.*?^\}\n",
+                              text))
+    out = {}
+    with _tempfile.TemporaryDirectory() as tds:
+        td = _gl_stub_tree(Path(tds) / "t")
+        for name in ("features", "entities", "case_select"):
+            (td / f"tests/{name}.py").write_text(
+                f"import sys; from pathlib import Path; Path('{td}/ran').write_text('{name} ' + ' '.join(sys.argv[1:]))\n")
+        script = td / "drive.sh"
+        script.write_text("PYTHON=%s; WORKDIR=$(mktemp -d); SCOPE_RUN=; JOBS=1; LANE=x; step=0\n%s\n\"$@\"\n"
+                          % (sys.executable, fns))
+        base = {k: v for k, v in _os.environ.items()
+                if not k.startswith("HPO_GATE") and k not in ("HPO_CI_EVENT", "GATE_SCOPE")}
+        base["HPO_GATE_LOCK_DIR"] = str(Path(tds) / "lock")
+        for event, scope in (("pull_request", "auto"), ("pull_request", "full"), ("push", "auto"),
+                             ("push", "full"), ("schedule", "full"), ("workflow_dispatch", "auto"),
+                             ("merge_group", "auto"), ("", "auto")):
+            for target in ("tests/features.py", "tests/entities.py", "tests/other.py"):
+                for marker in ("ran", "other.ran"):
+                    (td / marker).unlink(missing_ok=True)
+                env = {**base, "GATE_SCOPE": scope, **({"HPO_CI_EVENT": event} if event else {})}
+                _subprocess.run(["bash", str(script), "run", sys.executable, target], cwd=td, env=env,
+                                timeout=120, capture_output=True, text=True)
+                got = (td / "ran").read_text().strip() if (td / "ran").exists() else (
+                    "other" if (td / "other.ran").exists() else "nothing")
+                out[(event or "local", scope, target)] = got
+    return out
+
+
+_csel_r = _csel_routes()
+_csel_want = {k: (f"case_select run {k[2]} --sample" if k[:2] == ("pull_request", "auto") and k[2] != "tests/other.py"
+                  else (k[2].split("/")[1][:-3] if k[2] != "tests/other.py" else "other"))
+              for k in _csel_r}
+R.check(
+    "run.sh runs features.py and entities.py through the sampled span runner only on a pull request under a scoped "
+    "gate; a push, a full scope, the nightly, a dispatch, the merge queue and a local run run each script whole (#3885)",
+    _csel_r == _csel_want and len(_csel_r) == 24,
+    str({k: v for k, v in _csel_r.items() if _csel_want.get(k) != v} or len(_csel_r)),
+)
+
+
+
+def _csel_keys() -> dict[str, str]:
+    """#3885 item 2: on the sampled route the argv names tests/case_select.py first, so run.sh's
+    scope_script must skip it. It drives run.sh's own functions under a pull request and a scoped
+    gate, per script. It reads the lease key leased() writes and a shard table placing the script in
+    shard 2, seen from shard 1. A run line with a third argument runs whole."""
+    text = (_closure.ROOT / "tests/run.sh").read_text()
+    fns = "".join(_re.findall(r"(?ms)^(?:scope_script|shard_of|in_scope|cases_sampled|run|run_always|leased|skip)"
+                              r"\(\) \{.*?^\}\n", text))
+    out = {}
+    with _tempfile.TemporaryDirectory() as tds:
+        td = _gl_stub_tree(Path(tds) / "t")
+        for name in ("features", "entities", "case_select"):
+            (td / f"tests/{name}.py").write_text(
+                f"import sys; from pathlib import Path; Path('{td}/ran').write_text('{name} ' + ' '.join(sys.argv[1:]))\n")
+        (td / "shard.tsv").write_text("tests/features.py\t2\ntests/entities.py\t2\n")
+        script = td / "drive.sh"
+        script.write_text("PYTHON=%s; WORKDIR=%s; SCOPE_RUN=; JOBS=1; LANE=x; step=0; FAST_SHARD=$1; "
+                          "SHARD_TABLE=$2; shift 2\n%s\n\"$@\"\n" % (sys.executable, td / "wd", fns))
+        env = {k: v for k, v in _os.environ.items() if not k.startswith("HPO_GATE")}
+        env.update(HPO_GATE_LOCK_DIR=str(Path(tds) / "lock"), HPO_CI_EVENT="pull_request", GATE_SCOPE="auto")
+        for target in ("tests/features.py", "tests/entities.py"):
+            for case, shard, extra in (("lease", ("", ""), ()), ("shard", ("1/2", str(td / "shard.tsv")), ()),
+                                       ("argc", ("", ""), ("--x",))):
+                _rs_shutil.rmtree(td / "wd", ignore_errors=True)
+                (td / "wd").mkdir()
+                (td / "ran").unlink(missing_ok=True)
+                _subprocess.run(["bash", str(script), *shard, "run", sys.executable, target, *extra], cwd=td,
+                                env=env, timeout=120, capture_output=True, text=True)
+                ran = (td / "ran").read_text().strip() if (td / "ran").exists() else "nothing"
+                lease = (td / "wd/lease.x.1").read_text().strip() if (td / "wd/lease.x.1").exists() else "none"
+                man = (td / "wd/x.manifest").read_text().strip() if (td / "wd/x.manifest").exists() else ""
+                out[f"{case} {target}"] = {"lease": f"{ran} | lease {lease}", "shard": f"{ran} | {man.split(chr(9))[-1]}",
+                                           "argc": ran}[case]
+    return out
+
+
+_csel_k = _csel_keys()
+_csel_kwant = {}
+for _t in ("tests/features.py", "tests/entities.py"):
+    _csel_kwant[f"lease {_t}"] = f"case_select run {_t} --sample | lease {_t}"
+    _csel_kwant[f"shard {_t}"] = f"nothing | #skip {_t}"
+    _csel_kwant[f"argc {_t}"] = f"{_t.split('/')[1][:-3]} --x"
+R.check(
+    "run.sh's sampled route keys the lease and the shard on the script, never tests/case_select.py, and a run "
+    "line with a third argument runs the script whole (#3885)",
+    _csel_k == _csel_kwant,
+    str({k: v for k, v in _csel_k.items() if _csel_kwant.get(k) != v} or len(_csel_k)),
+)
+
+
+# #3885 carry 2: a pull request forked at a light main commit looks its drift
+# baseline up at the nearest first-parent ancestor the gate holds equal to it,
+# where a push recorded one, instead of capturing the fork point cold.
+_bl_repo = _tempfile.mkdtemp(prefix="bl_walk_")
+
+
+_bl_env = throwaway_git_init(_bl_repo, "-q")
+
+
+def _bl_git(*args):
+    return _subprocess.run(["git", *args], cwd=_bl_repo, env=_bl_env,
+                           check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _bl_commit(path, text):
+    Path(_bl_repo, path).write_text(text)
+    _bl_git("add", path)
+    _bl_git("commit", "-qm", path)
+    return _bl_git("rev-parse", "HEAD")
+
+
+_bl_root = _bl_commit("core.py", "a = 1\n")
+_bl_heavy = _bl_commit("core.py", "a = 2\n")
+_bl_light1 = _bl_commit("notes.md", "one\n")
+_bl_light2 = _bl_commit("notes.md", "two\n")
+
+
+def _bl_reaches(files, base):
+    return "core.py" in files
+
+
+R.check(
+    "a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)",
+    _env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches)
+    == [_bl_light2, _bl_light1, _bl_heavy],
+    str(_env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches)),
+)
+R.check(
+    "a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)",
+    _env_drift.baseline_candidates(_bl_repo, _bl_heavy, _bl_reaches) == [_bl_heavy]
+    and _env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches, limit=2)
+    == [_bl_light2, _bl_light1],
+    str(_env_drift.baseline_candidates(_bl_repo, _bl_heavy, _bl_reaches)),
+)
+Path(_bl_repo, "tests").mkdir()
+Path(_bl_repo, "tests", "closures.json").write_text(
+    json.dumps({"closures": {"tests/env_drift.py": ["notes.md"]}}))
+_bl_guarded = _env_drift.baseline_candidates(_bl_repo, _bl_light2, _bl_reaches)
+Path(_bl_repo, "tests", "closures.json").unlink()
+R.check(
+    "a checkout whose closure for env_drift differs from the fork point's never walks (#3885)",
+    _bl_guarded == [_bl_light2],
+    str(_bl_guarded),
+)
+_bl_inputs = _env_drift.cache_key_inputs(_bl_repo, _bl_light2, True)
+_bl_dir = _tempfile.mkdtemp(prefix="bl_cache_")
+_bl_heavy_inputs = _env_drift.cache_key_inputs(_bl_repo, _bl_heavy, True)
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir, _env_drift.cache_key(_bl_heavy_inputs)),
+    _env_drift.cache_key(_bl_heavy_inputs), _bl_heavy_inputs, _bl_heavy, '{"s": 1}')
+_bl_hit = _env_drift.cache_resolve(
+    _bl_repo, _bl_dir, _bl_inputs, [_bl_light2, _bl_light1, _bl_heavy])
+_bl_miss = _env_drift.cache_resolve(_bl_repo, _bl_dir, _bl_inputs, [_bl_light2])
+R.check(
+    "the lookup takes the entry the heavy push warmed, under the key that push wrote; "
+    "the fork point alone misses and keeps its own key (#3885)",
+    _bl_hit[0] == _bl_heavy and _bl_hit[3] == {"s": 1}
+    and _bl_hit[1] == _bl_heavy_inputs
+    and _bl_miss[0] == _bl_light2 and _bl_miss[3] is None
+    and _bl_miss[2] == _env_drift.cache_key(_bl_inputs),
+    f"hit={_bl_hit[0][:12]} {_bl_hit[3]} miss={_bl_miss[0][:12]} {_bl_miss[4]}",
+)
+_bl_ed = set(json.loads(_closure.CLOSURES.read_text())["closures"]["tests/env_drift.py"])
+_bl_other = sorted(
+    _f for _c in json.loads(_closure.CLOSURES.read_text())["closures"].values()
+    for _f in _c if _f not in _bl_ed and not _closure.is_gate_file(_f)
+    and not _f.startswith("custom_components/"))
+R.check(
+    "the default rule is tests/closure.py's selection: a file outside the capture's closure "
+    "does not reach it, one inside does (#3885)",
+    bool(_bl_other) and not _env_drift.capture_reaches(_bl_other[:1])
+    and _env_drift.capture_reaches(["tests/golden/claimed_drift.txt"]),
+    f"outside={_bl_other[:1]}",
+)
+
+# A walk ends at the first ancestor that reaches, even where an older one's
+# cumulative diff reverts the change (#3885 M6): b's diff to the fork point
+# is core.py, root's is only notes.md.
+_bl_repo2 = _tempfile.mkdtemp(prefix="bl_revert_")
+_bl_env2 = throwaway_git_init(_bl_repo2, "-q")
+
+
+def _bl_commit2(path, text, repo=_bl_repo2, env=_bl_env2):
+    Path(repo, path).parent.mkdir(parents=True, exist_ok=True)
+    Path(repo, path).write_text(text)
+    for _a in (["add", path], ["commit", "-qm", path], ["rev-parse", "HEAD"]):
+        _out = _subprocess.run(["git", *_a], cwd=repo, env=env, check=True,
+                               capture_output=True, text=True).stdout.strip()
+    return _out
+
+
+_bl_r0 = _bl_commit2("core.py", "a = 1\n")
+_bl_r1 = _bl_commit2("core.py", "a = 2\n")
+_bl_r2 = _bl_commit2("core.py", "a = 1\n")
+_bl_r3 = _bl_commit2("notes.md", "one\n")
+R.check(
+    "the walk stops at the first ancestor that reaches and never steps past it to one whose "
+    "diff reverts the change (#3885 M6)",
+    _env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches) == [_bl_r3, _bl_r2],
+    str(_env_drift.baseline_candidates(_bl_repo2, _bl_r3, _bl_reaches)),
+)
+# `--cache-keys` as CI calls it, through main() and the default (closure.py)
+# rule, in a repository whose closures are the checkout's. A light fork point
+# prints its key, then its light ancestor's and the heavy commit's, nearest
+# first. `--cache-key` prints the fork point's alone (#3885 M8).
+_bl_repo3 = _tempfile.mkdtemp(prefix="bl_keys_")
+_bl_env3 = throwaway_git_init(_bl_repo3, "-q")
+_bl_commit2("tests/closures.json", _closure.CLOSURES.read_text(), _bl_repo3, _bl_env3)
+_bl_k_heavy = _bl_commit2("tests/golden/claimed_drift.txt", "x\n", _bl_repo3, _bl_env3)
+_bl_k_light1 = _bl_commit2(_bl_other[0], "one\n", _bl_repo3, _bl_env3)
+_bl_k_light2 = _bl_commit2(_bl_other[0], "two\n", _bl_repo3, _bl_env3)
+Path(_bl_repo3, "tests", "env_drift.py").symlink_to(Path(_env_drift.__file__).resolve())
+
+
+def _bl_main(*argv):
+    _saved = (_env_drift.__file__, sys.argv)
+    _env_drift.__file__ = str(Path(_bl_repo3, "tests", "env_drift.py"))
+    sys.argv = ["env_drift.py", *argv]
+    try:
+        with _d7_contextlib.redirect_stdout(_d7_io.StringIO()) as _buf:
+            _rc = _env_drift.main()
+    finally:
+        _env_drift.__file__, sys.argv = _saved
+    return _rc, _buf.getvalue().split()
+
+
+def _bl_key(sha):
+    return _env_drift.cache_key(_env_drift.cache_key_inputs(_bl_repo3, sha, True))
+
+
+_bl_keys = _bl_main("--cache-keys", _bl_k_light2, "--all")
+_bl_one = _bl_main("--cache-key", _bl_k_light2, "--all")
+_bl_at_heavy = _bl_main("--cache-keys", _bl_k_heavy, "--all")
+R.check(
+    "--cache-keys prints the light fork point's key, then its light ancestor's and the heavy "
+    "push's, nearest first; --cache-key and a heavy ref print one (#3885 M8)",
+    _bl_keys == (0, [_bl_key(_bl_k_light2), _bl_key(_bl_k_light1), _bl_key(_bl_k_heavy)])
+    and _bl_one == (0, [_bl_key(_bl_k_light2)])
+    and _bl_at_heavy == (0, [_bl_key(_bl_k_heavy)]),
+    f"keys={len(_bl_keys[1])} one={len(_bl_one[1])} heavy={len(_bl_at_heavy[1])}",
+)
+_bl_dir3 = _tempfile.mkdtemp(prefix="bl_cache3_")
+_bl_in_heavy = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, True)
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir3, _env_drift.cache_key(_bl_in_heavy)),
+    _env_drift.cache_key(_bl_in_heavy), _bl_in_heavy, _bl_k_heavy, '{"s": 1}')
+_bl_look = _env_drift.cache_lookup(_bl_repo3, _bl_dir3, _bl_k_light2, True)
+_bl_cold = _env_drift.cache_lookup(_bl_repo3, _tempfile.mkdtemp(prefix="bl_cold_"), _bl_k_light2, True)
+R.check(
+    "the run's lookup (main()) hits the heavy push's entry from a light fork point and reports "
+    "the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9)",
+    _bl_look[3] == {"s": 1} and _bl_look[0]["baseline_commit"] == _bl_k_heavy
+    and _bl_look[1] == _env_drift.cache_key(_bl_in_heavy)
+    and _bl_look[2] == _env_drift.cache_entry_path(_bl_dir3, _bl_look[1])
+    and _bl_cold[3] is None and _bl_cold[0]["baseline_commit"] == _bl_k_light2
+    and _bl_cold[1] == _env_drift.cache_key(
+        _env_drift.cache_key_inputs(_bl_repo3, _bl_k_light2, True)),
+    f"hit={_bl_look[0]['baseline_commit'][:12]} {_bl_look[3]} cold={_bl_cold[0]['baseline_commit'][:12]}",
+)
+_bl_cur = json.loads(_closure.CLOSURES.read_text())["closures"]
+_bl_moved = {**_bl_cur, _env_drift.DRIFT_SELF: [*_bl_cur[_env_drift.DRIFT_SELF], "zz_new.py"]}
+R.check(
+    "a change to tests/closures.json is measured against the older commit's closures: equal ones "
+    "do not reach the capture, a moved env_drift entry does (#3885 M10)",
+    not _env_drift.capture_reaches(["tests/closures.json"], _bl_cur)
+    and _env_drift.capture_reaches(["tests/closures.json"], _bl_moved),
+    "",
+)
+
+# Under the default rule the walk crosses an ancestor whose tree equals the
+# fork point's. The selection of no files is mode full, so the empty diff is
+# ruled out before it reaches `reaches` (#3885 M15). The empty commit is also
+# the HEAD the run below compares the light fork point against.
+for _a in (["commit", "-q", "--allow-empty", "-m", "empty"], ["rev-parse", "HEAD"]):
+    _bl_k_empty = _subprocess.run(["git", *_a], cwd=_bl_repo3, env=_bl_env3, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+R.check(
+    "under tests/closure.py's rule a tree-identical ancestor continues the walk, it does not end "
+    "it (#3885 M15)",
+    _env_drift.capture_reaches([])
+    and _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)
+    == [_bl_k_empty, _bl_k_light2, _bl_k_light1, _bl_k_heavy],
+    str([_s[:12] for _s in _env_drift.baseline_candidates(_bl_repo3, _bl_k_empty)]),
+)
+# main()'s run arm itself runs from the light fork point against a HEAD past
+# it, and stops at the baseline worktree. A cache holding only the heavy
+# push's entry is a HIT read under the heavy commit. An empty one is a MISS
+# (#3885 M11).
+for _bl_f in ("VERSION", _env_drift.CLAIM_FILE):
+    Path(_bl_repo3, _bl_f).write_text((_closure.ROOT / _bl_f).read_text())
+_bl_in_s = _env_drift.cache_key_inputs(_bl_repo3, _bl_k_heavy, False)
+_bl_dir4 = _tempfile.mkdtemp(prefix="bl_cache4_")
+_env_drift.cache_store(
+    _env_drift.cache_entry_path(_bl_dir4, _env_drift.cache_key(_bl_in_s)),
+    _env_drift.cache_key(_bl_in_s), _bl_in_s, _bl_k_heavy, '{"s": 1}')
+
+
+def _bl_run(cache):
+    _saved = (_env_drift.add_baseline_worktree, os.environ.get(_env_drift.CACHE_DIR_ENV),
+              os.environ.pop(_env_drift.CACHE_OFF_ENV, None))
+    _env_drift.add_baseline_worktree = lambda *_a: (None, "stopped by the check")
+    os.environ[_env_drift.CACHE_DIR_ENV] = cache
+    try:
+        return _bl_main(_bl_k_light2)
+    finally:
+        _env_drift.add_baseline_worktree = _saved[0]
+        os.environ.pop(_env_drift.CACHE_DIR_ENV)
+        if _saved[1] is not None:
+            os.environ[_env_drift.CACHE_DIR_ENV] = _saved[1]
+        if _saved[2] is not None:
+            os.environ[_env_drift.CACHE_OFF_ENV] = _saved[2]
+
+
+_bl_warm = " ".join(_bl_run(_bl_dir4)[1])
+_bl_cold_run = " ".join(_bl_run(_tempfile.mkdtemp(prefix="bl_cold4_"))[1])
+R.check(
+    "main()'s run from a light fork point hits the heavy push's entry, ref -> heavy commit; "
+    "an empty cache misses under the fork point's key (#3885 M11)",
+    "CACHE HIT" in _bl_warm and f"{_bl_k_light2} -> {_bl_k_heavy}" in _bl_warm
+    and "WORKTREE REFUSED" in _bl_warm
+    and "CACHE MISS" in _bl_cold_run and f"key {_env_drift.cache_key(_env_drift.cache_key_inputs(
+        _bl_repo3, _bl_k_light2, False))}" in _bl_cold_run,
+    _bl_warm[:400] + " | " + _bl_cold_run[:200],
 )
 
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")

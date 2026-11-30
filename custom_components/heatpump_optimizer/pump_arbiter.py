@@ -39,11 +39,12 @@ own tank thermostat must not spend them. A disinfection cycle the
 integration holds on (``DisinfectionSwitch.memo``) turns a space-only step
 into Heating + DHW, so the planned anti-legionella run can make hot water.
 *Idle* writes no mode: see :func:`desired`. A both step is split by
-:func:`_share` into the legs of ``duty_legs.both_step_legs``: by default DHW
+:func:`_share` into the legs of ``duty_legs.plan_legs``: by default DHW
 only for the step's hot-water share of its 15 minutes, then Heating, each
 through its own row above; a share under ``duty_legs.SPLIT_MIN_MINUTES`` goes
 to the other duty (tvofi, 2026-09-27); a learned stop reorders or merges the
-legs by ``duty_legs.leg_rule``, the rule the planner prices.
+legs by ``duty_legs.leg_rule``, the rule the planner prices, and so do the
+minimum mode legs, which ``duty_switch.served_leg`` also holds at execution.
 A block drops its duty out of :func:`_planned_duty` and again out of
 whatever :func:`_share` and the hot-water lease return, so a blocked
 duty is served as idle and a lease expiry cannot hand it back. The
@@ -395,8 +396,9 @@ class ArbiterState:
     #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
     frost_holding: bool = False
     frost: Any = None
-    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+    #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
     served: flow_anchor.Served | None = None
+    swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
 
 
 @dataclass(frozen=True)
@@ -918,12 +920,10 @@ def _flow_target(
     formula gives the ceiling exactly.
     With no inlet reading the floor is the rated :data:`FLOW_HOLD_C`, in
     return terms on a return target (:func:`_as_target`), as is the
-    fallback's hold below. A
-    fixed 55 °C never cycles, and a sub-minimum slot then delivers the
-    modulation floor. A
-    step that does not heat writes the gate. The fallback leaves the pump
-    on its own, so it holds the rated :data:`FLOW_HOLD_C`, or the curve
-    where that is higher.
+    fallback's hold below. A fixed ceiling never cycles, and a sub-minimum
+    slot then delivers the modulation floor. A step that does not heat
+    writes the gate. The fallback leaves the pump on its own, so it holds
+    the rated :data:`FLOW_HOLD_C`, or the curve where that is higher.
     """
     if duty in ("space", "both"):
         m = _map_inputs(inp, now, boosted, settle)
@@ -968,8 +968,7 @@ def _map_inputs(
     """The level, band, heat ceiling and floor a heating step maps, read once
     for the write (:func:`_flow_target`) and the pass record (:func:`_pass_record`).
 
-    ``settle``: the served record, whose swap anchors a flow target's floor on
-    the space loop's water (:mod:`.flow_anchor`), never above today's floor (:func:`_settle`)."""
+    ``settle``: the served record (:func:`_settle`), whose swap anchors the floor (:mod:`.flow_anchor`)."""
     p_min, p_max = _band_kw(inp)
     boost_c = _boost_ceiling_c(inp) if boosted else None
     # The level map's top is one the pump takes: under the high limit.
@@ -1338,9 +1337,10 @@ def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served
 
 
 def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> None:
-    """Record this Control pass on ``held`` (a frost hold's as ``idle``) and hand it to the window ``inp.draw``."""
+    """Record this Control pass on ``held`` (a frost hold's as ``idle``) and its swap log; hand it to ``inp.draw``."""
     held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now)
     draw_range.note_pass(inp.draw, held.last_pass)
+    held.swaps.take(_settle(held, inp), held.last_pass, FEEDBACK_START_HOLD)
 
 
 def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> draw_range.PassRecord | None:
@@ -1693,7 +1693,7 @@ def _report_write(
     if slot != "mode":
         return
     context, mode = _switch_context(boosts, held, inp, now), held.written["mode"][0]
-    target = {pump_mode.MODE_HEAT: "space", pump_mode.MODE_DHW: "dhw"}.get(mode)
+    target = pump_mode.SINGLE_DUTY.get(mode)
     if command is not None and target is not None and inp.plan is not None:
         room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
         planned = _planned_room(inp.plan, now)
@@ -1951,7 +1951,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
 
 
 def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
-    """On a planned both step, the first duty for its share, then the other.
+    """The duty the plan step serves now: ``duty_switch.served_leg``, its legs and minimum legs.
 
     Hot water goes first unless ``duty_switch`` has learned that only the
     switch from hot water to heating stops the compressor; the order, and
@@ -1959,18 +1959,15 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
 
     Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
     2026-09-27). The share is the step's hot-water power over its total.
-    A boost, a disinfection hold or a non-plan mode keeps Heating + DHW.
+    A boost, a block, a disinfection hold or a non-plan mode keeps ``duty``.
     """
     held = boost.held_for(coord)
-    result = inp.plan
-    i = plan_step_index(result, now)
-    if (i is None or duty != "both" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
-            or held.active(boost.CHANNEL_SPACE, now) or held.active(boost.CHANNEL_DHW, now)):
+    i = plan_step_index(inp.plan, now)
+    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
+            or any(held.active(c, now) or held.block_active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
-    start = result.timestamps[i]
-    return duty_switch.both_step_duty(
-        duty_switch.record_for(coord), start, now, result.power_schedule[i], result.dhw_power_schedule[i],
-        PLAN_STEP_MINUTES, step_duty(result, utc_shift(start, timedelta(minutes=PLAN_STEP_MINUTES))))
+    return duty_switch.served_leg(
+        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
