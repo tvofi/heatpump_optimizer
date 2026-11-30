@@ -1,24 +1,33 @@
-completed skipped kernel-points 141761187973
-completed skipped governance / record 141761187282
-queued null codeql / Analyze (actions) 141761185234
-queued null codeql / Analyze (javascript-typescript) 141761185175
-queued null validate / validate-hacs 141761185107
-queued null tests / nightly-status 141761185043
-queued null arch-score / arch-score 141761185000
-queued null codeql / Analyze (python) 141761184982
-queued null governance / policy-docs 141761184970
-queued null governance / wave-script 141761184941
-queued null tests / closure-scope 141761184924
-queued null budget-raise-gate / budget-raise-gate 141761184913
-queued null governance / env-matrix 141761184887
-queued null governance / instrument-self-tests 141761184865
-queued null tests / briefs 141761184854
-queued null tests / mutation 141761184811
-queued null hassfest / hassfest 141761184798
-queued null cancel-superseded 141740197568
-queued null prelude 141740197123
-queued null prelude 141740111108
-completed success cancel-superseded 141740110702
-completed skipped arm 141740106758
-completed success prelude 141740104568
-completed success cancel-superseded 141740104136
+CodeQL completed success
+arch-score / arch-score completed success
+arm completed skipped
+budget-raise-gate / budget-raise-gate completed failure
+cancel-superseded completed success
+codeql / Analyze (actions) completed success
+codeql / Analyze (javascript-typescript) completed success
+codeql / Analyze (python) completed success
+governance / env-matrix completed success
+governance / instrument-self-tests completed success
+governance / policy-docs completed success
+governance / record completed skipped
+governance / wave-script completed success
+hassfest / hassfest completed success
+kernel-points completed skipped
+prelude completed success
+tests / arch-instrument in_progress null
+tests / briefs completed success
+tests / browser completed success
+tests / closure-scope completed success
+tests / closures in_progress null
+tests / coverage in_progress null
+tests / fast (3.14, 1/4) completed success
+tests / fast (3.14, 2/4) completed success
+tests / fast (3.14, 3/4) in_progress null
+tests / fast (3.14, 4/4) completed success
+tests / mutation in_progress null
+tests / nightly-ha completed skipped
+tests / nightly-status completed failure
+tests / replay in_progress null
+tests / typing completed success
+validate / validate-hacs completed success
+14:08:27

@@ -1,0 +1,52 @@
+
+=== Feature modules: the plan seam ===
+
+-- minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)
+  ok   T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: one Heating write; with the options at 0 the cycle writes hot water and the tick Heating 12 s on; null control, the same plan adopted at 00:00 writes hot water at 00:00 and Heating at 00:10
+  ok   T1b, a re-solve's single duty is entered only if the plan keeps it for its minimum: hot water with 4 min left is not written (with the options at 0 it is, for a 4-min leg); null controls, 11 min left is written at once and left for Heating at the step's end, and 4 min followed by an idle step, which keeps the mode, is written
+  ok   T2, a hot-water leg younger than its minimum is not left: the re-solve at 00:01 switches to Heating at 00:10, not 00:01 (options at 0: 00:01); null controls, a leg already past its minimum and a space boost pressed at 00:01 switch at once
+  ok   T3, R1: a lone 6-min hot-water leg is lengthened to M = 10 (heating 5), and served whole hot water at M = 12 (heating 3 < SPLIT_MIN_MINUTES) and 15; null control, the same step after a hot-water step is unchanged at every M
+  ok   T4, R2: a 7-min heating leg between hot-water legs is served as hot water at N = 10; null controls, the next step serving space keeps the split, and N = 7 keeps it
+  ok   T5, the rule runs to a fixed point: R1's lengthening leaves a 5-min heating leg between hot-water legs, which R2 merges; controls, R1 alone stops at that leg and R2 alone (9 >= 8) merges nothing
+  ok   T6, an idle step continues the heating leg before it: (dhw, both with heating 5, idle, dhw) is not merged; null control, without the idle step it is
+  ok   T6d, R2 reads the plan's edges: a space-first heating leg in step 0 after the pump's hot-water leg, and one in the last step before its own hot-water leg, merge at N = 10; null controls, the pump in heating and N = 9 keep them
+  ok   T6e, a minimum leg that is not a finite number is 0 and one outside 0..LEG_MIN_MAX_MINUTES is clamped; the rule over a two-row batch equals it per row, and the rows differ, so the batch cannot pass by repeating one
+  ok   T6b, R2 merges a heating leg only with hot water on both sides: a 9-min heating leg at the plan's end, nothing to its right, is kept at N = 10, and so is a space-first 9-min heating leg after an idle step; null controls, a hot-water step after the first and in place of the idle step before the second merge each
+  ok   T6c, idle steps between the pump's hot-water leg and step 2's 6-min hot-water leg join the two, so M = 10 does not lengthen it; null control, the pump in heating lengthens it to 10
+  ok   T7, 400 seeded random 12-step plans with M and N drawn from {5, 10, 12, 15}: no plan has a leg under its minimum; null control, the same plans under the rule with both minimums at 0 have such legs, so the generator reaches the case
+  ok   T7b, a rule with both minimums 0 serves its plan without one run computation, and a heating or a hot-water minimum of 10 stops after the pass that changes nothing (2 runs, not the cap's 7); null control, each minimum runs the fixed point
+  ok   T8, the plan prices what is served: an R1 step's heating availability is 1 - (M - x)/15 (x = 6, M = 10), an R2 step delivers no space heat on a clamped install and leaves no space headroom on a duty-cycle one; null control, a rule that moves nothing gives None, today's arrays
+  ok   T9, arbiter and planner read one rule: the duty served each minute of a both step equals plan_legs' timeline and leg_ends' first and last leg, for a merged step, a lengthened one, and a 7.5-min hot-water leg joined to the hot-water leg the pump is in, which is today's split
+  ok   T10, a boost, a hot-water block, a disinfection hold and a mode the plan does not command are never held: each writes its own mode at 00:01 over a 1-min hot-water leg; null control, without one the leg is held past 00:05
+  ok   T11, the options: absent reads 10 (DEFAULT_MODE_LEG_MIN_MINUTES); 0 and 15 are kept, and 15.5, -1, text, None and NaN read the default; both rows sit on the entities_pump page with default 10 and bounds 0..LEG_MIN_MAX_MINUTES, labelled and described in strings.json and the three translations; N = 13 and M = 12 reach both the solve's rule and the arbiter's
+  ok   the leg the pump is in reaches the solve as step 0's left neighbour and the arbiter reads it back: a pump in hot water joins step 0's 6-min hot-water leg to it (unchanged); null control, a pump in heating lengthens it
+  ok   the solve's leg rule (optimizer._leg_rule) joins step 0's 6-min hot-water leg to a pump in hot water; null control, a pump in heating lengthens it to 10
+  ok   the leg record starts at a mode change and not at a re-send, names the mode before it, and is kept by a record whose store is not read (a restart's empty record holds nothing)
+  ok   a hot-water leg stamped ahead of the reading clock is not held (its age is unknowable, never 0); null control, the same leg 5 min old is held
+  ok   a 2-min hot-water leg under a 10-min minimum passes idle and an unknown duty through unchanged; null control, it holds against heating
+  ok   a hot-water leg is held from the instant it starts (age 0) and released when exactly its 10-min minimum old
+  ok   a heating leg the plan keeps exactly the 10-min heating minimum is entered; null control, one kept 9 min is not, and the 30-min-old hot-water leg stays
+  ok   with a heating minimum of 0, heating is entered from an old hot-water leg though the plan's step holds hot water, at the step's start and 5 min into it
+  ok   a step that loses 1/3 to the hot-water minimum and 0.8 to a stop leaves heating a share of 0, never negative; null control, a 0.2 stop leaves 1 - 1/3 - 0.2
+  ok   a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating minutes gone); null control, the same solve with the options at 0 reads None, today's arrays
+  ok   T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and a hold over a leg already 10.5 min old writes Heating at once
+
+-- R11 seam actuation writes — the added write rails, each driven at its own branch
+  ok   a deduplicated frequency write stamps no rate limit; null control, the first write sent, stamped and returned False (sent, so nothing pending for the step tick)
+Error commanding compressor frequency: number.set_value failed
+  ok   a frequency send that raises stamps no rate limit and records no command
+  ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
+  ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
+  ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
+  ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
+
+-- #3795: the seen-sets hold the persisted retention window
+  ok   #3795: the retention constant is the window the payload persists
+  ok   #3795: after window+N folded days both seen-sets hold the newest window
+  ok   #3795: the bound re-folds nothing -- every day entered the model once
+  ok   #3795: a stored list longer than the window is pruned on load
+  ok   #3795 null: exactly a window of days is kept whole, folded or loaded
+  ok   #3795: a full list the previous release stored loads whole
+
+ALL 40 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
