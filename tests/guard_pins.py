@@ -2308,6 +2308,158 @@ def _solver_pins_C() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver C
 
 
+# >>> R11-D3-PINS-solver A
+_SVA_T0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+
+
+def _sva_act(at_s=900, n=4, power=2.0, **extra):
+    """The action a hand-built n-step 15-minute plan gives ``at_s`` seconds after its start, on a 0.5..3.0 kW pump."""
+    from heatpump_optimizer.optimizer import OptimizationResult
+    r = OptimizationResult(
+        power_schedule=[power] * n, room_temp_trajectory=[21.0] * (n + 1), slab_temp_trajectory=[22.0] * (n + 1),
+        timestamps=[_SVA_T0 + timedelta(minutes=15 * k) for k in range(n)], prices=[1.0] * n,
+        predicted_cost=1.0, baseline_cost=1.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=[21.0] * n, status="optimal", heat_pump_on_schedule=[True] * n)
+    for k, v in extra.items():
+        setattr(r, k, v)
+    opt = HeatPumpOptimizer(ThermalModel(ThermalParameters(min_electrical_power=0.5, max_electrical_power=3.0)),
+                            OptimizationConfig())
+    return opt.get_current_action(r, _SVA_T0 + timedelta(seconds=at_s))
+
+
+def _sva_mode(power):
+    return _sva_act(power=power)["mode"]
+
+
+def _sva_short(field, key, past="absent"):
+    """A two-entry ``field`` on a four-step plan: read inside it at step 1, not at step 2 (index == length)."""
+    return (_sva_act(900, **{field: [0.5, 0.5]}).get(key, "absent") == 0.5
+            and _sva_act(1800, **{field: [0.5, 0.5]}).get(key, "absent") == past)
+
+
+def _sva_frac(power, lo, hi):
+    from heatpump_optimizer.optimizer import _power_fraction
+    return _power_fraction(power, ThermalParameters(min_electrical_power=lo, max_electrical_power=hi))
+
+
+def _pin_b143b01c():
+    """get_current_action: a step at 0.6 of the band is mode normal, one at 0.84 pre_heat (b143b01c)."""
+    return _sva_mode(2.0) == "normal" and _sva_mode(2.6) == "pre_heat"
+
+
+def _pin_a581fead():
+    """get_current_action: a step at 0.8 of the band is mode pre_heat, one at 0.6 normal (a581fead)."""
+    return _sva_mode(2.5) == "pre_heat" and _sva_mode(2.0) == "normal"
+
+
+def _pin_f3126cd4():
+    """get_current_action: a one-step plan read 300 s early clamps to its step, as a two-step one does (f3126cd4)."""
+    return all(_sva_act(-300, n=n)["mode"] == "normal" for n in (1, 2))
+
+
+def _pin_f58c6d03():
+    """get_current_action: exactly one step before the plan still clamps to step 0, one second more idles (f58c6d03)."""
+    return (_sva_act(-900)["mode"] == "normal" and _sva_act(-300)["mode"] == "normal"
+            and _sva_act(-901)["mode"] == "idle")
+
+
+def _pin_6aec51dc():
+    """get_current_action: displace_value past a short displace_schedule is 0.0 (6aec51dc)."""
+    return _sva_short("displace_schedule", "displace_value", 0.0)
+
+
+def _pin_b2e075c0():
+    """get_current_action: p_norm exactly 0.4 is mode normal, 0.3 eco (b2e075c0)."""
+    return _sva_mode(1.5) == "normal" and _sva_mode(1.25) == "eco"
+
+
+def _pin_57f696b2():
+    """get_current_action: p_norm exactly 0.7 is mode pre_heat, 0.6 normal (57f696b2)."""
+    return _sva_mode(2.25) == "pre_heat" and _sva_mode(2.0) == "normal"
+
+
+def _pin_e96ae75a():
+    """get_current_action: p_norm exactly 0.9 is mode boost, 0.84 pre_heat (e96ae75a)."""
+    return _sva_mode(2.75) == "boost" and _sva_mode(2.6) == "pre_heat"
+
+
+def _pin_d0de1c16():
+    """get_current_action: no valve_target past a short valve_target_schedule (d0de1c16)."""
+    return _sva_short("valve_target_schedule", "valve_target")
+
+
+def _pin_f8b7db7b():
+    """get_current_action: no upper_setpoint past a short upper_setpoints (f8b7db7b)."""
+    return _sva_short("upper_setpoints", "upper_setpoint")
+
+
+def _pin_cd766b55():
+    """get_current_action: no lower_setpoint past a short lower_setpoints (cd766b55)."""
+    return _sva_short("lower_setpoints", "lower_setpoint")
+
+
+def _pin_724471c2():
+    """get_current_action: no solar_gain_kw past a short solar_gain_trajectory (724471c2)."""
+    return _sva_short("solar_gain_trajectory", "solar_gain_kw")
+
+
+def _pin_970ed4d7():
+    """get_current_action: no dhw_power past a short dhw_power_schedule (970ed4d7)."""
+    return _sva_short("dhw_power_schedule", "dhw_power")
+
+
+def _pin_1d11f244():
+    """get_current_action: DHW at exactly 0.1 kW is not dhw_heating_active, at 0.2 kW it is (1d11f244)."""
+    return (_sva_act(dhw_power_schedule=[0.1] * 4)["dhw_heating_active"] is False
+            and _sva_act(dhw_power_schedule=[0.2] * 4)["dhw_heating_active"] is True)
+
+
+def _pin_e16ae8a6():
+    """get_current_action: no dhw_temperature past a short dhw_temp_trajectory (e16ae8a6)."""
+    return _sva_short("dhw_temp_trajectory", "dhw_temperature")
+
+
+def _pin_119b25af():
+    """get_current_action: predictive_info's dhw_target_temperature rides in the action, absent without it (119b25af)."""
+    return (_sva_act(predictive_info={"dhw_target_temperature": 55.0}).get("dhw_target_temperature") == 55.0
+            and "dhw_target_temperature" not in _sva_act(predictive_info={"pre_heat_urgency": 0.5}))
+
+
+def _pin_35d104f3():
+    """get_current_action: a plan's predictive_info puts the three predictive keys in the action, an empty one none (35d104f3)."""
+    keys = ("solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency")
+    act = _sva_act(predictive_info={"wind_anticipation_factor": 1.06, "pre_heat_urgency": 0.16})
+    return ([act.get(k) for k in keys] == [1.0, 1.06, 0.16]
+            and not any(k in _sva_act(predictive_info={}) for k in keys))
+
+
+def _pin_64629e9b():
+    """_power_fraction: a band of exactly 0.1 kW is graded across the band, a narrower one against max power (64629e9b)."""
+    return _sva_frac(0.1, 0.1, 0.2) == 0.0 and _sva_frac(1.0, 2.0, 2.0) == 0.5 and _sva_frac(1.75, 0.5, 3.0) == 0.5
+
+
+def _pin_0a673ba4():
+    """_power_fraction: a pump with no power at all grades 0.0, a fixed-speed one against its one power (0a673ba4)."""
+    return _sva_frac(0.0, 0.0, 0.0) == 0.0 and _sva_frac(1.0, 2.0, 2.0) == 0.5
+
+
+def _solver_pins_A() -> dict[str, bool]:
+    pins = {
+        "b143b01c mode normal band": _pin_b143b01c, "a581fead mode pre_heat band": _pin_a581fead,
+        "f3126cd4 one-step plan read early": _pin_f3126cd4, "f58c6d03 pre-horizon gap of one step": _pin_f58c6d03,
+        "6aec51dc displace_schedule bound": _pin_6aec51dc, "b2e075c0 eco/normal edge": _pin_b2e075c0,
+        "57f696b2 normal/pre_heat edge": _pin_57f696b2, "e96ae75a pre_heat/boost edge": _pin_e96ae75a,
+        "d0de1c16 valve_target_schedule bound": _pin_d0de1c16, "f8b7db7b upper_setpoints bound": _pin_f8b7db7b,
+        "cd766b55 lower_setpoints bound": _pin_cd766b55, "724471c2 solar_gain_trajectory bound": _pin_724471c2,
+        "970ed4d7 dhw_power_schedule bound": _pin_970ed4d7, "1d11f244 dhw_heating_active at 0.1 kW": _pin_1d11f244,
+        "e16ae8a6 dhw_temp_trajectory bound": _pin_e16ae8a6, "119b25af dhw_target_temperature copied": _pin_119b25af,
+        "35d104f3 predictive keys in the action": _pin_35d104f3, "64629e9b modulation band threshold": _pin_64629e9b,
+        "0a673ba4 zero max power": _pin_0a673ba4,
+    }
+    return {name: _solver_safe(fn) for name, fn in pins.items()}
+# <<< R11-D3-PINS-solver A
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -2379,6 +2531,8 @@ def main() -> int:
     for name, ok in _solver_pins_B().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_C().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _solver_pins_A().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
