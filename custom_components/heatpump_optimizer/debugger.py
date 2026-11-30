@@ -298,12 +298,6 @@ def trace_cell(entity_id: str, state: str | None) -> str:
     return _trace_text(state) if entity_id.partition(".")[0] in TRACE_TEXT_DOMAINS else TRACE_GAP
 
 
-def pass_record(coordinator: Any) -> Any:
-    """The arbiter's newest pass record (``ArbiterState.last_pass``): ``None`` off
-    a flow set-point install, and before its first pass under Control."""
-    return pump_arbiter.state_for(coordinator).last_pass
-
-
 def arbiter_cells(record: Any) -> dict[str, str]:
     """A pass record (a mapping or a dataclass instance) as prefixed cells; none for
     anything else, and the manifest then says the arbiter column is absent."""
@@ -1023,7 +1017,9 @@ async def async_setup_debugger(hass: HomeAssistant, entry: Any, coordinator: Any
 
     @callback
     def _minute(now: datetime) -> None:
-        collector.sample(now, arbiter_cells(pass_record(coordinator)))
+        # The arbiter's newest pass record: none off a flow set-point install, and
+        # before its first pass under Control.
+        collector.sample(now, arbiter_cells(pump_arbiter.state_for(coordinator).last_pass))
 
     entry.async_on_unload(async_track_time_interval(hass, _minute, TRACE_EVERY))
 

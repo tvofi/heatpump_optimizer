@@ -2366,10 +2366,29 @@ R.check(
     str(_summary),
 )
 def _passed(record):
-    """``pass_record`` over a coordinator whose arbiter state holds ``record``."""
-    coord = _coord()
-    debugger.pump_arbiter.state_for(coord).last_pass = record
-    return debugger.arbiter_cells(debugger.pass_record(coord))
+    """The arbiter cells one fired minute of the trace holds, from a setup whose
+    coordinator's arbiter state has ``record`` as its last pass."""
+    async def run():
+        timers = []
+        saved = debugger.async_track_time_interval
+        debugger.async_track_time_interval = lambda hass, action, every: (
+            timers.append(action) or (lambda: None))
+        coord = _coord()
+        try:
+            coord.async_add_listener = lambda listener: (lambda: None)
+            coord.integration_version = "9.9.9"
+            debugger.pump_arbiter.state_for(coord).last_pass = record
+            await debugger.async_setup_debugger(
+                FakeHass(), FakeEntry(entry_id="arb", options={CONF_DEBUG_COLLECT: True}), coord)
+            collector = debugger.collector_for(coord)
+            collector.record(coord, {"mode": "auto"}, T0)
+            timers[-1](T0 + timedelta(seconds=30))
+            return {key: cell for block in collector.trace_blocks()
+                    for key, cell in block["cols"].items()}
+        finally:
+            debugger.async_track_time_interval = saved
+            debugger._COLLECTORS.pop(coord, None)
+    return asyncio.run(run())
 
 
 _none = _passed(None)
