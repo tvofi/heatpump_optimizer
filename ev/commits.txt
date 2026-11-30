@@ -1,0 +1,7 @@
+0e25deb81b record: the delivery row for #3986
+bf2b21e4e2 R11-CI-CASE-SELECT-P4: census plans a day table rooted at its checkout, and refuses a table it cannot read
+175924f4e3 R11-CI-CASE-SELECT-P4: INERT READS entry for the census harness (ci_predict --apply-inert)
+780a6f6bd9 R11-CI-CASE-SELECT-P4: census prices unread attempts from above
+bc352f0235 R11-CI-CASE-SELECT-P4: census record-day arm (measurement-only day tables at a checkout)
+c23ab947ca R11-CI-CASE-SELECT-P4: census reads the window a day at a time, retries reads, plans recorded day tables at the merge commit
+a9ab223c09 R11-CI-CASE-SELECT-P4: section 6 stop-rule census, priced from above without the day recordings
