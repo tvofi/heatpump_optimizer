@@ -1,0 +1,9 @@
+job 141720450998
+2026-11-30T09:41:02.9833428Z [2026-11-30 09:41:02] [build-stdout] [INFO] [3] Extracted file /home/runner/work/heatpump_optimizer/heatpump_optimizer/tests/features.py in 3196987ms
+2026-11-30T09:41:03.4571602Z [2026-11-30 09:41:03] [build-stdout] [INFO] Processed 2821 modules in 3303.01s
+job 141716422850
+2026-11-30T09:36:24.5042799Z [2026-11-30 09:36:24] [build-stdout] [INFO] [3] Extracted file /home/runner/work/heatpump_optimizer/heatpump_optimizer/tests/features.py in 3250597ms
+2026-11-30T09:36:25.0486874Z [2026-11-30 09:36:25] [build-stdout] [INFO] Processed 2821 modules in 3343.55s
+job 141716591608
+2026-11-30T09:37:29.6888152Z [2026-11-30 09:37:29] [build-stdout] [INFO] [1] Extracted file /home/runner/work/heatpump_optimizer/heatpump_optimizer/tests/features.py in 3299176ms
+2026-11-30T09:37:30.1160540Z [2026-11-30 09:37:30] [build-stdout] [INFO] Processed 2821 modules in 3340.86s
