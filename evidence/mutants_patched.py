@@ -98,7 +98,7 @@ def main(argv: list[str]) -> int:
         for b in base:
             print(f"    - {b[:150]}")
         survived = 0
-        for name, f, old, new in M[int(os.environ.get('SKIP','0')):]:
+        for name, f, old, new in M:
             path = os.path.join(copy, P + f)
             src = open(path, encoding="utf-8").read()
             if src.count(old) != 1:
