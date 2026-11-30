@@ -2842,7 +2842,6 @@ R.check(
 )
 from heatpump_optimizer.coordinator import (
     COP_LEARNING_MAX_STEP,
-    HOUSE_LOSS_MAX_STEP,
     PLAN_STALE_FLOOR_MINUTES,
     SOLVE_FAILURE_ISSUE_COUNT,
     house_loss_confidence,
@@ -2851,7 +2850,6 @@ R.check(
     "facade symbols stay importable from heatpump_optimizer.coordinator",
     HeatPumpOptimizerCoordinator is coordinator_module.HeatPumpOptimizerCoordinator
     and COP_LEARNING_MAX_STEP == coordinator_module.COP_LEARNING_MAX_STEP
-    and HOUSE_LOSS_MAX_STEP == coordinator_module.HOUSE_LOSS_MAX_STEP
     and PLAN_STALE_FLOOR_MINUTES == coordinator_module.PLAN_STALE_FLOOR_MINUTES
     and SOLVE_FAILURE_ISSUE_COUNT == coordinator_module.SOLVE_FAILURE_ISSUE_COUNT
     and house_loss_confidence is coordinator_module.house_loss_confidence,
@@ -23646,8 +23644,10 @@ R.check(
 # pull request and reddens main's gate. The cap is per leg, read from the
 # matrix's `include` entries: python's 45 became 75 (r10-hotfix-codeql-headroom)
 # and 75 became 120 (R11-HOTFIX-CODEQL-PERMS) when main's push jobs outran it:
-# 22 of the 40 newest were capped at 75.1 minutes, so the measured worst case
-# is censored above 75 and the floor below is the first whole minute past that
+# 22 of the 40 newest were capped at 75.1 minutes. 120 became 165
+# (r11-hotfix-codeql-python-hang): main b34a7a2386's job was cancelled at 120.0
+# after uncensored jobs of 103.3-117.3 minutes. The measured worst case is so
+# censored above 120, and the floor below is the first whole minute past that
 # cap (the workflow's comment carries the job list's enumerator). The two legs
 # that read about 40x under the cap stay at exactly 45, which is the null
 # control (a blanket raise would move them and fails here). The cap is pinned
@@ -23660,7 +23660,7 @@ _analyze_incl = (((_analyze_job.get("strategy") or {}).get("matrix") or {})
                  .get("include")) or []
 _leg_caps = {e.get("language"): e.get("timeout") for e in _analyze_incl
              if isinstance(e, dict)}
-_PY_WORST_CASE_MIN = 76
+_PY_WORST_CASE_MIN = 121
 R.check(
     "codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45",
     _analyze_cap == "${{ matrix.timeout }}"
@@ -23672,8 +23672,8 @@ R.check(
     and _leg_caps["javascript-typescript"] == 45
     and type(_leg_caps["javascript-typescript"]) is int,
     f"timeout-minutes={_analyze_cap!r}; include caps={_leg_caps!r}; the python "
-    "leg was capped at 75.1 min on 22 of main's 40 newest push jobs (worst case "
-    "censored above 75, R11-HOTFIX-CODEQL-PERMS); actions and "
+    "leg was capped at 120.0 min on main b34a7a2386's push job (worst case "
+    "censored above 120, r11-hotfix-codeql-python-hang); actions and "
     "javascript-typescript read p99 <= 2.3 min and stay 45",
 )
 # D-5: O17's INERT list is admitted only with the soundness step, which runs
@@ -23724,25 +23724,44 @@ R.check(
     f"ignored={_CODEQL_IGNORED}; parseable under an ignore pattern={_CODEQL_PARSEABLE}",
 )
 # r10-codeql-pr-paths: the pull-request python list is the full-run list plus
-# tests/ and dev/, chosen only for a pull_request event on the python leg. Without
-# the event or language guard the full run would lose them too (null control: the
-# guard text removed reads False).
-_CODEQL_GUARD = "github.event_name == 'pull_request' && matrix.language == 'python'"
+# tests/ and dev/, chosen only for a pull request's python leg. That is a
+# pull_request event, or a dispatch carrying ci.yml's `pr` input (a bot head's
+# CI). Keyed on the event alone, PR #3960's dispatched leg extracted the full
+# set and ran to the cap (r11-hotfix-codeql-python-hang). Without the event or language
+# guard the full run would lose them too (null control: the guard text removed
+# reads False).
+_CODEQL_GUARD = ("matrix.language == 'python' && (github.event_name == 'pull_request' || "
+                 "(github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))")
 # The whole expression is one anchored shape, `(<GUARD>) && '<PR>' || '<BASE>'`,
-# and is evaluated for every event x leg: only a pull_request on python gets the
-# tests/dev list, so main's push run keeps the full set. A negated or `|| true`
-# guard fails the anchor and, evaluated, the push rows (null control: both red).
+# evaluated for every event x leg, a dispatch both with and without `pr`. Only
+# a pull request's python leg gets the tests/dev list, so main's push run and a
+# dispatch without `pr` keep the full set. A negated or `|| true` guard
+# fails the anchor and, evaluated, the push rows (null control: both red).
 _CODEQL_SHAPE = re.fullmatch(
     r"paths-ignore: \$\{\{ \(" + re.escape(_CODEQL_GUARD) + r"\) && '(\[[^']*\])' \|\| '(\[[^']*\])' \}\}\s*",
     _CODEQL_CONFIG)
-_CODEQL_SELECTED = {(ev, lg): json.loads(_CODEQL_SHAPE.group(1 if (ev == "pull_request" and lg == "python") else 2))
-                    for ev in ("push", "pull_request", "merge_group", "workflow_dispatch")
-                    for lg in ("actions", "javascript-typescript", "python")} if _CODEQL_SHAPE else {}
-_CODEQL_EXPECT = {(ev, lg): (_CODEQL_PR_LIST if (ev == "pull_request" and lg == "python") else _CODEQL_BASE_LIST)
-                  for ev in ("push", "pull_request", "merge_group", "workflow_dispatch")
-                  for lg in ("actions", "javascript-typescript", "python")}
+# Each row is (event, the dispatch's `pr` input, leg); the guard text is evaluated
+# on it, its `&&`/`||` read as Python's and/or over the row's context values.
+_CODEQL_ROWS = [(ev, pr, lg)
+                for ev, pr in (("push", ""), ("pull_request", ""), ("merge_group", ""),
+                               ("workflow_dispatch", "3960"), ("workflow_dispatch", ""))
+                for lg in ("actions", "javascript-typescript", "python")]
+
+
+def _codeql_guard_on(ev, pr, lg):
+    expr = (_CODEQL_GUARD.replace("&&", " and ").replace("||", " or ")
+            .replace("github.event.inputs.pr", repr(pr)).replace("github.event_name", repr(ev))
+            .replace("matrix.language", repr(lg)))
+    return bool(eval(expr, {"__builtins__": {}}))  # noqa: S307 -- a pinned constant
+
+
+_CODEQL_SELECTED = {row: json.loads(_CODEQL_SHAPE.group(1 if _codeql_guard_on(*row) else 2))
+                    for row in _CODEQL_ROWS} if _CODEQL_SHAPE else {}
+_CODEQL_EXPECT = {(ev, pr, lg): (_CODEQL_PR_LIST if lg == "python" and (
+                      ev == "pull_request" or (ev == "workflow_dispatch" and pr)) else _CODEQL_BASE_LIST)
+                  for ev, pr, lg in _CODEQL_ROWS}
 R.check(
-    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only; a full run ignores workflow scripts alone",
+    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts alone",
     len(_CODEQL_LISTS) == 2 and _CODEQL_PR_LIST == _CODEQL_BASE_LIST + ["tests/**", "dev/**"]
     and _CODEQL_CONFIG.count(_CODEQL_GUARD) == 1
     and bool(_CODEQL_SHAPE) and _CODEQL_SELECTED == _CODEQL_EXPECT,
@@ -44443,7 +44462,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "once per event by the function's own state (a refit, an issue raised, a "
     "rollback per alarm, a malformed month closed so it is not retried)": {
-        ("coordinator.py", "_reanchor_house_heat_loss_scale"): 2,
+        # One line per learner reset, on a load or a restore whose stored
+        # anchors the coordinator hands in; the anchors it then saves gate the next.
+        ("fabric_learning.py", "reanchor_learned"): 2,
         # One line per learner voided: a sensor swap, voided once because the
         # save records the new id, or a reset the user asked for.
         ("coordinator.py", "_void_heat_loss_learners"): 1,
@@ -45139,6 +45160,103 @@ R.check(
     "own output, the recorder sees reads no code runs and moves no store shows, and the table merges per span",
     _csel_run.returncode == 0 and "CASE-SELECT SELF-TEST: PASSED" in _csel_run.stdout,
     (_csel_run.stdout + _csel_run.stderr)[-600:],
+)
+
+
+def _csel_routes() -> dict[tuple[str, str, str], str]:
+    """#3885 item 2: run.sh's own run/run_always/cases_sampled, sourced and driven
+    against a stub tree under each (HPO_CI_EVENT, GATE_SCOPE), for features.py,
+    entities.py and a third script: which file ran, with which arguments."""
+    text = (_closure.ROOT / "tests/run.sh").read_text()
+    fns = "".join(_re.findall(r"(?ms)^(?:scope_script|in_scope|cases_sampled|run|run_always|leased|skip)\(\) \{.*?^\}\n",
+                              text))
+    out = {}
+    with _tempfile.TemporaryDirectory() as tds:
+        td = _gl_stub_tree(Path(tds) / "t")
+        for name in ("features", "entities", "case_select"):
+            (td / f"tests/{name}.py").write_text(
+                f"import sys; from pathlib import Path; Path('{td}/ran').write_text('{name} ' + ' '.join(sys.argv[1:]))\n")
+        script = td / "drive.sh"
+        script.write_text("PYTHON=%s; WORKDIR=$(mktemp -d); SCOPE_RUN=; JOBS=1; LANE=x; step=0\n%s\n\"$@\"\n"
+                          % (sys.executable, fns))
+        base = {k: v for k, v in _os.environ.items()
+                if not k.startswith("HPO_GATE") and k not in ("HPO_CI_EVENT", "GATE_SCOPE")}
+        base["HPO_GATE_LOCK_DIR"] = str(Path(tds) / "lock")
+        for event, scope in (("pull_request", "auto"), ("pull_request", "full"), ("push", "auto"),
+                             ("push", "full"), ("schedule", "full"), ("workflow_dispatch", "auto"),
+                             ("merge_group", "auto"), ("", "auto")):
+            for target in ("tests/features.py", "tests/entities.py", "tests/other.py"):
+                for marker in ("ran", "other.ran"):
+                    (td / marker).unlink(missing_ok=True)
+                env = {**base, "GATE_SCOPE": scope, **({"HPO_CI_EVENT": event} if event else {})}
+                _subprocess.run(["bash", str(script), "run", sys.executable, target], cwd=td, env=env,
+                                timeout=120, capture_output=True, text=True)
+                got = (td / "ran").read_text().strip() if (td / "ran").exists() else (
+                    "other" if (td / "other.ran").exists() else "nothing")
+                out[(event or "local", scope, target)] = got
+    return out
+
+
+_csel_r = _csel_routes()
+_csel_want = {k: (f"case_select run {k[2]} --sample" if k[:2] == ("pull_request", "auto") and k[2] != "tests/other.py"
+                  else (k[2].split("/")[1][:-3] if k[2] != "tests/other.py" else "other"))
+              for k in _csel_r}
+R.check(
+    "run.sh runs features.py and entities.py through the sampled span runner only on a pull request under a scoped "
+    "gate; a push, a full scope, the nightly, a dispatch, the merge queue and a local run run each script whole (#3885)",
+    _csel_r == _csel_want and len(_csel_r) == 24,
+    str({k: v for k, v in _csel_r.items() if _csel_want.get(k) != v} or len(_csel_r)),
+)
+
+
+
+def _csel_keys() -> dict[str, str]:
+    """#3885 item 2: on the sampled route the argv names tests/case_select.py first, so run.sh's
+    scope_script must skip it. It drives run.sh's own functions under a pull request and a scoped
+    gate, per script. It reads the lease key leased() writes and a shard table placing the script in
+    shard 2, seen from shard 1. A run line with a third argument runs whole."""
+    text = (_closure.ROOT / "tests/run.sh").read_text()
+    fns = "".join(_re.findall(r"(?ms)^(?:scope_script|shard_of|in_scope|cases_sampled|run|run_always|leased|skip)"
+                              r"\(\) \{.*?^\}\n", text))
+    out = {}
+    with _tempfile.TemporaryDirectory() as tds:
+        td = _gl_stub_tree(Path(tds) / "t")
+        for name in ("features", "entities", "case_select"):
+            (td / f"tests/{name}.py").write_text(
+                f"import sys; from pathlib import Path; Path('{td}/ran').write_text('{name} ' + ' '.join(sys.argv[1:]))\n")
+        (td / "shard.tsv").write_text("tests/features.py\t2\ntests/entities.py\t2\n")
+        script = td / "drive.sh"
+        script.write_text("PYTHON=%s; WORKDIR=%s; SCOPE_RUN=; JOBS=1; LANE=x; step=0; FAST_SHARD=$1; "
+                          "SHARD_TABLE=$2; shift 2\n%s\n\"$@\"\n" % (sys.executable, td / "wd", fns))
+        env = {k: v for k, v in _os.environ.items() if not k.startswith("HPO_GATE")}
+        env.update(HPO_GATE_LOCK_DIR=str(Path(tds) / "lock"), HPO_CI_EVENT="pull_request", GATE_SCOPE="auto")
+        for target in ("tests/features.py", "tests/entities.py"):
+            for case, shard, extra in (("lease", ("", ""), ()), ("shard", ("1/2", str(td / "shard.tsv")), ()),
+                                       ("argc", ("", ""), ("--x",))):
+                _rs_shutil.rmtree(td / "wd", ignore_errors=True)
+                (td / "wd").mkdir()
+                (td / "ran").unlink(missing_ok=True)
+                _subprocess.run(["bash", str(script), *shard, "run", sys.executable, target, *extra], cwd=td,
+                                env=env, timeout=120, capture_output=True, text=True)
+                ran = (td / "ran").read_text().strip() if (td / "ran").exists() else "nothing"
+                lease = (td / "wd/lease.x.1").read_text().strip() if (td / "wd/lease.x.1").exists() else "none"
+                man = (td / "wd/x.manifest").read_text().strip() if (td / "wd/x.manifest").exists() else ""
+                out[f"{case} {target}"] = {"lease": f"{ran} | lease {lease}", "shard": f"{ran} | {man.split(chr(9))[-1]}",
+                                           "argc": ran}[case]
+    return out
+
+
+_csel_k = _csel_keys()
+_csel_kwant = {}
+for _t in ("tests/features.py", "tests/entities.py"):
+    _csel_kwant[f"lease {_t}"] = f"case_select run {_t} --sample | lease {_t}"
+    _csel_kwant[f"shard {_t}"] = f"nothing | #skip {_t}"
+    _csel_kwant[f"argc {_t}"] = f"{_t.split('/')[1][:-3]} --x"
+R.check(
+    "run.sh's sampled route keys the lease and the shard on the script, never tests/case_select.py, and a run "
+    "line with a third argument runs the script whole (#3885)",
+    _csel_k == _csel_kwant,
+    str({k: v for k, v in _csel_k.items() if _csel_kwant.get(k) != v} or len(_csel_k)),
 )
 
 
