@@ -350,6 +350,10 @@ class ArbiterInputs:
     #: means is ``freq_control.defrost_interval``'s, and ``None`` is no flag
     #: or no evidence.
     defrosting: bool | None = None
+    #: The live optimization config, read at each decision: a target or
+    #: comfort-weight change publishes a new one (ADR-003), so one held across
+    #: passes would judge on the old values. ``None`` only in a harness.
+    opt_config: Any = None
     #: The config entry, the key every off restore is armed on (:mod:`off_restore`).
     entry: Any = None
     #: The running-draw window each pass record is handed to
@@ -2257,7 +2261,7 @@ def _store(coord: Any) -> Any:
 
 
 async def _persist(coord: Any) -> None:
-    await arbiter_record.persist_record(state_for(coord), _store(coord))
+    await arbiter_record.persist_record(coord, state_for(coord), _store(coord))
 
 
 async def _load(coord: Any) -> None:

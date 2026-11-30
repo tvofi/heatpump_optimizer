@@ -333,6 +333,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -344,6 +345,7 @@
    "custom_components/heatpump_optimizer/entry_config.py",
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/inputs.py",
    "custom_components/heatpump_optimizer/log_latch.py",
    "custom_components/heatpump_optimizer/manual_plan.py",
@@ -1800,6 +1802,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -1811,6 +1814,7 @@
    "custom_components/heatpump_optimizer/entry_config.py",
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/inputs.py",
    "custom_components/heatpump_optimizer/log_latch.py",
    "custom_components/heatpump_optimizer/manual_plan.py",
@@ -1881,6 +1885,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "AGENTS.md",
@@ -2998,8 +3003,11 @@
    "custom_components/heatpump_optimizer/away.py",
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/battery.py",
+   "custom_components/heatpump_optimizer/binary_sensor.py",
    "custom_components/heatpump_optimizer/boost.py",
+   "custom_components/heatpump_optimizer/button.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -3008,6 +3016,7 @@
    "custom_components/heatpump_optimizer/coordinator.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
+   "custom_components/heatpump_optimizer/datetime.py",
    "custom_components/heatpump_optimizer/debugger.py",
    "custom_components/heatpump_optimizer/defrost.py",
    "custom_components/heatpump_optimizer/device_prefill.py",
@@ -3067,6 +3076,7 @@
    "custom_components/heatpump_optimizer/presets.py",
    "custom_components/heatpump_optimizer/price_model.py",
    "custom_components/heatpump_optimizer/price_tiles.py",
+   "custom_components/heatpump_optimizer/process_worker.py",
    "custom_components/heatpump_optimizer/pump_arbiter.py",
    "custom_components/heatpump_optimizer/pump_mode.py",
    "custom_components/heatpump_optimizer/pump_schedule.py",
@@ -3074,20 +3084,24 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quick_setup.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
+   "custom_components/heatpump_optimizer/repairs.py",
    "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
+   "custom_components/heatpump_optimizer/silent_mode.py",
    "custom_components/heatpump_optimizer/slab_seed.py",
    "custom_components/heatpump_optimizer/slot_drivers.py",
    "custom_components/heatpump_optimizer/snapshots.py",
    "custom_components/heatpump_optimizer/solve_gate.py",
    "custom_components/heatpump_optimizer/store.py",
    "custom_components/heatpump_optimizer/supply_hold.py",
+   "custom_components/heatpump_optimizer/switch.py",
    "custom_components/heatpump_optimizer/sysid.py",
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
@@ -3689,6 +3703,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "DISCLAIMER.md",
@@ -4278,6 +4293,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -4289,6 +4305,7 @@
    "custom_components/heatpump_optimizer/entry_config.py",
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/inputs.py",
    "custom_components/heatpump_optimizer/log_latch.py",
    "custom_components/heatpump_optimizer/manual_plan.py",
@@ -4568,6 +4585,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -4579,6 +4597,7 @@
    "custom_components/heatpump_optimizer/entry_config.py",
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/inputs.py",
    "custom_components/heatpump_optimizer/log_latch.py",
    "custom_components/heatpump_optimizer/manual_plan.py",
@@ -4853,6 +4872,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
    "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -4864,6 +4884,7 @@
    "custom_components/heatpump_optimizer/entry_config.py",
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/inputs.py",
    "custom_components/heatpump_optimizer/log_latch.py",
    "custom_components/heatpump_optimizer/manual_plan.py",
@@ -5129,6 +5150,7 @@
    "dev/audit/harnesses/boost_press_tail_walk.py",
    "dev/audit/harnesses/boost_replay_fork_parity.py",
    "dev/audit/harnesses/boost_tail_mutants.py",
+   "dev/audit/harnesses/case_select_p3_mutants.py",
    "dev/audit/harnesses/ceiling_probe.py",
    "dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py",
    "dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py",
@@ -6775,7 +6797,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 10.5
+   "seconds": 10.6
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -6807,7 +6829,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 24.0
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -6815,7 +6837,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.1
+   "seconds": 29.9
   },
   "tests/entities.py": {
    "rc": 0,
@@ -6851,7 +6873,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 7.6
+   "seconds": 7.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -6883,7 +6905,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.7
+   "seconds": 0.8
   },
   "tests/solar_alignment.py": {
    "rc": 0,
