@@ -439,6 +439,7 @@
     {
      "files": [
       "tests/{a,b,c,d,fi,fr,g}*",
+      "tests/features_*",
       "tools/policy/**"
      ],
      "steps": [

@@ -5659,23 +5659,23 @@ class HeatPumpOptimizer:
             crosses the floor from the smooth guess can bend away from a
             basin the half price reaches: the backtest's 750 L storage house
             shipped a plan its own objective scores 0.83 worse. So the guess
-            is refined at the half price first; what ships is still decided
-            by the true objective, against every other start. One plain
-            L-BFGS-B run inside the multi-start's own budget: it moves a
-            start, it is not one.
+            is refined at the half price (one L-BFGS-B run in the multi-start's
+            budget) and joins the starts BESIDE the plain guess, never in its
+            place: from a low tank the half-price basin is the worse (#3881),
+            and the minimum that ships keeps the better only if both solve.
             """
             first = len(h.extra_starts or ())
             if not self.model.params.two_zone_enabled:
                 return cands
             self._floor_l1_scale = 0.5
             try:
-                cands[first] = np.asarray(_lbfgsb_run(
+                moved = np.asarray(_lbfgsb_run(
                     descent, descent_batch, cands[first], bounds, (),
                     maxiter,
                 ).x, dtype=float)
             finally:
                 self._floor_l1_scale = 1.0
-            return cands
+            return cands[:first] + [moved] + cands[first:]
 
         if h.extra_starts:
             starts = list(h.extra_starts) + starts
