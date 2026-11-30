@@ -34,13 +34,20 @@ seconds; the record PR's run and the merge push are left out. Part B fails
 the stop rule when gain_day_ub <= cost_day_lb.
 
 T is the PR head's committer time (the run follows its push), main@(T-24h)
-the last first-parent commit of REF at or before it. `m` ranges over REF's
+the last first-parent commit of REF at or before it. Both plans read the
+text at the merge commit m, the stand-in for the `pull_request` run's merge
+ref (an ancestor-of-HEAD check on a `day` table passes there and not at the
+bare PR head); the diff is m's three-dot diff and the seed `<PR>-<PR head>`.
+`--day-table REF=PATH` plans the merges whose main@(T-24h) is REF with
+`case_select.plan` itself on that recorded table, its own span seconds
+weighting the share; every other merge keeps the bound. `m` ranges over REF's
 first-parent merges of a pull request in the window whose PR run would run S
 (a changed unit in S's closure at the merge base, or a gate file).
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import json
 import os
@@ -48,6 +55,8 @@ import re
 import statistics
 import subprocess
 import sys
+import time
+from pathlib import Path
 
 ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
@@ -62,11 +71,16 @@ _PROG = re.compile(r"\]\s+(ok|FAILED|SKIP)\s+python3 (?:tests/case_select\.py ru
 _PLAN = re.compile(r"CASES: PLAN (tests/[a-z_]+\.py) -- (FULL|\d+ of \d+)")
 
 
-def _gh(path: str) -> str:
-    r = subprocess.run(["gh", "api", path], capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError(f"gh api {path}: {r.stderr.strip()[:200]}")
-    return r.stdout
+def _gh(path: str, tries: int = 4) -> str:
+    """One `gh api` read, retried with backoff; a 404 (an expired log) is not retried."""
+    for k in range(tries):
+        r = subprocess.run(["gh", "api", path], capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout
+        if "HTTP 404" in r.stderr:
+            break
+        time.sleep(2 ** k)
+    raise RuntimeError(f"gh api {path}: {r.stderr.strip()[:200]}")
 
 
 def _git(*a: str) -> str:
@@ -88,31 +102,40 @@ def parse_log(text: str) -> dict[str, dict]:
 
 
 def runs(since: str, until: str, out: str) -> int:
-    rows, page, failed = [], 1, 0
-    while True:
-        d = json.loads(_gh(f"repos/{REPO}/actions/workflows/{WORKFLOW}/runs?event=pull_request&per_page=100"
-                           f"&page={page}&created={since}..{until}"))
-        got = d["workflow_runs"]
-        rows += got
-        if len(got) < 100:
-            break
-        page += 1
-    att = []
-    for r in rows:
-        for a in range(1, r["run_attempt"] + 1):
-            rec = {"run": r["id"], "attempt": a, "name": r["name"], "created": r["created_at"],
-                   "scripts": {}, "error": None}
-            try:
-                jobs = json.loads(_gh(f"repos/{REPO}/actions/runs/{r['id']}/attempts/{a}/jobs?per_page=100"))["jobs"]
-                for j in jobs:
-                    if j["name"].split(" / ", 1)[-1].startswith("fast") and j["conclusion"] not in ("skipped", None):
-                        for s, v in parse_log(_gh(f"repos/{REPO}/actions/jobs/{j['id']}/logs")).items():
-                            rec["scripts"].setdefault(s, {}).update(v)
-            except (RuntimeError, ValueError, KeyError) as e:
-                rec["error"] = str(e)[:200]
-                failed += 1
-            att.append(rec)
-            print(f"{r['id']}/{a} {r['name'][:40]} {sorted(rec['scripts'])} {rec['error'] or ''}", flush=True)
+    # The listing returns at most 1000 runs per filter, so the window is read a day at a time.
+    rows: list[dict] = []
+    t0 = dt.datetime.fromisoformat(since.replace("Z", "+00:00"))
+    t1 = dt.datetime.fromisoformat(until.replace("Z", "+00:00"))
+    while t0 < t1:
+        e = min(t0 + dt.timedelta(days=1), t1)
+        win, page = f"{t0:%Y-%m-%dT%H:%M:%SZ}..{e - dt.timedelta(seconds=1):%Y-%m-%dT%H:%M:%SZ}", 1
+        while True:
+            d = json.loads(_gh(f"repos/{REPO}/actions/workflows/{WORKFLOW}/runs?event=pull_request"
+                               f"&per_page=100&page={page}&created={win}"))
+            if d["total_count"] >= 1000:
+                raise SystemExit(f"runs: {win} lists {d['total_count']} runs, past the listing's cap")
+            rows += d["workflow_runs"]
+            if len(d["workflow_runs"]) < 100:
+                break
+            page += 1
+        t0 = e
+    def one(r: dict, a: int) -> dict:
+        rec = {"run": r["id"], "attempt": a, "name": r["name"], "created": r["created_at"],
+               "scripts": {}, "error": None}
+        try:
+            jobs = json.loads(_gh(f"repos/{REPO}/actions/runs/{r['id']}/attempts/{a}/jobs?per_page=100"))["jobs"]
+            for j in jobs:
+                if j["name"].split(" / ", 1)[-1].startswith("fast") and j["conclusion"] not in ("skipped", None):
+                    for s, v in parse_log(_gh(f"repos/{REPO}/actions/jobs/{j['id']}/logs")).items():
+                        rec["scripts"].setdefault(s, {}).update(v)
+        except (RuntimeError, ValueError, KeyError) as e:
+            rec["error"] = str(e)[:200]
+        print(f"{r['id']}/{a} {r['name'][:40]} {sorted(rec['scripts'])} {rec['error'] or ''}", flush=True)
+        return rec
+
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        att = list(ex.map(lambda ra: one(*ra), [(r, a) for r in rows for a in range(1, r["run_attempt"] + 1)]))
+    failed = sum(1 for x in att if x["error"])
     with open(out, "w") as f:
         json.dump({"since": since, "until": until, "runs": len(rows), "attempts": att}, f, indent=1)
     print(f"RUNS {len(rows)} ATTEMPTS {len(att)} UNREAD {failed}")
@@ -163,7 +186,29 @@ def unselected_share(sel: set[str] | None, spans: list, secs: dict[str, float]) 
     return sum(v for k, v in w.items() if k not in sel) / tot if tot else 0.0
 
 
-def bound(since: str, until: str, runs_file: str, ref: str, fraction: float) -> int:
+def day_plan(script: str, head: str, base: str, changed: list[str], seed: str, fraction: float,
+             table: str, closures: dict) -> tuple[str, set[str] | None, list, dict[str, float]]:
+    """`case_select.plan` itself on a recorded `day` table, at a detached checkout of `head`."""
+    import shutil  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+    wt = tempfile.mkdtemp(prefix="p3gain-")
+    try:
+        _git("worktree", "add", "-q", "--detach", wt, head)
+        p = cs.plan(os.path.join(wt, script), changed, seed, fraction, table=Path(table),
+                    scope={"mode": "scoped"}, closures=closures, base=base)
+        _, _, spans, _ = cs.split(open(os.path.join(wt, script), encoding="utf-8").read())
+    finally:
+        _git("worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
+    e = cs.entry(cs.load(Path(table)), script) or {"spans": {}}
+    secs = {k: float(v.get("seconds", 0)) for k, v in e["spans"].items()}
+    if p["mode"] != "scoped":
+        return f"full ({p['reason']})", None, spans, secs
+    return "scoped", set(p["rules"]), spans, secs
+
+
+def bound(since: str, until: str, runs_file: str, ref: str, fraction: float,
+          day_tables: dict[str, str] | None = None) -> int:
     data = json.load(open(runs_file))
     table = json.loads(_git("show", f"{ref}:{cs.TABLE_REL}"))
     secs = {s: {k: float(v.get("seconds", 0)) for k, v in e["spans"].items()} for s, e in table["scripts"].items()}
@@ -198,8 +243,16 @@ def bound(since: str, until: str, runs_file: str, ref: str, fraction: float) -> 
         for s in cs.SCRIPTS:
             if not gate and not (units & set(cl.get(s, ()))):
                 continue
-            mode, sel, spans = lb_plan(s, p2, day, changed, f"{num.group(1)}-{p2}", fraction)
-            sh = unselected_share(sel, spans, secs.get(s, {}))
+            dt_path = next((v for k, v in (day_tables or {}).items() if day.startswith(k)), None)
+            ent = cs.entry(cs.load(Path(dt_path)), s) if dt_path else None
+            if ent is not None:
+                mode, sel, spans, dsecs = day_plan(s, m, base, changed, f"{num.group(1)}-{p2}", fraction,
+                                                   dt_path, cl)
+                mode = "day " + mode
+            else:
+                mode, sel, spans = lb_plan(s, m, day, changed, f"{num.group(1)}-{p2}", fraction)
+                dsecs = secs.get(s, {})
+            sh = unselected_share(sel, spans, dsecs)
             shares[s].append(sh)
             print(f"  m {m[:10]} #{num.group(1)} {s} day {day[:10]} {mode}"
                   + (f" lb {len(sel)} of {len(spans)} spans, unselected share {sh:.3f}" if sel is not None else ""))
@@ -273,12 +326,15 @@ def main(argv: list[str]) -> int:
     b.add_argument("--runs", required=True)
     b.add_argument("--ref", default="origin/main")
     b.add_argument("--fraction", type=float, default=cs.FRACTION)
+    b.add_argument("--day-table", action="append", default=[], metavar="REF=PATH",
+                   help="a table recorded at main REF; merges whose main@(T-24h) is REF plan on it")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "runs":
         return runs(a.since, a.until, a.out)
     if a.cmd == "bound":
-        return bound(a.since, a.until, a.runs, a.ref, a.fraction)
+        return bound(a.since, a.until, a.runs, a.ref, a.fraction,
+                     dict(x.split('=', 1) for x in a.day_table))
     return selftest()
 
 
