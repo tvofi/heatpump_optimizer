@@ -1728,6 +1728,515 @@ def _money_pins() -> dict[str, bool]:
     }
 
 
+# --------------------------------------------------------------------------
+# R11-SEAM-cycle-reporting-p2: the D3 wave's surviving mutants of
+# coordinator.py's cycle and reporting seam (#3755, ADR-011). Each pin drives
+# the production symbol at the input the judge's probe moved on and asserts
+# the outcome; none restates the production expression.
+
+
+def _crp_safe(fn):
+    """A pin's verdict, with the root logger held quiet: a raise is a failed
+    pin, and the failures these drive on purpose are not the run's to print."""
+    logging.disable(logging.CRITICAL)
+    try:
+        return bool(fn())
+    except Exception:
+        return False
+    finally:
+        logging.disable(logging.NOTSET)
+
+
+def _crp_mod():
+    from heatpump_optimizer import coordinator
+    return coordinator
+
+
+def _crp_coord(states=None, **extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home",
+           "indoor_temp_entity": "sensor.indoor",
+           "outdoor_temp_entity": "sensor.outdoor", **extra}
+    return _crp_mod().HeatPumpOptimizerCoordinator(
+        FakeHass(dict(states or {})), FakeEntry(data=cfg))
+
+
+def _crp_pin_fafb0d2c():
+    """The solve_failures repair issue is raised at the third failed solve."""
+    co = _crp_mod()
+    coord = _crp_coord()
+    raised_at = []
+    with mock.patch.object(
+            co, "_create_issue",
+            lambda *a, **k: raised_at.append(coord._solve_failures)):
+        for _ in range(8):
+            co._note_solve_failure(coord, RuntimeError("pin"))
+    return raised_at == [3]
+
+
+def _crp_fallbacks(broken, cycles=10):
+    """(in-process solves, cycles carried, what ended the run) of
+    ``_await_optimize`` over a worker that is unusable every cycle."""
+    co = _crp_mod()
+    hass = FakeHass({})
+    solves = []
+
+    async def unusable(*a, **k):
+        raise co.ProcessWorkerUnavailable("pin: worker unusable")
+
+    async def healthy(*a, **k):
+        return "worker-plan"
+
+    async def run():
+        n = 0
+        for _ in range(cycles):
+            try:
+                await co._await_optimize(hass, object(), object())
+            except Exception as err:
+                return n, type(err).__name__
+            n += 1
+        return n, None
+
+    with mock.patch.object(co, "_await_process", unusable if broken else healthy), \
+            mock.patch.object(co, "optimize_in_process",
+                              lambda *a: solves.append(1) or "inproc-plan"):
+        carried, ended = asyncio.run(run())
+    return len(solves), carried, ended
+
+
+def _crp_pin_676e8bfb():
+    """Three in-process fallbacks, then the solve is skipped; a healthy
+    worker never falls back."""
+    return (_crp_fallbacks(True) == (3, 3, "UpdateFailed")
+            and _crp_fallbacks(False) == (0, 10, None))
+
+
+def _crp_pin_b028ad9d():
+    """A previous plan is handed to the fresh optimizer; a cold start is not."""
+    co = _crp_mod()
+    plan = SimpleNamespace(power_schedule=[0.5, 1.5, 2.5, 0.0])
+    warm = co._warm_seeded(SimpleNamespace(_optimization_result=plan), SimpleNamespace())
+    cold = co._warm_seeded(SimpleNamespace(_optimization_result=None), SimpleNamespace())
+    seeded = getattr(warm, "_prev_shipped_plan", None)
+    return (seeded is not None and [float(v) for v in seeded] == [0.5, 1.5, 2.5, 0.0]
+            and not hasattr(cold, "_prev_shipped_plan"))
+
+
+def _crp_manual_coord(with_override):
+    from heatpump_optimizer import const, manual_plan
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.4"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    coord = _crp_mod().HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
+        const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        const.CONF_DHW_TANK_VOLUME: 180.0}))
+    asyncio.run(coord._update_current_state())
+    if with_override:
+        now = dt_util.now()
+        coord._manual_override = manual_plan.build_override(
+            dhw_slots=[{"start": (now + timedelta(hours=1)).isoformat(),
+                        "end": (now + timedelta(hours=3)).isoformat()}],
+            space_slots=None, expires_at=now + timedelta(hours=12), now=now)
+    return coord
+
+
+def _crp_pin_ac6bedc7():
+    """An active manual override is published as ``manual_plan``; none is not."""
+    held = _crp_manual_coord(True)._build_data_dict()
+    free = _crp_manual_coord(False)._build_data_dict()
+    return bool(held.get("manual_plan")) and "manual_plan" not in free
+
+
+def _crp_plan_views(n, **kw):
+    from heatpump_optimizer.optimizer import OptimizationResult
+    t0 = datetime(2026, 1, 10, 0, 0, tzinfo=timezone.utc)
+    base = dict(
+        power_schedule=[1.0] * n, room_temp_trajectory=[21.0] * (n + 1),
+        slab_temp_trajectory=[22.0] * (n + 1),
+        timestamps=[t0 + timedelta(minutes=15 * i) for i in range(n)],
+        prices=[1.0 + 0.1 * i for i in range(n)],
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0,
+        savings_percentage=0.0, optimal_setpoints=[21.0] * n, status="optimal",
+        outdoor_temps=[-2.0] * n, dhw_power_schedule=[0.0] * n,
+        dhw_temp_trajectory=[50.0] * (n + 1),
+    )
+    base.update(kw)
+    me = SimpleNamespace(
+        _opt_config=SimpleNamespace(dt_hours=0.25),
+        _thermal_params=ThermalParameters(),
+        _dhw_confidence_band=lambda temps, dt: ([None] * len(temps), [None] * len(temps)))
+    return _crp_mod().HeatPumpOptimizerCoordinator._build_plan_views(
+        me, OptimizationResult(**base))
+
+
+def _crp_pin_4498461f():
+    """An adopted valve hold schedule is published with the space plan."""
+    held = _crp_plan_views(4, valve_target_schedule=[38.04, 40.0, 41.26, 39.0])
+    free = _crp_plan_views(4)
+    return (held["space_plan"].get("valve_target_schedule") == [38.0, 40.0, 41.3, 39.0]
+            and "valve_target_schedule" not in free["space_plan"])
+
+
+def _crp_pin_3304e65b():
+    """A result with no step publishes two empty plans, not populated-empty ones."""
+    return _crp_plan_views(0) == {"space_plan": {}, "dhw_plan": {}}
+
+
+def _crp_contract(kwh=10.0, sek=12.0, fee=3.0, mean=1.5, fixed=None):
+    coord = _crp_coord(**({"contract_fixed_price": fixed} if fixed is not None else {}))
+    now = dt_util.now()
+    coord._ledger.add(now, "spot", kwh=kwh, sek=sek)
+    if fee:
+        coord._ledger.add(now, "grid_fee", kwh=kwh, sek=fee)
+    if mean is not None:
+        coord._ledger.observe_meta_mean(now, "spot_price", mean)
+    return coord._contract_comparison()
+
+
+def _crp_pin_6aeb83e5():
+    """A booked grid-fee line is carried by the contract comparison."""
+    return (_crp_contract().get("grid_fee_sek") == 3.0
+            and "grid_fee_sek" not in _crp_contract(fee=0.0))
+
+
+def _crp_pin_d06a2d8e():
+    """A recorded spot mean prices the monthly-average contract and can win."""
+    out = _crp_contract()
+    won = _crp_contract(mean=1.0, fixed=1.4)
+    none = _crp_contract(mean=None)
+    return (out.get("monthly_avg_spot_sek") == 15.0
+            and out.get("load_profile_value_per_kwh") == 0.3
+            and won.get("cheapest") == "monthly_avg_spot"
+            and "monthly_avg_spot_sek" not in none)
+
+
+def _crp_sweep(dmin=None, flat_kw=None):
+    """The DHW setpoint sweep of an entry whose every demand window has
+    learned a zero-kWh heaviest draw: (recommended, meets per candidate,
+    cost per candidate). ``flat_kw`` holds every candidate's electrical
+    draw at one figure, so every candidate costs the same."""
+    from heatpump_optimizer.dhw_draws import labels_for
+    extra = {"dhw_enabled": True}
+    if dmin is not None:
+        extra.update(dhw_min_temperature=dmin, dhw_setpoint=60.0)
+    coord = _crp_coord(**extra)
+    coord._prices = [{"total": 1.0, "start": "x"}] * 24
+    for label in labels_for(coord._ctx._thermal_params.dhw_demand_windows):
+        coord._dhw_learner.draw_stats.reservoirs[label] = [0.0] * 20
+    if flat_kw is None:
+        out = coord._dhw_setpoint_sweep(None)
+    else:
+        with mock.patch.object(_crp_mod(), "power_for_heat_per_cop_kw",
+                               lambda *a, **k: flat_kw):
+            out = coord._dhw_setpoint_sweep(1.0)
+    return (out["recommended_setpoint"],
+            tuple(c["meets_heaviest_window"] for c in out["candidates"]),
+            tuple(c["cost_per_day"] for c in out["candidates"]))
+
+
+def _crp_pin_faf82299():
+    """A candidate below the tank minimum has no usable energy, not negative
+    energy: against a zero heaviest window it still meets."""
+    rec, meets, _ = _crp_sweep(55.0)
+    return rec == 48 and all(meets)
+
+
+def _crp_pin_feed2751():
+    """A candidate whose usable energy equals the heaviest window meets it."""
+    rec, meets, _ = _crp_sweep(48.0)
+    return rec == 48 and meets[0] is True
+
+
+def _crp_pin_29bad645():
+    """A cost tie stays with the cooler setpoint."""
+    rec, meets, costs = _crp_sweep(None, flat_kw=0.5)
+    return all(meets) and set(costs) == {0.5} and rec == 48
+
+
+def _crp_pin_d8101520():
+    """A capacity tariff with no peak and no fuse offers no headroom figure
+    in a month it does not bill, and 0 kW in one it does."""
+    co = _crp_mod()
+    coord = _crp_coord(peak_tariff_enabled=True, peak_tariff_price_per_kw=50.0,
+                       peak_tariff_months="Nov-Mar")
+
+    def at(when):
+        with mock.patch.object(co.dt_util, "now", lambda *a, **k: when):
+            return coord._power_headroom()
+
+    off = at(datetime(2026, 7, 15, 12, tzinfo=timezone.utc))
+    on = at(datetime(2026, 1, 15, 12, tzinfo=timezone.utc))
+    return (not off.get("available") and bool(on.get("available"))
+            and on.get("limit_kw") == 0.0)
+
+
+def _crp_thermal_view(two_tank):
+    coord = _crp_coord({"sensor.indoor": FakeState("21.0"),
+                        "sensor.outdoor": FakeState("-5.0")})
+    coord._current_state.wood_tank_temperature = 55.0
+    with mock.patch.object(ThermalParameters, "two_tank_modelled",
+                           new_callable=mock.PropertyMock, return_value=two_tank):
+        return coord._thermal_view()
+
+
+def _crp_pin_205660ee():
+    """A two-tank install publishes its wood-tank keys; any other does not."""
+    two, one = _crp_thermal_view(True), _crp_thermal_view(False)
+    return (two.get("two_tank_modelled") is True
+            and two.get("wood_tank_temperature") == 55.0
+            and "two_tank_modelled" not in one
+            and "wood_tank_temperature" not in one)
+
+
+def _crp_ledger_lines(actual_kw):
+    """The ledger lines one settled quarter-hour books through
+    ``_accumulate_energy``, and the saves it schedules."""
+    coord = _crp_coord()
+    saves = []
+    coord._schedule_ledger_save = lambda: saves.append(1)
+    when = dt_util.now().replace(day=15, hour=12, minute=0, second=0, microsecond=0)
+    pending = {"when": when, "price": 1.5, "spot_price": 1.0, "power": 0.0,
+               "dhw_power": 0.0, "space_reason": "cheap", "dhw_reason": "idle"}
+    coord._accumulate_energy(SimpleNamespace(actual_power_kw=actual_kw), 0.25, pending)
+    months = coord._ledger.as_dict()["months"]
+    lines = sorted(k for m in months.values() for k in m.get("lines", {}))
+    return lines, len(saves)
+
+
+def _crp_pin_ab918806():
+    """An interval that used no energy books no ledger line, and still saves."""
+    return (_crp_ledger_lines(0.0) == ([], 1)
+            and "spot" in _crp_ledger_lines(2.0)[0])
+
+
+def _crp_caps(p_max, heat_kw, outdoor=-3.0):
+    """``_capacity_caps`` over two steps, one learned envelope bucket of
+    ``heat_kw`` and a COP held at 1."""
+    from heatpump_optimizer import const
+    params = ThermalParameters.from_config({const.CONF_HEAT_PUMP_MAX_POWER: p_max})
+    me = SimpleNamespace(
+        _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=params,
+        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None: 1.0),
+        _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
+    out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
+        me, np.array([outdoor, outdoor]))
+    return None if out is None else [float(v) for v in out]
+
+
+def _crp_pin_79db73ec():
+    """A 0.1 kW nameplate is too small to cap; just above it the curve caps."""
+    return _crp_caps(0.1, 0.02) is None and _crp_caps(0.1001, 0.02) is not None
+
+
+def _crp_pin_9c82d861():
+    """A learned capacity exactly 1e-9 kW under nameplate caps nothing;
+    one clearly under it does."""
+    return _crp_caps(1.0, 1.0 - 1e-9) is None and _crp_caps(1.0, 0.8) == [0.8, 0.8]
+
+
+class _CrpOwner:
+    """A bare owner (hashable: driving_grade keys its drivers by owner)."""
+
+
+def _crp_close_day(book, prior=40.0):
+    me = _CrpOwner()
+    me._score_day, me._operation_score = dict(book), prior
+    me._schedule_ledger_save = lambda: None
+    _crp_mod().HeatPumpOptimizerCoordinator._close_score_day(me)
+    return me._operation_score, me._score_day
+
+
+def _crp_day(kwh=5.0, mean=1.0, hours=2.0):
+    return {"day": "2026-01-10", "kwh": kwh, "sek": kwh * 0.8 * mean,
+            "spot_sum": mean * hours, "spot_h": hours}
+
+
+def _crp_pin_134126ee():
+    """A day of exactly 0.2 kWh, and one of exactly one priced hour, is
+    scored; a day under either is skipped."""
+    return (_crp_close_day(_crp_day(kwh=0.2))[0] != 40.0
+            and _crp_close_day(_crp_day(hours=1.0))[0] != 40.0
+            and _crp_close_day(_crp_day(kwh=0.1))[0] == 40.0
+            and _crp_close_day(_crp_day(hours=0.5))[0] == 40.0)
+
+
+def _crp_pin_b7623a64():
+    """A day whose mean spot is exactly 0.01 is a free day: the score holds
+    and the streak starts; a day above it is scored."""
+    score, book = _crp_close_day(_crp_day(mean=0.01))
+    return (score == 40.0 and book.get("free_streak") == 1.0
+            and _crp_close_day(_crp_day(mean=0.02))[0] != 40.0)
+
+
+def _crp_fuse(answer, prior=None, echo=True, amps=25):
+    """One ``_maybe_run_fuse_advisor`` pass over a what-if that answers
+    ``answer``: (the advisor record, calls made)."""
+    from heatpump_optimizer.const import CONF_MAIN_FUSE_A, CONF_MAIN_FUSE_PHASES
+    from heatpump_optimizer.entry_config import EntryConfig
+    co = _crp_mod()
+    cls = co.HeatPumpOptimizerCoordinator
+    cfg = EntryConfig.from_mapping({CONF_MAIN_FUSE_A: amps, CONF_MAIN_FUSE_PHASES: 3})
+    calls = []
+
+    async def simulate(overrides, limited=True, base=None, steady=False):
+        calls.append(dict(overrides))
+        out = dict(answer)
+        if echo:
+            out["overrides"] = {"power_cap_kw": overrides["power_cap_kw"]}
+        return out
+
+    me = _CrpOwner()  # weak-referenceable: the solve gate is keyed on its owner
+    me.__dict__.update(
+        hass=FakeHass({}), _config=cfg, effective_config=cfg, _ledger_store=None,
+        _fuse_advisor_at=None, _fuse_advisor=dict(prior or {}),
+        _pump_signals=SimpleNamespace(space_blocked=False, dhw_blocked=False, mode=None),
+        _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
+    me._fuse_kw = lambda: cls._fuse_kw(me)
+
+    async def nothing_stored(_store):
+        return None
+
+    now = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
+    with mock.patch.object(co.dt_util, "now", lambda: now), \
+            mock.patch.object(co, "_stored_fuse_advisor", nothing_stored):
+        asyncio.run(cls._maybe_run_fuse_advisor(me, SimpleNamespace()))
+    return me._fuse_advisor, len(calls)
+
+
+def _crp_fuse_answer(breach, base=None, sim=None):
+    return {"power_cap_breach_c": breach, "baseline_min_room_temperature": base,
+            "min_room_temperature": sim, "projected_peak_kw": 9.0,
+            "cost_delta_sek_steady": 1.0}
+
+
+def _crp_pin_ceee2440():
+    """A failed what-if on a fresh advisor records the error; on an advisor
+    that holds a verdict it keeps the verdict."""
+    fresh, n = _crp_fuse({"error": "solver_failed"})
+    verdict = {"month": "2026-06", "candidate_kw": 13.8, "feasible": True}
+    kept, _ = _crp_fuse({"error": "x"}, prior=verdict)
+    return (n == 1 and fresh.get("error") == "solver_failed"
+            and fresh.get("month") == "2026-07" and "candidate_fuse_a" in fresh
+            and kept == verdict)
+
+
+def _crp_pin_341d807c():
+    """A 0.05 K comfort shortfall is still a feasible smaller fuse; a
+    larger one is not."""
+    tie, n = _crp_fuse(_crp_fuse_answer(0.05))
+    over, _ = _crp_fuse(_crp_fuse_answer(0.06))
+    return n == 1 and tie.get("feasible") is True and over.get("feasible") is False
+
+
+def _crp_valve_ratio(totals):
+    from heatpump_optimizer import mixing_valve
+    mode = sorted(mixing_valve.THROTTLING_MODES)[0]
+    me = SimpleNamespace(
+        _thermal_params=ThermalParameters(mixing_valve_mode=mode),
+        _opt_config=SimpleNamespace(min_temp=20.0, max_temp=23.0),
+        _prices=[{"total": t} for t in totals])
+    view = _crp_mod().HeatPumpOptimizerCoordinator._mixing_valve_view(me)
+    return view["valve_target_recommendation"]["price_ratio"]
+
+
+def _crp_pin_d5ce59f9():
+    """A zero or missing price total is no price: the valve ratio is the
+    cheapest over the dearest of the positive ones."""
+    return (_crp_valve_ratio([0.0, 0.1, 0.2]) == 0.5
+            and _crp_valve_ratio([None, 1.0, 1.0]) == 1.0
+            and _crp_valve_ratio([0.0, 0.2]) is None)
+
+
+def _crp_narrative_kwh(step):
+    plan = SimpleNamespace(
+        timestamps=["t0", "t1", "t2", "t3"], prices=[1.0, 2.0, 1.0, 2.0],
+        power_schedule=[3.0, 3.0, 0.0, 0.0],
+        space_reasons=["cheap_hour", "cheap_hour", "", ""],
+        dhw_power_schedule=[0.0, 0.0, 6.0, 0.0], dhw_reasons=["", "", "dhw_reheat", ""])
+    me = SimpleNamespace(
+        _optimization_result=plan, _opt_config=SimpleNamespace(time_step_minutes=step),
+        hass=SimpleNamespace(config=SimpleNamespace(language="en")), currency="SEK")
+    out = _crp_mod().HeatPumpOptimizerCoordinator._narrative_view(me)
+    return round(sum(float(i.get("kwh", 0.0)) for i in out["items"]), 6)
+
+
+def _crp_pin_7398de95():
+    """A step under one minute is narrated as a one-minute step."""
+    one = _crp_narrative_kwh(1.0)
+    return one > 0.0 and _crp_narrative_kwh(0.5) == one and _crp_narrative_kwh(0.0) == one
+
+
+class _CrpInfo(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.DEBUG)
+        self.infos = []
+
+    def emit(self, record):
+        if record.levelno == logging.INFO:
+            self.infos.append(record.getMessage())
+
+
+def _crp_diagnose_infos(report):
+    """The INFO lines ``async_diagnose_interval`` logs when the worker
+    answers ``report``."""
+    co = _crp_mod()
+    coord = _crp_coord()
+
+    async def answer(hass, fn, *args):
+        return report
+
+    logger = logging.getLogger(co.__name__)
+    handler, level = _CrpInfo(), logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+    logging.disable(logging.NOTSET)
+    try:
+        with mock.patch.object(co, "_await_process", answer), \
+                mock.patch.object(co, "_store_diagnosis", lambda coord, rep: None):
+            out = asyncio.run(coord.async_diagnose_interval())
+    finally:
+        logging.disable(logging.CRITICAL)
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+    return [m for m in handler.infos if "No settled interval" in m], out
+
+
+def _crp_pin_65175bb2():
+    """With no settled interval the service says so once, at INFO; with a
+    report it says nothing."""
+    report = SimpleNamespace(verdict="ok")
+    said, out = _crp_diagnose_infos(None)
+    return len(said) == 1 and out is None and _crp_diagnose_infos(report) == ([], report)
+
+
+def _cycle_reporting_pins() -> dict[str, bool]:
+    return {
+        "fafb0d2c solve_failures issue at the third failed solve": _crp_safe(_crp_pin_fafb0d2c),
+        "676e8bfb three in-process fallbacks before the skip": _crp_safe(_crp_pin_676e8bfb),
+        "b028ad9d previous plan seeds the fresh optimizer": _crp_safe(_crp_pin_b028ad9d),
+        "ac6bedc7 active override publishes manual_plan": _crp_safe(_crp_pin_ac6bedc7),
+        "4498461f valve hold schedule in the space plan": _crp_safe(_crp_pin_4498461f),
+        "6aeb83e5 grid fee in the contract comparison": _crp_safe(_crp_pin_6aeb83e5),
+        "d06a2d8e monthly-average contract priced and ranked": _crp_safe(_crp_pin_d06a2d8e),
+        "faf82299 candidate below tank minimum has zero usable energy": _crp_safe(_crp_pin_faf82299),
+        "feed2751 usable energy equal to heaviest window meets": _crp_safe(_crp_pin_feed2751),
+        "d8101520 no headroom figure off-season": _crp_safe(_crp_pin_d8101520),
+        "205660ee two-tank keys in the thermal view": _crp_safe(_crp_pin_205660ee),
+        "ab918806 zero-energy interval books no ledger line": _crp_safe(_crp_pin_ab918806),
+        "3304e65b zero-step result publishes empty plans": _crp_safe(_crp_pin_3304e65b),
+        "79db73ec 0.1 kW nameplate is not capped": _crp_safe(_crp_pin_79db73ec),
+        "9c82d861 capacity 1e-9 kW under nameplate caps nothing": _crp_safe(_crp_pin_9c82d861),
+        "134126ee 0.2 kWh and one priced hour are scored": _crp_safe(_crp_pin_134126ee),
+        "b7623a64 mean spot 0.01 is a free day": _crp_safe(_crp_pin_b7623a64),
+        "29bad645 sweep cost tie keeps the cooler setpoint": _crp_safe(_crp_pin_29bad645),
+        "ceee2440 failed what-if on a fresh fuse advisor records the error": _crp_safe(_crp_pin_ceee2440),
+        "341d807c 0.05 K shortfall is a feasible fuse": _crp_safe(_crp_pin_341d807c),
+        "d5ce59f9 zero price total is outside the valve ratio": _crp_safe(_crp_pin_d5ce59f9),
+        "7398de95 sub-minute step narrated at one minute": _crp_safe(_crp_pin_7398de95),
+        "65175bb2 no settled interval logs one INFO": _crp_safe(_crp_pin_65175bb2),
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -1794,6 +2303,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
+    for name, ok in _cycle_reporting_pins().items():
+        R.check(f"R11-SEAM-cycle-reporting-p2 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
