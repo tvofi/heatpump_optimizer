@@ -1,0 +1,17 @@
+.github/CODEOWNERS
+.github/workflows/governance.yml
+.github/workflows/selftest-absorb.yml
+dev/audit/config/bugclasses.json
+dev/programme/delivery/3972.md
+tests/closures.json
+tools/audit/seat/INSTRUMENTS.md
+tools/audit/seat/beat_jobs.py
+tools/audit/seat/beat_jobs_selftest.py
+tools/audit/seat/beatd.jobs.json
+tools/audit/seat/instruments/selftest_absorb.py.md
+tools/audit/seat/orchestrator_tick.py
+tools/audit/seat/selftest_absorb.py
+tools/ci/selftest_closures.json
+tools/ci/selftest_scope.py
+tools/pr/app_mint.sh
+tools/pr/app_push.sh
