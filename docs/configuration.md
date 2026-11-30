@@ -1567,9 +1567,10 @@ daily snapshot, then hours of the recorded-history part, then the oldest days
 of minute readings, then the recorded-history part itself; the file lists what
 it dropped. A week still over 8 MiB is carried as its summary and the name of
 the store file under `.storage/` that holds the rows. The minute readings make
-the stored collection larger: on an entry reading about 27 sensors it rewrites
-several megabytes a day by its last day, so leave the option off when no bug
-report needs it.
+the stored collection larger, and the whole collection is rewritten once an
+hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
+on its seventh day, against under 2 MB without the minute readings, so leave
+the option off when no bug report needs it.
 
 ---
 
