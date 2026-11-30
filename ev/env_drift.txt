@@ -1,0 +1,13 @@
+    cache_format     391552c099c1
+    driver_sha256    f986f99533ba
+    environment      6c0b911d7e89
+    interpreter      2c0d5a52c59a
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         4705473c6082
+    platform         4091ab6c9563
+    sensitive        541346c5f2b4
+==========================================================================
+  captured 56 scenarios from branch
+rc=0
