@@ -1,0 +1,206 @@
+[
+ {
+  "name": "1165914e",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "COP_LEARNING_MAX_STEP = 0.05\n",
+  "new": "COP_LEARNING_MAX_STEP = 0.1\n"
+ },
+ {
+  "name": "cf7be12d",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if isinstance(prices, dict):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "031dba68",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if isinstance(comfort, dict):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "22205dc8",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if isinstance(defrost, dict):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "355c3d7d",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if delta_t < HOUSE_LOSS_MIN_DELTA:\n",
+  "new": "        if delta_t <= HOUSE_LOSS_MIN_DELTA:\n"
+ },
+ {
+  "name": "ec4b6ee2",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if vent_changed:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "2ec5fda2",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if day_counted:\n            # The counted day consumed the accumulator; the next day's\n",
+  "new": "        if False:\n            # The counted day consumed the accumulator; the next day's\n"
+ },
+ {
+  "name": "c0ecc8e0",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not self._snapshot_ring.alarmed:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "a7dd3153",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if damp <= 1e-9:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "7457d714",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        return margins if bool(np.any(margins > 1e-9)) else None\n",
+  "new": "        return margins if bool(np.any(margins >= 1e-9)) else None\n"
+ },
+ {
+  "name": "c087dc28",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            max_sample_hours=max(1.0, 1.5 * interval_hours),\n",
+  "new": "            max_sample_hours=(1.0),\n"
+ },
+ {
+  "name": "d915157f",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if 0 < idx < len(trajectory):\n                self._accuracy.note_lead_prediction(\n",
+  "new": "            if 0 < idx <= len(trajectory):\n                self._accuracy.note_lead_prediction(\n"
+ },
+ {
+  "name": "dff127b3",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not np.isfinite(thermal_kw) or thermal_kw <= 0.0:\n",
+  "new": "        if not np.isfinite(thermal_kw) or thermal_kw < 0.0:\n"
+ },
+ {
+  "name": "2e4d4a89",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE:\n",
+  "new": "        if irradiance <= SOLAR_APERTURE_MIN_IRRADIANCE:\n"
+ },
+ {
+  "name": "89a3d25e",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if capacity <= 1e-6 or dt_h <= 1e-6:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "96fe4cec",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if x <= 1e-6 or not np.isfinite(y):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "1a24365a",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:\n",
+  "new": "        if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES or m[\"var\"] > 1e-6:\n"
+ },
+ {
+  "name": "d3cad40f",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:\n",
+  "new": "        if m[\"n\"] > SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:\n"
+ },
+ {
+  "name": "b6ac2d53",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if self._pump_signals.mode_observed and not self._pump_signals.space_heat:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "21a2563e",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5:\n",
+  "new": "        if count > COP_BASELINE_MIN_SAMPLES and baseline > 0.5:\n"
+ },
+ {
+  "name": "509893a1",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5:\n",
+  "new": "        if count >= COP_BASELINE_MIN_SAMPLES and baseline >= 0.5:\n"
+ },
+ {
+  "name": "cd6eee1c",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if count < COP_BASELINE_MIN_SAMPLES:\n",
+  "new": "        if count <= COP_BASELINE_MIN_SAMPLES:\n"
+ },
+ {
+  "name": "b2837799",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if 0.0 < spacing <= 0.25:\n",
+  "new": "            if 0.0 < spacing < 0.25:\n"
+ },
+ {
+  "name": "25fb4eaf",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if tariff.enabled and factor > 0.0:\n",
+  "new": "        if tariff.enabled and factor >= 0.0:\n"
+ },
+ {
+  "name": "104db258",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if mean_price <= 1e-6:\n",
+  "new": "        if mean_price < 1e-6:\n"
+ },
+ {
+  "name": "8daaf4fc",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if float(np.max(prices) - np.min(prices)) / mean_price < 0.15:\n",
+  "new": "        if float(np.max(prices) - np.min(prices)) / mean_price <= 0.15:\n"
+ },
+ {
+  "name": "3cfe3977",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if heating_kwh < 1.0:\n",
+  "new": "        if heating_kwh <= 1.0:\n"
+ },
+ {
+  "name": "425a9196",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not self._sysid.active:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "0c99189b",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if 0.25 * interval_s <= window.seconds <= 3.0 * interval_s:\n",
+  "new": "            if 0.25 * interval_s <= window.seconds < 3.0 * interval_s:\n"
+ },
+ {
+  "name": "df697cc0",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if 0.25 * interval_s <= window.seconds <= 3.0 * interval_s:\n",
+  "new": "            if 0.25 * interval_s < window.seconds <= 3.0 * interval_s:\n"
+ },
+ {
+  "name": "c7054b2e",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if margin <= 0.0 and self._curve_learner.bias < 0.0:\n",
+  "new": "        if margin < 0.0 and self._curve_learner.bias < 0.0:\n"
+ },
+ {
+  "name": "ff56936f",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if margin <= 0.0 and self._curve_learner.bias < 0.0:\n",
+  "new": "        if margin <= 0.0 or self._curve_learner.bias < 0.0:\n"
+ },
+ {
+  "name": "f2a191b4",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if state.active:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "738102c9",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    if curve is None:\n",
+  "new": "    if False:\n"
+ }
+]
