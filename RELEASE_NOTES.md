@@ -1,3 +1,29 @@
+## v10.1.11
+
+**Patch stamp: 9 merges since v10.1.10 (`git log --first-parent --merges --format=%h v10.1.10..HEAD | wc -l`): Download diagnostics now records the space passes around each hot-water-to-heating swap, the fabric learner moves out of the coordinator with the price-shape learner's memory bounded, and the rest is tooling and test pins.**
+
+### Action needed
+
+Nothing asks you to act.
+
+### #3970 Swap-pass log in Download diagnostics (R11-OWNER-STEP-KICK part 2)
+
+After each hot-water-to-heating swap, the optimizer keeps a row for each heating pass in the swap's settle span and the first pass after it: the write it made and the inputs it was mapped from. Download diagnostics carries the log as `swap_passes`. A return target, an experiment step or a frost-hold pass logs nothing.
+
+### #3947 Fabric learner in its own module; price-shape learner memory bounded (R11-ARCH-fabric-learner)
+
+The buffer cooling, internal gains and house heat-loss learning move from the coordinator into `fabric_learning.py`, with the same results. The price-shape learner's two seen-sets are now bounded in memory instead of growing with uptime.
+
+### Tooling and tests
+
+- #3974 run_part: the fast shard no longer leaks into the arch pair's self-test (U5).
+- #3975 gate: a review-event run judges the shard set it actually ran.
+- #3966 codeql: the Python analysis stops hanging past its cap.
+- #3965 carries: an open carry stays open across its group's merge.
+- #3956 case_select: sampling plan for outside item #3885.
+- #3962 dependencies: test pip group bumped.
+- #3903 record: delivery rows.
+
 ## v10.1.10
 
 **Patch stamp: 5 merges since v10.1.9 (`git log --first-parent --merges --format=%h v10.1.9..HEAD | wc -l`): the pump's fault codes are recorded and shown in Download diagnostics, an untouched Grid peak-tariff or Comfort save no longer fails or overwrites stored values, and the rest is tooling and test pins.**
