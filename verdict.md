@@ -1,0 +1,23 @@
+Fix review: merge 154199d47e6b9492e1445a934ef4055bb32da2bd
+
+bus-nonce: cc87bfa7b1de4f51576165ae8cccb5f4
+pending-ci: gate
+
+Round 1 for this PR (no earlier verdict on it). Reviewed at head 154199d47e6b9492e1445a934ef4055bb32da2bd from detached worktrees at that SHA. The merge base 7a9d34db471064bb1fdbedcc1994e808d7c2198d is origin/main's tip.
+
+## Evidence
+
+- RESULT mutation-proof: `bash dev/audit/rounds/round11/D3/pins-sysid/run.sh`, run in a clean worktree at the head: `SURVIVED NULL`, then `KILLED` for all 62 spec entries, rc 0 (`ev/run_sh.log`). My first attempt ran it in a git-archive copy and `mutant_run.py` refused it ("target differs from HEAD"). That was the driver refusing an untracked copy, not a defect in the PR.
+- RESULT null control: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` gives `ALL 216 GUARD PIN CHECKS PASSED` at the head and `ALL 155 GUARD PIN CHECKS PASSED` at the merge base, which matches the body (`ev/guard_pins_head.txt`, `ev/guard_pins_base.txt`).
+- RESULT reviewer mutants: I wrote six mutants that are not in the spec and are different from the wave's patches: constant shifts on the bounds the pins defend (`ev/reviewer_spec.json`, run through `mutant_run.py` against `tests/guard_pins.py`, `ev/reviewer_mutants.log`). NULL survived, and four of the six were killed: sysid.py:2157 gains upper bound 2.0 to 1.9, :904 UA bound 5.0 to 4.0, :680 settle factor halved, and :1718 adoption half-width bar times 0.9. Two survived `tests/guard_pins.py`: :2092 `k_prior` clip 1/200 to 1/100, and :899 `_slab_refusal` gains lower bound -0.5 to -0.4. Neither is one of the 62 wave findings in #3921, and the PR claims nothing about them. I tried to check them against `tests/features.py`, but that run's NULL mutant was killed on the unedited tree in this container (`ev/reviewer_survivors_features.log`, rc 3). Whether the full gate kills them is therefore not established, so I record them here as an unverified observation and do not carry them (finding-propagation.md: measure first or drop).
+- RESULT ledger: `python3 tests/mutation_table.py --normalize` at the head prints `NORMALIZED ... 6880 disposition(s), 0 retired key(s)` and leaves `git status` clean, so the 44 added `killed_by` rows are byte-canonical (`ev/normalize.log`).
+- RESULT class enumeration (step 6): the rule is #3921's table, the group's 62 roster findings (`jq '.groups[]|select(.group=="R11-D3-PINS-sysid")|.findings|length'` on handoff/audit-r11-roster 576124696c). The spec holds 56 of them plus 6 same-line siblings. The 6 remaining keys (`conditions_met`, `step`) are dispositioned in the body's `## Forward-carry` against the roster's own `after: R11-SEAM-learners` edge. None is left open.
+- RESULT scoped gate: `python3 tests/closure.py select --diff <merge-base>` prints `MODE: SCOPED -- 3 script(s) run, 33 scoped out.` (`ev/closure_select.txt`), as the body says.
+- RESULT claims and version: `python3 tests/env_drift.py --claims-only origin/main` prints `claims hygiene: origin/main ok`. The three-dot diff touches no `VERSION`, manifest, `RELEASE_NOTES.md`, `tests/golden/` or `custom_components/` path. `python3 tests/structure.py` prints STRUCTURE RATCHET PASSED.
+- RESULT merge: `git merge-tree --write-tree origin/main 154199d47e` exits 0 (tree 7e884d7d81, `ev/merge_tree.txt`).
+- RESULT role drift: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty (`ev/roles_drift.txt`).
+- Test-double review: `_sidC_forced_solve` replaces only the first `np.linalg.solve` call, and `_sidC_forced` raises if that call never happens. A change to `identify`'s solve order would therefore turn those pins red rather than vacuous. That coupling to internals is disclosed in the body.
+- Step 9: the finder's probes live in the wave export at a826f55f8c. The body discloses them as adapted by the fixer, and I did not re-run them. The committed harness is `run.sh` plus `guard_pins.json`, and I re-ran both.
+- Steps 14 and 16: the only number the diff moves is the 44 ledger rows plus the pin count. Both are earned: each row's site dies under `run.sh`'s matching patch. The diff adds no actuator path.
+- Figures not re-derived: the `d3_fnstate.py` output (`same 26 changed 35 gone 0 module 1`, `6 conditions_met step`) and the per-site 63-site driver run. Both come from the fixer's scratch or out-of-tree runs, and I did not reproduce them.
+- CI: `merge_train.py classify` was polled from 03:32 to 04:03 UTC. It printed `WAIT 154199d47e6b9492e1445a934ef4055bb32da2bd pending: gate red: none` every time (`ev/classify.log`), so this verdict is returned with `pending-ci: gate`. Owed-reds set in `ev/owed_reds.txt`. The red `tests / nightly-status` is outside that set, so it owes nothing.

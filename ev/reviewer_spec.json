@@ -1,0 +1,38 @@
+[
+ {
+  "name": "rev-gains-hi-2157",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if not (-0.5 <= gains_kw <= 2.0):\n",
+  "new": "            if not (-0.5 <= gains_kw <= 1.9):\n"
+ },
+ {
+  "name": "rev-kprior-clip-2092",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        k_prior = float(np.clip(k_hat, 1.0 / 200.0, 1.0 / 0.1))\n",
+  "new": "        k_prior = float(np.clip(k_hat, 1.0 / 100.0, 1.0 / 0.1))\n"
+ },
+ {
+  "name": "rev-slabref-ua-904",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n        return SysIdResult(\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 4.0):\n        return SysIdResult(\n"
+ },
+ {
+  "name": "rev-slabref-gains-lo-899",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 <= gains_kw <= 2.0):\n        return SysIdResult(\n",
+  "new": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.4 <= gains_kw <= 2.0):\n        return SysIdResult(\n"
+ },
+ {
+  "name": "rev-settle-taus-680",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if FAST_MODE_SETTLE_TAUS * tau_fast <= settle_band:\n",
+  "new": "    if 0.5 * FAST_MODE_SETTLE_TAUS * tau_fast <= settle_band:\n"
+ },
+ {
+  "name": "rev-hwbar-1718",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if hw <= UA_ADOPTION_HALFWIDTH_BAR:\n",
+  "new": "        if hw <= 0.9 * UA_ADOPTION_HALFWIDTH_BAR:\n"
+ }
+]

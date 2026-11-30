@@ -1,0 +1,14 @@
+[
+ {
+  "name": "rev-kprior-clip-2092",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        k_prior = float(np.clip(k_hat, 1.0 / 200.0, 1.0 / 0.1))\n",
+  "new": "        k_prior = float(np.clip(k_hat, 1.0 / 100.0, 1.0 / 0.1))\n"
+ },
+ {
+  "name": "rev-slabref-gains-lo-899",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 <= gains_kw <= 2.0):\n        return SysIdResult(\n",
+  "new": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.4 <= gains_kw <= 2.0):\n        return SysIdResult(\n"
+ }
+]
