@@ -5956,6 +5956,7 @@
    "dev/audit/rounds/round11/D3/judge-retake/gate/chain.sh",
    "dev/audit/rounds/round11/D3/judge-retake/gate/retake.py",
    "dev/audit/rounds/round11/D3/pins-plant/run.sh",
+   "dev/audit/rounds/round11/D3/pins-solver/run.sh",
    "dev/audit/rounds/round11/D3/s1/box_report.py",
    "dev/audit/rounds/round11/D3/s1/build_report.py",
    "dev/audit/rounds/round11/D3/s1/build_report_rem.py",
@@ -6805,7 +6806,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 48.4
+   "seconds": 56.1
   },
   "tests/dst_checks.py": {
    "rc": 0,
