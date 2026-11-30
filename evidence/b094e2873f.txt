@@ -1,0 +1,23 @@
+commit b094e2873fc14bc990994436be19a0ca01fecb92
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Nov 30 00:23:43 2026 +0100
+
+    closures: tests/features_surface.py reads arbiter_record.py
+    
+    main's new seam script tests/features_surface.py imports pump_arbiter, which
+    this branch makes import arbiter_record; its closure grows by that one path
+    (derive_closures.sh --single --record-only on Darwin, applied with closure.py
+    autofix --partial; the Linux seconds figure kept).
+
+diff --git a/tests/closures.json b/tests/closures.json
+index 34d9a86dd1..ce37622ce5 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -2963,6 +2963,7 @@
+   "tests/features_surface.py": [
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/accuracy.py",
++   "custom_components/heatpump_optimizer/arbiter_record.py",
+    "custom_components/heatpump_optimizer/away.py",
+    "custom_components/heatpump_optimizer/batchmath.py",
+    "custom_components/heatpump_optimizer/battery.py",

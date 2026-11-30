@@ -1,0 +1,111 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21590 + both deltas = 21576
+  re-run the gate that owns this file before pushing
+d992f5d0a32ad1a83063549300770a15567e3ffd Merge remote-tracking branch 'origin/main' into HEAD
+
+diff --git a/custom_components/heatpump_optimizer/arbiter_record.py b/custom_components/heatpump_optimizer/arbiter_record.py
+index b3710e95cd..90b59a0784 100644
+--- a/custom_components/heatpump_optimizer/arbiter_record.py
++++ b/custom_components/heatpump_optimizer/arbiter_record.py
+@@ -114,8 +114,9 @@ class ArbiterState:
+     #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
+     frost_holding: bool = False
+     frost: Any = None
+-    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
++    #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
+     served: flow_anchor.Served | None = None
++    swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
+     #: The step the action was last cut or refused for, and whether a rate
+     #: limit refused its target (:func:`_step_writes`).
+     step_cut: datetime | None = None
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/pump_arbiter.py
+index 2e9b51c67b..a9f06eee0c 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -323,85 +323,6 @@ class PumpCommand:
+     silent: bool | None = None
+ 
+ 
+-<<<<<<< 40bfe9d70d (Merge remote-tracking branch 'origin/main' into fix/r11-seam-actuation-writes)
+-=======
+-@dataclass
+-class FeedbackRun:
+-    """One compressor run under the power-feedback loop; never persisted.
+-
+-    A restart re-enters the start-hold, which writes today's target. The
+-    target ``w_c`` is kept unrounded, so a move smaller than the entity's
+-    step accumulates instead of rounding away.
+-    """
+-
+-    start: datetime
+-    w_c: float
+-    seen: datetime
+-    #: (when, measured kW) over :data:`FEEDBACK_WINDOW`.
+-    samples: deque[tuple[datetime, float]] = field(default_factory=deque)
+-    running: bool = False
+-    #: The last value the loop sent that differs from today's target, and
+-    #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
+-    sent_c: float | None = None
+-    prev_c: float | None = None
+-    #: Where the controller cut a loop write: the target never passes it.
+-    cut_lo_c: float | None = None
+-    cut_hi_c: float | None = None
+-
+-
+-@dataclass
+-class ArbiterState:
+-    """Per-coordinator record: what was written, and what did not hold."""
+-
+-    #: slot -> (value written, when); the ownership record, persisted.
+-    written: dict[str, tuple[Any, datetime]] = field(default_factory=dict)
+-    #: slot -> the last write a loop move dropped from ``written`` to resend
+-    #: (:func:`_note_sent`), read while that record is missing, until a
+-    #: restore or release ends it; persisted with it. A loop run's reset
+-    #: keeps it. A write lands only once the off restore is armed, which
+-    #: :func:`_arm_space` no longer refuses, so no write needs to end it.
+-    dropped: dict[str, Any] = field(default_factory=dict)
+-    #: slot -> differing readings in a row; slot -> when a value the pump
+-    #: did not hold is sent again.
+-    misses: dict[str, int] = field(default_factory=dict)
+-    retry: dict[str, datetime] = field(default_factory=dict)
+-    step: dict[str, Any] | None = None
+-    log: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=log_steps()))
+-    dhw_since: datetime | None = None
+-    last_duty: str | None = None
+-    loaded: bool = False
+-    unsubs: list[Any] = field(default_factory=list)
+-    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+-    #: (step start, the supply the plan commanded for that step): written by
+-    #: the cycle's switch write and moved by :func:`supply_tick` (#2492).
+-    supply: tuple[datetime, bool] | None = None
+-    #: The step tick's listener; dropped only at unload, never by duty mode.
+-    supply_unsub: Callable[[], None] | None = None
+-    #: The space set-point's reading when the arbiter last armed a write to
+-    #: it; ``None`` unknown (a restart, or the power switch read off since).
+-    #: A later reading that is neither this nor the write is a person's edit.
+-    space_before: float | None = None
+-    #: The power-feedback loop's live run, and the inlet-to-target gap at
+-    #: which a loop-lowered target stopped the compressor (:func:`_feedback`).
+-    feedback: FeedbackRun | None = None
+-    stop_gap_k: float | None = None
+-    #: A supply write ``supply_hold`` held back; the step tick retries it.
+-    supply_held: bool = False
+-    #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
+-    held_until: datetime | None = None
+-    #: ``supply_hold.ISSUE_COOLING`` is raised for this cooling episode.
+-    cooling_asked: bool = False
+-    #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
+-    last_pass: draw_range.PassRecord | None = None
+-    #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
+-    frost_holding: bool = False
+-    frost: Any = None
+-    #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
+-    served: flow_anchor.Served | None = None
+-    swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
+-
+-
+->>>>>>> 7a9d34db47 (Merge pull request #3970 from tvofi/fix/r11-owner-step-kick-p2-pr)
+ @dataclass(frozen=True)
+ class ArbiterInputs:
+     """One pass's read-only inputs from the coordinator (#1739).

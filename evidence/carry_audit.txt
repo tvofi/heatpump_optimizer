@@ -7,8 +7,7 @@ NOTE body item cc1b0f79: dismissed:fixed here
 NOTE body item b9513ed2: dismissed:pending orchestrator ruling on this group's own design (carry_audit's group token cannot spell R11-SEAM-actuation-writes)
 NOTE body item 7fac3ada: R11-ARBITER-PLANT
 NOTE body item 838d43f3: dismissed:carry_audit's grammar is the orchestrator's; Carry 3 above names its destination for the relay
-NOTE review 0 item eb3dbe4f: #3755
-NOTE review 0 item b8e686dc: #3755
-NOTE review 0 item 0d9414d0: dismissed:re-sent by the next cycle (switch_supply keeps no record); a reviewer's code reading, not a measurement
-CARRY-AUDIT: 12 finding item(s): 12 routed, 0 unrouted, 0 bad destination(s)
+NOTE review 0 item ef28be35: #3755
+NOTE review 0 item f453ef5f: #3755
+CARRY-AUDIT: 11 finding item(s): 11 routed, 0 unrouted, 0 bad destination(s)
 rc=0
