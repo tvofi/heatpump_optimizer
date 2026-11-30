@@ -1,0 +1,3 @@
+64f3ef1feaaf7bc9: only diff vs committed sysid/64f3ef1feaaf7bc9.out is the RESULT load1 line and the committed file's trailing rc=0 line
+d661d68f54982097: only diff vs committed sysid/d661d68f54982097.out is the RESULT load1 line and the committed file's trailing rc=0 line
+4da9d281d4714565: only diff vs committed sysid/4da9d281d4714565.out is the RESULT load1 line and the committed file's trailing rc=0 line
