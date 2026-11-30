@@ -114,8 +114,8 @@ Payments tried: a shorter line, cutting another step of the brief, and leaving t
 - A shorter line. Three wordings measured with `node tools/policy/policy_lint.mjs --budgets`: "or a `--trace` window", "or `--trace`'s window" and "(`--trace`: the trace)" each read 830 against the cap 824. The file sits exactly at its cap at the base, so no wording that names the trace fits. Refused; part F's reviewed wording is kept.
 - Cutting another step of `D15.md` to make room. The brief is in the owner's words and each step names an instrument a D15 seat runs; no sentence there is spent. Refused.
 - Leaving the trace out of `D15.md`. A D15 seat reads its brief, not this pull request; ruling S4 decides it. Refused.
-- The architecture score reads no policy file, so the `D15.md` hunk moves neither reading. The line below is the head's three-dot reading against origin/main, which `policy_lint.mjs --pr-body` re-measures and which carries #3845's gains while that pull request is open; this part's own delta over `2eaf6b1d29` is dS -0.0011 WORSENS, explained under `## Architecture score`, and becomes the three-dot reading once #3845 is on main.
-Architecture score: dS +5.7659 IMPROVES
+- Moving, sharing or refactoring code instead. The architecture score reads no policy file, so the `D15.md` hunk moves neither reading and no code change pays for it. The line below is `budget_raise_gate.py --check-body --base origin/main --head <code sha>`'s own measurement (base `da4b59e381`, #3845 merged, so the merge base is `2eaf6b1d29` and the three-dot reading is this part's own delta), the same figure as `## Architecture score`: the `coord_footprint` 2529 -> 2531 explained there.
+Architecture score: dS -0.0011 WORSENS
 
 ## Architecture score
 
