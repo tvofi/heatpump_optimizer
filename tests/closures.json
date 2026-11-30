@@ -2871,6 +2871,7 @@
    "custom_components/heatpump_optimizer/entity.py",
    "custom_components/heatpump_optimizer/entry_config.py",
    "custom_components/heatpump_optimizer/external_heat.py",
+   "custom_components/heatpump_optimizer/fabric_learning.py",
    "custom_components/heatpump_optimizer/flow_anchor.py",
    "custom_components/heatpump_optimizer/flow_lift.py",
    "custom_components/heatpump_optimizer/flow_limit.py",
@@ -6757,7 +6758,7 @@
    "seconds": 29.1
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2767.8
   },
   "tests/env_drift.py": {
@@ -6770,11 +6771,11 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 3.7
+   "seconds": 1.8
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 2.8
+   "seconds": 1.2
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -6830,7 +6831,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1736.2
+   "seconds": 802.2
   },
   "tests/structure.py": {
    "rc": 0,
