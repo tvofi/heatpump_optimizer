@@ -2091,6 +2091,223 @@ def _solver_pins_B() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver B
 
 
+# >>> R11-D3-PINS-solver C
+_SVC_STATE = ThermalState(room_temperature=21.0, slab_temperature=25.0, outdoor_temperature=-5.0)
+
+
+def _svc_opt(lam=0.0, **params):
+    return HeatPumpOptimizer(ThermalModel(ThermalParameters(**params)), OptimizationConfig(
+        horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0,
+        price_risk_lambda=lam))
+
+
+def _svc_pair(day):
+    """_comfort_pair on 2026-01-<day> noon: weekday 21/19.5 07-22, weekend 22/20 09-23, holiday
+    20/17 08-20; Wed 14 and Sat 17 are holidays, Wed 21 and Sat 24 are not."""
+    cfg = OptimizationConfig(
+        comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7, day_end_hour=22,
+        comfort_temp_day_weekend=22.0, comfort_temp_night_weekend=20.0, day_start_hour_weekend=9,
+        day_end_hour_weekend=23, holiday_comfort_day=20.0, holiday_comfort_night=17.0,
+        holiday_day_start_hour=8, holiday_day_end_hour=20,
+        holiday_dates=frozenset({datetime(2026, 1, 14).date(), datetime(2026, 1, 17).date()}))
+    when = datetime(2026, 1, day, 12, tzinfo=timezone.utc)
+    return cfg._comfort_pair(when), cfg.get_comfort_temp(21.0, when)
+
+
+def _svc_caps(initial):
+    """The buffer settlement cap of a 750 L valve tank on a -20 C day (charge ceiling 35 C)."""
+    o = _svc_opt(two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual",
+                 buffer_max_temp=70.0)
+    o._initial_buffer_temp = initial
+    return o._settlement_caps(np.full(96, -20.0))["buffer"]
+
+
+def _svc_ceiling(cop):
+    """_buffer_charge_ceiling with no house draw (25 C outside), no standby loss (the tank's
+    room hotter than the tank) and the pump's COP answered by ``cop(store_temp)``."""
+    import heatpump_optimizer.optimizer as om
+    o = _svc_opt()
+    with mock.patch.object(om, "TANK_ROOM_AMBIENT_TEMP", 100.0), mock.patch.object(
+            o.model, "marginal_cop", lambda *a, store_temp, **k: cop(store_temp)):
+        return o._buffer_charge_ceiling(25.0)
+
+
+def _svc_stash(sigma):
+    prices = [1.0, 2.0, 3.0, 4.0]
+    out = _svc_opt(lam=0.5)._stash_price_horizon(
+        _SVC_STATE, 4, [True, True, False, False], sigma, prices, [0.0] * 4)
+    return out, prices
+
+
+def _svc_tighten(refused, caps):
+    """(changed, caps, logged counts) of _tighten_buffer_caps, the simulation answering ``refused``."""
+    import heatpump_optimizer.optimizer as om
+    o, caps, seen = _svc_opt(), np.array(caps, dtype=float), []
+    h = logging.Handler(logging.DEBUG)
+    h.emit = lambda r: seen.append(r.args[0]) if str(r.msg).startswith("Buffer cap tightened") else None
+    old = om._LOGGER.level
+    om._LOGGER.addHandler(h)
+    om._LOGGER.setLevel(logging.DEBUG)
+    try:
+        with mock.patch.object(o.model, "simulate_trajectory",
+                               lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None)):
+            changed = o._tighten_buffer_caps(
+                SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
+                SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+    finally:
+        om._LOGGER.removeHandler(h)
+        om._LOGGER.setLevel(old)
+    return changed, caps.tolist(), seen
+
+
+def _pin_c40e66fc():
+    """_buffer_charge_ceiling: a pump that cannot charge at -30 C keeps the 35 C flow reference (c40e66fc)."""
+    o = _svc_opt()
+    return o._buffer_charge_ceiling(-30.0) == 35.0 and o._buffer_charge_ceiling(15.0) == 70.0
+
+
+def _pin_ef9a378b():
+    """_power_to_displace_schedule: a PID constant under the step follows the command, no ringing (ef9a378b)."""
+    def run(tau):
+        o = _svc_opt(ecl110_pid_time_constant_hours=tau)
+        pw = np.array([0.0] * 4 + [o.model.params.max_electrical_power] * 4 + [0.0] * 4)
+        return o._power_to_displace_schedule(pw, np.full(12, -5.0))
+    want = [-19.6] * 4 + [20.0] * 4 + [-19.6] * 4
+    return run(0.1) == want and run(0.25) == want
+
+
+def _pin_70791cdb():
+    """_settlement_caps: a tank starting at 60 C above the 35 C charge ceiling is valued to 60 C (70791cdb)."""
+    return _svc_caps(60.0) == 60.0 and _svc_caps(None) == 35.0
+
+
+def _pin_7516dd3d():
+    """_settlement_caps: the start temperature raises the buffer cap, bounded by the 70 C rating (7516dd3d)."""
+    return _svc_caps(80.0) == 70.0 and _svc_caps(50.0) == 50.0 and _svc_caps(30.0) == 35.0
+
+
+def _pin_d800d285():
+    """_anticipatory_weights: exactly 0.5 kW of coming sun leaves the weight at 1 (d800d285)."""
+    w = _svc_opt()._anticipatory_weights
+    return (w(2, 0.25, np.full(2, 0.5), np.ones(2)).tolist() == [1.0, 1.0]
+            and w(2, 0.25, np.full(2, 1.0), np.ones(2)).tolist() == [0.7, 0.7])
+
+
+def _pin_176e4dd6():
+    """_anticipatory_weights: a loss factor of exactly 1.1 leaves the weight at 1 (176e4dd6)."""
+    w = _svc_opt()._anticipatory_weights
+    return (w(2, 0.25, np.zeros(2), np.full(2, 1.1)).tolist() == [1.0, 1.0]
+            and w(2, 0.25, np.zeros(2), np.full(2, 1.25)).tolist() == [1.25, 1.25])
+
+
+def _pin_7add4cd7():
+    """_buffer_charge_ceiling: a net charge rate of exactly 0 at the rating is not chargeable (7add4cd7)."""
+    return _svc_ceiling(lambda t: 0.0) == 35.0 and _svc_ceiling(lambda t: 1.0) == 70.0
+
+
+def _pin_bf2229e3():
+    """_buffer_charge_ceiling: bisection stops below a midpoint whose net charge rate is exactly 0 (bf2229e3)."""
+    return 52.0 < _svc_ceiling(lambda t: 1.0 if t < 52.5 else 0.0) < 52.5
+
+
+def _pin_7da20bf5():
+    """_publish_breach_reports: a DHW-blocked tank that stays above its requirement reports 0 (7da20bf5)."""
+    def run(traj):
+        o = _svc_opt()
+        o._dhw_requirement = np.full(4, 45.0)
+        res = SimpleNamespace(sensor_trajectory=lambda two_zone: [21.0] * 5,
+                              dhw_temp_trajectory=traj, predictive_info={})
+        o._publish_breach_reports(res, None, False, True, 4, np.full(4, 19.0))
+        return res.predictive_info["dhw_floor_breach_c"]
+    return run([60.0, 59.0, 58.0, 57.0, 56.0]) == 0.0 and run([60.0, 50.0, 44.0, 42.5, 46.0]) == 2.5
+
+
+def _pin_ce5b92d7():
+    """_stash_price_horizon: a risk lambda with no price sigma leaves the prices untouched (ce5b92d7)."""
+    out, prices = _svc_stash(None)
+    return out is prices and _svc_stash([0.5] * 4)[0].tolist() == [1.0, 2.0, 3.25, 4.25]
+
+
+def _pin_aab0b73e():
+    """_stash_price_horizon: a NaN sigma on an unpublished step adds no risk to the prices (aab0b73e)."""
+    out, prices = _svc_stash([0.0, 0.0, float("nan"), 0.0])
+    return out is prices
+
+
+def _pin_56de38e4():
+    """_tighten_buffer_caps: a step refusing exactly 1e-9 kW is not tightened (56de38e4)."""
+    return (_svc_tighten([1e-9, 0, 0, 0], [3.0] * 4)[:2] == (False, [3.0] * 4)
+            and _svc_tighten([0.5, 0, 0, 0], [3.0] * 4)[0] is True)
+
+
+def _pin_df066a5f():
+    """_tighten_buffer_caps: a cap exactly 1e-9 above the new cap is left alone (df066a5f)."""
+    new = _svc_tighten([0.5, 0, 0, 0], [1e9] * 4)[1][0]
+    tie = new + 1e-9
+    for _ in range(64):
+        if tie - 1e-9 == new:
+            break
+        tie = float(np.nextafter(tie, np.inf if tie - 1e-9 < new else -np.inf))
+    return (tie - 1e-9 == new and 0.0 < new < 3.0
+            and _svc_tighten([0.5, 0, 0, 0], [tie, 3.0, 3.0, 3.0])[:2] == (False, [tie, 3.0, 3.0, 3.0])
+            and _svc_tighten([0.5, 0, 0, 0], [3.0] * 4)[:2] == (True, [new, 3.0, 3.0, 3.0]))
+
+
+def _pin_bbcded8a():
+    """_tighten_buffer_caps: the tightened-step count it logs leaves out a 1e-9 kW refusal (bbcded8a)."""
+    return _svc_tighten([1e-9, 0.5, 0, 0], [3.0] * 4)[2] == [1]
+
+
+def _pin_977021e3():
+    """_comfort_pair: a holiday's night comfort override applies (977021e3)."""
+    return _svc_pair(14)[0][1] == 17.0 and _svc_pair(21)[0] == (21.0, 19.5, 7, 22)
+
+
+def _pin_10de422e():
+    """_comfort_pair: a holiday's day-end hour override applies, so 21:00 is night (10de422e)."""
+    return _svc_pair(14)[0][3] == 20 and _svc_pair(14)[1] == 17.0 and _svc_pair(21)[1] == 21.0
+
+
+def _pin_e4affa9b():
+    """_comfort_pair: a holiday on a Saturday keeps the holiday values over the weekend's (e4affa9b)."""
+    return _svc_pair(17)[0] == (20.0, 17.0, 8, 20)
+
+
+def _pin_0fcdd4bd():
+    """_comfort_pair: the weekend day-start hour override applies on a plain Saturday (0fcdd4bd)."""
+    return _svc_pair(24)[0][2] == 9 and _svc_pair(21)[0][2] == 7
+
+
+def _pin_8365c259():
+    """_comfort_pair: the weekend day-end hour override applies on a plain Saturday (8365c259)."""
+    return _svc_pair(24)[0][3] == 23 and _svc_pair(24)[1] == 22.0 and _svc_pair(21)[0][3] == 22
+
+
+def _solver_pins_C() -> dict[str, bool]:
+    return {
+        "c40e66fc charge ceiling floored at the flow reference": _solver_safe(_pin_c40e66fc),
+        "ef9a378b displace filter alpha capped at 1": _solver_safe(_pin_ef9a378b),
+        "70791cdb settlement cap floored at a hot start tank": _solver_safe(_pin_70791cdb),
+        "7516dd3d settlement cap start floor bounded by rating": _solver_safe(_pin_7516dd3d),
+        "d800d285 warm-start weight at 0.5 kW solar": _solver_safe(_pin_d800d285),
+        "176e4dd6 warm-start weight at loss factor 1.1": _solver_safe(_pin_176e4dd6),
+        "7add4cd7 charge ceiling at net(hi) == 0": _solver_safe(_pin_7add4cd7),
+        "bf2229e3 charge ceiling at net(mid) == 0": _solver_safe(_pin_bf2229e3),
+        "7da20bf5 dhw floor breach never negative": _solver_safe(_pin_7da20bf5),
+        "ce5b92d7 risk lambda without sigma": _solver_safe(_pin_ce5b92d7),
+        "aab0b73e NaN sigma adds no risk": _solver_safe(_pin_aab0b73e),
+        "56de38e4 1e-9 kW refusal not tightened": _solver_safe(_pin_56de38e4),
+        "df066a5f cap 1e-9 above new cap kept": _solver_safe(_pin_df066a5f),
+        "bbcded8a tightened-step count logged": _solver_safe(_pin_bbcded8a),
+        "977021e3 holiday night comfort": _solver_safe(_pin_977021e3),
+        "10de422e holiday day-end hour": _solver_safe(_pin_10de422e),
+        "e4affa9b holiday beats weekend": _solver_safe(_pin_e4affa9b),
+        "0fcdd4bd weekend day-start hour": _solver_safe(_pin_0fcdd4bd),
+        "8365c259 weekend day-end hour": _solver_safe(_pin_8365c259),
+    }
+# <<< R11-D3-PINS-solver C
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -2160,6 +2377,8 @@ def main() -> int:
     for name, ok in _solver_pins_D().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_B().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _solver_pins_C().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
