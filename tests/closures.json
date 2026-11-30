@@ -5076,6 +5076,7 @@
    "dev/audit/harnesses/boost_press_tail_walk.py",
    "dev/audit/harnesses/boost_replay_fork_parity.py",
    "dev/audit/harnesses/boost_tail_mutants.py",
+   "dev/audit/harnesses/case_select_p3_mutants.py",
    "dev/audit/harnesses/ceiling_probe.py",
    "dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py",
    "dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py",
