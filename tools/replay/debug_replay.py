@@ -232,7 +232,38 @@ def gate_checks() -> list[tuple[str, bool, str]]:
             trace_document(bad)
         except SystemExit as err:
             refusals.append(str(err).split(":")[0])
+    # The window's edge: rows two hours and one hour before the padded start, one on
+    # it and one after it. The newest row before the edge is the one in force there.
+    edge = start - timedelta(hours=6)
+    stamps = [(edge + timedelta(hours=h)).isoformat() for h in (-2, -1, 0, 1)]
+    kept = trim_replay({"window": replay["window"], "states": {"sensor.x": [
+        [stamp, str(i), None, None] for i, stamp in enumerate(stamps)]}},
+        start, start + timedelta(hours=2))["states"]["sensor.x"]
+    in_force = _attrs_in_force(
+        [[stamps[1], "a", {"k": 1}, "r1"], [stamps[3], "b", {"k": 2}, "r2"]],
+        [datetime.fromisoformat(stamp) for stamp in stamps])
+    # The rebuilt rows: one per change of the traced value, and an input the trace
+    # holds no column for keeps the replay half's own rows.
+    indoor = replay["entry"]["data"]["indoor_temp_entity"]
+    blocks = dbg_bundle_gen.trace_blocks(replay)
+    series = debug_ingest.decode_trace(blocks)["cols"]["indoor_temp_entity"]
+    changes = [v for i, v in enumerate(series) if v is not None and (i == 0 or v != series[i - 1])]
+    untraced = trace_document({"replay": replay, "trace": [
+        {**b, "cols": {k: v for k, v in b["cols"].items() if k != "indoor_temp_entity"}}
+        for b in blocks]})
     return [
+        ("debug replay: trim_replay keeps the one row in force at the padded start, the row "
+         "on it once and every row after it",
+         [row[1] for row in kept] == ["1", "2", "3"], str(kept)),
+        ("debug replay: the attributes in force at a minute are the newest row's at or before "
+         "it, and the first row's before any",
+         in_force == [{"k": 1}, {"k": 1}, {"k": 1}, {"k": 2}], str(in_force)),
+        ("debug replay: a traced input's rows are its trace's changes, in order; an input "
+         "with no trace column keeps the replay half's rows and is not named as rebuilt",
+         [row[1] for row in traced["states"][indoor]] == changes and len(changes) > 1
+         and untraced["states"][indoor] == replay["states"][indoor]
+         and indoor not in untraced["downsampled"]["entities"],
+         f"{len(traced['states'][indoor])} rows against {len(changes)} changes"),
         ("debug replay: a trace document spans the trace's minutes and names the entities it "
          "rebuilt; no replay half or no trace minute is refused",
          traced["window"] == {"start": datetime.fromisoformat(replay["window"]["start"]).astimezone(
