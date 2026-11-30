@@ -54,7 +54,7 @@ def drive(run_sh: Path, part: str | None) -> tuple[int, set[str], set[str], str]
         stub = Path(td) / "py"
         stub.write_text("#!/bin/sh\nexit 0\n")
         stub.chmod(0o755)
-        env = {k: v for k, v in os.environ.items() if k not in ("RUN_PART", "GATE_SCOPE", "HPO_CI_METRICS")}
+        env = {k: v for k, v in os.environ.items() if k not in ("RUN_PART", "GATE_SCOPE", "HPO_CI_METRICS", "HPO_FAST_SHARD", "HPO_CI_EVENT")}
         env.update(PYTHON=str(stub), GATE_JOBS="1", GATE_SCOPE="full", TMPDIR=td)
         if part is not None:
             env["RUN_PART"] = part
