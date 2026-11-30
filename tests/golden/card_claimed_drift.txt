@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.1.10
+# claims-for: 10.1.11
 #
-# v10.1.10: Pump fault codes in Download diagnostics; Grid and Comfort pages save untouched. The stamp empties the list; the
+# v10.1.11: Owner step-kick part 2 and the fabric learner arch split. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
