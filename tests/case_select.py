@@ -3,6 +3,8 @@
 
     python3 tests/case_select.py split <script>                   print the spans, one line each
     python3 tests/case_select.py run <script> [--plan FILE]       run the script span by span
+    python3 tests/case_select.py plan <script> [--seed S] [--base REF] [--files F]   a pull request's plan
+    python3 tests/case_select.py run <script> --sample [--seed S] [--base REF] [--files F]   plan, then run it
     python3 tests/case_select.py record <script> [--union] [--table T]
     python3 tests/case_select.py stats <script>                   selectivity figures from the table
     python3 tests/case_select.py scripts                          the scripts recorded per span
@@ -30,8 +32,11 @@ reads, into `tests/case_closures.json`:
   locale. Every span that draws both reads and moves `@random`, so each
   drawing span needs the previous one.
 
-Nothing here selects. `tests/run.sh` still runs each selected script whole;
-selection over this table is part P2 of the design (`design/R11-CI-CASE-SELECT`).
+On a pull request under `GATE_SCOPE=auto`, `tests/run.sh` runs the two
+scripts through `run --sample` (#3885 item 2). `plan` keeps every span the
+diff reaches and draws `FRACTION` of the rest, seeded by `HPO_CASE_SEED`
+(`<PR number>-<head sha>`). The same seed, base and table give the same plan
+on any machine. Any other event, or any fail-safe in `plan`, runs every span.
 `record` on Darwin only unions into an existing entry (`--union`); a full
 re-derivation replaces entries and runs on Linux (`tests/derive_closures.sh --cases`).
 """
@@ -43,6 +48,7 @@ import builtins
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -360,12 +366,14 @@ def _code(stmts: list, path: str, flags: int):
     return compile(ast.Module(body=stmts, type_ignores=[]), path, "exec", flags=flags, dont_inherit=True)
 
 
-def run(script: str, plan: set[str] | None = None, recorder: "Recorder | None" = None) -> int:
+def run(script: str, plan: set[str] | None = None, recorder: "Recorder | None" = None,
+        note: str = "") -> int:
     """Run `script` span by span in one namespace, as `python3 <script>` would.
 
     The header runs, then each span in order (all of them without a plan,
     only those named in `plan` with one), then the closing statement. Returns
-    the script's exit status.
+    the script's exit status. `note` is the plan's reason, printed in the
+    `CASES:` line with the count of spans executed.
     """
     path = os.path.abspath(script)
     source = open(path, encoding="utf-8").read()
@@ -393,7 +401,9 @@ def run(script: str, plan: set[str] | None = None, recorder: "Recorder | None" =
                 exec(_code(s.stmts, path, flags), ns)
             if recorder:
                 recorder.end(ns)
-            if plan is None:
+            if note:
+                print(f"CASES: {'FULL' if plan is None else 'SCOPED'} {rel} -- {len(ran)} of {len(spans)} spans ({note})")
+            elif plan is None:
                 print(f"CASES: FULL {rel} -- {'recording' if recorder else 'no plan'}, {len(spans)} spans")
             else:
                 print(f"CASES: SCOPED {rel} -- {len(ran)} of {len(spans)} spans")
@@ -866,6 +876,164 @@ def record(script: str, union: bool, table: Path = TABLE) -> int:
     return rc
 
 
+# ------------------------------------------------- the plan (#3885 item 2)
+
+#: The share of the spans the diff cannot reach that a pull request runs.
+FRACTION = 0.3
+#: `<PR number>-<head sha>`, which tests.yml exports on a pull request only.
+SEED_ENV = "HPO_CASE_SEED"
+_SEED_SHAPE = re.compile(r"\A[1-9][0-9]*-[0-9a-f]{40}\Z")
+#: What every span runs through: a change here can move any span's outcome.
+RUNNER_FILES = ("tests/harness.py", "tests/hastub/")
+
+
+def draw(ids, seed: str, fraction: float = FRACTION) -> set[str]:
+    """The ids a seed picks: sha256(seed NUL id) below the fraction's share of 2**64.
+
+    Keyed on the id, never the ordinal, so an inserted span moves no other draw.
+    """
+    cut = int(fraction * 2 ** 64)
+    return {i for i in ids
+            if int(hashlib.sha256(f"{seed}\0{i}".encode()).hexdigest()[:16], 16) < cut}
+
+
+def _closure_star(start: set[str], edges: dict[str, set[str]]) -> set[str]:
+    out, todo = set(start), list(start)
+    while todo:
+        for n in edges.get(todo.pop(), ()):
+            if n not in out:
+                out.add(n)
+                todo.append(n)
+    return out
+
+
+def plan(script: str, changed: list[str], seed: str | None, fraction: float = FRACTION,
+         table: Path = TABLE, scope: dict | None = None, closures: dict | None = None,
+         base: str | None = None) -> dict:
+    """Which spans of `script` a pull request runs, each with the rule that chose it.
+
+    `{"mode": "full", "reason": ...}` when any fail-safe holds.
+    Otherwise `{"mode": "scoped", "rules": {id: rule}, ...}` where
+    run = back*(diff | edited | forward(diff | edited) | sample(rest)).
+    `diff` is a span whose recorded files meet a changed unit, and `edited` a
+    span the table lacks or whose text moved. `forward` is a span needing one
+    of those, and `sample` the seeded draw over every other span. `needed`
+    is the producers of anything selected. A span the diff reaches is never drawn.
+    `scope` and `closures` default to `tests/closure.py`'s plan for `changed`
+    (against the closures committed at the merge base with `base`) and
+    `tests/closures.json`'s read sets. `tests/closures.json` is the one gate
+    file that is no fail-safe here: it decides which scripts run, never how a
+    span runs, and `select` scopes it against the merge base.
+    """
+    import closure  # noqa: PLC0415 - a sibling module, imported where the plan needs it
+
+    rel = os.path.relpath(os.path.realpath(script), ROOT)
+    full = lambda why: {"mode": "full", "reason": why, "script": rel}  # noqa: E731
+    if not seed or not _SEED_SHAPE.match(seed):
+        return full(f"no seed of shape <PR number>-<head sha> in {SEED_ENV}")
+    src = open(script, encoding="utf-8").read()
+    tree = ast.parse(src)
+    header, header_hash, spans, _ = split(src, tree)
+    if not spans:
+        return full("the splitter finds no span")
+    d = load(table)
+    e = entry(d, rel) if d else None
+    if e is None:
+        return full(f"{os.path.relpath(table, ROOT)} has no entry for {rel} at version {VERSION}")
+    if e["header_hash"] != header_hash:
+        return full("the header's text differs from the table's header_hash")
+    if not changed:
+        return full("no changed files could be determined")
+    units = {closure.unit_of(f) for f in changed}
+    gate = sorted(f for f in changed if (closure.is_gate_file(f) and f != closure.CLOSURES_REL)
+                  or any(f == r or (r.endswith("/") and f.startswith(r)) for r in RUNNER_FILES))
+    if gate:
+        return full(f"{gate[0]} changes how every span runs")
+    if scope is None:
+        scope = closure.select(sorted(changed), closure.base_closures(base) if base else None)
+    if scope.get("mode") != "scoped":
+        return full(f"the script-level scope is FULL: {scope.get('reason')}")
+    hit = sorted(units & set(e["header"]) - {rel})  # the script's own text is the span hashes' arm
+    if hit:
+        return full(f"the header reads {hit[0]}, and a span may read what the header built from it")
+    recorded = set(e["header"]) | {f for v in e["spans"].values() for f in v["files"]}
+    if closures is None:
+        closures = json.loads(closure.CLOSURES.read_text())["closures"]
+    stray = sorted(units & set(closures.get(rel, ())) - recorded)
+    if stray:
+        return full(f"{stray[0]} is in the script's closure and in no span's recording")
+    titles: dict[str, list[Span]] = {}
+    for s in spans:
+        titles.setdefault(s.title, []).append(s)
+    for t, group in titles.items():
+        moved = [s for s in group if s.id not in e["spans"] or e["spans"][s.id]["hash"] != s.hash]
+        if len(group) > 1 and moved:
+            return full(f"the repeated title {t!r} has a moved instance, so its ids may not match the table")
+    ids = [s.id for s in spans]
+    sn = static_needs(spans, header, _aliases(tree))
+    needs = {s.id: (sn.get(s.id, set()) | set(e["spans"].get(s.id, {}).get("needs", ()))) & set(ids)
+             for s in spans}
+    feeds: dict[str, set[str]] = {}
+    for k, v in needs.items():
+        for n in v:
+            feeds.setdefault(n, set()).add(k)
+    rules: dict[str, str] = {}
+    for s in spans:
+        t = e["spans"].get(s.id)
+        if t is None or t["hash"] != s.hash:
+            rules[s.id] = "edited"
+        elif units & set(t["files"]):
+            rules[s.id] = "diff"
+    for i in _closure_star(set(rules), feeds) - set(rules):
+        rules[i] = "forward"
+    for i in draw([i for i in ids if i not in rules], seed, fraction):
+        rules[i] = "sample"
+    for i in _closure_star(set(rules), needs) - set(rules):
+        rules[i] = "needed"
+    count = {r: sum(1 for v in rules.values() if v == r)
+             for r in ("diff", "edited", "forward", "sample", "needed")}
+    return {"mode": "scoped", "script": rel, "seed": seed, "fraction": fraction, "n": len(ids),
+            "rules": {i: rules[i] for i in ids if i in rules}, "count": count}
+
+
+def plan_lines(p: dict, base: str) -> list[str]:
+    """The plan as the job log and its artifact carry it: the key line, then one line per span run."""
+    if p["mode"] != "scoped":
+        return [f"CASES: PLAN {p['script']} -- FULL ({p['reason']})"]
+    c = p["count"]
+    head = (f"CASES: PLAN {p['script']} -- {len(p['rules'])} of {p['n']} spans (seed {p['seed']}, "
+            f"fraction {p['fraction']}, base {base}, {c['diff']} diff, {c['edited']} edited, "
+            f"{c['forward']} forward, {c['sample']} sample, {c['needed']} needed)")
+    return [head] + [f"  case {r:<7} {i}" for i, r in p["rules"].items()]
+
+
+def _merge_base(ref: str) -> str:
+    r = subprocess.run(["git", "merge-base", ref, "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() or ref
+
+
+def sampled(script: str, seed: str | None, base: str, files: list[str] | None = None,
+            fraction: float = FRACTION, table: Path = TABLE, scope: dict | None = None,
+            closures: dict | None = None) -> int:
+    """Plan `script` against the diff from `base` and run it: the pull request's entry point.
+
+    `fraction`, `table`, `scope` and `closures` pass through to `plan`; the
+    self-test sets them to drive this function over its fixture."""
+    import closure  # noqa: PLC0415 - a sibling module, imported where the plan needs it
+
+    mb = _merge_base(base)
+    p = plan(script, files if files is not None else closure.changed_files(base), seed, fraction,
+             table, scope, closures, base=base)
+    print("\n".join(plan_lines(p, mb)))
+    sys.stdout.flush()
+    if p["mode"] != "scoped":
+        return run(script, None, note=p["reason"])
+    c = p["count"]
+    note = (f"seed {seed}, fraction {p['fraction']}, base {mb}, {c['diff']} diff, {c['edited']} edited, "
+            f"{c['forward']} forward, {c['sample']} sample, {c['needed']} needed")
+    return run(script, set(p["rules"]), note=note)
+
+
 # -------------------------------------------------------------- self-test
 
 _FIXTURE = '''\
@@ -936,6 +1104,209 @@ _HARNESS = ('class Results:\n    def __init__(self, t): self.bad = 0; self.n = 0
             '    def check(self, name, ok):\n        self.n += 1; self.bad += not ok\n'
             '        print(("  ok   " if ok else "  FAIL ") + name)\n'
             '    def close(self, label): print(self.n, label, self.bad); return 1 if self.bad else 0\n')
+
+
+def _plan_rows(check, spans: list[Span], hh: str) -> None:
+    """The plan over the fixture, against a synthetic table: each rule, each fail-safe, the draw."""
+    import tempfile
+    seed = "7-" + "a" * 40
+    ids = [s.id for s in spans]
+    check("draw: the same seed draws the same ids", draw(ids, seed) == draw(list(reversed(ids)), seed))
+    many = [f"case {k}" for k in range(4000)]
+    share = len(draw(many, seed)) / len(many)
+    check("draw: the drawn share of 4000 ids is within 0.03 of FRACTION", abs(share - FRACTION) < 0.03, share)
+    check("draw: another seed draws another set", draw(many, seed) != draw(many, "8-" + "a" * 40))
+    check("draw: an inserted id moves no other id's draw (keyed on the id, never the ordinal)",
+          draw(many, seed) == draw(["a inserted"] + many, seed) - {"a inserted"})
+    check("draw: fraction 0 draws nothing and fraction 1 draws every id",
+          draw(many, seed, 0.0) == set() and draw(many, seed, 1.0) == set(many))
+    tmp = os.path.realpath(tempfile.mkdtemp(prefix="case-plan-"))
+    try:
+        script = os.path.join(tmp, "fx.py")
+        open(script, "w").write(_FIXTURE)
+        rel = os.path.relpath(script, ROOT)
+        files = {s.id: ["m.py"] if s.id == "beta reads a constant of M" else ["h.py"] for s in spans}
+        table = {"version": VERSION, "files": [], "scripts": {}}
+
+        def make(spans_, header_hash=hh, header=("hdr.py",), name="t.json"):
+            e = {"blob": "b", "header_hash": header_hash, "header": list(header),
+                 "spans": {s.id: {"hash": s.hash, "files": files.get(s.id, []), "needs": [], "seconds": 1.0}
+                           for s in spans_}}
+            save({rel: e}, Path(tmp) / name, keep_order=False)
+            return Path(tmp) / name
+
+        t = make(spans)
+        ok = {"mode": "scoped"}
+        cl = {rel: ["m.py", "h.py", "hdr.py", "stray.py"]}
+        P = lambda ch, sd=seed, tb=t, sc=ok, fr=FRACTION: plan(script, ch, sd, fr, tb, sc, cl)  # noqa: E731
+        p = P(["m.py"], fr=0.0)
+        check("rule (i): a span whose recorded files meet the diff runs as diff; at fraction 0 nothing else does",
+              p["mode"] == "scoped" and p["rules"] == {"beta reads a constant of M": "diff"}, p)
+        p = P(["m.py"], fr=1.0)
+        check("rule (iv): at fraction 1 every other span is drawn, and the diff span stays diff",
+              p["mode"] == "scoped" and p["rules"]["beta reads a constant of M"] == "diff"
+              and len(p["rules"]) == len(ids), p.get("count"))
+        p = P(["m.py"])
+        check("a seeded plan is byte-stable: the same inputs print the same lines",
+              plan_lines(p, "b") == plan_lines(P(["m.py"]), "b"))
+        drawn = {i for i, r in p["rules"].items() if r == "sample"}
+        check("rule (iv): the sample is exactly the draw over the spans the diff cannot reach",
+              drawn == draw([i for i in ids if i != "beta reads a constant of M"], seed)
+              and p["rules"]["beta reads a constant of M"] == "diff", (drawn, p["rules"]))
+        src = _FIXTURE.replace("L.append(1)\n", "L.append(1)  # edited\n")
+        open(script, "w").write(src)
+        p = P(["m.py"], fr=0.0)
+        check("rule (ii)+(iii): an edited span runs as edited and the span reading what it binds runs as forward",
+              p["rules"].get("eps appends") == "edited" and p["rules"].get("zeta reads L") == "forward", p["rules"])
+        open(script, "w").write(_FIXTURE)
+        only = {s.id: ["h.py"] if s.id == "alpha#2" else ["z.py"] for s in spans}
+        files.clear()
+        files.update(only)
+        t2 = make(spans, name="t2.json")
+        p = plan(script, ["h.py"], seed, 0.0, t2, ok, cl)
+        check("rule (v): alpha#2 alone in the diff pulls in alpha as needed",
+              p["rules"] == {"alpha": "needed", "alpha#2": "diff"}, p["rules"])
+        why = lambda p_, text: p_["mode"] == "full" and text in p_["reason"]  # noqa: E731
+        check("fail-safe null: the same inputs with no trigger plan scoped", P(["m.py"])["mode"] == "scoped")
+        check("fail-safe: no seed, or a seed of another shape, runs every span",
+              all(why(P(["m.py"], sd=x), "no seed") for x in (None, "abc", "7-" + "a" * 39, "0-" + "a" * 40)))
+        check("fail-safe: a header edit runs every span",
+              why(plan(script, ["m.py"], seed, FRACTION, make(spans, header_hash="x", name="h.json"), ok, cl),
+                  "header's text"))
+        check("fail-safe: a missing table runs every span",
+              why(plan(script, ["m.py"], seed, FRACTION, Path(tmp) / "none.json", ok, cl), "has no entry"))
+        check("fail-safe: a changed gate or runner file runs every span",
+              all(why(P([f]), "changes how every span runs") for f in (
+                  "tests/harness.py", "tests/hastub/x.py", "tests/case_select.py",
+                  "tests/case_closures.json", "tests/run.sh")))
+        check("fail-safe null: tests/closures.json, which select scopes against the merge base, is no trigger",
+              P(["h.py", "tests/closures.json"])["mode"] == "scoped")
+        check("fail-safe null: the script's own file in the header's reads is no trigger (its spans' hashes are)",
+              plan(script, ["h.py", rel], seed, FRACTION, make(spans, header=("hdr.py", rel), name="s.json"),
+                   ok, cl)["mode"] == "scoped")
+        check("fail-safe: a script-level FULL scope runs every span",
+              why(P(["m.py"], sc={"mode": "full", "reason": "r"}), "script-level scope"))
+        check("fail-safe: a changed file the header reads runs every span", why(P(["hdr.py"]), "header reads"))
+        check("fail-safe: a changed file in the script's closure and in no span's recording runs every span",
+              why(P(["stray.py"]), "in no span's recording"))
+        check("fail-safe: no changed file runs every span", why(P([]), "no changed files"))
+        dup = _FIXTURE.replace('R.section("seed")', 'R.section("alpha")')
+        open(script, "w").write(dup)
+        dsp = split(dup)[2]
+        e_dup = make(dsp, name="d.json")
+        open(script, "w").write(dup.replace("_random.seed(7)", "_random.seed(8)"))
+        p = plan(script, ["h.py"], seed, FRACTION, e_dup, ok, cl)
+        check("fail-safe: a repeated title with a moved instance runs every span", why(p, "repeated title"), p)
+        open(script, "w").write(dup)
+        check("fail-safe null: the repeated title unmoved plans scoped",
+              plan(script, ["h.py"], seed, FRACTION, e_dup, ok, cl)["mode"] == "scoped")
+        open(script, "w").write(_FIXTURE)
+        files.clear()
+        files.update({s.id: ["tests/mutation_ledger/"] if s.id == "beta reads a constant of M" else ["h.py"]
+                      for s in spans})
+        t3 = make(spans, name="t3.json")
+        p = plan(script, ["tests/mutation_ledger/survivor_triage/x.json"], seed, 0.0, t3, ok, cl)
+        check("rule (i): a file under a unit dir meets a span recording that unit (tests/mutation_ledger/)",
+              p["mode"] == "scoped" and p["rules"] == {"beta reads a constant of M": "diff"}, p)
+        bare = os.path.join(tmp, "bare.py")
+        open(bare, "w").write("x = 1\n")
+        bh = split(open(bare).read())[1]
+        save({os.path.relpath(bare, ROOT): {"blob": "b", "header_hash": bh, "header": [], "spans": {}}},
+             Path(tmp) / "b.json", keep_order=False)
+        check("fail-safe: a script the splitter cuts no span from runs whole, even with a table entry",
+              why(plan(bare, ["m.py"], seed, FRACTION, Path(tmp) / "b.json", ok, cl), "finds no span"))
+        files.clear()
+        files.update({s.id: ["m.py"] if s.id == "beta reads a constant of M" else ["h.py"] for s in spans})
+        _sampled_rows(check, tmp, script, make(spans, name="t4.json"), cl, seed)
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _write_mod(path: str, text: str) -> None:
+    """Write the fixture module and drop its cached bytecode.
+
+    A child that imported the old text left a .pyc keyed on the source's mtime and size. A
+    same-size rewrite within one mtime second validates that .pyc, so the next child runs
+    the old text (verdict/3956 e89f62ec5a)."""
+    import importlib.util
+    open(path, "w").write(text)
+    Path(importlib.util.cache_from_source(path)).unlink(missing_ok=True)
+
+
+def _sampled_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str) -> None:
+    """`sampled`, the pull request's entry point, driven end to end in a child over the fixture:
+    the spans it runs are the plan's, counted in the CASES: line and the headings printed."""
+    _write_mod(os.path.join(tmp, "cs_mod.py"), _MOD)
+    open(os.path.join(tmp, "harness_stub.py"), "w").write(_HARNESS)
+    spans = split(_FIXTURE)[2]
+    title = {s.id: s.title for s in spans}
+
+    def child(sd, fr):
+        r = subprocess.run([sys.executable, "-c", (
+            "import sys; sys.path.insert(0, %r); import case_select as C; from pathlib import Path\n"
+            "sys.exit(C.sampled(%r, %r, 'HEAD', ['m.py'], %r, Path(%r), {'mode': 'scoped'}, %r))")
+            % (str(ROOT / "tests"), script, sd, fr, str(table), cl)],
+            capture_output=True, text=True, cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT / "tests")))
+        heads = {ln[3:] for ln in r.stdout.splitlines() if ln.startswith("-- ")} & set(title.values())
+        cases = [ln for ln in r.stdout.splitlines() if ln.startswith("CASES: FULL") or ln.startswith("CASES: SCOPED")]
+        return r, heads, cases
+
+    r, heads, cases = child(None, FRACTION)
+    check("sampled: a fail-safe FULL plan runs every span, and its CASES: line counts them with the reason",
+          r.returncode == 0 and heads == set(title.values()) and len(cases) == 1
+          and f"-- {len(spans)} of {len(spans)} spans (no seed" in cases[0], (r.stdout[-400:], r.stderr[-400:]))
+    for fr in (0.0, FRACTION):
+        want = plan(script, ["m.py"], seed, fr, table, {"mode": "scoped"}, cl)["rules"]
+        r, heads, cases = child(seed, fr)
+        check(f"sampled: a scoped plan at fraction {fr} runs exactly the plan's spans, counted in its CASES: line",
+              r.returncode == 0 and heads == {title[i] for i in want} and len(cases) == 1
+              and cases[0].startswith("CASES: SCOPED") and f"-- {len(want)} of {len(spans)} spans (seed" in cases[0],
+              (sorted(want), sorted(heads), cases, r.stderr[-400:]))
+    # The beta span, in every plan as the diff's span, fails once cs_mod's LIMIT moves.
+    _write_mod(os.path.join(tmp, "cs_mod.py"), _MOD.replace("LIMIT = 3", "LIMIT = 4"))
+    try:
+        for sd, mode in ((None, "FULL"), (seed, "SCOPED")):
+            r, heads, cases = child(sd, 0.0)
+            check(f"sampled: a {mode} plan over a failing span returns the script's exit status 1",
+                  r.returncode == 1 and title["beta reads a constant of M"] in heads and len(cases) == 1
+                  and cases[0].startswith(f"CASES: {mode}"), (r.returncode, cases, r.stderr[-400:]))
+    finally:
+        _write_mod(os.path.join(tmp, "cs_mod.py"), _MOD)
+    _cli_rows(check, tmp, script, table, cl, seed)
+
+
+def _cli_rows(check, tmp: str, script: str, table: Path, cl: dict, seed: str) -> None:
+    """`run <script> --sample`, the command run.sh issues, through `_main` with the seed in HPO_CASE_SEED.
+
+    `plan` is wrapped in the child to read the fixture's table, scope and closures; the
+    seed and the route are the CLI's own. The null control unsets the seed."""
+    changed = os.path.join(tmp, "changed.txt")
+    open(changed, "w").write("m.py\n")
+    prog = ("import sys; sys.path.insert(0, %r); import case_select as C; from pathlib import Path\n"
+            "real = C.plan\n"
+            "C.plan = lambda s, ch, sd, fr=C.FRACTION, *a, base=None: real(s, ch, sd, fr, Path(%r), "
+            "{'mode': 'scoped'}, %r, base=base)\n"
+            "sys.exit(C._main(['run', %r, '--sample', '--base', 'HEAD', '--files', %r]))"
+            ) % (str(ROOT / "tests"), str(table), cl, script, changed)
+
+    def cli(env_seed):
+        env = {k: v for k, v in os.environ.items() if k != SEED_ENV}
+        env["PYTHONPATH"] = str(ROOT / "tests")
+        if env_seed:
+            env[SEED_ENV] = env_seed
+        r = subprocess.run([sys.executable, "-c", prog], capture_output=True, text=True, cwd=ROOT, env=env)
+        return r, [ln for ln in r.stdout.splitlines() if ln.startswith("CASES: ")]
+
+    r, lines = cli(seed)
+    check(f"CLI: run --sample with the seed only in {SEED_ENV} plans and runs scoped",
+          r.returncode == 0 and any(ln.startswith("CASES: PLAN") and f"spans (seed {seed}," in ln for ln in lines)
+          and any(ln.startswith("CASES: SCOPED") and f"(seed {seed}," in ln for ln in lines),
+          (lines, r.stderr[-400:]))
+    r, lines = cli(None)
+    check(f"CLI null: the same command with {SEED_ENV} unset runs every span (no seed)",
+          r.returncode == 0 and any(ln.startswith("CASES: FULL") and "(no seed" in ln for ln in lines),
+          (lines, r.stderr[-400:]))
 
 
 def _self_test() -> int:
@@ -1052,6 +1423,7 @@ def _self_test() -> int:
               and un["spans"]["t"]["files"] == ["w"] and un["header"] == ["a", "b"], un)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    _plan_rows(check, spans, hh)
     sp = lambda h, fs, ns=(): {"hash": h, "files": list(fs), "needs": list(ns), "seconds": 1.0}  # noqa: E731
     ent = lambda spans, blob="b0": {"tests/x.py": {"blob": blob, "header_hash": "h",  # noqa: E731
                                                    "header": ["a.py"], "spans": spans}}
@@ -1107,11 +1479,23 @@ def _main(argv: list[str]) -> int:
         for s in spans:
             print(f"{s.first}-{s.last} {s.hash[:12]} {s.id}")
         return 0
+    opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d  # noqa: E731
+    seed = opt("--seed", os.environ.get(SEED_ENV))
+    base = opt("--base", os.environ.get("GATE_SCOPE_BASE") or "origin/main")
+    files = opt("--files")
+    files = [ln.strip() for ln in open(files, encoding="utf-8") if ln.strip()] if files else None
+    if len(argv) >= 2 and argv[0] == "plan":
+        import closure  # noqa: PLC0415 - a sibling module, imported where the plan needs it
+        p = plan(argv[1], files if files is not None else closure.changed_files(base), seed, base=base)
+        print("\n".join(plan_lines(p, _merge_base(base))))
+        return 0
+    if len(argv) >= 2 and argv[0] == "run" and "--sample" in argv:
+        return sampled(argv[1], seed, base, files)
     if len(argv) >= 2 and argv[0] == "run":
-        plan = None
+        chosen = None
         if "--plan" in argv:
-            plan = {ln.rstrip("\n") for ln in open(argv[argv.index("--plan") + 1], encoding="utf-8") if ln.strip()}
-        return run(argv[1], plan)
+            chosen = {ln.rstrip("\n") for ln in open(argv[argv.index("--plan") + 1], encoding="utf-8") if ln.strip()}
+        return run(argv[1], chosen)
     if len(argv) >= 2 and argv[0] == "record":
         table = Path(argv[argv.index("--table") + 1]) if "--table" in argv else TABLE
         return record(argv[1], "--union" in argv, table)
