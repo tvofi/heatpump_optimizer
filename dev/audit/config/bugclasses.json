@@ -6775,7 +6775,7 @@
     "max_per_round": 0,
     "detector": "python3 -I tools/ci/selftest_scope.py check, main's drift step on every push: an UNDER-SCOPED step line for each read the committed table misses",
     "detector_idea": null,
-    "barrier": "tools/audit/seat/selftest_absorb.py as the beatd row selftest-absorb: the selftest-closures artifacts of main's red or owed runs absorbed at main's tip and force-pushed as the one standing ref handoff/selftest-absorb, reviewed by its `verify` (dev/governance/roles/fix-review.md); main's drift step (`check --absorb-out`) makes a red the absorbed table repairs a note, and tools/audit/seat/orchestrator_tick.py routes the drift step's red to the row, never a fixer",
+    "barrier": "tools/audit/seat/selftest_absorb.py `land`, run by .github/workflows/selftest-absorb.yml on every CI completion on main: the selftest-closures artifacts of main's red or owed runs absorbed at main's tip and force-pushed as the one standing ref handoff/selftest-absorb, its table-only pull request merged once its automerge guard and `verify` (dev/governance/roles/fix-review.md) pass at the head (owner ruling 2026-11-29, R11-SELFTEST-SCOPE-P3); main's drift step (`check --absorb-out`) makes a red the absorbed table repairs a note, and tools/audit/seat/orchestrator_tick.py routes the drift step's red to the row, never a fixer",
     "status": "barriered",
     "nearest_existing": "R10-SELFTEST-TABLE-SHRINK",
     "mechanism_difference": "R10-SELFTEST-TABLE-SHRINK is a re-record that drops reads the table held; here no read is dropped: the table lags reads a merge adds, and the measured repair waits on an actor",

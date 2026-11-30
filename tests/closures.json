@@ -1871,6 +1871,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "AGENTS.md",
@@ -3639,6 +3640,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "DISCLAIMER.md",
@@ -6792,7 +6794,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 7.6
+   "seconds": 7.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -6824,7 +6826,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.7
+   "seconds": 0.8
   },
   "tests/solar_alignment.py": {
    "rc": 0,
