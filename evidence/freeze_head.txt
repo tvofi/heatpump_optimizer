@@ -1,2 +1,0 @@
-FEATURES FREEZE: HOLDS (0 refusal(s))
-exit 0
