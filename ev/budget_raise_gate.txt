@@ -1,0 +1,4 @@
+# merge base 7a9d34db4710, head 97ded21e78fc: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+RAISE tests/structure_budgets.json: module_excess_loc: 21589 -> 21638 (a cap went up)
+RESULT budget_raises=1 count
+REFUSED: tvofi's approval is on 8cd47bdde5ab, not this head 97ded21e78fc: an approval covers only the commit it was given on

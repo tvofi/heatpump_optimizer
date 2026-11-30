@@ -1,0 +1,17 @@
+2026-11-30T03:43:19.1171983Z   ok   no job-level `if` leads with `always()`: a cancelled run stops (CI cancel)
+2026-11-30T03:43:19.1172178Z   ok   and a leading `always()` is refused, `!cancelled()` is not (null control)
+2026-11-30T03:43:19.1172375Z   ok   every required context runs on a merge-queue entry (process review item 2)
+2026-11-30T03:43:19.1172615Z   ok   and tests.yml without merge_group is refused for each context it produces (null control)
+2026-11-30T03:43:19.1172902Z   ok   every required unit tests.yml produces runs on an autofix or batch-proof dispatch, read through ci.yml (B9)
+2026-11-30T03:43:19.1173129Z   ok   and a producer still gated on the old recheck-gate output is refused (null control)
+2026-11-30T03:43:19.1173430Z   ok   and an umbrella that does not list workflow_dispatch is refused for each unit tests.yml produces (null control)
+2026-11-30T03:43:19.1173609Z   ok   no tests / * job gate.py requires carries a job-level skip `if:` (U5)
+2026-11-30T03:43:19.1174283Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+2026-11-30T03:43:19.1174581Z   ok   the coverage job reuses only an entry main's push run saved, keyed on the runner's OS
+2026-11-30T03:43:19.1174972Z   ok   the budget-raise gate is one unguarded called job that declares the umbrella's inputs and grades with the base's copy of its program
+2026-11-30T03:43:19.1317894Z   ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused
+2026-11-30T03:43:19.1318767Z   ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none
+2026-11-30T03:43:19.1318828Z 
+2026-11-30T03:43:19.1318952Z 1 of 2821 ENTITY CHECKS FAILED
+2026-11-30T03:43:19.1319165Z >>> FAILED: python3 tests/entities.py
+2026-11-30T03:43:19.1319172Z 
