@@ -1,38 +1,25 @@
-Fix review: merge b3762bb01f8b348a6792b0954473a61ab7b529e3
+Fix review: blocked 2eaf6b1d29e78a09118e710fff7a426402b79907 ci-red: gate red on tests / fast (3.14, 2/4), tests/entities.py U5 run_part check fails under the inherited HPO_FAST_SHARD; a main-side harness defect, not this diff
 
-bus-nonce: 36874108253edb95b45f910f7139d442
+bus-nonce: 425935ad1826cbc6eda6c5151f7dd5b9
 
-## Scope
+## Block
 
-This is the third round: a delta review over the previous verdict `merge 36417ab5fab69c3932eda49da9d79ecd956e621b`, which had no findings. The scope is `git diff 36417ab5fa b3762bb01f`. That range has eight branch-side commits, and every one is a merge. `review_carry.py 36417ab5f b3762bb01` prints `FRESH-REVIEW` because `4800bc04e2` is not the automatic merge of its parents, so I reviewed each merge's resolution with `git show --remerge-diff`.
-
-Only one resolution touches production code: `custom_components/heatpump_optimizer/dhw_learning.py` `DhwProfileLearner.async_save_draws`, in `4800bc04e2`. Main's #3931 (`f99ae8a4ef`) deleted the dead `draws_dirty` attribute. This branch had moved the same save into `store.save_held`. The resolution keeps `save_held` and drops the `self.draws_dirty = False` line.
-
-That is a production delta, so I widened the review to exactly that method. The risk I checked is one CI would not show directly: the resolution could have quietly brought back the swallow-under-broad-handler shape (main's side) and lost this PR's failure reporting. It could also have left a reference to an attribute main deleted.
-
-## Evidence
-
-- RESULT resolutions (ev/remerge-*.txt):
-  - `f7b44e69ec`: `dev/audit/config/scopes.json` is taken whole from main's D5 s7/s8 re-cut, which puts the same files in each seat as the PR's own cut. `structure_budgets.json` and `closures.json` were resolved by the ledger driver (`LEDGER-MERGE: resolved`).
-  - `de356461aa`: ledger-driver resolutions only.
-  - `4800bc04e2`: the `dhw_learning.py` hunk above.
-  - `bf1ca4c8a9`, `625226630d`, `82a183714d`, `8c0a3b2302` and `b3762bb01f`: the remerge diff is empty.
-- RESULT dhw_learning resolution: `git grep -nE '_last_manual_setpoint|draws_dirty|last_return_c\b'` over custom_components, tests and tools at the head prints nothing. No reference remains to any attribute #3931 deleted.
-- RESULT targeted mutant on the resolution (ev/mutant.diff): I put back main's `try: ... except Exception: _LOGGER.debug(...)` form of `async_save_draws`, in place of `save_held`.
-  - The `D1-s3-05` census in `tests/features.py` (`_cr_save_sites`, run standalone by my own wrapper `census.py`, which runs the test file's function verbatim) goes from `CENSUS PASS` with 18 held (ev/census-head.log) to `CENSUS FAIL` with `swallowed [('dhw_learning.py', 385, 'swallowed')]` (ev/census-mutant.log). The mutant is killed.
-  - `tests/finite_boundary.py` passes both with and without the mutant: `ALL 122 FINITE BOUNDARY CHECKS PASSED`, rc 0 (ev/finite_boundary-*.log). That is expected, because it checks finiteness, not failure reporting.
-  - The wrapper is mine and is disclosed as mine. I did not re-run the full features.py; that belongs to CI's gate.
-- RESULT scopes: `python3 -I tools/audit/check_scopes.py --repo .` at the head prints `ok D5 mode=cells seats=10 universe=949`, with `s7:1f/0loc/4347u` and `s8:49f/0loc/4072u`, both under 4500, rc 0 (ev/check_scopes-head.log). The universe is 949, not the body's 945 at `f7b44e69ec`, because later main merges added files. The body figure was measured at that merge, so it is not a defect at this head.
-- RESULT budgets: three-dot `tests/structure_budgets.json` moves only downward: class_excess_loc 17204 -> 17200, max_class_loc 7759 -> 7751, module_excess_loc 21607 -> 21595. The body's figures (max_class_loc 7751, module_excess_loc 21595, methods_over_200 7) match the head file. No raise is owed.
-- RESULT version: neither `VERSION` (10.1.7 at the base and at the head) nor `RELEASE_NOTES.md` is in the three-dot diff. The manifest's only three-dot change is `quality_scale` platinum -> gold. That change was already in the PR at both earlier reviewed heads, and it is not the version field.
-- RESULT merge-tree: `git merge-tree --write-tree origin/main b3762bb01f` with origin/main at `cb2026c3b5` exits 0, tree `9d2884a8a0`, and the ledger driver resolved budgets and closures (ev/merge-tree.txt). GitHub's `dirty` is the claim-driver case, not a conflict.
-- RESULT head: the PR's head.sha reads b3762bb01f8b348a6792b0954473a61ab7b529e3, and the body's `## Head` names it.
-- RESULT CI: `merge_train.py classify b3762bb01f --pr 3845` exits 0 with `GREEN b3762bb01f8b348a6792b0954473a61ab7b529e3 pending: none red: none` (ev/classify.txt). It printed WAIT while a re-queued `gate` run (140920656347) ran. The only red check is `tests / nightly-status`, which is not in `owed-reds` (coverage-ratchet, fast (3.14), mutation, typing, validate-hacs), so it is owed no answer.
+- `merge_train.py classify 2eaf6b1d29e78a09118e710fff7a426402b79907 --pr 3845` prints `RED 2eaf6b1d29e78a09118e710fff7a426402b79907 pending: none red: gate` (rc 1). A head red on a required check takes no `merge` verdict (C8), so this verdict is `blocked`.
+- The red is `tests / fast (3.14, 2/4)` (job 141571118443): `1 of 2821 ENTITY CHECKS FAILED`, the one failure being `RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)`, detail `FAIL arch: only the pair runs, and its accounting passes: rc=0 ran []` (ev/ci_fast_2of4_failing_line.txt).
+- Cause, reproduced: `dev/audit/harnesses/r10_ci_layout_u5/run_part.py` `drive()` strips only `RUN_PART`, `GATE_SCOPE` and `HPO_CI_METRICS` from the child's environment, so the fast job's `HPO_FAST_SHARD` reaches the nested `tests/run.sh`, which routes through `tools/ci/shards.py` and runs nothing. At this head the harness prints `RESULT PASS (0 failed)` with `HPO_FAST_SHARD` unset and `RESULT FAIL (2 failed)` with `HPO_FAST_SHARD=2/4` (ev/u5_run_part.unset.txt, ev/u5_run_part.shard_2of4.txt). Run unsharded, `tests/entities.py` at this head prints `ALL 2821 ENTITY CHECKS PASSED` (ev/entities.local_head.tail.txt).
+- This diff touches neither the harness, `tools/ci/shards.py` nor the U5 check (`git diff 7a9d34db47...2eaf6b1d29 -- tests/entities.py dev/audit/harnesses/r10_ci_layout_u5 tools/ci/shards.py` shows only the `parse_return_time` rename and the `_R10_LOG_ALLOWED_BY_REASON` rows). The shard leak came in with main's `dc877ef927`/`fc14b73207` (R11-CI-CASE-SELECT P2), and the merge base `7a9d34db47` itself classifies `RED ... red: gate`. The code under review is not what is red; the head must go green (the main-side repair, then a re-run) before a `merge` verdict can attach.
 
 ## Findings
 
-none
+- The U5 `run_part.py` harness inherits `HPO_FAST_SHARD` from a sharded fast job, so `tests/entities.py`'s U5 check fails in any fast shard; it reddens every PR whose closure selects `tests/entities.py` and main's own push. Repair: drop `HPO_FAST_SHARD` (and any shard routing variable) in `drive()`'s env filter; the control is the two runs in ev/ (unset passes, `HPO_FAST_SHARD=2/4` fails). Carry: dismissed: main's lane, outside this pull request; the orchestrator repairs main's red lane (defect-root-cause.md), with the reproduction in this verdict's ev/
 
-## Friction
+## Evidence
 
-none
+- Head reviewed: `2eaf6b1d29e78a09118e710fff7a426402b79907` (ev/HEAD.txt), an automatic merge of main `7a9d34db47` into `ca3319aa32`; the body's `## Head` names `ca3319aa32` and not this merge head (paperwork only).
+- Round: first review dispatched to this seat at this head.
+- Roles current: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
+- Merge with main: `git merge-tree --write-tree origin/main 2eaf6b1d29` exits 0 (ev/merge_tree.txt).
+- VERSION 10.1.10 at base and head; the manifest's version is untouched (its only change is `quality_scale` platinum -> gold, the body's D10 re-measure); `RELEASE_NOTES.md` untouched.
+- Mutation proof (one site, targeted): `store.save_held`'s `log_held(..., True, ...)` on a failed save replaced by `pass` takes `tests/features_surface.py` from `ALL 38 FEATURE CHECKS (surface) PASSED` to `3 of 38 FEATURE CHECKS (surface) FAILED` (ev/features_surface.head.log, ev/features_surface.mutant_save_held.log); restored.
+- Not done at this head, owed by the next review once green: the remaining mutation sites, the finder's harnesses at both ends, the class enumeration, the figures (figure_lint: 6 resolved, 21 not verified, ev/review-packet.md), the budget-raise payments. The packet's carry_audit reads 7 items, 7 routed.
+- Owed reds (`merge_train.py owed-reds` includes `gate` and `tests / fast (3.14)`): the body's `## Red checks` does not answer this head's `tests / fast (3.14, 2/4)` red; the answer is the cause above, outside this repository's diff. `tests / nightly-status` is red and outside the owed set.
