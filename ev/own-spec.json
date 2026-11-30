@@ -1,0 +1,6 @@
+[
+ {"name":"own-savings-upper-101","file":"custom_components/heatpump_optimizer/optimizer.py","old":"    return float(np.clip(savings / baseline_cost * 100.0, -100.0, 100.0))\n","new":"    return float(np.clip(savings / baseline_cost * 100.0, -100.0, 101.0))\n"},
+ {"name":"own-pin-on-floor-0.2","file":"custom_components/heatpump_optimizer/optimizer.py","old":"        floor = max(float(self.model.params.min_electrical_power), 0.1)\n","new":"        floor = max(float(self.model.params.min_electrical_power), 0.2)\n"},
+ {"name":"own-eco-edge-0.41","file":"custom_components/heatpump_optimizer/optimizer.py","old":"        elif p_norm < 0.4:\n","new":"        elif p_norm < 0.41:\n"},
+ {"name":"own-pin-on-no-min","file":"custom_components/heatpump_optimizer/optimizer.py","old":"        return min(floor, upper)\n","new":"        return floor\n"}
+]

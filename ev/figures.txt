@@ -1,0 +1,7 @@
+STRUCTURE RATCHET PASSED
+[] []
+claims hygiene: 7a9d34db471064bb1fdbedcc1994e808d7c2198d ok
+ALL 2821 ENTITY CHECKS PASSED
+ALL 445 checks PASSED
+  MODE: SCOPED -- 3 script(s) run, 33 scoped out.
+  A skipped script is a claim that no changed file is in its measured

@@ -1,0 +1,4 @@
+['seam', 'new', 'size', 'after_added', 'count', 'severity', 'findings']
+group keys 131
+spec 96 notbuilt 34 overlap 0
+union 131 missing from union [] extra []

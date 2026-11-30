@@ -1,0 +1,27 @@
+== custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps GUARD_OFF e1c03d20
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/optimizer.py:137 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 7s
+  null control custom_components/heatpump_optimizer/optimizer.py:137 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/optimizer.py:5336 GUARD_OFF
+== custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba
+  null control: custom_components/heatpump_optimizer/dhw_planner.py:109 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/dhw_planner.py:109 NULL_COMMENT survived every driver
+  baseline tests/guard_pins.py: rc=0 failed=0 7s
+  null control custom_components/heatpump_optimizer/dhw_planner.py:109 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/dhw_planner.py:1940 CMP_BOUND
+  LIVES: custom_components/heatpump_optimizer/dhw_planner.py:1940 CMP_BOUND
+== custom_components/heatpump_optimizer/optimizer.py:_savings_percentage CLAMP_DROP 6d06f326
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/optimizer.py:137 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 8s
+  null control custom_components/heatpump_optimizer/optimizer.py:137 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/optimizer.py:2203 CLAMP_DROP

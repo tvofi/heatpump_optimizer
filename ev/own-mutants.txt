@@ -1,0 +1,6 @@
+SURVIVED NULL
+KILLED own-savings-upper-101
+KILLED own-pin-on-floor-0.2
+KILLED own-eco-edge-0.41
+KILLED own-pin-on-no-min
+rc=0
