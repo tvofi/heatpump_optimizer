@@ -13,7 +13,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-OUTSIDE-HONEST-DHW-RUNS (stage in-progress, branch `handoff/r11-outside-honest-dhw-runs`): `git fetch origin handoff/r11-outside-honest-dhw-runs && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OUTSIDE-HONEST-DHW-RUNS (stage carries-open, branch `handoff/r11-outside-honest-dhw-runs`): `git fetch origin handoff/r11-outside-honest-dhw-runs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CLOSEOUT-CLEANUP (stage carries-open, branch `fix/r11-closeout-cleanup`): `git fetch origin fix/r11-closeout-cleanup && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-inputs-freshness (stage in-progress, branch `handoff/r11-seam-inputs-freshness`): `git fetch origin handoff/r11-seam-inputs-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-learners (stage in-progress, branch `handoff/r11-seam-learners`): `git fetch origin handoff/r11-seam-learners && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -25,7 +25,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-FAULT-TEXT (stage carries-open, branch `handoff/r11-owner-fault-text`): `git fetch origin handoff/r11-owner-fault-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-COOLING-AUTORETURN (stage in-progress, branch `handoff/r11-owner-cooling-autoreturn`): `git fetch origin handoff/r11-owner-cooling-autoreturn && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-D0-CONTINUATION (stage in-progress, branch `handoff/r11-carry-d0-continuation`): `git fetch origin handoff/r11-carry-d0-continuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-D0-CONTINUATION (stage carries-open, branch `handoff/r11-carry-d0-continuation`): `git fetch origin handoff/r11-carry-d0-continuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SELFTEST-SCOPE-P3 (stage carries-open, branch `handoff/r11-selftest-scope-p3`): `git fetch origin handoff/r11-selftest-scope-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-JUDGE-RETAKE (stage in-progress, branch `handoff/r11-d3-judge-retake`): `git fetch origin handoff/r11-d3-judge-retake && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
