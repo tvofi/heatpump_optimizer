@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor CMP_BOUND 3441549e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            \"feasible\": breach <= 0.05,",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CMP_BOUND (`\"feasible\": breach < 0.05,`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave 341d807c3a3d361d)."
+}
