@@ -448,6 +448,12 @@
     "away_invalid_return_time": {
       "message": "Ogiltig return_time \"{return_time}\": inte ett datum med tid"
     },
+    "boost_invalid_duration": {
+      "message": "Ogiltig {field} \"{value}\": en boost varar {min} till {max} minuter"
+    },
+    "boost_no_hot_water": {
+      "message": "Inget varmvatten är konfigurerat för {entry_ids}: det finns ingen tank att boosta"
+    },
     "manual_plan_invalid_slots": {
       "message": "{error}"
     },
@@ -2354,6 +2360,32 @@
         "return_time": {
           "name": "Förväntad hemkomst",
           "description": "ISO-datumtid, eller tomt för att rensa. Utelämna för att behålla den sparade tiden. Att ange en tid medan bortaläget är avstängt sparar tiden utan att slå på bortaläget."
+        }
+      }
+    },
+    "set_boost": {
+      "name": "Ställ in boost",
+      "description": "Starta, förläng eller stoppa varmvatten- eller rumsvärmeboosten för en värmepump. Ange en varaktighet för att starta en boost av den längden, eller en förlängning för att lägga tid till den pågående; utan någon av dem startar en boost på två timmar, som brytaren gör. En pågående boost varar aldrig längre än åtta timmar från sin start.",
+      "fields": {
+        "channel": {
+          "name": "Kanal",
+          "description": "Vilken boost: dhw (varmvatten) eller space (rumsvärme)."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begränsa boosten till en värmepump. Utelämna för att gälla alla."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Slå på boosten (standard) eller av. Av stoppar den pågående boosten."
+        },
+        "duration": {
+          "name": "Varaktighet",
+          "description": "Minuter boosten varar från nu, 15 till 480. Ett tryck på en pågående boost startar om den. Inte tillsammans med en förlängning."
+        },
+        "extend": {
+          "name": "Förläng med",
+          "description": "Minuter att lägga till den pågående boosten, 15 till 480, med starten kvar; på en stoppad kanal en boost av den längden. Inte tillsammans med en varaktighet."
         }
       }
     },

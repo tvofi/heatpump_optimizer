@@ -17,6 +17,40 @@ set_away:
     return_time:
       selector:
         text: null
+set_boost:
+  fields:
+    channel:
+      required: true
+      example: dhw
+      selector:
+        select:
+          options:
+          - dhw
+          - space
+    entry_id:
+      selector:
+        text: null
+    active:
+      default: true
+      example: true
+      selector:
+        boolean: null
+    duration:
+      example: 240
+      selector:
+        number:
+          min: 15
+          max: 480
+          step: 15
+          unit_of_measurement: min
+    extend:
+      example: 60
+      selector:
+        number:
+          min: 15
+          max: 480
+          step: 15
+          unit_of_measurement: min
 set_mode:
   fields:
     mode:

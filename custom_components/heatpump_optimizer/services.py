@@ -28,6 +28,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
+from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
@@ -75,6 +76,7 @@ from .const import (
     SERVICE_RESTORE_SNAPSHOT,
     SERVICE_RUN_OPTIMIZATION,
     SERVICE_SET_AWAY,
+    SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
@@ -85,6 +87,7 @@ from .const import (
     topology_layout_valid,
 )
 from .config_flow import identity_update, option_range
+from .entity import has_hot_water
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
@@ -190,6 +193,20 @@ SERVICE_SCHEMA_SET_AWAY = vol.All(
         }
     ),
     _set_away_requires_a_field,
+)
+
+# The card's boost row: one channel of one entry, started for ``duration``
+# minutes, extended by ``extend`` minutes, or cancelled with ``active: false``.
+# Neither length given starts the switch's two hours; both is refused here.
+# The range is judged in the handler, so its refusal is translated.
+SERVICE_SCHEMA_SET_BOOST = vol.Schema(
+    {
+        vol.Required("channel"): vol.In(boost.CHANNELS),
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("active", default=True): cv.boolean,
+        vol.Exclusive("duration", "length"): vol.Coerce(float),
+        vol.Exclusive("extend", "length"): vol.Coerce(float),
+    }
 )
 
 # Assign one optional sensor from the card's setup diagram (item 32).
@@ -649,6 +666,49 @@ async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
         kwargs["return_time"] = raw
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_away(**kwargs)
+
+
+def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
+    """``call``'s ``key`` in minutes as a length; refused outside the boost's bounds."""
+    minutes = call.data.get(key)
+    if minutes is None:
+        return None
+    length = timedelta(minutes=minutes)
+    if boost.length_refused(length):
+        low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
+        raise ServiceValidationError(
+            f"Invalid {key} {minutes!r}: a boost lasts {low} to {high} minutes",
+            translation_domain=DOMAIN,
+            translation_key="boost_invalid_duration",
+            translation_placeholders={
+                "field": key, "value": f"{minutes:g}", "min": str(low), "max": str(high)},
+        )
+    return length
+
+
+async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
+    """Start, extend or cancel one boost channel of each targeted entry (``boost.press``)."""
+    channel, active = call.data["channel"], call.data["active"]
+    duration = _boost_minutes(call, "duration")
+    extend = _boost_minutes(call, "extend")
+    targets = _loaded_entries(hass, call.data.get("entry_id"))
+    tankless = [e.entry_id for e in targets if not has_hot_water(e.runtime_data)]
+    if active and channel == boost.CHANNEL_DHW and tankless:
+        entry_ids = ", ".join(tankless)
+        raise ServiceValidationError(
+            f"No hot water is configured for {entry_ids}: nothing to boost",
+            translation_domain=DOMAIN,
+            translation_key="boost_no_hot_water",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    for entry in targets:
+        coord = entry.runtime_data
+        await boost.press(
+            coord, channel, active, publish=coord.async_update_listeners,
+            spawn=partial(entry.async_create_background_task, hass,
+                          name="heatpump_optimizer_action_refresh"),
+            duration=duration or boost.BOOST_WINDOW, extend=extend,
+        )
 
 
 async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -1388,6 +1448,12 @@ def async_register_services(hass: HomeAssistant) -> None:
         SERVICE_SET_AWAY,
         partial(handle_set_away, hass),
         schema=SERVICE_SCHEMA_SET_AWAY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_BOOST,
+        partial(handle_set_boost, hass),
+        schema=SERVICE_SCHEMA_SET_BOOST,
     )
     hass.services.async_register(
         DOMAIN,

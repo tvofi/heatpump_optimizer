@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""A boost of the length the user chose, from the card through ``set_boost``.
+
+R11-OWNER-BOOST-DURATION (design note at df6ea6e208, owner remedy A): the
+length, the extension, the bounds, the persistence, the switch's window
+attributes, the service's entry scope and its refusals, and the learners'
+tail continued past the two-hour window up to ``BOOST_MAX``. The default
+length is each section's null control: a switch press, and a call naming no
+length, set what a press set before this group, and store the same bytes.
+
+    PYTHONPATH=tests/hastub python3 tests/boost_duration.py
+"""
+from __future__ import annotations
+
+import asyncio
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, "tests")
+sys.path.insert(0, "custom_components")
+
+import voluptuous as vol  # noqa: E402
+
+import homeassistant.util.dt as dt_mod  # noqa: E402
+from homeassistant.config_entries import ConfigEntryState  # noqa: E402
+from homeassistant.exceptions import ServiceValidationError  # noqa: E402
+from homeassistant.helpers import storage as storage_stub  # noqa: E402
+
+from harness import FakeEntry, FakeHass, Results  # noqa: E402
+from heatpump_optimizer import boost as boost_mod  # noqa: E402
+from heatpump_optimizer import const as const_mod  # noqa: E402
+from heatpump_optimizer import services as services_mod  # noqa: E402
+from heatpump_optimizer import store as store_mod  # noqa: E402
+from heatpump_optimizer import switch as switch_mod  # noqa: E402
+
+UTC = timezone.utc
+R = Results("boost duration")
+NOW = datetime(2026, 1, 12, 12, 0, tzinfo=UTC)
+H = timedelta(hours=1)
+M = timedelta(minutes=1)
+SPACE, DHW = boost_mod.CHANNEL_SPACE, boost_mod.CHANNEL_DHW
+
+
+def check(name: str, fn) -> None:
+    try:
+        ok = fn()
+        detail = "" if ok else "predicate false"
+    except Exception as exc:  # noqa: BLE001 - a mutant that raises is a kill
+        ok, detail = False, f"{type(exc).__name__}: {exc}"
+    R.check(name, bool(ok), detail)
+
+
+class _Coord:
+    """The coordinator surface ``boost`` and the switches read."""
+
+    def __init__(self, entry_id: str = "boost-duration", dhw: bool = True) -> None:
+        self.hass = FakeHass()
+        self.data = {"dhw_enabled": dhw}
+        self.entry = FakeEntry(entry_id=entry_id)
+        self._current_action: dict = {}
+        self.held_applies = 0
+        self.published = 0
+
+    def arbiter_inputs(self):
+        return None
+
+    def adopt_action(self, action):
+        self._current_action = action
+
+    async def async_request_refresh(self):
+        pass
+
+    async def async_apply_held(self):
+        self.held_applies += 1
+
+    def async_update_listeners(self):
+        self.published += 1
+
+
+def _hours(td: timedelta | None) -> float | None:
+    return None if td is None else round(td.total_seconds() / 3600, 2)
+
+
+def _run(coro):
+    return asyncio.run(coro)
+
+
+def _length_and_extension() -> None:
+    held = boost_mod.BoostState()
+    held.set(SPACE, True, NOW, duration=4 * H)
+    check("a 240-minute press runs four hours from the press",
+          lambda: held.until[SPACE] == NOW + 4 * H and held.started(SPACE) == NOW)
+    default = boost_mod.BoostState()
+    default.set(SPACE, True, NOW)
+    check("null control: a press naming no length runs the switch's two hours",
+          lambda: default.until[SPACE] == NOW + 2 * H and default.length_of(SPACE) == 2 * H)
+
+    held.extend(SPACE, NOW + H, H)
+    check("an extension adds to the end and keeps the start",
+          lambda: held.until[SPACE] == NOW + 5 * H and held.started(SPACE) == NOW
+          and held.length_of(SPACE) == 5 * H)
+    held.extend(SPACE, NOW + 2 * H, 6 * H)
+    check("an extension is capped at BOOST_MAX from the start",
+          lambda: held.until[SPACE] == NOW + 8 * H and held.started(SPACE) == NOW
+          and held.length_of(SPACE) == boost_mod.BOOST_MAX == 8 * H)
+    off = boost_mod.BoostState()
+    off.extend(DHW, NOW, H)
+    check("an extension of an off channel starts a boost of its own length",
+          lambda: off.until[DHW] == NOW + H and off.started(DHW) == NOW)
+    lapsed = boost_mod.BoostState()
+    lapsed.set(DHW, True, NOW, duration=H)
+    lapsed.extend(DHW, NOW + 2 * H, H)
+    check("an extension after the end starts afresh, not from the old start",
+          lambda: lapsed.until[DHW] == NOW + 3 * H and lapsed.started(DHW) == NOW + 2 * H)
+    again = boost_mod.BoostState()
+    again.set(DHW, True, NOW, duration=6 * H)
+    again.set(DHW, True, NOW + H, duration=H)
+    check("a press on a running boost restarts it: the later press wins",
+          lambda: again.until[DHW] == NOW + 2 * H and again.started(DHW) == NOW + H)
+
+    check("the bounds: 15 and 480 minutes are a boost, 14 and 481 are not",
+          lambda: [boost_mod.length_refused(m * M) for m in (15, 480, 14, 481)]
+          == [False, False, True, True])
+
+
+def _clock_step() -> None:
+    held = boost_mod.BoostState()
+    held.set(SPACE, True, NOW, duration=4 * H)
+    held.expire(NOW - 3 * H)
+    check("a clock step back holds a four-hour boost to four hours from the stepped clock",
+          lambda: held.until[SPACE] == NOW + H)
+    kept = boost_mod.BoostState()
+    kept.set(SPACE, True, NOW, duration=4 * H)
+    kept.expire(NOW + H)
+    check("null control: an unstepped clock leaves the four-hour end where it was",
+          lambda: kept.until[SPACE] == NOW + 4 * H)
+
+
+def _interval_boosted() -> None:
+    coord = _Coord()
+    held = boost_mod.held_for(coord)
+    held.set(SPACE, True, NOW, duration=4 * H)
+    held.set(SPACE, True, NOW + H, duration=4 * H)
+    dt_mod.freeze(NOW + H + 30 * M)
+    try:
+        re_pressed = boost_mod.interval_boosted({}, coord)
+        held.space_since = None
+        held.until[SPACE] = NOW + 3 * H
+        held.length[SPACE] = 4 * H
+        dt_mod.freeze(NOW + 30 * M)
+        restored = boost_mod.interval_boosted({}, coord)
+        held.set(SPACE, False, NOW + 30 * M)
+        held.space_since = None
+        held.set(SPACE, True, NOW + 30 * M, duration=4 * H)
+        at_press = boost_mod.interval_boosted({}, coord)
+    finally:
+        dt_mod.freeze(None)
+    check("an overlay re-pressed mid-run tags the interval from its first press",
+          lambda: re_pressed is True)
+    check("an overlay with no seen start reads its start as until - length",
+          lambda: restored is True)
+    check("null control: an overlay that begins at settlement does not tag it",
+          lambda: at_press is False)
+
+
+def _persistence() -> None:
+    held = boost_mod.BoostState()
+    held.set(DHW, True, NOW)
+    two = boost_mod._store_payload(held)
+    check("null control: a two-hour boost stores no length, the bytes it always stored",
+          lambda: two == {DHW: {"until": (NOW + 2 * H).isoformat()}})
+    held.set(SPACE, True, NOW, duration=4 * H)
+    four = boost_mod._store_payload(held)
+    check("a four-hour boost stores hours: 4",
+          lambda: four[SPACE]["hours"] == 4.0 and "hours" not in four[DHW])
+    check("the store declares the length from 15 min to BOOST_MAX, a boost's lead to eight hours, "
+          "the tail's to the longest tail",
+          lambda: store_mod.admitted("boost", {SPACE: {"hours": 0.25}})
+          and store_mod.admitted("boost", {DHW: {"hours": 8.0}})
+          and not store_mod.admitted("boost", {SPACE: {"hours": 8.5}})
+          and not store_mod.admitted("boost", {SPACE: {"hours": 0.2}})
+          and boost_mod._MAX_LEAD == 8 * H
+          and getattr(store_mod._tries()["boost"]["space_settle"]["until"][""], "ahead_h", None)
+          == const_mod.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
+
+    def restored(payload: dict) -> boost_mod.BoostState:
+        coord = _Coord(entry_id="restore")
+        storage_stub._reset_store_disk()
+        storage_stub._DISK[f"{const_mod.DOMAIN}_restore_boost"] = __import__("json").dumps(payload)
+        dt_mod.freeze(NOW)
+        try:
+            _run(boost_mod.restore(coord))
+        finally:
+            dt_mod.freeze(None)
+        return boost_mod.held_for(coord)
+
+    four_back = restored({SPACE: {"until": (NOW + 3 * H).isoformat(), "hours": 4.0}})
+    check("a stored four-hour boost restores its length and its start",
+          lambda: four_back.length_of(SPACE) == 4 * H and four_back.started(SPACE) == NOW - H)
+    bare = restored({SPACE: {"until": (NOW + H).isoformat()}})
+    check("a stored boost with no length restores two hours",
+          lambda: bare.length_of(SPACE) == 2 * H)
+    odd = restored({SPACE: {"until": (NOW + H).isoformat(), "hours": 9.0}})
+    check("a stored length outside its declaration restores two hours",
+          lambda: odd.length_of(SPACE) == 2 * H)
+    block = restored({"block_dhw": {"until": (NOW + 6 * H).isoformat()}})
+    check("a restored block is held to two hours before any cycle, under the eight-hour lead",
+          lambda: block.blocked[DHW] == NOW + 2 * H and block.block_active(DHW, NOW + H))
+    near = restored({"block_dhw": {"until": (NOW + H).isoformat()}})
+    check("null control: a restored block inside its two hours keeps its end",
+          lambda: near.blocked[DHW] == NOW + H)
+    storage_stub._reset_store_disk()
+
+
+def _attributes() -> None:
+    coord = _Coord()
+    entry = coord.entry
+    sw = switch_mod.BoostSpaceSwitch(coord, entry)
+    off = sw.extra_state_attributes
+    boost_mod.held_for(coord).set(SPACE, True, dt_mod.now() - H, duration=4 * H)
+    on = sw.extra_state_attributes
+    start = boost_mod.held_for(coord).started(SPACE)
+    check("the boost switch publishes no window while off",
+          lambda: off is None)
+    check("the boost switch publishes started_at, finishes_at and duration while on",
+          lambda: on == {"started_at": dt_mod.as_utc(start).isoformat(),
+                         "finishes_at": dt_mod.as_utc(start + 4 * H).isoformat(),
+                         "duration": "4:00:00"})
+    block = switch_mod.BlockSpaceSwitch(coord, entry)
+    check("a block switch publishes no boost window", lambda: block.extra_state_attributes is None)
+
+
+def _service() -> None:
+    hass = FakeHass()
+    services_mod.async_register_services(hass)
+    coords = {}
+    for entry_id, dhw in (("tank", True), ("tankless", False)):
+        coord = _Coord(entry_id=entry_id, dhw=dhw)
+        coord.hass = hass
+        coord.entry.runtime_data = coord
+        coord.entry.state = ConfigEntryState.LOADED
+        hass.config_entries.entries.append(coord.entry)
+        coords[entry_id] = coord
+
+    def call(**data):
+        return _run(hass.services.async_call(const_mod.DOMAIN, "set_boost", data))
+
+    def refused(**data) -> str | None:
+        try:
+            call(**data)
+        except ServiceValidationError as exc:
+            return getattr(exc, "translation_key", None)
+        except vol.Invalid:
+            return "schema"
+        return None
+
+    call(channel=SPACE, entry_id="tank", duration=240)
+    tank, tankless = (boost_mod.held_for(coords[k]) for k in ("tank", "tankless"))
+    check("an entry_id boosts that entry alone, for its duration",
+          lambda: tank.length_of(SPACE) == 4 * H and SPACE in tank.until
+          and SPACE not in tankless.until)
+    check("the call publishes and actuates through the entry's background task",
+          lambda: coords["tank"].published == 1
+          and coords["tank"].entry.background_tasks == ["heatpump_optimizer_action_refresh"])
+    call(channel=SPACE, entry_id="tank", extend=60)
+    check("extend: 60 adds an hour and keeps the start",
+          lambda: tank.length_of(SPACE) == 5 * H and tank.started(SPACE) is not None
+          and tank.until[SPACE] - tank.started(SPACE) == 5 * H)
+    call(channel=SPACE, entry_id="tankless")
+    check("null control: a call naming neither length starts the switch's two hours",
+          lambda: tankless.length_of(SPACE) == 2 * H and SPACE in tankless.until)
+    call(channel=SPACE, entry_id="tank", active=False)
+    check("active: false cancels", lambda: SPACE not in tank.until)
+    check("10 and 500 minutes are refused, translated, before any write",
+          lambda: refused(channel=DHW, entry_id="tank", duration=10) == "boost_invalid_duration"
+          and refused(channel=DHW, entry_id="tank", extend=500) == "boost_invalid_duration"
+          and DHW not in tank.until)
+    check("a call giving both a duration and an extension is refused",
+          lambda: refused(channel=DHW, entry_id="tank", duration=60, extend=60) == "schema")
+    check("a hot-water boost on an entry with no tank is refused for that entry",
+          lambda: refused(channel=DHW, entry_id="tankless") == "boost_no_hot_water"
+          and refused(channel=DHW) == "boost_no_hot_water"
+          and DHW not in tankless.until and DHW not in tank.until)
+    call(channel=DHW, entry_id="tank", duration=15)
+    check("null control: the tank's own entry boosts hot water",
+          lambda: tank.length_of(DHW) == 15 * M and DHW in tank.until)
+
+
+def _one_helper() -> None:
+    seen: list[tuple] = []
+    real = boost_mod.press
+
+    async def spy(coord, channel, active, **kw):
+        seen.append((channel, active, kw.get("duration"), kw.get("extend")))
+        await real(coord, channel, active, **kw)
+
+    coord = _Coord()
+    coord.entry.runtime_data = coord
+    coord.entry.state = ConfigEntryState.LOADED
+    hass = coord.hass
+    hass.config_entries.entries.append(coord.entry)
+    services_mod.async_register_services(hass)
+    boost_mod.press = spy
+    try:
+        _run(switch_mod.BoostDhwSwitch(coord, coord.entry).async_turn_on())
+        _run(hass.services.async_call(const_mod.DOMAIN, "set_boost", {"channel": DHW, "duration": 60}))
+    finally:
+        boost_mod.press = real
+    check("the switch and the service both press through boost.press",
+          lambda: seen == [(DHW, True, None, None), (DHW, True, H, None)])
+    check("a switch press runs the two-hour default",
+          lambda: boost_mod.held_for(coord).length_of(DHW) == H)
+
+
+def _tail() -> None:
+    tails = {m: _hours(boost_mod.settle_tail(None if m is None else m * M))
+             for m in (None, 120, 180, 240, 480, 600)}
+    check("remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, "
+          "20.32 h at 8 h, past it and for an unknown sum",
+          lambda: tails == {None: 20.32, 120: 12.0, 180: 14.43, 240: 16.16, 480: 20.32, 600: 20.32})
+    check("the store's longest tail is the tail of BOOST_MAX",
+          lambda: round(const_mod.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS, 2) == 20.32
+          and boost_mod.settle_tail(boost_mod.BOOST_MAX)
+          == timedelta(hours=const_mod.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS))
+    held = boost_mod.BoostState()
+    held.set(SPACE, True, NOW, duration=4 * H)
+    two = boost_mod.BoostState()
+    two.set(SPACE, True, NOW)
+    check("a live four-hour boost projects its freeze on its four hours",
+          lambda: _hours(held.freeze_end() - NOW) == 4 + 16.16)
+    check("null control: a live two-hour boost projects the two-hour tail",
+          lambda: two.freeze_end() == NOW + 2 * H + boost_mod.SPACE_SETTLE_TAIL)
+    held.expire(NOW + 4 * H)
+    check("the four-hour boost's expiry owes the tail its projection named",
+          lambda: held.space_settle_until == NOW + 4 * H + boost_mod.settle_tail(4 * H))
+
+
+def main() -> int:
+    for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
+                    _attributes, _service, _one_helper, _tail):
+        try:
+            section()
+        except Exception as exc:  # noqa: BLE001 - a section that raises is red, the rest still run
+            R.check(f"{section.__name__} runs", False, f"{type(exc).__name__}: {exc}")
+    return R.close("BOOST DURATION CHECKS")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -28851,7 +28851,7 @@ R.check(
 _HPO_SERVICE_MAP = {
     "run_optimization": "handle_run_optimization",
     "set_mode": "handle_set_mode",
-    "set_away": "handle_set_away",
+    "set_away": "handle_set_away", "set_boost": "handle_set_boost",
     "set_thermal_parameters": "handle_set_thermal_params",
     "simulate_plan": "handle_simulate_plan",
     "assign_entity": "handle_assign_entity",

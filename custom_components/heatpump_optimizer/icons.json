@@ -361,6 +361,9 @@
     "set_away": {
       "service": "mdi:home-export-outline"
     },
+    "set_boost": {
+      "service": "mdi:rocket-launch"
+    },
     "set_mode": {
       "service": "mdi:tune"
     },

@@ -1,8 +1,10 @@
 """Timed boost and block overlays for hot water and space heating.
 
-Each channel is a two-hour maximum-heat overlay on the live action, or a
-two-hour block that zeroes that duty. Space boost matches the global boost
-mode (nameplate electrical power, the comfort ceiling, full ECL displace).
+Each channel is a maximum-heat overlay on the live action for the length
+the user chose (two hours from the switch, 15 min to eight hours from the
+``set_boost`` service), or a two-hour block that zeroes that duty. Space
+boost matches the global boost mode (nameplate electrical power, the comfort
+ceiling, full ECL displace).
 DHW boost matches the planner's own hot-water ceiling (80 % of nameplate).
 The channels are independent: one does not rewrite the other, and neither
 stomps comfort or economy the way selecting the global boost mode does. A
@@ -30,7 +32,9 @@ from homeassistant.util import dt as dt_util
 from . import away as away_mode
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
+    BOOST_MAX_HOURS,
     BOOST_SPACE_SETTLE_TAIL_HOURS,
+    BOOST_SPACE_SETTLE_TAIL_MAX_HOURS,
     DOMAIN,
     ECONOMY_ABSOLUTE_FLOOR,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
@@ -43,11 +47,16 @@ from .entity import has_hot_water
 from .payload import CurrentAction, REASON_BOOST, REASON_LEGIONELLA
 
 BOOST_STORE_VERSION = 1
+#: The switch's boost length, and the length of a boost stored without one.
 BOOST_HOURS = 2
-#: A block is the opposite of a boost: the same two hours, the duty zeroed.
+#: The bounds of a chosen length, and of a boost extended past its start.
+BOOST_MIN = timedelta(minutes=15)
+BOOST_MAX = timedelta(hours=BOOST_MAX_HOURS)
+#: A block is the opposite of a boost: two hours, the duty zeroed.
 BLOCK_HOURS = 2
-_MAX_LEAD = timedelta(hours=max(BOOST_HOURS, BLOCK_HOURS))
 _BLOCK_LEAD = timedelta(hours=BLOCK_HOURS)
+#: The store's look-ahead: the furthest a stored expiry legitimately lies.
+_MAX_LEAD = max(BOOST_MAX, _BLOCK_LEAD)
 #: Why a safety floor released a block, published on the switch.
 RELEASE_LEGIONELLA = "anti-legionella cycle is due"
 RELEASE_DISINFECTION = "disinfection is running"
@@ -58,8 +67,8 @@ RELEASE_SYSID = "a measurement experiment is running"
 RELEASE_STALE = "the plan is stale"
 #: Installed by the pump arbiter. boost does not import that module.
 _cold_lease: Any = None
-#: #1935: how long after a full two-hour space overlay ends the interval
-#: learners stay frozen; ``settle_tail`` scales it to a shorter boost. The replay integrates from a plant state
+#: #1935: how long after a two-hour space overlay ends the interval
+#: learners stay frozen; ``settle_tail`` scales it to the boosted time. The replay integrates from a plant state
 #: propagated open-loop from the PLAN's trajectory, so the slab heat the
 #: overlay added -- real in the house, absent from the model's -- keeps every
 #: replay residual warm-side until the slab coupling re-equilibrates. The
@@ -76,7 +85,9 @@ _SETTLE_TAU = SPACE_SETTLE_TAIL / 2
 #: it; held this long, every interval and span that overlaps the boost carries
 #: a frozen cycle.
 _SETTLE_FLOOR = timedelta(hours=HOUSE_LOSS_MAX_SAMPLE_HOURS)
-_BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
+BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
+#: The tail of a boosted sum of ``BOOST_MAX`` or more, and of an unknown one.
+_SETTLE_CAP = timedelta(hours=BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
 
 
 def settle_tail(boosted: timedelta | None) -> timedelta:
@@ -84,19 +95,21 @@ def settle_tail(boosted: timedelta | None) -> timedelta:
 
     The divergence an overlay leaves is the heat it added, at most the
     nameplate times its length, and it decays with the slab's constant. The
-    full window's tail leaves ``e**-2`` of that window's divergence; a shorter
-    boost is held until it has decayed to the same residual, so its tail is
-    ``tail + tau * ln(boosted / window)``, never longer than the full window's
-    and never shorter than ``_SETTLE_FLOOR``. ``None``, a length nobody saw
-    begin, owes the full tail. Owner ruling 2026-11-12 (round 10): the
-    contributor's scaling, priced on the boosted sum; measured against the
-    full tail by dev/audit/harnesses/boost_press_tail_walk.py.
+    two-hour window's tail leaves ``e**-2`` of that window's divergence; any
+    other boosted sum is held until it has decayed to the same residual, so its
+    tail is ``tail + tau * ln(boosted / window)``, never longer than the tail
+    of ``BOOST_MAX`` and never shorter than ``_SETTLE_FLOOR``. ``None``, a
+    length nobody saw begin, owes the longest tail. Owner rulings 2026-11-12
+    (round 10): the contributor's scaling, priced on the boosted sum; and
+    2026-11-30 (R11-OWNER-BOOST-DURATION, remedy A): continued past the
+    window up to ``BOOST_MAX``. Measured against the two-hour press by
+    dev/audit/harnesses/boost_press_tail_walk.py.
     """
-    if boosted is None or boosted >= _BOOST_WINDOW:
-        return SPACE_SETTLE_TAIL
+    if boosted is None or boosted >= BOOST_MAX:
+        return _SETTLE_CAP
     if boosted <= timedelta(0):
         return _SETTLE_FLOOR
-    return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
+    return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / BOOST_WINDOW))
 #: The freeze reason ``_learning_frozen`` reports while the space overlay
 #: (channel or global mode) is live or settling (#1935).
 FREEZE_REASON = "boost_space"
@@ -130,12 +143,15 @@ class BoostState:
     """Per-channel expiry. A missing key is off."""
 
     until: dict[str, datetime] = field(default_factory=dict)
+    #: The running boost's length, so its start is ``until - length``; a
+    #: channel absent here is ``BOOST_HOURS`` long. Read only while on.
+    length: dict[str, timedelta] = field(default_factory=dict)
     #: Per-duty block expiry. Same channel names as ``until``; a block and a
     #: boost on one channel are never both set.
     blocked: dict[str, datetime] = field(default_factory=dict)
     #: #1935: when the space overlay's settling tail ends -- set when the
     #: overlay ends (expiry or cancel) and when the global boost mode is
-    #: left, ``SPACE_SETTLE_TAIL`` from that end. Persisted: the replay
+    #: left, ``settle_tail`` of the boosted sum from that end. Persisted: the replay
     #: baseline is gone after a restart, but the slab heat is not, so every
     #: replay after the first one would fold it.
     space_settle_until: datetime | None = None
@@ -179,14 +195,15 @@ class BoostState:
         """When the learners' boost freeze ends: the live overlay's end plus its tail, else the running tail.
 
         A forecast while the overlay is live: run to its end, the overlay
-        has boosted its whole window, which ``settle_tail`` prices at the full
-        tail. A cancel re-prices it on the time that ran (earlier), a second
-        press moves it later. ``None`` with no overlay and no tail. A tail
+        adds its whole window to the boosted sum, and ``settle_tail`` prices
+        that sum as ``settle`` will at the end. A cancel re-prices it on the
+        time that ran (earlier), a second press or an extension moves it later. ``None`` with no overlay and no tail. A tail
         already running from an earlier boost is kept when it outlasts the
         live overlay's.
         """
         end = self.until.get(CHANNEL_SPACE)
-        projected = None if end is None else utc_shift(end, SPACE_SETTLE_TAIL)
+        projected = None if end is None else utc_shift(
+            end, settle_tail(self._boosted_with(end, self.space_since)))
         held = self.space_settle_until
         if projected is None or (held is not None and utc_elapsed_seconds(held, projected) > 0):
             return held
@@ -222,6 +239,15 @@ class BoostState:
         end = self.blocked.get(channel)
         return end is not None and utc_elapsed_seconds(end, now) > 0
 
+    def length_of(self, channel: str) -> timedelta:
+        """The boost's length on ``channel``: what it was pressed or extended to."""
+        return self.length.get(channel, BOOST_WINDOW)
+
+    def started(self, channel: str) -> datetime | None:
+        """When the running boost on ``channel`` began, ``None`` while off."""
+        end = self.until.get(channel)
+        return None if end is None else utc_shift(end, -self.length_of(channel))
+
     def _expire_one(
         self,
         slots: dict[str, datetime],
@@ -240,25 +266,16 @@ class BoostState:
                 # heat stopped (#1935).
                 self.settle(end, self.space_since)
         elif utc_elapsed_seconds(end, now) > lead.total_seconds():
-            # The clock stepped back since the window was set: the two-hour
-            # maximum is a duration, not an instant (D1-s3-05), so it is
-            # held to two hours from now rather than for the step as well.
+            # The clock stepped back since the window was set: its length is
+            # a duration, not an instant (D1-s3-05), so it is held to that
+            # length from now rather than for the step as well.
             slots[channel] = utc_shift(now, lead)
 
     def expire(self, now: datetime) -> None:
         for channel, end in list(self.until.items()):
-            if utc_elapsed_seconds(end, now) <= 0:
-                self.until.pop(channel, None)
-                if channel == CHANNEL_SPACE:
-                    # Anchored to the window's own end, not to when this
-                    # expiry was observed: re-equilibration starts when the
-                    # heat stopped (#1935).
-                    self.settle(end, self.space_since)
-            elif utc_elapsed_seconds(end, now) > _MAX_LEAD.total_seconds():
-                # The clock stepped back since the boost was set: the two-hour
-                # maximum is a duration, not an instant (D1-s3-05), so it is
-                # held to two hours from now rather than for the step as well.
-                self.until[channel] = utc_shift(now, _MAX_LEAD)
+            self._expire_one(
+                self.until, channel, end, now, self.length_of(channel), settle=True
+            )
         for channel, end in list(self.blocked.items()):
             self._expire_one(
                 self.blocked, channel, end, now, _BLOCK_LEAD, settle=False
@@ -282,7 +299,13 @@ class BoostState:
             self.blocked.pop(channel, None)
 
     def set(
-        self, channel: str, active: bool, now: datetime, *, block: bool = False
+        self,
+        channel: str,
+        active: bool,
+        now: datetime,
+        *,
+        block: bool = False,
+        duration: timedelta = BOOST_WINDOW,
     ) -> None:
         if channel not in CHANNELS:
             raise ValueError(channel)
@@ -290,17 +313,36 @@ class BoostState:
             self._set_blocked(channel, active, now)
             return
         if active:
-            # A boost press clears a block on the same channel.
+            # A boost press clears a block on the same channel, and a press
+            # on a running boost restarts it: the later press wins.
             self.blocked.pop(channel, None)
             if channel == CHANNEL_SPACE and not self.active(channel, now):
                 self._clear_spent(now)
                 self.space_since = now
-            self.until[channel] = utc_shift(now, _MAX_LEAD)
+            self.until[channel] = utc_shift(now, duration)
+            self.length[channel] = duration
         else:
             was_live = self.active(channel, now)
             self.until.pop(channel, None)
             if channel == CHANNEL_SPACE and was_live:
                 self._note_space_boost_ended(now)
+
+    def extend(self, channel: str, now: datetime, delta: timedelta) -> None:
+        """Add ``delta`` to the running boost, its start kept; off, start one of ``delta``.
+
+        Capped at ``BOOST_MAX`` from the start, so the countdown's bar and the
+        learners' boosted sum both stay continuous.
+        """
+        start = self.started(channel)
+        if start is None or not self.active(channel, now):
+            self.set(channel, True, now, duration=delta)
+            return
+        until = utc_shift(self.until[channel], delta)
+        cap = utc_shift(start, BOOST_MAX)
+        if utc_elapsed_seconds(until, cap) > 0:
+            until = cap
+        self.until[channel] = until
+        self.length[channel] = dt_util.as_utc(until) - dt_util.as_utc(start)
 
     def as_dict(self) -> dict[str, Any]:
         self.expire(dt_util.now())
@@ -431,10 +473,12 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
     if pending.get("boost_space"):
         return True
     now = dt_util.now()
-    end = held_for(coord).until.get(CHANNEL_SPACE)
+    held = held_for(coord)
+    end = held.until.get(CHANNEL_SPACE)
     if end is None or utc_elapsed_seconds(end, now) <= 0:
         return False
-    return utc_elapsed_seconds(utc_shift(end, -_MAX_LEAD), now) < 0
+    start = held.space_since or utc_shift(end, -held.length_of(CHANNEL_SPACE))
+    return utc_elapsed_seconds(start, now) < 0
 
 
 def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
@@ -566,6 +610,11 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
         channel: {"until": end.isoformat()}
         for channel, end in held.until.items()
     }
+    # A length is stored only when it is not the switch's two hours, so a
+    # two-hour boost stores what it always did.
+    for channel, record in payload.items():
+        if held.length_of(channel) != BOOST_WINDOW:
+            record["hours"] = held.length_of(channel).total_seconds() / 3600.0
     # Absent when no block is set, so a boost-only store is unchanged.
     payload.update({
         f"block_{channel}": {"until": end.isoformat()}
@@ -613,6 +662,7 @@ async def restore(coord: Any) -> None:
         # line the mutation pins name.
         if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
             held.until[channel] = parsed
+            held.length[channel] = _restored_length(channel, payload)
         block = raw.get(f"block_{channel}")
         if isinstance(block, Mapping):
             parsed_block = _parse_until(block.get("until"))
@@ -620,9 +670,20 @@ async def restore(coord: Any) -> None:
                 parsed_block is not None
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
+                # The store admits a boost's eight hours ahead; a block is
+                # held to its own two from here, before any cycle runs.
                 held.blocked[channel] = parsed_block
+                held._expire_one(held.blocked, channel, parsed_block, now, _BLOCK_LEAD, settle=False)
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
     _restore_settle(held, raw, now)
+
+
+def _restored_length(channel: str, payload: Mapping[str, Any]) -> timedelta:
+    """A stored boost's length; absent or outside its declaration, two hours."""
+    hours = payload.get("hours")
+    if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hours": hours}}):
+        return timedelta(hours=hours)
+    return BOOST_WINDOW
 
 
 def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> None:
@@ -695,13 +756,55 @@ async def session_restored(coord: Any) -> None:
 
 
 async def set_channel(
-    coord: Any, channel: str, active: bool, *, refresh: bool = True
+    coord: Any,
+    channel: str,
+    active: bool,
+    *,
+    refresh: bool = True,
+    duration: timedelta = BOOST_WINDOW,
+    extend: timedelta | None = None,
 ) -> None:
+    """Start (``duration`` long), extend by ``extend``, or cancel a boost."""
     await session_restored(coord)
-    held_for(coord).set(channel, active, dt_util.now())
+    held = held_for(coord)
+    if active and extend is not None:
+        held.extend(channel, dt_util.now(), extend)
+    else:
+        held.set(channel, active, dt_util.now(), duration=duration)
     await persist(coord)
     if refresh:
         await coord.async_request_refresh()
+
+
+def length_refused(length: timedelta) -> bool:
+    """Is ``length`` outside what a press or an extension may set?"""
+    return not BOOST_MIN <= length <= BOOST_MAX
+
+
+async def press(
+    coord: Any,
+    channel: str,
+    active: bool,
+    *,
+    publish: Callable[[], None],
+    spawn: Callable[[Coroutine[Any, Any, None]], Any],
+    block: bool = False,
+    duration: timedelta = BOOST_WINDOW,
+    extend: timedelta | None = None,
+) -> None:
+    """One press, from a switch or the ``set_boost`` service: set, persist, publish, actuate.
+
+    ``spawn`` runs the actuation of the plan in hand as an entry background
+    task, so the press returns before any solve that actuation may ask for.
+    """
+    if block:
+        await set_block(coord, channel, active, refresh=False)
+    else:
+        await set_channel(
+            coord, channel, active, refresh=False, duration=duration, extend=extend
+        )
+    publish()
+    spawn(coord.async_apply_held())
 
 
 async def set_block(

@@ -2,8 +2,9 @@
 
 R10-OUTSIDE-LEARNER-ROBUSTNESS-P2's measurement, on tests/boost_drift_replay.py's
 own replay: every arm forks from one shared pre-boost state; on each boost day a
-space press at each window start, held ``minutes`` and cancelled (the whole
-window expires instead), ``count`` presses one cycle apart. ``press`` arms drive
+space press at each window start, held ``minutes`` and cancelled (a press of
+two hours or more is pressed for its length through ``set_channel``'s
+``duration`` and expires instead), ``count`` presses one cycle apart. ``press`` arms drive
 the true house with the boost for the share of each cycle the press held it;
 ``freeze`` arms run the same presses and tails with the house on the plan, the
 freeze with no boost heat behind it.
@@ -15,9 +16,10 @@ R10-OUTSIDE-LEARNER-ROBUSTNESS-P3, owner ruling 2026-11-12):
 - ``full``: the full tail from every boost's end, whatever its length;
 - ``none``: no tail;
 - ``slope6h``: ``12 h + 6 h * ln(boosted / 2 h)``, floor 1.5 h, on the boosted
-  sum (the adopted formula, commit 7a76f66c8a);
+  sum (the adopted formula, commit 7a76f66c8a), continued to its value at
+  ``BOOST_MAX`` (R11-OWNER-BOOST-DURATION, remedy A);
 - ``slope3h``: ``12 h + 3 h * ln(boosted / 2 h)``, floor 1.5 h, each press
-  priced at no less than 10 minutes (commit 36f10fd3ba).
+  priced at no less than 10 minutes (commit 36f10fd3ba), continued alike.
 
 Each arm prints ``worst`` (the largest signed excursion of a later 03:00 daily
 row from the one before the first boost day) and ``final``. Two verdicts:
@@ -27,9 +29,9 @@ row from the one before the first boost day) and ``final``. Two verdicts:
   ``full``. Its null control is the ``none`` policy: at least one press
   arm under ``none`` must differ from ``full``, or the comparison is blind
   (exit 1 either way it fails).
-- ``BOUND`` per scaled press arm: ``|worst|`` no larger than
-  ``press_120x1_full``'s (the brief's absolute acceptance). Printed, not exited
-  on; the round-11 precondition a scaled formula must meet.
+- ``BOUND`` per scaled press arm, ``production`` included: ``|worst|`` no
+  larger than ``press_120x1_full``'s (the brief's absolute acceptance). A FAIL
+  exits 1: it gates R11-OWNER-BOOST-DURATION's handoff and fix review.
 
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/boost_press_tail_walk.py [--flat] [policy ...]
@@ -55,16 +57,17 @@ import boost_drift_replay as bdr
 from heatpump_optimizer.drift import utc_elapsed_seconds, utc_shift
 
 boost_mod = bdr.boost_mod
-LENGTHS = ((10, 1), (30, 1), (60, 1), (120, 1), (10, 4))
+LENGTHS = ((10, 1), (30, 1), (60, 1), (120, 1), (10, 4), (240, 1), (480, 1))
 WINDOW = timedelta(hours=boost_mod.BOOST_HOURS)
+LONGEST = boost_mod.BOOST_MAX
 FULL = boost_mod.SPACE_SETTLE_TAIL
 FLOOR = timedelta(hours=1.5)
 
 
 def _scaled(slope: timedelta):
     def tail(boosted):
-        if boosted is None or boosted >= WINDOW:
-            return FULL
+        if boosted is None or boosted >= LONGEST:
+            return FULL + slope * math.log(LONGEST / WINDOW)
         if boosted <= timedelta(0):
             return FLOOR
         return max(FLOOR, FULL + slope * math.log(boosted / WINDOW))
@@ -156,10 +159,12 @@ def main() -> int:
               f"{'SEES' if moved else 'BLIND'}")
         status |= 0 if moved else 1
     whole = walk(outs["press_120x1_full"])[0] if "press_120x1_full" in outs else math.nan
-    for arm in (a for a in outs if a.startswith("press_") and a.split("_")[-1] in ("slope6h", "slope3h")):
+    scaled = ("slope6h", "slope3h", "production")
+    for arm in (a for a in outs if a.startswith("press_") and a.split("_")[-1] in scaled):
         w = walk(outs[arm])[0]
-        print(f"BOUND {arm}: |{w:+.4f}| vs |{whole:+.4f}|: "
-              f"{'PASS' if abs(w) <= abs(whole) else 'FAIL'}")
+        held = abs(w) <= abs(whole)
+        print(f"BOUND {arm}: |{w:+.4f}| vs |{whole:+.4f}|: {'PASS' if held else 'FAIL'}")
+        status |= 0 if held else 1
     return status
 
 

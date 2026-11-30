@@ -91,7 +91,8 @@ FROZEN_SPAN = (boost_mod.BOOST_HOURS
 # Press surfaces, driven only by dev/audit/harnesses/boost_press_tail_walk.py
 # (not the gate): ``press:<minutes>:<count>`` presses the space overlay
 # through the channel switch at each window start, held ``minutes`` and then
-# cancelled (a press of the whole window expires instead), ``count`` presses
+# cancelled (a press of two hours or more is pressed for its length and
+# expires instead; the gate's own surfaces press two hours), ``count`` presses
 # one cycle apart; ``freeze:<minutes>:<count>`` runs the same presses with the
 # true house driven by the plan throughout, so the freeze has no boost heat
 # behind it.
@@ -325,7 +326,8 @@ def cycle(st: dict, i: int, surface: str) -> None:
     step_h = DT_MIN / 60.0
     # The share of this cycle a press held the overlay: the true house is
     # driven by the overlay for that share, by the plan for the rest.
-    press_frac = sum(max(0.0, min(b, h_now + step_h) - max(a, h_now)) for a, b in press) / step_h
+    # Overlapping presses restart one overlay, so the share is capped at the cycle.
+    press_frac = min(1.0, sum(max(0.0, min(b, h_now + step_h) - max(a, h_now)) for a, b in press) / step_h)
     if surface == "channel":
         # Enter through the real switch path at each window start; the
         # normal end is the expiry ``apply`` observes, not a cancel.
@@ -333,8 +335,10 @@ def cycle(st: dict, i: int, surface: str) -> None:
             asyncio.run(boost_mod.set_channel(
                 coord, boost_mod.CHANNEL_SPACE, True, refresh=False))
     elif press and any(a == h_now for a, _b in press):
+        held_h = max(b - a for a, b in press if a == h_now)
         asyncio.run(boost_mod.set_channel(
-            coord, boost_mod.CHANNEL_SPACE, True, refresh=False))
+            coord, boost_mod.CHANNEL_SPACE, True, refresh=False,
+            duration=timedelta(hours=max(held_h, boost_mod.BOOST_HOURS))))
     elif surface == "mode":
         want = "boost" if boosting else "auto"
         if want != ("boost" if st["mode_is_boost"] else "auto"):
