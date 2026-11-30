@@ -5,7 +5,9 @@
     python3 tests/case_select.py run <script> [--plan FILE]       run the script span by span
     python3 tests/case_select.py plan <script> [--seed S] [--base REF] [--files F]   a pull request's plan
     python3 tests/case_select.py run <script> --sample [--seed S] [--base REF] [--files F]   plan, then run it
-    python3 tests/case_select.py record <script> [--union] [--table T]
+    python3 tests/case_select.py record <script> [--table T]          replace its entry (Linux only)
+    python3 tests/case_select.py stale [--ref R] [--out F]         which entries describe no text at R
+    python3 tests/case_select.py underscoped --old T0 --new T1     what a re-recording adds to unmoved spans
     python3 tests/case_select.py stats <script>                   selectivity figures from the table
     python3 tests/case_select.py scripts                          the scripts recorded per span
     python3 tests/case_select.py --self-test
@@ -37,8 +39,11 @@ scripts through `run --sample` (#3885 item 2). `plan` keeps every span the
 diff reaches and draws `FRACTION` of the rest, seeded by `HPO_CASE_SEED`
 (`<PR number>-<head sha>`). The same seed, base and table give the same plan
 on any machine. Any other event, or any fail-safe in `plan`, runs every span.
-`record` on Darwin only unions into an existing entry (`--union`); a full
-re-derivation replaces entries and runs on Linux (`tests/derive_closures.sh --cases`).
+`record` replaces one script's whole entry with one recording of one text, on
+Linux only (`tests/derive_closures.sh --cases`), and stamps it with the commit
+`at` whose blob it read. `plan` runs every span unless `at` is an ancestor of
+HEAD whose blob of the script is the entry's (R11-CI-CASE-SELECT-P3,
+design 708c6fc7 section 2), so an entry can never mix edges from two texts.
 """
 from __future__ import annotations
 
@@ -703,7 +708,7 @@ def entry(table: dict, script: str) -> dict | None:
     if e is None:
         return None
     files = table["files"]
-    return {"blob": e["blob"], "header_hash": e["header_hash"],
+    return {"blob": e["blob"], "header_hash": e["header_hash"], "at": e.get("at", ""),
             "header": [files[i] for i in e["header"]],
             "spans": {k: {"hash": v["hash"], "files": [files[i] for i in v["files"]],
                           "needs": list(v["needs"]), "seconds": v["seconds"]}
@@ -711,26 +716,11 @@ def entry(table: dict, script: str) -> dict | None:
 
 
 def build_entry(script: str, spans: list[Span], header_hash: str, units: dict, needs: dict) -> dict:
-    return {"blob": _git_blob(script), "header_hash": header_hash,
+    return {"blob": _git_blob(script), "header_hash": header_hash, "at": _head(),
             "header": sorted(units.get("header", {}).get("files", ())),
             "spans": {s.id: {"hash": s.hash, "files": sorted(units.get(s.id, {}).get("files", ())),
                              "needs": sorted(needs.get(s.id, ())),
                              "seconds": units.get(s.id, {}).get("seconds", 0.0)} for s in spans}}
-
-
-def union_entry(old: dict | None, new: dict) -> dict:
-    """`new`, with each span whose text is unchanged keeping the old entry's files and needs too."""
-    if not old:
-        return new
-    out = json.loads(json.dumps(new))
-    if old.get("header_hash") == new["header_hash"]:
-        out["header"] = sorted(set(old["header"]) | set(new["header"]))
-    for sid, s in out["spans"].items():
-        o = old["spans"].get(sid)
-        if o and o["hash"] == s["hash"]:
-            s["files"] = sorted(set(o["files"]) | set(s["files"]))
-            s["needs"] = sorted(set(o["needs"]) | set(s["needs"]))
-    return out
 
 
 def dumps(entries: dict[str, dict], order: list[str] | None = None, recorded_at: str = "") -> str:
@@ -752,7 +742,8 @@ def dumps(entries: dict[str, dict], order: list[str] | None = None, recorded_at:
     lines += [" ],", ' "scripts": {']
     for k, (script, e) in enumerate(sorted(entries.items())):
         lines.append("  %s: {" % json.dumps(script))
-        lines.append('   "blob": %s, "header_hash": %s,' % (json.dumps(e["blob"]), json.dumps(e["header_hash"])))
+        lines.append('   "blob": %s, "header_hash": %s, "at": %s,' % (
+            json.dumps(e["blob"]), json.dumps(e["header_hash"]), json.dumps(e.get("at", ""))))
         lines.append('   "header": %s,' % json.dumps(sorted(ix[f] for f in e["header"])))
         lines.append('   "spans": {')
         items = list(e["spans"].items())
@@ -780,7 +771,8 @@ def merge_tables(base: str, ours: str, theirs: str) -> str:
     """Three-way merge of two table texts (the `ledgermerge` arm for this file).
 
     Per span: one side's entry when only that side changed it, and both sides'
-    `files` and `needs` united when their text hashes agree. When both edited
+    `files` and `needs` united when their text hashes agree. An entry both
+    sides moved loses its `at`, so `plan` reads it as describing no text. When both edited
     the span differently it takes ours, with `files` and `needs` united (the
     script itself conflicted and is re-recorded after). A span one side deleted
     while the other left it is gone. `blob` and `header_hash` follow the side
@@ -798,10 +790,13 @@ def merge_tables(base: str, ours: str, theirs: str) -> str:
             if not (bs is not None and pick == bs):
                 out[script] = pick
             continue
-        bs = bs or {"blob": "", "header_hash": "", "header": [], "spans": {}}
+        bs = bs or {"blob": "", "header_hash": "", "at": "", "header": [], "spans": {}}
         e = {}
         for key in ("blob", "header_hash"):
             e[key] = ts[key] if os_[key] == bs[key] else os_[key]
+        # A merged entry is two recordings, so it describes no one text: `at` is
+        # cleared and `plan` runs the script whole until the nightly re-records it.
+        e["at"] = ts["at"] if os_ == bs else os_["at"] if ts == bs else ""
         e["header"] = sorted(set(os_["header"]) | set(ts["header"]))
         spans = {}
         for sid in list(os_["spans"]) + [x for x in ts["spans"] if x not in os_["spans"]]:
@@ -848,8 +843,13 @@ def stats(script: str, table: Path = TABLE) -> int:
     return 0
 
 
-def record(script: str, union: bool, table: Path = TABLE) -> int:
-    """Run `script` under the recorder and write its entry into the table."""
+def record(script: str, table: Path = TABLE) -> int:
+    """Run `script` under the recorder and replace its whole entry in the table.
+
+    One recording of one text, stamped `at` HEAD: never a union with the old
+    entry, whose spans saw another text (the ec124bc293 counter-example). A run
+    that exits non-zero writes nothing and keeps the committed entry, because a
+    span that stopped early recorded less than it reads (carry recorder-rc)."""
     rel = os.path.relpath(os.path.realpath(script), ROOT)
     source = open(script, encoding="utf-8").read()
     tree = ast.parse(source)
@@ -859,6 +859,10 @@ def record(script: str, union: bool, table: Path = TABLE) -> int:
         rc = run(script, None, rec)
     finally:
         rec.close()
+    if rc != 0:
+        print(f"case_select: {rel} exited {rc} under the recorder; its entry in "
+              f"{os.path.relpath(table, ROOT)} is kept as committed")
+        return rc
     aliases = _aliases(tree)
     needs = static_needs(spans, header, aliases)
     funcs: dict = {}
@@ -868,12 +872,109 @@ def record(script: str, union: bool, table: Path = TABLE) -> int:
         needs.setdefault(k, set()).update(v)
     current = load(table) or {"version": VERSION, "files": [], "scripts": {}}
     entries = _entries(current)
-    new = build_entry(rel, spans, header_hash, rec.units, needs)
-    entries[rel] = union_entry(entries.get(rel), new) if union else new
-    save(entries, table, keep_order=union)
+    entries[rel] = build_entry(rel, spans, header_hash, rec.units, needs)
+    save(entries, table)
     print(f"case_select: recorded {len(rec.units) - 1} span(s) of {rel} into "
-          f"{os.path.relpath(table, ROOT)}{' (union)' if union else ''}; script exit {rc}")
+          f"{os.path.relpath(table, ROOT)} (replace, at {entries[rel]['at'][:10]}); script exit {rc}")
     return rc
+
+
+def _git(cwd: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+
+
+def ancestry_problem(e: dict, script: str, head: str = "HEAD") -> str | None:
+    """Why the entry describes no text an ancestor of `head` held, or None when it does.
+
+    The entry's `at` must be an ancestor of `head` (or `head` itself) and its blob
+    of the script must be the entry's `blob`. Git runs in the script's own
+    directory, so a fixture repository answers for a fixture script."""
+    at = e.get("at") or ""
+    if not re.fullmatch(r"[0-9a-f]{40}", at):
+        return "the entry carries no recording commit `at`"
+    cwd = os.path.dirname(os.path.realpath(script))
+    if _git(cwd, "merge-base", "--is-ancestor", at, head).returncode != 0:
+        return f"its at {at[:10]} is no ancestor of {head}"
+    blob = _git(cwd, "rev-parse", f"{at}:./{os.path.basename(script)}").stdout.strip()
+    if blob != e["blob"]:
+        return f"the script's blob at {at[:10]} is {blob[:10] or 'absent'}, not the entry's {e['blob'][:10]}"
+    return None
+
+
+def _spans_at(ref: str, script: str) -> tuple[str, list[Span]] | None:
+    r = _git(str(ROOT), "show", f"{ref}:{script}")
+    if r.returncode != 0:
+        return None
+    _, hh, spans, _ = split(r.stdout)
+    return hh, spans
+
+
+def stale(ref: str = "HEAD", out: str | None = None) -> int:
+    """One `CASES: STALE|FRESH` line per case script: does the table at `ref` describe `ref`'s text?
+
+    An entry is fresh only when its blob is the script's at `ref` and its `at`
+    passes `ancestry_problem` there. The scripts to re-record go one per line
+    into `out`. Exit 0 either way: a stale entry is the nightly's work, not a fault."""
+    r = _git(str(ROOT), "show", f"{ref}:tests/case_closures.json")
+    d = None
+    if r.returncode == 0:
+        try:
+            d = json.loads(r.stdout)
+        except ValueError:
+            d = None
+    d = d if isinstance(d, dict) and d.get("version") == VERSION else None
+    todo = []
+    for script in SCRIPTS:
+        got = _spans_at(ref, script)
+        if got is None:
+            continue
+        hh, spans = got
+        e = entry(d, script) if d else None
+        blob = _git(str(ROOT), "rev-parse", f"{ref}:{script}").stdout.strip()
+        if e is None:
+            why = "no entry"
+        elif e["blob"] != blob:
+            moved = sum(1 for s in spans if s.id not in e["spans"] or e["spans"][s.id]["hash"] != s.hash)
+            why = (f"blob moved, header {'ok' if e['header_hash'] == hh else 'moved'}, "
+                   f"{moved} of {len(spans)} spans moved")
+        else:
+            why = None
+            p = ancestry_problem(e, str(ROOT / script), ref)
+            if p:
+                why = f"entry describes no ancestor text ({p})"
+        if why:
+            todo.append(script)
+            print(f"CASES: STALE {script} -- {why}")
+        else:
+            print(f"CASES: FRESH {script}")
+    if out:
+        Path(out).write_text("".join(f"{x}\n" for x in todo))
+    return 0
+
+
+def underscoped(old: Path, new: Path) -> int:
+    """`CASE UNDER-SCOPED` per unit or need a re-recording adds to a span whose text did not move.
+
+    Such a span ran on the old table without that edge: a plan could have
+    skipped it when the unit changed. Exit 1 on any line; it never writes."""
+    a, b = load(old), load(new)
+    if a is None or b is None:
+        print(f"CASE UNDER-SCOPED: unreadable table {old if a is None else new}")
+        return 1
+    bad = 0
+    for script in sorted(set(a["scripts"]) & set(b["scripts"])):
+        ea, eb = entry(a, script), entry(b, script)
+        for sid, sb in eb["spans"].items():
+            sa = ea["spans"].get(sid)
+            if sa is None or sa["hash"] != sb["hash"]:
+                continue
+            for item in sorted(set(sb["files"]) - set(sa["files"])):
+                print(f"CASE UNDER-SCOPED {script} {sid} -- {item}")
+                bad += 1
+            for item in sorted(set(sb["needs"]) - set(sa["needs"])):
+                print(f"CASE UNDER-SCOPED {script} {sid} -- needs {item}")
+                bad += 1
+    return 1 if bad else 0
 
 
 # ------------------------------------------------- the plan (#3885 item 2)
@@ -885,6 +986,9 @@ SEED_ENV = "HPO_CASE_SEED"
 _SEED_SHAPE = re.compile(r"\A[1-9][0-9]*-[0-9a-f]{40}\Z")
 #: What every span runs through: a change here can move any span's outcome.
 RUNNER_FILES = ("tests/harness.py", "tests/hastub/")
+#: The table is no gate file (it is INERT: a table-only diff selects no script),
+#: but a plan over a diff that moves it reads the moved text, so it runs whole.
+TABLE_REL = "tests/case_closures.json"
 
 
 def draw(ids, seed: str, fraction: float = FRACTION) -> set[str]:
@@ -940,13 +1044,16 @@ def plan(script: str, changed: list[str], seed: str | None, fraction: float = FR
     e = entry(d, rel) if d else None
     if e is None:
         return full(f"{os.path.relpath(table, ROOT)} has no entry for {rel} at version {VERSION}")
+    why = ancestry_problem(e, script)
+    if why:
+        return full(f"entry describes no ancestor text: {why}")
     if e["header_hash"] != header_hash:
         return full("the header's text differs from the table's header_hash")
     if not changed:
         return full("no changed files could be determined")
     units = {closure.unit_of(f) for f in changed}
     gate = sorted(f for f in changed if (closure.is_gate_file(f) and f != closure.CLOSURES_REL)
-                  or any(f == r or (r.endswith("/") and f.startswith(r)) for r in RUNNER_FILES))
+                  or f == TABLE_REL or any(f == r or (r.endswith("/") and f.startswith(r)) for r in RUNNER_FILES))
     if gate:
         return full(f"{gate[0]} changes how every span runs")
     if scope is None:
@@ -1124,12 +1231,13 @@ def _plan_rows(check, spans: list[Span], hh: str) -> None:
     try:
         script = os.path.join(tmp, "fx.py")
         open(script, "w").write(_FIXTURE)
+        at, blob = _fixture_repo(tmp, "fx.py")
         rel = os.path.relpath(script, ROOT)
         files = {s.id: ["m.py"] if s.id == "beta reads a constant of M" else ["h.py"] for s in spans}
-        table = {"version": VERSION, "files": [], "scripts": {}}
 
-        def make(spans_, header_hash=hh, header=("hdr.py",), name="t.json"):
-            e = {"blob": "b", "header_hash": header_hash, "header": list(header),
+        def make(spans_, header_hash=hh, header=("hdr.py",), name="t.json", at_=None, blob_=None):
+            e = {"blob": blob_ or blob, "header_hash": header_hash, "at": at if at_ is None else at_,
+                 "header": list(header),
                  "spans": {s.id: {"hash": s.hash, "files": files.get(s.id, []), "needs": [], "seconds": 1.0}
                            for s in spans_}}
             save({rel: e}, Path(tmp) / name, keep_order=False)
@@ -1173,6 +1281,11 @@ def _plan_rows(check, spans: list[Span], hh: str) -> None:
         check("fail-safe: a header edit runs every span",
               why(plan(script, ["m.py"], seed, FRACTION, make(spans, header_hash="x", name="h.json"), ok, cl),
                   "header's text"))
+        for label, kw in (("no at", {"at_": ""}), ("a foreign at", {"at_": "f" * 40}),
+                          ("an at whose blob of the script differs", {"blob_": "e" * 40})):
+            check(f"fail-safe: an entry with {label} describes no ancestor text and runs every span",
+                  why(plan(script, ["m.py"], seed, FRACTION, make(spans, name="at.json", **kw), ok, cl),
+                      "describes no ancestor text"))
         check("fail-safe: a missing table runs every span",
               why(plan(script, ["m.py"], seed, FRACTION, Path(tmp) / "none.json", ok, cl), "has no entry"))
         check("fail-safe: a changed gate or runner file runs every span",
@@ -1221,6 +1334,153 @@ def _plan_rows(check, spans: list[Span], hh: str) -> None:
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _fixture_repo(tmp: str, *paths: str, message: str = "fixture") -> tuple[str, str]:
+    """Commit `paths` in a git repository at `tmp` (made on first call): (HEAD sha, blob of the first)."""
+    g = lambda *a: subprocess.run(["git", "-c", "user.name=f", "-c", "user.email=f@f", "-c",  # noqa: E731
+                                   "commit.gpgsign=false", *a], cwd=tmp, capture_output=True, text=True, check=True)
+    if not os.path.isdir(os.path.join(tmp, ".git")):
+        g("init", "-q")
+    g("add", "--", *paths)
+    g("commit", "-q", "--allow-empty", "-m", message)
+    return g("rev-parse", "HEAD").stdout.strip(), g("rev-parse", f"HEAD:{paths[0]}").stdout.strip()
+
+
+def _derive_rows(check) -> None:
+    """`tests/derive_closures.sh --cases`, driven with $PYTHON a logging shim and `uname` stubbed:
+    on Linux `--single S` replaces (`record S`, no `--union`), and off Linux every arm refuses."""
+    import shutil
+    import tempfile
+    d = tempfile.mkdtemp(prefix="case-derive-")
+    try:
+        log = os.path.join(d, "argv.log")
+        shim = os.path.join(d, "py")
+        open(shim, "w").write(f'#!/bin/sh\necho "$*" >> {log}\nexit 0\n')
+        os.makedirs(os.path.join(d, "bin"))
+
+        def derive(osname, *args):
+            open(os.path.join(d, "bin", "uname"), "w").write(f"#!/bin/sh\necho {osname}\n")
+            for q in (shim, os.path.join(d, "bin", "uname")):
+                os.chmod(q, 0o755)
+            open(log, "w").close()
+            env = dict(os.environ, PYTHON=shim, PATH=os.path.join(d, "bin") + os.pathsep + os.environ.get("PATH", ""))
+            env.pop("HPO_SLOT_LABEL", None)
+            r = subprocess.run(["bash", str(ROOT / "tests" / "derive_closures.sh"), "--cases", *args],
+                               capture_output=True, text=True, env=env, cwd=str(ROOT))
+            return r.returncode, [ln for ln in open(log).read().splitlines() if "case_select.py" in ln], r.stderr
+        rc, calls, err = derive("Linux", "--single", "tests/features.py")
+        check("derive --cases --single on Linux replaces: one `record S` call, no --union",
+              rc == 0 and calls == ["tests/case_select.py record tests/features.py"], (rc, calls, err[-300:]))
+        for args in (("--single", "tests/features.py"), ()):
+            rc, calls, err = derive("Darwin", *args)
+            check(f"derive --cases {' '.join(args) or '(every script)'} off Linux refuses before it records",
+                  rc == 2 and calls == [] and "Linux" in err, (rc, calls, err[-300:]))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def _p3_rows(check) -> None:
+    """P3 (design 708c6fc7): the `at` fail-safe on real git, `stale`'s arms, `underscoped`, the merged `at`."""
+    import contextlib
+    import io
+    import shutil
+    import tempfile
+    global ROOT, SCRIPTS
+    tmp = os.path.realpath(tempfile.mkdtemp(prefix="case-p3-"))
+    root0, scripts0 = ROOT, SCRIPTS
+    try:
+        os.makedirs(os.path.join(tmp, "tests"))
+        fx = os.path.join(tmp, "tests", "fx.py")
+        open(fx, "w").write(_FIXTURE)
+        c1, b1 = _fixture_repo(tmp, "tests/fx.py")
+        open(fx, "w").write(_FIXTURE.replace("x = 1\n", "x = 1  # edited\n"))
+        c2, b2 = _fixture_repo(tmp, "tests/fx.py")
+        e = {"blob": b1, "at": c1}
+        check("at: an entry recorded at an ancestor, with that ancestor's blob, describes a text",
+              ancestry_problem(e, fx) is None and ancestry_problem({"blob": b2, "at": c2}, fx) is None)
+        check("at: an entry whose at is a descendant of the head (or foreign) describes no ancestor text",
+              "no ancestor" in (ancestry_problem({"blob": b2, "at": c2}, fx, head=c1) or "")
+              and "no ancestor" in (ancestry_problem({"blob": b1, "at": "f" * 40}, fx) or ""))
+        check("at: an entry whose blob is not the script's at its at describes no ancestor text",
+              "not the entry's" in (ancestry_problem({"blob": b2, "at": c1}, fx) or ""))
+        check("at: an entry with no at, or an at that is a moving ref name and no commit, describes no ancestor text",
+              "no recording commit" in (ancestry_problem({"blob": b1}, fx) or "")
+              and "no recording commit" in (ancestry_problem({"blob": b2, "at": "HEAD"}, fx) or ""))
+
+        ROOT, SCRIPTS = Path(tmp), ("tests/fx.py",)
+        spans = split(open(fx).read())[2]
+        hh = split(open(fx).read())[1]
+        tab = os.path.join(tmp, "tests", "case_closures.json")
+
+        def table_at(entry_):
+            open(tab, "w").write(dumps({"tests/fx.py": entry_} if entry_ else {}))
+            return _fixture_repo(tmp, "tests/case_closures.json")[0]
+
+        def run_stale(ref):
+            out = os.path.join(tmp, "todo.txt")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = stale(ref, out)
+            return rc, buf.getvalue().strip(), open(out).read()
+
+        fresh = {"blob": b2, "header_hash": hh, "at": c2, "header": [],
+                 "spans": {x.id: {"hash": x.hash, "files": [], "needs": [], "seconds": 1.0} for x in spans}}
+        ref = table_at(fresh)
+        rc, out, todo = run_stale(ref)
+        check("stale null: a table recorded at the same text prints FRESH and lists nothing to record",
+              rc == 0 and out == "CASES: FRESH tests/fx.py" and todo == "", (out, todo))
+        old_spans = split(_FIXTURE)[2]
+        ref = table_at(dict(fresh, blob=b1, at=c1, spans={x.id: {"hash": x.hash, "files": [], "needs": [], "seconds": 1.0}
+                                                         for x in old_spans}))
+        rc, out, todo = run_stale(ref)
+        check("stale: a moved blob with the header unmoved names the spans moved and lists the script",
+              out == f"CASES: STALE tests/fx.py -- blob moved, header ok, 1 of {len(spans)} spans moved"
+              and todo == "tests/fx.py\n", (out, todo))
+        ref = table_at(dict(fresh, blob=b1, header_hash="x"))
+        check("stale: a moved blob with the header moved says so",
+              "blob moved, header moved, 0 of" in run_stale(ref)[1], run_stale(ref)[1])
+        ref = table_at(None)
+        check("stale: a script with no entry is stale", run_stale(ref)[1] == "CASES: STALE tests/fx.py -- no entry")
+        ref = table_at(dict(fresh, at=""))
+        check("stale: an entry with the blob but no at (a pre-P3 or merged entry) is stale",
+              "entry describes no ancestor text" in run_stale(ref)[1], run_stale(ref)[1])
+    finally:
+        ROOT, SCRIPTS = root0, scripts0
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    _derive_rows(check)
+    sp = lambda h, fs, ns=(): {"hash": h, "files": list(fs), "needs": list(ns), "seconds": 1.0}  # noqa: E731
+    ent = lambda spans_: {"tests/x.py": {"blob": "b", "header_hash": "h", "at": "a" * 40,  # noqa: E731
+                                         "header": [], "spans": spans_}}
+    d = tempfile.mkdtemp(prefix="case-under-")
+    try:
+        def under(old_spans, new_spans):
+            pa, pb = Path(d) / "a.json", Path(d) / "b.json"
+            pa.write_text(dumps(ent(old_spans)))
+            pb.write_text(dumps(ent(new_spans)))
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = underscoped(pa, pb)
+            return rc, buf.getvalue().splitlines()
+        base = {"s": sp("1", ["a.py"], ["t"]), "t": sp("2", ["b.py"])}
+        check("underscoped null: equal tables print nothing and exit 0", under(base, base) == (0, []))
+        rc, out = under(base, {"s": sp("1", ["a.py", "c.py"], ["t", "u"]), "t": sp("2", ["b.py"])})
+        check("underscoped: a unit and a need the new table adds to an unmoved span are each a line, exit 1",
+              rc == 1 and out == ["CASE UNDER-SCOPED tests/x.py s -- c.py", "CASE UNDER-SCOPED tests/x.py s -- needs u"],
+              (rc, out))
+        check("underscoped: an edge the new table drops, or adds to a span whose text moved, is no line",
+              under(base, {"s": sp("1", [], []), "t": sp("9", ["b.py", "z.py"])}) == (0, []))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    base_t = dumps(ent({"s": sp("1", ["a.py"])}))
+    moved = json.loads(base_t)
+    one = dumps({"tests/x.py": dict(ent({"s": sp("2", ["a.py"])})["tests/x.py"], at="c" * 40)}, moved["files"])
+    other = dumps({"tests/x.py": dict(ent({"s": sp("3", ["a.py"])})["tests/x.py"], at="d" * 40)}, moved["files"])
+    m1 = _entries(json.loads(merge_tables(base_t, one, base_t)))["tests/x.py"]
+    m2 = _entries(json.loads(merge_tables(base_t, one, other)))["tests/x.py"]
+    check("ledger arm: an entry one side moved keeps that side's at; one both sides moved loses it",
+          m1["at"] == "c" * 40 and m2["at"] == "", (m1["at"], m2["at"]))
 
 
 def _write_mod(path: str, text: str) -> None:
@@ -1378,20 +1638,37 @@ def _self_test() -> int:
               and "  ok   zeta" in dropped and "CASES: SCOPED" in one.stdout, (one.stdout[-400:], one.stderr[-300:]))
         # The recorder, in a child so its audit hook and monitoring slot die with it.
         tab = os.path.join(tmp, "table.json")
+        stale_e = {"blob": "old", "header_hash": hh, "at": "", "header": ["tests/gone.py"],
+                   "spans": {s.id: {"hash": s.hash, "files": ["tests/gone.py"], "needs": [ids[0]] if s.id == "beta reads a constant of M" else [],
+                                    "seconds": 1.0} for s in spans}}
+        open(tab, "w").write(dumps({"tests/fx.py": stale_e}))
+        rec_env = dict(env, HPO_CS_NO_STATIC=os.environ.get("HPO_CS_NO_STATIC", ""))
         rec = subprocess.run([sys.executable, "-c", (
             "import sys, json; sys.path.insert(0, %r); import case_select as C\n"
             "from pathlib import Path\n"
             "C.ROOT = Path(%r).resolve(); import closure; closure.ROOT = C.ROOT\n"
             "C._git_blob = lambda p: 'blob'; C._head = lambda: 'head'\n"
-            "rc = C.record(%r, False, Path(%r))\n"
+            "rc = C.record(%r, Path(%r))\n"
             "e = C.entry(C.load(Path(%r)), 'tests/fx.py'); print('ENTRY', json.dumps(e))\n"
             "sys.exit(rc)") % (str(ROOT / "tests"), tmp, script, tab, tab)],
-            capture_output=True, text=True, env=dict(env, HPO_CS_NO_STATIC=os.environ.get("HPO_CS_NO_STATIC", "")),
-            cwd=tmp)
+            capture_output=True, text=True, env=rec_env, cwd=tmp)
         line = next((ln for ln in rec.stdout.splitlines() if ln.startswith("ENTRY ")), None)
         e = json.loads(line[6:]) if line else None
         check("record writes an entry for every span", e is not None and set(e["spans"]) == set(ids),
               (rec.stdout[-500:], rec.stderr[-800:]))
+        check("record replaces: an unmoved span's file and need the new text no longer reads are dropped (no union)",
+              e is not None and all("tests/gone.py" not in v["files"] for v in e["spans"].values())
+              and "tests/gone.py" not in e["header"] and ids[0] not in e["spans"]["beta reads a constant of M"]["needs"]
+              and e["at"] == "head", e and e["spans"]["beta reads a constant of M"])
+        before = open(tab).read()
+        _write_mod(os.path.join(tmp, "tests", "cs_mod.py"), _MOD.replace("LIMIT = 3", "LIMIT = 4"))
+        try:
+            bad = subprocess.run(rec.args, capture_output=True, text=True, env=rec_env, cwd=tmp)
+        finally:
+            _write_mod(os.path.join(tmp, "tests", "cs_mod.py"), _MOD)
+        check("record over a run that exits non-zero writes nothing: the committed entry is kept byte for byte",
+              bad.returncode == 1 and open(tab).read() == before and "is kept as committed" in bad.stdout,
+              (bad.returncode, bad.stdout[-300:], bad.stderr[-300:]))
         if e:
             sp = e["spans"]
             check("recorder (c): beta reads a constant of M and runs no M code, yet its files hold M",
@@ -1413,17 +1690,10 @@ def _self_test() -> int:
               "gamma rebinds M.f" in dyn["delta reads M"], dyn["delta reads M"])
         check("dynamic: an RNG mover needs the previous mover, skipping spans that did not draw",
               dyn["draw two"] == {"draw one"} and dyn["draw one"] == {"seed"}, (dyn["draw one"], dyn["draw two"]))
-        old = {"blob": "b", "header_hash": "h", "header": ["a"], "spans": {
-            "s": {"hash": "1", "files": ["x"], "needs": ["p"], "seconds": 1}, "t": {"hash": "2", "files": ["y"], "needs": [], "seconds": 1}}}
-        new = {"blob": "c", "header_hash": "h", "header": ["b"], "spans": {
-            "s": {"hash": "1", "files": ["z"], "needs": [], "seconds": 2}, "t": {"hash": "3", "files": ["w"], "needs": [], "seconds": 2}}}
-        un = union_entry(old, new)
-        check("union keeps an unchanged span's old files and needs, and replaces an edited one",
-              un["spans"]["s"]["files"] == ["x", "z"] and un["spans"]["s"]["needs"] == ["p"]
-              and un["spans"]["t"]["files"] == ["w"] and un["header"] == ["a", "b"], un)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     _plan_rows(check, spans, hh)
+    _p3_rows(check)
     sp = lambda h, fs, ns=(): {"hash": h, "files": list(fs), "needs": list(ns), "seconds": 1.0}  # noqa: E731
     ent = lambda spans, blob="b0": {"tests/x.py": {"blob": blob, "header_hash": "h",  # noqa: E731
                                                    "header": ["a.py"], "spans": spans}}
@@ -1497,8 +1767,15 @@ def _main(argv: list[str]) -> int:
             chosen = {ln.rstrip("\n") for ln in open(argv[argv.index("--plan") + 1], encoding="utf-8") if ln.strip()}
         return run(argv[1], chosen)
     if len(argv) >= 2 and argv[0] == "record":
+        if "--union" in argv:
+            print("case_select record: --union is gone; an entry is one recording of one text (design 708c6fc7)")
+            return 2
         table = Path(argv[argv.index("--table") + 1]) if "--table" in argv else TABLE
-        return record(argv[1], "--union" in argv, table)
+        return record(argv[1], table)
+    if argv[:1] == ["stale"]:
+        return stale(opt("--ref", "HEAD"), opt("--out"))
+    if argv[:1] == ["underscoped"] and "--old" in argv and "--new" in argv:
+        return underscoped(Path(opt("--old")), Path(opt("--new")))
     print(__doc__)
     return 2
 

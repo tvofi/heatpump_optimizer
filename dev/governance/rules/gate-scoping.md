@@ -49,3 +49,8 @@ Only `--single` passes `--partial`, whose `if partial:` branch in `closure.py` k
 `strace` saw; the full path **replaces** the Linux recordings (`card_drift.mjs` measured **66 scripts → 6**).
 Off Linux 6b leaves scoped recordings to CI's `closures` and `closures-autofix`; `PREPR_RECORD_CLOSURES=1`
 records them for a first-green head. Node lanes record on Darwin via `node --import tests/node_fs_trace.mjs`.
+
+**Case selection: key on the `CASES:` line, as on `MODE:`.** `CASES: PLAN ... -- FULL (<reason>)` ran every
+span of a long script; `CASES: STALE <script>` (`case_select.py stale`) means its entry describes no text an
+ancestor holds, so its plans read FULL. `--cases` runs on Linux only, `--single` included, and replaces the
+entry; no seat writes `tests/case_closures.json`, which is INERT (design 708c6fc7).

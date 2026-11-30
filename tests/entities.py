@@ -45482,6 +45482,24 @@ R.check(
     _bl_warm[:400] + " | " + _bl_cold_run[:200],
 )
 
+R.section("The per-span table is INERT (R11-CI-CASE-SELECT-P3)")
+# R11-CI-CASE-SELECT-P3 (design 708c6fc7 section 3): the per-span table is
+# INERT, so a commit that changes only it selects no script, which keeps a
+# table-only push to main light. The null control is the case splitter beside
+# it, still a gate file: the same diff with it added runs every script.
+import closure as _csel_closure  # the span runs standalone in the P3 mutation harness
+
+_csel_table_only = _csel_closure.select(["tests/case_closures.json"])
+_csel_with_gate = _csel_closure.select(["tests/case_closures.json", "tests/case_select.py"])
+R.check(
+    "a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), "
+    "while the same diff with tests/case_select.py runs every script",
+    _csel_closure.is_inert("tests/case_closures.json") and not _csel_closure.is_gate_file("tests/case_closures.json")
+    and _csel_table_only["mode"] == "scoped" and _csel_table_only["run"] == []
+    and _csel_with_gate["mode"] == "full",
+    (_csel_table_only["mode"], _csel_table_only.get("run"), _csel_table_only.get("reason"), _csel_with_gate["mode"]),
+)
+
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")
 # tests/features.py is frozen in place: no new span, no line growth, and new
 # tests go to tests/features_<seam>.py, the seam its harness's module table
