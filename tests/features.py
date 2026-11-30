@@ -2729,9 +2729,9 @@ if _r9f10b_clock_default:
     R.check(
         "a stored instant typed without an offset loads aware through the stub's zone "
         "(the away picker string, D1-s3-01)",
-        away_mode._parse_return_time("2026-03-04 12:30:00")
+        away_mode.parse_return_time("2026-03-04 12:30:00")
         == datetime(2026, 3, 4, 12, 30, tzinfo=timezone.utc),
-        repr(away_mode._parse_return_time("2026-03-04 12:30:00")),
+        repr(away_mode.parse_return_time("2026-03-04 12:30:00")),
     )
     R.check(
         "as_local is still the identity under the UTC default (every golden fixture "
@@ -9163,7 +9163,6 @@ class _LearnPersist:
     _thermal_learning_payload = Coord._thermal_learning_payload
     _load_t4b_learners = Coord._load_t4b_learners
     _apply_cop_scale = Coord._apply_cop_scale
-    _house_heat_loss_anchor = Coord._house_heat_loss_anchor
     _heat_loss_anchors = Coord._heat_loss_anchors
     _reanchor_house_heat_loss_scale = Coord._reanchor_house_heat_loss_scale
     _void_heat_loss_learners = Coord._void_heat_loss_learners
@@ -9793,7 +9792,7 @@ R.check(
 # production confidence curve and threshold -- imported, never
 # re-implemented here (the rule tests/README.md states, and the failure
 # mode that rule was written for).
-from heatpump_optimizer.coordinator import (
+from heatpump_optimizer.fabric_learning import (
     HOUSE_LOSS_MAX_STEP as _HL_STEP,
     house_loss_confidence as _hl_phi,
 )
@@ -12476,7 +12475,9 @@ _ct_blind = [n.lineno for n in _ct_walk_calls
 _ct_fns = {n.name: _ct_ast.get_source_segment(_ct_sources["dhw_planner.py"], n)
            for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.FunctionDef)}
 _ct_affine = [f for f in ("_plan_dhw_min_cost", "_dhw_legionella_ceilings", "_clamp_dhw_to_capacity")
-              if "_exo_at(" not in _ct_fns.get(f, "")]
+              if "_exo_at(" not in _ct_fns.get(f, "")
+              # the linear program's recursion is the context's (R11-OUTSIDE-HONEST-DHW-RUNS)
+              and not ("ctx.coast(" in _ct_fns.get(f, "") and "_exo_at(self.tank_exo_kw" in _ct_fns.get("coast", ""))]
 _ct_space = [f for f in ("def simulate_trajectory(", "def simulate_trajectory_batch(")
              if f not in _ct_sources["thermal_model.py"]
              or "buffer_exo = weather.buffer_exo_kw" not in _ct_sources["thermal_model.py"].split(f)[1][:4000]]
@@ -42757,6 +42758,7 @@ _ET_KEYS = {
     "apply_schedule_comfort_band_violation": {"violations"},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
+    "away_invalid_return_time": {"return_time"},
     "manual_plan_invalid_slots": {"error"},
     "run_optimization_no_prices": {"entry_ids"},
     # D10-s1-02: the system-identification press's two refusals.
@@ -43141,6 +43143,11 @@ _et_check(
     "apply_manual_plan with an unparseable expires_at raises a translatable error",
     _et_call(_et_hass, "apply_manual_plan", {"expires_at": "not-a-datetime"}),
     "manual_plan_invalid_expires_at",
+)
+_et_check(
+    "set_away with an unparseable return_time raises a translatable error (D10-s1-01)",
+    _et_call(_et_hass, "set_away", {"active": True, "return_time": "18:00"}),
+    "away_invalid_return_time",
 )
 _et_check(
     "apply_manual_plan with an invalid slot raises a translatable error",
@@ -51994,7 +52001,7 @@ R.check(
 
 # A SPACE-SEPARATED local time is what the frontend's picker posts, and it is
 # not an ISO instant: storing it verbatim would leave the store holding a
-# string `_parse_return_time` has to re-interpret on every read, and the
+# string `parse_return_time` has to re-interpret on every read, and the
 # expiry sweep three lines below would compare against None.
 _t1_away_str = _t1_coord()
 _t1_away_target = (dt_util.now() + timedelta(hours=3)).replace(microsecond=0)
@@ -52006,9 +52013,9 @@ R.check(
     _t1_away_str._away_state.override_active is True
     and _t1_away_stored is not None
     and _t1_away_stored != _t1_away_posted
-    and away_mode._parse_return_time(_t1_away_stored) is not None,
+    and away_mode.parse_return_time(_t1_away_stored) is not None,
     f"posted={_t1_away_posted!r} stored={_t1_away_stored!r} -- the stored form "
-    "must round-trip through _parse_return_time, which the posted one only does "
+    "must round-trip through parse_return_time, which the posted one only does "
     "by accident of the parser's tolerance",
 )
 
@@ -56977,7 +56984,7 @@ R.check(
 # The return value gates the one persistence write, because `updated_at`
 # moves on every save and defeats the store's own content-hash skip.
 _t4_ra = _t4_coord()
-_T4_RA_CURRENT = _t4_ra._house_heat_loss_anchor()
+_T4_RA_CURRENT = _t4_ra._heat_loss_anchors()["house_heat_loss_anchor"]
 _t4_ra_refusals = {
     "absent": _t4_call(_t4_ra._reanchor_house_heat_loss_scale, {}),
     **{
@@ -58789,14 +58796,6 @@ from heatpump_optimizer.wear import EdgeTracker as _G8Edges, compressor_running 
 _G8_T0 = datetime(2026, 3, 1, 8, 0, tzinfo=UTC)
 
 
-def _g8_call(fn, *args, **kwargs):
-    """Call one function, returning its value or the exception it raised."""
-    try:
-        return fn(*args, **kwargs)
-    except Exception as err:  # noqa: BLE001
-        return err
-
-
 # -- wear.StartCounter: a meter outage is not a state transition -----------
 # R10-START-COUNTER-EDGES re-points these from the retired two-sample streak to
 # the edge path that replaced it: readings through compressor_running and the
@@ -59604,7 +59603,7 @@ R.check(
 )
 
 
-# -- away's numbers (const.finite_float) and _parse_return_time ------------------
+# -- away's numbers (const.finite_float) and parse_return_time ------------------
 _g8_nums = {
     "None": _t6_as_float(None, 7.0),
     "int": _t6_as_float(3, 7.0),
@@ -59624,12 +59623,12 @@ R.check(
     "set the away target to 1 °C",
 )
 _g8_rt = {
-    "iso": _g8_away._parse_return_time("2026-07-12T18:00:00+00:00"),
-    "unknown": _g8_away._parse_return_time("unknown"),
-    "unavailable": _g8_away._parse_return_time("unavailable"),
-    "empty": _g8_away._parse_return_time(""),
-    "None": _g8_away._parse_return_time(None),
-    "rubbish": _g8_away._parse_return_time("next tuesday"),
+    "iso": _g8_away.parse_return_time("2026-07-12T18:00:00+00:00"),
+    "unknown": _g8_away.parse_return_time("unknown"),
+    "unavailable": _g8_away.parse_return_time("unavailable"),
+    "empty": _g8_away.parse_return_time(""),
+    "None": _g8_away.parse_return_time(None),
+    "rubbish": _g8_away.parse_return_time("next tuesday"),
 }
 R.check(
     "a return time parses, or reads as absent -- never as a raise",
@@ -65821,6 +65820,7 @@ class _PaCoord:
                 getattr(getattr(self, "_legionella", None), "disinfect", None),
                 "memo", None,
             ) is True,
+            opt_config=getattr(self, "opt", None),
         )
 
     async def async_set_mode(self, mode):
@@ -69716,7 +69716,7 @@ _SI_STHLM = _SiZone("Europe/Stockholm")
 _si_zone0 = dt_util.DEFAULT_TIME_ZONE
 dt_util.DEFAULT_TIME_ZONE = _SI_STHLM
 try:
-    _si_ret = away_mode._parse_return_time("2026-10-05T08:00")
+    _si_ret = away_mode.parse_return_time("2026-10-05T08:00")
     _si_until = boost_mod._parse_until(_SI_NAIVE)
     _si_c = _t2_coord()
     _si_key = f"heatpump_optimizer_{_si_c.entry.entry_id}_pump_duty"
@@ -72382,13 +72382,13 @@ R.check(
     f"after a two-zone solve {_f21_after:.6f}, a fresh optimizer {_f21_fresh:.6f}",
 )
 
-# The continuation moves the plain first start, not a caller's extra start,
-# and under the budget the multi-start hands it: #234's two-zone solve, with
-# both solvers stubbed so only the hand-off is read.
-_f21_budgets, _f21_moved = [], []
+# The continuation refines the plain first start under the multi-start's budget
+# and keeps it beside the refined one (#3881): #234's solve, both solvers stubbed.
+_f21_budgets, _f21_moved, _f21_given = [], [], []
 
 
 def _f21_ms(objective, starts, bounds, *a, move_starts, **kw):
+    _f21_given.extend(np.asarray(s, dtype=float) for s in starts)
     _f21_moved.extend(move_starts([np.asarray(s, dtype=float) for s in starts], 7))
     return _Min234(np.asarray(starts[0], dtype=float))
 
@@ -72414,7 +72414,7 @@ R.check(
     _f21_budgets_two == [7] and len(_f21_moved) >= 4
     and np.allclose(_f21_moved[0], _clipped234)
     and np.allclose(_f21_moved[1], _bang234)
-    and np.all(_f21_moved[2] == -1.0) and not np.all(_f21_moved[3] == -1.0),
+    and np.all(_f21_moved[2] == -1.0) and np.array_equal(_f21_moved[3], _f21_given[2]),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",
 )
@@ -83828,7 +83828,7 @@ class _EcCoord(_PaCoord):
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
-                            _ec_boost_mod.held_for(self), self.opt, self.entry.async_on_unload, at))
+                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at))
 
     def room(self, value):
         ev = _PaNS(data={"new_state": FakeState(str(value), unit="°C")})
@@ -85184,8 +85184,8 @@ def _fd_flood_run():
     for _ in range(4):
         _fd_flood._price_series(96, _FD_T0, 0)
         _fd_flood._weather_series(96, _FD_T0, 0)
-        _fd_cm._peak_tariff_months("Smarch-fd")
-        _fd_cm._peak_tariff_hours("25:99-fd")
+        tariff_mod.peak_tariff_months("Smarch-fd")
+        tariff_mod.peak_tariff_hours("25:99-fd")
 
 
 _fd_flood_log = _fd_logged(_fd_flood_run)
@@ -91169,7 +91169,7 @@ def _fh_cut(frost):
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
         measured_power_kw=None, disinfecting=False)
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
-    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, None, lambda: frost)
+    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
     _fh_ec._exempt, _fh_ec.threshold = (lambda *_a: None), (lambda *_a: 21.0)
     try:
@@ -91288,11 +91288,11 @@ R.check(
 )
 # The cut-off's wiring defaults to no hold: an arm with no frost answer cuts as before.
 _fh_arm_held = _fh_ec.CutoffState()
-_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, None, lambda _f: None, _SA_T0))
+_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, lambda _f: None, _SA_T0))
 R.check(
     "frost hold: an early cut-off armed or wired with no frost answer never holds",
     _fh_arm_held.wiring.frost_off() is False
-    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, None).frost_off() is False,
+    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none).frost_off() is False,
     f"{_fh_arm_held.wiring}",
 )
 
@@ -97928,10 +97928,12 @@ def _dsp_same_plan(a, b):
 # with a start priced as a start that install plans runs, and on the 2 degC day
 # the plan it ships makes no priced switch at all (the mild day of the two
 # descents below), so the checks of a charged step and of the banned candidate
-# had nothing to read there.
+# had nothing to read there. 2 K colder again since R11-OUTSIDE-HONEST-DHW-RUNS:
+# with its hot water committed as runs the 0 degC plan makes no priced switch
+# either (dev/audit/harnesses/r11_honest_dhw_runs.py, switches).
 _DSP_INSTALLS = {
-    "duty-cycle": dict(clamp=False, out_mean=0.0),
-    "modulating clamped": dict(clamp=True),
+    "duty-cycle": dict(clamp=False, out_mean=-2.0),
+    "modulating clamped": dict(clamp=True, out_mean=0.0),
     "fixed-speed": dict(clamp=True, p_min=5.5),
 }
 _dsp_base = {name: _dsp_solve(None, **kw) for name, kw in _DSP_INSTALLS.items()}
@@ -99143,12 +99145,16 @@ R.check(
 # plan the true objective scores above the one that kept it. Such a solve
 # therefore descends twice, with the switch operand and as a solve that
 # prices no stop would, and the true objective judges the candidates of both.
-# Two duty-cycle days, one where each descent supplies the plan that ships:
-# the cells "duty-cycle price phase 30 outdoor 2.0" (mild) and "... outdoor
-# -4.0" (cold) that dev/audit/harnesses/r11_honest_starts_runs.py's
-# descents mode prints, both and each descent alone (design verdict r2).
-# The scores are of one non-convex solve per arm (``fixer.md`` step 15): the
-# margins measured on x86_64 are 0.07 and 0.39, the checks ask for 0.01.
+# Two duty-cycle days, one where each descent supplies the plan that ships.
+# Each is the duty-cycle solve at price phase 30 that
+# dev/audit/harnesses/r11_honest_starts_runs.py's descents mode runs, at an
+# outdoor mean of 1.0 (mild) and -1.0 (cold), both and each descent alone
+# (design verdict r2). The scores are of one
+# non-convex solve per arm (``fixer.md`` step 15). So each day is one whose
+# shipping arm stands apart, by the 0.01 the checks ask for, in each of four
+# kernel classes measured. They are OPENBLAS_CORETYPE unset with numpy's own
+# dispatch, Haswell without AVX-512, and Sandybridge and Nehalem without AVX,
+# numpy narrowed to match by NPY_DISABLE_CPU_FEATURES.
 _dsp_real_plans, _dsp_real_term = _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn
 _dsp_descents = []
 
@@ -99176,18 +99182,68 @@ def _dsp_arm(arm, **kw):
 
 _dsp_days = {
     day: {arm: _dsp_arm(arm, **kw) for arm in ("both", "operand", "unpriced", "no operand")}
-    for day, kw in (("mild", {}), ("cold", {"out_mean": -4.0}))
+    # Both days moved with R11-OUTSIDE-HONEST-DHW-RUNS. With the hot water
+    # committed as runs both descents ship one plan at -4 degC. At 2 degC
+    # the operand's descent alone comes within 0.01 of the shipped plan once
+    # numpy's dispatch has no AVX.
+    for day, kw in (("mild", {"out_mean": 1.0}), ("cold", {"out_mean": -1.0}))
 }
+# What the commit stage guarantees is read where it decides: each commit call
+# scores the committed form of every relaxed plan (one per descent) on the
+# true objective, start term included, and ships the lowest. The solve's final
+# objective is not that score: stages after the commit move it. So which arm
+# alone ships the lower final objective is a property of one non-convex solve
+# per arm, and it moved with the CPU class (``fixer.md`` step 15). With hot
+# water committed as runs, the 2 degC day's operand arm alone scored under both
+# descents on one CI runner class and on arm64, and above them on another.
+# The 1 degC day chosen over four x86 kernel classes failed on arm64.
+_dsp_real_best, _dsp_real_commit = _dsp_om._best_runs, _dsp_om._commit_runs
+
+
+def _dsp_commit_calls(**kw):
+    """Per commit call of one priced duty-cycle solve with both descents:
+    each descent's committed (score, plan) and the plan that shipped."""
+    calls = []
+
+    def best(*args):
+        out = _dsp_real_best(*args)
+        calls[-1][0].append((float(out[0]), np.array(out[1], float)))
+        return out
+
+    def commit(*args, **kwargs):
+        calls.append(([], None))
+        out = _dsp_real_commit(*args, **kwargs)
+        calls[-1] = (calls[-1][0], np.array(out[0], float))
+        return out
+
+    _dsp_om._best_runs, _dsp_om._commit_runs = best, commit
+    try:
+        _dsp_solve(_DSP_PAIR, _DSP_OFF, **kw)
+    finally:
+        _dsp_om._best_runs, _dsp_om._commit_runs = _dsp_real_best, _dsp_real_commit
+    return calls
+
+
+_dsp_stage = {day: _dsp_commit_calls(**kw) for day, kw in (("mild", {}), ("cold", {"out_mean": -1.0}))}
+_dsp_stage_calls = [c for calls in _dsp_stage.values() for c in calls]
+_dsp_stage_scores = [[round(c[0], 6) for c in cands] for cands, _ in _dsp_stage_calls]
 R.check(
-    "a solve that prices a stop commits both descents and ships the lower: on "
-    "the mild day (duty-cycle, price phase 30, 2 degC) the unpriced descent's "
-    "plan, which the operand's descent alone scores above; on the cold day "
-    "(the same at -4 degC) the operand's, which the unpriced descent alone scores above",
-    _dsp_days["mild"]["both"] <= _dsp_days["mild"]["unpriced"] + 1e-9
-    and _dsp_days["mild"]["both"] < _dsp_days["mild"]["operand"] - 0.01
-    and _dsp_days["cold"]["both"] <= _dsp_days["cold"]["operand"] + 1e-9
-    and _dsp_days["cold"]["both"] < _dsp_days["cold"]["unpriced"] - 0.01,
-    f"{_dsp_days}",
+    "a solve that prices a stop commits both descents and ships the lower: on the "
+    "duty-cycle days at 2 and -1 degC every commit call scores one committed plan per "
+    "descent and ships the one that scores lowest",
+    bool(_dsp_stage_calls)
+    and all(
+        len(cands) == 2 and shipped is not None
+        and np.array_equal(shipped, min(cands, key=lambda c: c[0])[1])
+        for cands, shipped in _dsp_stage_calls
+    ),
+    f"{_dsp_stage_scores}",
+)
+R.check(
+    "and the choice is live: on some commit call the unpriced descent's committed plan "
+    "scores below the operand's, so shipping the first descent's plan would ship the higher",
+    any(len(cands) == 2 and cands[1][0] < cands[0][0] - 1e-9 for cands, _ in _dsp_stage_calls),
+    f"{_dsp_stage_scores}",
 )
 R.check(
     "the relaxed descent still leaves a priced switch: with the switch operand "

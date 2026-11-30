@@ -18,6 +18,8 @@ from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_un
 import heatpump_optimizer as _fl_integ
 from heatpump_optimizer import device_prefill as _fl_dp
 from heatpump_optimizer import modbus_prefill as _fl_mp
+from datetime import datetime, timedelta, timezone
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
 sys.path.insert(0, str(_fl_pathlib.Path(__file__).resolve().parent.parent / "tools/devices"))
 import gen_device_fixtures as _fl_gen  # noqa: E402
@@ -621,6 +623,703 @@ R.check(
     and _fl_events.codes["E5"][2] == 19 * 3600 + 640
     and len(_fl_cycles.episodes) <= 2,
     f"events={len(_fl_events.episodes)} cycles={len(_fl_cycles.episodes)}",
+)
+
+
+R.section("R11-SEAM-cycle-reporting: how a failure is reported (D1-s3-05, D1-s3-06, D1-s3-07, D10-s1-01, D7-s2-03)")
+import ast as _cr_ast  # noqa: E402
+import asyncio as _cr_aio  # noqa: E402
+import logging as _cr_logging  # noqa: E402
+import pathlib as _cr_path  # noqa: E402
+from dataclasses import replace as _cr_replace  # noqa: E402
+from types import SimpleNamespace as _CrNS  # noqa: E402
+
+from harness import FakeEntry as _CrEntry  # noqa: E402
+from homeassistant.exceptions import ServiceValidationError as _CrSVE  # noqa: E402
+from homeassistant.helpers.update_coordinator import UpdateFailed as _CrUF  # noqa: E402
+from heatpump_optimizer import coordinator as _cr_cm  # noqa: E402
+from heatpump_optimizer import diagnostics as _cr_diag  # noqa: E402
+from heatpump_optimizer import early_cutoff as _cr_ec  # noqa: E402
+from heatpump_optimizer import optimizer as _cr_opt  # noqa: E402
+from heatpump_optimizer import services as _cr_svc  # noqa: E402
+from heatpump_optimizer import store as _cr_store  # noqa: E402
+
+_CR_PKG = _cr_path.Path(_cr_cm.__file__).parent
+_CR_CFG = {"tibber_token": "x", "price_source": "tibber", "weather_entity": "weather.home",
+           "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+
+
+class _CrLog(_cr_logging.Handler):
+    """Every record the package logs, as (level, message, carries a traceback)."""
+
+    def __init__(self):
+        super().__init__(_cr_logging.DEBUG)
+        self.rows = []
+
+    def emit(self, record):
+        self.rows.append((record.levelname, record.getMessage(), record.exc_info is not None))
+
+    def count(self, level, needle, *, traced=None):
+        return sum(1 for lv, msg, tb in self.rows
+                   if lv == level and needle in msg and (traced is None or tb == traced))
+
+    def above_debug(self):
+        return [r for r in self.rows if r[0] != "DEBUG"]
+
+
+def _cr_logged(fn):
+    log, logger = _CrLog(), _cr_logging.getLogger(_cr_cm.__name__.rsplit(".", 1)[0])
+    old = logger.level
+    logger.addHandler(log)
+    logger.setLevel(_cr_logging.DEBUG)
+    try:
+        fn()
+    finally:
+        logger.removeHandler(log)
+        logger.setLevel(old)
+    return log
+
+
+def _cr_coord():
+    return Coord(FakeHass(), _CrEntry(data=dict(_CR_CFG)))
+
+
+class _CrStore:
+    """A store whose save fails while ``fail`` is set; ``saved`` holds what landed."""
+
+    def __init__(self):
+        self.fail, self.saved = True, []
+
+    async def async_wait_for_read(self):
+        return None
+
+    async def async_save(self, data):
+        if self.fail:
+            raise OSError("disk full")
+        self.saved.append(data)
+
+
+# -- D1-s3-05: a persistently failing save is reported once per outage ------
+_cr_st, _cr_landed = _CrStore(), []
+
+
+def _cr_held_run():
+    for fail in (True, True, True, False, True):
+        _cr_st.fail = fail
+        _cr_landed.append(_cr_aio.run(_cr_store.save_held(
+            _cr_st, "probe store", lambda: _cr_st.async_save({"k": 1}))))
+
+
+_cr_held = _cr_logged(_cr_held_run)
+_cr_ok_st, _cr_ok_st.fail = _CrStore(), False
+_cr_ok = _cr_logged(lambda: _cr_aio.run(_cr_store.save_held(
+    _cr_ok_st, "probe store", lambda: _cr_ok_st.async_save({"k": 1}))))
+R.check(
+    "D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it "
+    "holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; "
+    "null control, a save that lands logs nothing above DEBUG",
+    _cr_landed == [False, False, False, True, False]
+    and _cr_held.count("ERROR", "Could not persist probe store: disk full", traced=True) == 2
+    and _cr_held.count("DEBUG", "Still: Could not persist probe store") == 2
+    and _cr_held.count("INFO", "Resolved: persist probe store") == 1
+    and len(_cr_held.above_debug()) == 3 and _cr_ok.above_debug() == [] and _cr_ok_st.saved == [{"k": 1}],
+    f"landed={_cr_landed} rows={_cr_held.rows} ok={_cr_ok.rows}",
+)
+
+# A payload builder that raises is held like a failing save, not raised into the cycle.
+_cr_bug_st = _CrStore()
+_cr_bug_st.fail = False
+_cr_bug = _cr_logged(lambda: _cr_landed.append(_cr_aio.run(_cr_store.save_held(
+    _cr_bug_st, "probe payload", lambda: _cr_bug_st.async_save({"k": 1 / 0})))))
+R.check(
+    "D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its "
+    "traceback), not raised into the caller, and nothing is saved",
+    _cr_landed[-1] is False and _cr_bug_st.saved == []
+    and _cr_bug.count("ERROR", "Could not persist probe payload: division by zero", traced=True) == 1,
+    f"{_cr_bug.rows}",
+)
+
+# A production persist handler, driven with its store failing on every pass.
+_cr_led = _cr_coord()
+_cr_led._ledger_store = _CrStore()
+_cr_led_log = _cr_logged(lambda: [_cr_aio.run(_cr_led._async_save_ledger()) for _ in range(3)])
+_cr_led._ledger_store.fail = False
+_cr_led_ok = _cr_logged(lambda: _cr_aio.run(_cr_led._async_save_ledger()))
+R.check(
+    "D1-s3-05: the coordinator's ledger save failing on three cycles logs one ERROR (it was DEBUG "
+    "on every cycle), and the save that lands logs Resolved and stores the ledger",
+    _cr_led_log.count("ERROR", "Could not persist ledger", traced=True) == 1
+    and len(_cr_led_log.above_debug()) == 1
+    and _cr_led_ok.count("INFO", "Resolved: persist ledger") == 1
+    and len(_cr_led._ledger_store.saved) == 1 and "ledger" in _cr_led._ledger_store.saved[0],
+    f"fail={_cr_led_log.rows} ok={_cr_led_ok.rows}",
+)
+
+
+def _cr_save_sites():
+    """Each store save call in the package: (file, line, how a failure is reported).
+
+    ``held``: inside a callable handed to ``store.save_held``. ``propagates``: under no
+    broad handler, so a failure reaches the caller. ``swallowed``: under a broad handler
+    with neither, the shape D1-s3-05 found at every persist handler.
+    """
+    out = []
+    for path in sorted(_CR_PKG.glob("*.py")):
+        if path.name == "store.py":  # the store's own wrappers of the base class's save
+            continue
+        tree = _cr_ast.parse(path.read_text())
+        parents = {c: p for p in _cr_ast.walk(tree) for c in _cr_ast.iter_child_nodes(p)}
+        handed = set()  # the callables handed to save_held: lambdas, and local defs by name
+        for call in _cr_ast.walk(tree):
+            if isinstance(call, _cr_ast.Call) and getattr(call.func, "id", None) == "save_held":
+                arg = call.args[2]
+                handed.add(arg if isinstance(arg, _cr_ast.Lambda) else ("def", arg.id, parents[call]))
+        for call in _cr_ast.walk(tree):
+            fn = call.func if isinstance(call, _cr_ast.Call) else None
+            if not (isinstance(fn, _cr_ast.Attribute) and fn.attr in ("async_save", "async_save_if_changed")):
+                continue
+            if isinstance(fn.value, _cr_ast.Name) and fn.value.id == "self":  # a method's own wrapper
+                continue
+            how, node = "propagates", call
+            while node in parents:
+                node = parents[node]
+                if node in handed or (isinstance(node, _cr_ast.AsyncFunctionDef) and any(
+                        h[0] == "def" and h[1] == node.name for h in handed if isinstance(h, tuple))):
+                    how = "held"
+                    break
+                if isinstance(node, _cr_ast.Try) and any(
+                        h.type is None or _cr_ast.unparse(h.type) in ("Exception", "BaseException")
+                        for h in node.handlers):
+                    how = "swallowed"
+                    break
+            out.append((path.name, call.lineno, how))
+    return out
+
+
+_cr_sites = _cr_save_sites()
+_cr_by = {how: [s for s in _cr_sites if s[2] == how] for how in ("held", "propagates", "swallowed")}
+R.check(
+    "D1-s3-05 census: every store save in the package is held through save_held or propagates to "
+    "its caller, none swallowed under a broad handler; precondition, the census finds the 18 "
+    "persist handlers persist_seams.py enumerated at the merge base, each now held",
+    _cr_by["swallowed"] == [] and len(_cr_by["held"]) >= 18
+    and {f for f, _, _ in _cr_by["held"]} >= {
+        "away.py", "boost.py", "coordinator.py", "debugger.py", "dhw_learning.py", "duty_switch.py",
+        "legionella.py", "notifier.py", "off_restore.py", "pump_arbiter.py", "room_record.py"},
+    f"{_cr_by}",
+)
+
+# -- D1-s3-06: the update cycle's generic arm logs a persisting failure once ---
+_cr_up = _cr_coord()
+_cr_up_outcomes = []
+
+
+async def _cr_noop(*_a, **_k):
+    return None
+
+
+async def _cr_broken(*_a, **_k):
+    raise RuntimeError("sensor bus down")
+
+
+def _cr_update_run():
+    for first in (False, False, True):  # two cycles, then a setup-time refresh
+        _cr_up._skip_solve_once = first
+        try:
+            _cr_aio.run(_cr_up._async_update_data())
+            _cr_up_outcomes.append("ok")
+        except _CrUF as err:
+            _cr_up_outcomes.append(err.translation_key)
+
+
+for _cr_name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
+                 "_async_learn_price_shape"):
+    setattr(_cr_up, _cr_name, _cr_noop)
+_cr_up._update_current_state = _cr_broken
+
+
+def _cr_retry_run():
+    """Two cycles and a setup-time refresh, then a setup retry: a new coordinator, same entry."""
+    global _cr_up
+    _cr_update_run()
+    first = _cr_up
+    _cr_aio.run(first.async_shutdown())  # a failed setup shuts its coordinator down, forgetting hass's latches
+    _cr_up = Coord(first.hass, first.entry)
+    for _name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
+                  "_async_learn_price_shape"):
+        setattr(_cr_up, _name, _cr_noop)
+    _cr_up._update_current_state = _cr_broken
+    _cr_up._skip_solve_once = True
+    try:
+        _cr_aio.run(_cr_up._async_update_data())
+    except _CrUF as err:
+        _cr_up_outcomes.append(err.translation_key)
+
+
+_cr_up_log = _cr_logged(_cr_retry_run)
+_cr_up._update_current_state = _cr_noop
+_cr_up._build_data_dict = lambda: {"recovered": True}
+
+
+def _cr_recover_run():
+    _cr_up._skip_solve_once = True
+    _cr_up_outcomes.append(_cr_aio.run(_cr_up._async_update_data()))
+    _cr_up._update_current_state = _cr_broken
+    _cr_update_run()
+
+
+_cr_rec_log = _cr_logged(_cr_recover_run)
+R.check(
+    "D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup "
+    "retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and "
+    "every retry), each a translated UpdateFailed; the "
+    "refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: "
+    "the transition is still reported)",
+    _cr_up_outcomes[:4] == ["update_failed"] * 4
+    and _cr_up_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 1
+    and len(_cr_up_log.above_debug()) == 1
+    and _cr_up_outcomes[4] == {"recovered": True}
+    and _cr_rec_log.count("INFO", "Resolved: update failed") == 1
+    and _cr_rec_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down") == 1,
+    f"outcomes={_cr_up_outcomes} first={_cr_up_log.rows} recover={_cr_rec_log.rows}",
+)
+
+# -- D1-s3-07: a broad handler that swallows leaves a record ------------------
+_cr_best = _CrNS(x=[0.5])
+_cr_restart_log = _cr_logged(lambda: _cr_landed.append(_cr_opt._lbfgsb_restart(
+    _cr_best, lambda x, *a: (_ for _ in ()).throw(RuntimeError("objective blew up")),
+    [(0.0, 1.0)], (), 5, None)))
+_cr_sum_coord = _CrNS(_accuracy=_CrNS(summary=lambda: 1 / 0))
+_cr_sum_log = _cr_logged(lambda: _cr_landed.append(
+    _cr_cm.CoordinatorDiagnostics.of(_cr_sum_coord).learner_summaries))
+_cr_view_log = _cr_logged(lambda: _cr_landed.append(
+    _cr_diag._never_breaks(lambda c: 1 / 0, None)))
+R.check(
+    "D1-s3-07: the L-BFGS-B restart, a learner summary and a diagnostics view that raise keep "
+    "their fallbacks (the start's point, 'summary unavailable', 'unavailable') and now each "
+    "leave a DEBUG record carrying the traceback; nothing above DEBUG",
+    _cr_landed[-3] is _cr_best and _cr_landed[-2] == {"accuracy": "summary unavailable"}
+    and _cr_landed[-1] == "unavailable"
+    and all(log.count("DEBUG", "", traced=True) >= 1 and log.above_debug() == []
+            for log in (_cr_restart_log, _cr_sum_log, _cr_view_log)),
+    f"restart={_cr_restart_log.rows} summary={_cr_sum_log.rows} view={_cr_view_log.rows}",
+)
+
+# _capture_diagnosis_inputs: a state that cannot be copied is no evidence (None), a weather
+# read that raises records wind 0.0; each now leaves a DEBUG record.
+_cr_dx = _cr_coord()
+_cr_dx_state = _cr_dx._ctx._current_state
+_cr_dx._ctx = _cr_replace(_cr_dx._ctx, _current_state=object())
+_cr_dx_none_log = _cr_logged(lambda: _cr_landed.append(_cr_dx._capture_diagnosis_inputs()))
+_cr_dx._ctx = _cr_replace(_cr_dx._ctx, _current_state=_cr_dx_state)
+_cr_dx._current_weather = lambda: (_ for _ in ()).throw(RuntimeError("no weather"))
+_cr_dx_wind_log = _cr_logged(lambda: _cr_landed.append(_cr_dx._capture_diagnosis_inputs()))
+R.check(
+    "D1-s3-07: diagnosis inputs whose state cannot be copied are None, and a weather read that "
+    "raises records the plan's wind as 0.0; each leaves a DEBUG record with its traceback",
+    _cr_landed[-2] is None and isinstance(_cr_landed[-1], dict)
+    and _cr_landed[-1]["planned"]["wind_speed"] == 0.0
+    and _cr_dx_none_log.count("DEBUG", "Diagnosis inputs not captured", traced=True) == 1
+    and _cr_dx_wind_log.count("DEBUG", "Diagnosis wind not captured", traced=True) == 1,
+    f"none={_cr_landed[-2]!r} wind={_cr_landed[-1] if isinstance(_cr_landed[-1], str) else 'dict'} "
+    f"logs={_cr_dx_none_log.rows} {_cr_dx_wind_log.rows}",
+)
+
+# diagnosis.attribute: a baseline the model cannot simulate is no report (None), recorded.
+from heatpump_optimizer import diagnosis as _cr_dg  # noqa: E402
+
+
+def _cr_attribute():
+    try:
+        return _cr_dg.attribute(_CrNS(simulate_step=lambda *a, **k: 1 / 0), _cr_dx_state, {}, {}, 21.0)
+    except Exception as err:  # a mutant that runs on without its baseline fails the check
+        return repr(err)
+
+
+_cr_dg_log = _cr_logged(lambda: _cr_landed.append(_cr_attribute()))
+R.check(
+    "D1-s3-07 seam rule: a diagnosis whose baseline cannot be simulated is no report (None), and "
+    "leaves a DEBUG record with its traceback",
+    _cr_landed[-1] is None and _cr_dg_log.count("DEBUG", "Diagnosis baseline not simulated", traced=True) == 1,
+    f"{_cr_landed[-1]!r} {_cr_dg_log.rows}",
+)
+
+
+def _cr_silent(path, func):
+    """The broad handlers of ``func`` in ``path`` that neither raise nor call anything logging."""
+    tree = _cr_ast.parse((_CR_PKG / path).read_text())
+    fns = [n for n in _cr_ast.walk(tree) if isinstance(n, (_cr_ast.FunctionDef, _cr_ast.AsyncFunctionDef))
+           and n.name == func]
+    assert len(fns) == 1, (path, func, len(fns))
+    broad = [h for n in _cr_ast.walk(fns[0]) if isinstance(n, _cr_ast.Try) for h in n.handlers
+             if h.type is None or _cr_ast.unparse(h.type) in ("Exception", "BaseException")]
+    silent = [h.lineno for h in broad if not any(
+        isinstance(c, (_cr_ast.Raise,)) or (isinstance(c, _cr_ast.Call) and "_LOGGER" in _cr_ast.unparse(c.func))
+        for c in _cr_ast.walk(_cr_ast.Module(body=h.body, type_ignores=[])))]
+    return len(broad), silent
+
+
+_CR_SILENT_SEAMS = [  # D1-s3-07's seven, and the evidence fallbacks D1-s3-07's seam rule returns
+    ("coordinator.py", "_record_accuracy"), ("coordinator.py", "_capture_diagnosis_inputs"),
+    ("coordinator.py", "of"), ("diagnostics.py", "_coordinator_snapshot"),
+    ("diagnostics.py", "_never_breaks"), ("optimizer.py", "_lbfgsb_restart"),
+    ("coordinator.py", "_stored_fuse_advisor"), ("coordinator.py", "_track_curve_comfort"),
+    ("coordinator.py", "_raise_cop_issue"), ("optimizer.py", "_solver_status"),
+    ("config_flow.py", "_omit_unstored_computed"),
+    ("config_flow.py", "_prefilled_values"), ("diagnosis.py", "attribute"),
+]
+_cr_silent_found = {s: _cr_silent(*s) for s in _CR_SILENT_SEAMS}
+R.check(
+    "D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam "
+    "is where the census reads it) and none of them is silent",
+    all(n >= 1 and silent == [] for n, silent in _cr_silent_found.values()),
+    f"{_cr_silent_found}",
+)
+
+# -- D10-s1-01: set_away refuses a return time that neither clears nor parses --
+_CR_BAD_RETURNS = ["18:00", "tomorrow", "2026-13-01T10:00:00", "not a date", "25:99", " x "]
+_CR_GOOD_RETURNS = [None, "", "unknown", "unavailable", "2026-07-12T18:00:00+00:00", "2026-07-12 18:00"]
+
+
+class _CrAwayCoord:
+    def __init__(self):
+        self.calls = []
+
+    async def async_set_away(self, **kwargs):
+        self.calls.append(kwargs)
+
+
+_cr_away_coord = _CrAwayCoord()
+_cr_loaded = _cr_svc._loaded_coordinators
+_cr_svc._loaded_coordinators = lambda hass, target_entry=None: [("e1", _cr_away_coord)]
+_cr_refused = []
+try:
+    for _cr_raw in _CR_BAD_RETURNS + _CR_GOOD_RETURNS:
+        try:
+            _cr_aio.run(_cr_svc.handle_set_away(FakeHass(), _CrNS(data={"active": True, "return_time": _cr_raw})))
+        except _CrSVE as _cr_err:
+            _cr_refused.append((_cr_raw, _cr_err.translation_key, _cr_err.translation_placeholders))
+finally:
+    _cr_svc._loaded_coordinators = _cr_loaded
+R.check(
+    "D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the "
+    "translated away_invalid_return_time, before any write; null control, the clearing values and "
+    "two parseable times reach the coordinator unchanged",
+    [r[0] for r in _cr_refused] == _CR_BAD_RETURNS
+    and all(k == "away_invalid_return_time" and p == {"return_time": str(raw)} for raw, k, p in _cr_refused)
+    and [c["return_time"] for c in _cr_away_coord.calls] == _CR_GOOD_RETURNS,
+    f"refused={_cr_refused} calls={_cr_away_coord.calls}",
+)
+
+# -- D7-s2-03 / ADR-003: a change publishes a new context; the held cutoff reads it --
+_cr_ctx = _cr_coord()
+_cr_old = _cr_ctx._ctx
+_cr_old_cfg = (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight)
+_cr_aio.run(_cr_ctx.async_set_target_temperature(_cr_old_cfg[0] + 1.0))
+_cr_mid = _cr_ctx._ctx
+_cr_ctx._comfort_weight = lambda: _cr_old_cfg[1] + 2.0
+_cr_ctx._apply_comfort_weight()
+R.check(
+    "D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of "
+    "the old context keeps the values it was handed (it saw both edits through the shared config)",
+    (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight) == _cr_old_cfg
+    and _cr_mid is not _cr_old and _cr_mid._opt_config.target_temp == _cr_old_cfg[0] + 1.0
+    and _cr_mid._opt_config.comfort_weight == _cr_old_cfg[1]
+    and _cr_ctx._ctx is not _cr_mid and _cr_ctx._ctx._opt_config.comfort_weight == _cr_old_cfg[1] + 2.0
+    and _cr_ctx._ctx._opt_config.target_temp == _cr_old_cfg[0] + 1.0,
+    f"old={_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight} "
+    f"mid={_cr_mid._opt_config.target_temp, _cr_mid._opt_config.comfort_weight} "
+    f"live={_cr_ctx._ctx._opt_config.target_temp, _cr_ctx._ctx._opt_config.comfort_weight}",
+)
+
+# ADR-003's stale-holder acceptance: the cutoff armed with the coordinator's own inputs,
+# then a published change, judges the next reading on the replaced configuration.
+_cr_held_ec = _cr_ec.CutoffState()
+_cr_now = datetime.now(timezone.utc)
+# A plan colder than any comfort target, so the target is what sets the threshold.
+_cr_ctx._optimization_result = _CrNS(timestamps=[_cr_now - timedelta(minutes=15), _cr_now + timedelta(minutes=15)],
+                                     room_temp_trajectory=[5.0, 5.0, 5.0])
+_cr_aio.run(_cr_ec.arm(_cr_held_ec, _cr_ctx.arbiter_inputs, None, lambda _f: None))
+
+
+def _cr_threshold():
+    """The held cutoff's threshold now; a mutant that drops the config fails the check below."""
+    try:
+        return _cr_ec.threshold(_cr_held_ec.wiring.inputs(), _cr_now)
+    except AttributeError as err:
+        return repr(err)
+
+
+_cr_before = _cr_threshold()
+_cr_cfg_now = _cr_ctx._ctx._opt_config
+_cr_ctx._ctx.publish_config(_cr_ctx, comfort_temp_day=_cr_cfg_now.comfort_temp_day + 3.0,
+                            comfort_temp_night=_cr_cfg_now.comfort_temp_night + 3.0)
+_cr_seen = _cr_held_ec.wiring.inputs().opt_config
+_cr_after = _cr_threshold()
+R.check(
+    "ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the "
+    "held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target "
+    "rose); null control, the threshold read before the change is the old target's",
+    _cr_seen is _cr_ctx._ctx._opt_config and _cr_seen is not _cr_cfg_now
+    and isinstance(_cr_before, float) and isinstance(_cr_after, float)
+    and abs((_cr_after - _cr_before) - 3.0) < 1e-9,
+    f"before={_cr_before} after={_cr_after} seen_is_live={_cr_seen is _cr_ctx._ctx._opt_config}",
+)
+
+
+
+R.section("fabric_learning: the fabric folds as functions of interval values")
+# The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+# -- fabric_learning: the fabric folds as functions of interval values -----
+# The buffer, gains and house folds and the re-anchor law's tail are handed
+# values and return the new parameter; the coordinator keeps the clock, the
+# freeze question, the counters and the applies. Every expectation below is a
+# literal worked from the documented constants, never the module's expression.
+# The buffer's: -ln(30/40) * 25 °C is one hour's 60 -> 50 °C decay against the
+# 20 °C ambient, at the 25 °C reference difference.
+import dataclasses as _fab_dc  # noqa: E402
+from datetime import datetime as _fab_datetime  # noqa: E402
+from types import SimpleNamespace as _fab_ns  # noqa: E402
+
+from heatpump_optimizer import fabric_learning as _fab  # noqa: E402
+# The thermal model's two symbols, as the module under test binds them.
+_FabParams, _fab_newton = _fab.ThermalParameters, _fab.learner_newton_step
+
+_FAB_OBSERVED = 7.192051811294522
+_FAB_BOUNDS = (0.5, 30.0)
+
+
+def _fab_near(got, want, tol=1e-9):
+    return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
+
+
+_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+R.check(
+    "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
+    _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
+    and _fab_near(_fab_down, (_FAB_OBSERVED, 0.75 * 20.0 + 0.25 * _FAB_OBSERVED)),
+    f"up {_fab_up} down {_fab_down}",
+)
+_fab_gates = {
+    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
+    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
+    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
+    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS),
+    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
+    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
+    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
+    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
+    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
+    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
+    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
+    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
+}
+_FAB_GATES_WANT = {
+    "dt at the minimum": (47.94701207529682, 6.838940241505936),
+    "dt below the minimum": None,
+    "dt at the maximum": (2.3973506037648407, 5.0993376509412105),
+    "dt above the maximum": None,
+    "dt not a number": None,
+    "tank level": (0.0, 4.5),
+    "tank warmed": None,
+    "end at the useful difference": (22.907268296853875, 6.338145365937077),
+    "end below the useful difference": None,
+    "observed at both bounds": (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED),
+    "observed under the low bound": None,
+    "observed over the high bound": None,
+}
+_fab_gate_wrong = sorted(
+    label for label, want in _FAB_GATES_WANT.items()
+    if (want is None) != (_fab_gates[label] is None)
+    or (want is not None and not _fab_near(_fab_gates[label], want))
+)
+R.check(
+    "fabric: each buffer gate refuses past its edge and folds on it",
+    not _fab_gate_wrong and len(_fab_gates) == len(_FAB_GATES_WANT),
+    f"wrong: {_fab_gate_wrong} got {[(k, _fab_gates[k]) for k in _fab_gate_wrong]}",
+)
+
+# The gains fold. Defaults: 0.3 kW of gains, a 10 kWh/°C room. A 0.01 °C
+# residual over a quarter hour is 0.4 kW, and a twentieth of it is folded.
+_fab_p = _FabParams()
+_fab_p2 = _fab_dc.replace(_fab_p, two_zone_enabled=True)
+_FAB_T3 = _fab_datetime(2026, 1, 1, 3, 30)
+_fab_seeded = _fab.fold_internal_gains(None, _fab_p, _FAB_T3, 0.01, 0.25)
+R.check(
+    "fabric: the gains fold seeds 24 hours at the configured gain and moves the interval's hour",
+    _fab_seeded is not None
+    and len(_fab_seeded) == 24
+    and abs(_fab_seeded[3] - 0.32) < 1e-12
+    and all(g == 0.3 for h, g in enumerate(_fab_seeded) if h != 3)
+    and _fab.fold_internal_gains(None, _fab_p, _fab_datetime(2026, 1, 1, 23, 59), 0.01, 0.25)[23] != 0.3,
+    f"profile {_fab_seeded}",
+)
+_fab_held = [0.3] * 24
+_fab_held[3] = 0.6
+_fab_before = list(_fab_held)
+_fab_rest = _fab.fold_internal_gains(_fab_held, _fab_p, _FAB_T3, 0.0, 0.25)
+_fab_nan_new = _fab.fold_internal_gains(None, _fab_p, _FAB_T3, float("nan"), 0.25)
+_fab_nan_held = _fab.fold_internal_gains(_fab_held, _fab_p, _FAB_T3, float("nan"), 0.25)
+R.check(
+    "fabric: a zero residual leaves a learned hour where it is, and a non-finite one folds nothing",
+    _fab_rest == _fab_before
+    and _fab_nan_new == [0.3] * 24
+    and _fab_nan_held == _fab_before,
+    f"rest {_fab_rest[3]} nan-new {_fab_nan_new} nan-held {_fab_nan_held}",
+)
+_fab_moved = _fab.fold_internal_gains(_fab_held, _fab_p, _FAB_T3, 0.01, 0.25)
+R.check(
+    "fabric: the gains fold returns a new list and never writes the one it was handed",
+    _fab_held == _fab_before
+    and _fab_moved is not _fab_held
+    and abs(_fab_moved[3] - 0.62) < 1e-12,
+    f"held {_fab_held[3]} moved {_fab_moved[3]}",
+)
+R.check(
+    "fabric: the gains fold clips an hour to [0, three times the configured gain], floored at 0.05 kW",
+    abs(_fab.fold_internal_gains(None, _fab_p, _FAB_T3, 1.0, 0.25)[3] - 0.9) < 1e-12
+    and _fab.fold_internal_gains(None, _fab_p, _FAB_T3, -1.0, 0.25)[3] == 0.0
+    and abs(
+        _fab.fold_internal_gains(
+            None, _fab_dc.replace(_fab_p, internal_gains=0.0), _FAB_T3, 1.0, 0.25
+        )[3]
+        - 0.15
+    )
+    < 1e-12,
+    "clip",
+)
+# `ThermalParameters` floors a thermal mass, so the mass gate is driven with a
+# stand-in carrying the three fields the fold reads.
+_FAB_MASSLESS = _fab_ns(
+    two_zone_enabled=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
+)
+R.check(
+    "fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded",
+    _fab.fold_internal_gains(None, _fab_p, None, 0.01, 0.25) is None
+    and _fab.fold_internal_gains(_fab_held, _fab_p, None, 0.01, 0.25) is _fab_held
+    and _fab.fold_internal_gains(None, _fab_p, _FAB_T3, 0.01, 1e-6) is None
+    and _fab.fold_internal_gains(None, _fab_p, _FAB_T3, 0.01, 2e-6) is not None
+    and _fab.fold_internal_gains(None, _FAB_MASSLESS, _FAB_T3, 0.01, 0.25) is None,
+    "gates",
+)
+
+# The house step: the Newton step about the fitted zone's terms. One zone
+# fits 0.15 kW/°C on 10 kWh/°C, two zones the upper floor's 0.08 on 3.0; the
+# 0.5 trust region and the 0.02 alpha are stated here, not read back.
+_fab_house_1 = _fab.fold_house_heat_loss(1.0, _fab_p, 0.02, 15.0, 0.25)
+_fab_house_2 = _fab.fold_house_heat_loss(1.0, _fab_p2, 0.02, 15.0, 0.25)
+R.check(
+    "fabric: the house step is learner_newton_step on the fitted zone's terms",
+    _fab_near(_fab_house_1, (0.6444444444444444, 0.9928888888888888))
+    and _fab_near(_fab_house_2, (0.8, 0.996))
+    and _fab_house_1
+    == _fab_newton(1.0, 0.15, 10.0, 0.02, 15.0, 0.25, trust_region=0.5, alpha=0.02)
+    and _fab_house_2
+    == _fab_newton(1.0, 0.08, 3.0, 0.02, 15.0, 0.25, trust_region=0.5, alpha=0.02)
+    and _fab_near(_fab.fold_house_heat_loss(1.0, _fab_p, 0.05, 15.0, 0.25), (0.5, 0.99)),
+    f"one zone {_fab_house_1} two zones {_fab_house_2}",
+)
+
+# The anchors: one zone is the coefficient; two zones the upper nameplate
+# plus the lower one at the learned ratio, 0.08 + 0.07 * 1.7.
+_fab_anchor_1 = _fab.heat_loss_anchors(_fab_p, {}, False, 1.7)
+_fab_anchor_2 = _fab.heat_loss_anchors(_fab_p2, {}, False, 1.7)
+R.check(
+    "fabric: the stored anchors in one zone and in two",
+    set(_fab_anchor_1)
+    == {"house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities"}
+    and _fab_anchor_1["house_heat_loss_anchor"] == 0.15
+    and _fab_anchor_1["lower_floor_loss_anchor"] is None
+    and _fab_anchor_2["house_heat_loss_anchor"] == 0.199
+    and _fab_anchor_2["lower_floor_loss_anchor"] == 0.07
+    and _fab.heat_loss_anchors(_fab_p2, {}, False, 1.23456789)["house_heat_loss_anchor"] == 0.16642
+    and _fab_anchor_1["house_heat_loss_basis"] == "commanded",
+    f"one {_fab_anchor_1} two {_fab_anchor_2}",
+)
+
+
+def _fab_live(total, lower=None, basis="commanded"):
+    return {
+        "house_heat_loss_anchor": total,
+        "lower_floor_loss_anchor": lower,
+        "house_heat_loss_basis": basis,
+        "heat_loss_zone_entities": None,
+    }
+
+
+_FabL = _fab.HeatLossLearned
+_fab_ra = {
+    "below the gate": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
+    "no stored anchor": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
+    "unmoved, same basis": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
+    "unmoved, later basis": _fab.reanchor_learned(
+        _FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
+    ),
+    "doubled": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "doubled, no evidence": _fab.reanchor_learned(_FabL(1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "scale inexpressible": _fab.reanchor_learned(_FabL(1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
+    "two zones, lower doubled": _fab.reanchor_learned(
+        _FabL(1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
+    ),
+    "ratio inexpressible": _fab.reanchor_learned(
+        _FabL(1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
+    ),
+}
+_FAB_RA_WANT = {
+    "below the gate": None,
+    "no stored anchor": None,
+    "unmoved, same basis": None,
+    "unmoved, later basis": (1.0, 0, 1.0, 0),
+    "doubled": (0.6561557813120026, 200, 1.0, 0),
+    "doubled, no evidence": (1.0, 0, 1.0, 0),
+    "scale inexpressible": (1.0, 0, 1.0, 0),
+    "two zones, lower doubled": (1.1977141903286788, 300, 0.7520111453210727, 300),
+    "ratio inexpressible": (1.0, 0, 1.0, 0),
+}
+_fab_ra_wrong = sorted(
+    label for label, want in _FAB_RA_WANT.items()
+    if (want is None) != (_fab_ra[label] is None)
+    or (
+        want is not None
+        and not (
+            _fab_near(_fab_ra[label], want)
+            and (_fab_ra[label].scale_samples, _fab_ra[label].ratio_samples) == (want[1], want[3])
+        )
+    )
+)
+R.check(
+    "fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count",
+    not _fab_ra_wrong and len(_fab_ra) == len(_FAB_RA_WANT),
+    f"wrong: {[(k, _fab_ra[k]) for k in _fab_ra_wrong]}",
+)
+
+R.check(
+    "fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample",
+    _fab.house_loss_confidence(0) == 0.0
+    and _fab.house_loss_confidence(-3) == 0.0
+    and abs(_fab.house_loss_confidence(1) - 0.02) < 1e-12
+    and abs(_fab.house_loss_confidence(200) - 0.9824120533942785) < 1e-12,
+    f"{_fab.house_loss_confidence(-3)} {_fab.house_loss_confidence(1)}",
+)
+
+# The coordinator still answers under the names it reads itself; the
+# re-anchor's step gate, which it no longer reads, is the module's alone.
+from heatpump_optimizer import coordinator as _fab_coord  # noqa: E402
+
+R.check(
+    "fabric: the coordinator holds the module's own objects, not copies",
+    _fab_coord.house_loss_confidence is _fab.house_loss_confidence
+    and _fab_coord._house_loss_terms is _fab.house_loss_terms
+    and _fab_coord._zone_capacity is _fab.zone_capacity
+    and _fab_coord._learned_zone_temperature is _fab.learned_zone_temperature
+    and _fab_coord.HOUSE_LOSS_ALPHA == _fab.HOUSE_LOSS_ALPHA == 0.02
+    and _fab.HOUSE_LOSS_MAX_STEP == 0.05
+    and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
+    and _fab_coord._LEARNER_TRUST_REGION == _fab.LEARNER_TRUST_REGION == 0.5
+    and not hasattr(Coord, "_house_heat_loss_anchor"),
+    "identity",
 )
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
