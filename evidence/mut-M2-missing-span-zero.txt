@@ -1,0 +1,7 @@
+SELFTEST parse_log ok
+SELFTEST unselected_share none selected: 1.0000 want 1.0000 ok
+SELFTEST unselected_share all selected: 0.0000 want 0.0000 ok
+SELFTEST unselected_share full plan: 0.0000 want 0.0000 ok
+SELFTEST unselected_share missing span priced at the max: 0.7500 want 0.8571 FAIL
+SELFTEST FAIL
+rc=1
