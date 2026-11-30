@@ -1,0 +1,3 @@
+21:58:14 rc=3 WAIT f841ce4737e6eaa1ae982cf38f0c503608009297 pending: gate red: none
+21:59:21 rc=3 WAIT f841ce4737e6eaa1ae982cf38f0c503608009297 pending: gate red: none
+22:00:27 rc=0 GREEN f841ce4737e6eaa1ae982cf38f0c503608009297 pending: none red: none
