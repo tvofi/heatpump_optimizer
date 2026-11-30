@@ -9753,7 +9753,9 @@
    "class": "production",
    "severity": "medium",
    "size": "M",
-   "issues": [],
+   "issues": [
+    3805
+   ],
    "fixes": [],
    "after": [
     "R11-SEAM-actuation-writes"
