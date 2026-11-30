@@ -354,21 +354,20 @@ def trace_encode(block: dict[str, Any]) -> dict[str, Any]:
             "cols": {key: ",".join(cells) for key, cells in sorted(block["cols"].items())}}
 
 
-def _block_last(block: dict[str, Any]) -> datetime | None:
-    """The block's last sampled minute, from its start, count and gap cells."""
+def _block_span(block: dict[str, Any]) -> tuple[datetime, datetime, int] | None:
+    """The block's first and last sampled minute and its count, from its start, count
+    and gap cells; ``None`` for a start that does not read."""
     start = stored_instant(block.get("start"))
     if start is None:
         return None
     skipped = sum(int(cell) for cell in block["gap"].split(",") if cell.isdigit())
-    last: datetime = start + TRACE_EVERY * (block["n"] - 1 + skipped)
-    return last
+    return start, start + TRACE_EVERY * (block["n"] - 1 + skipped), block["n"]
 
 
 def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
     """The manifest's account of the trace: its first minute, the minutes it holds,
     the minutes between its first and last that it does not, and its columns."""
-    read = [(stored_instant(b["start"]), _block_last(b), b["n"]) for b in blocks]
-    spans = [(first, last, n) for first, last, n in read if first is not None and last is not None]
+    spans = [span for span in map(_block_span, blocks) if span is not None]
     minutes = sum(n for _f, _l, n in spans)
     keys = sorted({key for b in blocks for key in b["cols"]})
     if not spans:
