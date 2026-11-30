@@ -8985,7 +8985,7 @@
     "branch": "handoff/r11-d3-pins-solver",
     "commit": "39c91a61a1",
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
-    "next_step": "part 2: the 34 findings #3977 lists as not built, pinned after the pull requests that rewrite their functions merge (#3845 merged; #3907 open); routed to #3920 by #3977; no design (ADR-011)",
+    "next_step": "parts 2 and 3 split out: R11-D3-PINS-solver-p2 (findings unblocked by PR 3845, fixer now) and R11-D3-PINS-solver-p3 (findings blocked on PR 3907, after R11-OUTSIDE-START-APPROACH); routed to issue 3920 by PR 3977",
     "pr": 3977
    },
    "reads": [
