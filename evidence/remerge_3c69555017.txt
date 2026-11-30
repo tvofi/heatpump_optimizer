@@ -1,0 +1,49 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21419 + both deltas = 21488
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_plan.py: merged as a set (127 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1635 entries)
+  recorded.tests/features_plan.py.seconds: kept 36.7; a re-timing inside 2x of 3.7 is noise
+  re-run the gate that owns this file before pushing
+commit 3c6955501759da2596c50cf452b6858df5eb1abc
+Merge: d835760908 958c1df78f
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Nov 30 14:07:12 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into HEAD
+    
+    # Conflicts:
+    #       tests/features_plan.py
+
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index 96647fbd10..2ac1f728e7 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -675,7 +675,6 @@ R.check(
+     str(_ml_t2f),
+ )
+ 
+-<<<<<<< d835760908 (ci: re-record closures)
+ # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
+ R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
+ # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+@@ -928,7 +927,8 @@ R.check(
+     "the ECL110 parser refuses a JSON bool and keeps a number (D1-s3-02)",
+     _ifr_ecl == [None, None, None, 7.0, 3.0],
+     f"{_ifr_ecl}",
+-=======
++)
++
+ 
+ # ---------------------------------------------------------------------------
+ # R11-OUTSIDE-HONEST-DHW-RUNS (pull request 3529, Bankaifan): hot-water
+@@ -2049,7 +2049,6 @@ R.check(
+     and _hdr_x_b is _hdr_x_zero and _hdr_x_b_seen == 0 and _hdr_x_c_seen > 0,
+     f"no capacity: same {_hdr_x_a is _hdr_l_plan}, walks and programs {_hdr_x_a_seen}; nowhere: same "
+     f"{_hdr_x_b is _hdr_x_zero}, {_hdr_x_b_seen}; control: {_hdr_x_c_seen}",
+->>>>>>> 958c1df78f (Merge pull request #3960 from tvofi/fix/r11-carry-d0-continuation)
+ )
+ 
+ 
