@@ -1,0 +1,3 @@
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+
+[exited with code 0]
