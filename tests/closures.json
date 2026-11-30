@@ -5836,6 +5836,7 @@
    "dev/audit/rounds/round11/D3/harvest/pin_harvest.py",
    "dev/audit/rounds/round11/D3/harvest/summarise.py",
    "dev/audit/rounds/round11/D3/pins-plant/run.sh",
+   "dev/audit/rounds/round11/D3/pins-sysid/run.sh",
    "dev/audit/rounds/round11/D3/s1/box_report.py",
    "dev/audit/rounds/round11/D3/s1/build_report.py",
    "dev/audit/rounds/round11/D3/s1/build_report_rem.py",
@@ -6685,7 +6686,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 59.9
   },
   "tests/dst_checks.py": {
    "rc": 0,
