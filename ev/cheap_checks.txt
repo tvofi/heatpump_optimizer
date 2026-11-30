@@ -1,0 +1,43 @@
+== structure
+
+STRUCTURE RATCHET PASSED
+== ledger
+[] []
+== env_drift
+claims hygiene: da4b59e381fb5b23bdcd288ef8a9cd92c35a6904 ok
+== closure select
+      SKIP  tests/wood_advisor.py  (closure: 123 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+== harness_headers
+ALL 112 HARNESS HEADER CHECKS PASSED
+== claim files
+diff --git a/tests/closures.json b/tests/closures.json
+index a788e886b4..099c4719c2 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -5920,6 +5920,7 @@
+    "dev/audit/rounds/round11/D3/judge-retake/gate/chain.sh",
+    "dev/audit/rounds/round11/D3/judge-retake/gate/retake.py",
+    "dev/audit/rounds/round11/D3/pins-plant/run.sh",
++   "dev/audit/rounds/round11/D3/pins-solver/run.sh",
+    "dev/audit/rounds/round11/D3/s1/box_report.py",
+    "dev/audit/rounds/round11/D3/s1/build_report.py",
+    "dev/audit/rounds/round11/D3/s1/build_report_rem.py",
+@@ -6769,7 +6770,7 @@
+   },
+   "tests/doc_claims.py": {
+    "rc": 0,
+-   "seconds": 24.0
++   "seconds": 56.1
+   },
+   "tests/dst_checks.py": {
+    "rc": 0,
+- [#3977](https://github.com/tvofi/heatpump_optimizer/pull/3977) — **open**, test: R11 D3 pins for the solver seam (R11-D3-PINS-solver)
+  MODE: SCOPED -- 3 script(s) run, 33 scoped out.
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/guard_pins.py

@@ -1,0 +1,14 @@
+  1264 unpinned site(s) of 8488 candidate sites, 1355 at the ratchet base da4b59e381fb5b23bdcd288ef8a9cd92c35a6904; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+ANCHOR -- 1 site(s) of custom_components/heatpump_optimizer/optimizer.py:_power_fraction CMP_BOUND 5c0bd2a0
+  1 mutant(s) over 1 file(s); drivers in play: tests/guard_pins.py
+  null control: custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  PIN NOT REPRODUCED custom_components/heatpump_optimizer/optimizer.py:_power_fraction CMP_BOUND 5c0bd2a0: pinned to tests/guard_pins.py, LIVES -- a human re-pins, triages or adds the test; the pin is untouched
+PIN RE-VERIFICATION: 0 reproduced, 1 not reproduced, 0 not re-verified
+  LIVES: custom_components/heatpump_optimizer/optimizer.py:2272 CMP_BOUND
+rc=0

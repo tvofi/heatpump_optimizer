@@ -1,0 +1,55 @@
+#### HEAD custom_components/heatpump_optimizer/optimizer.py:_power_fraction CMP_BOUND 5c0bd2a0
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 8s
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/optimizer.py:2272 CMP_BOUND
+#### BASE-PINS custom_components/heatpump_optimizer/optimizer.py:_power_fraction CMP_BOUND 5c0bd2a0
+        cwd=ROOT, check=True, capture_output=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'worktree', 'add', '--detach', '--quiet', '/tmp/mutation-table-7p45dz98/w0', 'HEAD']' returned non-zero exit status 128.
+#### HEAD custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps GUARD_OFF e1c03d20
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 7s
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/optimizer.py:5378 GUARD_OFF
+#### BASE-PINS custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps GUARD_OFF e1c03d20
+        cwd=ROOT, check=True, capture_output=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'worktree', 'add', '--detach', '--quiet', '/tmp/mutation-table-vf3t484o/w0', 'HEAD']' returned non-zero exit status 128.
+#### HEAD custom_components/heatpump_optimizer/optimizer.py:classify_space_steps CMP_BOUND 25b0718e
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived every driver
+  2 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 7s
+  null control custom_components/heatpump_optimizer/optimizer.py:138 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  LIVES: custom_components/heatpump_optimizer/optimizer.py:2403 CMP_BOUND
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/optimizer.py:2403 CMP_BOUND
+#### BASE-PINS custom_components/heatpump_optimizer/optimizer.py:classify_space_steps CMP_BOUND 25b0718e
+        cwd=ROOT, check=True, capture_output=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'worktree', 'add', '--detach', '--quiet', '/tmp/mutation-table-58a58fy6/w0', 'HEAD']' returned non-zero exit status 128.
+done

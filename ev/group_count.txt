@@ -1,0 +1,10 @@
+1
+/groups/R11-D3-PINS-solver {"seam": "solver", "new": true, "size": "XL", "after_added": ["R11-OUTSIDE-START-APPROACH", "R11-SEAM-cycle-reporting"], "count": 131, "severity": {"low": 107, "medium": 23, "nit": 1}, "findings": [{"id": "D3-wave-df4de55e12588fdf", "file": "dhw_planner.py", "fn": "DhwPlanner._apply_dhw_min_run", "severity": "low", "gap_kind": "boundary", "box": "D3-g13", "patch": "weak = np.where((plan > 1e-6) & 
+group findings 131 distinct 131
+spec 96 notbuilt 34 nonfinding 1
+union 131 overlaps 0 0 0
+missing from union set()
+extra set()
+spec keys with own named check in guard_pins 0
+notbuilt severities Counter({'low': 29, 'medium': 4, 'nit': 1})
+nonfinding fn [('HeatPumpOptimizer._build_comfort_bounds', 'if f.size < n_steps: -> if False:')]
