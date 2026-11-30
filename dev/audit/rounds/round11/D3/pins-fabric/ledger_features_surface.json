@@ -180,7 +180,7 @@
   "new": "    if False:\n"
  },
  {
-  "name": "3e72e988.GUARD_OFF",
+  "name": "learned_zone_temperature.3e72e988.GUARD_OFF",
   "file": "custom_components/heatpump_optimizer/fabric_learning.py",
   "old": "    if params.two_zone_enabled:\n        return state.upper_floor_temperature\n",
   "new": "    if False:\n        return state.upper_floor_temperature\n"
@@ -192,7 +192,7 @@
   "new": "    if False:\n"
  },
  {
-  "name": "3e72e988.GUARD_OFF",
+  "name": "house_loss_terms.3e72e988.GUARD_OFF",
   "file": "custom_components/heatpump_optimizer/fabric_learning.py",
   "old": "    if params.two_zone_enabled:\n        return params.upper_floor_heat_loss, params.upper_floor_thermal_mass\n",
   "new": "    if False:\n        return params.upper_floor_heat_loss, params.upper_floor_thermal_mass\n"
@@ -216,7 +216,7 @@
   "new": "    pass\n"
  },
  {
-  "name": "3e72e988.GUARD_OFF",
+  "name": "house_heat_loss_anchor.3e72e988.GUARD_OFF",
   "file": "custom_components/heatpump_optimizer/fabric_learning.py",
   "old": "    if params.two_zone_enabled:\n        return float(\n",
   "new": "    if False:\n        return float(\n"

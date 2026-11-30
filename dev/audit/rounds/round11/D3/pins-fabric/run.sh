@@ -8,8 +8,8 @@
 # the patch, and NULL SURVIVED is the same command passing on the unedited tree.
 # The ledger_*.json specs are the tests/mutation_ledger/killed_by/ rows' measurement: every inventory site
 # (tests/mutation_table.py's inventory(), as `--anchor` enumerates them) of each anchor this group writes or
-# re-points, named <digest>.<KIND>[.<n>], driven by the script the row names. A row is written or re-pointed
-# only where every site of its anchor reads KILLED.
+# re-points, named <digest>.<KIND>[.<n>] (prefixed <scope>. where two anchors share digest and kind), driven by
+# the script the row names. A row is written or re-pointed only where every site of its anchor reads KILLED.
 set -u
 here=dev/audit/rounds/round11/D3/pins-fabric
 cmd_of() {
