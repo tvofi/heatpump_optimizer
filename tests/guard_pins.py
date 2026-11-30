@@ -1743,10 +1743,176 @@ def _pin_e670e7e0():
             and abs(_savings_percentage(0.4, 1.0) - 40.0) < 1e-9)
 
 
+def _svd_opt(n=4, **params):
+    return HeatPumpOptimizer(ThermalModel(ThermalParameters(**params)), OptimizationConfig(
+        horizon_hours=n, time_step_minutes=60, target_temp=21.0, min_temp=19.0, max_temp=23.0))
+
+
+def _svd_coopt(space0, dhw0, score):
+    """(re-plan asked for, re-plan adopted) from _co_optimize on a 4-step plan, 5 kW ceiling, best score 10."""
+    import heatpump_optimizer.optimizer as om
+    built, new = [], np.array([0.0, 1.0, 0.0, 0.0])
+    planner = SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: None)
+    with mock.patch.object(om.duty_legs, "space_headroom", lambda *a: np.full(4, 5.0)), \
+            mock.patch.object(om, "_dhw_build", lambda *a, **k: (
+                built.append(1) or SimpleNamespace(schedule=new), None)):
+        out = _svd_opt(dhw_enabled=True)._co_optimize(
+            None, space_power=np.array([space0, 1.0, 1.0, 1.0]), dhw_power=np.array([dhw0, 0.0, 0.0, 0.0]),
+            status="ok", best_score=10.0, solve_space=lambda r, s: (s, "cand", score), p_max=5.0,
+            planner=planner)
+    return bool(built), bool(np.array_equal(out[1], new))
+
+
+def _svd_fd(x0, eps, lb, ub):
+    from heatpump_optimizer.optimizer import _fd_steps
+    return float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
+
+
+def _svd_weights(*prices):
+    from heatpump_optimizer.optimizer import _price_guess_weights
+    return _price_guess_weights(np.array(prices, dtype=float)).tolist()
+
+
+def _svd_start(energy, p_max, dt):
+    from heatpump_optimizer.optimizer import _price_ranked_start
+    return _price_ranked_start(np.array([3.0, 1.0, 2.0, 4.0]), energy, p_max, dt).tolist()
+
+
+def _pin_eee37674():
+    """<module>: a 1e-4 SEK/kWh horizon mean is below PRICE_MEAN_GUESS_EPS and gets the rank guess (eee37674)."""
+    return (np.allclose(_svd_weights(0.0, 0.0, 0.0, 4e-4), [1.0, 2.2 / 3, 1.4 / 3, 0.2])
+            and _svd_weights(1.0, 1.0, 1.0, 5.0) == [1.0, 1.0, 1.0, 0.2])
+
+
+def _pin_23b144fb():
+    """<module>: a 0.15 kW modulation band clears _MIN_MODULATION_BAND_KW and is graded in-band (23b144fb)."""
+    from heatpump_optimizer.optimizer import _power_fraction
+    pump = lambda lo, hi: SimpleNamespace(min_electrical_power=lo, max_electrical_power=hi)  # noqa: E731
+    return (abs(_power_fraction(1.10, pump(1.0, 1.15)) - 2 / 3) < 1e-6
+            and abs(_power_fraction(1.25, pump(1.0, 1.5)) - 0.5) < 1e-9
+            and abs(_power_fraction(0.5, pump(1.0, 1.0)) - 0.5) < 1e-9)
+
+
+def _pin_68ef00f4():
+    """<module>: a manual plan that never repairs is checked 3 rounds + once, then abandoned (68ef00f4)."""
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
+
+    def run(pins):
+        calls = []
+
+        def release(self, result, tmin, sp, dp):
+            calls.append(1)
+            return ([] if sp is None else [i for i, v in enumerate(sp) if v < 0.5][:1]), []
+
+        with mock.patch.object(HeatPumpOptimizer, "_safety_release_steps", release):
+            res = _svd_opt(6).optimize(inputs=SolveInputs(
+                state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-10.0),
+                start_time=datetime(2026, 1, 15, 12, 0),
+                forecast=ForecastSeries(prices=np.full(6, 2.0), outdoor_temps=np.full(6, -10.0)),
+                limits=SolveLimits(space_pins=pins)))
+        return len(calls), len(res.manual_released_space)
+
+    return run(np.zeros(6)) == (4, 6) and run(None)[1] == 0
+
+
+def _pin_3652dbb5():
+    """_co_optimize: space power exactly 1e-3 under its headroom counts as pinned and re-plans (3652dbb5)."""
+    return _svd_coopt(5.0 - 1e-3, 1.0, 9.0) == (True, True) and _svd_coopt(1.0, 1.0, 9.0) == (False, False)
+
+
+def _pin_b1926550():
+    """_co_optimize: a step with exactly 1e-6 kW of hot water is not a contended step (b1926550)."""
+    return _svd_coopt(5.0, 1e-6, 9.0) == (False, False) and _svd_coopt(5.0, 1.0, 9.0) == (True, True)
+
+
+def _pin_fd57e139():
+    """_co_optimize: a re-plan scoring exactly 1e-9 better is not adopted, a clearly better one is (fd57e139)."""
+    return _svd_coopt(5.0, 1.0, 10.0 - 1e-9) == (True, False) and _svd_coopt(5.0, 1.0, 9.0) == (True, True)
+
+
+def _pin_a4f4c88e():
+    """_energy_cost_fn: a PV surplus of exactly 1e-6 kW is priced grid-only, 2e-6 is credited (a4f4c88e)."""
+    opt = _svd_opt()
+
+    def cost(peak):
+        opt._pv_surplus = np.array([0.0, peak, peak, 0.0])
+        return opt._energy_cost_fn(np.full(4, 2.0), 1.0)(np.ones(4))
+
+    return cost(1e-6) == 8.0 and cost(0.0) == 8.0 and 8.0 - 1e-5 < cost(2e-6) < 8.0
+
+
+def _pin_0a40fc8d():
+    """_better_objective: the right plan wins when it is finite and lower, or the left is not finite (0a40fc8d)."""
+    from heatpump_optimizer.optimizer import _better_objective
+    lo, hi, bad = (SimpleNamespace(objective_value=v) for v in (1.0, 2.0, float("inf")))
+    return (_better_objective(hi, lo) is lo and _better_objective(bad, hi) is hi
+            and _better_objective(lo, hi) is lo and _better_objective(lo, bad) is lo)
+
+
+def _pin_f077d8a9():
+    """_fd_steps: a forward step landing exactly on the upper bound is kept, one past it is flipped (f077d8a9)."""
+    return _svd_fd(0.5, 0.25, 0.0, 0.75) == 0.25 and _svd_fd(0.5, 0.25, 0.0, 0.625) == -0.25
+
+
+def _pin_6a32950e():
+    """_fd_steps: centred in a box narrower than 2*eps, the step shrinks to the upper distance (6a32950e)."""
+    return _svd_fd(0.5, 0.25, 0.375, 0.625) == 0.125 and _svd_fd(0.5, 0.25, 0.375, 0.75) == 0.25
+
+
+def _pin_c5abe60d():
+    """_fd_steps: centred in a box narrower than 2*eps, the step goes forward, never backward (c5abe60d)."""
+    return _svd_fd(1.0, 0.5, 0.75, 1.25) == 0.25 and _svd_fd(1.0, 0.5, 0.75, 1.125) == -0.25
+
+
+def _pin_62abf71b():
+    """_price_guess_weights: a horizon mean of exactly PRICE_MEAN_GUESS_EPS takes the rank guess (62abf71b)."""
+    return np.allclose(_svd_weights(1e-3, 1e-3), [1.0, 0.2]) and _svd_weights(1.0, 3.0) == [1.0, 0.2]
+
+
+def _pin_9e9ab1d6():
+    """_price_guess_weights: a one-step non-positive horizon weighs 1.0, not NaN (9e9ab1d6)."""
+    return _svd_weights(0.0) == [1.0] and _svd_weights(-0.5) == [1.0] and np.allclose(_svd_weights(-1.0, -3.0, -2.0), [0.2, 1.0, 0.6])
+
+
+def _pin_01e740ed():
+    """_price_ranked_start: a zero-length step yields the all-off schedule, not a division by zero (01e740ed)."""
+    return _svd_start(1.0, 2.0, 0.0) == [0.0] * 4 and _svd_start(1.0, 2.0, 0.5) == [0.0, 2.0, 0.0, 0.0]
+
+
+def _pin_09e80cfe():
+    """_price_ranked_start: once the energy is placed no later step is written, even on a float residue (09e80cfe)."""
+    sched = _svd_start(0.1, 0.7, 1.0 / 12.0)
+    return (min(sched) == 0.0 and sched[0] == 0.0 and sched[3] == 0.0 and sched[1] == 0.7
+            and 0.0 < sched[2] < 0.7 and _svd_start(3.0, 2.0, 0.5) == [2.0, 2.0, 2.0, 0.0])
+
+
+def _pin_8206a42b():
+    """_savings_percentage: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
+    from heatpump_optimizer.optimizer import _savings_percentage
+    return _savings_percentage(0.005, 0.01) == 0.0 and abs(_savings_percentage(0.005, 0.02) - 25.0) < 1e-9
+
+
 def _solver_pins_D() -> dict[str, bool]:
-    return {
-        "e670e7e0 savings percentage stays in [-100, 100]": _solver_safe(_pin_e670e7e0),
+    names = {
+        "e670e7e0 savings percentage stays in [-100, 100]": _pin_e670e7e0,
+        "eee37674 near-zero price mean takes the rank guess": _pin_eee37674,
+        "23b144fb 0.15 kW band graded in-band": _pin_23b144fb,
+        "68ef00f4 manual plan repaired at most three rounds": _pin_68ef00f4,
+        "3652dbb5 space at headroom tolerance edge is pinned": _pin_3652dbb5,
+        "b1926550 1e-6 kW hot water is not contention": _pin_b1926550,
+        "fd57e139 re-plan 1e-9 better is not adopted": _pin_fd57e139,
+        "a4f4c88e 1e-6 kW surplus priced grid-only": _pin_a4f4c88e,
+        "0a40fc8d lower finite objective on the right wins": _pin_0a40fc8d,
+        "f077d8a9 step onto the upper bound kept": _pin_f077d8a9,
+        "6a32950e narrow-box tie steps the upper distance": _pin_6a32950e,
+        "c5abe60d narrow-box tie never steps backward": _pin_c5abe60d,
+        "62abf71b mean equal to eps takes the rank guess": _pin_62abf71b,
+        "9e9ab1d6 one-step rank weight is 1.0": _pin_9e9ab1d6,
+        "01e740ed zero dt gives the all-off start": _pin_01e740ed,
+        "09e80cfe no step written after the energy is placed": _pin_09e80cfe,
+        "8206a42b baseline of exactly 0.01 reads 0 %": _pin_8206a42b,
     }
+    return {name: _solver_safe(fn) for name, fn in names.items()}
 # <<< R11-D3-PINS-solver D
 
 

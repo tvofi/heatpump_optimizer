@@ -4,5 +4,101 @@
   "file": "custom_components/heatpump_optimizer/optimizer.py",
   "old": "    return float(np.clip(savings / baseline_cost * 100.0, -100.0, 100.0))\n",
   "new": "    return float((savings / baseline_cost * 100.0))\n"
+ },
+ {
+  "name": "eee37674711fa45f",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "PRICE_MEAN_GUESS_EPS = 1e-3\n",
+  "new": "PRICE_MEAN_GUESS_EPS = 0.002e-3\n"
+ },
+ {
+  "name": "23b144fb9583c5c7",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "_MIN_MODULATION_BAND_KW = 0.1\n",
+  "new": "_MIN_MODULATION_BAND_KW = 0.2\n"
+ },
+ {
+  "name": "68ef00f470ecea8d",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "_SAFETY_REPAIR_ROUNDS = 3\n",
+  "new": "_SAFETY_REPAIR_ROUNDS = 6\n"
+ },
+ {
+  "name": "3652dbb5880d62c8",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            pinned = (dhw_power > 1e-6) & (space_power >= headroom - 1e-3)\n",
+  "new": "            pinned = (dhw_power > 1e-6) & (space_power > headroom - 1e-3)\n"
+ },
+ {
+  "name": "b1926550efd8eac4",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            pinned = (dhw_power > 1e-6) & (space_power >= headroom - 1e-3)\n",
+  "new": "            pinned = (dhw_power >= 1e-6) & (space_power >= headroom - 1e-3)\n"
+ },
+ {
+  "name": "fd57e13959b23a4c",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if score < best_score - 1e-9:\n",
+  "new": "            if score <= best_score - 1e-9:\n"
+ },
+ {
+  "name": "a4f4c88e7480a514",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if surplus is None or not np.any(surplus[: len(prices)] > 1e-6):\n",
+  "new": "        if surplus is None or not np.any(surplus[: len(prices)] >= 1e-6):\n"
+ },
+ {
+  "name": "0a40fc8d3d37f2ba",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "f077d8a96cc1e3ed",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    violated = (x < lb) | (x > ub)\n",
+  "new": "    violated = (x < lb) | (x >= ub)\n"
+ },
+ {
+  "name": "6a32950e7b3e62f2",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    forward = (upper_dist >= lower_dist) & ~fitting\n",
+  "new": "    forward = (upper_dist > lower_dist) & ~fitting\n"
+ },
+ {
+  "name": "c5abe60d7c7ca966",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    backward = (upper_dist < lower_dist) & ~fitting\n",
+  "new": "    backward = (upper_dist <= lower_dist) & ~fitting\n"
+ },
+ {
+  "name": "62abf71b9686f2b8",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if float(np.mean(prices)) > PRICE_MEAN_GUESS_EPS:\n",
+  "new": "    if float(np.mean(prices)) >= PRICE_MEAN_GUESS_EPS:\n"
+ },
+ {
+  "name": "9e9ab1d6567ff65b",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    return 1.0 - 0.8 * ranks / float(max(len(prices) - 1, 1))\n",
+  "new": "    return 1.0 - 0.8 * ranks / float((len(prices) - 1))\n"
+ },
+ {
+  "name": "01e740ed4f78ae95",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if energy_kwh <= 0 or p_max <= 0 or dt <= 0:\n",
+  "new": "    if energy_kwh <= 0 or p_max <= 0 or dt < 0:\n"
+ },
+ {
+  "name": "09e80cfe3036223e",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if remaining <= 0:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "8206a42b98c8dd86",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if baseline_cost <= 0.01:\n",
+  "new": "    if baseline_cost < 0.01:\n"
  }
 ]
