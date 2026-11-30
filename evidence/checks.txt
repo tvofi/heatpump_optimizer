@@ -1,0 +1,5 @@
+gate success 18:45:25Z run 46473119341; gate success 18:45:22Z run 46472670671; gate success 18:43:48Z run 46472669354
+tests / closures success 18:40:37Z run 46472669354
+earlier gate reds at this head were "FAIL run(s) [...] at this head are still being judged" pending tests/closures; re-judged green.
+tests / nightly-status red: nightly-ha (2025.2.0) scheduled run 46331676285, not a required context, unrelated to this diff.
+merge-tree --write-tree origin/main b2c20971: exit 0
