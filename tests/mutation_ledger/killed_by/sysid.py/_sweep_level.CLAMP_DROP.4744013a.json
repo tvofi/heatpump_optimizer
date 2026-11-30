@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_sweep_level CLAMP_DROP 4744013a",
+  "killed_by": "tests/features_surface.py",
+  "old": "    index = min(max(round(elapsed / CYCLE_HOURS) - 1, 0), len(levels) - 1)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`index = (max(round(elapsed / CYCLE_HOURS) - 1, 0))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

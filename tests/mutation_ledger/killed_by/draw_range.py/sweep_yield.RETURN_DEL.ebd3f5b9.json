@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:sweep_yield RETURN_DEL ebd3f5b9",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {\"started_s\": run.start_s, \"metered_kwh\": round(run.kwh, 3), \"levels\": levels}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
