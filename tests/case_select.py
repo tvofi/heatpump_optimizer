@@ -1338,10 +1338,12 @@ def _plan_rows(check, spans: list[Span], hh: str) -> None:
 
 def _fixture_repo(tmp: str, *paths: str, message: str = "fixture") -> tuple[str, str]:
     """Commit `paths` in a git repository at `tmp` (made on first call): (HEAD sha, blob of the first)."""
-    g = lambda *a: subprocess.run(["git", "-c", "user.name=f", "-c", "user.email=f@f", "-c",  # noqa: E731
-                                   "commit.gpgsign=false", *a], cwd=tmp, capture_output=True, text=True, check=True)
+    from throwaway_git import throwaway_git_env, throwaway_git_init  # noqa: PLC0415 - a sibling module
+    env = throwaway_git_env()
     if not os.path.isdir(os.path.join(tmp, ".git")):
-        g("init", "-q")
+        env = throwaway_git_init(tmp, "-q")
+    g = lambda *a: subprocess.run(["git", "-c", "commit.gpgsign=false", *a], cwd=tmp,  # noqa: E731
+                                  capture_output=True, text=True, check=True, env=env)
     g("add", "--", *paths)
     g("commit", "-q", "--allow-empty", "-m", message)
     return g("rev-parse", "HEAD").stdout.strip(), g("rev-parse", f"HEAD:{paths[0]}").stdout.strip()
