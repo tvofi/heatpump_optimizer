@@ -1,3 +1,25 @@
+## v10.1.10
+
+**Patch stamp: 5 merges since v10.1.9 (`git log --first-parent --merges --format=%h v10.1.9..HEAD | wc -l`): the pump's fault codes are recorded and shown in Download diagnostics, an untouched Grid peak-tariff or Comfort save no longer fails or overwrites stored values, and the rest is tooling and test pins.**
+
+### Action needed
+
+Nothing asks you to act. To record fault codes, pick up to four fault-text entities under *Heat pump telemetry*, beside *Fault alarm*; with none picked, the Fault alarm flag is recorded instead.
+
+### #3870 Pump fault codes in Download diagnostics (R11-OWNER-FAULT-TEXT)
+
+A new *Heat pump telemetry* option takes 1 to 4 fault-text entities. Each fault code is recorded with its start and end time (the newest 200, plus a count per code) and shown in Download diagnostics. The heat-pump pre-fill now suggests the fault-alarm entity. Closes #3857.
+
+### #3968 Grid peak-tariff and Comfort pages save untouched again
+
+Release defect from v10.1.3: on an install whose stored peak-tariff measurement window was migrated as `60.0`, the Grid peak-tariff options page could not be saved untouched (`InvalidData`). The window is now stored as whole minutes, and an install already holding `60.0` is shown its option again. Release defect from v10.1.2: an untouched Comfort save replaced a stored weekend or holiday comfort value with the weekday value; each row now keeps its own stored value.
+
+### Tooling and tests
+
+- #3969 tests: the #3862 null's clock is pinned in the configured zone (Nightly slow).
+- #3964 roster: the round-11 roster landed (carry #3921 for R11-D3-PINS-sysid).
+- #3949 merge_train re-admits a same-verdict skip after a CI-wait timeout or a moved head.
+
 ## v10.1.9
 
 **Patch stamp: 17 merges since v10.1.8 (`git log --first-parent --merges --format=%h v10.1.8..HEAD | wc -l`): the pump is kept on below +2 °C outdoors (frost hold), minimum heating and hot-water mode legs become settings, the heating floor after a hot-water-to-heating swap is anchored on the space loop's water, two stale product docstrings are corrected and user sentences pinned, and the rest is tooling and test pins.**

@@ -396,8 +396,9 @@ class ArbiterState:
     #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
     frost_holding: bool = False
     frost: Any = None
-    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+    #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
     served: flow_anchor.Served | None = None
+    swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
 
 
 @dataclass(frozen=True)
@@ -923,12 +924,10 @@ def _flow_target(
     formula gives the ceiling exactly.
     With no inlet reading the floor is the rated :data:`FLOW_HOLD_C`, in
     return terms on a return target (:func:`_as_target`), as is the
-    fallback's hold below. A
-    fixed 55 °C never cycles, and a sub-minimum slot then delivers the
-    modulation floor. A
-    step that does not heat writes the gate. The fallback leaves the pump
-    on its own, so it holds the rated :data:`FLOW_HOLD_C`, or the curve
-    where that is higher.
+    fallback's hold below. A fixed ceiling never cycles, and a sub-minimum
+    slot then delivers the modulation floor. A step that does not heat
+    writes the gate. The fallback leaves the pump on its own, so it holds
+    the rated :data:`FLOW_HOLD_C`, or the curve where that is higher.
     """
     if duty in ("space", "both"):
         m = _map_inputs(inp, now, boosted, settle)
@@ -973,8 +972,7 @@ def _map_inputs(
     """The level, band, heat ceiling and floor a heating step maps, read once
     for the write (:func:`_flow_target`) and the pass record (:func:`_pass_record`).
 
-    ``settle``: the served record, whose swap anchors a flow target's floor on
-    the space loop's water (:mod:`.flow_anchor`), never above today's floor (:func:`_settle`)."""
+    ``settle``: the served record (:func:`_settle`), whose swap anchors the floor (:mod:`.flow_anchor`)."""
     p_min, p_max = _band_kw(inp)
     boost_c = _boost_ceiling_c(inp) if boosted else None
     # The level map's top is one the pump takes: under the high limit.
@@ -1343,9 +1341,10 @@ def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served
 
 
 def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> None:
-    """Record this Control pass on ``held`` (a frost hold's as ``idle``) and hand it to the window ``inp.draw``."""
+    """Record this Control pass on ``held`` (a frost hold's as ``idle``) and its swap log; hand it to ``inp.draw``."""
     held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now)
     draw_range.note_pass(inp.draw, held.last_pass)
+    held.swaps.take(_settle(held, inp), held.last_pass, FEEDBACK_START_HOLD)
 
 
 def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> draw_range.PassRecord | None:
