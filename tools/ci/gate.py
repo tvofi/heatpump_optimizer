@@ -664,6 +664,18 @@ def self_test() -> int:
           gate(rctx, {**rapi, "runs_at_head": [{**coded, "jobs": {
               **coded["jobs"], f"tests / {FAST[:-1]}, 4/4)": ("completed", "success")}}]})[1],
           ["tests: no run at this head judged base 'main'"])
+    # #3975 review (M6): the source ORDER reads each run's own shard names too. A code run whose red
+    # 3/3 shard started last is the source over an older green one; ordered by this run's 4 names,
+    # the shards' starts drop out and the green run would judge: fail-open.
+    t3 = [k for k in coded["jobs"] if k.startswith("tests / ")]
+    late_red = {**coded, "id": 91, "starts": {**{k: "5" for k in t3}, f"tests / {FAST[:-1]}, 3/3)": "9"},
+                "jobs": {**coded["jobs"], f"tests / {FAST[:-1]}, 3/3)": ("completed", "failure")}}
+    early_green = {**coded, "id": 92, "starts": {k: "5" for k in t3}}
+    check("#3975: the run whose red fast shard started last is the review gate's source: red, never green",
+          gate(rctx, {**rapi, "runs_at_head": [late_red, early_green]})[1],
+          [f"tests / {FAST[:-1]}, 3/3): failure (run 91)"])
+    check("#3975 null: that shard green and started last, the same pair judges green",
+          gate(rctx, {**rapi, "runs_at_head": [{**late_red, "jobs": coded["jobs"]}, early_green]}), (True, []))
     dctx = context("workflow_dispatch", {"inputs": {}}, env)
     dapi = {**api, "prelude": {"conclusion": "success", "kind": "code", "pr": ""}, "jobs": jobs, "runs_at_head": []}
     check("an unnamed dispatch at an open PR's head is refused", gate(dctx, {**dapi, "open_pr_heads": {"M"}})[1],
