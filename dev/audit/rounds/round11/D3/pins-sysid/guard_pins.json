@@ -334,5 +334,41 @@
   "file": "custom_components/heatpump_optimizer/sysid.py",
   "old": "            if np.isfinite(next_cost) and next_cost < cost:\n",
   "new": "            if np.isfinite(next_cost) or next_cost < cost:\n"
+ },
+ {
+  "name": "sibling-d8e588be-tau-upper",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau < 200.0) or not (0.01 <= ua <= 5.0):\n"
+ },
+ {
+  "name": "sibling-e7edbe5b-ua-upper",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua < 5.0):\n"
+ },
+ {
+  "name": "sibling-a6c42cff-c_r",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n",
+  "new": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r >= 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n"
+ },
+ {
+  "name": "sibling-a6c42cff-c_s",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n",
+  "new": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s >= 1e-9 and k_s > 1e-9):\n"
+ },
+ {
+  "name": "sibling-4593852c-tau-upper",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "        if not (0.1 <= tau < 200.0) or not (0.01 <= ua <= 5.0):\n"
+ },
+ {
+  "name": "sibling-784e3629-ua-lower",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "        if not (0.1 <= tau <= 200.0) or not (0.01 < ua <= 5.0):\n"
  }
 ]

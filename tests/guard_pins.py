@@ -1981,6 +1981,25 @@ def _sidA2_4467ecd1():
     return _sidA2_one_state(2.0, 2.0, 1.0, 3.0, 4.0, 4.0) == (True, "ok")
 
 
+# --- d8e588be's and e7edbe5b's line, upper edges: tau == 200 h and ua == 5.0 kW/K
+# exactly are inside the band (the line's other two CMP_BOUND sites, one anchor)
+def _sidA2_upper_edges():
+    return _sidA2_refusal(1.0, 200.0) is None and _sidA2_refusal(5.0, 50.0) is None
+
+
+# --- a6c42cff's line, c_r and c_s: a room or slab mass of exactly 1e-9 is refused
+# as unset. ThermalParameters floors both at construction, so the value is
+# written to the attribute afterwards, which the class does not stop.
+def _sidA2_two_state_mass_floor(name):
+    p = dataclasses.replace(
+        ThermalParameters(), room_thermal_mass=10.0, slab_thermal_mass=20.0, slab_heat_transfer=1.0
+    )
+    if sysid_mod.slab_mode_identifiability(p) != (True, "ok"):
+        return False  # null: the same plant with both masses set is identifiable
+    setattr(p, name, 1e-9)
+    return sysid_mod.slab_mode_identifiability(p) == (False, _sidA2_TWO_STATE_UNSET)
+
+
 _sidA2_TABLE = (
     ("c1ce480d _slab_refusal tau/UA band refuses (D3-wave-c1ce480d20083d83)", _sidA2_c1ce480d),
     ("6f546669 one-state band is shortest phase (D3-wave-6f546669421ba07b)", _sidA2_6f546669),
@@ -1995,6 +2014,9 @@ _sidA2_TABLE = (
     ("990cdd83 one-state k_s 1e-9 refused (D3-wave-990cdd83373504ad)", _sidA2_990cdd83),
     ("d0f2d18b one-state c_s 1e-9 refused (D3-wave-d0f2d18b2b49232c)", _sidA2_d0f2d18b),
     ("4467ecd1 one-state settle tie admits (D3-wave-4467ecd198f47483)", _sidA2_4467ecd1),
+    ("d8e588be/e7edbe5b line: _slab_refusal tau 200 and ua 5.0 inclusive", _sidA2_upper_edges),
+    ("a6c42cff line: two-state c_r 1e-9 refused", lambda: _sidA2_two_state_mass_floor("room_thermal_mass")),
+    ("a6c42cff line: two-state c_s 1e-9 refused", lambda: _sidA2_two_state_mass_floor("slab_thermal_mass")),
 )
 
 
@@ -2270,14 +2292,14 @@ def _sidB_pins() -> dict[str, bool]:
 #
 # Every pin drives ``SystemIdentification.identify()`` on a synthetic, exact
 # first-order step test (C dT/dt = Q + G - UA (T - T_out), sampled every
-# 10 minutes; the sensor reads T + drift * t). Pins named "forced solve" are
-# equality-boundary mutants (``<=`` against ``<`` at a literal bound): no fitted
-# float lands on the bound with margin, so the ONE normal-equation solve inside
-# identify() is replaced by a test double that hands back a chosen
-# coefficient vector of dyadic floats. Every value the guard then reads (gains,
-# tau, UA, drift) is an exact float product of those coefficients, so the bound
-# is met exactly on any BLAS build, and everything downstream of the solve
-# (clip, bounds, confidence, settle cross-check) is production code.
+# 10 minutes; the sensor reads T + drift * t). The `_sidC_forced` pins are
+# equality-boundary mutants (``<=`` against ``<`` at a literal bound). No fitted
+# float lands on such a bound with margin. So the ONE normal-equation solve in
+# identify() is replaced by a test double returning a chosen coefficient vector
+# of dyadic floats. Every value the guard then reads (gains, tau, UA, drift) is
+# an exact float product of those coefficients, so the bound is met exactly on
+# any BLAS build. Everything downstream of the solve is production code: the
+# clip, the bounds, the confidence and the settle cross-check.
 
 
 _sidC_T0 = datetime(2026, 1, 15, 23, 0, tzinfo=timezone.utc)
@@ -2428,12 +2450,27 @@ def _sidC_drift_at_prior_skips_crosscheck() -> bool:
 
 # --- c51115b0104a8bf5: a settle dT of exactly 1e-6 C skips the cross-check ------
 def _sidC_settle_dt_guard() -> bool:
-    # The last settle reading 1e-6 C above a 0 C outdoor (den = 1e-6 exactly, a
-    # difference of two given floats): baseline skips the cross-check and
-    # completes (fit drift 0.0147 < prior 0.02, noise 0.022 against a 0.140
-    # refusal threshold: margins, not ulps); dividing by it refuses the window.
+    # The last settle reading is 1e-6 C above a 0 C outdoor, so den = 1e-6
+    # exactly, a difference of two given floats. The baseline skips the
+    # cross-check and completes: fit drift 0.0147 < prior 0.02, noise 0.022
+    # against a 0.140 refusal threshold (margins, not ulps). Dividing by den
+    # refuses the window.
     r = _sidC_identify(_sidC_plant(last_settle_room=1e-6))
     return r.completed and r.reason == "ok"
+
+
+# --- 4593852c's and 784e3629's line, the other edges: tau of exactly 200 h and
+# UA of exactly 0.01 kW/C are admitted (the line's other CMP_BOUND sites, one anchor)
+def _sidC_tau_upper_edge() -> bool:
+    # UA/C 1/200, 1/C 1/4 -> C = 4, UA 0.02, tau exactly 200.0.
+    r = _sidC_forced([0.005, 0.25, 0.125, 0.0])
+    return r.completed and r.reason == "ok" and r.time_constant_hours == 200.0
+
+
+def _sidC_ua_lower_edge() -> bool:
+    # UA/C 1/100, 1/C 1 -> C = 1, UA exactly 0.01, tau 100.
+    r = _sidC_forced([0.01, 1.0, 0.125, 0.0])
+    return r.completed and r.reason == "ok" and r.heat_loss_kw_per_c == 0.01
 
 
 _sidC_PINS = (
@@ -2444,6 +2481,8 @@ _sidC_PINS = (
     ("5654f855 excursion drift-corrected (D3-wave-5654f855fcc27724)", _sidC_excursion_drift_corrected),
     ("4593852c tau 0.1 h edge admitted (D3-wave-4593852cf3862b3c)", _sidC_tau_lower_edge),
     ("784e3629 UA 5.0 edge admitted (D3-wave-784e362919d88a92)", _sidC_ua_upper_edge),
+    ("4593852c/784e3629 line: tau 200 h edge admitted", _sidC_tau_upper_edge),
+    ("4593852c/784e3629 line: UA 0.01 edge admitted", _sidC_ua_lower_edge),
     ("a5b06d89 drift at prior skips settle check (D3-wave-a5b06d898bf0ba03)", _sidC_drift_at_prior_skips_crosscheck),
     ("c51115b0 settle dT 1e-6 skips settle check (D3-wave-c51115b0104a8bf5)", _sidC_settle_dt_guard),
 )
