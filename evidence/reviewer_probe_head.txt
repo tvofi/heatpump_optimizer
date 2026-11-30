@@ -1,0 +1,11 @@
+RESULT winter_extreme/winter_cold/35c j_on=144.672933 j_off=144.672933 regression=+0.000000
+RESULT winter_extreme/winter_cold/45c j_on=140.749561 j_off=140.749561 regression=+0.000000
+RESULT winter_extreme/winter_cold/55c j_on=136.954350 j_off=136.954350 regression=+0.000000
+RESULT winter_typical/winter_mild/35c j_on=49.457915 j_off=49.457915 regression=+0.000000
+RESULT winter_typical/winter_mild/45c j_on=47.729046 j_off=47.729046 regression=+0.000000
+RESULT winter_typical/winter_mild/55c j_on=45.971712 j_off=45.971712 regression=+0.000000
+RESULT summer_negative/winter_mild/35c j_on=8.186588 j_off=8.188920 regression=-0.002332
+RESULT summer_negative/winter_mild/45c j_on=7.443424 j_off=7.443424 regression=-0.000000
+RESULT summer_negative/winter_mild/55c j_on=6.742570 j_off=6.742576 regression=-0.000005
+RESULT reviewer_probe_worst_regression=+0.000000
+rc=0
