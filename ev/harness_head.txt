@@ -1,0 +1,30 @@
+== D10/s1/svc_set_away.py
+RESULT cases=6 count
+RESULT acknowledged_unparseable=0 count
+RESULT cleared_existing_return=0 count
+RESULT control_accepted=1 count
+== D7/s2/m4_order_context.py
+RESULT reuse_pairs=5 count
+RESULT reuse_divergence=0 count
+RESULT second_call_delta=0 cost-units
+RESULT reorder_delta=0.000000 cost-units (terminal cost of Y's end, closure built after X's stash vs Y's)
+RESULT buffer_scenarios=9 count
+RESULT seed_binding_scenarios=0 count
+RESULT holder_torn_fields=0 count
+== D10/s3/platinum_rules.py
+RESULT cells_examined=129 files
+RESULT platinum_rows_missing=0 rows
+RESULT untyped_requirements=1 requirements
+RESULT untyped_requirements_under_done_row=0 requirements
+RESULT coordinator_subclasses=1 classes
+RESULT coordinator_untyped_config_entry=0 classes
+RESULT coordinator_untyped_under_done_row=0 classes
+RESULT entry_point_bare=0 params
+RESULT unshared_http_sessions=0 sites
+RESULT blocking_io_imports=0 imports
+== D1/s3/persist_seams.py
+RESULT persist_handlers=0
+== enum_m4 ctx_inplace
+0
+== silent_broad --seams
+RESULT silent_broad_seams=19 handlers

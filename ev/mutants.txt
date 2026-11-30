@@ -1,0 +1,44 @@
+NULL: SURVIVED rc=0
+    tail: ['Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration']
+M1: KILLED rc=1
+      FAIL D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; null control, a save that lands l
+      FAIL D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its traceback), not raised into the caller, and nothing is saved  [[('DEBUG', 'Could not persist probe payload: division by zero',
+      FAIL D1-s3-05: the coordinator's ledger save failing on three cycles logs one ERROR (it was DEBUG on every cycle), and the save that lands logs Resolved and stores the ledger  [fail=[('DEBUG', 'Could not persist ledger
+    3 of 50 FEATURE CHECKS (surface) FAILED
+M2: KILLED rc=1
+      FAIL D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and every retry), each a translat
+    1 of 50 FEATURE CHECKS (surface) FAILED
+M2b: KILLED rc=1
+      FAIL D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and every retry), each a translat
+    1 of 50 FEATURE CHECKS (surface) FAILED
+M4: KILLED rc=1
+      FAIL D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the translated away_invalid_return_time, before any write; null control, the clearing values and two parseable times reach the
+    1 of 50 FEATURE CHECKS (surface) FAILED
+M5: KILLED rc=1
+      FAIL D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of the old context keeps the values it was handed (it saw both edits through the shared config)  [old=(22.0, 7.0) mid=(22.
+      FAIL ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the thr
+    2 of 50 FEATURE CHECKS (surface) FAILED
+M6: KILLED rc=1
+      FAIL ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the thr
+    1 of 50 FEATURE CHECKS (surface) FAILED
+M7: KILLED rc=1
+      ok   the build exits 0 with no FAIL line
+      ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+      ok   a build that dies without a FAIL line is red, naming its exit
+      FAIL every DataUpdateCoordinator subclass annotates config_entry with the typed entry (D10-s3-02), over a census that found at least one  [seen ['coordinator.py:3437 HeatPumpOptimizerCoordinator'], untyped ['coordinato
+    1 of 447 checks FAILED
+M3: KILLED rc=1
+      FAIL D1-s3-07: the L-BFGS-B restart, a learner summary and a diagnostics view that raise keep their fallbacks (the start's point, 'summary unavailable', 'unavailable') and now each leave a DEBUG record carrying the tra
+      FAIL D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam is where the census reads it) and none of them is silent  [{('coordinator.py', '_record_accuracy'): (1, []), ('coordinat
+    2 of 50 FEATURE CHECKS (surface) FAILED
+M8: KILLED rc=1
+      FAIL the manifest declares the tier the register supports cumulatively  [manifest.json quality_scale='gold'; the register supports 'platinum' cumulatively; rows short of done/exempt, by tier:  -- edit custom_components
+      FAIL a3:roster  [1 registered, 83 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_
+      FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+      FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+      FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+      FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+M1x-dirty: KILLED rc=1
+      FAIL D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; null control, a save that lands l
+      FAIL D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its traceback), not raised into the caller, and nothing is saved  [[('ERROR', 'Could not persist probe payload: division by zero',
+    2 of 50 FEATURE CHECKS (surface) FAILED
