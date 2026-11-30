@@ -2260,7 +2260,7 @@ def _store(coord: Any) -> Any:
 
 
 async def _persist(coord: Any) -> None:
-    await arbiter_record.persist_record(coord, state_for(coord), _store(coord))
+    await arbiter_record.persist_record(state_for(coord), _store(coord), coord.entry)
 
 
 async def _load(coord: Any) -> None:

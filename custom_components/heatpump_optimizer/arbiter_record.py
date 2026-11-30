@@ -155,11 +155,9 @@ def store_of(hass: Any, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
     )
 
 
-async def persist_record(
-    owner: Any, held: ArbiterState, store: QuarantiningStore[dict[str, Any]],
-) -> None:
+async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, Any]], owner: Any) -> None:
     """Save ``held``'s persisted slots to ``store``; a failure is held per
-    ``owner`` (the coordinator) by :func:`store.save_held`, never raised."""
+    ``owner`` (the config entry) by :func:`store.save_held`, never raised."""
     await save_held(owner, "the pump duty record", lambda: store.async_save({
         "written": {k: [v, at.isoformat()] for k, (v, at) in held.written.items()},
         "dropped": dict(held.dropped),
