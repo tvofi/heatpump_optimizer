@@ -11,6 +11,11 @@ edit whose text is not in the tree exactly once raises.
 
     python3 dev/audit/harnesses/r11_cycle_p2_mutants.py
 
+``GENERATOR`` holds three statements of ``tools/replay/dbg_bundle_gen.py``'s bundle
+builder, which no gate check runs. Their driver generates a one-day bundle in the
+copy and ingests it (``debug_ingest.py --bundle``); a non-zero exit of either is
+the kill. Its null runs first too.
+
 Exit 0 when the null is clean and every mutant fails at least one check.
 """
 from __future__ import annotations
@@ -53,6 +58,26 @@ MUTANTS = [
  ("sweep level kept whatever its minutes", "tools/replay/debug_ingest.py", "if read and cells[2] >= SEGMENT_STEADY_MIN:", "if read:"),
  ("sweep fit weighs by presence", "tools/replay/debug_ingest.py", "    gain = sum(w * (x - mx) * (y - my) for x, y, w in points) / sxx\n", "    gain = sum((x - mx) * (y - my) for x, y, w in points) / sum((x - mx) ** 2 for x, y, w in points)\n"),
 ]
+GENERATOR = [
+    ("the generator's cycle row is never built", "        row = {\n            \"t\": dt_util.now().isoformat(),",
+     "        row = None\n        _ = {\n            \"t\": dt_util.now().isoformat(),"),
+    ("the generator builds no trace", "    trace = trace_blocks(fixture)\n", "    pass\n"),
+    ("the generator emits an empty trace", "    trace = trace_blocks(fixture)\n", "    trace = []\n"),
+]
+
+
+def generates(tree: str) -> list[str]:
+    """Generate a one-day bundle in ``tree`` and ingest it: the failing step, if any."""
+    env = dict(os.environ, PYTHONPATH="tests/hastub:tests")
+    with tempfile.TemporaryDirectory() as out:
+        for step in (["tools/replay/dbg_bundle_gen.py", "--days", "1", "--out", out],
+                     ["tools/replay/debug_ingest.py", "--bundle", str(Path(out) / "bundle.json")]):
+            done = subprocess.run([sys.executable, *step], cwd=tree, capture_output=True,
+                                  text=True, env=env)
+            if done.returncode:
+                tail = (done.stderr.strip().splitlines() or done.stdout.strip().splitlines() or ["?"])[-1]
+                return [f"{step[0]} exits {done.returncode}: {tail}"]
+    return []
 
 
 def drive() -> int:
@@ -106,8 +131,23 @@ def main() -> int:
             print(f"RESULT mutant={label!r} failing={len(names)} unit=count")
             for name in names:
                 print(f"    {name[:140]}")
-    print(f"RESULT mutants={len(MUTANTS)} survived={survived} unit=count")
-    return 1 if null or survived else 0
+        null_gen = generates(tree)
+        print(f"RESULT generator_null failing={len(null_gen)} unit=count")
+        target = Path(tree) / "tools/replay/dbg_bundle_gen.py"
+        text = target.read_text(encoding="utf-8")
+        for label, old, new in GENERATOR:
+            if text.count(old) != 1:
+                raise SystemExit(f"{label}: the mutated text is there {text.count(old)} times")
+            target.write_text(text.replace(old, new), encoding="utf-8")
+            names = generates(tree)
+            target.write_text(text, encoding="utf-8")
+            survived += not names
+            print(f"RESULT mutant={label!r} failing={len(names)} unit=count")
+            for name in names:
+                print(f"    {name[:140]}")
+    total = len(MUTANTS) + len(GENERATOR)
+    print(f"RESULT mutants={total} survived={survived} unit=count")
+    return 1 if null or null_gen or survived else 0
 
 
 if __name__ == "__main__":
