@@ -1,0 +1,18 @@
+review_carry.py 0449bbad15be1b3d2daee59ddd3975cd4bd1404e b1e9a7bffbb566b30a82092b09eb43549a9f1138:
+review_carry: 0449bbad1 -> b1e9a7bff  main=origin/main
+  branch-only commits: 13
+  why: a539722d871d0091f09a25c8ea30b3eb8d60756b is not the automatic merge of its parents
+  a61e33083  ci: merge main
+  df186b0b1  ci: re-record closures
+  a486b056e  ci: merge main
+  2dd4a2311  Merge origin/main 7a9d34db47 into R11-OUTSIDE-HONEST-DHW-RUNS (#3805)
+  3c165f397  tests/closures.json: tests/features_surface.py reads dhw_charges.py
+  94c8bfecb  tests: move the R11-OUTSIDE-HONEST-DHW-RUNS span to tests/features_plan.py
+  84304520b  Merge commit '94c8bfecb9336ef5df8440e4b6aa509845b9dedc' into fix/r11-outside-honest-dhw-runs-pr
+  f31eb1dbc  Merge remote-tracking branch 'origin/main' into fix/r11-outside-honest-dhw-runs-pr
+  d65faa199  audit: re-cut D5 seat s7 to tests/features.py, moving tests/features_plan.py and tests/features_surface.py to s8
+  ede587f66  tests/features_plan.py: split the two sentences over 40 words the move added
+  a539722d8  Merge origin/main fd489d16 into R11-OUTSIDE-HONEST-DHW-RUNS (#3805)
+  2130f506a  tests/features_plan.py: copy _CT_PRICES whole, its two price bands included
+  b1e9a7bff  Merge commit '2130f506a5ab0bbce8ad55a69e9842bdcebbb170' into fix/r11-outside-honest-dhw-runs-pr
+review_carry: FRESH-REVIEW

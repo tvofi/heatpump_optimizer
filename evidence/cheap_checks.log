@@ -1,0 +1,6 @@
+ok D5 mode=cells seats=10 universe=969 [s1:16f/0loc/0u, s2:16f/0loc/76u, s3:55f/40488loc/3160u, s4:57f/56550loc/3632u, s5:79f/0loc/3967u, s6:269f/0loc/4269u, s7:1f/0loc/4404u, s8:51f/0loc/4239u, s9:69f/0loc/3965u, s10:372f/0loc/2057u]
+rc=0
+
+STRUCTURE RATCHET PASSED
+FEATURES FREEZE: HOLDS (0 refusal(s))
+comment_ratchet: OK
