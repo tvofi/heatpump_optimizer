@@ -13,18 +13,21 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-OUTSIDE-HONEST-DHW-RUNS (stage carries-open, branch `handoff/r11-outside-honest-dhw-runs`): `git fetch origin handoff/r11-outside-honest-dhw-runs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CLOSEOUT-CLEANUP (stage in-progress, branch `fix/r11-closeout-cleanup`): `git fetch origin fix/r11-closeout-cleanup && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-inputs-freshness (stage in-progress, branch `handoff/r11-seam-inputs-freshness`): `git fetch origin handoff/r11-seam-inputs-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-learners (stage in-progress, branch `handoff/r11-seam-learners`): `git fetch origin handoff/r11-seam-learners && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-actuation-writes (stage in-progress, branch `handoff/r11-seam-actuation-writes`): `git fetch origin handoff/r11-seam-actuation-writes && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-SEAM-cycle-reporting (stage carries-open, branch `handoff/r11-seam-cycle-reporting`): `git fetch origin handoff/r11-seam-cycle-reporting && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-ARCH-fabric-learner (stage carries-open, branch `handoff/r11-arch-fabric-learner`): `git fetch origin handoff/r11-arch-fabric-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-FAULT-HOLD (stage in-progress, branch `handoff/r11-owner-fault-hold`): `git fetch origin handoff/r11-owner-fault-hold && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-COOLING-AUTORETURN (stage in-progress, branch `handoff/r11-owner-cooling-autoreturn`): `git fetch origin handoff/r11-owner-cooling-autoreturn && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-cycle-reporting-p2 (stage in-progress, branch `handoff/r11-seam-cycle-reporting-p2`): `git fetch origin handoff/r11-seam-cycle-reporting-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-fabric (stage in-progress, branch `handoff/r11-d3-pins-fabric`): `git fetch origin handoff/r11-d3-pins-fabric && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-solver (stage carries-open, branch `handoff/r11-d3-pins-solver`): `git fetch origin handoff/r11-d3-pins-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-sysid (stage in-progress, branch `handoff/r11-d3-pins-sysid`): `git fetch origin handoff/r11-d3-pins-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-ARBITER-PLANT (stage in-progress, branch `fix/R11-ARBITER-PLANT`): `git fetch origin fix/R11-ARBITER-PLANT && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CI-CASE-SELECT-P4 (stage in-progress, branch `handoff/r11-ci-case-select-p4`): `git fetch origin handoff/r11-ci-case-select-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-ARBITER-PLANT, R11-CI-CASE-SELECT-P4, R11-CLOSEOUT-CLEANUP, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-OUTSIDE-HONEST-DHW-RUNS, R11-OWNER-FAULT-HOLD, R11-SEAM-actuation-writes, R11-SEAM-cycle-reporting, R11-SEAM-inputs-freshness, R11-SEAM-learners
+Ready next (after-edges satisfied; nothing open constrains them): R11-ARBITER-PLANT, R11-CI-CASE-SELECT-P4, R11-CLOSEOUT-CLEANUP, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-OWNER-FAULT-HOLD, R11-SEAM-actuation-writes, R11-SEAM-inputs-freshness, R11-SEAM-learners
 
 ## Resume steps
 
