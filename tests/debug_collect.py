@@ -2337,31 +2337,31 @@ R.check(
     "address, a token, empty text or another domain's text",
     _got == _cells, str({k: v for k, v in _got.items() if v != _cells[k]}),
 )
-_T = T0.replace(hour=23, minute=55)
-_block = debugger.trace_open(_T)
-_steps = [debugger.trace_add(_block, _T, {"a": "1", "b": "x"}),
-          debugger.trace_add(_block, _T, {"a": "9", "b": "x"}),
-          debugger.trace_add(_block, _T + timedelta(minutes=2), {"a": "1", "b": "y", "c": "5"}),
-          debugger.trace_add(_block, _T + timedelta(minutes=3), {"a": "2", "c": "5"}),
-          debugger.trace_add(_block, _T + timedelta(minutes=5), {"a": "2"})]
+_trace_eve = T0.replace(hour=23, minute=55)
+_block = debugger.trace_open(_trace_eve)
+_steps = [debugger.trace_add(_block, _trace_eve, {"a": "1", "b": "x"}),
+          debugger.trace_add(_block, _trace_eve, {"a": "9", "b": "x"}),
+          debugger.trace_add(_block, _trace_eve + timedelta(minutes=2), {"a": "1", "b": "y", "c": "5"}),
+          debugger.trace_add(_block, _trace_eve + timedelta(minutes=3), {"a": "2", "c": "5"}),
+          debugger.trace_add(_block, _trace_eve + timedelta(minutes=5), {"a": "2"})]
 _enc = debugger.trace_encode(_block)
 R.check(
     "a trace block: an unchanged cell is empty, a minute already written is skipped, a "
     "skipped minute is counted in the gap column, a column new to the block opens with "
     "a gap, one gone from it reads a gap, and the next UTC day opens a new block",
     _steps == [True, True, True, True, False]
-    and _enc == {"start": _T.isoformat(), "n": 3, "gap": "0,1,",
+    and _enc == {"start": _trace_eve.isoformat(), "n": 3, "gap": "0,1,",
                  "cols": {"a": "1,,2", "b": "x,y,~", "c": "~,5,"}},
     f"{_steps} {_enc}",
 )
-_summary = debugger.trace_summary([_enc, {**_enc, "start": (_T + timedelta(minutes=10)).isoformat()}])
+_summary = debugger.trace_summary([_enc, {**_enc, "start": (_trace_eve + timedelta(minutes=10)).isoformat()}])
 R.check(
     "the manifest's trace summary counts the minutes held and the minutes between the "
     "first and the last that are not, and says the arbiter column is absent",
     _summary["minutes"] == 6 and _summary["missing_minutes"] == 14 - 6
-    and _summary["first_minute"] == _T.isoformat() and _summary["columns"] == ["a", "b", "c"]
+    and _summary["first_minute"] == _trace_eve.isoformat() and _summary["columns"] == ["a", "b", "c"]
     and _summary["arbiter"].startswith("absent")
-    and debug_ingest.decode_trace([_enc, {**_enc, "start": (_T + timedelta(minutes=10)).isoformat()}])[
+    and debug_ingest.decode_trace([_enc, {**_enc, "start": (_trace_eve + timedelta(minutes=10)).isoformat()}])[
         "missing"] == _summary["missing_minutes"],
     str(_summary),
 )
@@ -2521,45 +2521,45 @@ async def _traced():
             debugger._COLLECTORS.pop(coord_, None)
 
 
-_tr = asyncio.run(_traced())
-_stored_trace = _tr["stored"].get("trace") or [{}]
+_traced_run = asyncio.run(_traced())
+_stored_trace = _traced_run["stored"].get("trace") or [{}]
 R.check(
     "with the debug option off no minute timer is registered and nothing is stored "
     "(the trace's null control); with it on, one timer a minute",
-    _tr["off_timers"] == 0 and _tr["off_disk"] == {}
-    and _tr["every"] == debugger.TRACE_EVERY == timedelta(minutes=1),
-    str(_tr["off_timers"]),
+    _traced_run["off_timers"] == 0 and _traced_run["off_disk"] == {}
+    and _traced_run["every"] == debugger.TRACE_EVERY == timedelta(minutes=1),
+    str(_traced_run["off_timers"]),
 )
 R.check(
     "the minute timer samples nothing before the collection starts, then each mapped "
     "input once a minute, and the unload's flush stores the open block",
-    _tr["before"] == []
+    _traced_run["before"] == []
     and _stored_trace == [{"start": T0.isoformat(), "n": 3, "gap": "0,,",
                            "cols": {"heat_pump_mode_entity": "heat,,",
                                     "indoor_temp_entity": "21.04,,21.5"}}],
-    str(_tr["stored"].get("trace")),
+    str(_traced_run["stored"].get("trace")),
 )
-_life = [(row["event"], row.get("version")) for row in _tr["again"].lifecycle]
+_life = [(row["event"], row.get("version")) for row in _traced_run["again"].lifecycle]
 R.check(
     "lifecycle rows: the collection's start, the unload's close and the next load, "
     "each with the release that ran it",
     _life == [("start", "9.9.9"), ("close", "9.9.9"), ("load", "9.9.10")],
-    str(_tr["again"].lifecycle),
+    str(_traced_run["again"].lifecycle),
 )
 R.check(
     "a reload keeps the stored trace block and opens the next one beside it",
-    [b["n"] for b in _tr["again"].trace_blocks()] == [3, 1]
-    and _tr["again"].trace_blocks()[1]["start"] == (T0 + timedelta(minutes=9)).isoformat(),
-    str(_tr["again"].trace_blocks()),
+    [b["n"] for b in _traced_run["again"].trace_blocks()] == [3, 1]
+    and _traced_run["again"].trace_blocks()[1]["start"] == (T0 + timedelta(minutes=9)).isoformat(),
+    str(_traced_run["again"].trace_blocks()),
 )
-_row_f = _tr["stored"]["rows"][0]
+_row_f = _traced_run["stored"]["rows"][0]
 R.check(
     "a cycle row carries the learner freeze, its reason and the input verdict, inside "
     "the debug store's declared domain",
     (_row_f.get("learners_frozen"), _row_f.get("freeze_reason"), _row_f.get("input_health"))
     == (True, "defrost", "stale")
     and admitted("debug", {"rows": [_row_f], "trace": _stored_trace,
-                           "lifecycle": _tr["stored"]["lifecycle"]}),
+                           "lifecycle": _traced_run["stored"]["lifecycle"]}),
     str(_row_f),
 )
 
@@ -2584,11 +2584,11 @@ R.check(
     asyncio.run(_bad_blocks()) == [{"start": T0.isoformat(), "n": 1, "gap": "0", "cols": {"a": "1"}}],
 )
 for _n in range(debugger.LIFECYCLE_ROWS + 3):
-    _tr["again"].mark("load", T0 + timedelta(minutes=_n))
+    _traced_run["again"].mark("load", T0 + timedelta(minutes=_n))
 R.check(
     "a reload storm keeps only the newest lifecycle rows, 500 of them",
-    debugger.LIFECYCLE_ROWS == 500 and len(_tr["again"].lifecycle) == debugger.LIFECYCLE_ROWS
-    and _tr["again"].lifecycle[-1]["t"] == (T0 + timedelta(minutes=debugger.LIFECYCLE_ROWS + 2)).isoformat(),
+    debugger.LIFECYCLE_ROWS == 500 and len(_traced_run["again"].lifecycle) == debugger.LIFECYCLE_ROWS
+    and _traced_run["again"].lifecycle[-1]["t"] == (T0 + timedelta(minutes=debugger.LIFECYCLE_ROWS + 2)).isoformat(),
 )
 
 
@@ -2650,7 +2650,7 @@ def _doc_of(since, end=T0 + timedelta(days=7)):
     return {"window": {"start": since.isoformat(), "end": end.isoformat()}, "rows": "r" * (100 * hours)}
 
 
-def _fit(cap, build=_doc_of, **kw):
+def _fit_at(cap, build=_doc_of, **kw):
     saved = debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES
     debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES = cap, 0
     try:
@@ -2660,7 +2660,7 @@ def _fit(cap, build=_doc_of, **kw):
 
 
 def _size(**kw):
-    bundle = _fit(10 ** 9, **kw)
+    bundle = _fit_at(10 ** 9, **kw)
     return debugger.download_bytes(bundle)
 
 
@@ -2670,7 +2670,7 @@ _huge = lambda since: {**_doc_of(since), "rows": "r" * 10 ** 6}  # noqa: E731
 for _label, _cap, _build in (("all", _full, _doc_of), ("thin", _full - 1, _doc_of),
                              ("window", _full - 20000, _doc_of), ("trace", _full - 33000, _doc_of),
                              ("none", _full, _huge), ("over", 1000, _doc_of)):
-    _fitted = _fit(_cap, build=_build, days=7)
+    _fitted = _fit_at(_cap, build=_build, days=7)
     _cuts[_label] = (_fitted["manifest"]["dropped"], len(_fitted["payload_snapshots"]),
                      len(_fitted["trace"]), (_fitted["replay"] or {}).get("window", {}).get("start"))
 R.check(
@@ -2690,17 +2690,17 @@ R.check(
     and _cuts["over"][2] == 0,
     "\n".join(f"{k}: {v}" for k, v in _cuts.items()),
 )
-_one = _fit(_full - 15200 - 1, days=7)
+_one = _fit_at(_full - 15200 - 1, days=7)
 for _gone_cap in range(_full - 16000, _full - 46000, -200):
-    _one = _fit(_gone_cap, days=7)
+    _one = _fit_at(_gone_cap, days=7)
     if any(d.startswith("trace") for d in _one["manifest"]["dropped"]):
         break
-_three = _fit(_size(days=0, snaps=3, build=None) - 1, build=None, days=0, snaps=3)
-_two = _fit(_size(days=1, snaps=2, build=None) - 1, build=None, days=1, snaps=2)
+_three = _fit_at(_size(days=0, snaps=3, build=None) - 1, build=None, days=0, snaps=3)
+_two = _fit_at(_size(days=1, snaps=2, build=None) - 1, build=None, days=1, snaps=2)
 R.check(
     "thinning keeps the first and the newest snapshot, three snapshots are thinned and "
     "two never are, and the first trace cut drops one block",
-    [x["t"] for x in _fit(_full - 1, days=7)["payload_snapshots"]] == ["0", "6"]
+    [x["t"] for x in _fit_at(_full - 1, days=7)["payload_snapshots"]] == ["0", "6"]
     and [x["t"] for x in _three["payload_snapshots"]] == ["0", "2"]
     and len(_two["payload_snapshots"]) == 2
     and not any(d.startswith("payload") for d in _two["manifest"]["dropped"])
@@ -2708,7 +2708,7 @@ R.check(
     and _one["manifest"]["dropped"][-1] == "trace: the oldest 1 of 7 blocks",
     f"{_three['manifest']} {_two['manifest']} {_one['manifest']['dropped']}",
 )
-_nobuild = _fit(_size(days=2, build=None) - 1, build=None, days=2)
+_nobuild = _fit_at(_size(days=2, build=None) - 1, build=None, days=2)
 R.check(
     "with no replay half the snapshots and then the trace are still cut to the cap",
     _nobuild["manifest"]["dropped"] == ["payload_snapshots: kept the first and the newest of 7"]
