@@ -167,6 +167,8 @@ class EntryConfig(Mapping[str, Any]):
     weather_entity: str | None = _entity_slot()
     # The room thermometers (#3616): an entity list, not a slot.
     room_temperature_entities: tuple[str, ...] = _key((), _entities)
+    # The pump's fault-description entities (R11-OWNER-FAULT-TEXT), a list too.
+    heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
@@ -236,7 +238,9 @@ class EntryConfig(Mapping[str, Any]):
     peak_tariff_offpeak_factor: float = _key(const.DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, finite_float)
     peak_tariff_peaks_averaged: float = _key(const.DEFAULT_PEAK_TARIFF_COUNT, finite_float)
     peak_tariff_price_per_kw: float = _key(const.DEFAULT_PEAK_TARIFF_PRICE, finite_float)
-    peak_tariff_window_minutes: float = _key(const.DEFAULT_PEAK_TARIFF_WINDOW, finite_float)
+    # Whole minutes, as the grid page's save stores it: a float here would be
+    # rendered by that page's select as text it does not offer.
+    peak_tariff_window_minutes: int = _key(const.DEFAULT_PEAK_TARIFF_WINDOW, _whole)
     price_risk_lambda: float = _key(const.DEFAULT_PRICE_RISK_LAMBDA, finite_float)
     price_weight: float = _key(const.DEFAULT_PRICE_WEIGHT, finite_float)
     pv_export_price: float = _key(const.DEFAULT_PV_EXPORT_PRICE, finite_float)

@@ -15705,6 +15705,7 @@ _FR_STORES = {
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
     "room_history": "kept: measured room readings; the report is re-derived on every read",
+    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned",
 }
 _fr_found = set()
 for _fr_p in sorted(_FrPath("custom_components/heatpump_optimizer").glob("*.py")):
@@ -62100,6 +62101,8 @@ _G7B_EXPECTED = {
     _g7_c.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: (
         f"switch.{_G7B_SLUG}_night_mode_silent", 1.0),
     "r404": (f"number.{_G7B_SLUG}_dhw_setpoint", 1.0),
+    _g7_c.CONF_HEAT_PUMP_FAULT_ENTITY: (f"binary_sensor.{_G7B_SLUG}_fault_alarm", 1.0),
+    _g7_c.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: (f"sensor.{_G7B_SLUG}_fault_description", 1.0),
 }
 _g7b_resolved = _g7b_dp.resolve(_g7b_records())
 R.check(
@@ -66834,7 +66837,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _R11a
 from heatpump_optimizer.inputs import InputReader as _r11ar_Reader  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationResult as _r11ar_Result  # noqa: E402
 
-_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)
+_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=_r11ar_dt.DEFAULT_TIME_ZONE)  # dhw_windows is local
 _R11AR_IDS = _r11ar_it.count()
 _R11AR_TUYA = ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Cooling + DHW"]
 #: The Modbus select: no single heating duty, so a space-only step gates the tank set-point.
@@ -70949,6 +70952,7 @@ _P6_READ_ONLY = {
     # #3616: room thermostats' attributes are read by inputs.read_room; phase 1
     # writes no room thermostat.
     hp_const.CONF_ROOM_TEMPERATURE_ENTITIES: "room thermostats inputs.read_room reads",
+    hp_const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "the pump's fault text fault_log's listener reads",
 }
 
 
@@ -77477,8 +77481,8 @@ R.check(
 # 3. The DHW block: the fire plan with the switch on is the no-fire plan.
 # The suppression only removes discretionary slots in the first two hours.
 # The fixture's prices are anchored on the clock, so whether the no-fire plan
-# has such a slot depends on the hour: the clock is pinned to one where it has.
-_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=timezone.utc)
+# has such a slot depends on the LOCAL hour (19:30 UTC is 01:00 in Kolkata).
+_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
 
 
 def _x62_dhw_plan(*, fire, on):
@@ -91533,10 +91537,10 @@ R.check("fault_hold off: the control pass writes as today", bool(_fz_pump_writes
 # 14. The option: offered beside the fault alarm, on by default, translated.
 from heatpump_optimizer import config_flow as _fz_cf  # noqa: E402
 _fz_rows = [f for f in _fz_cf._OPTION_FIELDS if f.key == "fault_hold"]
-R.check("the options flow offers fault_hold on the pump page, on by default, after the fault alarm",
+R.check("the options flow offers fault_hold on the pump page, on by default, after the fault alarm and its fault text",
         len(_fz_rows) == 1 and _fz_rows[0].default is True and _fz_rows[0].step == "entities_pump"
         and [f.key for f in _fz_cf._OPTION_FIELDS].index("fault_hold")
-        == [f.key for f in _fz_cf._OPTION_FIELDS].index("heat_pump_fault_entity") + 1,
+        == [f.key for f in _fz_cf._OPTION_FIELDS].index("heat_pump_fault_text_entities") + 1,
         f"{_fz_rows}")
 _fz_tr = {}
 for _fz_lang in ("en", "sv", "de"):
