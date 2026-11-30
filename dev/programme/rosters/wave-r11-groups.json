@@ -1925,8 +1925,8 @@
     "Moved from R11-OUTSIDE-HONEST-STARTS-RUNS carry 4 (0-based at roster 61c60707c1) before pull request 3602 merges, because the parent goes carries-open at that merge and takes no carry (round-11 orchestrator's routing, 2026-11-15). Group C's half has its own group, R11-OUTSIDE-HONEST-METERED-FLOOR. Text verbatim:\n\nFrom r11-outside-honest-starts-runs, body item 0661d6fd: Groups B (hot-water charges as runs, `dhw_planner.py`, design first, ruling b in its brief) and C (the metered floor, `draw_range.py`) of the note are in no roster; the note at `0c692c86d2` is their only record. Hot-water levels under the floor still ship on an install that can duty-cycle. Carry: R11-OUTSIDE-HONEST-STARTS-RUNS (items 0661d6fd) [implemented: 274078eab0]",
     "`commit_store` should take the rebuilt start rule as its feasibility check. Lands in `dev/programme/rosters/wave-r10-groups.json`.\nMoved from #3529 body: destination group was done [implemented: 274078eab0]",
     "`commit_store` charges at the run power only; a second level at the floor would let a modulating pump's long part-load charge come from the program and not from the planners' lifted plan. Lands in `dev/programme/rosters/wave-r10-groups.json`.\nMoved from #3529 body: destination group was done [implemented: 274078eab0]",
-    "From r11-outside-honest-dhw-runs, body item b2ce461c: The settle and the unengaged combi double heating are not built (the note's routing: a group of their own on the candidate stage's seam). `combi` arm: after B the engaged combi fixture ships no combined step under the floor; the unengaged one ships 1, as the base does. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: orchestrator, the note's Decisions routed) (items b2ce461c)",
-    "From r11-outside-honest-dhw-runs, body item d364f59d: The clamped tail, test 7's figures (`tail` arm): the start count of the combined draw is the same with the tail allowed and refused on all three installs and the combi fixture, so it saves no start there. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: owner, the note's Decisions routed) (items d364f59d)",
+    "From r11-outside-honest-dhw-runs, body item b2ce461c: The settle and the unengaged combi double heating are not built (the note's routing: a group of their own on the candidate stage's seam). `combi` arm: after B the engaged combi fixture ships no combined step under the floor; the unengaged one ships 1, as the base does. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: orchestrator, the note's Decisions routed) (items b2ce461c) [moved: R11-CLOSEOUT-CLEANUP]",
+    "From r11-outside-honest-dhw-runs, body item d364f59d: The clamped tail, test 7's figures (`tail` arm): the start count of the combined draw is the same with the tail allowed and refused on all three installs and the combi fixture, so it saves no start there. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: owner, the note's Decisions routed) (items d364f59d) [moved: R11-CLOSEOUT-CLEANUP]",
     "From r11-outside-honest-metered-floor-p2, body item 05649806: Carry 3 (body item 7502c4d5) is raised, not built: the planner's run power on a clamped install sits under the floor at main, and its repair is in `dhw_planner.py`, group B's seam by the design note. Control: the duty-cycle install's 9 planned and 9 shipped against the clamped installs' 0 shipped. Re-measure at the building group's merge base with the `tail` arm once it is on main. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (items 05649806) [moved: R11-OUTSIDE-START-APPROACH]",
     "From #3725, body item c1504514: Cheaper commit stage for engaged installs (`_resolved_runs`' re-solves, about 40 % of a clamped space solve). The honest-DHW-runs group re-derives the owner budget on top of this if it moves the cost again. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (items c1504514) [moved: R11-OUTSIDE-START-APPROACH]",
     "Moved from R11-INTAKE-R10-RESIDUE carry 171 (0-based at roster c7e683a6d4) by plan revision 4 (plan/r11 50a932de3b, dev/audit/rounds/round11/PLAN/INTAKE-TRIAGE.md): kept. Text verbatim:\n\nFrom r11-outside-honest-starts-runs-p3, body item 88a92ec6: Carry 2 (item 1d1c10a9) and Carry 4 (item ad4f75a0), from part 2's body after this repair was dispatched, the same finding: the `median_off_s` headroom cut after a duty change is not built. Not the start price's seam, nor part 2's (the candidate stage and `runs.py`), so it has no live owner in this group. Carry: R11-INTAKE-R10-RESIDUE (items 88a92ec6) [moved: R11-OUTSIDE-START-APPROACH]",
@@ -2977,7 +2977,8 @@
     3788,
     3794,
     3796,
-    3922
+    3922,
+    3961
    ],
    "fixes": [],
    "after": [],
@@ -3023,7 +3024,10 @@
     "From r11-repair-3942, body item b2749276: Carry 0 and Carry 1 (merge-time undefined-name detector, `merge_train.py` merge step candidate site): a round-end proposal, not built here. Carry: R11-CLOSEOUT-CLEANUP (items b2749276)",
     "From r11-repair-3942, body item 94574098: Carry 4, re-measured at ac9045c223 by reading `tools/audit/seat/`: merge_pr.sh deferral read is answered (classify rc 3 is WAIT); TRAIN-ADD-START-TEXT (train.sh header and the started-train sentence) open; TRAIN-SKIP-RELEASES-WORKTREE (`Train.skip` never calls `release_worktrees`) open; TRAIN-WAIT-UNSTALE (`unstale` only on the land path, not `wait_ci`) open; skipped-entry re-admission in `already_held` open; rejoin-without-recarry answered for PREFLIGHT_PARK, open for other skip classes; stale gate red from an older run's check open. Builds are instrument work for a later part. Carry: R11-CLOSEOUT-CLEANUP (items 94574098)",
     "From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief. Carry: R11-CLOSEOUT-CLEANUP (items 3e628f26)",
-    "From #3973 (R11-ARBITER-PLANT), `## Forward-carry` carry 1, from #3882, item 788ffda3: move R11-OWNER-FROST-HOLD's span to the surface seam script #3845 creates. Not done in #3973: #3845 is not on main at #3973's merge base, so the script does not exist, and the approved design (section 6) routes the move to the seam's live owner, the orchestrator moving the roster carry with `roster_edit.py mark-carry`. Control #3973 left it (its `## Acceptance`): R11-OWNER-FROST-HOLD's prelude holds no plant statement `tests/plants.py` binds, measured by building the span's prelude in the design's fast-prelude spike (design ref 3a7469572f, faithful mode) and running the block through `tools/audit/seat/features_block.py --prelude`, START the span's whole `R.section` line (one occurrence) and END the next; the block passes. The move therefore carries only the span, no plant statement. Re-measure at this group's own merge base before building: the surface seam script must exist on main first. Text of the original routing in #3973's refused body (ref handoff-wip/r11-remerge-3973-c-body 3843af3696): \"Carry 1 (from #3882, item 788ffda3: move R11-OWNER-FROST-HOLD's span to the surface seam script #3845 creates): not done here. #3845 is not on main at this merge base, so the script does not exist; the approved design (section 6) routes the move to the seam's live owner, the orchestrator moving the roster carry with `roster_edit.py mark-carry`. What this pull request leaves it: FROST-HOLD's prelude holds no plant statement (`## Acceptance`).\" Producer: #3973 (R11-ARBITER-PLANT). (items 788ffda3, 1d43ec86)"
+    "From #3973 (R11-ARBITER-PLANT), `## Forward-carry` carry 1, from #3882, item 788ffda3: move R11-OWNER-FROST-HOLD's span to the surface seam script #3845 creates. Not done in #3973: #3845 is not on main at #3973's merge base, so the script does not exist, and the approved design (section 6) routes the move to the seam's live owner, the orchestrator moving the roster carry with `roster_edit.py mark-carry`. Control #3973 left it (its `## Acceptance`): R11-OWNER-FROST-HOLD's prelude holds no plant statement `tests/plants.py` binds, measured by building the span's prelude in the design's fast-prelude spike (design ref 3a7469572f, faithful mode) and running the block through `tools/audit/seat/features_block.py --prelude`, START the span's whole `R.section` line (one occurrence) and END the next; the block passes. The move therefore carries only the span, no plant statement. Re-measure at this group's own merge base before building: the surface seam script must exist on main first. Text of the original routing in #3973's refused body (ref handoff-wip/r11-remerge-3973-c-body 3843af3696): \"Carry 1 (from #3882, item 788ffda3: move R11-OWNER-FROST-HOLD's span to the surface seam script #3845 creates): not done here. #3845 is not on main at this merge base, so the script does not exist; the approved design (section 6) routes the move to the seam's live owner, the orchestrator moving the roster carry with `roster_edit.py mark-carry`. What this pull request leaves it: FROST-HOLD's prelude holds no plant statement (`## Acceptance`).\" Producer: #3973 (R11-ARBITER-PLANT). (items 788ffda3, 1d43ec86)",
+    "Moved from R11-OUTSIDE-HONEST-DHW-RUNS carry 3 (0-based at roster 931b10aa78) by the plan-repair seat 2026-11-30 (mandate 6893738184): no live receivable owner on the candidate stage seam (R11-OUTSIDE-HONEST-STARTS-RUNS-P2 and -P3 are done; design/R11-OUTSIDE-HONEST-DHW-RUNS Decisions: a group of their own on that seam, design first, first step the measurement); a new part group is owed. Text verbatim:\n\nFrom r11-outside-honest-dhw-runs, body item b2ce461c: The settle and the unengaged combi double heating are not built (the note's routing: a group of their own on the candidate stage's seam). `combi` arm: after B the engaged combi fixture ships no combined step under the floor; the unengaged one ships 1, as the base does. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: orchestrator, the note's Decisions routed) (items b2ce461c)",
+    "Moved from R11-OUTSIDE-HONEST-DHW-RUNS carry 4 (0-based at roster 931b10aa78) by the plan-repair seat 2026-11-30 (mandate 6893738184): owner decision owed (design/R11-OUTSIDE-HONEST-DHW-RUNS Decisions: decision owner, the clamped tail after test 7 figures); no live group holds it. Text verbatim:\n\nFrom r11-outside-honest-dhw-runs, body item d364f59d: The clamped tail, test 7's figures (`tail` arm): the start count of the combined draw is the same with the tail allowed and refused on all three installs and the combi fixture, so it saves no start there. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: owner, the note's Decisions routed) (items d364f59d)",
+    "Moved from R11-OUTSIDE-HONEST-DHW-RUNS carry 11 (0-based at roster 931b10aa78) by the plan-repair seat 2026-11-30 (mandate 6893738184): no live receivable owner on the candidate stage seam; it belongs with the new part group carry 3 names. Text verbatim:\n\nFrom r11-repair-3805, body item 1ecbd3b9: On the base and the head alike the two-descent solve scores above one of its arms alone on some days (the scan under Figures: base at -6 degC `both 43.2343, operand 42.8717`; head at -2 degC `both 31.4801, operand 31.4193`), so \"ships the lower\" holds on the days the block reads and not on every day. Not this group's seam (the candidate stage), and no live group follows this one on it (`carry_audit.py check --pr-group`: none live after this group). Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: orchestrator, the producer keeps it until a candidate-stage group is cut) (items 1ecbd3b9)"
    ],
    "resume": {
     "stage": "in-progress",
@@ -8203,7 +8207,10 @@
    "class": "production",
    "severity": "medium",
    "size": "L",
-   "issues": [],
+   "issues": [
+    3758,
+    3784
+   ],
    "fixes": [],
    "findings": [
     "D3-wave-fafb0d2c15e72efb",
@@ -8298,12 +8305,13 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-seam-cycle-reporting-p2",
     "commit": null,
     "last_step": "split from R11-SEAM-cycle-reporting by the orchestrator's part ruling 2026-11-26",
     "next_step": "fixer per the carries, after R11-SEAM-cycle-reporting merges",
-    "note": "overlap admitted (R11-SEAM-cycle-reporting): same seam, same hot files; the part runs after its first part; overlap admitted (R11-OUTSIDE-START-APPROACH): part 2 of R11-SEAM-cycle-reporting: its seven part-F carries; same seam and hot files, runs after part 1"
+    "note": "overlap admitted (R11-SEAM-cycle-reporting): same seam, same hot files; the part runs after its first part; overlap admitted (R11-OUTSIDE-START-APPROACH): part 2 of R11-SEAM-cycle-reporting: its seven part-F carries; same seam and hot files, runs after part 1",
+    "pr": 3984
    }
   },
   {
@@ -8489,11 +8497,11 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-d3-pins-fabric",
     "commit": null,
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
-    "next_step": "plan review, then the owner; dispatch per the edges"
+    "next_step": "local fixer building on the approved design (design-verdict/R11-D3-PINS-fabric approve fabdb28000)"
    },
    "reads": [
     "custom_components/heatpump_optimizer/coordinator.py"
@@ -8972,7 +8980,8 @@
     "branch": "handoff/r11-d3-pins-solver",
     "commit": null,
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
-    "next_step": "plan review, then the owner; dispatch per the edges"
+    "next_step": "part 2: the 34 findings #3977 lists as not built, pinned after the pull requests that rewrite their functions merge (#3845 merged; #3907 open); routed to #3920 by #3977; no design (ADR-011)",
+    "pr": 3977
    },
    "reads": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -9090,11 +9099,12 @@
    "carry": [],
    "source": "audit",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-d3-pins-sysid",
     "commit": null,
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
-    "next_step": "plan review, then the owner; dispatch per the edges"
+    "next_step": "plan review, then the owner; dispatch per the edges",
+    "pr": 3978
    },
    "reads": [
     "custom_components/heatpump_optimizer/sysid.py"
@@ -9685,13 +9695,13 @@
     "From #3933 (r11-seam-learners-p2), body item 76e9daca: Part B's move out of `tests/features.py` (the features freeze, `## Raise justification`): the move needs the fixtures part B reads to come from an importable test module, so that no copy is made. These are the ceiling-probe `_CP_*`/`_cp_*`/`_CpEntry` plant, the draw-map `_MR_*`/`_mr_*` rows, the residue-pins `_FbCoord`/`_fb_*`, the pump-duty arbiter `_PA_AUTO`/`_PaNS`/`_pa_entry`, the R8-P3 `_SwCoord`/`_SwEntry`/`_sw_*` and `FakeHass`. `case_select.static_needs` at `e4a95d4c88` gives 33 spans in its closure. The pump-duty arbiter plant and `FakeHass` are already in that group's extraction scope. This item widens it by the `_cp_`, `_mr_`, `_fb_` and `_sw_` plants. The move also needs the unlisted modules `button`, `entry_config` and `store` assigned a seam first. The test the orchestrator's ruling put into the move goes with it: `_map_inputs`'s two floor paths, the held sweep floor while a sweep holds one and main's settle anchor with no sweep. Re-measure at the stage's own merge base. Carry: R11-ARBITER-PLANT (items 76e9daca)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "commit": null,
-    "branch": "fix/r11-arbiter-plant",
+    "branch": "fix/R11-ARBITER-PLANT",
     "last_step": null,
     "next_step": "design note at design/R11-ARBITER-PLANT, then design review, then the fixer",
     "note": "overlap admitted (R11-CARRY-D0-CONTINUATION): tests/features.py shared with other not-started round-11 groups; the extraction moves the arbiter plant out of it and the design note names the rebase order | set-field kind instrument -> refactor | set-field class instrument -> test",
-    "pr": null
+    "pr": 3973
    }
   },
   {
@@ -9794,7 +9804,9 @@
    "class": "ci",
    "severity": "medium",
    "size": "M",
-   "issues": [],
+   "issues": [
+    3885
+   ],
    "fixes": [],
    "after": [],
    "files": [
@@ -9831,11 +9843,11 @@
     "Moved from R11-CI-CASE-SELECT-P3 carry 4 (0-based at roster 5333825821) on 2026-11-30 by the orchestrator's routing (mandate 6893738184): part B of the design is unbuilt at #3980 and this group builds it. Text verbatim:\n\nFrom r11-ci-case-select-p3, body item c4718efc: Part B (section 2 item 4 and section 4: the nightly `case-closures` job, its `REQUIRED_LANES` entry, the record writer and `automerge-check`, and the ci-autofix.md and standing-dispatch.md rows) is unbuilt, as is the section 6 gain census that gates it. Until a Linux recording replaces the table, every case-script plan reads FULL. Carry: R11-CI-CASE-SELECT-P3 (items c4718efc)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-ci-case-select-p4",
     "commit": null,
     "last_step": "created 2026-11-30 by the orchestrator (mandate 6893738184): part B of design/R11-CI-CASE-SELECT-P3, unbuilt at #3980",
-    "next_step": "design revision first (designer.md) per design/R11-CI-CASE-SELECT-P3 708c6fc73c sections 2, 4 and 6; design review; fixer only on Design review: approve and a passing section 6 census",
+    "next_step": "cloud fixer fired 2026-11-30T19:24Z on Design review: approve ef7ed3e695",
     "note": null
    }
   }
