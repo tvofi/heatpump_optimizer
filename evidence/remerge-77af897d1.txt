@@ -1,0 +1,80 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17187 + both deltas = 17105
+  max_class_loc: 7754 + both deltas = 7671
+  module_excess_loc: 21589 + both deltas = 21405
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/arch_score_head.py: merged as a set (155 entries)
+  closures.tests/block_duty.py: merged as a set (139 entries)
+  closures.tests/boost_drift_replay.py: merged as a set (119 entries)
+  closures.tests/card.mjs: merged as a set (132 entries)
+  closures.tests/card_drift.mjs: merged as a set (133 entries)
+  closures.tests/config_flow_steps.py: merged as a set (158 entries)
+  closures.tests/cycle_lane.py: merged as a set (118 entries)
+  closures.tests/debug_collect.py: merged as a set (130 entries)
+  closures.tests/deployment_shape.py: merged as a set (153 entries)
+  closures.tests/doc_claims.py: merged as a set (312 entries)
+  closures.tests/entities.py: merged as a set (617 entries)
+  closures.tests/env_drift.py: merged as a set (223 entries)
+  closures.tests/features.py: merged as a set (174 entries)
+  closures.tests/features_surface.py: merged as a set (133 entries)
+  closures.tests/finite_boundary.py: merged as a set (145 entries)
+  closures.tests/golden.py: merged as a set (225 entries)
+  closures.tests/guard_pins.py: merged as a set (119 entries)
+  closures.tests/harness_headers.py: merged as a set (436 entries)
+  closures.tests/manual_plan.py: merged as a set (136 entries)
+  closures.tests/plan_view.py: merged as a set (121 entries)
+  closures.tests/solar_alignment.py: merged as a set (117 entries)
+  closures.tests/structure.py: merged as a set (114 entries)
+  closures.tests/typing_ruler.py: merged as a set (114 entries)
+  closures.tests/wood_advisor.py: merged as a set (123 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1632 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing
+77af897d155f16ac7951631b7c247e240ae24ff6 Merge origin/main into fix/r11-seam-actuation-writes
+
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+remerge CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+index 495bc0121f..89b5cd554d 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,9 +1,5 @@
+ {
+-<<<<<<< 5f7bda8815 (Merge commit 'de56f3997f25b449640834575ee33fc12f632b29' into fix/r11-seam-actuation-writes)
+- "lines": 106837,
+-=======
+- "lines": 105813,
+->>>>>>> fd489d1698 (Merge pull request #3903 from tvofi/record/autofix)
++ "lines": 106836,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index 234419c83e..017c30695a 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -677,7 +677,6 @@ R.check(
+     str(_ml_t2f),
+ )
+ 
+-<<<<<<< 5f7bda8815 (Merge commit 'de56f3997f25b449640834575ee33fc12f632b29' into fix/r11-seam-actuation-writes)
+ 
+ # The supply-switch rule-three plant, as the frozen script's "supply switch: minimum
+ # run and pause, restart" span builds it: one pass's inputs at ``minute`` past
+@@ -851,7 +850,6 @@ R.check(
+ )
+ 
+ 
+-=======
+ R.section("#3795: the seen-sets hold the persisted retention window")
+ # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+ def _t2_quarterly(day, base=1.0):
+@@ -975,5 +973,4 @@ R.check(
+     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
+ )
+ 
+->>>>>>> fd489d1698 (Merge pull request #3903 from tvofi/record/autofix)
+ sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
