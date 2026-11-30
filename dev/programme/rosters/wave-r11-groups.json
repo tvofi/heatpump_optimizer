@@ -8309,7 +8309,7 @@
     "branch": "handoff/r11-seam-cycle-reporting-p2",
     "commit": null,
     "last_step": "split from R11-SEAM-cycle-reporting by the orchestrator's part ruling 2026-11-26",
-    "next_step": "fixer per the carries, after R11-SEAM-cycle-reporting merges",
+    "next_step": "PR #3984 open: review, then merge",
     "note": "overlap admitted (R11-SEAM-cycle-reporting): same seam, same hot files; the part runs after its first part; overlap admitted (R11-OUTSIDE-START-APPROACH): part 2 of R11-SEAM-cycle-reporting: its seven part-F carries; same seam and hot files, runs after part 1",
     "pr": 3984
    }
@@ -9103,7 +9103,7 @@
     "branch": "handoff/r11-d3-pins-sysid",
     "commit": null,
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
-    "next_step": "plan review, then the owner; dispatch per the edges",
+    "next_step": "PR #3978 open: review, then merge",
     "pr": 3978
    },
    "reads": [
@@ -9699,7 +9699,7 @@
     "commit": null,
     "branch": "fix/R11-ARBITER-PLANT",
     "last_step": null,
-    "next_step": "design note at design/R11-ARBITER-PLANT, then design review, then the fixer",
+    "next_step": "PR #3973 open on the approved design fec90d347c: review, then merge",
     "note": "overlap admitted (R11-CARRY-D0-CONTINUATION): tests/features.py shared with other not-started round-11 groups; the extraction moves the arbiter plant out of it and the design note names the rebase order | set-field kind instrument -> refactor | set-field class instrument -> test",
     "pr": 3973
    }
