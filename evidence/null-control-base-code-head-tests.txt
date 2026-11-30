@@ -1,0 +1,3 @@
+FAIL #3974: a review gate judges the code run's 3 shards, not its own prelude's 4: green: got (False, ["tests: no run at this head judged base 'main'"]), want (True, [])
+FAIL #3974 null: the code run's shard 3/3 failed: that run is the source, red: got ["tests: no run at this head judged base 'main'"], want ['tests / fast (3.14, 3/3): failure (run 90)']
+gate self-test: 137 checks, 2 failed
