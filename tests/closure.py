@@ -274,6 +274,16 @@ PRODUCERS = {
 #     an inconsistency waiting to be believed.
 INERT = (
     "LICENSE",
+    # The per-span table (R11-CI-CASE-SELECT-P3, design 708c6fc7 section 3).
+    # Only `case_select.plan` reads it, and only on a pull request under
+    # GATE_SCOPE=auto; every other run runs every span whatever it says, and
+    # tools/ci/shards.py reads only its span seconds to balance shards. So a
+    # table-only commit changes no script's outcome and selects none; what can
+    # be wrong is the table, which `plan`'s `at` check and the nightly's
+    # `case_select.py underscoped` read. A plan over a diff that moves it runs
+    # whole (case_select.TABLE_REL). `inert_closure_violations` refuses a
+    # closure that reads it.
+    "tests/case_closures.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
@@ -527,11 +537,10 @@ GATE_FILES = (
     # itself, so it is a gate file -- the same argument as closure.py.
     "tests/lane_skip.py",
     # R11-CI-CASE-SELECT (design 25fa1f76): the case splitter, runner and
-    # recorder, and the per-span table it writes. How a long script's cases
-    # are cut, run and recorded is as load-bearing as how its closure is
-    # derived, so a change to either runs everything.
+    # recorder. How a long script's cases are cut, run and recorded is as
+    # load-bearing as how its closure is derived, so a change runs everything.
+    # The per-span table it writes is INERT, not here (P3, design 708c6fc7).
     "tests/case_select.py",
-    "tests/case_closures.json",
 )
 
 
