@@ -731,6 +731,8 @@ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
 _CT_UA_KW = 0.111 / 45.0
 _CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
 _CT_PRICES = np.full(96, 1.5)
+_CT_PRICES[:20] = 0.8
+_CT_PRICES[64:80] = 4.0
 
 
 def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
