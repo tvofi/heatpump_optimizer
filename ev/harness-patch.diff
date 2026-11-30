@@ -1,0 +1,10 @@
+51c51
+<  ("ledger faulted mark", "pump_arbiter.py", "start_below=_dhw_start_below_c(inp), faulted=faulted)", "start_below=_dhw_start_below_c(inp))"),
+---
+>  ("ledger faulted mark", "pump_arbiter.py", "start_below=_dhw_start_below_c(inp), faulted=faulted,", "start_below=_dhw_start_below_c(inp),"),
+58,59c58,59
+<  ("switch gate wired", "coordinator.py", "value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), supply_hold.hold_supply(", "value = (lambda *a: a[3])(self.entry, held, self.arbiter_inputs(), supply_hold.hold_supply("),
+<  ("cut-off entry wired", "coordinator.py", "self.entry.async_on_unload, entry=self.entry)", "self.entry.async_on_unload)"),
+---
+>  ("switch gate wired", "coordinator.py", "value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(", "value = (lambda *a: a[3])(self.entry, held, self.arbiter_inputs(), frost_hold.gate("),
+>  ("cut-off entry wired", "coordinator.py", "self.entry.async_on_unload, entry=self.entry, frost_off=", "self.entry.async_on_unload, frost_off="),

@@ -1,0 +1,14 @@
+== unmutated
+-- pre-fill Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+ALL 447 checks PASSED
+mutated rows 2
+== mutant M-sv (sv pre-fill rows lose the hold sentence)
+-- pre-fill Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  FAIL every pre-fill Fault alarm row names Fault hold and its 10 minutes  [translations/sv.json:config.device_prefill: lacks 'Felpaus' or '10 minuter'; translations/sv.json:options.modbus_prefill: lacks 'Felpaus' or '10 minuter']
+1 of 447 checks FAILED
+ docs/configuration.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== mutant M-doc (configuration.md pre-fill row loses the hold)
+-- pre-fill Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  FAIL every pre-fill Fault alarm row names Fault hold and its 10 minutes  [configuration.md: '| Fault alarm | read from the device | S' lacks *Fault hold* or 10 minutes]
+1 of 447 checks FAILED
