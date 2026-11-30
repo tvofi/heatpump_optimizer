@@ -111,4 +111,3 @@
   ok     null control: without stop_on_signal the TERM ends the pass and its tool survives
   ok     mutant stop_orphans_tool (sh reaps on the timeout only): the stopped pass leaves its tool running
 selftest_absorb self-test: 112 checks, 0 failed
-rc=0
