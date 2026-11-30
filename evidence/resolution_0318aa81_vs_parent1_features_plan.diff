@@ -1,0 +1,236 @@
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 2593ffccc5..9c8483c23c 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -695,53 +695,70 @@ import heatpump_optimizer.dhw_charges as _hdr_dc  # noqa: E402
+ import heatpump_optimizer.optimizer as _hdr_om  # noqa: E402
+ from heatpump_optimizer import runs as _hdr_runs  # noqa: E402
+ from heatpump_optimizer.thermal_model import MIN_RUNNING_DRAW_KW as _HDR_RUNS_AT  # noqa: E402
+-
+-# The fixtures, rebuilt from tests/features.py: the DHW planners' shared
+-# record (_dhw_ctx), the combi install's parameters and prices (_ct_params,
+-# _CT_PRICES) and the start-priced solver (_hsr_opt).
++from dataclasses import replace as _hdr_with  # noqa: E402
+ import dataclasses  # noqa: E402
+-from dataclasses import replace as _dhw_store_with  # noqa: E402
+-from heatpump_optimizer import mixing_valve as _mv, thermal_model as _ct_tm  # noqa: E402
++from datetime import datetime, timedelta  # noqa: E402
++from types import SimpleNamespace  # noqa: E402
++
++import numpy as np  # noqa: E402
++from profiles import solve_inputs  # noqa: E402
++
++from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
++from heatpump_optimizer import thermal_model as _ct_tm  # noqa: E402
+ from heatpump_optimizer.dhw_planner import DhwPlanner, _DhwPlanContext  # noqa: E402
+ from heatpump_optimizer.optimizer import HeatPumpOptimizer as _StoreOpt, OptimizationConfig as _StoreCfg  # noqa: E402
+ from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+ 
++# Seam-local copies of the five helpers this span reads from tests/features.py,
++# whose text a seam script may not import: _dhw_ctx, _ct_params (with its
++# _CT_UA_KW and _CT_RATE), _CT_PRICES and _hsr_opt, each as written there.
++
+ 
+ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
+              min_run_power=0.1, max_lead_steps=24, humidity=None,
+              import_prices=None, tank_exo_kw=None):
+-    """The DHW planners' shared record for direct calls, at ``params``' own store resized to ``c_dhw``."""
++    """The DHW planners' shared record for direct calls (#1776). The floor
++    repair ranks at ``import_prices``, defaulting to the same series. The
++    store is ``params``' own (its UA and limits) at capacity ``c_dhw``."""
+     return _DhwPlanContext(
+-        prices=prices, import_prices=prices if import_prices is None else import_prices,
++        prices=prices, import_prices=prices if import_prices is None
++        else import_prices,
+         outdoor_temps=outdoor, humidity=humidity,
+-        n_steps=n, dt=dt, store=_dhw_store_with(params.dhw_store, capacity_kwh_per_c=c_dhw),
++        n_steps=n, dt=dt, store=_hdr_with(params.dhw_store, capacity_kwh_per_c=c_dhw),
+         p_dhw_max=p_dhw_max, min_run_power=min_run_power,
+         max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
+ 
+ 
+-_CT_RATE = 0.111 / 45.0 * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
++# The issue's MFS 600 S, per the manufacturer manual (carry 4, item 1): 504 l of
++# heating water, a 40 l coil, and an ErP standing loss of 111 W at 65 C. That
++# is a UA of 111/45 W/K, entered as the cooling rate it gives at the code's 25 K.
++_CT_UA_KW = 0.111 / 45.0
++_CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
+ _CT_PRICES = np.full(96, 1.5)
+ _CT_PRICES[:20] = 0.8
+ _CT_PRICES[64:80] = 4.0
+ 
+ 
+ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
+-    """The issue's MFS 600 S combi store (#3225): 504 l of heating water and a 40 l potable coil."""
+     base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
+                 dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
+     base.update(kw)
+-    return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
+-                             combi_potable_volume_l=potable, **base)
++    try:
++        return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
++                                 combi_potable_volume_l=potable, **base)
++    except TypeError:
++        return None
+ 
+ 
+ def _hsr_opt(cost, clamp, p_min, loss=0.4):
+-    """A buffered single-zone solver with no hot water, its start priced at ``cost``."""
+     params = ThermalParameters()
+     params.mixing_valve_mode = "none"
+     params.buffer_tank_volume = 750.0
+     params.min_electrical_power, params.max_electrical_power = p_min, 5.5
+     params.dhw_enabled, params.house_heat_loss_scale = False, loss
+-    return _StoreOpt(ThermalModel(params), _StoreCfg(clamp_planned_levels=clamp, cycling_cost=cost))
++    return _hdr_om.HeatPumpOptimizer(
++        ThermalModel(params), _hdr_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost))
++
+ 
+ _HDR_N = 32
+ 
+@@ -957,6 +974,39 @@ R.check(
+     f"{_hdr_d0}, {sorted(set(_hdr_d0_seen))}",
+ )
+ 
++# 2d, through the planner. The solve hands commit_charges the state's
++# dhw_charge_under_way. With the compressor running the store program
++# enters on a run and places step 0 as a continuation. So only that reading
++# refuses a charge the pump would not start. The case: everything_on,
++# engaged (a start priced), compressor running, tank at 52 degC over a 3 K
++# hysteresis. With no charge under way step 0 is off. The null, the same
++# solve under way, keeps the step-0 charge.
++def _hdr_p0_capture(under_way):
++    kept, kept_runs, runs = _hdr_om.HeatPumpOptimizer.optimize, _hdr_om._charge_runs, []
++
++    def solve(self, *, inputs):
++        state = _hdr_with(
++            inputs.state, dhw_charge_under_way=under_way, dhw_start_hysteresis_k=3.0, dhw_temperature=52.0)
++        return kept(self, inputs=_hdr_with(inputs, state=state, compressor_running=True))
++
++    _hdr_om.HeatPumpOptimizer.optimize = solve
++    _hdr_om._charge_runs = lambda opt, running: (runs.append(kept_runs(opt, running)), runs[-1])[1]
++    try:
++        got = _hdr_golden.capture("everything_on", _hdr_golden.SCENARIOS["everything_on"])
++    finally:
++        _hdr_om.HeatPumpOptimizer.optimize, _hdr_om._charge_runs = kept, kept_runs
++    return float(np.asarray(got["dhw_power_schedule"], dtype=float)[0]), runs
++
++
++_hdr_p0 = {under_way: _hdr_p0_capture(under_way) for under_way in (False, True)}
++R.check(
++    "an engaged solve with the compressor running and the tank at its start temperature ships no "
++    "hot-water charge at step 0 unless a charge is under way; under way, the same solve keeps it",
++    _hdr_p0[False][0] == 0.0 and _hdr_p0[True][0] > _HDR_RUNS_AT
++    and all(runs and all(r is not None and r.running for r in runs) for _p, runs in _hdr_p0.values()),
++    f"{ {k: (round(p, 3), runs) for k, (p, runs) in _hdr_p0.items()} }",
++)
++
+ # 2d. The shortfall clause, cycling_cost's shape: two trickles fill the tank
+ # to its ceiling. Lifted, the first leaves the second no room, the rating
+ # clamp cuts it under a runnable block and zeroes it, and the tank ends
+@@ -1612,7 +1662,10 @@ def _hdr_k_combi(short):
+             for _ in range(64):
+                 if last + slack < committed:
+                     break
+-                slack = float(np.nextafter(last + slack, -np.inf)) - last
++                # Step the sum; where the sum is far under ``last`` its own
++                # step rounds away in ``- last``, so step the slack instead.
++                stepped = float(np.nextafter(last + slack, -np.inf)) - last
++                slack = stepped if stepped != slack else float(np.nextafter(slack, -np.inf))
+         return slack
+ 
+     def spy(self, *a, **k):
+@@ -1749,93 +1802,6 @@ R.check(
+ )
+ 
+ 
+-# The commit stage of a solve that prices a stop, moved from tests/features.py's
+-# R10-DUTY-SWITCH-PLANNER-PRICE block, which restates its days for this group.
+-# The solve is that block's (_dsp_solve): a duty-cycle install with hot water
+-# and a 750 l buffer, Bankaifan's pair (every hot water to heating switch
+-# stopped the compressor, 501 s off), prices at phase 30.
+-_HDR_DSP_STEPS = np.arange(96)
+-_HDR_DSP_PRICES = 1.3 + 0.9 * np.sin(2 * np.pi * (_HDR_DSP_STEPS - 30) / 96.0)
+-
+-
+-def _hdr_dsp_solve(out_mean=2.0):
+-    """One full priced duty-cycle ``optimize`` with both descents."""
+-    params = ThermalParameters()
+-    params.mixing_valve_mode = "none"
+-    params.buffer_tank_volume = 750.0
+-    params.min_electrical_power, params.max_electrical_power = 1.5, 5.5
+-    params.dhw_enabled = True
+-    cfg = _StoreCfg(clamp_planned_levels=False, cycling_cost=0.3)
+-    cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = (1.0, 0.0), (501.0, 0.0)
+-    cfg.duty_switch_unlatched = (False, False)
+-    outdoor = out_mean + 3.0 * np.sin(2 * np.pi * (_HDR_DSP_STEPS - 50) / 96.0)
+-    return _StoreOpt(ThermalModel(params), cfg).optimize(inputs=solve_inputs(
+-        initial_state=ThermalState(
+-            room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+-            slab_temperature=21.0, outdoor_temperature=float(outdoor[0]), buffer_tank_temperature=30.0,
+-            dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
+-        prices=_HDR_DSP_PRICES, outdoor_temps=outdoor, start_time=datetime(2026, 1, 10, tzinfo=UTC), dhw_pins=None))
+-
+-
+-# What the commit stage guarantees is read where it decides: each commit call
+-# scores the committed form of every relaxed plan (one per descent) on the
+-# true objective, start term included, and ships the lowest. The solve's final
+-# objective is not that score: stages after the commit move it. So which arm
+-# alone ships the lower final objective is a property of one non-convex solve
+-# per arm, and it moved with the CPU class (``fixer.md`` step 15). With hot
+-# water committed as runs, the 2 degC day's operand arm alone scored under both
+-# descents on one CI runner class and on arm64, and above them on another.
+-# The 1 degC day chosen over four x86 kernel classes failed on arm64.
+-_hdr_st_real_best, _hdr_st_real_commit = _hdr_om._best_runs, _hdr_om._commit_runs
+-
+-
+-def _hdr_st_commit_calls(**kw):
+-    """Per commit call of one priced duty-cycle solve with both descents:
+-    each descent's committed (score, plan) and the plan that shipped."""
+-    calls = []
+-
+-    def best(*args):
+-        out = _hdr_st_real_best(*args)
+-        calls[-1][0].append((float(out[0]), np.array(out[1], float)))
+-        return out
+-
+-    def commit(*args, **kwargs):
+-        calls.append(([], None))
+-        out = _hdr_st_real_commit(*args, **kwargs)
+-        calls[-1] = (calls[-1][0], np.array(out[0], float))
+-        return out
+-
+-    _hdr_om._best_runs, _hdr_om._commit_runs = best, commit
+-    try:
+-        _hdr_dsp_solve(**kw)
+-    finally:
+-        _hdr_om._best_runs, _hdr_om._commit_runs = _hdr_st_real_best, _hdr_st_real_commit
+-    return calls
+-
+-
+-_hdr_st_stage = {day: _hdr_st_commit_calls(**kw) for day, kw in (("mild", {}), ("cold", {"out_mean": -1.0}))}
+-_hdr_st_stage_calls = [c for calls in _hdr_st_stage.values() for c in calls]
+-_hdr_st_stage_scores = [[round(c[0], 6) for c in cands] for cands, _ in _hdr_st_stage_calls]
+-R.check(
+-    "a solve that prices a stop commits both descents and ships the lower: on the "
+-    "duty-cycle days at 2 and -1 degC every commit call scores one committed plan per "
+-    "descent and ships the one that scores lowest",
+-    bool(_hdr_st_stage_calls)
+-    and all(
+-        len(cands) == 2 and shipped is not None
+-        and np.array_equal(shipped, min(cands, key=lambda c: c[0])[1])
+-        for cands, shipped in _hdr_st_stage_calls
+-    ),
+-    f"{_hdr_st_stage_scores}",
+-)
+-R.check(
+-    "and the choice is live: on some commit call the unpriced descent's committed plan "
+-    "scores below the operand's, so shipping the first descent's plan would ship the higher",
+-    any(len(cands) == 2 and cands[1][0] < cands[0][0] - 1e-9 for cands, _ in _hdr_st_stage_calls),
+-    f"{_hdr_st_stage_scores}",
+-)
+-
+-
+ R.section("R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)")
+ # Series D's shape (Bankaifan's): from off, 1.25 kW falling 12.6 W/min to the
+ # 0.53 kW floor; series H's: 0.785 kW for the first interval after the gate.
