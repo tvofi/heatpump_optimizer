@@ -253,6 +253,7 @@ class _PaCoord:
                 getattr(getattr(self, "_legionella", None), "disinfect", None),
                 "memo", None,
             ) is True,
+            opt_config=getattr(self, "opt", None),
         )
 
     async def async_set_mode(self, mode):
