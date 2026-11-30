@@ -2411,6 +2411,41 @@ R.check(
     str(_arb_real),
 )
 
+# Carry 6: the download's draw-range view carries the rows a band fit reads, taken
+# from the store record itself, so a plain download (no debug week) can run the fit.
+from types import SimpleNamespace as _NS  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+_dv_cap = _NS(plan_writes_power=lambda: False, can_duty_cycle=lambda: False)
+_dv_params = ThermalParameters(max_electrical_power=4.0, min_electrical_power=0.5)
+_dv_draw = draw_range.DrawRange()
+_dv_draw.map.rows.append((29563210, 2) + (None,) * 13 + ("hold", "space"))
+_dv_draw.map.rows.append((29563240, 24, 41.5, 25.0, 55.0, 38.2, 1.38, 0.5, 4.0, 55.0, 30.5,
+                          0.6, -2.3, 1.75, 0.18, "plan", "space"))
+_dv_draw.observe(2.0, 2.0, 0.5, 4.0, (35.0, 45.0))
+_dv_draw.observe(1.25, 1.5, 0.5, 4.0, None)
+_dv_view = draw_range.diagnostics_view(_dv_draw, _dv_params, _dv_cap, 0.0)
+_dv_stored = _dv_draw.as_dict()
+_dv_empty = draw_range.diagnostics_view(draw_range.DrawRange(), _dv_params, _dv_cap, 0.0)
+_dv_old = draw_range.DrawRange.from_dict({"samples": [[2.0, 2.0]], "config": [0.5, 4.0]})
+R.check(
+    "the draw-range view carries the map rows as the store record's column strings and "
+    "the running window as one string per column, equal cell for cell to the stored "
+    "samples; a window stored before its commands has only its two columns; an empty "
+    "store has neither key (carry 6)",
+    _dv_view["map_rows"] == _dv_stored["map_rows"]
+    and _dv_view["map_rows"]["origin"] == "hold,plan"
+    and _dv_view["window_rows"] == {"drawn_kw": "2.0,1.25", "asked_kw": "2.0,1.5",
+                                    "written_c": "35.0,", "ceiling_c": "45.0,"}
+    and [[float(c) if c else None for c in row] for row in zip(
+        *(col.split(",") for col in _dv_view["window_rows"].values()))] == _dv_stored["samples"]
+    and tuple(_dv_view["window_rows"]) == draw_range.WINDOW_COLUMNS
+    and draw_range.diagnostics_view(_dv_old, _dv_params, _dv_cap, 0.0)["window_rows"]
+    == {"drawn_kw": "2.0", "asked_kw": "2.0"}
+    and "map_rows" not in _dv_empty and "window_rows" not in _dv_empty,
+    f"{_dv_view.get('window_rows')} / {sorted(_dv_empty)}",
+)
+
 
 def _states(**values):
     hass = FakeHass()
