@@ -1,0 +1,237 @@
+window 2026-11-23T19:25:42Z..2026-11-30T19:25:42Z (7 days), runs 1, attempts 1, unread 0
+N_S tests/features.py: 1 attempts ran it, 0 printed a scoped plan, seconds sum 1
+N_S tests/entities.py: 1 attempts ran it, 0 printed a scoped plan, seconds sum 1
+N_S tests/features_plan.py: 1 attempts ran it, 0 printed a scoped plan, seconds sum 1
+N_S tests/features_surface.py: 1 attempts ran it, 0 printed a scoped plan, seconds sum 1
+  m 39c91a61a1 #3977 tests/entities.py day 456613c0cf scoped lb 67 of 67 spans, unselected share 0.000
+  m fc03312229 #3983 tests/features.py day 456613c0cf full
+  m fc03312229 #3983 tests/entities.py day 456613c0cf full
+  m fc03312229 #3983 tests/features_plan.py day 456613c0cf full
+  m fc03312229 #3983 tests/features_surface.py day 456613c0cf full
+  m 7eb6c6eb4e #3981 tests/entities.py day b34a7a2386 scoped lb 67 of 67 spans, unselected share 0.000
+  m da4b59e381 #3845 tests/features.py day b34a7a2386 full
+  m da4b59e381 #3845 tests/entities.py day b34a7a2386 full
+  m da4b59e381 #3845 tests/features_plan.py day b34a7a2386 full
+  m da4b59e381 #3845 tests/features_surface.py day b34a7a2386 full
+  m 1b4070dfd4 #3972 tests/features.py day b34a7a2386 full
+  m 1b4070dfd4 #3972 tests/entities.py day b34a7a2386 full
+  m 1b4070dfd4 #3972 tests/features_plan.py day b34a7a2386 full
+  m 1b4070dfd4 #3972 tests/features_surface.py day b34a7a2386 full
+  m 4ef8f59891 #3980 tests/features.py day 46626b09d7 full
+  m 4ef8f59891 #3980 tests/entities.py day 46626b09d7 full
+  m 4ef8f59891 #3980 tests/features_plan.py day 46626b09d7 full
+  m 4ef8f59891 #3980 tests/features_surface.py day 46626b09d7 full
+  m 958c1df78f #3960 tests/features.py day 258b090997 scoped lb 244 of 253 spans, unselected share 0.001
+  m 958c1df78f #3960 tests/entities.py day 258b090997 scoped lb 66 of 66 spans, unselected share 0.000
+  m 958c1df78f #3960 tests/features_plan.py day 258b090997 full
+  m 958c1df78f #3960 tests/features_surface.py day 258b090997 full
+  m 91dff0fd91 #3976 tests/entities.py day 258b090997 scoped lb 66 of 66 spans, unselected share 0.000
+  m 274078eab0 #3805 tests/features.py day d33d125f6d full
+  m 274078eab0 #3805 tests/entities.py day d33d125f6d full
+  m 274078eab0 #3805 tests/features_plan.py day d33d125f6d full
+  m 274078eab0 #3805 tests/features_surface.py day d33d125f6d full
+  m bf747c89da #3966 tests/entities.py day ac9045c223 scoped lb 66 of 66 spans, unselected share 0.000
+  m c0dd3f3f2d #3956 tests/features.py day a59a1b0d9a full
+  m c0dd3f3f2d #3956 tests/entities.py day a59a1b0d9a full
+  m c0dd3f3f2d #3956 tests/features_plan.py day a59a1b0d9a full
+  m c0dd3f3f2d #3956 tests/features_surface.py day a59a1b0d9a full
+  m 167c12567e #3947 tests/features.py day 1059c04a8b scoped lb 245 of 253 spans, unselected share 0.001
+  m 167c12567e #3947 tests/entities.py day 1059c04a8b scoped lb 66 of 66 spans, unselected share 0.000
+  m 167c12567e #3947 tests/features_plan.py day 1059c04a8b full
+  m 167c12567e #3947 tests/features_surface.py day 1059c04a8b full
+  m afff05dd96 #3975 tests/features.py day 1059c04a8b full
+  m afff05dd96 #3975 tests/entities.py day 1059c04a8b full
+  m afff05dd96 #3975 tests/features_plan.py day 1059c04a8b full
+  m afff05dd96 #3975 tests/features_surface.py day 1059c04a8b full
+  m 3bc1597933 #3962 tests/features.py day 98541868ad full
+  m 3bc1597933 #3962 tests/entities.py day 98541868ad full
+  m 3bc1597933 #3962 tests/features_plan.py day 98541868ad full
+  m 3bc1597933 #3962 tests/features_surface.py day 98541868ad full
+  m 4c44f71788 #3974 tests/entities.py day b0a4ae22de scoped lb 61 of 66 spans, unselected share 0.001
+  m 7a9d34db47 #3970 tests/features.py day 83cb59373f scoped lb 240 of 253 spans, unselected share 0.048
+  m 7a9d34db47 #3970 tests/entities.py day 83cb59373f scoped lb 60 of 66 spans, unselected share 0.001
+  m 7a9d34db47 #3970 tests/features_plan.py day 83cb59373f full
+  m 7a9d34db47 #3970 tests/features_surface.py day 83cb59373f full
+  m 1d9255838f #3969 tests/features.py day fa284cd457 scoped lb 232 of 253 spans, unselected share 0.006
+  m 1d9255838f #3969 tests/entities.py day fa284cd457 scoped lb 61 of 66 spans, unselected share 0.000
+  m 14c2dbc9fb #3968 tests/features.py day a59a1b0d9a scoped lb 232 of 253 spans, unselected share 0.054
+  m 14c2dbc9fb #3968 tests/entities.py day a59a1b0d9a scoped lb 60 of 66 spans, unselected share 0.001
+  m 14c2dbc9fb #3968 tests/features_plan.py day a59a1b0d9a full
+  m 7a381f1bd1 #3964 tests/entities.py day ac9045c223 scoped lb 62 of 66 spans, unselected share 0.001
+  m 7095f4ac45 #3870 tests/features.py day 98541868ad full
+  m 7095f4ac45 #3870 tests/entities.py day 98541868ad full
+  m 7095f4ac45 #3870 tests/features_plan.py day 98541868ad full
+  m 7095f4ac45 #3870 tests/features_surface.py day 98541868ad full
+  m 456613c0cf #3949 tests/entities.py day 98541868ad scoped lb 64 of 66 spans, unselected share 0.000
+  m 827d1e2cfe #3950 tests/features.py day 265e061f65 full
+  m 827d1e2cfe #3950 tests/entities.py day 265e061f65 full
+  m 827d1e2cfe #3950 tests/features_plan.py day 265e061f65 full
+  m 827d1e2cfe #3950 tests/features_surface.py day 265e061f65 full
+  m 46626b09d7 #3954 tests/features.py day 265e061f65 full
+  m 46626b09d7 #3954 tests/entities.py day 265e061f65 full
+  m 46626b09d7 #3954 tests/features_plan.py day 265e061f65 full
+  m 46626b09d7 #3954 tests/features_surface.py day 265e061f65 full
+  m 04c40aaed4 #3869 tests/features.py day 265e061f65 full
+  m 04c40aaed4 #3869 tests/entities.py day 265e061f65 full
+  m 04c40aaed4 #3869 tests/features_plan.py day 265e061f65 full
+  m 04c40aaed4 #3869 tests/features_surface.py day 265e061f65 full
+  m a07ed5fb1a #3945 tests/features.py day 7b0ddc205f full
+  m a07ed5fb1a #3945 tests/entities.py day 7b0ddc205f scoped lb 63 of 66 spans, unselected share 0.000
+  m d33d125f6d #3955 tests/features.py day 7b0ddc205f full
+  m d33d125f6d #3955 tests/entities.py day 7b0ddc205f full
+  m d33d125f6d #3955 tests/features_plan.py day 7b0ddc205f full
+  m d33d125f6d #3955 tests/features_surface.py day 7b0ddc205f full
+  m dc6e593d50 #3957 tests/entities.py day 7b0ddc205f scoped lb 62 of 66 spans, unselected share 0.000
+  m 59376231bf #3953 tests/features.py day 7b0ddc205f full
+  m 59376231bf #3953 tests/entities.py day 7b0ddc205f full
+  m 59376231bf #3953 tests/features_plan.py day 7b0ddc205f full
+  m 59376231bf #3953 tests/features_surface.py day 7b0ddc205f full
+  m 6d57b453b2 #3882 tests/features.py day 7b0ddc205f full
+  m 6d57b453b2 #3882 tests/entities.py day 7b0ddc205f scoped lb 62 of 66 spans, unselected share 0.000
+  m e041ac248e #3941 tests/features.py day 7b0ddc205f full
+  m e041ac248e #3941 tests/entities.py day 7b0ddc205f scoped lb 63 of 66 spans, unselected share 0.000
+  m 81301a7462 #3944 tests/features.py day 7b0ddc205f full
+  m 81301a7462 #3944 tests/entities.py day 7b0ddc205f full
+  m 81301a7462 #3944 tests/features_plan.py day 7b0ddc205f full
+  m 81301a7462 #3944 tests/features_surface.py day 7b0ddc205f full
+  m 1059c04a8b #3946 tests/entities.py day 7b0ddc205f scoped lb 64 of 66 spans, unselected share 0.000
+  m b0a4ae22de #3883 tests/features.py day aee9548a47 full
+  m b0a4ae22de #3883 tests/entities.py day aee9548a47 scoped lb 64 of 66 spans, unselected share 0.000
+  m fa284cd457 #3943 tests/entities.py day 43ec8e3273 scoped lb 63 of 66 spans, unselected share 0.000
+  m a59a1b0d9a #3940 tests/features.py day e84856520d full
+  m a59a1b0d9a #3940 tests/entities.py day e84856520d full
+  m a59a1b0d9a #3940 tests/features_plan.py day e84856520d full
+  m a59a1b0d9a #3940 tests/features_surface.py day e84856520d full
+  m ac9045c223 #3934 tests/features.py day ef797d7940 full
+  m ac9045c223 #3934 tests/entities.py day ef797d7940 full
+  m 98541868ad #3925 tests/features.py day ef797d7940 full
+  m 98541868ad #3925 tests/entities.py day ef797d7940 scoped lb 64 of 65 spans, unselected share 0.001
+  m cb2026c3b5 #3914 tests/features.py day b4ebe3dcf3 full
+  m cb2026c3b5 #3914 tests/entities.py day b4ebe3dcf3 scoped lb 60 of 65 spans, unselected share 0.001
+  m 265e061f65 #3939 tests/entities.py day 46d0a521be scoped lb 65 of 65 spans, unselected share 0.000
+  m 43ec8e3273 #3931 tests/features.py day e91329c2c2 scoped lb 250 of 252 spans, unselected share 0.000
+  m 43ec8e3273 #3931 tests/entities.py day e91329c2c2 scoped lb 65 of 65 spans, unselected share 0.000
+  m c5222db1e2 #3938 tests/entities.py day 1d3077736d scoped lb 65 of 65 spans, unselected share 0.000
+  m 9ffb388f7e #3937 tests/entities.py day e91329c2c2 scoped lb 65 of 65 spans, unselected share 0.000
+  m 0ea8355ff5 #3935 tests/features.py day e91329c2c2 full
+  m 0ea8355ff5 #3935 tests/entities.py day e91329c2c2 full
+  m 0ea8355ff5 #3935 tests/features_plan.py day e91329c2c2 full
+  m 0ea8355ff5 #3935 tests/features_surface.py day e91329c2c2 full
+  m aee9548a47 #3936 tests/entities.py day dbdc71faea scoped lb 65 of 65 spans, unselected share 0.000
+  m 6359567bc4 #3928 tests/features.py day dbdc71faea scoped lb 249 of 252 spans, unselected share 0.000
+  m 6359567bc4 #3928 tests/entities.py day dbdc71faea scoped lb 65 of 65 spans, unselected share 0.000
+  m e902170b22 #3932 tests/features.py day dbdc71faea scoped lb 246 of 252 spans, unselected share 0.000
+  m e902170b22 #3932 tests/entities.py day dbdc71faea scoped lb 65 of 65 spans, unselected share 0.000
+  m e84856520d #3913 tests/features.py day 76dd8811d4 scoped lb 249 of 252 spans, unselected share 0.000
+  m e84856520d #3913 tests/entities.py day 76dd8811d4 scoped lb 65 of 65 spans, unselected share 0.000
+  m ef797d7940 #3924 tests/entities.py day d9100de781 full
+  m a7a868dd3f #3927 tests/entities.py day 3ee06864da scoped lb 65 of 65 spans, unselected share 0.000
+  m b4ebe3dcf3 #3929 tests/entities.py day 3ee06864da scoped lb 65 of 65 spans, unselected share 0.000
+  m c15062b29e #3926 tests/features.py day dbdc520e86 full
+  m c15062b29e #3926 tests/entities.py day dbdc520e86 full
+  m c15062b29e #3926 tests/features_plan.py day dbdc520e86 full
+  m c15062b29e #3926 tests/features_surface.py day dbdc520e86 full
+  m 190ffb10c2 #3923 tests/features.py day d9100de781 full
+  m 190ffb10c2 #3923 tests/entities.py day d9100de781 full
+  m 190ffb10c2 #3923 tests/features_plan.py day d9100de781 full
+  m 190ffb10c2 #3923 tests/features_surface.py day d9100de781 full
+  m 8890fc2bad #3912 tests/features.py day d9100de781 full
+  m 8890fc2bad #3912 tests/entities.py day d9100de781 full
+  m 8890fc2bad #3912 tests/features_plan.py day d9100de781 full
+  m 8890fc2bad #3912 tests/features_surface.py day d9100de781 full
+  m 7194ff84c0 #3911 tests/entities.py day 7aa6020f2a full
+  m fd93aa3e9b #3908 tests/entities.py day d3d66c4040 full
+  m 46d0a521be #3902 tests/features.py day d3d66c4040 full
+  m 46d0a521be #3902 tests/entities.py day d3d66c4040 full
+  m 46d0a521be #3902 tests/features_plan.py day d3d66c4040 full
+  m 46d0a521be #3902 tests/features_surface.py day d3d66c4040 full
+  m d664525864 #3835 tests/features.py day bb6377b4da scoped lb 249 of 252 spans, unselected share 0.000
+  m d664525864 #3835 tests/entities.py day bb6377b4da full
+  m ac10d0d798 #3910 tests/features.py day bb6377b4da scoped lb 244 of 250 spans, unselected share 0.000
+  m ac10d0d798 #3910 tests/entities.py day bb6377b4da full
+  m 97edffdb66 #3909 tests/entities.py day 6a58ba5cb3 full
+  m 1d3077736d #3874 tests/features.py day dc5face1f6 scoped lb 242 of 250 spans, unselected share 0.000
+  m 1d3077736d #3874 tests/entities.py day dc5face1f6 full
+  m e91329c2c2 #3863 tests/features.py day dc2b2bab31 full
+  m e91329c2c2 #3863 tests/entities.py day dc2b2bab31 full
+  m dbdc71faea #3905 tests/features.py day 7f7e05118f full
+  m dbdc71faea #3905 tests/entities.py day 7f7e05118f full
+  m dbdc71faea #3905 tests/features_plan.py day 7f7e05118f full
+  m dbdc71faea #3905 tests/features_surface.py day 7f7e05118f full
+  m 8f22a3b284 #3906 tests/features.py day 5594a34a49 full
+  m 8f22a3b284 #3906 tests/entities.py day 5594a34a49 full
+  m 8f22a3b284 #3906 tests/features_plan.py day 5594a34a49 full
+  m 8f22a3b284 #3906 tests/features_surface.py day 5594a34a49 full
+  m bdcfee6dcc #3838 tests/features.py day 3210fcd733 full
+  m bdcfee6dcc #3838 tests/entities.py day 3210fcd733 full
+  m 76dd8811d4 #3904 tests/features.py day 3210fcd733 full
+  m 76dd8811d4 #3904 tests/entities.py day 3210fcd733 full
+  m 76dd8811d4 #3904 tests/features_plan.py day 3210fcd733 full
+  m 76dd8811d4 #3904 tests/features_surface.py day 3210fcd733 full
+  m 3ee06864da #3900 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m dbdc520e86 #3841 tests/features.py day 0f63320c96 full
+  m dbdc520e86 #3841 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m 658fcae30b #3896 tests/features.py day 0f63320c96 full
+  m 658fcae30b #3896 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m 658fcae30b #3896 tests/features_plan.py day 0f63320c96 full
+  m 658fcae30b #3896 tests/features_surface.py day 0f63320c96 full
+  m d9100de781 #3879 tests/features.py day 0f63320c96 full
+  m d9100de781 #3879 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m 91f6e91bea #3899 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m 7aa6020f2a #3890 tests/features.py day 0f63320c96 full
+  m 7aa6020f2a #3890 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m 91773476ed #3873 tests/features.py day 0f63320c96 full
+  m 91773476ed #3873 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m a2c483548a #3894 tests/features.py day 0f63320c96 full
+  m a2c483548a #3894 tests/entities.py day 0f63320c96 day full (the header's text differs from the table's header_hash)
+  m a2c483548a #3894 tests/features_plan.py day 0f63320c96 full
+  m a2c483548a #3894 tests/features_surface.py day 0f63320c96 full
+  m d7065ccff8 #3895 tests/features.py day 0f63320c96 full
+  m d7065ccff8 #3895 tests/entities.py day 0f63320c96 day full (tools/ci/sweep.py changes how every span runs)
+  m d7065ccff8 #3895 tests/features_plan.py day 0f63320c96 full
+  m d7065ccff8 #3895 tests/features_surface.py day 0f63320c96 full
+  m d2128054db #3866 tests/features.py day 0f63320c96 full
+  m d2128054db #3866 tests/entities.py day 0f63320c96 day full (the header reads custom_components/heatpump_optimizer/config_flow.py, and a span may read what the header built from it)
+  m 0e1eba2b4a #3892 tests/entities.py day 0f63320c96 day scoped lb 64 of 64 spans, unselected share 0.000
+  m d3d66c4040 #3864 tests/features.py day 0f63320c96 full
+  m d3d66c4040 #3864 tests/entities.py day 0f63320c96 day full (the header reads custom_components/heatpump_optimizer/coordinator.py, and a span may read what the header built from it)
+  m bb6377b4da #3893 tests/features.py day 0f63320c96 full
+  m bb6377b4da #3893 tests/entities.py day 0f63320c96 day full (.github/workflows/nightly.yml changes how every span runs)
+  m bb6377b4da #3893 tests/features_plan.py day 0f63320c96 full
+  m bb6377b4da #3893 tests/features_surface.py day 0f63320c96 full
+  m 6a58ba5cb3 #3888 tests/features.py day 0f63320c96 full
+  m 6a58ba5cb3 #3888 tests/entities.py day 0f63320c96 day full (.github/workflows/ci.yml changes how every span runs)
+  m 6a58ba5cb3 #3888 tests/features_plan.py day 0f63320c96 full
+  m 6a58ba5cb3 #3888 tests/features_surface.py day 0f63320c96 full
+  m b4a8bbd567 #3889 tests/entities.py day 0f63320c96 day scoped lb 64 of 64 spans, unselected share 0.000
+  m 34c7a3f610 #3871 tests/features.py day 0f63320c96 full
+  m 34c7a3f610 #3871 tests/entities.py day 0f63320c96 day full (tests/golden/card_claimed_drift.txt is in the script's closure and in no span's recording)
+  m dc5face1f6 #3877 tests/features.py day 0f63320c96 full
+  m dc5face1f6 #3877 tests/entities.py day 0f63320c96 day full (the header reads custom_components/heatpump_optimizer/duty_legs.py, and a span may read what the header built from it)
+  m f52e700df1 #3738 tests/features.py day 97026ed8cf full
+  m f52e700df1 #3738 tests/entities.py day 97026ed8cf day full (tests/harness.py changes how every span runs)
+  m 9e8400505a #3887 tests/entities.py day 97026ed8cf day scoped lb 64 of 64 spans, unselected share 0.000
+  m dc2b2bab31 #3875 tests/features.py day 97026ed8cf scoped lb 241 of 247 spans, unselected share 0.003
+  m dc2b2bab31 #3875 tests/entities.py day 97026ed8cf day full (the header reads custom_components/heatpump_optimizer/boost.py, and a span may read what the header built from it)
+  m 5594a34a49 #3880 tests/features.py day 35c3e31cc9 full
+  m 5594a34a49 #3880 tests/entities.py day 35c3e31cc9 full
+  m 5594a34a49 #3880 tests/features_plan.py day 35c3e31cc9 full
+  m 5594a34a49 #3880 tests/features_surface.py day 35c3e31cc9 full
+  m 3210fcd733 #3825 tests/features.py day f269ecccb5 full
+  m 3210fcd733 #3825 tests/entities.py day f269ecccb5 full
+  m 3210fcd733 #3825 tests/features_plan.py day f269ecccb5 full
+  m 3210fcd733 #3825 tests/features_surface.py day f269ecccb5 full
+g_S tests/features.py: mean share 0.0018 over 62 merges x 1 s -> 0.0 s/day
+g_S tests/entities.py: mean share 0.0001 over 87 merges x 1 s -> 0.0 s/day
+g_S tests/features_plan.py: mean share 0.0000 over 35 merges x 1 s -> 0.0 s/day
+g_S tests/features_surface.py: mean share 0.0000 over 34 merges x 1 s -> 0.0 s/day
+  day 2026-11-23 stale [] rec_lb 0 s
+  day 2026-11-24 stale ['features.py', 'entities.py'] rec_lb 2 s
+  day 2026-11-25 stale ['features.py', 'entities.py'] rec_lb 2 s
+  day 2026-11-26 stale ['features.py', 'entities.py'] rec_lb 2 s
+  day 2026-11-27 stale ['features.py', 'entities.py'] rec_lb 2 s
+  day 2026-11-28 stale ['features.py', 'entities.py', 'features_plan.py', 'features_surface.py'] rec_lb 4 s
+  day 2026-11-29 stale ['features.py', 'entities.py', 'features_plan.py', 'features_surface.py'] rec_lb 4 s
+median FULL seconds {"tests/features.py": 1, "tests/entities.py": 1, "tests/features_plan.py": 1, "tests/features_surface.py": 1}
+STOP RULE: gain_day_ub 0.0 s, cost_day_lb 2.3 s -> part B FAIL
+rc=0

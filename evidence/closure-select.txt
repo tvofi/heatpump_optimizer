@@ -1,0 +1,2 @@
+  MODE: SCOPED -- 2 script(s) run, 34 scoped out.
+bf2b21e4e2:   MODE: SCOPED -- 2 script(s) run, 34 scoped out.
