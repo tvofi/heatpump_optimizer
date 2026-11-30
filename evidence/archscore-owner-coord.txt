@@ -1,0 +1,3 @@
+2263:    await arbiter_record.persist_record(state_for(coord), _store(coord), coord)
+Architecture score: dS +0.0000 NULL
+rc=0
