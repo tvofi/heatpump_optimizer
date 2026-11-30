@@ -8058,7 +8058,9 @@
    "class": "production",
    "severity": "medium",
    "size": "L",
-   "issues": [],
+   "issues": [
+    3670
+   ],
    "fixes": [],
    "after": [
     "R11-OUTSIDE-HONEST-DHW-RUNS",
