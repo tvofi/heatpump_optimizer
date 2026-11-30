@@ -2907,6 +2907,7 @@
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/features_plan.py",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -2928,7 +2929,8 @@
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
-   "tests/hastub/homeassistant/util/dt.py"
+   "tests/hastub/homeassistant/util/dt.py",
+   "tests/profiles.py"
   ],
   "tests/features_surface.py": [
    "custom_components/heatpump_optimizer/__init__.py",
@@ -6740,7 +6742,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 1.6
+   "seconds": 36.7
   },
   "tests/features_surface.py": {
    "rc": 0,
