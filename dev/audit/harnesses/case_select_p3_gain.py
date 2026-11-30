@@ -259,9 +259,11 @@ def bound(since: str, until: str, runs_file: str, ref: str, fraction: float,
     gain = 0.0
     for s in cs.SCRIPTS:
         g = statistics.mean(shares[s]) if shares[s] else 0.0
-        gs = g * sum(r["seconds"] for r in ran[s]) / days
+        # An unread attempt is priced as running S at S's largest observed seconds: from above.
+        tot = sum(r["seconds"] for r in ran[s]) + unread * max((r["seconds"] for r in ran[s]), default=0)
+        gs = g * tot / days
         gain += gs
-        print(f"g_S {s}: mean share {g:.4f} over {len(shares[s])} merges -> {gs:.1f} s/day")
+        print(f"g_S {s}: mean share {g:.4f} over {len(shares[s])} merges x {tot} s -> {gs:.1f} s/day")
     med = {s: statistics.median([r["seconds"] for r in ran[s] if r.get("plan", "FULL") == "FULL"] or [0])
            for s in cs.SCRIPTS}
     cost, d = 0.0, t0
