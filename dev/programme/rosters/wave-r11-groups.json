@@ -8507,7 +8507,8 @@
     "branch": "handoff/r11-d3-pins-fabric",
     "commit": null,
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
-    "next_step": "local fixer building on the approved design (design-verdict/R11-D3-PINS-fabric approve fabdb28000)"
+    "next_step": "local fixer building on the approved design (design-verdict/R11-D3-PINS-fabric approve fabdb28000)",
+    "pr": 3988
    },
    "reads": [
     "custom_components/heatpump_optimizer/coordinator.py"
@@ -9818,9 +9819,9 @@
     "Moved from R11-CI-CASE-SELECT-P3 carry 4 (0-based at roster 5333825821) on 2026-11-30 by the orchestrator's routing (mandate 6893738184): part B of the design is unbuilt at #3980 and this group builds it. Text verbatim:\n\nFrom r11-ci-case-select-p3, body item c4718efc: Part B (section 2 item 4 and section 4: the nightly `case-closures` job, its `REQUIRED_LANES` entry, the record writer and `automerge-check`, and the ci-autofix.md and standing-dispatch.md rows) is unbuilt, as is the section 6 gain census that gates it. Until a Linux recording replaces the table, every case-script plan reads FULL. Carry: R11-CI-CASE-SELECT-P3 (items c4718efc)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-ci-case-select-p4",
-    "commit": null,
+    "commit": "19a1d2835fed10690e9dc59e99a2942c702c9fb9",
     "last_step": "created 2026-11-30 by the orchestrator (mandate 6893738184): part B of design/R11-CI-CASE-SELECT-P3, unbuilt at #3980",
     "next_step": "cloud fixer fired 2026-11-30T19:24Z on Design review: approve ef7ed3e695",
     "note": null,
