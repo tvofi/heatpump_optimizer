@@ -1,0 +1,5 @@
+Targeted mutants at head e437577fa2eab13c0f0a792a5a77de2e30208410 (worktree, each restored; `git status --short` empty afterwards)
+open_refused_green  (land: open-refused returns 0)        -> selftest_absorb FAIL "an open the API refuses (POST) is red..." and "a re-body the API refuses (PATCH) is red..."  KILLED (behavioural)
+mint_id_ignored     (app_mint.sh id="hpo-author")          -> app_push self-test: 237 checks, 1 failed  KILLED (behavioural)
+guard_type_any      (guard drops the "Bot" type compare)   -> 112 checks, 1 failed, only "mutant guard_any_author: its site appears 0 times"  SITE-ONLY
+pending_422         (merge 422 counted as pending)         -> 112 checks, 2 failed, only the pending_is_red / any_refusal_pending site checks  SITE-ONLY
