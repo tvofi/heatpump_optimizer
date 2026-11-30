@@ -30,7 +30,8 @@ without a trace.
     PYTHONPATH=tests/hastub:tests:custom_components:tools/replay \\
         python3 dev/audit/harnesses/d15_trace_budget.py --writes
 
-``--replay-null B`` (a ``dbg_bundle_gen.py`` bundle) is the trace's null control:
+``--replay-null B`` (a ``dbg_bundle_gen.py --days 7`` bundle; a one-day bundle has
+no offender, and a null with none to move reads nothing) is the trace's null control:
 the agreement offenders over ``debug_replay.offender_window`` from the replay
 half and from ``debug_replay.trace_document`` must be equal, and the
 perturbation (the hot-water column held at ``PERTURB_DHW_C``) must move them.
@@ -136,7 +137,7 @@ def budget(path: Path) -> None:
     for label, snap in (("all 7 snapshots", full_snaps), ("snapshots thinned to 2", thin_snaps)):
         need = base + snap + trace + rows["stores"] + rows["diagnostics"]
         print(f"RESULT {label}: non_replay={need} left_for_replay={allowed - need} "
-              f"replay_24h={replay_24h} fits={allowed - need >= replay_24h} unit=byte")
+              f"replay_half={replay_24h} fits={allowed - need >= replay_24h} unit=byte")
     print(f"RESULT rest_sections={'the download' if whole else 'coordinator only (bare bundle)'} "
           f"rest={rest} limit={allowed} unit=byte")
     print(f"RESULT trace_columns_inputs={len(cols)} unit=count")

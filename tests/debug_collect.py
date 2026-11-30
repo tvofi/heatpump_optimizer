@@ -813,15 +813,17 @@ async def _near_cap():
             diagnostics_mod._without_private_ids(_sections(payload)),
             diagnostics_mod.TO_REDACT), frozenset(diagnostics_mod._private_values(
                 [dict(entry.data), dict(entry.options)])))
+        growth = debugger.download_bytes(payload["debug"]) - debugger.download_bytes(bundle)
         return (payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES,
-                exact, again == _sections(payload) and rest > 0)
+                exact, again == _sections(payload) and rest > 0,
+                (growth, debugger.DOWNLOAD_HEADROOM_BYTES, saved[1]))
     finally:
         debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES = saved
         debugger._COLLECTORS.pop(coord, None)
         dt_util.freeze(None)
 
 
-near, near_file, near_cap, near_exact, near_idem = asyncio.run(_near_cap())
+near, near_file, near_cap, near_exact, near_idem, near_unmeasured = asyncio.run(_near_cap())
 R.check(
     "a bundle carried inline at exactly its cap gives a download, written with indent=2 "
     "as Home Assistant writes it, that fits the cap",
@@ -833,6 +835,14 @@ R.check(
     "exactly, and redacting the redacted sections again changes nothing",
     near_exact and near_idem,
     f"exact={near_exact} idempotent={near_idem}",
+)
+print(f"RESULT near_cap_redaction_growth={near_unmeasured[0]} "
+      f"home_assistant_share={near_unmeasured[1]} headroom={near_unmeasured[2]} unit=byte")
+R.check(
+    "what the cap does not measure, the bundle's growth under redaction and Home "
+    "Assistant's own sections, fits the headroom on the near-cap download",
+    near_unmeasured[0] + near_unmeasured[1] <= near_unmeasured[2],
+    str(near_unmeasured),
 )
 R.check(
     "the headroom for the rest of the download is 256 KiB",
