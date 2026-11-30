@@ -310,4 +310,3 @@
   ok   mutant no_per_run_remember killed by: darwin-selftest: a pass killed partway keeps the runs it finished
   ok   mutant darwin_lease_not_released killed by: darwin-selftest: the heavy slot is held around a detached worktree the row makes and removes
 beat_jobs self-test: 311 checks, 0 failed
-rc=0
