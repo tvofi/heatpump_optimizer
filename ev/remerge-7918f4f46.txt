@@ -1,0 +1,114 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21419 + both deltas = 21454
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/arch_score_head.py: merged as a set (156 entries)
+  closures.tests/block_duty.py: merged as a set (140 entries)
+  closures.tests/boost_drift_replay.py: merged as a set (120 entries)
+  closures.tests/card.mjs: merged as a set (133 entries)
+  closures.tests/card_drift.mjs: merged as a set (134 entries)
+  closures.tests/config_flow_steps.py: merged as a set (159 entries)
+  closures.tests/cycle_lane.py: merged as a set (119 entries)
+  closures.tests/debug_collect.py: merged as a set (131 entries)
+  closures.tests/deployment_shape.py: merged as a set (154 entries)
+  closures.tests/doc_claims.py: merged as a set (313 entries)
+  closures.tests/entities.py: merged as a set (618 entries)
+  closures.tests/env_drift.py: merged as a set (224 entries)
+  closures.tests/features.py: merged as a set (175 entries)
+  closures.tests/features_plan.py: merged as a set (128 entries)
+  closures.tests/features_surface.py: merged as a set (134 entries)
+  closures.tests/finite_boundary.py: merged as a set (146 entries)
+  closures.tests/golden.py: merged as a set (226 entries)
+  closures.tests/guard_pins.py: merged as a set (120 entries)
+  closures.tests/harness_headers.py: merged as a set (437 entries)
+  closures.tests/manual_plan.py: merged as a set (137 entries)
+  closures.tests/plan_view.py: merged as a set (122 entries)
+  closures.tests/solar_alignment.py: merged as a set (118 entries)
+  closures.tests/structure.py: merged as a set (115 entries)
+  closures.tests/typing_ruler.py: merged as a set (115 entries)
+  closures.tests/wood_advisor.py: merged as a set (124 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1636 entries)
+  recorded.tests/entities.py.seconds: kept 1182.3; a re-timing inside 2x of 2767.8 is noise
+  recorded.tests/features_plan.py.seconds: took the larger of 1.7 and 36.7
+  recorded.tests/guard_pins.py.seconds: took the larger of 7.4 and 7.6
+  re-run the gate that owns this file before pushing
+commit 7918f4f468303ee6c4265d40baf492c5d2bfd7f0
+Merge: 6030139484 958c1df78f
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Nov 30 14:00:41 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into HEAD
+    
+    # Conflicts:
+    #       tests/features_frozen_budgets.json
+    #       tests/features_plan.py
+
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+remerge CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+index 012c1efef9..a4309ffd78 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,9 +1,5 @@
+ {
+-<<<<<<< 6030139484 (ci: re-record closures)
+- "lines": 106836,
+-=======
+- "lines": 105871,
+->>>>>>> 958c1df78f (Merge pull request #3960 from tvofi/fix/r11-carry-d0-continuation)
++ "lines": 106894,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index e385302762..cf261301fe 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -10,17 +10,13 @@ process and no kill path with the frozen file.
+ 
+ The first span is R11-OWNER-MODE-LEGS (#3859): the minimum heating and
+ hot-water mode legs, through ``duty_legs`` (the plan rule), ``duty_switch``
+-<<<<<<< 6030139484 (ci: re-record closures)
+-(the execution check) and ``optimizer`` (the solve's availability).
+-
+-The span 'R11 seam actuation writes' (#3897) drives each write rail the step
+-tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
+-=======
+ (the execution check) and ``optimizer`` (the solve's availability). The
+ second is R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed as runs,
+ through ``optimizer`` and ``runs`` (the start price and the run rule) and
+ ``dhw_charges`` (the commit).
+->>>>>>> 958c1df78f (Merge pull request #3960 from tvofi/fix/r11-carry-d0-continuation)
++
++The span 'R11 seam actuation writes' (#3897) drives each write rail the step
++tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
+ """
+ from __future__ import annotations
+ 
+@@ -685,7 +681,6 @@ R.check(
+ )
+ 
+ 
+-<<<<<<< 6030139484 (ci: re-record closures)
+ # The supply-switch rule-three plant, as the frozen script's "supply switch: minimum
+ # run and pause, restart" span builds it: one pass's inputs at ``minute`` past
+ # _SA_T0, and a boost state with nothing active.
+@@ -855,7 +850,9 @@ R.check(
+     "a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes",
+     _rb_tr == {False: (["peak_guard"], []), True: ([], [True])},
+     repr(_rb_tr),
+-=======
++)
++
++
+ # ---------------------------------------------------------------------------
+ # R11-OUTSIDE-HONEST-DHW-RUNS (pull request 3529, Bankaifan): hot-water
+ # charges ship as runs. On a solve that plans runs the planner commits its
+@@ -1975,7 +1972,6 @@ R.check(
+     and _hdr_x_b is _hdr_x_zero and _hdr_x_b_seen == 0 and _hdr_x_c_seen > 0,
+     f"no capacity: same {_hdr_x_a is _hdr_l_plan}, walks and programs {_hdr_x_a_seen}; nowhere: same "
+     f"{_hdr_x_b is _hdr_x_zero}, {_hdr_x_b_seen}; control: {_hdr_x_c_seen}",
+->>>>>>> 958c1df78f (Merge pull request #3960 from tvofi/fix/r11-carry-d0-continuation)
+ )
+ 
+ 

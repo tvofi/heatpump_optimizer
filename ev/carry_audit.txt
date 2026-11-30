@@ -1,0 +1,12 @@
+NOTE body item cc5ef03f: dismissed:built here, held at both ends
+NOTE body item 327d2222: dismissed:built here
+NOTE body item 314718cc: dismissed:built here
+NOTE body item beb73f93: dismissed:owed to R11-ARCH-fabric-learner by the orchestrator's ruling (inbox NOTE 5), for the relay to land; carry_audit's group token cannot spell that id (see Friction)
+NOTE body item f80a6bfd: dismissed:closes as measured under the orchestrator's ruling, all seven writes documented
+NOTE body item cc1b0f79: dismissed:fixed here
+NOTE body item b9513ed2: dismissed:pending orchestrator ruling on this group's own design (carry_audit's group token cannot spell R11-SEAM-actuation-writes)
+NOTE body item 7fac3ada: R11-ARBITER-PLANT
+NOTE body item 838d43f3: dismissed:carry_audit's grammar is the orchestrator's; Carry 3 above names its destination for the relay
+NOTE review 0 item ef28be35: #3755
+NOTE review 0 item 9b47f64b: #3755
+CARRY-AUDIT: 11 finding item(s): 11 routed, 0 unrouted, 0 bad destination(s)
