@@ -1961,7 +1961,8 @@ def _sw_legged(action):
     i = _mr_pa.plan_step_index(inp.plan, _SW_T0)
     rule = _sw_ds.leg_rule(rec, inp.config)
     legs = _sw_ds._plan_legs(inp.plan, rule, _mr_pa.PLAN_STEP_MINUTES)
-    return (_mr_pa._planned_duty(coord, inp, _SW_T0), _mr_pa._share(coord, inp, "dhw", _SW_T0),
+    return (_mr_pa._planned_duty(coord, inp, _SW_T0), _mr_pa._served(coord, inp, "dhw", _SW_T0),
+            _mr_pa._share(coord, inp, "dhw", _SW_T0),
             rule.dhw_min, _sw_ds._kept_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
 
 
@@ -1970,9 +1971,10 @@ _sw_leg_plan = _sw_legged({"mode": "eco", "power": 2.0})
 R.check(
     "a sweep pass on a tank below its start temperature serves hot water at once, "
     "past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a "
-    "heating leg one minute old (null: a plan pass on the same tank, leg and plan, "
-    "asked for hot water, keeps the heating leg)",
-    _sw_leg_sweep == ("dhw", "dhw", 10.0, 0.0) and _sw_leg_plan == ("space", "space", 10.0, 0.0),
+    "heating leg one minute old; the plan step's own share still keeps that leg "
+    "(null: a plan pass on the same tank, leg and plan, asked for hot water, "
+    "is served the heating leg)",
+    _sw_leg_sweep == ("dhw", "dhw", "space", 10.0, 0.0) and _sw_leg_plan == ("space", "space", "space", 10.0, 0.0),
     f"sweep {_sw_leg_sweep} plan {_sw_leg_plan}",
 )
 
