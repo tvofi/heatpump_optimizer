@@ -1,0 +1,4 @@
+tests/structure.py rc=0 :: STRUCTURE RATCHET PASSED
+tests/layout.py rc=0 :: layout self-test: ok
+tests/harness_headers.py rc=0 :: ALL 112 HARNESS HEADER CHECKS PASSED
+tests/env_drift.py --claims-only 908956ba3ceba1747fd7eb9f403fdddd32fc2de3 rc=0 :: claims hygiene: 908956ba3ceba1747fd7eb9f403fdddd32fc2de3 ok

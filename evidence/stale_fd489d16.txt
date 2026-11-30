@@ -1,0 +1,4 @@
+CASES: STALE tests/features.py -- blob moved, header ok, 20 of 253 spans moved
+CASES: STALE tests/entities.py -- blob moved, header ok, 10 of 66 spans moved
+CASES: STALE tests/features_plan.py -- blob moved, header moved, 2 of 2 spans moved
+CASES: STALE tests/features_surface.py -- blob moved, header ok, 1 of 2 spans moved
