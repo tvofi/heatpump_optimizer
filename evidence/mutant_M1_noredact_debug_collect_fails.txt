@@ -1,0 +1,10 @@
+  FAIL a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]
+  FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13290B]
+  FAIL a16:debug_inline  [TypeError('not serializable')]
+  FAIL a16:debug_capped  [bundle 268983B against the 40000B cap; the download -1B]
+  FAIL a16:debug_inline  [the download 13290B against the 100B cap; 1 row(s) inline]
+  FAIL a16:debug_capped  [bundle 268983B against the 100B cap; the download 1294B]
+  FAIL a16:debug_capped  [bundle 268983B against the 40000B cap; the download 1271B]
+  FAIL Download diagnostics carries none of the values its redaction removes -- the token, the entry name, the exact coordinate -- in any section, under any key  [.debug.cycle_rows[0].lon; .debug.cycle_rows[0].note; .debug.cycle_rows[0].tibber-secret-0123456789abcdef; .debug.diagnostics.mode; .debug.lifecycle[0].version; .debug.manifest.self_tests.feeds.error; .debug.payload_snapshots[0].data.msg; .debug.stores.heatpump_optimizer_rp_accuracy.lat; .debug.stores.heatpump_optimizer_rp_accuracy.note; .debug.trace[0].cols.heat_pump_mode_entity]
+  FAIL planted in the trace's inputs, the entry's name, a full-precision coordinate, a person id and a token appear nowhere in the download's trace, no entity id is a trace key, the name's cell decodes as a flagged gap, and the decoded trace passes export.violations  [leaks=['Villa Solbacken'] decoded={'heat_pump_backup_heater_entity': ['on', 'on', 'on', 'on'], 'heat_pump_defrost_entity': [None, None, None, None], 'heat_pump_mode_entity': ['Villa Solbacken', None, None, 'heat'], 'indoor_temp_entity': ['59.33', '21', '21', '21'], 'outdoor_temp_entity': [None, None, None, None], 'price_entity': [None, None, None, None]} redacted={} broken=[] violations=[] manifest={'first_minute': '2026-01-12T00:00:00+00:00', 'minutes': 4, 'missing_minutes': 0, 'columns': ['heat_pump_backup_heater_entity', 'heat_pump_defrost_entity', 'heat_pump_mode_entity', 'indoor_temp_entity', 'outdoor_temp_entity', 'price_entity'], 'arbiter': 'absent: no arbitration pass under Control on a flow set-point install'}]
+2 of 194 DEBUG COLLECT CHECKS FAILED

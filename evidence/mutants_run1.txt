@@ -1,0 +1,3 @@
+MUTANT M1_noredact tests/debug_collect.py rc=1 fails=9
+MUTANT M1_noredact tests/replay.py rc=124 fails=0
+MUTANT M1_noredact tests/features_surface.py rc=0 fails=0
