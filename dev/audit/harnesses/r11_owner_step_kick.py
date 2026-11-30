@@ -32,11 +32,26 @@ Arms:
               90 % of replayable swaps, else the leg is void); hot_inlet after,
               I1 (after never above before), I2 (the first write past the
               settle unchanged); and leg S's and H1's counts for that bundle.
+              A cycle row's level at or below zero is no replay: it is the
+              previous step's hot-water row, which the cycle writes minutes
+              after the swap, and a non-positive level maps the ceiling
+              whatever the floor, so a match to a kick there is no fidelity.
+              Where the bundle's diagnostics carry the arbiter's swap log
+              (``swap_passes``, ``flow_anchor.SwapLog``), leg R also replays
+              it, the ``log_`` lines: each swap's first logged pass, mapped
+              from the level, band, ceiling, gate and live inlet the arbiter
+              mapped and the space inlet it remembered, once with today's
+              floor and once with the settled one; fidelity is the settled
+              write against the logged one (the install runs the settle), on
+              passes whose write is the level map (origin plan or loop start
+              hold); I2 on the first logged pass past the settle span. The
+              lift is the configured one; a read start hysteresis above it
+              shows as missed fidelity.
   --soak BEFORE AFTER  leg S's pass rule (H2) over two bundles.
 
-The owner's bundle is not run here: leg R's "before" is taken on
-R11-OWNER-MODE-LEGS' merged code (design section 6), deferred by the
-orchestrator's ruling of 2026-11-22, and leg S runs after the deploy.
+A bundle downloaded before the swap log carries no ``log_`` lines, and its
+series replay reads the cycle rows' level, which lags the step. Leg S runs
+after the deploy.
 
 Metric: RESULT lines, counts and seconds.
 Command (repository root):
@@ -61,11 +76,25 @@ Expected (no arguments, the synthetic self-test at seed 3881, 4 days):
     EXPECTED RESULT soak_delay_moves_median=True
     EXPECTED RESULT soak_delete_missed_delta=3
     EXPECTED RESULT soak_null_pass=True
-Baseline SHA: e3cb5c019b. Machine: Linux x86_64, venv-ci python3; no solve.
+    EXPECTED RESULT log_swaps=88
+    EXPECTED RESULT log_replayable=88
+    EXPECTED RESULT log_fidelity_hits=88
+    EXPECTED RESULT log_hot_inlet_before=40
+    EXPECTED RESULT log_hot_inlet_after=0
+    EXPECTED RESULT log_i1_violations=0
+    EXPECTED RESULT log_i2_violations=0
+    EXPECTED RESULT log_fidelity_ok=True
+    EXPECTED RESULT log_leg_r_pass=True
+    EXPECTED RESULT log_perturb_anchor_delta=5
+    EXPECTED RESULT log_perturb_write_fidelity_delta=-5
+Baseline SHA: b34a7a2386 with the swap log (R11-OWNER-STEP-KICK part 2). Machine: macOS arm64, python3; no solve.
 Perturbation: raise the first write of 5 ``none`` starts to the ceiling with the
     return within the lift: hot_inlet rises by exactly 5; lower 5 ``hot_inlet``
     first writes: it falls by 5. Delay the restart after 3 soak swaps by 120 s:
-    the median latency moves; delete it on 3: missed starts rise by 3.
+    the median latency moves; delete it on 3: missed starts rise by 3. On the
+    swap log, set the remembered space inlet of 5 kicked swaps to their hot
+    live inlet: log_hot_inlet_after rises by exactly 5; raise 5 logged first
+    writes by 2 K: log_fidelity_hits falls by exactly 5.
 Null control: the bundle against itself passes leg S; ``none_after_moved``,
     the ``none`` swaps (a cool return) whose settled write differs from
     today's, reads 0, the anchor moving only a hot return's floor; H1's
@@ -75,7 +104,7 @@ Instrumented symbols: flow_anchor:Served, flow_anchor:FLOW_INLET_KEYS,
     flow_anchor:SPACE_SIDE_KEYS, thermal_model:modulation_floor_flow_c,
     thermal_model:flow_setpoint_for_level, thermal_model:start_flow_min_lift_k,
     thermal_model:configured_flow_heat_c, thermal_model:on_threshold_kw,
-    pump_mode:resolve.
+    pump_mode:resolve, pump_arbiter:FLOW_HOLD_C, flow_anchor:SwapLog (the rows read).
 """
 from __future__ import annotations
 
@@ -103,7 +132,14 @@ from heatpump_optimizer.const import (  # noqa: E402
     CONF_SPACE_SETPOINT_ENTITY,
 )
 from heatpump_optimizer.duty_switch import STOP_WINDOW_S  # noqa: E402
-from heatpump_optimizer.pump_arbiter import FEEDBACK_START_HOLD, FLOW_GATE_C, LEASE_MINUTES  # noqa: E402
+from heatpump_optimizer.pump_arbiter import (  # noqa: E402
+    FEEDBACK_START_HOLD,
+    FLOW_GATE_C,
+    FLOW_HOLD_C,
+    LEASE_MINUTES,
+    ORIGIN_FEEDBACK_START,
+    ORIGIN_PLAN,
+)
 from heatpump_optimizer.thermal_model import (  # noqa: E402
     configured_flow_heat_c,
     flow_setpoint_for_level,
@@ -120,6 +156,9 @@ H1_WINDOW = timedelta(minutes=5)
 H1_SHIFT = timedelta(minutes=7.5)
 CLEAR = {"off", "0", "false", "ok", "normal", "none", "no fault", "unknown", "unavailable", ""}
 T0 = datetime(2026, 1, 10, tzinfo=timezone.utc)
+#: The logged passes whose write is the level map: the plan's, and the loop's start hold.
+MAP_ORIGINS = (ORIGIN_PLAN, ORIGIN_FEEDBACK_START)
+LEASE = timedelta(minutes=LEASE_MINUTES)
 
 
 def load(path: str) -> dict:
@@ -176,6 +215,8 @@ class Install:
         self.grid = _num(sp.attrs.get("step")) or 0.5
         self.band = (_num(self.cfg.get(CONF_HEAT_PUMP_MIN_POWER)), _num(self.cfg.get(CONF_HEAT_PUMP_MAX_POWER)))
         self.ran_kw = on_threshold_kw(SimpleNamespace(min_electrical_power=self.band[0] or 0.0))
+        view = (doc.get("diagnostics") or {}).get("swap_passes")
+        self.log = [_log_row(r) for r in (view.get("passes") or [] if isinstance(view, dict) else [])]
 
     def mode(self, when):
         return pump_mode.resolve(self.series[CONF_HEAT_PUMP_MODE_ENTITY].at(when))
@@ -193,6 +234,14 @@ class Install:
     def running(self, when):
         power = self.value(CONF_POWER_ENTITY, when)
         return power is not None and power >= self.ran_kw
+
+
+def _log_row(row: dict) -> dict:
+    """One ``swap_passes`` row, its times read back."""
+    out = dict(row)
+    for key in ("at", "swap_at", "space_inlet_at"):
+        out[key] = datetime.fromisoformat(row[key]) if row.get(key) else None
+    return out
 
 
 def _near_boundary(when) -> bool:
@@ -245,10 +294,13 @@ def _write(inst: Install, level, inlet) -> float:
     return _mapped(inst, level, floor)
 
 
-def _mapped(inst: Install, level, floor) -> float:
-    floor = 35.0 if floor is None else floor
-    raw = flow_setpoint_for_level(level, inst.band[0], inst.band[1], inst.ceiling, floor)
-    raw = min(max(raw, min(floor, inst.ceiling)), inst.ceiling)
+def _mapped(inst: Install, level, floor, band=None, heat=None) -> float:
+    """``flow_setpoint_for_level`` bounded as ``_flow_target`` bounds it, on the entity's grid;
+    a ``None`` floor is the rated hold (``_or_hold``)."""
+    floor = FLOW_HOLD_C if floor is None else floor
+    band, heat = band or inst.band, inst.ceiling if heat is None else heat
+    raw = flow_setpoint_for_level(level, band[0], band[1], heat, floor)
+    raw = min(max(raw, min(floor, heat)), heat)
     return round(raw / inst.grid) * inst.grid
 
 
@@ -273,7 +325,7 @@ def replay(inst: Install, swaps: list[dict]) -> dict:
     sp = inst.series[CONF_SPACE_SETPOINT_ENTITY]
     for s in swaps:
         level = inst.level(s["write_t"])
-        if s["both"] or level is None or None in inst.band:
+        if s["both"] or level is None or level <= 0.0 or None in inst.band:
             continue
         out["replayable"] += 1
         served = flow_anchor.Served("space", s["t"], s["t"], _space_inlet(inst, s["t"]))
@@ -298,6 +350,70 @@ def _pair(inst: Install, served, level, when) -> tuple[float, float]:
     settled = modulation_floor_flow_c(anchor, inst.gate, inst.lift)
     floors = [35.0 if f is None else f for f in (today, settled)]
     return _mapped(inst, level, floors[0]), _mapped(inst, level, min(floors))
+
+
+def _log_pair(inst: Install, row: dict) -> tuple[float, float]:
+    """One logged pass's write with today's floor and with the settled one."""
+    space = None if row["space_inlet_c"] is None else (row["space_inlet_c"], row["space_inlet_at"])
+    served = flow_anchor.Served("space", row["at"], row["swap_at"], space)
+    live = row["inlet_c"]
+    anchor = served.anchor_c(live, inst.first(flow_anchor.SPACE_SIDE_KEYS, row["at"]), row["at"],
+                             FEEDBACK_START_HOLD, LEASE)
+    floors = [modulation_floor_flow_c(c, row["gate_c"], inst.lift) for c in (live, anchor)]
+    floors = [FLOW_HOLD_C if f is None else f for f in floors]
+    band, heat = (row["band_low_kw"], row["band_high_kw"]), row["heat_ceiling_c"]
+    return _mapped(inst, row["level_kw"], floors[0], band, heat), _mapped(inst, row["level_kw"], min(floors), band, heat)
+
+
+def _mappable(row: dict) -> bool:
+    return row["origin"] in MAP_ORIGINS and None not in (row["level_kw"], row["heat_ceiling_c"], row["gate_c"])
+
+
+def replay_log(inst: Install, rows: list[dict]) -> dict:
+    """Leg R on the arbiter's swap log: each swap's first logged pass, and its first one past the settle."""
+    out = {"log_swaps": 0, "log_replayable": 0, "log_fidelity_hits": 0, "log_hot_inlet_before": 0,
+           "log_hot_inlet_after": 0, "log_i1_violations": 0, "log_i2_violations": 0}
+    swaps: dict = {}
+    for row in rows:
+        swaps.setdefault(row["swap_at"], []).append(row)
+    for swap_at, passes in sorted(swaps.items()):
+        passes.sort(key=lambda r: r["at"])
+        out["log_swaps"] += 1
+        first = passes[0]
+        if not _mappable(first):
+            continue
+        out["log_replayable"] += 1
+        before, after = _log_pair(inst, first)
+        heat, live = first["heat_ceiling_c"], first["inlet_c"]
+        hot = live is not None and live >= heat - inst.lift
+        out["log_fidelity_hits"] += first["written_c"] is not None and abs(after - first["written_c"]) <= inst.grid + 1e-9
+        out["log_i1_violations"] += after > before + 1e-9
+        out["log_hot_inlet_before"] += hot and before >= heat - CEILING_MARGIN_K
+        out["log_hot_inlet_after"] += hot and after >= heat - CEILING_MARGIN_K
+        tail = next((r for r in passes if r["at"] >= swap_at + FEEDBACK_START_HOLD and _mappable(r)), None)
+        if tail is not None:
+            b2, a2 = _log_pair(inst, tail)
+            out["log_i2_violations"] += a2 != b2
+    out["log_fidelity_ok"] = out["log_replayable"] > 0 and out["log_fidelity_hits"] >= 0.9 * out["log_replayable"]
+    out["log_leg_r_pass"] = bool(out["log_fidelity_ok"] and out["log_hot_inlet_after"] == 0
+                                 and out["log_i1_violations"] == 0 and out["log_i2_violations"] == 0
+                                 and out["log_replayable"] >= 10)
+    return out
+
+
+def perturb_log(inst: Install, rows: list[dict], n: int) -> dict:
+    """The swap log's two perturbations: ``n`` kicked swaps' remembered inlet set to their live
+    inlet (the anchor removed), and ``n`` first writes raised by 2 K (fidelity lost)."""
+    base = replay_log(inst, rows)
+    firsts = sorted({r["swap_at"]: r for r in sorted(rows, key=lambda r: r["at"], reverse=True)}.values(),
+                    key=lambda r: r["at"])
+    kicked = [r for r in firsts if _mappable(r) and r["inlet_c"] is not None
+              and r["inlet_c"] >= r["heat_ceiling_c"] - inst.lift][:n]
+    anchored = [{**r, "space_inlet_c": r["inlet_c"], "space_inlet_at": r["at"]}
+                if any(r["swap_at"] == k["swap_at"] for k in kicked) else r for r in rows]
+    raised = [{**r, "written_c": r["written_c"] + 2.0} if any(r is k for k in kicked) else r for r in rows]
+    return {"log_perturb_anchor_delta": replay_log(inst, anchored)["log_hot_inlet_after"] - base["log_hot_inlet_after"],
+            "log_perturb_write_fidelity_delta": replay_log(inst, raised)["log_fidelity_hits"] - base["log_fidelity_hits"]}
 
 
 def soak(inst: Install, swaps: list[dict], delay=0, delete=0) -> dict:
@@ -410,7 +526,7 @@ def synthetic(days: int, seed: int) -> dict:
            CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret", flow_anchor.SPACE_SIDE_KEYS[0]: "sensor.buffer"}
     cfg = {**ids, CONF_HEAT_PUMP_MIN_POWER: 1.5, CONF_HEAT_PUMP_MAX_POWER: 5.5}
     rows: dict = {v: [] for v in ids.values()}
-    cycle = []
+    cycle, log = [], []
     attrs = {"min": 20, "max": 60, "step": 0.5}
     inst = Install({"replay": {"entry": {"data": cfg}, "states": {}}})
     inst.gate, inst.grid = 25.0, 0.5
@@ -449,8 +565,26 @@ def synthetic(days: int, seed: int) -> dict:
         if kind == "other":
             put(CONF_HEAT_PUMP_FAULT_ENTITY, swap + timedelta(minutes=2), "on")
             put(CONF_HEAT_PUMP_FAULT_ENTITY, swap + timedelta(minutes=9), "off")
-    return {"schema": "hpo-debug/1", "cycle_rows": cycle,
+        if kind != "both":
+            log += _synthetic_log(inst, swap, level, ret, space_c, h - timedelta(minutes=12))
+    return {"schema": "hpo-debug/1", "cycle_rows": cycle, "diagnostics": {"swap_passes": {"passes": log}},
             "replay": {"format": "hpo-replay/1", "entry": {"data": cfg, "options": {}}, "states": rows}}
+
+
+def _synthetic_log(inst: Install, swap, level, ret, space_c, space_at) -> list[dict]:
+    """The rows ``flow_anchor.SwapLog`` keeps for one swap: a pass a minute through the settle span,
+    the live inlet ``ret`` cooling to the space water at its end, and the pass past it; each write
+    the settled map of that pass."""
+    out = []
+    for minute in range(int(FEEDBACK_START_HOLD.total_seconds() // 60) + 1):
+        at = swap + timedelta(minutes=minute)
+        live = ret if at < swap + FEEDBACK_START_HOLD else space_c + 2.0
+        row = {"at": at, "swap_at": swap, "space_inlet_c": space_c, "space_inlet_at": space_at, "inlet_c": live,
+               "gate_c": inst.gate, "level_kw": level, "band_low_kw": 1.5, "band_high_kw": 5.5,
+               "heat_ceiling_c": inst.ceiling, "origin": ORIGIN_PLAN, "duty": "space", "written_c": None}
+        row["written_c"] = _log_pair(inst, row)[1]
+        out.append({k: v.isoformat() if isinstance(v, datetime) else v for k, v in row.items()})
+    return out
 
 
 def _print(values: dict) -> None:
@@ -484,6 +618,9 @@ def main(argv=None) -> int:
     if args.bundle:
         _print({k: v for k, v in base.items() if k != "soak_events"})
         _print(h1(inst, swaps))
+    if inst.log:
+        _print(replay_log(inst, inst.log))
+        _print(perturb_log(inst, inst.log, 5))
     return 0
 
 
