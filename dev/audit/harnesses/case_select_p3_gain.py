@@ -283,6 +283,48 @@ def bound(since: str, until: str, runs_file: str, ref: str, fraction: float,
     return 0
 
 
+def record_day(tree: str, script: str, out: str) -> int:
+    """Record `script` at the checkout `tree` into `out`, for this census only.
+
+    `tests/case_select.py record` keeps no entry when the script exits non-zero
+    (carry recorder-rc), because a span that stopped early recorded less than
+    it reads. Here a seat's environment fails some checks of an old tree, which
+    stops no span. So the entry is written whatever the exit, but only when the
+    recorder began every span and the run reached the closing statement; the
+    real exit is printed beside it. Never a table any plan on main reads.
+    `tree` carries this checkout's tests/case_select.py (the recorder of record)."""
+    os.chdir(tree)
+    sys.path.insert(0, os.path.join(tree, "tests"))
+    for k in ("case_select", "closure"):
+        sys.modules.pop(k, None)
+    import case_select as rcs  # noqa: PLC0415 - the tree's copy, rooted at `tree`
+    real = rcs.run
+    seen: dict = {}
+
+    def run(*a, **kw):  # noqa: ANN002, ANN003
+        seen["rc"] = real(*a, **kw)
+        return 0
+    rcs.run = run
+    base_rec = rcs.Recorder
+
+    class Rec(base_rec):  # keeps the instance, whose units are the spans that began
+        def __init__(self, *a, **kw):  # noqa: ANN002, ANN003
+            super().__init__(*a, **kw)
+            seen["rec"] = self
+    rcs.Recorder = Rec
+    src = open(script, encoding="utf-8").read()
+    _, _, spans, _ = rcs.split(src)
+    rc = rcs.record(script, Path(out))
+    e = rcs.entry(rcs.load(Path(out)), script) if os.path.exists(out) else None
+    began = len(set(getattr(seen.get("rec"), "units", {})) & {sp.id for sp in spans})
+    ok = rc == 0 and e is not None and began == len(spans)
+    print(f"RECORD-DAY {script} at {rcs._head()[:10]}: script exit {seen.get('rc')}, "
+          f"{began} of {len(spans)} spans recorded -> {'kept' if ok else 'REFUSED'}")
+    if not ok and os.path.exists(out):
+        os.remove(out)
+    return 0 if ok else 1
+
+
 def selftest() -> int:
     bad = 0
     log = ("  [11:52:08] ok     python3 tests/case_select.py run tests/features.py --sample (791s)\n"
@@ -328,6 +370,10 @@ def main(argv: list[str]) -> int:
     b.add_argument("--fraction", type=float, default=cs.FRACTION)
     b.add_argument("--day-table", action="append", default=[], metavar="REF=PATH",
                    help="a table recorded at main REF; merges whose main@(T-24h) is REF plan on it")
+    rd = sub.add_parser("record-day")
+    rd.add_argument("--tree", required=True)
+    rd.add_argument("--script", required=True)
+    rd.add_argument("--out", required=True)
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "runs":
@@ -335,6 +381,8 @@ def main(argv: list[str]) -> int:
     if a.cmd == "bound":
         return bound(a.since, a.until, a.runs, a.ref, a.fraction,
                      dict(x.split('=', 1) for x in a.day_table))
+    if a.cmd == "record-day":
+        return record_day(os.path.realpath(a.tree), a.script, os.path.realpath(a.out))
     return selftest()
 
 
