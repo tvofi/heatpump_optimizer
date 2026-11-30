@@ -1,0 +1,41 @@
+
+=== features block ===
+  ok   STEP-KICK T1: a mid-band space pass right after a hot-water serve, the return at 54 degC, maps from the remembered space inlet 29 degC, not the ceiling; null control: the same pass with no served record writes the ceiling
+  ok   STEP-KICK T2/T10/T3: a previous space or Heating + DHW serve is no swap, and a hot return with no swap still writes the ceiling
+  ok   STEP-KICK T4: from swap + settle on the write is today's, and inside the window a live inlet at or below the remembered one writes from the live inlet
+  ok   STEP-KICK T5: with no remembered space inlet the buffer rung anchors, with no buffer either the rated hold; a remembered inlet older than the lease reads as none
+  ok   STEP-KICK T6: a return target and a system-identification step write the same with and without the swap; null control: the record passes the gate on a plain flow target, and no arbiter state (an indoor set-point) is no record
+  ok   STEP-KICK T7: at the band top, and under a boost, the swap pass writes the ceiling
+  ok   STEP-KICK T8: a served hot-water -> space or -> Heating + DHW change is a swap with no mode written or read (a gate transport's swap)
+  ok   STEP-KICK T9: a hot-water serve 4 min 59 s before is a swap, one 5 min 0 s before (a longer fault gap) is not, and one stamped ahead of the pass is an unknowable age, no swap
+  ok   STEP-KICK record: a running space pass remembers its inlet (a draw at the run threshold runs); a stopped or unmetered one, a Heating + DHW one and one inside the settle span keep the older record
+  ok   STEP-KICK I1/I2 census: on every cell the settled write is never above today's, and outside [swap, swap + settle) it equals today's
+Traceback (most recent call last):
+  File "/root/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/root/wt/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 207, in <module>
+  File "tests/features.py[block]", line 196, in _sk_e2e
+  File "tests/features.py[block]", line 189, in run
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/wt/custom_components/heatpump_optimizer/pump_arbiter.py", line 1858, in _arbitrate
+    _note_pass(held, inp, served, boosted, now)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/wt/custom_components/heatpump_optimizer/pump_arbiter.py", line 1273, in _note_pass
+    held.swaps.take(_settle(held, inp), held.last_pass, FEEDBACK_START_HOLD)
+    ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'take'
+rc=1

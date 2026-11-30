@@ -1,0 +1,18 @@
+
+=== features block ===
+  ok   STEP-KICK T1: a mid-band space pass right after a hot-water serve, the return at 54 degC, maps from the remembered space inlet 29 degC, not the ceiling; null control: the same pass with no served record writes the ceiling
+  ok   STEP-KICK T2/T10/T3: a previous space or Heating + DHW serve is no swap, and a hot return with no swap still writes the ceiling
+  ok   STEP-KICK T4: from swap + settle on the write is today's, and inside the window a live inlet at or below the remembered one writes from the live inlet
+  ok   STEP-KICK T5: with no remembered space inlet the buffer rung anchors, with no buffer either the rated hold; a remembered inlet older than the lease reads as none
+  ok   STEP-KICK T6: a return target and a system-identification step write the same with and without the swap; null control: the record passes the gate on a plain flow target, and no arbiter state (an indoor set-point) is no record
+  ok   STEP-KICK T7: at the band top, and under a boost, the swap pass writes the ceiling
+  ok   STEP-KICK T8: a served hot-water -> space or -> Heating + DHW change is a swap with no mode written or read (a gate transport's swap)
+  ok   STEP-KICK T9: a hot-water serve 4 min 59 s before is a swap, one 5 min 0 s before (a longer fault gap) is not, and one stamped ahead of the pass is an unknowable age, no swap
+  ok   STEP-KICK record: a running space pass remembers its inlet (a draw at the run threshold runs); a stopped or unmetered one, a Heating + DHW one and one inside the settle span keep the older record
+  ok   STEP-KICK I1/I2 census: on every cell the settled write is never above today's, and outside [swap, swap + settle) it equals today's
+  ok   STEP-KICK end to end: _arbitrate remembers the running space pass's 29 degC over a later stopped pass's 40, marks the swap, writes what a 29 degC return writes and records that floor on the pass; null control, no hot-water serve before the pass writes the ceiling and records the 54 degC floor
+  ok   STEP-KICK swap log: passes at 0-4 min of the settle span and the first past it (5 min) are logged, none later, the first with the settled write, floor and remembered inlet; a pass past twice the span is no tail; the log keeps the last 32 swaps of six rows; null controls, no swap and a return target log none
+  ok   STEP-KICK T6b: through _arbitrate, a system-identification step and a return target on the swap pass record the unsettled floor they record with no swap; null control, a plain flow target records the settled floor below it
+
+ALL 13 FEATURES BLOCK PASSED
+rc=0
