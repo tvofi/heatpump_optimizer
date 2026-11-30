@@ -1,0 +1,19 @@
+Design review: revise ab9aa691a70af7a8876598121aa20a20790a1aad harness
+
+Reviewed from a detached worktree at ab9aa691a7 (design.md only), with the code read at the base the note names, 39c91a61a1 (origin/main). Nothing re-run, per design-review.md.
+
+1. harness: design.md, "(a) Carry 20" table and "Carry 20 does not reproduce". The group closes carry 20 on a spike (s_refused) rather than on the finder's harness. Carry 20's figure comes from `dev/audit/harnesses/r11_honest_dhw_runs.py combi`. At the base that arm builds the same fixture (`_combi_solve` -> `r10_combi_tank.opt_for(params())`) and the same three arms: 0.5 priced, clamped, and unengaged. It prints `combined {low(space + dhw, 1.0)[0]}` directly from the published schedules (r11_honest_dhw_runs.py:410-423), and the carry reads that count as 1 on the unengaged arm. The note's spike reports 0 for the same cell and does not quote the finder's arm at the base. It also does not say which floor its own count uses: `low()` uses 1.0 kW with `MIN_RUNNING_DRAW_KW` as the running rule. So "does not reproduce" rests on an instrument other than the finder's, and it contradicts the finder's figure without reconciling it. Fix wanted: quote `r11_honest_dhw_runs.py combi`'s three lines at 39c91a61a1, and state the spike's floor and running rule. Then do one of two things. If the finder's arm prints 0, the closure stands on the finder's harness. If it prints 1, name the step and why the spike reads it differently, and settle carry 20 on that figure. Evidence-plan item 1 should then report the combined count with `low()`'s definition beside the refused kWh, so the arm and the finder's count agree by construction.
+
+Checked and holding (no point):
+- Seam against the tree: `_descent_pair` optimizer.py:218, `_relaxed_plans` :237, `_run_plans` :529, `_commit_runs` :677, `_combi_flux_exchange` :2045, `_co_optimize` :4096. The sibling call sites the note lists (5118, 5119, 5690, 4140; 158, 190, 344, 620) resolve. `project_planned_levels` is at thermal_model.py:1698, as the note says, not in optimizer.py as the brief has it. Its docstring is the contract the carry 21 stop quotes. The stop on a second owner follows the owner's ruling's own "report and stop" clause.
+- The refused-heat ledger is `_step_buffer_refused` (thermal_model.py:3875-4197). It is the ledger the combi buffer node books (thermal_model.py:4918 area, `combi_dhw_net_kw`), and the p_max control shows it is live.
+- Carry 22: the per-call figure of 0 of 21 above the first plan comes from `r11_honest_starts_runs.py stage` (`stage` :665, `_switch_solve` :198), with an empty-pair null. It supports routing to `_co_optimize` as a decision rather than a shape in this seam.
+- Sibling designs: no production shape is proposed, so no open design/* ref has a claim on this seam that could conflict.
+- Cost: no production files. An instrument-only follow-up touches two harnesses and tests/closures.json, which fits L.
+
+Notes for the fixer (findings, not revise points):
+- design.md, "the block's own comment names (tests/features.py:99189 ...)": the quoted phrase "stages after the commit move it" is at tests/features.py:99194. Re-pin before the citation lands anywhere brief_lint reads. Carry: R11-DHW-CANDIDATE-STAGE (item dr1)
+- design.md, Decisions routed, carry 21. The owner's ruling is not another agent's instruction, so CLAUDE.md's `pending owner confirmation` grammar does not apply to it. The ruling itself orders "report and stop" on a second owner. Word it as the stop the ruling asked for, routed `decision: owner`, with the 0-of-4 start figure and the four pinned checks. Carry: R11-DHW-CANDIDATE-STAGE (item dr2)
+- Credit Bankaifan and pull request 3529 by name in every commit message and body this group writes. Carry: R11-DHW-CANDIDATE-STAGE (item dr3)
+
+Seat tokens: the harness reports none for this seat.
