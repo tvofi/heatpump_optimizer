@@ -1,0 +1,5 @@
+f12519551f 1ea7c2963436a2934c399a7cc2bd179408c4e00b D1-s3-05 census pins the duty record save where this branch moved it
+1ea7c29634 eec24c6e2de02b91ff0539d188ed716ad969c8fb persist_record holds its failure on the config entry, not the coordinator
+eec24c6e2d 34ae1d4df3ba35dff594a0311d7380359c376ef1 Re-record module_excess_loc to the measured union, 21444
+34ae1d4df3 c607882f91c8ea6d9991c7b0da2e697481633787 Drop a stray third blank line before _store (E303)
+c607882f91 6909d2f1e6588d4fbea65655c1658b08c8a348bf da4b59e381fb5b23bdcd288ef8a9cd92c35a6904 Merge remote-tracking branch 'origin/main' into HEAD

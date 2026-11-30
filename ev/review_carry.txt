@@ -1,0 +1,11 @@
+review_carry: 6909d2f1e -> fc4d57c55  main=origin/main
+  branch-only commits: 7
+  why: c607882f91c8ea6d9991c7b0da2e697481633787 is not the automatic merge of its parents
+  c607882f9  Merge remote-tracking branch 'origin/main' into HEAD
+  34ae1d4df  Drop a stray third blank line before _store (E303)
+  eec24c6e2  Re-record module_excess_loc to the measured union, 21444
+  1ea7c2963  persist_record holds its failure on the config entry, not the coordinator
+  f12519551  D1-s3-05 census pins the duty record save where this branch moved it
+  e1db61e35  Merge commit 'f12519551fe76482e21fe26aa6341673efd7c132' into fix/r11-seam-actuation-writes
+  fc4d57c55  Merge remote-tracking branch 'origin/main' into fix/r11-seam-actuation-writes
+review_carry: FRESH-REVIEW
