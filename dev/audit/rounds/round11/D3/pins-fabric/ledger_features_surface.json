@@ -1,0 +1,248 @@
+[
+ {
+  "name": "86d160d0.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "HOUSE_LOSS_MAX_STEP = 0.05\n",
+  "new": "HOUSE_LOSS_MAX_STEP = 0.1\n"
+ },
+ {
+  "name": "04ed0184.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15\n",
+  "new": "BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.3\n"
+ },
+ {
+  "name": "97405d61.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_MIN_DELTA = 4.0\n",
+  "new": "BUFFER_COOLING_MIN_DELTA = 8.0\n"
+ },
+ {
+  "name": "b6306e0a.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_ALPHA_UP = 0.02\n",
+  "new": "BUFFER_COOLING_ALPHA_UP = 0.04\n"
+ },
+ {
+  "name": "abab68d8.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_ALPHA_DOWN = 0.25\n",
+  "new": "BUFFER_COOLING_ALPHA_DOWN = 0.5\n"
+ },
+ {
+  "name": "ba44c0d7.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_MAX_SAMPLE_HOURS = 3.0\n",
+  "new": "BUFFER_COOLING_MAX_SAMPLE_HOURS = 6.0\n"
+ },
+ {
+  "name": "9b5d419d.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "HOUSE_LOSS_ALPHA = 0.02\n",
+  "new": "HOUSE_LOSS_ALPHA = 0.04\n"
+ },
+ {
+  "name": "969ca55e.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if buffer_temp > previous_temp:\n",
+  "new": "    if buffer_temp >= previous_temp:\n"
+ },
+ {
+  "name": "9e4009c0.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if dt_h > BUFFER_COOLING_MAX_SAMPLE_HOURS:\n",
+  "new": "    if dt_h >= BUFFER_COOLING_MAX_SAMPLE_HOURS:\n"
+ },
+ {
+  "name": "4b31d907.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if end_delta < BUFFER_COOLING_MIN_DELTA:\n",
+  "new": "    if end_delta <= BUFFER_COOLING_MIN_DELTA:\n"
+ },
+ {
+  "name": "d2a59a3b.CONST",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "LEARNER_TRUST_REGION = 0.5\n",
+  "new": "LEARNER_TRUST_REGION = 1.0\n"
+ },
+ {
+  "name": "4b31d907.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if end_delta < BUFFER_COOLING_MIN_DELTA:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "969ca55e.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if buffer_temp > previous_temp:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "dbdd4179.CMP_BOUND.1",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if observed < low or observed > high:\n",
+  "new": "    if observed <= low or observed > high:\n"
+ },
+ {
+  "name": "dbdd4179.CMP_BOUND.2",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if observed < low or observed > high:\n",
+  "new": "    if observed < low or observed >= high:\n"
+ },
+ {
+  "name": "ce29ec2e.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if dt_h < BUFFER_COOLING_MIN_SAMPLE_HOURS:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "dbdd4179.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if observed < low or observed > high:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "ce29ec2e.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if dt_h < BUFFER_COOLING_MIN_SAMPLE_HOURS:\n",
+  "new": "    if dt_h <= BUFFER_COOLING_MIN_SAMPLE_HOURS:\n"
+ },
+ {
+  "name": "e0c51a5d.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if capacity <= 1e-6:\n",
+  "new": "    if capacity < 1e-6:\n"
+ },
+ {
+  "name": "79505e3f.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if previous_time is None or dt_h <= 1e-6:\n",
+  "new": "    if previous_time is None or dt_h < 1e-6:\n"
+ },
+ {
+  "name": "c4c19609.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if not np.isfinite(observed):\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "4f4f9fef.CLAMP_DROP.1",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "        np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05))\n",
+  "new": "        (g)\n"
+ },
+ {
+  "name": "4f4f9fef.CLAMP_DROP.2",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "        np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05))\n",
+  "new": "        np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * (g0))\n"
+ },
+ {
+  "name": "9e4009c0.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if dt_h > BUFFER_COOLING_MAX_SAMPLE_HOURS:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "fece16f8.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return folded\n\n",
+  "new": "    pass\n\n"
+ },
+ {
+  "name": "e0c51a5d.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if capacity <= 1e-6:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "555a0d2b.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return observed, (1.0 - alpha) * rate + alpha * observed\n",
+  "new": "    pass\n"
+ },
+ {
+  "name": "8a7e9396.CLAMP_DROP",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** max(0, int(samples))\n",
+  "new": "    return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** (0)\n"
+ },
+ {
+  "name": "79505e3f.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if previous_time is None or dt_h <= 1e-6:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "1ab89dd8.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if not np.isfinite(y):\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "3e72e988.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if params.two_zone_enabled:\n        return state.upper_floor_temperature\n",
+  "new": "    if False:\n        return state.upper_floor_temperature\n"
+ },
+ {
+  "name": "cbff519a.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if ratio_reset:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "3e72e988.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if params.two_zone_enabled:\n        return params.upper_floor_heat_loss, params.upper_floor_thermal_mass\n",
+  "new": "    if False:\n        return params.upper_floor_heat_loss, params.upper_floor_thermal_mass\n"
+ },
+ {
+  "name": "fbe19043.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return params.heat_loss_coefficient, params.room_thermal_mass\n",
+  "new": "    pass\n"
+ },
+ {
+  "name": "4887f557.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if pair is None:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "e97d8507.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return float(params.heat_loss_coefficient)\n",
+  "new": "    pass\n"
+ },
+ {
+  "name": "3e72e988.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if params.two_zone_enabled:\n        return float(\n",
+  "new": "    if False:\n        return float(\n"
+ },
+ {
+  "name": "df5223b5.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if scale_reset:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "72f3653c.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if void:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "3d80f0e2.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return house_loss_terms(params)[1]\n",
+  "new": "    pass\n"
+ },
+ {
+  "name": "92953227.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    return HeatLossLearned(new_scale, scale_samples, new_ratio, ratio_samples)\n",
+  "new": "    pass\n"
+ }
+]
