@@ -2717,8 +2717,8 @@ R.check(
 
 
 # Carry 2: the cap is cut and judged against what the rest of the file measures.
-# The entry's other keys here weigh more than the headroom constant, and the cap
-# is one byte under the whole file: the measured limit must reach the drop order
+# The entry's other keys here weigh more than the headroom constant. The cap is
+# one byte under the whole file. So the measured limit must reach the drop order
 # (one trace day goes), or ``capped`` alone sees the overrun and summarises.
 async def _heavy_download(fits=None, days=4):
     dt_util.freeze(T0)

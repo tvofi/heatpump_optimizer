@@ -48,7 +48,7 @@ import json
 import math
 import statistics
 import time
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Callable, Coroutine, Iterator, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -360,7 +360,8 @@ def _block_last(block: dict[str, Any]) -> datetime | None:
     if start is None:
         return None
     skipped = sum(int(cell) for cell in block["gap"].split(",") if cell.isdigit())
-    return start + TRACE_EVERY * (block["n"] - 1 + skipped)
+    last: datetime = start + TRACE_EVERY * (block["n"] - 1 + skipped)
+    return last
 
 
 def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -676,15 +677,16 @@ def _ran(doc: dict[str, Any]) -> str:
     return f"{doc['window']['start']} .. {doc['window']['end']}"
 
 
-def _attempts(bundle: dict[str, Any], docs: list[dict[str, Any]]):
+def _attempts(bundle: dict[str, Any], docs: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
     """Every download in the drop order, each cut deeper than the one before."""
     snaps = bundle["payload_snapshots"]
-    variants = [(bundle, [])]
+    variants: list[tuple[dict[str, Any], list[str]]] = [(bundle, [])]
     if len(snaps) > 2:
         variants.append(({**bundle, "payload_snapshots": [snaps[0], snaps[-1]]},
                          [f"payload_snapshots: kept the first and the newest of {len(snaps)}"]))
-    windows = [(doc, _ran(doc), [f"replay: window cut to {_ran(doc)}"] if index else [])
-               for index, doc in enumerate(docs)] or [(None, None, [])]
+    windows: list[tuple[Any, Any, list[str]]] = [
+        (doc, _ran(doc), [f"replay: window cut to {_ran(doc)}"] if index else [])
+        for index, doc in enumerate(docs)] or [(None, None, [])]
     for doc, ran, cut in windows:
         for base, notes in variants:
             yield _placed(base, doc, ran, [*notes, *cut])
@@ -692,7 +694,7 @@ def _attempts(bundle: dict[str, Any], docs: list[dict[str, Any]]):
 
 
 def _trace_cuts(variant: tuple[dict[str, Any], list[str]], window: tuple[Any, Any, list[str]],
-                replayed: bool):
+                replayed: bool) -> Iterator[dict[str, Any]]:
     """The deepest cut so far, then without its replay half, each with the trace's
     oldest blocks dropped one by one."""
     (base, notes), (doc, ran, cut) = variant, window

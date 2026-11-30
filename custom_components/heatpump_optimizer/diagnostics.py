@@ -415,8 +415,9 @@ async def async_get_config_entry_diagnostics(
     private = frozenset(_private_values([dict(entry.data), dict(entry.options)]))
 
     def redact(payload: dict[str, Any]) -> dict[str, Any]:
-        return _without_values(
+        redacted: dict[str, Any] = _without_values(
             async_redact_data(_without_private_ids(payload), TO_REDACT), private)
+        return redacted
 
     # Every key but the debug bundle, redacted first: the passes are idempotent,
     # so the last one over the whole file cannot grow what is measured here.
