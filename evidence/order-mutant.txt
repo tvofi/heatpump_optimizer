@@ -1,0 +1,8 @@
+== unmutated block
+ALL 64 FEATURES BLOCK PASSED
+moved fault_hold field from 1719 to 1716
+ custom_components/heatpump_optimizer/config_flow.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== mutant M-order (fault_hold field directly after the fault alarm, before fault text)
+  FAIL the options flow offers fault_hold on the pump page, on by default, after the fault alarm and its fault text  [[_F(step='entities_pump', key='fault_hold', default=True, widget=<homeassistant.helpers.selector.BooleanSelector object at 0x7fb25dee49d0>, required=False, when=None, group=None)]]
+1 of 64 FEATURES BLOCK FAILED

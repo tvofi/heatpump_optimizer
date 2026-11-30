@@ -1,0 +1,20 @@
+== merge-tree
+rc=0
+== VERSION/manifest/notes untouched
+(empty above = untouched)
+== wc features.py
+106415
+ "lines": 105813,
+ "lines": 106415,
+609	7	tests/features.py
+== freeze
+FEATURES FREEZE: HOLDS (0 refusal(s))
+== structure
+
+STRUCTURE RATCHET PASSED
+== owed-reds
+tests / coverage-ratchet
+tests / fast (3.14)
+tests / mutation
+tests / typing
+validate / validate-hacs

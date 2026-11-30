@@ -8,7 +8,3 @@
 ---
 >  ("switch gate wired", "coordinator.py", "value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(", "value = (lambda *a: a[3])(self.entry, held, self.arbiter_inputs(), frost_hold.gate("),
 >  ("cut-off entry wired", "coordinator.py", "self.entry.async_on_unload, entry=self.entry, frost_off=", "self.entry.async_on_unload, frost_off="),
-101c101
-<         for name, f, old, new in M:
----
->         for name, f, old, new in M[int(os.environ.get('SKIP','0')):]:
