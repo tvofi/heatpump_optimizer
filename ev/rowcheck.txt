@@ -1,0 +1,27 @@
+HEAD 3947 '#3947: the row is not the API\'s facts (merge `167c125`, title "Pin the fabric learner\'s mutants"); expected "- [#3947](https://github.com/tvofi/heatpump_optimizer/pull/3947) — **merged `167c125`**, Pin the fabric learner\'s mutants"'
+  neutral-generated equals head row: False
+  MUTANT wrong-sha refused: True
+HEAD 3956 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+HEAD 3962 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+HEAD 3965 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+HEAD 3966 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+HEAD 3970 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+HEAD 3974 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+HEAD 3975 ''
+  neutral-generated equals head row: True
+  MUTANT wrong-sha refused: True
+OWN 3979 ''
+CONTROL uppercase tail accepted: ''
+CONTROL generator with roster group (lower-case) refused: True

@@ -1,0 +1,2 @@
+NOTE review 0 item dbdaa328: dismissed:no receivable destination exists for this reviewer to route to. R11-CLOSEOUT-CLEANUP is carries-open, R11-CARRY-BEAT-RECORD and R11-INTAKE-R10-RESIDUE are deferred, no open issue owns tools/audit/seat/record_row.py, and a review seat may not file one; the orchestrator owes the routing (fix, else file, by CLAUDE.md)
+CARRY-AUDIT: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s)
