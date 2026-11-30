@@ -832,6 +832,34 @@ R.check(
     f"{(_rb_e0, _rb_e1, _rb_e2, _rb_e3)}",
 )
 
+# R11-OWNER-FAULT-HOLD over that dedup: a displace the fault hold kept back was
+# never sent, so the first boundary after the clear still sends it. Null
+# control: the same boundary value with no fault in between is deduplicated.
+_RB_FAULT = "binary_sensor.pump_fault"
+
+
+def _rb_fault_seq(fault):
+    c = _rb_coord(**{_rb_set_key: "ecl110/displace/set", "heat_pump_fault_entity": _RB_FAULT})
+    sent = lambda: [d["payload"] for dom, svc, d in c.hass.services.calls if (dom, svc) == ("mqtt", "publish")]  # noqa: E731
+    now = _sa_dt.now()
+    c.hass.states.set(_RB_FAULT, FakeState("off", last_updated=now - _rb_td(hours=2)))
+    _rb_asyncio.run(c.async_publish_ecl110_command(5.0, True))
+    if fault:
+        c.hass.states.set(_RB_FAULT, FakeState("on", last_updated=now - _rb_td(minutes=30)))
+    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    c.hass.states.set(_RB_FAULT, FakeState("off", last_updated=now))
+    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    return sent()
+
+
+_rb_fh = {"fault": _rb_fault_seq(True), "no fault": _rb_fault_seq(False)}
+R.check(
+    "a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, "
+    "with no fault the same boundary value is sent once and then deduplicated",
+    _rb_fh == {"fault": ["5", "6"], "no fault": ["5", "6"]},
+    repr(_rb_fh),
+)
+
 # coordinator._cut_action: the re-cut (no optimizer) re-lays the boost overlay;
 # a cut by the cycle's optimizer leaves the overlay to the cycle.
 _rb_cut = _rb_coord()
