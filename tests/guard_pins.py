@@ -1728,6 +1728,28 @@ def _money_pins() -> dict[str, bool]:
     }
 
 
+# >>> R11-D3-PINS-solver D
+def _solver_safe(fn):
+    try:
+        return bool(fn())
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _pin_e670e7e0():
+    """_savings_percentage: savings beyond the baseline read +/-100 %, never more (e670e7e0)."""
+    from heatpump_optimizer.optimizer import _savings_percentage
+    return (_savings_percentage(2.0, 1.0) == 100.0 and _savings_percentage(-3.0, 1.0) == -100.0
+            and abs(_savings_percentage(0.4, 1.0) - 40.0) < 1e-9)
+
+
+def _solver_pins_D() -> dict[str, bool]:
+    return {
+        "e670e7e0 savings percentage stays in [-100, 100]": _solver_safe(_pin_e670e7e0),
+    }
+# <<< R11-D3-PINS-solver D
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -1794,6 +1816,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
+    for name, ok in _solver_pins_D().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 

@@ -1,0 +1,8 @@
+[
+ {
+  "name": "e670e7e026a9f4ec",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    return float(np.clip(savings / baseline_cost * 100.0, -100.0, 100.0))\n",
+  "new": "    return float((savings / baseline_cost * 100.0))\n"
+ }
+]
