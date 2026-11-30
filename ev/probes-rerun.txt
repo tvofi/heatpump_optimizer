@@ -1,0 +1,16 @@
+64f3ef1feaaf7bc9 rc=0
+RESULT hunt_hit=1  # input x=0.01000000000032415 secondary=3.35
+RESULT cases=30
+RESULT differing_cases=1
+RESULT lines DIFFER
+d661d68f54982097 rc=0
+RESULT key_tapped_tau=200.0
+RESULT hunt_hit=0  # input x=None secondary=None
+RESULT cases=30
+RESULT differing_cases=1
+RESULT lines DIFFER
+4da9d281d4714565 rc=0
+RESULT hunt_hit=1  # input x=1.3920022034486481 secondary=(4.1, 0.308)
+RESULT cases=30
+RESULT differing_cases=1
+RESULT lines DIFFER

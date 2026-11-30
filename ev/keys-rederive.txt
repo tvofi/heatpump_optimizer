@@ -1,0 +1,8 @@
+list 426
+{"id": "D3-wave-fafb0d2c15e72efb", "key": "fafb0d2c15e72efb", "box": "D3-g01", "site": "coordinator.py:822", "patch": "SOLVE_FAILURE_ISSUE_COUNT = 3 -> SOLVE_FAILURE_ISSUE_COUNT = 6", "gap_kind": "constant", "mutant_kind": "CONST", "title": "No check drives three failed solves to the solve_failures repair issue; SOLVE_FAILURE_ISSUE_COUNT 3 -> 6 is unseen", "votes": ["verify (medium)"], "severity_claimed": "medium", "verdict": "verified", "severity": "medium", "value": "re-run rc 0; 2 arm pair(s) moved (e.g. ['issues_after_3', ['1', '0']]); null pairs moved 0 of 0; RESULT lines identical to the verifier's run", "gate": "gate log vs box null: no failed script beyond the null's, no script's fai
+Counter({'verified': 393, 'merged': 22, 'weakened': 8, 'unreproduced': 3})
+strata 32
+mismatch rule vs keys.tsv: []
+tsv strata not in rule: set()
+db9b59ec: [('merged', 'coordinator.py:10331', 'boundary')]
+gate mutant vs judge site/patch mismatches: []
