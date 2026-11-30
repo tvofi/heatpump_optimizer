@@ -1,0 +1,67 @@
+
+=== features block ===
+
+-- R10-PROD-RESIDUE-PINS: one plan step width in the arbiter; shutdown re-arms the hass latches
+  ok   R10-PROD-RESIDUE-PINS #2365: a 40 % hot-water share splits at minute 12 of a 30-minute step (6 of a 15-minute one) and the log holds a day of steps
+  ok   R10-PROD-RESIDUE-PINS #2365 null control: at the real 15-minute width the split is minute 6 and the log holds 96 steps
+  ok   R10-PROD-RESIDUE-PINS #2365: a remainder of exactly SPLIT_MIN_MINUTES is still a heating share (the guard is a strict <)
+  ok   R10-PROD-RESIDUE-PINS #2351: async_shutdown re-arms a hass-owned latch (WARNING twice across a shutdown)
+  ok   R10-PROD-RESIDUE-PINS #2351 null control: without the shutdown the second call stays at DEBUG
+  ok   R10-GRADE-DRIVERS tally: a zero-hour interval books no spot time
+  ok   R10-GRADE-DRIVERS tally: a non-finite spot books no spot time
+  ok   R10-GRADE-DRIVERS tally: the first interval is at the running mean, not below it
+  ok   R10-GRADE-DRIVERS day_drivers: an empty book splits a positive sample into zeros
+  ok   R10-GRADE-DRIVERS day_drivers: a negative sample leaves both drivers at 0
+  ok   R10-GRADE-DRIVERS day_drivers: a zero sample leaves both drivers at 0
+  ok   R10-GRADE-DRIVERS day_drivers: a negative-zero sample books the same zeros as a zero one, sign included
+  ok   R10-GRADE-DRIVERS day_drivers: a day that saved nothing scales to 0
+  ok   R10-GRADE-DRIVERS fold: None seeds the grade, a held grade blends by SCORE_ALPHA
+  ok   R10-GRADE-DRIVERS restore: adopts only a mapping the store admitted
+  ok   R10-WHY-NOW-WIDGET: the cheapest step, mid-band, flat weather: price_rank leads and pushes to run
+  ok   R10-WHY-NOW-WIDGET: one weight per step per code, magnitudes summing to 100 or all 0; a solve with no room lift publishes every code but room_lift (R11-OUTSIDE-ROOMS-3B)
+  ok   R10-WHY-NOW-WIDGET: drivers are sorted by magnitude, largest first
+  ok   R10-WHY-NOW-WIDGET null control: flat prices, mid-band, flat weather read all-neutral at 0
+  ok   R10-WHY-NOW-WIDGET: the plan is byte-identical with the drivers emptied; no why_now then
+  ok   R10-WHY-NOW-WIDGET perturbation: away_floor_drop_c=3 reads away negative, price_rank's share moves
+  ok   R10-WHY-NOW-WIDGET perturbation: a mold floor above the comfort floor moves mold_guard 0 -> positive
+  ok   R10-WHY-NOW-WIDGET control: a mold floor below the comfort floor pushes nothing (mold_guard 0, never negative)
+  ok   R10-WHY-NOW-WIDGET perturbation: a cold spell ahead pushes the step now to run (forecast > 0)
+  ok   R10-WHY-NOW-WIDGET perturbation: a room below mid-band pushes comfort_floor to run
+  ok   R10-WHY-NOW-WIDGET: why_now_at is None with no drivers, past them, or on an unknown price
+  ok   R10-WHY-NOW-WIDGET: |weight| under 0.5 is neutral, the sign gives run or idle
+  ok   R10-WHY-NOW-WIDGET: away.floor_drop_c is 3 active, None recovering or off, 0 above the floor
+  ok   R10-WHY-NOW-WIDGET: a holiday step on the night floor reads the 0.5 C drop; a working day none
+  ok   R10-WHY-NOW-WIDGET: a holiday calendar with no step on a holiday and no setback reads None, not zeros
+  ok   R10-WHY-NOW-WIDGET: the price rank is empty for no step, 0 for one, +1/-1 for two
+  ok   R10-WHY-NOW-WIDGET: forecast push reads 0.2 on an 8 h window at 10 C, clips at 1, divides solar by >= 1 kW
+  ok   R10-WHY-NOW-WIDGET: the comfort half-band floors at 0.5 C, and comfort and away clip at one half-band
+  ok   R10-WHY-NOW-WIDGET: the forecast window floors at one step and clips at -1; comfort clips at -1; step_reasons past the end is None
+  ok   R10-WHY-NOW-WIDGET: why_now_at is None at each list's own end and on a NaN price, never an IndexError
+  ok   R10-WHY-NOW-WIDGET: _apply_result_payload copies why_now, and leaves the key absent without one
+  ok   R10-WHY-NOW-WIDGET: at every step the rows run largest magnitude first, an idle push ahead of a smaller run push
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   R10-WHY-NOW-WIDGET: _solve_record hands the solve away.floor_drop_c while away, None at home
+  ok   R10-WHY-NOW-WIDGET: the drivers' comfort floor is the margined floor, below the mold floor's raise
+  ok   R10-WHY-NOW-WIDGET: r10_demand_overbook.comfort_schedule reads the solve's (target, floor, ceiling)
+  ok   R10-CLONE-2238 P1: the ledger split and the diagnosis apportionment both read the planned split from _planned_split
+  ok   R10-CLONE-2238 P3: next-room temp, lead buckets, the breach report and the safety release all read OptimizationResult.sensor_trajectory
+  ok   R10-CLONE-2238 P3: sensor_trajectory is the upper floor only in two-zone mode with the plan's floors, else the room
+  ok   R11-SEAM-plant-model D12-s1-01: zone_trajectories is None on one zone even with filled floor lists, the floors on two zones, None without both
+  ok   R11-SEAM-plant-model D12-s1-01: a single-zone plan publishes null upper/lower rows; a two-zone one (null control) publishes its floors
+  ok   R11-SEAM-plant-model D12-s2-01: two_zone_mode absent or auto follows the zone keys; on and off override them
+  ok   R11-SEAM-plant-model D2-s1-51: the preset heat loss falls strictly from the oldest era to low_energy, on every structure
+  ok   R11-SEAM-plant-model D8-s1-01: no hot water prices no DHW coast; hot water (null control) still does
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Traceback (most recent call last):
+  File "/home/user/heatpump_optimizer/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/home/user/heatpump_optimizer/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/home/user/heatpump_optimizer/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 793, in <module>
+  File "<string>", line 54, in _svc_call
+NameError: name '_DOMAIN' is not defined
+rc=1

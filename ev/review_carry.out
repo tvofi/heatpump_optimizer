@@ -1,0 +1,18 @@
+review_carry: d0533a374 -> 70ae6343f  main=origin/main
+  branch-only commits: 14
+  why: bf926602c9dfe3162677cbd07bbea2ffb63d60dd is not the automatic merge of its parents
+  d45d09c27  Merge remote-tracking branch 'origin/main' into fix/r11-seam-learners-p2
+  83f85230b  Merge origin/main into fix/r11-seam-learners-p2
+  987491894  Merge resolution: the sweep's hot-water stand-down passes the minimum mode legs
+  3ee203dce  closures: re-record tests/features_surface.py after the sweep span moved in
+  eb93ebf84  Merge commit '3ee203dceb7b97ed4ab887715f29a0cee1c12f58' into fix/r11-seam-learners-p2
+  0b3ed1215  Merge remote-tracking branch 'origin/main' into fix/r11-seam-learners-p2
+  2cbaa6cc0  fix: the sweep stand-down is kept in _served, so _share reads no experiment input
+  338656da8  fix: _served folds back to one expression, paying the coord footprint
+  9e040bd9e  ci: merge main
+  50872da2e  Merge the pull request's head 9e040bd9ef (origin/main 7a9d34db47)
+  d78a39d57  Merge commit '50872da2eaffe94a8189975fd2b76085da624b08' into fix/r11-seam-learners-p2
+  bf926602c  Merge origin/main into fix/r11-seam-learners-p2
+  9547230fc  Merge commit 'bf926602c9dfe3162677cbd07bbea2ffb63d60dd' into fix/r11-seam-learners-p2
+  70ae6343f  Merge remote-tracking branch 'origin/main' into fix/r11-seam-learners-p2
+review_carry: FRESH-REVIEW

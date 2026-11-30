@@ -1,0 +1,5 @@
+CHANGED custom_components/heatpump_optimizer/pump_arbiter.py
+CHANGED tests/closures.json
+CHANGED tests/features_surface.py
+CHANGED tests/mutation_ledger/killed_by/pump_arbiter.py/_served.RETURN_DEL.416d90ef.json
+CHANGED tests/structure_budgets.json

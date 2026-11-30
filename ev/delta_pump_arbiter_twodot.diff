@@ -1,0 +1,91 @@
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index c4a4bf78dc..898d7ee2be 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -401,8 +401,9 @@ class ArbiterState:
+     #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
+     frost_holding: bool = False
+     frost: Any = None
+-    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
++    #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
+     served: flow_anchor.Served | None = None
++    swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -926,12 +927,10 @@ def _flow_target(
+     :func:`_hold_sweep`), not the inlet's now.
+     With no inlet reading the floor is the rated :data:`FLOW_HOLD_C`, in
+     return terms on a return target (:func:`_as_target`), as is the
+-    fallback's hold below. A
+-    fixed 55 °C never cycles, and a sub-minimum slot then delivers the
+-    modulation floor. A
+-    step that does not heat writes the gate. The fallback leaves the pump
+-    on its own, so it holds the rated :data:`FLOW_HOLD_C`, or the curve
+-    where that is higher.
++    fallback's hold below. A fixed ceiling never cycles, and a sub-minimum
++    slot then delivers the modulation floor. A step that does not heat
++    writes the gate. The fallback leaves the pump on its own, so it holds
++    the rated :data:`FLOW_HOLD_C`, or the curve where that is higher.
+     """
+     if duty in ("space", "both"):
+         m = _map_inputs(inp, now, boosted, sweep_floor_c, settle)
+@@ -978,8 +977,7 @@ def _map_inputs(
+     for the write (:func:`_flow_target`) and the pass record (:func:`_pass_record`).
+     ``sweep_floor_c``: the floor a sweep holds, in place of the inlet's now.
+ 
+-    ``settle``: the served record, whose swap anchors a flow target's floor on
+-    the space loop's water (:mod:`.flow_anchor`), never above today's floor (:func:`_settle`)."""
++    ``settle``: the served record (:func:`_settle`), whose swap anchors the floor (:mod:`.flow_anchor`)."""
+     p_min, p_max = _band_kw(inp)
+     boost_c = _boost_ceiling_c(inp) if boosted else None
+     # The level map's top is one the pump takes: under the high limit.
+@@ -1391,9 +1389,10 @@ def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served
+ 
+ 
+ def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> None:
+-    """Record this Control pass on ``held`` (a frost hold's as ``idle``) and hand it to the window ``inp.draw``."""
++    """Record this Control pass on ``held`` (a frost hold's as ``idle``) and its swap log; hand it to ``inp.draw``."""
+     held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now)
+     draw_range.note_pass(inp.draw, held.last_pass)
++    held.swaps.take(_settle(held, inp), held.last_pass, FEEDBACK_START_HOLD)
+ 
+ 
+ def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> draw_range.PassRecord | None:
+@@ -1488,9 +1487,7 @@ def _experiment_duty(inp: ArbiterInputs, experiment_kw: float) -> str:
+     for a pass on which the pump's own tank thermostat would start a charge
+     (:func:`_sweep_tank_cold`).
+     """
+-    if _sweep_tank_cold(inp):
+-        return "dhw"
+-    return "space" if planned_draw_runs(experiment_kw) else "idle"
++    return "dhw" if _sweep_tank_cold(inp) else ("space" if planned_draw_runs(experiment_kw) else "idle")
+ 
+ 
+ def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
+@@ -1997,8 +1994,9 @@ def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime
+ 
+ def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
+     """The duty this pass serves: a both step's share, its block dropped again; a frost
+-    hold is space past any block (it protects the unit)."""
+-    return "space" if state_for(coord).frost_holding else _without_block(coord, _share(coord, inp, duty, now), now)
++    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
++    return "space" if state_for(coord).frost_holding else _without_block(
++        coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
+ 
+ 
+ async def _lead_mode(coord: Any, on: bool) -> None:
+@@ -2031,11 +2029,11 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
+ 
+     Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
+     2026-09-27). The share is the step's hot-water power over its total.
+-    A boost, block, disinfection hold, sweep stand-down or non-plan mode keeps ``duty``.
++    A boost, block, disinfection hold or non-plan mode keeps ``duty`` (a sweep's stand-down: :func:`_served`).
+     """
+     held = boost.held_for(coord)
+     i = plan_step_index(inp.plan, now)
+-    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting or _sweep_tank_cold(inp)
++    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
+             or any(held.active(c, now) or held.block_active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
+         return duty
+     return duty_switch.served_leg(
