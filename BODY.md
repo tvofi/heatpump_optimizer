@@ -152,6 +152,7 @@ Ledger: one `tests/mutation_ledger/killed_by/` row per anchor whose every invent
 - `tests / closures` at the PR's earlier head (run 46346883251): `INERT READS UNDER-APPROXIMATED` for `tests/harness_headers.py: dev/audit/rounds/round11/D3/pins-solver/run.sh`. This diff's: the new `run.sh` is read by `tests/harness_headers.py` and the committed `inert_reads` did not list it. Repaired by `725f5b20` (`ci: re-record closures`); the list now carries the path. Cheaper detector: a local `./tests/derive_closures.sh --single tests/harness_headers.py` (or prepr's closures step) before the first push, at one single-script recording; it exists, and no new detector is built.
 - `gate` at `725f5b20`: red only on `tests / fast (3.14, 2/4)` and `pr-contract`, both answered here.
 - `pr-contract / pr-contract` at `725f5b20`: refused the body for not naming `tests / closures` from the red history. This body names it.
+- `code-scanning alert 69 (py/redos)`: inherited from main, not this diff's. The alert sits at `tests/replay.py:989` (an inefficient regular expression, exponential backtracking on repeated `'    \n'`), open on `refs/heads/main` since 2026-11-27 at `afff05dd96`; this diff does not touch `tests/replay.py`, and the alert appears on every open pull request's merge ref. Cheaper detector: none owed by this diff; the alert is main's to fix.
 - `tests / nightly-status`: not a required check and known-unrelated; it grades main's nightly lanes, not this diff.
 
 ## Forward-carry
