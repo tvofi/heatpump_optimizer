@@ -194,15 +194,19 @@ def day_plan(script: str, head: str, base: str, changed: list[str], seed: str, f
     wt = tempfile.mkdtemp(prefix="p3gain-")
     try:
         _git("worktree", "add", "-q", "--detach", wt, head)
+        cs.ROOT = Path(wt)  # plan keys the entry on the path relative to ROOT
         p = cs.plan(os.path.join(wt, script), changed, seed, fraction, table=Path(table),
                     scope={"mode": "scoped"}, closures=closures, base=base)
         _, _, spans, _ = cs.split(open(os.path.join(wt, script), encoding="utf-8").read())
     finally:
+        cs.ROOT = Path(ROOT)
         _git("worktree", "remove", "--force", wt)
         shutil.rmtree(wt, ignore_errors=True)
     e = cs.entry(cs.load(Path(table)), script) or {"spans": {}}
     secs = {k: float(v.get("seconds", 0)) for k, v in e["spans"].items()}
     if p["mode"] != "scoped":
+        if "has no entry" in p["reason"]:
+            raise SystemExit(f"day_plan: {p['reason']}: the day table is not read")
         return f"full ({p['reason']})", None, spans, secs
     return "scoped", set(p["rules"]), spans, secs
 
