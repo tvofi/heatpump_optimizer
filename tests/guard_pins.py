@@ -2460,6 +2460,292 @@ def _solver_pins_A() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver A
 
 
+# >>> R11-D3-PINS-solver E
+def _sve_planner(lossless=False, known=None, surplus=None, **kw):
+    """(DhwPlanner, params) for a 200 L tank; ``lossless`` drops the standing loss, so an idle tank holds its exact temperature."""
+    from dataclasses import replace
+    from heatpump_optimizer.thermal_model import dhw_store_of
+    cls = ThermalParameters
+    if lossless:
+        class cls(ThermalParameters):
+            dhw_store = property(lambda self: replace(dhw_store_of(self), ua_kw_per_c=0.0))
+    p = cls(**{"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_cooling_rate": 0.3, **kw})
+    cfg = OptimizationConfig(horizon_hours=24, time_step_minutes=60)
+    return DhwPlanner(ThermalModel(p), cfg, surplus, known), p
+
+
+def _sve_ctx(p, prices, lead=24, mrp=0.1, pmax=3.0, cap=None, outdoor=-5.0):
+    from dataclasses import replace
+    from heatpump_optimizer.dhw_planner import _DhwPlanContext
+    prices = np.asarray(prices, dtype=float)
+    store = p.dhw_store if cap is None else replace(p.dhw_store, capacity_kwh_per_c=cap)
+    return _DhwPlanContext(
+        prices=prices, import_prices=prices, outdoor_temps=np.full(prices.size, outdoor), humidity=None,
+        n_steps=prices.size, dt=1.0, store=store, p_dhw_max=pmax, min_run_power=mrp, max_lead_steps=lead)
+
+
+def _sve_greedy(prices, need, t0=45.0, max_temp=65.0, fo=None, ip=None, draws=None, lossless=False, **ctx):
+    """The cheapest-first plan for ``need`` = {step: required tank C}, ``draws`` = {step: kW}."""
+    pl, p = _sve_planner(lossless=lossless)
+    n = len(prices)
+    req, dr, mx = np.zeros(n), np.zeros(n), np.full(n, 65.0)
+    for arr, items in ((req, need), (dr, draws or {}), (mx, max_temp if isinstance(max_temp, dict) else {})):
+        for k, v in items.items():
+            arr[k] = v
+    return pl._plan_dhw_cheapest_first(_sve_ctx(p, prices, **ctx), t0, req, dr, mx, initial_plan=ip, forced_off=fo)
+
+
+def _sve_h(n, tank, since, dt=0.25):
+    return SimpleNamespace(
+        initial_state=ThermalState(dhw_temperature=tank, dhw_hours_since_legionella=since),
+        n_steps=n, dt=dt, outdoor_temps=np.zeros(n), humidity=None)
+
+
+def _sve_due(tank, since, cheap, n=96, dt=0.25, p_run=4.0, **kw):
+    """(due, hour, step) of the legionella decision; the one cheap price sits on step ``cheap``."""
+    pl, p = _sve_planner(**kw)
+    prices = np.where(np.arange(n) == cheap, 0.1, 2.0)
+    return pl._dhw_legionella_due(
+        _sve_h(n, tank, since, dt), params=p, hours_mod=np.arange(n) * dt % 24.0, draw_rates=np.zeros(n),
+        ready_temps=np.zeros(n), p_dhw_run=p_run, dhw_prices=prices)
+
+
+def _sve_ceil(step, n=96, draw=None, floor=None, p_run=4.0, **kw):
+    pl, p = _sve_planner(**kw)
+    return pl._dhw_legionella_ceilings(
+        _sve_h(n, 48.0, 20.0), params=p, draw_rates=np.zeros(n) if draw is None else draw,
+        floor_temps=np.full(n, 20.0) if floor is None else floor, p_dhw_run=p_run,
+        legionella_due=True, legionella_hour=step * 0.25, legionella_step=step)
+
+
+def _sve_minrun(plan, t0):
+    pl, _p = _sve_planner()
+    n = len(plan)
+    return pl._apply_dhw_min_run(
+        plan=np.array(plan, dtype=float), initial_temp=t0, outdoor_temps=np.full(n, -5.0), draw_rates=np.zeros(n),
+        dt=0.25, p_dhw_max=3.0, min_run_power=0.6, max_temp=np.full(n, 55.0)).tolist()
+
+
+def _sve_windows(pattern):
+    p = ThermalParameters(dhw_enabled=True, dhw_schedule_enabled=True, dhw_windows=[], dhw_hourly_draw_pattern=pattern)
+    return DhwPlanner(ThermalModel(p), None)._effective_dhw_windows()
+
+
+def _sve_repair(t0, need, draws, prices, mrp=0.6):
+    """The floor repair of an empty 4 h plan under a flat 65 C ceiling (the store's own rating is 60 C)."""
+    pl, p = _sve_planner(dhw_cooling_rate=3.0)
+    req, dr = np.zeros(4), np.zeros(4)
+    for arr, items in ((req, need), (dr, draws)):
+        for k, v in items.items():
+            arr[k] = v
+    return pl._repair_dhw_floor(
+        _sve_ctx(p, prices, mrp=mrp, outdoor=5.0), plan=np.zeros(4), initial_temp=t0, draw_rates=dr,
+        requirement=req, max_temp=np.full(4, 65.0))
+
+
+_SVE_EARLY = [0.1] + [5.0] * 11  # the cheapest hour is 10 h before the need at step 10
+
+
+def _pin_f1549576():
+    """_dhw_legionella_ceilings: a ramp the pump cannot carry past a heavy draw writes no run-up, raises one ceiling (f1549576)."""
+    draw = np.zeros(96)
+    draw[36:41] = 20.0
+    cut, carried = _sve_ceil(40, draw=draw), _sve_ceil(40)
+    return (not cut.runup_temps.any() and int((cut.max_temp >= 60.0).sum()) == 1
+            and 20.0 < carried.runup_temps[39] <= 60.0)
+
+
+def _pin_35d61c87():
+    """_dhw_legionella_due: the elastic cycle is not booked on a prior-estimated cheap step, only on a published one (35d61c87)."""
+    kw = dict(n=24, dt=1.0, p_run=3.0, known=np.arange(24) < 12, dhw_legionella_enabled=True,
+              dhw_elastic_legionella_enabled=True, dhw_legionella_price_ceiling=1.0)
+    return _sve_due(55.0, 130.0, 20, **kw) == (False, None, None) and _sve_due(55.0, 130.0, 5, **kw) == (True, 5.0, 5)
+
+
+def _pin_7da9151a():
+    """_plan_dhw_cheapest_first: an Off pin over the whole lead window is bought ahead of it, not left unbought (7da9151a)."""
+    fo = np.zeros(12, dtype=bool)
+    fo[8:11] = True
+    plan = _sve_greedy(_SVE_EARLY, {10: 55.0}, lead=2, fo=fo)
+    return plan[:8].sum() > 1.0 and not plan[8:].any()
+
+
+def _pin_84eb14f4():
+    """_plan_dhw_cheapest_first: a far cheaper hour outside the lead window is not charged; inside a wide one it is (84eb14f4)."""
+    held, wide = _sve_greedy(_SVE_EARLY, {10: 55.0}, lead=2), _sve_greedy(_SVE_EARLY, {10: 55.0}, lead=24)
+    return held[8:].any() and not held[:8].any() and wide[0] > 0.0
+
+
+def _pin_936bcb2d():
+    """_repair_dhw_floor: a breach above the store's rating is skipped and the later closable one is still bought (936bcb2d)."""
+    late = _sve_repair(60.0, {1: 62.0, 3: 50.0}, {2: 4.0}, [1.0, 1.0, 1.0, 0.1])
+    alone = _sve_repair(60.0, {3: 50.0}, {2: 4.0}, [1.0, 1.0, 1.0, 0.1])
+    return late[3] > 0.5 and alone[3] > 0.5
+
+
+def _pin_91617fb4():
+    """_repair_dhw_floor: a step held exactly 0.1 K under its ceiling counts as full, so the top-up lands behind it (91617fb4)."""
+    tie = _sve_repair(64.9, {3: 58.0}, {2: 4.0}, [0.1, 1.0, 1.0, 1.0], mrp=0.1)
+    return bool(tie[1:].any())
+
+
+def _pin_df4de55e():
+    """_apply_dhw_min_run: a slot at exactly 1e-6 kW is not a weak slot; a 0.3 kW one is raised to the minimum run (df4de55e)."""
+    return _sve_minrun([0, 0, 1e-6, 0], 35.0)[2] == 1e-6 and _sve_minrun([0, 0, 0.3, 0], 35.0)[2] == 0.6
+
+
+def _pin_3685cdbd():
+    """_apply_dhw_min_run: the jointly-raised plan is held to [0, p_dhw_max] (3685cdbd)."""
+    return (_sve_minrun([5.0, 0.1, 0, 0], 30.0) == [3.0, 0.6, 0.0, 0.0]
+            and _sve_minrun([-1.0, 0.1, 0, 0], 30.0) == [0.0, 0.6, 0.0, 0.0])
+
+
+def _pin_1c0e818b():
+    """_apply_dhw_min_run: the per-slot repair (a weak slot zeroed on a full tank) is held to [0, p_dhw_max] (1c0e818b)."""
+    return _sve_minrun([0.0, 3.0, 3.0, -1.0, 0.1, 5.0, 0.3, -1.0], 49.0) == [0.0, 3.0, 3.0, 0.0, 0.0, 3.0, 0.6, 0.0]
+
+
+def _pin_0b51e1d1():
+    """_apply_dhw_pins: pins shorter than the plan overlay their own steps and leave the rest (0b51e1d1)."""
+    return DhwPlanner._apply_dhw_pins(np.array([0.0, 0.0, 2.0, 2.0]), np.array([1.0, 0.0]), 0.6).tolist() == [0.6, 0.0, 2.0, 2.0]
+
+
+def _pin_0e3fc2bc():
+    """_apply_dhw_pins: a pin of exactly 0.5 forces the step on; 0.25 forces it off (0e3fc2bc)."""
+    pins = DhwPlanner._apply_dhw_pins(np.array([0.0, 2.0]), np.array([0.5, 0.25]), 0.6)
+    return pins.tolist() == [0.6, 0.0]
+
+
+def _pin_a1ebeff0():
+    """_dhw_legionella_ceilings: a need exactly on the boost top keeps the run-up walking (a1ebeff0)."""
+    tie = _sve_ceil(3, n=6, p_run=0.0, lossless=True)  # no loss, no charge, no draw: the need stays 60 C
+    return tie.runup_temps.tolist() == [60.0, 60.0, 60.0, 0.0, 0.0, 0.0]
+
+
+def _pin_7cd9b966():
+    """_dhw_legionella_ceilings: a need exactly on the availability floor stops the run-up walk there (7cd9b966)."""
+    ref = _sve_ceil(40).runup_temps
+    floor = np.full(96, 20.0)
+    floor[38] = ref[38]
+    return np.flatnonzero(ref).size > 2 and np.flatnonzero(_sve_ceil(40, floor=floor).runup_temps).tolist() == [38, 39]
+
+
+def _pin_31c18811():
+    """_dhw_legionella_due: a tank exactly on the reach threshold is reachable at step 0; one a kelvin under is not (31c18811)."""
+    kw = dict(p_run=0.0, lossless=True)  # an idle lossless tank: the ramp is the start temperature
+    return _sve_due(60.0 - 1e-6, 150.0, 5, **kw)[2] == 5 and _sve_due(59.0, 150.0, 5, **kw)[2] == 0
+
+
+def _pin_7640e80a():
+    """_dhw_legionella_due: a deadline exactly at the horizon's end is not inside it; one step earlier is (7640e80a)."""
+    return _sve_due(48.0, 144.0, 90) == (False, None, None) and _sve_due(48.0, 144.25, 90)[0] is True
+
+
+def _pin_8fc6a207():
+    """_dhw_planning_prices: a largest PV surplus of exactly 1e-6 kW discounts nothing; 1 kW does (8fc6a207)."""
+    prices = np.array([2.0, 1.0, 1.5, 0.5])
+    tie = _sve_planner(surplus=np.array([1e-6, 0.0, 0.0, 0.0]))[0]._dhw_planning_prices(prices, 3.0)
+    sun = _sve_planner(surplus=np.array([1.0, 0.0, 0.0, 0.0]))[0]._dhw_planning_prices(prices, 3.0)
+    return tie.tolist() == prices.tolist() and sun[0] < 1.9
+
+
+def _pin_72882f2a():
+    """_dhw_planning_prices: space demand above the PV surplus leaves the import price, never a dearer one (72882f2a)."""
+    pl = _sve_planner(surplus=np.array([1.0, 0.0, 0.0, 0.0]))[0]
+    prices = np.array([2.0, 2.5, 3.0, 3.5])
+    over = pl._dhw_planning_prices(prices, 3.0, np.array([3.0, 0.0, 0.0, 0.0]))
+    under = pl._dhw_planning_prices(prices, 3.0, np.array([0.5, 0.0, 0.0, 0.0]))
+    return over.tolist() == prices.tolist() and under[0] < 1.95
+
+
+def _pin_a21e5757():
+    """_dhw_raise_fits: a trajectory exactly on its limit + 1e-9 fits; a kelvin over does not (a21e5757)."""
+    pl, _p = _sve_planner(lossless=True)
+
+    def fits(ceiling):
+        return pl._dhw_raise_fits(  # an idle lossless tank holds 50 + 1e-9 C exactly
+            np.full(5, 50.0 + 1e-9), np.zeros(5), np.full(5, ceiling), 0, np.zeros(4), np.zeros(4), np.zeros(4), 1.0, None)
+    return fits(50.0) is True and fits(49.0) is False
+
+
+def _pin_41000bf5():
+    """_effective_dhw_windows: shoulder hours between 1.0 and the 60th percentile stay out of the learned window (41000bf5)."""
+    return _sve_windows([0.518] * 11 + [1.1] * 3 + [1.5] * 10) == ([(14.0, 24.0)], True)
+
+
+def _pin_88d911d7():
+    """_effective_dhw_windows: a plateau exactly on the threshold is busy (88d911d7)."""
+    return _sve_windows([0.5] * 8 + [1.25] * 16) == ([(8.0, 24.0)], True)
+
+
+def _pin_3ec31b99():
+    """_effective_dhw_windows: a pattern with every hour under 1 falls back to the full day, learned (3ec31b99)."""
+    return _sve_windows([0.5] * 24) == ([(0.0, 24.0)], True)
+
+
+def _pin_50ae2543():
+    """_plan_dhw_cheapest_first: a top-up of exactly 1e-6 kWh is skipped; 2e-6 kWh is bought (50ae2543)."""
+    def step0(room):  # lossless 50 C tank; step 1's ceiling leaves ``room`` K, times 1e-6 * 2**20 kWh/K
+        return _sve_greedy(
+            [1.0] * 4, {2: 49.0}, t0=50.0, max_temp={1: 51.0 + room}, draws={2: 1.0}, lossless=True,
+            fo=np.array([False, True, True, True]), cap=1e-6 * 2.0 ** 20)[0]
+    return step0(2.0 ** -20) == 0.0 and step0(2.0 ** -19) > 0.0
+
+
+def _pin_61862d35():
+    """_plan_dhw_cheapest_first: a minimum run above p_dhw_max is returned at p_dhw_max (61862d35)."""
+    return _sve_greedy(_SVE_EARLY, {10: 55.0}, mrp=3.5).max() == 3.0
+
+
+def _pin_5b123e9e():
+    """usable: a step planned at exactly p_dhw_max - 1e-6 is full; one at p_dhw_max - 2e-6 is topped up (5b123e9e)."""
+    def step7(kw):
+        ip = np.zeros(12)
+        ip[7] = kw
+        return _sve_greedy([3.0] * 7 + [0.1] + [3.0] * 4, {10: 60.0}, max_temp=70.0, ip=ip)[7]
+    return step7(3.0 - 1e-6) == 3.0 - 1e-6 and step7(3.0 - 2e-6) > 3.0 - 1.5e-6
+
+
+def _pin_4f1f9411():
+    """usable: a tank exactly 0.1 K under a step's ceiling is not charged there; 0.9 K lower it is (4f1f9411)."""
+    def plan(t0):  # lossless tank; step 1 is the cheap one and its ceiling is 55 C; a draw opens the need at step 3
+        return _sve_greedy([3.0, 0.1, 3.0, 3.0], {3: 50.0}, t0=t0, max_temp={1: 56.0}, draws={3: 2.0}, lossless=True)
+    tie = plan(54.9)
+    return tie[1] == 0.0 and tie[3] > 0.0 and plan(54.0)[1] > 0.0
+
+
+def _solver_pins_E() -> dict[str, bool]:
+    pins = {
+        "f1549576 legionella run-up cut when the ramp cannot be carried": _pin_f1549576,
+        "35d61c87 elastic cycle waits for a published price": _pin_35d61c87,
+        "7da9151a off-pinned lead window bought ahead": _pin_7da9151a,
+        "936bcb2d unreachable breach skipped, later one repaired": _pin_936bcb2d,
+        "df4de55e 1e-6 kW slot is not weak": _pin_df4de55e,
+        "3685cdbd joint min-run clipped": _pin_3685cdbd,
+        "1c0e818b per-slot min-run clipped": _pin_1c0e818b,
+        "0b51e1d1 short pins overlay": _pin_0b51e1d1,
+        "0e3fc2bc pin 0.5 forces on": _pin_0e3fc2bc,
+        "a1ebeff0 need on the boost top walks on": _pin_a1ebeff0,
+        "7cd9b966 need on the floor stops the walk": _pin_7cd9b966,
+        "31c18811 reach threshold inclusive": _pin_31c18811,
+        "7640e80a deadline at horizon end is outside": _pin_7640e80a,
+        "8fc6a207 1e-6 kW surplus discounts nothing": _pin_8fc6a207,
+        "72882f2a surplus net of space demand floors at zero": _pin_72882f2a,
+        "a21e5757 raise fits on limit + 1e-9": _pin_a21e5757,
+        "41000bf5 learned window uses the 60th percentile": _pin_41000bf5,
+        "88d911d7 threshold plateau is busy": _pin_88d911d7,
+        "3ec31b99 no busy hour falls back to the full day": _pin_3ec31b99,
+        "84eb14f4 lead window holds the charge": _pin_84eb14f4,
+        "50ae2543 1e-6 kWh top-up skipped": _pin_50ae2543,
+        "61862d35 cheapest-first clipped to p_dhw_max": _pin_61862d35,
+        "5b123e9e step at p_dhw_max - 1e-6 is full": _pin_5b123e9e,
+        "4f1f9411 step 0.1 K under its ceiling is not usable": _pin_4f1f9411,
+        "91617fb4 step 0.1 K under its ceiling is pinned": _pin_91617fb4,
+    }
+    return {name: _solver_safe(fn) for name, fn in pins.items()}
+# <<< R11-D3-PINS-solver E
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -2533,6 +2819,8 @@ def main() -> int:
     for name, ok in _solver_pins_C().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_A().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _solver_pins_E().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
