@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Generate a synthetic-week ``hpo-debug/1`` debugger bundle.
+"""Generate a synthetic-week ``hpo-debug/2`` debugger bundle.
 
 Promoted from the R9-DBG-0 prototype at ``eae236d66``. Drives
 ``tests/replay.py:run_fixture`` over the committed DHW-only fixture repeated
 day by day, records a slim per-cycle row plus one payload snapshot per day,
 and harvests every ``heatpump_optimizer_*`` store document from the HA-stub
-disk.
+disk. Its minute trace is the fixture's mapped inputs sampled each minute
+through the collector's own encoder (``debugger.trace_cell``, ``trace_add``), so
+a replay of the trace and of the replay half read the same week.
 
     PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 7 --out DIR
     PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 1 --out DIR
@@ -67,6 +69,39 @@ def extend_fixture(days: int) -> dict:
     return fixture
 
 
+def _value_at(rows: list, minute) -> str | None:
+    """The state in force at ``minute`` in sorted export rows, ``None`` before them."""
+    from datetime import datetime
+    found = None
+    for updated, state, _attrs, _reported in rows:
+        if datetime.fromisoformat(updated) > minute:
+            break
+        found = state
+    return found
+
+
+def trace_blocks(fixture: dict) -> list[dict]:
+    """The fixture's window sampled each minute as the collector samples it."""
+    from datetime import datetime, timezone
+    from heatpump_optimizer import debugger
+    entry = fixture["entry"]
+    columns = debugger.trace_columns({**entry.get("data", {}), **entry.get("options", {})})
+    states = fixture["states"]
+    minute = datetime.fromisoformat(fixture["window"]["start"]).astimezone(timezone.utc)
+    end = datetime.fromisoformat(fixture["window"]["end"]).astimezone(timezone.utc)
+    blocks, block = [], None
+    while minute < end:
+        cells = {key: debugger.trace_cell(eid, _value_at(states.get(eid, []), minute))
+                 for key, eid in columns.items()}
+        if block is None or not debugger.trace_add(block, minute, cells):
+            if block is not None:
+                blocks.append(debugger.trace_encode(block))
+            block = debugger.trace_open(minute)
+            debugger.trace_add(block, minute, cells)
+        minute += debugger.TRACE_EVERY
+    return blocks + ([debugger.trace_encode(block)] if block else [])
+
+
 def build_bundle(days: int, drop: set[str] | None = None) -> dict:
     drop = drop or set()
     fixture = extend_fixture(days)
@@ -111,6 +146,8 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
             "outdoor_temp": data.get("outdoor_temperature"),
             "dhw_temp": data.get("dhw_temperature"),
             "accuracy_sample": sample,
+            "learners_frozen": data.get("learners_frozen"),
+            "input_health": data.get("input_health"),
         }
         for key in drop:
             row.pop(key, None)
@@ -145,9 +182,14 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
         diagnostics_view = diag_mod._coordinator_snapshot(coord)
 
     version = (ROOT / "VERSION").read_text().strip()
+    from heatpump_optimizer import debugger
+    trace = trace_blocks(fixture)
     return {
         "schema": SCHEMA,
         "manifest": {
+            "sections": dict(debugger.SECTION_VERSIONS),
+            "trace": debugger.trace_summary(trace),
+            "dropped": [],
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "generator": GENERATOR,
             "integration_version": version,
@@ -157,6 +199,8 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
             "dropped_slim_fields": sorted(drop),
         },
         "replay": fixture,
+        "trace": trace,
+        "lifecycle": [],
         "cycle_rows": rows,
         "payload_snapshots": payload_snapshots,
         "stores": stores,
@@ -169,9 +213,31 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     one = extend_fixture(1)
     two = extend_fixture(2)
     entity = next(iter(one["states"]))
+    from datetime import datetime, timezone
+    from heatpump_optimizer import debugger
+    blocks = trace_blocks(one)
+    decoded = debug_ingest.decode_trace(blocks)
+    columns = debugger.trace_columns({**one["entry"]["data"], **one["entry"].get("options", {})})
+    window = [datetime.fromisoformat(one["window"][k]).astimezone(timezone.utc)
+              for k in ("start", "end")]
+
+    def held(eid: str, minute) -> str:  # the oracle: the newest row not after the minute
+        rows = [r for r in one["states"].get(eid, []) if datetime.fromisoformat(r[0]) <= minute]
+        return debugger.trace_cell(eid, rows[-1][1] if rows else None)
+
+    probes = [0, 600, len(decoded["minutes"]) - 1]
+    wrong = [(key, i) for key, eid in columns.items() for i in probes
+             if (decoded["cols"][key][i] or debugger.TRACE_GAP) != held(eid, decoded["minutes"][i])]
     return [
-        ("debug generator: schema id is hpo-debug/1",
-         SCHEMA == "hpo-debug/1", SCHEMA),
+        ("debug generator: the trace arm samples every minute of the window, in UTC-day blocks",
+         decoded["minutes"][0] == window[0] and decoded["minutes"][-1] == window[1] - debugger.TRACE_EVERY
+         and decoded["missing"] == 0 and len(blocks) == 2
+         and debugger.trace_summary(blocks)["minutes"] == 1440,
+         f"{decoded['minutes'][0]} {decoded['minutes'][-1]} {len(blocks)}"),
+        ("debug generator: each traced minute holds the cell of the state in force then",
+         not wrong and len(columns) > 3, str(wrong[:5])),
+        ("debug generator: schema id is hpo-debug/2",
+         SCHEMA == "hpo-debug/2", SCHEMA),
         ("debug generator: extend_fixture(1) keeps the committed window",
          one["window"] == json.loads(FIXTURE.read_text())["window"],
          str(one["window"])),
