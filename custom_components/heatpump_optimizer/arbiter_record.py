@@ -114,8 +114,9 @@ class ArbiterState:
     #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
     frost_holding: bool = False
     frost: Any = None
-    #: The duty last served, and the swap it read (:func:`flow_anchor.note`); never persisted.
+    #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
     served: flow_anchor.Served | None = None
+    swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
     #: The step the action was last cut or refused for, and whether a rate
     #: limit refused its target (:func:`_step_writes`).
     step_cut: datetime | None = None
