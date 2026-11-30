@@ -27,7 +27,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-ARBITER-PLANT (stage in-progress, branch `fix/R11-ARBITER-PLANT`): `git fetch origin fix/R11-ARBITER-PLANT && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-CASE-SELECT-P4 (stage in-progress, branch `handoff/r11-ci-case-select-p4`): `git fetch origin handoff/r11-ci-case-select-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-ARBITER-PLANT, R11-CI-CASE-SELECT-P4, R11-CLOSEOUT-CLEANUP, R11-D3-PINS-solver-p2, R11-DHW-CANDIDATE-STAGE, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-OWNER-FAULT-HOLD, R11-SEAM-actuation-writes, R11-SEAM-inputs-freshness, R11-SEAM-learners
+Ready next (after-edges satisfied; nothing open constrains them): R11-ARBITER-PLANT, R11-CI-CASE-SELECT-P4, R11-CLOSEOUT-CLEANUP, R11-D3-PINS-solver-p2, R11-DHW-CANDIDATE-STAGE, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-OWNER-BOOST-DURATION, R11-OWNER-FAULT-HOLD, R11-SEAM-actuation-writes, R11-SEAM-inputs-freshness, R11-SEAM-learners
 
 ## Resume steps
 
