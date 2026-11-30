@@ -6235,7 +6235,8 @@
     "R11-SEAM-inputs-freshness",
     "R11-SEAM-cycle-solve",
     "R11-SEAM-cycle-reporting",
-    "R11-OUTSIDE-DUTY-LEDGER-KEPT"
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT",
+    "R11-OWNER-BOOST-DURATION"
    ],
    "files": [
     "custom_components/heatpump_optimizer/strings.json",
