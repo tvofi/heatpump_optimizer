@@ -1,0 +1,13 @@
+== M-sv-modbus (second sv row reverted)
+  FAIL every pre-fill Fault alarm row names Fault hold and its 10 minutes  [translations/sv.json:options.modbus_prefill: lacks 'Felpaus' or '10 minuter']
+{'failures': 1, 'checks': 2}
+== M-de-label (Störungspause -> Fault hold in de)
+  FAIL every pre-fill Fault alarm row names Fault hold and its 10 minutes  [translations/de.json:config.device_prefill: lacks 'Störungspause' or '10 Minuten'; translations/de.json:options.modbus_prefill: lacks 'Störungspause' or '10 Minuten']
+{'failures': 1, 'checks': 2}
+== M-doc (docs pre-fill row's hold sentence: 10 -> 15 minutes)
+2
+  FAIL every pre-fill Fault alarm row names Fault hold and its 10 minutes  [configuration.md: '| Fault alarm | read from the device | S' lacks *Fault hold* or 10 minutes; configuration.md: '| Fault alarm | from setup | a binary se' lacks *Fault hold*
+{'failures': 1, 'checks': 2}
+== M-hold 11 min
+  FAIL every pre-fill Fault alarm row names Fault hold and its 11 minutes  [strings.json:config.device_prefill: lacks 'Fault hold' or '11 minutes'; strings.json:options.modbus_prefill: lacks 'Fault hold' or '11 minutes'; translations/en.json:config.d
+{'failures': 1, 'checks': 2}

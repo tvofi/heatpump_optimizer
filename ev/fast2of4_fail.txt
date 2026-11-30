@@ -1,0 +1,16 @@
+2026-11-30T04:40:44.1604251Z   ok   and a pr-contract.yml that lists pull_request, or declares a concurrency group, is refused (null control)
+2026-11-30T04:40:44.1604496Z   ok   and the cancelling block, a serialised one, or an unrouted `edited` file is refused (null control)
+2026-11-30T04:40:44.1604692Z   ok   no job-level `if` leads with `always()`: a cancelled run stops (CI cancel)
+2026-11-30T04:40:44.1604872Z   ok   and a leading `always()` is refused, `!cancelled()` is not (null control)
+2026-11-30T04:40:44.1605058Z   ok   every required context runs on a merge-queue entry (process review item 2)
+2026-11-30T04:40:44.1605278Z   ok   and tests.yml without merge_group is refused for each context it produces (null control)
+2026-11-30T04:40:44.1605557Z   ok   every required unit tests.yml produces runs on an autofix or batch-proof dispatch, read through ci.yml (B9)
+2026-11-30T04:40:44.1605766Z   ok   and a producer still gated on the old recheck-gate output is refused (null control)
+2026-11-30T04:40:44.1606047Z   ok   and an umbrella that does not list workflow_dispatch is refused for each unit tests.yml produces (null control)
+2026-11-30T04:40:44.1606224Z   ok   no tests / * job gate.py requires carries a job-level skip `if:` (U5)
+2026-11-30T04:40:44.1606884Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs, and its accounting passes: rc=0 ran []\nRESULT FAIL (2 failed)\n']
+2026-11-30T04:40:44.1607091Z   ok   the coverage job reuses only an entry main's push run saved, keyed on the runner's OS
+2026-11-30T04:40:44.1607426Z   ok   the budget-raise gate is one unguarded called job that declares the umbrella's inputs and grades with the base's copy of its program
+2026-11-30T04:40:44.1607600Z   ok   and the same file with its restore removed is refused (null control)
+2026-11-30T04:40:44.1607979Z   ok   every `with:` key the umbrella's budget-raise-gate caller passes is declared by the called workflow
+2026-11-30T04:40:44.1608172Z   ok   and the callee with one input declaration deleted is refused (null control)
