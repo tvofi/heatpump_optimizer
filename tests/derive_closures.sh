@@ -85,9 +85,10 @@ while [ $# -gt 0 ]; do
     --scripts-from) SCRIPTS_FROM="$2"; shift 2 ;;
     # R11-CI-CASE-SELECT: record per-span closures into tests/case_closures.json
     # (tests/case_select.py) instead of the script-level table. With --single
-    # it UNIONS that one script's spans into the table, which is all an
-    # off-Linux host may do; without it every case script is re-derived and
-    # replaced, on Linux only (gate-scoping.md).
+    # it REPLACES that one script's entry, without it every case script's; an
+    # entry is one recording of one text, stamped `at` HEAD, and every arm runs
+    # on Linux only (design 708c6fc7; gate-scoping.md). No seat runs it: the
+    # nightly re-records the table.
     --cases) CASES=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -107,11 +108,12 @@ fi
 # stays a FULL merge, because this roster covers every script it checks.
 FULL_DIR=""
 PARTIAL_ARG="--partial"
-# The --cases arm refuses a full re-derivation off Linux before it plans or
-# leases anything, and never plans the script-level lanes.
-if [ "$CASES" -eq 1 ] && [ -z "$SINGLE" ] && [ "$(uname -s)" != Linux ]; then
-  echo "derive_closures --cases: a full per-span re-derivation replaces entries and runs on Linux" >&2
-  echo "only; off Linux use --cases --single <script>, which unions (gate-scoping.md)" >&2
+# Every --cases arm refuses off Linux before it plans or leases anything, and
+# never plans the script-level lanes: a recording replaces the entry, and only
+# Linux records what CI's runners read.
+if [ "$CASES" -eq 1 ] && [ "$(uname -s)" != Linux ]; then
+  echo "derive_closures --cases: a per-span recording replaces the entry and runs on Linux" >&2
+  echo "only, --single included (gate-scoping.md)" >&2
   exit 2
 fi
 if [ "$CASES" -eq 0 ] && [ -z "$SINGLE" ] && [ -z "$SCRIPTS_FROM" ]; then
@@ -196,8 +198,8 @@ rec_special() {
 
 if [ "$CASES" -eq 1 ]; then
   if [ -n "$SINGLE" ]; then
-    echo "  [$(date +%H:%M:%S)] record cases of $SINGLE (union)"
-    $PYTHON tests/case_select.py record "$SINGLE" --union
+    echo "  [$(date +%H:%M:%S)] record cases of $SINGLE (replace)"
+    $PYTHON tests/case_select.py record "$SINGLE"
     exit $?
   fi
   rc=0

@@ -1881,6 +1881,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "AGENTS.md",
@@ -3657,6 +3658,7 @@
    ".github/workflows/pages.yml",
    ".github/workflows/pr-contract.yml",
    ".github/workflows/release.yml",
+   ".github/workflows/selftest-absorb.yml",
    ".github/workflows/tests.yml",
    ".github/workflows/validate.yml",
    "DISCLAIMER.md",
@@ -5097,6 +5099,7 @@
    "dev/audit/harnesses/boost_press_tail_walk.py",
    "dev/audit/harnesses/boost_replay_fork_parity.py",
    "dev/audit/harnesses/boost_tail_mutants.py",
+   "dev/audit/harnesses/case_select_p3_mutants.py",
    "dev/audit/harnesses/ceiling_probe.py",
    "dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py",
    "dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py",
@@ -5393,6 +5396,7 @@
    "dev/audit/harnesses/r10_weekday_range_twins.py",
    "dev/audit/harnesses/r11_advisor_measures.py",
    "dev/audit/harnesses/r11_card_pipe_hit.mjs",
+   "dev/audit/harnesses/r11_carry_d0_continuation_sweep.py",
    "dev/audit/harnesses/r11_comments_production_reconcile.py",
    "dev/audit/harnesses/r11_comments_ratchet_mutants.py",
    "dev/audit/harnesses/r11_comments_ratchet_reconcile.py",
@@ -6817,7 +6821,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 7.6
+   "seconds": 7.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -6849,7 +6853,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.7
+   "seconds": 0.8
   },
   "tests/solar_alignment.py": {
    "rc": 0,
