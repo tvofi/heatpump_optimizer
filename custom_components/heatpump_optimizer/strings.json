@@ -373,7 +373,7 @@
           "heat_pump_supply_temp_entity": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
           "heat_pump_return_temp_entity": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
           "heat_pump_capacity_limited_entity": "The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
-          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
+          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
           "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics."
         }
       }
@@ -1609,7 +1609,7 @@
           "heat_pump_return_temp_entity": "The package's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
           "compressor_freq_sensor": "The package's actual compressor frequency sensor, suggested only while this slot is empty.",
           "heat_pump_capacity_limited_entity": "The package's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
-          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
+          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
           "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
           "prefill_offer": "When on, setting up a new entry offers this page if a heat-pump device added to this install can fill any of these settings. Off by default: the setup wizard is unchanged while it is off, and this switch is stored, so it survives a restart."

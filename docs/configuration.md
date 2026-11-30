@@ -160,7 +160,7 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Return water temperature | read from the device | Suggested only while the slot is empty. |
 | Actual frequency sensor (recommended for control) | read from the device | Suggested only while the slot is empty. |
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
-| Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
+| Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
 | After saving | Menu | The options page's own navigation control, shown on this form too; setup continues to the finish menu whatever it says. |
 
@@ -728,7 +728,9 @@ writes, at every 15-minute plan step:
   the buffer, floor return or valve outlet, else 35 °C, and never higher than
   the usual value. Without this the first minutes of every heating step after
   hot water wrote the ceiling. Not on a *Return temperature* entity, nor
-  during system identification.
+  during system identification. The diagnostics download lists the heating
+  passes of each such span, and the first one after it, under
+  `swap_passes`: the write, the level and the temperatures it was set from.
   The lift at the lowest level is 5 K over the inlet (`flow_min_lift_k`)
   and the ceiling 55 °C (`flow_heat_c`); both are on **Sensors and
   entities**, once the unit is *Flow* or *Return temperature* (the two

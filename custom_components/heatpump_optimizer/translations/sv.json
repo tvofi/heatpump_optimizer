@@ -373,7 +373,7 @@
           "heat_pump_supply_temp_entity": "Värmepumpens givare för utgående vattentemperatur (T1), föreslås bara medan fältet är tomt.",
           "heat_pump_return_temp_entity": "Värmepumpens givare för ingående vattentemperatur (Tw-in), föreslås bara medan fältet är tomt.",
           "heat_pump_capacity_limited_entity": "Värmepumpens givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt.",
-          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
+          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
           "heat_pump_fault_text_entities": "Pumpens felbeskrivningsgivare (Tuya-integrationens Fault Description), föreslås bara medan fältet är tomt. Varje fels koder, start och slut sparas då för Ladda ned diagnostik."
         }
       }
@@ -1609,7 +1609,7 @@
           "heat_pump_return_temp_entity": "Paketets givare för ingående vattentemperatur (Tw-in), föreslås bara medan fältet är tomt.",
           "compressor_freq_sensor": "Paketets givare för kompressorns faktiska frekvens, föreslås bara medan fältet är tomt.",
           "heat_pump_capacity_limited_entity": "Paketets givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt.",
-          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
+          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
           "heat_pump_fault_text_entities": "Pumpens felbeskrivningsgivare (Tuya-integrationens Fault Description), föreslås bara medan fältet är tomt. Varje fels koder, start och slut sparas då för Ladda ned diagnostik.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
           "prefill_offer": "När det är på erbjuder en ny installation den här sidan om en värmepumpsenhet som lagts till i installationen kan fylla någon av de här inställningarna. Avstängt som standard: installationsguiden är oförändrad så länge det är av, och reglaget sparas, så det överlever en omstart."
