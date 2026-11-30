@@ -1,0 +1,17 @@
+X1-union-flag-refusal-dropped: exit 0 -> SURVIVED
+X2-stale-ancestry-against-HEAD-not-ref: exit 0 -> SURVIVED
+X3-entry-drops-at: exit 1 -> KILLED
+    FAIL record replaces: an unmoved span's file and need the new text no longer reads are dropped (no union)  [{'hash': 'f8abf1754ca3beb935fd5b3ff10313e327934c2d', 'files': ['tests/cs_mod.py', 'tests/fx.py', 'tests/harness_
+    FAIL rule (i): a span whose recorded files meet the diff runs as diff; at fraction 0 nothing else does  [{'mode': 'full', 'reason': 'entry describes no ancestor text: the entry carries no recording commit `at`', 'script'
+    FAIL rule (iv): at fraction 1 every other span is drawn, and the diff span stays diff
+X4-dumps-drops-at: exit 1 -> KILLED
+    FAIL record replaces: an unmoved span's file and need the new text no longer reads are dropped (no union)  [{'hash': 'f8abf1754ca3beb935fd5b3ff10313e327934c2d', 'files': ['tests/cs_mod.py', 'tests/fx.py', 'tests/harness_
+    FAIL rule (i): a span whose recorded files meet the diff runs as diff; at fraction 0 nothing else does  [{'mode': 'full', 'reason': 'entry describes no ancestor text: the entry carries no recording commit `at`', 'script'
+    FAIL rule (iv): at fraction 1 every other span is drawn, and the diff span stays diff
+X5-stale-out-not-written: exit 1 -> KILLED
+    FAIL stale: a moved blob with the header unmoved names the spans moved and lists the script  [('CASES: STALE tests/fx.py -- blob moved, header ok, 1 of 13 spans moved', '')]
+X6-underscoped-needs-loop-dropped: exit 1 -> KILLED
+    FAIL underscoped: a unit and a need the new table adds to an unmoved span are each a line, exit 1  [(1, ['CASE UNDER-SCOPED tests/x.py s -- c.py'])]
+X7-record-at-not-head: exit 1 -> KILLED
+    FAIL record replaces: an unmoved span's file and need the new text no longer reads are dropped (no union)  [{'hash': 'f8abf1754ca3beb935fd5b3ff10313e327934c2d', 'files': ['tests/cs_mod.py', 'tests/fx.py', 'tests/harness_
+rc=0
