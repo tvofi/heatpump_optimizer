@@ -1,0 +1,11 @@
+  ok   codeql.yml is not a gate file, and is classified
+  ok   codeql.yml is a callee: workflow_call alone, no schedule and no other trigger
+  ok   codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45
+  ok   codeql.yml carries the D-5 extracted-files check, on push, after the analysis
+  ok   codeql.yml ignores only files the JS parser refuses (each pattern matches, none parses)
+  ok   codeql.yml: every run ignores tests/features.py, and no other Python path outside a pull request's leg
+  ok   codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts and tests/features.py alone
+  ok   codeql.yml: a skipped leg uploads main's analysis of its category; every leg analyzes or uploads
+  ok   codeql.yml has no scope job and no cancel-superseded job (the prelude and ci.yml own them)
+  ok   ci.yml's prelude restores codeql_scope.py and tests/closure.py, and a batch/ proof restores them from its merge base with main
+  ok   and codeql.yml's D-5 step is exempt only by its `if:` and the base restore: without both the step is refused (null control)
