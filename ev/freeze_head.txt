@@ -1,0 +1,3 @@
+FEATURES FREEZE: HOLDS (0 refusal(s))
+{'lines': 105520}
+105518 tests/features.py
