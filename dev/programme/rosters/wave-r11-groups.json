@@ -1939,9 +1939,9 @@
     "From r11-repair-3933, body item 988e6b41: Carry 5 (D2-s3-08's unflagged-charge arm): measured, not built. On the harness's 10-minute trace the learner's whole input (time, reading, plan flag) is identical for the pump's own unflagged charge with its start dip and for a real draw that triggers the charge (`unplanned_inputs_equal_draw_then_charge=True`, and both book the same energy), so no rule over `DhwProfileLearner`'s input books one and not the other. The triggering-draw rule the carry asks for needs an input the learner does not receive: the charge's delivered heat (the heat counter's span, `heat_energy`) set against the tank's net rise, or the pump's own hot-water flag. Precondition for the stage: a design revision choosing that input and what an install without it books; the harness's `draw_then_charge` arm is its null control, re-run at its own merge base. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (items 988e6b41)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-outside-honest-dhw-runs",
-    "commit": null,
+    "commit": "274078eab0",
     "last_step": null,
     "next_step": "designer (L, fable) when its last predecessor dispatches; design review; fixer only on Design review: approve",
     "note": "overlap admitted (R11-PRE-SHARED-FILES, R11-OUTSIDE-HONEST-STARTS-RUNS-P2, R11-OUTSIDE-HONEST-STARTS-RUNS-P3): the note's group B, hot-water charges as runs in dhw_planner.py; shares tests/features.py and optimizer.py with distinct seams, merged in train order | set-files files ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'docs/architecture.md'] -> ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'docs/architecture.md', 'custom_components/heatpump_optimizer/runs.py'] (cite fix/r11-outside-honest-starts-runs@38c254f3fb)",
