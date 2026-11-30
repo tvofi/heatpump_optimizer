@@ -9,7 +9,6 @@ reloads (:func:`persist_record`, :func:`load_record`). The record's readers and 
 from __future__ import annotations
 
 import asyncio
-import logging
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -23,12 +22,11 @@ from . import draw_range, flow_anchor, issues, pump_mode
 from .const import DOMAIN
 from .drift import stored_instant
 from .plan_step import PLAN_STEP_MINUTES
-from .store import QuarantiningStore, load_mapping
+from .store import QuarantiningStore, load_mapping, save_held
 
 if TYPE_CHECKING:
     from .pump_arbiter import SupplyWiring
 
-_LOGGER = logging.getLogger(__name__)
 
 #: The v6.6.12 stand-down repair, cleared wherever a record from then loads.
 ISSUE_MANUAL = "pump_manual_change"
@@ -157,17 +155,14 @@ def store_of(hass: Any, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
     )
 
 
-async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, Any]]) -> None:
-    """Save ``held``'s persisted slots to ``store``; a failure is logged, never raised."""
-    payload = {
+async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, Any]], owner: Any) -> None:
+    """Save ``held``'s persisted slots to ``store``; a failure is held per
+    ``owner`` (the config entry) by :func:`store.save_held`, never raised."""
+    await save_held(owner, "the pump duty record", lambda: store.async_save({
         "written": {k: [v, at.isoformat()] for k, (v, at) in held.written.items()},
         "dropped": dict(held.dropped),
         "night_before": dict(held.night_before),
-    }
-    try:
-        await store.async_save(payload)
-    except Exception as err:  # noqa: BLE001
-        _LOGGER.debug("Could not persist the pump duty record: %s", err)
+    }))
 
 
 async def load_record(

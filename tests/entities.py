@@ -11235,7 +11235,7 @@ def _ss_instant(leaf) -> bool:
         _ss_manual._parse_dt(leaf, _SS_NOW)
         return True
     except _ss_manual.ManualPlanError:
-        return _away_mod._parse_return_time(leaf) is not None
+        return _away_mod.parse_return_time(leaf) is not None
 
 
 def _ss_absolute(value) -> bool:
@@ -44440,7 +44440,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_weather_fetch_failed"): 1, ("coordinator.py", "_tibber_start_reauth"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
-        ("coordinator.py", "_peak_tariff_months"): 1, ("coordinator.py", "_peak_tariff_hours"): 1,
+        ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "async_track_cycle"): 5, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
@@ -44492,11 +44492,11 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("off_restore.py", "async_forget"): 2,
     },
     "one record per failed call, an event and not a held condition (the "
-    "sweep's actuation handlers, and an unexpected exception per failed update)": {
+    "sweep's actuation handlers; an unexpected exception in the update cycle is "
+    "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
         ("heat_curve.py", "publish_ecl110_topics"): 2, ("circulation.py", "command"): 1,
-        ("coordinator.py", "_command_frequency"): 1, ("coordinator.py", "_async_update_data"): 1,
-        ("coordinator.py", "_async_first_refresh_light"): 1, ("disinfection.py", "_write"): 2,
+        ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
     },
@@ -45478,6 +45478,24 @@ R.check(
     and "CACHE MISS" in _bl_cold_run and f"key {_env_drift.cache_key(_env_drift.cache_key_inputs(
         _bl_repo3, _bl_k_light2, False))}" in _bl_cold_run,
     _bl_warm[:400] + " | " + _bl_cold_run[:200],
+)
+
+R.section("The per-span table is INERT (R11-CI-CASE-SELECT-P3)")
+# R11-CI-CASE-SELECT-P3 (design 708c6fc7 section 3): the per-span table is
+# INERT, so a commit that changes only it selects no script, which keeps a
+# table-only push to main light. The null control is the case splitter beside
+# it, still a gate file: the same diff with it added runs every script.
+import closure as _csel_closure  # the span runs standalone in the P3 mutation harness
+
+_csel_table_only = _csel_closure.select(["tests/case_closures.json"])
+_csel_with_gate = _csel_closure.select(["tests/case_closures.json", "tests/case_select.py"])
+R.check(
+    "a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), "
+    "while the same diff with tests/case_select.py runs every script",
+    _csel_closure.is_inert("tests/case_closures.json") and not _csel_closure.is_gate_file("tests/case_closures.json")
+    and _csel_table_only["mode"] == "scoped" and _csel_table_only["run"] == []
+    and _csel_with_gate["mode"] == "full",
+    (_csel_table_only["mode"], _csel_table_only.get("run"), _csel_table_only.get("reason"), _csel_with_gate["mode"]),
 )
 
 R.section("The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)")
