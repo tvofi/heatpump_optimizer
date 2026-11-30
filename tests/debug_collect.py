@@ -2445,6 +2445,7 @@ _dv_draw.observe(2.0, 2.0, 0.5, 4.0, (35.0, 45.0))
 _dv_draw.observe(1.25, 1.5, 0.5, 4.0, None)
 _dv_view = draw_range.diagnostics_view(_dv_draw, _dv_params, _dv_cap, 0.0)
 _dv_stored = _dv_draw.as_dict()
+_dv_window = _dv_view.get("window_rows") or {}
 _dv_empty = draw_range.diagnostics_view(draw_range.DrawRange(), _dv_params, _dv_cap, 0.0)
 _dv_old = draw_range.DrawRange.from_dict({"samples": [[2.0, 2.0]], "config": [0.5, 4.0]})
 R.check(
@@ -2452,14 +2453,14 @@ R.check(
     "the running window as one string per column, equal cell for cell to the stored "
     "samples; a window stored before its commands has only its two columns; an empty "
     "store has neither key (carry 6)",
-    _dv_view["map_rows"] == _dv_stored["map_rows"]
-    and _dv_view["map_rows"]["origin"] == "hold,plan"
-    and _dv_view["window_rows"] == {"drawn_kw": "2.0,1.25", "asked_kw": "2.0,1.5",
-                                    "written_c": "35.0,", "ceiling_c": "45.0,"}
+    _dv_view.get("map_rows") == _dv_stored["map_rows"]
+    and _dv_stored["map_rows"]["origin"] == "hold,plan"
+    and _dv_window == {"drawn_kw": "2.0,1.25", "asked_kw": "2.0,1.5",
+                       "written_c": "35.0,", "ceiling_c": "45.0,"}
     and [[float(c) if c else None for c in row] for row in zip(
-        *(col.split(",") for col in _dv_view["window_rows"].values()))] == _dv_stored["samples"]
-    and tuple(_dv_view["window_rows"]) == draw_range.WINDOW_COLUMNS
-    and draw_range.diagnostics_view(_dv_old, _dv_params, _dv_cap, 0.0)["window_rows"]
+        *(col.split(",") for col in _dv_window.values()))] == _dv_stored["samples"]
+    and tuple(_dv_window) == draw_range.WINDOW_COLUMNS
+    and draw_range.diagnostics_view(_dv_old, _dv_params, _dv_cap, 0.0).get("window_rows")
     == {"drawn_kw": "2.0", "asked_kw": "2.0"}
     and "map_rows" not in _dv_empty and "window_rows" not in _dv_empty,
     f"{_dv_view.get('window_rows')} / {sorted(_dv_empty)}",

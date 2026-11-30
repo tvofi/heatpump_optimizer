@@ -516,8 +516,8 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     ]
 
 
-#: A planted sweep: the draw follows the level at ``SWEEP_GAIN``; the lowest level
-#: kept two steady minutes of a warm-up transient, and one level kept none.
+#: A planted sweep: the draw follows the level at ``SWEEP_GAIN``; one level kept two
+#: steady minutes of a warm-up transient, one a single minute, and one none.
 SWEEP_GAIN = 1.0
 
 
@@ -526,6 +526,7 @@ def planted_sweep() -> dict:
                "steady_minutes": 40, "drawn_mean_kw": SWEEP_GAIN * kw, "inlet_mean_c": 30.0}
               for kw in (1.5, 2.0, 2.5, 3.0)]
     levels.insert(0, {**levels[0], "level_kw": 1.0, "steady_minutes": 2, "drawn_mean_kw": 2.2})
+    levels.insert(0, {**levels[0], "level_kw": 0.75, "steady_minutes": 1, "drawn_mean_kw": 3.0})
     levels.insert(0, {**levels[0], "level_kw": 0.5, "steady_minutes": 0, "drawn_mean_kw": None})
     return {"started_s": 0.0, "metered_kwh": 1.0, "levels": levels}
 
@@ -542,9 +543,9 @@ def _sweep_gate_checks(clean: Results) -> list[tuple[str, bool, str]]:
 
     held, bad = staged(planted_sweep()), staged({"levels": [3]})
     return [
-        ("debug ingest: a sweep level with no steady minutes is collapsed, never a point, and "
-         "the kept levels carry their minutes as weights",
-         levels["collapsed"] == [0.5] and [w for _x, _y, w in levels["kept"]] == [2.0] + [40.0] * 4,
+        ("debug ingest: a sweep level with no steady minutes, or fewer than a steady run's, is "
+         "collapsed, never a point, and the kept levels carry their minutes as weights",
+         levels["collapsed"] == [0.5, 0.75] and [w for _x, _y, w in levels["kept"]] == [2.0] + [40.0] * 4,
          str(levels)),
         ("debug ingest: the sweep's fit weighs a level by its steady minutes; weighed by "
          "presence (the null) the two-minute level moves the gain further from the planted one",
