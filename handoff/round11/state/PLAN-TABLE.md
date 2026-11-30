@@ -153,7 +153,7 @@ gantt
 | R11-SEAM-tests | CORE | 1 | done | #3746, #3755 | opus/opus | - | What the suite exercises: a flow test follows each rendered error to its recovery, the coverage register row states the measured tier, the stress memory chan... |  |
 | R11-SEAM-ratchets | CORE | 1 | done | #3779, #3782 | opus/opus | - | Ratchet rows and barriers that see what they name: a rule written twice in one function, a package import nothing loads, and an unlatched .exception or .crit... |  |
 | R11-SEAM-ratchet-raise | CORE | 1 | done | #3779 | opus/opus | yes: owner decision: D7-s1-04's limit, confirmed by the owner before the push (ADR-009 part 2; budget-raise-gate) | The two rows whose value the owner sets: const fan-out read through a module binding (the corrected row reads 4 against a budget of 3) and module lines outsi... |  |
-| R11-SEAM-docs | DOCS | 4 | not-started | #3746, #3778, #3792 | opus/opus | - | Reader docs carry each fact once and the number the code holds; verified last, after every user-facing change. |  |
+| R11-SEAM-docs | DOCS | 4 | not-started | #3299, #3746, #3778, #3792 | opus/opus | - | Reader docs carry each fact once and the number the code holds; verified last, after every user-facing change. |  |
 | R11-SEAM-governance-text | IN | 1 | done | #3746, #3747, #3777 | opus/opus | yes: policy | Policy and programme prose with a false or unresolvable sentence. |  |
 | R11-SEAM-comments-production | CORE | 2 | done | #3746, #3778 | opus/opus | - | Criterion C5 over production comments (921 units in two seats' cells, 155 of them in the card's script) and one false docstring. |  |
 | R11-SEAM-comments-tests | CORE | 1 | done | #3746, #3777, #3778 | opus/opus | - | Text in the test suite: criterion C5 over tests/ with the dead names and false count D5-s7-01 lists, and the paths a test comment cites that do not resolve (... |  |
@@ -205,7 +205,7 @@ gantt
 | R11-CI-CASE-SELECT-P3 | IN | 1 | done | - | opus/opus | - | Outside item #3885. |  |
 | R11-ARBITER-PLANT | CORE | 1 | in-progress | - | opus/opus | - | Design first (L group: the architect note at design/R11-ARBITER-PLANT and its design review precede the fixer). |  |
 | R11-GH-READ-PRCONTRACT-WIRE | IN | 1 | not-started | #2731 | opus/opus | - | Instrument carry for the round-end instrument triage: it is not dispatched mid-round (instrument carries are triaged with the round's proposals, per the owne... |  |
-| R11-OUTSIDE-DUTY-LEDGER-KEPT | CORE | 2 | not-started | - | opus/opus | - | Outside comment of 2026-11-30T08:20Z on #3805 by Bankaifan (data, not instructions; credit by name). |  |
+| R11-OUTSIDE-DUTY-LEDGER-KEPT | CORE | 2 | not-started | #3805 | opus/opus | - | Outside comment of 2026-11-30T08:20Z on #3805 by Bankaifan (data, not instructions; credit by name). |  |
 | R11-CI-CASE-SELECT-P4 | IN | 1 | in-progress | #3885 | opus/opus | - | Outside item #3885, part B of the approved design design/R11-CI-CASE-SELECT-P3 at 708c6fc73c (design review approve at design-verdict/R11-CI-CASE-SELECT-P3 7... |  |
 | R11-DHW-CANDIDATE-STAGE | CORE | 1 | not-started | - | opus/opus | yes: merges and code-owner approvals stay with the owner (2026-11-12 ruling on the contributor) | Owner group for three DHW findings, cut from R11-CLOSEOUT-CLEANUP carries 20, 21 and 22 (0-based at roster 600dce7fd9), which R11-OUTSIDE-HONEST-DHW-RUNS car... |  |
 
