@@ -1,0 +1,107 @@
+########## scoped gate ##########
+  MODE: SCOPED -- 2 script(s) run, 34 scoped out.
+  changed files (117), measured against the recorded closures in tests/closures.json:
+      dev/audit/rounds/round11/D3/judge-retake/COORD.md
+      dev/audit/rounds/round11/D3/judge-retake/RESULT.md
+      dev/audit/rounds/round11/D3/judge-retake/control/8e82d7a0b3617003.json
+      dev/audit/rounds/round11/D3/judge-retake/control/8e82d7a0b3617003.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gate/chain.sh
+      dev/audit/rounds/round11/D3/judge-retake/gate/keys.txt
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/0d5a6ef5041b90f9.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/0ea7620ce058c489.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/246043395831f540.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/2aa0f17a216035ee.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/3685cdbd27c1680f.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/37e0face2a901e71.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/3a064c11321daba7.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/3b9eddc7ba9a7488.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/3d4899a05eb126c3.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/3e3fbb5fcbbe9bcc.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/43b54266f12bfb21.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/473508040d23cc21.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/5f094dbca9a593e9.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/681130c48add1573.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/7f048d7823b17826.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/80cb9a8152f72e57.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/822c0c6477ed703e.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/88732fcb7c604858.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/9297f123a6265555.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/a5c9796d35117839.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/ab918806fc8b4af6.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/b25e80c59b31c20d.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/b5f0a73275608684.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/b9b6cf1d15a84248.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/be95c184bf4746ff.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/d1197dfed14a6927.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/db9b59ec36304943.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/de935c38786265e7.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/df4de55e12588fdf.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/dfe094233a9164e0.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/e53563e772b70dbc.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/eee37674711fa45f.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/mutants/fafb0d2c15e72efb.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/null.json
+      dev/audit/rounds/round11/D3/judge-retake/gate/null.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gate/retake.py
+      dev/audit/rounds/round11/D3/judge-retake/gates/0d5a6ef5041b90f9.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/0d5a6ef5041b90f9.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/0ea7620ce058c489.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/0ea7620ce058c489.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/246043395831f540.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/246043395831f540.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/2aa0f17a216035ee.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/2aa0f17a216035ee.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/3685cdbd27c1680f.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/3685cdbd27c1680f.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/37e0face2a901e71.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/37e0face2a901e71.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/3a064c11321daba7.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/3a064c11321daba7.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/3b9eddc7ba9a7488.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/3b9eddc7ba9a7488.log.gz
+      dev/audit/rounds/round11/D3/judge-retake/gates/3d4899a05eb126c3.json
+      dev/audit/rounds/round11/D3/judge-retake/gates/3d4899a05eb126c3.log.gz
+      ... and 57 more
+
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+
+      SKIP  tests/arch_score.py  (closure: 166 files, no changed file is in its measured closure)
+      SKIP  tests/arch_score_head.py  (closure: 154 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 43 files, no changed file is in its measured closure)
+      SKIP  tests/block_duty.py  (closure: 138 files, no changed file is in its measured closure)
+      SKIP  tests/boost_drift_replay.py  (closure: 118 files, no changed file is in its measured closure)
+      SKIP  tests/card.mjs  (closure: 131 files, no changed file is in its measured closure)
+      SKIP  tests/card_drift.mjs  (closure: 132 files, no changed file is in its measured closure)
+      SKIP  tests/config_flow_steps.py  (closure: 157 files, no changed file is in its measured closure)
+      SKIP  tests/cycle_lane.py  (closure: 117 files, no changed file is in its measured closure)
+      SKIP  tests/debug_collect.py  (closure: 129 files, no changed file is in its measured closure)
+      SKIP  tests/deployment_shape.py  (closure: 152 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 41 files, no changed file is in its measured closure)
+      SKIP  tests/env_drift.py  (closure: 222 files, no changed file is in its measured closure)
+      SKIP  tests/features.py  (closure: 173 files, no changed file is in its measured closure)
+      SKIP  tests/features_plan.py  (closure: 92 files, no changed file is in its measured closure)
+      SKIP  tests/features_surface.py  (closure: 132 files, no changed file is in its measured closure)
+      SKIP  tests/finite_boundary.py  (closure: 144 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/golden.py  (closure: 224 files, no changed file is in its measured closure)
+      SKIP  tests/guard_pins.py  (closure: 118 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 36 files, no changed file is in its measured closure)
+      SKIP  tests/harness_headers.py  (closure: 435 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/manual_plan.py  (closure: 135 files, no changed file is in its measured closure)
+      SKIP  tests/md_tables.mjs  (closure: 10 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 4 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 43 files, no changed file is in its measured closure)
+      SKIP  tests/plan_view.py  (closure: 120 files, no changed file is in its measured closure)
+      SKIP  tests/solar_alignment.py  (closure: 116 files, no changed file is in its measured closure)
+      SKIP  tests/stress.py  (closure: 48 files, no changed file is in its measured closure)
+      SKIP  tests/structure.py  (closure: 113 files, no changed file is in its measured closure)
+      SKIP  tests/typing_ruler.py  (closure: 113 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 41 files, no changed file is in its measured closure)
+      SKIP  tests/wood_advisor.py  (closure: 122 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
