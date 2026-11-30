@@ -1,0 +1,5 @@
+== MB: _t2_quarterly total -> 0.0 in tests/plants.py
+  FAIL #3795: after window+N folded days both seen-sets hold the newest window  [days 0 qdays 0 window 90 -- an uptime must hold what a restart would]
+  FAIL #3795: the bound re-folds nothing -- every day entered the model once  [model days [0, 0] quarter days [0, 0] over 120 folds]
+  FAIL #3795 null: exactly a window of days is kept whole, folded or loaded  [folded 0/0 loaded 90/89 window 90]
+3 of 34 FEATURE CHECKS (PLAN SEAM) FAILED

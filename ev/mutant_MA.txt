@@ -1,0 +1,4 @@
+== MA: _t2_quarterly copy restored in tests/features_plan.py
+copy: tests/features_plan.py:662 binds _t2_quarterly, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+FEATURES FREEZE: REFUSED (1 refusal(s))
+rc=1
