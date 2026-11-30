@@ -2729,9 +2729,9 @@ if _r9f10b_clock_default:
     R.check(
         "a stored instant typed without an offset loads aware through the stub's zone "
         "(the away picker string, D1-s3-01)",
-        away_mode._parse_return_time("2026-03-04 12:30:00")
+        away_mode.parse_return_time("2026-03-04 12:30:00")
         == datetime(2026, 3, 4, 12, 30, tzinfo=timezone.utc),
-        repr(away_mode._parse_return_time("2026-03-04 12:30:00")),
+        repr(away_mode.parse_return_time("2026-03-04 12:30:00")),
     )
     R.check(
         "as_local is still the identity under the UTC default (every golden fixture "
@@ -42758,6 +42758,7 @@ _ET_KEYS = {
     "apply_schedule_comfort_band_violation": {"violations"},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
+    "away_invalid_return_time": {"return_time"},
     "manual_plan_invalid_slots": {"error"},
     "run_optimization_no_prices": {"entry_ids"},
     # D10-s1-02: the system-identification press's two refusals.
@@ -43142,6 +43143,11 @@ _et_check(
     "apply_manual_plan with an unparseable expires_at raises a translatable error",
     _et_call(_et_hass, "apply_manual_plan", {"expires_at": "not-a-datetime"}),
     "manual_plan_invalid_expires_at",
+)
+_et_check(
+    "set_away with an unparseable return_time raises a translatable error (D10-s1-01)",
+    _et_call(_et_hass, "set_away", {"active": True, "return_time": "18:00"}),
+    "away_invalid_return_time",
 )
 _et_check(
     "apply_manual_plan with an invalid slot raises a translatable error",
@@ -51995,7 +52001,7 @@ R.check(
 
 # A SPACE-SEPARATED local time is what the frontend's picker posts, and it is
 # not an ISO instant: storing it verbatim would leave the store holding a
-# string `_parse_return_time` has to re-interpret on every read, and the
+# string `parse_return_time` has to re-interpret on every read, and the
 # expiry sweep three lines below would compare against None.
 _t1_away_str = _t1_coord()
 _t1_away_target = (dt_util.now() + timedelta(hours=3)).replace(microsecond=0)
@@ -52007,9 +52013,9 @@ R.check(
     _t1_away_str._away_state.override_active is True
     and _t1_away_stored is not None
     and _t1_away_stored != _t1_away_posted
-    and away_mode._parse_return_time(_t1_away_stored) is not None,
+    and away_mode.parse_return_time(_t1_away_stored) is not None,
     f"posted={_t1_away_posted!r} stored={_t1_away_stored!r} -- the stored form "
-    "must round-trip through _parse_return_time, which the posted one only does "
+    "must round-trip through parse_return_time, which the posted one only does "
     "by accident of the parser's tolerance",
 )
 
@@ -58790,14 +58796,6 @@ from heatpump_optimizer.wear import EdgeTracker as _G8Edges, compressor_running 
 _G8_T0 = datetime(2026, 3, 1, 8, 0, tzinfo=UTC)
 
 
-def _g8_call(fn, *args, **kwargs):
-    """Call one function, returning its value or the exception it raised."""
-    try:
-        return fn(*args, **kwargs)
-    except Exception as err:  # noqa: BLE001
-        return err
-
-
 # -- wear.StartCounter: a meter outage is not a state transition -----------
 # R10-START-COUNTER-EDGES re-points these from the retired two-sample streak to
 # the edge path that replaced it: readings through compressor_running and the
@@ -59605,7 +59603,7 @@ R.check(
 )
 
 
-# -- away's numbers (const.finite_float) and _parse_return_time ------------------
+# -- away's numbers (const.finite_float) and parse_return_time ------------------
 _g8_nums = {
     "None": _t6_as_float(None, 7.0),
     "int": _t6_as_float(3, 7.0),
@@ -59625,12 +59623,12 @@ R.check(
     "set the away target to 1 °C",
 )
 _g8_rt = {
-    "iso": _g8_away._parse_return_time("2026-07-12T18:00:00+00:00"),
-    "unknown": _g8_away._parse_return_time("unknown"),
-    "unavailable": _g8_away._parse_return_time("unavailable"),
-    "empty": _g8_away._parse_return_time(""),
-    "None": _g8_away._parse_return_time(None),
-    "rubbish": _g8_away._parse_return_time("next tuesday"),
+    "iso": _g8_away.parse_return_time("2026-07-12T18:00:00+00:00"),
+    "unknown": _g8_away.parse_return_time("unknown"),
+    "unavailable": _g8_away.parse_return_time("unavailable"),
+    "empty": _g8_away.parse_return_time(""),
+    "None": _g8_away.parse_return_time(None),
+    "rubbish": _g8_away.parse_return_time("next tuesday"),
 }
 R.check(
     "a return time parses, or reads as absent -- never as a raise",
@@ -65822,6 +65820,7 @@ class _PaCoord:
                 getattr(getattr(self, "_legionella", None), "disinfect", None),
                 "memo", None,
             ) is True,
+            opt_config=getattr(self, "opt", None),
         )
 
     async def async_set_mode(self, mode):
@@ -69717,7 +69716,7 @@ _SI_STHLM = _SiZone("Europe/Stockholm")
 _si_zone0 = dt_util.DEFAULT_TIME_ZONE
 dt_util.DEFAULT_TIME_ZONE = _SI_STHLM
 try:
-    _si_ret = away_mode._parse_return_time("2026-10-05T08:00")
+    _si_ret = away_mode.parse_return_time("2026-10-05T08:00")
     _si_until = boost_mod._parse_until(_SI_NAIVE)
     _si_c = _t2_coord()
     _si_key = f"heatpump_optimizer_{_si_c.entry.entry_id}_pump_duty"
@@ -83829,7 +83828,7 @@ class _EcCoord(_PaCoord):
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
-                            _ec_boost_mod.held_for(self), self.opt, self.entry.async_on_unload, at))
+                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at))
 
     def room(self, value):
         ev = _PaNS(data={"new_state": FakeState(str(value), unit="°C")})
@@ -85185,8 +85184,8 @@ def _fd_flood_run():
     for _ in range(4):
         _fd_flood._price_series(96, _FD_T0, 0)
         _fd_flood._weather_series(96, _FD_T0, 0)
-        _fd_cm._peak_tariff_months("Smarch-fd")
-        _fd_cm._peak_tariff_hours("25:99-fd")
+        tariff_mod.peak_tariff_months("Smarch-fd")
+        tariff_mod.peak_tariff_hours("25:99-fd")
 
 
 _fd_flood_log = _fd_logged(_fd_flood_run)
@@ -91171,7 +91170,7 @@ def _fh_cut(frost):
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
         measured_power_kw=None, disinfecting=False)
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
-    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, None, lambda: frost)
+    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
     _fh_ec._exempt, _fh_ec.threshold = (lambda *_a: None), (lambda *_a: 21.0)
     try:
@@ -91290,11 +91289,11 @@ R.check(
 )
 # The cut-off's wiring defaults to no hold: an arm with no frost answer cuts as before.
 _fh_arm_held = _fh_ec.CutoffState()
-_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, None, lambda _f: None, _SA_T0))
+_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, lambda _f: None, _SA_T0))
 R.check(
     "frost hold: an early cut-off armed or wired with no frost answer never holds",
     _fh_arm_held.wiring.frost_off() is False
-    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, None).frost_off() is False,
+    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none).frost_off() is False,
     f"{_fh_arm_held.wiring}",
 )
 

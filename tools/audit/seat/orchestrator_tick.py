@@ -207,9 +207,10 @@ NIGHTLY_CLASS = re.compile(r"autofix|record|nightly|closures", re.I)
 #: orchestrator's remaining duty is routing, not diagnosing.
 BRIEF_CAP = 5
 #: P-R11-SELFTEST-ABSORB rung 4: a red on instrument-self-tests' drift step
-#: ALONE is the selftest-absorb beat row's (tools/audit/seat/selftest_absorb.py),
-#: never a fixer's: its digest line names the action (OWED: land the standing
-#: pull request on SELFTEST_ABSORB_REF; RECORD-OWED: a Linux re-record). A hand
+#: ALONE is selftest-absorb's (tools/audit/seat/selftest_absorb.py), never a
+#: fixer's: .github/workflows/selftest-absorb.yml lands the standing pull
+#: request on SELFTEST_ABSORB_REF, and the beat row's digest line names what is
+#: left (OWED: that pull request still open; RECORD-OWED: a Linux re-record). A hand
 #: hotfix measured at one sha is outrun by the merges that add reads, and three
 #: were once in flight for one red. Literals are governance.yml's (self-test).
 SELFTEST_JOB = "instrument-self-tests"
