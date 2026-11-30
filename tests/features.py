@@ -15705,6 +15705,7 @@ _FR_STORES = {
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
     "room_history": "kept: measured room readings; the report is re-derived on every read",
+    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned",
 }
 _fr_found = set()
 for _fr_p in sorted(_FrPath("custom_components/heatpump_optimizer").glob("*.py")):
@@ -28020,6 +28021,10 @@ _LC_DATA = {
     "price_source": "entity",
     "price_entity": "sensor.prices",
     "weather_entity": "weather.home",
+    # No outdoor sensor and no forecast: the frost hold would keep every OFF
+    # back, so the switch tests built on this entry opt out; the frost hold's
+    # own tests opt in (R11-OWNER-FROST-HOLD).
+    "frost_hold": False,
 }
 
 # The full lifecycle through the real handlers, driven the way Home
@@ -32003,6 +32008,9 @@ def _solve_coord() -> Coord:
                 # pin nothing about the guards.
                 "ecl110_displace_set_topic": "ecl_solve/set",
                 "ecl110_command_topic": "ecl_solve/command",
+                # Its switch write is one of the three: at -5 °C the frost
+                # hold would keep the plan's OFF back (R11-OWNER-FROST-HOLD).
+                "frost_hold": False,
             }
         ),
     )
@@ -40189,7 +40197,9 @@ _ac_entity = "switch.hp_supply"
 
 def _ac_calls(signals, heat_pump_on):
     c = _t2_coord()
-    with_config(c, {CONF_HEAT_PUMP_SWITCH_ENTITY: _ac_entity})
+    # The mode rule alone: with no outdoor reading the frost hold would keep
+    # every OFF back (R11-OWNER-FROST-HOLD), so it is opted out here.
+    with_config(c, {CONF_HEAT_PUMP_SWITCH_ENTITY: _ac_entity, "frost_hold": False})
     c._pump_signals = signals
     c._current_action = {"heat_pump_on": heat_pump_on, "power": 0.0}
     c._mode = "comfort"
@@ -62091,6 +62101,8 @@ _G7B_EXPECTED = {
     _g7_c.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: (
         f"switch.{_G7B_SLUG}_night_mode_silent", 1.0),
     "r404": (f"number.{_G7B_SLUG}_dhw_setpoint", 1.0),
+    _g7_c.CONF_HEAT_PUMP_FAULT_ENTITY: (f"binary_sensor.{_G7B_SLUG}_fault_alarm", 1.0),
+    _g7_c.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: (f"sensor.{_G7B_SLUG}_fault_description", 1.0),
 }
 _g7b_resolved = _g7b_dp.resolve(_g7b_records())
 R.check(
@@ -65742,6 +65754,7 @@ def _pa_result(duties):
 
 
 _PA_IDS = __import__("itertools").count()
+_ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}  # the minimum mode legs off (R11-OWNER-MODE-LEGS): its users pin the split alone
 
 
 class _PaCoord:
@@ -65756,7 +65769,7 @@ class _PaCoord:
             "heat_pump_mode_entity": "select.pump_mode",
             "dhw_setpoint_entity": "number.dhw_set",
             "space_setpoint_entity": "number.water_set",
-            "space_setpoint_unit": "flow" if flow else "indoor",
+            "space_setpoint_unit": "flow" if flow else "indoor", **_ML_OFF,
         })
         self._mode = _PA_AUTO
         self.stale = False
@@ -66822,7 +66835,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _R11a
 from heatpump_optimizer.inputs import InputReader as _r11ar_Reader  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationResult as _r11ar_Result  # noqa: E402
 
-_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)
+_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=_r11ar_dt.DEFAULT_TIME_ZONE)  # dhw_windows is local
 _R11AR_IDS = _r11ar_it.count()
 _R11AR_TUYA = ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Cooling + DHW"]
 #: The Modbus select: no single heating duty, so a space-only step gates the tank set-point.
@@ -66838,7 +66851,7 @@ _R11AR_BASE = {
 _R11AR_FOUR = ("switch.hp", "number.freq", "number.valve", "switch.vvc")
 
 
-def _r11ar_config(duty="control", windows="08:00-09:00"):
+def _r11ar_config(duty="control", windows="08:00-09:00", frost=False):
     return {
         **_r11ar_golden.coordinator_scenarios()["coord_all_features"],
         "dhw_setpoint": 50.0, "pump_duty_mode": duty,
@@ -66852,6 +66865,9 @@ def _r11ar_config(duty="control", windows="08:00-09:00"):
         "dhw_disinfection_switch_entity": "switch.dis", "dhw_disinfection_mode": "control",
         "dhw_windows": windows,  # the null arm's window covers the clock: the circulation pump stays on
         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        # The harness reads no outdoor sensor, so the frost hold (on by default) would hold every idle
+        # step's supply on; these checks are about what an Off or an unload hands back, not the hold.
+        "frost_hold": frost,
     }
 
 
@@ -66988,11 +67004,11 @@ async def _r11ar_drive(c, null=False, duties="dd--dd--", disinfect=False, idle=T
     return written
 
 
-async def _r11ar_plant(null=False, modbus=False, disinfect=False, duty="control", idle=True):
+async def _r11ar_plant(null=False, modbus=False, disinfect=False, duty="control", idle=True, frost=False):
     """(hass, entry, coord, written) after the write phase."""
     base = {**_R11AR_BASE, "select.pump_mode": "Heat + DHW"} if modbus else _R11AR_BASE
     hass = _r11ar_hass(base, _R11AR_MODBUS if modbus else _R11AR_TUYA)
-    entry = _r11ar_Entry(data=_r11ar_config(duty=duty, windows="05:00-09:00" if null else "08:00-09:00"),
+    entry = _r11ar_Entry(data=_r11ar_config(duty=duty, windows="05:00-09:00" if null else "08:00-09:00", frost=frost),
                          entry_id=f"r11ar_{next(_R11AR_IDS)}")
     c = _r11ar_coord(hass, entry)
     written = await _r11ar_drive(c, null, duties="ssssssss" if modbus else "dd--dd--", disinfect=disinfect, idle=idle)
@@ -67034,6 +67050,15 @@ async def _r11ar_off_scn(null=False, trigger="off"):
     return before, _r11ar_read(hass, _R11AR_FOUR), {e: _r11ar_n(calls, e) for e in _R11AR_FOUR}
 
 
+# The fixture's frost-hold opt-out is load-bearing: left on (the default) with no outdoor reading, the idle
+# step's off is held and the supply switch never leaves its baseline, which is what the checks below undo.
+_r11ar_fh = {f: _r11ar_aio.run(_r11ar_plant(frost=f))[0].states.get("switch.hp").state for f in (False, True)}
+R.check(
+    "D16-s3-02 fixture: opted out of the frost hold the idle step switches the supply off; null control: "
+    "left on with no outdoor reading, the hold keeps it on",
+    _r11ar_fh == {False: "off", True: "on"},
+    f"{_r11ar_fh}",
+)
 _r11ar_want = {e: _R11AR_BASE[e] for e in _R11AR_FOUR}
 for _r11ar_trig in ("off", "unload", "remove"):
     _r11ar_b, _r11ar_a, _r11ar_w = _r11ar_aio.run(_r11ar_off_scn(trigger=_r11ar_trig))
@@ -70925,6 +70950,7 @@ _P6_READ_ONLY = {
     # #3616: room thermostats' attributes are read by inputs.read_room; phase 1
     # writes no room thermostat.
     hp_const.CONF_ROOM_TEMPERATURE_ENTITIES: "room thermostats inputs.read_room reads",
+    hp_const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "the pump's fault text fault_log's listener reads",
 }
 
 
@@ -73936,7 +73962,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
 # and this block owes a recorded failing check there, not an ImportError.
 _f24_floor = getattr(_f24_tm, "MIN_RUNNING_DRAW_KW", None)
 _f24_meter_kw = getattr(_f24_tm, "on_threshold_kw", None)
-_f24_ran_kw = getattr(_f24_pa, "_ran_kw", None)
+_f24_ran_kw = getattr(_f24_pa, "ran_kw", None)
 
 
 def _f24_opt(min_kw: float, max_kw: float):
@@ -74118,7 +74144,7 @@ R.check(
     and _f24_meter_kw(_f24_meter.thermal.params) == 0.2
     and _f24_meter_kw(_f24_NS(min_electrical_power=0.1)) == 0.1
     and _f24_ran_kw(_f24_meter) > 0.15 > _f24_floor,
-    f"_ran_kw={_f24_ran_kw!r} on_threshold_kw={_f24_meter_kw!r} "
+    f"ran_kw={_f24_ran_kw!r} on_threshold_kw={_f24_meter_kw!r} "
     f"plan_floor={_f24_floor}",
 )
 
@@ -75065,6 +75091,9 @@ def _r9egb9_make(entry_id, extra=None, anchor=None):
         "outdoor_temp_entity": "sensor.outdoor",
         "ecl110_displace_set_topic": "ecl_r9egb9/set",
         "ecl110_command_topic": "ecl_r9egb9/command",
+        # The plan's OFF is one of the actuations compared: at -5 °C the
+        # frost hold would keep it back (R11-OWNER-FROST-HOLD).
+        "frost_hold": False,
         **(extra or {}),
     }, entry_id=entry_id))
     hass.spawn_real = True
@@ -77450,8 +77479,8 @@ R.check(
 # 3. The DHW block: the fire plan with the switch on is the no-fire plan.
 # The suppression only removes discretionary slots in the first two hours.
 # The fixture's prices are anchored on the clock, so whether the no-fire plan
-# has such a slot depends on the hour: the clock is pinned to one where it has.
-_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=timezone.utc)
+# has such a slot depends on the LOCAL hour (19:30 UTC is 01:00 in Kolkata).
+_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
 
 
 def _x62_dhw_plan(*, fire, on):
@@ -78020,6 +78049,7 @@ from heatpump_optimizer.const import (  # noqa: E402
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY as _SP_PUMP_SUPPLY,
     CONF_VALVE_OUTLET_TEMP_ENTITY as _SP_VALVE,
 )
+from heatpump_optimizer.flow_anchor import RETURN_SKIPPED_RUNG as _SP_SKIPPED  # noqa: E402
 from heatpump_optimizer.thermal_model import (  # noqa: E402
     FLOW_MIN_LIFT_K as _SP_LIFT,
     modulation_floor_flow_c as _sp_floor_of,
@@ -82797,7 +82827,7 @@ R.check(
     and _sp_write(1.5, (_SP_TANK, _SP_VALVE), extra=_RT) == _SP_READ[_SP_TANK] + _SP_LIFT
     and _sp_write(1.5, (_SP_FLOOR, _SP_VALVE), extra=_RT) == _SP_READ[_SP_FLOOR] + _SP_LIFT
     and _sp_write(1.5, (_SP_VALVE,), extra=_RT_FLOW) == _SP_READ[_SP_VALVE] + _SP_LIFT
-    and _pa.RETURN_SKIPPED_RUNG == _SP_VALVE,
+    and _SP_SKIPPED == _SP_VALVE,
     f"{_sp_write(1.5, (_SP_VALVE,), extra=_RT)}",
 )
 
@@ -84034,9 +84064,12 @@ R.check(
 # line to the plan's raw value turns the first check red.
 def _ec_cycle_writes(minutes_since_cut):
     hass = FakeHass({"switch.hp": FakeState("off"), "sensor.indoor": FakeState("22.0")})
+    # No outdoor reading: the frost hold would switch the pump on through the
+    # cut's MIN_OFF, as a hold's switch-on waits on no minimum, so it is opted
+    # out to pin the cut-off's own hold (R11-OWNER-FROST-HOLD).
     coord = _Coord(hass, _FakeEntry(data={
         "tibber_token": "x", "heat_pump_switch_entity": "switch.hp",
-        "indoor_temp_entity": "sensor.indoor"}))
+        "indoor_temp_entity": "sensor.indoor", "frost_hold": False}))
     now = _ec_dt.now()
     coord._optimization_result = _ec_plan("ss")
     coord._current_action = {"heat_pump_on": True, "displace_value": 0.0}
@@ -90979,6 +91012,516 @@ import json  # noqa: E402
 from pathlib import Path as _DsPath  # noqa: E402
 from harness import FakeCoordinator as _DsFakeCoord, FakeEntry as _DsFakeEntry  # noqa: E402
 
+R.section("R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on")
+# The supply gate's last stage (``frost_hold.gate``): below the threshold
+# (+2 °C by default), or with no outdoor reading, an OFF the integration would
+# write becomes a hold. Every check carries its null control: the same input
+# with the option off, or on the warm side of the latch, gives today's OFF.
+from heatpump_optimizer import frost_hold as _fh  # noqa: E402
+from heatpump_optimizer import diagnostics as _fh_diag  # noqa: E402
+from heatpump_optimizer import early_cutoff as _fh_ec  # noqa: E402
+from heatpump_optimizer.inputs import InputHealth as _FhHealth, InputReading as _FhReading  # noqa: E402
+
+_FH_ON = {"frost_hold": True}
+
+
+def _fh_inp(out, *, state="on", enabled=True, below=None, power=None, mode="auto", switch="switch.hp"):
+    """One pass's inputs: the outdoor reading ``out``, the switch reading ``state``."""
+    hass = FakeHass({switch: FakeState(state, last_updated=_SA_T0 - timedelta(hours=1))} if switch else {})
+    cfg = {"heat_pump_switch_entity": switch, "frost_hold": enabled}
+    if below is not None:
+        cfg["frost_hold_below_c"] = below
+    return _sa_pa.ArbiterInputs(
+        hass=hass, config=cfg, mode=mode, plan=None, plan_stale=False, entry_released=False,
+        state=SimpleNamespace(outdoor_temperature=5.0), thermal=SimpleNamespace(params=SimpleNamespace(min_electrical_power=0.4)),
+        params=None, action={}, measured_power_kw=power, disinfecting=False, outdoor_c=out)
+
+
+def _fh_gate(seq, value=False, **kw):
+    """``gate``'s answer to ``value`` after each reading in ``seq``, and the hold flag."""
+    held, got = _sa_pa.ArbiterState(), []
+    for out in seq:
+        got.append((_fh.gate(held, lambda o=out: _fh_inp(o, **kw), value, _SA_T0), held.frost_holding))
+    return got
+
+
+for _fh_name, _fh_got, _fh_want in (
+    ("an OFF at -3 °C is held, the switch left on", _fh_gate([-3.0]), [(None, True)]),
+    ("null control: the same OFF with the option off is written", _fh_gate([-3.0], enabled=False), [(False, False)]),
+    ("an OFF at +3 °C (threshold + 1 K) is written", _fh_gate([3.0]), [(False, False)]),
+    ("an OFF at +1.9 °C, one hair below +2, is held", _fh_gate([1.9]), [(None, True)]),
+    ("inside [t, t+1): a held latch stays held at +2.9 °C", _fh_gate([-1.0, 2.9]), [(None, True), (None, True)]),
+    ("inside [t, t+1): an inactive latch stays inactive at +2.0 °C", _fh_gate([4.0, 2.0]), [(False, False), (False, False)]),
+    ("the latch clears exactly at threshold + 1 K", _fh_gate([-1.0, 3.0]), [(None, True), (False, False)]),
+    ("no reading sets the latch from inactive", _fh_gate([4.0, None]), [(False, False), (None, True)]),
+    ("null control: no reading with the option off writes the OFF", _fh_gate([None], enabled=False), [(False, False)]),
+    ("the threshold is the option's: at -5 °C, 0 °C is warm enough", _fh_gate([0.0], below=-5.0), [(False, False)]),
+    ("an ON passes and ends a hold", _fh_gate([-3.0, -3.0], value=True), [(True, False), (True, False)]),
+    ("a held write (None) passes unchanged", _fh_gate([-3.0], value=None), [(None, False)]),
+    ("a switch reading off is switched back on", _fh_gate([-3.0], state="off"), [(True, True)]),
+    ("null control: the switch reading off at +5 °C is left off", _fh_gate([5.0], state="off"), [(False, False)]),
+    ("no power switch configured: an OFF at -3 °C is not held", _fh_gate([-3.0, None], switch=None), [(False, False)] * 2),
+):
+    R.check(f"frost hold gate: {_fh_name}", _fh_got == _fh_want, f"{_fh_got} != {_fh_want}")
+
+
+# The reading: the outdoor sensor's InputHealth verdict, never the back-filled
+# state; with no sensor configured, the forecast's value for now.
+def _fh_health(value=None, problem=None):
+    health = _FhHealth()
+    health.record(_FhReading(key="outdoor_temp_entity", entity_id="sensor.out", value=value, problem=problem))
+    return health
+
+
+_fh_fc = lambda: -4.0  # noqa: E731
+_FH_SENSOR = {"outdoor_temp_entity": "sensor.out"}
+for _fh_name, _fh_got, _fh_want in (
+    ("a sensor reading ok is the reading", _fh.outdoor_reading(_fh_health(-1.5), _fh_fc, _FH_SENSOR), -1.5),
+    ("a stale sensor is no reading, not the forecast", _fh.outdoor_reading(_fh_health(-1.5, "stale"), _fh_fc, _FH_SENSOR), None),
+    ("an unavailable sensor is no reading", _fh.outdoor_reading(_fh_health(None, "unavailable"), _fh_fc, _FH_SENSOR), None),
+    ("no cycle read yet is no reading", _fh.outdoor_reading(None, _fh_fc, _FH_SENSOR), None),
+    ("no sensor configured: the forecast is the reading", _fh.outdoor_reading(None, _fh_fc, {}), -4.0),
+    ("no sensor and no forecast is no reading", _fh.outdoor_reading(None, lambda: None, {}), None),
+):
+    R.check(f"frost hold reading: {_fh_name}", _fh_got == _fh_want, f"{_fh_got!r} != {_fh_want!r}")
+
+
+# The early cut-off asks before it cuts (``take_off``); the learners freeze
+# on a held run, or on any hold with no meter (``freeze_reason``).
+class _FhHost:
+    def __init__(self, inp):
+        self.inp = inp
+
+    def arbiter_inputs(self):
+        return self.inp
+
+
+class _FhBare:
+    """A host with no arbiter_inputs (as _SysIdHost): no hold on, nothing is read."""
+
+
+def _fh_take(out, enabled=True, switch="switch.hp"):
+    held = _sa_pa.ArbiterState()
+    return _fh.take_off(held, _fh_inp(out, enabled=enabled, switch=switch), _SA_T0), held.frost_holding
+
+
+def _fh_freeze(power, out=-3.0, at=10, later=None, mode="auto"):
+    """The freeze reason ``at`` minutes after a held OFF; ``later`` is the draw read then."""
+    host = _FhHost(_fh_inp(out, power=power, mode=mode))
+    _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False, _SA_T0)
+    host.inp = _fh_inp(out, power=power if later is None else later, mode=mode)
+    return _fh.freeze_reason(host, _SA_T0 + timedelta(minutes=at))
+
+
+# The meter's run threshold for these inputs: a draw at it is a run (``>=``).
+_FH_RAN_KW = _sa_pa.ran_kw(_fh_inp(-3.0))
+
+
+def _fh_take_freeze(mode):
+    """The freeze reason 10 minutes after the cut-off asked at -3 °C, no meter, in ``mode``.
+
+    ``take_off`` sets the latch whatever the mode; ``holding`` is never true
+    while the optimizer is Off, so no run is noted and no learner freezes.
+    """
+    host = _FhHost(_fh_inp(-3.0, mode=mode))
+    _fh.take_off(_sa_pa.state_for(host), host.inp, _SA_T0)
+    return _fh.freeze_reason(host, _SA_T0 + timedelta(minutes=10))
+
+
+for _fh_name, _fh_got, _fh_want in (
+    ("the cut-off below the threshold is refused and the hold takes over", _fh_take(-3.0), (True, True)),
+    ("null control: above it the cut-off cuts", _fh_take(4.0), (False, False)),
+    ("null control: opted out the cut-off cuts", _fh_take(-3.0, enabled=False), (False, False)),
+    ("no power switch configured: the cut-off cuts", _fh_take(-3.0, switch=None), (False, False)),
+    ("a held pump the meter reads running freezes the learners", _fh_freeze(1.5), _fh.FREEZE_FROST),
+    ("a held pump with no meter freezes them (fail closed)", _fh_freeze(None), _fh.FREEZE_FROST),
+    ("null control: a held pump the meter reads idle does not", _fh_freeze(0.0), None),
+    # ``ran_kw`` is the run's bound, inclusive: a draw exactly on it is a run.
+    ("a held pump drawing exactly ran_kw freezes them", _fh_freeze(_sa_pa.ran_kw(_fh_inp(-3.0))), _fh.FREEZE_FROST),
+    ("null control: a held pump drawing just under ran_kw does not",
+     _fh_freeze(_sa_pa.ran_kw(_fh_inp(-3.0)) - 1e-6), None),
+    # The optimizer Off holds nothing (``holding``), so a latched OFF notes no run.
+    ("the optimizer Off: a latched OFF with no meter does not freeze them", _fh_freeze(None, mode="off"), None),
+    ("null control: a write passed above the threshold does not", _fh_freeze(None, out=4.0), None),
+    ("a run seen at 06:00 still freezes at 06:59, the meter idle since", _fh_freeze(1.5, at=59, later=0.0), _fh.FREEZE_FROST),
+    ("the freeze ends two intervals after the run was last seen", _fh_freeze(1.5, at=60, later=0.0), None),
+    ("a hold still running at 07:01 keeps the learners frozen", _fh_freeze(1.5, at=61), _fh.FREEZE_FROST),
+    ("no hold on, a host with no inputs builder is not frozen and is not read", _fh.freeze_reason(_FhBare(), _SA_T0), None),
+    ("a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners",
+     _fh_freeze(_FH_RAN_KW), _fh.FREEZE_FROST),
+    ("null control: a held pump drawing just under ran_kw does not", _fh_freeze(_FH_RAN_KW - 1e-6), None),
+    ("the optimizer Off: a latch the cut-off asked about freezes no learner, unmetered", _fh_take_freeze("off"), None),
+    ("null control: the same latch with the optimizer in auto freezes them", _fh_take_freeze("auto"), _fh.FREEZE_FROST),
+):
+    R.check(f"frost hold: {_fh_name}", _fh_got == _fh_want, f"{_fh_got!r} != {_fh_want!r}")
+
+
+# The cut-off's own path: a room reading past its threshold, with the hold
+# asked first. ``frost_off`` is ``take_off``'s answer; the switch write is the
+# task ``on_room_event`` creates.
+def _fh_cut(frost):
+    hass = FakeHass({"switch.hp": FakeState("on", last_updated=_SA_T0 - timedelta(hours=1))})
+    tasks = []
+    hass.async_create_task = lambda coro: (tasks.append(coro), coro.close())
+    inp = _sa_pa.ArbiterInputs(
+        hass=hass, config={"heat_pump_switch_entity": "switch.hp", "indoor_temp_entity": "sensor.room"},
+        mode="auto", plan=None, plan_stale=False, entry_released=False,
+        state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
+        measured_power_kw=None, disinfecting=False)
+    held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
+    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, None, lambda: frost)
+    real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
+    _fh_ec._exempt, _fh_ec.threshold = (lambda *_a: None), (lambda *_a: 21.0)
+    try:
+        _sa_dt.freeze(_SA_T0)
+        _fh_ec.on_room_event(held, wiring, SimpleNamespace(data={"new_state": FakeState("23.0")}))
+    finally:
+        _sa_dt.freeze(None)
+        _fh_ec._exempt, _fh_ec.threshold = real_exempt, real_threshold
+    return len(tasks), held.cut_this_cycle, held.last_held
+
+
+R.check(
+    "frost hold: the early cut-off writes no turn_off while the hold applies; null control: it cuts",
+    _fh_cut(True) == (0, False, "frost_hold") and _fh_cut(False) == (1, True, None),
+    f"{_fh_cut(True)} {_fh_cut(False)}",
+)
+
+
+# The real coordinator's gate, cycle and step tick (``_write_supply``), in
+# duty observe: switch writes by minute from 06:00. ``out`` is the outdoor
+# sensor's reading (``None`` stale), or a function of the minute; ``sensor=False``
+# configures none. ``latched`` collects the minutes the latch was set.
+async def _fh_run(duties, switch, events, out, *, until=20, extra=None, sensor=True, forecast=None, ledger=False,
+                  latched=None):
+    ticks = []
+    armed = _sa_pa.async_track_time_interval
+    _sa_pa.async_track_time_interval = lambda _h, fn, _i: (ticks.append(fn), (lambda: None))[1]
+    hass = FakeHass({"switch.hp": FakeState(switch[0], last_updated=_SA_T0 + timedelta(minutes=switch[1]))})
+    data = {**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe", **_FH_ON, **(extra or {})}
+    if sensor:
+        data["outdoor_temp_entity"] = "sensor.out"
+    coord = Coord(hass, FakeEntry(data=data))
+    coord._mode = "auto"
+    coord._input_health = None if callable(out) else _fh_health(out, None if out is not None else "stale")
+    coord._weather_forecast = forecast or []
+    coord._current_state.outdoor_temperature = 5.0  # the back-fill a stale sensor leaves
+    coord._optimization_result = SimpleNamespace(
+        timestamps=[_SA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
+        power_schedule=[1.5 if c == "s" else 0.0 for c in duties],
+        dhw_power_schedule=[0.0] * len(duties), optimal_setpoints=[21.0] * len(duties))
+    writes = []
+    try:
+        for m in range(until + 1):
+            now = _SA_T0 + timedelta(minutes=m)
+            _sa_dt.freeze(now)
+            coord._last_optimization = now
+            if callable(out):
+                coord._input_health = _fh_health(out(m), None if out(m) is not None else "stale")
+            if m in events:
+                _sa_boost.adopt_plan(coord, {"heat_pump_on": events[m], "power": 1.5 * events[m]})
+                coord._optimization_result.power_schedule[m // 15] = 1.5 * events[m]
+                await coord._apply_action()
+            for tick in ([] if m in events else list(ticks)):
+                await tick(now)
+            for d, service, data in hass.services.calls:
+                if d == "switch":
+                    writes.append((m, service))
+                    new = "on" if service == "turn_on" else "off"
+                    if hass.states.get("switch.hp").state != new:
+                        hass.states.set("switch.hp", FakeState(new, last_updated=now))
+            hass.services.calls.clear()
+            if latched is not None and getattr(_sa_pa.state_for(coord).frost, "latched", None):
+                latched.add(m)
+        verdicts = [r["verdict"] for r in _sa_pa.diagnostics_view(coord)["ledger"]["steps"]]
+        diag = {**dict(_fh_diag._VIEWS)["frost_hold"](coord),
+                "tail_freeze": _sh_coord_mod._tail_freeze(coord),
+                "cutoff_holds": _fh_ec.state_for(coord).wiring.frost_off()}
+    finally:
+        _sa_dt.freeze(None)
+        _sa_pa.async_track_time_interval = armed
+    return (writes, verdicts, diag) if ledger else writes
+
+
+# A run at 06:00, an idle step from 06:15: the step tick's OFF at 06:15.
+_FH_IDLE = ("s--", ("off", -60), {0: True})
+for _fh_name, _fh_kw, _fh_want in (
+    ("an idle step at -3 °C leaves the switch on", {"out": -3.0}, [(0, "turn_on")]),
+    ("null control: the same step with the option off switches it off", {"out": -3.0, "extra": {"frost_hold": False}}, [(0, "turn_on"), (15, "turn_off")]),
+    ("null control: the same step at +4 °C switches it off", {"out": 4.0}, [(0, "turn_on"), (15, "turn_off")]),
+    ("a stale sensor holds, though the state reads a back-filled +5.0 °C", {"out": None}, [(0, "turn_on")]),
+    ("no sensor: a forecast of -2 °C holds", {"out": None, "sensor": False, "forecast": [{"datetime": _SA_T0.isoformat(), "temperature": -2.0}]}, [(0, "turn_on")]),
+    ("no sensor: null control: a forecast of +6 °C does not", {"out": None, "sensor": False, "forecast": [{"datetime": _SA_T0.isoformat(), "temperature": 6.0}]}, [(0, "turn_on"), (15, "turn_off")]),
+    ("no sensor and no forecast holds", {"out": None, "sensor": False}, [(0, "turn_on")]),
+):
+    _fh_got = _asyncio.run(_fh_run(*_FH_IDLE, until=40, **_fh_kw))
+    R.check(f"frost hold, real coordinator: {_fh_name}", _fh_got == _fh_want, f"{_fh_got}")
+
+# Entry from the warm side: a switch off since 05:57, a pause three minutes
+# old, on an idle step at -3 °C is switched on at once. MIN_PAUSE never
+# delays a hold. The null control at +4 °C writes main's OFF to it.
+_fh_cold_on = _asyncio.run(_fh_run("--", ("off", -3), {0: False}, -3.0, until=12))
+_fh_warm_off = _asyncio.run(_fh_run("--", ("off", -3), {0: False}, 4.0, until=12))
+R.check(
+    "frost hold, real coordinator: a switch read off on a cold idle step is switched on at once "
+    "(no MIN_PAUSE); null control: at +4 °C main's OFF is written",
+    _fh_cold_on == [(0, "turn_on")] and _fh_warm_off == [(0, "turn_off")],
+    f"{_fh_cold_on} {_fh_warm_off}",
+)
+# The observe ledger scores a held step ``frost-hold``; the diagnostics say why.
+_fh_lw, _fh_lv, _fh_ld = _asyncio.run(_fh_run(*_FH_IDLE, None, until=35, ledger=True))
+_fh_nw, _fh_nv, _fh_nd = _asyncio.run(_fh_run(*_FH_IDLE, 4.0, until=35, ledger=True))
+R.check(
+    "frost hold: the observe ledger scores the held step frost-hold and the diagnostics name "
+    "no reading as the cause; null control: at +4 °C neither",
+    "frost-hold" in _fh_lv and _fh_ld["holding"] and _fh_ld["cause"] == _fh.CAUSE_NO_READING
+    and _fh_ld["latched"] is True and "frost-hold" not in _fh_nv and not _fh_nd["holding"]
+    and _fh_nd["cause"] is None and _fh_nd["latched"] is False,
+    f"{_fh_lv} {_fh_ld} | {_fh_nv} {_fh_nd}",
+)
+R.check(
+    "frost hold, real coordinator: the learners freeze on the unmetered hold and the cycle's "
+    "cut-off wiring asks the hold; null control: at +4 °C neither",
+    _fh_ld["tail_freeze"] == _fh.FREEZE_FROST and _fh_ld["cutoff_holds"] is True
+    and _fh_nd["tail_freeze"] != _fh.FREEZE_FROST and _fh_nd["cutoff_holds"] is False,
+    f"{_fh_ld} | {_fh_nd}",
+)
+# The cut-off's wiring defaults to no hold: an arm with no frost answer cuts as before.
+_fh_arm_held = _fh_ec.CutoffState()
+_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, None, lambda _f: None, _SA_T0))
+R.check(
+    "frost hold: an early cut-off armed or wired with no frost answer never holds",
+    _fh_arm_held.wiring.frost_off() is False
+    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, None).frost_off() is False,
+    f"{_fh_arm_held.wiring}",
+)
+
+
+# The supply gate says why it wrote nothing: a held OFF logs the frost hold.
+class _FhLog(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.DEBUG)
+        self.seen = []
+
+    def emit(self, record):
+        self.seen.append(record.getMessage())
+
+
+_fh_log, _fh_lvl = _FhLog(), _fh._LOGGER.level
+_fh._LOGGER.addHandler(_fh_log)
+_fh._LOGGER.setLevel(logging.DEBUG)
+try:
+    _asyncio.run(_fh_run(*_FH_IDLE, -3.0, until=16))
+    _fh_cold_log = list(_fh_log.seen)
+    _fh_log.seen.clear()
+    _asyncio.run(_fh_run(*_FH_IDLE, 4.0, until=16))
+    _fh_warm_log = list(_fh_log.seen)
+finally:
+    _fh._LOGGER.removeHandler(_fh_log)
+    _fh._LOGGER.setLevel(_fh_lvl)
+R.check(
+    "frost hold: a held OFF is logged as the frost hold; null control: at +4 °C nothing is",
+    any(m.endswith("frost hold") for m in _fh_cold_log) and _fh_warm_log == [],
+    f"{_fh_cold_log} | {_fh_warm_log}",
+)
+
+
+# Synthetic replay (no install data; design test 19): 24 h of an idle-heavy
+# plan ("s---", a run each hour), the cycle every 30 min, outdoors falling
+# from +6 °C to -6 °C by noon and back, the sensor stale 08:00-10:00. Rule:
+# the switch's turn_off writes at minutes the latch was set must be none; the
+# null control (option off) writes main's switch calls, main being the same
+# coordinator with the frost gate replaced by a pass-through.
+_FH_DAY = "s---" * 24
+_fh_out = lambda m: None if 480 <= m < 600 else 6.0 - 12.0 * (1 - abs(m - 720) / 720)  # noqa: E731
+_fh_events = {m: _FH_DAY[m // 15] == "s" for m in range(0, 1440, 30)}
+_fh_latched = set()
+_fh_day = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439, latched=_fh_latched))
+_fh_day_null = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439, extra={"frost_hold": False}))
+_fh_gate_real, _sh_coord_mod.frost_hold.gate = _sh_coord_mod.frost_hold.gate, (lambda _h, _i, value, now=None: value)
+try:
+    _fh_day_main = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439))
+finally:
+    _sh_coord_mod.frost_hold.gate = _fh_gate_real
+_fh_off = lambda writes, keep=lambda _m: True: [m for m, sv in writes if sv == "turn_off" and keep(m)]  # noqa: E731
+_fh_off_latched = _fh_off(_fh_day, lambda m: m in _fh_latched)
+_fh_off_main_latched = _fh_off(_fh_day_main, lambda m: m in _fh_latched)
+R.check(
+    "frost hold replay: over 24 h no turn_off lands while the latch is set, where main writes some; "
+    "the latch was set for the cold and the stale stretches and not at a warm 00:00; null control: "
+    "opted out, the switch calls are main's",
+    _fh_off_latched == [] and _fh_off_main_latched and {500, 720} <= _fh_latched and 0 not in _fh_latched
+    and _fh_day_null == _fh_day_main,
+    f"off while latched {_fh_off_latched} (main {len(_fh_off_main_latched)}); latched minutes "
+    f"{len(_fh_latched)}; null == main {_fh_day_null == _fh_day_main}",
+)
+print(f"  figure: frost hold replay: turn_off while latched {len(_fh_off_latched)} (main "
+      f"{len(_fh_off_main_latched)}), latched minutes {len(_fh_latched)} of 1440, turn_off in all "
+      f"{len(_fh_off(_fh_day))} (main {len(_fh_off(_fh_day_main))}); opted out == main: {_fh_day_null == _fh_day_main}")
+
+
+# Duty control: the hold row. A pass with the hold on serves space at the
+# pump's own floor; the mode is the one ``_mode_for`` gives space.
+_FH_PA_CFG = {"pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
+              "dhw_setpoint_entity": "number.dhw_set", "space_setpoint_entity": "number.water_set"}
+
+
+def _fh_pass(options=_PA_TUYA, *, frost=True, flow=True, duties="----", minimum=25, limit=None, block=False):
+    coord = _PaCoord(options, duties=duties, flow=flow)
+    coord.hass.states.get("number.water_set").attributes = {} if minimum is None else {"min": minimum, "max": 63}
+    if limit is not None:
+        coord.hass.states.set("sensor.low", FakeState(str(limit), unit="°C", last_updated=_PA_T0))
+        coord._config = EntryConfig.from_mapping({**_FH_PA_CFG, "space_setpoint_unit": "flow" if flow else "indoor",
+                                                  "space_setpoint_low_limit_entity": "sensor.low"})
+    if block:
+        _sa_boost.held_for(coord).set(_sa_boost.CHANNEL_SPACE, True, _PA_T0, block=True)
+    _pa.state_for(coord).frost_holding = frost
+    _pa_run(coord, 0)
+    got = {data["entity_id"]: data.get("option", data.get("value")) for _d, _s, data in coord.hass.services.calls}
+    return got
+
+
+_fh_tuya = _fh_pass()
+_fh_tuya_null = _fh_pass(frost=False)
+R.check(
+    "frost hold, control on Tuya: an idle step held writes Heating and the space floor; "
+    "null control: the same idle step not held writes no mode",
+    _fh_tuya.get("select.pump_mode") == "Heating" and _fh_tuya.get("number.water_set") == 25.0
+    and "select.pump_mode" not in _fh_tuya_null,
+    f"{_fh_tuya} | {_fh_tuya_null}",
+)
+_fh_gchv = _fh_pass(_PA_MODBUS)
+R.check(
+    "frost hold, control on GCHV (no heating-only mode): Heat + DHW, hot water at the DHW gate, space at the floor",
+    _fh_gchv.get("select.pump_mode") == "Heat + DHW" and _fh_gchv.get("number.dhw_set") == 40.0
+    and _fh_gchv.get("number.water_set") == 25.0,
+    f"{_fh_gchv}",
+)
+
+
+# The pass a frost hold serves is recorded as ``idle`` (``pump_arbiter._note_pass``):
+# the hold protects the unit and heats nothing the plan priced, so the map
+# reads no space row from it, though the hold serves space. Null control: a
+# planned space step, not held, is recorded as the space it served.
+def _fh_pass_duty(frost, duties="----"):
+    coord = _PaCoord(_PA_TUYA, duties=duties, flow=True)
+    coord.hass.states.get("number.water_set").attributes = {"min": 25, "max": 63}
+    _pa.state_for(coord).frost_holding = frost
+    _pa_run(coord, 0)
+    rec = _pa.state_for(coord).last_pass
+    return "no record" if rec is None else rec.duty
+
+
+_fh_rec_held, _fh_rec_free = _fh_pass_duty(True), _fh_pass_duty(False, "ssss")
+R.check(
+    "frost hold, control: the held pass is recorded idle, not the space it serves; "
+    "null control: a planned space step not held is recorded space",
+    _fh_rec_held == "idle" and _fh_rec_free == "space",
+    f"held {_fh_rec_held!r} | not held {_fh_rec_free!r}",
+)
+for _fh_name, _fh_got, _fh_want in (
+    ("an entity minimum of 20 °C is written as is", _fh_pass(minimum=20).get("number.water_set"), 20.0),
+    ("the controller's lower limit of 28 °C raises it", _fh_pass(minimum=20, limit=28).get("number.water_set"), 28.0),
+    ("no stated minimum on a flow unit is the gate", _fh_pass(minimum=None).get("number.water_set"), _pa.FLOW_GATE_C),
+    ("an indoor unit is held at its own minimum", _fh_pass(flow=False, minimum=7).get("number.water_set"), 7.0),
+    ("a space block does not drop the hold row", [_fh_pass(block=True).get(k) for k in ("select.pump_mode", "number.water_set")], ["Heating", 25.0]),
+):
+    R.check(f"frost hold floor: {_fh_name}", _fh_got == _fh_want, f"{_fh_got!r} != {_fh_want!r}")
+_fh_blocked_null = _fh_pass(block=True, frost=False, duties="ssss")
+R.check(
+    "frost hold: null control: a space block on a heating step, no hold, writes no Heating",
+    _fh_blocked_null.get("select.pump_mode") != "Heating",
+    f"{_fh_blocked_null}",
+)
+
+
+# T11, the design's frost-entry carry (R11-OWNER-STEP-KICK is on main). A hold
+# entered right after hot water serves space. So ``flow_anchor.note`` stamps the
+# swap (``Served.swap_at``), as at any switch into space. The held row is still
+# the floor, not the settled ``_map_inputs`` row. Null control: the same idle
+# step not held serves nothing and stamps no swap.
+from heatpump_optimizer import flow_anchor as _fh_fa  # noqa: E402
+
+
+def _fh_after_dhw(frost):
+    coord = _PaCoord(_PA_TUYA, duties="----", flow=True)
+    coord.hass.states.get("number.water_set").attributes = {"min": 25, "max": 63}
+    held = _pa.state_for(coord)
+    held.served = _fh_fa.Served("dhw", _PA_T0 - timedelta(minutes=1))
+    held.frost_holding = frost
+    _pa_run(coord, 0)
+    got = {data["entity_id"]: data.get("value") for _d, _s, data in coord.hass.services.calls}
+    return held.served.swap_at, got.get("number.water_set")
+
+
+_fh_t11, _fh_t11_null = _fh_after_dhw(True), _fh_after_dhw(False)
+R.check(
+    "frost hold T11: a hold entered a minute after hot water stamps the swap into space and writes "
+    "the floor, not the settled row; null control: the same step not held stamps no swap",
+    _fh_t11 == (_PA_T0, 25.0) and _fh_t11_null[0] is None,
+    f"held {_fh_t11} | not held {_fh_t11_null}",
+)
+
+# A switch-on into a hold leads with the hold's mode (``_lead_mode``): Heating
+# on Tuya, not the Heating + DHW an unresolved duty would give.
+def _fh_lead(frost):
+    coord = _PaCoord(_PA_TUYA, duties="----")
+    coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 - timedelta(hours=1)))
+    coord._config = EntryConfig.from_mapping({**_FH_PA_CFG, "space_setpoint_unit": "flow",
+                                              "heat_pump_switch_entity": "switch.hp"})
+    _pa.state_for(coord).frost_holding = frost
+    _sa_dt.freeze(_PA_T0)
+    try:
+        _pa_aio.run(_pa._lead_mode(coord, True))
+    finally:
+        _sa_dt.freeze(None)
+    return [data.get("option") for _d, _s, data in coord.hass.services.calls]
+
+
+R.check(
+    "frost hold: a switch-on into a hold writes Heating ahead of it on Tuya; null control: "
+    "an idle switch-on writes no mode",
+    _fh_lead(True) == ["Heating"] and _fh_lead(False) == [],
+    f"{_fh_lead(True)} {_fh_lead(False)}",
+)
+
+
+# The options (design test 18): both rows are on the entities page, shown only
+# where a power switch is configured. The threshold has its bounds and both
+# have the defaults the const module states. Each has a label and a
+# description in the strings file and each translation.
+import json as _fh_json  # noqa: E402
+
+from pathlib import Path as _fh_Path  # noqa: E402
+
+from heatpump_optimizer import config_flow as _fh_cf, const as _fh_const  # noqa: E402
+
+_fh_rows = {f.key: f for f in _fh_cf._OPTION_FIELDS if f.key in (_fh_const.CONF_FROST_HOLD, _fh_const.CONF_FROST_HOLD_BELOW_C)}
+_fh_bound = _fh_rows[_fh_const.CONF_FROST_HOLD_BELOW_C].widget.config if len(_fh_rows) == 2 else {}
+_fh_shown = [(r.when({"heat_pump_switch_entity": "switch.hp"}), r.when({})) for r in _fh_rows.values()]
+R.check(
+    "frost hold options: two rows on the entities page, shown with a power switch and not without one; "
+    "the threshold -15..10 °C; defaults on and +2 °C",
+    len(_fh_rows) == 2 and all(r.step == "entities" for r in _fh_rows.values())
+    and _fh_shown == [(True, False), (True, False)]
+    and (_fh_bound.get("min"), _fh_bound.get("max"), _fh_bound.get("unit_of_measurement")) == (-15, 10, "°C")
+    and _fh_rows[_fh_const.CONF_FROST_HOLD].default is _fh_const.DEFAULT_FROST_HOLD is True
+    and _fh_rows[_fh_const.CONF_FROST_HOLD_BELOW_C].default == _fh_const.DEFAULT_FROST_HOLD_BELOW_C == 2.0,
+    f"{sorted(_fh_rows)} {_fh_shown} {_fh_bound}",
+)
+_fh_root = _fh_Path(_fh_cf.__file__).parent
+_fh_missing = []
+for _fh_file in ("strings.json", "translations/en.json", "translations/sv.json", "translations/de.json"):
+    _fh_sec = _fh_json.loads((_fh_root / _fh_file).read_text())["options"]["step"]["entities"]["sections"]["indoor"]
+    _fh_missing += [f"{_fh_file}:{part}.{key}" for part in ("data", "data_description")
+                    for key in _fh_rows if not _fh_sec[part].get(key)]
+R.check(
+    "frost hold options: a label and a description in strings.json and the en, sv and de translations",
+    _fh_missing == [] and len(_fh_rows) == 2,
+    f"missing {_fh_missing}",
+)
+
+
 R.section("duty-switch restart learning, part A (design duty-switch-restart-learning)")
 # A hot water -> heating mode write while the compressor runs stops it on some
 # pumps (Bankaifan, pull request 3420). Part A observes, estimates, persists
@@ -91508,7 +92051,7 @@ class _DsArb:
         })
         self._config = {
             "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
-            "compressor_freq_sensor": "sensor.freq", **(extra or {}),
+            "compressor_freq_sensor": "sensor.freq", **_ML_OFF, **(extra or {}),
         }
         self.plan = SimpleNamespace(
             timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
@@ -91665,9 +92208,11 @@ R.check(
 )
 
 # The count gates' inputs, read at the mode write. Where the space set-point
-# is a water temperature (unit return or flow; the command's is the 55 degC
-# heating ceiling here) and a return sensor reads, the heated test is the inlet
-# over that set-point, at ``HEATED_MARGIN_K`` exactly. On the default indoor
+# is a water temperature (unit return or flow) and a return sensor reads, the
+# heated test is the inlet over the command's set-point, at ``HEATED_MARGIN_K``
+# exactly. On a return unit that command is the 55 degC heating ceiling here; on
+# a flow unit it is the swap's settled write (R11-OWNER-STEP-KICK), read from
+# the run. On the default indoor
 # unit the set-point is the planned room temperature (21), which any running
 # pump's return is over, so there, and without a return sensor, the test is the
 # age of the mode record the write replaced, at ``SOURCE_LEG_MIN_S`` exactly.
@@ -91682,6 +92227,11 @@ def _ds_plan(*steps):
 def _ds_gate(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **run):
     """The dhw->space row of one stop on an install with set-point entities and, optionally, a return
     sensor and a declared space set-point ``unit`` (the default is indoor)."""
+    return _ds_gate_run(freq, plan, return_c, room_c, unit, **run)[0]
+
+
+def _ds_gate_run(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **run):
+    """:func:`_ds_gate`'s whole run: the row, the service calls and the coordinator."""
     c = _DsArb({"space_setpoint_entity": "number.space", "dhw_setpoint_entity": "number.dhw",
                 **({"heat_pump_return_temp_entity": "sensor.ret"} if return_c is not None else {}),
                 **({"space_setpoint_unit": unit} if unit else {})})
@@ -91689,7 +92239,18 @@ def _ds_gate(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **
     c.hass.states.set("sensor.ret", FakeState(str(return_c), unit="°C"))
     for entity in ("number.space", "number.dhw"):
         c.hass.states.set(entity, FakeState("30", unit="°C", attributes={"min": 5.0, "max": 70.0, "step": 0.5}))
-    return _ds_episode(freq, c=c, **run)[0]
+    return _ds_episode(freq, c=c, **run)
+
+
+def _ds_swap_write(return_c):
+    """The space set-point a flow install writes with its mode write to Heating."""
+    calls = _ds_gate_run(return_c=return_c, unit="flow")[1]
+    heat = next(i for i, (_d, svc, data) in enumerate(calls)
+                if svc == "select_option" and data.get("option") == "Heating")
+    return next(float(data["value"]) for _d, _svc, data in calls[heat:] if data.get("entity_id") == "number.space")
+
+
+_DS_FLOW_CMD = _ds_swap_write(56.9)
 
 
 _DS_LEG_STOP = {2.25: "0", 9.0: "35"}
@@ -91697,8 +92258,9 @@ _ds_gates = {
     "the room at its planned set-point: no demand": _ds_gate(room_c=21.0),
     "the plan leaves the target duty inside the stop window": _ds_gate(
         plan=_ds_plan((0, 0.0, 1.0), (480, 1.5, 0.0), (659, 0.0, 1.0)), every=30),
-    **{f"a {unit} set-point and a return 1.9 K over it, after a seven-minute leg": _ds_gate(return_c=56.9, unit=unit)
-       for unit in ("return", "flow")},
+    "a return set-point and a return 1.9 K over it, after a seven-minute leg": _ds_gate(return_c=56.9, unit="return"),
+    "a flow set-point and a return 1.9 K over it, after a seven-minute leg": _ds_gate(
+        return_c=_DS_FLOW_CMD + 1.9, unit="flow"),
     "an indoor set-point, a return 9 K over the room's, and a 30 s leg": _ds_gate(
         _DS_LEG_STOP, _ds_plan((0, 0.0, 1.0), (90, 1.5, 0.0)), return_c=30.0, every=30),
     "no return sensor and a 30 s leg": _ds_gate(_DS_LEG_STOP, _ds_plan((0, 0.0, 1.0), (90, 1.5, 0.0)), every=30),
@@ -91707,7 +92269,8 @@ _ds_gates_open = {
     "the room under its planned set-point": _ds_gate(room_c=20.9),
     "the plan stays one second past the window": _ds_gate(
         plan=_ds_plan((0, 0.0, 1.0), (480, 1.5, 0.0), (661, 0.0, 1.0), (720, 1.5, 0.0)), every=30),
-    **{f"a {unit} set-point and a return 2.0 K over it": _ds_gate(return_c=57.0, unit=unit) for unit in ("return", "flow")},
+    "a return set-point and a return 2.0 K over it": _ds_gate(return_c=57.0, unit="return"),
+    "a flow set-point and a return 2.0 K over it": _ds_gate(return_c=_DS_FLOW_CMD + 2.0, unit="flow"),
     "an indoor set-point, the same return, and a 60 s leg": _ds_gate(
         _DS_LEG_STOP, _ds_plan((0, 0.0, 1.0), (120, 1.5, 0.0)), return_c=30.0, every=30),
     "an indoor set-point and a return only 0.5 K over the room's, after a seven-minute leg": _ds_gate(return_c=21.5),
@@ -91720,6 +92283,16 @@ R.check(
     "return sensor, on a replaced mode record younger than the least source leg",
     _ds_gates == {name: (0, 0, 0, 0, []) for name in _ds_gates},
     f"{_ds_gates}",
+)
+R.check(
+    "R11-OWNER-STEP-KICK: a flow install's swap writes the settled set-point, below the 55 degC ceiling, "
+    "whatever hot return it reads (the gate cells' precondition), so the 56.9 degC return the ceiling "
+    "masked now reads heated and books the stop; a return install's write is the ceiling's and books none",
+    _DS_FLOW_CMD < 55.0 - _fr_ds.HEATED_MARGIN_K
+    and _ds_swap_write(_DS_FLOW_CMD + 1.9) == _ds_swap_write(_DS_FLOW_CMD + 2.0) == _DS_FLOW_CMD
+    and _ds_gate(return_c=56.9, unit="flow")[:3] == (1, 0, 0)
+    and _ds_gate(return_c=56.9, unit="return") == (0, 0, 0, 0, []),
+    f"flow command {_DS_FLOW_CMD} {_ds_gate(return_c=56.9, unit='flow')}",
 )
 R.check(
     "null control: each gate one step the other side of its bound books the stop",
@@ -92068,7 +92641,7 @@ R.check(
 
 
 # Part B (the group's ruling on rule c): the arbiter's split of a both step reads
-# the learner's latches through ``duty_switch.both_step_duty``.
+# the learner's latches through ``duty_switch.served_leg``.
 def _ds_split(learner, plan=None, minutes=range(15), between=None, c=None):
     """The duty ``_share`` serves at each minute of ``minutes``; ``between(c, minute)`` runs before each read."""
     if c is None:
@@ -92153,14 +92726,14 @@ R.check(
 _ds_censored = _ds_learner(dhw_space=(6.0, 0.0, True, []), space_dhw=_DS_ON)
 _ds_cens_rule = _ds_censored.split()
 _ds_edges = (_ds_split(_ds_mod.DutySwitchLearner(), minutes=(7.5 - 1 / 60, 7.5)), _ds_cens_rule,
-             [leg for leg, _m in _ds_legs.both_step_legs(5.01, 9.99, 15.0, _ds_cens_rule, "space")],
-             [leg for leg, _m in _ds_legs.both_step_legs(5.01, 9.99, 15.0, (_ds_cens_rule[0], _ds_cens_rule[1] + 0.02),
-                                                         "space")])
+             [leg for leg, _m in _ds_legs.plan_legs([5.01, 1.0], [9.99, 0.0], rule=_ds_cens_rule)[0]],
+             [leg for leg, _m in _ds_legs.plan_legs([5.01, 1.0], [9.99, 0.0],
+                                                    rule=(_ds_cens_rule[0], _ds_cens_rule[1] + 0.02))[0]])
 R.check(
     "on the bounds: hot water's share ends at its own instant, a second later than one second before it; and a "
     "direction whose every off time was censored adds no off time to the whole-step bound (5.01 min second share "
     "split, under a 5.02 min minimum whole)",
-    _ds_edges == ("ds", ("dhw", 0.0), ["dhw", "space"], ["dhw"]),
+    _ds_edges == ("ds", _ds_legs.LegRule("dhw", 0.0), ["dhw", "space"], ["dhw"]),
     str(_ds_edges),
 )
 # One leg rule (R10-DUTY-SWITCH-PLANNER-PRICE carry c3ad1545): the planner's
@@ -92314,9 +92887,9 @@ R.check(
     "signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "running_now"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "both_step_duty", "detach",
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "detach",
                      "note_mode_write", "note_pass", "planner_fields", "record_for", "running_now",
-                     "starts_attributes"]
+                     "served_leg", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -93910,7 +94483,7 @@ _rp2_plan = _PaNS(
     timestamps=[_PA_T0], power_schedule=[3.0], dhw_power_schedule=[2.0],
     optimal_setpoints=[21.0],
 )
-_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan)
+_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF)
 
 
 def _rp2_share(minutes_in):
@@ -96122,9 +96695,9 @@ R.check(
     and _fb_r.samples[0][0] == _FB_NOW - _fb_pa.FEEDBACK_WINDOW,
     f"kept {_fb_h.feedback is _fb_r}, samples {len(_fb_r.samples)}",
 )
-# The run's threshold is the meter's (``_ran_kw``): a draw exactly at it runs.
+# The run's threshold is the meter's (``ran_kw``): a draw exactly at it runs.
 _fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_ran = _fb_pa._ran_kw(_fb_i)
+_fb_ran = _fb_pa.ran_kw(_fb_i)
 _fb_c.power = _fb_ran
 _fb_pa._feedback(_fb_h, _fb_c.arbiter_inputs(), _FB_NOW, 26.4, True)
 R.check(
@@ -96926,7 +97499,7 @@ def _dsp_served(space, dhw, minute, floor):
         optimal_setpoints=[21.0], duty_floor_kw=floor,
     )
     now = _DSP_T0 + timedelta(minutes=minute)
-    inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan)
+    inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan, config=_ML_OFF)
     return _dsp_pa._share(_dsp_coord, inp, _dsp_pa.step_duty(plan, now), now)
 
 
@@ -97644,7 +98217,7 @@ R.check(
     "(leg_rule), so its ban is only the step before heating, a two-leg step's inside "
     "switch is heating to hot water and weighs nothing, and the step is not charged; "
     "control, the default rule bans the heating step too, weighs and charges it",
-    _DSP_SF == ("space", None)
+    _DSP_SF == _dsp_dl.LegRule("space", None)
     and _dsp_sf_ban == [False, True, False, False, False]
     and _dsp_dl.switch_ban(np.array([0, 0, 2.0, 0, 0]), (1.0, 0.0), None).tolist()
     == [False, True, True, False, False]
@@ -98475,8 +99048,8 @@ R.check(
     "3849's read is DEFAULT_RULE, hot water first and never merged; control: "
     "the same pairs read as latched serve space first",
     _dsp_i49.split() == _dsp_dl.DEFAULT_RULE
-    and _dsp_dl.leg_rule(*_dsp_i49.planner_pairs()) == ("space", None)
-    and _dsp_i49_on.split() == ("space", None),
+    and _dsp_dl.leg_rule(*_dsp_i49.planner_pairs()) == _dsp_dl.LegRule("space", None)
+    and _dsp_i49_on.split() == _dsp_dl.LegRule("space", None),
     f"{_dsp_i49.split()} {_dsp_dl.leg_rule(*_dsp_i49.planner_pairs())} {_dsp_i49_on.split()}",
 )
 R.check(
@@ -98484,10 +99057,10 @@ R.check(
     "priced switch the other way serves space first, as with that switch unpriced; "
     "control: both latched serve hot water first and merge into heating",
     _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0), (False, True))
-    == _dsp_dl.leg_rule((1.0, 0.0), (501.0, 0.0)) == ("space", None)
-    and _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0)) == ("dhw", 501.0 / 60.0)
-    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0), (True, False)) == ("dhw", None)
-    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0)) == ("dhw", 0.0),
+    == _dsp_dl.leg_rule((1.0, 0.0), (501.0, 0.0)) == _dsp_dl.LegRule("space", None)
+    and _dsp_dl.leg_rule((1.0, 0.4), (501.0, 0.0)) == _dsp_dl.LegRule("dhw", 501.0 / 60.0)
+    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0), (True, False)) == _dsp_dl.LegRule("dhw", None)
+    and _dsp_dl.leg_rule((0.4, 1.0), (0.0, 300.0)) == _dsp_dl.LegRule("dhw", 0.0),
 )
 # One rule, read twice: every learner state the census enumerates (each
 # direction empty, unlatched with a stop, latched with a stop, latched all kept)
@@ -98529,20 +99102,19 @@ _dsp_nomask_cfg.duty_switch_stop_probability = (1.0, 0.0)
 R.check(
     "a configuration that never sets the mask reads its pair as latched: hot "
     "water to heating alone stopping serves space first",
-    _dsp_om._leg_rule(_DspOpt(_DspTM(_DspTP()), _dsp_nomask_cfg)) == ("space", None),
+    _dsp_om._leg_rule(_DspOpt(_DspTM(_DspTP()), _dsp_nomask_cfg)) == _dsp_dl.LegRule("space", None),
 )
 _dsp_i49_rec = _dsp_ds._Record(None, None, learner=_dsp_i49, loaded=True)
 _dsp_i49_start = datetime(2026, 11, 21, 12, 30, tzinfo=UTC)
-_dsp_i49_legs = [
-    _dsp_ds.both_step_duty(_dsp_i49_rec, _dsp_i49_start, _dsp_i49_start + timedelta(minutes=m),
-                           2.0, 2.0, 15.0, "space")
-    for m in (0, 7, 8, 14)
-]
+_dsp_i49_res = SimpleNamespace(timestamps=[_dsp_i49_start, _dsp_i49_start + timedelta(minutes=15)],
+                               power_schedule=[2.0, 2.0], dhw_power_schedule=[2.0, 0.0], duty_floor_kw=None)
+_dsp_i49_legs = [_dsp_ds.served_leg(_dsp_i49_rec, _dsp_i49_res, 0, "both", _dsp_i49_start + timedelta(minutes=m),
+                                    SimpleNamespace(**_ML_OFF), 15.0) for m in (0, 7, 8, 14)]
 R.check(
     "the arbiter serves issue 3849's both step as before the learner existed: "
     "hot water for its share, then heating",
     _dsp_i49_legs == ["dhw", "dhw", "space", "space"]
-    and _dsp_i49_rec.order[1] == _dsp_dl.both_step_legs(2.0, 2.0, 15.0),
+    and _dsp_i49_rec.order[1] == _dsp_dl.plan_legs([2.0], [2.0], None, _dsp_dl.DEFAULT_RULE, 15.0)[0],
     f"{_dsp_i49_legs}",
 )
 _dsp_i49_solved = {
@@ -103837,6 +104409,258 @@ R.check(
     f"before={_rh_ul_before} after={_rh_ul_doc}",
 )
 
+# --- R11-OWNER-STEP-KICK: the step-start kick to the ceiling after a hot-water leg
+# (owner report 2026-11-22; design/R11-OWNER-STEP-KICK 09fecb1b, option D). After
+# a hot-water leg the pump-loop return reads the tank coil's water, so inlet +
+# lift sat at or above the ceiling and the first space writes asked for the top.
+# For FEEDBACK_START_HOLD after a dhw -> space swap the floor is anchored on the
+# space loop's own water (flow_anchor), never above today's floor. Readings are
+# invented: return 54 after the leg, space inlet 29, buffer 31, band 1.5-5.5 kW.
+from dataclasses import replace as _sk_replace  # noqa: E402
+from types import SimpleNamespace as _sk_ns  # noqa: E402
+
+from heatpump_optimizer import flow_anchor as _sk_fa  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _sk_pa  # noqa: E402
+from heatpump_optimizer.const import (  # noqa: E402
+    CONF_BUFFER_TANK_TEMP_ENTITY as _SK_TANK,
+    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY as _SK_RETURN,
+)
+
+_SK_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+_SK_SETTLE = _sk_pa.FEEDBACK_START_HOLD
+_SK_MAX_AGE = timedelta(minutes=_sk_pa.LEASE_MINUTES)
+_SK_RAN = 0.75  # the run threshold the record is handed, kW
+
+
+def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
+    """One pass's inputs on a flow set-point (range 20-70, default 55 ceiling)."""
+    config = {"space_setpoint_entity": "number.sk_flow"}
+    states = {"number.sk_flow": FakeState("40", attributes={"min": 20, "max": 60})}
+    for key, value in ((_SK_RETURN, ret), (_SK_TANK, tank)):
+        if value is not None:
+            config[key] = f"sensor.sk_{key}"
+            states[config[key]] = FakeState(str(value), unit="°C")
+    if unit is not None:
+        config["space_setpoint_unit"] = unit
+    return _sk_ns(
+        config=config, hass=FakeHass(states),
+        state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
+        thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
+        params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5),
+        plan=_sk_ns(timestamps=[_SK_T0], power_schedule=[kw]),
+        action=action,
+    )
+
+
+def _sk_rec(prev_duty="dhw", gap_s=60.0, space=(29.0, -40.0), duty="space"):
+    """The served record after a ``duty`` pass at _SK_T0, ``gap_s`` after a
+    ``prev_duty`` pass; ``space`` is (inlet, minutes before _SK_T0) or None."""
+    remembered = None if space is None else (space[0], _SK_T0 + timedelta(minutes=space[1]))
+    prev = _sk_fa.Served(prev_duty, _SK_T0 - timedelta(seconds=gap_s), None, remembered)
+    return _sk_fa.note(prev, duty, _SK_T0, _SK_SETTLE, 54.0, 0.0, _SK_RAN)
+
+
+def _sk_write(inp, rec=None, now=_SK_T0, duty="space", boosted=False):
+    return _sk_pa._flow_target(inp, duty, now, boosted=boosted, settle=rec)
+
+
+# T1, the failing check first: main writes the ceiling on the swap pass.
+_sk_swap = _sk_rec()
+_sk_t1 = _sk_write(_sk_inp(), _sk_swap)
+_sk_t1_oracle = _sk_write(_sk_inp(ret=29.0))
+R.check(
+    "STEP-KICK T1: a mid-band space pass right after a hot-water serve, the return at 54 degC, "
+    "maps from the remembered space inlet 29 degC, not the ceiling; null control: the same pass "
+    "with no served record writes the ceiling",
+    _sk_swap.swap_at == _SK_T0 and _sk_t1 == _sk_t1_oracle and _sk_t1 < 55.0
+    and _sk_write(_sk_inp()) == 55.0,
+    f"swap_at={_sk_swap.swap_at} write={_sk_t1} oracle={_sk_t1_oracle} unsettled={_sk_write(_sk_inp())}",
+)
+# T2, T10, T3: no hot-water serve before the pass is no swap, and the hot inlet still clamps.
+R.check(
+    "STEP-KICK T2/T10/T3: a previous space or Heating + DHW serve is no swap, and a hot "
+    "return with no swap still writes the ceiling",
+    all(_sk_rec(prev).swap_at is None and _sk_write(_sk_inp(), _sk_rec(prev)) == 55.0
+        for prev in ("space", "both", None))
+    and _sk_rec("both", duty="both").swap_at is None,
+    [(prev, _sk_rec(prev).swap_at, _sk_write(_sk_inp(), _sk_rec(prev))) for prev in ("space", "both", None)],
+)
+# T4: the window's far edge, and a live inlet at or below the anchor.
+_sk_late = [_sk_write(_sk_inp(), _sk_swap, now=_SK_T0 + _SK_SETTLE + d)
+            for d in (timedelta(0), timedelta(minutes=30))]
+R.check(
+    "STEP-KICK T4: from swap + settle on the write is today's, and inside the window a live "
+    "inlet at or below the remembered one writes from the live inlet",
+    _sk_late == [55.0, 55.0]
+    and _sk_write(_sk_inp(), _sk_swap, now=_SK_T0 + _SK_SETTLE - timedelta(seconds=1)) == _sk_t1_oracle
+    and _sk_write(_sk_inp(ret=27.0), _sk_swap) == _sk_write(_sk_inp(ret=27.0))
+    and _sk_write(_sk_inp(ret=29.0), _sk_swap) == _sk_t1_oracle,
+    f"late={_sk_late}",
+)
+# T5: the fallback anchors, and the remembered inlet's age.
+_sk_none = _sk_rec(space=None)
+_sk_old = _sk_rec(space=(29.0, -(_sk_pa.LEASE_MINUTES + 1)))
+R.check(
+    "STEP-KICK T5: with no remembered space inlet the buffer rung anchors, with no buffer either "
+    "the rated hold; a remembered inlet older than the lease reads as none",
+    _sk_write(_sk_inp(tank=31.0), _sk_none) == _sk_write(_sk_inp(ret=None, tank=31.0))
+    and _sk_write(_sk_inp(), _sk_none) == _sk_write(_sk_inp(ret=None))
+    and _sk_write(_sk_inp(kw=1.5), _sk_none) == _sk_pa.FLOW_HOLD_C
+    and _sk_write(_sk_inp(tank=31.0), _sk_old) == _sk_write(_sk_inp(ret=None, tank=31.0))
+    and _sk_write(_sk_inp(tank=31.0), _sk_rec(space=(29.0, -(_sk_pa.LEASE_MINUTES - 1)))) == _sk_t1_oracle,
+    f"buffer={_sk_write(_sk_inp(tank=31.0), _sk_none)} hold={_sk_write(_sk_inp(), _sk_none)} "
+    f"old={_sk_write(_sk_inp(tank=31.0), _sk_old)}",
+)
+# T6: a return target and an experiment step stand aside (I4, I6), at the gate every
+# caller reads the record through (_settle); null control: a plain flow target keeps it.
+_sk_probe = {"mode": "system_identification", "power": 3.5}
+
+
+def _sk_gated(inp, rec=_sk_swap):
+    return _sk_write(inp, _sk_pa._settle(_sk_pa.ArbiterState(served=rec), inp))
+
+
+R.check(
+    "STEP-KICK T6: a return target and a system-identification step write the same with "
+    "and without the swap; null control: the record passes the gate on a plain flow target, "
+    "and no arbiter state (an indoor set-point) is no record",
+    _sk_gated(_sk_inp(unit="return")) == _sk_write(_sk_inp(unit="return"))
+    and _sk_gated(_sk_inp(action=_sk_probe)) == _sk_write(_sk_inp(action=_sk_probe)) == 55.0
+    and _sk_pa._settle(_sk_pa.ArbiterState(served=_sk_swap), _sk_inp()) is _sk_swap
+    and _sk_pa._settle(None, _sk_inp()) is None,
+    f"return={_sk_gated(_sk_inp(unit='return'))}/{_sk_write(_sk_inp(unit='return'))} "
+    f"probe={_sk_gated(_sk_inp(action=_sk_probe))}",
+)
+# T7: the band top and a boost still write the ceiling (I5).
+R.check(
+    "STEP-KICK T7: at the band top, and under a boost, the swap pass writes the ceiling",
+    _sk_write(_sk_inp(kw=5.5), _sk_swap) == 55.0
+    and _sk_write(_sk_inp(), _sk_swap, boosted=True) == _sk_write(_sk_inp(), boosted=True) == 60.0,
+    f"top={_sk_write(_sk_inp(kw=5.5), _sk_swap)} boost={_sk_write(_sk_inp(), _sk_swap, boosted=True)}",
+)
+# T8: the record keys on the served duty alone; a both pass after hot water is a swap too.
+R.check(
+    "STEP-KICK T8: a served hot-water -> space or -> Heating + DHW change is a swap with no mode "
+    "written or read (a gate transport's swap)",
+    _sk_rec(duty="space").swap_at == _SK_T0 and _sk_rec(duty="both").swap_at == _SK_T0
+    and _sk_write(_sk_inp(), _sk_rec(duty="both"), duty="both") == _sk_t1_oracle,
+)
+# T9: the recency guard's two sides, and a serve stamped ahead of the clock.
+R.check(
+    "STEP-KICK T9: a hot-water serve 4 min 59 s before is a swap, one 5 min 0 s before (a longer "
+    "fault gap) is not, and one stamped ahead of the pass is an unknowable age, no swap",
+    _sk_rec(gap_s=299.0).swap_at == _SK_T0 and _sk_rec(gap_s=300.0).swap_at is None
+    and _sk_rec(gap_s=-1.0).swap_at is None and _SK_SETTLE == timedelta(minutes=5),
+)
+# The space inlet record: only a running space-only pass outside a settle span.
+_sk_run = _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, 2.0, _SK_RAN)
+R.check(
+    "STEP-KICK record: a running space pass remembers its inlet (a draw at the run threshold runs); "
+    "a stopped or unmetered one, a Heating + DHW one and one inside the settle span keep the older record",
+    _sk_run.space_inlet == (30.0, _SK_T0)
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, _SK_RAN, _SK_RAN).space_inlet == (30.0, _SK_T0)
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, _SK_RAN - 0.01, _SK_RAN).space_inlet is None
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, None, _SK_RAN).space_inlet is None
+    and _sk_fa.note(None, "space", _SK_T0, _SK_SETTLE, 30.0, 0.0, _SK_RAN).space_inlet is None
+    and _sk_fa.note(None, "both", _SK_T0, _SK_SETTLE, 30.0, 2.0, _SK_RAN).space_inlet is None
+    and _sk_fa.note(_sk_swap, "space", _SK_T0 + timedelta(minutes=1), _SK_SETTLE, 50.0, 2.0, _SK_RAN).space_inlet
+    == _sk_swap.space_inlet
+    and _sk_fa.note(_sk_swap, "space", _SK_T0 + _SK_SETTLE, _SK_SETTLE, 30.0, 2.0, _SK_RAN).space_inlet
+    == (30.0, _SK_T0 + _SK_SETTLE),
+)
+# I1/I2 census: every live inlet x anchor x level x window position.
+_sk_cells, _sk_bad = 0, []
+for _sk_live in (20.0, 26.0, 29.0, 34.0, 45.0, 54.0, 62.0):
+    for _sk_space in (None, (22.0, -10.0), (29.0, -10.0), (50.0, -10.0)):
+        for _sk_tank in (None, 24.0, 31.0):
+            for _sk_kw in (0.0, 1.5, 2.5, 3.5, 5.0, 5.5):
+                for _sk_at in (-60.0, 0.0, 120.0, 299.0, 300.0, 900.0):
+                    _sk_cells += 1
+                    _sk_inp_c = _sk_inp(kw=_sk_kw, ret=_sk_live, tank=_sk_tank)
+                    _sk_now = _SK_T0 + timedelta(seconds=_sk_at)
+                    _sk_r = _sk_rec(space=_sk_space)
+                    _sk_on, _sk_off = _sk_write(_sk_inp_c, _sk_r, _sk_now), _sk_write(_sk_inp_c, None, _sk_now)
+                    _sk_inside = 0.0 <= _sk_at < 300.0
+                    if _sk_on > _sk_off or (not _sk_inside and _sk_on != _sk_off):
+                        _sk_bad.append((_sk_live, _sk_space, _sk_tank, _sk_kw, _sk_at, _sk_on, _sk_off))
+R.check(
+    "STEP-KICK I1/I2 census: on every cell the settled write is never above today's, and outside "
+    "[swap, swap + settle) it equals today's",
+    _sk_cells == 7 * 4 * 3 * 6 * 6 and not _sk_bad,
+    f"{_sk_cells} cells, bad {_sk_bad[:6]} ({len(_sk_bad)})",
+)
+
+# End to end through the production _arbitrate (the note, desired's settle and the
+# pass record): a running space pass at 29 degC, then a hot-water serve, then a
+# stopped space pass on a 54 degC return. The plan here has no hot-water slot, so
+# the hot-water serve is stood in on the record the arbiter keeps.
+_SK_FB_SET = _FB_SET
+
+
+def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None):
+    coord = _FbCoord(unit=unit, ceiling=55.0, lift=5.0, plan_kw=1.2, feedback=False)
+    coord.hass.states.set(_SK_FB_SET, FakeState("40", attributes={"min": 20, "max": 60, "step": 0.5}))
+    held = _sk_pa.state_for(coord)
+    held.loaded = True
+
+    def run(at, power, ret):
+        """One pass; the set-point entity then reads what was written, as the pump's does."""
+        coord.power = power
+        coord.hass.states.get(_FB_RETURN).state = f"{ret:.1f}"
+        seen = len(coord.hass.services.calls)
+        _fb_aio.run(_sk_pa._arbitrate(coord, held, coord.arbiter_inputs(), "control", at))
+        sent = [float(d["value"]) for _d, _s, d in coord.hass.services.calls[seen:]
+                if (d or {}).get("entity_id") == _SK_FB_SET]
+        for value in sent:
+            coord.hass.states.get(_SK_FB_SET).state = f"{value:.1f}"
+        return sent
+
+    t_a = _FB_T0 + timedelta(minutes=1)
+    run(t_a, 1.0, 29.0)
+    # A stopped space pass outside any settle span is not the loop's water.
+    run(t_a + timedelta(minutes=10), 0.0, 40.0)
+    t_b = t_a + timedelta(minutes=30)
+    if swap and held.served is not None:
+        held.served = _sk_replace(held.served, duty="dhw", at=t_b - timedelta(seconds=60))
+    if action is not None:
+        coord._current_action = action
+    return held, run(t_b, 0.0, ret_b)
+
+
+_sk_e_held, _sk_e_sent = _sk_e2e(True)
+_sk_n_held, _sk_n_sent = _sk_e2e(False)
+_sk_o_held, _sk_o_sent = _sk_e2e(False, ret_b=29.0)
+R.check(
+    "STEP-KICK end to end: _arbitrate remembers the running space pass's 29 degC over a later stopped "
+    "pass's 40, marks the swap, "
+    "writes what a 29 degC return writes and records that floor on the pass; null control, no "
+    "hot-water serve before the pass writes the ceiling and records the 54 degC floor",
+    _sk_e_held.served is not None and _sk_e_held.served.swap_at is not None
+    and _sk_e_held.served.space_inlet[0] == 29.0
+    and _sk_e_sent and _sk_o_sent and _sk_e_sent[-1] == _sk_o_sent[-1] < 55.0
+    and _sk_e_held.last_pass.floor_c == 34.0
+    and _sk_n_held.served is not None and _sk_n_held.served.swap_at is None and _sk_n_sent == [55.0]
+    and _sk_n_held.last_pass.floor_c == 59.0,
+    f"swap sent={_sk_e_sent} floor={_sk_e_held.last_pass and _sk_e_held.last_pass.floor_c} "
+    f"oracle={_sk_o_sent} no-swap sent={_sk_n_sent} floor={_sk_n_held.last_pass and _sk_n_held.last_pass.floor_c}",
+)
+
+# T6b: the pass record reads the served record through the same gate as the write
+# (_pass_record's own _settle call). A system-identification step or a return target on
+# the swap pass records the floor it records with no swap. Null control: a plain flow
+# target records the settled floor.
+_sk_pf = {
+    name: tuple(_sk_e2e(swap, **kw)[0].last_pass.floor_c for swap in (True, False))
+    for name, kw in (("flow", {}), ("probe", {"action": _sk_probe}), ("return", {"unit": "return"}))
+}
+R.check(
+    "STEP-KICK T6b: through _arbitrate, a system-identification step and a return target on the swap "
+    "pass record the unsettled floor they record with no swap; null control, a plain flow target "
+    "records the settled floor below it",
+    _sk_pf["probe"][0] == _sk_pf["probe"][1] and _sk_pf["return"][0] == _sk_pf["return"][1]
+    and _sk_pf["flow"][0] < _sk_pf["flow"][1],
+    f"(swap, no swap) floors: {_sk_pf}",
+)
 
 # --- R11-SEAM-learners: one freeze predicate (ADR-008, design/R11-SEAM-learners
 # at bee723ac). ``learning_freeze.reason`` owns which interval a learner may

@@ -142,12 +142,20 @@ CONF_HOUSE_POWER_ENTITY: Final = "house_power_entity"
 #     the outdoor coil; the interval's electricity bought no room heat at all.
 #   * Online. The one signal that closes a real gap in cloud mode — see the
 #     horizon comment below.
-#   * Fault. Non-zero means the unit is reporting a problem. The code itself
-#     is discarded by the source integration, so what reaches us is a flag.
+#   * Fault. Non-zero means the unit is reporting a problem. This slot is
+#     read as a flag; the codes themselves come from the fault-text slot
+#     below, which only ``fault_log.py`` reads.
 CONF_HEAT_PUMP_MODE_ENTITY: Final = "heat_pump_mode_entity"
 CONF_HEAT_PUMP_DEFROST_ENTITY: Final = "heat_pump_defrost_entity"
 CONF_HEAT_PUMP_ONLINE_ENTITY: Final = "heat_pump_online_entity"
 CONF_HEAT_PUMP_FAULT_ENTITY: Final = "heat_pump_fault_entity"
+#: The pump's fault-description entities (R11-OWNER-FAULT-TEXT): 1 to
+#: ``FAULT_TEXT_ENTITIES_MAX`` sensors whose state is ``OK`` or a comma list of
+#: codes -- the Tuya integration's "Fault Description", the GCHV package's four
+#: "HP Alarm bitmap" sensors. Options-only; the options step enforces the cap,
+#: which a multiple entity selector does not.
+CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: Final = "heat_pump_fault_text_entities"
+FAULT_TEXT_ENTITIES_MAX: Final = 4
 
 # --- What the pump's own electric heat and its night mode are doing --------
 #
@@ -867,6 +875,14 @@ DEFAULT_FLOW_MIN_LIFT_K: Final = 5.0
 #: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
 #: on by default, as tvofi ruled (2026-11-09) for an install with a water
 #: unit and a power meter, the only installs it acts on.
+#: Frost hold (``frost_hold``): on an install with a power switch, an idle
+#: step below this outdoor temperature, or with no outdoor reading, keeps the
+#: pump on instead of switching it off, so it can defrost and protect itself.
+#: On by default; the threshold is the owner's (tvofi, 2026-11-22).
+CONF_FROST_HOLD: Final = "frost_hold"
+DEFAULT_FROST_HOLD: Final = True
+CONF_FROST_HOLD_BELOW_C: Final = "frost_hold_below_c"
+DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
 CONF_SPACE_SETPOINT_POWER_FEEDBACK: Final = "space_setpoint_power_feedback"
 DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
 #: The controller's own lower and upper limit on the water set-point it is
@@ -1075,6 +1091,12 @@ DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
 CONF_PUMP_DUTY_MODE: Final = "pump_duty_mode"
 DEFAULT_PUMP_DUTY_MODE: Final = "off"
 PUMP_DUTY_MODES: Final = ("off", "observe", "control")
+#: The shortest heating leg between two hot-water legs and the shortest
+#: hot-water leg the arbiter serves and the planner prices, minutes, 0 off
+#: (duty_legs.LegRule; tvofi, 2026-11-22: "as settings, default 10 min").
+CONF_MODE_LEG_HEAT_MIN_MINUTES: Final = "mode_leg_heat_min_minutes"
+CONF_MODE_LEG_DHW_MIN_MINUTES: Final = "mode_leg_dhw_min_minutes"
+DEFAULT_MODE_LEG_MIN_MINUTES: Final = 10.0
 #: The pump's own start hysteresis per duty, K, read from an entity as a
 #: temperature difference (``inputs.read_temperature_delta_k``) with no age
 #: gate: a setting changes only when someone changes it. Hot water: the pump
