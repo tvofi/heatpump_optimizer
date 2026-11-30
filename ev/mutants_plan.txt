@@ -1,0 +1,15 @@
+MUTANT M4_current_weather_row_off driver=tests/features_plan.py rc=1 last=Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+    FAIL a held forecast books the row covering now, and no wind past its last row (D14-s2-02)  [30 h held (0.0, 0.0), past the end (0.0, 0.0)]
+   restored git-diff-quiet rc=0
+MUTANT M6_live_outdoor_not_handed driver=tests/features_plan.py rc=1 last=Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+    FAIL a live outdoor sensor plans the current hour, the next hour stays forecast (D17-s2-02)  [live (-5.0, -5.0, -5.0), none (-5.0, -5.0, -5.0)]
+   restored git-diff-quiet rc=0
+MUTANT M5_quiet_mark_off driver=tests/features_plan.py rc=1 last=Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+    FAIL the six pushed pump flags quiet 255 min stay stale for control but publish no stale input or problem; polled and silent they still do (D14-s2-01)  [quiet [(True, ['heat_pump_backup_heater_entity'
+   restored git-diff-quiet rc=0
+MUTANT M7_bool_admitted_both_arms driver=tests/features_plan.py rc=1 last=Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+    FAIL the ECL110 parser refuses a JSON bool and keeps a number (D1-s3-02)  [[1.0, 0.0, 1.0, 7.0, 3.0]]
+   restored git-diff-quiet rc=0
+MUTANT M3_fetch_problem_off driver=tests/features_plan.py rc=1 last=Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+    FAIL a forecast that stopped advancing marks the data stale; one reaching now does not (D1-s2-03)  [start hour -> stale: {-49: False, -72: False, -47: False, 0: False}]
+   restored git-diff-quiet rc=0

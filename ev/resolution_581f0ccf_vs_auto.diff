@@ -1,0 +1,31 @@
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 3a828b447a..9041e88443 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -672,7 +672,6 @@ R.check(
+     str(_ml_t2f),
+ )
+ 
+-<<<<<<< 2a54ba1acb
+ # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
+ R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
+ # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+@@ -925,7 +924,9 @@ R.check(
+     "the ECL110 parser refuses a JSON bool and keeps a number (D1-s3-02)",
+     _ifr_ecl == [None, None, None, 7.0, 3.0],
+     f"{_ifr_ecl}",
+-=======
++)
++
++
+ R.section("#3795: the seen-sets hold the persisted retention window")
+ # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+ def _t2_quarterly(day, base=1.0):
+@@ -1047,7 +1048,6 @@ R.check(
+     and _RET_WINDOW == _RET_PREVIOUS_RELEASE_DAYS,
+     f"days {len(_ret_previous.days_seen)} qdays "
+     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
+->>>>>>> fd489d1698
+ )
+ 
+ sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

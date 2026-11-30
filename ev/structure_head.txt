@@ -1,0 +1,12 @@
+########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
+  class_excess_loc = 17081 (every class's span past 300, summed; the coordinator's 612 helper lines count in its span)
+  seam_cut_total = 415
+RESULT class_excess_loc=17081 count
+RESULT max_class_loc=7647 count
+RESULT module_excess_loc=21439 count
+RESULT seam_cut_total=415 count
+  ok   class_excess_loc 17081 <= 17081
+  ok   max_class_loc 7647 <= 7647
+  ok   module_excess_loc 21439 <= 21439
+  ok   seam_cut_total 415 <= 415
+STRUCTURE RATCHET PASSED

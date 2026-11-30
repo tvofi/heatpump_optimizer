@@ -1,0 +1,147 @@
+2c2
+---
+13c13
+< @@ -200,6 +201,7 @@ from .inputs import (
+---
+> @@ -197,6 +198,7 @@ from .inputs import (
+21c21
+< @@ -285,7 +287,7 @@ from .price_model import (
+---
+> @@ -296,7 +298,7 @@ from .price_model import (
+30c30
+< @@ -543,9 +545,10 @@ def _parse_ecl110_state(
+---
+> @@ -549,9 +551,10 @@ def _parse_ecl110_state(
+43c43
+< @@ -734,28 +737,14 @@ async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str
+---
+> @@ -740,28 +743,14 @@ async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str
+79c79
+< @@ -767,20 +756,62 @@ def forecast_outdoor_now(forecast: list[dict[str, Any]], now: datetime) -> float
+---
+> @@ -773,20 +762,62 @@ def forecast_outdoor_now(forecast: list[dict[str, Any]], now: datetime) -> float
+150c150
+< @@ -5210,12 +5241,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5136,12 +5167,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+164c164
+< @@ -5460,13 +5486,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5386,13 +5412,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+180c180
+< @@ -6634,12 +6655,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -6480,12 +6501,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+194c194
+< @@ -7003,7 +7019,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -6849,7 +6865,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+207c207
+< @@ -7018,14 +7038,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -6864,14 +6884,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+222c222
+< @@ -7318,6 +7330,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -7164,6 +7176,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+233c233
+< @@ -9085,9 +9101,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -8931,9 +8947,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+246c246
+< @@ -9726,7 +9742,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -9556,7 +9572,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+621c621
+---
+624c624
+< @@ -312,9 +312,8 @@ These modules import `homeassistant` at module level: `__init__`,
+---
+> @@ -315,9 +315,8 @@ These modules import `homeassistant` at module level: `__init__`,
+637c637
+---
+640c640
+< @@ -2825,59 +2825,86 @@
+---
+> @@ -2838,59 +2838,86 @@
+727c727
+< @@ -2889,10 +2916,13 @@
+---
+> @@ -2902,10 +2929,13 @@
+741c741
+< @@ -2901,6 +2931,7 @@
+---
+> @@ -2914,6 +2944,7 @@
+749c749
+< @@ -5322,6 +5353,8 @@
+---
+> @@ -5348,6 +5379,8 @@
+758c758
+< @@ -6709,7 +6742,7 @@
+---
+> @@ -6735,7 +6768,7 @@
+768c768
+---
+829c829
+< @@ -7736,8 +7743,8 @@ R.check(
+---
+> @@ -7734,8 +7741,8 @@ R.check(
+840c840
+< @@ -7755,7 +7762,13 @@ try:
+---
+> @@ -7753,7 +7760,13 @@ try:
+856c856
+---
+898c898
+< @@ -24979,7 +24979,7 @@ _r10st_same = {
+---
+> @@ -24978,7 +24978,7 @@ _r10st_same = {
+907c907
+< @@ -24991,8 +24991,8 @@ _r10st_same = {
+---
+> @@ -24990,8 +24990,8 @@ _r10st_same = {
+918c918
+< @@ -42569,7 +42569,7 @@ _wx_ok = Coord(_FakeHass(), _FakeEntry(data=_wx_cfg))
+---
+> @@ -42568,7 +42568,7 @@ _wx_ok = Coord(_FakeHass(), _FakeEntry(data=_wx_cfg))
+927c927
+< @@ -42662,7 +42662,7 @@ def _wx_hostile_call(irradiance_key):
+---
+> @@ -42661,7 +42661,7 @@ def _wx_hostile_call(irradiance_key):
+936c936
+< @@ -85139,7 +85139,7 @@ class _FdWeather:
+---
+> @@ -85138,7 +85138,7 @@ class _FdWeather:
+946c946
+---
+949c949
+< @@ -672,4 +672,258 @@ R.check(
+---
+> @@ -672,6 +672,261 @@ R.check(
+1207c1207,1210
+<  sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
+---
+> +
+>  R.section("#3795: the seen-sets hold the persisted retention window")
+>  # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+>  def _t2_quarterly(day, base=1.0):
+1668c1671
+---
+1673,1674c1676,1677
+< - "class_excess_loc": 17187,
+< + "class_excess_loc": 17177,
+---
+> - "class_excess_loc": 17091,
+> + "class_excess_loc": 17081,
+1682,1683c1685,1686
+< - "max_class_loc": 7754,
+< + "max_class_loc": 7743,
+---
+> - "max_class_loc": 7658,
+> + "max_class_loc": 7647,
+1687,1688c1690,1691
+< - "module_excess_loc": 21590,
+< + "module_excess_loc": 21610,
+---
+> - "module_excess_loc": 21419,
+> + "module_excess_loc": 21439,
