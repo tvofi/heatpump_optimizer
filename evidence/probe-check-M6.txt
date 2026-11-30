@@ -1,7 +1,0 @@
-    # REVIEWER PROBE (not committed): fresh() orders by the fast shards the run itself owes.
-    tk = [k for k in coded["jobs"] if k.startswith("tests / ")]
-    runA = {**coded, "id": 91, "jobs": {**coded["jobs"], f"tests / {FAST[:-1]}, 3/3)": ("completed", "failure")},
-            "starts": {**{k: "3" for k in tk}, f"tests / {FAST[:-1]}, 3/3)": "9"}}
-    runB = {**coded, "id": 92, "starts": {**{k: "5" for k in tk}}}
-    check("PROBE: the run whose fast shard started last is the source: red",
-          gate(rctx, {**rapi, "runs_at_head": [runA, runB]})[1], [f"tests / {FAST[:-1]}, 3/3): failure (run 91)"])

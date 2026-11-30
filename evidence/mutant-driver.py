@@ -1,18 +1,22 @@
-import subprocess,sys,pathlib
-p=pathlib.Path("tools/ci/gate.py"); orig=p.read_text()
-M=[("M1 fast for every run","(fast if r is me else","(fast if True else"),
-("M2 owes only listed shards","shards.owed_fast(r[\"jobs\"])","[k for k in r[\"jobs\"] if k.startswith(\"tests / fast (\")]"),
-("M3 other run owes no fast job","[x.split(\" / \", 1)[1] for x in shards.owed_fast(r[\"jobs\"])]","[]"),
-("M4 verdict loop reads me","        for n in owes(src, unit):","        for n in owes(me, unit):"),
-("M5 source pick reads me","js = [r[\"jobs\"].get(f\"{unit} / {n}\") for n in owes(r, unit)]","js = [r[\"jobs\"].get(f\"{unit} / {n}\") for n in owes(me, unit)]"),
-("M6 fresh reads me","        names = owes(r, unit)\n","        names = owes(me, unit)\n"),
+import subprocess, sys, pathlib
+wt = pathlib.Path(sys.argv[1]); f = wt / "tools/ci/gate.py"; orig = f.read_text()
+M = [
+ ("M1 every run owes this run's count", "(fast if r is me else", "(fast if True else"),
+ ("M2 other run owes only listed shards", "[x.split(\" / \", 1)[1] for x in shards.owed_fast(r[\"jobs\"])]",
+  "[k.split(\" / \", 1)[1] for k in r[\"jobs\"] if k.startswith(\"tests / \" + FAST[:-1])]"),
+ ("M3 another run owes no fast job", "(fast if r is me else [x.split(\" / \", 1)[1] for x in shards.owed_fast(r[\"jobs\"])])",
+  "(fast if r is me else [])"),
+ ("M4 verdict loop reads this run's names", "        for n in owes(src, unit):", "        for n in owes(me, unit):"),
+ ("M5 source pick reads this run's names", "for n in owes(r, unit)]", "for n in owes(me, unit)]"),
+ ("M6 fresh reads this run's names", "        names = owes(r, unit)", "        names = owes(me, unit)"),
 ]
-for name,a,b in M:
-    assert orig.count(a)==1,(name,orig.count(a))
-    p.write_text(orig.replace(a,b))
-    r=subprocess.run([sys.executable,"-I","tools/ci/gate.py","--self-test"],capture_output=True,text=True)
-    fails=[l for l in r.stdout.splitlines() if l.startswith("FAIL")]
-    last=(r.stdout.strip().splitlines() or ["?"])[-1]
-    print(f"RESULT {name}: rc={r.returncode} {'KILLED' if r.returncode else 'SURVIVED'} | {last}")
-    for f in fails[:3]: print("   ",f[:200])
-p.write_text(orig)
+for name, a, b in M:
+    assert orig.count(a) == 1, (name, orig.count(a))
+    f.write_text(orig.replace(a, b))
+    p = subprocess.run([sys.executable, "-I", str(f), "--self-test"], cwd=wt, capture_output=True, text=True)
+    out = p.stdout + p.stderr
+    fails = [l for l in out.splitlines() if l.startswith("FAIL")]
+    last = [l for l in out.splitlines() if "checks," in l]
+    print(f"{name}: {'KILLED' if p.returncode else 'SURVIVED'} rc={p.returncode} {last[-1] if last else out[-300:]}")
+    for l in fails: print("   ", l[:200])
+f.write_text(orig)
