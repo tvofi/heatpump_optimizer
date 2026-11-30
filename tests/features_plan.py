@@ -685,15 +685,14 @@ from types import SimpleNamespace  # noqa: E402
 import numpy as np  # noqa: E402
 from profiles import solve_inputs  # noqa: E402
 
-from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
-from heatpump_optimizer import thermal_model as _ct_tm  # noqa: E402
 from heatpump_optimizer.dhw_planner import DhwPlanner, _DhwPlanContext  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _StoreOpt, OptimizationConfig as _StoreCfg  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
-# Seam-local copies of the five helpers this span reads from tests/features.py,
-# whose text a seam script may not import: _dhw_ctx, _ct_params (with its
-# _CT_UA_KW and _CT_RATE), _CT_PRICES and _hsr_opt, each as written there.
+# Seam-local copies of the two helpers this span reads from tests/features.py,
+# whose text a seam script may not import: _dhw_ctx and _hsr_opt, each as
+# written there. _ct_params and _CT_PRICES
+# come from tests/plants.py.
 
 
 def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
@@ -711,25 +710,13 @@ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
         max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
 
 
-# The issue's MFS 600 S, per the manufacturer manual (carry 4, item 1): 504 l of
-# heating water, a 40 l coil, and an ErP standing loss of 111 W at 65 C. That
-# is a UA of 111/45 W/K, entered as the cooling rate it gives at the code's 25 K.
-_CT_UA_KW = 0.111 / 45.0
-_CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
-_CT_PRICES = np.full(96, 1.5)
+# The issue's MFS 600 S (_ct_params) and the flux exchange's prices,
+# from tests/plants.py. The two price bands are set here, as tests/features.py
+# sets them on the same array.
+from plants import _CT_PRICES, _ct_params  # noqa: E402
+
 _CT_PRICES[:20] = 0.8
 _CT_PRICES[64:80] = 4.0
-
-
-def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
-    base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
-    base.update(kw)
-    try:
-        return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
-                                 combi_potable_volume_l=potable, **base)
-    except TypeError:
-        return None
 
 
 def _hsr_opt(cost, clamp, p_min, loss=0.4):
