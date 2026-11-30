@@ -23631,8 +23631,10 @@ R.check(
 # pull request and reddens main's gate. The cap is per leg, read from the
 # matrix's `include` entries: python's 45 became 75 (r10-hotfix-codeql-headroom)
 # and 75 became 120 (R11-HOTFIX-CODEQL-PERMS) when main's push jobs outran it:
-# 22 of the 40 newest were capped at 75.1 minutes, so the measured worst case
-# is censored above 75 and the floor below is the first whole minute past that
+# 22 of the 40 newest were capped at 75.1 minutes. 120 became 165
+# (r11-hotfix-codeql-python-hang): main b34a7a2386's job was cancelled at 120.0
+# after uncensored jobs of 103.3-117.3 minutes. The measured worst case is so
+# censored above 120, and the floor below is the first whole minute past that
 # cap (the workflow's comment carries the job list's enumerator). The two legs
 # that read about 40x under the cap stay at exactly 45, which is the null
 # control (a blanket raise would move them and fails here). The cap is pinned
@@ -23645,7 +23647,7 @@ _analyze_incl = (((_analyze_job.get("strategy") or {}).get("matrix") or {})
                  .get("include")) or []
 _leg_caps = {e.get("language"): e.get("timeout") for e in _analyze_incl
              if isinstance(e, dict)}
-_PY_WORST_CASE_MIN = 76
+_PY_WORST_CASE_MIN = 121
 R.check(
     "codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45",
     _analyze_cap == "${{ matrix.timeout }}"
@@ -23657,8 +23659,8 @@ R.check(
     and _leg_caps["javascript-typescript"] == 45
     and type(_leg_caps["javascript-typescript"]) is int,
     f"timeout-minutes={_analyze_cap!r}; include caps={_leg_caps!r}; the python "
-    "leg was capped at 75.1 min on 22 of main's 40 newest push jobs (worst case "
-    "censored above 75, R11-HOTFIX-CODEQL-PERMS); actions and "
+    "leg was capped at 120.0 min on main b34a7a2386's push job (worst case "
+    "censored above 120, r11-hotfix-codeql-python-hang); actions and "
     "javascript-typescript read p99 <= 2.3 min and stay 45",
 )
 # D-5: O17's INERT list is admitted only with the soundness step, which runs
@@ -23709,25 +23711,44 @@ R.check(
     f"ignored={_CODEQL_IGNORED}; parseable under an ignore pattern={_CODEQL_PARSEABLE}",
 )
 # r10-codeql-pr-paths: the pull-request python list is the full-run list plus
-# tests/ and dev/, chosen only for a pull_request event on the python leg. Without
-# the event or language guard the full run would lose them too (null control: the
-# guard text removed reads False).
-_CODEQL_GUARD = "github.event_name == 'pull_request' && matrix.language == 'python'"
+# tests/ and dev/, chosen only for a pull request's python leg. That is a
+# pull_request event, or a dispatch carrying ci.yml's `pr` input (a bot head's
+# CI). Keyed on the event alone, PR #3960's dispatched leg extracted the full
+# set and ran to the cap (r11-hotfix-codeql-python-hang). Without the event or language
+# guard the full run would lose them too (null control: the guard text removed
+# reads False).
+_CODEQL_GUARD = ("matrix.language == 'python' && (github.event_name == 'pull_request' || "
+                 "(github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))")
 # The whole expression is one anchored shape, `(<GUARD>) && '<PR>' || '<BASE>'`,
-# and is evaluated for every event x leg: only a pull_request on python gets the
-# tests/dev list, so main's push run keeps the full set. A negated or `|| true`
-# guard fails the anchor and, evaluated, the push rows (null control: both red).
+# evaluated for every event x leg, a dispatch both with and without `pr`. Only
+# a pull request's python leg gets the tests/dev list, so main's push run and a
+# dispatch without `pr` keep the full set. A negated or `|| true` guard
+# fails the anchor and, evaluated, the push rows (null control: both red).
 _CODEQL_SHAPE = re.fullmatch(
     r"paths-ignore: \$\{\{ \(" + re.escape(_CODEQL_GUARD) + r"\) && '(\[[^']*\])' \|\| '(\[[^']*\])' \}\}\s*",
     _CODEQL_CONFIG)
-_CODEQL_SELECTED = {(ev, lg): json.loads(_CODEQL_SHAPE.group(1 if (ev == "pull_request" and lg == "python") else 2))
-                    for ev in ("push", "pull_request", "merge_group", "workflow_dispatch")
-                    for lg in ("actions", "javascript-typescript", "python")} if _CODEQL_SHAPE else {}
-_CODEQL_EXPECT = {(ev, lg): (_CODEQL_PR_LIST if (ev == "pull_request" and lg == "python") else _CODEQL_BASE_LIST)
-                  for ev in ("push", "pull_request", "merge_group", "workflow_dispatch")
-                  for lg in ("actions", "javascript-typescript", "python")}
+# Each row is (event, the dispatch's `pr` input, leg); the guard text is evaluated
+# on it, its `&&`/`||` read as Python's and/or over the row's context values.
+_CODEQL_ROWS = [(ev, pr, lg)
+                for ev, pr in (("push", ""), ("pull_request", ""), ("merge_group", ""),
+                               ("workflow_dispatch", "3960"), ("workflow_dispatch", ""))
+                for lg in ("actions", "javascript-typescript", "python")]
+
+
+def _codeql_guard_on(ev, pr, lg):
+    expr = (_CODEQL_GUARD.replace("&&", " and ").replace("||", " or ")
+            .replace("github.event.inputs.pr", repr(pr)).replace("github.event_name", repr(ev))
+            .replace("matrix.language", repr(lg)))
+    return bool(eval(expr, {"__builtins__": {}}))  # noqa: S307 -- a pinned constant
+
+
+_CODEQL_SELECTED = {row: json.loads(_CODEQL_SHAPE.group(1 if _codeql_guard_on(*row) else 2))
+                    for row in _CODEQL_ROWS} if _CODEQL_SHAPE else {}
+_CODEQL_EXPECT = {(ev, pr, lg): (_CODEQL_PR_LIST if lg == "python" and (
+                      ev == "pull_request" or (ev == "workflow_dispatch" and pr)) else _CODEQL_BASE_LIST)
+                  for ev, pr, lg in _CODEQL_ROWS}
 R.check(
-    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only; a full run ignores workflow scripts alone",
+    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts alone",
     len(_CODEQL_LISTS) == 2 and _CODEQL_PR_LIST == _CODEQL_BASE_LIST + ["tests/**", "dev/**"]
     and _CODEQL_CONFIG.count(_CODEQL_GUARD) == 1
     and bool(_CODEQL_SHAPE) and _CODEQL_SELECTED == _CODEQL_EXPECT,
