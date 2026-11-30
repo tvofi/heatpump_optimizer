@@ -1,0 +1,38 @@
+M0-null (comment edit): exit 0 -> SURVIVED
+M1-derive-single-unions (line 200's --union back): exit 1 -> KILLED
+    FAIL derive --cases --single on Linux replaces: one `record S` call, no --union  [(0, ['tests/case_select.py record tests/features.py --union'], '')]
+M2-record-unions (the old entry's unmoved spans kept): exit 1 -> KILLED
+    FAIL record replaces: an unmoved span's file and need the new text no longer reads are dropped (no union)  [{'hash': 'f8abf1754ca3beb935fd5b3ff10313e327934c2d', 'files': ['tests/gone.py', 'tests/cs_mo
+M3-record-writes-on-nonzero-exit: exit 1 -> KILLED
+    FAIL record over a run that exits non-zero writes nothing: the committed entry is kept byte for byte  [(1, ' {"hash": "efbc24b0a0ec66432a23833bf863b5d98d246b77", "files": ["tests/fx.py", "tests/harnes
+M4-off-linux-allows-single: exit 1 -> KILLED
+    FAIL derive --cases --single tests/features.py off Linux refuses before it records  [(0, ['tests/case_select.py record tests/features.py'], '')]
+M5-plan-skips-at-check: exit 1 -> KILLED
+    FAIL fail-safe: an entry with no at describes no ancestor text and runs every span
+    FAIL fail-safe: an entry with a foreign at describes no ancestor text and runs every span
+    FAIL fail-safe: an entry with an at whose blob of the script differs describes no ancestor text and runs every span
+M6-at-ancestry-arm-dropped: exit 1 -> KILLED
+    FAIL at: an entry whose at is a descendant of the head (or foreign) describes no ancestor text
+M7-at-blob-arm-dropped: exit 1 -> KILLED
+    FAIL fail-safe: an entry with an at whose blob of the script differs describes no ancestor text and runs every span
+    FAIL at: an entry whose blob is not the script's at its at describes no ancestor text
+M8-at-missing-arm-dropped: exit 1 -> KILLED
+    FAIL at: an entry with no at, or an at that is a moving ref name and no commit, describes no ancestor text
+M9-stale-no-entry-arm-dropped: exit 1 -> KILLED
+    TypeError: 'NoneType' object is not subscriptable
+M10-stale-blob-arm-dropped: exit 1 -> KILLED
+    FAIL stale: a moved blob with the header unmoved names the spans moved and lists the script  [('CASES: FRESH tests/fx.py', '')]
+    FAIL stale: a moved blob with the header moved says so  [CASES: STALE tests/fx.py -- entry describes no ancestor text (the script's blob at ebd1819c4d is 3f70476b95, not the entry's 52a99ef11c)]
+M11-stale-at-arm-dropped: exit 1 -> KILLED
+    FAIL stale: an entry with the blob but no at (a pre-P3 or merged entry) is stale  [CASES: FRESH tests/fx.py]
+M12-underscoped-inverted: exit 1 -> KILLED
+    FAIL underscoped: a unit and a need the new table adds to an unmoved span are each a line, exit 1  [(1, ['CASE UNDER-SCOPED tests/x.py s -- needs u'])]
+    FAIL underscoped: an edge the new table drops, or adds to a span whose text moved, is no line
+M13-merge-keeps-at-of-mixed-entry: exit 1 -> KILLED
+    FAIL ledger arm: an entry one side moved keeps that side's at; one both sides moved loses it  [('cccccccccccccccccccccccccccccccccccccccc', 'cccccccccccccccccccccccccccccccccccccccc')]
+M14-plan-ignores-a-moved-table: exit 1 -> KILLED
+    FAIL fail-safe: a changed gate or runner file runs every span
+M15-table-back-in-GATE_FILES: exit 1 -> KILLED
+    FAIL a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), while the same diff with tests/case_select.py runs every script  [('full', ['tests/arch_score
+CASE-SELECT-P3 MUTANTS: ALL AS EXPECTED
+rc=0
