@@ -9163,7 +9163,6 @@ class _LearnPersist:
     _thermal_learning_payload = Coord._thermal_learning_payload
     _load_t4b_learners = Coord._load_t4b_learners
     _apply_cop_scale = Coord._apply_cop_scale
-    _house_heat_loss_anchor = Coord._house_heat_loss_anchor
     _heat_loss_anchors = Coord._heat_loss_anchors
     _reanchor_house_heat_loss_scale = Coord._reanchor_house_heat_loss_scale
     _void_heat_loss_learners = Coord._void_heat_loss_learners
@@ -9793,7 +9792,7 @@ R.check(
 # production confidence curve and threshold -- imported, never
 # re-implemented here (the rule tests/README.md states, and the failure
 # mode that rule was written for).
-from heatpump_optimizer.coordinator import (
+from heatpump_optimizer.fabric_learning import (
     HOUSE_LOSS_MAX_STEP as _HL_STEP,
     house_loss_confidence as _hl_phi,
 )
@@ -56988,7 +56987,7 @@ R.check(
 # The return value gates the one persistence write, because `updated_at`
 # moves on every save and defeats the store's own content-hash skip.
 _t4_ra = _t4_coord()
-_T4_RA_CURRENT = _t4_ra._house_heat_loss_anchor()
+_T4_RA_CURRENT = _t4_ra._heat_loss_anchors()["house_heat_loss_anchor"]
 _t4_ra_refusals = {
     "absent": _t4_call(_t4_ra._reanchor_house_heat_loss_scale, {}),
     **{
