@@ -1750,6 +1750,181 @@ def _solver_pins_D() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver D
 
 
+# >>> R11-D3-PINS-solver B
+_SVB_NAN = float("nan")
+
+
+def _svb_opt(min_kw=1.0, dhw_req=None):
+    """A real optimizer whose model's minimum power and hot-water requirement are set."""
+    params = ThermalParameters()
+    params.min_electrical_power = min_kw
+    opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
+        horizon_hours=6, time_step_minutes=60, target_temp=21.0, min_temp=18.0, max_temp=24.0))
+    opt._dhw_requirement = None if dhw_req is None else np.array(dhw_req, dtype=float)
+    return opt
+
+
+def _svb_release(room_after, pins, dhw_after=None, dhw_pins=None, dhw_req=None):
+    """_safety_release_steps over a 20 C floor; ``room_after[i]`` is the room after step i."""
+    n = len(room_after)
+    result = SimpleNamespace(
+        power_schedule=[0.0] * n, sensor_trajectory=lambda _two: [21.0, *room_after],
+        dhw_power_schedule=[0.0] * len(dhw_after or []), dhw_temp_trajectory=[55.0, *(dhw_after or [])])
+    return _svb_opt(dhw_req=dhw_req)._safety_release_steps(
+        result, np.full(n, 20.0), np.array(pins, dtype=float),
+        None if dhw_pins is None else np.array(dhw_pins, dtype=float))
+
+
+def _svb_hold(prices):
+    """_derive_hold_schedule for a plan charging in its first two of eight steps."""
+    opt = _svb_opt()
+    p_max = opt.model.params.max_electrical_power
+    out = opt._derive_hold_schedule(
+        np.array([p_max, p_max, 0, 0, 0, 0, 0, 0], dtype=float), np.array(prices, dtype=float), np.full(8, 19.0))
+    if out is None:
+        return None
+    top = float(out.max())
+    return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
+
+
+def _svb_reason(room1=22.0, surplus0=None, loss0=1.0):
+    """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
+    from heatpump_optimizer.optimizer import classify_space_steps
+    power = np.zeros(20)
+    power[0] = 2.0
+    prices = np.full(20, 2.0)
+    prices[0] = 1.0
+    rooms = np.full(21, 22.0)
+    rooms[1] = room1
+    surplus = None
+    if surplus0 is not None:
+        surplus = np.zeros(20)
+        surplus[0] = surplus0
+    loss = np.ones(20)
+    loss[0] = loss0
+    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), loss, surplus, 20)[0]
+
+
+def _pin_00298af0():
+    """_derive_hold_schedule: charging that runs straight into the peak has no hold step and no candidate (00298af0)."""
+    return (_svb_hold([1, 1, 5, 5, 5, 5, 5, 5]) is None
+            and _svb_hold([1, 1, 3, 3, 3, 3, 5, 5]) == ["default"] * 2 + ["hold"] * 4 + ["default"] * 2)
+
+
+def _pin_ad01ae06():
+    """_derive_hold_schedule: a price spread under 5 % yields no candidate (ad01ae06)."""
+    return (_svb_hold([1.0, 1.0, 1.02, 1.02, 1.02, 1.02, 1.04, 1.04]) is None
+            and _svb_hold([1.0, 1.0, 1.5, 1.5, 1.5, 1.5, 2.0, 2.0]) is not None)
+
+
+def _pin_6309f3e4():
+    """_pin_on_power: a forced-on step is at least 0.1 kW even when the pump's minimum is 0 (6309f3e4)."""
+    return (_svb_opt(0.0)._pin_on_power(5.0) == 0.1 and _svb_opt(0.8)._pin_on_power(5.0) == 0.8
+            and _svb_opt(0.8)._pin_on_power(0.05) == 0.05)
+
+
+def _pin_be3a3a75():
+    """_normalise_pins: a pin array shorter than the horizon is padded with free steps (be3a3a75)."""
+    short = HeatPumpOptimizer._normalise_pins(np.array([1.0, 0.0]), 4)
+    same = HeatPumpOptimizer._normalise_pins(np.array([1.0, 0.0]), 2)
+    return (short.tolist()[:2] == [1.0, 0.0] and bool(np.isnan(short[2:]).all()) and len(short) == 4
+            and same.tolist() == [1.0, 0.0])
+
+
+def _pin_d128afa0():
+    """_apply_pins_to_bounds: a forced-on step with no headroom keeps a (0, 0) bound (d128afa0)."""
+    from heatpump_optimizer.optimizer import _apply_pins_to_bounds
+    out = _apply_pins_to_bounds([(0.0, 0.0), (0.0, 3.0)], np.array([1.0, 1.0]), 0.8)
+    return out == [(0.0, 0.0), (0.8, 3.0)]
+
+
+def _pin_b94f040a():
+    """_mark_manual_reasons: free and forced-off steps keep their reason, a forced-on one reads manual_plan (b94f040a)."""
+    from heatpump_optimizer.optimizer import _mark_manual_reasons
+    out = _mark_manual_reasons(["idle_coasting", "cheap_price", "cheap_price", "comfort_floor"],
+                               np.array([_SVB_NAN, 0.0, 1.0, 1.0]))
+    return out == ["idle_coasting", "cheap_price", "manual_plan", "comfort_floor"]
+
+
+def _pin_ce686724():
+    """_safety_release_steps: a forced-ON step sitting at the floor releases nothing (ce686724)."""
+    return (_svb_release([22.0, 20.0], [0.0, 1.0]) == ([], [])
+            and _svb_release([22.0, 19.0], [0.0, 1.0]) == ([0], []))
+
+
+def _pin_8fd14c24():
+    """_safety_release_steps: a forced-off step 0.1 K above the floor is released (8fd14c24)."""
+    return (_svb_release([20.1, 22.0], [0.0, _SVB_NAN]) == ([0], [])
+            and _svb_release([21.0, 22.0], [0.0, _SVB_NAN]) == ([], []))
+
+
+def _pin_856aa341():
+    """_safety_release_steps: a breach at a forced-off step 0 releases step 0 itself (856aa341)."""
+    return (_svb_release([19.0], [0.0]) == ([0], [])
+            and _svb_release([22.0, 19.0], [_SVB_NAN, 0.0]) == ([1], []))
+
+
+def _pin_fe3e41de():
+    """_safety_release_steps: a breach behind a forced-on step still releases the off-block before it (fe3e41de)."""
+    return (_svb_release([22.0, 22.0, 22.0, 19.0], [0.0, 0.0, 1.0, _SVB_NAN]) == ([0, 1], [])
+            and _svb_release([22.0, 22.0, 22.0, 19.0], [1.0, 1.0, 1.0, _SVB_NAN]) == ([], []))
+
+
+def _pin_0120a5a6():
+    """_safety_release_steps: a forced-off step at exactly floor + 0.15 is released (0120a5a6)."""
+    return (_svb_release([20.15], [0.0]) == ([0], []) and _svb_release([20.2], [0.0]) == ([], []))
+
+
+def _pin_0ecb763c():
+    """_safety_release_steps: a free step at exactly floor - 0.25 is not a breach (0ecb763c)."""
+    return (_svb_release([22.0, 19.75], [0.0, _SVB_NAN]) == ([], [])
+            and _svb_release([22.0, 19.7], [0.0, _SVB_NAN]) == ([0], []))
+
+
+def _pin_bc3a42f1():
+    """_safety_release_steps: hot water at exactly requirement - 0.5 releases no hot-water pin (bc3a42f1)."""
+    def dhw(temp):
+        return _svb_release([22.0], [_SVB_NAN], dhw_after=[temp], dhw_pins=[0.0], dhw_req=[50.0])
+    return dhw(49.5) == ([], []) and dhw(49.4) == ([], [0])
+
+
+def _pin_8171db17():
+    """classify_space_steps: a running step ending exactly 0.15 K above its floor reads comfort_floor (8171db17)."""
+    return _svb_reason(room1=20.15) == "comfort_floor" and _svb_reason(room1=20.2) == "cheap_price"
+
+
+def _pin_2aff1f5c():
+    """classify_space_steps: a PV surplus of exactly 1e-6 kW is not solar_surplus (2aff1f5c)."""
+    return _svb_reason(surplus0=1e-6) == "cheap_price" and _svb_reason(surplus0=0.5) == "solar_surplus"
+
+
+def _pin_000221f3():
+    """classify_space_steps: a heat-loss factor of exactly 1.1 is not preheat_weather (000221f3)."""
+    return _svb_reason(loss0=1.1) == "cheap_price" and _svb_reason(loss0=1.3) == "preheat_weather"
+
+
+def _solver_pins_B() -> dict[str, bool]:
+    return {
+        "00298af0 no hold step, no hold schedule": _solver_safe(_pin_00298af0),
+        "6309f3e4 forced-on power floor 0.1 kW": _solver_safe(_pin_6309f3e4),
+        "ce686724 forced-on step at floor releases nothing": _solver_safe(_pin_ce686724),
+        "8fd14c24 forced-off step near floor released": _solver_safe(_pin_8fd14c24),
+        "856aa341 release walk reaches step 0": _solver_safe(_pin_856aa341),
+        "fe3e41de release walk passes a forced-on step": _solver_safe(_pin_fe3e41de),
+        "d128afa0 forced-on bound clamped to headroom": _solver_safe(_pin_d128afa0),
+        "b94f040a manual reason only on forced-on steps": _solver_safe(_pin_b94f040a),
+        "ad01ae06 flat prices, no hold schedule": _solver_safe(_pin_ad01ae06),
+        "be3a3a75 short pins padded free": _solver_safe(_pin_be3a3a75),
+        "0120a5a6 forced-off breach tie floor+0.15": _solver_safe(_pin_0120a5a6),
+        "0ecb763c free-step breach tie floor-0.25": _solver_safe(_pin_0ecb763c),
+        "bc3a42f1 hot-water release tie requirement-0.5": _solver_safe(_pin_bc3a42f1),
+        "8171db17 comfort_floor tie": _solver_safe(_pin_8171db17),
+        "2aff1f5c solar_surplus tie": _solver_safe(_pin_2aff1f5c),
+        "000221f3 preheat_weather tie": _solver_safe(_pin_000221f3),
+    }
+# <<< R11-D3-PINS-solver B
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -1817,6 +1992,8 @@ def main() -> int:
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
     for name, ok in _solver_pins_D().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _solver_pins_B().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
