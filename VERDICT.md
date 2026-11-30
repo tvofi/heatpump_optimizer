@@ -1,30 +1,48 @@
-Fix review: blocked 8cd47bdde5abdef26f961447aa12fed763eaeee3 introduced-red: tests/entities.py's freeze null control (laundering) fails at this head because tests/features.py sits under its frozen `lines` cap
+Fix review: blocked 38a556747c3fcea4f118d9466da5ee0d3e1d565b tests-lost: the hand merge 0318aa8141 drops the two commit-stage checks (a solve that prices a stop commits both descents and ships the lower; and the choice is live) from both tests/features.py and tests/features_plan.py, so a mutant shipping the first descent survives
 
-bus-nonce: d00fb067aae128fd63c9052eca5a7f46
+bus-nonce: 7c45c686182d0999c4b4a4f97e5f6555
 
-Round: first review of this head (the packet's scope reads `full (first round: no --reviewed-head)`); earlier heads took verdict/3907 at `4eb26dc4af`.
+## Scope
+
+This is round 7 on #3907. The last verdict was `merge` at f344041697. `review_carry.py f344041697 38a556747c` prints `FRESH-REVIEW` because `0318aa8141` is not the automatic merge of its parents (`ev/review_carry.txt`). So this round reviews the delta since f344041697 under fix-review.md step 12. There are four branch-only commits:
+- `030f36576b`: the bot's `ci: re-record closures`, touching `tests/closures.json` only.
+- `0318aa8141`: a hand merge of origin/main `958c1df78f`. Two files conflicted, `tests/features_frozen_budgets.json` and `tests/features_plan.py`.
+- `05d1f9a20d` and `38a556747c`: automatic merges.
+
+No production line was resolved by hand. `custom_components/optimizer.py` auto-merged main's #3960. The review widens to exactly the `tests/features_plan.py` resolution, because that is where reviewed test functionality was lost.
 
 ## Block
 
-- `tests / fast (3.14, 1/4)` (job 141395753399, required context `tests / fast (3.14)`, in the `owed-reds` set) is red at `8cd47bdde5`: `1 of 2821 ENTITY CHECKS FAILED`, the one FAIL being `null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry ...` (`tests/entities.py:45468`). `gate` is red on it.
-- Cause, measured: the check plants a two-line section at the end of `tests/features.py` and requires `budget_raise_gate.file_raises` to report a `: lines:` raise on the re-recorded manifest. `8c774127a2` moves spans out of `tests/features.py` (105800 lines at the head) and leaves `tests/features_frozen_budgets.json` at `origin/main`'s bytes (`lines` 105810), so the planted 105802 is no raise and the check fails. At merge base `b34a7a2386` the script is 105810 against 105810, and on the clean merge with `origin/main` `7095f4ac45` (`git merge-tree --write-tree`, tree `4b7922d7db`) it is 105804 against 105814: the same 10-line headroom, so the merged tree fails it too.
-- Reproduced by running the freeze section of `tests/entities.py` alone (header to the laundering check, `ev/laundering_repro_*.txt`): at the head `FAIL null control (laundering)`; at `b34a7a2386` `ok`; at the head with only the manifest's `lines` re-recorded down to 105800 `ok`. The freeze harness's own rule is that `lines` re-recorded down is routine (`features_freeze.py` docstring, and the check's own `_ffz_down` arm).
-- Repair is the branch's: re-record `lines` down on the tree that merges main (`features_freeze.py --record`, which a down move does not route through budget-raise-gate), or make the null control plant past the manifest's headroom instead of assuming none. Either one then needs `tests/entities.py` run at the new head. The body's `## Red checks` does not answer this red: it answers the `4eb26dc4af` freeze red, and says no `prepr.sh` and no `tests/entities.py` ran at `101d8b7266`.
+Before this merge, the two checks lived in different files on each side:
+- On origin/main (`4ef8f59891`), they are in `tests/features.py`'s `R10-DUTY-SWITCH-PLANNER-PRICE` block, at lines 99232 and 99244 there.
+- At the prior head f344041697, they are in `tests/features_plan.py`'s R11-OUTSIDE-HONEST-DHW-RUNS span. This PR moved them there in `8c774127a2`, as its body says.
 
-## Findings
+At this head, the PR's `tests/features.py` side deletes them, which auto-merged. The `tests/features_plan.py` conflict was resolved to main's text of the HDR span. Main's copy of that span never carried them, so they are now in neither file. `git grep 'commits both descents and ships the lower'` returns nothing at the head (`ev/check_presence.txt`). The head's `tests/features.py` still says "That it ships the lower of the two is pinned at the commit stage, in tests/features_plan.py's R11-OUTSIDE-HONEST-DHW-RUNS span" (`ev/dangling_comment.txt`), but no such pin exists. The resolution diff is `ev/resolution_0318aa81_vs_parent1_features_plan.diff`.
 
-- Surviving hand mutant, re-driven: `coordinator.py` `_record_accuracy`, the fold `Span`'s third field `heat_energy.ran_hot_water(...)` forced to `False`, gives `tests/features_plan.py` rc 0, 0 FAIL (`ev/features_plan_mutant_hotwater_dwell.txt`, diff `ev/mutant_hotwater_dwell.diff`). That matches the body's `## Unpinned sites`, which carries it to the orchestrator's ruling (pin it with a meter fixture, or accept it). Carry: R11-OUTSIDE-START-APPROACH | pending orchestrator ruling: pin by a meter fixture driving ran_hot_water, or accept the unpinned field
-- Note: root-cause-detectable: tests / fast (3.14): the laundering red at `8cd47bdde5` was reachable before handoff by running `tests/entities.py`'s freeze section, which takes seconds (or the whole script, 810 s in CI). The body says no local run happened at `101d8b7266`. Carry: dismissed: answered by the repair the block requires
+The mutant (`ev/mutant_first_descent.diff`) is in `optimizer.py` `_commit_runs`. It replaces `min((_best_runs(...) for space in relaxed), key=lambda c: c[0])[1:]` with `next(iter(...))[1:]`, so the stage ships the first descent's committed plan instead of the lowest-scoring one. Results:
+- Head `tests/features_plan.py`, unmutated: `ALL 96 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0 (`ev/run_head_null.log`).
+- Head `tests/features_plan.py`, mutated: `ALL 96 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0, so the mutant SURVIVES (`ev/run_head_mut.log`).
+- f344041697's `tests/features_plan.py`, run on this head's production tree, unmutated: `ALL 97 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0 (`ev/run_prev_null.log`). This is the null control.
+- The same script, mutated: `2 of 97 FEATURE CHECKS (PLAN SEAM) FAILED`, rc 1, so the mutant is KILLED (`ev/run_prev_mut.log`). The two FAIL lines are exactly the two lost checks, with scores `[[24.506652], [24.558531], [29.70709], [29.123383]]`.
+
+I did not run the head's whole `tests/features.py` under the mutant. Two attempts at running only its `R10-DUTY-SWITCH-PLANNER-PRICE` block collided in their output files, and I killed them by PID. So whether some other check in `tests/features.py` also catches the mutant is not verified. The block does not turn on that question: two checks present on main and at the prior head are gone, and the remaining check text points at a pin that does not exist.
+
+Repair: restore both checks and their `_hdr_st_*`/`_hdr_dsp_solve` fixtures to the HDR span in `tests/features_plan.py`, as at f344041697 lines ~1752-1836, alongside main's new "2d, through the planner" check. Then re-run that script; its count should go from 96 to 98. The body's `## Head` should also describe 0318aa8141's resolution. It currently says only "any resolution inside the code head is described below", and nothing below describes this merge.
 
 ## Evidence
 
-- RESULT head: `ev/HEAD.txt` holds `8cd47bdde5abdef26f961447aa12fed763eaeee3`; `refs/pull/3907/head` read back at the same SHA before return.
-- RESULT merge: `git merge-tree --write-tree origin/main 8cd47bdde5` exits 0 (origin/main `7095f4ac45`); `LEDGER-MERGE: resolved` for `tests/structure_budgets.json`, `tests/closures.json` and `tests/case_closures.json`, and `MERGE-CLAIM: resolved tests/golden/claimed_drift.txt`. No conflict, so main gives no block.
-- RESULT roles: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty, so this contract is current.
-- RESULT CI: `merge_train.py classify 8cd47bdde5 --pr 3907` printed `WAIT 8cd47bdde5abdef26f961447aa12fed763eaeee3 pending: gate red: none` (rc 3) from 17:58 to 18:07Z, with `tests / mutation-pins (1,2,5,6,7..12)` still queued or in progress. The block rests on the completed required red, which I reproduced, not on classify.
-- RESULT other reds at the head: `tests / mutation` (job 141394139029) is red on `ADDED UNPINNED` sites in `approach.py`, `draw_range.py`, `runs.py`, `optimizer.py`, `coordinator.py` and `accuracy.py`. The body's `## Unpinned sites` routes these to `mutation-autofix` (`ci-autofix.md`), so this is the autofix's to repair, not a block. `tests / nightly-status` is red and is not in the owed-reds set. `budget-raise-gate` concluded `success` on its latest run (141405153171).
-- RESULT mutation proof (my mutants, `tests/features_plan.py` at the head in a git worktree, NULL first): unmutated head `ALL 91 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0 (`ev/features_plan_head.txt`). `accuracy.py` `judge_floor` `if experiment or approach:` -> `if experiment:`: 2 FAIL, the COP-fold check and the expected-draw check, both of which the body names (`ev/features_plan_mutant_cop_judge.txt`). `runs.py` `_entry_action` `(0.0 if ran else entry_kwh)` -> `entry_kwh`: 1 FAIL, `runs.commit: no entry energy leaves the masks equal ...`, the check the body names (`ev/features_plan_mutant_entry_pause.txt`). Hot-water dwell field: survives (Findings). I did not re-drive the other 23 hand mutants.
-- RESULT paperwork: three-dot diff against `b34a7a2386` leaves `VERSION`, `manifest.json` and `RELEASE_NOTES.md` untouched. `tests/golden/claimed_drift.txt` gains the `cycling_cost` and `everything_on` claims and suspends their may-drift entries; these are predecessor #3805's, merged into this stacked branch, and the body says so (byte-identical to `d972dae309`). `tests/features_frozen_budgets.json` is identical to the merge base. The only structure raise is `module_excess_loc` 21598 -> 21647, which the body attributes to #3805. `budget-raise-gate` is green.
-- RESULT finder's harness: the packet reads `none named`. The body's harness arm `dev/audit/harnesses/r11_honest_starts_runs.py approach` is the fixer's, and I did not re-run it, so its printed figures (0.373 kWh, the 2.24/2.06/1.88/1.70 ratios, the solve comparison) are not re-derived by this seat.
-- RESULT figures not re-derived: the architecture-score, comment-ratchet, R1 to R4 axis counts and closure counts. I stopped there because the block is on a test red that every figure must be re-taken after.
-- Evidence files: `ev/fast1.log` (job 141395753399 log), `ev/mutation.log` (job 141394139029 log), `ev/owed_reds.txt`, `ev/paperwork_checks.txt`, `ev/laundering_repro_head.txt`, `ev/laundering_repro_base_b34a7a2386.txt`, `ev/laundering_repro_lines_recorded_down.txt`, and the mutant diffs and outputs.
+- `ev/HEAD.txt` names the reviewed head `38a556747c3fcea4f118d9466da5ee0d3e1d565b`. The PR's head at review is the same SHA (`gh api pulls/3907`).
+- Merge with main: `git merge-tree --write-tree origin/main 38a556747c` exits 0 at origin/main `4ef8f59891`, which the head already contains (`ev/merge_tree_main.txt`).
+- `tests/features_frozen_budgets.json` resolution: `lines` 105802. The sides were 105803 (PR) and 105871 (main), and the head's `tests/features.py` measures 105802 lines (`wc -l`). The cap moves down to the measured length. `features_freeze.py --check` was not cleanly re-run here: my scratch copy of the prior span file sat in the worktree and drew a seam refusal of its own. CI's `tests / fast (3.14, 1/4)` reports success at this head.
+- `VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`, `tests/golden/claimed_drift.txt` and `tests/golden/card_claimed_drift.txt` have no three-dot diff from merge base `4ef8f59891` to the head.
+- Production files over merge base...head: 8, the same eight the body lists.
+- RESULT mutants=1 killed-by-prior-span=1 survived-at-head=1. The driver was a `git worktree` at the head with an exact-match replacement, then the whole script. The null control is above.
+- Review packet (`ev/review-packet.md`): no refusals, and `CARRY-AUDIT: 0 finding item(s)`.
+
+## CI
+
+- `merge_train.py classify 38a556747c3fcea4f118d9466da5ee0d3e1d565b --pr 3907` was polled every ~60 s from 14:06 UTC. Every run printed `WAIT 38a556747c3fcea4f118d9466da5ee0d3e1d565b pending: gate red: none`, exit 3 (`ev/classify_poll.txt`).
+- Check runs at the head are in `ev/check_runs.txt`. Two are `failure`:
+  - `tests / mutation`: `MUTATION TABLE REFUSED -- 1453 unpinned site(s) against 1357 ... 96 of them added by this diff`. This is the killed-unpinned-mutant red that `mutation-autofix` repairs (ci-autofix.md); the `tests / mutation-pins` shards were running when I read the checks.
+  - `tests / nightly-status`: outside the owed-reds set.
+- This verdict's block rests on the test loss, not on CI.

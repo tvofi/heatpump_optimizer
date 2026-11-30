@@ -40,6 +40,7 @@
   ok   the acceptance refuses a plan whose second charge opens at its start temperature on the supplied walk, at that step; one degree lower it passes
   ok   the lifted plan ships only through the acceptance: where raising a charge to the floor leaves a later one unstartable the uncommitted plan ships, the same object; with a floor the lift does not carry that far the lifted plan ships
   ok   a charge at the first step on a tank at its start temperature is refused for its start unless a charge is under way, and the commit hands that reading to the acceptance and the program's start mask
+  ok   an engaged solve with the compressor running and the tank at its start temperature ships no hot-water charge at step 0 unless a charge is under way; under way, the same solve keeps it
   ok   the acceptance refuses a lifted plan whose clamped tail leaves the tank under a floor the uncommitted plan held, and the uncommitted plan ships; against no floor the same plan passes
   ok   the generalised kernel's cost equals an exhaustive search's on every feasible nine-step case with two levels and hard bounds at 800 cells, and the cost of the path its read-back returns (mask and action index) is that cost; the kernel never beats the search, and declares no plan only where the search finds none
   ok   null control: a search that ignores the bounds finds a cheaper plan than the kernel in most cases, so the agreement above is the bounds' and not the search's
@@ -73,8 +74,6 @@
   ok   the store program keeps a charge that ends exactly on its charge bound (the ceiling less the margin, plus the tolerance) in its cell: on 5-minute steps a floor-level charge onto step 0's bound starts the plan at step 0, where the fill to the ceiling sits under the floor; a ceiling one float lower moves the start off step 0
   ok   the store program's ceiling is the higher of the maximum and the uncommitted plan's own walk: a plan charging steps 0-2 at the run power past a 55 degC maximum ships exactly that plan
   ok   commit_charges ships the plan given, unwalked and with the store program unasked, for a store with no capacity and for a plan that charges nowhere; the same rig with a plan that charges walks it and asks
-  ok   a solve that prices a stop commits both descents and ships the lower: on the duty-cycle days at 2 and -1 degC every commit call scores one committed plan per descent and ships the one that scores lowest
-  ok   and the choice is live: on some commit call the unpriced descent's committed plan scores below the operand's, so shipping the first descent's plan would ship the higher
 
 -- R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)
   ok   approach learner: zero evidence and two runs (bins under MIN_COUNT) read no approach; five series-D runs read an entry whose energy over the floor is series D's within one bin, and series H's ramp
@@ -90,15 +89,23 @@
   ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (space-only solve)
   ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (hot-water solve)
   ok   the coordinator files the expected draw as the interval's predicted power, above the shipped floor on an entry, and the promise costed on the received schedule; with no learned approach the shipped total and the shipped schedule
-  FAIL the COP fold refuses the interval filed inside the approach as off its ask, and not with none learned; a charge between two space runs leaves the second an entry  [cop awaiting_draw_evidence null awaiting_draw_evidence pairs 87->87]
+  ok   the COP fold refuses the interval filed inside the approach as off its ask, and not with none learned; a charge between two space runs leaves the second an entry
   ok   the fabric interval of an entry inside the learned approach keeps its metered space figure; with none learned the tracking gate skips it (spike s3)
   ok   the solve band stamps the learned entry energy above the floor and pump_min_power shows it; none learned stamps None
   ok   under a priced stop the received draw is the stop's share of the approach's draw; with no approach, of the shipped plan
   ok   runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step
-  FAIL the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total, flags nothing, and the judge reads the floor as before  [expected 1.187 null 0.53 pairs 87->87]
+  ok   the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total, flags nothing, and the judge reads the floor as before
 No electricity price data available; skipping optimization until prices can be fetched
 No electricity price data available; skipping optimization until prices can be fetched
   ok   the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator that learned no runs hands None on both roads
 
-2 of 91 FEATURE CHECKS (PLAN SEAM) FAILED
-rc=1 wall=39s
+-- #3795: the seen-sets hold the persisted retention window
+  ok   #3795: the retention constant is the window the payload persists
+  ok   #3795: after window+N folded days both seen-sets hold the newest window
+  ok   #3795: the bound re-folds nothing -- every day entered the model once
+  ok   #3795: a stored list longer than the window is pruned on load
+  ok   #3795 null: exactly a window of days is kept whole, folded or loaded
+  ok   #3795: a full list the previous release stored loads whole
+
+ALL 96 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0

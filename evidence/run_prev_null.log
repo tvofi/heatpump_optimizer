@@ -94,11 +94,19 @@
   ok   the fabric interval of an entry inside the learned approach keeps its metered space figure; with none learned the tracking gate skips it (spike s3)
   ok   the solve band stamps the learned entry energy above the floor and pump_min_power shows it; none learned stamps None
   ok   under a priced stop the received draw is the stop's share of the approach's draw; with no approach, of the shipped plan
-  FAIL runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step  [[7, 7] vs [2, 2, 2], energy 1.0074999999999998]
+  ok   runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step
   ok   the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total, flags nothing, and the judge reads the floor as before
 No electricity price data available; skipping optimization until prices can be fetched
 No electricity price data available; skipping optimization until prices can be fetched
   ok   the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator that learned no runs hands None on both roads
 
-1 of 91 FEATURE CHECKS (PLAN SEAM) FAILED
-rc=1
+-- #3795: the seen-sets hold the persisted retention window
+  ok   #3795: the retention constant is the window the payload persists
+  ok   #3795: after window+N folded days both seen-sets hold the newest window
+  ok   #3795: the bound re-folds nothing -- every day entered the model once
+  ok   #3795: a stored list longer than the window is pruned on load
+  ok   #3795 null: exactly a window of days is kept whole, folded or loaded
+  ok   #3795: a full list the previous release stored loads whole
+
+ALL 97 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
