@@ -44,7 +44,8 @@ early refresh inside :data:`MIN_OFF` of a cut keeps the pump off
 alone. Hot water, a both step, idle, a boost on either channel, a
 disinfection hold, a running defrost and a tank below its minimum are all
 exempt, because the power switch stops the tank as well as the house. A
-non-plan mode (comfort, boost, off) and a stale plan are exempt too, as are
+non-plan mode (comfort, boost, off), a stale plan and a pump mode reading
+cooling (the user's season, which no writer touches) are exempt too, as are
 an install with no switch and a two-zone house whose lower floor is below
 its target. It writes only the power switch, through ``pump_arbiter.switch_supply``,
 the switch's one writer. The ECL110 displacement, the arbiter's slots and
@@ -80,7 +81,7 @@ from .const import MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
 from .entry_config import EntryConfig
 from .inputs import parse_bool, temperature_c
 from .plan_step import plan_step_index
-from .pump_arbiter import ArbiterInputs, step_duty, supply_switch, switch_supply
+from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN
 from .supply_hold import switch_age, tank_reason
 
@@ -132,7 +133,8 @@ class CutoffInputs:
 
     inputs: Callable[[], ArbiterInputs]
     boosts: BoostState
-    opt_config: Any
+    #: Whether a frost hold keeps the pump on instead (``frost_hold.take_off``).
+    frost_off: Callable[[], bool] = lambda: False
 
 
 #: Weak-keyed, so a value must not reach its key: ``wiring.inputs`` is the
@@ -150,9 +152,10 @@ async def arm(
     held: CutoffState,
     inputs: Callable[[], ArbiterInputs],
     boosts: BoostState,
-    opt_config: Any,
     on_unload: Callable[[Callable[[], None]], Any],
     now: datetime | None = None,
+    *,
+    frost_off: Callable[[], bool] = lambda: False,
 ) -> None:
     """Start a plan cycle: the cycle's own write resumes the pump.
 
@@ -165,7 +168,7 @@ async def arm(
         # Once per record, listener or not: the wiring below reaches the
         # coordinator and has to be dropped with the entry.
         on_unload(lambda: detach(held))
-    held.wiring = CutoffInputs(inputs, boosts, opt_config)
+    held.wiring = CutoffInputs(inputs, boosts, frost_off)
     inp = inputs()
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
@@ -219,6 +222,8 @@ def release(held: CutoffState) -> None:
 
 def _exempt(inp: ArbiterInputs, boosts: BoostState, now: datetime) -> str | None:
     """Why this step is not one the cut-off may touch, or ``None``."""
+    if cooling_mode(inp):  # the switch is the user's in cooling (``supply_write``)
+        return "cooling"
     if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
         return "mode"
     if inp.plan_stale or not inp.action or not inp.action.get("heat_pump_on"):
@@ -242,10 +247,15 @@ def _plant_exempt(inp: ArbiterInputs) -> str | None:
     return tank_reason(inp)
 
 
-def threshold(inp: ArbiterInputs, opt_config: Any, now: datetime) -> float:
-    """The room temperature above which the pump is cut, in degC."""
+def threshold(inp: ArbiterInputs, now: datetime) -> float:
+    """The room temperature above which the pump is cut, in degC.
+
+    The comfort target is the configuration ``inp`` carries, read at this
+    reading: never one held since the arm, which a target or comfort-weight
+    change has since replaced (ADR-003).
+    """
     local = dt_util.as_local(now)
-    base = float(opt_config.get_comfort_temp(local.hour + local.minute / 60.0, when=local))
+    base = float(inp.opt_config.get_comfort_temp(local.hour + local.minute / 60.0, when=local))
     return max(base, *_planned_room(inp.plan, now)) + MARGIN_K
 
 
@@ -304,12 +314,14 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         return
     if _exempt(inp, wiring.boosts, now) is not None:
         return
-    limit = threshold(inp, wiring.opt_config, now)
+    limit = threshold(inp, now)
     if room <= limit:
         return
     reason = _cycle_guard(inp, held, now)
     if reason is None and _second_zone_cold(inp, limit):
         reason = "zone_cold"
+    if reason is None and wiring.frost_off():
+        reason = "frost_hold"  # held on below the frost threshold, not cut
     if reason is not None:
         held.last_held = reason
         return

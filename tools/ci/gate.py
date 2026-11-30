@@ -63,10 +63,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))                      # -I drops the script's directory
 import ghapi  # noqa: E402
+import shards  # noqa: E402
 from prelude import (BODY_UNITS, CODE_UNITS, POLL_S, STARTED, UNITS, context, derive, judging, parse_title, prior_jobs,  # noqa: E402,F401
                      run_jobs, standing, title, workset)
 
 PUSH_ONLY = {"tests": ("coverage", "coverage-ratchet")}      # B3
+# The fast lane's unsharded job name; sharded, `fast (3.14, K/N)` per shard the prelude planned.
+FAST = shards.FAST
 # The push-only job that is graded on its own and never fails the gate: a red
 # ci-ratchet is a debt the follow-up pays, and the merge it grades already
 # happened (tests.yml: "Not a required context"). It still runs, and
@@ -155,6 +158,17 @@ def lag_bound(why: list[str]) -> int:
     return GATE_ABSENT_MAX_S if any(w.endswith(OWN_ABSENT) for w in why) else GATE_WAIT_MAX_S
 
 
+def fast_names(shards) -> tuple[list[str], str]:
+    """(the fast lane's job names, '' or why the prelude's shard list is refused). None or [] is the one
+    unsharded job; otherwise exactly `1/N`..`N/N` in order, each its own `fast (3.14, K/N)` job."""
+    if not shards:
+        return [FAST], ""
+    n = len(shards) if isinstance(shards, list) else 0
+    if not n or shards != [f"{k}/{n}" for k in range(1, n + 1)]:
+        return [], f"the prelude's fast shards {shards!r} are not 1/N..N/N"
+    return [f"{FAST[:-1]}, {s})" for s in shards], ""
+
+
 def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
     """The 4.1 predicate over what gate.py read (gate_model.gate's `api` shape):
     prelude, jobs (this run's, latest), runs_at_head (every OTHER run here,
@@ -191,6 +205,9 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
     waiting = busy(ctx, others)
     if waiting:
         return False, [deferral(waiting)]
+    fast, why_fast = fast_names(pre.get("fast_shards"))
+    if why_fast:
+        return False, [why_fast]
     required: dict[str, list[str]] = {}
     for name in REQUIRED[event_class(ev, pr, api.get("reaches_cc"))]:
         u, n = name.split(" / ", 1)
@@ -198,21 +215,31 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
     me = {"id": ctx["run_id"], "title": title(kind, pr, base, ctx.get("sha", "")), "status": "completed",
           "jobs": api["jobs"], "starts": api.get("starts") or {}}
 
-    def fresh(r, names):
+    def owes(r, unit) -> list[str]:
+        """The unit's job names run `r` owes. The fast lane is this run's prelude's shards for this
+        run, and for another run the shards ITS listing names (shards.owed_fast: every K/N of their one
+        N, else the unsharded job): its own prelude sized its matrix, and a review run's prelude sizes
+        over the whole suite where the code run's sized over the diff (#3974: 4 against 3)."""
+        return [f for n in required[unit] for f in (
+            (fast if r is me else [x.split(" / ", 1)[1] for x in shards.owed_fast(r["jobs"])])
+            if (unit, n) == ("tests", FAST) else [n])]
+
+    def fresh(r, unit):
         """A unit's source order: the run whose jobs for it started LATEST read the head's live
         state last (arch-score and budget-raise-gate read the PR at their start), then the higher
         id. GitHub numbers a same-second push and body edit out of order (r10-ci-edit-runner:
         the edit run lower in 27 of 94 pairs), and a re-run executes a lower run's unit afresh.
         This run's own unit while its listing lags is never displaced: its needs ran it."""
+        names = owes(r, unit)
         if r is me and any((r["jobs"].get(f"{unit} / {n}") or ("",))[0] != "completed" for n in names):
             return "~", r["id"]
         return max(((r.get("starts") or {}).get(f"{unit} / {n}") or "" for n in names), default=""), r["id"]
     # One standing view per run for busy() and the source read alike (GATE-BUSY-REQUEUED-NEEDS):
     # a gate the overlay released judges the re-running run's need where busy() read it.
     others = [{**r, **dict(zip(("jobs", "starts"), standing(r)))} for r in others]
-    for unit, names in required.items():
+    for unit in required:
         src = None
-        for r in sorted(others + [me], key=lambda r: fresh(r, names), reverse=True):
+        for r in sorted(others + [me], key=lambda r: fresh(r, unit), reverse=True):
             if r["status"] == "action_required":
                 continue
             t = parse_title(r["title"])
@@ -222,7 +249,7 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
             if t[1] != pr or t[2] != judge_base or unit not in (
                     own if r is me and own is not None else workset(t[0], t[1])):
                 continue
-            js = [r["jobs"].get(f"{unit} / {n}") for n in names]
+            js = [r["jobs"].get(f"{unit} / {n}") for n in owes(r, unit)]
             if r is not me and all(j is not None and j[1] == "skipped" for j in js):
                 continue                    # a unit that run deferred (C3) judged nothing: no source
             if r is not me and all(j is not None and j[1] in ("cancelled", "success") for j in js) and any(
@@ -235,7 +262,7 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
             bad.append(f"{unit}: no run at this head judged base {judge_base!r}")
             continue
         where = "this run" if src is me else f"run {src['id']}"
-        for n in names:
+        for n in owes(src, unit):
             st = src["jobs"].get(f"{unit} / {n}")
             if st is None:
                 bad.append(f"{unit} / {n}: ABSENT ({where})" if src is not me else f"{unit} / {n}{OWN_ABSENT}")
@@ -318,7 +345,11 @@ def status(jobs: dict, cls: str) -> tuple[str, str]:
         if any(j is not None and j[0] == "completed" and j[1] not in ("success", "cancelled") for j in ran):
             return RED
         return GREEN if ran and all(j is not None and j[1] == "success" for j in ran) else UNREAD
-    return verdict([n for n in REQUIRED[cls] if n not in MACHINERY_JOBS]), verdict(MACHINERY_JOBS)
+    # A sharded run lists `fast (3.14, K/N)` jobs in place of the one fast job: every shard of
+    # their one count is owed (shards.owed_fast), so a shard the listing lacks reads UNREAD.
+    product = [m for n in REQUIRED[cls] if n not in MACHINERY_JOBS
+               for m in (shards.owed_fast(jobs) if n == f"tests / {FAST}" else [n])]
+    return verdict(product), verdict(MACHINERY_JOBS)
 
 
 def judge(ctx: dict, claim: dict, get, reaches=reaches_custom_components, sleep=time.sleep,
@@ -408,6 +439,11 @@ def main(argv: list[str], get=ghapi.get, post=ghapi.post, env=os.environ) -> int
         claim = {"kind": a.kind, "pr": a.pr}
         if env.get("WORKSET") is not None:          # the prelude's workset output (ci.yml's gate step)
             claim["workset"] = set(env["WORKSET"].split())
+        if env.get("FAST_SHARDS"):                  # the prelude's fast_shards output; empty: one unsharded job
+            try:
+                claim["fast_shards"] = json.loads(env["FAST_SHARDS"])
+            except ValueError:
+                claim["fast_shards"] = env["FAST_SHARDS"]   # refused by fast_names: red, never unsharded
         outcome, why, notes = judge(ctx, claim, get)
     except ghapi.RateLimited as e:
         outcome, why = f"RATE-LIMITED reset_epoch={e.reset_epoch} {e.path}", [str(e)]
@@ -464,6 +500,29 @@ def self_test() -> int:
         return get
     claim, cc = {"kind": "code", "pr": "7"}, (lambda b, h: True)
     check("null: every source green", judge(ctx, claim, fake(), cc)[0], "PASS")
+    # R11-CI-CASE-SELECT P2: the fast lane as the prelude's shards. Each shard is owed; none stands in.
+    # gate() over read_api() directly: an own job ABSENT is judge()'s lag wait, which this needs no clock for.
+    sh = ["1/3", "2/3", "3/3"]
+    sclaim = {**claim, "fast_shards": sh}
+    sgreen = [j for j in green if j["name"] != f"tests / {FAST}"] + [
+        {"name": f"tests / {FAST[:-1]}, {s})", "status": "completed", "conclusion": "success", "id": 1} for s in sh]
+
+    def first(cl, jobs):
+        ok, why = gate(ctx, read_api(ctx, cl, True, fake(jobs)))
+        return "PASS" if ok else why[0]
+    check("null: every fast shard green passes", first(sclaim, sgreen), "PASS")
+    check("a missing fast shard is red", first(sclaim, [j for j in sgreen if "2/3" not in j["name"]]),
+          f"tests / {FAST[:-1]}, 2/3){OWN_ABSENT}")
+    check("a skipped fast shard is red",
+          first(sclaim, [dict(j, conclusion="skipped") if "3/3" in j["name"] else j for j in sgreen]),
+          f"tests / {FAST[:-1]}, 3/3): SKIPPED (this run)")
+    check("the unsharded job does not stand in for claimed shards", first(sclaim, green),
+          f"tests / {FAST[:-1]}, 1/3){OWN_ABSENT}")
+    check("no shards claimed: the unsharded job is owed", first({**claim, "fast_shards": []}, sgreen),
+          f"tests / {FAST}{OWN_ABSENT}")
+    for bad in (["1/3", "3/3"], ["1/2", "2/3"], ["1/3", "2/3", "3/3", "3/3"], ["x"], "1/1"):
+        check(f"a shard list that is not 1..N ({bad!r}) is red",
+              first({**claim, "fast_shards": bad}, sgreen).startswith("the prelude's fast shards"), True)
     extra = green + [{"name": "tests / nightly-status", "status": "completed", "conclusion": "failure"}]
     check("a red job no class requires is reported, never gating", judge(ctx, claim, fake(extra), cc)[::2],
           ("PASS", ["tests / nightly-status: failure"]))
@@ -495,6 +554,13 @@ def self_test() -> int:
     check("a push run red only in tests / closures reads PRODUCT green, MACHINERY red", st(closures=red_job), (GREEN, RED))
     check("null: a push run red in tests / fast (3.14) reads PRODUCT red, MACHINERY green",
           st(**{"tests / fast (3.14)": red_job}), (RED, GREEN))
+    sj = {k: v for k, v in pj.items() if k != f"tests / {FAST}"}
+    sj.update({f"tests / {FAST[:-1]}, {k}/2)": ("completed", "success") for k in (1, 2)})
+    check("a sharded push run with every shard green reads PRODUCT green", status(sj, "push"), (GREEN, GREEN))
+    check("a sharded push run with one shard red reads PRODUCT red",
+          status({**sj, f"tests / {FAST[:-1]}, 2/2)": red_job}, "push"), (RED, GREEN))
+    check("#3902: a sharded push run whose listing lacks one shard reads PRODUCT unread, never green",
+          status({k: v for k, v in sj.items() if k != f"tests / {FAST[:-1]}, 2/2)"}, "push"), (UNREAD, GREEN))
     check("a member absent, unfinished or cancelled is unread, never green, in either verdict",
           [st(drop=("tests / typing",)), st(typing=running), st(typing=cancelled),
            st(drop=("tests / briefs",)), st(briefs=running), st(briefs=cancelled)],
@@ -575,6 +641,41 @@ def self_test() -> int:
     check("null: with only the cancelled run at the head the unit has no source: red",
           "tests: no run at this head judged base 'main'" in gate(ectx1, {**eapi, "runs_at_head": [
               newer(lambda k: "cancelled")]})[1], True)
+    # R11-HOTFIX-REVIEW-GATE-SHARDS (#3974, runs 46327988009 / 46300540788): a review run's prelude sizes
+    # the fast lane over the whole suite (4 shards), its code run over its diff (3). A unit another run
+    # judged is owed the shards THAT run's listing names (shards.owed_fast), never this run's own count.
+    rctx = context("pull_request_review", {"action": "submitted", "pull_request": ev["pull_request"]}, env)
+    rapi = {**api, "prelude": {"conclusion": "success", "kind": "review", "pr": "7",
+                               "fast_shards": ["1/4", "2/4", "3/4", "4/4"]},
+            "jobs": {k: v for k, v in jobs.items() if k == "budget-raise-gate / budget-raise-gate"}}
+    three = {f"tests / {FAST[:-1]}, {k}/3)": ("completed", "success") for k in (1, 2, 3)}
+    coded = {**older, "jobs": {**{k: v for k, v in jobs.items() if k != f"tests / {FAST}"}, **three}}
+    check("#3974: a review gate judges the code run's 3 shards, not its own prelude's 4: green",
+          gate(rctx, {**rapi, "runs_at_head": [coded]}), (True, []))
+    check("#3974 null: the code run's listing lacks shard 2/3: no source, red",
+          gate(rctx, {**rapi, "runs_at_head": [{**coded, "jobs": {
+              k: v for k, v in coded["jobs"].items() if not k.endswith("2/3)")}}]})[1],
+          ["tests: no run at this head judged base 'main'"])
+    check("#3974 null: the code run's shard 3/3 failed: that run is the source, red",
+          gate(rctx, {**rapi, "runs_at_head": [{**coded, "jobs": {
+              **coded["jobs"], f"tests / {FAST[:-1]}, 3/3)": ("completed", "failure")}}]})[1],
+          [f"tests / {FAST[:-1]}, 3/3): failure (run 90)"])
+    check("#3974 null: shards of two counts at one run owe the unsharded job, which it lacks: red",
+          gate(rctx, {**rapi, "runs_at_head": [{**coded, "jobs": {
+              **coded["jobs"], f"tests / {FAST[:-1]}, 4/4)": ("completed", "success")}}]})[1],
+          ["tests: no run at this head judged base 'main'"])
+    # #3975 review (M6): the source ORDER reads each run's own shard names too. A code run whose red
+    # 3/3 shard started last is the source over an older green one; ordered by this run's 4 names,
+    # the shards' starts drop out and the green run would judge: fail-open.
+    t3 = [k for k in coded["jobs"] if k.startswith("tests / ")]
+    late_red = {**coded, "id": 91, "starts": {**{k: "5" for k in t3}, f"tests / {FAST[:-1]}, 3/3)": "9"},
+                "jobs": {**coded["jobs"], f"tests / {FAST[:-1]}, 3/3)": ("completed", "failure")}}
+    early_green = {**coded, "id": 92, "starts": {k: "5" for k in t3}}
+    check("#3975: the run whose red fast shard started last is the review gate's source: red, never green",
+          gate(rctx, {**rapi, "runs_at_head": [late_red, early_green]})[1],
+          [f"tests / {FAST[:-1]}, 3/3): failure (run 91)"])
+    check("#3975 null: that shard green and started last, the same pair judges green",
+          gate(rctx, {**rapi, "runs_at_head": [{**late_red, "jobs": coded["jobs"]}, early_green]}), (True, []))
     dctx = context("workflow_dispatch", {"inputs": {}}, env)
     dapi = {**api, "prelude": {"conclusion": "success", "kind": "code", "pr": ""}, "jobs": jobs, "runs_at_head": []}
     check("an unnamed dispatch at an open PR's head is refused", gate(dctx, {**dapi, "open_pr_heads": {"M"}})[1],

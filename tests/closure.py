@@ -125,6 +125,9 @@ NOT_A_TEST = {
     # runs, kept out of features.py so CodeQL's extraction of that module
     # fits its job limit. Measured through features.py's closure.
     "worker_deadlines.py",
+    # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
+    # never a test of its own; tests/entities.py runs its self-test.
+    "case_select.py",
     # The comment ratchet (R11-SEAM-comments-tests): an arm of doc_claims.py,
     # which imports and runs it. Measured through doc_claims.py's closure.
     "comment_ratchet.py",
@@ -217,8 +220,8 @@ NOT_A_TEST = {
 DRIVEN_BY_OTHERS = {"dst_checks.py": "features.py"}
 
 # Scripts that run only under SLOW=1, and so never run in the `fast` job that
-# scoping applies to. Every other path -- push to main, nightly, dispatch --
-# forces GATE_SCOPE=full, so their closures could never decide anything
+# scoping applies to; the one path that runs them, the nightly's `slow` lane,
+# runs them directly and unscoped, so their closures could never decide anything
 # either. They are excluded from selection rather than recorded because
 # recording them is not free: rolling.py alone takes over an hour under the
 # audit hook (measured 62 min, against 37 unhooked), which was most of the
@@ -245,6 +248,10 @@ PRODUCERS = {
     "tests/card.mjs": ["tests/plan_view.py"],
     # The markup gate renders both sides against the same payload.
     "tests/card_drift.mjs": ["tests/plan_view.py"],
+    # The setup render reads the same payload (run.sh, lane_e2e). Not selectable
+    # (NOT_A_TEST), so only lane_edges reads this entry: a fast shard keeps it
+    # with its writer (tools/ci/shards.py).
+    "tests/setup_qa_render.mjs": ["tests/plan_view.py"],
 }
 
 # ---------------------------------------------------------------------------
@@ -267,6 +274,16 @@ PRODUCERS = {
 #     an inconsistency waiting to be believed.
 INERT = (
     "LICENSE",
+    # The per-span table (R11-CI-CASE-SELECT-P3, design 708c6fc7 section 3).
+    # Only `case_select.plan` reads it, and only on a pull request under
+    # GATE_SCOPE=auto; every other run runs every span whatever it says, and
+    # tools/ci/shards.py reads only its span seconds to balance shards. So a
+    # table-only commit changes no script's outcome and selects none; what can
+    # be wrong is the table, which `plan`'s `at` check and the nightly's
+    # `case_select.py underscoped` read. A plan over a diff that moves it runs
+    # whole (case_select.TABLE_REL). `inert_closure_violations` refuses a
+    # closure that reads it.
+    "tests/case_closures.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
@@ -519,6 +536,11 @@ GATE_FILES = (
     # run.sh changes what they run. It cannot be a measured closure of
     # itself, so it is a gate file -- the same argument as closure.py.
     "tests/lane_skip.py",
+    # R11-CI-CASE-SELECT (design 25fa1f76): the case splitter, runner and
+    # recorder. How a long script's cases are cut, run and recorded is as
+    # load-bearing as how its closure is derived, so a change runs everything.
+    # The per-span table it writes is INERT, not here (P3, design 708c6fc7).
+    "tests/case_select.py",
 )
 
 
@@ -672,6 +694,13 @@ INERT_EXCEPT = (
     # plan_page.py: tools/audit/seat/ stays INERT, this file joins the recorded
     # closure, so an edit to the grammar selects tests/entities.py.
     "tools/audit/seat/topic_grammar.py",
+    # R11-RECARRY-HEAD-RULE: tests/entities.py's `_recarry_head_fixture` runs
+    # review_carry.py beside policy_lint.mjs's `carriedHead`. CI's closures job
+    # on #3954 was UNDER-SCOPED on it and closures-autofix ended skip-merge-failed
+    # (INERT and read). Same route as topic_grammar.py: tools/audit/seat/ stays
+    # INERT, this file joins the recorded closure, so a carry-rule edit selects
+    # tests/entities.py.
+    "tools/audit/seat/review_carry.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared
@@ -1068,6 +1097,10 @@ INERT_EXCEPT = (
     # R10-DEPENDABOT-3414-COMPAT: tests/entities.py imports this harness and
     # runs its `--tree` reader over every hash lock, so an edit selects it.
     "dev/audit/harnesses/dependabot_stale_hash.py",
+    # R11-OWNER-FEATURES-SPLIT: tests/entities.py imports the freeze harness
+    # and runs its `tree_refusals` over tests/features.py, so an edit to the
+    # seam rule or the refusals selects it.
+    "dev/audit/harnesses/features_freeze.py",
 )
 
 
@@ -2946,13 +2979,15 @@ def proof_consume(expect_tree: str, in_dir: Path) -> int:
 
 def changed_between(base: str, head: str, *, dots: str = "...",
                     cwd: Path | str = ROOT, env: dict | None = None) -> list[str]:
-    """The files `<base><dots><head>` changed, both sides of every rename."""
-    out = subprocess.run(["git", "diff", "--no-renames", "--name-only",
+    """The files `<base><dots><head>` changed, both sides of every rename. `-z`:
+    git C-quotes a non-ASCII or special path in a plain listing, and a quoted
+    name matches no prefix and no closure entry (rev-3888)."""
+    out = subprocess.run(["git", "diff", "--no-renames", "--name-only", "-z",
                           f"{base}{dots}{head}"], cwd=cwd, env=env,
                          capture_output=True, text=True)
     if out.returncode != 0:
         raise SystemExit(f"closure: cannot diff {base}{dots}{head}: {out.stderr.strip()}")
-    return sorted({l.strip() for l in out.stdout.splitlines() if l.strip()})
+    return sorted({l for l in out.stdout.split("\0") if l.strip()})
 
 
 def changed_files(diff_ref: str) -> list[str]:
@@ -2965,10 +3000,10 @@ def changed_files(diff_ref: str) -> list[str]:
         raise SystemExit(f"closure: cannot diff against {diff_ref}: {e}") from None
     # Uncommitted work counts too, so a local `run.sh` scopes to what is
     # actually on disk.
-    for extra in (["git", "diff", "--no-renames", "--name-only", "HEAD"],
-                  ["git", "ls-files", "--others", "--exclude-standard"]):
+    for extra in (["git", "diff", "--no-renames", "--name-only", "-z", "HEAD"],
+                  ["git", "ls-files", "-z", "--others", "--exclude-standard"]):
         o = subprocess.run(extra, cwd=ROOT, capture_output=True, text=True)
-        files += [l.strip() for l in o.stdout.splitlines() if l.strip()]
+        files += [l for l in o.stdout.split("\0") if l.strip()]
     return sorted(set(files))
 
 

@@ -66,6 +66,7 @@ self-tests ran.
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime
 from functools import reduce
@@ -77,7 +78,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import heat_curve
-from . import accuracy, debugger, draw_range, early_cutoff, pump_arbiter, replay_doc, room_record
+from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_log, flow_anchor, frost_hold
+from . import pump_arbiter, replay_doc, room_record
 from .const import CONF_COP_SCALE, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
 from .drift import stored_age_seconds
 from .inputs import OUTRANKS_STALE, describe_problem, health_summary
@@ -89,6 +91,8 @@ from .coordinator import (
     plan_stale_limit_minutes,
 )
 from .payload import LearningView
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Keys whose values never leave the instance, at any depth: the Tibber
 #: credential, the location (``LOCATION_KEYS``), and the entry name, which is
@@ -337,9 +341,10 @@ def _coordinator_snapshot(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]
     try:
         state: CoordinatorDiagnostics | None = coord.diagnostics_state()
     except Exception:  # noqa: BLE001 -- diagnostics never breaks
+        _LOGGER.debug("Diagnostics state unavailable", exc_info=True)
         state = None
     snap: dict[str, Any] = {
-        "mode": getattr(coord, "mode", None),
+        "mode": state.mode if state else None,
         "tibber_outage_cycles": state.tibber_outage_cycles if state else None,
         "tibber_reauth_started": state.tibber_reauth_started if state else None,
         "weather_stale_hours": coord.weather_stale_hours()
@@ -367,6 +372,7 @@ def _never_breaks(view: Callable[[Any], Any], coord: Any) -> Any:
     try:
         return view(coord)
     except Exception:  # noqa: BLE001 -- diagnostics never breaks
+        _LOGGER.debug("Diagnostics view %s unavailable", view, exc_info=True)
         return "unavailable"
 
 
@@ -375,12 +381,21 @@ def _never_breaks(view: Callable[[Any], Any], coord: Any) -> Any:
 _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     ("pump_duty", pump_arbiter.diagnostics_view),
     ("early_cutoff", lambda c: early_cutoff.diagnostics_view(early_cutoff.state_for(c))),
+    ("frost_hold", lambda c: frost_hold.diagnostics_view(pump_arbiter.state_for(c), c.arbiter_inputs())),
+    ("swap_passes", lambda c: flow_anchor.diagnostics_view(pump_arbiter.state_for(c).swaps)),
     ("draw_range", lambda c: draw_range.diagnostics_view(
         c.accuracy.draw, c.thermal_params,
         probe_install(c.arbiter_inputs().config), dt_util.utcnow().timestamp())),
     # Why the observed-COP sensor has nothing yet: it is unavailable then, and
     # Home Assistant hides an unavailable entity's attributes.
     ("cop_learner", lambda c: accuracy.diagnostics_view(c.measured_cop, c.thermal_params, c.accuracy.draw)),
+    # The pump's fault codes, start and end: null with no fault source configured.
+    ("fault_log", lambda c: fault_log.diagnostics_view(c.entry)),
+    # #3862: the switch as held, and whether it lifts the block (False with detection off).
+    ("external_heat_block_ignore", lambda c: {
+        "switch_on": boost.extheat_block_ignored(c),
+        "block_ignored": bool(((c.data or {}).get("external_heat") or {}).get("block_ignored")),
+    }),
 )
 
 

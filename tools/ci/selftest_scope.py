@@ -19,7 +19,8 @@ WHY (R10-CI-SELFTEST-SCOPE, owner lever 3, #201 comment 6707834331).
 job ran every step on every pull request that touched anything but product.
 Now a step runs on a pull request only when the diff reaches its MEASURED read
 set, the way CLAUDE.md rule 1 selects test scripts from tests/closures.json,
-and every push to main runs every step and re-measures them all.
+and every push to main that is not light (tools/ci/prelude.py, #3885) runs
+every step and re-measures them all; a light push is scoped as a pull request.
 
 THE TABLE, `tools/ci/selftest_closures.json`, is measured, never written by
 hand: `record` runs the job's steps in order, each through
@@ -44,7 +45,8 @@ THE SELECTION, `select`, on a pull request (prelude.py calls `selection`):
   otherwise a step runs when a changed path is in its files, when it read the
   object store, or when the path is added or deleted and is one of its
   probes, sits in one of its dirs, or the step read the index.
-Every other event is FULL. `MODE: SCOPED -- 0 step(s) run` and `MODE: FULL`
+Every other event is FULL, a light push aside (the prelude passes it its range
+base, so it is scoped as a pull request is). `MODE: SCOPED -- 0 step(s) run` and `MODE: FULL`
 mean opposite things: key on the mode line.
 
 THE DRIFT CHECK, `check`, runs on every push to main over the traces that
@@ -65,12 +67,15 @@ this head's, printing every read it adds and then the refusals `drift` still
 makes of the sources' own steps. A table that already holds them is left
 byte-identical. Two callers run it. Main's drift step, `check --absorb-out`:
 a refusal the absorbed table repairs is a note (`ABSORB OWED`), not a red,
-and the absorbed table is the `selftest-absorbed` artifact. The beatd row
-`selftest-absorb` (tools/audit/seat/selftest_absorb.py), the actor that
-commits it: the `selftest-closures` artifacts of main's red or owed runs,
-absorbed at main's tip, force-pushed as the one standing ref
-handoff/selftest-absorb. `grows` is that pull request's review: the new table
-covers every read of the old (dev/governance/roles/fix-review.md).
+and the absorbed table is the `selftest-absorbed` artifact. The
+selftest-absorb workflow (tools/audit/seat/selftest_absorb.py `land`,
+.github/workflows/selftest-absorb.yml), the actor that commits it: the
+`selftest-closures` artifacts of main's red or owed runs, absorbed at main's
+tip, force-pushed as the one standing ref handoff/selftest-absorb, and the
+table-only pull request merged on its guard and review (owner ruling
+2026-11-29: this table alone is outside code ownership). `grows` is that
+review: the new table covers every read of the old
+(dev/governance/roles/fix-review.md).
 THE SEAT'S HALF, `precheck`: before a handoff, the gated steps whose own
 script the diff changes are traced as `record` traces them and graded by
 `drift`, the check no pull-request run makes (tools/pr/ci_predict.py's
@@ -106,6 +111,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -319,7 +325,7 @@ def compact_probes(probes: set[str], dirs: set[str], tracked: set[str]) -> list[
     delete under one selects the step anyway), then collapsed like files."""
     keep = {p for p in probes if not p.endswith("/**")
             and not any(a in dirs for a in _ancestors(p))}
-    return sorted(collapse(keep, tracked) + [p for p in probes if p.endswith("/**")])
+    return sorted(set(collapse(keep, tracked)) | {p for p in probes if p.endswith("/**")})
 
 
 def _ancestors(path: str) -> list[str]:
@@ -922,25 +928,46 @@ def touched_steps(changes: list[tuple[str, str]], table: dict | None, steps: lis
 SKIP_RC = 3     # prepr.sh's convention for a check this host cannot run
 
 
-def base_drift(root: Path, base: str, refuse: list[str], want: list[str]) -> set[str]:
-    """The refusals of `refuse` the merge base's own tree draws too, each
-    printed as a note: main's drift step reads them already, so they are the
-    selftest-absorb beat row's to absorb (tools/audit/seat/selftest_absorb.py),
-    never a branch's to pay (the step-replay rule
-    of tools/pr/ci_predict.py: a red at both ends is not the diff's). Only the
-    refused steps are traced again, at the merge base, against its table."""
+def base_trace(root: Path, base: str, want: list[str]):
+    """Start tracing the steps of `want` the merge base gates, in a scratch
+    clone of that commit, beside the head's own trace, and return the call
+    that waits for it: (merge base, its steps, its table, its measurement),
+    or None where there is no merge base or it is HEAD. A trace waits on
+    the step far more than it computes, so the two runs share the wall clock
+    a serial base trace would add after every refusal the head draws."""
     def git(*args: str) -> str | None:
         r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
         return r.stdout if r.returncode == 0 else None
     mb = (git("merge-base", base, "HEAD") or "").strip()
-    was = job_steps(git("show", f"{mb}:{WORKFLOW}") or "") if mb else []
-    hit = {i for i in gated_ids(was) if i in want and any(f" step {i}: " in r for r in refuse)}
-    if not hit or mb == (git("rev-parse", "HEAD") or "").strip():
+    if not mb or mb == (git("rev-parse", "HEAD") or "").strip():
+        return lambda: None
+    was = job_steps(git("show", f"{mb}:{WORKFLOW}") or "")
+    hit = {i for i in gated_ids(was) if i in want}
+    print(f"selftest_scope precheck: tracing {sorted(hit)} at the merge base {mb[:12]} beside the head",
+          flush=True)
+    got: dict = {}
+    worker = threading.Thread(target=lambda: got.update(m=trace_steps(root, was, hit, mb)[0]), daemon=True)
+    worker.start()
+
+    def wait():
+        worker.join()
+        return mb, was, parse_table(git("show", f"{mb}:{TABLE}")), got.get("m", {})
+    return wait
+
+
+def base_drift(refuse: list[str], based) -> set[str]:
+    """The refusals of `refuse` the merge base's own tree draws too, each
+    printed as a note: main's drift step reads them already, so they are the
+    selftest-absorb beat row's to absorb (tools/audit/seat/selftest_absorb.py),
+    never a branch's to pay (the step-replay rule
+    of tools/pr/ci_predict.py: a red at both ends is not the diff's). Graded
+    over the merge base's trace `based` (what `base_trace`'s wait returns)
+    and its own table."""
+    if based is None or not refuse:
         return set()
-    print(f"selftest_scope precheck: {len(refuse)} refusal(s) at the head; tracing {sorted(hit)} "
-          f"at the merge base {mb[:12]}", flush=True)
-    measured, _, _ = trace_steps(root, was, hit, mb)
-    shared = set(drift(parse_table(git("show", f"{mb}:{TABLE}")), measured, was, hit)[0]) & set(refuse)
+    mb, was, table, measured = based
+    hit = {i for i in gated_ids(was) if i in measured and any(f" step {i}: " in r for r in refuse)}
+    shared = set(drift(table, measured, was, hit)[0]) & set(refuse) if hit else set()
     for line in sorted(shared):
         print(f"  note: the merge base draws it too, main's to absorb: {line}")
     return shared
@@ -968,9 +995,13 @@ def precheck(root: Path, base: str) -> int:
         print(f"selftest_scope precheck: skip, {len(want)} step(s) untraced {want}: no strace here, "
               f"or this run is itself traced; main's drift step is the detector")
         return SKIP_RC
-    measured, broken, failed = trace_steps(root, steps, set(want))
+    pending = base_trace(root, base, want)   # one trace of the merge base for all of them
+    try:
+        measured, broken, failed = trace_steps(root, steps, set(want))
+    finally:
+        based = pending()   # on every exit: a daemon thread an exit stops skips its clone's cleanup
     refuse = drift(table, measured, steps, set(want))[0]
-    shared = base_drift(root, base, refuse, want)   # one trace of the merge base for all of them
+    shared = base_drift(refuse, based)
     refuse = broken + [r for r in refuse if r not in shared]
     for line in refuse:
         print(f"  {line}")
@@ -1011,8 +1042,11 @@ def retired_paths(root: Path) -> list[str]:
 
 
 def write_table(out: Path, entries: dict[str, dict], root: Path = ROOT) -> None:
+    """The table, each read of a step written once: files and probes compacted,
+    the other list kinds sorted and unique."""
     tracked, _ = _tracked(root)
-    entries = {k: {**v, "files": collapse(set(v["files"]), tracked),
+    entries = {k: {**v, **{x: sorted(set(v.get(x, ()))) for x in LIST_KINDS},
+                   "files": collapse(set(v["files"]), tracked),
                    "probes": compact_probes(set(v["probes"]), set(v["dirs"]), tracked)}
                for k, v in entries.items()}
     out.write_text(json.dumps({"_comment": TABLE_COMMENT, "workflow": WORKFLOW, "job": JOB,
@@ -1526,7 +1560,29 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
        collapse({"a/x", "a/y", "c/z"}, {"a/x", "a/y", "c/z"}) == ["a/**", "c/z"])
     ck("compact_probes drops a probe under a listed directory and keeps the rest",
        compact_probes({"d/p", "e/p", "f/**"}, {"d"}, {"e/q"}) == ["e/p", "f/**"])
+    ck("compact_probes writes a directory it collapses to once when the recording already names it whole "
+       "(null control: the collapse to a directory not named is still made)",
+       compact_probes({"g/x", "g/y", "g/**"}, set(), {"g/x", "g/y"}) == ["g/**"]
+       and compact_probes({"g/x", "g/y"}, set(), {"g/x", "g/y"}) == ["g/**"])
     ck("an undecodable escape is kept as written", _unescape("\\x4") == "\\x4")
+    # The generator writes each read once (#3551's 13 duplicates came from
+    # compact_probes): read back from the table write_table wrote.
+    with tempfile.TemporaryDirectory() as td, throwaway_git_environ():
+        wt = Path(os.path.realpath(td))
+        env = throwaway_git_init(wt, "-q")
+        for f in ("g/x", "g/y"):
+            (wt / f).parent.mkdir(parents=True, exist_ok=True)
+            (wt / f).write_text("1\n")
+        subprocess.run(["git", "add", "-A"], cwd=wt, env=env, check=True)
+        (wt / TABLE).parent.mkdir(parents=True)
+        write_table(wt / TABLE, {"a": {"run_sha": "s", "files": ["t/a.py"], "probes": ["g/x", "g/y", "g/**"],
+                                       "dirs": ["d", "d"], "git": ["log", "log"], "index": False,
+                                       "objects": False}}, wt)
+        lists = {k: v for k, v in json.loads((wt / TABLE).read_text())["steps"]["a"].items()
+                 if isinstance(v, list)}
+        ck("write_table lists each read of a step once in every list kind, read back from the written table",
+           sorted(lists) == sorted(LIST_KINDS) and all(v == sorted(set(v)) for v in lists.values())
+           and lists["probes"] == ["g/**"] and lists["dirs"] == ["d"] and lists["git"] == ["log"])
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "t.json"
         p.write_text(json.dumps({"steps": {"a": {"files": []}}}))
@@ -2223,7 +2279,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         asked: list = []
         real = {k: globals()[k] for k in ("drift", "base_drift")}
         globals()["drift"] = lambda *a, **k: (["UNDER-SCOPED step a: one", "UNDER-SCOPED step a: two"], [])
-        globals()["base_drift"] = lambda r, b, refuse, want: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
+        globals()["base_drift"] = lambda refuse, based: asked.append(list(refuse)) or {"UNDER-SCOPED step a: one"}
         try:
             rc_o, out_o = under(scripted, "", "precheck", "--base", pbase)
         finally:
@@ -2250,6 +2306,68 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
            "unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)",
            rc_f == SKIP_RC and "skip, 1 step(s) ['a'] exited non-zero" in out_f
            and "1 step(s) traced ['a'], 0 refusal(s)" in out_f)
+        # The merge base's trace runs beside the head's: each tree's step marks
+        # a rendezvous and waits for the other's mark, so a base traced after
+        # the head leaves the head's step alone at it (null control: the same
+        # step run once, alone, meets nobody).
+        rv = pr.parent / "rendezvous"
+        meet = ('mkdir -p "$RV"; : > "$RV/$(git rev-parse HEAD)"; n=0\n'
+                'while [ "$(ls "$RV" | wc -l)" -lt 2 ] && [ $n -lt 100 ]; do sleep 0.05; n=$((n+1)); done\n'
+                '[ "$(ls "$RV" | wc -l)" -lt 2 ] || : > "$RV.met.$(git rev-parse HEAD)"\n')
+        (pr / "tools/x/run.sh").write_text(meet)
+        pgit("commit", "-qam", "a step that waits to meet the other tree's")
+        rv_base = pgit("rev-parse", "HEAD")
+        (pr / "tools/x/run.sh").write_text(meet + "# touched\n")
+        pgit("commit", "-qam", "the waiting step's script changes")
+        os.environ["RV"] = str(rv)
+        try:
+            under(scripted, "", "precheck", "--base", rv_base)
+            met = sorted(x.name for x in pr.parent.glob("rendezvous.met.*"))
+            shutil.rmtree(rv, ignore_errors=True)
+            for x in pr.parent.glob("rendezvous.met.*"):
+                x.unlink()
+            was_bt = globals()["base_trace"]
+            globals()["base_trace"] = lambda r, b, w: (lambda: None)
+            try:
+                rc_alone, out_alone = under(scripted, "", "precheck", "--base", rv_base)
+            finally:
+                globals()["base_trace"] = was_bt
+            alone = sorted(x.name for x in pr.parent.glob("rendezvous.met.*"))
+        finally:
+            del os.environ["RV"]
+            shutil.rmtree(rv, ignore_errors=True)
+        ck("precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous "
+           f"(met {met}; null control: the head's step traced alone meets nobody, {alone})",
+           len(met) == 2 and alone == [] and "1 step(s) traced ['a']" in out_alone)
+        # precheck leaves only once the merge base's trace has ended, so that
+        # trace's own `finally` removes its scratch clone: a head trace that
+        # raises leaves no base trace running (an interpreter exit stops a
+        # daemon thread without its `finally`). Null control: the base's
+        # trace waits out its window, so leaving without the join finds it
+        # unended.
+        ended = threading.Event()
+        was_ts = globals()["trace_steps"]
+
+        def raising(r, st, w, rev=None):
+            if rev is None:
+                raise RuntimeError("the head's trace stops")
+            try:
+                threading.Event().wait(0.5)
+                return {}, [], []
+            finally:
+                ended.set()
+        globals()["trace_steps"] = raising
+        try:
+            under(scripted, "", "precheck", "--base", rv_base)
+            raised = ""
+        except RuntimeError as e:
+            raised = str(e)
+        finally:
+            globals()["trace_steps"] = was_ts
+        ck(f"precheck: a head trace that raises ({raised!r}) leaves the merge base's trace ended, never "
+           f"running on past precheck (ended: {ended.is_set()})",
+           raised == "the head's trace stops" and ended.is_set())
+        pgit("checkout", "-q", gained)
         (pr / TABLE).write_bytes(before)
         if shutil.which("strace") is None or _traced():
             print("  skip precheck under the real tracer: no strace here, or this run is itself traced")

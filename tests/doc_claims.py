@@ -136,14 +136,15 @@ def entity_id_prefix_literals() -> dict[str, str]:
     Returns ``{module_name: prefix_token}`` for every module that assigns
     ``entity_id = f"<domain>.<prefix>_{translation_key}"``, or the entity
     base's one rule (``object_id = f"<prefix>_{self._attr_translation_key}"``,
-    R9-EG-B2) that every platform now pins through. A prefix that followed
+    R9-EG-B2) that every platform now pins through, with the declared
+    family's ``{lead}`` between them (D8-s2-02). A prefix that followed
     the entry name would be written as an expression (``{slug(entry title)}``)
     or omit the assignment; the shipped form is a hard-coded literal, which
     is the fact #1393's prose contradicts.
     """
     pattern = re.compile(
         r'(?:entity_id|object_id)\s*=\s*f"(?:[a-z_]+\.)?([a-z0-9_]+)_'
-        r'\{(?:self\._attr_)?translation_key\}"'
+        r'(?:\{lead\})?\{(?:self\._attr_)?translation_key\}"'
     )
     found: dict[str, str] = {}
     for path in sorted(PKG.glob("*.py")):
@@ -1276,6 +1277,23 @@ _PROSE_COUNT_SHAPES: tuple[tuple[str, re.Pattern[str], tuple[tuple[str, str], ..
      (("n", "modules"),)),
 )
 
+# FG-1 (2026-11-26): the shapes whose count the reader corpus must NOT state.
+# A module count moved with every module-adding pull request. Two branches
+# each re-derived it, and git merged their sentences as text into a number
+# neither derived. tests/entities.py's #939 block and claims.py derive and
+# print the counts. The shapes stay above, so a module count written back is
+# still claimed and compared, and is refused besides.
+_ABSENT_COUNT_SHAPES = frozenset({
+    "the Home-Assistant-free module count",
+    "the module-level importer count",
+    "the opening module total and its importer count",
+    "the module total",
+})
+_ABSENT_QUANTITIES = frozenset({
+    template for name, _pattern, quantities in _PROSE_COUNT_SHAPES
+    if name in _ABSENT_COUNT_SHAPES for _group, template in quantities
+})
+
 
 def _imports_homeassistant(node: ast.AST) -> bool:
     """Is this statement an import of the ``homeassistant`` package?"""
@@ -1387,7 +1405,7 @@ def prose_count_scan(
                         )
     unread = [
         name for index, (name, _pattern, _quantities) in enumerate(_PROSE_COUNT_SHAPES)
-        if not seen[index]
+        if not seen[index] and name not in _ABSENT_COUNT_SHAPES
     ]
     return rows, unread
 
@@ -1411,6 +1429,7 @@ def check_prose_tree_counts() -> None:
     tree_wide = ("modules", "modules_importing_homeassistant",
                  "modules_free_of_homeassistant", "services",
                  "options_pages", "editable_options_pages")
+    print("  derived: " + ", ".join(f"{key}={facts[key]}" for key in tree_wide))
     R.check(
         "every tree-wide quantity a count shape names measured positive "
         "(anchor: a measurement that read nothing cannot pass a census)",
@@ -1434,6 +1453,25 @@ def check_prose_tree_counts() -> None:
         "document deleted from it refuses instead of passing",
         not unread,
         f"no occurrence of: {unread}",
+    )
+    carried = [row for row in claims if row[2] in _ABSENT_QUANTITIES]
+    R.check(
+        "the reader corpus states no module count; entities.py and claims.py "
+        "derive and print it (FG-1)",
+        bool(_ABSENT_QUANTITIES) and not carried,
+        "; ".join(f"{document}:{line} {quantity}={stated}"
+                  for document, line, quantity, stated, _measured in carried),
+    )
+    # Null control: a module count planted in a reader document is read by its
+    # shape and refused, true or not -- the refusal is keyed on the shape, so
+    # a count that happens to equal the tree still lands red.
+    planted, _ = prose_count_census(
+        {"probe.md": f"The package holds {facts['modules']} modules."}, facts)
+    R.check(
+        "a true module count planted in a reader document is refused "
+        "(null control)",
+        [row[2] for row in planted if row[2] in _ABSENT_QUANTITIES] == ["modules"],
+        repr(planted),
     )
     wrong = [row for row in claims if row[4] != row[3]]
     R.check(
@@ -1478,12 +1516,13 @@ def check_prose_tree_counts() -> None:
         repr(named),
     )
     # Null control: deleting a reader document refuses the shapes only it
-    # states. The arm cannot go green by reading less.
+    # states. The arm cannot go green by reading less. README.md is the one
+    # document stating the editable-page and named-field shapes.
     _, lost = prose_count_census(
-        {name: text for name, text in CORPUS.items() if name != "architecture.md"}, facts
+        {name: text for name, text in CORPUS.items() if name != "README.md"}, facts
     )
     R.check(
-        "deleting architecture.md refuses the module shapes only it states "
+        "deleting README.md refuses the shapes only it states "
         "(null control: failure-closed, not silent)",
         bool(lost),
         f"unread after the deletion: {lost}",
@@ -1551,6 +1590,27 @@ def bare_entry_annotations(trees: dict[str, ast.Module] | None = None) -> list[s
                 hits.append(f"{name}:{node.lineno} {ast.unparse(node.target)}")
     return hits
 
+
+def untyped_coordinators(trees: dict[str, ast.Module] | None = None) -> tuple[list[str], list[str]]:
+    """Each DataUpdateCoordinator subclass, and those whose body leaves ``config_entry`` untyped.
+
+    D10-s3-02: the strict-typing rule asks a coordinator that gets the entry to
+    annotate ``config_entry`` with the typed alias; the parameter census above
+    reads no class attribute the base class declares, so it missed this one.
+    """
+    seen: list[str] = []
+    hits: list[str] = []
+    for name, tree in (_PKG_TREES if trees is None else trees).items():
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef) or not any(
+                    "DataUpdateCoordinator" in ast.unparse(b) for b in node.bases):
+                continue
+            seen.append(f"{name}:{node.lineno} {node.name}")
+            if not any(isinstance(st, ast.AnnAssign) and ast.unparse(st.target) == "config_entry"
+                       and "HeatPumpOptimizerConfigEntry" in ast.unparse(st.annotation)
+                       for st in node.body):
+                hits.append(seen[-1])
+    return seen, hits
 
 _EXC_FAMILY = {
     "HomeAssistantError", "ServiceValidationError", "IntegrationError",
@@ -1678,6 +1738,16 @@ _TYPING_CLEAN = """
 def ok(entry: HeatPumpOptimizerConfigEntry, n: int, /, *a: str, k: ConfigEntryX = None) -> HeatPumpOptimizerConfigEntry: ...
 x: "HeatPumpOptimizerConfigEntry | None" = None
 """
+_COORD_TYPING = """
+class Bare(DataUpdateCoordinator[Payload]):
+    config_entry: ConfigEntry
+class Missing(update_coordinator.DataUpdateCoordinator):
+    other: HeatPumpOptimizerConfigEntry
+class Typed(DataUpdateCoordinator[Payload]):
+    config_entry: HeatPumpOptimizerConfigEntry
+class NotACoordinator:
+    pass
+"""
 _RAISE_BAD = """
 def _raise_helper(key, message, cause=None, **ph):
     raise UpdateFailed(message, translation_domain=DOMAIN, translation_key=key) from cause
@@ -1740,6 +1810,13 @@ def check_census_self_test() -> None:
     )
     clean = bare_entry_annotations(_fixture(_TYPING_CLEAN))
     R.check("the typing census passes the alias and look-alike names (null control)", clean == [], repr(clean))
+    seen, untyped = untyped_coordinators(_fixture(_COORD_TYPING))
+    R.check(
+        "the coordinator census finds each coordinator subclass and refuses a bare or missing "
+        "config_entry; the typed one and a non-coordinator class pass (null controls)",
+        (seen, untyped) == (["m.py:2 Bare", "m.py:4 Missing", "m.py:6 Typed"], ["m.py:2 Bare", "m.py:4 Missing"]),
+        f"got {seen} {untyped}",
+    )
     total, missing, keys = exception_raise_census(_fixture(_RAISE_BAD))
     R.check(
         "the exception census counts every site, refuses each untranslated one, and reads each key",
@@ -1768,6 +1845,13 @@ def check_quality_scale() -> None:
         "qs_entry_param_bare in quality_scale.yaml equals the annotation census",
         claimed is not None and int(claimed.group(1)) == len(bare),
         f"claimed {claimed.group(1) if claimed else None}, census {len(bare)}: {bare}",
+    )
+    seen, untyped = untyped_coordinators()
+    R.check(
+        "every DataUpdateCoordinator subclass annotates config_entry with the typed entry "
+        "(D10-s3-02), over a census that found at least one",
+        bool(seen) and not untyped,
+        f"seen {seen}, untyped {untyped}",
     )
     # The census itself is held to exact results by check_census_self_test.
 

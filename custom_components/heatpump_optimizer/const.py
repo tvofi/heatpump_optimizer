@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import math
 import re
-from datetime import timedelta
 from numbers import Real
 from typing import Any, Final, NamedTuple, overload
 
@@ -143,12 +142,20 @@ CONF_HOUSE_POWER_ENTITY: Final = "house_power_entity"
 #     the outdoor coil; the interval's electricity bought no room heat at all.
 #   * Online. The one signal that closes a real gap in cloud mode — see the
 #     horizon comment below.
-#   * Fault. Non-zero means the unit is reporting a problem. The code itself
-#     is discarded by the source integration, so what reaches us is a flag.
+#   * Fault. Non-zero means the unit is reporting a problem. This slot is
+#     read as a flag; the codes themselves come from the fault-text slot
+#     below, which only ``fault_log.py`` reads.
 CONF_HEAT_PUMP_MODE_ENTITY: Final = "heat_pump_mode_entity"
 CONF_HEAT_PUMP_DEFROST_ENTITY: Final = "heat_pump_defrost_entity"
 CONF_HEAT_PUMP_ONLINE_ENTITY: Final = "heat_pump_online_entity"
 CONF_HEAT_PUMP_FAULT_ENTITY: Final = "heat_pump_fault_entity"
+#: The pump's fault-description entities (R11-OWNER-FAULT-TEXT): 1 to
+#: ``FAULT_TEXT_ENTITIES_MAX`` sensors whose state is ``OK`` or a comma list of
+#: codes -- the Tuya integration's "Fault Description", the GCHV package's four
+#: "HP Alarm bitmap" sensors. Options-only; the options step enforces the cap,
+#: which a multiple entity selector does not.
+CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: Final = "heat_pump_fault_text_entities"
+FAULT_TEXT_ENTITIES_MAX: Final = 4
 
 # --- What the pump's own electric heat and its night mode are doing --------
 #
@@ -855,6 +862,9 @@ DEFAULT_FLOW_HEAT_C: Final = 55.0
 #: _boost_ceiling_c``): above it the entity is no heating-flow set-point
 #: (a generic number helper reads 100), so a boost keeps the planned level.
 FLOW_HEAT_C_MAX: Final = 70.0
+#: The lowest heating-flow ceiling and manual high limit the options flow
+#: offers, °C: above the 25 °C gate, which a ceiling there would write as off.
+FLOW_LIMIT_C_MIN: Final = 30.0
 #: The flow set-point's lift over the measured inlet water at the modulation
 #: floor, K. Absent keeps :data:`thermal_model.FLOW_MIN_LIFT_K`. A controller
 #: that takes the set-point as its return-water target modulates on the gap
@@ -865,6 +875,14 @@ DEFAULT_FLOW_MIN_LIFT_K: Final = 5.0
 #: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
 #: on by default, as tvofi ruled (2026-11-09) for an install with a water
 #: unit and a power meter, the only installs it acts on.
+#: Frost hold (``frost_hold``): on an install with a power switch, an idle
+#: step below this outdoor temperature, or with no outdoor reading, keeps the
+#: pump on instead of switching it off, so it can defrost and protect itself.
+#: On by default; the threshold is the owner's (tvofi, 2026-11-22).
+CONF_FROST_HOLD: Final = "frost_hold"
+DEFAULT_FROST_HOLD: Final = True
+CONF_FROST_HOLD_BELOW_C: Final = "frost_hold_below_c"
+DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
 CONF_SPACE_SETPOINT_POWER_FEEDBACK: Final = "space_setpoint_power_feedback"
 DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
 #: The controller's own lower and upper limit on the water set-point it is
@@ -875,6 +893,9 @@ DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
 #: register 10001 (#3372 comment 6756915104). Unset, nothing reads them.
 CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: Final = "space_setpoint_low_limit_entity"
 CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: Final = "space_setpoint_high_limit_entity"
+#: The upper limit typed by hand, °C, for a controller that publishes none
+#: (``flow_limit``): with the sensor too, the lower of the two binds.
+CONF_SPACE_SETPOINT_HIGH_LIMIT_C: Final = "space_setpoint_high_limit_c"
 #: ``false`` keeps the duty-cycle reading on a switch-plus-setpoint
 #: install. Absent follows the install probe (#1955).
 CONF_CLAMP_PLANNED_LEVELS: Final = "clamp_planned_levels"
@@ -1070,6 +1091,12 @@ DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
 CONF_PUMP_DUTY_MODE: Final = "pump_duty_mode"
 DEFAULT_PUMP_DUTY_MODE: Final = "off"
 PUMP_DUTY_MODES: Final = ("off", "observe", "control")
+#: The shortest heating leg between two hot-water legs and the shortest
+#: hot-water leg the arbiter serves and the planner prices, minutes, 0 off
+#: (duty_legs.LegRule; tvofi, 2026-11-22: "as settings, default 10 min").
+CONF_MODE_LEG_HEAT_MIN_MINUTES: Final = "mode_leg_heat_min_minutes"
+CONF_MODE_LEG_DHW_MIN_MINUTES: Final = "mode_leg_dhw_min_minutes"
+DEFAULT_MODE_LEG_MIN_MINUTES: Final = 10.0
 #: The pump's own start hysteresis per duty, K, read from an entity as a
 #: temperature difference (``inputs.read_temperature_delta_k``) with no age
 #: gate: a setting changes only when someone changes it. Hot water: the pump
@@ -1208,15 +1235,12 @@ SOLAR_APERTURE_MIN_SAMPLES: Final = 30
 #: capacity turns into 0.012 K, under 0.02 K of residual against the
 #: learner's 1.0 K rejection.
 HEAT_LOSS_MAX_SOLAR_W_M2: Final = 50.0
-#: #53 — per-hour internal gains, ridge-regularised toward the constant.
+#: #53 — per-hour internal gains, started at the constant (D2-s3-11: no ridge).
 CONF_INTERNAL_GAINS_LEARNING_ENABLED: Final = (
     "internal_gains_learning_enabled"
 )
 DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED: Final = False
 INTERNAL_GAINS_ALPHA: Final = 0.05
-#: Pull toward the configured constant per fold — the profile is a
-#: perturbation of the prior, not a replacement for it.
-INTERNAL_GAINS_RIDGE: Final = 0.02
 #: Per-hour ceiling as a multiple of the configured constant.
 INTERNAL_GAINS_MAX_FACTOR: Final = 3.0
 #: #2223: the share of the heat-loss walk the level must have traversed
@@ -1932,8 +1956,9 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
 # --- Entity families (N-name-sort barrier, #1760) ---------------------------
 #
 # A family is a translation key's lead token -- the token the suggested
-# object id is already built from -- plus the explicit overrides below for
-# members homed elsewhere. tests/entities.py holds the one check this
+# object id is built from -- plus the explicit overrides below for members
+# homed elsewhere, whose suggested object id leads with the family
+# (entity._pin_identity). tests/entities.py holds the check this
 # declaration feeds: every family of two or more members must form one
 # contiguous run in the English and Swedish name sorts. Before this table
 # existed, family membership was declared nowhere, and eight fixes (#174,
@@ -1944,9 +1969,10 @@ ENTITY_FAMILY_OVERRIDES: Final[dict[str, str]] = {
     # The accuracy readout sorts with its prediction sensor (#1668), not
     # among the diagnose buttons' other neighbours.
     "diagnose_last_interval": "prediction",
-    # The four lifetime meters left the Cost family: their names lead with
-    # the meters' own token so the name sort keeps them in one run (#1668);
-    # entity ids and translation keys are untouched.
+    # The four lifetime meters left the Cost family. Their names lead with
+    # the meters' own token, so the name sort keeps them in one run (#1668).
+    # Their suggested object ids lead with it too (entity._pin_identity,
+    # D8-s2-02). Translation keys and unique ids are untouched.
     "cost_total_heating": "lifetime",
     "space_heating_cost": "lifetime",
     "space_heating_energy": "lifetime",

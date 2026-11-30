@@ -425,7 +425,7 @@
    "s7": [
     {
      "files": [
-      "tests/f*"
+      "tests/features.py"
      ],
      "steps": [
       "M1",
@@ -438,7 +438,8 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,g}*",
+      "tests/{a,b,c,d,fi,fr,g}*",
+      "tests/features_*",
       "tools/policy/**"
      ],
      "steps": [

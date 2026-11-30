@@ -147,7 +147,11 @@ ROWS (the job table's `interval_s` in brackets):
                      owner's thresholds, 2026-11-07); a held breach re-prints its
                      first line, so it is new once per trip. A line suggests; the
                      orchestrator decides. `bottleneck: UNREADABLE` on a non-zero rc.
-  scorecard [86400]  round_metrics.py `produce --dir S/scorecard --repo <checkout>
+  scorecard [86400]  token_ledger.py `collect --out S/scorecard/tokens.tsv --projects <dir>...`
+                     (the overlay's `claude_projects`, else the checkout's project dir
+                     under ~/.claude/projects; a failure is `scorecard: UNREADABLE
+                     token_ledger rc=<n>` and the rest still runs), then
+                     round_metrics.py `produce --dir S/scorecard --repo <checkout>
                      --gh-repo <repo>` refreshes the inputs (one REST batch), then
                      scorecard.py `report --dir S/scorecard --train-log <train_log>
                      [--sweep-record <sweep_record>]` into `S/beatd/scorecard.txt`
@@ -167,14 +171,16 @@ ROWS (the job table's `interval_s` in brackets):
                      re-attempted that often (R10-RCA-SWEEP-SETTLE-LOOP countermeasure
                      B: 1089 bot re-attempts on 11-08 were seen about 16 h late); a
                      run below it is silent; `ci-attempt: UNREADABLE gh rc=<n>`.
-  selftest-absorb [1800] selftest_absorb.py `beat --push` over main's push runs, absorbed at
-                     origin/main's tip in its own scratch clone under `state/` and force-pushed
-                     as the one standing ref handoff/selftest-absorb (P-R11-SELFTEST-ABSORB):
+  selftest-absorb [1800] selftest_absorb.py `beat` over main's push runs, absorbed at
+                     origin/main's tip in its own scratch clone under `state/`, pushing nothing:
+                     .github/workflows/selftest-absorb.yml is the one actor that pushes the
+                     standing ref handoff/selftest-absorb and lands it (R11-SELFTEST-SCOPE-P3),
+                     and a second pusher would re-cut its held head on every main merge:
                      `OWED selftest-absorb <n> read(s) <m> step(s) on handoff/selftest-absorb`
                      while main's measured reads wait on that ref (no tip in the line, so a
                      merge that adds none is no new line), `RECORD-OWED: selftest-absorb ...`
-                     when the drift step refuses what absorb cannot repair, `selftest-absorb:
-                     PUSH-REFUSED ...` or `UNREADABLE ...`; nothing when main is clean.
+                     when the drift step refuses what absorb cannot repair, or `selftest-absorb:
+                     UNREADABLE ...`; nothing when main is clean.
 No row runs `git checkout`, `reset`, `pull` or `merge` in the checkout it is handed (selftest-absorb
 moves only its own scratch clone); main is read as
 `git -C <repo> cat-file -e origin/main:<path>`. No row touches a seat's alive
@@ -772,18 +778,31 @@ def scorecard(ctx: Ctx) -> None:
     got = ctx.need("scorecard", "train_log", "repo")
     if got is None:
         return
+    rc, _, err = ctx.py("tools/audit/seat/token_ledger.py", "collect", "--out", str(ctx.state / "scorecard" / "tokens.tsv"),
+                        *[a for p in claude_projects(ctx) for a in ("--projects", p)])
+    lines = [] if rc == 0 else [f"scorecard: UNREADABLE token_ledger rc={rc}: {(err.strip().splitlines() or [''])[-1]}"]
     rc, _, err = ctx.py("tools/audit/seat/round_metrics.py", "produce", "--dir", str(ctx.state / "scorecard"),
                         "--repo", str(ctx.repo), "--gh-repo", got[1])
     if rc != 0:
-        return write_job(ctx, "scorecard", [f"scorecard: UNREADABLE produce rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
+        return write_job(ctx, "scorecard", lines + [f"scorecard: UNREADABLE produce rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
     args = ["report", "--dir", str(ctx.state / "scorecard"), "--train-log", got[0], "--repo", str(ctx.repo)]
     if ctx.overlay.get("sweep_record"):
         args += ["--sweep-record", str(ctx.overlay["sweep_record"])]
     rc, out, err = ctx.py("tools/audit/seat/scorecard.py", *args)
     if rc != 0 or not out.strip():
-        return write_job(ctx, "scorecard", [f"scorecard: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
+        return write_job(ctx, "scorecard", lines + [f"scorecard: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
     atomic(ctx.state / "beatd" / "scorecard.txt", out)
-    write_job(ctx, "scorecard", [])
+    write_job(ctx, "scorecard", lines)
+
+
+def claude_projects(ctx: Ctx) -> list[str]:
+    """The Claude project directories whose transcripts the token ledger reads: the overlay's
+    `claude_projects` (one path or a list), else the one the client names after the checkout
+    (every character outside [A-Za-z0-9] a `-`) under ~/.claude/projects."""
+    got = ctx.overlay.get("claude_projects")
+    if got:
+        return [str(p) for p in ([got] if isinstance(got, str) else got)]
+    return [str(Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(ctx.repo.resolve())))]
 
 
 def toolchain_promote(ctx: Ctx) -> None:
@@ -903,20 +922,18 @@ ABSORB_OWED = re.compile(r"^SELFTEST-ABSORB OWED (\d+) read\(s\), (\d+) step\(s\
 
 
 def selftest_absorb(ctx: Ctx) -> None:
-    """selftest_absorb.py beat --push: main's measured self-test reads, committed to one standing ref."""
+    """selftest_absorb.py beat: main's measured self-test reads owed to the standing ref the workflow lands."""
     got = ctx.need("selftest-absorb", "repo")
     if got is None:
         return
     rc, out, err = ctx.py("tools/audit/seat/selftest_absorb.py", "beat", "--repo-dir", str(ctx.repo), "--repo", got[0],
-                          "--work", str(ctx.digest / "state" / "selftest-absorb"), "--push")
+                          "--work", str(ctx.digest / "state" / "selftest-absorb"))
     m = ABSORB_OWED.search(out)
     if rc == 0:
         return write_job(ctx, "selftest-absorb", [])
     if rc == 1 and m:
-        lines = [f"OWED selftest-absorb {m[1]} read(s) {m[2]} step(s) on handoff/selftest-absorb"]
-        lines += [f"selftest-absorb: {ln.split(' ', 1)[1]}" for ln in out.splitlines()
-                  if ln.startswith("SELFTEST-ABSORB PUSH-REFUSED ")]
-        return write_job(ctx, "selftest-absorb", lines)
+        return write_job(ctx, "selftest-absorb",
+                         [f"OWED selftest-absorb {m[1]} read(s) {m[2]} step(s) on handoff/selftest-absorb"])
     if rc == 4:
         return write_job(ctx, "selftest-absorb", [
             "RECORD-OWED: selftest-absorb main's drift step refuses what absorb cannot repair; re-record the step "

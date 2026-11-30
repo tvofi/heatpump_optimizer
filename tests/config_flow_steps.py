@@ -1743,6 +1743,50 @@ async def options_room_list():
     )
 
 
+async def options_fault_text_list():
+    """R11-OWNER-FAULT-TEXT: the fault-text list on Heat pump telemetry, capped at four."""
+    R.section("options: the fault-text list saves up to four entities and refuses a fifth")
+    key = const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES
+    flow, entry, _ = fresh_options()
+    shown = await flow.async_step_entities_pump(None)
+    widget = next((v for k, v in shown["data_schema"].schema.items() if str(k) == key), None)
+    check(
+        "opt_fault_text",
+        "happy",
+        "the telemetry page renders the fault-text field, a selector taking several sensor, text or "
+        "input_text entities, beside the fault alarm",
+        shows(shown, "entities_pump") and widget is not None and widget.config.get("multiple") is True
+        and widget.config["filter"][0]["domain"] == ["sensor", "text", "input_text"]
+        and [str(k) for k in shown["data_schema"].schema].index(key)
+        == [str(k) for k in shown["data_schema"].schema].index(const.CONF_HEAT_PUMP_FAULT_ENTITY) + 1,
+        f"{shown.get('step_id')!r}",
+    )
+    members = [f"sensor.hp_alarm_bitmap_{i}" for i in range(1, 6)]
+    refused = await submit(flow, "entities_pump", {key: members})
+    check(
+        "opt_fault_text",
+        "error",
+        "five fault-text entities are refused with their own error; null control, four save",
+        shows(refused, "entities_pump")
+        and refused.get("errors", {}).get(key) == "too_many_fault_text_entities"
+        and key not in entry.options
+        and shows_menu(await submit(flow, "entities_pump", {key: members[:4]}), "advanced")
+        and entry.options.get(key) == members[:4],
+        f"errors={refused.get('errors')!r} saved={entry.options.get(key)!r}",
+    )
+    await recover(flow, "entities_pump", {key: members[:4], **SAVE_CLOSE})
+    flow2, entry2, _ = fresh_options(pre_options={key: ["sensor.fd"]})
+    await flow2.async_step_entities_pump(None)
+    await submit(flow2, "entities_pump", {})
+    check(
+        "opt_fault_text",
+        "happy",
+        "an emptied submit clears the stored list (null control: the list was stored)",
+        key in entry2.options and entry2.options[key] is None,
+        f"options={entry2.options.get(key, 'absent')!r}",
+    )
+
+
 async def options_menus():
     R.section("options: the two menus")
     flow, entry, _ = fresh_options()
@@ -2949,8 +2993,9 @@ NO_DEFAULT = object()
 STORED_ARM_PAGES = ("entities", "comfort", "hot_water", "building")
 
 
-def entity_field_defaults(result):
-    """Every entity picker on a form, mapped to the value it presents.
+def entity_field_defaults(result, kinds=("EntitySelector",)):
+    """Every entity picker on a form (every field of a selector in ``kinds``),
+    mapped to the value it presents.
 
     A picker is pre-filled either from ``default`` or from
     ``description["suggested_value"]``, and the frontend shows and posts both
@@ -2965,7 +3010,7 @@ def entity_field_defaults(result):
     schema = result.get("data_schema")
     out = {}
     for key, value in _presented_fields(schema):
-        if type(value).__name__ != "EntitySelector":
+        if type(value).__name__ not in kinds:
             continue
         name = str(getattr(key, "schema", key))
         try:
@@ -3088,7 +3133,7 @@ async def entity_clear_survives_the_flow_manager():
     not_presented: dict[str, list[str]] = {}
     for step in pages:
         keys = [row.key for row in rows if row.step == step]
-        seed = {key: f"sensor.stored_{key}" for key in keys}
+        seed = {row.key: _stored_seed(row, row.key) for row in rows if row.step == step}
         # The wood block renders only with its gate on, and the gate is a
         # field of the same page: seeding it drives the gated slots too.
         seed[config_flow.CONF_WOOD_FURNACE_ENABLED] = True
@@ -3672,12 +3717,10 @@ async def residual_statement_branches():
         f"suggested={suggested_value(form, const.CONF_HOUSE_POWER_ENTITY)!r}",
     )
 
-    # _user_sensors_sections' forgotten-field fallback: a picker the grouping
-    # table does not name stays visible and flat rather than vanishing from
-    # the setup page. The grouping table is rebound for this one check -- it
-    # is the only seam the function reads -- and restored immediately; the
-    # intact-table control beside it is what makes the fallback's firing
-    # specific to a forgotten field rather than unconditional.
+    # One table: the setup page's flat fields and its sections are both built
+    # from _USER_SENSORS_GROUPS. A picker cannot sit in one and not the other,
+    # the drift #824's flat fallback guarded against. Rebinding the table moves
+    # both alike; the intact table beside it is the control.
     real_groups = config_flow._USER_SENSORS_GROUPS
     try:
         config_flow._USER_SENSORS_GROUPS = (
@@ -3686,28 +3729,31 @@ async def residual_statement_branches():
                 (const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY),
             ),
         )
-        forgotten = config_flow._user_sensors_sections(FakeHass())
+        one_sections = config_flow._user_sensors_sections(FakeHass())
+        one_flat = {str(getattr(k, "schema", k)) for k in config_flow._user_sensors_fields(FakeHass())}
     finally:
         config_flow._USER_SENSORS_GROUPS = real_groups
-    forgotten_keys = {str(getattr(k, "schema", k)) for k in forgotten}
-    intact_keys = {
+    intact = config_flow._user_sensors_sections(FakeHass())
+    intact_flat = {str(getattr(k, "schema", k)) for k in config_flow._user_sensors_fields(FakeHass())}
+    in_sections = {
         str(getattr(k, "schema", k))
-        for k in config_flow._user_sensors_sections(FakeHass())
+        for value in intact.values() for k in value.schema.schema
     }
     check(
         "user_sensors",
         "happy",
-        "a picker the grouping table forgot stays on the page, flat",
-        const.CONF_SOLAR_RADIATION_ENTITY in forgotten_keys
-        and const.CONF_HEAT_PUMP_MODE_ENTITY in forgotten_keys,
-        f"flat top-level keys={sorted(forgotten_keys)}",
+        "the flat fields and the sections are one table: rebound to one group, both hold exactly its two pickers",
+        set(one_sections) == {"indoor"}
+        and one_flat == {const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY},
+        f"sections={sorted(one_sections)} flat={sorted(one_flat)}",
     )
     check(
         "user_sensors",
         "happy",
-        "the intact grouping table hides nothing: only the three sections",
-        intact_keys == {"indoor", "solar", "plant"},
-        f"keys={sorted(intact_keys)}",
+        "the intact grouping table hides nothing: only the three sections, holding every flat field",
+        set(intact) == {"indoor", "solar", "plant"} and in_sections == intact_flat and len(intact_flat) == 14
+        and all(value.options == {"collapsed": False} for value in intact.values()),
+        f"keys={sorted(intact)} missing={sorted(intact_flat - in_sections)}",
     )
 
     # _omit_unstored_computed's recompute-failure arm: a value whose computed
@@ -4547,6 +4593,9 @@ REGISTRY_SEED = {
     # A water space set-point reveals its lift and ceiling.
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
 }
+#: The render check's seed: a power switch also reveals the frost hold's two
+#: rows. Kept apart, as the clearable roster needs the switch offered undefaulted.
+REGISTRY_RENDER_SEED = {**REGISTRY_SEED, const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
 
 
 def bare_options(pre_options=None):
@@ -4576,6 +4625,13 @@ def offered_entity_fields(result):
     rule -- a reader re-implemented is a reader that can disagree.
     """
     return entity_field_defaults(result)
+
+
+def offered_clearable_fields(result):
+    """:func:`offered_entity_fields` and every number field too: the one
+    offered undefaulted (``space_setpoint_high_limit_c``) is a ``_STORED`` row
+    and clears the same way; a number with a default is never ``NO_DEFAULT``."""
+    return entity_field_defaults(result, ("EntitySelector", "NumberSelector"))
 
 
 def rendered_keys(result):
@@ -4672,7 +4728,7 @@ async def registry_drives_every_page():
     undeclared = {}
     unrendered = {}
     for page in pages:
-        flow = bare_options(REGISTRY_SEED)
+        flow = bare_options(REGISTRY_RENDER_SEED)
         form = await getattr(flow, f"async_step_{page}")(None)
         rendered = rendered_keys(form)
         declared = {row.key for row in rows if row.step == page}
@@ -4686,7 +4742,7 @@ async def registry_drives_every_page():
             # check would be comparing the page with itself.
             declared |= {
                 str(getattr(marker, "schema", marker))
-                for marker in row.widget(dict(REGISTRY_SEED))
+                for marker in row.widget(dict(REGISTRY_RENDER_SEED))
             }
         if rendered - declared:
             undeclared[page] = sorted(rendered - declared)
@@ -4704,12 +4760,16 @@ async def registry_drives_every_page():
     # named ``away_return_entity`` -- a key no option page has ever offered --
     # and nothing failed, because its only reader is a seven-key hand list
     # that does not mention it.
+    # The one number on the roster (``space_setpoint_high_limit_c``) is read
+    # with the pickers; the other undefaulted numbers are model parameters a
+    # page suggests from the learned model, not ``_STORED`` rows.
     two_armed = {}
     for page in pages:
         flow = bare_options(REGISTRY_SEED)
-        offered = offered_entity_fields(await getattr(flow, f"async_step_{page}")(None))
-        for key, default in offered.items():
-            if default is NO_DEFAULT:
+        shown = await getattr(flow, f"async_step_{page}")(None)
+        pickers = offered_entity_fields(shown)
+        for key, default in offered_clearable_fields(shown).items():
+            if default is NO_DEFAULT and (key in pickers or key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C):
                 two_armed.setdefault(key, []).append(page)
     roster = set(Flow._OPTIONAL_ENTITY_KEYS)
     check(
@@ -4727,11 +4787,12 @@ async def registry_drives_every_page():
     per_page = {}
     for key, owners in two_armed.items():
         for page in owners:
-            per_page.setdefault(page, {})[key] = f"sensor.registry_{key}"
+            per_page.setdefault(page, {})[key] = (
+                51.0 if key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C else f"sensor.registry_{key}")
     not_carried = {}
     for page, stored in sorted(per_page.items()):
         flow = bare_options({**REGISTRY_SEED, **stored})
-        rendered = offered_entity_fields(
+        rendered = offered_clearable_fields(
             await getattr(flow, f"async_step_{page}")(None)
         )
         wrong = {k: rendered.get(k) for k, v in stored.items() if rendered.get(k) != v}
@@ -4781,6 +4842,8 @@ async def registry_walk_recurses():
         const.CONF_HEAT_PUMP_DEFROST_ENTITY,
         const.CONF_HEAT_PUMP_ONLINE_ENTITY,
         const.CONF_HEAT_PUMP_FAULT_ENTITY,
+        # R11-OWNER-FAULT-TEXT: the fault's code text, a list beside the alarm.
+        const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
         # #1067: the pump's own electric heat and its night mode, on the same
         # page. Named here rather than counted for the reason above -- a
         # count would go on agreeing while a picker stopped rendering.
@@ -5011,6 +5074,77 @@ async def widening_refusals():
         and widened.config["max"] == 42.0
         and widened.config["min"] == 0,
         repr(None if widened is None else dict(widened.config)),
+    )
+
+    # D14-s1-01: a slider's grid starts at its min. A min widened to a stored
+    # 14.7 on a 0.5 grid put the field's default 21.0 off the reachable set.
+    # The widened bound now moves outward onto the grid. A step "any" field
+    # has no grid and widens to exactly the value.
+    def _on_grid(cfg, value):
+        steps = (value - cfg["min"]) / cfg["step"]
+        return abs(steps - round(steps)) < 1e-9
+
+    slider = selector.NumberSelector(selector.NumberSelectorConfig(
+        min=15.0, max=25.0, step=0.5, mode=selector.NumberSelectorMode.SLIDER))
+    low_w = config_flow._widen_to_fit(slider, [14.7])
+    high_w = config_flow._widen_to_fit(slider, [25.3])
+    any_w = config_flow._widen_to_fit(selector.NumberSelector(selector.NumberSelectorConfig(
+        min=15.0, max=25.0, step="any", mode=selector.NumberSelectorMode.BOX)), [14.7])
+    check(
+        "schema_widening",
+        "happy",
+        "a widened slider keeps its grid: the default and the far bound stay reachable (D14-s1-01)",
+        low_w is not None and low_w.config["min"] == 14.5 and low_w.config["max"] == 25.0
+        and _on_grid(low_w.config, 21.0) and _on_grid(low_w.config, 25.0)
+        and high_w is not None and high_w.config["max"] == 25.5 and high_w.config["min"] == 15.0
+        and any_w is not None and any_w.config["min"] == 14.7,
+        f"low {None if low_w is None else dict(low_w.config)} high "
+        f"{None if high_w is None else dict(high_w.config)} any "
+        f"{None if any_w is None else dict(any_w.config)}",
+    )
+    # The grid's two edges. A step of 0 is no grid: the bound is the value, never
+    # a division by it. A stored value within float noise of a grid point
+    # (14.4999999998, a round-trip's residue) widens to that point, not one step past.
+    try:
+        zero_w = config_flow._widen_to_fit(selector.NumberSelector(selector.NumberSelectorConfig(
+            min=15.0, max=25.0, step=0, mode=selector.NumberSelectorMode.BOX)), [14.7])
+        zero_min = None if zero_w is None else zero_w.config["min"]
+    except ZeroDivisionError as err:
+        zero_min = repr(err)
+    noise_w = config_flow._widen_to_fit(slider, [14.4999999998])
+    check(
+        "schema_widening",
+        "happy",
+        "a step-0 field widens to exactly the value; float noise below a grid point widens to that point (D14-s1-01)",
+        zero_min == 14.7 and noise_w is not None and noise_w.config["min"] == 14.5,
+        f"step 0 -> min {zero_min!r}; 14.4999999998 on 15/0.5 -> "
+        f"{None if noise_w is None else noise_w.config['min']!r}",
+    )
+    # The service surface (D14-s1-01's twelve seams): every number selector
+    # services.yaml declares reaches its own max and example, or has no grid.
+    import yaml as _svc_yaml
+    from pathlib import Path
+    _svc = _svc_yaml.safe_load(
+        (Path(config_flow.__file__).parent / "services.yaml").read_text(encoding="utf-8"))
+    _svc_fields, _svc_off = 0, []
+    for _svc_name, _svc_def in (_svc or {}).items():
+        for _f_name, _f in ((_svc_def or {}).get("fields") or {}).items():
+            _num = ((_f or {}).get("selector") or {}).get("number")
+            if not isinstance(_num, dict):
+                continue
+            _svc_fields += 1
+            if not isinstance(_num.get("step", 1), (int, float)) or _num.get("min") is None:
+                continue
+            _grid = {"min": float(_num["min"]), "step": float(_num.get("step", 1))}
+            for _what, _v in (("max", _num.get("max")), ("example", _f.get("example"))):
+                if isinstance(_v, (int, float)) and not _on_grid(_grid, float(_v)):
+                    _svc_off.append(f"{_svc_name}.{_f_name} {_what} {_v}")
+    check(
+        "schema_widening",
+        "error",
+        "every services.yaml number selector reaches its own max and example (D14-s1-01)",
+        _svc_fields > 20 and not _svc_off,
+        f"{_svc_fields} number fields; off grid: {_svc_off}",
     )
 
     # The whole-schema entry point: nothing to walk is not an error. The
@@ -5415,8 +5549,8 @@ async def self_check():
         config_flow.validate_tibber_token = real_validate
 
     # Mutation 3: the options grid page's month-mask validation is a no-op.
-    real_months = config_flow._valid_months_spec
-    config_flow._valid_months_spec = lambda spec: True
+    real_months = config_flow.grid_fee.valid_months_spec
+    config_flow.grid_fee.valid_months_spec = lambda spec: True
     try:
         await seed_base_entry()
         flow, entry, _ = fresh_options()
@@ -5436,7 +5570,7 @@ async def self_check():
             )
         )
     finally:
-        config_flow._valid_months_spec = real_months
+        config_flow.grid_fee.valid_months_spec = real_months
 
     # Mutation 4: the reconfigure guard runs on the entry's OWN identity --
     # the exemption removed. The wrapper runs the REAL guard against the
@@ -5820,7 +5954,9 @@ _NOOP_ALT = {
 }
 # diagnostics.py echoes the stored entry verbatim, so every key differs there
 # by construction; config_flow.py is the writer under test; const.py names.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "diagnostics.py")
+# device_prefill.py reads no configuration: it is handed registry records, and
+# a key there is a role its tables resolve.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
 
 
 def _noop_hass(now):
@@ -6374,6 +6510,172 @@ async def nightly_a5_resubmits_fit_every_page():
         "null control: a planted page whose schema refuses the payload is read and refused by the same sweep",
         p_read == read + 1 and len(p_refused) == len(refused) + 1 and "planted" in p_refused[-1],
         f"read {p_read}, refused {p_refused[-1:]}",
+    )
+
+
+async def _migrated_seed_entry():
+    """The nightly lane's seed entry as ``async_migrate_entry`` leaves it.
+
+    The seed is one config-entry version behind, so real Home Assistant runs
+    the migration and its ``number_repairs`` before the a5 walk. The sweep
+    above walks a fresh stub entry that no migration touched, which is how
+    the 11-23 grid red reached only the nightly lane.
+    """
+    import heatpump_optimizer as integration
+
+    seed = _nightly._seed_payload(thermometers=True)
+    hass = FakeHass()
+    entry = FakeEntry(
+        data=dict(seed["data"]), options=dict(seed["options"]),
+        entry_id="a5-migrated", unique_id=seed["unique_id"],
+    )
+    entry.version = seed["version"]
+    hass.config_entries.entries.append(entry)
+    before = {**seed["data"], **seed["options"]}
+    migrated = await integration.async_migrate_entry(hass, entry)
+    return hass, entry, before, migrated
+
+
+def _options_flow_over(hass, entry):
+    flow = config_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    return flow
+
+
+async def nightly_a5_after_migration_fits_every_page():
+    """The nightly seed after its migration: every page takes its untouched
+    resubmit, and the grid page's peak-window select shows one of its options.
+
+    ``number_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
+    which the select (options ``'15'``/``'60'``) rendered as ``'60.0'`` and
+    refused: the Grid page could not be saved untouched (nightly
+    ``a5:pages_ok`` ``grid:InvalidData``, red from 2026-11-23, v10.1.3 on).
+    """
+    R.section("options: the nightly seed after migration saves every page untouched")
+    window = const.CONF_PEAK_TARIFF_WINDOW
+    hass, entry, before, migrated = await _migrated_seed_entry()
+    current = {**dict(entry.data), **dict(entry.options)}
+    R.check(
+        "precondition: the seed stores the window as text and the migration rewrites it",
+        migrated is True and isinstance(before.get(window), str) and current.get(window) != before.get(window),
+        f"migrated={migrated}; stored {before.get(window)!r} -> {current.get(window)!r}",
+    )
+    R.check(
+        "the migration stores the window as the whole number the grid page's save stores",
+        type(current.get(window)) is int and current.get(window) == config_flow._peak_window_as_int(
+            {window: before.get(window)}, {})[window],
+        f"stored {current.get(window)!r}",
+    )
+    shown_pages = []
+    for page in config_flow._OPTION_PAGES:
+        shown_pages.append(
+            (page.step, await getattr(_options_flow_over(hass, entry), f"async_step_{page.step}")(None)))
+    read, refused = _a5_refusals(shown_pages, current)
+    forms = sum(shown.get("type") == "form" for _, shown in shown_pages)
+    R.check(
+        "every options page's shown schema accepts the a5 resubmit of the migrated entry",
+        not refused and read == forms and read >= 20,
+        f"refused {refused[:4]}; read {read} of {forms} form page(s)",
+    )
+    flow = _options_flow_over(hass, entry)
+    await flow.async_step_grid(None)
+    saved = await flow.async_step_grid(_nightly.option_resubmit("grid", current))
+    # The save's own output, never the entry: this flow returns the options it
+    # would store and leaves the write to the manager.
+    after = dict(saved.get("data") or {})
+    R.check(
+        "the migrated entry's untouched grid save stores the window as it was, type included",
+        saved.get("type") == "create_entry" and window in after
+        and repr(after.get(window)) == repr(current.get(window)),
+        f"result {saved.get('type')}; window {current.get(window)!r} -> {after.get(window, '<absent>')!r}",
+    )
+    # v10.1.3 to v10.1.9 persisted the repaired float; those installs migrate
+    # no further, so the page itself must render the stored number as an option.
+    # Each stored value with the option it must show, written out rather than
+    # derived: a whole number offered shows as itself (a 15.0 that fell back to
+    # the default would save a 15-minute window as 60); anything else, the default.
+    default = "60"
+    for stored, expected in (
+        (60.0, "60"), (15.0, "15"), (60, "60"), ("15", "15"), ("15.0", "15"),
+        (45, default), (float("nan"), default), (True, default), (None, default),
+    ):
+        options = {} if stored is None else {window: stored}
+        flow, held, _ = fresh_options(options, entry_id="a5-window")
+        shown = await flow.async_step_grid(None)
+        R.check(
+            f"a stored window {stored!r} shows the option {expected!r}",
+            schema_default(shown, window) == expected,
+            f"shown {schema_default(shown, window)!r}",
+        )
+        try:
+            shown["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+            fits = None
+        except vol.Invalid as err:
+            fits = str(err)
+        R.check(
+            f"a stored window {stored!r} shows a grid page whose untouched submit is accepted",
+            fits is None,
+            f"refused: {fits}",
+        )
+    # Null control, through the same schema read: a window the select does
+    # not offer, posted explicitly, is refused -- the read can refuse.
+    flow, _, _ = fresh_options({window: 60.0}, entry_id="a5-window-null")
+    shown = await flow.async_step_grid(None)
+    try:
+        shown["data_schema"]({window: "60.0", const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+        null_refused = False
+    except vol.Invalid:
+        null_refused = True
+    R.check(
+        "null control: the grid schema refuses a posted window that is not one of its options",
+        null_refused,
+        "accepted '60.0'",
+    )
+
+
+async def comfort_stored_weekend_survives_untouched_save():
+    """A stored weekend or holiday value is what the Comfort page shows and saves.
+
+    Each of these rows shows a value computed from its weekday key. Before this
+    fix the row computed it even when its own key was stored, so an untouched
+    Save replaced a stored weekend 20.5 with the weekday's 21.0.
+    """
+    R.section("options: a stored weekend or holiday value survives an untouched Comfort save")
+    c = const
+    stored = {
+        c.CONF_COMFORT_TEMP_DAY_WEEKEND: 20.5, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 20.0,
+        c.CONF_DAY_START_HOUR_WEEKEND: 9, c.CONF_DAY_END_HOUR_WEEKEND: 23,
+        c.CONF_HOLIDAY_COMFORT_DAY: 22.0, c.CONF_HOLIDAY_COMFORT_NIGHT: 20.0,
+        c.CONF_HOLIDAY_DAY_START_HOUR: 8, c.CONF_HOLIDAY_DAY_END_HOUR: 21,
+    }
+    weekday = {c.CONF_COMFORT_TEMP_DAY: 21.0, c.CONF_COMFORT_TEMP_NIGHT: 19.5,
+               c.CONF_DAY_START_HOUR: 7, c.CONF_DAY_END_HOUR: 22}
+    flow, _, _ = fresh_options({**weekday, **stored}, entry_id="comfort-weekend")
+    shown = await flow.async_step_comfort(None)
+    shows = {k: schema_default(shown, k) for k in stored}
+    saved = await flow.async_step_comfort(
+        {**_untouched_post(shown["data_schema"]), c.CONF_AFTER_SAVE: c.AFTER_SAVE_CLOSE})
+    after = dict(saved.get("data") or {})
+    moved = {k: (v, shows[k], after.get(k, "<absent>")) for k, v in stored.items()
+             if shows[k] != v or after.get(k) != v}
+    R.check(
+        "the Comfort page shows each stored weekend and holiday value, and an untouched save keeps it",
+        saved.get("type") == "create_entry" and not moved,
+        f"result {saved.get('type')} {saved.get('errors')}; (stored, shown, saved) {moved}",
+    )
+    # Null control, same read: an unstored weekend row still shows the weekday
+    # value and the save drops it as unstored, so the read tells the two apart.
+    flow, _, _ = fresh_options(dict(weekday), entry_id="comfort-weekday-only")
+    shown = await flow.async_step_comfort(None)
+    saved = await flow.async_step_comfort(
+        {**_untouched_post(shown["data_schema"]), c.CONF_AFTER_SAVE: c.AFTER_SAVE_CLOSE})
+    after = dict(saved.get("data") or {})
+    weekend_shown = schema_default(shown, c.CONF_COMFORT_TEMP_DAY_WEEKEND)
+    R.check(
+        "null control: an unstored weekend row shows the weekday value and the save stores none",
+        saved.get("type") == "create_entry" and weekend_shown == 21.0
+        and not any(k in after for k in stored),
+        f"shown {weekend_shown!r}; stored {sorted(k for k in stored if k in after)}",
     )
 
 
@@ -7412,6 +7714,22 @@ async def config_flow_device_prefill_offer():
         set(shown) == set(suggestions),
         f"{sorted(shown)}",
     )
+    # bb5336e8: the wizard's page posts no after-save choice, its navigation
+    # being always finish_setup, so the second submit's ``self._data.update``
+    # cannot store one. The schema is the null control on the rendered set:
+    # it refuses the key outright, so a stale form posting it is refused
+    # before the step runs.
+    try:
+        preview["data_schema"]({const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+        refused_after_save = False
+    except vol.Invalid:
+        refused_after_save = True
+    check(
+        "device_prefill", "happy",
+        "the wizard's pre-fill page renders no after-save choice and its schema refuses one",
+        const.CONF_AFTER_SAVE not in rendered_keys(preview) and refused_after_save,
+        f"keys={sorted(rendered_keys(preview))} refused={refused_after_save}",
+    )
 
     # What the user keeps lands in the entry's own setup data, and the wizard
     # continues to the menu it would have reached without the offer.
@@ -8087,7 +8405,22 @@ def _page_stored_entities(step, base):
         )
         if row.default is config_flow._STORED
     ]
-    return {row.key: f"sensor.stored_{i}" for i, row in enumerate(rows)}
+    return {row.key: _stored_seed(row, i) for i, row in enumerate(rows)}
+
+
+def _stored_seed(row, tag):
+    """A distinct stored value for a ``_STORED`` row: an entity id for a
+    picker (a one-element list for a list slot), an in-range number for the
+    one optional number (``space_setpoint_high_limit_c``), which clears the
+    same way."""
+    if isinstance(row.widget, selector.NumberSelector):
+        return float(row.widget.config["min"]) + 1.0
+    # A list slot (a selector taking several entities) stores a list: a
+    # string seeded there is a value no save writes, and the page's own
+    # cap check refuses every submit carrying it.
+    if row.widget.config.get("multiple"):
+        return [f"sensor.stored_{tag}"]
+    return f"sensor.stored_{tag}"
 
 
 async def options_rejected_page_rerenders_the_clear():
@@ -8460,6 +8793,178 @@ async def seam_config_one_place():
     await recover(flow, "finish_now", {}, (("setup_overview", {}),))
 
 
+def stored_options_of_the_wrong_type() -> None:
+    """R11-LATE-P1-OPTIONS: a stored option of the wrong type reads as its default.
+
+    The migration repairs a non-number stored under a declared numeric option
+    (``entry_config.number_repairs``) only when it stamps the version, so a value
+    written past it -- a hand edit, a restored backup -- still reaches the raw
+    readers. Each reader below is driven through its own production symbol with
+    the spellings ``float()`` refuses; each must return what it returns for the
+    absent key, and a well-typed value (the null control) must still be read.
+    """
+    from heatpump_optimizer import quiet_windows
+
+    bad = ("abc", None, {"x": 1}, [1.0], True, float("nan"))
+
+    def same(call, absent, label):
+        ok, got = True, []
+        for value in bad:
+            try:
+                result = call(value)
+            except (TypeError, ValueError) as err:
+                ok, result = False, f"raised {type(err).__name__}"
+            if result != absent:
+                ok = False
+                got.append(f"{value!r}->{result!r}")
+        R.check(f"R11-LATE-P1-OPTIONS: {label} reads a wrong-typed stored option as its default",
+                ok, "; ".join(got))
+
+    # The options flow's effective-value reader, through its two cross-field checks.
+    # Each pair is a check and a key it reads: _power_errors never reads the derate.
+    for check_fn, key in (
+        (config_flow._power_errors, const.CONF_HEAT_PUMP_MIN_POWER),
+        (config_flow._power_errors, const.CONF_HEAT_PUMP_MAX_POWER),
+        (config_flow._partload_errors, const.CONF_HEAT_PUMP_MIN_POWER),
+        (config_flow._partload_errors, const.CONF_HEAT_PUMP_MAX_POWER),
+        (config_flow._partload_errors, const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE),
+    ):
+        same(lambda v: check_fn({}, {key: v}), check_fn({}, {}),
+             f"config_flow.{check_fn.__name__} on stored {key}")
+    R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored floor above the ceiling is still refused",
+            config_flow._power_errors({}, {const.CONF_HEAT_PUMP_MIN_POWER: 99.0,
+                                           const.CONF_HEAT_PUMP_MAX_POWER: 1.0})
+            == {const.CONF_HEAT_PUMP_MIN_POWER: "min_power_above_max"})
+    # The bound is strict, a design choice: a floor equal to the ceiling is a
+    # fixed-output pump, which the solver's bounds admit.
+    R.check("R11-LATE-P1-OPTIONS: a stored floor equal to the ceiling is not refused",
+            config_flow._power_errors({}, {const.CONF_HEAT_PUMP_MIN_POWER: 5.0,
+                                           const.CONF_HEAT_PUMP_MAX_POWER: 5.0}) == {})
+
+    # The setup description's wood-tank volume.
+    def volume(v):
+        return topology.describe_setup({const.CONF_WOOD_TANK_VOLUME: v})["wood"]["volume_l"]
+    same(volume, topology.describe_setup({})["wood"]["volume_l"], "topology.describe_setup")
+    R.check("R11-LATE-P1-OPTIONS: null -- describe_setup reads a well-typed tank volume",
+            volume(321.0) == 321.0, f"{volume(321.0)!r}")
+
+    # The mixing-valve slot's manual setpoint.
+    def setpoint(v):
+        return topology._slot_extras(const.CONF_MIXING_VALVE_TARGET_ENTITY,
+                                     {const.CONF_MIXING_VALVE_TARGET: v})
+    same(setpoint, topology._slot_extras(const.CONF_MIXING_VALVE_TARGET_ENTITY, {}),
+         "topology._slot_extras")
+    R.check("R11-LATE-P1-OPTIONS: null -- _slot_extras reads a well-typed setpoint",
+            setpoint(21.5) == {"manual_setpoint": 21.5}, f"{setpoint(21.5)!r}")
+    R.check("R11-LATE-P1-OPTIONS: an unset mixing-valve target publishes a 0.0 setpoint",
+            topology._slot_extras(const.CONF_MIXING_VALVE_TARGET_ENTITY, {})
+            == {"manual_setpoint": 0.0},
+            f"{topology._slot_extras(const.CONF_MIXING_VALVE_TARGET_ENTITY, {})!r}")
+
+    # The measured quiet-window ceiling, off a compressor-frequency reading.
+    def states(entity_id):
+        return FakeState("60") if entity_id == "sensor.hz" else None
+    for key in (const.CONF_COMPRESSOR_FREQ_MIN_HZ, const.CONF_COMPRESSOR_FREQ_MAX_HZ):
+        def ceiling(v, key=key):
+            return quiet_windows.measured_ceiling_kw(
+                {key: v, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0)
+        same(ceiling, quiet_windows.measured_ceiling_kw(
+            {const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0),
+             f"quiet_windows.measured_ceiling_kw on stored {key}")
+    hz = quiet_windows.measured_ceiling_kw(
+        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"},
+        states, 9.0)
+    R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored max Hz scales the ceiling",
+            hz is not None and abs(hz - 4.5) < 1e-9, f"{hz!r}")
+
+    # The thermal table's two raw reads (D1-s2-05's judged sites, past the migration).
+    from heatpump_optimizer import thermal_model
+
+    def tank(v):
+        return thermal_model.ThermalParameters.from_config(
+            {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_WOOD_TANK_VOLUME: v}).wood_tank_volume
+    same(tank, thermal_model.ThermalParameters.from_config(
+        {const.CONF_WOOD_FURNACE_ENABLED: True}).wood_tank_volume,
+         "thermal_model.ThermalParameters.from_config")
+    R.check("R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed tank volume",
+            tank(321.0) == 321.0, f"{tank(321.0)!r}")
+
+    def indoor(v):
+        return thermal_model._flow_curve_values({const.CONF_TARGET_TEMP: v}, False)
+    same(indoor, thermal_model._flow_curve_values({}, False), "thermal_model._flow_curve_values")
+    R.check("R11-LATE-P1-OPTIONS: null -- _flow_curve_values reads a well-typed target",
+            indoor(19.5)["flow_curve_indoor_target"] == 19.5, f"{indoor(19.5)!r}")
+
+    # The thermal table's other raw reads.
+    for key, field in ((const.CONF_MIXING_VALVE_TARGET, "mixing_valve_target"),
+                       (const.CONF_BUFFER_MAX_TEMP, "buffer_max_temp"),
+                       (const.CONF_MAX_TEMP, "comfort_ceiling")):
+        def param(v, key=key, field=field):
+            return getattr(thermal_model.ThermalParameters.from_config({key: v}), field)
+        same(param, getattr(thermal_model.ThermalParameters.from_config({}), field),
+             f"thermal_model.ThermalParameters.from_config on stored {key}")
+        R.check(f"R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed {key}",
+                param(31.5) == 31.5, f"{param(31.5)!r}")
+
+    # The questionnaire's stored upper-floor share.
+    from heatpump_optimizer import modbus_prefill, presets
+
+    def ratio(v):
+        return presets.preset_from_config({}, {const.CONF_UPPER_FLOOR_AREA_RATIO: v}).upper_area_ratio
+    same(ratio, presets.preset_from_config({}, {}).upper_area_ratio, "presets.preset_from_config")
+    R.check("R11-LATE-P1-OPTIONS: null -- preset_from_config reads a well-typed ratio",
+            ratio(0.3) == 0.3, f"{ratio(0.3)!r}")
+
+    # The heated area: presets.grade passes the stored configuration as the answers.
+    def area(v):
+        return presets.preset_from_config({const.CONF_HEATED_AREA: v}, {}).heated_area_m2
+    same(area, presets.preset_from_config({}, {}).heated_area_m2,
+         "presets.preset_from_config on stored heated_area")
+    R.check("R11-LATE-P1-OPTIONS: null -- preset_from_config reads a well-typed area",
+            area(140.0) == 140.0, f"{area(140.0)!r}")
+
+    # The quick-setup derive: the options page's baseline copies the stored
+    # questionnaire keys, so a bare post hands it the stored heated area.
+    def derived(v):
+        return quick_setup.derive({const.CONF_HEATED_AREA: v})
+    same(derived, quick_setup.derive({}), "quick_setup.derive on stored heated_area")
+    # The quick-setup page's stored answers: a stored buffer volume.
+    def buffer_answer(v):
+        return quick_setup.suggested_answers({const.CONF_BUFFER_TANK_VOLUME: v})
+    same(buffer_answer, quick_setup.suggested_answers({}), "quick_setup.suggested_answers")
+    R.check("R11-LATE-P1-OPTIONS: null -- suggested_answers reads a well-typed volume",
+            buffer_answer(300.0)[quick_setup.FIELD_BUFFER_TANK] is True, f"{buffer_answer(300.0)!r}")
+
+    # The hot-water page's deadband rule, on the stored half of its pair.
+    for key in (const.CONF_DHW_SETPOINT, const.CONF_DHW_MIN_TEMP):
+        same(lambda v, key=key: config_flow._dhw_min_too_close({}, {key: v}),
+             config_flow._dhw_min_too_close({}, {}), f"config_flow._dhw_min_too_close on stored {key}")
+    R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored setpoint still closes the deadband",
+            config_flow._dhw_min_too_close({}, {const.CONF_DHW_SETPOINT: 46.0}) is True)
+
+    # The pre-fill page's uncapped-schedule rule, on the stored fraction.
+    windows = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
+    same(lambda v: config_flow._uncapped_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
+         config_flow._uncapped_schedule_errors(windows, {}), "config_flow._uncapped_schedule_errors")
+    R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused",
+            config_flow._uncapped_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
+            == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"})
+
+    R.check("R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area",
+            derived(95.0)[const.CONF_HEATED_AREA] == 95.0, f"{derived(95.0).get(const.CONF_HEATED_AREA)!r}")
+
+    # The Modbus prefill's ceiling, scaled by the stored nominal COP.
+    snap = {"unit_capacity": ("sensor.capacity", "7.0", 1.0)}
+
+    def ceiling_kw(v):
+        return modbus_prefill._plant(snap, {const.CONF_HEAT_PUMP_COP_NOMINAL: v})[
+            const.CONF_HEAT_PUMP_MAX_POWER]
+    same(ceiling_kw, modbus_prefill._plant(snap, {})[const.CONF_HEAT_PUMP_MAX_POWER],
+         "modbus_prefill._plant")
+    R.check("R11-LATE-P1-OPTIONS: null -- _plant scales by a well-typed nominal COP",
+            ceiling_kw(2.0) == 3.5, f"{ceiling_kw(2.0)!r}")
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -8501,6 +9006,8 @@ async def main() -> int:
     await absent_fallbacks_are_proven()
     await untouched_option_pages_do_not_reload()
     await nightly_a5_resubmits_fit_every_page()
+    await nightly_a5_after_migration_fits_every_page()
+    await comfort_stored_weekend_survives_untouched_save()
     await options_modbus_prefill()
     await options_device_prefill()
     await config_flow_quick_setup()
@@ -8512,6 +9019,8 @@ async def main() -> int:
     await options_rejected_page_rerenders_the_clear()
     await options_cleared_price_entity_is_refused()
     await options_room_list()
+    await options_fault_text_list()
+    stored_options_of_the_wrong_type()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)

@@ -29,8 +29,9 @@ import asyncio
 import hashlib
 import json
 import logging
+import functools
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from types import MappingProxyType
 from typing import Any, NamedTuple, TypeVar, cast
@@ -55,6 +56,7 @@ from .price_model import (
     QUARTER_FACTOR_MAX, QUARTER_FACTOR_MIN, RESIDUAL_VAR_MAX, SHAPE_MAX, SHAPE_MIN,
 )
 from .issues import create_issue
+from .log_latch import log_held
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -226,12 +228,21 @@ def _number(value: Any, domain: Domain) -> bool:
     )
 
 
+def _declares_number(domain: Domain) -> bool:
+    """Whether a field so declared holds a number: a ``real``, an ``int``, or a
+    ``choice`` whose members are all numbers (``LEAD_BUCKETS``), a flag none."""
+    if domain.kind in ("real", "int"):
+        return True
+    real = Domain("real")
+    return domain.kind == "choice" and bool(domain.choices) and all(_number(m, real) for m in domain.choices)
+
+
 _KINDS: dict[str, Any] = {
     "real": _number,
     "int": lambda v, d: isinstance(v, int) and _number(v, d),
     "flag": lambda v, d: isinstance(v, bool),
     "text": lambda v, d: isinstance(v, str),
-    "choice": lambda v, d: v in d.choices,
+    "choice": lambda v, d: any(v == m and isinstance(v, bool) == isinstance(m, bool) for m in d.choices),
     "instant": lambda v, d: _parses(v, datetime.fromisoformat, 16) and v[10] in "T ",
     "day": lambda v, d: len(str(v)) == 10 and _parses(v, date.fromisoformat, 10),
     "month": lambda v, d: len(str(v)) == 7 and _parses(f"{v}-01", date.fromisoformat, 10),
@@ -572,6 +583,19 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"house/{f}": Domain("text", whole="a bad cell nulls the house columns")
            for f in ("outdoor", "return", "power", "space")},
     },
+    # fault_log.py: closed rows [start_s, end_s, code, late], the open row
+    # [start_s, code] and the per-code tally [count, total_s, last_end_s].
+    "fault_log": {
+        path: domain._replace(whole="fault_log.loaded starts the record afresh on any field outside this")
+        for path, domain in {
+            "since_s": _COUNT, "dropped": _COUNT,
+            "source": Domain("choice", null=True, choices=("text", "bitmap", "flag")),
+            "episodes/#/0": _COUNT, "episodes/#/1": _COUNT, "episodes/#/2": Domain("text", null=True),
+            "episodes/#/3": _FLAG,
+            "open": _ABSENT, "open/0": _COUNT, "open/1": Domain("text", null=True),
+            "codes/~": _TEXT, **{f"codes/*/{i}": _COUNT for i in range(3)},
+        }.items()
+    },
     "manual_plan": {
         **{f"{k}_slots": _ABSENT for k in ("space", "dhw")},
         **{f"{k}_slots/#/{e}": _AT for k in ("space", "dhw") for e in ("start", "end")},
@@ -620,8 +644,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
 }
 
 
+@functools.cache
 def _tries() -> dict[str, dict[str, Any]]:
-    """``DOMAINS`` as one path trie per store, aliases linked in place."""
+    """``DOMAINS`` as one path trie per store, aliases linked in place; built
+    once, as ``DOMAINS`` is fixed at import and no reader writes the trie."""
     tries: dict[str, dict[str, Any]] = {name: {} for name in DOMAINS}
     aliases = []
     for name, table in DOMAINS.items():
@@ -654,6 +680,27 @@ def _child(node: Mapping[str, Any], key: str, wildcard: str) -> dict[str, Any]:
     if not isinstance(child, dict):
         child = node.get(wildcard)
     return child if isinstance(child, dict) else {}
+
+
+def _unflag_numbers(value: Any, node: Mapping[str, Any]) -> Any:
+    """``value``, a store's document walked against its ``DOMAINS`` trie ``node``,
+    with each ``bool`` where a number is declared read as absent (``None``).
+
+    Python counts a flag as an ``int``, so a loader's ``isinstance(x, (int,
+    float))`` admits a stored ``true`` as 1.0 (round-11 sweep P1). No writer
+    stores a flag where ``_declares_number`` holds (a real, an int or a choice
+    of numbers), and ``in_domain`` refuses one there. Read
+    here, at the one load boundary, as the absent value each loader already
+    defaults, so no loader repeats the exclusion. A field the trie does not
+    declare passes untouched: the load never rewrites what it cannot name.
+    """
+    if isinstance(value, dict):
+        return {k: _unflag_numbers(v, _child(node, k, "*")) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_unflag_numbers(v, _child(node, str(i), "#")) for i, v in enumerate(value)]
+    domain = node.get("")
+    numeric = isinstance(domain, Domain) and _declares_number(domain)
+    return None if numeric and isinstance(value, bool) else value
 
 
 def _scalar_domain(node: dict[str, Any]) -> Domain | None:
@@ -754,6 +801,29 @@ async def load_mapping(store: Any, what: str) -> dict[str, Any] | None:
     return raw if isinstance(raw, dict) else None
 
 
+
+async def save_held(owner: Any, what: str, save: Callable[[], Awaitable[object]]) -> bool:
+    """Run ``save``; whether it landed. A failure is held per ``(owner, what)``.
+
+    D1-s3-05: every persist handler logged its failure at DEBUG, so a save that
+    failed on every pass, or a payload builder that raised, stopped the store
+    persisting with nothing above Home Assistant's default level. ``save``
+    builds its payload inside the call, so a builder bug is held with the
+    transport failures: an ERROR with its traceback when the outage starts,
+    DEBUG while it holds, ``Resolved`` on the first save that lands
+    (``log_held``). ``owner`` outlives the call, as ``log_held`` requires: the
+    kept store, or the coordinator where a store is built per call; a record
+    dataclass is unhashable and cannot key the latch.
+    """
+    key = "persist_" + what.replace(" ", "_")
+    try:
+        await save()
+    except Exception as err:  # noqa: BLE001 - a lost save never breaks its caller
+        log_held(owner, key, True, "Could not persist %s: %s", what, err, exc_info=err)
+        return False
+    log_held(owner, key, False)
+    return True
+
 class QuarantiningStore(Store[_StorePayload]):
     """A ``Store`` whose ``async_load`` scrubs poisoned numeric leaves.
 
@@ -812,12 +882,13 @@ class QuarantiningStore(Store[_StorePayload]):
                 _NEWER_ON_DISK.add(self._store_key)
                 self._surface_version("it was saved by a newer release than this one")
                 raise
+            where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
+            node = _tries().get(store_name(where) or "", {})
+            data = _unflag_numbers(data, node)
             if self._lead is not None:
                 bound = dt_util.as_utc(dt_util.now()) + self._lead
-                where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
                 hits: list[str] = []
                 self.bounded = hits
-                node = _tries().get(store_name(where) or "", {})
                 data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
             _log_off_domain(self, data)
             return cast(_StorePayload | None, data)

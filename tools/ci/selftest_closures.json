@@ -235,6 +235,8 @@
     "tools/audit/seat/ci_predict_replay.sh",
     "tools/audit/seat/ci_priority.py",
     "tools/audit/seat/ci_probe.py",
+    "tools/audit/seat/ci_rerun.py",
+    "tools/audit/seat/ci_supersede.sh",
     "tools/audit/seat/closeout.py",
     "tools/audit/seat/cloud-setup.sh",
     "tools/audit/seat/cloud_dispatch.py",
@@ -320,6 +322,7 @@
     "tools/audit/seat/seat_gen.py",
     "tools/audit/seat/seat_gen_selftest.py",
     "tools/audit/seat/seat_venv.sh",
+    "tools/audit/seat/selftest_absorb.py",
     "tools/audit/seat/selftest_wiring.py",
     "tools/audit/seat/shell_hazard.py",
     "tools/audit/seat/shims/**",
@@ -332,6 +335,7 @@
     "tools/audit/seat/sweep_template.md",
     "tools/audit/seat/tick_loop.sh",
     "tools/audit/seat/tmp_paths.py",
+    "tools/audit/seat/token_ledger.py",
     "tools/audit/seat/toolchain.py",
     "tools/audit/seat/toolchain_selftest.py",
     "tools/audit/seat/topic_grammar.py",
@@ -432,6 +436,8 @@
     "tools/audit/seat/fixtures",
     "tools/audit/seat/fixtures/beat_jobs",
     "tools/audit/seat/fixtures/ci_critpath",
+    "tools/audit/seat/fixtures/ci_rerun",
+    "tools/audit/seat/fixtures/ci_rerun/pr3836",
     "tools/audit/seat/hooks",
     "tools/audit/seat/instruments",
     "tools/audit/seat/shims",
@@ -541,6 +547,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
     "custom_components/heatpump_optimizer/device_prefill.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -2996,7 +3003,9 @@
    "run_sha": "493783248b75a0de7544a6396b62a2bc2021aee6f8aa2b790cbfc7183cf607f0",
    "files": [
     ".github/workflows/governance.yml",
+    ".github/workflows/hassfest.yml",
     ".github/workflows/tests.yml",
+    ".github/workflows/validate.yml",
     "tests/closures.json",
     "tools/ci/fixtures/gate_requeued_needs_runs.json",
     "tools/ci/ghapi.py",
@@ -3079,6 +3088,77 @@
     "rev-list"
    ]
   },
+  "ci-shards": {
+   "run_sha": "53c3c834532cba97f34ba0392acb0ce31b23bdb66e9bd30b80bc03f2087018ed",
+   "files": [
+    ".gitattributes",
+    ".github/**",
+    "tests/**",
+    "tools/**"
+   ],
+   "probes": [
+    ".",
+    ".github/.gitattributes",
+    ".github/ISSUE_TEMPLATE/.gitattributes",
+    ".github/actions/.gitattributes",
+    ".github/actions/nightly-ha/.gitattributes",
+    ".github/workflows/.gitattributes",
+    "tests",
+    "tools",
+    "tools/.gitattributes",
+    "tools/audit/.gitattributes",
+    "tools/audit/archscore/.gitattributes",
+    "tools/audit/archscore/calibration/.gitattributes",
+    "tools/audit/archscore/metrics/.gitattributes",
+    "tools/audit/archscore/planted/.gitattributes",
+    "tools/audit/archscore/planted/perturb/.gitattributes",
+    "tools/audit/archscore/planted/redteam/.gitattributes",
+    "tools/audit/round4/**",
+    "tools/audit/seat/.gitattributes",
+    "tools/audit/seat/beatd_shims/.gitattributes",
+    "tools/audit/seat/fixtures/.gitattributes",
+    "tools/audit/seat/fixtures/beat_jobs/.gitattributes",
+    "tools/audit/seat/fixtures/ci_critpath/.gitattributes",
+    "tools/audit/seat/fixtures/ci_rerun/.gitattributes",
+    "tools/audit/seat/fixtures/ci_rerun/pr3836/.gitattributes",
+    "tools/audit/seat/hooks/.gitattributes",
+    "tools/audit/seat/instruments/.gitattributes",
+    "tools/audit/seat/shims/.gitattributes",
+    "tools/ci",
+    "tools/coverage/.gitattributes",
+    "tools/devices/.gitattributes",
+    "tools/merge/.gitattributes",
+    "tools/plan/.gitattributes",
+    "tools/policy/.gitattributes",
+    "tools/policy/fixtures/.gitattributes",
+    "tools/policy/fixtures/figures/.gitattributes",
+    "tools/policy/fixtures/policy-loop/.gitattributes",
+    "tools/policy/fixtures/policy-rot/.gitattributes",
+    "tools/policy/fixtures/policy-rot/hooks/.gitattributes",
+    "tools/policy/fixtures/policy-rot/prepr/.gitattributes",
+    "tools/policy/fixtures/policy-rot/prepr/raise/.gitattributes",
+    "tools/policy/fixtures/policy-rot/prepr/raise/recorded/.gitattributes",
+    "tools/policy/fixtures/policy-rot/prepr/upstream/.gitattributes",
+    "tools/policy/fixtures/red-ancestry/.gitattributes",
+    "tools/policy/fixtures/red-ancestry/bare/.gitattributes",
+    "tools/policy/fixtures/red-ancestry/green/.gitattributes",
+    "tools/policy/fixtures/red-ancestry/red/.gitattributes",
+    "tools/policy/fixtures/roster-probe/.gitattributes",
+    "tools/policy/record-predicate/.gitattributes",
+    "tools/policy/vendor/.gitattributes",
+    "tools/pr/.gitattributes",
+    "tools/release/.gitattributes",
+    "tools/replay/.gitattributes",
+    "tools/site/.gitattributes"
+   ],
+   "dirs": [
+    "tests",
+    "tools/ci"
+   ],
+   "index": true,
+   "objects": false,
+   "git": []
+  },
   "ci-watcher": {
    "run_sha": "820b4913eacfeeee41bc39a41bfb2b5cf11e5d7350295ebc90b3b3dc65d18da7",
    "files": [
@@ -3118,6 +3198,7 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/review_packet.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/token_ledger.py",
     "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
@@ -4198,6 +4279,7 @@
     "tests/mutation_ledger/killed_by/debugger.py",
     "tests/mutation_ledger/killed_by/defrost.py",
     "tests/mutation_ledger/killed_by/device_prefill.py",
+    "tests/mutation_ledger/killed_by/dhw_charges.py",
     "tests/mutation_ledger/killed_by/dhw_draws.py",
     "tests/mutation_ledger/killed_by/dhw_learning.py",
     "tests/mutation_ledger/killed_by/dhw_planner.py",
@@ -4285,6 +4367,7 @@
     "tests/mutation_ledger/survivor_triage/coordinator.py",
     "tests/mutation_ledger/survivor_triage/currency.py",
     "tests/mutation_ledger/survivor_triage/debugger.py",
+    "tests/mutation_ledger/survivor_triage/dhw_charges.py",
     "tests/mutation_ledger/survivor_triage/dhw_planner.py",
     "tests/mutation_ledger/survivor_triage/dhw_schedule.py",
     "tests/mutation_ledger/survivor_triage/draw_range.py",
@@ -7593,9 +7676,7 @@
     "dev/governance/dimensions",
     "dev/governance/rules/a-rule.md",
     "dev/programme/.gitattributes",
-    "dev/programme/carries/.gitattributes",
-    "dev/programme/carries/carry-1645.json",
-    "dev/programme/carries/carry-201.json",
+    "dev/programme/carries/**",
     "dev/programme/delivery",
     "dev/programme/register/.gitattributes",
     "dev/programme/rosters/.gitattributes",
@@ -8954,6 +9035,7 @@
     "tests/mutation_ledger/killed_by/debugger.py",
     "tests/mutation_ledger/killed_by/defrost.py",
     "tests/mutation_ledger/killed_by/device_prefill.py",
+    "tests/mutation_ledger/killed_by/dhw_charges.py",
     "tests/mutation_ledger/killed_by/dhw_draws.py",
     "tests/mutation_ledger/killed_by/dhw_learning.py",
     "tests/mutation_ledger/killed_by/dhw_planner.py",
@@ -9041,6 +9123,7 @@
     "tests/mutation_ledger/survivor_triage/coordinator.py",
     "tests/mutation_ledger/survivor_triage/currency.py",
     "tests/mutation_ledger/survivor_triage/debugger.py",
+    "tests/mutation_ledger/survivor_triage/dhw_charges.py",
     "tests/mutation_ledger/survivor_triage/dhw_planner.py",
     "tests/mutation_ledger/survivor_triage/dhw_schedule.py",
     "tests/mutation_ledger/survivor_triage/draw_range.py",
@@ -9480,6 +9563,7 @@
     "custom_components/heatpump_optimizer/datetime.py",
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/defrost.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
     "custom_components/heatpump_optimizer/dhw_draws.py",
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/dhw_planner.py",
@@ -10223,6 +10307,7 @@
     "tests/mutation_ledger/killed_by/debugger.py",
     "tests/mutation_ledger/killed_by/defrost.py",
     "tests/mutation_ledger/killed_by/device_prefill.py",
+    "tests/mutation_ledger/killed_by/dhw_charges.py",
     "tests/mutation_ledger/killed_by/dhw_draws.py",
     "tests/mutation_ledger/killed_by/dhw_learning.py",
     "tests/mutation_ledger/killed_by/dhw_planner.py",
@@ -10310,6 +10395,7 @@
     "tests/mutation_ledger/survivor_triage/coordinator.py",
     "tests/mutation_ledger/survivor_triage/currency.py",
     "tests/mutation_ledger/survivor_triage/debugger.py",
+    "tests/mutation_ledger/survivor_triage/dhw_charges.py",
     "tests/mutation_ledger/survivor_triage/dhw_planner.py",
     "tests/mutation_ledger/survivor_triage/dhw_schedule.py",
     "tests/mutation_ledger/survivor_triage/draw_range.py",
@@ -10367,19 +10453,46 @@
   "selftest-absorb": {
    "run_sha": "5da184dd54cb73a918555ff17e77f723cddb3c5332b9deea5d61fd184abf3bef",
    "files": [
+    ".github/CODEOWNERS",
     ".github/workflows/governance.yml",
+    ".github/workflows/selftest-absorb.yml",
+    ".github/workflows/tests.yml",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "dev/governance/config/corpus_excluded.json",
+    "dev/governance/config/policy_budgets.json",
+    "tests/card_drift.mjs",
+    "tests/closures.json",
+    "tests/layout.json",
+    "tests/structure_budgets.json",
     "tools/audit/seat/selftest_absorb.py",
     "tools/ci/selftest_scope.py",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/counts.mjs",
+    "tools/policy/dependabot_contract.mjs",
+    "tools/policy/legacy_control_files.json",
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/render_md.mjs",
+    "tools/policy/vendor/markdown-it.min.js",
     "tools/pr/app_push.sh"
    ],
    "probes": [
     ".",
+    "dev/governance/dimensions",
+    "package.json",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/package.json",
+    "tools/policy",
+    "tools/policy/fixtures",
+    "tools/policy/package.json",
+    "tools/policy/vendor",
+    "tools/policy/vendor/package.json"
    ],
-   "dirs": [],
-   "index": false,
+   "dirs": [
+    "dev/governance/dimensions"
+   ],
+   "index": true,
    "objects": false,
    "git": []
   },
@@ -10733,6 +10846,27 @@
     "tools/release",
     "tools/replay",
     "tools/site"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
+  "session-yield": {
+   "run_sha": "0333450d811a39a292237ea8387e8970f589d4b77a4010ba2334986da21b7efd",
+   "files": [
+    "tests/throwaway_git.py",
+    "tools/audit/seat/session_yield.py",
+    "tools/audit/seat/token_ledger.py"
+   ],
+   "probes": [
+    ".",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat"
+   ],
+   "dirs": [
+    "tests"
    ],
    "index": false,
    "objects": false,
@@ -11195,6 +11329,23 @@
     "rev-list"
    ]
   },
+  "token-ledger": {
+   "run_sha": "2187606ddb988417845b538a2a014db8fc1fd2616f7bf42e304f706467d5d4a6",
+   "files": [
+    "tools/audit/seat/round_metrics.py",
+    "tools/audit/seat/token_ledger.py"
+   ],
+   "probes": [
+    ".",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat"
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "toolchain": {
    "run_sha": "58a9dcb43610f2fb8ff4466f1623dd23eff5bec9e8fdfd1cf4ca65cfa4bc6b54",
    "files": [
@@ -11244,12 +11395,17 @@
   "train-launcher": {
    "run_sha": "355bdc1a9838e18c3149643e9127300c16aec234aa95e15e88d57bb5da836aeb",
    "files": [
+    "tests/throwaway_git.sh",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/train.sh"
    ],
    "probes": [
     ".",
+    "config",
+    "objects",
+    "refs",
+    "tests",
     "tools",
     "tools/.git",
     "tools/HEAD",
