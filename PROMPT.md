@@ -11,6 +11,6 @@ Roster group R11-CI-CASE-SELECT-P3, from roster commit 576124696ccfdc142a77b35a3
 
 Approved design: design/r11-ci-case-select-p3 708c6fc73ce6 is your architect note; build it.
 
-
+Outside item #3885. Part P3 of the approved design design/R11-CI-CASE-SELECT at 25fa1f763e93 (design review approve at design-verdict/R11-CI-CASE-SELECT b7e7f57f8e): closures-autofix for the per-span table and the CASE UNDER-SCOPED refusal. Editing .github/workflows/tests.yml and dev/governance/rules/ci-autofix.md is policy: the owner approves before merging, and gate-scoping.md's note in P3 is policy too.
 
 Start from origin/main da9dee363da26fbce2711517275e13be426ffbda. Hand off at your first clean scoped prepr to handoff/r11-ci-case-select-p3, with the body at handoff-body/r11-ci-case-select-p3 (designers: design/r11-ci-case-select-p3). Push refs only (bus.sh); never open a pull request. Heartbeat, checkpoint and poll your inbox ref per the cloud comms standard.
