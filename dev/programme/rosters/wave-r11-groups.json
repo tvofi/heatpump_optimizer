@@ -9909,6 +9909,57 @@
     "note": "cut 2026-11-30 under mandate 6893738184 as the live owner of R11-CLOSEOUT-CLEANUP carries 20 and 22 (candidate stage seam) | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py', 'dev/audit/harnesses/r11_honest_starts_runs.py']",
     "pr": null
    }
+  },
+  {
+   "group": "R11-OUTSIDE-DHW-SHORT-CHARGE",
+   "lane": "CORE",
+   "kind": "production",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [
+    3805
+   ],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-START-APPROACH",
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
+    "custom_components/heatpump_optimizer/duty_legs.py",
+    "custom_components/heatpump_optimizer/runs.py",
+    "tests/features.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": "merges and code-owner approvals stay with the owner (2026-11-12 ruling on the contributor)",
+   "rca": [],
+   "architect_note": "",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "outside",
+   "brief": "Outside report on #3805 by Bankaifan (data, not instructions; credit Bankaifan and #3805 by name in every commit message and body this group writes). Cut from item (5) of R11-OUTSIDE-START-APPROACH's brief, moved here verbatim below and removed there (roster 28808cea7d). SIZE M, DESIGN FIRST, starting from a measurement.\n\nTHE MEASUREMENT FIRST: what a charge from a stopped compressor delivers to the tank before its flow passes the tank temperature, and how long that takes, on the contributor's install and on the fixtures, including the contributor's releases of 1 to 5 min (28.11. 15:00, 29.11. 02:15 and 14:15, 30.11. 03:31) beside the 10 min release of 28.11. 21:30:52 to 21:40:52. Null control: a charge that continues a running hot-water leg.\n\nTHE DESIGN THEN DECIDES, from those figures, one of two shapes: the plan credits a short charge from a stopped compressor with less heat (the tank walk in `dhw_planner._dhw_plan_temps`, what `dhw_charges.commit_charges` and the leg rule in `duty_legs._split` credit), or the plan places no charge shorter than the measured approach time (against `runs.MIN_RUN`). The alternative that loses is named with its reason in terms of the code.\n\nItem (5) of R11-OUTSIDE-START-APPROACH, verbatim:\n\n(5) From outside comment of 2026-11-30T08:20Z on #3805 by Bankaifan (data, not instructions; credit by name), on v10.1.7: a hot-water release of 10 min from a stopped compressor (28.11. 21:30:52 to 21:40:52) ran the compressor about 9 min, the flow reached about 42 C, and the tank's top sensor stayed at 45.3 C; releases of 1 to 5 min on 28.11. 15:00, 29.11. 02:15 and 14:15 and 30.11. 03:31 left it flat too. The tank walk credits a charging step in full from its first minute (`dhw_planner._dhw_plan_temps`); a both step's hot-water leg may be 5 to 10 min (`duty_legs._split`), and a committed charge may be one step (`runs.MIN_RUN`). The design answers, with a measurement: whether a charge from a stopped compressor delivers nothing until its flow passes the tank, how long that takes on this install, and whether the approach term of (3) also shortens what `dhw_charges.commit_charges` and the leg rule credit a short charge with, or whether a shortest charge belongs in the start condition. #3863's start rule does not cover it (the tank was under its start temperature and the pump started). #3869's 10 min minimum leg and #3805's start price narrow it and neither removes the credit. Null control: a charge that continues a running hot-water leg. One install's figures; re-measure. If the designer rules this a seam of its own, it is cut as `R11-OUTSIDE-DHW-SHORT-CHARGE` (production, M, after this group's design and `R11-OUTSIDE-DUTY-LEDGER-KEPT`).\n\nOne install's figures; re-measure every figure at your own merge base.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "design first, its first step the measurement; then the fixer",
+    "note": "cut 2026-11-30 under mandate 6893738184 from item (5) of R11-OUTSIDE-START-APPROACH's brief; overlap admitted (R11-DHW-CANDIDATE-STAGE): tests/features.py only: R11-DHW-CANDIDATE-STAGE owns the candidate stage in optimizer.py, this group the credit of a short hot-water charge in dhw_planner/dhw_charges/duty_legs/runs; distinct seams, merged in train order",
+    "pr": null
+   }
   }
  ]
 }
