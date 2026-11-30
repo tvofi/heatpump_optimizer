@@ -66834,7 +66834,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _R11a
 from heatpump_optimizer.inputs import InputReader as _r11ar_Reader  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationResult as _r11ar_Result  # noqa: E402
 
-_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)
+_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=_r11ar_dt.DEFAULT_TIME_ZONE)  # dhw_windows is local
 _R11AR_IDS = _r11ar_it.count()
 _R11AR_TUYA = ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Cooling + DHW"]
 #: The Modbus select: no single heating duty, so a space-only step gates the tank set-point.
@@ -77478,8 +77478,8 @@ R.check(
 # 3. The DHW block: the fire plan with the switch on is the no-fire plan.
 # The suppression only removes discretionary slots in the first two hours.
 # The fixture's prices are anchored on the clock, so whether the no-fire plan
-# has such a slot depends on the hour: the clock is pinned to one where it has.
-_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=timezone.utc)
+# has such a slot depends on the LOCAL hour (19:30 UTC is 01:00 in Kolkata).
+_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
 
 
 def _x62_dhw_plan(*, fire, on):
@@ -91434,11 +91434,10 @@ R.check(
 )
 
 
-# T11, the design's frost-entry carry (R11-OWNER-STEP-KICK is on main). A hold
-# entered right after hot water serves space. So ``flow_anchor.note`` stamps the
-# swap (``Served.swap_at``), as at any switch into space. The held row is still
-# the floor, not the settled ``_map_inputs`` row. Null control: the same idle
-# step not held serves nothing and stamps no swap.
+# T11, the design's frost-entry carry: a hold entered right after hot water serves space, so
+# ``flow_anchor.note`` stamps the swap (``Served.swap_at``), as at any switch into space. The held row
+# is still the floor, not the settled ``_map_inputs`` row, and its pass, recorded idle, is in no swap
+# log. Null control: the same idle step not held stamps no swap.
 from heatpump_optimizer import flow_anchor as _fh_fa  # noqa: E402
 
 
@@ -91450,14 +91449,14 @@ def _fh_after_dhw(frost):
     held.frost_holding = frost
     _pa_run(coord, 0)
     got = {data["entity_id"]: data.get("value") for _d, _s, data in coord.hass.services.calls}
-    return held.served.swap_at, got.get("number.water_set")
+    return held.served.swap_at, got.get("number.water_set"), len(held.swaps.rows)
 
 
 _fh_t11, _fh_t11_null = _fh_after_dhw(True), _fh_after_dhw(False)
 R.check(
     "frost hold T11: a hold entered a minute after hot water stamps the swap into space and writes "
     "the floor, not the settled row; null control: the same step not held stamps no swap",
-    _fh_t11 == (_PA_T0, 25.0) and _fh_t11_null[0] is None,
+    _fh_t11 == (_PA_T0, 25.0, 0) and _fh_t11_null[0] is None,
     f"held {_fh_t11} | not held {_fh_t11_null}",
 )
 
@@ -104417,17 +104416,12 @@ R.check(
 # invented: return 54 after the leg, space inlet 29, buffer 31, band 1.5-5.5 kW.
 from dataclasses import replace as _sk_replace  # noqa: E402
 from types import SimpleNamespace as _sk_ns  # noqa: E402
-
-from heatpump_optimizer import flow_anchor as _sk_fa  # noqa: E402
-from heatpump_optimizer import pump_arbiter as _sk_pa  # noqa: E402
-from heatpump_optimizer.const import (  # noqa: E402
-    CONF_BUFFER_TANK_TEMP_ENTITY as _SK_TANK,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY as _SK_RETURN,
-)
+from heatpump_optimizer import flow_anchor as _sk_fa, pump_arbiter as _sk_pa  # noqa: E402
+from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _SK_TANK  # noqa: E402
+from heatpump_optimizer.const import CONF_HEAT_PUMP_RETURN_TEMP_ENTITY as _SK_RETURN  # noqa: E402
 
 _SK_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
 _SK_SETTLE = _sk_pa.FEEDBACK_START_HOLD
-_SK_MAX_AGE = timedelta(minutes=_sk_pa.LEASE_MINUTES)
 _SK_RAN = 0.75  # the run threshold the record is handed, kW
 
 
@@ -104569,19 +104563,14 @@ R.check(
 )
 # I1/I2 census: every live inlet x anchor x level x window position.
 _sk_cells, _sk_bad = 0, []
-for _sk_live in (20.0, 26.0, 29.0, 34.0, 45.0, 54.0, 62.0):
-    for _sk_space in (None, (22.0, -10.0), (29.0, -10.0), (50.0, -10.0)):
-        for _sk_tank in (None, 24.0, 31.0):
-            for _sk_kw in (0.0, 1.5, 2.5, 3.5, 5.0, 5.5):
-                for _sk_at in (-60.0, 0.0, 120.0, 299.0, 300.0, 900.0):
-                    _sk_cells += 1
-                    _sk_inp_c = _sk_inp(kw=_sk_kw, ret=_sk_live, tank=_sk_tank)
-                    _sk_now = _SK_T0 + timedelta(seconds=_sk_at)
-                    _sk_r = _sk_rec(space=_sk_space)
-                    _sk_on, _sk_off = _sk_write(_sk_inp_c, _sk_r, _sk_now), _sk_write(_sk_inp_c, None, _sk_now)
-                    _sk_inside = 0.0 <= _sk_at < 300.0
-                    if _sk_on > _sk_off or (not _sk_inside and _sk_on != _sk_off):
-                        _sk_bad.append((_sk_live, _sk_space, _sk_tank, _sk_kw, _sk_at, _sk_on, _sk_off))
+for _sk_live, _sk_space, _sk_tank, _sk_kw, _sk_at in __import__("itertools").product(
+        (20.0, 26.0, 29.0, 34.0, 45.0, 54.0, 62.0), (None, (22.0, -10.0), (29.0, -10.0), (50.0, -10.0)),
+        (None, 24.0, 31.0), (0.0, 1.5, 2.5, 3.5, 5.0, 5.5), (-60.0, 0.0, 120.0, 299.0, 300.0, 900.0)):
+    _sk_cells += 1
+    _sk_inp_c, _sk_now = _sk_inp(kw=_sk_kw, ret=_sk_live, tank=_sk_tank), _SK_T0 + timedelta(seconds=_sk_at)
+    _sk_on, _sk_off = _sk_write(_sk_inp_c, _sk_rec(space=_sk_space), _sk_now), _sk_write(_sk_inp_c, None, _sk_now)
+    if _sk_on > _sk_off or (not 0.0 <= _sk_at < 300.0 and _sk_on != _sk_off):
+        _sk_bad.append((_sk_live, _sk_space, _sk_tank, _sk_kw, _sk_at, _sk_on, _sk_off))
 R.check(
     "STEP-KICK I1/I2 census: on every cell the settled write is never above today's, and outside "
     "[swap, swap + settle) it equals today's",
@@ -104596,11 +104585,10 @@ R.check(
 _SK_FB_SET = _FB_SET
 
 
-def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None):
-    coord = _FbCoord(unit=unit, ceiling=55.0, lift=5.0, plan_kw=1.2, feedback=False)
+def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None, after=0):
+    coord = _sk_e2e.coord = _FbCoord(unit=unit, ceiling=55.0, lift=5.0, plan_kw=1.2, feedback=False)
     coord.hass.states.set(_SK_FB_SET, FakeState("40", attributes={"min": 20, "max": 60, "step": 0.5}))
-    held = _sk_pa.state_for(coord)
-    held.loaded = True
+    (held := _sk_pa.state_for(coord)).loaded = True
 
     def run(at, power, ret):
         """One pass; the set-point entity then reads what was written, as the pump's does."""
@@ -104614,16 +104602,15 @@ def _sk_e2e(swap, ret_b=54.0, unit="flow", action=None):
             coord.hass.states.get(_SK_FB_SET).state = f"{value:.1f}"
         return sent
 
-    t_a = _FB_T0 + timedelta(minutes=1)
-    run(t_a, 1.0, 29.0)
-    # A stopped space pass outside any settle span is not the loop's water.
-    run(t_a + timedelta(minutes=10), 0.0, 40.0)
+    run(t_a := _FB_T0 + timedelta(minutes=1), 1.0, 29.0)
+    run(t_a + timedelta(minutes=10), 0.0, 40.0)  # a stopped space pass outside any settle span: not the loop's water
     t_b = t_a + timedelta(minutes=30)
     if swap and held.served is not None:
         held.served = _sk_replace(held.served, duty="dhw", at=t_b - timedelta(seconds=60))
     if action is not None:
         coord._current_action = action
-    return held, run(t_b, 0.0, ret_b)
+    sent = [run(t_b + timedelta(minutes=minute), 0.0, ret_b) for minute in range(after + 1)]
+    return held, sent[0]
 
 
 _sk_e_held, _sk_e_sent = _sk_e2e(True)
@@ -104644,10 +104631,23 @@ R.check(
     f"oracle={_sk_o_sent} no-swap sent={_sk_n_sent} floor={_sk_n_held.last_pass and _sk_n_held.last_pass.floor_c}",
 )
 
-# T6b: the pass record reads the served record through the same gate as the write
-# (_pass_record's own _settle call). A system-identification step or a return target on
-# the swap pass records the floor it records with no swap. Null control: a plain flow
-# target records the settled floor.
+# Leg R's input: the diagnostics log each space pass of a swap's settle span and the first past it.
+_sk_ret_log = [*_sk_n_held.swaps.rows, *_sk_e2e(True, unit="return", after=11)[0].swaps.rows]
+_sk_e2e(True, after=11)
+_sk_log = dict(_fh_diag._VIEWS)["swap_passes"](_sk_e2e.coord)["passes"]
+_sk_log_min = [(datetime.fromisoformat(r["at"]) - datetime.fromisoformat(r["swap_at"])).seconds / 60 for r in _sk_log]
+_sk_sl, _sk_S, _sk_P = _sk_fa.SwapLog(), _sk_e_held.served, _sk_e_held.last_pass  # 33 hourly swaps, then a first pass at 2.5 spans
+for _sk_k, _sk_m in [*__import__("itertools").product(range(33), range(6)), (33, 12.5)]:
+    _sk_sl.take(_sk_replace(_sk_S, swap_at=_SK_T0 + timedelta(hours=_sk_k)), _sk_replace(_sk_P, at=_SK_T0 + timedelta(hours=_sk_k, minutes=_sk_m)), _SK_SETTLE)
+R.check(
+    "STEP-KICK swap log: passes at 0-4 min of the settle span and the first past it (5 min) are logged, none later, the first "
+    "with the settled write, floor and remembered inlet; a pass past twice the span is no tail; the log keeps the last 32 swaps of six rows; null controls, no swap and a return target log none",
+    _sk_log_min == [0, 1, 2, 3, 4, 5] and _sk_log[0]["written_c"] == _sk_e_sent[-1] and _sk_log[0]["floor_c"] == 34.0 and _sk_log[0]["space_inlet_c"] == 29.0
+    and _sk_log[0]["level_kw"] == 1.2 and not _sk_ret_log and len(_sk_sl.rows) == 192 and _sk_sl.rows[0]["at"] == (_SK_T0 + timedelta(hours=1)).isoformat(),
+    f"minutes={_sk_log_min} first={_sk_log[:1]} no swap, return target: {_sk_ret_log} capped: {len(_sk_sl.rows)} {_sk_sl.rows[0]['at']}",
+)
+# T6b: the pass record reads the served record through the write's gate (_pass_record's _settle call):
+# an experiment step or a return target records its no-swap floor; null control, a flow target the settled one.
 _sk_pf = {
     name: tuple(_sk_e2e(swap, **kw)[0].last_pass.floor_c for swap in (True, False))
     for name, kw in (("flow", {}), ("probe", {"action": _sk_probe}), ("return", {"unit": "return"}))
