@@ -1996,9 +1996,8 @@ def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """The duty this pass serves: a both step's share, its block dropped again; a frost
     hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
-    if state_for(coord).frost_holding:
-        return "space"
-    return _without_block(coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
+    return "space" if state_for(coord).frost_holding else _without_block(
+        coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
