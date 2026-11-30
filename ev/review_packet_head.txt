@@ -1,0 +1,121 @@
+# Review packet #3984
+head: 44b9da037abf967cfac030cfb97f608457b50c10
+base: 39c91a61a1e0369ca897c03a7934433ffcdc4196
+
+Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
+
+## Gate digest: red
+CodeQL id=142200453189 success
+arch-score / arch-score id=142199680586 success
+arm id=142198913538 skipped
+budget-raise-gate / budget-raise-gate id=142199680445 failure
+cancel-superseded id=142198928907 success
+codeql id=142199541335 skipped
+codeql / Analyze (actions) id=142199680133 success
+codeql / Analyze (javascript-typescript) id=142199680167 success
+codeql / Analyze (python) id=142199680243 success
+gate id=142200430866 failure
+governance id=142199542096 skipped
+governance / env-matrix id=142199680031 success
+governance / instrument-self-tests id=142199680767 success
+governance / policy-docs id=142199680140 success
+governance / record id=142199683794 skipped
+governance / wave-script id=142199679881 success
+hassfest id=142199540573 skipped
+hassfest / hassfest id=142199680337 success
+kernel-points id=142199681942 skipped
+pr-contract id=142200432919 skipped
+prelude id=142198928155 success
+sweep-self id=142201214134 skipped
+tests id=142199541113 skipped
+tests / arch-instrument id=142200229773 success
+tests / briefs id=142199681247 success
+tests / browser id=142200229714 success
+tests / claims-autofix id=142213226133 skipped
+tests / closure-scope id=142199680527 success
+tests / closures id=142200229860 in_progress
+tests / coverage id=142200229838 in_progress
+tests / fast (3.14, 1/4) id=142200229799 success
+tests / fast (3.14, 2/4) id=142200229817 success
+tests / fast (3.14, 3/4) id=142200229808 success
+tests / fast (3.14, 4/4) id=142200229813 success
+tests / mutation id=142199680314 failure
+tests / mutation-autofix id=142219766939 success
+tests / mutation-pins (1) id=142200616036 success
+tests / mutation-pins (10) id=142200616189 success
+tests / mutation-pins (11) id=142200616026 success
+tests / mutation-pins (2) id=142200616155 success
+tests / mutation-pins (3) id=142200615902 success
+tests / mutation-pins (4) id=142200616045 success
+tests / mutation-pins (5) id=142200616133 success
+tests / mutation-pins (6) id=142200616066 success
+tests / mutation-pins (7) id=142200616139 success
+tests / mutation-pins (8) id=142200616127 success
+tests / mutation-pins (9) id=142200616032 success
+tests / nightly-ha (2025.2.0) id=142200229857 failure
+tests / nightly-ha (stable) id=142200229765 success
+tests / nightly-status id=142199680355 failure
+tests / replay id=142200233006 skipped
+tests / typing id=142200229801 success
+validate id=142199540989 skipped
+validate / validate-hacs id=142199680158 success
+
+## Refusals
+moved-head: the pull request's head is e68b886e615d42caca8060f6fca77412d24cd432, not the dispatched 44b9da037abf967cfac030cfb97f608457b50c10
+
+## Advisories
+required-wait: required context `gate` reads concluded failure at 44b9da037abf967cfac030cfb97f608457b50c10 in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
+
+## carry_audit at the head
+NOTE body item 4b5ba346: dismissed:the destination is R11-SEAM-learners, written as a dismissal only because `carry_audit.py` cannot read that token (see `## Friction`)
+NOTE body item 055633b8: #3755
+NOTE body item a66fbff4: dismissed:an instrument defect outside this group's seam, reported here for the orchestrator who dispatches the governance lane
+NOTE body item 480b864c: dismissed:it ends when #3845 merges and this branch merges main; no later stage is constrained
+NOTE body item 414b1bc1: dismissed:resolved in this diff, no later stage is constrained
+NOTE body item bf4cf645: dismissed:the checks are added in this diff
+CARRY-AUDIT: 6 finding item(s): 6 routed, 0 unrouted, 0 bad destination(s)
+
+## figure_lint at the head
+ok         PYTHONPATH=tests/hastub python3 tests/debug_collect.py
+             `tests/debug_collect.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/guard_pins.py
+             `tests/guard_pins.py` is in the tree at this head
+  ok         python3 dev/audit/harnesses/r11_cycle_p2_mutants.py
+             `dev/audit/harnesses/r11_cycle_p2_mutants.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components:tools/replay python3 -I dev/audit/harnesses/d15_trace_budget.py --bundle B
+             `dev/audit/harnesses/d15_trace_budget.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 7 --out DIR
+             `tools/replay/dbg_bundle_gen.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/draw_map_rows.py --synthetic
+             `dev/audit/harnesses/draw_map_rows.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components:tools/replay python3 dev/audit/harnesses/d15_trace_budget.py --writes
+             `dev/audit/harnesses/d15_trace_budget.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/draw_map_linearity.py
+             `dev/audit/harnesses/draw_map_linearity.py` is in the tree at this head
+  ok         python3 tests/structure.py
+             `tests/structure.py` is in the tree at this head
+  ok         node tools/policy/policy_lint.mjs --budgets
+             `tools/policy/policy_lint.mjs` is in the tree at this head
+  ok         node tools/policy/field_coverage.mjs
+             `tools/policy/field_coverage.mjs` is in the tree at this head
+  ok         python3 tests/closure.py select --diff 2eaf6b1d29
+             `tests/closure.py` is in the tree at this head
+  ok         tests/harness_headers.py
+             `tests/harness_headers.py` is in the tree at this head
+  ok         tests/structure.py
+             `tests/structure.py` is in the tree at this head
+  ok         tests/stress.py
+             `tests/stress.py` is in the tree at this head
+  ok         tests/nightly_ha.py
+             `tests/nightly_ha.py` is in the tree at this head
+  ok         tests/debug_collect.py
+             `tests/debug_collect.py` is in the tree at this head
+
+FIGURES: 17 resolved, 0 not verified, 0 refused
+
+## Finder's harness: none named
+### at the base
+not run
+### at the head
+not run
+
