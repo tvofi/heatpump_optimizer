@@ -1,0 +1,10 @@
+group ids in FOLD: 62
+sysid-pin names: 0
+spec entries: 62
+unpinned, not deferred: ['0137ee1f014fb759', '0d5a6ef5041b90f9', '10665a84dc064489', '20cde1046cbd5681', '20f72103eda78713', '24aa39e8c4c6d26a', '291748b42a54c1f6', '373207a8e12c37c5', '440c0a6d5ee72d19', '4467ecd198f47483', '44bb0ce0b258242c', '4593852cf3862b3c', '4a189db92053760e', '4eeb366191982f92', '501a5e7cda702183', '505422349a01c3ff', '5104733df3085998', '559484953b5cdd5d', '56294c2224449394', '5654f855fcc27724', '6c7eefdfaf64ea5a', '6cfdb101dc87a6ea', '6f546669421ba07b', '756f3bebd6a42efc', '784e362919d88a92', '7c25d8795fa2d46c', '7dbbb95252ced538', '809e8d14f04e1127', '80cb9a8152f72e57', '822c0c6477ed703e', '84372c0eb1502d14', '88732fcb7c604858', '907d16324ff11dda', '9460d3802a8903d6', '95090bc58c6535b2', '990cdd83373504ad', 'a1ba3ad7c4c53dd5', 'a23ed12204379870', 'a5b06d898bf0ba03', 'a6c42cff101ffc65', 'aa6d264aa0411bcd', 'adc459d2db521041', 'ae8f84354933d191', 'b4f7503c6959449d', 'b8d5ec03e8eba5c7', 'c1ce480d20083d83', 'c51115b0104a8bf5', 'cb38833c854f6257', 'd0f2d18b2b49232c', 'd203230963349f60', 'd7421c10ed63c281', 'd8e588be2e0aba89', 'de6bbadf1499bae9', 'e7edbe5bae5e180a', 'f6016f6adb9683a8', 'fa6fdd76e6fa619d']
+deferred & group: 6  deferred & pinned: []
+pinned outside group: []
+group ids missing from spec: []
+second pass: group keys appearing in guard_pins.py: 56
+unpinned and not deferred: []
+deferred appearing: []
