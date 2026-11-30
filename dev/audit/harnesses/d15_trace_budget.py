@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """R10-DRAW-MAP-EVIDENCE part F: the minute trace's bytes, and the debug store's writes.
 
-``--bundle B`` (a whole "Download diagnostics" file) prices a full 168 h
-download at indent 2, as ``debugger.download_bytes`` writes it, against
-``INLINE_CAP_BYTES`` less ``DOWNLOAD_HEADROOM_BYTES``: the bundle's own
-sections with ``cycle_rows`` scaled to 168 h and the snapshots to seven; the
-trace encoded by the collector's own functions (``dbg_bundle_gen.trace_blocks``)
-from the replay half's minutes, its 24 h block repeated for seven days; the
-arbiter's pass record bounded by ``ARBITER_COLUMNS`` copies of the densest
-input columns (no release publishes one yet); part A's map rows as column
-strings of synthetic values. Prints byte counts only, never a value.
+``--bundle B`` (a "Download diagnostics" file, or a bare ``dbg_bundle_gen.py``
+bundle) prices a full 168 h download at indent 2, as ``debugger.download_bytes``
+writes it, against the limit the download cuts to: ``INLINE_CAP_BYTES`` less
+``DOWNLOAD_HEADROOM_BYTES`` less the entry's other keys as
+``debugger.rest_bytes`` measures them. The bundle's own sections with
+``cycle_rows`` scaled to 168 h and the snapshots to seven; the trace encoded
+by the collector's own functions (``dbg_bundle_gen.trace_blocks``) from the
+replay half's minutes, its 24 h block repeated for seven days; the arbiter's
+pass record as ``ARBITER_COLUMNS`` copies of the densest input columns (an
+upper bound on ``draw_range.PassRecord``'s fields); and the draw range's rows
+at ``MAP_ROWS`` and ``WINDOW``, built and written by ``draw_range``'s own
+classes, in each of the three places a download holds them: the accuracy
+store's record (``stores``), the coordinator snapshot inside the bundle
+(``diagnostics``) and the same snapshot beside it (``coordinator``, in the
+rest). A bare bundle has no other keys, so its rest is the coordinator
+snapshot alone and the limit printed is an upper bound. Prints byte counts
+only, never a value.
 
 ``--writes`` drives a ``DebugCollector`` through a synthetic week (a cycle
 every 30 min, a trace sample every minute over ``--columns`` inputs, each
@@ -45,8 +53,10 @@ for _p in ("tests/hastub", "tests", "custom_components", "tools/replay"):
 
 from heatpump_optimizer import debugger  # noqa: E402
 
-ARBITER_COLUMNS = 13  # the design's pass-record fields (part A)
-MAP_ROWS, MAP_FIELDS = 1008, 17
+from heatpump_optimizer import draw_range  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+ARBITER_COLUMNS = len(draw_range.PassRecord.__dataclass_fields__)
 COLUMNS = 27  # the owner bundle's mapped inputs (design P3)
 PERTURB_DHW_C = "20"
 
@@ -55,12 +65,53 @@ def _indent(section: str, value: object) -> int:
     return len(json.dumps({"data": {"debug": {section: value}}}, indent=2).encode())
 
 
+def full_draw() -> draw_range.DrawRange:
+    """A draw range holding ``MAP_ROWS`` map rows and ``WINDOW`` commanded samples."""
+    rng = random.Random(3106)
+    draw = draw_range.DrawRange()
+    draw.map.rows.extend(
+        (29563210 + 30 * i, 24, 41.5, 25.0, 55.0, 38.2, 1.38, 0.5, 4.0, 55.0,
+         round(rng.uniform(30, 42), 3), 0.6, -2.3, round(rng.uniform(0.5, 4), 3), 0.18,
+         "plan", "space") for i in range(draw_range.MAP_ROWS))
+    for _ in range(draw_range.WINDOW):
+        draw.observe(round(rng.uniform(0.5, 4), 3), round(rng.uniform(0.5, 4), 3), 0.5, 4.0,
+                     (round(rng.uniform(30, 55), 1), 55.0))
+    return draw
+
+
+def view_of(draw: draw_range.DrawRange) -> dict:
+    cap = types.SimpleNamespace(plan_writes_power=lambda: False, can_duty_cycle=lambda: False)
+    params = ThermalParameters(max_electrical_power=4.0, min_electrical_power=0.5)
+    return draw_range.diagnostics_view(draw, params, cap, 0.0)
+
+
+def row_bytes() -> dict[str, int]:
+    """What the full draw range adds over an empty one, in each place it is written."""
+    full, empty = full_draw(), draw_range.DrawRange()
+
+    def stores(draw: draw_range.DrawRange) -> int:
+        return _indent("stores", {"x": {"accuracy": {"draw": draw.as_dict()}}})
+
+    def inside(draw: draw_range.DrawRange) -> int:
+        return _indent("diagnostics", {"draw_range": view_of(draw)})
+
+    def beside(draw: draw_range.DrawRange) -> int:
+        return debugger.rest_bytes({"coordinator": {"draw_range": view_of(draw)}})
+
+    return {"stores": stores(full) - stores(empty), "diagnostics": inside(full) - inside(empty),
+            "coordinator": beside(full) - beside(empty)}
+
+
 def budget(path: Path) -> None:
     import dbg_bundle_gen
-    doc = json.loads(path.read_bytes())
-    dbg = doc["data"]["debug"]
+    import debug_ingest
+    doc = debug_ingest.read_download(path)
+    dbg = debug_ingest.unwrap_download(doc)
+    whole = dbg is not doc
+    others = ({k: v for k, v in doc["data"].items() if k != "debug"} if whole
+              else {"coordinator": dbg.get("diagnostics")})
     rep = dbg["replay"]
-    span = dbg["manifest"]["span_hours"]
+    span = dbg["manifest"].get("span_hours") or 24.0 * dbg["manifest"]["days"]
     parts = {k: _indent(k, v) for k, v in dbg.items() if k not in ("replay", "trace", "lifecycle")}
     parts["cycle_rows"] = round(parts["cycle_rows"] * 168.0 / span)
     snaps = dbg["payload_snapshots"]
@@ -72,28 +123,28 @@ def budget(path: Path) -> None:
     blocks = dbg_bundle_gen.trace_blocks(day)
     cols = {k: v for b in blocks for k, v in b["cols"].items()}
     densest = sorted(cols.values(), key=len, reverse=True)[:ARBITER_COLUMNS]
+    densest = (densest * ARBITER_COLUMNS)[:ARBITER_COLUMNS]
     one = {"start": blocks[0]["start"], "n": sum(b["n"] for b in blocks), "gap": blocks[0]["gap"],
            "cols": {**cols, **{f"arbiter/{i}": text for i, text in enumerate(densest)}}}
     trace_inputs = _indent("trace", [{**one, "cols": cols}] * 7)
     trace = _indent("trace", [one] * 7)
-    random.seed(3106)
-    rows = [[29563210 + 7 * i, 24, 41.5, 25.0, 55.0, 38.2, 1.38, 0.5, 4.0, 55.0,
-             round(random.uniform(30, 42), 1), 0.6, -2.3, round(random.uniform(0.5, 4), 2),
-             0.18, "s", "s"] for i in range(MAP_ROWS)]
-    columnar = {f"c{j}": ",".join(str(r[j]) for r in rows) for j in range(MAP_FIELDS)}
-    map_bytes = (_indent("stores", {"x": {"accuracy": {"draw": {"map": columnar}}}})
-                 - _indent("stores", {"x": {"accuracy": {"draw": {}}}}))
-    allowed = debugger.INLINE_CAP_BYTES - debugger.DOWNLOAD_HEADROOM_BYTES
+    rows = row_bytes()
+    rest = debugger.rest_bytes(others) + rows["coordinator"]
+    allowed = debugger.INLINE_CAP_BYTES - debugger.DOWNLOAD_HEADROOM_BYTES - rest
     replay_24h = _indent("replay", rep)
     base = sum(parts.values()) - parts["payload_snapshots"]
     for label, snap in (("all 7 snapshots", full_snaps), ("snapshots thinned to 2", thin_snaps)):
-        need = base + snap + trace + map_bytes
+        need = base + snap + trace + rows["stores"] + rows["diagnostics"]
         print(f"RESULT {label}: non_replay={need} left_for_replay={allowed - need} "
               f"replay_24h={replay_24h} fits={allowed - need >= replay_24h} unit=byte")
+    print(f"RESULT rest_sections={'the download' if whole else 'coordinator only (bare bundle)'} "
+          f"rest={rest} limit={allowed} unit=byte")
     print(f"RESULT trace_columns_inputs={len(cols)} unit=count")
     print(f"RESULT trace_day_inputs={trace_inputs // 7} trace_week_inputs={trace_inputs} unit=byte")
     print(f"RESULT trace_week_with_arbiter_bound={trace} unit=byte")
-    print(f"RESULT map_rows_columnar={map_bytes} unit=byte")
+    print(f"RESULT draw_rows map_rows={draw_range.MAP_ROWS} window_rows={draw_range.WINDOW} "
+          f"stores={rows['stores']} diagnostics={rows['diagnostics']} "
+          f"coordinator={rows['coordinator']} unit=byte")
 
 
 class _Coord:

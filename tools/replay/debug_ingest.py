@@ -10,7 +10,9 @@ Version 2 adds the minute trace and the lifecycle rows (R10-DRAW-MAP-EVIDENCE
 part F): every trace block decodes to its own count, the manifest's minutes and
 missing minutes are re-derived, no trace key is spelled like an entity id, and
 a cell either diagnostics pass redacted is counted as a flagged gap. On a
-version 1 bundle each of those checks is unfinished, never passed.
+version 1 bundle each of those checks is unfinished, never passed. The last
+sweep in the download's draw-range view is read with each level weighed by its
+steady minutes (``sweep_levels``); with no sweep on record it is unfinished.
 
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle B.json
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle B.json --corrupt accuracy
@@ -173,6 +175,63 @@ def trace_stage(bundle: dict, results: Results) -> None:
         f"{len(rows) if isinstance(rows, list) else rows!r} rows")
 
 
+def sweep_levels(record: object) -> dict | None:
+    """``draw_range.diagnostics_view``'s ``last_sweep`` as a fit may read it.
+
+    A level is weighed by its steady minutes, never by its presence: one under
+    ``draw_range.SEGMENT_STEADY_MIN`` of them, or with no drawn mean, is
+    ``collapsed`` and never a point. ``kept`` rows are ``(level_kw,
+    drawn_mean_kw, steady_minutes)``. ``None`` for a record whose shape is not
+    the sweep's.
+    """
+    from heatpump_optimizer.draw_range import SEGMENT_STEADY_MIN
+    levels = record.get("levels") if isinstance(record, dict) else None
+    if not isinstance(levels, list) or not all(isinstance(level, dict) for level in levels):
+        return None
+    kept, collapsed = [], []
+    for level in levels:
+        cells = [level.get(key) for key in ("level_kw", "drawn_mean_kw", "steady_minutes")]
+        read = all(isinstance(c, (int, float)) and not isinstance(c, bool) for c in cells)
+        if read and cells[2] >= SEGMENT_STEADY_MIN:
+            kept.append(tuple(float(c) for c in cells))
+        else:
+            collapsed.append(level.get("level_kw"))
+    return {"kept": kept, "collapsed": collapsed}
+
+
+def sweep_fit(points: list[tuple[float, float, float]]) -> tuple[float, float] | None:
+    """Drawn mean on level, least squares with each point weighed by its third
+    cell (its steady minutes): ``(gain, offset_kw)``, or ``None`` under two
+    distinct levels."""
+    total = sum(w for _x, _y, w in points)
+    if total <= 0 or len({x for x, _y, _w in points}) < 2:
+        return None
+    mx = sum(x * w for x, _y, w in points) / total
+    my = sum(y * w for _x, y, w in points) / total
+    sxx = sum(w * (x - mx) ** 2 for x, _y, w in points)
+    gain = sum(w * (x - mx) * (y - my) for x, y, w in points) / sxx
+    return gain, my - gain * mx
+
+
+def sweep_stage(bundle: dict, results: Results) -> None:
+    """Stage 6: the last sweep's yield in the download's draw-range view."""
+    print("stage 6: the last sweep, each level weighed by its steady minutes")
+    view = (bundle.get("diagnostics") or {}).get("draw_range")
+    record = view.get("last_sweep") if isinstance(view, dict) else None
+    if record is None:
+        results.unfinish("sweep-levels", "no sweep on record in the draw-range view")
+        return
+    levels = sweep_levels(record)
+    results.check("sweep-levels", levels is not None, f"last_sweep is {type(record).__name__}")
+    if levels is None:
+        return
+    fit = sweep_fit(levels["kept"])
+    print(f"RESULT sweep_levels_kept={len(levels['kept'])} unit=count")
+    print(f"RESULT sweep_levels_collapsed={len(levels['collapsed'])} unit=count")
+    print(f"RESULT sweep_steady_minutes={sum(w for _x, _y, w in levels['kept']):g} unit=minute")
+    print(f"RESULT sweep_draw_on_level_gain={'none' if fit is None else round(fit[0], 3)} unit=ratio")
+
+
 def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     results = Results()
     print("stage 1: schema and manifest")
@@ -269,6 +328,7 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     else:
         results.check("bias-rederived", False, "no accuracy samples to re-derive")
     trace_stage(bundle, results)
+    sweep_stage(bundle, results)
     return results
 
 
@@ -452,6 +512,51 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         ("debug ingest: a column opening on an empty cell decodes a gap until its first value",
          lead == [None, None, "7"], str(lead)),
         ("debug ingest: the CLI ingests a clean bundle and exits 0", rc == 0, str(rc)),
+        *_sweep_gate_checks(clean),
+    ]
+
+
+#: A planted sweep: the draw follows the level at ``SWEEP_GAIN``; the lowest level
+#: kept two steady minutes of a warm-up transient, and one level kept none.
+SWEEP_GAIN = 1.0
+
+
+def planted_sweep() -> dict:
+    levels = [{"fraction": None, "level_kw": kw, "held_c": 30.0 + 5.0 * kw,
+               "steady_minutes": 40, "drawn_mean_kw": SWEEP_GAIN * kw, "inlet_mean_c": 30.0}
+              for kw in (1.5, 2.0, 2.5, 3.0)]
+    levels.insert(0, {**levels[0], "level_kw": 1.0, "steady_minutes": 2, "drawn_mean_kw": 2.2})
+    levels.insert(0, {**levels[0], "level_kw": 0.5, "steady_minutes": 0, "drawn_mean_kw": None})
+    return {"started_s": 0.0, "metered_kwh": 1.0, "levels": levels}
+
+
+def _sweep_gate_checks(clean: Results) -> list[tuple[str, bool, str]]:
+    levels = sweep_levels(planted_sweep())
+    weighed = sweep_fit(levels["kept"])
+    by_presence = sweep_fit([(kw, drawn, 1.0) for kw, drawn, _minutes in levels["kept"]])
+    base = _mini_bundle()
+
+    def staged(record: object) -> Results:
+        return _quiet_ingest({**copy.deepcopy(base), "diagnostics": {
+            **base["diagnostics"], "draw_range": {"last_sweep": record}}})
+
+    held, bad = staged(planted_sweep()), staged({"levels": [3]})
+    return [
+        ("debug ingest: a sweep level with no steady minutes is collapsed, never a point, and "
+         "the kept levels carry their minutes as weights",
+         levels["collapsed"] == [0.5] and [w for _x, _y, w in levels["kept"]] == [2.0] + [40.0] * 4,
+         str(levels)),
+        ("debug ingest: the sweep's fit weighs a level by its steady minutes; weighed by "
+         "presence (the null) the two-minute level moves the gain further from the planted one",
+         weighed is not None and by_presence is not None
+         and abs(weighed[0] - SWEEP_GAIN) < 0.1 < abs(by_presence[0] - SWEEP_GAIN)
+         and sweep_fit(levels["kept"][:1]) is None and sweep_fit([]) is None,
+         f"weighed={weighed} by_presence={by_presence}"),
+        ("debug ingest: a download with a sweep on record passes sweep-levels, one without "
+         "leaves it unfinished, and a record that is not a sweep's fails it",
+         "sweep-levels" in held.passed and "sweep-levels" in clean.unfinished
+         and "sweep-levels" in bad.fails and sweep_levels("x") is None,
+         f"{held.passed} {clean.unfinished} {bad.fails}"),
     ]
 
 
