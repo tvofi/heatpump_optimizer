@@ -1,0 +1,27 @@
+M1 every run owes this run's count: KILLED rc=1 gate self-test: 139 checks, 4 failed
+    FAIL #3974: a review gate judges the code run's 3 shards, not its own prelude's 4: green: got (False, ["tests: no run at this head judged base 'main'"]), want (True, [])
+    FAIL #3974 null: the code run's shard 3/3 failed: that run is the source, red: got ["tests: no run at this head judged base 'main'"], want ['tests / fast (3.14, 3/3): failure (run 90)']
+    FAIL #3975: the run whose red fast shard started last is the review gate's source: red, never green: got ["tests: no run at this head judged base 'main'"], want ['tests / fast (3.14, 3/3): failure (ru
+    FAIL #3975 null: that shard green and started last, the same pair judges green: got (False, ["tests: no run at this head judged base 'main'"]), want (True, [])
+M2 other run owes only listed shards: KILLED rc=1 gate self-test: 139 checks, 2 failed
+    FAIL #3974 null: the code run's listing lacks shard 2/3: no source, red: got [], want ["tests: no run at this head judged base 'main'"]
+    FAIL #3974 null: shards of two counts at one run owe the unsharded job, which it lacks: red: got [], want ["tests: no run at this head judged base 'main'"]
+M3 another run owes no fast job: KILLED rc=1 gate self-test: 139 checks, 6 failed
+    FAIL null: a newer failed run over an older green one is the source: red: got (False, ['tests / arch-instrument: failure (run 95)', 'tests / browser: failure (run 95)', 'tests / briefs: failure (run 9
+    FAIL null: a newer run whose unit failed once and fail-fast cancelled the rest is the source: red: got (True, []), want (False, ['tests / fast (3.14): failure (run 95)', 'tests / arch-instrument: canc
+    FAIL #3974 null: the code run's listing lacks shard 2/3: no source, red: got [], want ["tests: no run at this head judged base 'main'"]
+    FAIL #3974 null: the code run's shard 3/3 failed: that run is the source, red: got [], want ['tests / fast (3.14, 3/3): failure (run 90)']
+    FAIL #3974 null: shards of two counts at one run owe the unsharded job, which it lacks: red: got [], want ["tests: no run at this head judged base 'main'"]
+    FAIL #3975: the run whose red fast shard started last is the review gate's source: red, never green: got [], want ['tests / fast (3.14, 3/3): failure (run 91)']
+M4 verdict loop reads this run's names: KILLED rc=1 gate self-test: 139 checks, 4 failed
+    FAIL #3974: a review gate judges the code run's 3 shards, not its own prelude's 4: green: got (False, ['tests / fast (3.14, 1/4): ABSENT (run 90)', 'tests / fast (3.14, 2/4): ABSENT (run 90)', 'tests 
+    FAIL #3974 null: the code run's shard 3/3 failed: that run is the source, red: got ['tests / fast (3.14, 1/4): ABSENT (run 90)', 'tests / fast (3.14, 2/4): ABSENT (run 90)', 'tests / fast (3.14, 3/4):
+    FAIL #3975: the run whose red fast shard started last is the review gate's source: red, never green: got ['tests / fast (3.14, 1/4): ABSENT (run 91)', 'tests / fast (3.14, 2/4): ABSENT (run 91)', 'tes
+    FAIL #3975 null: that shard green and started last, the same pair judges green: got (False, ['tests / fast (3.14, 1/4): ABSENT (run 91)', 'tests / fast (3.14, 2/4): ABSENT (run 91)', 'tests / fast (3.
+M5 source pick reads this run's names: KILLED rc=1 gate self-test: 139 checks, 4 failed
+    FAIL #3974: a review gate judges the code run's 3 shards, not its own prelude's 4: green: got (False, ["tests: no run at this head judged base 'main'"]), want (True, [])
+    FAIL #3974 null: the code run's shard 3/3 failed: that run is the source, red: got ["tests: no run at this head judged base 'main'"], want ['tests / fast (3.14, 3/3): failure (run 90)']
+    FAIL #3975: the run whose red fast shard started last is the review gate's source: red, never green: got ["tests: no run at this head judged base 'main'"], want ['tests / fast (3.14, 3/3): failure (ru
+    FAIL #3975 null: that shard green and started last, the same pair judges green: got (False, ["tests: no run at this head judged base 'main'"]), want (True, [])
+M6 fresh reads this run's names: KILLED rc=1 gate self-test: 139 checks, 1 failed
+    FAIL #3975: the run whose red fast shard started last is the review gate's source: red, never green: got [], want ['tests / fast (3.14, 3/3): failure (run 91)']
