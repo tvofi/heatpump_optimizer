@@ -24,6 +24,37 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 sys.path.insert(0, str(_fl_pathlib.Path(__file__).resolve().parent.parent / "tools/devices"))
 import gen_device_fixtures as _fl_gen  # noqa: E402
 
+from plants import (  # noqa: E402 -- the shared fixture plants, not local copies
+    _CPD_CAP,
+    _CP_COORD_DATA,
+    _CP_LEAKY,
+    _CP_OPTS,
+    _CP_PROBE_CFG,
+    _CP_T0,
+    _CP_TIGHT,
+    _CP_WEE,
+    _CpOnCfg,
+    _FB_IDS,
+    _FB_LIMITS,
+    _FB_LIMIT_KEYS,
+    _FB_RETURN,
+    _FB_SET,
+    _FB_T0,
+    _FbCoord,
+    _MR_MIN0,
+    _MR_T0,
+    _MrParams,
+    _cp_begin,
+    _cp_cfg,
+    _cp_coord,
+    _cp_sysid_cycle,
+    _fb_draw_kw,
+    _fb_sim,
+    _mr_now,
+    _mr_pass,
+    _mr_plain,
+)
+
 R = Results("Feature modules: the surface seam")
 
 # An offline entity price feed: a token config has no HTTP under the stub, and
@@ -648,9 +679,9 @@ from heatpump_optimizer.sysid import (
 )
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
-_spread_prices = np.full(96, 1.80)
-_spread_prices[np.arange(96) * 0.25 < 5] = 0.90
-_spread_prices[(np.arange(96) * 0.25 >= 16) & (np.arange(96) * 0.25 < 20)] = 7.40
+_sf_spread_prices = np.full(96, 1.80)
+_sf_spread_prices[np.arange(96) * 0.25 < 5] = 0.90
+_sf_spread_prices[(np.arange(96) * 0.25 >= 16) & (np.arange(96) * 0.25 < 20)] = 7.40
 from datetime import datetime, timezone as _tz_wf
 from types import SimpleNamespace as _PaNS  # noqa: E402
 from harness import FakeEntry as _pa_entry  # noqa: E402
@@ -662,165 +693,12 @@ from heatpump_optimizer import boost as _cp_boost  # noqa: E402
 from heatpump_optimizer import coordinator as _cp_cmod  # noqa: E402
 from heatpump_optimizer import draw_range as _cp_dr  # noqa: E402
 from heatpump_optimizer import sysid as _cp_sid  # noqa: E402
-_CP_T0 = datetime(2026, 1, 10, 23, 0, tzinfo=UTC)
-_CP_OPTS = ("Heating", "DHW (Hot Water)", "Heating + DHW")
-_CP_LEAKY = _cp_sid.HousePlant(ua=0.35, capacity=12.0, gains=0.3)
-_CP_TIGHT = _cp_sid.HousePlant(ua=0.12, capacity=4.0, gains=0.3)
-_CP_WEE = _cp_sid.HousePlant(ua=0.05, capacity=1.2, gains=0.3)
-def _cp_cfg(**kw):
-    return _cp_sid.SysIdConfig(**kw)
-_CP_COORD_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
-_CP_PROBE_CFG = {
-    "pump_duty_mode": "control", "space_setpoint_unit": "flow",
-    "space_setpoint_entity": "number.water_set", "heat_pump_power_entity": "sensor.hp_power",
-}
-def _cp_coord(samples=482, **config):
-    c = _cp_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _CpEntry(data={**_CP_COORD_DATA, **config}))
-    c._house_heat_loss_samples = samples
-    with_config(c, {"system_identification_enabled": True})
-
-    c.arm_system_identification()
-    return c
-def _cp_sysid_cycle(host):
-    async def _unusable(hass, fn, *args):
-        raise _cp_cmod.ProcessWorkerUnavailable("features: executor route")
-
-    real, _cp_cmod._await_process = _cp_cmod._await_process, _unusable
-    try:
-        return _cp_aio.run(host._run_system_identification(np.array([1.0])))
-    finally:
-        _cp_cmod._await_process = real
-_CPD_CAP = _CpNS(plan_writes_power=lambda: False)
-def _cp_begin(house, cop=3.0, kind="fit"):
-    s = _cp_sid.SystemIdentification(_cp_cfg())
-    # The fit on an install that cannot probe: one that can arms the probe first.
-    s.arm(_CP_T0, learner_samples=0 if kind == "fit" else 482, probe=None if kind == "fit" else _cp_dr.DrawRange())
-    s.phase, s._baseline_temp = _cp_sid.PHASE_SETTLING, 21.0
-    s._begin_step_phase(_CP_T0, 2.0, 5.0, cop, house)
-    return s.phase == _cp_sid.PHASE_STEP, s._step_power, s.phase
-class _CpOnCfg(dict):
-    system_identification_enabled = True
 import asyncio as _fb_aio  # noqa: E402
 import random as _fb_random  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _fb_pa  # noqa: E402
-_FB_T0 = datetime(2026, 1, 12, 8, 0, tzinfo=UTC)
-_FB_SET = "number.fb_return_set"
-_FB_RETURN = "sensor.fb_return"
-_FB_IDS = __import__("itertools").count()
-_FB_LIMIT_KEYS = ("space_setpoint_low_limit_entity", "space_setpoint_high_limit_entity")
-_FB_LIMITS = ("sensor.fb_low_limit", "sensor.fb_high_limit")
-class _FbCoord:
-    """The published surface the arbiter reads, with the meter and defrost
-    flag the simulation sets each pass."""
-
-    def __init__(self, *, unit="return", power_entity=True, feedback=None, lift=0.5,
-                 ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None)):
-        self.hass = FakeHass({
-            _FB_SET: FakeState("26.0", attributes={"min": 15, "max": 45, "step": step}),
-            _FB_RETURN: FakeState("25.9", unit="°C"),
-        })
-        config = {
-            "pump_duty_mode": "control", "space_setpoint_entity": _FB_SET,
-            "space_setpoint_unit": unit, "heat_pump_return_temp_entity": _FB_RETURN,
-            "flow_min_lift_k": lift, "flow_heat_c": ceiling,
-        }
-        # The controller's own limits on the set-point as sensors (a Luxtronik's
-        # inputs 10104 and 10103): a FakeState, or a state string, per side.
-        for key, entity, limit in zip(_FB_LIMIT_KEYS, _FB_LIMITS, limits):
-            if limit is not None:
-                config[key] = entity
-                self.hass.states.set(entity, limit if isinstance(limit, FakeState)
-                                     else FakeState(str(limit), unit="°C"))
-        if power_entity:
-            config["heat_pump_power_entity"] = "sensor.fb_power"
-        if feedback is not None:
-            config["space_setpoint_power_feedback"] = feedback
-        self._config = EntryConfig.from_mapping(config)
-        self._mode = mode or _PA_AUTO
-        self._current_action = {"mode": "eco"}
-        stamps = [_FB_T0 + timedelta(minutes=15 * i) for i in range(24)]
-        plan = list(plan_kw) if isinstance(plan_kw, (list, tuple)) else [plan_kw] * 24
-        self._optimization_result = _PaNS(
-            timestamps=stamps, power_schedule=plan,
-            dhw_power_schedule=[0.0] * 24, optimal_setpoints=[21.0] * 24)
-        self._thermal_model = _PaNS(
-            params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
-        self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
-        self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
-        # Weak-referenceable, as a real entry is: a space write arms off_restore.
-        self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
-        self.power = None
-        self.defrosting = False
-
-    def arbiter_inputs(self):
-        return _fb_pa.ArbiterInputs(
-            hass=self.hass, config=self._config, mode=self._mode,
-            plan=self._optimization_result, plan_stale=False, entry_released=False,
-            state=self._current_state, thermal=self._thermal_model,
-            params=self._thermal_params, action=self._current_action,
-            measured_power_kw=self.power, disinfecting=False, defrosting=self.defrosting)
-def _fb_draw_kw(hz):
-    return 0.0 if hz <= 0 else 0.5 + (hz - 26.0) * 0.0269
-def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert_at=None,
-            defrost=(), seed=7, **coord_kw):
-    """Run the controller and the arbiter for ``minutes``; a dict of traces.
-
-    One pass at each minute, plus a listener pass at a random second in about
-    a third of the minutes; the physics steps every 10 s. ``revert_at`` (min)
-    drops the register to 35.0 degC with the compressor still running (the
-    SHI's 600 s volatility); ``defrost`` is a set of minutes the flag reads on.
-    """
-    rng = _fb_random.Random(seed)
-    coord = _FbCoord(**coord_kw)
-    held = _fb_pa.state_for(coord)
-    held.loaded = True
-    stop_hyst = hyst if stop_hyst is None else stop_hyst
-    ret, reg, hz, prog = 25.9, 26.0, 0.0, 0.0
-    starts, writes, trace, issues_seen = 0, [], [], []
-    seen = 0
-    for minute in range(minutes):
-        passes = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else [])
-        for second in range(0, 60, 10):
-            now = _FB_T0 + timedelta(minutes=minute, seconds=second)
-            for at in passes:
-                if second <= at < second + 10:
-                    coord.power = round(_fb_draw_kw(hz), 3)
-                    coord.defrosting = minute in defrost
-                    coord.hass.states.get(_FB_RETURN).state = f"{ret:.2f}"
-                    _fb_aio.run(_fb_pa._arbitrate(
-                        coord, held, coord.arbiter_inputs(), "control",
-                        now + timedelta(seconds=at - second)))
-                    for _d, _s, data in coord.hass.services.calls[seen:]:
-                        if (data or {}).get("entity_id") == _FB_SET:
-                            sent = float(data["value"])
-                            reg = min(max(sent, clamp[0]), clamp[1])
-                            writes.append((minute, sent, round(ret, 2)))
-                            coord.hass.states.get(_FB_SET).state = f"{reg:.1f}"
-                    seen = len(coord.hass.services.calls)
-                    if held.retry:
-                        issues_seen.append(minute)
-            if revert_at is not None and minute == revert_at and second == 0:
-                reg = 35.0
-                coord.hass.states.get(_FB_SET).state = "35.0"
-            dt = 10.0 / 60.0
-            if hz <= 0 and ret <= reg - hyst + 1e-9:
-                hz, prog, starts = 52.0, 3.0, starts + 1
-            elif hz > 0 and ret >= reg + stop_hyst - 1e-9:
-                hz = 0.0
-            elif hz > 0 and prog > 0:
-                prog -= dt
-            elif hz > 0:
-                hz = min(max(hz + 0.9 * (reg - ret) * dt, 26.0), 90.0)
-            ret += (25.0 + 3.0 * _fb_draw_kw(hz) - ret) * dt / 60.0
-        run = held.feedback
-        trace.append((minute, hz, _fb_draw_kw(hz), reg, ret,
-                      None if run is None else run.start))
-    return {"coord": coord, "held": held, "starts": starts, "writes": writes,
-            "trace": trace, "issues": issues_seen}
 import asyncio as _fb_aio  # noqa: E402
 from types import SimpleNamespace as _DspNS  # noqa: E402
-import heatpump_optimizer.optimizer as _dsp_om  # noqa: E402
+import heatpump_optimizer.optimizer as _sf_dsp_om  # noqa: E402
 from heatpump_optimizer import duty_legs as _dsp_dl, pump_arbiter as _dsp_pa  # noqa: E402
 from heatpump_optimizer.dhw_planner import DhwPlanner as _DspPlanner  # noqa: E402
 from heatpump_optimizer.optimizer import (  # noqa: E402
@@ -832,10 +710,10 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalParameters as _DspTP,
     ThermalState as _DspTS,
 )
-_DSP_STEPS = np.arange(96)
-_DSP_PRICES = 1.3 + 0.9 * np.sin(2 * np.pi * (_DSP_STEPS - 30) / 96.0)
-_DSP_PAIR, _DSP_OFF = (1.0, 0.0), (501.0, 0.0)
-def _dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5.5, cyc=0.3,
+_SF_DSP_STEPS = np.arange(96)
+_SF_DSP_PRICES = 1.3 + 0.9 * np.sin(2 * np.pi * (_SF_DSP_STEPS - 30) / 96.0)
+_SF_DSP_PAIR, _SF_DSP_OFF = (1.0, 0.0), (501.0, 0.0)
+def _sf_dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5.5, cyc=0.3,
              unlatched=(False, False)):
     params = _DspTP()
     params.mixing_valve_mode = "none"
@@ -847,20 +725,20 @@ def _dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5
         cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, off
         cfg.duty_switch_unlatched = unlatched
     return _DspOpt(_DspTM(params), cfg)
-def _dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0, out_mean=2.0,
+def _sf_dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0, out_mean=2.0,
                unlatched=(False, False), **install):
     """One full ``optimize``; the planner builds, the published simulation's
     inputs and the objective closures are recorded beside the result."""
-    opt = _dsp_opt(pair, off, unlatched=unlatched, **install)
+    opt = _sf_dsp_opt(pair, off, unlatched=unlatched, **install)
     seen = _DspNS(
         builds=[], sims=[], objectives=[], solves=[], solved=[], min_runs=[],
         energy=[None], vectors=[0], vectors_outside=[0], solving=[0], stages=[], opt=opt,
     )
-    real_build, real_stage = _DspPlanner._build_dhw_requirements, _dsp_om._commit_runs
+    real_build, real_stage = _DspPlanner._build_dhw_requirements, _sf_dsp_om._commit_runs
     real_sim, real_objectives = opt.model.simulate_trajectory_with_dhw, opt._solve_objectives
     real_solve, real_min_run = opt._solve_space, _DspPlanner._apply_dhw_min_run
 
-    real_energy, real_vector = opt._energy_cost_fn, _dsp_om._stop_availability
+    real_energy, real_vector = opt._energy_cost_fn, _sf_dsp_om._stop_availability
 
     def solve_space(*args):
         seen.solves.append(args)
@@ -909,10 +787,10 @@ def _dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0,
 
     opt.model.simulate_trajectory_with_dhw, opt._solve_objectives = sim, objectives
     opt._solve_space, opt._energy_cost_fn = solve_space, energy_cost_fn
-    _dsp_om._stop_availability, _dsp_om._commit_runs = vector, stage
+    _sf_dsp_om._stop_availability, _sf_dsp_om._commit_runs = vector, stage
     _DspPlanner._build_dhw_requirements = build
     _DspPlanner._apply_dhw_min_run = min_run
-    outdoor = out_mean + 3.0 * np.sin(2 * np.pi * (_DSP_STEPS - 50) / 96.0)
+    outdoor = out_mean + 3.0 * np.sin(2 * np.pi * (_SF_DSP_STEPS - 50) / 96.0)
     try:
         seen.result = opt.optimize(inputs=solve_inputs(
             initial_state=_DspTS(
@@ -922,67 +800,56 @@ def _dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0,
                 buffer_tank_temperature=30.0, dhw_temperature=45.0,
                 dhw_hours_since_legionella=legionella_h,
             ),
-            prices=_DSP_PRICES, outdoor_temps=outdoor,
+            prices=_SF_DSP_PRICES, outdoor_temps=outdoor,
             start_time=datetime(2026, 1, 10, tzinfo=UTC), dhw_pins=pins,
         ))
     finally:
         _DspPlanner._build_dhw_requirements = real_build
         _DspPlanner._apply_dhw_min_run = real_min_run
-        _dsp_om._stop_availability, _dsp_om._commit_runs = real_vector, real_stage
+        _sf_dsp_om._stop_availability, _sf_dsp_om._commit_runs = real_vector, real_stage
     seen.space = np.asarray(seen.result.power_schedule, float)
     seen.dhw = np.asarray(seen.result.dhw_power_schedule, float)
     seen.bans = [k["placement_ban"] for k, *_ in seen.builds if "placement_ban" in k]
     return seen
-_dsp_pin = np.full(96, np.nan)
-_dsp_pin[12] = 1.0
-_dsp_leg = _dsp_solve(None, legionella_h=200.0, pins=_dsp_pin)
-_dsp_leg_kw, (_dsp_leg_plan, _dsp_leg_req), _dsp_leg_h, _dsp_leg_planner = _dsp_leg.builds[0]
-_dsp_g_step = int(_dsp_leg_plan.legionella_step)
-_dsp_g_space = np.zeros(96)
-_dsp_g_space[_dsp_g_step + 1 : _dsp_g_step + 3] = 3.0
-_dsp_g_ban = _dsp_dl.switch_ban(_dsp_g_space, _DSP_PAIR, None)
-_dsp_om._dhw_build = lambda *a, **k: (_dsp_leg_plan, _dsp_leg_req)
-_dsp_g_half = np.full(96, np.nan)
-_dsp_g_half[_dsp_g_ban & (np.asarray(_dsp_leg_plan.schedule, float) > 0)] = 0.5
-_dsp_om._dhw_build = lambda *a, **k: (_dsp_leg_plan, _dsp_leg_req)
-_dsp_g_trickle = np.asarray(_dsp_leg_plan.schedule, float).copy()
-_dsp_g_trickle[_dsp_g_ban] = np.where(_dsp_g_trickle[_dsp_g_ban] > 0, 0.8, 0.0)
-_dsp_om._dhw_build = lambda *a, **k: (
-    _DspNS(schedule=_dsp_g_trickle, draw_rates=_dsp_leg_plan.draw_rates), _dsp_leg_req
+_sf_dsp_pin = np.full(96, np.nan)
+_sf_dsp_pin[12] = 1.0
+_sf_dsp_leg = _sf_dsp_solve(None, legionella_h=200.0, pins=_sf_dsp_pin)
+_sf_dsp_leg_kw, (_sf_dsp_leg_plan, _sf_dsp_leg_req), _sf_dsp_leg_h, _sf_dsp_leg_planner = _sf_dsp_leg.builds[0]
+_sf_dsp_g_step = int(_sf_dsp_leg_plan.legionella_step)
+_sf_dsp_g_space = np.zeros(96)
+_sf_dsp_g_space[_sf_dsp_g_step + 1 : _sf_dsp_g_step + 3] = 3.0
+_sf_dsp_g_ban = _dsp_dl.switch_ban(_sf_dsp_g_space, _SF_DSP_PAIR, None)
+_sf_dsp_om._dhw_build = lambda *a, **k: (_sf_dsp_leg_plan, _sf_dsp_leg_req)
+_sf_dsp_g_half = np.full(96, np.nan)
+_sf_dsp_g_half[_sf_dsp_g_ban & (np.asarray(_sf_dsp_leg_plan.schedule, float) > 0)] = 0.5
+_sf_dsp_om._dhw_build = lambda *a, **k: (_sf_dsp_leg_plan, _sf_dsp_leg_req)
+_sf_dsp_g_trickle = np.asarray(_sf_dsp_leg_plan.schedule, float).copy()
+_sf_dsp_g_trickle[_sf_dsp_g_ban] = np.where(_sf_dsp_g_trickle[_sf_dsp_g_ban] > 0, 0.8, 0.0)
+_sf_dsp_om._dhw_build = lambda *a, **k: (
+    _DspNS(schedule=_sf_dsp_g_trickle, draw_rates=_sf_dsp_leg_plan.draw_rates), _sf_dsp_leg_req
 )
-_dsp_real_plans, _dsp_real_term = _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn
-_dsp_descents = []
-_dsp_real_min = _dsp_om._multi_start_minimize
-_dsp_caps, _dsp_call_caps = [], []
-def _dsp_counted_plans(*args):
+_sf_dsp_real_plans, _sf_dsp_real_term = _sf_dsp_om._relaxed_plans, _sf_dsp_om._switch_cost_fn
+_sf_dsp_descents = []
+_sf_dsp_real_min = _sf_dsp_om._multi_start_minimize
+_sf_dsp_caps, _sf_dsp_call_caps = [], []
+def _sf_dsp_counted_plans(*args):
     """The real relaxed plans, their count and the caps their multi-starts ran under."""
-    seen = len(_dsp_caps)
-    out = _dsp_real_plans(*args)
-    _dsp_descents.append(len(out[1]))
-    _dsp_call_caps.append(tuple(_dsp_caps[seen:]))
+    seen = len(_sf_dsp_caps)
+    out = _sf_dsp_real_plans(*args)
+    _sf_dsp_descents.append(len(out[1]))
+    _sf_dsp_call_caps.append(tuple(_sf_dsp_caps[seen:]))
     return out
-def _dsp_capped_min(*args, **kw):
-    _dsp_caps.append(kw.get("maxiter"))
-    return _dsp_real_min(*args, **kw)
-_dsp_om._relaxed_plans, _dsp_om._multi_start_minimize = _dsp_counted_plans, _dsp_capped_min
-_dsp_marked = np.full(96, 0.5)
-_dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _dsp_marked))
+def _sf_dsp_capped_min(*args, **kw):
+    _sf_dsp_caps.append(kw.get("maxiter"))
+    return _sf_dsp_real_min(*args, **kw)
+_sf_dsp_om._relaxed_plans, _sf_dsp_om._multi_start_minimize = _sf_dsp_counted_plans, _sf_dsp_capped_min
+_sf_dsp_marked = np.full(96, 0.5)
+_sf_dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _sf_dsp_marked))
 import asyncio as _mr_aio  # noqa: E402
 from heatpump_optimizer import draw_range as _mr_dr  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _mr_pa  # noqa: E402
 from heatpump_optimizer import store as _mr_store  # noqa: E402
 from dataclasses import replace as _mr_dc_replace  # noqa: E402
-_MR_T0 = datetime(2026, 1, 12, 8, 0, tzinfo=timezone.utc)
-_MR_MIN0 = int(_MR_T0.timestamp() // 60)
-def _mr_pass(minute, written=35.0, drawn=2.0, *, level=2.0, duty="space", origin="plan",
-             inlet=30.0, defrost=False):
-    return _mr_dr.PassRecord(
-        _MR_T0 + timedelta(minutes=minute), written, 25.0, 45.0, 31.0, level, 0.5, 4.0, 45.0,
-        inlet, drawn, 4.0, duty, "heat", defrost, origin)
-_mr_plain = _mr_dr.DrawRange()
-class _MrParams:
-    min_electrical_power, max_electrical_power, flow_lift_power_floor_kw = 0.5, 4.0, 0.4
-_mr_now = _MR_T0 + timedelta(hours=1)
 from heatpump_optimizer import button as _sw_button  # noqa: E402
 from heatpump_optimizer import sysid as _sw_sid  # noqa: E402
 from heatpump_optimizer.thermal_model import FLOW_MIN_LIFT_K as _SW_LIFT  # noqa: E402
