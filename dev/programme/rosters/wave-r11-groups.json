@@ -9732,7 +9732,9 @@
    ],
    "fixes": [],
    "after": [
-    "R11-SEAM-actuation-writes"
+    "R11-OWNER-FAULT-HOLD",
+    "R11-OWNER-COOLING-AUTORETURN",
+    "R11-OWNER-BOOST-DURATION"
    ],
    "files": [
     "custom_components/heatpump_optimizer/pump_arbiter.py",
