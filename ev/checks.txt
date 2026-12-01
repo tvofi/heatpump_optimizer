@@ -1,0 +1,14 @@
+## merge-tree
+31bc6caed578f1e7790174493ac3147381a1a080
+rc=0
+## diff stat (three-dot)
+ .github/workflows/codeql.yml   | 6 +++---
+ .github/workflows/hassfest.yml | 2 +-
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+## upstream pins
+915412ff23e8b7659517e607487dbeae018f2934	refs/tags/v4^{}
+33d7b85da1a04171e211befe2c739303b9a4c066	refs/tags/v4.39.3^{}
+915412ff23e8b7659517e607487dbeae018f2934	refs/tags/v4.39.5^{}
+9e9565e68f5a70d874202871f4c4064d23814235	refs/heads/master
+## classify
+GREEN 8f77129620a4247bd3b400f0367ce746860d8289 pending: none red: none
