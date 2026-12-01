@@ -1,26 +1,25 @@
-Fix review: merge ce6fdf1068b5a61948c89a4b0657f16841add1c8
+Fix review: merge 27ecd8d1e73518ba72062569b859ebb45068cf15
 
-bus-nonce: fe229b3b4d9ef785ec63e1cc11bc81a3
-pending-ci: gate
+bus-nonce: c72d0d7a995639606b9e8e468d58633a
+
+Round: 1 (first review of #3978; review packet scope full, no --reviewed-head).
 
 ## Evidence
 
-This is round 2. It is a delta review over the reviewed head `d7575544b6`, which got a `merge` verdict with `pending-ci: gate`. The packet's scope line reads `delta`. The previous verdict left no open finding.
+- RESULT head: measured 27ecd8d1e73518ba72062569b859ebb45068cf15, the PR's live head (`pulls/3978` .head.sha), merge base d507c2ac6a with origin/main (`ev/HEAD.txt`, `ev/pr_body.txt`).
+- RESULT merge: `git merge-tree --write-tree origin/main <head>` exits 0; stderr `LEDGER-MERGE: resolved tests/closures.json` (`ev/merge_tree.stderr`).
+- RESULT scope: three-dot diff touches no file under `custom_components/`, no `VERSION`, manifest or `RELEASE_NOTES.md`, no `tests/golden/` fixture or claim file; tests-only (guard_pins.py, 44 ledger rows, spec + run.sh, scopes.json s8->s10 move of `tests/g*`, closures.json inert_reads + one timing).
+- RESULT mutation proof (step 1), the body's own driver at this head in a detached worktree: `bash dev/audit/rounds/round11/D3/pins-sysid/run.sh` -> `SURVIVED NULL`, then `KILLED` for all 62 entries, rc 0; worktree clean afterwards (`ev/run_sh_head.log`).
+- RESULT finder's patches (step 2): every one of the 56 wave keys' spec entries changes exactly one line, and that line pair equals the `patch` field of its verdict in `dev/audit/rounds/round11/D3/wave-judge/JUDGE.json` at a826f55f8c: 56 OK, 0 mismatch (`ev/spec_vs_judge_patch.txt`, reviewer's own comparison script). The judge's probe scripts themselves were not re-run by this seat; the kill is measured with the judge's patch text through the pins, which is the claim this tests-only group makes.
+- RESULT null control (step 3): `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` at the head `ALL 322 GUARD PIN CHECKS PASSED`, 61 `R11-D3-PINS-sysid` check lines (`ev/guard_pins_head.log`); at merge base d507c2ac6a `ALL 261 GUARD PIN CHECKS PASSED`. Delta 61 = the body's 56 key checks + 5 sibling checks.
+- RESULT reviewer's own mutants (step 6), off the spec, in a git-archive copy of the head (`ev/reviewer_mutants.log`): `FAST_MODE_SETTLE_TAUS = 3.0 -> 3.5` killed (4467ecd1 pin); `_slab_outcome` clip lower 0.0 -> -0.1 killed (80cb9a81); `identify` clip lower 0.0 -> -0.1 killed (6cfdb101, d2032309); NULL rc 0. `_slab_outcome` clip upper 2.0 -> 2.5 survives and is equivalent: `_slab_refusal` (sysid.py:899) returns before the clip for any gains above 2.0.
+- RESULT class (step 6): the group's roster findings (R11-D3-PINS-sysid on handoff/audit-r11-roster) are 62 keys; spec names minus roster = the 6 sibling entries; roster minus spec = exactly the six `## Forward-carry` keys in `conditions_met`/`step`, which the group brief's after-edge (R11-SEAM-learners, #3933 open) defers. No unenumerated seam.
+- RESULT ledger (step 14): 44 rows added; `mutation_table.py --normalize` on a git-archive copy of the head prints `NORMALIZED ... 7145 disposition(s), 0 retired key(s)` and leaves the tree byte-identical (0 changed paths). The rows are earned by kills the spec run reproduces; no budget file moves.
+- RESULT test doubles: `np.linalg.solve`, `_held_state`, `_declared_night_halfwidth` and `_lm_solve` replacements are each restored in `finally`; `_sidC_forced` raises if `identify` never reaches the solve, and every part's wrapper reads an exception as a failed pin (fails closed).
+- RESULT CI: `merge_train.py classify 27ecd8d1e73518ba72062569b859ebb45068cf15 --pr 3978` exit 0: `GREEN 27ecd8d1e73518ba72062569b859ebb45068cf15 pending: none red: none` (`ev/classify.log`, `ev/classify.out`); the earlier `gate` failure in the packet digest was a pending aggregate, re-evaluated green. No owed red at this head, so no `## Red checks` answer is owed. Head re-read after classify: unchanged.
+- Stale figure: the body's `## Null control` quotes `ALL 216` at the head and `155` at the merge base, measured on an earlier base; at this head they read 322 and 261, the same delta of 61. Carry: dismissed: evidence, not a finding
 
-- The delta: `git diff d7575544b6 ce6fdf1068` covers 202+ files, nearly all from two merges of origin/main (`39c91a61a1`, then `19a1d2835f`). I compared the PR's own three-dot diff at both heads. `tests/guard_pins.py`, the 44 ledger rows, `pins-sysid/run.sh`, `pins-sysid/guard_pins.json` and `dev/programme/delivery/3978.md` have byte-identical added and removed lines at both heads. Two things changed. In `tests/closures.json`, only the base side of the `doc_claims.py` seconds line moved (main's 24.0 became 56.1; the branch's value is still 59.9). The other change is new: `d9a364219b`'s `dev/audit/config/scopes.json` re-cut (`ev/scopes_delta.diff`). No `custom_components/` file is in the delta, so the scope is not widened.
-- The merge resolution at `0ee3c41788` is the `tests/guard_pins.py` import union, keeping one `topology` import. `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` at this head prints `ALL 312 GUARD PIN CHECKS PASSED`, rc 0 (`ev/guard_pins_head.txt`). That count of 312 includes main's solver pins.
-- The mutation proof, re-taken at this head: `bash dev/audit/rounds/round11/D3/pins-sysid/run.sh` prints `SURVIVED NULL`, then `KILLED` for all 62 entries, rc 0 (`ev/run_sh_head.txt`). The pins still kill every patch after main's merges.
-- The scopes.json re-cut: `tests/g*` moves from D5 s8 to s10, and both blocks carry steps M1–M4. I ran `check_scopes.py --repo . --ref <ref> --scopes <that ref's scopes.json>` at three refs (`ev/check_scopes.txt`):
-  - at `12d8008efc` (the head before the re-cut): `FAIL D5 ... over ledger.max_units 4500: s8 holds 4519 units`, rc 1;
-  - at this head: rc 0, `s8:48f/0loc/3995u` and `s10:381f/0loc/2614u`;
-  - at the merge base `19a1d2835f`: s8 4420u and s10 2090u.
-  Coverage is `tracked=18774 in_universe=1855 unclassified=0` both before and after the re-cut. `check_scopes.py --seat D5-s10` owns 3 `tests/g*` files and s8 owns none. `check_scopes.py --self-test` prints `SELF-TEST passed (every perturbed scope refused)` (`ev/check_scopes_selftest.txt`). The body's figures 4519 against 4500 and s8 now 3995 reproduce. The commit message's other figures do too: 524 units moved, and s10 going from 2090 to 2614.
-- Step 14, scopes.json: the movement is earned by the mechanism the cap's `_rule` prescribes ("a seat that grows past it is re-cut here, never sampled"). With the re-cut removed (`12d8008efc`), check_scopes refuses. The re-cut changes no step and no axis, and coverage is unchanged.
-- Step 13: `git merge-tree --write-tree origin/main ce6fdf1068` gives rc 0 and tree `dc826094ca` (`ev/merge_tree.txt`). The head contains origin/main `19a1d2835f` (0 commits behind). `dev/governance/roles/` has no diff between the merge base and main.
-- Paperwork, not blocking: three body lines and one commit-message figure do not hold at this head.
-  - `## Null control`'s `ALL 216 GUARD PIN CHECKS PASSED` is the count at the old merge base `da9dee36`; this head reads 312.
-  - The `## Head` line naming `46a69160457bc02f795ffd86e5470a968bcbf06e` names an object that origin does not serve (`not our ref`).
-  - The `instrument-self-tests` red-check line calls `tests/guard_pins.py` "new", but it exists on main and the branch extends it.
-  - `d9a364219b`'s message says s8 "held 4199 ... at the merge base" and that guard_pins adds 320. At `19a1d2835f` s8 measures 4420u, so 4199 does not reproduce. The figures the body itself states do reproduce.
-- CI: from 02:46 to 03:17 UTC, every run of `merge_train.py classify ce6fdf1068 --pr 3978` printed `WAIT ce6fdf1068b5a61948c89a4b0657f16841add1c8 pending: gate red: none` (`ev/classify.log`). At 03:18 UTC the live read (`ev/checks_live.txt`) shows `tests / closures` and `tests / coverage` still in_progress. Every other context is success or skipped. The `gate` aggregate reads failure, but classify reports no red. The PR head was re-read at the end of review and is still `ce6fdf1068`.
-- Carries: carry_audit at the head reports both body items routed.
+## Notes
+
+- Note: figure-stale: body guard_pins totals (216/155) predate the main merges; this head reads 322/261 with the same 61-check delta. Carry: dismissed: the counts the claim rests on (61 added, 62 killed) re-derive at this head
+- Note: carry-route: the six deferred keys are routed `dismissed:` to the group's own roster findings rather than an own-group `Carry:`; the group brief's after-edge ("pins are derived after it lands") is the plan's sequencing, and the six stay listed in the group's `findings` with #3921 open. Carry: dismissed: the roster group R11-D3-PINS-sysid already holds the six with its after-edge on R11-SEAM-learners
