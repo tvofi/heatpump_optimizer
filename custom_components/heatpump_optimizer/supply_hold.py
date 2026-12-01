@@ -169,11 +169,13 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
 
 def gated(on: bool, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
           cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
-    """``on`` through the early cut-off (``cutoff``), this gate's two stages
-    (:func:`supply_write`, :func:`hold_supply`) and the frost hold (``frost``), in
-    that order (``coordinator._write_supply``), and the reason the write carries
-    on the duty ledger: the first gate whose output differs from its input, else
-    the source of ``on`` (:func:`supply_source`).
+    """``on`` through every supply gate, and the reason the write carries on the duty ledger.
+
+    The gates run in order: the early cut-off (``cutoff``), this module's
+    :func:`supply_write` and :func:`hold_supply`, then the frost hold
+    (``frost``); ``coordinator._write_supply`` passes the outer two. The
+    reason is the first gate whose output differs from its input, else the
+    source of ``on`` (:func:`supply_source`).
     """
     gates: tuple[tuple[str, Callable[[Any], bool | None]], ...] = (
         ("early_cutoff", cutoff), ("supply_hold", lambda v: supply_write(held, inputs(), v, signals)),
