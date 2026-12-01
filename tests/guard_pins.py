@@ -1735,8 +1735,8 @@ def _money_pins() -> dict[str, bool]:
 # The learners seam's surviving coordinator.py mutants (#3755, class I1),
 # judged at a826f55f8c; ADR-011 fixes the shape and the group's architect
 # note (design/R11-D3-PINS-fabric) the home. Each pin drives the finding's own
-# entry point on a live coordinator with the judge's moving input and asserts
-# the outcome the probe measured at the unpatched tree as a literal; the key
+# entry point on a live coordinator with the judge's moving input. It asserts
+# the outcome the probe measured at the unpatched tree as a literal. The key
 # in each name is the mutant's, and tests/mutation_ledger/killed_by/ holds its
 # row. dev/audit/rounds/round11/D3/pins-fabric/run.sh is the proof.
 _LRN_CFG = {"tibber_token": "x", "weather_entity": "weather.home",
