@@ -1,0 +1,60 @@
+commit 417821329431e13dda6f0b84f0a86abdc0d606c4
+Merge: 351b16ea47 c037279b0b
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Tue Dec 1 05:23:35 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into HEAD
+    
+    # Conflicts:
+    #       tests/ha_contract.py
+
+diff --git a/tests/ha_contract.py b/tests/ha_contract.py
+remerge CONFLICT (content): Merge conflict in tests/ha_contract.py
+index 7d8d87807a..23a7c79842 100644
+--- a/tests/ha_contract.py
++++ b/tests/ha_contract.py
+@@ -3026,11 +3026,7 @@ def upstream_version() -> str | None:
+     return getattr(const, "__version__", None)
+ 
+ 
+-<<<<<<< 351b16ea47 (record: the delivery row for #3992)
+-def _release_key(version: str | None) -> tuple[int, ...]:
+-=======
+ def _release_order(version: str | None) -> tuple[int, ...]:
+->>>>>>> c037279b0b (Merge pull request #3989 from tvofi/fix/r11-hotfix-main-closures)
+     """A Home Assistant version's release order: its leading numbers, ``()`` for none."""
+     numbers = []
+     for part in (version or "").split("."):
+@@ -3364,11 +3360,7 @@ def _excuse_since(report: Report, probe: str, mine: dict, theirs: dict, version:
+     """
+     kept = dict(mine)
+     for (name, member), since in sorted(STUB_SINCE.items()):
+-<<<<<<< 351b16ea47 (record: the delivery row for #3992)
+-        if name != probe or member not in kept or not version or _release_key(version) >= _release_key(since):
+-=======
+         if name != probe or member not in kept or not version or _release_order(version) >= _release_order(since):
+->>>>>>> c037279b0b (Merge pull request #3989 from tvofi/fix/r11-hotfix-main-closures)
+             continue
+         if member in theirs:
+             report.check(
+@@ -3433,11 +3425,7 @@ def _check_since_records(report: Report) -> None:
+     report.section("probes: members newer than the floor (STUB_SINCE)")
+     report.check(
+         "every STUB_SINCE release is newer than the floor and names a probe",
+-<<<<<<< 351b16ea47 (record: the delivery row for #3992)
+-        all(_release_key(v) > _release_key(UPSTREAM) for v in STUB_SINCE.values())
+-=======
+         all(_release_order(v) > _release_order(UPSTREAM) for v in STUB_SINCE.values())
+->>>>>>> c037279b0b (Merge pull request #3989 from tvofi/fix/r11-hotfix-main-closures)
+         and {probe for probe, _ in STUB_SINCE} <= {name for name, _, _ in PROBES},
+         str(STUB_SINCE),
+     )
+@@ -3481,11 +3469,7 @@ def _check_since_records(report: Report) -> None:
+         verdict(UPSTREAM) > 0,
+         "a member the floor already has passed as excused",
+     )
+-<<<<<<< 351b16ea47 (record: the delivery row for #3992)
+-    late = max(STUB_SINCE.values(), key=_release_key)
+-=======
+     late = max(STUB_SINCE.values(), key=_release_order)
+->>>>>>> c037279b0b (Merge pull request #3989 from tvofi/fix/r11-hotfix-main-closures)

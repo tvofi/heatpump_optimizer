@@ -1,26 +1,12 @@
-## no-copies at head
-closure: no test file defines a symbol production also defines
-## version files touched?
-## claim files touched?
-## closure select
-  MODE: SCOPED -- 4 script(s) run, 32 scoped out.
-  A skipped script is a claim that no changed file is in its measured
-## env_drift claims
-claims hygiene: 19a1d2835fed10690e9dc59e99a2942c702c9fb9 ok
-## structure
-STRUCTURE RATCHET PASSED
-## ha_contract
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
 ALL 107 contracts PASSED
 ALL 4 convention checks PASSED
-## entities
-ALL 2825 ENTITY CHECKS PASSED
-## doc_claims
+STRUCTURE RATCHET PASSED
+ModuleNotFoundError: No module named 'homeassistant'
 ALL 447 checks PASSED
-## guard_pins
+
 ALL 257 GUARD PIN CHECKS PASSED
-## _release refs
-custom_components/heatpump_optimizer/fault_log.py:322:        if _release(rec):
-custom_components/heatpump_optimizer/fault_log.py:328:def _release(rec: _Record) -> bool:
-custom_components/heatpump_optimizer/fault_log.py:342:    if rec is not None and _release(rec):
-## mutation completeness
-[] []
+
+ALL 257 GUARD PIN CHECKS PASSED
+ALL 2825 ENTITY CHECKS PASSED
