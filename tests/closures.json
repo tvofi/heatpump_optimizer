@@ -3542,6 +3542,7 @@
    "custom_components/heatpump_optimizer/presets.py",
    "custom_components/heatpump_optimizer/price_model.py",
    "custom_components/heatpump_optimizer/price_tiles.py",
+   "custom_components/heatpump_optimizer/process_worker.py",
    "custom_components/heatpump_optimizer/pump_arbiter.py",
    "custom_components/heatpump_optimizer/pump_mode.py",
    "custom_components/heatpump_optimizer/pump_schedule.py",
@@ -5919,6 +5920,7 @@
    "dev/audit/rounds/round11/D3/harvest/summarise.py",
    "dev/audit/rounds/round11/D3/judge-retake/gate/chain.sh",
    "dev/audit/rounds/round11/D3/judge-retake/gate/retake.py",
+   "dev/audit/rounds/round11/D3/pins-fabric/run.sh",
    "dev/audit/rounds/round11/D3/pins-plant/run.sh",
    "dev/audit/rounds/round11/D3/pins-solver/run.sh",
    "dev/audit/rounds/round11/D3/s1/box_report.py",
@@ -6781,7 +6783,7 @@
    "seconds": 29.9
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 1182.3
   },
   "tests/env_drift.py": {
@@ -6814,7 +6816,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 7.7
+   "seconds": 22.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
