@@ -1,0 +1,3 @@
+   evaluation arms: 68/68 held; --round 1 rc=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']
+   population arms: 28/28 held
+SELF-TEST passed (every perturbed scope refused)
