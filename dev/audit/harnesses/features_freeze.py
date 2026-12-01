@@ -19,6 +19,17 @@ rather than a convention:
    A seam script whose name is no seam, or whose text imports or names
    tests/features.py (the two would share a process and a kill path), is
    refused too.
+4. a top-level def, class or assignment of a seam script that is a copy of a
+   top-level binding of tests/features.py or of tests/plants.py (the shared
+   fixture plants, R11-ARBITER-PLANT) is refused, naming what it binds: a
+   fixture two scripts read is imported from tests/plants.py, never pasted.
+   A copy is the same name bound by the same text up to comments and layout
+   (`ast.dump`), whose globals mean the same thing in the seam script: each
+   global it reads that the seam script binds at top level is bound there by
+   an import of the same module attribute, or by another copy. A statement
+   reading a helper the seam script wrote differently is the script's own
+   and is not refused. The condition reads seam scripts only: a copy inside
+   tests/features.py is growth, which condition 2 refuses.
 
 The manifest is tests/features_frozen_budgets.json. Its `_budgets.json` name
 puts it under budget-raise-gate, whose SCHEMA entry for it reads `lines` as a
@@ -93,6 +104,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import case_select as cs  # noqa: E402
 
 FROZEN_SCRIPT = "tests/features.py"
+PLANTS = "tests/plants.py"
 MANIFEST = "tests/features_frozen_budgets.json"
 PKG = "heatpump_optimizer"
 SEAMS = {
@@ -152,11 +164,11 @@ def homes(source: str) -> list[tuple[str, str]]:
     return [(s.id, home(s, aliases)) for s in cs.split(source, tree)[2]]
 
 
-def measure(source: str) -> dict:
+def measure(source: str, tree: ast.Module | None = None) -> dict:
     """The manifest's measured fields for tests/features.py's text: its span
     ids in order, as case_select.split yields them, and its line count, as
-    `wc -l` counts it."""
-    return {"lines": source.count("\n"), "spans": [s.id for s in cs.split(source)[2]]}
+    `wc -l` counts it. `tree` is the text's parse, where the caller holds one."""
+    return {"lines": source.count("\n"), "spans": [s.id for s in cs.split(source, tree)[2]]}
 
 
 def _names_frozen(source: str) -> bool:
@@ -171,13 +183,91 @@ def _names_frozen(source: str) -> bool:
     return False
 
 
-def refusals(frozen_source: str, manifest: dict, seam_sources: dict[str, str]) -> list[str]:
+def _binds(node: ast.stmt) -> set[str]:
+    """The names one top-level statement binds."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return {node.name}
+    if isinstance(node, (ast.Import, ast.ImportFrom)):
+        return {(a.asname or a.name).split(".")[0] for a in node.names}
+    if isinstance(node, (ast.Assign, ast.AnnAssign)):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        return {n.id for t in targets if isinstance(t, (ast.Name, ast.Tuple, ast.List))
+                for n in ast.walk(t) if isinstance(n, ast.Name)}
+    return set()
+
+
+def _global_reads(node: ast.stmt) -> set[str]:
+    """The names a top-level statement reads from its module: every name it
+    loads, less its parameters, the names it stores and its nested defs."""
+    local = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.arg):
+            local.add(n.arg)
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
+            local.add(n.id)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            local.add(n.name)
+    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)} - local
+
+
+def _import_origin(node: ast.Import | ast.ImportFrom, name: str) -> tuple:
+    """The module attribute an import line binds `name` to."""
+    for a in node.names:
+        if (a.asname or a.name).split(".")[0] == name:
+            if isinstance(node, ast.ImportFrom):
+                return (node.module, node.level, a.name)
+            return (a.name if a.asname else a.name.split(".")[0],)
+    raise KeyError(name)
+
+
+def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: frozenset[str] = frozenset()
+           ) -> list[ast.stmt]:
+    """The top-level statements of a seam script that condition 4 refuses,
+    against the `reference` trees (tests/features.py, tests/plants.py)."""
+    is_import = lambda n: isinstance(n, (ast.Import, ast.ImportFrom))  # noqa: E731
+    texts: dict[str, set[str]] = {}
+    origins: dict[str, set[tuple]] = {}
+    for tree in reference:
+        for node in tree.body:
+            for name in _binds(node):
+                if is_import(node):
+                    origins.setdefault(name, set()).add(_import_origin(node, name))
+                else:
+                    texts.setdefault(name, set()).add(ast.dump(node))
+    plants_module = Path(PLANTS).stem
+    top: dict[str, list[ast.stmt]] = {}
+    for node in seam_tree.body:
+        for name in _binds(node):
+            top.setdefault(name, []).append(node)
+    same = {id(n): n for n in seam_tree.body
+            if not is_import(n) and any(ast.dump(n) in texts.get(b, ()) for b in _binds(n))}
+
+    def resolves(binding: ast.stmt, name: str) -> bool:
+        if not is_import(binding):
+            return id(binding) in same
+        origin = _import_origin(binding, name)
+        return origin in origins.get(name, ()) or (origin == (plants_module, 0, name) and name in plants_names)
+
+    changed = True
+    while changed:  # dropping one statement can unresolve another's read: to a fixpoint
+        changed = False
+        for key, node in list(same.items()):
+            if not all(resolves(b, g) for g in _global_reads(node) - _binds(node) for b in top.get(g, ())):
+                del same[key]
+                changed = True
+    return [n for n in seam_tree.body if id(n) in same]
+
+
+def refusals(frozen_source: str, manifest: dict, seam_sources: dict[str, str], *,
+             plants_source: str = "") -> list[str]:
     """Every refusal of the freeze, as text naming its condition: `span`
-    (condition 1), `lines` (2), `seam` and `header` (3). Empty when the tree
-    keeps the freeze. `seam_sources` maps each tests/features_*.py path to
-    its text."""
+    (condition 1), `lines` (2), `seam` and `header` (3), `copy` (4). Empty
+    when the tree keeps the freeze. `seam_sources` maps each
+    tests/features_*.py path to its text; `plants_source` is tests/plants.py's
+    text, empty where the tree has none."""
     out = []
-    got = measure(frozen_source)
+    frozen_tree = ast.parse(frozen_source)
+    got = measure(frozen_source, frozen_tree)
     known = set(manifest["spans"])
     for sid in got["spans"]:
         if sid not in known:
@@ -202,6 +292,15 @@ def refusals(frozen_source: str, manifest: dict, seam_sources: dict[str, str]) -
         for sid, h in homes(text):
             if h != seam and sid not in pinned:
                 out.append(f"seam: {path} holds span {sid!r}, whose home is tests/features_{h}.py")
+    if seam_sources:
+        plants_tree = ast.parse(plants_source)
+        reference = [frozen_tree, plants_tree]
+        plants_names = frozenset(b for n in plants_tree.body for b in _binds(n))
+        for path in sorted(seam_sources):
+            for node in copies(ast.parse(seam_sources[path]), reference, plants_names):
+                out.append(f"copy: {path}:{node.lineno} binds {', '.join(sorted(_binds(node)))}, a copy of a "
+                           f"top-level binding of {FROZEN_SCRIPT} or {PLANTS}; import it from {PLANTS}, "
+                           f"moving it there if {FROZEN_SCRIPT} still holds it")
     return out
 
 
@@ -210,7 +309,9 @@ def tree_refusals(root: Path = ROOT) -> list[str]:
     manifest = json.loads((root / MANIFEST).read_text())
     seams = {str(p.relative_to(root)): p.read_text()
              for p in sorted((root / "tests").glob("features_*.py"))}
-    return refusals((root / FROZEN_SCRIPT).read_text(), manifest, seams)
+    plants = root / PLANTS
+    return refusals((root / FROZEN_SCRIPT).read_text(), manifest, seams,
+                    plants_source=plants.read_text() if plants.exists() else "")
 
 
 def record(root: Path = ROOT) -> dict:
