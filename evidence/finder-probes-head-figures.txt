@@ -1,0 +1,20 @@
+-- D3-g27/probes/probe_ef7b85a510c47950
+RESULT kept_baseline=best
+RESULT kept_mutant=polished
+RESULT domain_inputs_tried=245 count
+RESULT domain_inputs_moved=57 count
+-- D3-g27/probes/probe_3067ff76235329e4
+RESULT kept_baseline=best
+RESULT kept_mutant=polished
+RESULT domain_inputs_tried=245 count
+RESULT domain_inputs_moved=3 count
+-- D3-g28/probes/probe_1e3d68358832d695
+RESULT yields_baseline=5 calls
+RESULT yields_mutant=3 calls
+RESULT null_one_start_yields_delta=0 calls
+RESULT golden_yields_baseline=10 calls
+RESULT golden_yields_mutant=6 calls
+-- D3-g28/probes/probe_9aa50bd32847b4dd
+RESULT outcome_baseline=raise:ValueError: no usable starting point
+-- D3-g28/probes/probe_92e6a72a53dd339f
+RESULT outcome_baseline=raise:FloatingPointError: solver blow-up
