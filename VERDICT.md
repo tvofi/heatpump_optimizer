@@ -1,52 +1,27 @@
-Fix review: blocked 44b9da037abf967cfac030cfb97f608457b50c10 red-head: classify reads RED at this head (gate: tests/mutation red, repaired only at e68b886e615d42caca8060f6fca77412d24cd432); the code review below is clean
+Fix review: merge a222427e96def9d341757cef6ba168338bb22326
 
-bus-nonce: 447267dad75cf0fb58b29859dd70b38b
+bus-nonce: 30047ccb01645af39244e720744dbd23
+pending-ci: gate
 
-## Block
-
-`merge_train.py classify 44b9da037abf967cfac030cfb97f608457b50c10 --pr 3984` reads `RED 44b9da037abf967cfac030cfb97f608457b50c10 pending: none red: gate` (ev/classify_final.txt), and a red head takes no `merge` verdict (C8). Two reds are behind it:
-- `tests / mutation` failed at this head on the 54 unpinned sites the diff adds.
-- `gate` concluded `FAIL run(s) [46518049726] at this head are still being judged; their gate decides`.
-
-`mutation-autofix` repaired the mutation red in e68b886e615d42caca8060f6fca77412d24cd432, a commit adding only `tests/mutation_ledger/killed_by/` rows. That moved the head, so this SHA can never turn green, and a red never carries.
-
-Every step of the code, test and harness review below passed at 44b9da03. `review_carry.py 44b9da03 e68b886e` prints CARRY. A review dispatched at e68b886e owes only its delta (the ledger rows) and its live required checks.
-
-## Red checks
-
-- `tests / mutation`: answered in the body's `## Red checks`: cheaper detector `ci_predict.py --only mutation`, with the pins left to the bot under `ci-autofix.md`.
-- `budget-raise-gate / budget-raise-gate`: answered in the body; the owner's approval is owed (note below).
-- `gate`: aggregates the two above. Its log reads `FAIL run(s) [46518049726] at this head are still being judged; their gate decides`.
-
-## Round
-
-Round 1: no earlier `Fix review:` verdict on #3984, and no `probe/rev-3984*` ref.
-
-## Notes
-
-Note: approval-owed: `budget-raise-gate / budget-raise-gate` is red at 44b9da03 and e68b886e because the diff raises `dev/governance/config/policy_budgets.json` `dev/governance/dimensions/D15.md` 824 -> 832, and edits step 5 of `D15.md`, a policy file. It merges only on the owner's approving review at the head. The body's `## Raise justification` lists three payments refused and the line `Architecture score: dS -0.0012 WORSENS`. My check: `policy_lint.mjs --budgets` at the head reads `D15.md` 832/832, so the file sits exactly at the raised cap. The archscore reads no policy file, so no code payment can buy this line.
-Note: head-moved-by-bot: the pull request's head is now e68b886e615d42caca8060f6fca77412d24cd432, one commit `ci: pin killed mutants` (mutation-autofix). Every path in `git diff 44b9da03 e68b886e` is under `tests/mutation_ledger/killed_by/`, and `review_carry.py 44b9da03 e68b886e` prints `review_carry: CARRY`. `review_packet.py` refused `moved-head` for that reason; the packet was still written (ev/review_packet_head.txt).
-Note: mutation-answered: `tests / mutation` is red at 44b9da03. The body's `## Red checks` names it, with its cheaper detector (`ci_predict.py --only mutation`), as the `UNDER-SCOPED`-class repair `ci-autofix.md` assigns the bot. `mutation-autofix` concluded success and produced e68b886e.
+Round 1 (first review of #3984; scope full).
 
 ## Evidence
 
-- RESULT head-reviewed: worktree detached at 44b9da037abf967cfac030cfb97f608457b50c10 (ev/HEAD.txt). The body's `## Head` names that SHA as the merged head.
-- RESULT role-current: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` prints nothing.
-- RESULT merges-cleanly: `git merge-tree --write-tree origin/main 44b9da03` exits 0 (ev/merge_tree.txt). The same holds at e68b886e.
-- RESULT untouched: the three-dot diff touches no `VERSION`, no `manifest.json`, no `RELEASE_NOTES.md`, nothing under `tests/golden/`, and neither claim file. No golden fixture moved, so `env_drift.py --all` has nothing to compare.
-- RESULT suite: `PYTHONPATH=tests/hastub python3 tests/debug_collect.py` prints `ALL 194 DEBUG COLLECT CHECKS PASSED`, rc 0. Its `FAIL a16:` lines are `check_a16`'s planted inputs (ev/debug_collect.txt). `tests/guard_pins.py` rc 0 (ev/guard_pins.txt). `tests/structure.py` prints `STRUCTURE RATCHET PASSED` (ev/structure.txt). `policy_lint.mjs --budgets` rc 0 (ev/policy_budgets.txt).
-- RESULT mutation-proof re-run (step 1): `python3 dev/audit/harnesses/r11_cycle_p2_mutants.py` at the head prints `RESULT null failing=0`, `RESULT generator_null failing=0` and `RESULT mutants=14 survived=0`, as the body states (ev/r11_mutants.txt).
-- RESULT own mutants, at production lines the body's harness does not draw (each built by ev/mutant_build.sh in a `git archive` copy of the head):
-  - M1, `diagnostics` returns `{**sections, "debug": bundle}` without the final `redact`: `debug_collect` fails 2 named checks, "Download diagnostics carries none of the values its redaction removes …" and "planted in the trace's inputs, the entry's name, a full-precision coordinate … appear nowhere in the download's trace …". KILLED.
-  - M2, the `trace/#/cols/~` and `trace/#/cols/*` domain line deleted from `store.DOMAINS`: 3 checks fail, among them "a reload keeps the stored trace block …". KILLED.
-  - M3, the `lifecycle/#/…` domain line deleted: 4 checks fail in `debug_collect`, among them "lifecycle rows: the collection's start, the unload's close and the next load …", and `finite_boundary.py` fails too. KILLED.
-  - M4, `rows/#/input_health` deleted: "a cycle row carries the learner freeze, its reason and the input verdict, inside the debug store's declared domain" fails. KILLED.
-  - M5, `limit = debugger.INLINE_CAP_BYTES` (the rest is not subtracted): `debug_collect` rc 1. KILLED.
-  - Per-mutant fail lines are in ev/mutant_*_debug_collect_fails.txt, and run lines in ev/mutants_run1.txt and ev/mutants_run2.txt. Under M1, `tests/replay.py` hit my 900 s timeout (rc 124) and was dropped from the driver; the kill does not depend on it.
-- RESULT null controls (step 3): carry 2's null is a suite check that M5 and the harness's 'diagnostics judges with the constant cap' arm both fail. Carry 5's 0.944-against-0.52 figure is `draw_map_linearity.py`'s, which I did not re-run. Not re-derived: the `d15_trace_budget.py` figures (`--bundle`, `--writes`, `--replay-null`) and `draw_map_rows.py`.
-- RESULT class (step 6): the body names no finder harness ("owner report (#3106 item 4)"). It is a port plus roster carries 0 to 23, each dispositioned by index in the body. Carries 22 and 23 are non-findings with the commit that removed the text, or the existing ledger row. I found no seam outside that list.
-- RESULT figures (step 8): the pin count is re-derived, not carried. The body's `## Unpinned sites` lists 54 sites, and `git diff 44b9da03 e68b886e` adds the bot's ledger rows for them.
-- RESULT architecture (steps 14, 15): the body's departures from the approved note (no extracted `DrawRange` row builder, no `pass_record`) each name a measurement: `class_excess_loc` 17188 against 17183, and `coord_footprint` 2532 -> 2531. `arch-score / arch-score` is green at both heads. I did not re-run `score.py`; the dS figure is the body's and CI's.
-- RESULT step 16: the diff adds no refusal on an actuator write. `debugger`, `diagnostics`, `draw_range` and `store` are read-side only.
-- RESULT carries (step 10): the packet's `carry_audit` at the head prints `CARRY-AUDIT: 6 finding item(s): 6 routed, 0 unrouted, 0 bad destination(s)`. The `last_sweep` carry names R11-SEAM-learners and is written as a dismissal for the `GROUP_TOK` reason the body's `## Friction` states.
-- RESULT CI at 44b9da03: `merge_train.py classify 44b9da03 --pr 3984` reads `WAIT 44b9da037abf967cfac030cfb97f608457b50c10 pending: gate red: none`. Its reds are `budget-raise-gate` (owed, the approval note above), `tests / mutation` (owed, answered above, repaired by e68b886e), `gate` (which aggregates them), and `tests / nightly-ha (2025.2.0)` and `tests / nightly-status`. Those last two are outside `merge_train.py owed-reds`. The nightly-ha failure is two upstream probes over `SensorDeviceClass.TEMPERATURE_DELTA` / `DEVICE_CLASS_STATE_CLASSES` on the 2025.2.0 image, plus the container exit they cause. The same lane passes on `stable`.
+- RESULT merge-tree: `git merge-tree --write-tree origin/main a222427e96` exits 0 at origin/main `aa8f3a2fe3`; the head's merge base is origin/main's tip (`ev/merge_tree.txt`).
+- RESULT roles-current: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
+- RESULT scopes-recut: `python3 -I tools/audit/check_scopes.py --repo .` at the head exits 0, D5 `ok` with s8 3424 units and s10 3247 units, both under `ledger.max_units` 4500 (`ev/check_scopes.txt`). The body's 3379/3234 were taken before main `aa8f3a2fe3` was merged; the readings here are at this head. s8 and s10 carry the same steps (M1-M4), so `tools/policy/**` keeps its review steps after the move; no cap changed.
+- RESULT scopes-selftest: `python3 -I tools/audit/check_scopes.py --repo . --self-test` exits 0, `SELF-TEST passed (every perturbed scope refused)` (`ev/check_scopes_selftest.txt`).
+- RESULT guard_pins-union: merge `2853b6afbf` (parents `97c15ba583`, `aa8f3a2fe3`, merge base `d507c2ac6a`): every unique line each parent added to `tests/guard_pins.py` (397 and 414) is in the result, neither side deletes a line, no top-level `def` is duplicated; `git show --remerge-diff` shows only the conflict markers removed, both pin blocks and both `main()` loops kept (`ev/guard_pins_union.txt`).
+- RESULT guard_pins: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` at the head: `ALL 318 GUARD PIN CHECKS PASSED`, 23 `R11-SEAM-cycle-reporting-p2` and 34 `R11-D3-PINS-fabric` lines (`ev/guard_pins.txt`). The body's 274 predates main's fabric pins; the merge commit's message states 318.
+- RESULT debug_collect: `ALL 194 DEBUG COLLECT CHECKS PASSED` at the head (`ev/debug_collect_tail.txt`).
+- RESULT r11_cycle_p2_mutants: `RESULT null failing=0`, `RESULT generator_null failing=0`, `RESULT mutants=14 survived=0` (`ev/r11_cycle_p2_mutants.txt`).
+- RESULT own mutant 1: `diagnostics.py` `limit = debugger.INLINE_CAP_BYTES` (the measured rest dropped): `3 of 194 DEBUG COLLECT CHECKS FAILED`, among them "with the entry's other sections heavier than the headroom ..." (`ev/mutant_constant_cap.txt`).
+- RESULT own mutant 2: `draw_range.diagnostics_view` never sets `window_rows`: `1 of 194 DEBUG COLLECT CHECKS FAILED`, the carry 6 check (`ev/mutant_window_rows.txt`).
+- RESULT structure: `python3 tests/structure.py` `STRUCTURE RATCHET PASSED` (`ev/structure.txt`).
+- RESULT versions: `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched; no golden fixture or claim file is in the three-dot diff, so step 4 has nothing to compare.
+- RESULT actuator: the diff adds no write path; the minute sampler is registered only with the debug-collect option on and is released by `entry.async_on_unload`. `draw_range.diagnostics_view` is read only by `diagnostics._published_sections`, the download, so the added rows reach no entity state attribute.
+- RESULT raise: `dev/governance/config/policy_budgets.json` raises `D15.md` 824 -> 832 for one step-5 line; that is a policy change and merges only on the owner's approving review at the head, which is the `budget-raise-gate` red.
+- RESULT harness: no finder harness, by the body (owner report, #3106 item 4); the mutant and null arms are the fixer's `r11_cycle_p2_mutants.py`, in the tree.
+- RESULT ci: `merge_train.py classify a222427e96 --pr 3984` printed `WAIT a222427e96def9d341757cef6ba168338bb22326 pending: gate red: none` (rc 3) on every run from 10:42 to 11:32 UTC; the only check still running then was `tests / closures`. `tests / mutation` concluded success. `budget-raise-gate` is red and owed the owner's approving review (the raise above); `gate` read failure while lanes were open. Polling stopped after ~50 minutes with the review complete (`ev/classify.txt`).
+- RESULT red checks: the owed-reds set (`ev/owed_reds.txt`) holds `budget-raise-gate / budget-raise-gate`, answered in the body's `## Red checks` (red by design until the owner's review); `tests / closures` at an earlier head is answered there as inherited from main and repaired by #3989. `governance / instrument-self-tests` is outside the set; its red at `a47aab36` is the s8 overflow this head's scopes re-cut repairs, confirmed by the live check and self-test above.
+- RESULT head: the PR's head at verdict time is `a222427e96def9d341757cef6ba168338bb22326`, the head measured.
