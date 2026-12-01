@@ -1,2 +1,0 @@
- tools/ci/selftest_closures.json | 24 ++++++++++++++++++++++++
- 1 file changed, 24 insertions(+)

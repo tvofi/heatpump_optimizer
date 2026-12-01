@@ -1,69 +1,68 @@
 # Review packet #3997
-head: c60f24ac0fa5b883fbb9d086c37818c1139214e7
-base: 32a92978692f931f667b72da2dc6b2932ec2a75f
+head: 6959ca3c866b4987d4af846233208a272679210a
+base: aa8f3a2fe3a8ed079d76092d01637b71b170fd73
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=142544720976 success
-arch-score id=142561414895 skipped
-arch-score / arch-score id=142544546306 success
-arm id=142543977387 skipped
-budget-raise-gate / budget-raise-gate id=142561412623 success
-cancel-superseded id=142560480624 success
-codeql id=142561416090 skipped
-codeql / Analyze (actions) id=142544546405 success
-codeql / Analyze (javascript-typescript) id=142544546317 success
-codeql / Analyze (python) id=142544546541 success
-gate id=142562036124 failure
-governance id=142561415548 skipped
-governance / env-matrix id=142544546362 success
-governance / instrument-self-tests id=142544546397 success
-governance / policy-docs id=142544546547 success
-governance / record id=142544548785 skipped
-governance / wave-script id=142544546375 success
-hassfest id=142561415008 skipped
-hassfest / hassfest id=142544546433 success
-kernel-points id=142561415179 skipped
-pr-contract id=142562038769 skipped
-prelude id=142560481180 success
-sweep-self id=142563290575 skipped
-tests id=142561414770 skipped
-tests / arch-instrument id=142545177809 success
-tests / briefs id=142544546526 success
-tests / browser id=142545177841 success
-tests / claims-autofix id=142561507373 skipped
-tests / closure-scope id=142544546563 success
-tests / closures id=142545178025 in_progress
-tests / coverage id=142545178061 success
-tests / coverage-ratchet id=142545870344 success
-tests / fast (3.14, 1/4) id=142545177850 success
-tests / fast (3.14, 2/4) id=142545177963 success
-tests / fast (3.14, 3/4) id=142545177879 success
-tests / fast (3.14, 4/4) id=142545177848 success
-tests / graders-head-copy id=142545870167 success
-tests / lane-proofs id=142561504154 success
-tests / mutation id=142544546568 success
-tests / mutation-autofix id=142545418754 skipped
-tests / mutation-pins id=142545416971 skipped
-tests / nightly-ha id=142545180221 skipped
-tests / nightly-status id=142544546618 success
-tests / replay id=142545180338 skipped
-tests / typing id=142545177840 success
-validate id=142561416131 skipped
-validate / validate-hacs id=142544546633 success
+CodeQL id=142605669301 success
+arch-score id=142606839505 skipped
+arch-score / arch-score id=142605527854 success
+arm id=142604879898 skipped
+budget-raise-gate / budget-raise-gate id=142606836226 success
+cancel-superseded id=142605947014 success
+codeql id=142606838069 skipped
+codeql / Analyze (actions) id=142605527855 success
+codeql / Analyze (javascript-typescript) id=142605527827 success
+codeql / Analyze (python) id=142605528021 success
+gate id=142607420672 failure
+governance id=142606838907 skipped
+governance / env-matrix id=142605528073 success
+governance / instrument-self-tests id=142605527959 success
+governance / policy-docs id=142605527856 success
+governance / record id=142605531465 skipped
+governance / wave-script id=142605527945 success
+hassfest id=142606839541 skipped
+hassfest / hassfest id=142605527946 success
+kernel-points id=142606839418 skipped
+pr-contract id=142607423951 skipped
+prelude id=142605947584 success
+sweep-self id=142608092318 skipped
+tests id=142606838868 skipped
+tests / arch-instrument id=142606438380 in_progress
+tests / briefs id=142605528197 success
+tests / browser id=142606438273 success
+tests / claims-autofix id=142617375304 skipped
+tests / closure-scope id=142605528116 success
+tests / closures id=142606438312 in_progress
+tests / coverage id=142606438216 success
+tests / coverage-ratchet id=142607115519 success
+tests / fast (3.14, 1/4) id=142606438470 success
+tests / fast (3.14, 2/4) id=142606438499 success
+tests / fast (3.14, 3/4) id=142606438550 success
+tests / fast (3.14, 4/4) id=142606438408 success
+tests / graders-head-copy id=142607115416 success
+tests / mutation id=142605528003 success
+tests / mutation-autofix id=142606320958 skipped
+tests / mutation-pins id=142606321262 skipped
+tests / nightly-ha id=142606440881 skipped
+tests / nightly-status id=142605528048 success
+tests / replay id=142606441868 skipped
+tests / typing id=142606438426 success
+validate id=142606838229 skipped
+validate / validate-hacs id=142605527861 success
 
 ## Refusals
 none
 
 ## Advisories
-required-wait: required context `gate` reads concluded failure at c60f24ac0fa5b883fbb9d086c37818c1139214e7 in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
+required-wait: required context `gate` reads concluded failure at 6959ca3c866b4987d4af846233208a272679210a in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
 
 ## carry_audit at the head
 CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
 
 ## figure_lint at the head
-ok         python3 -I tools/audit/seat/selftest_absorb.py verify --repo-dir . --head c60f24ac0fa5b883fbb9d086c37818c1139214e7
+ok         python3 -I tools/audit/seat/selftest_absorb.py verify --repo-dir . --head 6959ca3c866b4987d4af846233208a272679210a
              `tools/audit/seat/selftest_absorb.py` is in the tree at this head
 
 FIGURES: 1 resolved, 0 not verified, 0 refused
@@ -77,14 +76,22 @@ not run
 ## Mutation-ledger diff
 none
 
-## Review scope: full (first round: no --reviewed-head)
+## Review scope: full (the reviewed head 5f1a5005be0abf918b91d5f00747b16c3eb169b9 is not an ancestor of 6959ca3c866b4987d4af846233208a272679210a, so its delta is no later round's)
 
 ## Three-dot diff
 diff --git a/tools/ci/selftest_closures.json b/tools/ci/selftest_closures.json
-index d1e7e8208b..eb75e5e5dd 100644
+index d1e7e8208b..c9e8c3ce0d 100644
 --- a/tools/ci/selftest_closures.json
 +++ b/tools/ci/selftest_closures.json
-@@ -3893,6 +3893,14 @@
+@@ -3846,6 +3846,7 @@
+     "dev/audit/rounds/round11/D3/judge-retake/gates",
+     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
+     "dev/audit/rounds/round11/D3/judge-retake/sysid",
++    "dev/audit/rounds/round11/D3/pins-fabric",
+     "dev/audit/rounds/round11/D3/pins-plant",
+     "dev/audit/rounds/round11/D3/pins-solver",
+     "dev/audit/rounds/round11/D3/s1",
+@@ -3893,6 +3894,14 @@
      "dev/audit/rounds/round11/D3/s2/run/reach",
      "dev/audit/rounds/round11/D3/s2/run_prev",
      "dev/audit/rounds/round11/D3/s2/run_prev/reach",
@@ -99,7 +106,23 @@ index d1e7e8208b..eb75e5e5dd 100644
      "dev/audit/rounds/round11/D4",
      "dev/audit/rounds/round11/D4/leads",
      "dev/audit/rounds/round11/D4/s1",
-@@ -7469,6 +7477,14 @@
+@@ -4646,6 +4655,7 @@
+     "tests/nightly_ha.py",
+     "tests/nightly_status.py",
+     "tests/plan_view.py",
++    "tests/plants.py",
+     "tests/profiles.py",
+     "tests/replay.py",
+     "tests/rolling.py",
+@@ -7422,6 +7432,7 @@
+     "dev/audit/rounds/round11/D3/judge-retake/gates/.gitattributes",
+     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red/.gitattributes",
+     "dev/audit/rounds/round11/D3/judge-retake/sysid/.gitattributes",
++    "dev/audit/rounds/round11/D3/pins-fabric/.gitattributes",
+     "dev/audit/rounds/round11/D3/pins-plant/.gitattributes",
+     "dev/audit/rounds/round11/D3/pins-solver/.gitattributes",
+     "dev/audit/rounds/round11/D3/s1/.gitattributes",
+@@ -7469,6 +7480,14 @@
      "dev/audit/rounds/round11/D3/s2/run/reach/.gitattributes",
      "dev/audit/rounds/round11/D3/s2/run_prev/.gitattributes",
      "dev/audit/rounds/round11/D3/s2/run_prev/reach/.gitattributes",
@@ -114,7 +137,15 @@ index d1e7e8208b..eb75e5e5dd 100644
      "dev/audit/rounds/round11/D4/.gitattributes",
      "dev/audit/rounds/round11/D4/leads/.gitattributes",
      "dev/audit/rounds/round11/D4/s1/.gitattributes",
-@@ -8814,6 +8830,14 @@
+@@ -8767,6 +8786,7 @@
+     "dev/audit/rounds/round11/D3/judge-retake/gates",
+     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
+     "dev/audit/rounds/round11/D3/judge-retake/sysid",
++    "dev/audit/rounds/round11/D3/pins-fabric",
+     "dev/audit/rounds/round11/D3/pins-plant",
+     "dev/audit/rounds/round11/D3/pins-solver",
+     "dev/audit/rounds/round11/D3/s1",
+@@ -8814,6 +8834,14 @@
      "dev/audit/rounds/round11/D3/s2/run/reach",
      "dev/audit/rounds/round11/D3/s2/run_prev",
      "dev/audit/rounds/round11/D3/s2/run_prev/reach",
