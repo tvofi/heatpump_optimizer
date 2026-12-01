@@ -1,4 +1,0 @@
-/root/w/job_141476590578.log:17246:2026-11-29T20:24:26.3414189Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pai
-/root/w/job_141476590578.log:17851:2026-11-29T20:24:26.3718930Z 1 of 2822 ENTITY CHECKS FAILED
-/root/w/main_fast2.log:17022:2026-11-29T20:43:12.0456564Z   FAIL RUN_PART=fast skips the arch pair by name and RUN_PART=arch runs only it; dropping the fast skip is refused (U5, null control)  [rc=1/1: 'her scripts as unset: True\nFAIL arch: only the pair runs
-/root/w/main_fast2.log:17627:2026-11-29T20:43:12.0640361Z 1 of 2821 ENTITY CHECKS FAILED

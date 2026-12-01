@@ -1,0 +1,115 @@
+
+=== features block ===
+
+-- R11-SEAM-actuation-release: one restore owner for every written entity (ADR-004, D16 ruling 2026-11-15)
+  ok   D16-s3-02 fixture: opted out of the frost hold the idle step switches the supply off; null control: left on with no outdoor reading, the hold keeps it on
+  ok   D16-s3-02: after off the supply switch, the frequency, the valve and the circulation pump read what they read before the optimizer's first write, each written back once
+  ok   D16-s3-02 null control (off): commands equal to the baseline leave all four unchanged
+  ok   D16-s3-02: after unload the supply switch, the frequency, the valve and the circulation pump read what they read before the optimizer's first write, each written back once
+  ok   D16-s3-02 null control (unload): commands equal to the baseline leave all four unchanged
+  ok   D16-s3-02: after remove the supply switch, the frequency, the valve and the circulation pump read what they read before the optimizer's first write, each written back once
+  ok   D16-s3-02 null control (remove): commands equal to the baseline leave all four unchanged
+  ok   D16-s3-01: Off returns the pump's mode select to the baseline row on the Tuya arm (the arbiter had written the hot-water duty)
+  ok   D16-s3-01: Off returns the tank set-point to the configured 50 on the Modbus arm (space-only steps had gated it)
+  ok   D16-s3-01 null control: with the arbiter serving its baseline row (plan two hours ahead) both arms already read the baseline and Off changes neither
+  ok   D16-s3-03: unloaded while the integration holds the pump's disinfection (the arbiter raised the tank to the cycle target 60), the tank set-point reads the configured 50 afterwards
+  ok   D16-s3-03 null control: the same drive with no hold never raised the tank to 60 and reads 50 after the unload
+  ok   D16-s3-03: the baseline row under a disinfection hold carries the configured 50
+  ok   D16-s3-03 null control: the plain desired row under the same hold carries the cycle target, above 50, so the hold flag is what moves the row
+  ok   D16-s1-04 precondition: the last fresh cycle left the supply off and the plan is stale
+  ok   D16-s1-04: a stale plan returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each in that cycle
+  ok   D16-s1-04: a second stale cycle writes nothing to the four restored entities, and the restore is recorded as plan_stale
+  ok   D16-s1-04: a third stale cycle writes nothing at all
+  ok   D16-s1-04: the hot-water circulation pump (a clock, not the plan) is not written by the stale cycle's restore
+  ok   D16-s1-04 null control: the supply on at the last fresh step with commands equal to the baseline, the stale cycle writes nothing to the supply switch
+Restore of number.water_set to 45.0 on mode_off failed: device briefly unreachable
+  ok   D16-s3-04: a restore of number.water_set that raised at the change into Off is retried by the Off cycles: exactly one write lands and the entity reads its baseline 45
+  ok   D16-s3-04 null control: with no failure the restore of number.water_set lands at Off, and the Off cycles after it write nothing to it
+Restore of number.offset to 0.0 on mode_off failed: device briefly unreachable
+  ok   D16-s3-04: a restore of number.offset that raised at the change into Off is retried by the Off cycles: exactly one write lands and the entity reads its baseline 0
+  ok   D16-s3-04 null control: with no failure the restore of number.offset lands at Off, and the Off cycles after it write nothing to it
+  ok   D1-s2-04: an off restore running while another caller's first read of the record is in flight waits for it: the baseline 3.0 is written back once, the first caller saw it, the saved record is the restored one
+  ok   D1-s2-04 null control: the same two calls one after the other give the same result
+  ok   D1-s2-04: the record reads as not loaded while its first read is in flight
+  ok   design invariant 2, valve: after Off then On the same planned target 20 is sent again, and the record of the last write is empty right after the restore
+  ok   design invariant 2, valve null control: with no Off between, the second cycle sends no valve write
+  ok   design invariant 2, frequency: after Off then On the same target is sent again, and the watchdog's commanded value is None right after the restore
+  ok   design invariant 2, frequency null control: with no Off between, the second cycle sends no frequency write
+  ok   design invariant 2, hot-water circulation pump: after Off the record has no entry for the pump, and after On its next off command is sent again
+  ok   design invariant 2, circulation pump null control: with no Off between, the second cycle sends no pump write
+  ok   verdict item 9: Off taken on an idle step sends the supply switch on but writes no mode select while the switch still reads off, and the row stays armed
+  ok   verdict item 9: once the switch reads on, the next cycle writes the baseline row (the select reads Heating + DHW) and the row is no longer armed
+  ok   verdict item 9 null control: with the switch on at the Off trigger (a hot-water step, not idle) the row is written in the Off pass itself
+  ok   verdict item 8: a pass that forgets the arbiter's record between two slot writes of the row's restore does not stop it: the restore completes, the row is disarmed and the record holds no slot but the space set-point
+  ok   verdict item 8 null control: without the interleaving the end state is the same
+  ok   design note 3: an off write of the supply switch racing the unload's restore is refused or restored: after the unload the switch reads on and its restore is not left armed
+  ok   design note 3 null control: with no racing write the same end state, from exactly one turn_on
+  ok   in-flight guard: async_arm refuses (False) a key while that key's restore write is awaited, and accepts it again (True) once the restore has finished
+  ok   in-flight guard null control: called outside a restore, async_arm answers True
+  ok   registry (a): restores run in registration order, though the keys were armed in reverse
+  ok   registry (b): a cycle with neither Off nor a stale plan restores nothing, and a stale plan restores the stale=True key only
+  ok   registry (c): a cycle in Off restores both keys
+  ok   registry (d): a pass that restores nothing does not save the store, one that restores saves it once
+  ok   registry (f): removing an entry with a neutral key still armed logs a warning naming the key
+Release of _r11ar_rel on mode_off failed: release failed
+  ok   registry (e): a release consumer answering False stays armed, one answering True is disarmed, and one that raises stays armed and does not raise into the restore
+  ok   registry (e) null control: the consumer that answered False was asked, and counted no restore
+  ok   design invariant 2 (carry 0), valve: the record is empty after Off and the first write after On is sent
+  ok   design invariant 2 (carry 0), frequency: the watchdog's record is empty after Off and the first write after On is sent
+  ok   design invariant 2 (carry 0), circulation pump: the record has no entry after Off and the first write after On is sent
+  ok   design invariant 2 (carry 0), arbiter: non-space slots are held before Off and none after it
+  ok   design invariant 2 (carry 0) null control: no Off between two cycles of unchanged commands sends no second frequency, valve or circulation write
+  ok   D16-s3-01: the night registers' readings are captured before the first write, and the off restore writes each changed register back to its reading
+  ok   D16-s3-01 null control: a register whose reading already equals the written value is not written again (the minute registers, read 0 and written 0)
+  ok   P3 (carry 2): on a return-unit set-point at configured lifts 5.5 to 15 K the full-draw set-point is never the floor-level write, and the floor's lift is the one the full draw reads
+  ok   P3 (carry 2) null control: a flow-unit target's full draw is the ceiling at every lift, and a return unit at the rated 5 K lift has no floor write at the full draw
+  ok   P11 (carry 2), freq: a command first sent at an unavailable entity is delivered once the entity is available again
+  ok   P11 (carry 2) null control, freq: a double that lands every call loses no command
+  ok   P11 (carry 2), valve: a command first sent at an unavailable entity is delivered once the entity is available again
+  ok   P11 (carry 2) null control, valve: a double that lands every call loses no command
+  ok   P11 (carry 2), pump: a command first sent at an unavailable entity is delivered once the entity is available again
+  ok   P11 (carry 2) null control, pump: a double that lands every call loses no command
+  ok   design note 3 (later key): an off write of the supply switch landing during a later key's unload restore is handed back by the unload's second restore: the switch reads on and its restore is not left armed
+  ok   design note 3 (later key) null control: with no racing write the same end state, from exactly one turn_on
+  ok   two restores running at once on one entry send a key's restore write once, the summed count being 1
+  ok   null control: the same two restores one after the other also send one write
+  ok   a stale-plan cycle switches the space circulation pump back on and empties its record
+  ok   null control: the same stale-plan cycle does not write the hot-water circulation pump, which a clock drives
+Could not command pump switch.vvc_pump: entity unavailable
+Could not command pump switch.vvc_pump: entity unavailable
+  ok   a circulation pump command whose service call raised is not recorded, and the same command is sent again
+  ok   null control: a command that succeeded is recorded and the same command is not sent again
+  ok   a circulation pump's off command whose restore cannot be armed is not sent and not recorded
+  ok   null control: the same off command with the arm taken is sent once and recorded
+  ok   the two circulation pumps and the supply switch are restored to on (neutral 1.0) on the entity the config names, and an entity not configured has no restorer
+  ok   on a stale plan in a plan mode the space circulation pump is not driven: the let-go predicate holds it
+  ok   null control: on a fresh plan the same pump is the one to drive
+  ok   a frequency one FREQ_WRITE_EPSILON_HZ (1 Hz) from the last command, and a valve target one epsilon_k from the last write, are each written, and the write's tail answers True
+  ok   null control: a move of half that is not written, and the tail answers False
+Pump duty: writing HEATDHW to select.pump_mode failed: select unavailable
+  ok   Off with the pump's mode select refusing the baseline row's write: the row's restore stays armed, so the next cycle writes it again
+  ok   null control: the same Off with the select taking the write disarms the row
+  ok   the row's restore that landed leaves the arbiter's stored record holding the space set-point slot alone
+  ok   null control: before that Off the stored record held the mode and tank set-point slots
+No baseline readable from number.unread: not written, nothing to restore it to
+No baseline readable from number.unread: written, nothing to restore it to
+  ok   a baseline restorer that is not write_unread refuses the write when its entity reads no baseline, and arms nothing
+  ok   null control: the same unreadable entity under a write_unread restorer arms a restore of nothing, and a readable one arms its reading
+  ok   the row's release on an entry whose coordinator is gone answers not done without raising: the row stays armed and nothing is logged as failed
+  ok   null control: a release that reads the missing coordinator and raises stays armed and logs one warning
+  ok   a valve target write that raised logs why, and no line that the target was commanded
+  ok   null control: the same write landing logs the commanded target once
+  ok   D16-s1-01: a frequency target 45.4 Hz off a 1 Hz entity's step is written on the grid (45), and one above the entity's maximum at the maximum
+  ok   D16-s1-01 null control: a 45.5 Hz target on a 0.5 Hz entity is written unchanged
+  ok   D12-s3-02: the Fix on a tank set-point entity capped at 55 writes 55, never the floor 60 above its maximum
+  ok   D12-s3-02 null control: an entity whose range [40, 65] holds the floor is written 60 unchanged
+  ok   D16-s1-05: an arbiter write to a mode select reading unavailable leaves no record and sends no service call
+  ok   D16-s1-05 null control: the same select available records the mode write and sends it
+  ok   D16-s2-03: a mode select a person moved while the switch reads off is written back to the step's mode on switch-on
+  ok   D16-s2-03 null control: an unmoved select writes nothing on switch-on
+  ok   D16-s1-02: a space step with no Heating option writes the tank set-point at tank 20 + hysteresis 5 = 25, below the gate value
+  ok   D16-s1-02 null control: at tank 48 the same row writes DHW_GATE_C as at base
+  ok   D16-s1-03: under a live space boost an indoor set-point is written the boosted action's set-point, not the plan's room value 21
+  ok   D16-s1-03 null control: with no boost the indoor set-point is written the plan's room value 21
+
+ALL 101 FEATURES BLOCK PASSED
