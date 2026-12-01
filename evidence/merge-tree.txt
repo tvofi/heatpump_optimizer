@@ -1,0 +1,15 @@
+30f0975604053fe1e69e8a39ccac77918404a416
+100644 016ac952c1ad60852608ffc38b9488826281cf7e 1	custom_components/heatpump_optimizer/coordinator.py
+100644 388265ee4220bfcf495c52120230e46b8d905ecc 2	custom_components/heatpump_optimizer/coordinator.py
+100644 8d8c652e385d58d07c729cea303bf743790354e3 3	custom_components/heatpump_optimizer/coordinator.py
+
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/inputs.py
+Auto-merging docs/architecture.md
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+Auto-merging tests/features_plan.py
+Auto-merging tests/guard_pins.py
+Auto-merging tests/structure_budgets.json
