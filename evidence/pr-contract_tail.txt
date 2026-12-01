@@ -1,8 +1,0 @@
-2026-12-01T06:02:30.0866198Z   GH_TOKEN: ***
-2026-12-01T06:02:30.0866419Z ##[endgroup]
-2026-12-01T06:02:34.1172262Z   record   red-history           4 commit(s) between origin/main and this head, every failure conclusion across them: tests / closures
-2026-12-01T06:02:34.1174469Z 
-2026-12-01T06:02:34.1174783Z /tmp/pr-body.md
-2026-12-01T06:02:34.1176555Z   ERROR   [pr-body] /tmp/pr-body.md: check `tests / closures` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
-2026-12-01T06:02:34.1177340Z 
-2026-12-01T06:02:34.1177546Z PR-BODY: 1 error(s) in /tmp/pr-body.md
