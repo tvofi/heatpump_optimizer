@@ -1,6 +1,0 @@
-unmutated rc=0 0 ALL 125 FEATURE CHECKS (surface) PASSED
-2121:            if False:
-mut_step_guard_off_2121 rc=1 8 IndexError: list index out of range
-    if probe is not None and waits is None and probe.learned_max_kw(now_s) is None:
-mut_armable_probe_missed rc=1 4 3 of 125 FEATURE CHECKS (surface) FAILED
-DONE
