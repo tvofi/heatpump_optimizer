@@ -1,27 +1,32 @@
-BASELINE 0 failing
-KILLED R1 latch identity not recorded (fault_hold.py): 1 failing
-    - the one domain-wide repair stays while another entry still holds, and goes with the last  [[]]
-KILLED R2 holding never set (fault_hold.py): 13 failing
-    - a switch-on under the hold writes no mode ahead of it  [[('select', 'select_option', 'DHW (Hot Water)')]]
-    - the compressor frequency is not commanded under the hold: the guard returns before the target is read  [2]
-    - and cleared on its falling edge, at Off and at unload  [{'rise': ['pump_fault_hold'], 'fall': ['pump_fault_hold'], 'off': ['pump_fault_hold'], 'unload
-    - the one domain-wide repair stays while another entry still holds, and goes with the last  [['pump_fault_hold']]
-KILLED R3 verdict frost before fault (duty_ledger.py): 1 failing
-    - device-fault is decided before every other verdict, a both step and a frost hold included  [['device-fault', 'frost-hold', 'frost-hold', 'delivered']]
-KILLED R4 cutoff frost asked first (early_cutoff.py): 1 failing
-    - with a frost hold too, the fault is consulted first; null control: a 7-minute alarm leaves it to frost_hold  [(([], 'frost_hold'), ([], 'frost_hold'))
-KILLED R5 consult only in control (pump_arbiter.py): 17 failing
-    - a fault alarm on for 11 minutes: the control pass writes nothing into the pump  [[('select', 'select_option', 'DHW (Hot Water)'), ('number', 'set_valu
-    - a frost hold under the fault writes no hold row; null control: with the alarm on for 9 minutes it does  [[[('select', 'select_option', 'Heating'), ('n
-    - a step boundary under the hold writes no mode  [[('select', 'select_option', 'Heating')]]
-    - drift under the hold is not re-sent, and the retry and the ignored-write warning are dropped  [([('number', 'set_value', 48)], {}, [], 53.0)]
-KILLED R6 fault_stands space_before kept + retry kept (pump_arbiter.py): 1 failing
-    - drift under the hold is not re-sent, and the retry and the ignored-write warning are dropped  [([], {'mode': datetime.datetime(2026, 1, 10, 6, 0, tzin
-KILLED R7 observe faulted dropped at row open (duty_ledger.py): 3 failing
-    - every held step of the ledger is device-fault (hot water, space)  [['unknown', 'unknown', 'unknown', 'unknown']]
-    - the step in which a fault began keeps its own verdict; the next is device-fault  [['unknown', 'unknown', 'unknown', 'unknown']]
-    - a step whose fault clears inside it stays device-fault: any held pass marks the step  [['unknown', 'unknown', 'unknown', 'unknown']]
-KILLED R8 gate passes ON only when not consulted (fault_hold.py): 1 failing
-    - fault over frost in _write_supply: frost's switch-on passes, its leave stays a leave, opted out the OFF is left; null control: a 9-minute alarm writes
-RESULT mutants=8
-RESULT survived=0
+m0_baseline exit 0 SURVIVED
+
+ALL 84 FEATURE CHECKS (PLAN SEAM) PASSED
+m1_dedup_reads_send exit 1 KILLED
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5'], 'no fault': ['5', '6']}]
+1 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m2_publish_true_on_hold exit 1 KILLED
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5'], 'no fault': ['5', '6']}]
+1 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m3_record_unconditional exit 1 KILLED
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5'], 'no fault': ['5', '6']}]
+1 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m4_pump_on_dropped exit 0 SURVIVED
+
+ALL 84 FEATURE CHECKS (PLAN SEAM) PASSED
+m5_never_dedup exit 1 KILLED
+  FAIL an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish  [(1, 2, 3, 4)]
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5', '6'], 'no fault': ['5', '6', '6']}]
+2 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m0_baseline exit 1 KILLED
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6528 FEATURE CHECKS FAILED
+m4_pump_on_dropped exit 1 KILLED
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6528 FEATURE CHECKS FAILED
+--- main 19a1d2835f, supply conjunct removed from the boundary dedup:
+mut tests/features_plan.py exit 0
+
+ALL 82 FEATURE CHECKS (PLAN SEAM) PASSED
+mut tests/features.py exit 1
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6464 FEATURE CHECKS FAILED
