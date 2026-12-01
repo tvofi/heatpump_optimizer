@@ -1,0 +1,12 @@
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+ALL 107 contracts PASSED
+ALL 4 convention checks PASSED
+STRUCTURE RATCHET PASSED
+ModuleNotFoundError: No module named 'homeassistant'
+ALL 447 checks PASSED
+
+ALL 257 GUARD PIN CHECKS PASSED
+
+ALL 257 GUARD PIN CHECKS PASSED
+ALL 2825 ENTITY CHECKS PASSED

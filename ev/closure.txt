@@ -1,0 +1,5 @@
+154026b63cfe2795b81b5131906cec0a9520f1ba
+closure: no test file defines a symbol production also defines
+rc=0
+  MODE: SCOPED -- 3 script(s) run, 33 scoped out.
+  A skipped script is a claim that no changed file is in its measured
