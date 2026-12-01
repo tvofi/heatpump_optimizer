@@ -23,7 +23,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-cycle-reporting-p2 (stage in-progress, branch `handoff/r11-seam-cycle-reporting-p2`): `git fetch origin handoff/r11-seam-cycle-reporting-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-fabric (stage in-progress, branch `handoff/r11-d3-pins-fabric`): `git fetch origin handoff/r11-d3-pins-fabric && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-solver (stage carries-open, branch `handoff/r11-d3-pins-solver`): `git fetch origin handoff/r11-d3-pins-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-D3-PINS-sysid (stage in-progress, branch `handoff/r11-d3-pins-sysid`): `git fetch origin handoff/r11-d3-pins-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-sysid (stage carries-open, branch `handoff/r11-d3-pins-sysid`): `git fetch origin handoff/r11-d3-pins-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-ARBITER-PLANT (stage carries-open, branch `fix/R11-ARBITER-PLANT`): `git fetch origin fix/R11-ARBITER-PLANT && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-CASE-SELECT-P4 (stage carries-open, branch `handoff/r11-ci-case-select-p4`): `git fetch origin handoff/r11-ci-case-select-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-DHW-CANDIDATE-STAGE (stage carries-open): no branch pushed yet, so nothing to fetch
