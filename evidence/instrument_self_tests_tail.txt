@@ -1,0 +1,17 @@
+ok   P7 null: a guarded push whose commit message carries the canary under a D15 id lands on the scratch origin
+ok   P7: the same push with the owner-only id is refused by the guard, and no ref of the scratch origin holds it
+ok   P10: owner-only seat: the canary seat is refused, no pair written, no twin path printed
+ok   P10: owner-only estimate: a pair naming the canary seat is refused before any report is read
+ok   P10: owner-only null: the same seat with the flag removed is admitted and its twin path printed
+ok   P10: owner-only null: a D15 seat of the committed scopes is admitted beside an owner-only dimension
+FAIL SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes -- oc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok D334 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=18975 in_universe=1859 excluded=17116 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+
+ok   SCOPES: a planted overlap on the source axis is refused by the cell it names
+ok   SCOPES: a planted orphan on the source axis is refused by the cell it names
+ok   SET: the four readers of scopes.json's owner_only return one set over one table (true alone declares)
+RESULT arms=48 failed=1
+OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes
+##[error]Process completed with exit code 1.

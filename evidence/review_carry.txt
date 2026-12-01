@@ -1,7 +1,0 @@
-review_carry: 93ce210c1 -> ab71824b7  main=origin/main
-  branch-only commits: 3
-  why: 1 of 3 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
-  ad248a012  ci: pin killed mutants
-  5aaf3e189  Merge remote-tracking branch 'origin/main' into fix/r11-seam-learners-p2
-  ab71824b7  ci: merge main
-review_carry: CARRY
