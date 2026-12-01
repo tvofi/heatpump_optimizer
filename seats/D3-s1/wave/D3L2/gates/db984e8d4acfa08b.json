@@ -1,0 +1,27 @@
+{
+ "key": "db984e8d4acfa08b",
+ "mutant": {
+  "kind": "GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "line": 2594,
+  "old": "        if drawn > available > 0.0:",
+  "new": "        if False:",
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery GUARD_OFF 63e4e0a8"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 3421.2,
+ "child_cpu_s": 5693.8,
+ "load1_start": 0.93,
+ "load1_end": 1.02,
+ "provisional": true,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "more_fails_than_null": [],
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}
