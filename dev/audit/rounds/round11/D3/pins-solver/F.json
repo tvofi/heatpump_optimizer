@@ -1,0 +1,38 @@
+[
+ {
+  "name": "ef7b85a510c47950",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    scale = max(abs(prior), 1e-12)\n",
+  "new": "    scale = (abs(prior))\n"
+ },
+ {
+  "name": "3067ff76235329e4",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if np.isfinite(score) and (prior - score) > _LBFGSB_RESTART_KEEP_REL * scale:\n",
+  "new": "    if np.isfinite(score) and (prior - score) >= _LBFGSB_RESTART_KEEP_REL * scale:\n"
+ },
+ {
+  "name": "9aa50bd32847b4dd",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if not scored:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "1e3d68358832d695",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if solve_index:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "b53efc6448b724e4",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if np.isfinite(score) and score < best_score:\n",
+  "new": "        if np.isfinite(score) and score <= best_score:\n"
+ },
+ {
+  "name": "92e6a72a53dd339f",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if best is None:\n",
+  "new": "    if False:\n"
+ }
+]
