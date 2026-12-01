@@ -92185,9 +92185,7 @@ async def _fz_switch_run(fault):
     coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe",
                                         "heat_pump_fault_entity": _FZ_FAULT}, entry_id=f"fh{next(_PA_IDS)}"))
     coord._mode = "auto"
-    coord._optimization_result = SimpleNamespace(
-        timestamps=[_SA_T0 + timedelta(minutes=15 * i) for i in range(2)],
-        power_schedule=[0.0, 0.0], dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0, 21.0])
+    coord._optimization_result = _r11ar_plan("--", _SA_T0)  # a real result: #3897's step tick re-cuts it
     out = {}
     try:
         for m in range(6):
@@ -92296,7 +92294,8 @@ _fz.holding(_fz_fq.entry, FakeHass({_FZ_FAULT: FakeState("on", last_updated=_PA_
             {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0 + timedelta(minutes=11))
 _fz_fq_read = []
 for _fz_c in (_fz_fq, _fz_fq_null):
-    _fz_c._freq_entity_reading = lambda c=_fz_c: (_fz_fq_read.append(c), (None, 0.0, 0.0, "number"))[1]
+    _fz_c.hass.states.set("number.freq", FakeState("45"))  # an entity HA delivers to (#3897's delivers_to guard)
+    _fz_c._freq_entity_reading =lambda c=_fz_c: (_fz_fq_read.append(c), (None, 0.0, 0.0, "number"))[1]
     _asyncio.run(_fz_c._command_frequency())
 R.check("the compressor frequency is not commanded under the hold: the guard returns before the target is read",
         _fz_fq not in _fz_fq_read, f"{len(_fz_fq_read)}")
