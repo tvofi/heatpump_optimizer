@@ -333,10 +333,10 @@ class BoostState:
             if channel == CHANNEL_SPACE and was_live:
                 self._note_space_boost_ended(now)
 
-    def overlay_start(self) -> datetime | None:
-        """When the live space overlay began: its first press, else its
-        window's start (a restore that kept no start); ``None`` while off."""
-        return self.space_since or self.started(CHANNEL_SPACE)
+    def overlay_start(self, end: datetime) -> datetime:
+        """When the live space overlay ending at ``end`` began: its first
+        press, else its window's start (a restore that kept no start)."""
+        return self.space_since or utc_shift(end, -self.length_of(CHANNEL_SPACE))
 
     def drop(self, channel: str) -> None:
         """Forget ``channel``'s boost and block, settling no tail."""
@@ -502,7 +502,7 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
     end = held.until.get(CHANNEL_SPACE)
     if end is None or utc_elapsed_seconds(end, now) <= 0:
         return False
-    return utc_elapsed_seconds(held.overlay_start(), now) < 0
+    return utc_elapsed_seconds(held.overlay_start(end), now) < 0
 
 
 def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
@@ -701,9 +701,9 @@ async def restore(coord: Any) -> None:
     _restore_settle(held, raw, now)
 
 
-def _restored_length(channel: str, payload: Mapping[str, Any]) -> timedelta:
+def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
     """A stored boost's length; absent or outside its declaration, two hours."""
-    hours = payload.get("hours")
+    hours = (payload or {}).get("hours")
     if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hours": hours}}):
         return timedelta(hours=hours)
     return _BOOST_WINDOW

@@ -31,13 +31,12 @@ MUTANTS = {
     "M1-full-tail (every sum owes the full tail, the scaling dropped; P3)": (
         "        until = utc_shift(end, settle_tail(self.space_boosted))\n",
         "        until = utc_shift(end, SPACE_SETTLE_TAIL)\n"),
-    # R11-OWNER-BOOST-DURATION (remedy A): the tail continued past the window.
+    # R11-OWNER-BOOST-DURATION (remedy A): the tail continued past the window. Its
+    # projection's mutant is boost_duration_mutants.py's M7: no check of this
+    # block projects a live boost past two hours.
     "D1-tail-capped-at-window (sums past two hours owe only the two-hour tail)": (
         "    if boosted is None or boosted >= BOOST_MAX:\n",
         "    if boosted is None or boosted >= _BOOST_WINDOW:\n"),
-    "D2-projection-on-full-tail (a live boost's freeze ignores its length)": (
-        "            end, settle_tail(self._boosted_with(end, self.space_since)))\n",
-        "            end, SPACE_SETTLE_TAIL)\n"),
     "M2-sum-dropped (each boost counted alone)": (
         "        return self.space_boosted + timedelta(seconds=max(0.0, utc_elapsed_seconds(end, since)))\n",
         "        return timedelta(seconds=max(0.0, utc_elapsed_seconds(end, since)))\n"),
