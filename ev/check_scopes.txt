@@ -1,0 +1,23 @@
+ref=a222427e96def9d341757cef6ba168338bb22326 seats=70
+ok D0 mode=cells seats=3 universe=3 [s1:3f/23033loc, s2:3f/23033loc, s3:3f/23033loc]
+ok D1 mode=cells seats=3 universe=112 [s1:112f/81201loc, s2:112f/81201loc, s3:112f/81201loc]
+ok D2 mode=cells seats=3 universe=112 [s1:112f/81201loc, s2:112f/81201loc, s3:112f/81201loc]
+ok D3 mode=cells seats=3 universe=189 [s1:12f/31716loc, s2:18f/17355loc, s3:159f/48730loc]
+ok D4 mode=cells seats=3 universe=15 [s1:15f/21129loc, s2:15f/21129loc, s3:15f/21129loc]
+ok D5 mode=cells seats=10 universe=981 [s1:16f/0loc/0u, s2:16f/0loc/76u, s3:56f/41147loc/3236u, s4:57f/56654loc/3641u, s5:79f/0loc/3967u, s6:269f/0loc/4301u, s7:1f/0loc/4449u, s8:30f/0loc/3424u, s9:70f/0loc/4020u, s10:403f/0loc/3247u]
+ok D6 mode=files seats=7 universe=398 [s1:15f/0loc/3689u, s2:112f/0loc/4208u, s3:113f/81201loc/3505u, s4:2f/16600loc/4038u, s5:153f/0loc/3721u, s6:1f/0loc/2404u, s7:2f/0loc/2664u]
+ok D7 mode=cells seats=3 universe=112 [s1:112f/81201loc, s2:112f/81201loc, s3:112f/81201loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4930loc, s2:6f/4930loc, s3:6f/4930loc]
+ok D9 mode=cells seats=3 universe=113 [s1:113f/97801loc, s2:113f/97801loc, s3:113f/97801loc]
+ok D10 mode=cells seats=3 universe=131 [s1:131f/97801loc, s2:131f/97801loc, s3:131f/97801loc]
+ok D11 mode=cells seats=3 universe=1583 [s1:1583f/0loc, s2:1583f/0loc, s3:1583f/0loc]
+ok D12 mode=cells seats=3 universe=112 [s1:112f/81201loc, s2:112f/81201loc, s3:112f/81201loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=112 [s1:112f/81201loc, s2:112f/81201loc, s3:112f/81201loc]
+ok D17 mode=cells seats=3 universe=119 [s1:119f/81201loc, s2:119f/81201loc, s3:119f/81201loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=18954 in_universe=1860 excluded=17094 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+check_scopes rc=0
