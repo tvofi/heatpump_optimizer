@@ -1,0 +1,3 @@
+cycling cost 1.0: 0 pauses on 0 of 6 days
+cycling cost 0.0: 0 pauses on 0 of 6 days
+exit=1
