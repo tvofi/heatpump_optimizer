@@ -6879,7 +6879,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 35.0
+   "seconds": 4.2
   },
   "tests/finite_boundary.py": {
    "rc": 0,
