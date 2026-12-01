@@ -1,51 +1,50 @@
-Fix review: blocked 0b3ed121557e82610a57abe2d3979d6921d5b0e9 features-crash: merge resolution 9874918943 makes pump_arbiter._share read inp.state through _sweep_tank_cold, so tests/features.py aborts at its R10-PROD-RESIDUE-PINS fixture and required tests / fast (3.14, 3/4) is red
+Fix review: blocked 93ce210c1e79931fcab2ddb1083aa3791ac78a98 ci-red: merge_train classify reads RED at this head on required gate (tests / mutation, tests / closures, budget-raise-gate); the delta's code and resolutions are sound and mutation-pinned
 
-bus-nonce: 916b6accdb59d464ac9a698d1720424c
+bus-nonce: aeaa420370e4a365d82ce7aa8e04db63
 
 ## Block
 
-- The cause is the merge resolution `9874918943`, which is this PR's own code. It adds `or _sweep_tank_cold(inp)` to `pump_arbiter._share`. `_sweep_tank_cold` reads `getattr(inp.state, "dhw_temperature", None)` before it checks `_experiment_kind(inp) == KIND_SWEEP`. So every `_share` call now needs `inp.state`, including a plan pass that has no experiment.
-- The fixture `_rp2_inp` at `tests/features.py:94486` (`_PaNS(mode=..., disinfecting=..., plan=..., config=...)`) has no `state`. At this head `tests/features.py` dies at `:94493` with `AttributeError: 'types.SimpleNamespace' object has no attribute 'state'` (`tests / fast (3.14, 3/4)`, job 141476590545; `ev/ci_fast_3of4_features_crash.txt`). Every check after that line in `tests/features.py` does not run.
-- I reproduced it locally: `pump_arbiter._sweep_tank_cold(SimpleNamespace(mode="auto"))` raises the same AttributeError.
-- The same shard is green at main `14c2dbc9fb` and at `1d9255838f`, so this red belongs to this PR. `tests / fast (3.14)` is in the `merge_train.py owed-reds` set.
-- `tests / coverage-ratchet` (owed) is red at this head and green at both main commits: `every module >= 95.0 % (6 below)`. The six modules are room_history, rooms, room_record, duty_legs, slab_seed and comfort_floor. This PR touches none of them, so the red is consistent with the aborted features.py run (`ev/ci_coverage_ratchet_tail.txt`). I did not re-measure coverage with the crash fixed.
-- The resolution's own commit message says the exemption's checks pass. They do, in `tests/features_surface.py`, which runs `ALL 101 FEATURE CHECKS (surface) PASSED` at the head. But nothing at this head ran `tests/features.py`, which also calls `_share`.
-- Repair: make `_sweep_tank_cold` test the experiment kind first, so a pass with no sweep reads no tank and no `inp.state`. Or give the fixture a `state`. The first fixes the cause, which is a predicate that reads an input it does not need on a non-sweep pass. Then re-run `tests/features.py` in full and re-read coverage-ratchet.
-- The second block is `merge_train.py classify ... --pr 3933`, which prints `RED ... introduced: 2` on both runs (`ev/classify1.out`, `ev/classify2.out`). The two INTRODUCED steps of `governance / instrument-self-tests` are `Show a planted owner-only canary reaching no public path of the audit pipeline` and `Show the self-tests outside tools/audit/seat/ refusing their own fixtures`.
-- The job is green at main `14c2dbc9fb`. Its FAIL lines at this head (`ev/ci_instrument_self_tests_fails.txt`) are a `SCOPES null` arm and the `D1`/`D2 mode=cells universe=109` rows. By defect-root-cause.md, an INTRODUCED step is this PR's finding and a block.
-- I did not establish which line of the diff turns them red. The body's `## Red checks` answers `instrument-self-tests` only for an ancestor commit, not for this head.
+`python3 tools/audit/seat/merge_train.py classify 93ce210c1e --pr 3933` exited 1, `RED 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: none red: gate` (`ev/classify_final.txt`). The gate job 142347249253 prints `FAIL tests / mutation: failure (this run)`, `tests / closures: failure (this run)`, and `budget-raise-gate / budget-raise-gate: failure (run 46553827945)` (`ev/gate_142347249253_tail.log`). A red head takes no merge verdict (C8), and a red never carries. This block is CI's alone: I found no defect in the delta's code, tests or harness. What each red needs:
+- `tests / mutation`: the one added unpinned site (`sysid.py:2121 GUARD_OFF`, the body's `## Unpinned sites`) is pinned by the bot commit ad248a0127, which is now the PR head. The next run should clear it there.
+- `budget-raise-gate`: the raise's approval at the head, which follows this verdict (the body answers it under `## Red checks`).
+- `tests / closures`: inherited from main. It will stay red at ad248a0127 until main's `no-copies` refusal is repaired (see `## Findings`).
 
-## Findings
+The code judgement below carries to the next head under C4: `review_carry.py 93ce210c1e ad248a0127` prints CARRY. A reviewer at ad248a0127 needs only the live checks.
 
-- Note: figure-stale: `## Raise justification` and `## Figures` still describe a `tests/features_frozen_budgets.json` raise to 106470/107068 and a part B span listing. At this head the three-dot diff touches no `*_budgets.json` but `tests/structure_budgets.json`: part B moved to `tests/features_surface.py`, and `features_freeze.py --check` prints `FEATURES FREEZE: HOLDS (0 refusal(s))`. The `## Forward-carry` item to R11-ARBITER-PLANT still says the move is owed. Carry: dismissed: paperwork corrected by the repair head's body, which re-measures both
-- Note: root-cause-unanswered: `tests / fast (3.14, 3/4)` and `tests / coverage-ratchet` at this head are not named under `## Red checks`. The review packet also flags `red-unanswered: tests / coverage-ratchet`. A cheaper detector than CI existed: running `tests/features.py` (or the scoped gate the body's `## Figures` names) at the merge-resolution commit. Carry: dismissed: the block's repair head answers it in its body
+## Round
+
+Round 9 on #3933, counting as the 745b777021 verdict did (round 8); verdicts on the bus: merge 7c18ebb557, merge 8db54b12cb, blocked d70f2ef0fa, blocked 9e745e558d (twice), merge d0533a3744, blocked 0b3ed12155, merge 70ae6343f9, merge 745b777021. The fourth-round re-cut threshold has passed and no re-cut was ordered. The packet reads `## Review scope: full`, because no verdict names the dispatched reviewed head 7603fdd583, which was never verdicted (`review_carry.py 745b777021 7603fdd583` prints FRESH-REVIEW: a hand-resolved main merge). So this round is the delta from the last verdicted head 745b777021 (merge, probe/rev-3933-06eb6082) to 93ce210c1e: both hand resolutions (7603fdd583, 88f17c367a), the bot pin commit 84dc8298ad, and the re-record dbc34f4a85. That verdict carries no open finding against the code (its one Note is a stale body figure).
+
+## Delta
+
+- 7603fdd583 (main da4b59e381): `git show --remerge-diff` touches one production line, the `pump_arbiter.py` import union (`save_held` from main, `KIND_SWEEP` from the branch). `tests/features_surface.py` keeps both blocks. Evidence: `ev/remerge_7603fdd583.diff`.
+- 84dc8298ad: 96 `killed_by` ledger files from the bot, merged cleanly at c39c5a862d. The `git merge-tree` tree of 7603fdd583 + 84dc8298ad equals c39c5a862d, with an empty diff.
+- 88f17c367a (main 19a1d2835f, #3897 among it): its diff against the `git merge-tree --write-tree c39c5a862d 19a1d2835f` conflict tree (`ev/resolution_88f17c367a.diff`) has exactly the body's four hunks. (1) The imports take main's version and keep `KIND_SWEEP`. (2) `FeedbackRun` and `ArbiterState` take main's move to `arbiter_record.py`. The branch's only change to either class, against the merge base da4b59e381, is the `sweep_floor_c` field, which is now in `arbiter_record.ArbiterState` with its comment unchanged. It is absent from `persist_record` and `load_record`, so it stays unpersisted, as before. (3) `_map_inputs` keeps the held floor, and `_floor_on_c` uses `_floor_lift_k(inp)`, whose body at the head is the `start_flow_min_lift_k(...)` expression it replaces. (4) `desired` keeps the `sweep_floor_c` and `settle` threading and takes `_boost_live`. That swap was main's own change: the merge base had `boosted=_boosted(...)` and main 19a1d2835f has `boosted=_boost_live(...)`.
+- dbc34f4a85: re-records `module_excess_loc` from 21829 to 21825 and `recorded_at` to 19a1d2835f. `python3 tests/structure.py` at the head prints `RESULT module_excess_loc=21825`, `class_excess_loc=17085` and `max_class_loc=7649`, all `ok` and at their budgets, rc 0 (`ev/structure_head.log`). That is a downward move.
+- 93ce210c1e: per `git merge-tree`, merging 84dc8298ad with dbc34f4a85 gives exactly 93ce210c1e's tree.
+
+Production risk the delta raises (custom_components/heatpump_optimizer/pump_arbiter.py): #3897's new step tick could reach `desired` with a stale held sweep floor. It does not. `desired` has two callers. `_arbitrate` runs `_hold_sweep` immediately before it. `baseline_row` replaces `space_setpoint` with None. The tick's `_step_writes` goes through `step_gate`, which refuses during an experiment, and calls no `desired` of its own.
 
 ## Evidence
 
-- Round: delta review, the second at a moved head. The previous verdict was at `9e745e558d1de6b0989523405a26c223fd41c10e` (verdict/3933 `348af139`, two blocks: features-freeze and the probe-first starvation regression). `review_carry.py 9e745e558d 0b3ed12155` prints `FRESH-REVIEW` (`83f85230b8 is not the automatic merge of its parents`), so I reviewed the delta: fix `4fbdd024a9`, freeze repair `e4a95d4c88`/`b98094984a`, the part B move into `tests/features_surface.py` and merge resolution `9874918943`.
-- Head: `0b3ed121557e82610a57abe2d3979d6921d5b0e9`, the same at the start and the end of the review (`git ls-remote origin refs/pull/3933/head`; `ev/HEAD.txt`). Merge base is `14c2dbc9fb`. `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract is current.
-- Merge: `git merge-tree --write-tree origin/main <head>` exits 0 against origin/main `1d9255838f` (`ev/merge_tree.out`).
-- Prior block 1 (features freeze) is resolved. `features_freeze.py --check` at the head prints `FEATURES FREEZE: HOLDS (0 refusal(s))`. `tests / fast (3.14, 1/4)` is green, and its entities run shows `ALL 101 FEATURE CHECKS (surface) PASSED`.
-- Prior block 2 (starvation) is resolved, re-measured with the previous reviewer's own harnesses from probe/rev-3933-26789393 plus a two-press variant I built (`ev/flat_two_press.py`, reviewer's instrument). Output is in `ev/starve_harnesses.out`.
-  - At `9e745e55`: flat press 0, 1 and 2 stay `ceiling_probe armed`, with no fit. The light house is `ceiling_probe aborted` every night.
-  - At this head: the flat press 0 probe is `aborted` on its first cycle (`a flat price has no cheap hour to probe in; the next press arms the fit`). Press 1 runs `kind=fit` through settle, step and `relax`.
-  - At this head, the light house: night 0 is the probe aborted, night 1 is `kind=fit phase=relax`.
-  - Null arm, a spread price: the probe runs to `done` at both heads.
-  - Converged and flat: the probe waits armed at both heads, unchanged.
-- Mutation proof of the fix (`ev/mutants.py`, reviewer's driver, run against `tests/features_surface.py`; `ev/mutants.out`). Unmutated, all 101 checks pass. M1 to M5 and M7 are killed:
-  - M1: the `armable` `not probe_missed` check dropped. 3 checks fail.
-  - M2: the flat-refusal abort deleted. 1 fails.
-  - M3: the no-step abort no longer sets `probe_missed`. 1 fails.
-  - M4: the fit arm never clears `probe_missed`. 1 fails.
-  - M5: the flat abort no longer gated on `_fit_waits`. 1 fails, the converged null.
-  - M7: the sweep stand-down exemption removed from `_share`. 2 fail.
-  - M6 survives, and it is equivalent. It drops `experiment.kind == KIND_PROBE` from the flat-abort predicate. `PROBE_FLAT_REASON` comes only from `_hour_price_refusal(..., needs_spread=True)`, and its one caller passes `self.kind == KIND_PROBE` (`sysid.py:1893`), so the reason never arises for another kind.
-- Step 16 (actuator): the flat-price abort ends an armed probe that is waiting, and it skips no write the plan demands. What ends it is the next press, which arms the fit; checks M1 and M2 drive that. `probe_missed` is not persisted, like `probe_run`. A restart tries the probe first once more and self-clears by the same path. The `_share` exemption bypasses the minimum mode legs only on a sweep pass with a cold tank, like the existing boost, block and disinfection exemptions (orchestrator ruling under mandate 6893738184, per the body).
-- Versions and claims: VERSION, manifest.json, RELEASE_NOTES.md, tests/golden and both claim files are untouched in the three-dot diff.
-- Structure: `tests/structure.py` prints `STRUCTURE RATCHET PASSED` at the head. Against main's budgets, `module_excess_loc` goes 21590 to 21976, `class_excess_loc` 17187 to 17171 and `max_class_loc` 7754 to 7740. I did not re-judge the raise's payments, because the head is blocked.
-- CI at this head:
-  - `classify` RED, as above.
-  - Owed reds: `tests / fast (3.14, 3/4)` and `coverage-ratchet` (the block); `tests / mutation`, the unpinned sites, mutation-autofix's lane, with `mutation-pins (4-12)` still queued or running; and `budget-raise-gate`, the raise approval.
-  - `tests / fast (3.14, 2/4)` is red on `tests/entities.py`'s `RUN_PART=fast skips the arch pair ... RUN_PART=arch runs only it` (1 of 2822). Main `1d9255838f`'s own fast 2/4 fails the same check (1 of 2821; `ev/ci_fast_2of4_inherited.txt`), so it is inherited and not this PR's.
-  - `tests / nightly-status` is red but outside the owed set.
-- Not run: the full `tests/features.py`, the gate and the mutation table. I cite CI's runs for those.
+- RESULT resolution-mutants: M1 (`desired` passes `sweep_floor_c=None`) and M2 (`_map_inputs` ignores the held floor) each make `PYTHONPATH=tests/hastub python3 tests/features_surface.py` fail 2 of 125: the two sweep-night set-point checks, through `_arbitrate` and through the synthetic night. M3 (`_boosted` in place of main's `_boost_live`) passes features_surface. It fails 1 of 101 in `features_block.py` from the R11-SEAM-actuation-release section to B14: main's D16-s1-03 indoor-boost check, (21.0, 23.0). Unmutated, that block passes 101 of 101 and features_surface 125 of 125. All three resolution hunks are therefore pinned. Evidence: `ev/mutants.md` and the `ev/mutant_*.log` files.
+- RESULT merge-tree: `git merge-tree --write-tree origin/main <head>` exits 0 at both 93ce210c1e and ad248a0127, with origin/main at 19a1d2835f (`ev/merge_tree.txt`).
+- RESULT version: three-dot against 19a1d2835f, `VERSION`, `RELEASE_NOTES.md`, `manifest.json` and `tests/golden/` are untouched.
+- RESULT head: the PR head is now ad248a0127, a bot `ci: pin killed mutants` commit with one ledger file (`sysid.py` `SystemIdentification.step.GUARD_OFF`). That is the body's one `## Unpinned sites` key, `sysid.py:2121 GUARD_OFF`. `review_carry.py 93ce210c1e ad248a0127` prints CARRY (`ev/review_carry.txt`).
+- Body figures in the delta, re-derived: `module_excess_loc` 21825, `class_excess_loc` 17085 and `max_class_loc` 7649 match `structure.py`. The body's `features_surface.py` (125) at dbc34f4a85 matches my 125 at 93ce210c1e.
+- CI (owed set from `merge_train.py owed-reds`, `ev/owed_reds.txt`; runs at 93ce210c1e in `ev/checks_93ce210.tsv`):
+  - `tests / mutation` is red with `1 of them added by this diff`. The body answers it under `## Unpinned sites` (mutation-autofix lane, `ci-autofix.md`). mutation-autofix ran green and pinned it at ad248a0127.
+  - `budget-raise-gate` is red with `REFUSED: tvofi's approval is on 2e97faf4c1d2, not this head`: the raise's approval. The body answers it.
+  - `tests / closures` is red with `COPY-CLAIMED: tests/ha_contract.py defines '_release', which is production's fault_log._release`. This is inherited. `tests/closure.py no-copies` refuses identically at main 19a1d2835f (`ev/no_copies_main.txt`), main's own `tests / closures` run 142272878113 is a failure, and the PR's three-dot diff touches neither file.
+  - `gate` is red with `FAIL run(s) [46553825916] at this head are still being judged`, a consequence.
+  - `tests / replay` (`loop_cpu_ratio` over budget on two fixtures) is outside the owed set, so it gets no answer.
+- No heavy run (gate, mutation table, full features.py) was re-run here; CI's are cited.
+
+## Notes
+
+- Note: stale-figure: `## Figures` still says `ALL 101 FEATURE CHECKS (surface) PASSED`, but this head prints 125, as `## Head` says. Carry: dismissed: body figure only, no code or later stage depends on it
+- Note: root-cause-unanswered: `tests / closures` red at this head is not named under the body's `## Red checks`. It is main's red, not this branch's, so the PR owes no root cause (see `## Findings`). Carry: dismissed: inherited from main 19a1d2835f, where the same check fails
+
+## Findings
+
+- Inherited red outside this PR: `tests/closure.py no-copies` refuses at main 19a1d2835f with `COPY-CLAIMED: tests/ha_contract.py defines '_release', which is production's fault_log._release` (`ev/no_copies_main.txt`). Main's own `tests / closures` run 142272878113 failed. `tests/ha_contract.py` last changed on main in b376e6b98b (R11-NIGHTLY-HA-FLOOR-PROBES, #3967). Until main is repaired, every code PR's required `tests / closures` reads red, this one included. The repair is main's lane, not this PR's. Carry: dismissed: main-side red owned by the orchestrator's main lane (web-fragments.md); not reachable by this PR's diff

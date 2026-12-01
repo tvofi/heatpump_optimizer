@@ -22,13 +22,20 @@
   ok   no fault source: no record, no listener, no stop hook, no store, and the section is null
   ok   the flag slot's section: source flag, the 30 s row with a null code, newest last; a code text equal to the entry's name comes out redacted, row and tally key alike, while E-codes are kept
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
+Could not persist the fault record: disk full
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/863c6c5b-4711-5f80-baa1-94c5b9d50f1f/scratchpad/wt/custom_components/heatpump_optimizer/store.py", line 829, in save_held
+    await save()
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/863c6c5b-4711-5f80-baa1-94c5b9d50f1f/scratchpad/wt/tests/features_surface.py", line 498, in async_save
+    raise OSError("disk full")
+OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
 heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this one; no migration reads it, so its loader starts afresh
   ok   a fault record saved at store version 1 loads whole and saves back at 1: its row, its open E5 continued by an E5 read, its start; null control, a document stamped version 2 is refused, so the record starts afresh with the E5 opened at the read
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/root/wt/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/-home-user-heatpump-optimizer/863c6c5b-4711-5f80-baa1-94c5b9d50f1f/scratchpad/wt/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -67,7 +74,7 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   a probe's outcome is worded as before, and its step power is not the sweep's to set
   ok   the experiment's action has one owner: the plan's action with the command, its normalised power, the supply it books, the experiment's mode, its kind, and the experiment as both channels' reason; a zero command books the supply off and a zero band top does not divide by zero
   ok   pass_origin maps the sweep kind to the sweep origin, whatever duty the pass served; draw_range's routing reads the same word
-  ok   through the production _arbitrate, the inlet rising 0.05 K a minute: a sweep writes one set-point per level, each the map of its level on the floor its first pass read (the inlet then plus the lift), five distinct; the same levels under the fit's kind (null) re-map on the inlet of each pass and write several
+  FAIL through the production _arbitrate, the inlet rising 0.05 K a minute: a sweep writes one set-point per level, each the map of its level on the floor its first pass read (the inlet then plus the lift), five distinct; the same levels under the fit's kind (null) re-map on the inlet of each pass and write several  [held [[37.0, 38.0, 39.0], [47.0], [44.0, 45.0], [55.0], [52.0]] floor [37.0, 37.0, 37.0, 37.0, 37.0] remap [[37.0, 38.0, 39.0], [47.0], [44.0, 45.0], [55.0], [52.0]]]
   ok   r16: the first pass whose action is not a sweep's forgets the held floor, and the plan's level maps on the inlet of that pass (r1: a reload starts from a fresh state, which holds none)
   ok   r16: a probe's pass forgets a sweep's floor too (any kind but the sweep's)
   ok   the band a sweep is gated on is the heating ceiling less the floor a level maps on now (55 - (30 + lift)); a warmer inlet narrows it; an install driving no flow set-point reads none
@@ -84,7 +91,7 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   sweep passes within SWEEP_GAP_MIN of the last are the same sweep; past it a new one opens, its levels and energy its own
   ok   the rows a level already holds (sysid's choice of levels reads it): sweep rows at that level only, to a stored cell's precision; none without a store
   ok   the draw diagnostics publish the last sweep (none: null)
-  ok   the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space
+  FAIL the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space  [{'started_s': 1768264200.0, 'metered_kwh': 6.975, 'levels': [{'fraction': 0.0, 'level_kw': 1.0, 'held_c': 37.0, 'steady_minutes': 24, 'drawn_mean_kw': 1.701, 'inlet_mean_c': 32.13}, {'fraction': 0.5, 'level_kw': 2.5, 'held_c': 46.0, 'steady_minutes': 24, 'drawn_mean_kw': 3.2, 'inlet_mean_c': 32.742}, {'fraction': 0.25, 'level_kw': 1.75, 'held_c': 42.0, 'steady_minutes': 26, 'drawn_mean_kw': 2.693, 'inlet_mean_c': 33.33}, {'fraction': 1.0, 'level_kw': 4.0, 'held_c': 55.0, 'steady_minutes': 27, 'drawn_mean_kw': 3.2, 'inlet_mean_c': 33.92}, {'fraction': 0.75, 'level_kw': 3.25, 'held_c': 51.0, 'steady_minutes': 27, 'drawn_mean_kw': 3.2, 'inlet_mean_c': 34.52}]}]
   ok   the cost: the published metered energy equals the meter's own minute readings summed over the run, and sits under the published bound (5 x 0.5 h x 4.0 kW)
   ok   where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading
   ok   null: the same night without its band-top level leaves the ceiling store empty
@@ -117,7 +124,7 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
   ok   a sweep night on a tank below its start temperature serves hot water on every pass: no level is held and no row kept, the passes are still the sweep's (the window gets none of them), and the energy is metered
-  ok   a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating leg one minute old (null: a plan pass on the same tank, leg and plan, asked for hot water, keeps the heating leg)
+  ok   a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating leg one minute old; the plan step's own share still keeps that leg (null: a plan pass on the same tank, leg and plan, asked for hot water, is served the heating leg)
   ok   the coordinator's route: the sweep press arms the sweep on a flow-metered install, its levels the hub's band beside the rows held, and is refused with the reason on one that cannot run it; the system-identification press on an unconverged, unlearned install arms the probe first and says so
   ok   through the coordinator's cycle: an armed sweep on warm water waits, held with the reason, and once the band opens that hold is gone; the band is read from the arbiter's inputs for a sweep's cycle only -- an armed probe's cycle reads no entity for it
   ok   the two buttons: the system-identification press asks for no sweep, the power-response press asks for one, and the sweep button is the system-identification button's kind (its gate and its busy state)
@@ -137,4 +144,35 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
   ok   the feedback loop still runs through desired on a water set-point (the state it and the sweep's floor are read from)
   ok   the platform adds the sweep button beside the system-identification one, under its own key and translation key
 
-ALL 101 FEATURE CHECKS (surface) PASSED
+-- R11-SEAM-cycle-reporting: how a failure is reported (D1-s3-05, D1-s3-06, D1-s3-07, D10-s1-01, D7-s2-03)
+  ok   D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; null control, a save that lands logs nothing above DEBUG
+  ok   D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its traceback), not raised into the caller, and nothing is saved
+  ok   D1-s3-05: the coordinator's ledger save failing on three cycles logs one ERROR (it was DEBUG on every cycle), and the save that lands logs Resolved and stores the ledger
+  ok   D1-s3-05 census: every store save in the package is held through save_held or propagates to its caller, none swallowed under a broad handler; precondition, the census finds the 18 persist handlers persist_seams.py enumerated at the merge base, each now held
+  ok   D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and every retry), each a translated UpdateFailed; the refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: the transition is still reported)
+  ok   D1-s3-07: the L-BFGS-B restart, a learner summary and a diagnostics view that raise keep their fallbacks (the start's point, 'summary unavailable', 'unavailable') and now each leave a DEBUG record carrying the traceback; nothing above DEBUG
+  ok   D1-s3-07: diagnosis inputs whose state cannot be copied are None, and a weather read that raises records the plan's wind as 0.0; each leaves a DEBUG record with its traceback
+  ok   D1-s3-07 seam rule: a diagnosis whose baseline cannot be simulated is no report (None), and leaves a DEBUG record with its traceback
+  ok   D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam is where the census reads it) and none of them is silent
+  ok   D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the translated away_invalid_return_time, before any write; null control, the clearing values and two parseable times reach the coordinator unchanged
+  ok   D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of the old context keeps the values it was handed (it saw both edits through the shared config)
+  ok   ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the threshold read before the change is the old target's
+
+-- fabric_learning: the fabric folds as functions of interval values
+  ok   fabric: the buffer envelope adopts a lower observation fast and a higher one slowly
+  ok   fabric: each buffer gate refuses past its edge and folds on it
+  ok   fabric: the gains fold seeds 24 hours at the configured gain and moves the interval's hour
+  ok   fabric: a zero residual leaves a learned hour where it is, and a non-finite one folds nothing
+  ok   fabric: the gains fold returns a new list and never writes the one it was handed
+  ok   fabric: the gains fold clips an hour to [0, three times the configured gain], floored at 0.05 kW
+  ok   fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded
+  ok   fabric: the house step is learner_newton_step on the fitted zone's terms
+  ok   fabric: the stored anchors in one zone and in two
+Learned house heat loss scale 1.300 (fitted against 0.1500 kW/°C, 2000 samples) cannot be expressed against the newly configured 0.0150 kW/°C: resetting to the configuration
+Learned lower floor loss ratio 2.500 (3000 samples) cannot be expressed against the newly configured lower floor loss: resetting to the configuration
+Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration
+  ok   fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
+  ok   fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample
+  ok   fabric: the coordinator holds the module's own objects, not copies
+
+2 of 125 FEATURE CHECKS (surface) FAILED

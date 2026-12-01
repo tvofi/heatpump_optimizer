@@ -1,0 +1,15 @@
+02:12:30 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:13:37 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:14:44 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:15:51 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:16:58 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:18:05 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:19:13 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:20:20 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:21:27 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:22:34 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:23:41 rc=3 WAIT 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: gate red: none
+02:24:49 rc=1 RED 93ce210c1e79931fcab2ddb1083aa3791ac78a98 pending: none red: gate
+poll exit 1
+
+[exited with code 0]

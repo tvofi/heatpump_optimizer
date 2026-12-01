@@ -1,0 +1,53 @@
+2026-12-01T01:32:23.9921038Z ##[endgroup]
+2026-12-01T01:32:24.0143847Z Updated 0 paths from 7e9458da21
+2026-12-01T01:32:24.4761469Z check source restored from 19a1d2835fed10690e9dc59e99a2942c702c9fb9: 0 file(s) differ from the pull request's copy
+2026-12-01T01:32:24.4807570Z ##[group]Run set -euo pipefail
+2026-12-01T01:32:24.4807917Z [36;1mset -euo pipefail[0m
+2026-12-01T01:32:24.4808469Z [36;1mtest -n "$PR_NUMBER" && test -n "$PR_HEAD" || { echo "::error title=budget-raise-gate::the caller named no pull request"; exit 1; }[0m
+2026-12-01T01:32:24.4809280Z [36;1mif test -z "$PR_BASE"; then PR_BASE=$(git rev-parse --verify "refs/remotes/origin/$BASE_REF^{commit}"); fi[0m
+2026-12-01T01:32:24.4809864Z [36;1mif test -f .claude/workflows/budget_raise_gate.py; then[0m
+2026-12-01T01:32:24.4810278Z [36;1m  python3 -I .claude/workflows/budget_raise_gate.py \[0m
+2026-12-01T01:32:24.4810688Z [36;1m    --base "$PR_BASE" --head "$PR_HEAD" --pr "$PR_NUMBER"[0m
+2026-12-01T01:32:24.4811031Z [36;1melse[0m
+2026-12-01T01:32:24.4811296Z [36;1m  python3 -I tools/policy/budget_raise_gate.py \[0m
+2026-12-01T01:32:24.4811685Z [36;1m    --base "$PR_BASE" --head "$PR_HEAD" --pr "$PR_NUMBER"[0m
+2026-12-01T01:32:24.4812015Z [36;1mfi[0m
+2026-12-01T01:32:24.4843922Z shell: /usr/bin/bash -e {0}
+2026-12-01T01:32:24.4844190Z env:
+2026-12-01T01:32:24.4847198Z   GH_TOKEN: ***
+2026-12-01T01:32:24.4847470Z   PR_BASE: 19a1d2835fed10690e9dc59e99a2942c702c9fb9
+2026-12-01T01:32:24.4847794Z   BASE_REF: main
+2026-12-01T01:32:24.4848046Z   PR_HEAD: 93ce210c1e79931fcab2ddb1083aa3791ac78a98
+2026-12-01T01:32:24.4848349Z   PR_NUMBER: 3933
+2026-12-01T01:32:24.4848563Z ##[endgroup]
+2026-12-01T01:32:28.0848544Z # merge base 19a1d2835fed, head 93ce210c1e79: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+2026-12-01T01:32:28.0851178Z RAISE tests/structure_budgets.json: module_excess_loc: 21444 -> 21825 (a cap went up)
+2026-12-01T01:32:28.0851835Z RESULT budget_raises=1 count
+2026-12-01T01:32:28.0852588Z REFUSED: tvofi's approval is on 2e97faf4c1d2, not this head 93ce210c1e79: an approval covers only the commit it was given on
+2026-12-01T01:32:28.0947866Z ##[error]Process completed with exit code 1.
+2026-12-01T01:32:28.1082324Z Post job cleanup.
+2026-12-01T01:32:28.1952462Z [command]/usr/bin/git version
+2026-12-01T01:32:28.1996165Z git version 2.56.1
+2026-12-01T01:32:28.2032121Z Temporarily overriding HOME='/home/runner/work/_temp/550e85df-3c3d-4087-8423-45391b19799a' before making global git config changes
+2026-12-01T01:32:28.2034051Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T01:32:28.2038979Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-01T01:32:28.2074615Z Removing SSH command configuration
+2026-12-01T01:32:28.2080741Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:32:28.2118855Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T01:32:28.2427445Z Removing HTTP extra header
+2026-12-01T01:32:28.2782773Z Removing includeIf entries pointing to credentials config files
+2026-12-01T01:32:28.2790115Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:32:28.2820203Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T01:32:28.2821269Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T01:32:28.2821904Z includeif.gitdir:/github/workspace/.git.path
+2026-12-01T01:32:28.2822356Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T01:32:28.2837200Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T01:32:28.2864142Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-78b2c431\-ad3c\-4ef8\-aaa0\-6b77b99b63d7\.config
+2026-12-01T01:32:28.2941588Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T01:32:28.2979285Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-78b2c431\-ad3c\-4ef8\-aaa0\-6b77b99b63d7\.config
+2026-12-01T01:32:28.3015955Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-01T01:32:28.3052149Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-78b2c431\-ad3c\-4ef8\-aaa0\-6b77b99b63d7\.config
+2026-12-01T01:32:28.3088398Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T01:32:28.3123590Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-78b2c431\-ad3c\-4ef8\-aaa0\-6b77b99b63d7\.config
+2026-12-01T01:32:28.3162617Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T01:32:28.3659394Z Cleaning up orphan processes
