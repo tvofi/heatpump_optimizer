@@ -1,0 +1,32 @@
+m0_baseline exit 0 SURVIVED
+
+ALL 84 FEATURE CHECKS (PLAN SEAM) PASSED
+m1_dedup_reads_send exit 1 KILLED
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5'], 'no fault': ['5', '6']}]
+1 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m2_publish_true_on_hold exit 1 KILLED
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5'], 'no fault': ['5', '6']}]
+1 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m3_record_unconditional exit 1 KILLED
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5'], 'no fault': ['5', '6']}]
+1 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m4_pump_on_dropped exit 0 SURVIVED
+
+ALL 84 FEATURE CHECKS (PLAN SEAM) PASSED
+m5_never_dedup exit 1 KILLED
+  FAIL an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish  [(1, 2, 3, 4)]
+  FAIL a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated  [{'fault': ['5', '6'], 'no fault': ['5', '6', '6']}]
+2 of 84 FEATURE CHECKS (PLAN SEAM) FAILED
+m0_baseline exit 1 KILLED
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6528 FEATURE CHECKS FAILED
+m4_pump_on_dropped exit 1 KILLED
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6528 FEATURE CHECKS FAILED
+--- main 19a1d2835f, supply conjunct removed from the boundary dedup:
+mut tests/features_plan.py exit 0
+
+ALL 82 FEATURE CHECKS (PLAN SEAM) PASSED
+mut tests/features.py exit 1
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6464 FEATURE CHECKS FAILED
