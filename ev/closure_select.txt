@@ -1,0 +1,4 @@
+  MODE: SCOPED -- 3 script(s) run, 33 scoped out.
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/guard_pins.py
