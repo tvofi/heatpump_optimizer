@@ -1,0 +1,46 @@
+shell: /usr/bin/bash -e {0}
+env:
+  GH_TOKEN: ***
+  PR_HEAD: e886d634696997f89207b35ff96c2402fcc1878f
+##[endgroup]
+red checks the body must answer: ,tests / closures,tests / nightly-status
+##[group]Run set -euo pipefail
+shell: /usr/bin/bash -e {0}
+env:
+  PR_HEAD: e886d634696997f89207b35ff96c2402fcc1878f
+  PR_BASE: 19a1d2835fed10690e9dc59e99a2942c702c9fb9
+  GH_TOKEN: ***
+##[endgroup]
+  record   red-history           2 commit(s) between origin/main and this head, every failure conclusion across them: tests / closures, tests / nightly-status
+
+/tmp/pr-body.md
+  ERROR   [pr-body] /tmp/pr-body.md: check `tests / closures` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+
+PR-BODY: 1 error(s) in /tmp/pr-body.md
+##[error]Process completed with exit code 1.
+##[group]Run if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs --pr-body /tmp/pr-body.md; else node tools/policy/figure_lint.mjs --pr-body /tmp/pr-body.md; fi
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+
+FIGURES: 0 resolved, 0 not verified, 0 refused
+##[group]Run python3 -I tools/pr/figure_block.py verify /tmp/pr-body.md
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+figure_block verify: 0 stored block marker(s) refused
+##[group]Run set -euo pipefail
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+  check    quantifiers -- did you enumerate the SET, or sample it?
+             7:none
+             25:none
+             29:none
+             33:none
+             37:none
+  check    figures -- each is in ## Figures with its command, or is an instrument's own output and not restated
+             11 a
+             84 u
+             19 v
+  ok       policy corpus -- current with origin/main (0 file(s) authored here, not stale)
+  clean    no refusal (the 'check' lines above are yours to answer)
+##[group]Run set -euo pipefail
+shell: /usr/bin/bash -e {0}
