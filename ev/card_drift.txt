@@ -1,0 +1,53 @@
+== node tests/card_drift.mjs aa8f3a2fe3
+ heatpump-optimizer-card  v10.1.13 
+ heatpump-optimizer-card  v10.1.13 
+card_drift: aa8f3a2fe3 = aa8f3a2fe3a8, tree = d3b64930bcfc, 50 states
+  identical  no_plan
+  identical  no_plan_expanded
+  identical  plan_inline
+  identical  plan_inline_sv
+  identical  plan_short_window
+  identical  custom_title_currency
+  identical  hidden_series
+  identical  score_open
+  identical  expanded_plan
+  identical  what_if_off
+  identical  expanded_zoomed
+  identical  draft_dirty_menu_open
+  identical  draft_mid_drag
+  identical  whatif_edited
+  identical  whatif_weekly
+  identical  override_active
+  identical  shared_steps
+  identical  shared_steps_hover
+  identical  tooltip_hover
+  identical  coarse_pointer
+  identical  reduced_motion
+  identical  setup_single_buffer
+  identical  setup_two_tank
+  identical  setup_coil
+  identical  advisor_page
+  identical  savings_page
+  identical  savings_empty
+  identical  health_page
+  identical  setup_not_published
+  identical  advisor_empty
+  identical  layout_editing_dragged
+  identical  layout_editing_tidy
+  identical  picker_open_filtered
+  identical  wood_alert
+  identical  wood_lane
+  identical  wood_whatif
+  identical  away_toggle
+  identical  away_return
+  identical  away_status
+  CLAIMED    boost_off -- R11-OWNER-BOOST-DURATION: two rows of 2/4/6/8 h pills where the base draws none
+        --- /tmp/hpo-card-drift-CXpDex/boost_off.aa8f3a2fe3	2026-12-01 13:51:30.140316003 +0000
+        +++ /tmp/hpo-card-drift-CXpDex/boost_off.tree	2026-12-01 13:51:30.144316003 +0000
+        @@ -1,5 +1,5 @@
+         <SHADOW-ROOT>
+        -  html="\n      <ha-card class=\"clickable\">\n        \n    <style>\n      :host {\n        --hpo-primary: var(--primary-color, #03a9f4);\n        --hpo-on-primary: var(--text-primary-color, #ffffff);\n        --hpo-text: var(--primary-text-color, #212121);\n        --hpo-text-2: var(--secondary-text-color, #727272);\n        --hpo-surface: var(--card-background-color, #ffffff);\n        --hpo-divider: var(--divider-color, #e0e0e0);\n        --hpo-surface-2: #f7f9fb;\n        --hpo-ink: #212121;\n        --hpo-ink-2: #727272;\n        --hpo-accent: #026aa8;\n        --hpo-heat: #d2601f;\n        --hpo-ok: #1c7350;\n        --hpo-ok-bg: #e8f1ed;\n        --hpo-warn: #8a5a00;\n        --hpo-warn-bg: #fbf1de;\n        --hpo-crit: #b3261e;\n        --hpo-crit-bg: #fbe9e7;\n        --hpo-crit-fill: #b3261e;\n        --hpo-plot: #ffffff;\n        --hpo-series-price: #4a3aa7;\n        --hpo-series-dhw_slots: #d2403f;\n        --hpo-series-space_slots: #2a78d6;\n        --hpo-series-actioned: #008a70;\n        --hpo-series-quiet_silent: #6b2fa0;\n        --hpo-series-quiet_off: #5c5346;\n        --hpo-series-outdoor: #3b7dd8;\n        --hpo-series-dhw_temp: #c2477a;\n        --hpo-series-house_temp: #008300;\n        --hpo-series-solar: #d4561f;\n        --hpo-space-1: 4px;\n        --hpo-space-2: 8px;\n        --hpo-space-3: 12px;\n        --hpo-space-4: 16px;\n        --hpo-space-5: 24px;\n        --hpo-radius-s: 6px;\n        --hpo-radius-m: 12px;\n        --hpo-radius-pill: 999px;\n        --hpo-text-xs: 12px;\n        --hpo-text-sm: 13px;\n        --hpo-text-base: 14px;\n        --hpo-text-md: 15px;\n        --hpo-text-lg: 18px;\n        --hpo-type-scale: 1;\n      }\n      ha-card { padding: var(--hpo-space-3, 12px) var(--hpo-space-3, 12px) var(--hpo-space-2, 8px) var(--hpo-space-3, 12px); }\n      ha-card.clickable { cursor: pointer; }\n      .header {\n        font-size: var(--hpo-text-lg, 18px); font-weight: 500; padding: var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px);\n        color: var(--hpo-text, #212121);\n        display: flex; align-items: center; gap: var(--hpo-space-2, 8px);\n      }\n      /* R9-UI-3: the mark, the title and the status pill share one wrapping\n         line that takes the free width, so the expand button keeps the\n         right edge whether or not a pill is draw
+[... trimmed by the reviewer; full output 1.6 MB ...]
+card_drift: aa8f3a2fe3 = aa8f3a2fe3a8, tree = d3b64930bcfc, 50 states
+card_drift: 6 state(s) moved and claimed, 44 identical
+rc=0
