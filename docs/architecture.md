@@ -318,9 +318,8 @@ These modules import `homeassistant` at module level: `__init__`,
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
-`store`, `supply_hold`. One module outside that set touches it at all: `inputs`
-reaches for `homeassistant.util.dt` inside a function, as the fallback when no
-clock function was injected.
+`store`, `supply_hold`. No module outside that set touches it: `inputs` takes
+its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
 directly by `tests/features.py` with no Home Assistant running. That matters
