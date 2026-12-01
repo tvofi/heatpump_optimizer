@@ -1,5 +1,0 @@
-merge-base b34a7a2386fce8a0d095fdcbfb2768c8f36d2356
- .github/workflows/codeql.yml   | 6 +++---
- .github/workflows/hassfest.yml | 2 +-
- 2 files changed, 4 insertions(+), 4 deletions(-)
-0
