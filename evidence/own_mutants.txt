@@ -1,7 +1,0 @@
-SURVIVED NULL
-KILLED R1_maxstep_006
-KILLED R2_houseloss_minus02
-KILLED R3_spacing_03
-KILLED R4_spread_016
-KILLED R5_duty_lo_03
-rc=0
