@@ -270,18 +270,18 @@ R.check(
     old_outdoor.read("outdoor_temp_entity").ok,
 )
 
-# Fail closed, not open.
-disabled = reader(
-    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(600, NOW))},
-    enabled=False,
+# Fail closed, not open. Both options are the install's, read through entry_reader (D1-s2-52).
+disabled = inputs_mod.entry_reader(FakeHass(
+    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(600, NOW))}),
+    EntryConfig.from_mapping({**CONFIG, "staleness_watchdog_enabled": False}), now=lambda: NOW,
 )
 R.check(
     "the watchdog can be switched off entirely",
     disabled.read("indoor_temp_entity").ok,
 )
-scaled = reader(
-    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(120, NOW))},
-    scale=4.0,
+scaled = inputs_mod.entry_reader(FakeHass(
+    {"sensor.indoor": FakeState("21.4", last_updated=minutes_ago(600, NOW))}),
+    EntryConfig.from_mapping({**CONFIG, "staleness_max_age_scale": 4.0}), now=lambda: NOW,
 )
 R.check("the age limit can be relaxed", scaled.read("indoor_temp_entity").ok)
 
@@ -924,10 +924,10 @@ _np_wire = Coord(
 
 async def _np_forecast_payload(call):
     return {"weather.home": {"forecast": [
-        {"datetime": "2026-01-15T12:00:00+01:00", "temperature": 1e308,
+        {"datetime": datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0).isoformat(), "temperature": 1e308,
          "wind_speed": 3.0, "precipitation": 0.0, "humidity": 80.0},
         "x",
-        {"datetime": "2026-01-15T13:00:00+01:00", "temperature": -5.0,
+        {"datetime": (datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)).isoformat(), "temperature": -5.0,
          "wind_speed": 3.0, "precipitation": 0.0, "humidity": 80.0},
     ]}}
 
@@ -24987,7 +24987,7 @@ _r10st_same = {
     # Outdoor air moves within its 3 h bound.
     "outdoor_temp_entity": "moves within the bound",
     # Stale is the safe direction: a pump signal demotes to silence, a wood-side
-    # probe or flue reads as no free heat, solar falls back to Open-Meteo.
+    # probe or flue reads as no free heat, solar falls back to Open-Meteo; a stale pushed pump flag is no Input Problem (D14-s2-01).
     "heat_pump_fault_entity": "fails safe",
     "heat_pump_defrost_entity": "fails safe",
     "heat_pump_online_entity": "fails safe",
@@ -24999,8 +24999,8 @@ _r10st_same = {
     "wood_tank_bottom_entity": "fails safe",
     "external_heat_entity": "fails safe",
     "solar_radiation_entity": "fails safe",
-    # No read applies its limit (class P6, not this one).
-    "pv_production_entity": "no reader",
+    # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
+    "pv_production_entity": "fails safe",
 }
 _r10st_poll = _r9f41_const.INPUT_MAX_AGE_MINUTES
 _r10st_change = getattr(_r9f41_const, "INPUT_ON_CHANGE_MAX_AGE_MINUTES", {})
@@ -42585,7 +42585,7 @@ _wx_ok = Coord(_FakeHass(), _FakeEntry(data=_wx_cfg))
 
 async def _wx_good_call(domain, service, data=None, **kwargs):
     return {_WX_ENTITY: {"forecast": [
-        {"datetime": "2026-03-28T%02d:00:00Z" % h, "temperature": 1.5,
+        {"datetime": (datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=h)).isoformat(), "temperature": 1.5,
          "wind_speed": 2.0, "precipitation": 0.0, "solar_irradiance": 10.0}
         for h in range(24)
     ]}}
@@ -42678,7 +42678,7 @@ def _wx_hostile_call(irradiance_key):
         rows = []
         for h in range(24):
             row = {
-                "datetime": "2026-03-28T%02d:00:00Z" % h,
+                "datetime": (datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=h)).isoformat(),
                 "temperature": 4.0 - 0.2 * h,
                 "wind_speed": 3.0,
                 "precipitation": 0.0,
@@ -86127,7 +86127,7 @@ class _FdWeather:
 
 _fd_wx = _fd_coord()
 _fd_wx.hass.services = _fd_wx_svc = _FdWeather()
-_fd_wx_svc.rows = [{"datetime": (_FD_T0 + timedelta(hours=h)).isoformat(), "temperature": 3.0}
+_fd_wx_svc.rows = [{"datetime": (datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=h)).isoformat(), "temperature": 3.0}
                    for h in range(48)]
 _fd_asyncio.run(_fd_wx._fetch_weather_forecast())
 _fd_wx_good = (len(_fd_wx._weather_forecast), _fd_wx._weather_stale_since)
