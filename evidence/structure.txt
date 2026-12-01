@@ -276,4 +276,4 @@ RESULT thread_factor=1.0 ratio
   ok   unloaded_package_imports 0 <= 0
 
 STRUCTURE RATCHET PASSED
-structure rc=0
+rc=0

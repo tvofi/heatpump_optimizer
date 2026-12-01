@@ -1,27 +1,24 @@
-Fix review: merge a222427e96def9d341757cef6ba168338bb22326
+Fix review: merge f5ccf0cabb84cf02319a316caf3841e2c1a8c041
 
-bus-nonce: 30047ccb01645af39244e720744dbd23
-pending-ci: gate
+bus-nonce: 0373bf73878b574a34180da6dc521b44
 
-Round 1 (first review of #3984; scope full).
+Round 2 (later round over the reviewed head a222427e96def9d341757cef6ba168338bb22326; scope: delta). The previous verdict at a222427e96 was `merge` and recorded no finding, so no prior finding is open.
 
 ## Evidence
 
-- RESULT merge-tree: `git merge-tree --write-tree origin/main a222427e96` exits 0 at origin/main `aa8f3a2fe3`; the head's merge base is origin/main's tip (`ev/merge_tree.txt`).
 - RESULT roles-current: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- RESULT scopes-recut: `python3 -I tools/audit/check_scopes.py --repo .` at the head exits 0, D5 `ok` with s8 3424 units and s10 3247 units, both under `ledger.max_units` 4500 (`ev/check_scopes.txt`). The body's 3379/3234 were taken before main `aa8f3a2fe3` was merged; the readings here are at this head. s8 and s10 carry the same steps (M1-M4), so `tools/policy/**` keeps its review steps after the move; no cap changed.
-- RESULT scopes-selftest: `python3 -I tools/audit/check_scopes.py --repo . --self-test` exits 0, `SELF-TEST passed (every perturbed scope refused)` (`ev/check_scopes_selftest.txt`).
-- RESULT guard_pins-union: merge `2853b6afbf` (parents `97c15ba583`, `aa8f3a2fe3`, merge base `d507c2ac6a`): every unique line each parent added to `tests/guard_pins.py` (397 and 414) is in the result, neither side deletes a line, no top-level `def` is duplicated; `git show --remerge-diff` shows only the conflict markers removed, both pin blocks and both `main()` loops kept (`ev/guard_pins_union.txt`).
-- RESULT guard_pins: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` at the head: `ALL 318 GUARD PIN CHECKS PASSED`, 23 `R11-SEAM-cycle-reporting-p2` and 34 `R11-D3-PINS-fabric` lines (`ev/guard_pins.txt`). The body's 274 predates main's fabric pins; the merge commit's message states 318.
-- RESULT debug_collect: `ALL 194 DEBUG COLLECT CHECKS PASSED` at the head (`ev/debug_collect_tail.txt`).
-- RESULT r11_cycle_p2_mutants: `RESULT null failing=0`, `RESULT generator_null failing=0`, `RESULT mutants=14 survived=0` (`ev/r11_cycle_p2_mutants.txt`).
-- RESULT own mutant 1: `diagnostics.py` `limit = debugger.INLINE_CAP_BYTES` (the measured rest dropped): `3 of 194 DEBUG COLLECT CHECKS FAILED`, among them "with the entry's other sections heavier than the headroom ..." (`ev/mutant_constant_cap.txt`).
-- RESULT own mutant 2: `draw_range.diagnostics_view` never sets `window_rows`: `1 of 194 DEBUG COLLECT CHECKS FAILED`, the carry 6 check (`ev/mutant_window_rows.txt`).
-- RESULT structure: `python3 tests/structure.py` `STRUCTURE RATCHET PASSED` (`ev/structure.txt`).
-- RESULT versions: `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched; no golden fixture or claim file is in the three-dot diff, so step 4 has nothing to compare.
-- RESULT actuator: the diff adds no write path; the minute sampler is registered only with the debug-collect option on and is released by `entry.async_on_unload`. `draw_range.diagnostics_view` is read only by `diagnostics._published_sections`, the download, so the added rows reach no entity state attribute.
-- RESULT raise: `dev/governance/config/policy_budgets.json` raises `D15.md` 824 -> 832 for one step-5 line; that is a policy change and merges only on the owner's approving review at the head, which is the `budget-raise-gate` red.
-- RESULT harness: no finder harness, by the body (owner report, #3106 item 4); the mutant and null arms are the fixer's `r11_cycle_p2_mutants.py`, in the tree.
-- RESULT ci: `merge_train.py classify a222427e96 --pr 3984` printed `WAIT a222427e96def9d341757cef6ba168338bb22326 pending: gate red: none` (rc 3) on every run from 10:42 to 11:32 UTC; the only check still running then was `tests / closures`. `tests / mutation` concluded success. `budget-raise-gate` is red and owed the owner's approving review (the raise above); `gate` read failure while lanes were open. Polling stopped after ~50 minutes with the review complete (`ev/classify.txt`).
-- RESULT red checks: the owed-reds set (`ev/owed_reds.txt`) holds `budget-raise-gate / budget-raise-gate`, answered in the body's `## Red checks` (red by design until the owner's review); `tests / closures` at an earlier head is answered there as inherited from main and repaired by #3989. `governance / instrument-self-tests` is outside the set; its red at `a47aab36` is the s8 overflow this head's scopes re-cut repairs, confirmed by the live check and self-test above.
-- RESULT head: the PR's head at verdict time is `a222427e96def9d341757cef6ba168338bb22326`, the head measured.
+- RESULT delta: `git diff a222427e96 f5ccf0cabb` is the merge of origin/main `37004716ad` (#3978, R11-D3-PINS-sysid, and #3997, selftest-absorb) into a222427e96. It touches no file under `custom_components/` (empty `--stat`), so step 12's widening does not apply.
+- RESULT review_carry: `review_carry.py a222427e96 f5ccf0cabb` prints `FRESH-REVIEW`, because f5ccf0cabb is not the automatic merge of its parents. `git merge-tree --write-tree a222427e96 37004716ad` conflicts in `dev/audit/config/scopes.json` and `tests/guard_pins.py`, and `tests/closures.json` resolves through LEDGER-MERGE (`ev/review_carry.txt`, `ev/resolution_vs_auto.txt`).
+- RESULT own-diff unchanged: the PR's own diff before the merge (`aa8f3a2fe3..a222427e96`) and after it (`37004716ad..f5ccf0cabb`) differ only at the two resolved conflicts and in hunk offsets (`ev/own_diff_interdiff.txt`).
+- RESULT scopes.json resolution: this PR moves `tools/policy/**` from s8 to s10, and main moves `tests/g*` from s8 to s10. The resolution keeps both moves: s8 = `tests/{a,b,c,d,fi,fr}*`, `tests/features_*`, and s10 adds `tools/policy/**` and `tests/g*`. `python3 -I tools/audit/check_scopes.py --repo .` at the head exits 0, with D5 s8 at 2905 units and s10 at 3865 units, both under `ledger.max_units` 4500 (`ev/check_scopes.txt`).
+- RESULT guard_pins.py resolution: the lines this PR adds to `tests/guard_pins.py` relative to main are the same 510 at a222427e96 as at f5ccf0cabb, plus two blank separator lines (`ev/guard_pins_added_lines_interdiff.txt`). Main's sysid block and both `main()` loops are kept. `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` at the head prints `ALL 379 GUARD PIN CHECKS PASSED` (rc 0), with 23 `R11-SEAM-cycle-reporting-p2`, 34 `R11-D3-PINS-fabric` and 61 `R11-D3-PINS-sysid` lines. 379 = the previous round's 318 + main's 61 sysid pins (`ev/guard_pins.txt`).
+- RESULT structure: `python3 tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED` (`ev/structure.txt`).
+- RESULT merge-tree: `git merge-tree --write-tree origin/main f5ccf0cabb` exits 0 at origin/main `37004716ad`, which is the head's own merge base (`ev/merge_tree.txt`).
+- RESULT versions: `VERSION`, the manifest, `RELEASE_NOTES.md` and both claim files are absent from the three-dot diff.
+- RESULT ci: `merge_train.py classify f5ccf0cabb --pr 3984` exits 4 and prints `APPROVAL-OWED f5ccf0cabb84cf02319a316caf3841e2c1a8c041 1 budget raise(s), first .claude/workflows/policy_budgets.json: files_tokens.dev/governance/dimensions/D15.md: 824 -> 832 (a cap went up): a raise is the owner's (0013): tvofi's approval is on a222427e96de, not this head f5ccf0cabb84: an approval covers only the commit it was given on`. Per the brief, the head is judged GREEN; the owner's approval of the raise at this head follows the verdict (`ev/classify.txt`).
+- RESULT red checks: the live failing check runs at the head are `budget-raise-gate / budget-raise-gate` and `gate` (`ev/live_reds.txt`), and both are in the owed-reds set (`ev/owed_reds.txt`). The body's `## Red checks` answers `budget-raise-gate`. `gate` fails at the head only because that approval is owed (the packet's `approval-owed` advisory, `merge_train.approval_owed`), so it is the same red, answered by the same line.
+- RESULT head: the PR's head when this verdict was written is `f5ccf0cabb84cf02319a316caf3841e2c1a8c041`, the head measured, and the body's `## Head` describes it.
+
+## Findings
+
+- Note: stale-figure: the body's `## Red checks` gives the D5 re-cut as s8 3379 and s10 3234 units. At this head, after main's `tests/g*` move, `check_scopes.py` reads s8 2905 and s10 3865, still both under 4500. This is paperwork and blocks nothing. Carry: dismissed: a body figure superseded by a later main merge; no later stage is constrained

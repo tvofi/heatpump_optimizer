@@ -1,0 +1,43 @@
+732c732
+<        "tests/{a,b,c,d,fi,fr,g}*",
+---
+>        "tests/{a,b,c,d,fi,fr}*",
+739,740c739
+< @@ -466,7 +465,8 @@
+<       "files": [
+---
+> @@ -467,6 +466,7 @@
+743,745c742,744
+< -      "dev/audit/harnesses/**"
+< +      "dev/audit/harnesses/**",
+< +      "tools/policy/**"
+---
+>        "dev/audit/harnesses/**",
+> +      "tools/policy/**",
+>        "tests/g*"
+748d746
+<        "M1",
+2215c2213
+< @@ -1753,6 +1753,514 @@ def _hold_hour_pins() -> dict[str, bool]:
+---
+> @@ -1757,6 +1757,515 @@ def _hold_hour_pins() -> dict[str, bool]:
+2727,2730c2725,2729
+<  # --- R11-D3-PINS-fabric
+<  # The learners seam's surviving coordinator.py mutants (#3755, class I1),
+<  # judged at a826f55f8c; ADR-011 fixes the shape and the group's architect
+< @@ -3460,6 +3968,8 @@ def main() -> int:
+---
+> +
+>  # --- R11-D3-PINS-sysid, part A1
+>  # Survivor pins for sysid.py, part A1 (D3 wave, boxes D3-g32/g37/g39). Tests only.
+>  
+> @@ -4389,6 +4898,9 @@ def main() -> int:
+2736,2738c2735,2738
+<      for name, ok in _lrn_pins().items():
+<          R.check(f"R11-D3-PINS-fabric {name}", ok)
+<      for name, ok in _solver_pins_D().items():
+---
+> +
+>      for part in (_sidA1_pins, _sidA2_pins, _sidB_pins, _sidC_pins, _sidD_pins):
+>          for name, ok in part().items():
+>              R.check(f"R11-D3-PINS-sysid {name}", ok)
