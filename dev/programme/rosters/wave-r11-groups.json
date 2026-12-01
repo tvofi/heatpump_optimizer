@@ -9883,9 +9883,9 @@
     "From #3849 case 6 (coordinator relay, 2026-11-30): replay a planned 30-minute gap between heating steps at a 1 EUR start price, on v10.1.12. Carry: R11-DHW-CANDIDATE-STAGE (items 3849-case-6)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "a58a95e4a4a6af9113d493326de7aaf08950c87c",
     "last_step": null,
     "next_step": "designer (L, opus): design first, its first step the measurement (decision 0014); fixer only on Design review: approve",
     "note": "cut 2026-11-30 under mandate 6893738184 as the live owner of R11-CLOSEOUT-CLEANUP carries 20 and 22 (candidate stage seam) | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py', 'dev/audit/harnesses/r11_honest_starts_runs.py']",
