@@ -663,6 +663,9 @@ async def restore(coord: Any) -> None:
         if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
             held.until[channel] = parsed
             held.length[channel] = _restored_length(channel, payload)
+            # The store admits eight hours ahead; a boost is held to its own
+            # length from here, before any cycle runs (a clock stepped back).
+            held._expire_one(held.until, channel, parsed, now, held.length_of(channel), settle=False)
         block = raw.get(f"block_{channel}")
         if isinstance(block, Mapping):
             parsed_block = _parse_until(block.get("until"))
@@ -670,8 +673,7 @@ async def restore(coord: Any) -> None:
                 parsed_block is not None
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
-                # The store admits a boost's eight hours ahead; a block is
-                # held to its own two from here, before any cycle runs.
+                # A block likewise, to its own two hours.
                 held.blocked[channel] = parsed_block
                 held._expire_one(held.blocked, channel, parsed_block, now, _BLOCK_LEAD, settle=False)
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))

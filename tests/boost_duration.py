@@ -197,6 +197,10 @@ def _persistence() -> None:
     four_back = restored({SPACE: {"until": (NOW + 3 * H).isoformat(), "hours": 4.0}})
     check("a stored four-hour boost restores its length and its start",
           lambda: four_back.length_of(SPACE) == 4 * H and four_back.started(SPACE) == NOW - H)
+    stepped = restored({DHW: {"until": (NOW + 6 * H).isoformat()},
+                        SPACE: {"until": (NOW + 6 * H).isoformat(), "hours": 8.0}})
+    check("a restored boost past its own length is held to it before any cycle; one within it is kept",
+          lambda: stepped.until[DHW] == NOW + 2 * H and stepped.until[SPACE] == NOW + 6 * H)
     bare = restored({SPACE: {"until": (NOW + H).isoformat()}})
     check("a stored boost with no length restores two hours",
           lambda: bare.length_of(SPACE) == 2 * H)

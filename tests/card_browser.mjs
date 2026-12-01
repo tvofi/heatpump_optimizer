@@ -188,6 +188,21 @@ function gridStates(plan) {
       attributes: { source: resolved && !sw ? "person.alice" : "none" } };
     return st;
   };
+  // The boost row (R11-OWNER-BOOST-DURATION): each switch "off" or "on" (an
+  // hour into four), the hot-water block and the global boost mode optional.
+  const boost = ({ dhw = "off", space = "off", block = false, mode = "auto" } = {}) => {
+    const st = planStates(plan);
+    const now = Date.now();
+    const sw = (m) => m === "on"
+      ? { state: "on", attributes: { started_at: new Date(now - HOUR).toISOString(),
+        finishes_at: new Date(now + 3 * HOUR).toISOString(), duration: "4:00:00" } }
+      : { state: "off", attributes: {} };
+    st["switch.heat_pump_optimizer_dhw_boost"] = sw(dhw);
+    st["switch.heat_pump_optimizer_boost_space"] = sw(space);
+    st["switch.heat_pump_optimizer_block_dhw"] = { state: block ? "on" : "off", attributes: {} };
+    st["switch.heat_pump_optimizer_optimizer_active"] = { state: "on", attributes: { mode } };
+    return st;
+  };
   const override = () => {
     const st = planStates(plan);
     const at = Date.parse(plan.dhw_plan.forecast[0].t) + 11 * HOUR;
@@ -269,6 +284,11 @@ function gridStates(plan) {
     S("history_unavailable", { states: planStates(plan), steps: [["cardClick"], ["history", 6]] }),
     S("wood_lane", { states: wood({ cheaper: false, show_whatif: true, ready: true, slots: [{ start: plan.space_plan.forecast[0].t,
       end: plan.space_plan.forecast[Math.min(4, plan.space_plan.forecast.length - 1)].t, source: "detected" }] }) }),
+    // The boost row: its pills with the block and boost-mode lines, a tapped
+    // pill's busy fill, and two countdowns with their bars and actions.
+    S("boost_off", { states: boost({ block: true, mode: "boost" }) }),
+    S("boost_starting", { states: boost(), service: "ok", steps: [["clickSel", ".boost-pill"]] }),
+    S("boost_running", { states: boost({ dhw: "on", space: "on" }) }),
     S("away_return", { states: away({ sw: true }), steps: [["cardClick"]] }),
     S("away_status", { states: away({ resolved: true }), steps: [["cardClick"]] }),
     S("setup_two_tank", { states: setupStates(qaTopologies().twoTank), steps: [["cardClick"], ["page", "setup"]] }),
