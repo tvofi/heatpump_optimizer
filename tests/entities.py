@@ -11240,7 +11240,7 @@ def _ss_instant(leaf) -> bool:
         _ss_manual._parse_dt(leaf, _SS_NOW)
         return True
     except _ss_manual.ManualPlanError:
-        return _away_mod._parse_return_time(leaf) is not None
+        return _away_mod.parse_return_time(leaf) is not None
 
 
 def _ss_absolute(value) -> bool:
@@ -23699,7 +23699,12 @@ _CODEQL_INIT = [st for st in _CODEQL_STEPS
 _CODEQL_CONFIG = str((_CODEQL_INIT[0].get("with") or {}).get("config") or "") if _CODEQL_INIT else ""
 _CODEQL_LISTS = [json.loads(m) for m in re.findall(r"'(\[[^']*\])'", _CODEQL_CONFIG)]
 _CODEQL_PR_LIST, _CODEQL_BASE_LIST = (_CODEQL_LISTS + [[], []])[:2]
-_CODEQL_IGNORE = list(_CODEQL_BASE_LIST)
+# The full-run list is the JS-unparseable patterns plus one named Python file,
+# tests/features.py (r11-hotfix-codeql-python: its extraction and the query
+# evaluation after it held main's push leg to the 165-minute cap). Only the
+# `.js` patterns are the parse rule's; the Python entry is pinned below.
+_CODEQL_PY_IGNORED = ["tests/features.py"]
+_CODEQL_IGNORE = [pat for pat in _CODEQL_BASE_LIST if pat not in _CODEQL_PY_IGNORED]
 _CODEQL_IGNORED = {pat: sorted(str(p.relative_to(_REPO_ROOT_CQ)) for p in _REPO_ROOT_CQ.glob(pat)
                                if p.is_file() and not p.is_symlink())
                    for pat in _CODEQL_IGNORE}
@@ -23710,8 +23715,19 @@ _CODEQL_PARSEABLE = [f for files in _CODEQL_IGNORED.values() for f in files
                             for g in ("module", "commonjs"))]
 R.check(
     "codeql.yml ignores only files the JS parser refuses (each pattern matches, none parses)",
-    bool(_CODEQL_IGNORE) and all(_CODEQL_IGNORED.values()) and not _CODEQL_PARSEABLE,
+    bool(_CODEQL_IGNORE) and all(_CODEQL_IGNORED.values()) and not _CODEQL_PARSEABLE
+    and all(pat.endswith(".js") for pat in _CODEQL_IGNORE),
     f"ignored={_CODEQL_IGNORED}; parseable under an ignore pattern={_CODEQL_PARSEABLE}",
+)
+# r11-hotfix-codeql-python: every run's list ignores tests/features.py, by its
+# exact path (a tracked file, not a glob), and no other Python path: dev/ and
+# the rest of tests/ stay in main's push analysis. Null control: the entry
+# removed (the 165-minute cap's state) or widened to `tests/**` reads False.
+R.check(
+    "codeql.yml: every run ignores tests/features.py, and no other Python path outside a pull request's leg",
+    [pat for pat in _CODEQL_BASE_LIST if not pat.endswith(".js")] == _CODEQL_PY_IGNORED
+    and all((_REPO_ROOT_CQ / f).is_file() for f in _CODEQL_PY_IGNORED),
+    f"full-run list={_CODEQL_BASE_LIST}",
 )
 # r10-codeql-pr-paths: the pull-request python list is the full-run list plus
 # tests/ and dev/, chosen only for a pull request's python leg. That is a
@@ -23751,7 +23767,7 @@ _CODEQL_EXPECT = {(ev, pr, lg): (_CODEQL_PR_LIST if lg == "python" and (
                       ev == "pull_request" or (ev == "workflow_dispatch" and pr)) else _CODEQL_BASE_LIST)
                   for ev, pr, lg in _CODEQL_ROWS}
 R.check(
-    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts alone",
+    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts and tests/features.py alone",
     len(_CODEQL_LISTS) == 2 and _CODEQL_PR_LIST == _CODEQL_BASE_LIST + ["tests/**", "dev/**"]
     and _CODEQL_CONFIG.count(_CODEQL_GUARD) == 1
     and bool(_CODEQL_SHAPE) and _CODEQL_SELECTED == _CODEQL_EXPECT,
@@ -44421,7 +44437,7 @@ _R11_LOGGER_HANDOVERS = {
     # Prose docstrings that name a logger, each by the hash of its exact text,
     # so a reworded or replaced one is read again: none is a program any
     # evaluator runs (R11 #3729 round 6).
-    ("coordinator.py", "text sha256:1bae1cedbbbd1464"): 1,  # "Run one best-effort cycle step, logging ..."
+    ("coordinator.py", "text sha256:405e32c5bdc779ea"): 1,  # "Run one best-effort cycle step, logging ..."
     ("learner_progress.py", "text sha256:559299c54c5ae71d"): 1,  # "At DEBUG: why ``what`` took no sample ..."
     ("log_latch.py", "text sha256:82178ac44c5d08e8"): 1,  # "Whether condition ``key`` holds, logging ..."
 }
@@ -44445,7 +44461,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_weather_fetch_failed"): 1, ("coordinator.py", "_tibber_start_reauth"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
-        ("coordinator.py", "_peak_tariff_months"): 1, ("coordinator.py", "_peak_tariff_hours"): 1,
+        ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "async_track_cycle"): 5, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
@@ -44497,11 +44513,11 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("off_restore.py", "async_forget"): 2,
     },
     "one record per failed call, an event and not a held condition (the "
-    "sweep's actuation handlers, and an unexpected exception per failed update)": {
+    "sweep's actuation handlers; an unexpected exception in the update cycle is "
+    "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
         ("heat_curve.py", "publish_ecl110_topics"): 2, ("circulation.py", "command"): 1,
-        ("coordinator.py", "_command_frequency"): 1, ("coordinator.py", "_async_update_data"): 1,
-        ("coordinator.py", "_async_first_refresh_light"): 1, ("disinfection.py", "_write"): 2,
+        ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
     },

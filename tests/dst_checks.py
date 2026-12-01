@@ -850,6 +850,7 @@ R.check(
 # every comfort rail out of the decision, so the command follows the plan.
 async def _pump_command(night):
     coord = _age_coord({const.CONF_SPACE_PUMP_ENTITY: "switch.space"})
+    coord.hass.states.set("switch.space", "on")  # delivers_to: a stateless entity gets no write
     schedule = [1.0 if 4 <= i < 8 else 0.0 for i in range(96)]
     try:
         dt_util.freeze(night[0])
@@ -2426,7 +2427,8 @@ def _ec_cut_at(arm_at, switch_since, reading_at):
     hass, inp = _ec_world(arm_at - timedelta(minutes=5), switch_since)
     cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
     dt_util.freeze(arm_at)
-    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), cfg, lambda _f: None, dt_util.now(), entry=FakeEntry()))
+    inp = replace(inp, opt_config=cfg)
+    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry()))
     dt_util.freeze(reading_at)
     _ec.on_room_event(held, held.wiring, SimpleNamespace(
         data={"new_state": FakeState("22.5", unit="°C")}))

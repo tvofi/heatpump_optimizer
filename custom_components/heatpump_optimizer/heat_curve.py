@@ -211,6 +211,16 @@ def ecl110_legacy_payload(
     }
 
 
+def already_sent(last: Ecl110Payload, reported: float, displace_int: int, heat_pump_on: bool) -> bool:
+    """Whether a step boundary's command is the one in force: the displace
+    ``reported`` (the device's, or the last computed) and the ``last`` payload
+    :func:`publish` sent both carry it, with the same supply. A displace the
+    fault hold kept back (:mod:`fault_hold`) was never sent, so it is owed.
+    """
+    command = last.get("command", {})
+    return float(displace_int) == reported == command.get("displace") and command.get("heat_pump_on") == bool(heat_pump_on)
+
+
 async def publish_ecl110_topics(
     hass: Any,
     set_topic: str | None,
@@ -275,17 +285,19 @@ async def publish(
     *,
     mode_off: bool = False,
     released: bool = False,
-) -> None:
+) -> bool:
     """Fan one displace out: the MQTT arms first, then the entity arm.
 
     ``entry`` keys the arm's record and its latches, so the coordinator
     carries no attribute and is not handed in. Either arm is armed for the
     off restore before it writes. Nothing is sent while the pump's fault
     alarm holds (:mod:`fault_hold`): this is every displace's one sink, so the
-    cycle, the peak guard's engage and its release are all suspended.
+    cycle, the step tick, the peak guard's engage and its release are all
+    suspended. False where the hold kept the displace back, so the caller
+    records no send.
     """
     if fault_hold.holding(entry, hass, config, off=mode_off, released=released):
-        return
+        return False
     await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
     await publish_ecl110_topics(
         hass,
@@ -299,6 +311,7 @@ async def publish(
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int)
+    return True
 
 
 def range_excludes_zero(reading: NumberReading) -> bool:

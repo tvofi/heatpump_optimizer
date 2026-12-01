@@ -90,7 +90,7 @@ from .payload import (
     SpacePlan,
     ThermalView,
 )
-from .store import LedgerStore, QuarantiningStore, admitted, load_mapping
+from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
 
@@ -197,7 +197,9 @@ from .inputs import (
     InputReading,
     InputReturnWatch,
     age_of,
+    delivers_to,
     normalize_price_per_kwh,
+    on_entity_grid,
     parse_bool,
     read_rooms,
     read_start_hysteresis,
@@ -297,14 +299,12 @@ from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
 from .plan_slots import plan_slots
 from .plan_step import PLAN_STEP_MINUTES, covering_index, plan_step_start
-from .tariff import CapacityTariff, PeakTracker
+from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
-    GridFeeError,
     GridFeeSchedule,
     fee_bound,
     min_component as grid_fee_min_component,
     max_abs_component as grid_fee_max_abs_component,
-    parse_month_range as grid_fee_parse_month_range,
 )
 from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner
@@ -604,39 +604,6 @@ def _comparable_ts(raw: Any, reference: datetime) -> datetime | None:
 from .log_latch import forget_held, log_held  # noqa: E402
 
 
-@functools.lru_cache(maxsize=8)
-def _peak_tariff_months(spec: str) -> frozenset[int]:
-    """The #13 month mask parsed from the option text; empty when unset or broken.
-
-    Cached per text, so a malformed option warns once (#2226: it warned on
-    each of the four ``_capacity_tariff`` reads of every cycle) and the
-    text is parsed once rather than four times a cycle.
-    """
-    months: set[int] = set()
-    try:
-        for chunk in spec.replace(";", ",").split(","):
-            if chunk.strip():
-                months |= grid_fee_parse_month_range(chunk.strip())
-    except GridFeeError as err:
-        _LOGGER.warning("Invalid peak tariff months %r (%s); applying the "
-                        "tariff in every month", spec.strip(), err)
-        return frozenset()
-    return frozenset(months)
-
-
-@functools.lru_cache(maxsize=8)
-def _peak_tariff_hours(spec: str) -> tuple[Any, ...]:
-    """The #13 peak-hour windows parsed from the option text, cached as above."""
-    if not spec.strip():
-        return ()
-    try:
-        return tuple(parse_windows(spec.strip()))
-    except DHWWindowError as err:
-        _LOGGER.warning("Invalid peak tariff hours %r (%s); treating every "
-                        "hour as peak", spec.strip(), err)
-        return ()
-
-
 #: Each (fence message, cause) pair already surfaced once at WARNING.
 #: Module-level state on ``_WORKER_FALLBACK_CAUSES``'s precedent: the fence
 #: belongs to the process, not to one coordinator instance, and the set is
@@ -655,8 +622,9 @@ def _track_states(
     return async_track_state_change_event(hass, entity_ids, callback(lambda event: action(event)))
 
 
-async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> None:
-    """Run one best-effort cycle step, logging -- never raising -- its fault.
+async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> Any:
+    """Run one best-effort cycle step, logging -- never raising -- its fault;
+    the step's result, ``None`` where it raised.
 
     #1644 (D1-s2-51/D1-s2-91): a learner, arbiter or accuracy step on the
     cycle path owns its own failure; one raising used to fail the whole
@@ -672,8 +640,7 @@ async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> None
     """
     try:
         out = step()
-        if inspect.isawaitable(out):
-            await out
+        return await out if inspect.isawaitable(out) else out
     except Exception as err:  # noqa: BLE001
         cause = f"{type(err).__name__}: {err}"
         if (message, cause) not in _FENCED_CAUSES:
@@ -2611,6 +2578,14 @@ class CoordinatorContext:
         new = replace(self._current_state if state is None else state, **fields)
         coord._ctx = replace(self, _current_state=new)
 
+    def publish_config(self, coord: Any, /, **fields: Any) -> None:
+        """Publish ``fields`` on ``coord`` in a new optimization config, whole (ADR-003).
+
+        D7-s2-03: the target and comfort-weight writers edited the shared
+        config in place, so every context published since setup saw the edit.
+        """
+        coord._ctx = replace(self, _opt_config=replace(self._opt_config, **fields))
+
 
 @dataclass(frozen=True)
 class CoordinatorDiagnostics:
@@ -2651,6 +2626,7 @@ class CoordinatorDiagnostics:
             try:
                 summaries[name.lstrip("_")] = summary()
             except Exception:  # noqa: BLE001 -- diagnostics never breaks
+                _LOGGER.debug("%s summary unavailable", name, exc_info=True)
                 summaries[name.lstrip("_")] = "summary unavailable"
         return cls(
             tibber_outage_cycles=getattr(coord, "_tibber_outage_cycles", None),
@@ -3009,6 +2985,7 @@ async def _stored_fuse_advisor(
             stored["fuse_advisor_at"], dt_util.DEFAULT_TIME_ZONE
         )
     except Exception:  # noqa: BLE001
+        _LOGGER.debug("Stored fuse advice unreadable; not restored", exc_info=True)
         return None
 
 
@@ -3461,6 +3438,8 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
 
 class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     """Coordinator for Heat Pump Cost Optimizer."""
+
+    config_entry: HeatPumpOptimizerConfigEntry  # the typed entry (D10-s3-02)
 
     _config = _hub("_config")
     _thermal_params = _hub("_thermal_params")
@@ -4100,6 +4079,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config),
             defrosting=self._pump_signals.defrosting,
+            opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
             disinfecting=getattr(
                 getattr(self._legionella, "disinfect", None), "memo", None
@@ -4216,7 +4196,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     "violations": comfort_band.describe(found)
                 },
             )
-        ctx._opt_config.target_temp = temperature
+        CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
         self.hass.config_entries.async_update_entry(
             self.entry,
             options={**self.entry.options, CONF_TARGET_TEMP: temperature},
@@ -4708,14 +4688,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _async_save_thermal_learning(self) -> None:
         """Persist the learned buffer and building parameters."""
-        try:
+        async def save() -> None:
             # D1-s2-52: wait before the payload; one built in flight is stale.
             await self._thermal_learning_store.async_wait_for_read()
             await self._thermal_learning_store.async_save(
                 self._thermal_learning_payload()
             )
-        except Exception as err:
-            _LOGGER.debug("Could not persist learned thermal parameters: %s", err)
+        await save_held(self._thermal_learning_store, "learned thermal parameters", save)
 
     def _dhw_confidence_band(
         self, dhw_temp: list[float | None], dt_hours: float
@@ -5964,7 +5943,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 minutes=_ctx_of(self)._config.optimization_interval
             ))
 
-            return await _with_sensor_advisor(self, self._build_data_dict())
+            payload = await _with_sensor_advisor(self, self._build_data_dict())
+            log_held(self.entry, _UPDATE_FAILED, False)
+            return payload
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -5973,22 +5954,21 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # day-long outage printed the same ERROR on every cycle.
             raise
         except Exception as err:
-            _LOGGER.error(
-                "Error updating Heat Pump Optimizer: %s", err, exc_info=True
-            )
-            _raise_update_failed("update_failed", f"Error updating data: {err}", err, error=str(err))
+            _fail_update_held(self, err)
         finally:
             self._refresh_task = None
+            if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
+                await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
             if solve_gate.take_trailing(solve_gate.gate_for(self)) and not self._entry_released:
                 self._spawn(self.async_refresh(), eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
     async def _actuate_plan(self) -> None:
-        """The cycle's writes: overlay on the plan base, action, then frequency (T7 #61) and pumps."""
-        boost.apply(self, boost.BoostOverlay(max_power=float(self._thermal_model.params.max_electrical_power),
-                                             max_temp=float(_ctx_of(self)._opt_config.max_temp), ecl_max=float(self._ecl110_displace_max)))
+        """The cycle's and the duty toggle's writes: overlay on the plan base, action, then the step tail."""
+        self._overlay_boost()
         await self._apply_action()
-        await _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s")
-        await _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")
+        # After _apply_action, so a failed write never blocks the primary actuation.
+        async with pump_arbiter.state_for(self).tail_lock:
+            await self._async_step_tail()
 
     async def async_apply_held(self) -> None:
         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
@@ -6035,7 +6015,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            return self._build_data_dict()
+            payload = self._build_data_dict()
+            log_held(self.entry, _UPDATE_FAILED, False)
+            return payload
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216, same as _async_update_data's wrapper: this path also
             # runs _fetch_tibber_prices, whose latch has already logged the
@@ -6043,10 +6025,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # one ERROR, not two.
             raise
         except Exception as err:
-            _LOGGER.error(
-                "Error updating Heat Pump Optimizer: %s", err, exc_info=True
-            )
-            _raise_update_failed("update_failed", f"Error updating data: {err}", err, error=str(err))
+            _fail_update_held(self, err)
 
     def _solve_hubs(
         self, n_steps: int, *, banded: bool, band: draw_range.SolveBand | None = None
@@ -6308,9 +6287,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # the trajectory was built from, not to "after the solve".
             self._file_lead_predictions(result, solve_now)
 
-            boost.adopt_plan(
-                self, solve_optimizer.get_current_action(result, dt_util.now())
-            )
+            self._cut_action(solve_optimizer)
 
             # A step-response experiment overrides the plan for its duration.
             await self._run_system_identification(prices)
@@ -6334,11 +6311,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._record_quiet_comfort_period,
                 "Quiet comfort learning skipped: %s",
             )
-
-            # smart_write: command the valve's controller to the target the
-            # plan was just built against. After the solve rather than before,
-            # so a failed write can never delay or break planning.
-            await self._command_valve_target()
 
             _LOGGER.info(
                 "Optimization complete: savings=%.1f%%, cost=%.2f, status=%s, "
@@ -7458,8 +7430,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         displace_value: float,
         heat_pump_on: bool,
         reason: str = "optimizer",
+        boundary: bool = False,
     ) -> None:
-        """Publish ECL110 displace command via direct `/set` topic and optional legacy JSON topic."""
+        """Publish ECL110 displace command via direct `/set` topic and optional legacy JSON topic; at a step ``boundary`` only a change."""
         # #2 (gated): the standing learned curve bias joins after every
         # guard has had its say and before the configured displace clamp —
         # exactly where a user correcting an over-hot installer curve by
@@ -7470,28 +7443,56 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)
         )
         displace_int = int(round(displace))
+        if boundary and heat_curve.already_sent(self._ecl110_last_payload, self._ecl110_current_displace, displace_int, heat_pump_on):
+            return
 
         legacy_payload = heat_curve.ecl110_legacy_payload(
             reason, heat_pump_on, displace_int, self._current_action
         )
 
-        self._ecl110_last_payload = legacy_payload
         self._ecl110_current_displace = float(displace_int)
 
-        await heat_curve.publish(
+        if await heat_curve.publish(
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released,
-        )
+        ):
+            self._ecl110_last_payload = legacy_payload  # a payload the fault hold kept back stays owed
 
-    async def async_publish_current_action(self, reason: str = "optimizer", heat_pump_on: bool | None = None) -> None:
-        """Publish the current action's MQTT command; ``heat_pump_on``, given, is the cycle's switch write."""
-        if not (action := self._current_action) or self._mode == MODE_OFF:  # off writes nothing
+    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
+        """Publish the current action's MQTT command: the cycle's supply, the displace less
+        the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
+        if not (action := self._current_action) or self._mode == MODE_OFF or _plan_let_go(self):
             return
-        await self.async_publish_ecl110_command(
-            displace_value=float(action.get("displace_value", 0.0)),
-            heat_pump_on=bool(action.get("heat_pump_on", False)) if heat_pump_on is None else heat_pump_on,
-            reason=reason,
-        )
+        nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
+        await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+                                                heat_pump_on=self._cycle_on(), reason=reason, boundary=boundary)
+
+    def _cycle_on(self) -> bool:
+        return pump_arbiter.cycle_supply(self.arbiter_inputs(), boost.held_for(self), bool((self._current_action or {}).get("heat_pump_on", False)))
+
+    def _cut_action(self, by: HeatPumpOptimizer | None = None) -> None:
+        """The one cut of the live plan, stamping the step; a re-cut (no ``by``) re-lays a boost."""
+        plan, now = self._optimization_result, dt_util.now()
+        if plan is not None:
+            boost.adopt_plan(self, (by or HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config)).get_current_action(plan, now))
+        pump_arbiter.stamp_step(pump_arbiter.state_for(self), now)
+        if by is None:
+            self._overlay_boost()
+
+    def _overlay_boost(self) -> None:
+        boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
+                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max)))
+
+    async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
+        """The step-derived writers the cycle and the step tick run, each best-effort; True
+        where the frequency's rate limit refused a changed target (the tick retries it)."""
+        await _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")
+        await _best_effort_cycle_step(
+            functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")
+        pending = await _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s")
+        await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")
+        await _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")
+        return bool(pending)
 
     async def _command_valve_target(self) -> None:
         """Write the valve target to its controller, in ``smart_write`` mode.
@@ -7529,7 +7530,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outdoor = ctx._current_state.outdoor_temperature
             target = self._thermal_model.flow_target_for_indoor(target, outdoor)
         valve = self._valve_target
-        if not await valve.command(
+        if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
             target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
             lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
         ):
@@ -7563,7 +7564,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), _ctx_of(self)._opt_config, self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         # Off and a stale plan write only the restore of what is still armed: a failed
         # one's retry, and the hand-back on staleness, which a latched fault holds.
         stale = _plan_let_go(self)
@@ -7583,12 +7584,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                           self._plan_age_minutes() or 0.0, self._solve_failures)
             return
 
-        on = pump_arbiter.cycle_supply(self.arbiter_inputs(), boost.held_for(self), bool(self._current_action.get("heat_pump_on", False)))
+        on = self._cycle_on()
         await self._write_supply(on)
-        # Between cycles the step tick writes each step's change (#2492).
-        pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(self.arbiter_inputs, boost.held_for(self), self._write_supply), on)
-        # The ECL110 displace command
-        await self.async_publish_current_action(reason="scheduled_update", heat_pump_on=on)
+        # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
+        pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
+            self.arbiter_inputs, boost.held_for(self), self._write_supply,
+            self._cut_action, functools.partial(self._async_step_tail, True)), on)
 
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cut-off, mode, minimums, frost hold."""
@@ -8054,11 +8055,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _async_save_price_model(self) -> None:
         store = self._price_model_store  # bound once: read twice below (D1-s2-52)
-        try:
+        async def save() -> None:
             await store.async_wait_for_read()
             await store.async_save(self._price_learner.store_payload())
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not persist price model: %s", err)
+        await save_held(store, "price model", save)
 
     async def _async_load_ledger(self) -> None:
         """Restore the monthly ledger (T1), then the start counter on every exit.
@@ -8109,7 +8109,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._spawn(self._async_save_ledger())
 
     async def _async_save_ledger(self) -> None:
-        try:
+        async def save() -> None:
             await self._ledger_store.async_wait_for_read()  # D1-s2-52
             await self._ledger_store.async_save(
                 {
@@ -8129,8 +8129,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     ),
                 }
             )
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not persist ledger: %s", err)
+        await save_held(self._ledger_store, "ledger", save)
 
     async def _async_load_accuracy(self) -> None:
         stored = await load_mapping(self._accuracy_store, "accuracy history")
@@ -8152,7 +8151,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         self._apply_comfort_weight()
     async def _async_save_accuracy(self) -> None:
-        try:
+        async def save() -> None:
             await self._accuracy_store.async_wait_for_read()  # D1-s2-52
             await self._accuracy_store.async_save_if_changed(
                 {
@@ -8167,8 +8166,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     "mode": self._mode,
                 },
             )
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not persist accuracy history: %s", err)
+        await save_held(self._accuracy_store, "accuracy history", save)
 
     async def _async_load_energy_totals(self) -> None:
         stored = await load_mapping(self._energy_store, "energy totals")
@@ -8191,7 +8189,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     async def _async_save_energy_totals(self) -> None:
-        try:
+        async def save() -> None:
             await self._energy_store.async_wait_for_read()  # D1-s2-52
             await self._energy_store.async_save_if_changed(
                 {
@@ -8209,8 +8207,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     "last_tick": dt_util.now().isoformat(),
                 },
             )
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not persist energy totals: %s", err)
+        await save_held(self._energy_store, "energy totals", save)
 
     def month_channel_totals(self, line: str) -> tuple[float, float] | None:
         """This month's (kWh, cost) for one accumulator channel.
@@ -8259,15 +8256,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._manual_override = override
 
     async def _async_save_manual_plan(self) -> None:
-        try:
-            payload = (
-                self._manual_override.to_dict()
-                if self._manual_override is not None
-                else {}
-            )
-            await self._manual_plan_store.async_save(payload)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not persist manual plan: %s", err)
+        override = self._manual_override
+        await save_held(self._manual_plan_store, "manual plan", lambda: self._manual_plan_store.async_save(
+            {} if override is None else override.to_dict()))
 
     def _horizon_step_starts(self, solve_now: datetime, n_steps: int) -> list[datetime]:
         """The instant each solved step begins, matching the optimizer's own."""
@@ -8420,11 +8411,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
     def _tariff_months(self) -> frozenset[int]:
         """The #13 month mask, empty (= every month) when unset or broken."""
-        return _peak_tariff_months(getattr(self, "_ctx", self)._config.peak_tariff_months)
+        return peak_tariff_months(getattr(self, "_ctx", self)._config.peak_tariff_months)
 
     def _tariff_hours(self) -> tuple[Any, ...]:
         """The #13 peak-hour windows, empty (= every hour) when unset."""
-        return _peak_tariff_hours(getattr(self, "_ctx", self)._config.peak_tariff_hours)
+        return peak_tariff_hours(getattr(self, "_ctx", self)._config.peak_tariff_hours)
 
     def _track_realised_peak(self) -> None:
         """Fold the current whole-house draw into this month's peaks.
@@ -8615,28 +8606,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
-        Engaging nudges the ECL displace down for the rest of the window;
-        releasing re-publishes the plan's own action. The DHW hold itself
+        The publish carries the nudge while the guard suppresses, at the step
+        covering now (``pump_arbiter.step_transition``). The DHW hold itself
         rides ``ThermalState.peak_guard_active`` through the same
         discretionary-suppression gate external heat uses, at the next
         solve — no solve happens here.
         """
-        if not (action := self._current_action) or self._mode == MODE_OFF:  # off writes nothing
-            self.async_update_listeners()
-            return
-        if self._peak_guard.suppressing:
-            await self.async_publish_ecl110_command(
-                displace_value=float(
-                    action.get("displace_value", 0.0)
-                )
-                - PEAK_GUARD_DISPLACE_NUDGE_C,
-                heat_pump_on=bool(
-                    action.get("heat_pump_on", False)
-                ),
-                reason="peak_guard",
-            )
-        else:
-            await self.async_publish_current_action(reason="peak_guard_release")
+        reason = "peak_guard" if self._peak_guard.suppressing else "peak_guard_release"
+        await pump_arbiter.step_transition(
+            pump_arbiter.state_for(self), functools.partial(self.async_publish_current_action, reason=reason), reason)
         self.async_update_listeners()
 
     def _fuse_kw(self) -> float | None:
@@ -9009,6 +8987,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # dipping under the floor the user actually configured is.
             floor_c = float(ctx._opt_config.get_temp_bounds(hour)[0])
         except Exception:  # noqa: BLE001 - evidence, never operations
+            _LOGGER.debug("Curve comfort not tracked this cycle", exc_info=True)
             return
         margin = worst_zone_margin_k((
             ctx._current_state.room_temperature,
@@ -9270,6 +9249,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # a full month — a rough estimate, honestly labelled "~".
             monthly_kwh = monthly_kwh / max(1, now.day) * 30.0
         except Exception:  # noqa: BLE001 - the estimate is best-effort
+            _LOGGER.debug("Monthly COP-issue estimate unavailable; 0 kWh used", exc_info=True)
             monthly_kwh = 0.0
         mean_price = (
             float(np.mean([p.get("total", 0.0) for p in self._prices]))
@@ -9516,10 +9496,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._snapshot_ring = SnapshotRing.from_dict(stored)
 
     async def _async_save_snapshots(self) -> None:
-        try:
-            await self._snapshot_store.async_save(self._snapshot_ring.as_dict())
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not persist learner snapshots: %s", err)
+        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(self._snapshot_ring.as_dict()))
 
     def _baseline_house_load(self, n_steps: int) -> np.ndarray:
         """Whole-house load excluding the heat pump, per step, in kW."""
@@ -9604,7 +9581,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _expire_away_override(self, now: datetime) -> tuple[bool, datetime | None]:
         """The override as of ``now``, written back when it lapsed; no await splits it."""
-        parsed = away_mode._parse_return_time(self._away_state.override_return_iso)
+        parsed = away_mode.parse_return_time(self._away_state.override_return_iso)
         active, ret = away_mode.expire_override(self._away_state.override_active, parsed, now)
         if active != self._away_state.override_active or ret != parsed:
             self._away_state = replace(self._away_state, override_active=active,
@@ -9655,9 +9632,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         on = active if active is not None else self._away_state.override_active
         iso = None if active is False else self._away_state.override_return_iso
         if active is not False and return_time is not away_mode.OMIT:
-            parsed = away_mode._parse_return_time(return_time)
+            parsed = away_mode.parse_return_time(return_time)
             iso = parsed.isoformat() if parsed else None
-        on, ret = away_mode.expire_override(on, away_mode._parse_return_time(iso), dt_util.now())
+        on, ret = away_mode.expire_override(on, away_mode.parse_return_time(iso), dt_util.now())
         self._away_state = replace(self._away_state, override_active=on,
                                    override_return_iso=ret.isoformat() if ret else None)
         await away_mode.persist_override(self, self._away_state)
@@ -9833,6 +9810,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                         pending["when"], sample.outdoor_temp, self._thermal_model
                     )
                 except Exception:  # noqa: BLE001 - tag is best-effort
+                    _LOGGER.debug("COP residual tag skipped", exc_info=True)
                     sample.cop_residual = None
                 # D7-03/D7-05: skip the accuracy sample when ``indoor_frozen``
                 # above is set — open window, external heat, pump fault, or
@@ -10392,11 +10370,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         try:
             state = replace(ctx._current_state)
         except Exception:  # noqa: BLE001 - diagnosis is best-effort evidence
+            _LOGGER.debug("Diagnosis inputs not captured", exc_info=True)
             return None
         now = dt_util.now()
         try:
             planned_wind, _ = self._current_weather()
         except Exception:  # noqa: BLE001 - wind is optional evidence
+            _LOGGER.debug("Diagnosis wind not captured; recorded as 0", exc_info=True)
             planned_wind = 0.0
         return {
             "state": state,
@@ -10588,7 +10568,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._freq_map.observe(
             reported, float(self._measured_power), hz_min, hz_max
         )
-    async def _command_frequency(self) -> None:
+    async def _command_frequency(self) -> bool:
         """The control stage's single write path — every rail in one place.
 
         Rate-limited to one write per five minutes, clamped to the
@@ -10597,36 +10577,37 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         map with no evidence writes NOTHING: None is never a frequency.
         """
         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
-        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) or fault_hold.held(self.entry):
-            return
+        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
+                or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
+            return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
         target = self._freq_map.recommend(
             self._commanded_power() or 0.0, hz_min, hz_max
         )
         if target is None:
-            return
-        target = float(np.clip(target, hz_min, hz_max))
+            return False
+        # On the entity's step and range before the dedup: the record is the value sent (D16-s1-01).
+        target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))
         now = dt_util.now()
         if (
             self._freq_last_write is not None
             and utc_elapsed_seconds(now, self._freq_last_write)
             < FREQ_WRITE_MIN_INTERVAL_S
         ):
-            return
+            return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
         try:
             if not await self._freq_watchdog.command(
                 target, lambda: off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE),
                 lambda hz: self.hass.services.async_call(
-                    "number", "set_value", {"entity_id": entity_id, "value": round(hz, 1)}, blocking=True),
+                    "number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),
             ):
-                return
+                return False
         except Exception as err:  # noqa: BLE001 - never break the cycle
             _LOGGER.error("Error commanding compressor frequency: %s", err)
-            return
+            return False
         self._freq_last_write = now
-        _LOGGER.info(
-            "Commanded compressor frequency %.1f Hz via %s", target, entity_id
-        )
+        _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", target, entity_id)
+        return False
 
     def _freq_view(self) -> FreqControl:
         """#61's publication: the map, the stage, and what control WOULD do.
@@ -10683,8 +10664,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return self._comfort_learner.effective_weight
 
     def _apply_comfort_weight(self) -> None:
-        """Push the comfort weight into the configuration when the learner moves."""
-        getattr(self, "_ctx", self)._opt_config.comfort_weight = self._comfort_weight()
+        """Publish the comfort weight in a new configuration when the learner moves."""
+        CoordinatorContext.publish_config(_ctx_of(self), self, comfort_weight=self._comfort_weight())
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
@@ -11138,6 +11119,23 @@ def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
         translation_key=key,
         translation_placeholders=placeholders,
     )
+
+
+#: The latch key of an unexpected exception in the update cycle, held on the
+#: config entry (D1-s3-06): each setup retry builds a new coordinator whose
+#: shutdown forgets ``hass``'s latches, and the entry outlives both.
+_UPDATE_FAILED = "update_failed"
+
+
+def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
+    """Fail the update on an unexpected ``err``, logged once per outage (D1-s3-06).
+
+    Both update paths logged ERROR with a traceback on every refresh of a
+    persisting failure, beside #216's latched UpdateFailed arm; now only when
+    it starts or its text changes (``log_held``), each path's success clears it.
+    """
+    log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
+    _raise_update_failed("update_failed", f"Error updating data: {err}", err, error=str(err))
 
 
 def _raise_update_failed(

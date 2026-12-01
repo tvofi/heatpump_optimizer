@@ -6,7 +6,8 @@ its consults in ``pump_arbiter.py``, ``duty_ledger.py``, ``heat_curve.py``,
 ``early_cutoff.py`` and ``coordinator.py``) in a ``git archive`` copy of the
 tree at REF, then runs the fault-hold block of ``tests/features.py`` (through
 ``tools/audit/seat/features_block.py``, its prelude emitted in the copy) and
-``tests/block_duty.py``. Printed per mutant: KILLED with the failing check
+``tests/block_duty.py``, and ``tests/features_plan.py`` for a mutant marked
+``PLAN`` and for the baseline. Printed per mutant: KILLED with the failing check
 names, or SURVIVED. The baseline line is the unmutated copy: 0 failing, or
 the run measures nothing. A mutant whose text no longer matches exactly once
 exits 2 rather than run a vacuous mutant.
@@ -24,6 +25,8 @@ import tempfile
 P = "custom_components/heatpump_optimizer/"
 START = 'R.section("R11-OWNER-FAULT-HOLD'
 END = 'R.section("duty-switch restart learning, part A'
+#: A mutant marked PLAN also runs ``tests/features_plan.py``, which holds its killing check.
+PLAN = "plan"
 M = [
  ("hold-after comparison", "fault_hold.py", "latch.since is not None and now - latch.since >= FAULT_HOLD_AFTER", "latch.since is not None and now - latch.since > FAULT_HOLD_AFTER"),
  ("hold-after dropped", "fault_hold.py", "latch.since is not None and now - latch.since >= FAULT_HOLD_AFTER", "latch.since is not None"),
@@ -52,9 +55,9 @@ M = [
  ("verdict fault-first", "duty_ledger.py", '    if row.get("faulted"):', '    if False:'),
  ("observe keeps faulted", "duty_ledger.py", 'row["faulted"] = row["faulted"] or faulted', 'row["faulted"] = faulted'),
  ("diagnostics row", "diagnostics.py", '    ("fault_hold", lambda c: fault_hold.diagnostics_view(c.entry)),\n', ''),
- ("publish return", "heat_curve.py", "    if fault_hold.holding(entry, hass, config, off=mode_off, released=released):\n        return\n", ""),
+ ("publish return", "heat_curve.py", "    if fault_hold.holding(entry, hass, config, off=mode_off, released=released):\n        return False\n", ""),
  ("cut-off consult", "early_cutoff.py", "    if fault_hold.consult(wiring.entry, inp, now):", "    if False:"),
- ("frequency guard", "coordinator.py", " or _plan_let_go(self) or fault_hold.held(self.entry):", " or _plan_let_go(self):"),
+ ("frequency guard", "coordinator.py", "                or fault_hold.held(self.entry) or not delivers_to(", "                or not delivers_to("),
  ("switch gate wired", "coordinator.py", "value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(", "value = (lambda *a: a[3])(self.entry, held, self.arbiter_inputs(), frost_hold.gate("),
  ("cut-off entry wired", "coordinator.py", "self.entry.async_on_unload, entry=self.entry, frost_off=", "self.entry.async_on_unload, frost_off="),
  ("Off row held too", "pump_arbiter.py", "if coord is None or (reason == \"unload\" and fault_hold.unload_holds(coord.entry)):", "if coord is None or fault_hold.unload_holds(coord.entry):"),
@@ -66,15 +69,20 @@ M = [
  ("unload mark set", "fault_hold.py", "        _RELEASED_HOLDING.add(entry)\n", ""),
  ("unload mark read", "fault_hold.py", "return held(entry) or entry in _RELEASED_HOLDING", "return held(entry)"),
  ("unload mark cleared", "fault_hold.py", "    _RELEASED_HOLDING.discard(entry)  # set up again: the latch reads afresh\n", ""),
+ # The step tick's boundary dedup (#3897) over a displace the hold kept back; PLAN runs tests/features_plan.py too.
+ ("boundary dedup reads the send", "heat_curve.py", "float(displace_int) == reported == command.get(\"displace\")", "float(displace_int) == reported", PLAN),
+ ("publish reports the hold", "heat_curve.py", "    if fault_hold.holding(entry, hass, config, off=mode_off, released=released):\n        return False\n", "    if fault_hold.holding(entry, hass, config, off=mode_off, released=released):\n        return True\n", PLAN),
+ ("held publish records no send", "coordinator.py", "        ):\n            self._ecl110_last_payload = legacy_payload", "        ) or True:\n            self._ecl110_last_payload = legacy_payload", PLAN),
 ]
 
 
-def run(copy: str, prelude: str) -> list[str]:
+def run(copy: str, prelude: str, plan: bool = False) -> list[str]:
     env = {**os.environ, "PYTHONPATH": "tests/hastub"}
     out: list[str] = []
     for cmd in ([sys.executable, "tools/audit/seat/features_block.py", "--prelude",
                  f"exec(open({prelude!r}).read())", START, END],
-                [sys.executable, "tests/block_duty.py"]):
+                [sys.executable, "tests/block_duty.py"],
+                *([[sys.executable, "tests/features_plan.py"]] if plan else [])):
         r = subprocess.run(cmd, cwd=copy, capture_output=True, text=True, env=env, timeout=1500)
         txt = r.stdout + r.stderr
         fails = [line.strip()[5:] for line in txt.splitlines() if line.strip().startswith("FAIL ")]
@@ -93,12 +101,12 @@ def main(argv: list[str]) -> int:
         prelude = os.path.join(copy, "fh_prelude.py")
         subprocess.run([sys.executable, "tools/audit/seat/features_block.py", "--emit-prelude", prelude, START, END],
                        cwd=copy, capture_output=True, check=True, env={**os.environ, "PYTHONPATH": "tests/hastub"})
-        base = run(copy, prelude)
+        base = run(copy, prelude, plan=True)
         print(f"BASELINE {len(base)} failing")
         for b in base:
             print(f"    - {b[:150]}")
         survived = 0
-        for name, f, old, new in M:
+        for name, f, old, new, *flag in M:
             path = os.path.join(copy, P + f)
             src = open(path, encoding="utf-8").read()
             if src.count(old) != 1:
@@ -106,7 +114,7 @@ def main(argv: list[str]) -> int:
                 return 2
             open(path, "w", encoding="utf-8").write(src.replace(old, new))
             try:
-                fails = run(copy, prelude)
+                fails = run(copy, prelude, plan=PLAN in flag)
             finally:
                 open(path, "w", encoding="utf-8").write(src)
             survived += not fails
