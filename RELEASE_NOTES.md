@@ -1,3 +1,21 @@
+## v10.1.14
+
+**Patch stamp: 5 merges since v10.1.13 (`git log --first-parent --merges --format=%h v10.1.13..HEAD | wc -l`): the debug collection now also records the configured sensors and switches once a minute, Download diagnostics sizes the collected week to what fits beside its other sections, and the rest is test pins and tooling.**
+
+### Action needed
+
+Nothing asks you to act. If debug collection is on, it now also keeps one row a minute of the readings this entry is set up to read, stored under the entry's own setting names, never entity names or ids; turning it off deletes them with the rest.
+
+### #3984 Minute readings in the debug collection, and a diagnostics bundle sized to its cap (R11-SEAM-cycle-reporting part F)
+
+While debug collection runs, the readings of the sensors and switches the entry reads are stored once a minute for the seven days, with on/off and selector states the only text kept. Download diagnostics now cuts the collected week against the inline cap less what its other sections measure, so the file no longer overruns the cap when those sections are large; a week still too large is carried as its summary. The option's description in English, German and Swedish says what is recorded.
+
+### Evidence, tests and tooling
+
+- #3973 R11-ARBITER-PLANT: the arbiter's test plant; no production change.
+- #3978, #3988 pin the system-identification and fabric learner seams' mutation survivors.
+- #3997 absorbs main's measured self-test reads.
+
 ## v10.1.13
 
 **Patch stamp: 14 merges since v10.1.12 (`git log --first-parent --merges --format=%h v10.1.12..HEAD | wc -l`): actuator writes now happen on one step tick and are checked against each entity's grid, range and availability, live inputs are aged and expired where they are read, the current hour is planned at the live outdoor reading, and the rest is evidence harnesses, test pins and tooling.**

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:arbiter_cells BOOLOP 6c634f7d",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    if dataclasses.is_dataclass(record) and not isinstance(record, type):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if dataclasses.is_dataclass(record) or not isinstance(record, type):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+}

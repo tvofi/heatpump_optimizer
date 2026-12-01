@@ -142,6 +142,9 @@ SOURCE_SWEEP = ORIGIN_SWEEP
 #: Sweep passes further apart than this are two sweeps, minutes: a sweep's
 #: passes are a minute apart, and its hot-water stand-down keeps the origin.
 SWEEP_GAP_MIN = SEGMENT_MAX_MIN
+#: A stored running sample's columns in ``diagnostics_view``: the first two
+#: always, the commanded pair only where the window's commands are known.
+WINDOW_COLUMNS = ("drawn_kw", "asked_kw", "written_c", "ceiling_c")
 
 
 @dataclass(frozen=True)
@@ -1114,6 +1117,16 @@ def diagnostics_view(
     view["effective_max_kw"] = None if effective is None else round(effective[1], 3)
     view["learned_max_kw"] = None if learned is None else round(learned, 3)
     view["last_sweep"] = sweep_yield(draw)
+    # The rows a band fit reads, taken from the store record itself so the two
+    # cannot disagree, and absent when empty: one comma-joined string per column,
+    # which the download writes on one line.
+    stored = draw.as_dict()
+    if "map_rows" in stored:
+        view["map_rows"] = stored["map_rows"]
+    if stored["samples"]:
+        view["window_rows"] = {
+            name: ",".join(_cell(cell) for cell in column)
+            for name, column in zip(WINDOW_COLUMNS, zip(*stored["samples"]))}
     return view
 
 

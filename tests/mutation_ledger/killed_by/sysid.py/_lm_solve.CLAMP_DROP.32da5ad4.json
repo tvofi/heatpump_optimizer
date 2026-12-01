@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_lm_solve CLAMP_DROP 32da5ad4",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    np.clip(candidate[clip[0]], clip[1], clip[2])",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`(candidate[clip[0]])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

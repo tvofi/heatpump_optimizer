@@ -29,6 +29,12 @@ same if it were false.
             after (closed-loop levels are confounded: the feedback loop
             lowers the set-point because the draw is high); NULL: step sizes
             shuffled across events; PERTURBATION: a planted gain recovered
+  sweep     the last sweep's yield (``draw_range.diagnostics_view``'s
+            ``last_sweep``) read by ``debug_ingest.sweep_levels``: a level is
+            weighed by its steady minutes and one without them is collapsed,
+            never a point; draw on level, minutes-weighted; NULL: the same
+            levels weighed by presence. Synthetic: ``debug_ingest.planted_sweep``.
+            A bundle with no sweep on record prints ``sweep=none``
   ceiling   the ceiling store's gates (``draw_range.fold``): rows written at
             the ceiling, ceiling-store rows, and (bundle only) cycles whose
             action ran the system-identification experiment, the only
@@ -55,6 +61,22 @@ import json
 import sys
 
 import numpy as np
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+sys.path.insert(0, str(repo_root(__file__) / "tools" / "replay"))
+import debug_ingest  # noqa: E402
 
 from heatpump_optimizer import draw_range as dr
 from heatpump_optimizer.pump_arbiter import FLOW_GATE_C
@@ -102,7 +124,7 @@ def synthetic(rng):
         for _ in range(int(rng.integers(4, 40))):
             draw = 3.2 if sp >= 54.5 else 2.2 + 0.04 * (sp - 40.0)
             minutes.append((sp, draw + 0.35 * rng.standard_normal(), inlet, int(rng.random() > 0.2)))
-    return cfg, store, minutes[:1440], None
+    return cfg, store, minutes[:1440], None, debug_ingest.planted_sweep()
 
 
 def from_bundle(path, minutes_csv):
@@ -117,16 +139,18 @@ def from_bundle(path, minutes_csv):
     if minutes_csv:
         with open(minutes_csv, encoding="utf-8") as fh:
             minutes = [tuple(float(v) for v in row[:4]) for row in csv.reader(fh) if row and row[0][0].isdigit()]
-    return cfg, store, minutes, (cycles, len(acc.get("ceiling", [])), acc)
+    view = (data.get("coordinator") or {}).get("draw_range")
+    sweep = view.get("last_sweep") if isinstance(view, dict) else None
+    return cfg, store, minutes, (cycles, len(acc.get("ceiling", [])), acc), sweep
 
 
 def main(argv):
     rng = np.random.default_rng(SEED)
     if "--bundle" in argv:
         mins = argv[argv.index("--minutes") + 1] if "--minutes" in argv else None
-        cfg, store, minutes, extra = from_bundle(argv[argv.index("--bundle") + 1], mins)
+        cfg, store, minutes, extra, sweep = from_bundle(argv[argv.index("--bundle") + 1], mins)
     else:
-        cfg, store, minutes, extra = synthetic(rng)
+        cfg, store, minutes, extra, sweep = synthetic(rng)
     p_min, p_max, heat_c, lift = cfg["p_min"], cfg["p_max"], cfg["heat_c"], cfg["lift"]
 
     if minutes:
@@ -181,6 +205,17 @@ def main(argv):
     for _, asked in pairs:
         flat.observe(level * asked, asked, p_min, p_max)
     print(f"RESULT ask_null_proportional={dr.ask_evidence(flat)}")
+
+    levels = None if sweep is None else debug_ingest.sweep_levels(sweep)
+    if levels is None:
+        print("RESULT sweep=none")
+    else:
+        kept = levels["kept"]
+        fit, null = debug_ingest.sweep_fit(kept), debug_ingest.sweep_fit([(x, y, 1.0) for x, y, _ in kept])
+        print(f"RESULT sweep_levels_kept={len(kept)} collapsed={len(levels['collapsed'])} "
+              f"steady_minutes={sum(w for _x, _y, w in kept):g}")
+        print(f"RESULT sweep_draw_on_level_gain={'none' if fit is None else round(fit[0], 3)} "
+              f"null_weighed_by_presence={'none' if null is None else round(null[0], 3)}")
 
     at_ceiling = int(np.sum(s[:, 2] >= s[:, 3] - dr.CEILING_TOLERANCE_K))
     print(f"RESULT store_rows_at_ceiling={at_ceiling}")
