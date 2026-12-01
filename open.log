@@ -1,0 +1,6 @@
+open_pr: 13 open PRs; the cap gates dispatch, not opening
+REKEY: 0 re-keyed, 0 kept
+app_push: REUSE: prepr's code steps SKIPPED, no heavy slot: HEAD 91ede018 is the clean merge of the receipted code 91ede018 (tree 0815946a) and main's 19a1d283
+bus: rekey: r11-dhw-candidate-stage has no handoff dispatch, nothing to re-key
+PR=3996 HEAD=1b52616922012ca16a57066d082ac5709261d880 AUTHOR=tvofi
+open_pr: collected /Users/timmalmstrom/.local/state/hpo/pr/r11-dhw-candidate-stage/wt (the PR exists with its row; update_pr.sh keeps the per-PR checkout from here)
