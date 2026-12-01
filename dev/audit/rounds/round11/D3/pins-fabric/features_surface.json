@@ -1,0 +1,92 @@
+[
+ {
+  "name": "622996d7",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15",
+  "new": "BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.3"
+ },
+ {
+  "name": "0e6080e5",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_MIN_DELTA = 4.0",
+  "new": "BUFFER_COOLING_MIN_DELTA = 8.0"
+ },
+ {
+  "name": "021dc214",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "HOUSE_LOSS_MAX_STEP = 0.05",
+  "new": "HOUSE_LOSS_MAX_STEP = 0.1"
+ },
+ {
+  "name": "b3a8cff2",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "if dt_h < BUFFER_COOLING_MIN_SAMPLE_HOURS:",
+  "new": "if dt_h <= BUFFER_COOLING_MIN_SAMPLE_HOURS:"
+ },
+ {
+  "name": "59027d3b",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "if dt_h > BUFFER_COOLING_MAX_SAMPLE_HOURS:",
+  "new": "if dt_h >= BUFFER_COOLING_MAX_SAMPLE_HOURS:"
+ },
+ {
+  "name": "2700e28d",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "if end_delta < BUFFER_COOLING_MIN_DELTA:",
+  "new": "if end_delta <= BUFFER_COOLING_MIN_DELTA:"
+ },
+ {
+  "name": "9d324a1d",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "if observed < low or observed > high:",
+  "new": "if observed < low or observed >= high:"
+ },
+ {
+  "name": "bb1abbfc",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "if observed < low or observed > high:",
+  "new": "if observed <= low or observed > high:"
+ },
+ {
+  "name": "74dbcc2e",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "        if observed < rate\n",
+  "new": "        if observed <= rate\n"
+ },
+ {
+  "name": "59337f7f",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "if previous_time is None or dt_h <= 1e-6:",
+  "new": "if previous_time is None or dt_h < 1e-6:"
+ },
+ {
+  "name": "4542deee",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if capacity <= 1e-6:\n        return profile",
+  "new": "    if False:\n        return profile"
+ },
+ {
+  "name": "e347b689",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    if not np.isfinite(y):\n        return folded",
+  "new": "    if False:\n        return folded"
+ },
+ {
+  "name": "72fbe692",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05)",
+  "new": "INTERNAL_GAINS_MAX_FACTOR * (g0)"
+ },
+ {
+  "name": "CTRL_eqconst",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15\n",
+  "new": "BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.150\n"
+ },
+ {
+  "name": "CTRL_comment",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    # The tank did not warm, so the start is at least as far above ambient.\n",
+  "new": "    # The tank did not warm, so the start is at least as far above ambient (null control).\n"
+ }
+]

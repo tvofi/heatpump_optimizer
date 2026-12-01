@@ -47,6 +47,9 @@ from heatpump_optimizer import sysid as sysid_mod
 from heatpump_optimizer.mixing_valve import THROTTLING_MODES as _sidA2_THROTTLING
 from heatpump_optimizer.wood_fuel import wood_slots_to_kw
 from homeassistant.util import dt as dt_util
+from dataclasses import replace
+from heatpump_optimizer import coordinator as coordinator_mod
+from heatpump_optimizer.snapshots import SnapshotRing
 
 
 def _owned_params(params):
@@ -2679,6 +2682,534 @@ def _sidD_pins() -> dict[str, bool]:
     return {name: _sidD_safe(fn) for name, fn in table}
 
 
+# --- R11-D3-PINS-fabric
+# The learners seam's surviving coordinator.py mutants (#3755, class I1),
+# judged at a826f55f8c; ADR-011 fixes the shape and the group's architect
+# note (design/R11-D3-PINS-fabric) the home. Each pin drives the finding's own
+# entry point on a live coordinator with the judge's moving input. It asserts
+# the outcome the probe measured at the unpatched tree as a literal. The key
+# in each name is the mutant's, and tests/mutation_ledger/killed_by/ holds its
+# row. dev/audit/rounds/round11/D3/pins-fabric/run.sh is the proof.
+_LRN_CFG = {"tibber_token": "x", "weather_entity": "weather.home",
+            "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+_LRN_ROOMS = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C")}
+_LRN_T0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+
+
+def _lrn_coord(states=None, base=_LRN_CFG, **extra):
+    """A live coordinator over the fake bus, configured as the finding's probe was."""
+    return coordinator_mod.HeatPumpOptimizerCoordinator(
+        FakeHass(dict(states or {})), FakeEntry(data={**base, **extra}))
+
+
+class _LrnRecords(logging.Handler):
+    """Records of the coordinator's logger whose message carries ``needle``, by level."""
+
+    def __init__(self, needle):
+        super().__init__(logging.DEBUG)
+        self.needle, self.levels = needle, []
+
+    def emit(self, record):
+        if self.needle in record.getMessage():
+            self.levels.append(record.levelname)
+
+
+def _lrn_logged(needle, fn):
+    """``fn()`` with the coordinator's logger open to DEBUG; the matching records' levels."""
+    lg, h = coordinator_mod._LOGGER, _LrnRecords(needle)
+    old = lg.level
+    lg.addHandler(h)
+    lg.setLevel(logging.DEBUG)
+    try:
+        fn()
+    finally:
+        lg.removeHandler(h)
+        lg.setLevel(old)
+    return h.levels
+
+
+# _apply_learner_payloads: a restored snapshot reaches each learner.
+def _lrn_snapshot():
+    src = _lrn_coord()
+    p = src._price_model.as_dict()
+    p["shapes"][0][0], p["days"][0] = 1.3, 5
+    cf = src._comfort_learner.as_dict()
+    cf["learned_weight"], cf["evidence"] = 8.0, 2.0
+    d = src._defrost.as_dict()
+    d["factors"][0][0], d["counts"][0][0] = 0.8, 5
+    return {"price_model": p, "comfort": cf, "defrost": d}
+
+
+def _lrn_restored(learners):
+    c = _lrn_coord()
+    c._apply_learner_payloads(learners)
+    return (round(float(c._price_learner.model.as_dict()["shapes"][0][0]), 6),
+            float(c._comfort_learner.as_dict()["learned_weight"]),
+            float(c._defrost.as_dict()["factors"][0][0]))
+
+
+def _lrn_pin_restore(field, value):
+    """The restored snapshot's value is adopted; a snapshot of non-dicts keeps the fresh one (null)."""
+    snap = _lrn_snapshot()
+    fresh = {0: 1.0, 1: 5.0, 2: 1.0}[field]
+    return (_lrn_restored(snap)[field] == value
+            and _lrn_restored({k: None for k in snap})[field] == fresh)
+
+
+# COP_LEARNING_MAX_STEP, read by _fold_cop_evidence: one outlier moves the scale 5 %.
+def _lrn_cop_scale(electrical_kw):
+    c = _lrn_coord()
+    c._apply_cop_scale(1.0)
+    # An inferred sample (the default config has no heat meter, which would refuse it first).
+    with mock.patch.object(coordinator_mod, "probe_install",
+                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False)):
+        c._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
+    return round(float(c._cop_scale), 6)
+
+
+def _lrn_pin_1165914e():
+    """D3-wave-1165914e57f5bd08: 0.5 kW drawn for 3 kW at COP 3 moves the scale 1.0 -> 1.05, not 1.1; 60 kW is in band (null)."""
+    return _lrn_cop_scale(0.5) == 1.05 and _lrn_cop_scale(60.0) == 0.9715
+
+
+# _async_learn_house_heat_loss: the indoor-outdoor gate and the open-window save.
+def _lrn_house(room0, outdoor, room1, vent=None):
+    c = _lrn_coord()
+    saves = []
+
+    async def counted():
+        saves.append(1)
+
+    c._async_save_thermal_learning = counted
+    if vent is not None:
+        c._vent_cusum = SimpleNamespace(update=lambda now, r, ex: vent, tripped=True, stat=4.2,
+                                        release_if_starved=lambda *a: False)
+    base = ThermalState(room_temperature=room0, upper_floor_temperature=room0,
+                        lower_floor_temperature=room0, slab_temperature=27.0,
+                        outdoor_temperature=outdoor, solar_radiation=0.0)
+    c._last_house_sample = base
+    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    c._current_state = replace(base, room_temperature=room1, upper_floor_temperature=room1)
+    c._current_action = {"power": 2.0}
+    interval = c._close_fabric_interval()
+    asyncio.run(c._async_learn_house_heat_loss(interval))
+    return c._house_heat_loss_samples, round(float(c._house_heat_loss_scale), 6), len(saves)
+
+
+def _lrn_pin_355c3d7d():
+    """D3-wave-355c3d7dd36a1b90: an indoor-outdoor delta of exactly 6.0 K is learned; 5.9 K is not (null)."""
+    return _lrn_house(21.0, 15.0, 20.6) == (1, 1.01, 0) and _lrn_house(21.0, 15.1, 20.6)[0] == 0
+
+
+def _lrn_pin_ec4b6ee2():
+    """D3-wave-ec4b6ee2ab420129: the cycle the open-window detector changes state saves once; an unchanged one does not (null)."""
+    return _lrn_house(21.0, -5.0, 20.6, vent=True)[2] == 1 and _lrn_house(21.0, -5.0, 20.6, vent=False)[2] == 0
+
+
+# _async_watch_learning_drift: the day-health accumulator and the alarm's clear.
+def _lrn_drift(ticks, ring=None, rollback_done=False):
+    c = _lrn_coord()
+    ring = ring or SnapshotRing()
+    calls, state = [], {"reason": None, "bias": 0.0}
+
+    async def save():
+        calls.append("save")
+
+    c._snapshots_loaded = True
+    c._snapshot_ring = ring
+    c._rollback_done_for_alarm = rollback_done
+    c._inputs_unhealthy = lambda: state["reason"]
+    c._learner_snapshot_payloads = lambda: {}
+    c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
+    c._async_save_snapshots = save
+    with mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
+         mock.patch.object(coordinator_mod, "_create_issue", lambda *a, **k: calls.append("create")):
+        for iso, reason, bias in ticks:
+            state["reason"], state["bias"] = reason, bias
+            with mock.patch.object(coordinator_mod.dt_util, "now", lambda iso=iso: datetime.fromisoformat(iso)):
+                asyncio.run(c._async_watch_learning_drift())
+    return ring, c, calls
+
+
+def _lrn_pin_2ec5fda2():
+    """D3-wave-2ec5fda238265712: one unhealthy morning on day 1 leaves day 2's accumulator clear; an all-healthy calendar does too (null)."""
+    seq = [("2026-01-10T08:00:00+00:00", "indoor_temp stale", 0.1),
+           ("2026-01-10T12:00:00+00:00", None, 0.1), ("2026-01-11T00:30:00+00:00", None, 0.1)]
+    ok = [(t, None, b) for t, _r, b in seq]
+    return _lrn_drift(seq)[0].day_unhealthy is None and _lrn_drift(ok)[0].day_unhealthy is None
+
+
+def _lrn_pin_c0ecc8e0():
+    """D3-wave-c0ecc8e0b6b66ded: the heartbeat that clears the alarm deletes the notice and re-arms the rollback latch."""
+    def alarmed():
+        return SnapshotRing.from_dict({"snapshots": [], "bias_days": 5, "last_day": "2026-01-10",
+                                       "alarmed": True, "streak_started": "2026-01-06"})
+    ring, c, calls = _lrn_drift([("2026-01-11T06:00:00+00:00", None, 0.1)], ring=alarmed(), rollback_done=True)
+    issue = [x for x in calls if x in ("delete", "create")]
+    # Null: a second heartbeat on the already-counted day changes nothing.
+    _r, same, same_calls = _lrn_drift([("2026-01-10T18:00:00+00:00", None, 0.1)], ring=alarmed(), rollback_done=True)
+    return (issue == ["delete"] and c._rollback_done_for_alarm is False and not ring.alarmed
+            and same._rollback_done_for_alarm is True and "create" not in same_calls)
+
+
+# _confidence_margins: no margin while the damping or every margin is at the floor.
+def _lrn_margins(mae, sigma):
+    c = _lrn_coord(confidence_margins_enabled=True)
+    acc = c._accuracy
+    acc.lead_sigma, acc.lead_counts = {0.25: sigma}, {0.25: 5}
+    with mock.patch.object(type(acc), "temperature_mae", lambda self: mae):
+        r = c._confidence_margins(4)
+    return None if r is None else [round(float(x), 12) for x in r]
+
+
+def _lrn_pin_a7dd3153():
+    """D3-wave-a7dd3153718e531b: a damping in (0, 1e-9] gives no margin at sigma 2 C; damping 0.4 gives 0.8 C (null)."""
+    return _lrn_margins(0.25 + 1.75e-9, 2.0) is None and _lrn_margins(1.125, 2.0) == [0.8] * 4
+
+
+def _lrn_pin_7457d714():
+    """D3-wave-7457d714cd44306c: margins of exactly 1e-9 are no margin; 5e-9 is one (null)."""
+    return _lrn_margins(1.125, 2e-9) is None and _lrn_margins(1.125, 1e-8) == [5e-9] * 4
+
+
+def _lrn_pin_c087dc28():
+    """D3-wave-c087dc286eeff014: the detector's sample window is 1.5 h at a 60 min interval, 1.0 h at 30 min (null)."""
+    def hours(minutes):
+        return _lrn_coord(optimization_interval=minutes, wood_furnace_enabled=True,
+                          external_heat_detection_enabled=True)._external_heat_config().max_sample_hours
+    return hours(60) == 1.5 and hours(30) == 1.0
+
+
+def _lrn_pin_d915157f():
+    """D3-wave-d915157ffe509e58: a 4-point trajectory files no lead prediction and does not raise; 5 points file the 1 h lead (null)."""
+    def filed(n):
+        c = _lrn_coord(_LRN_ROOMS, solar_aperture_learning_enabled=True,
+                       internal_gains_learning_enabled=True, capacity_curve_enabled=True)
+        out = []
+        traj = [20.0 + 0.01 * i for i in range(n)]
+        res = SimpleNamespace(sensor_trajectory=lambda two_zone: list(traj), power_schedule=[1.0] * n,
+                              dhw_power_schedule=[0.0] * n, prices=[1.0] * n)
+        with mock.patch.object(c, "_file_dhw_lead_predictions", lambda *a, **k: None), \
+             mock.patch.object(c._accuracy, "note_promise", lambda *a, **k: None), \
+             mock.patch.object(c._accuracy, "note_lead_prediction",
+                               lambda when, lead, v: out.append((lead, round(v, 4)))):
+            c._file_lead_predictions(res, _LRN_T0)
+        return out
+    return filed(4) == [] and filed(12) == [(1.0, 20.04)] and filed(5) == [(1.0, 20.04)]
+
+
+def _lrn_pin_dff127b3():
+    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null)."""
+    def env(observed):
+        c = _lrn_coord(_LRN_ROOMS, capacity_curve_enabled=True)
+        c._current_state.outdoor_temperature = -10.0
+        c._current_action = {"power": 5.0}
+        c._measured_power = 4.0
+        c._fold_capacity_envelope(observed, None)
+        return dict(c._capacity_envelope)
+    return env(0.0) == {} and env(2.0) == {-4: [8.0, 1]}
+
+
+# _fold_solar_aperture: (n, scale, mx, my) of the regression after the folds.
+def _lrn_solar(irr=400.0, residual=0.4, dt_h=0.5, capacity=None, x=None, preset=None):
+    c = _lrn_coord(_LRN_ROOMS, solar_aperture_learning_enabled=True,
+                   internal_gains_learning_enabled=True, capacity_curve_enabled=True)
+    st = replace(c._current_state, solar_radiation=irr)
+    if preset:
+        c._solar_aperture.update(preset)
+    with mock.patch.object(coordinator_mod, "_zone_capacity",
+                           (lambda p: capacity) if capacity is not None else coordinator_mod._zone_capacity), \
+         mock.patch.object(c._thermal_model, "compute_solar_gain",
+                           (lambda i: x) if x is not None else c._thermal_model.compute_solar_gain):
+        c._fold_solar_aperture(st, residual, dt_h)
+    m = c._solar_aperture
+    return (m["n"], round(m["scale"], 6), round(m["mx"], 9), m["my"] if not math.isfinite(m["my"]) else round(m["my"], 6))
+
+
+def _lrn_pin_2e4d4a89():
+    """D3-wave-2e4d4a89570a1b24: 150 W/m2 (the minimum) is folded; 149 W/m2 is not (null)."""
+    return _lrn_solar(irr=150.0) == (1.0, 1.0, 0.0147, 0.16) and _lrn_solar(irr=149.0)[0] == 0.0
+
+
+def _lrn_pin_89a3d25e():
+    """D3-wave-89a3d25e2425b8e0: zero mass, zero and negative dt fold nothing and do not raise; 10 kWh/K folds (null)."""
+    return (_lrn_solar(capacity=0.0)[0] == 0.0 and _lrn_solar(dt_h=0.0)[0] == 0.0
+            and _lrn_solar(dt_h=-0.5)[0] == 0.0 and _lrn_solar(capacity=10.0)[0] == 1.0)
+
+
+def _lrn_pin_96fe4cec():
+    """D3-wave-96fe4cecaa16f997: a zero modelled gain or a non-finite residual folds nothing; residual 0 folds (null)."""
+    return (_lrn_solar(x=0.0)[0] == 0.0 and _lrn_solar(residual=float("nan"))[0] == 0.0
+            and _lrn_solar(residual=float("inf"))[0] == 0.0 and _lrn_solar(residual=0.0) == (1.0, 1.0, 0.0392, 0.0))
+
+
+def _lrn_pin_1a24365a():
+    """D3-wave-1a24365a55bfb2c7: the scale holds at 1.0 for one sample and for 40 of zero variance; 29 varied ones adopt (null)."""
+    deg = {"n": 40.0, "var": 0.0, "cov": 0.0, "mx": 1.96, "my": 0.5}
+    ok = {"n": 29.0, "var": 0.5, "cov": 0.05, "mx": 2.0, "my": 0.5}
+    return (_lrn_solar()[1] == 1.0 and _lrn_solar(preset=deg)[1] == 1.0
+            and _lrn_solar(preset=ok)[1] == 1.087994)
+
+
+def _lrn_pin_d3cad40f():
+    """D3-wave-d3cad40ffce9b765: the 30th sunny fold takes the first correction (scale 2.0); 29 keep 1.0 (null)."""
+    def scale_after(folds):
+        c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home", "target_temperature": 21.0,
+                             "min_temperature": 17.0, "max_temperature": 23.0},
+                       solar_aperture_learning_enabled=True)
+        cap = coordinator_mod._zone_capacity(c._thermal_params)
+        for i in range(folds):
+            irr = 200.0 + 20.0 * i
+            y = 1.5 * c._thermal_model.compute_solar_gain(irr)
+            c._fold_solar_aperture(replace(c._current_state, solar_radiation=irr), y * 0.25 / cap, 0.25)
+        return round(float(c._solar_aperture["scale"]), 6)
+    return scale_after(coordinator_mod.SOLAR_APERTURE_MIN_SAMPLES) == 2.0 and scale_after(29) == 1.0
+
+
+def _lrn_pin_b6ac2d53():
+    """D3-wave-b6ac2d53028d45a3: a hot-water-only mode carries no space sample; space-heat mode carries 2 kW (null)."""
+    def space(measured, space_heat, dhw, power, dhw_power):
+        c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home", "target_temperature": 21.0,
+                             "min_temperature": 17.0, "max_temperature": 23.0},
+                       heat_pump_power_entity="sensor.hp_power")
+        s = c._pump_signals
+        c._pump_signals = replace(s, mode=replace(s.mode, space_heat=space_heat, dhw=dhw, known=True),
+                                  mode_observed=True)
+        c._measured_power, c._immersion_active = measured, False
+        c._current_action = {"power": power, "dhw_power": dhw_power}
+        return c._interval_space_power()
+    return (space(1.5, False, True, 0.0, 1.5) is None and space(0.0, False, False, 0.0, 0.0) is None
+            and space(2.0, True, True, 2.0, 0.0) == 2.0)
+
+
+# _observe_cop_health: the CUSUM judges from the 20th sample of a baseline above 0.5.
+def _lrn_cop_health(seq):
+    c = _lrn_coord()
+    c._cop_baseline = {}
+    c._current_state.outdoor_temperature = 0.0
+    raised = []
+    c._raise_cop_issue = lambda b: raised.append(b)
+    with mock.patch.object(coordinator_mod.dt_util, "now", lambda: _LRN_T0), \
+         mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a: None):
+        for cop in seq:
+            c._observe_cop_health(float(cop))
+    entry = next(iter(c._cop_baseline.values()))
+    return round(c._cop_health_cusum.stat, 9), round(entry[0], 9), int(entry[1])
+
+
+def _lrn_pin_21a2563e():
+    """D3-wave-21a2563e1beb213f: the 21st sample, after exactly 20, is judged; after 19 it is not (null)."""
+    n = coordinator_mod.COP_BASELINE_MIN_SAMPLES
+    return (_lrn_cop_health([3.0] * n + [2.0])[0] == 0.323333333
+            and _lrn_cop_health([3.0] * (n - 1) + [2.0])[0] == 0.0)
+
+
+def _lrn_pin_509893a1():
+    """D3-wave-509893a173fa6a29: a baseline of exactly 0.5 is not judged; 0.6 is (null)."""
+    n = coordinator_mod.COP_BASELINE_MIN_SAMPLES
+    return _lrn_cop_health([0.5] * n + [0.1])[0] == 0.0 and _lrn_cop_health([0.6] * n + [0.1])[0] > 0.0
+
+
+def _lrn_pin_cd6eee1c():
+    """D3-wave-cd6eee1c9c175e5f: the 21st sample folds by the EWMA (2.98), not the plain mean; 20 equal samples read 3.0 (null)."""
+    n = coordinator_mod.COP_BASELINE_MIN_SAMPLES
+    return _lrn_cop_health([3.0] * n + [2.0])[1] == 2.98 and _lrn_cop_health([3.0] * n)[1] == 3.0
+
+
+# _on_power_event: the meter listener's weighted fold and the guard's billed line.
+def _lrn_power(tariff, events, peaks=()):
+    c = _lrn_coord()
+    t0 = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
+    tracker = tariff_mod.PeakTracker()
+    if peaks:
+        tracker.month, tracker.peaks, tracker.peak_days = "2026-07", list(peaks), ["2026-07-01"] * len(peaks)
+    c._peak_tracker = tracker
+    c._capacity_tariff = lambda: tariff
+    c._fuse_kw = lambda: None
+    c._spawn = lambda coro: coro.close()
+    last = t0
+    for off, kw in events:
+        last = t0 + timedelta(seconds=off)
+        ev = SimpleNamespace(data={"new_state": SimpleNamespace(state=kw, attributes={"unit_of_measurement": "kW"})})
+        with mock.patch.object(coordinator_mod.dt_util, "now", lambda t=last: t):
+            c._on_power_event(ev)
+    mean = tracker.window_snapshot(last, tariff)[1]
+    return c._peak_guard.suppressing, None if mean is None else round(mean, 6)
+
+
+def _lrn_pin_b2837799():
+    """D3-wave-b283779946540c3d: a second sample exactly 900 s on is weighted 0.25 h (window mean 6.0); 901 s is not (null 4.0)."""
+    on = tariff_mod.CapacityTariff(enabled=True)
+    return (_lrn_power(on, [(0, "2.0"), (900, "6.0")])[1] == 6.0
+            and _lrn_power(on, [(0, "2.0"), (901, "6.0"), (1001, "4.0")])[1] == 4.0)
+
+
+def _lrn_pin_25fb4eaf():
+    """D3-wave-25fb4eaf35cfdda5: a window billed at factor 0 never engages the guard on a 0.3 kW peak; factor 1 does (null)."""
+    events = [(0, "5.0"), (20, "5.0")]
+    off = tariff_mod.CapacityTariff(enabled=True, months=frozenset({1}))
+    return (_lrn_power(off, events, peaks=(0.3,))[0] is False
+            and _lrn_power(tariff_mod.CapacityTariff(enabled=True), events, peaks=(3.0,))[0] is True)
+
+
+# _record_quiet_comfort_period: which flat plans count as a quiet period.
+def _lrn_quiet(prices, power):
+    c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home"}, comfort_learning_enabled=True)
+    c._optimization_result = SimpleNamespace(prices=list(map(float, prices)), power_schedule=list(map(float, power)),
+                                             room_temp_trajectory=[21.0] * (len(power) + 1))
+    calls = []
+    inner = c._comfort_learner.record_quiet_period
+    c._comfort_learner.record_quiet_period = lambda *a, **k: (calls.append(a), inner(*a, **k))[1]
+    c._record_quiet_comfort_period()
+    return len(calls)
+
+
+def _lrn_pin_104db258():
+    """D3-wave-104db258fed59c2d: a mean price of exactly 1e-6 is no quiet period; a 0.5..1.5 day is one (null)."""
+    return _lrn_quiet([5e-07, 1.5e-06], [6.0]) == 0 and _lrn_quiet([0.5, 1.0, 1.5], [6.0]) == 1
+
+
+def _lrn_pin_8daaf4fc():
+    """D3-wave-8daaf4fcaf8cd897: a price spread of exactly 15 % is a quiet period; 10 % is not (null)."""
+    return _lrn_quiet([0.6, 0.6972972972972973], [6.0]) == 1 and _lrn_quiet([1.0, 1.10526], [6.0]) == 0
+
+
+def _lrn_pin_3cfe3977():
+    """D3-wave-3cfe39778305daba: exactly 1.0 kWh of planned heat is a quiet period; 0.75 kWh is not (null)."""
+    return _lrn_quiet([0.5, 1.0, 1.5], [4.0]) == 1 and _lrn_quiet([0.5, 1.0, 1.5], [3.0]) == 0
+
+
+def _lrn_pin_425a9196():
+    """D3-wave-425a9196b86265d0: an idle experiment dispatches no off-loop sysid job; an armed one dispatches one (null)."""
+    def jobs(phase):
+        c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home"},
+                       indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor")
+        c._current_action = {"power": 1.5, "dhw_power": 0.0, "mode": "auto"}
+        c._sysid.phase = getattr(coordinator_mod.sysid, phase)
+        dispatched = []
+
+        async def inline(hass, fn, *args):
+            dispatched.append(1)
+            return fn(*args)
+
+        with mock.patch.object(coordinator_mod, "_await_off_loop", inline):
+            asyncio.run(c._run_system_identification(np.array([1.0, 0.8, 0.6, 0.9, 1.2, 1.4, 1.1, 0.7] * 12)))
+        return len(dispatched)
+    return jobs("PHASE_IDLE") == 0 and jobs("PHASE_DONE") == 0 and jobs("PHASE_ARMED") == 1
+
+
+def _lrn_defrost(seconds, interval_min):
+    c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home"}, optimization_interval=interval_min)
+    calls = []
+    c._defrost.observe_duty = lambda *a, **k: calls.append(a)
+    c._settle_defrost(SimpleNamespace(outdoor_temp=-2.0, humidity=85.0),
+                      SimpleNamespace(observed=True, seconds=float(seconds), duty=0.12, events=2))
+    return len(calls)
+
+
+def _lrn_pin_0c99189b():
+    """D3-wave-0c99189b7639f1bd: a duty window exactly 3 intervals long is observed; one second longer is not (null)."""
+    return _lrn_defrost(5400.0, 30) == 1 and _lrn_defrost(5401.0, 30) == 0
+
+
+def _lrn_pin_df697cc0():
+    """D3-wave-df697cc04154fbdd: a duty window exactly a quarter interval long is observed; one second shorter is not (null)."""
+    return _lrn_defrost(450.0, 30) == 1 and _lrn_defrost(449.0, 30) == 0
+
+
+def _lrn_curve(margin, bias):
+    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True)
+    lr = c._curve_learner
+    lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
+    with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
+         mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
+         mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg: None):
+        c._curve_day = _LRN_T0.date().isoformat()
+        c._track_curve_comfort(_LRN_T0)
+    return round(lr.bias, 6), lr.comfortable_days, lr.resets
+
+
+def _lrn_pin_c7054b2e():
+    """D3-wave-c7054b2e59c82141: a zone exactly on the floor with a -1 K bias resets it; +0.5 K keeps it (null)."""
+    return _lrn_curve(0.0, -1.0) == (0.0, 0, 1) and _lrn_curve(0.5, -1.0) == (-1.0, 5, 0)
+
+
+def _lrn_pin_ff56936f():
+    """D3-wave-ff56936f15fd4675: a comfortable step keeps a learned -1 K bias; a miss resets it (null)."""
+    return _lrn_curve(0.5, -1.0) == (-1.0, 5, 0) and _lrn_curve(-0.3, -1.0) == (0.0, 0, 1)
+
+
+def _lrn_pin_f2a191b4():
+    """D3-wave-f2a191b48718e088: an active detector logs one DEBUG record per update; an inactive one none (null)."""
+    def debugs(active):
+        c = _lrn_coord(_LRN_ROOMS)
+        real = c._external_heat.update
+
+        def update(obs):
+            real(obs)
+            return SimpleNamespace(active=active, source="wood", evidence=["wood top rising 3.0 C/h"])
+
+        with mock.patch.object(c._external_heat, "update", update):
+            return _lrn_logged("External heat source active", c._update_external_heat_detection)
+    return debugs(True) == ["DEBUG"] and debugs(False) == []
+
+
+def _lrn_pin_738102c9():
+    """D3-wave-738102c9ed0f89af: a supply reading with no usable curve (outdoor NaN) folds nothing and does not raise; -5 C folds (null)."""
+    def fold(outdoor):
+        c = _lrn_coord(_LRN_ROOMS)
+        c._flow_bias.observe_temps(45.0, 38.0)
+        c._current_state.outdoor_temperature = outdoor
+        c._current_action = {"power": 3.0, "dhw_power": 0.0}
+        # The gates before the curve held open: a commanded space draw above the floor, no freeze.
+        with mock.patch.object(c, "_commanded_power", lambda: 3.0), \
+             mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
+             mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
+             mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
+            coordinator_mod._fold_flow_lift(c, None)
+        return c._flow_bias.samples
+    return fold(float("nan")) == 0 and fold(-5.0) == 1
+
+
+def _lrn_pins() -> dict[str, bool]:
+    return {
+        "cf7be12d restored price shape adopted": _money_safe(lambda: _lrn_pin_restore(0, 1.3)),
+        "031dba68 restored comfort weight adopted": _money_safe(lambda: _lrn_pin_restore(1, 8.0)),
+        "22205dc8 restored defrost derate adopted": _money_safe(lambda: _lrn_pin_restore(2, 0.8)),
+        "2ec5fda2 a bad morning does not poison the next day": _money_safe(_lrn_pin_2ec5fda2),
+        "c0ecc8e0 a cleared alarm deletes its notice": _money_safe(_lrn_pin_c0ecc8e0),
+        "c087dc28 detector window outlasts a 60 min interval": _money_safe(_lrn_pin_c087dc28),
+        "1a24365a aperture scale waits for samples and variance": _money_safe(_lrn_pin_1a24365a),
+        "b6ac2d53 hot-water-only mode carries no space sample": _money_safe(_lrn_pin_b6ac2d53),
+        "ff56936f a comfortable step keeps the curve bias": _money_safe(_lrn_pin_ff56936f),
+        "1165914e COP_LEARNING_MAX_STEP": _money_safe(_lrn_pin_1165914e),
+        "355c3d7d heat loss learned at exactly 6 K": _money_safe(_lrn_pin_355c3d7d),
+        "ec4b6ee2 open-window change is saved": _money_safe(_lrn_pin_ec4b6ee2),
+        "a7dd3153 damping at the floor gives no margin": _money_safe(_lrn_pin_a7dd3153),
+        "7457d714 margins at 1e-9 are no margin": _money_safe(_lrn_pin_7457d714),
+        "d915157f short trajectory files no lead": _money_safe(_lrn_pin_d915157f),
+        "dff127b3 zero thermal kW is not an envelope point": _money_safe(_lrn_pin_dff127b3),
+        "2e4d4a89 aperture folds at the irradiance minimum": _money_safe(_lrn_pin_2e4d4a89),
+        "89a3d25e aperture refuses zero mass or dt": _money_safe(_lrn_pin_89a3d25e),
+        "96fe4cec aperture refuses zero gain or non-finite residual": _money_safe(_lrn_pin_96fe4cec),
+        "d3cad40f aperture adopts at the 30th sample": _money_safe(_lrn_pin_d3cad40f),
+        "21a2563e COP health judged from 20 samples": _money_safe(_lrn_pin_21a2563e),
+        "509893a1 COP baseline 0.5 not judged": _money_safe(_lrn_pin_509893a1),
+        "cd6eee1c COP baseline EWMA from 20 samples": _money_safe(_lrn_pin_cd6eee1c),
+        "b2837799 900 s meter spacing is weighted": _money_safe(_lrn_pin_b2837799),
+        "25fb4eaf factor-0 window never guards": _money_safe(_lrn_pin_25fb4eaf),
+        "104db258 mean price 1e-6 is not quiet": _money_safe(_lrn_pin_104db258),
+        "8daaf4fc 15 % spread is quiet": _money_safe(_lrn_pin_8daaf4fc),
+        "3cfe3977 1.0 kWh is quiet": _money_safe(_lrn_pin_3cfe3977),
+        "425a9196 idle sysid dispatches no job": _money_safe(_lrn_pin_425a9196),
+        "0c99189b duty window of 3 intervals observed": _money_safe(_lrn_pin_0c99189b),
+        "df697cc0 duty window of a quarter interval observed": _money_safe(_lrn_pin_df697cc0),
+        "c7054b2e floor touch resets the curve bias": _money_safe(_lrn_pin_c7054b2e),
+        "f2a191b4 active external heat logged": _money_safe(_lrn_pin_f2a191b4),
+        "738102c9 no curve, no flow-lift fold": _money_safe(_lrn_pin_738102c9),
+    }
+
+
 # >>> R11-D3-PINS-solver D
 def _solver_safe(fn):
     try:
@@ -3861,6 +4392,8 @@ def main() -> int:
     for part in (_sidA1_pins, _sidA2_pins, _sidB_pins, _sidC_pins, _sidD_pins):
         for name, ok in part().items():
             R.check(f"R11-D3-PINS-sysid {name}", ok)
+    for name, ok in _lrn_pins().items():
+        R.check(f"R11-D3-PINS-fabric {name}", ok)
     for name, ok in _solver_pins_D().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_B().items():

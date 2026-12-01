@@ -1,0 +1,14 @@
+[
+ {
+  "name": "130e5a38.CONST",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "DAYS_SEEN_RETENTION = 90\n",
+  "new": "DAYS_SEEN_RETENTION = 180\n"
+ },
+ {
+  "name": "8640956a.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        if learned:\n",
+  "new": "        if False:\n"
+ }
+]
