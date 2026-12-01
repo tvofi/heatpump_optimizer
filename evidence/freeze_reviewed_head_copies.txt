@@ -1,4 +1,3 @@
-# at 6c4a0c703bdce78f7d121c1e11b3b1c91a749a5b
 copy: tests/features_surface.py:651 binds _spread_prices, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
 copy: tests/features_surface.py:665 binds _CP_T0, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
 copy: tests/features_surface.py:666 binds _CP_OPTS, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
@@ -49,5 +48,3 @@ copy: tests/features_surface.py:977 binds _mr_pass, a copy of a top-level bindin
 copy: tests/features_surface.py:982 binds _mr_plain, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
 copy: tests/features_surface.py:983 binds _MrParams, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
 copy: tests/features_surface.py:985 binds _mr_now, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
-FEATURES FREEZE: REFUSED (50 refusal(s))
-rc=1 (features_freeze.py exit, measured separately; the line above is the pipe's)

@@ -1,5 +1,0 @@
-at 6c4a0c703bdce78f7d121c1e11b3b1c91a749a5b, PYTHONPATH via script: python3 cp_begin_probe.py (the two features.py:94924-94935 checks that call tests/plants.py _cp_begin)
-head:            fit1 (True, 1.5) fit2 (True, 1.5) probe aborted check1 True check2 True
-plants.py:431 reverted to main's probe=_cp_dr.DrawRange():
-                 fit1 (False, 0.0) fit2 (False, 0.0) probe aborted check1 False check2 True
-restored after.
