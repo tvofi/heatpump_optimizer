@@ -1724,7 +1724,29 @@ def _money_pins() -> dict[str, bool]:
         "12cd6ddd quarter seed": _money_safe(_pin_12cd6ddd),
         "a38612ad zero shape renormalised": _money_safe(_pin_a38612ad),
         "b539d450 empty attrs reason": _money_safe(_pin_b539d450),
-    
+
+    }
+
+
+def _hold_hour_pins() -> dict[str, bool]:
+    """plan_step.hold_current_hour's guard and both bounds (D17-s2-02)."""
+    from heatpump_optimizer.plan_step import hold_current_hour as hold
+
+    top = datetime(2026, 1, 5, 10, 0, tzinfo=UTC)
+    starts = [top + timedelta(minutes=15 * i) for i in range(5)]
+
+    def held(series, value, at=starts):
+        return hold(list(series), at, value)
+
+    return {
+        "no live value leaves the series": _money_safe(
+            lambda: held([1.0] * 5, None) == [1.0] * 5),
+        "no step starts leaves the series": _money_safe(
+            lambda: held([1.0] * 3, 9.0, []) == [1.0] * 3),
+        "the next hour's first step stays forecast": _money_safe(
+            lambda: held([1.0] * 5, 9.0) == [9.0] * 4 + [1.0]),
+        "steps past the last start stay forecast": _money_safe(
+            lambda: held([1.0] * 4, 9.0, starts[:2]) == [9.0, 9.0, 1.0, 1.0]),
     }
 
 
@@ -2746,6 +2768,99 @@ def _solver_pins_E() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver E
 
 
+# >>> R11-D3-PINS-solver F
+def _svf_restart(prior, score):
+    """What _lbfgsb_restart keeps, 'best' or 'polished', when a start valued ``prior`` polishes to ``score``.
+
+    Only the polish run itself (``_lbfgsb_run``) is replaced, so the keep decision is production's own."""
+    import heatpump_optimizer.optimizer as om
+    best, polished = SimpleNamespace(x=np.array([0.0])), SimpleNamespace(x=np.array([1.0]))
+    with mock.patch.object(om, "_lbfgsb_run", lambda *a, **k: polished), \
+            mock.patch.object(om._time_mod, "sleep", lambda s: None):
+        out = om._lbfgsb_restart(best, lambda x, *a: prior if float(x[0]) == 0.0 else score,
+                                 [(0.0, 1.0)], (), 10, None, None)
+    return "polished" if out is polished else "best"
+
+
+_SVF_BOUNDS = [(0.0, 3.0)] * 4
+_SVF_STARTS = [np.full(4, 0.5), np.full(4, 1.5)]
+
+
+def _svf_raised(fn):
+    """The exception ``fn()`` raises, or None when it returns."""
+    try:
+        fn()
+    except Exception as err:  # noqa: BLE001 - the pin reads which error, if any
+        return err
+    return None
+
+
+def _pin_ef7b85a5():
+    """_lbfgsb_restart: from a zero-valued start a 1e-20 gain is noise and the start is kept, a 1e-16 one is adopted (ef7b85a5)."""
+    return _svf_restart(0.0, -1e-20) == "best" and _svf_restart(0.0, -1e-16) == "polished"
+
+
+def _pin_3067ff76():
+    """_lbfgsb_restart: a polish gaining exactly the keep fraction (2.0 off 1e5) is not adopted, 2.1 is (3067ff76)."""
+    return _svf_restart(1e5, 99998.0) == "best" and _svf_restart(1e5, 99997.9) == "polished"
+
+
+def _pin_9aa50bd3():
+    """_multi_start_minimize: starts that all score NaN refuse as 'no usable starting point' before any solve (9aa50bd3)."""
+    import heatpump_optimizer.optimizer as om
+    err = _svf_raised(lambda: om._multi_start_minimize(lambda x, *a: float("nan"), _SVF_STARTS, _SVF_BOUNDS))
+    return isinstance(err, ValueError) and str(err) == "no usable starting point"
+
+
+def _pin_1e3d6835():
+    """_multi_start_minimize: three starts yield the GIL between consecutive solves, twice, one start never (1e3d6835)."""
+    import heatpump_optimizer.optimizer as om
+    yields = []
+
+    def count(starts):
+        yields.clear()
+        with mock.patch.object(om._time_mod, "sleep", lambda s: yields.append(s)), \
+                mock.patch.object(om, "_lbfgsb_restart", lambda res, *a, **k: res):
+            om._multi_start_minimize(lambda x, *a: float(np.sum((np.asarray(x) - 1.0) ** 2)), starts, _SVF_BOUNDS)
+        return sum(1 for s in yields if s > 0)
+    return count([np.full(4, 0.2), np.full(4, 1.5), np.full(4, 2.8)]) == 2 and count([np.full(4, 0.2)]) == 0
+
+
+def _pin_b53efc64():
+    """_multi_start_minimize: two starts ending on one flat minimum ship the first-ranked start's point (b53efc64)."""
+    import heatpump_optimizer.optimizer as om
+    res = om._multi_start_minimize(
+        lambda x, *a: float(np.sum(np.maximum(np.asarray(x) - 2.0, 0.0) ** 2)), _SVF_STARTS, _SVF_BOUNDS)
+    return bool(np.allclose(res.x, 0.5))
+
+
+def _pin_92e6a72a():
+    """_multi_start_minimize: when every solve raises, the last solve's error is raised, never a None result (92e6a72a)."""
+    import heatpump_optimizer.optimizer as om
+    calls = [0]
+
+    def obj(x, *a):
+        calls[0] += 1
+        if calls[0] > len(_SVF_STARTS):   # the scoring pass is finite; every solve's evaluation raises
+            raise FloatingPointError("solver blow-up")
+        return float(np.sum((np.asarray(x) - 1.0) ** 2))
+    err = _svf_raised(lambda: om._multi_start_minimize(obj, _SVF_STARTS, _SVF_BOUNDS))
+    return isinstance(err, FloatingPointError) and str(err) == "solver blow-up"
+
+
+def _solver_pins_F() -> dict[str, bool]:
+    pins = {
+        "ef7b85a5 restart scale floor at a zero prior": _pin_ef7b85a5,
+        "3067ff76 restart keep threshold is strict": _pin_3067ff76,
+        "9aa50bd3 no usable starting point": _pin_9aa50bd3,
+        "1e3d6835 GIL yield between starts": _pin_1e3d6835,
+        "b53efc64 first-ranked start wins a tie": _pin_b53efc64,
+        "92e6a72a all solves failed raises": _pin_92e6a72a,
+    }
+    return {name: _solver_safe(fn) for name, fn in pins.items()}
+# <<< R11-D3-PINS-solver F
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -2812,6 +2927,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
+    for name, ok in _hold_hour_pins().items():
+        R.check(f"R11-SEAM-inputs-freshness hold_current_hour: {name}", ok)
     for name, ok in _solver_pins_D().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_B().items():
@@ -2821,6 +2938,8 @@ def main() -> int:
     for name, ok in _solver_pins_A().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_E().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _solver_pins_F().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
