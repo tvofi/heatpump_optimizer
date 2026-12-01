@@ -1,4 +1,0 @@
-1fda195a3653aa0dbe5369f1331f59472edce7f4:.github/workflows/codeql.yml:214:        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
-1fda195a3653aa0dbe5369f1331f59472edce7f4:.github/workflows/codeql.yml:223:        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
-1fda195a3653aa0dbe5369f1331f59472edce7f4:.github/workflows/codeql.yml:236:        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
-1fda195a3653aa0dbe5369f1331f59472edce7f4:.github/workflows/hassfest.yml:88:        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
