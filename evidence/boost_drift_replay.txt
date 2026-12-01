@@ -1,4 +1,3 @@
-== PYTHONPATH=tests/hastub python3 tests/boost_drift_replay.py
 
 === #1935 boost drift replay ===
 

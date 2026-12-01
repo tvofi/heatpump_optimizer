@@ -1,4 +1,3 @@
-== PYTHONPATH=tests/hastub python3 tests/boost_duration.py
 
 === boost duration ===
   ok   a 240-minute press runs four hours from the press

@@ -1,5 +1,2 @@
-f5b43e2925b44efab8cc276b519d5d8621838793
-LEDGER-MERGE: resolved tests/closures.json
-  inert_reads.tests/harness_headers.py: merged as a set (1651 entries)
-  re-run the gate that owns this file before pushing
-exit=0
+51be156c3bb4419a768c4257dd08e3ec9c7bc499
+rc=0

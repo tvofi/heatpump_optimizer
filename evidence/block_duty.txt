@@ -1,4 +1,3 @@
-== PYTHONPATH=tests/hastub python3 tests/block_duty.py
 
 === block duty ===
   ok   BLOCK_HOURS is 2
