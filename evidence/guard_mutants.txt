@@ -1,0 +1,14 @@
+M1: live=PASS copy=FAIL resolution=PASS tree=FAIL
+M2: live=FAIL copy=FAIL resolution=FAIL tree=PASS
+M3: live=FAIL copy=FAIL resolution=FAIL tree=PASS
+M4: live=FAIL copy=FAIL resolution=FAIL tree=PASS
+M5: live=PASS copy=PASS resolution=FAIL tree=PASS
+M6: live=PASS copy=FAIL resolution=FAIL tree=PASS
+M7: live=PASS copy=PASS resolution=PASS tree=FAIL
+M8: live=PASS copy=FAIL resolution=PASS tree=PASS
+M9: live=PASS copy=FAIL resolution=FAIL tree=FAIL
+M10: live=PASS copy=PASS resolution=PASS tree=PASS
+M11: live=PASS copy=PASS resolution=PASS tree=PASS
+M12: live=PASS copy=PASS resolution=PASS tree=PASS
+
+[exited with code 0]

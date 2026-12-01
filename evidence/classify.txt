@@ -1,2 +1,2 @@
-WAIT a5dbbd35cc635bc51e7001da78accf971aa11e90 pending: gate red: none
-rc=3 00:42:18
+GREEN dae647a90a8d5f580b8d3e443379037189420051 pending: none red: none
+rc=0 08:36:25
