@@ -1,0 +1,8 @@
+head: e9977fa8baa7863387076139b29b58f12a2636d4, tests/boost_duration.py over each mutant, file restored after each
+MUT-E services.py handle_set_boost default duration 2 h -> 1 h:
+  FAIL null control: a call naming neither length starts the switch's two hours ; 1 of 48 FAILED
+MUT-F store.py {dhw,space}/hours Domain upper 8.0 -> 4.0:
+  FAIL the store declares the length from 15 min to BOOST_MAX, ... ; FAIL a restored boost past its own length is held to it ... ; 2 of 48 FAILED
+MUT-G store.py space_settle/until ahead_h MAX -> 12 h:
+  FAIL the store declares the length from 15 min to BOOST_MAX, ... ; 1 of 48 FAILED
+NaN/inf duration (python3, datetime.timedelta(minutes=v)): nan ValueError cannot convert float NaN to integer; inf OverflowError

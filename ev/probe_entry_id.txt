@@ -1,0 +1,14 @@
+head: e9977fa8baa7863387076139b29b58f12a2636d4, worktree copies, each probe reverted after the run (git checkout)
+
+1. tests/card.mjs, a block inserted before "A refused call clears starting at once": the wired() rig with
+   c._hass.callWS = async () => { throw new Error("ws down"); }, then a click on [data-boost-minutes="480"]:
+PROBE entry-id lookup failed -> set_boost data: [{"channel":"dhw","duration":480}]
+ALL CARD CHECKS PASSED   (no check reads the null branch)
+
+2. tests/boost_duration.py _set_boost_service, before the entry_id call: call(channel=SPACE, duration=480):
+PROBE no entry_id, space 480 min -> boosted entries: ['tank', 'tankless'] {'tank': '8:00:00', 'tankless': '8:00:00'}
+
+Source: heatpump-optimizer-card.js configEntryId() returns null from its catch (and on a registry entry with no
+config_entry_id); BoostStrip.press builds data with ...(entryId ? { entry_id: entryId } : {}).
+strings.json services.set_boost.fields.entry_id: "Restrict the boost to one heat pump. Omit to apply to all of them."
+Design df6ea6e208 design.md section 3: "Every call sends `entry_id` from `configEntryId`."
