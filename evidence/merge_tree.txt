@@ -1,22 +1,4 @@
-head=eba5eddf946d129826d6920d6763b069d0a0b26d origin/main=43d7276b5b2119d9a93404534b0e3ab82524286f
-git merge-tree --write-tree origin/main eba5eddf946d129826d6920d6763b069d0a0b26d rc=1
-510165d8470a06489ecc7dcff8142e2da529d35f
-100644 d0ffc4d7174a4d301a4859603be8958c5329c971 1	dev/audit/config/scopes.json
-100644 02f12b8db2f555e730bc3dc53b68cd920319a298 2	dev/audit/config/scopes.json
-100644 fa76912b98803bc49055c380332d1afafd6631d8 3	dev/audit/config/scopes.json
-
-Auto-merging custom_components/heatpump_optimizer/diagnostics.py
-Auto-merging custom_components/heatpump_optimizer/strings.json
-Auto-merging custom_components/heatpump_optimizer/translations/de.json
-Auto-merging custom_components/heatpump_optimizer/translations/en.json
-Auto-merging custom_components/heatpump_optimizer/translations/sv.json
-Auto-merging dev/audit/config/scopes.json
-CONFLICT (content): Merge conflict in dev/audit/config/scopes.json
-Auto-merging docs/architecture.md
-Auto-merging docs/configuration.md
-Auto-merging tests/closures.json
-Auto-merging tests/features.py
-LEDGER-MERGE: resolved tests/closures.json
-  closures.tests/debug_collect.py: merged as a set (133 entries)
-  inert_reads.tests/harness_headers.py: merged as a set (1654 entries)
-  re-run the gate that owns this file before pushing
+$ git merge-tree --write-tree origin/main f88adbe0d2625d19536142aa1365a9d226194f51
+73c173cb0ef50a7524af69f047b8b166ed2bf2b9
+rc=0
+origin/main=45adde4a607abc554c283c807a5484b628fa19fe
