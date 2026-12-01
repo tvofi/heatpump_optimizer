@@ -37,3 +37,4 @@
 1796083316 HB gate done: b341873adae0cf3c SURVIVED | gated 2/21 left 19 SURVIVED=2
 1796083320 HB gate started: c4e25319de746716
 1796083636 HB alive
+1796084234 HB container restarted at gate 3 c4e25319de746716; lease released, tree reset, gate run resumed
