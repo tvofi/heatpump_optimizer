@@ -1,0 +1,54 @@
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1650 entries)
+  re-run the gate that owns this file before pushing
+commit 05d7086dc17297d17f0f7290357dfc839ab5c74f
+Merge: 27ecd8d1e7 aa8f3a2fe3
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Tue Dec 1 11:30:34 2026 +0100
+
+    Merge origin/main into fix/r11-d3-pins-sysid: union of both sides
+
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index d08ecc39cb..f46774aee4 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -1757,7 +1757,6 @@ def _hold_hour_pins() -> dict[str, bool]:
+     }
+ 
+ 
+-<<<<<<< 27ecd8d1e7 (Merge origin/main into fix/r11-d3-pins-sysid: union tests/guard_pins.py)
+ # --- R11-D3-PINS-sysid, part A1
+ # Survivor pins for sysid.py, part A1 (D3 wave, boxes D3-g32/g37/g39). Tests only.
+ 
+@@ -2683,7 +2682,6 @@ def _sidD_pins() -> dict[str, bool]:
+     return {name: _sidD_safe(fn) for name, fn in table}
+ 
+ 
+-=======
+ # --- R11-D3-PINS-fabric
+ # The learners seam's surviving coordinator.py mutants (#3755, class I1),
+ # judged at a826f55f8c; ADR-011 fixes the shape and the group's architect
+@@ -3212,7 +3210,6 @@ def _lrn_pins() -> dict[str, bool]:
+     }
+ 
+ 
+->>>>>>> aa8f3a2fe3 (Merge pull request #3988 from tvofi/fix/r11-d3-pins-fabric-pr)
+ # >>> R11-D3-PINS-solver D
+ def _solver_safe(fn):
+     try:
+@@ -4392,14 +4389,11 @@ def main() -> int:
+         R.check(f"R11-D3-PINS-money {name}", ok)
+     for name, ok in _hold_hour_pins().items():
+         R.check(f"R11-SEAM-inputs-freshness hold_current_hour: {name}", ok)
+-<<<<<<< 27ecd8d1e7 (Merge origin/main into fix/r11-d3-pins-sysid: union tests/guard_pins.py)
+     for part in (_sidA1_pins, _sidA2_pins, _sidB_pins, _sidC_pins, _sidD_pins):
+         for name, ok in part().items():
+             R.check(f"R11-D3-PINS-sysid {name}", ok)
+-=======
+     for name, ok in _lrn_pins().items():
+         R.check(f"R11-D3-PINS-fabric {name}", ok)
+->>>>>>> aa8f3a2fe3 (Merge pull request #3988 from tvofi/fix/r11-d3-pins-fabric-pr)
+     for name, ok in _solver_pins_D().items():
+         R.check(f"R11-D3-PINS-solver {name}", ok)
+     for name, ok in _solver_pins_B().items():
