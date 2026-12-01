@@ -1,0 +1,31 @@
+16:19:25 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:20:27 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:21:30 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:22:32 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:23:34 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:24:36 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:25:38 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:26:41 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:27:43 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:28:46 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:29:48 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:30:50 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:31:52 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:32:54 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:33:58 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:35:01 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:36:04 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:37:06 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:38:08 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:39:10 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:40:13 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:41:15 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:42:17 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:43:19 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:44:21 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:45:23 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:46:26 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:47:27 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+16:48:29 rc=3 WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none
+--- last classify output:
+WAIT f88adbe0d2625d19536142aa1365a9d226194f51 pending: gate red: none

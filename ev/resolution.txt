@@ -1,0 +1,12 @@
+$ git merge-tree --write-tree --name-only eba5eddf946d129826d6920d6763b069d0a0b26d 45adde4a60 (automatic merge of the head's parents)
+auto tree=b585cbedaa5b5eced1e825d626a73c20330c98bd
+$ git diff --stat <auto tree> f88adbe0d2625d19536142aa1365a9d226194f51
+ dev/audit/config/scopes.json | 8 --------
+ 1 file changed, 8 deletions(-)
+$ git diff origin/main f88adbe0d2625d19536142aa1365a9d226194f51 -- dev/audit/config/scopes.json (empty = identical)
+$ python3 tools/audit/seat/review_carry.py eba5eddf946d129826d6920d6763b069d0a0b26d f88adbe0d2625d19536142aa1365a9d226194f51
+review_carry: eba5eddf9 -> f88adbe0d  main=origin/main
+  branch-only commits: 1
+  why: f88adbe0d2625d19536142aa1365a9d226194f51 is not the automatic merge of its parents
+  f88adbe0d  Merge remote-tracking branch 'origin/main' into fix/r11-owner-fault-hold
+review_carry: FRESH-REVIEW
