@@ -1,0 +1,11 @@
+== head no-copies
+closure: no test file defines a symbol production also defines
+rc=0
+== leftover _release refs
+== ha_contract run
+  File "/tmp/tmp.k2Z1tMIdfb/wt/tests/ha_contract.py", line 3710, in main
+    provider = provider_name()
+  File "/tmp/tmp.k2Z1tMIdfb/wt/tests/ha_contract.py", line 3049, in provider_name
+    from homeassistant import const
+ModuleNotFoundError: No module named 'homeassistant'
+rc=1

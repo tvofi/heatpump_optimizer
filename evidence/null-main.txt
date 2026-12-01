@@ -1,0 +1,8 @@
+COPY-CLAIMED: tests/ha_contract.py defines '_release', which is production's fault_log._release
+
+1 test-file symbol(s) share a name with production.
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.
+rc=1
