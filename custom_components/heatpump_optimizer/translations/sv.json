@@ -373,7 +373,7 @@
           "heat_pump_supply_temp_entity": "Värmepumpens givare för utgående vattentemperatur (T1), föreslås bara medan fältet är tomt.",
           "heat_pump_return_temp_entity": "Värmepumpens givare för ingående vattentemperatur (Tw-in), föreslås bara medan fältet är tomt.",
           "heat_pump_capacity_limited_entity": "Värmepumpens givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt.",
-          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
+          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
           "heat_pump_fault_text_entities": "Pumpens felbeskrivningsgivare (Tuya-integrationens Fault Description), föreslås bara medan fältet är tomt. Varje fels koder, start och slut sparas då för Ladda ned diagnostik."
         }
       }
@@ -1308,6 +1308,7 @@
           "heat_pump_online_entity": "Pumpen är uppkopplad",
           "heat_pump_fault_entity": "Felindikering",
           "heat_pump_fault_text_entities": "Feltext",
+          "fault_hold": "Felpaus",
           "heat_pump_backup_heater_entity": "Elpatron för värme",
           "heat_pump_dhw_booster_entity": "Elpatron i varmvattenberedaren",
           "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
@@ -1326,6 +1327,7 @@
           "heat_pump_online_entity": "Valfritt, men varmt rekommenderat för en molnansluten pump. På medan pumpen faktiskt går att nå. En molnintegration kan fortsätta publicera sina senast kända värden medan pumpen själv har tappat nätverket, vilket får alla andra givare att se alldeles färska ut. Det här är den enda signal som avslöjar det. Vid lokal anslutning (LAN) blir givarna otillgängliga av sig själva och fältet tillför då lite.",
           "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex.",
           "heat_pump_fault_text_entities": "Valfritt. Upp till 4 entiteter vars tillstånd är pumpens felbeskrivning: OK, eller en kommaseparerad lista med koder som \"E5, P3\" - Tuya-integrationens Fault Description, eller GCHV-Modbuspaketets fyra HP Alarm bitmap-givare. Varje fels koder, start och slut sparas för de senaste 200 felen och visas i Ladda ned diagnostik. All annan text än OK, normal eller ett viloord sparas som en kod, vilken entitet det än är, så välj en felbeskrivning och inte en statusgivare.",
+          "fault_hold": "På som standard. När felindikeringen ovan har varit på i 10 minuter slutar optimeraren ändra värmepumpens läge, börvärden, kompressorfrekvens och värmekurvans förskjutning, stänger aldrig av den och visar en reparation tills larmet går över; planen fortsätter att göras. Korta fel som går över av sig själva ändrar ingenting. En felentitet som också rapporterar varningar som inte stoppar pumpen pausar också: stäng av detta för att fortsätta skriva genom dem.",
           "heat_pump_backup_heater_entity": "Valfritt. På medan pumpens egen elpatron går i värmekretsen. Resistiva kilowatt på mätaren betyder inte att kompressorn är ineffektiv, så medan detta är på slutar optimeringen läsa mätaren som ett mått på verkningsgrad. Värmen räknas fortfarande: det är verklig värme in i huset, och husets inlärning fortsätter. Framför allt användbart om din pump inte publicerar någon effektmätare alls, för då finns det annars inget sätt att märka patronen.",
           "heat_pump_dhw_booster_entity": "Valfritt. På medan elpatronen i varmvattenberedaren går. Hanteras på samma sätt som elpatronen för värme ovan, och varje gång den slår till noteras det dessutom som en varmvattenräddning - om de återkommer, och du har slagit på återkopplingen för elpatron, börjar planen värma beredaren något tidigare i stället för att betala resistiva priser för mellanskillnaden.",
           "heat_pump_capacity_limited_entity": "Valfritt. På medan pumpen går med sänkt kompressorvarvtal, vilket de flesta aggregat kallar nattläge eller tystläge. Vad pumpen drar och levererar då är inte vad den skulle göra obegränsad, så optimeringen slutar lära sig verkningsgrad och kapacitet av de intervallen. Den fortsätter använda den uppmätta effekten för kostnad och energiredovisning, eftersom en varvtalsbegränsad kompressor ändå drar exakt det mätaren säger.",
@@ -1610,7 +1612,7 @@
           "heat_pump_return_temp_entity": "Paketets givare för ingående vattentemperatur (Tw-in), föreslås bara medan fältet är tomt.",
           "compressor_freq_sensor": "Paketets givare för kompressorns faktiska frekvens, föreslås bara medan fältet är tomt.",
           "heat_pump_capacity_limited_entity": "Paketets givare för aktivt nattläge (frekvensbegränsning), föreslås bara medan fältet är tomt.",
-          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
+          "heat_pump_fault_entity": "Pumpens fellarm (Tuya-integrationens Fault Alarm, GCHV-paketets HP Alarm), föreslås bara medan fältet är tomt. Behålls den pausar optimeringen sin inlärning medan pumpen larmar, och en mätning av driftbytet med ett fel i kasseras. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över. GCHV-larmregistren rapporterar också icke-blockerande varningar, som läses som fel även här.",
           "heat_pump_fault_text_entities": "Pumpens felbeskrivningsgivare (Tuya-integrationens Fault Description), föreslås bara medan fältet är tomt. Varje fels koder, start och slut sparas då för Ladda ned diagnostik.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
           "prefill_offer": "När det är på erbjuder en ny installation den här sidan om en värmepumpsenhet som lagts till i installationen kan fylla någon av de här inställningarna. Avstängt som standard: installationsguiden är oförändrad så länge det är av, och reglaget sparas, så det överlever en omstart."
@@ -1953,6 +1955,10 @@
     "space_setpoint_unreadable": {
       "title": "Börvärdesenheten för rumsuppvärmning rapporterar inte",
       "description": "Enheten du valt som börvärde för rumsuppvärmning ({entity}) saknas eller går inte att läsa, så inget kan sägas om pumpens aktuella mål. Ett rumsuppvärmningsbörvärde rekommenderas aldrig; det här meddelandet säger bara att enheten inte går att läsa. Kontrollera att den fortfarande finns och är tillgänglig, eller töm fältet. Meddelandet försvinner så snart enheten rapporterar en temperatur."
+    },
+    "pump_fault_hold": {
+      "title": "Värmepumpen rapporterar ett fel; planen är pausad",
+      "description": "{entity} har rapporterat ett fel sedan {since}. Tills det går över slutar optimeraren ändra pumpens läge och börvärden och stänger inte av den; meddelandet försvinner sedan av sig självt. Läs felkoden på pumpens egen display eller app. För att slå av eller på pumpen för hand, stäng först av Optimeraren aktiv, annars slår optimeraren på den igen inom en minut."
     },
     "pump_mode_cooling": {
       "title": "Värmepumpens läge visar kyla medan planen begär värme",
