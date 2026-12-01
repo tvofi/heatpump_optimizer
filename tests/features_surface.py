@@ -2438,8 +2438,9 @@ R.check(
     "persist handlers persist_seams.py enumerated at the merge base, each now held",
     _cr_by["swallowed"] == [] and len(_cr_by["held"]) >= 18
     and {f for f, _, _ in _cr_by["held"]} >= {
-        "away.py", "boost.py", "coordinator.py", "debugger.py", "dhw_learning.py", "duty_switch.py",
-        "legionella.py", "notifier.py", "off_restore.py", "pump_arbiter.py", "room_record.py"},
+        # the pump duty record's save lives in arbiter_record.py, moved out of pump_arbiter.py
+        "arbiter_record.py", "away.py", "boost.py", "coordinator.py", "debugger.py", "dhw_learning.py",
+        "duty_switch.py", "legionella.py", "notifier.py", "off_restore.py", "room_record.py"},
     f"{_cr_by}",
 )
 
