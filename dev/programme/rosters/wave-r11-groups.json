@@ -8508,7 +8508,7 @@
     "commit": null,
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
     "next_step": "local fixer building on the approved design (design-verdict/R11-D3-PINS-fabric approve fabdb28000)",
-    "pr": 3988
+    "pr": 3994
    },
    "reads": [
     "custom_components/heatpump_optimizer/coordinator.py"
@@ -9883,13 +9883,13 @@
     "From #3849 case 6 (coordinator relay, 2026-11-30): replay a planned 30-minute gap between heating steps at a 1 EUR start price, on v10.1.12. Carry: R11-DHW-CANDIDATE-STAGE (items 3849-case-6)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "designer (L, opus): design first, its first step the measurement (decision 0014); fixer only on Design review: approve",
     "note": "cut 2026-11-30 under mandate 6893738184 as the live owner of R11-CLOSEOUT-CLEANUP carries 20 and 22 (candidate stage seam) | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py', 'dev/audit/harnesses/r11_honest_starts_runs.py']",
-    "pr": null
+    "pr": 3995
    }
   },
   {
@@ -10002,12 +10002,13 @@
    ],
    "brief": "Tests-only pins for the solver seam, part 2 of R11-D3-PINS-solver (ADR-011 decision 6): production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-judge/JUDGE.json at a826f55f8c, which part 1 (#3977) did not build because an open pull request rewrote their enclosing function; the ids are this group's findings, routed to #3920 by #3977. No production file is edited; custom_components/heatpump_optimizer/optimizer.py and custom_components/heatpump_optimizer/dhw_planner.py are read. Build exactly these findings, in _lbfgsb_restart and _multi_start_minimize, which #3845 (R11-SEAM-cycle-reporting) rewrote and has merged: D3-wave-1e3d68358832d695, D3-wave-3067ff76235329e4, D3-wave-92e6a72a53dd339f, D3-wave-9aa50bd32847b4dd, D3-wave-b53efc6448b724e4, D3-wave-ef7b85a510c47950. The findings blocked on #3907 (R11-OUTSIDE-START-APPROACH, open) are R11-D3-PINS-solver-p3's: build none of them. Per finding, in this order. (1) Re-derive: the wave's lines are at its baseline 92d38ecb64; dev/audit/rounds/round11/PLAN/d3_fnstate.py, run on dev/audit/rounds/round11/PLAN/D3-FOLD.json (both at e8aefbb452), prints which enclosing functions differ at your merge base, and a finding in one is re-located by its patch text, never by its line. (2) Apply the finding's one-line patch and run the judge's probe: a number that no longer moves, or a check that already fails under the patch, is a non-finding at your base; list it for the judge and write no pin. (3) Failing test first: the pin fails under the patch and passes without it, both runs in the body. A pin asserts the behaviour the probe measured through the production entry point and never re-states the production expression (tests/README.md). Medium survivors are built before low ones. A pin that cannot pass on the unpatched tree has found a production defect: stop, and carry it to the seam's owning group; it is not fixed here. A kill is claimed from the pin under the patch on Linux CI. Pin home and proof are fixed by dev/audit/rounds/round11/PLAN/ADR-011-survivor-pins.md (at e8aefbb452): no design is owed. tests/guard_pins.py is a hot file: an open pull request that touches it lands first and this group rebases; the part-1 pins are the blocks R11-D3-PINS-solver A..E there.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-d3-pins-solver-p2",
     "commit": null,
     "last_step": "split from R11-D3-PINS-solver after #3977 merged",
     "next_step": "fixer (cloud), the findings above; #3845 merged",
-    "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs): split of R11-D3-PINS-solver after PR 3977: same seam and pin home (ADR-011); tests/guard_pins.py is hot, an open PR touching it lands first and this group rebases"
+    "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs): split of R11-D3-PINS-solver after PR 3977: same seam and pin home (ADR-011); tests/guard_pins.py is hot, an open PR touching it lands first and this group rebases",
+    "pr": 3992
    }
   },
   {
