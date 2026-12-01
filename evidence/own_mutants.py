@@ -1,15 +1,18 @@
-"""Reviewer's own mutants (not the fixer's list), driven by the fixer harness's runner."""
-import importlib.util, sys
-spec = importlib.util.spec_from_file_location("h", "dev/audit/harnesses/r11_owner_fault_hold_mutants.py")
-h = importlib.util.module_from_spec(spec); spec.loader.exec_module(h)
-h.M = [
- ("R1 latch identity not recorded", "fault_hold.py", "    latch.entity, latch.hass = reading.entity_id, hass\n", ""),
- ("R2 holding never set", "fault_hold.py", "    latch.holding = on\n    return on\n", "    return on\n"),
- ("R3 verdict frost before fault", "duty_ledger.py", '    if row.get("faulted"):', '    if row.get("faulted") and not row.get("frost"):'),
- ("R4 cutoff frost asked first", "early_cutoff.py", "    if fault_hold.consult(wiring.entry, inp, now):", "    if not wiring.frost_off() and fault_hold.consult(wiring.entry, inp, now):"),
- ("R5 consult only in control", "pump_arbiter.py", "faulted = fault_hold.consult(coord.entry, inp, now)", "faulted = fault_hold.held(coord.entry)"),
- ("R6 fault_stands space_before kept + retry kept", "pump_arbiter.py", "    if faulted:\n        held.space_before = None\n", "    if False:\n        held.space_before = None\n"),
- ("R7 observe faulted dropped at row open", "duty_ledger.py", 'row["faulted"] = row["faulted"] or faulted', 'row["faulted"] = row["faulted"]'),
- ("R8 gate passes ON only when not consulted", "fault_hold.py", "    if value is not False or not consult(entry, inp):", "    if value is True or not consult(entry, inp):"),
-]
-sys.exit(h.main(["HEAD"]))
+import sys,subprocess,os,tempfile
+H="a50853997451d11cb45a0a7c6f556b1c683a5cc4"
+M={
+"m1_dedup_reads_send":("heat_curve.py",'float(displace_int) == reported == command.get("displace")','float(displace_int) == reported'),
+"m2_publish_true_on_hold":("heat_curve.py","        return False\n    await off_restore","        return True\n    await off_restore"),
+"m3_record_unconditional":("coordinator.py","        ):\n            self._ecl110_last_payload = legacy_payload","        ) or True:\n            self._ecl110_last_payload = legacy_payload"),
+"m4_pump_on_dropped":("heat_curve.py",' and command.get("heat_pump_on") == bool(heat_pump_on)',''),
+"m5_never_dedup":("heat_curve.py",'    command = last.get("command", {})\n    return ','    command = last.get("command", {})\n    return False and '),
+"m0_baseline":None,
+}
+name=sys.argv[1]; d=tempfile.mkdtemp(dir=sys.argv[2])
+subprocess.run(f"git archive {H} | tar -x -C {d}",shell=True,check=True)
+if M[name]:
+    f,a,b=M[name]; p=os.path.join(d,"custom_components/heatpump_optimizer",f); t=open(p).read()
+    assert t.count(a)==1,(name,t.count(a)); open(p,"w").write(t.replace(a,b))
+r=subprocess.run([sys.executable,os.environ.get("DRV","tests/features_plan.py")],cwd=d,env={**os.environ,"PYTHONPATH":"tests/hastub"},capture_output=True,text=True)
+fails=[l for l in r.stdout.splitlines() if l.strip().startswith("FAIL")]
+print(name,"exit",r.returncode,"KILLED" if r.returncode else "SURVIVED"); print("\n".join(fails[:5])); print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:])
