@@ -1230,6 +1230,23 @@ def hysteresis_checks() -> None:
           == "incomplete"
           and ledger([(2, 45.3, True, 1.4), (14, 45.3, True, 1.4), (15, 45.3, False, 0.0)])[-1]["verdict"]
           == "no-rise")
+    check("a step whose last pass is exactly CLOSE_GRACE before its end is covered; 3 min before is incomplete",
+          lambda: ledger([(0, 45.3, True, 1.4), (13, 45.3, True, 1.4), (35, 45.3, False, 0.0)])[-1]["verdict"]
+          == "no-rise"
+          and ledger([(0, 45.3, True, 1.4), (12, 45.3, True, 1.4), (35, 45.3, False, 0.0)])[-1]["verdict"]
+          == "incomplete")
+
+    def unmetered(passes):
+        held = arb.ArbiterState()
+        for minute, tank in passes:
+            duty_ledger.observe(held, SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None),
+                                "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
+                                ran=None, dhw_mode=False, start_below=None)
+        return held.log[-1]
+
+    check("with no meter reading a flat-tank step is unknown; null control, a tank rise reads hot water delivered",
+          lambda: unmetered([(0, 45.0), (7, 45.0), (15, 45.0)])["verdict"] == "unknown"
+          and unmetered([(0, 45.0), (7, 45.0), (15, 46.0)])["verdict"] == "delivered")
     idle = [(0, 45.0, False, 0.0), (5, 45.0, False, 0.0), (14, 45.0, False, 0.0), (15, 45.0, False, 0.0)]
     cut = [(t0 + timedelta(minutes=4), "supply", False, "early_cutoff"), (t0 - timedelta(minutes=1), "supply", True, "plan"),
            (t0 + timedelta(minutes=15), "mode", "heat", "step")]
