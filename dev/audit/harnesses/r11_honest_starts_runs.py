@@ -1,7 +1,7 @@
 """R11-OUTSIDE-HONEST-STARTS-RUNS: what the committed runs ship, measured on one tree.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
-        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage
+        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|scan|gap
 
 Synthetic throughout; no private data. The finding is outside pull request
 3529 (Bankaifan), which has no finder harness; this one reproduces the pull
@@ -131,6 +131,23 @@ printed beside the clip distance (kW the relaxed plan lay outside that box),
 and the edges of the combined draw before and after. Exits 1 when a call's
 two plans score above its first alone or a changed realizable plan scores
 above its clipped relaxed plan.
+
+``scan [install ...]`` (R11-DHW-CANDIDATE-STAGE carry 22; outside pull
+request 3529, Bankaifan's): the ``descents`` solve at price phase 30 over
+outdoor means -8 to 4 degC in 1 K steps, per install (duty-cycle and
+modulating clamped unless named): each arm's published objective, and the
+days the two-descent solve scores above the better of its arms alone by more
+than 1e-4, with the largest excess. Null: the empty pair, whose three arms
+must ship one plan on every day; exits 1 on a null day that differs. The
+``stage`` mode reads the same comparison per candidate-stage call.
+
+``gap`` (R11-DHW-CANDIDATE-STAGE carry 3, #3849 case 6): the ``descents``
+house made on/off (``clamp_planned_levels``) at a 0.53 kW floor, no duty
+switch, outdoor means -4 to 6 degC in 2 K steps, at a start price of 1.0
+and of 0 (the null): per day, the maximal runs of one or two steps at or
+under the running rule (0.1 kW) between running steps of the published
+space plus hot-water draw. Exits 1 when the null ships none, a detector
+that reads nothing where no start is priced.
 """
 from __future__ import annotations
 
