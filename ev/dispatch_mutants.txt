@@ -1,0 +1,6 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant drop-approach: rc=1 KeyError: 'approach'
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant drop-scan: rc=1 KeyError: 'scan'
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant drop-gap: rc=1 KeyError: 'gap'

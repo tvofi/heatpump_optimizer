@@ -1,0 +1,12 @@
+custom_components/heatpump_optimizer/coordinator.py
+  PR: ['_file_lead_predictions', '_fold_measured_cop', '_interval_space_power', '_record_accuracy', '_solve_record', '_whatif_solve']
+  main-delta: ['<module>', '_current_weather', '_fetch_weather_forecast', '_indoor_humidity_value', '_parse_ecl110_state', '_pv_measured_production', '_update_current_state', '_update_external_heat_detection', '_weather_series', 'covering_forecast_row', 'current_weather', 'forecast_outdoor_now']
+  shared: []
+custom_components/heatpump_optimizer/inputs.py
+  PR: []
+  main-delta: ['<module>', '_age_gate', '_utcnow', 'details', 'entry_reader', 'read_state_power_kw', 'stale_keys']
+  shared: []
+custom_components/heatpump_optimizer/plan_step.py
+  PR: []
+  main-delta: ['hold_current_hour']
+  shared: []

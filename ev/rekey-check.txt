@@ -1,0 +1,2 @@
+SAME f1c4ce4082:5256 -> fdc41f49:5282:         if refusal := MeasuredCop.judge_floor(commanded, self._measured_power, params, draw, experiment, draw_range.inside_approach(draw) is not None):
+SAME f1c4ce4082:9747 -> fdc41f49:9767:         if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):

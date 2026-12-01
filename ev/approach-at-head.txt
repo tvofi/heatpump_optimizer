@@ -1,0 +1,10 @@
+series D shape: excess over the floor 0.373 kWh over 65 min
+  run of 15 min from off: metered / floor energy 2.24
+  run of 30 min from off: metered / floor energy 2.06
+  run of 45 min from off: metered / floor energy 1.88
+  run of 60 min from off: metered / floor energy 1.70
+null, a run at the floor: excess 0.000 kWh
+learned after five runs: entry 0.371 kWh over the floor, ramp [0.785]
+no approach: edges/day 1.0, shipped 9.75 kWh, received 9.82 kWh, received cost 1.210, lowest room 19.94 C, steps over a 1.0 kW cap shipped 13 received 13
+learned: edges/day 1.0, shipped 9.75 kWh, received 9.81 kWh, received cost 1.210, lowest room 19.95 C, steps over a 1.0 kW cap shipped 13 received 13
+rc=0

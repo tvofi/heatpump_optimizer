@@ -1,0 +1,9 @@
+merge-base bd1bb6e791fea2d9ef2ac745f70e474a48bcba81 origin/main 32a92978692f931f667b72da2dc6b2932ec2a75f
+roles diff:
+0
+untouched (three-dot):
+0
+merge-tree:
+LEDGER-MERGE: resolved tests/closures.json
+dd6f1166d26760dfe32cb03252eacf6bb15945f5
+exit=0

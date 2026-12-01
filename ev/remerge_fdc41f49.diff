@@ -1,0 +1,39 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17101 + both deltas = 17086
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+commit fdc41f499e95a240dd70630e33132edf82cb5fb6
+Merge: f1c4ce4082 bd1bb6e791
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Tue Dec 1 08:47:30 2026 +0100
+
+    Merge origin/main into fix/r11-outside-start-approach: union r11_honest_starts_runs.py dispatch
+
+diff --git a/dev/audit/harnesses/r11_honest_starts_runs.py b/dev/audit/harnesses/r11_honest_starts_runs.py
+remerge CONFLICT (content): Merge conflict in dev/audit/harnesses/r11_honest_starts_runs.py
+index 59eef271c9..5b6c2b093c 100644
+--- a/dev/audit/harnesses/r11_honest_starts_runs.py
++++ b/dev/audit/harnesses/r11_honest_starts_runs.py
+@@ -1,11 +1,7 @@
+ """R11-OUTSIDE-HONEST-STARTS-RUNS: what the committed runs ship, measured on one tree.
+ 
+     PYTHONPATH=tests/hastub:custom_components:tests \\
+-<<<<<<< f1c4ce4082 (Merge remote-tracking branch 'origin/main' into fix/r11-outside-start-approach)
+-        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|approach
+-=======
+-        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|scan|gap
+->>>>>>> bd1bb6e791 (Merge pull request #3963 from tvofi/dependabot/github_actions/actions-19a118fe15)
++        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|scan|gap|approach
+ 
+ Synthetic throughout; no private data. The finding is outside pull request
+ 3529 (Bankaifan), which has no finder harness; this one reproduces the pull
+@@ -925,8 +921,4 @@ def approach() -> int:
+ if __name__ == "__main__":
+     sys.exit({"fixtures": fixtures, "c1": c1, "descents": descents, "grid": grid, "defaults": defaults, "gradient": gradient,
+               "stress": stress_cost, "kernels": kernels,
+-<<<<<<< f1c4ce4082 (Merge remote-tracking branch 'origin/main' into fix/r11-outside-start-approach)
+-              "identity": identity, "stage": stage, "approach": approach}[sys.argv[1]]())
+-=======
+-              "identity": identity, "stage": stage, "scan": scan, "gap": gap}[sys.argv[1]]())
+->>>>>>> bd1bb6e791 (Merge pull request #3963 from tvofi/dependabot/github_actions/actions-19a118fe15)
++              "identity": identity, "stage": stage, "scan": scan, "gap": gap, "approach": approach}[sys.argv[1]]())
