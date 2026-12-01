@@ -7408,8 +7408,8 @@
     "From r11-outside-duty-ledger-kept, body item 2bd12689: Whichever of this pull request and #3872 merges second adds `device-fault` to `duty_ledger.VERDICTS` (first in `step_verdict`'s order, ahead of `incomplete`, with its strings and translations), `fault_hold` to `duty_ledger.WRITE_REASONS` and as a stage of `supply_hold.gated` and `coordinator._write_supply`, and passes `faulted` into `duty_ledger.observe`. Control: `tests/entities.py`'s ENUM-option and translation-roster checks refuse a verdict the sensor cannot show. Carry: R11-OWNER-FAULT-HOLD (items 2bd12689)"
    ],
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "e384d25687092312d14e68c8fadfd3dda62aceda",
     "branch": "handoff/r11-owner-fault-hold",
     "last_step": null,
     "next_step": "fixer",
