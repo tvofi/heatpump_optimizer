@@ -1,0 +1,7 @@
+2026-12-01T00:17:58.4751245Z   GOLDEN_MODE: drift
+2026-12-01T00:17:58.9896880Z   MODE: SCOPED -- 3 script(s) run, 33 scoped out.
+2026-12-01T00:18:32.4573755Z   [00:18:32] FAILED python3 tests/doc_claims.py (29s)
+2026-12-01T00:21:17.0317391Z   FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/guard_pins.py: long units 2 -> 3; new: "Each pin drives the finding's own entry point on a live coordinator ..."; REFUSE scope total: long units 2292 -> 2293]
+2026-12-01T00:21:17.0318178Z 1 of 447 checks FAILED
+2026-12-01T00:21:17.0318435Z >>> FAILED: python3 tests/doc_claims.py
+2026-12-01T00:21:17.1826549Z 1 TEST SCRIPT(S) FAILED
