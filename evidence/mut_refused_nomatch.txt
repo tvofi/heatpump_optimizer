@@ -1,8 +1,0 @@
-RESULT start_priced_rounds4_replay_matched=0
-RESULT start_priced_rounds0_replay_matched=0
-RESULT cannot_duty_cycle_rounds4_replay_matched=0
-RESULT cannot_duty_cycle_rounds0_replay_matched=0
-RESULT unengaged_rounds4_replay_matched=0
-RESULT unengaged_rounds0_replay_matched=0
-RESULT refused_dead_controls=6
-exit=1
