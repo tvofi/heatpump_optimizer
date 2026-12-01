@@ -1,0 +1,6 @@
+[
+ {"name": "OWN_cop_step_small", "file": "custom_components/heatpump_optimizer/coordinator.py", "old": "COP_LEARNING_MAX_STEP = 0.05\n", "new": "COP_LEARNING_MAX_STEP = 0.04\n"},
+ {"name": "OWN_houseloss_offset", "file": "custom_components/heatpump_optimizer/coordinator.py", "old": "        if delta_t < HOUSE_LOSS_MIN_DELTA:\n            return log_skip(clean, \"house heat loss\"", "new": "        if delta_t < HOUSE_LOSS_MIN_DELTA + 0.2:\n            return log_skip(clean, \"house heat loss\""},
+ {"name": "OWN_prices_skip_adopt", "file": "custom_components/heatpump_optimizer/coordinator.py", "old": "            self._price_learner.adopt_model(prices)\n", "new": "            pass\n"},
+ {"name": "OWN_alarm_keep_flag", "file": "custom_components/heatpump_optimizer/coordinator.py", "old": "            ir.async_delete_issue(self.hass, DOMAIN, \"accuracy_drift\")\n            self._rollback_done_for_alarm = False\n", "new": "            self._rollback_done_for_alarm = False\n"}
+]
