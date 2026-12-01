@@ -106,6 +106,69 @@ def _owned_params(params):
     return {"params": lambda: box[0], "publish": publish}
 
 
+from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
+    _CPD_CAP,
+    _CP_COORD_DATA,
+    _CP_LEAKY,
+    _CP_OPTS,
+    _CP_PROBE_CFG,
+    _CP_T0,
+    _CP_TIGHT,
+    _CP_WEE,
+    _CT_PRICES,
+    _CT_RATE,
+    _CT_UA_KW,
+    _CpOnCfg,
+    _DS_LEG,
+    _DS_OPTS,
+    _DS_T0,
+    _FB_IDS,
+    _FB_LIMITS,
+    _FB_LIMIT_KEYS,
+    _FB_RETURN,
+    _FB_SET,
+    _FB_T0,
+    _FbCoord,
+    _LC_DATA,
+    _ML_OFF,
+    _MR_MIN,
+    _MR_MIN0,
+    _MR_PMAX,
+    _MR_T0,
+    _MrParams,
+    _PA_IDS,
+    _PA_MODBUS,
+    _PA_T0,
+    _PA_TUYA,
+    _PaCoord,
+    _R9F13_NOW,
+    _SA_T0,
+    _T2_DATA,
+    _cp_begin,
+    _cp_cfg,
+    _cp_coord,
+    _cp_sysid_cycle,
+    _ct_params,
+    _ds_pkg,
+    _ds_plan,
+    _fb_draw_kw,
+    _fb_sim,
+    _mr_now,
+    _mr_pass,
+    _mr_plain,
+    _pa_dhw,
+    _pa_heat,
+    _pa_own,
+    _pa_result,
+    _pa_run,
+    _pa_settled,
+    _pa_space,
+    _pa_turn_off,
+    _r9f13_inline,
+    _r9f13_make,
+    _sh_inputs,
+    _sh_none,
+)
 R = Results("Feature modules")
 
 
@@ -1084,7 +1147,6 @@ from heatpump_optimizer import optimizer as _r9f13_omod  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _r9f13_arb  # noqa: E402
 from heatpump_optimizer.optimizer import optimize_in_process as _r9f13_solve  # noqa: E402
 
-_R9F13_NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 _R9F13_GUARDED = (
     "_command_frequency",
     "_async_drive_pumps",
@@ -1094,57 +1156,8 @@ _R9F13_GUARDED = (
 )
 
 
-def _r9f13_make(entry_id: str, extra: dict | None = None):
-    """One coordinator on injected series, its three fetches no-ops.
-
-    The same rig the round-9 leads harness built: deterministic hourly
-    prices and flat weather, so a cycle runs a real solve without the
-    network. The caller freezes the clock.
-    """
-    hass = FakeHass()
-    hass.states.set("sensor.indoor", FakeState("21.0"))
-    hass.states.set("sensor.outdoor", FakeState("-3.0"))
-    entry = _r9f13_entry(
-        data={
-            _r9f13_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
-            _r9f13_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
-            **(extra or {}),
-        },
-        entry_id=entry_id,
-    )
-    coord = Coord(hass, entry)
-    coord._prices = [
-        {
-            "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
-            "starts_at": (_R9F13_NOW + timedelta(hours=h - 2)).isoformat(),
-            "level": "NORMAL",
-        }
-        for h in range(50)
-    ]
-    coord._weather_forecast = [
-        {
-            "datetime": (_R9F13_NOW + timedelta(hours=h)).isoformat(),
-            "temperature": -5.0,
-            "wind_speed": 3.0,
-            "precipitation": 0.0,
-            "humidity": 85.0,
-        }
-        for h in range(48)
-    ]
-
-    async def _r9f13_noop(*_a, **_k):
-        return None
-
-    coord._fetch_tibber_prices = _r9f13_noop
-    coord._fetch_weather_forecast = _r9f13_noop
-    coord._fetch_solar_forecast = _r9f13_noop
-    return hass, entry, coord
 
 
-async def _r9f13_inline(hass, optimizer, inputs):
-    """The #511 in-process fallback, forced: a patched optimizer must be
-    the one that solves, which the worker process would re-import."""
-    return _r9f13_solve(optimizer, inputs)
 
 
 # D2-s3-01: an entry covers [start, next start) on the step grid already;
@@ -12086,22 +12099,8 @@ _CT_CP = _ct_tm.WATER_SPECIFIC_HEAT
 _CT_MIX = _ct_tm.DHW_MIXED_USE_TEMP
 
 
-# The issue's MFS 600 S, per the manufacturer manual (carry 4, item 1): 504 l of
-# heating water, a 40 l coil, and an ErP standing loss of 111 W at 65 C, so a
-# UA of 111/45 W/K, entered as the cooling rate it gives at the code's 25 K.
-_CT_UA_KW = 0.111 / 45.0
-_CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
 
 
-def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
-    base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
-    base.update(kw)
-    try:
-        return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
-                                 combi_potable_volume_l=potable, **base)
-    except TypeError:
-        return None
 
 
 def _ct_store(p):
@@ -12401,9 +12400,6 @@ R.check(
     f"kWh {_ct_o0[0]} vs {_ct_o2[0]}",
 )
 
-# The flux exchange, end to end: the joint solve's store meets the hot-water
-# requirement the space side drains; with no exchange rounds it does not.
-_CT_PRICES = np.full(96, 1.5)
 _CT_PRICES[:20] = 0.8
 _CT_PRICES[64:80] = 4.0
 
@@ -28021,19 +28017,6 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
         ),
     )
 
-# #924: the fixed first refresh really fetches, and a Tibber token has no
-# HTTP under the stub -- the token config only ever worked because the
-# counter stub ran nothing at setup. Every hass an entry is set up against
-# gets the matching sensor seeded via _seed_prices.
-_LC_DATA = {
-    "price_source": "entity",
-    "price_entity": "sensor.prices",
-    "weather_entity": "weather.home",
-    # No outdoor sensor and no forecast: the frost hold would keep every OFF
-    # back, so the switch tests built on this entry opt out; the frost hold's
-    # own tests opt in (R11-OWNER-FROST-HOLD).
-    "frost_hold": False,
-}
 
 # The full lifecycle through the real handlers, driven the way Home
 # Assistant drives them: the domain's async_setup once, then the entry's
@@ -46476,7 +46459,6 @@ R.section("#1230 — _apply_dhw_min_run replays the whole horizon per weak slot"
 # point would not pass the step bound).
 _mr_built = _mk_golden(dhw=True, two_zone=False)
 _mr_opt = _mr_built["optimizer"]
-_MR_MIN, _MR_PMAX = 0.6, 3.0
 
 
 def _mr_fixture(n, n_weak, seed=0):
@@ -52901,18 +52883,13 @@ R.check(
 # private helper with a key the tree cannot produce.
 R.section("W5-G7 t2: the learning seam's guards and store arms (#195)")
 
-_T2_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
 # A fixed wall clock, because several guards below are threshold checks on
 # the interval length and an unfrozen clock measures the interval plus
 # however long the constructor took.
 _T2_BASE = datetime(2026, 2, 1, 3, 0, 0, tzinfo=UTC)
 
 
-def _t2_coord(**config):
-    """A live coordinator over the fake bus, with config overrides applied."""
-    return HeatPumpOptimizerCoordinator(
-        FakeHass(), FakeEntry(data=dict(_T2_DATA, **config))
-    )
+from plants import _t2_coord  # noqa: E402
 
 
 def _t2_count_saves(coord):
@@ -53412,16 +53389,7 @@ def _t2_hourly(day, base=1.0):
     ]
 
 
-def _t2_quarterly(day, base=1.0):
-    """The same day at 15-minute resolution, all 96 marks present."""
-    return [
-        {
-            "starts_at": f"{day}T{h:02d}:{15 * q:02d}:00",
-            "total": base + 0.5 * (h % 6) + 0.1 * q,
-        }
-        for h in range(24)
-        for q in range(4)
-    ]
+from plants import _t2_quarterly  # noqa: E402
 
 
 def _t2_prices(entries, **config):
@@ -65838,106 +65806,14 @@ from heatpump_optimizer import pump_arbiter as _pa  # noqa: E402
 from harness import FakeEntry as _pa_entry  # noqa: E402
 from heatpump_optimizer.const import MODE_AUTO as _PA_AUTO, MODE_OFF as _PA_OFF  # noqa: E402
 
-_PA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
-_PA_TUYA = ("Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Cooling + DHW")
-_PA_MODBUS = ("Off", "Cool + DHW", "Heat + DHW")
 
 
-def _pa_result(duties):
-    """A plan of 15-min steps from ``duties`` ('s', 'd', 'b', '-')."""
-    return _PaNS(
-        timestamps=[_PA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
-        power_schedule=[1.5 if c in "sb" else 0.15 if c == "x" else 0.0 for c in duties],
-        dhw_power_schedule=[2.0 if c in "dbx" else 0.0 for c in duties],
-        optimal_setpoints=[21.0 for _ in duties],
-    )
 
 
-_PA_IDS = __import__("itertools").count()
-_ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}  # the minimum mode legs off (R11-OWNER-MODE-LEGS): its users pin the split alone
 
 
-class _PaCoord:
-    def __init__(self, options, duties="dds-", flow=True, duty="control"):
-        self.hass = FakeHass({
-            "select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(options)}),
-            "number.dhw_set": FakeState("53", attributes={"min": 40, "max": 63}),
-            "number.water_set": FakeState("53", attributes={"min": 25, "max": 63}),
-        })
-        self._config = EntryConfig.from_mapping({
-            "pump_duty_mode": duty,
-            "heat_pump_mode_entity": "select.pump_mode",
-            "dhw_setpoint_entity": "number.dhw_set",
-            "space_setpoint_entity": "number.water_set",
-            "space_setpoint_unit": "flow" if flow else "indoor", **_ML_OFF,
-        })
-        self._mode = _PA_AUTO
-        self.stale = False
-        self._current_action = {"mode": "eco"}
-        self._optimization_result = _pa_result(duties)
-        self._thermal_model = _PaNS(
-            params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
-        )
-        # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
-        self._current_state = _PaNS(outdoor_temperature=2.0)
-        # One store key per coordinator: the storage stub outlives FakeHass.
-        # A FakeEntry, weak-referenceable as a real entry is: off_restore
-        # keys its record on it (R10-ARBITER-OFF-RESTORE).
-        self.entry = _pa_entry(entry_id=f"pa{next(_PA_IDS)}")
-        self.set_modes = []
-
-    def _plan_is_stale(self):
-        return self.stale
-
-    @property
-    def effective_config(self):
-        # setpoint_check.evaluate reads the published views (#1739).
-        return self._config
-
-    @property
-    def thermal_params(self):
-        return self._thermal_params
-
-    def arbiter_inputs(self):
-        # Every field read live, so a test that reaches into the stub's
-        # privates (a disinfection hold, a meter sample, the unload latch)
-        # is seen by the next pass, exactly as the real coordinator's
-        # published builder reads its own.
-        return _pa.ArbiterInputs(
-            hass=self.hass,
-            entry=self.entry,
-            config=self._config,
-            mode=self._mode,
-            plan=self._optimization_result,
-            plan_stale=self.stale,
-            entry_released=getattr(self, "_entry_released", False),
-            state=self._current_state,
-            thermal=self._thermal_model,
-            params=self._thermal_params,
-            action=self._current_action,
-            measured_power_kw=getattr(self, "_measured_power", None),
-            disinfecting=getattr(
-                getattr(getattr(self, "_legionella", None), "disinfect", None),
-                "memo", None,
-            ) is True,
-            opt_config=getattr(self, "opt", None),
-        )
-
-    async def async_set_mode(self, mode):
-        self.set_modes.append(mode)
-        self._mode = mode
-
-    def device(self, entity, value):
-        self.hass.states.get(entity).state = value
-
-    def writes(self):
-        return [(d, sv, (data or {}).get("option", (data or {}).get("value")))
-                for d, sv, data in self.hass.services.calls]
 
 
-def _pa_run(coord, minutes):
-    _pa_aio.run(_pa.apply(coord, _PA_T0 + timedelta(minutes=minutes)))
 
 
 from heatpump_optimizer import off_restore as _pa_orr  # noqa: E402
@@ -65981,14 +65857,8 @@ R.check(
 )
 
 
-def _pa_own(coord, signals):
-    held = _pa.own(coord, signals)
-    return _pa_aio.run(held) if _pa_aio.iscoroutine(held) else held
 
 
-# The lock-in (P2): the arbiter's own DHW-only write must not reach the next
-# solve as "the pump cannot heat", or no plan ever writes Heating + DHW back.
-_pa_dhw = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_DHW], mode_observed=True)
 _pa_lock = _PaCoord(_PA_TUYA)
 _pa_run(_pa_lock, 1)
 _pa_owned = _pa_own(_pa_lock, _pa_dhw)
@@ -66218,13 +66088,6 @@ R.check(
 )
 
 
-def _pa_settled(coord, minutes=0):
-    """Run one pass and report back exactly what was written, as a device would."""
-    _pa_run(coord, minutes)
-    for domain, _svc, data in coord.hass.services.calls:
-        value = data.get("option", data.get("value"))
-        coord.device(data["entity_id"], str(value))
-    coord.hass.services.calls.clear()
 
 
 _pa_grace = _PaCoord(_PA_TUYA)
@@ -66241,7 +66104,6 @@ R.check(
     _pa.step_duty(_pa_result("dd"), _PA_T0 - timedelta(minutes=1)) is None
     and _pa.step_duty(_pa_result("dd"), _PA_T0 + timedelta(minutes=45)) is None,
 )
-_pa_heat = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_HEAT], mode_observed=True)
 _pa_cool_sig = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_COOL], mode_observed=True)
 R.check(
     "a cooling mode is never the arbiter's, and a heating-only mode in observe still blocks hot water",
@@ -66800,19 +66662,8 @@ R.check(
 from heatpump_optimizer import off_restore as _pa_or  # noqa: E402
 
 
-def _pa_space(coord):
-    """The values written to the space set-point, in order."""
-    return [data["value"] for _d, _sv, data in coord.hass.services.calls
-            if data.get("entity_id") == "number.water_set"]
 
 
-def _pa_turn_off(coord):
-    """The coordinator's own path into Off: the hook's restore, then the mode, then a pass."""
-    coord.entry.runtime_data = coord
-    sent = _pa_aio.run(_pa_or.async_mode_change(coord.hass, coord.entry, coord._config, coord._mode, _PA_OFF))
-    coord._mode = _PA_OFF
-    _pa_run(coord, 45)
-    return sent
 
 
 _pa_ro = _PaCoord(_PA_TUYA)
@@ -90572,7 +90423,6 @@ from heatpump_optimizer import boost as _sa_boost
 from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer import store as _sa_store
 
-_SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
 _SA_DUTIES = "s-ss--s-s---ss-s"
 
 
@@ -91471,23 +91321,6 @@ for _ms_name, _ms_args, _ms_kw in (
     )
 
 
-# Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,
-# except on a hot-water step whose tank is below its minimum or under a
-# disinfection hold (``supply_hold.tank_reason``, the early cut-off's own).
-def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off", nodhw=False):
-    hass = FakeHass({"switch.hp": FakeState(state, last_updated=_SA_T0 - timedelta(hours=1))})
-    plan = SimpleNamespace(
-        timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)],
-        power_schedule=[0.0 if dhw else 1.5, 0.0], dhw_power_schedule=[1.5 if dhw else 0.0, 0.0])
-    return lambda: _sa_pa.ArbiterInputs(
-        hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
-        plan_stale=False, entry_released=False,
-        state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
-        action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
-
-
-_sh_none = SimpleNamespace(active=lambda _c, _n: False)
 
 
 def _sh_start(minute, **kw):
@@ -92530,14 +92363,6 @@ R.check(
 
 
 R.section("duty-switch restart learning, part A (design duty-switch-restart-learning)")
-# A hot water -> heating mode write while the compressor runs stops it on some
-# pumps (Bankaifan, pull request 3420). Part A observes, estimates, persists
-# and publishes; the planner's read of it is R10-DUTY-SWITCH-PLANNER-PRICE's
-# section. The learner is driven directly
-# with the install's own table, then through ``pump_arbiter.apply`` and the
-# listener ``duty_switch`` arms.
-_DS_T0 = datetime(2026, 1, 10, 0, 0, tzinfo=UTC)
-_DS_OPTS = ("Heating", "DHW (Hot Water)", "Heating + DHW")
 _DS_DHW, _DS_HEAT = _ds_pm.MODE_DHW, _ds_pm.MODE_HEAT
 
 
@@ -93214,21 +93039,6 @@ R.check(
     f"{_ds_flags_quiet} {_ds_flag_stale}",
 )
 
-# The count gates' inputs, read at the mode write. Where the space set-point
-# is a water temperature (unit return or flow) and a return sensor reads, the
-# heated test is the inlet over the command's set-point, at ``HEATED_MARGIN_K``
-# exactly. On a return unit that command is the 55 degC heating ceiling here; on
-# a flow unit it is the swap's settled write (R11-OWNER-STEP-KICK), read from
-# the run. On the default indoor
-# unit the set-point is the planned room temperature (21), which any running
-# pump's return is over, so there, and without a return sensor, the test is the
-# age of the mode record the write replaced, at ``SOURCE_LEG_MIN_S`` exactly.
-def _ds_plan(*steps):
-    """A plan of (start second, space kW, hot-water kW) steps."""
-    return SimpleNamespace(
-        timestamps=[_DS_T0 + timedelta(seconds=s) for s, _space, _dhw in steps],
-        power_schedule=[space for _s, space, _dhw in steps], dhw_power_schedule=[dhw for _s, _space, dhw in steps],
-        optimal_setpoints=[21.0] * len(steps))
 
 
 def _ds_gate(freq=_DS_STOP, plan=None, return_c=None, room_c=20.0, unit=None, **run):
@@ -93743,10 +93553,6 @@ R.check(
     _ds_edges == ("ds", _ds_legs.LegRule("dhw", 0.0), ["dhw", "space"], ["dhw"]),
     str(_ds_edges),
 )
-# One leg rule (R10-DUTY-SWITCH-PLANNER-PRICE carry c3ad1545): the planner's
-# leg_ends, under the rule the learner's pairs give, reads the legs the
-# arbiter serves, for every order and whole-step case above.
-_DS_LEG = {"d": _ds_legs.DHW, "s": _ds_legs.SPACE}
 _ds_agree_cases = {
     "space first": (_ds_learner(dhw_space=_DS_ON), 1.0, 0.0),
     "today": (_ds_mod.DutySwitchLearner(), 1.0, 0.0),
@@ -93865,12 +93671,6 @@ R.check(
     and all(calls != [] for calls, _split in _ds_flat_runs[0]),
     f"{[[split for _c, split in run] for run in _ds_flat_runs]}",
 )
-# Only the arbiter (which reports and reads the split), the sensor (which
-# publishes) and the coordinator (whose factory reset voids the store, and which
-# hands the planner's read to a solve's configuration, R10-DUTY-SWITCH-PLANNER-PRICE,
-# and the settled running class to a solve's inputs, R11-OUTSIDE-HONEST-STARTS-RUNS)
-# name the module; arbiter and planner read the estimate through one leg rule.
-_ds_pkg = _DsPath("custom_components/heatpump_optimizer")
 _ds_readers = sorted(
     p.name for p in _ds_pkg.glob("*.py") if p.name != "duty_switch.py" and any(
         isinstance(n, _ds_ast.ImportFrom) and (n.module == "duty_switch" or any(a.name == "duty_switch" for a in n.names))
@@ -94103,8 +93903,6 @@ from heatpump_optimizer.thermal_model import ceiling_probe_install as _cp_eligib
 
 R.section("R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store")
 
-_CP_T0 = datetime(2026, 1, 10, 23, 0, tzinfo=UTC)
-_CP_OPTS = ("Heating", "DHW (Hot Water)", "Heating + DHW")
 
 
 class _CpArb:
@@ -94389,14 +94187,8 @@ R.check(
     f"{list(_cp_junk.ceiling)} {_cp_junk.overdraws}",
 )
 
-# -- the experiment's kinds, clocks and gates ---------------------------------
-_CP_LEAKY = _cp_sid.HousePlant(ua=0.35, capacity=12.0, gains=0.3)
-_CP_TIGHT = _cp_sid.HousePlant(ua=0.12, capacity=4.0, gains=0.3)
-_CP_WEE = _cp_sid.HousePlant(ua=0.05, capacity=1.2, gains=0.3)
 
 
-def _cp_cfg(**kw):
-    return _cp_sid.SysIdConfig(**kw)
 
 
 R.check(
@@ -94554,12 +94346,6 @@ R.check(
     f"{_cp_fz_held} {_cp_fz.phase} {_cp_fz.result.reason!r}",
 )
 
-# -- the coordinator's wiring -------------------------------------------------
-_CP_COORD_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
-_CP_PROBE_CFG = {
-    "pump_duty_mode": "control", "space_setpoint_unit": "flow",
-    "space_setpoint_entity": "number.water_set", "heat_pump_power_entity": "sensor.hp_power",
-}
 R.check(
     "eligibility is install-level and shared with the arbiter's flow-command rule: a "
     "meter and a flow set-point driven in Control",
@@ -94570,13 +94356,6 @@ R.check(
 )
 
 
-def _cp_coord(samples=482, **config):
-    c = _cp_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _CpEntry(data={**_CP_COORD_DATA, **config}))
-    c._house_heat_loss_samples = samples
-    with_config(c, {"system_identification_enabled": True})
-
-    c.arm_system_identification()
-    return c
 
 
 _cp_c_probe = _cp_coord(**_CP_PROBE_CFG)
@@ -94606,15 +94385,6 @@ R.check(
 )
 
 
-def _cp_sysid_cycle(host):
-    async def _unusable(hass, fn, *args):
-        raise _cp_cmod.ProcessWorkerUnavailable("features: executor route")
-
-    real, _cp_cmod._await_process = _cp_cmod._await_process, _unusable
-    try:
-        return _cp_aio.run(host._run_system_identification(np.array([1.0])))
-    finally:
-        _cp_cmod._await_process = real
 
 
 _cp_frz = _cp_coord(**_CP_PROBE_CFG)
@@ -94724,7 +94494,6 @@ import time as _cpd_time  # noqa: E402
 from dataclasses import replace as _cpd_replace  # noqa: E402
 from pathlib import Path as _CpdPath  # noqa: E402
 
-_CPD_CAP = _CpNS(plan_writes_power=lambda: False)
 _CPD_ECHO = _CpNS(plan_writes_power=lambda: True)
 
 
@@ -95151,12 +94920,6 @@ R.check(
 )
 
 
-def _cp_begin(house, cop=3.0, kind="fit"):
-    s = _cp_sid.SystemIdentification(_cp_cfg())
-    s.arm(_CP_T0, learner_samples=0 if kind == "fit" else 482, probe=_cp_dr.DrawRange())
-    s.phase, s._baseline_temp = _cp_sid.PHASE_SETTLING, 21.0
-    s._begin_step_phase(_CP_T0, 2.0, 5.0, cop, house)
-    return s.phase == _cp_sid.PHASE_STEP, s._step_power, s.phase
 
 
 R.check(
@@ -95260,8 +95023,6 @@ class _CpLogs(_cp_logging.Handler):
         self.lines.append(record.getMessage())
 
 
-class _CpOnCfg(dict):
-    system_identification_enabled = True
 
 
 _cp_logs = _CpLogs()
@@ -96978,127 +96739,12 @@ import random as _fb_random  # noqa: E402
 
 from heatpump_optimizer import pump_arbiter as _fb_pa  # noqa: E402
 
-_FB_T0 = datetime(2026, 1, 12, 8, 0, tzinfo=UTC)
-_FB_SET = "number.fb_return_set"
-_FB_RETURN = "sensor.fb_return"
-_FB_IDS = __import__("itertools").count()
-_FB_LIMIT_KEYS = ("space_setpoint_low_limit_entity", "space_setpoint_high_limit_entity")
-_FB_LIMITS = ("sensor.fb_low_limit", "sensor.fb_high_limit")
 
 
-class _FbCoord:
-    """The published surface the arbiter reads, with the meter and defrost
-    flag the simulation sets each pass."""
-
-    def __init__(self, *, unit="return", power_entity=True, feedback=None, lift=0.5,
-                 ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None)):
-        self.hass = FakeHass({
-            _FB_SET: FakeState("26.0", attributes={"min": 15, "max": 45, "step": step}),
-            _FB_RETURN: FakeState("25.9", unit="°C"),
-        })
-        config = {
-            "pump_duty_mode": "control", "space_setpoint_entity": _FB_SET,
-            "space_setpoint_unit": unit, "heat_pump_return_temp_entity": _FB_RETURN,
-            "flow_min_lift_k": lift, "flow_heat_c": ceiling,
-        }
-        # The controller's own limits on the set-point as sensors (a Luxtronik's
-        # inputs 10104 and 10103): a FakeState, or a state string, per side.
-        for key, entity, limit in zip(_FB_LIMIT_KEYS, _FB_LIMITS, limits):
-            if limit is not None:
-                config[key] = entity
-                self.hass.states.set(entity, limit if isinstance(limit, FakeState)
-                                     else FakeState(str(limit), unit="°C"))
-        if power_entity:
-            config["heat_pump_power_entity"] = "sensor.fb_power"
-        if feedback is not None:
-            config["space_setpoint_power_feedback"] = feedback
-        self._config = EntryConfig.from_mapping(config)
-        self._mode = mode or _PA_AUTO
-        self._current_action = {"mode": "eco"}
-        stamps = [_FB_T0 + timedelta(minutes=15 * i) for i in range(24)]
-        plan = list(plan_kw) if isinstance(plan_kw, (list, tuple)) else [plan_kw] * 24
-        self._optimization_result = _PaNS(
-            timestamps=stamps, power_schedule=plan,
-            dhw_power_schedule=[0.0] * 24, optimal_setpoints=[21.0] * 24)
-        self._thermal_model = _PaNS(
-            params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
-        self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
-        self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
-        # Weak-referenceable, as a real entry is: a space write arms off_restore.
-        self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
-        self.power = None
-        self.defrosting = False
-
-    def arbiter_inputs(self):
-        return _fb_pa.ArbiterInputs(
-            hass=self.hass, config=self._config, mode=self._mode,
-            plan=self._optimization_result, plan_stale=False, entry_released=False,
-            state=self._current_state, thermal=self._thermal_model,
-            params=self._thermal_params, action=self._current_action,
-            measured_power_kw=self.power, disinfecting=False, defrosting=self.defrosting)
 
 
-def _fb_draw_kw(hz):
-    return 0.0 if hz <= 0 else 0.5 + (hz - 26.0) * 0.0269
 
 
-def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert_at=None,
-            defrost=(), seed=7, **coord_kw):
-    """Run the controller and the arbiter for ``minutes``; a dict of traces.
-
-    One pass at each minute, plus a listener pass at a random second in about
-    a third of the minutes; the physics steps every 10 s. ``revert_at`` (min)
-    drops the register to 35.0 degC with the compressor still running (the
-    SHI's 600 s volatility); ``defrost`` is a set of minutes the flag reads on.
-    """
-    rng = _fb_random.Random(seed)
-    coord = _FbCoord(**coord_kw)
-    held = _fb_pa.state_for(coord)
-    held.loaded = True
-    stop_hyst = hyst if stop_hyst is None else stop_hyst
-    ret, reg, hz, prog = 25.9, 26.0, 0.0, 0.0
-    starts, writes, trace, issues_seen = 0, [], [], []
-    seen = 0
-    for minute in range(minutes):
-        passes = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else [])
-        for second in range(0, 60, 10):
-            now = _FB_T0 + timedelta(minutes=minute, seconds=second)
-            for at in passes:
-                if second <= at < second + 10:
-                    coord.power = round(_fb_draw_kw(hz), 3)
-                    coord.defrosting = minute in defrost
-                    coord.hass.states.get(_FB_RETURN).state = f"{ret:.2f}"
-                    _fb_aio.run(_fb_pa._arbitrate(
-                        coord, held, coord.arbiter_inputs(), "control",
-                        now + timedelta(seconds=at - second)))
-                    for _d, _s, data in coord.hass.services.calls[seen:]:
-                        if (data or {}).get("entity_id") == _FB_SET:
-                            sent = float(data["value"])
-                            reg = min(max(sent, clamp[0]), clamp[1])
-                            writes.append((minute, sent, round(ret, 2)))
-                            coord.hass.states.get(_FB_SET).state = f"{reg:.1f}"
-                    seen = len(coord.hass.services.calls)
-                    if held.retry:
-                        issues_seen.append(minute)
-            if revert_at is not None and minute == revert_at and second == 0:
-                reg = 35.0
-                coord.hass.states.get(_FB_SET).state = "35.0"
-            dt = 10.0 / 60.0
-            if hz <= 0 and ret <= reg - hyst + 1e-9:
-                hz, prog, starts = 52.0, 3.0, starts + 1
-            elif hz > 0 and ret >= reg + stop_hyst - 1e-9:
-                hz = 0.0
-            elif hz > 0 and prog > 0:
-                prog -= dt
-            elif hz > 0:
-                hz = min(max(hz + 0.9 * (reg - ret) * dt, 26.0), 90.0)
-            ret += (25.0 + 3.0 * _fb_draw_kw(hz) - ret) * dt / 60.0
-        run = held.feedback
-        trace.append((minute, hz, _fb_draw_kw(hz), reg, ret,
-                      None if run is None else run.start))
-    return {"coord": coord, "held": held, "starts": starts, "writes": writes,
-            "trace": trace, "issues": issues_seen}
 
 
 def _fb_after_hold(sim, plan_kw=0.53):
@@ -104008,15 +103654,8 @@ from heatpump_optimizer.accuracy import (  # noqa: E402
 from dataclasses import replace as _mr_dc_replace  # noqa: E402
 from heatpump_optimizer.sysid import KIND_FIT as _MR_FIT, KIND_PROBE as _MR_PROBE  # noqa: E402
 
-_MR_T0 = datetime(2026, 1, 12, 8, 0, tzinfo=timezone.utc)
-_MR_MIN0 = int(_MR_T0.timestamp() // 60)
 
 
-def _mr_pass(minute, written=35.0, drawn=2.0, *, level=2.0, duty="space", origin="plan",
-             inlet=30.0, defrost=False):
-    return _mr_dr.PassRecord(
-        _MR_T0 + timedelta(minutes=minute), written, 25.0, 45.0, 31.0, level, 0.5, 4.0, 45.0,
-        inlet, drawn, 4.0, duty, "heat", defrost, origin)
 
 
 def _mr_rows(passes, keep=True):
@@ -104126,7 +103765,6 @@ R.check(
     and list(_mr_back.map.rows) == list(_mr_win.map.rows),
     f"{_mr_doc['map_rows']} / {list(_mr_back.map.rows)}",
 )
-_mr_plain = _mr_dr.DrawRange()
 _mr_plain.observe(2.0, 2.0, 0.5, 4.0, (35.0, 45.0))
 R.check(
     "with no rows the record keeps no map key, so a store that never held one is "
@@ -104208,10 +103846,6 @@ R.check(
 )
 
 
-# The window is untouched: the same intervals folded with and without map
-# rows leave every reader of the window identical.
-class _MrParams:
-    min_electrical_power, max_electrical_power, flow_lift_power_floor_kw = 0.5, 4.0, 0.4
 
 
 # The fold's own wiring of the exclusion: each flag alone, through draw_range.fold.
@@ -104271,7 +103905,6 @@ R.check(
 # Origin: decided once, in pump_arbiter.pass_origin.
 _mr_in = _FbCoord().arbiter_inputs()
 _mr_exp = lambda kind: _mr_dc_replace(_mr_in, action={"mode": "system_identification", "power": 2.0, **kind})  # noqa: E731
-_mr_now = _MR_T0 + timedelta(hours=1)
 _mr_run_at = lambda s, running=True: _mr_dc_setrun(  # noqa: E731
     _mr_pa.FeedbackRun(_mr_now - timedelta(seconds=s), 30.0, _mr_now), running)
 
