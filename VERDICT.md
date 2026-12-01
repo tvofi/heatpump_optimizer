@@ -1,32 +1,31 @@
-Fix review: merge 351b16ea4775c4a66ffdb5f00bc0426d74ba75c7
+Fix review: merge 154026b63cfe2795b81b5131906cec0a9520f1ba
 
-bus-nonce: e7eb3cf9ac4797c50e125a887aaedd60
+bus-nonce: 24699c10d975b8efa0af32edd3cd4d3a
 pending-ci: gate
 
 ## Round
 
-First round (no prior verdict on #3992). Full review from a detached worktree at 351b16ea4775c4a66ffdb5f00bc0426d74ba75c7. Base 19a1d2835fed10690e9dc59e99a2942c702c9fb9 (origin/main tip). `git diff <merge-base>...origin/main -- dev/governance/roles/` was empty, so the contract read is current.
+Second round, a delta review over the reviewed head 351b16ea4775c4a66ffdb5f00bc0426d74ba75c7 (fix-review.md step 12). I reviewed from a detached worktree at 154026b63cfe2795b81b5131906cec0a9520f1ba. `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract I read is current.
+
+## Scope
+
+The delta (`git diff 351b16ea47 154026b63c`) contains only the merge of origin/main c037279b0b, which is #3989. That merge adds `dev/programme/delivery/3989.md` and renames, in `tests/ha_contract.py`, this branch's `_release_key` to main's `_release_order`. No file under `custom_components/` is in the delta, so the review does not widen. The previous verdict had no findings, so none is owed a resolution.
 
 ## Evidence
 
-- Merge check: `git merge-tree --write-tree origin/main 351b16ea47` exited 0 (tree 18a28fee86); no conflict (ev/merge-tree.txt).
-- Step 1, mutation proof: `bash dev/audit/rounds/round11/D3/pins-solver/run.sh F` at the head printed `SURVIVED NULL` and then `KILLED` for all six keys: ef7b85a510c47950, 3067ff76235329e4, 9aa50bd32847b4dd, 1e3d68358832d695, b53efc6448b724e4, 92e6a72a53dd339f (ev/run-F.txt).
-- Per-patch isolation: each F.json patch on its own failed exactly its own pin (`1 of 257 GUARD PIN CHECKS FAILED`). This matches the body's table (ev/per-mutant-fails.txt).
-- My own mutants beyond the judged patches: changing the scale floor to 1e-30 or to 1e-6 failed ef7b85a5, and `if solve_index:` -> `if True:` failed 1e3d6835. In each case only that one pin failed (ev/per-mutant-fails.txt).
-- Tie arithmetic for 3067ff76: `1e5-99998.0 = 2.0`, `_LBFGSB_RESTART_KEEP_REL*1e5 = 2.0` (the constant is 2e-5 at optimizer.py:1841). `>` gives False and `>=` gives True, so the exact-tie input is real in float.
-- Step 2, finder's harness: I ran the judge's six probes from a826f55f8c at both ends, the head (351b16ea47) and the base (19a1d2835f), each with sha1 equal to the body's. Every probe exited 0, the output is the same at both ends, and every null arm is unmoved (ev/finder-probes.txt). The body's quoted figures re-derive at the head: kept_baseline=best and kept_mutant=polished (both g27 probes), domain_inputs_moved=57 and 3, yields_baseline=5 and yields_mutant=3, outcome_baseline `ValueError: no usable starting point` and `FloatingPointError: solver blow-up` (ev/finder-probes-head-figures.txt). The probes are flat at both ends by construction: this is a tests-only diff, and each pin's FAIL under its patch is the companion that reads the defect.
-- Re-location figure: `d3_fnstate.py` from the export of e8aefbb452 (sha1s match the body) printed `same 96 changed 32 gone 0 module 3` at f8e5c2f459. The six keys are among the changed ones (ev/fnstate.txt).
-- Step 3, null control: on the unpatched head `tests/guard_pins.py` printed `ALL 257 GUARD PIN CHECKS PASSED`.
-- Step 4, claims: no file under tests/golden/ is changed. `env_drift.py --claims-only 19a1d2835f` printed `claims hygiene: ... ok`.
-- Step 5, version: VERSION, the manifest and RELEASE_NOTES.md are untouched, and nothing under custom_components/ changed (ev/cheap-checks.txt).
-- Step 6, class: the group is a six-seam set (the six judged survivors in `_lbfgsb_restart` and `_multi_start_minimize`), enumerated by `d3_fnstate.py --group R11-D3-PINS-solver --ids`. The body disposes of the rest: earlier parts in A..E (#3977), and the #3907-blocked findings in R11-D3-PINS-solver-p3.
-- ha_contract rename: on origin/main 19a1d2835f, `closure.py no-copies` exits 1 with `COPY-CLAIMED: tests/ha_contract.py defines '_release', which is production's fault_log._release` (ev/no-copies-main.txt). At the head it prints `closure: no test file defines a symbol production also defines`. Production `fault_log._release` exists (fault_log.py:328), and `_release` no longer appears in tests/ha_contract.py.
-- Scoped gate at the head: `closure.py select` printed `MODE: SCOPED -- 4 script(s) run`. Results: doc_claims `ALL 447 checks PASSED`, entities `ALL 2825 ENTITY CHECKS PASSED`, guard_pins `ALL 257`, ha_contract `ALL 107 contracts PASSED` and `ALL 4 convention checks PASSED`, structure `STRUCTURE RATCHET PASSED`, mutation_table layout/completeness `[] []` (ev/cheap-checks.txt).
-- Step 14, metrics: the six new ledger rows each name an anchor whose patch I watched fail its pin. No budget, closure table or claim file moved.
-- Step 15, architecture: tests-only. The pins call production functions and replace only `_lbfgsb_run`, `_lbfgsb_restart` and `sleep`. No production expression is re-implemented.
-- Step 16: not applicable, because no actuator path changed.
-- CI: `merge_train.py classify ... --pr 3992` printed `WAIT 351b16ea4775c4a66ffdb5f00bc0426d74ba75c7 pending: gate red: none` on every poll (ev/classify-log.txt). `gate` concluded failure early with `FAIL run(s) [46548502051] at this head are still being judged; their gate decides` (ev/gate-log-tail.txt). `tests / coverage` is still in progress. `tests / nightly-status` is red, but it is not in the `owed-reds` set (ev/owed-reds.txt), so it owes no answer.
-- Forward-carry: the body states none. The one friction item carries to #3755.
+- Merge resolution: `review_carry.py 351b16ea47 154026b63c` printed `FRESH-REVIEW`, because 417821329 is not the automatic merge of its parents (ev/review-carry.txt). `git show --remerge-diff 417821329` shows one conflict, in `tests/ha_contract.py`, at four hunks. Each hunk was resolved wholly to main's side (`_release_order`) (ev/remerge-diff-417821329.txt). `git diff origin/main 154026b63c -- tests/ha_contract.py dev/programme/delivery/3989.md` is empty (ev/ha_contract-vs-main.txt).
+- Own diff: `git diff 19a1d2835f...351b16ea47`, minus `tests/ha_contract.py`, is byte-identical to `git diff c037279b0b...154026b63c` (index lines ignored). The PR's own change now has 10 files: F.json, run.sh, guard_pins.py, the delivery row and the six ledger rows. It no longer touches `tests/ha_contract.py`.
+- Merge with main: `git merge-tree --write-tree origin/main 154026b63c` exited 0 with tree 2654f9eaa3 (ev/merge-tree.txt).
+- Step 1, mutation proof at the head: `bash dev/audit/rounds/round11/D3/pins-solver/run.sh F` printed `SURVIVED NULL`, then `KILLED` for ef7b85a510c47950, 3067ff76235329e4, 9aa50bd32847b4dd, 1e3d68358832d695, b53efc6448b724e4 and 92e6a72a53dd339f (ev/run-F.txt). Afterwards the worktree was clean.
+- Null control: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` printed `ALL 257 GUARD PIN CHECKS PASSED` (ev/cheap-checks.txt).
+- No-copies: `tests/closure.py no-copies` printed `closure: no test file defines a symbol production also defines` and returned rc 0 (ev/closure.txt).
+- Scope: `closure.py select --diff <merge-base>` printed `MODE: SCOPED -- 3 script(s) run, 33 scoped out`, which is doc_claims, entities and guard_pins. ha_contract dropped out because the PR no longer touches it (ev/closure.txt). With `PYTHONPATH=tests/hastub`, ha_contract printed `ALL 107 contracts PASSED` and `ALL 4 convention checks PASSED`, `structure.py` printed `STRUCTURE RATCHET PASSED`, entities printed `ALL 2825 ENTITY CHECKS PASSED` and doc_claims printed `ALL 447 checks PASSED` (ev/cheap-checks.txt).
+- Steps 4, 5, 14 and 16 are unchanged from the previous round: the delta touches no golden or claim file, no VERSION or manifest, no budget and no actuator path.
+- CI: `merge_train.py classify 154026b63c --pr 3992` printed `WAIT 154026b63cfe2795b81b5131906cec0a9520f1ba pending: gate red: none` on every one of the polls between 04:58 and 05:34 UTC (ev/classify-log.txt), so the verdict carries `pending-ci: gate`. No red is in the owed-reds set (ev/owed-reds.txt).
+
+## Notes
+
+- Note: body-stale: The body's paragraph "One commit outside the pins: `tests/ha_contract.py`'s HA release-order helper is renamed `_release` -> `_release_key`" no longer describes the head. Main's #3989 renamed it to `_release_order`, and the merge 417821329 took main's side, so the PR's diff no longer touches that file. The `## Head` line also calls the merge "an automatic merge by the orchestrator's script", but 417821329 resolved a conflict, and the body describes no resolution. The gate-scope line still lists ha_contract among the scoped scripts, while the head selects three. Carry: dismissed: paperwork on a tests-only PR, settled by the next body refresh
 
 ## Findings
 
