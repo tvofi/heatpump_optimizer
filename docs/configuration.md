@@ -1013,15 +1013,27 @@ writes, at every 15-minute plan step:
 
 **Observe** writes nothing. In *Observe* and *Control* the optimizer keeps a
 ledger of the last 24 hours: per 15-minute step, the duty the plan wanted
-against what the pump did, and a verdict — *delivered*, *space-instead*,
-*dhw-instead*, *idle-instead*, *not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *unknown* or *baseline* (no plan duty). What the
+against what the pump did, and a verdict — *delivered*, *no-rise* (a hot-water
+run, read from the operating mode, on a tank that rose less than 0.5 °C from
+the step's start to its end), *space-instead*, *dhw-instead*, *idle-instead*,
+*not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *frost-hold*, *incomplete* (the optimizer did not
+watch the whole step: Home Assistant restarted, or the step's first or last
+reading is more than 2 minutes from its edge), *unknown* or *baseline* (no plan duty). What the
 pump did is read from what the integration already reads: the **power
 entity** (running or not), the operating mode (*DHW (Hot Water)*) and the
 **tank temperature** (a rise of 0.5 °C over the step counts as hot water).
 Without a power entity only hot water can be seen, and other steps are
-*unknown*; a Heating + DHW run reads as hot water, and a large draw can hide a
-tank rise. The counts and the steps are in the diagnostics download under
-`pump_duty` → `ledger`, and start empty after a restart. Their use is to decide
+*unknown*; without a tank temperature a hot-water run read from the mode is
+*delivered*; a Heating + DHW run reads as hot water, and a large draw can hide a
+tank rise. Each step also records the tank temperature at its start and end,
+the minutes the mode read hot water, and, on a step that did something other
+than its plan, the power-switch and mode writes made in it with their reason
+(the plan, a boost, the early cut-off, a supply hold, a frost hold). The
+**Pump Duty Step** sensor shows the last step's verdict, with its record and
+today's counts as attributes, so Home Assistant's history keeps every step.
+The counts and the steps are also in the diagnostics download under
+`pump_duty` → `ledger`. A restart or a reload keeps them (the step running at
+the time is lost), and so does a factory reset. Their use is to decide
 whether *Control* is worth turning on: the share of *delivered* steps is how
 often the pump already does what the plan wanted. *Off* (the default) does
 neither.

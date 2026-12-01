@@ -554,14 +554,14 @@ The display names are translated (English, Swedish and German) and follow
 your Home Assistant language; the tables below show the English names. Entity ids
 and history are unaffected by the language.
 
-### Sensors (62 total)
+### Sensors (63 total)
 
 `CUR` is your Home Assistant instance currency. The code's own fallback is SEK,
 used only where no currency is readable — a normal Home Assistant instance always
 has one, defaulting to EUR.
 
 The groups below are for reading. Home Assistant knows nothing about them:
-every sensor is created on every install regardless of which group it is in.
+the group a sensor is in does not decide whether it is created.
 
 #### What the plan is doing right now
 
@@ -664,6 +664,7 @@ every sensor is created on every install regardless of which group it is in.
 | Sensor-Gap Advisor | CUR | Estimated extra cost per month, in your currency, from the highest-value empty sensor slot | Diagnostic; outdoor, house meter, DHW probe |
 | Wood-Burn Night Advisor | — | 48 h light/skip advice when the wood furnace is on | Diagnostic; disabled by default; advisory only — never lights the stove |
 | Model Restart Advisor | — | A refitted house heat-loss scale, and the last known-good snapshot, while predictions are drifting | Diagnostic; the Advisor tab offers both; nothing is applied until you accept one; the refit's own uncertainty is about ±7-10 % |
+| Pump Duty Step | — | The last 15-minute step's verdict: what the pump did against what the plan wanted (`delivered`, `no-rise`, `space-instead` and the rest), with the step's tank temperatures, hot-water minutes and today's counts in attributes | Diagnostic; only while *Pump duty* is *Observe* or *Control*; unavailable until a step has closed |
 
 Disabled by default: Buffer Tank Temperature, Compressor Frequency
 Advisor, Compressor Starts, Cost Contract Comparison, Cost Monthly Peak Power,

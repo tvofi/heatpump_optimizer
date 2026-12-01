@@ -276,7 +276,7 @@ custom_components/heatpump_optimizer/
 │
 │   # Home Assistant entities and frontend
 ├── entity.py             # The shared entity base every platform builds on
-├── sensor.py             # 62 sensors
+├── sensor.py             # 63 sensors
 ├── binary_sensor.py      # Away Mode, External Heat Source, Input Problem,
 │                         #   Mold Floor Breach, Open Window Detected,
 │                         #   Wood Cheaper Than Heat Pump

@@ -15697,7 +15697,7 @@ _FR_STORES = {
     "boost": "kept: the user's own override",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
-    "pump_duty": "kept: what was last written to the pump",
+    "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
     "duty_switch": "voided: the learned stop estimate and its latch, the in-memory learner with it",
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
@@ -106521,6 +106521,151 @@ R.check(
     "a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)",
     [_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)] == [0, 2**31, "refused", "refused"],
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
+)
+
+# --- R11-OUTSIDE-DUTY-LEDGER-KEPT (Bankaifan, #3805; #3849 case 5) ----------------
+# The duty ledger's closed rows ride the arbiter's record across a restart, through
+# persist_record -> a fresh ArbiterState -> load_record only; a row the load's bound
+# clamped, off the step grid or with an unknown verdict is not restored.
+from heatpump_optimizer import arbiter_record as _dl_rec  # noqa: E402
+from heatpump_optimizer import duty_ledger as _dl  # noqa: E402
+from heatpump_optimizer import early_cutoff as _dl_ec  # noqa: E402
+from heatpump_optimizer import frost_hold as _dl_fh  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _dl_pa  # noqa: E402
+from heatpump_optimizer import sensor as _dl_sensor  # noqa: E402
+from heatpump_optimizer import supply_hold as _dl_sh  # noqa: E402
+from heatpump_optimizer.plan_step import plan_step_start as _dl_grid  # noqa: E402
+from homeassistant.helpers import storage as _dl_storage  # noqa: E402
+from homeassistant.helpers.dispatcher import async_dispatcher_send as _dl_send  # noqa: E402
+from homeassistant.util import dt as _dl_dt  # noqa: E402
+
+
+class _DlOwner:
+    """A hashable save owner (``store.save_held`` keys its latch on it)."""
+
+
+def _dl_row(start, verdict="no-rise"):
+    return {"start": start.isoformat(), "planned": "dhw", "actual": "dhw", "verdict": verdict,
+            "tank_open": 45.3, "tank_close": 45.3, "dhw_min": 9, "seen_min": 15}
+
+
+def _dl_reload(doc=None, held=None):
+    """Save ``held``'s record (or the raw ``doc``) and load it into a fresh ArbiterState."""
+    _dl_storage._DISK.clear()
+    _dl_storage._VERSIONS.clear()
+    store = _dl_rec.store_of(FakeHass({}), "dl")
+    if held is not None:
+        _asyncio.run(_dl_rec.persist_record(held, store, _DlOwner()))
+    else:
+        _asyncio.run(store.async_save(doc))
+    fresh = _dl_rec.ArbiterState()
+    _asyncio.run(_dl_rec.load_record(fresh, lambda: _dl_rec.store_of(FakeHass({}), "dl"), FakeHass({})))
+    return fresh
+
+
+_dl_now = _dl_grid(_dl_dt.now())
+_dl_past = _dl_now - timedelta(minutes=30)
+_dl_held = _dl_rec.ArbiterState()
+_dl_held.written["mode"] = ("heat", _dl_past)
+_dl_held.log.extend([_dl_row(_dl_past - timedelta(minutes=15), "delivered"), _dl_row(_dl_past)])
+_dl_kept = _dl_reload(held=_dl_held)
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: the ledger's closed rows survive persist_record -> load_record, "
+    "beside the written record",
+    list(_dl_kept.log) == list(_dl_held.log) and len(_dl_kept.log) == 2 and _dl_kept.written == _dl_held.written,
+    f"{list(_dl_kept.log)=}",
+)
+# The clock frozen on a step boundary, so the clamped row lands on the grid: only the
+# bound's own record (``bounded``) can tell it from a row stamped at now.
+_dl_dt.freeze(_dl_now)
+try:
+    _dl_ahead = _dl_reload({"written": {}, "log": [_dl_row(_dl_now + timedelta(minutes=15))]})
+finally:
+    _dl_dt.freeze(None)
+_dl_behind = _dl_reload({"written": {}, "log": [_dl_row(_dl_now - timedelta(minutes=15))]})
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: a row stamped one step ahead of the clock (a clock moved back) is clamped "
+    "by the store's load and then not restored; null control: the same row one step in the past is",
+    list(_dl_ahead.log) == [] and len(_dl_behind.log) == 1,
+    f"{list(_dl_ahead.log)=} {list(_dl_behind.log)=}",
+)
+_dl_bad = _dl_reload({"written": {}, "log": [
+    _dl_row(_dl_past + timedelta(minutes=7)), _dl_row(_dl_past, "pending"), "row", _dl_row(_dl_past)]})
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: a row off the step grid, one with an unknown verdict and one that is "
+    "no mapping are not restored; the good row beside them is",
+    list(_dl_bad.log) == [_dl_row(_dl_past)],
+    f"{list(_dl_bad.log)=}",
+)
+_dl_old = _dl_reload({"written": {"mode": ["heat", _dl_past.isoformat()]}, "dropped": {}})
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: a record saved before the ledger was kept (no log) loads its written "
+    "record unchanged and an empty ledger",
+    list(_dl_old.log) == [] and _dl_old.written == {"mode": ("heat", _dl_past)},
+    f"{list(_dl_old.log)=} {_dl_old.written=}",
+)
+_dl_storage._DISK.clear()
+_dl_storage._VERSIONS.clear()
+
+
+# The supply's gate chain names the gate that changed the write: driven through the
+# coordinator's own _write_supply with one gate at a time forced, the others passing.
+async def _dl_gate_reason(cut=False, frost=False, hold=False):
+    hass = FakeHass({"switch.hp": FakeState("on", last_updated=_SA_T0 - timedelta(hours=1))})
+    coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe"}))
+    coord.entry.runtime_data = coord
+    coord._mode = "auto"
+    saved = _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write
+    _dl_ec.allow_on = lambda held, on, now=None: False if cut else on
+    _dl_fh.gate = lambda held, inputs, value, now=None: True if frost and value is False else value
+    _dl_sh.hold_supply = lambda held, inputs, boosts, value, *a, **k: None if hold else value
+    _dl_sh.supply_write = lambda held, inp, on, signals: on
+    try:
+        await coord._write_supply(not frost)
+    finally:
+        _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write = saved
+    return [(slot, value, reason) for _at, slot, value, reason in _dl_pa.state_for(coord).writes]
+
+
+_dl_reasons = {k: _asyncio.run(_dl_gate_reason(**{k: True})) for k in ("cut", "frost", "hold")}
+_dl_reasons["none"] = _asyncio.run(_dl_gate_reason())
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: a supply write the early cut-off turned off is noted early_cutoff, one a "
+    "frost hold turned on frost_hold, one a supply hold kept back is not noted at all; null control: an "
+    "untouched write carries its source (action, with no plan to speak)",
+    _dl_reasons == {"cut": [("supply", False, "early_cutoff")], "frost": [("supply", True, "frost_hold")],
+                    "hold": [], "none": [("supply", True, "action")]},
+    f"{_dl_reasons=}",
+)
+
+
+# The sensor: created only while the duty option is not off, its state the last closed
+# row's verdict, unavailable before one closes, written on the arbiter's close signal.
+def _dl_sensors(duty):
+    hass = FakeHass({})
+    coord = Coord(hass, FakeEntry(data={**_LC_DATA, "pump_duty_mode": duty}))
+    added = []
+    _asyncio.run(_dl_sensor.async_setup_entry(hass, SimpleNamespace(runtime_data=coord, entry_id="dl"), added.extend))
+    return coord, [e for e in added if isinstance(e, _dl_sensor.DutyStepSensor)]
+
+
+_dl_coord, _dl_ent = _dl_sensors("observe")
+_dl_off = _dl_sensors("off")[1]
+_dl_e = _dl_ent[0] if _dl_ent else None
+_dl_before = (_dl_e.available, _dl_e.native_value) if _dl_e else None
+if _dl_e is not None:
+    _dl_e.hass = _dl_coord.hass
+    _asyncio.run(_dl_e.async_added_to_hass())
+    _dl_pa.state_for(_dl_coord).log.append(_dl_row(_dl_past))
+    _dl_send(_dl_coord.hass, _dl_pa.DUTY_STEP_SIGNAL.format("dl"))
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable "
+    "until a row closes, then the row's verdict, written once on the close signal",
+    len(_dl_ent) == 1 and _dl_off == [] and _dl_before == (False, None)
+    and _dl_e.available and _dl_e.native_value == "no-rise"
+    and _dl_e.extra_state_attributes["counts"] == {"no-rise": 1}
+    and len(_dl_e.__dict__.get("ha_state_writes", [])) == 1,
+    f"{_dl_ent=} {_dl_off=} {_dl_before=}",
 )
 
 sys.exit(R.close("FEATURE CHECKS"))
