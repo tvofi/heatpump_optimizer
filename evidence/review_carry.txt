@@ -1,0 +1,11 @@
+review_carry: 272427ac6 -> a5dbbd35c  main=origin/main
+  branch-only commits: 7
+  why: 37c8b4203e72cff0311489ff1cc67fc45510e54a is not the automatic merge of its parents
+  db884f190  Merge remote-tracking branch 'origin/main' into HEAD
+  eb2a5aa56  Merge commit 'db884f190e88de9c9d205e3da0b1d430feeb4072' into fix/R11-ARBITER-PLANT
+  6c618e018  Merge remote-tracking branch 'origin/main' into fix/R11-ARBITER-PLANT
+  a2720c3ba  tests: re-record the features freeze manifest after the main merge
+  37c8b4203  tests: re-record the features freeze manifest after the main merge
+  7386a5aef  tests: import the supply-switch fixtures from tests/plants.py
+  a5dbbd35c  Merge commit '7386a5aef857e59df12141e5d44131318a113243' into fix/R11-ARBITER-PLANT
+review_carry: FRESH-REVIEW
