@@ -1,0 +1,21 @@
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+    from homeassistant.config_entries import ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'
+[tests/harness_headers.py] exit=0
+  ok   gitignore self-test: rule '/config/': 0 finding(s), want 0
+layout self-test: ok
+[tests/layout.py] exit=0
+
+ALL 118 closure shrink pins PASSED
+[tests/closure.py selftest] exit=0
+claims hygiene: origin/main ok
+[tests/env_drift.py --claims-only origin/main] exit=0
+
+STRUCTURE RATCHET PASSED
+    from homeassistant.config_entries import ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'
+
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
