@@ -77,7 +77,7 @@ class _Coord:
         self.published += 1
 
 
-def _hours(td: timedelta | None) -> float | None:
+def _rounded_hours(td: timedelta | None) -> float | None:
     return None if td is None else round(td.total_seconds() / 3600, 2)
 
 
@@ -321,7 +321,7 @@ def _one_helper() -> None:
 
 
 def _tail() -> None:
-    tails = {m: _hours(boost_mod.settle_tail(None if m is None else m * M))
+    tails = {m: _rounded_hours(boost_mod.settle_tail(None if m is None else m * M))
              for m in (None, 120, 180, 240, 480, 600)}
     check("remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, "
           "20.32 h at 8 h, past it and for an unknown sum",
@@ -335,7 +335,7 @@ def _tail() -> None:
     two = boost_mod.BoostState()
     two.set(SPACE, True, NOW)
     check("a live four-hour boost projects its freeze on its four hours",
-          lambda: _hours(held.freeze_end() - NOW) == 4 + 16.16)
+          lambda: _rounded_hours(held.freeze_end() - NOW) == 4 + 16.16)
     check("null control: a live two-hour boost projects the two-hour tail",
           lambda: two.freeze_end() == NOW + 2 * H + boost_mod.SPACE_SETTLE_TAIL)
     held.expire(NOW + 4 * H)

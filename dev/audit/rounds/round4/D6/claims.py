@@ -437,6 +437,7 @@ SCHEMAS = {
     "run_optimization": svc.SERVICE_SCHEMA_RUN_OPTIMIZATION,
     "set_away": svc.SERVICE_SCHEMA_SET_AWAY,
     "set_mode": svc.SERVICE_SCHEMA_SET_MODE,
+    "set_boost": svc.SERVICE_SCHEMA_SET_BOOST,
     "set_thermal_parameters": svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS,
     "simulate_plan": svc.SERVICE_SCHEMA_SIMULATE_PLAN,
     "assign_entity": svc.SERVICE_SCHEMA_ASSIGN_ENTITY,
