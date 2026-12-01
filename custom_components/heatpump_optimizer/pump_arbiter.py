@@ -1614,7 +1614,7 @@ def _reads_below(reading: Any, setpoint: Any) -> bool:
 
 def _report_write(
     learner: Any, boosts: Any, held: ArbiterState, inp: ArbiterInputs, slot: str,
-    replaced: tuple[Any, datetime] | None, now: datetime, command: PumpCommand | None, reason: str,
+    replaced: tuple[Any, datetime] | None, now: datetime, command: PumpCommand | None, reason: str = "step",
 ) -> None:
     """Tell the duty ledger (``reason``, :func:`duty_ledger.note_write`) and
     ``duty_switch`` of a landed mode write, the latter with its gates.
