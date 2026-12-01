@@ -1,0 +1,53 @@
+2026-12-01T01:32:38.3884767Z Artifact mutation-table has been successfully uploaded! Final size is 1005 bytes. Artifact ID is 15441978775
+2026-12-01T01:32:38.3887948Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/46553825916/artifacts/15441978775
+2026-12-01T01:32:38.4003267Z ##[group]Run touch "$RUNNER_TEMP/mutation-table.txt"
+2026-12-01T01:32:38.4003580Z [36;1mtouch "$RUNNER_TEMP/mutation-table.txt"[0m
+2026-12-01T01:32:38.4014208Z [36;1mpython3 -I - "$RUNNER_TEMP/mutation-table.txt" <<'PY' >> "$GITHUB_OUTPUT"[0m
+2026-12-01T01:32:38.4014574Z [36;1mimport json, sys[0m
+2026-12-01T01:32:38.4014811Z [36;1msys.path.insert(0, "tests")[0m
+2026-12-01T01:32:38.4015054Z [36;1mimport mutation_table[0m
+2026-12-01T01:32:38.4015266Z [36;1mn = mutation_table.pin_shard_count(open(sys.argv[1]).read())[0m
+2026-12-01T01:32:38.4015509Z [36;1mprint(f"count={n}")[0m
+2026-12-01T01:32:38.4015704Z [36;1mprint(f"shards={json.dumps(list(range(1, n + 1)))}")[0m
+2026-12-01T01:32:38.4015900Z [36;1mPY[0m
+2026-12-01T01:32:38.4016043Z [36;1mcat "$GITHUB_OUTPUT"[0m
+2026-12-01T01:32:38.4043709Z shell: /usr/bin/bash -e {0}
+2026-12-01T01:32:38.4043874Z env:
+2026-12-01T01:32:38.4044044Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T01:32:38.4044328Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T01:32:38.4044581Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T01:32:38.4044815Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T01:32:38.4045053Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T01:32:38.4045290Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T01:32:38.4045491Z ##[endgroup]
+2026-12-01T01:32:38.4824941Z count=1
+2026-12-01T01:32:38.4825212Z shards=[1]
+2026-12-01T01:32:38.4917254Z Post job cleanup.
+2026-12-01T01:32:38.5544879Z [command]/usr/bin/git version
+2026-12-01T01:32:38.5578835Z git version 2.56.1
+2026-12-01T01:32:38.5601108Z Temporarily overriding HOME='/home/runner/work/_temp/5480b936-3217-4bf6-a74a-f9a9cf2fc852' before making global git config changes
+2026-12-01T01:32:38.5602080Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T01:32:38.5604943Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-01T01:32:38.5635037Z Removing SSH command configuration
+2026-12-01T01:32:38.5639662Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:32:38.5669334Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T01:32:38.5912413Z Removing HTTP extra header
+2026-12-01T01:32:38.6192029Z Removing includeIf entries pointing to credentials config files
+2026-12-01T01:32:38.6199205Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:32:38.6227815Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T01:32:38.6228533Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T01:32:38.6229136Z includeif.gitdir:/github/workspace/.git.path
+2026-12-01T01:32:38.6229483Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T01:32:38.6235448Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T01:32:38.6266486Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-aa06c027\-57a6\-44f8\-9f83\-bfc63928798f\.config
+2026-12-01T01:32:38.6308856Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T01:32:38.6338773Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-aa06c027\-57a6\-44f8\-9f83\-bfc63928798f\.config
+2026-12-01T01:32:38.6369613Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-01T01:32:38.6397533Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-aa06c027\-57a6\-44f8\-9f83\-bfc63928798f\.config
+2026-12-01T01:32:38.6427958Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T01:32:38.6454942Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-aa06c027\-57a6\-44f8\-9f83\-bfc63928798f\.config
+2026-12-01T01:32:38.6487143Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T01:32:38.6865769Z Evaluate and set job outputs
+2026-12-01T01:32:38.6870646Z Set output 'shards'
+2026-12-01T01:32:38.6871796Z Set output 'count'
+2026-12-01T01:32:38.6872161Z Cleaning up orphan processes
