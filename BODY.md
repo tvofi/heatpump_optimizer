@@ -6,7 +6,7 @@ Each pin drives its finding's own coordinator entry point on a live `HeatPumpOpt
 
 ## Head
 
-0ca71954a8a13d22bfb8280b46228f6f268412fb (`handoff/r11-d3-pins-fabric`), over origin/main 39c91a61a1 (#3977 merged in, no re-cut), measured 2026-11-30T21:36Z. The part-C before run and part F ran at the first base 7eb6c6eb4e; `coordinator.py`, `fabric_learning.py` and `price_model.py` are byte-identical between the two bases.
+66feb7a838ea805bb7e73bf7f244830e92aabeb0 (`handoff/r11-d3-pins-fabric`), over origin/main 39c91a61a1. It is 0ca71954a8 plus one comment-only commit in `tests/guard_pins.py` that splits a sentence the 40-word comment ratchet refused (`tests/doc_claims.py`, 447 of 447 checks passing locally at this head). Every measurement below was taken at 0ca71954a8 (merged with #3977, no re-cut, 2026-11-30T21:36Z); the comment edit changes no executable line. The part-C before run and part F ran at the first base 7eb6c6eb4e; `coordinator.py`, `fabric_learning.py` and `price_model.py` are byte-identical between the two bases.
 
 ## Mutation proof
 
@@ -77,7 +77,13 @@ Part F (`features_surface.json`, the 13 `fabric_learning.py` patches through `te
 
 ## Red checks
 
-none
+Run 46556633864 at 0ca71954a8:
+
+- `tests / fast (3.14, 3/3)`: `tests/doc_claims.py` failed one check, the comment ratchet (`tests/guard_pins.py: long units 2 -> 3`), on a 47-word sentence in this group's block comment. Caused by this diff and repaired at 66feb7a838. The cheaper detector exists and was not run: `tests/doc_claims.py` is one of the three scripts the scoped gate selects (`closure.py select`), about 31 s. The handoff prepr's steps run no scoped test script, and before the handoff the fixer ran only `tests/guard_pins.py` and `tests/structure.py`. Carry: #3755 (fixer self-check: run every scoped script before the handoff)
+- `tests / closures`: `INERT READS UNDER-APPROXIMATED`, `tests/harness_headers.py` reads this diff's new `dev/audit/rounds/round11/D3/pins-fabric/run.sh`, which its committed `inert_reads` does not list. Caused by this diff; `closures-autofix` owns this repair (`ci-autofix.md`) and wrote none on this run (`AUTOFIX: skip-still-fails`) because the `tests/doc_claims.py` recording failed on the ratchet above. With that repaired, the next run's autofix records the read; no hand re-derive off Linux (`gate-scoping.md`). The cheaper detector is `tests/entities.py`/`closure.py`'s INERT classification at write time, which reads only whether a file is classified, not who reads it. Carry: #3755
+- `tests / closures-autofix`: the skip above, same cause. Carry: #3755
+- `code-scanning alert 70 (py/overly-permissive-file)`: inherited from main, not this diff. The alert is open on `refs/heads/main` since 2026-11-30T18:19Z at `tests/case_select.py:1368`, a file this pull request does not change (`git diff --name-only origin/main...HEAD`). Carry: #3755
+- `gate`, `pr-contract / pr-contract`: aggregates of the reds above; `pr-contract` refused the body for not naming `tests / closures`, which this section now does. Main's own `tests / closures` collision (`fault_log._release`, hotfix #3989, open) is a separate red and not what this run reports. Carry: #3755
 
 ## Forward-carry
 
