@@ -1,0 +1,5 @@
+M1 FAST_MODE_SETTLE_TAUS 3.0->3.5 rc=1 1 fails: R11-D3-PINS-sysid 4467ecd1 
+M2 slab_outcome clip upper 2.0->2.5 rc=0 0 fails: 
+NULL rc=0 0 fails: 
+M3 slab_outcome clip lower 0.0->-0.1 rc=1 fails: R11-D3-PINS-sysid 80cb9a81 
+M4 identify clip lower 0.0->-0.1 rc=1 fails: R11-D3-PINS-sysid 6cfdb101 R11-D3-PINS-sysid d2032309 

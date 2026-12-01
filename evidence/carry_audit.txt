@@ -1,3 +1,0 @@
-NOTE body item 32848890: dismissed:the six stay in this group's own roster `findings` (R11-D3-PINS-sysid in `dev/programme/rosters/wave-r11-groups.json` on handoff/audit-r11-roster 576124696c), whose brief already derives them after R11-SEAM-learners lands, so no other stage receives them
-NOTE body item 863f6722: dismissed:the anchor rule is the ledger's deliberate refusal to pin a survivor with its killed twin, and one site costs one unpinned count
-CARRY-AUDIT: 2 finding item(s): 2 routed, 0 unrouted, 0 bad destination(s)

@@ -158,6 +158,10 @@ Persisted price shape hold a bin outside what the learner writes; clipped to [0.
   ok   R11-D3-PINS-money 12cd6ddd quarter seed
   ok   R11-D3-PINS-money a38612ad zero shape renormalised
   ok   R11-D3-PINS-money b539d450 empty attrs reason
+  ok   R11-SEAM-inputs-freshness hold_current_hour: no live value leaves the series
+  ok   R11-SEAM-inputs-freshness hold_current_hour: no step starts leaves the series
+  ok   R11-SEAM-inputs-freshness hold_current_hour: the next hour's first step stays forecast
+  ok   R11-SEAM-inputs-freshness hold_current_hour: steps past the last start stay forecast
   ok   R11-D3-PINS-sysid 4a189db9 slab fit refusal is returned (D3-wave-4a189db92053760e)
   ok   R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d)
   ok   R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D3-wave-f6016f6adb9683a8)
@@ -315,6 +319,15 @@ Persisted price shape hold a bin outside what the learner writes; clipped to [0.
   ok   R11-D3-PINS-solver 5b123e9e step at p_dhw_max - 1e-6 is full
   ok   R11-D3-PINS-solver 4f1f9411 step 0.1 K under its ceiling is not usable
   ok   R11-D3-PINS-solver 91617fb4 step 0.1 K under its ceiling is pinned
+  ok   R11-D3-PINS-solver ef7b85a5 restart scale floor at a zero prior
+  ok   R11-D3-PINS-solver 3067ff76 restart keep threshold is strict
+  ok   R11-D3-PINS-solver 9aa50bd3 no usable starting point
+  ok   R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+  ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
+  ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
 
-ALL 312 GUARD PIN CHECKS PASSED
-rc=0
+ALL 322 GUARD PIN CHECKS PASSED
+
+real	0m14.520s
+user	0m8.446s
+sys	0m0.379s
