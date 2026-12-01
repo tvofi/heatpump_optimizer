@@ -1,0 +1,98 @@
+[
+ {
+  "name": "00298af0aa9d1903",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if not bool(hold.any()):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "6309f3e4a0a6c45f",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        floor = max(float(self.model.params.min_electrical_power), 0.1)\n",
+  "new": "        floor = (float(self.model.params.min_electrical_power))\n"
+ },
+ {
+  "name": "ce686724ef107650",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                pinned_off = not _pin_is_free(pin) and pin < 0.5\n",
+  "new": "                pinned_off = not _pin_is_free(pin) or pin < 0.5\n"
+ },
+ {
+  "name": "8fd14c249b86abf7",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                if pinned_off:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "856aa341a89a6ab0",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            while j >= 0:\n",
+  "new": "            while j > 0:\n"
+ },
+ {
+  "name": "fe3e41de6bdc640a",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                if not _pin_is_free(pin) and pin < 0.5:\n",
+  "new": "                if not _pin_is_free(pin) or pin < 0.5:\n"
+ },
+ {
+  "name": "d128afa0c1ce3d28",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            out[i] = (min(min_on_power, high), high)\n",
+  "new": "            out[i] = ((min_on_power), high)\n"
+ },
+ {
+  "name": "b94f040a7b0aed92",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if _pin_is_free(pin) or pin < 0.5:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "ad01ae06d7ea84ec",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if p85 <= p25 * 1.05:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "be3a3a75280c7b7e",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        take = min(n_steps, src.size)\n",
+  "new": "        take = (n_steps)\n"
+ },
+ {
+  "name": "0120a5a672990611",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                    breach = temp <= floor + 0.15\n",
+  "new": "                    breach = temp < floor + 0.15\n"
+ },
+ {
+  "name": "0ecb763c4bcb0828",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                    breach = temp < floor - 0.25\n",
+  "new": "                    breach = temp <= floor - 0.25\n"
+ },
+ {
+  "name": "bc3a42f14c903439",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                if temp >= float(req[i]) - 0.5:\n",
+  "new": "                if temp > float(req[i]) - 0.5:\n"
+ },
+ {
+  "name": "8171db177f51df33",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if room <= temp_min_bounds[i] + 0.15:\n",
+  "new": "        if room < temp_min_bounds[i] + 0.15:\n"
+ },
+ {
+  "name": "2aff1f5c0b10dffa",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if surplus is not None and i < len(surplus) and surplus[i] > 1e-6:\n",
+  "new": "        if surplus is not None and i < len(surplus) and surplus[i] >= 1e-6:\n"
+ },
+ {
+  "name": "000221f3921dd956",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if i < len(heat_loss_factors) and heat_loss_factors[i] > 1.1:\n",
+  "new": "        if i < len(heat_loss_factors) and heat_loss_factors[i] >= 1.1:\n"
+ }
+]

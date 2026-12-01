@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -117,6 +118,21 @@ UPSTREAM_DRIFT = {
 }
 
 
+# Stub members upstream added AFTER the floor, keyed by (probe, member) and
+# naming the first release that carries the member. The stub models them
+# because production reads them through ``getattr`` with a floor fallback
+# (``sensor._TEMPERATURE_DELTA``), and the suite must drive the branch a
+# current core takes. Same discipline as UPSTREAM_DRIFT, one axis over. At a
+# real provider OLDER than the release the member must be ABSENT upstream,
+# and one present there fails as a stale record; at or past the release it
+# is compared like any other member. So an entry excuses one member at the
+# floor and nothing anywhere else.
+STUB_SINCE = {
+    ("components.sensor.SensorDeviceClass", "TEMPERATURE_DELTA"): "2025.11.0",
+    ("components.sensor.DEVICE_CLASS_STATE_CLASSES", "temperature_delta"): "2025.11.0",
+}
+
+
 # ---------------------------------------------------------------------------
 # reporting
 # ---------------------------------------------------------------------------
@@ -132,20 +148,31 @@ class Report:
         self.checks = 0
         print(f"\n=== {title} ===")
 
+    @classmethod
+    def quiet(cls) -> "Report":
+        """A report that counts and prints nothing: a nested compare's sink."""
+        report = cls.__new__(cls)
+        report.title, report.failures, report.checks = "", 0, 0
+        report.print = lambda *_args: None
+        return report
+
+    def _say(self, line: str) -> None:
+        getattr(self, "print", print)(line)
+
     def section(self, name: str) -> None:
-        print(f"\n-- {name}")
+        self._say(f"\n-- {name}")
 
     def check(self, name: str, ok: object, detail: str = "") -> bool:
         self.checks += 1
         if ok:
-            print(f"  ok   {name}")
+            self._say(f"  ok   {name}")
         else:
             self.failures += 1
-            print(f"  FAIL {name}" + (f"  [{detail}]" if detail else ""))
+            self._say(f"  FAIL {name}" + (f"  [{detail}]" if detail else ""))
         return bool(ok)
 
     def note(self, name: str, detail: str = "") -> None:
-        print(f"  ..   {name}" + (f"  [{detail}]" if detail else ""))
+        self._say(f"  ..   {name}" + (f"  [{detail}]" if detail else ""))
 
     def close(self, label: str) -> int:
         if self.failures:
@@ -2999,6 +3026,17 @@ def upstream_version() -> str | None:
     return getattr(const, "__version__", None)
 
 
+def _release(version: str | None) -> tuple[int, ...]:
+    """A Home Assistant version's release order: its leading numbers, ``()`` for none."""
+    numbers = []
+    for part in (version or "").split("."):
+        digits = "".join(itertools.takewhile(str.isdigit, part))
+        if not digits:
+            break
+        numbers.append(int(digits))
+    return tuple(numbers)
+
+
 def provider_name() -> str:
     """Which Home Assistant is on the path.
 
@@ -3120,7 +3158,7 @@ def _run_probes(provider: str) -> dict:
             values[name] = {"rel": rel, "value": fn()}
         except Exception as err:  # noqa: BLE001
             values[name] = {"rel": rel, "error": f"{type(err).__name__}: {err}"}
-    return {"provider": provider, "upstream": UPSTREAM, "probes": values}
+    return {"provider": provider, "upstream": UPSTREAM, "version": upstream_version(), "probes": values}
 
 
 # ---------------------------------------------------------------------------
@@ -3314,6 +3352,27 @@ def _print_inventory() -> None:
 # ---------------------------------------------------------------------------
 
 
+def _excuse_since(report: Report, probe: str, mine: dict, theirs: dict, version: str | None) -> dict:
+    """``mine`` less the STUB_SINCE members ``version`` predates and lacks.
+
+    One the release predates but upstream already has is a stale record and
+    fails here; a report naming no version excuses nothing.
+    """
+    kept = dict(mine)
+    for (name, member), since in sorted(STUB_SINCE.items()):
+        if name != probe or member not in kept or not version or _release(version) >= _release(since):
+            continue
+        if member in theirs:
+            report.check(
+                f"{probe}.{member} is absent upstream before {since}",
+                False,
+                f"Home Assistant {version} already has it: correct its STUB_SINCE release",
+            )
+            continue
+        del kept[member]
+    return kept
+
+
 def _compare(report: Report, stub: dict, real: dict) -> None:
     report.section("probes: the stub's values against real Home Assistant's")
     if stub.get("provider") != "stub" or real.get("provider") != "real":
@@ -3337,6 +3396,8 @@ def _compare(report: Report, stub: dict, real: dict) -> None:
             report.check(f"{name} reads the stub", False, entry["error"])
             continue
         mine, theirs, rel = entry["value"], counterpart["value"], entry["rel"]
+        if rel != "equal":
+            mine = _excuse_since(report, name, mine, theirs, real.get("version"))
         if rel == "equal":
             report.check(f"{name} equals upstream's", mine == theirs, f"{mine!r} != {theirs!r}")
         elif rel == "subset":
@@ -3353,6 +3414,80 @@ def _compare(report: Report, stub: dict, real: dict) -> None:
                 not wrong,
                 f"{[(k, mine[k], theirs.get(k)) for k in wrong]}",
             )
+
+
+def _check_since_records(report: Report) -> None:
+    """``_compare`` excuses a STUB_SINCE member below its release, and only there.
+
+    Driven with synthetic probe reports, so the gate measures what the
+    nightly's floor and stable arms would conclude without either image.
+    """
+    report.section("probes: members newer than the floor (STUB_SINCE)")
+    report.check(
+        "every STUB_SINCE release is newer than the floor and names a probe",
+        all(_release(v) > _release(UPSTREAM) for v in STUB_SINCE.values())
+        and {probe for probe, _ in STUB_SINCE} <= {name for name, _, _ in PROBES},
+        str(STUB_SINCE),
+    )
+    emitted = _run_probes("stub")
+    stub_values = emitted["probes"]
+    # The nightly compares two EMITTED reports, so the real one must carry the
+    # version the excusal keys on; a missing key would excuse nothing there.
+    report.check(
+        "an emitted probe report names its provider version",
+        "version" in emitted and emitted["version"] == upstream_version(),
+        f"keys {sorted(emitted)}",
+    )
+    report.check(
+        "every STUB_SINCE member is one the stub declares",
+        all(member in stub_values.get(probe, {}).get("value", {}) for probe, member in STUB_SINCE),
+        str(sorted(STUB_SINCE)),
+    )
+
+    def verdict(version, *, drop=(), invent=None):
+        real = {probe: dict(entry) for probe, entry in stub_values.items()}
+        for probe, member in drop:
+            real[probe] = {**real[probe], "value": {k: v for k, v in real[probe]["value"].items() if k != member}}
+        stub = {name: dict(entry) for name, entry in stub_values.items()}
+        if invent:
+            probe, member, value = invent
+            stub[probe] = {**stub[probe], "value": {**stub[probe]["value"], member: value}}
+        sink = Report.quiet()
+        _compare(sink, {"provider": "stub", "probes": stub},
+                 {"provider": "real", "version": version, "probes": real})
+        return sink.failures
+
+    floor_shape = tuple(STUB_SINCE)
+    at_floor = verdict(UPSTREAM, drop=floor_shape)
+    report.check(
+        "at the floor a STUB_SINCE member absent upstream is excused",
+        at_floor == 0,
+        f"{at_floor} failure(s)",
+    )
+    report.check(
+        "at the floor a STUB_SINCE member PRESENT upstream fails: the record is stale",
+        verdict(UPSTREAM) > 0,
+        "a member the floor already has passed as excused",
+    )
+    late = max(STUB_SINCE.values(), key=_release)
+    report.check(
+        "at its release a STUB_SINCE member absent upstream fails",
+        verdict(late, drop=floor_shape) > 0,
+        f"absent at {late} and still excused",
+    )
+    report.check(
+        "a report naming no version excuses nothing",
+        verdict(None, drop=floor_shape) > 0,
+        "an unversioned real report excused a member",
+    )
+    # Null control: a member the stub invents that no record names still
+    # fails at the floor, so the excusal is keyed on the record, not the probe.
+    report.check(
+        "null control: an unrecorded invented member fails at the floor",
+        verdict(UPSTREAM, drop=floor_shape,
+                invent=("components.sensor.SensorDeviceClass", "NOT_UPSTREAM", "not_upstream")) > 0,
+        "an invented member passed at the floor",
+    )
 
 
 def _report_unmodelled(real: dict) -> None:
@@ -3583,6 +3718,7 @@ def main(argv: list[str] | None = None) -> int:
         _check_declared_absences(report)
         _check_dropped(report)
         _run_hooked(report)
+        _check_since_records(report)
         _print_inventory()
     elif not args.contracts_only:
         report.check(

@@ -52,12 +52,23 @@ name: CodeQL
 # full set, and PR #3960's dispatched leg ran to the 120-minute cap
 # (r11-hotfix-codeql-python-hang). A dispatch with `pr` empty (a train proof, a
 # run on main) keeps the full set. Main's push run keeps the full
-# path set, and since there is no scheduled run (below) it is the ONLY full
-# python analysis: a finding it raises in tests/ or dev/ that the pull request
-# leg missed is a red on main. The required context keeps its name and its
-# category; there is no non-gating leg.
+# path set less tests/features.py (below), and since there is no scheduled run
+# (below) it is the ONLY full python analysis: a finding it raises in tests/ or
+# dev/ that the pull request leg missed is a red on main. The required context
+# keeps its name and its category; there is no non-gating leg.
 #
-# One paths-ignore entry on every other run, and it narrows no finding set: `.claude/workflows/*.js`
+# Every run also ignores tests/features.py (r11-hotfix-codeql-python): one
+# test module of about 105,800 lines and 4.7 MB, whose extraction alone took
+# 3197-3359 s of the 3303-3422 s the extractor spent on all 2807-2821 modules
+# (main's push jobs on 1d9255838f, bf747c89da, fd489d1698 and 908956ba3c).
+# The query evaluation after it then sat at 6 of 52 queries: for over 105
+# minutes on each of the three push jobs that ran under the 165-minute cap
+# (bf747c89da, fd489d1698, 908956ba3c, 2026-11-30), all cancelled at it. The
+# pull request leg already ignored the file (inside tests/**). The finding set
+# it narrows is one test driver's: security queries over a test module that
+# drives the feature modules with fakes.
+#
+# One more paths-ignore entry on every run, and it narrows no finding set: `.claude/workflows/*.js`
 # are Claude Code workflow scripts, function BODIES the Workflow tool wraps,
 # with a top-level `return` beside `export const meta` -- neither a script nor
 # a module, so the JS extractor cannot parse them, and they were the 8
@@ -144,7 +155,7 @@ jobs:
     # after about 38 minutes of extraction. 120 is that censored bound plus
     # 45 minutes, which the evaluation's measured tail (17 queries unfinished
     # at the cap) has to fit in. The time is the single-threaded extraction
-    # of tests/features.py and dev/ (a push run ignores neither) plus a query
+    # of tests/features.py and dev/ (a push run then ignored neither) plus a query
     # evaluation that grows with it; the other two legs read about 40x under
     # 45, so they keep it. 120 was outgrown in turn
     # (r11-hotfix-codeql-python-hang): main's analyzed push jobs read 110.5,
@@ -158,9 +169,11 @@ jobs:
     # (`gh api "repos/<repo>/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=40"`,
     # then `gh api repos/<repo>/actions/runs/<id>/jobs?filter=all` per run),
     # duration = completed_at - started_at, a job cancelled within a minute
-    # of the cap counts as capped. The structural cure (splitting
-    # tests/features.py, or narrowing what the push leg extracts) is an owner
-    # ruling, not this cap. tests/entities.py reads these entries and refuses
+    # of the cap counts as capped. 165 did not hold either: the three push
+    # jobs on main that ran under it were cancelled at the cap with 6 of 52
+    # queries done, so the push leg now ignores tests/features.py
+    # (header; r11-hotfix-codeql-python) and the cap is left at 165 until
+    # jobs without it are measured. tests/entities.py reads these entries and refuses
     # a python value below the worst case or any other leg off 45.
     timeout-minutes: ${{ matrix.timeout }}
     # One language failing must not cancel the others: each leg is its own
@@ -236,13 +249,13 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
-          # The unparseable workflow scripts everywhere; tests/ and dev/ as well on a
+          # The unparseable workflow scripts and tests/features.py everywhere; tests/ and dev/ as well on a
           # pull request's python leg only (header): a pull_request event, or a
           # dispatch carrying ci.yml's `pr` input (a bot head's CI). `github` here
           # is the caller's context, so a callee sees the event and its inputs with
           # nothing passed. Both lists are pinned by tests/entities.py.
           config: |
-            paths-ignore: ${{ (matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))) && '[".claude/workflows/*.js", "tests/**", "dev/**"]' || '[".claude/workflows/*.js"]' }}
+            paths-ignore: ${{ (matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))) && '[".claude/workflows/*.js", "tests/features.py", "tests/**", "dev/**"]' || '[".claude/workflows/*.js", "tests/features.py"]' }}
 
       - name: Perform CodeQL Analysis
         if: steps.standin.outputs.ok != 'true'
