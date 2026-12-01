@@ -186,7 +186,7 @@ gantt
 | R11-OUTSIDE-START-APPROACH | CORE | 2 | in-progress | #3670 | opus/opus | - | Outside comment 6944433306 on #3670 by Bankaifan (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-CI-3885 | IN | 1 | done | #3885 | opus/opus | - | Outside issue #3885 (GitHub Actions product team): reduce the runner-minutes ci.yml spends. |  |
 | R11-CARRY-D0-CONTINUATION | CORE | 1 | done | #3881 | opus/opus | - | Issue #3881, found by pull request 3879 (R11-SEAM-two-zone-slab): the half-price continuation in optimizer.py's multi-start can ship a two-zone storage plan... |  |
-| R11-SEAM-cycle-reporting-p2 | CORE | 2 | in-progress | #3758, #3784 | opus/opus | - | R11-SEAM-cycle-reporting, part 2 of 2 (the cycle seam). |  |
+| R11-SEAM-cycle-reporting-p2 | CORE | 2 | carries-open | #3758, #3784 | opus/opus | - | R11-SEAM-cycle-reporting, part 2 of 2 (the cycle seam). |  |
 | R11-D3-PINS-actuation | CORE | 2 | not-started | #3755, #3915 | opus/opus | - | Tests-only pins for the actuation seam: 23 production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-... |  |
 | R11-D3-PINS-fabric | CORE | 3 | in-progress | #3755, #3916 | opus/opus | - | Tests-only pins for the learners seam: 47 production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-j... |  |
 | R11-D3-PINS-inputs | CORE | 2 | not-started | #3755, #3917 | opus/opus | - | Tests-only pins for the input boundary seam: 23 production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/... |  |
