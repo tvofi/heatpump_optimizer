@@ -292,3 +292,7 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 91617fb4 step 0.1 K under its ceiling is pinned
 
 ALL 285 GUARD PIN CHECKS PASSED
+
+real	0m11.315s
+user	0m6.620s
+sys	0m0.281s
