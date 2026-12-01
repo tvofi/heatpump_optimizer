@@ -1,0 +1,20 @@
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index a9d108b2c8..e813a2b26f 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -3458,13 +3458,10 @@ def main() -> int:
+         R.check(name, ok)
+     for name, ok in _money_pins().items():
+         R.check(f"R11-D3-PINS-money {name}", ok)
+-<<<<<<< cdf1ffdfd28b7215dc9963719359e0af12a42011
+-    for name, ok in _lrn_pins().items():
+-        R.check(f"R11-D3-PINS-fabric {name}", ok)
+-=======
+     for name, ok in _hold_hour_pins().items():
+         R.check(f"R11-SEAM-inputs-freshness hold_current_hour: {name}", ok)
+->>>>>>> d507c2ac6ab3f5588e6c87d43283ced73c1374e2
++    for name, ok in _lrn_pins().items():
++        R.check(f"R11-D3-PINS-fabric {name}", ok)
+     for name, ok in _solver_pins_D().items():
+         R.check(f"R11-D3-PINS-solver {name}", ok)
+     for name, ok in _solver_pins_B().items():

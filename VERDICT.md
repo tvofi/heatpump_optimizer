@@ -1,28 +1,26 @@
-Fix review: merge cdf1ffdfd28b7215dc9963719359e0af12a42011
+Fix review: merge e0cfca0e5af5a39d45b1f6c407dfea9a8b2048d5
 
-bus-nonce: 9ee0324eb26e3277ddf10233a090b3d5
+bus-nonce: 93208ff6eff0c9bf3a760017da72188d
 
 ## Summary
 
-Round 2. Round 1 (verdict/3988 at 7b45a0cf1c) blocked 7fea239749 with `tests-red` on the `tests/doc_claims.py` comment ratchet. This head resolves that: the delta from 7fea239749 is the split sentence in the `tests/guard_pins.py` block comment, the `tests/closures.json` rows the autofix recorded (`pins-fabric/run.sh` inert read, `guard_pins.py` seconds, one `process_worker.py` closure entry), and a main merge (ev/delta_7fea239_to_head.txt). `review_carry.py` prints FRESH-REVIEW, so this seat re-ran the whole review at this head. The PR only changes tests: it edits no file under `custom_components/`, no `VERSION`, no `RELEASE_NOTES.md`, no budget file and no golden or claim file.
+Round 3. This is a delta review at e0cfca0e5a, measured against the `merge` verdict at cdf1ffdfd2 (probe/rev-3988-9ee0324e, round 2). The delta is one commit: e0cfca0e5a, a merge of main d507c2ac6a into cdf1ffdfd2. `review_carry.py cdf1ffdfd2 e0cfca0e5a` prints FRESH-REVIEW because the merge is not automatic. Its one hand resolution is in `tests/guard_pins.py`: in `main()`, it keeps both main's `_hold_hour_pins` loop and this PR's `_lrn_pins` loop (ev/resolution-vs-auto.diff). Every other path matches git's automatic merge of the two parents.
 
-## Evidence
+The PR's own three-dot diff against its merge base matches the diff at cdf1ffdfd2 line for line. Only hunk offsets, blob ids and that context change (77 files, 1603+/81- at both heads). The delta writes nothing under `custom_components/`, so the review does not widen (step 12).
 
-- RESULT head: PR head read back from the API = cdf1ffdfd28b7215dc9963719359e0af12a42011, the SHA measured here (ev/HEAD.txt).
-- RESULT merge: `git merge-tree --write-tree origin/main cdf1ffdf...` exits 0 (ev/merge_tree.txt). The merge base is c037279b0b.
-- RESULT CI: `merge_train.py classify cdf1ffdf... --pr 3988` -> `GREEN ... pending: none red: none`, read twice (ev/classify.txt, ev/classify2.txt). None of the required checks is red at this head, so no `## Red checks` answer is owed. The body still answers the reds from the earlier head (fast 3/3 doc_claims, closures UNDER-APPROXIMATED, closures-autofix).
-- RESULT step 1 mutation proof: `run.sh guard_pins` at this head read NULL SURVIVED, 34 of 34 KILLED, rc=0 (ev/run_guard_pins.txt). Before side, checked on a sample at base c037279b0b (no pins): NULL SURVIVED, and 1165914e, 355c3d7d, a7dd3153, 425a9196 and 738102c9 all SURVIVED (ev/run_base_sample.txt). So the pins cause the kills.
-- RESULT reviewer mutants: these were planted by this seat, not taken from the fixer's spec (ev/reviewer_mutants.json, ev/run_reviewer_mutants.txt). They apply other edits to the same lines: COP step 0.05->0.04, house-loss gate +0.05 K, `not vent_changed`, margins returned unconditionally, COP baseline count +1, and defrost window 3.0->2.0. All six are KILLED, with NULL SURVIVED. One more mutant, `damp <= 1e-9` -> `damp <= 1e-3`, SURVIVED (see Findings).
-- RESULT step 14 ledger rows earned: `run.sh ledger_guard_pins` covers 38 sites, reads 34 KILLED, and the four SURVIVED are exactly 8a040c32.CMP_BOUND.1, 13bad77a.CMP_BOUND.2, ff55e496.CMP_BOUND.1 and e00915fb.CMP_BOUND.2 (ev/run_ledger_guard_pins.txt). The 28 new `coordinator.py` `killed_by` rows are the 32 anchors less those four CMP_BOUND anchors. No row is written for an anchor with a survivor. The BOOLOP rows for 13bad77a and e00915fb are single-site and KILLED.
-- RESULT re-point: `run.sh ledger_features_surface` reads 40 KILLED and 1 SURVIVED (`learned_zone_temperature.3e72e988.GUARD_OFF`, which is the row the body holds back). `run.sh ledger_features_plan` reads 2 of 2 KILLED. The 38 `fabric_learning.py` row diffs change only `killed_by` and `reason` (ev/run_ledger_features_*.txt).
-- RESULT part F / null controls: `run.sh features_surface` reads NULL SURVIVED, 12 KILLED, and 74dbcc2e, CTRL_eqconst and CTRL_comment SURVIVED, which matches the body (ev/run_features_surface.txt).
-- RESULT figures: every `## Figures` line was re-derived at this head and matches: 34/34, 12/13 + 2 controls, 38 sites/34 KILLED, 41/40, 2/2. `tests/guard_pins.py` printed `ALL 285 GUARD PIN CHECKS PASSED` in 11.6 s.
-- RESULT step 4/5: the diff touches nothing under `tests/golden`, no claim file, no `VERSION`, no manifest and no notes heading.
-- RESULT step 6 class: the class is the group's 47 judged findings. 34 are pinned, and 13 are returned to the judge as part F, with the counts measured above. The four surviving sibling CMP_BOUND sites lie outside the 34 and are carried to #3916 part 2. No seam was found undispositioned.
-- RESULT step 10 carry: `carry_audit` at the head (review packet) reports 16 items, all 16 routed (#3916, #3755), 0 bad destinations.
-- RESULT step 1 finder's harness: the review packet names no finder harness. The judge's probes are the finder's instruments, and the body discloses that the proof specs are the fixer's re-location of the judge's D3-FOLD.json patches (e8aefbb452). This seat re-ran those specs and added its own mutants, listed above.
+The dispatch brief at 03392b42b1 (PROMPT.md) names the earlier head cdf1ffdf and nonce 9ee0324e. This seat followed the firing prompt instead, which names head e0cfca0e (equal to the PR head read from the API) and nonce 93208ff6.
 
 ## Findings
 
-- Note: stale-body: the kill table marks 1a24365a (BOOLOP 13bad77a) and ff56936f (BOOLOP e00915fb) "unpinned (sibling site survives)", but the PR writes `killed_by` rows for both BOOLOP anchors, and those rows are earned: each is a single site and KILLED. Only the four CMP_BOUND anchors are unpinned. Carry: dismissed: paperwork only; the ledger rows are correct and measured here
-- Residual: reviewer mutant `if damp <= 1e-9:` -> `if damp <= 1e-3:` in `_confidence_margins` survives `tests/guard_pins.py` (ev/run_reviewer_mutants.txt). The pin tests a damping in (0, 1e-9] and 0.4, so it does not bound the threshold from above. The finding's own GUARD_OFF mutant is killed. Carry: dismissed: near-equivalent, a damping of at most 1e-3 yields margins of at most 1e-3 x sigma (2e-3 C at sigma 2 C), below any plan-visible effect, and this is not the judged mutant
+- Note: root-cause-unanswered: gate: `gate` attempt 1 at this head (job 142483525983, run 46600874259) concluded failure with `FAIL run(s) [46600871363] at this head are still being judged; their gate decides` (ev/gate-attempt1-tail.log). This is the gate's own ordering refusal while the sibling CI run was in progress, not a defect in the diff. Attempt 2 (job 142507801011) is success. The body's `## Red checks` covers the reds at 0ca71954a8 and does not name this one. Carry: dismissed: a transient ordering refusal of the gate aggregate, cleared on re-run at the same head, with no defect to root-cause
+
+## Evidence
+
+- RESULT head: the PR head read from the API before and after the review is e0cfca0e5af5a39d45b1f6c407dfea9a8b2048d5 (ev/HEAD.txt). The body's `## Head` section names this SHA (step 7).
+- RESULT merge: `git merge-tree --write-tree origin/main e0cfca0e5a` exits 0 at origin/main 32a92978692f. The ledger driver printed `LEDGER-MERGE: resolved tests/closures.json` (ev/merge-tree.txt).
+- RESULT resolution: comparing `git merge-tree` of cdf1ffdfd2 and d507c2ac6a with e0cfca0e5a shows that only `tests/guard_pins.py` differs (2+/5-). That difference is the removed conflict markers, with both loops kept (ev/resolution-vs-auto.diff, ev/delta_guard_pins.diff).
+- RESULT guard pins at head: `env PYTHONPATH=tests/hastub python3 tests/guard_pins.py` printed `ALL 295 GUARD PIN CHECKS PASSED` in 11.1 s with rc=0. At cdf1ffdfd2 it was 285; the 10 added checks come from main's `_hold_hour_pins`, which still runs after the union (ev/guard_pins-at-head.log).
+- RESULT doc_claims at head: `tests/doc_claims.py` printed `ALL 447 checks PASSED` with rc=0. This confirms that the round-1 ratchet block stays resolved after the merge (ev/doc_claims-at-head.log).
+- RESULT CI: `merge_train.py classify e0cfca0e5a --pr 3988` printed WAIT (pending: gate) for 5 polls, then `GREEN e0cfca0e5af5a39d45b1f6c407dfea9a8b2048d5 pending: none red: none` at 08:40:53Z (ev/classify.log, ev/classify.txt).
+- RESULT untouched: the three-dot diff at this head touches nothing under `custom_components/`, `VERSION`, `RELEASE_NOTES.md`, `tests/golden/` or any `*budgets.json`.
+- Carried from round 2 and not re-run by this seat: the mutation proof (34/34 KILLED), the reviewer mutants, the ledger runs (38 sites/34 KILLED, 41/40, 2/2), and the part-F counts. Those results stand because the PR's own diff is unchanged. Round 2's two notes (stale-body kill table; the residual `damp <= 1e-3` mutant) were dismissed there and still apply unchanged.
