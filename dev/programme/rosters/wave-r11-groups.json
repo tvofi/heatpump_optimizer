@@ -8311,9 +8311,9 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-seam-cycle-reporting-p2",
-    "commit": null,
+    "commit": "43d7276b5b2119d9a93404534b0e3ab82524286f",
     "last_step": "split from R11-SEAM-cycle-reporting by the orchestrator's part ruling 2026-11-26",
     "next_step": "PR #3984 open: review, then merge",
     "note": "overlap admitted (R11-SEAM-cycle-reporting): same seam, same hot files; the part runs after its first part; overlap admitted (R11-OUTSIDE-START-APPROACH): part 2 of R11-SEAM-cycle-reporting: its seven part-F carries; same seam and hot files, runs after part 1",
