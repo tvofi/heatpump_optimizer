@@ -85,7 +85,7 @@ _SETTLE_TAU = SPACE_SETTLE_TAIL / 2
 #: it; held this long, every interval and span that overlaps the boost carries
 #: a frozen cycle.
 _SETTLE_FLOOR = timedelta(hours=HOUSE_LOSS_MAX_SAMPLE_HOURS)
-BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
+_BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
 #: The tail of a boosted sum of ``BOOST_MAX`` or more, and of an unknown one.
 _SETTLE_CAP = timedelta(hours=BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
 
@@ -109,7 +109,7 @@ def settle_tail(boosted: timedelta | None) -> timedelta:
         return _SETTLE_CAP
     if boosted <= timedelta(0):
         return _SETTLE_FLOOR
-    return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / BOOST_WINDOW))
+    return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
 #: The freeze reason ``_learning_frozen`` reports while the space overlay
 #: (channel or global mode) is live or settling (#1935).
 FREEZE_REASON = "boost_space"
@@ -241,7 +241,7 @@ class BoostState:
 
     def length_of(self, channel: str) -> timedelta:
         """The boost's length on ``channel``: what it was pressed or extended to."""
-        return self.length.get(channel, BOOST_WINDOW)
+        return self.length.get(channel, _BOOST_WINDOW)
 
     def started(self, channel: str) -> datetime | None:
         """When the running boost on ``channel`` began, ``None`` while off."""
@@ -305,7 +305,7 @@ class BoostState:
         now: datetime,
         *,
         block: bool = False,
-        duration: timedelta = BOOST_WINDOW,
+        duration: timedelta = _BOOST_WINDOW,
     ) -> None:
         if channel not in CHANNELS:
             raise ValueError(channel)
@@ -613,7 +613,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
     # A length is stored only when it is not the switch's two hours, so a
     # two-hour boost stores what it always did.
     for channel, record in payload.items():
-        if held.length_of(channel) != BOOST_WINDOW:
+        if held.length_of(channel) != _BOOST_WINDOW:
             record["hours"] = held.length_of(channel).total_seconds() / 3600.0
     # Absent when no block is set, so a boost-only store is unchanged.
     payload.update({
@@ -683,7 +683,7 @@ def _restored_length(channel: str, payload: Mapping[str, Any]) -> timedelta:
     hours = payload.get("hours")
     if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hours": hours}}):
         return timedelta(hours=hours)
-    return BOOST_WINDOW
+    return _BOOST_WINDOW
 
 
 def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> None:
@@ -761,7 +761,7 @@ async def set_channel(
     active: bool,
     *,
     refresh: bool = True,
-    duration: timedelta = BOOST_WINDOW,
+    duration: timedelta = _BOOST_WINDOW,
     extend: timedelta | None = None,
 ) -> None:
     """Start (``duration`` long), extend by ``extend``, or cancel a boost."""
@@ -789,7 +789,7 @@ async def press(
     publish: Callable[[], None],
     spawn: Callable[[Coroutine[Any, Any, None]], Any],
     block: bool = False,
-    duration: timedelta = BOOST_WINDOW,
+    duration: timedelta = _BOOST_WINDOW,
     extend: timedelta | None = None,
 ) -> None:
     """One press, from a switch or the ``set_boost`` service: set, persist, publish, actuate.

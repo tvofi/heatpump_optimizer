@@ -5220,9 +5220,7 @@ function cardStyleBlock(darkMode) {
         .sp-filter, .sp-select,
         .slot-menu button,
         .away-strip label, .away-strip input[type="checkbox"],
-        .away-strip input[type="datetime-local"],
-        /* The boost row's pills, +1 h and Stop (R11-OWNER-BOOST-DURATION). */
-        .boost-pill, .boost-act {
+        .away-strip input[type="datetime-local"] {
           min-height: ${targetFloorPx}px;
           min-width: ${targetFloorPx}px;
           box-sizing: border-box;
@@ -6373,52 +6371,6 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         flex: 1 1 100%;
         color: var(--hpo-text-2, #727272);
       }
-      /* The boost row: a segmented group of pills while off, a countdown
-         with a depleting bar, +1 h and Stop while on. */
-      .boost-strip {
-        display: flex; flex-direction: column; gap: var(--hpo-space-2, 8px);
-        margin: var(--hpo-space-2, 8px) 0;
-      }
-      .boost-row {
-        display: flex; flex-wrap: wrap; align-items: center;
-        gap: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
-        color: var(--hpo-ink, #212121);
-      }
-      .boost-label { flex: 0 0 auto; min-width: 8em; font-weight: 600; }
-      .boost-pills {
-        display: inline-flex; border: 1px solid var(--hpo-accent, #026aa8);
-        border-radius: var(--hpo-radius-pill, 999px); overflow: hidden;
-      }
-      .boost-pill, .boost-act {
-        font: inherit; cursor: pointer; background: transparent;
-        color: var(--hpo-accent, #026aa8); border: none;
-        padding: 0 var(--hpo-space-3, 12px);
-      }
-      .boost-pill + .boost-pill { border-left: 1px solid var(--hpo-accent, #026aa8); }
-      .boost-pill.busy { background: var(--hpo-accent, #026aa8); color: var(--hpo-plot, #ffffff); }
-      .boost-pill[disabled], .boost-act[disabled] { cursor: default; opacity: 0.6; }
-      .boost-act {
-        border: 1px solid var(--hpo-accent, #026aa8);
-        border-radius: var(--hpo-radius-pill, 999px);
-      }
-      .boost-pill:focus-visible, .boost-act:focus-visible {
-        outline: 2px solid var(--hpo-primary, #03a9f4); outline-offset: 2px;
-      }
-      .boost-left { font-variant-numeric: tabular-nums; }
-      .boost-bar {
-        flex: 1 1 6em; height: 6px; min-width: 4em;
-        border-radius: var(--hpo-radius-pill, 999px);
-        background: var(--hpo-ok-bg, #e8f1ed); overflow: hidden;
-      }
-      .boost-fill {
-        display: block; height: 100%; background: var(--hpo-accent, #026aa8);
-        transition: width 400ms linear;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .boost-fill { transition: none; }
-      }
-      .boost-note, .boost-line { color: var(--hpo-ink-2, #727272); }
-      .boost-line { flex: 1 1 100%; }
       .whatif .wi-result {
         flex: 1 1 100%; min-height: 1.4em; line-height: 1.5em;
         color: var(--hpo-text-2, #727272);
@@ -9948,6 +9900,65 @@ function boostWindow(st) {
   return { start, end };
 }
 
+/** The boost row's rules, emitted with the row alone, so a card with no
+ * boost switch carries the stylesheet it carried before the row existed.
+ * The pills, +1 h and Stop take the card's target floor (`cardStyleBlock`),
+ * keyed on the same `_coarsePointer()`. */
+function boostStyleBlock(darkMode) {
+  const floor = _coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX;
+  return `<style>${themeFallbacks(`
+      .boost-pill, .boost-act {
+        min-height: ${floor}px; min-width: ${floor}px; box-sizing: border-box;
+      }
+      /* The boost row: a segmented group of pills while off, a countdown
+         with a depleting bar, +1 h and Stop while on. */
+      .boost-strip {
+        display: flex; flex-direction: column; gap: var(--hpo-space-2, 8px);
+        margin: var(--hpo-space-2, 8px) 0;
+      }
+      .boost-row {
+        display: flex; flex-wrap: wrap; align-items: center;
+        gap: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
+        color: var(--hpo-ink, #212121);
+      }
+      .boost-label { flex: 0 0 auto; min-width: 8em; font-weight: 600; }
+      .boost-pills {
+        display: inline-flex; border: 1px solid var(--hpo-accent, #026aa8);
+        border-radius: var(--hpo-radius-pill, 999px); overflow: hidden;
+      }
+      .boost-pill, .boost-act {
+        font: inherit; cursor: pointer; background: transparent;
+        color: var(--hpo-accent, #026aa8); border: none;
+        padding: 0 var(--hpo-space-3, 12px);
+      }
+      .boost-pill + .boost-pill { border-left: 1px solid var(--hpo-accent, #026aa8); }
+      .boost-pill.busy { background: var(--hpo-accent, #026aa8); color: var(--hpo-plot, #ffffff); }
+      .boost-pill[disabled], .boost-act[disabled] { cursor: default; opacity: 0.6; }
+      .boost-act {
+        border: 1px solid var(--hpo-accent, #026aa8);
+        border-radius: var(--hpo-radius-pill, 999px);
+      }
+      .boost-pill:focus-visible, .boost-act:focus-visible {
+        outline: 2px solid var(--hpo-primary, #03a9f4); outline-offset: 2px;
+      }
+      .boost-left { font-variant-numeric: tabular-nums; }
+      .boost-bar {
+        flex: 1 1 6em; height: 6px; min-width: 4em;
+        border-radius: var(--hpo-radius-pill, 999px);
+        background: var(--hpo-ok-bg, #e8f1ed); overflow: hidden;
+      }
+      .boost-fill {
+        display: block; height: 100%; background: var(--hpo-accent, #026aa8);
+        transition: width 400ms linear;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boost-fill { transition: none; }
+      }
+      .boost-note, .boost-line { color: var(--hpo-ink-2, #727272); }
+      .boost-line { flex: 1 1 100%; }
+`, darkMode)}</style>`;
+}
+
 // ---- BoostStrip -----------------------------------------------------------
 // The boost row under the tiles and on the dialog's plan page: pills that
 // start a boost of that length, then a countdown with +1 h and Stop. Reads
@@ -10025,7 +10036,9 @@ class BoostStrip {
     });
     if (running) this._startTick();
     else this._stopTick();
-    return `<div class="boost-strip">${out.join("")}</div>`;
+    const hass = this.host.hass;
+    const dark = !!(hass && hass.themes && hass.themes.darkMode);
+    return `${boostStyleBlock(dark)}<div class="boost-strip">${out.join("")}</div>`;
   }
 
   _rowHtml(row, sw, block, state, now, modeBoost, prefix) {
@@ -10073,7 +10086,7 @@ class BoostStrip {
     for (const strip of root.querySelectorAll(".boost-strip")) {
       strip.addEventListener("click", (ev) => ev.stopPropagation());
     }
-    for (const btn of root.querySelectorAll("[data-boost-start],[data-boost-extend],[data-boost-stop]")) {
+    for (const btn of [...root.querySelectorAll(".boost-pill"), ...root.querySelectorAll(".boost-act")]) {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const start = btn.getAttribute("data-boost-start");
@@ -10132,7 +10145,7 @@ class BoostStrip {
         el.textContent = this._leftText(win, now);
       }
       for (const el of root.querySelectorAll(`[data-boost-bar="${row.channel}"]`)) {
-        el.style.width = `${(Math.max(0, Math.min(1, (win.end - now) / (win.end - win.start))) * 100).toFixed(1)}%`;
+        el.setAttribute("style", `width:${(Math.max(0, Math.min(1, (win.end - now) / (win.end - win.start))) * 100).toFixed(1)}%`);
       }
     }
     if (crossed) this.host.render();
@@ -16202,8 +16215,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
               : ""
           }
         </div>
-        ${stats}
-        ${boost}
+        ${stats}${boost}
         ${body}
       </ha-card>
       ${dialog}

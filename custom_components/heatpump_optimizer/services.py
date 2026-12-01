@@ -707,7 +707,7 @@ async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
             coord, channel, active, publish=coord.async_update_listeners,
             spawn=partial(entry.async_create_background_task, hass,
                           name="heatpump_optimizer_action_refresh"),
-            duration=duration or boost.BOOST_WINDOW, extend=extend,
+            duration=duration or timedelta(hours=boost.BOOST_HOURS), extend=extend,
         )
 
 

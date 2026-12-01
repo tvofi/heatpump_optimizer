@@ -34,7 +34,7 @@ MUTANTS = {
     # R11-OWNER-BOOST-DURATION (remedy A): the tail continued past the window.
     "D1-tail-capped-at-window (sums past two hours owe only the two-hour tail)": (
         "    if boosted is None or boosted >= BOOST_MAX:\n",
-        "    if boosted is None or boosted >= BOOST_WINDOW:\n"),
+        "    if boosted is None or boosted >= _BOOST_WINDOW:\n"),
     "D2-projection-on-full-tail (a live boost's freeze ignores its length)": (
         "            end, settle_tail(self._boosted_with(end, self.space_since)))\n",
         "            end, SPACE_SETTLE_TAIL)\n"),

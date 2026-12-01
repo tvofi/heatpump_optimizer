@@ -925,7 +925,8 @@ writes, at every 15-minute plan step:
   ceiling set to anything but its 55 °C default and by the controller's
   maximum set-point, its sensor or the value typed by hand, the lower where both are set. An entity whose maximum it cannot read, or one above
   70 °C (a generic number helper), keeps the planned level instead. A boost
-  lasts two hours and is not trimmed on the room temperature, so on a
+  lasts the length chosen for it (two hours from the switch, up to eight from
+  the card) and is not trimmed on the room temperature, so on a
   low-temperature floor heating set the heating flow ceiling to bound it.
 - **While Optimizer active is on, the optimizer holds what it wrote.** A
   reading of those three entities that differs from what the optimizer wrote —
