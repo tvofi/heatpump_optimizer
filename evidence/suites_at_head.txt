@@ -1,0 +1,6 @@
+Worktree detached at e7a6db8fb1d3af0fa703e43d9db83e4804a20e53:
+PYTHONPATH=tests/hastub python3 tests/features_plan.py -> ALL 94 FEATURE CHECKS (PLAN SEAM) PASSED
+python3 tests/structure.py -> STRUCTURE RATCHET PASSED
+python3 tests/doc_claims.py -> ALL 447 checks PASSED
+Mutant M1 (resolution): delete `entry_reader,` from coordinator.py's `from .inputs import (...)` list
+  -> PYTHONPATH=tests/hastub python3 tests/features_plan.py: NameError: name 'entry_reader' is not defined (killed); restored with git checkout
