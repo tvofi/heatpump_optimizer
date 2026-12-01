@@ -1,0 +1,96 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17101 + both deltas = 17090
+  max_class_loc: 7663 + both deltas = 7651
+  module_excess_loc: 21444 + both deltas = 21428
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1643 entries)
+  re-run the gate that owns this file before pushing
+b87acb77f64f2e716878874d0f3f64b46b32cfca Merge remote-tracking branch 'origin/main' into fix/r11-owner-fault-hold
+
+diff --git a/docs/architecture.md b/docs/architecture.md
+remerge CONFLICT (content): Merge conflict in docs/architecture.md
+index 04f15fed00..4984b1983c 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -319,16 +319,9 @@ These modules import `homeassistant` at module level: `__init__`,
+ `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
+ platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
+ and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
+-<<<<<<< fe81fc497c (ci: pin killed mutants)
+ `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
+-`store`, `supply_hold`. One module outside that set touches it at all: `inputs`
+-reaches for `homeassistant.util.dt` inside a function, as the fallback when no
+-clock function was injected.
+-=======
+-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
+ `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
+ its clock from its caller, and falls back to the standard library's UTC now.
+->>>>>>> bd1bb6e791 (Merge pull request #3963 from tvofi/dependabot/github_actions/actions-19a118fe15)
+ 
+ Every other module is deliberately free of it, so each can be driven
+ directly by `tests/features.py` with no Home Assistant running. That matters
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index 6bfedb52e2..1ee99ed8f1 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -680,7 +680,6 @@ R.check(
+     str(_ml_t2f),
+ )
+ 
+-<<<<<<< fe81fc497c (ci: pin killed mutants)
+ # T2x (R11-OWNER-MODE-LEGS carry 0 to R11-OWNER-FAULT-HOLD, built here because #3872 merges second): a fault hold
+ # standing over a hot-water leg younger than its minimum writes nothing, so the hold wins over the leg. The alarm has
+ # been on since 23:50:30, so ``fault_hold`` latches at 00:00:30, one pass after the leg starts. Every number is invented.
+@@ -709,7 +708,8 @@ R.check(
+                 "fault clears at 00:05": [(0, _ML_D), (600, _ML_H)]},
+     str(_ml_t2x),
+ )
+-=======
++
++
+ # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
+ R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
+ # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+@@ -964,7 +964,6 @@ R.check(
+     f"{_ifr_ecl}",
+ )
+ 
+->>>>>>> bd1bb6e791 (Merge pull request #3963 from tvofi/dependabot/github_actions/actions-19a118fe15)
+ 
+ # The supply-switch rule-three plant, as the frozen script's "supply switch: minimum
+ # run and pause, restart" span builds it: one pass's inputs at ``minute`` past
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/doc_claims.py: merged as a set (315 entries)
+  closures.tests/entities.py: merged as a set (621 entries)
+  closures.tests/features.py: merged as a set (177 entries)
+  closures.tests/features_plan.py: merged as a set (130 entries)
+  closures.tests/guard_pins.py: merged as a set (122 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1651 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+d2f8c28c37f127c4a70d812945ddbefa4ef18364 Merge origin/main into fix/r11-owner-fault-hold: features_frozen_budgets lines re-measured on the merged tree (107127)
+
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+remerge CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+index 0391413fa4..c20a09411a 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,9 +1,5 @@
+ {
+-<<<<<<< f9ac372298 (Merge remote-tracking branch 'origin/main' into fix/r11-owner-fault-hold)
+- "lines": 107494,
+-=======
+- "lines": 106526,
+->>>>>>> aa8f3a2fe3 (Merge pull request #3988 from tvofi/fix/r11-d3-pins-fabric-pr)
++ "lines": 107127,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
