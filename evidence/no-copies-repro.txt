@@ -1,0 +1,8 @@
+[d323840a5435da8b5f8906f0143b99ac1831fcea] it: an assertion against a copy fails when the copy changes,
+[d323840a5435da8b5f8906f0143b99ac1831fcea] not when production does. See tests/README.md -- 'import the
+[d323840a5435da8b5f8906f0143b99ac1831fcea] real thing'.
+[d323840a5435da8b5f8906f0143b99ac1831fcea] rc=1
+[origin/main] it: an assertion against a copy fails when the copy changes,
+[origin/main] not when production does. See tests/README.md -- 'import the
+[origin/main] real thing'.
+[origin/main] rc=1
