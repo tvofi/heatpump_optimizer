@@ -5469,6 +5469,8 @@
    "dev/audit/harnesses/r11_honest_dhw_runs.py",
    "dev/audit/harnesses/r11_honest_starts_runs.py",
    "dev/audit/harnesses/r11_hook_payload_pipe_race.sh",
+   "dev/audit/harnesses/r11_inputs_freshness_current_weather.py",
+   "dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py",
    "dev/audit/harnesses/r11_kernel_step_agree.py",
    "dev/audit/harnesses/r11_main_cancel_mutants.py",
    "dev/audit/harnesses/r11_money_currency_precedence.py",
@@ -6863,7 +6865,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 1.2
+   "seconds": 0.9
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -6919,7 +6921,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 802.2
+   "seconds": 721.6
   },
   "tests/structure.py": {
    "rc": 0,
