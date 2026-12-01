@@ -1,0 +1,5 @@
+debug_collect exit=0 (ALL 194 DEBUG COLLECT CHECKS PASSED)
+features_surface exit=0 (ALL 125 FEATURE CHECKS (surface) PASSED)
+structure exit=0 (STRUCTURE RATCHET PASSED)
+features_freeze --check exit=0 (FEATURES FREEZE: HOLDS (0 refusal(s)))
+body block command (features_block.py --emit-prelude on tests/features.py) exit=1: ValueError substring not found, see body_block_cmd_at_head.out

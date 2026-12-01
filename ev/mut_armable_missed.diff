@@ -1,0 +1,13 @@
+diff --git a/root/wt/custom_components/heatpump_optimizer/sysid.py b/root/mut/armable_missed/custom_components/heatpump_optimizer/sysid.py
+index bfa38afc0a..31eb7a552b 100644
+--- a/root/wt/custom_components/heatpump_optimizer/sysid.py
++++ b/root/mut/armable_missed/custom_components/heatpump_optimizer/sysid.py
+@@ -1379,7 +1379,7 @@ def armable(
+         return _sweep_armable(probe, sweep)
+     now_s = now.timestamp()
+     waits = None if probe is None else _probe_waits(probe, probe_run, now_s)
+-    if probe is not None and waits is None and not probe_missed and probe.learned_max_kw(now_s) is None:
++    if probe is not None and waits is None and probe.learned_max_kw(now_s) is None:
+         return KIND_PROBE, "the pump's top is not learned yet"
+     why = _fit_waits(cfg, now, last_run, learner_samples)
+     if why is None:

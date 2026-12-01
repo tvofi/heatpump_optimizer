@@ -1,0 +1,13 @@
+diff --git a/root/wt/custom_components/heatpump_optimizer/draw_range.py b/root/mut/fold_else/custom_components/heatpump_optimizer/draw_range.py
+index 064d02365c..58467e2c02 100644
+--- a/root/wt/custom_components/heatpump_optimizer/draw_range.py
++++ b/root/mut/fold_else/custom_components/heatpump_optimizer/draw_range.py
+@@ -1070,7 +1070,7 @@ def fold(
+     if experiment_s is not None and draw.takes_ceiling(drawn_kw, command):
+         if not ceiling_frozen:
+             draw.observe_ceiling(drawn_kw, experiment_s, SOURCE_SWEEP if sweep else SOURCE_PROBE)
+-    elif not sweep:
++    else:
+         draw.observe(
+             drawn_kw, space, params.min_electrical_power, params.max_electrical_power,
+             None if command is None else (command.written_c, command.ceiling_c),

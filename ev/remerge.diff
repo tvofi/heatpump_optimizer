@@ -1,0 +1,64 @@
+9635d11910cdcc82703a7fb99d0bb2844fe9e277 ebcf9e0d1a15299d997ed2492b03b2299c37fe9e 45adde4a607abc554c283c807a5484b628fa19fe
+
+diff --git a/custom_components/heatpump_optimizer/draw_range.py b/custom_components/heatpump_optimizer/draw_range.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/draw_range.py
+index 1a22fc047f..064d02365c 100644
+--- a/custom_components/heatpump_optimizer/draw_range.py
++++ b/custom_components/heatpump_optimizer/draw_range.py
+@@ -132,7 +132,6 @@ MAP_COLUMNS = (
+ )
+ #: The two text columns; every other cell is a number or empty (unread).
+ _MAP_TEXT = ("origin", "duty")
+-<<<<<<< ebcf9e0d1a (features_surface.py: delete the unused _sf_dsp_ block)
+ #: The origin of a pass the power-response sweep commanded
+ #: (``pump_arbiter.pass_origin`` decides it; ``fold`` routes on it), and the
+ #: two sources of a ceiling-store sample: the ceiling probe, or a sweep's
+@@ -143,11 +142,9 @@ SOURCE_SWEEP = ORIGIN_SWEEP
+ #: Sweep passes further apart than this are two sweeps, minutes: a sweep's
+ #: passes are a minute apart, and its hot-water stand-down keeps the origin.
+ SWEEP_GAP_MIN = SEGMENT_MAX_MIN
+-=======
+ #: A stored running sample's columns in ``diagnostics_view``: the first two
+ #: always, the commanded pair only where the window's commands are known.
+ WINDOW_COLUMNS = ("drawn_kw", "asked_kw", "written_c", "ceiling_c")
+->>>>>>> 45adde4a60 (v10.1.14: stamp Minute readings in the debug collection)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -1119,9 +1116,7 @@ def diagnostics_view(
+     view["effective_min_kw"] = None if effective is None else round(effective[0], 3)
+     view["effective_max_kw"] = None if effective is None else round(effective[1], 3)
+     view["learned_max_kw"] = None if learned is None else round(learned, 3)
+-<<<<<<< ebcf9e0d1a (features_surface.py: delete the unused _sf_dsp_ block)
+     view["last_sweep"] = sweep_yield(draw)
+-=======
+     # The rows a band fit reads, taken from the store record itself so the two
+     # cannot disagree, and absent when empty: one comma-joined string per column,
+     # which the download writes on one line.
+@@ -1132,7 +1127,6 @@ def diagnostics_view(
+         view["window_rows"] = {
+             name: ",".join(_cell(cell) for cell in column)
+             for name, column in zip(WINDOW_COLUMNS, zip(*stored["samples"]))}
+->>>>>>> 45adde4a60 (v10.1.14: stamp Minute readings in the debug collection)
+     return view
+ 
+ 
+diff --git a/docs/configuration.md b/docs/configuration.md
+remerge CONFLICT (content): Merge conflict in docs/configuration.md
+index cb1a151fac..f6c5083481 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -1209,13 +1209,8 @@ opt-in learners are on **Advanced learning features**.
+ | Ignore sensors that stop updating | on | on/off | A dead battery leaves a normal-looking value in place forever. With this on, an old value is treated as missing and learning pauses instead of learning the flatline. |
+ | Allow this much extra age | 1.0 | 0.5–10.0, 0.5 steps | Raise it if sensors that deliberately report rarely are being flagged. |
+ | Learn my comfort preference from overrides | off | on/off | Every temperature override says the plan went too far one way. This adjusts the comfort weight from that, shows the result on its own sensor, and has a reset button. |
+-<<<<<<< ebcf9e0d1a (features_surface.py: delete the unused _sf_dsp_ block)
+ | Allow a one-off measurement experiment | off | on/off | Lets the optimizer run deliberate heating experiments on a mild, cheap night, and only after you press one of their buttons: a heating step that measures your house directly instead of inferring it over weeks, a probe that runs the heat pump at its top to measure its real maximum, and a sweep that holds it at up to five levels across its power range. The house step is kept too small to notice. The probe and the sweep drive the heat pump to the ends of its range for up to two and a half hours and pause hot water meanwhile. Each stops if the room temperature drifts. |
+-| Collect a week of debug data | off | on/off | Records one small row per optimization cycle and one full snapshot a day for seven days, then stops by itself. Download diagnostics then carries the week for a bug report. The `debug_collect` service and the Learning Finalize Debug Collection button drive the same collection. |
+-=======
+-| Allow a one-off measurement experiment | off | on/off | Lets the optimizer run a small deliberate heating step on a mild, cheap night to measure your house directly instead of inferring it over weeks. Kept too small to notice, and stopped if the temperature drifts. |
+ | Collect a week of debug data | off | on/off | Records one small row per optimization cycle, one full snapshot a day, and once a minute the readings of the sensors and switches this entry reads, for seven days, then stops by itself. Download diagnostics then carries the week for a bug report. The `debug_collect` service and the Learning Finalize Debug Collection button drive the same collection. |
+->>>>>>> 45adde4a60 (v10.1.14: stamp Minute readings in the debug collection)
+ | Estimate prices past the published horizon | on | on/off | Tomorrow's prices arrive around 13:00. Until then this uses your learned daily price shape instead of a flat repeat, and the plan marks which hours are estimated. |
+ 
+ ### Advanced learning features
