@@ -1,0 +1,6 @@
+SURVIVED NULL
+KILLED OWN_cop_step_small
+KILLED OWN_houseloss_offset
+KILLED OWN_prices_skip_adopt
+KILLED OWN_alarm_keep_flag
+rc=0

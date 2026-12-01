@@ -1,0 +1,36 @@
+2026-12-01T01:55:42.0415035Z       SKIP  tests/validate.py  (closure: 44 files, no changed file is in its measured closure)
+2026-12-01T01:55:42.0415527Z       SKIP  tests/wood_advisor.py  (closure: 124 files, no changed file is in its measured closure)
+2026-12-01T01:55:42.0415930Z 
+2026-12-01T01:55:42.0416117Z   A skipped script is a claim that no changed file is in its measured
+2026-12-01T01:55:42.0416527Z   closure. The claim is re-checked by the FULL unscoped suite that runs
+2026-12-01T01:55:42.0416925Z   on every push to main, so a wrong closure turns main red within one
+2026-12-01T01:55:42.0417434Z   gate. Set GATE_SCOPE=full to run everything here and now.
+2026-12-01T01:55:42.0697835Z   SHARD: 3/3 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+2026-12-01T01:55:42.2655250Z 
+2026-12-01T01:55:42.2656431Z ########## 3 lanes in parallel: units golden e2e ##########
+2026-12-01T01:55:42.2789074Z   [01:55:42] start  python3 tests/env_drift.py --claims-only 19a1d2835fed10690e9dc59e99a2942c702c9fb9
+2026-12-01T01:55:42.9106796Z   [01:55:42] ok     python3 tests/env_drift.py --claims-only 19a1d2835fed10690e9dc59e99a2942c702c9fb9 (0s)
+2026-12-01T01:55:42.9650501Z   [01:55:42] start  python3 tests/doc_claims.py
+2026-12-01T01:56:13.3409245Z   [01:56:13] FAILED python3 tests/doc_claims.py (31s)
+2026-12-01T01:56:13.4407259Z   [01:56:13] start  python3 tests/guard_pins.py
+2026-12-01T01:56:19.7294520Z   [01:56:19] ok     python3 tests/guard_pins.py (6s)
+2026-12-01T01:56:19.7592622Z   [01:56:19] start  python3 tests/layout.py
+2026-12-01T01:56:24.9716677Z   [01:56:24] ok     python3 tests/layout.py (5s)
+2026-12-01T01:56:24.9840599Z 
+2026-12-01T01:56:24.9841020Z ########## alone on the box: stress, then harness_headers ##########
+2026-12-01T01:56:25.2196823Z 
+2026-12-01T01:56:25.2639613Z   ok   quiet_windows.py says quiet_windows is free of Home Assistant imports, and it imports without it (D5-s3-01)
+2026-12-01T01:56:25.2640171Z   ok   silent_mode.py says silent_mode is free of Home Assistant imports, and it imports without it (D5-s3-01)
+2026-12-01T01:56:25.2640714Z   ok   slab_seed.py says slab_seed is free of Home Assistant imports, and it imports without it (D5-s3-01)
+2026-12-01T01:56:25.2641264Z   ok   slot_drivers.py says slot_drivers is free of Home Assistant imports, and it imports without it (D5-s3-01)
+2026-12-01T01:56:25.2641819Z   ok   topology.py says topology is free of Home Assistant imports, and it imports without it (D5-s3-01)
+2026-12-01T01:56:25.2642328Z   ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
+2026-12-01T01:56:25.2643074Z   ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
+2026-12-01T01:56:25.2643694Z   ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
+2026-12-01T01:56:25.2644199Z   RESULT base=19a1d2835fed files=213 long_units_base=2292 long_units_head=2293
+2026-12-01T01:56:25.2644700Z   ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
+2026-12-01T01:56:25.2645866Z   FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/guard_pins.py: long units 2 -> 3; new: "Each pin drives the finding's own entry point on a live coordinator ..."; REFUSE scope total: long units 2292 -> 2293]
+2026-12-01T01:56:25.2646570Z 
+2026-12-01T01:56:25.2646675Z 1 of 447 checks FAILED
+2026-12-01T01:56:25.2646966Z >>> FAILED: python3 tests/doc_claims.py
+2026-12-01T01:56:25.2647133Z 
