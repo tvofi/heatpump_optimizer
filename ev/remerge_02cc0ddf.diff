@@ -1,0 +1,29 @@
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+remerge CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+index a8c10e8cc2..ad5caa520e 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,9 +1,5 @@
+ {
+-<<<<<<< fdc41f499e (Merge origin/main into fix/r11-outside-start-approach: union r11_honest_starts_runs.py dispatch)
+- "lines": 106825,
+-=======
+- "lines": 106526,
+->>>>>>> aa8f3a2fe3 (Merge pull request #3988 from tvofi/fix/r11-d3-pins-fabric-pr)
++ "lines": 106457,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 8cf7e8580b..9bbc356540 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -2282,7 +2282,7 @@ from datetime import timezone  # noqa: E402
+ from homeassistant.util import dt as dt_util  # noqa: E402
+ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SaCoord  # noqa: E402
+ 
+-_T2_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
++from plants import _T2_DATA  # noqa: E402
+ 
+ 
+ def _t2_coord(**config):

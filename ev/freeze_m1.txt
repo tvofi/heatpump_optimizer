@@ -1,0 +1,3 @@
+copy: tests/features_plan.py:2285 binds _T2_DATA, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it
+FEATURES FREEZE: REFUSED (1 refusal(s))
+rc=1

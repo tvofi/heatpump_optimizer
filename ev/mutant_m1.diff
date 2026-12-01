@@ -1,0 +1,13 @@
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 9bbc356540..8cf7e8580b 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -2282,7 +2282,7 @@ from datetime import timezone  # noqa: E402
+ from homeassistant.util import dt as dt_util  # noqa: E402
+ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SaCoord  # noqa: E402
+ 
+-from plants import _T2_DATA  # noqa: E402
++_T2_DATA = {"tibber_token": "x", "weather_entity": "weather.home"}
+ 
+ 
+ def _t2_coord(**config):

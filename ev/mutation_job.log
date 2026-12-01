@@ -1,0 +1,163 @@
+INNED custom_components/heatpump_optimizer/approach.py:196 BOOLOP: b.extend(v for cell in (cells if isinstance(cells, list) else []) if (v 
+2026-12-01T13:51:26.1934381Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:196 CMP_BOUND: b.extend(v for cell in (cells if isinstance(cells, list) else []) if (v 
+2026-12-01T13:51:26.1935154Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:197 RETURN_DEL: return out
+2026-12-01T13:51:26.1935778Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:205 CMP_BOUND: if len(b) < MIN_COUNT:
+2026-12-01T13:51:26.1936425Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:205 GUARD_OFF: if len(b) < MIN_COUNT:
+2026-12-01T13:51:26.1937142Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:207 CLAMP_DROP: level = max(float(np.median(list(b))), floor_kw)
+2026-12-01T13:51:26.1937920Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:208 CMP_BOUND: if level <= (1.0 + tolerance) * floor_kw:
+2026-12-01T13:51:26.1938920Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:208 GUARD_OFF: if level <= (1.0 + tolerance) * floor_kw:
+2026-12-01T13:51:26.1939917Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:211 RETURN_DEL: return np.array(out, dtype=np.float64)
+2026-12-01T13:51:26.1940668Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:217 CMP_BOUND: if profile is None or floor_kw <= 0.0:
+2026-12-01T13:51:26.1941394Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:217 GUARD_OFF: if profile is None or floor_kw <= 0.0:
+2026-12-01T13:51:26.1942164Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:219 RETURN_DEL: return _levels(profile.entry, floor_kw, tolerance)
+2026-12-01T13:51:26.1942923Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:226 CMP_BOUND: if profile is None or floor_kw <= 0.0:
+2026-12-01T13:51:26.1943635Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:226 GUARD_OFF: if profile is None or floor_kw <= 0.0:
+2026-12-01T13:51:26.1944555Z     ADDED UNPINNED custom_components/heatpump_optimizer/approach.py:228 RETURN_DEL: return _levels(profile.ramp, floor_kw, tolerance)
+2026-12-01T13:51:26.1945478Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5282 GUARD_OFF: if refusal := MeasuredCop.judge_floor(commanded, self._measured_power, p
+2026-12-01T13:51:26.1946466Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9767 GUARD_OFF: if pending is not None and pending.get("split") is not None and pairs_in
+2026-12-01T13:51:26.1947268Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:578 GUARD_OFF: if config is None:
+2026-12-01T13:51:26.1947964Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:905 BOOLOP: if span is not None and span.charged:
+2026-12-01T13:51:26.1948692Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:905 GUARD_OFF: if span is not None and span.charged:
+2026-12-01T13:51:26.1949735Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:908 BOOLOP: experiment_s = span.start_s if span is not None and span.experiment else
+2026-12-01T13:51:26.1950649Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:966 RETURN_DEL: return None if draw is None else draw.approach.expected_kw
+2026-12-01T13:51:26.1951550Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:972 RETURN_DEL: return float(params.min_electrical_power) if draw.floor_kw is None else 
+2026-12-01T13:51:26.1952519Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:996 GUARD_OFF: if draw is None or draw.approach.config != (float(params.min_electrical_
+2026-12-01T13:51:26.1953343Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1001 BOOLOP: if entry.size == 0 and ramp.size == 0:
+2026-12-01T13:51:26.1954112Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1001 GUARD_OFF: if entry.size == 0 and ramp.size == 0:
+2026-12-01T13:51:26.1954977Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1003 RETURN_DEL: return runs.Approach(entry, ramp, draw.approach.age_h(now_s), BIN_MIN / 
+2026-12-01T13:51:26.1955875Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1020 CMP_BOUND: return draw.approach.expect(total, inside=excess > 0.0)
+2026-12-01T13:51:26.1956718Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1020 RETURN_DEL: return draw.approach.expect(total, inside=excess > 0.0)
+2026-12-01T13:51:26.1957457Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1027 GUARD_OFF: if not space:
+2026-12-01T13:51:26.1958237Z     ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:1029 RETURN_DEL: return runs.received(np.asarray(space, dtype=float), np.asarray(dhw if d
+2026-12-01T13:51:26.1959174Z     ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:351 RETURN_DEL: return space, dhw, duty_legs.delivered_space(received, dhw, avail, _duty
+2026-12-01T13:51:26.1960439Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:79 CLAMP_DROP: return float(np.sum(np.maximum(self.entry - level, 0.0))) * self.bin_h
+2026-12-01T13:51:26.1961348Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:79 RETURN_DEL: return float(np.sum(np.maximum(self.entry - level, 0.0))) * self.bin_h
+2026-12-01T13:51:26.1962284Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:140 CLAMP_DROP*2: for j in range(max(int(age_h // bin_h), 0), min(levels.size, int(np.ceil
+2026-12-01T13:51:26.1963173Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:141 CLAMP_DROP*2: overlap = min(age_h + dt, (j + 1) * bin_h) - max(age_h, j * bin_h)
+2026-12-01T13:51:26.1963966Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:142 CMP_BOUND: if overlap > 0.0:
+2026-12-01T13:51:26.1964583Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:142 GUARD_OFF: if overlap > 0.0:
+2026-12-01T13:51:26.1965565Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:143 CLAMP_DROP: total += max(float(levels[j]) - shipped, 0.0) * overlap
+2026-12-01T13:51:26.1966325Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:144 RETURN_DEL: return total / dt
+2026-12-01T13:51:26.1967098Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:163 BOOLOP: if approach is None or (approach.entry.size == 0 and approach.ramp.size 
+2026-12-01T13:51:26.1967993Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:163 GUARD_OFF: if approach is None or (approach.entry.size == 0 and approach.ramp.size 
+2026-12-01T13:51:26.1968752Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:167 GUARD_OFF: if shipped.ndim == 2:
+2026-12-01T13:51:26.1969574Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:169 RETURN_DEL: return _received_row(shipped, hot, approach, dt, p_max)
+2026-12-01T13:51:26.1970348Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:177 CMP_BOUND: live = age_h is None or age_h > 0.0
+2026-12-01T13:51:26.1971135Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:178 CMP_BOUND: age: float | None = None if age_h is None or age_h <= 0.0 else float(age
+2026-12-01T13:51:26.1971930Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:180 CMP_BOUND: on = bool(shipped[k] > MIN_RUNNING_DRAW_KW)
+2026-12-01T13:51:26.1972580Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:181 GUARD_OFF: if on != live:
+2026-12-01T13:51:26.1973156Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:186 GUARD_OFF: if age is None:
+2026-12-01T13:51:26.1973894Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:189 CLAMP_DROP*2: out[k] = shipped[k] + min(add, max(float(p_max) - float(hot[k]) - float(
+2026-12-01T13:51:26.1974627Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:191 RETURN_DEL: return out
+2026-12-01T13:51:26.1975233Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:324 CMP_BOUND: if not entry_kwh > 0.0:
+2026-12-01T13:51:26.1975882Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:324 GUARD_OFF: if not entry_kwh > 0.0:
+2026-12-01T13:51:26.1976661Z     ADDED UNPINNED custom_components/heatpump_optimizer/runs.py:326 RETURN_DEL: return lambda bal, ran: (bal + change + (0.0 if ran else entry_kwh), pai
+2026-12-01T13:51:26.1978480Z MUTATION TABLE REFUSED -- 1255 unpinned site(s) against 1159 at the ratchet base 37004716ad3647e3df9a534ed421b5b51b9dacce, 96 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+2026-12-01T13:51:26.1980757Z     custom_components/heatpump_optimizer/__init__.py:91 RETURN_DEL: return importlib.import_module(f".{module}", __package__)
+2026-12-01T13:51:26.1981476Z     custom_components/heatpump_optimizer/__init__.py:189 GUARD_OFF: if payload is None or stamped_at is None:
+2026-12-01T13:51:26.1982247Z     custom_components/heatpump_optimizer/__init__.py:198 CMP_BOUND: if age_min > interval_minutes:
+2026-12-01T13:51:26.1982825Z     custom_components/heatpump_optimizer/__init__.py:200 RETURN_DEL: return payload
+2026-12-01T13:51:26.1983340Z     custom_components/heatpump_optimizer/__init__.py:222 RETURN_DEL: return False
+2026-12-01T13:51:26.1983844Z     custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+2026-12-01T13:51:26.1984362Z     custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+2026-12-01T13:51:26.1984975Z     custom_components/heatpump_optimizer/accuracy.py:251 GUARD_OFF: if not np.isfinite(predicted_temp):
+2026-12-01T13:51:26.1985627Z     custom_components/heatpump_optimizer/accuracy.py:274 GUARD_OFF: if not np.isfinite(actual_temp):
+2026-12-01T13:51:26.1986384Z     custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(predicted):
+2026-12-01T13:51:26.1986971Z     custom_components/heatpump_optimizer/accuracy.py:285 CMP_BOUND: if age_h < 0.0:
+2026-12-01T13:51:26.1987505Z     custom_components/heatpump_optimizer/accuracy.py:288 CMP_BOUND: if age_h <= window:
+2026-12-01T13:51:26.1988137Z     custom_components/heatpump_optimizer/accuracy.py:342 CMP_BOUND: or distance < best[0] - 1e-12
+2026-12-01T13:51:26.1988825Z     custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+2026-12-01T13:51:26.1989674Z     custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+2026-12-01T13:51:26.1990464Z     custom_components/heatpump_optimizer/accuracy.py:360 RETURN_DEL: return np.asarray(pred, dtype=float), np.asarray(act, dtype=float)
+2026-12-01T13:51:26.1991226Z     custom_components/heatpump_optimizer/accuracy.py:379 RETURN_DEL: return round(float(np.mean(pred - act)), 3)
+2026-12-01T13:51:26.1991873Z     custom_components/heatpump_optimizer/accuracy.py:384 CMP_BOUND: usable = pred > 0.05
+2026-12-01T13:51:26.1992428Z     custom_components/heatpump_optimizer/accuracy.py:392 GUARD_OFF: if pred.size == 0:
+2026-12-01T13:51:26.1992998Z     custom_components/heatpump_optimizer/accuracy.py:396 CMP_BOUND: if abs(total_act) < 1e-6:
+2026-12-01T13:51:26.2148335Z ##[error]Process completed with exit code 1.
+2026-12-01T13:51:26.2253387Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-01T13:51:26.2253801Z with:
+2026-12-01T13:51:26.2254016Z   name: mutation-table
+2026-12-01T13:51:26.2254304Z   path: /home/runner/work/_temp/mutation-table.txt
+2026-12-01T13:51:26.2254615Z   if-no-files-found: ignore
+2026-12-01T13:51:26.2254864Z   compression-level: 6
+2026-12-01T13:51:26.2255090Z   overwrite: false
+2026-12-01T13:51:26.2255324Z   include-hidden-files: false
+2026-12-01T13:51:26.2255575Z   archive: true
+2026-12-01T13:51:26.2255801Z env:
+2026-12-01T13:51:26.2256058Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:26.2256467Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T13:51:26.2256880Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:26.2257252Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:26.2257616Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:26.2258019Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T13:51:26.2258339Z ##[endgroup]
+2026-12-01T13:51:26.3651741Z With the provided path, there will be 1 file uploaded
+2026-12-01T13:51:26.3656147Z Artifact name is valid!
+2026-12-01T13:51:26.3656676Z Root directory input is valid!
+2026-12-01T13:51:26.7170130Z Uploading artifact: mutation-table.zip
+2026-12-01T13:51:26.7206803Z Beginning upload of artifact content to blob storage
+2026-12-01T13:51:26.9887169Z Uploaded bytes 2722
+2026-12-01T13:51:27.0517553Z Finished uploading artifact content to blob storage!
+2026-12-01T13:51:27.0518365Z SHA256 digest of uploaded artifact is afe7105f38599e3925ef94d09c18ab509d84fa46c9093a8c65e39e666e192042
+2026-12-01T13:51:27.0519272Z Finalizing artifact upload
+2026-12-01T13:51:27.6464930Z Artifact mutation-table successfully finalized. Artifact ID 15494546872
+2026-12-01T13:51:27.6465986Z Artifact mutation-table has been successfully uploaded! Final size is 2722 bytes. Artifact ID is 15494546872
+2026-12-01T13:51:27.6469093Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/46660293157/artifacts/15494546872
+2026-12-01T13:51:27.6608612Z ##[group]Run touch "$RUNNER_TEMP/mutation-table.txt"
+2026-12-01T13:51:27.6609070Z [36;1mtouch "$RUNNER_TEMP/mutation-table.txt"[0m
+2026-12-01T13:51:27.6609873Z [36;1mpython3 -I - "$RUNNER_TEMP/mutation-table.txt" <<'PY' >> "$GITHUB_OUTPUT"[0m
+2026-12-01T13:51:27.6610283Z [36;1mimport json, sys[0m
+2026-12-01T13:51:27.6610552Z [36;1msys.path.insert(0, "tests")[0m
+2026-12-01T13:51:27.6611053Z [36;1mimport mutation_table[0m
+2026-12-01T13:51:27.6611400Z [36;1mn = mutation_table.pin_shard_count(open(sys.argv[1]).read())[0m
+2026-12-01T13:51:27.6611767Z [36;1mprint(f"count={n}")[0m
+2026-12-01T13:51:27.6612096Z [36;1mprint(f"shards={json.dumps(list(range(1, n + 1)))}")[0m
+2026-12-01T13:51:27.6612424Z [36;1mPY[0m
+2026-12-01T13:51:27.6612655Z [36;1mcat "$GITHUB_OUTPUT"[0m
+2026-12-01T13:51:27.6647562Z shell: /usr/bin/bash -e {0}
+2026-12-01T13:51:27.6647842Z env:
+2026-12-01T13:51:27.6648135Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:27.6648608Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T13:51:27.6649034Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:27.6649428Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:27.6650011Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T13:51:27.6650387Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T13:51:27.6650734Z ##[endgroup]
+2026-12-01T13:51:27.7742772Z count=12
+2026-12-01T13:51:27.7743157Z shards=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+2026-12-01T13:51:27.7871692Z Post job cleanup.
+2026-12-01T13:51:27.8676672Z [command]/usr/bin/git version
+2026-12-01T13:51:27.8718817Z git version 2.56.1
+2026-12-01T13:51:27.8752169Z Temporarily overriding HOME='/home/runner/work/_temp/9adac87b-ddd4-40fa-91cf-f6c63edd2d62' before making global git config changes
+2026-12-01T13:51:27.8753805Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T13:51:27.8757231Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-01T13:51:27.8791643Z Removing SSH command configuration
+2026-12-01T13:51:27.8797316Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T13:51:27.8834543Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T13:51:27.9151286Z Removing HTTP extra header
+2026-12-01T13:51:27.9156348Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T13:51:27.9195087Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T13:51:27.9507674Z Removing includeIf entries pointing to credentials config files
+2026-12-01T13:51:27.9514842Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T13:51:27.9542741Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T13:51:27.9543678Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T13:51:27.9544523Z includeif.gitdir:/github/workspace/.git.path
+2026-12-01T13:51:27.9545089Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T13:51:27.9552345Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T13:51:27.9577007Z /home/runner/work/_temp/git-credentials-32a6f4f7-5b2b-4433-a03c-d5963e7bbb6a.config
+2026-12-01T13:51:27.9585712Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-32a6f4f7\-5b2b\-4433\-a03c\-d5963e7bbb6a\.config
+2026-12-01T13:51:27.9624381Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T13:51:27.9649461Z /home/runner/work/_temp/git-credentials-32a6f4f7-5b2b-4433-a03c-d5963e7bbb6a.config
+2026-12-01T13:51:27.9658910Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-32a6f4f7\-5b2b\-4433\-a03c\-d5963e7bbb6a\.config
+2026-12-01T13:51:27.9691694Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-01T13:51:27.9714602Z /github/runner_temp/git-credentials-32a6f4f7-5b2b-4433-a03c-d5963e7bbb6a.config
+2026-12-01T13:51:27.9722324Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-32a6f4f7\-5b2b\-4433\-a03c\-d5963e7bbb6a\.config
+2026-12-01T13:51:27.9755033Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T13:51:27.9779777Z /github/runner_temp/git-credentials-32a6f4f7-5b2b-4433-a03c-d5963e7bbb6a.config
+2026-12-01T13:51:27.9789608Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-32a6f4f7\-5b2b\-4433\-a03c\-d5963e7bbb6a\.config
+2026-12-01T13:51:27.9831995Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T13:51:28.0163335Z Removing credentials config '/home/runner/work/_temp/git-credentials-32a6f4f7-5b2b-4433-a03c-d5963e7bbb6a.config'
+2026-12-01T13:51:28.0321955Z Evaluate and set job outputs
+2026-12-01T13:51:28.0328071Z Set output 'shards'
+2026-12-01T13:51:28.0329890Z Set output 'count'
+2026-12-01T13:51:28.0330561Z Cleaning up orphan processes

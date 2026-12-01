@@ -1,0 +1,11 @@
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index ad5caa520e..bf194f967a 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 106457,
++ "lines": 106458,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
