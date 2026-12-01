@@ -1,5 +1,5 @@
 diff --git a/dev/audit/config/scopes.json b/dev/audit/config/scopes.json
-index a56285e217..2efdf7d10d 100644
+index a56285e217..fa76912b98 100644
 --- a/dev/audit/config/scopes.json
 +++ b/dev/audit/config/scopes.json
 @@ -329,7 +329,7 @@
@@ -11,28 +11,22 @@ index a56285e217..2efdf7d10d 100644
     "_rule": "tvofi 2026-11-13: every comment and docstring of production, the instruments and the test suite, each round D5 runs. A seat holds at most max_units of text_ledger.py's D5 units for M4, so its cell is finishable; a seat that grows past it is re-cut here, never sampled."
    },
    "classify": [
-@@ -439,7 +439,6 @@
+@@ -438,7 +438,7 @@
+    "s8": [
      {
       "files": [
-       "tests/{a,b,c,d,fi,fr,g}*",
--      "tests/features_*",
+-      "tests/{a,b,c,d,fi,fr,g}*",
++      "tests/{a,b,c,d,fi,fr}*",
+       "tests/features_*",
        "tools/policy/**"
       ],
-      "steps": [
-@@ -466,7 +465,8 @@
+@@ -466,7 +466,8 @@
       "files": [
        ".claude/hooks/*.sh",
        ".claude/workflows/*.js",
 -      "dev/audit/harnesses/**"
 +      "dev/audit/harnesses/**",
-+      "tests/features_*"
++      "tests/g*"
       ],
       "steps": [
        "M1",
-@@ -1406,4 +1406,4 @@
-    ]
-   }
-  }
--}
-\ No newline at end of file
-+}
