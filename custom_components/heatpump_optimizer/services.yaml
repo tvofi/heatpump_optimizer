@@ -36,7 +36,6 @@ set_boost:
       selector:
         boolean: null
     duration:
-      example: 240
       selector:
         number:
           min: 15
@@ -44,7 +43,6 @@ set_boost:
           step: 15
           unit_of_measurement: min
     extend:
-      example: 60
       selector:
         number:
           min: 15

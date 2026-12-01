@@ -16705,6 +16705,15 @@ R.check("run_optimization reaches the coordinator", "run_optimization" in _svc_l
 _svc_call(const.SERVICE_SET_AWAY, {"active": True})
 R.check("set_away reaches the coordinator", "set_away" in _svc_log)
 
+_svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "duration": 240})
+R.check(
+    "set_boost holds a four-hour space boost on the coordinator",
+    _boost_mod.held_for(_svc_coord).length_of("space").total_seconds() == 4 * 3600
+    and "space" in _boost_mod.held_for(_svc_coord).until,
+    str(_boost_mod.held_for(_svc_coord)),
+)
+_svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "active": False})
+
 _svc_call(const.SERVICE_SET_MODE, {"mode": "economy"})
 R.check(
     "set_mode changes the coordinator mode",
@@ -17161,6 +17170,7 @@ _svc_covered = {
     const.SERVICE_RUN_OPTIMIZATION,
     const.SERVICE_SET_MODE,
     const.SERVICE_SET_AWAY,
+    const.SERVICE_SET_BOOST,
     const.SERVICE_SET_THERMAL_PARAMS,
     const.SERVICE_SIMULATE_PLAN,
     const.SERVICE_ASSIGN_ENTITY,

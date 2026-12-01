@@ -677,7 +677,7 @@ def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
     if boost.length_refused(length):
         low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
         raise ServiceValidationError(
-            f"Invalid {key} {minutes!r}: a boost lasts {low} to {high} minutes",
+            f'Invalid {key} "{minutes:g}": a boost lasts {low} to {high} minutes',
             translation_domain=DOMAIN,
             translation_key="boost_invalid_duration",
             translation_placeholders={
@@ -696,7 +696,7 @@ async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
     if active and channel == boost.CHANNEL_DHW and tankless:
         entry_ids = ", ".join(tankless)
         raise ServiceValidationError(
-            f"No hot water is configured for {entry_ids}: nothing to boost",
+            f"No hot water is configured for {entry_ids}: there is no tank to boost",
             translation_domain=DOMAIN,
             translation_key="boost_no_hot_water",
             translation_placeholders={"entry_ids": entry_ids},
