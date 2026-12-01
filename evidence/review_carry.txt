@@ -1,19 +1,7 @@
-review_carry: 7603fdd58 -> 93ce210c1  main=origin/main
-  branch-only commits: 5
-  why: 93ce210c1e79931fcab2ddb1083aa3791ac78a98 merges a commit that is not main's, on a head that is no branch tip of origin
-  84dc8298a  ci: pin killed mutants
-  c39c5a862  Merge remote-tracking branch 'origin/fix/r11-seam-learners-p2' into HEAD
-  88f17c367  Merge origin/main into R11-SEAM-learners part 2
-  dbc34f4a8  structure: re-record module_excess_loc 21829 -> 21825 on the main merge
-  93ce210c1  Merge commit 'dbc34f4a8508af23846554cb603287881d232fc4' into fix/r11-seam-learners-p2
-review_carry: FRESH-REVIEW
-review_carry: 93ce210c1 -> ad248a012  main=origin/main
-  branch-only commits: 1
-  why: 1 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+review_carry: 93ce210c1 -> ab71824b7  main=origin/main
+  branch-only commits: 3
+  why: 1 of 3 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
   ad248a012  ci: pin killed mutants
+  5aaf3e189  Merge remote-tracking branch 'origin/main' into fix/r11-seam-learners-p2
+  ab71824b7  ci: merge main
 review_carry: CARRY
-review_carry: 745b77702 -> 7603fdd58  main=origin/main
-  branch-only commits: 1
-  why: 7603fdd5832269c508e1a128c99fdb75df0e6a7d is not the automatic merge of its parents
-  7603fdd58  Merge origin/main da4b59e381 into fix/r11-seam-learners-p2
-review_carry: FRESH-REVIEW
