@@ -1,0 +1,8 @@
+NOTE body item 4b5ba346: dismissed:the destination is R11-SEAM-learners, written as a dismissal only because `carry_audit.py` cannot read that token (see `## Friction`)
+NOTE body item 055633b8: #3755
+NOTE body item a66fbff4: dismissed:an instrument defect outside this group's seam, reported here for the orchestrator who dispatches the governance lane
+NOTE body item 480b864c: dismissed:it ends when #3845 merges and this branch merges main; no later stage is constrained
+NOTE body item 414b1bc1: dismissed:resolved in this diff, no later stage is constrained
+NOTE body item bf4cf645: dismissed:the checks are added in this diff
+CARRY-AUDIT: 6 finding item(s): 6 routed, 0 unrouted, 0 bad destination(s)
+rc=0
