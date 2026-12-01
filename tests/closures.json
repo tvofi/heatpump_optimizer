@@ -1323,6 +1323,7 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/nightly_ha.py",
    "tests/replay.py",
+   "tools/replay/debug_ingest.py",
    "tools/replay/export.py"
   ],
   "tests/deployment_shape.py": [
@@ -5174,6 +5175,7 @@
    "dev/audit/harnesses/cop_scale_probe_sweep.py",
    "dev/audit/harnesses/d15_bundle_reads.py",
    "dev/audit/harnesses/d15_restart_gaps.py",
+   "dev/audit/harnesses/d15_trace_budget.py",
    "dev/audit/harnesses/d1_s3_02_queued_apply.py",
    "dev/audit/harnesses/d6_page_anchors.py",
    "dev/audit/harnesses/d907_kernel_band.py",
@@ -5459,6 +5461,7 @@
    "dev/audit/harnesses/r11_comments_production_reconcile.py",
    "dev/audit/harnesses/r11_comments_ratchet_mutants.py",
    "dev/audit/harnesses/r11_comments_ratchet_reconcile.py",
+   "dev/audit/harnesses/r11_cycle_p2_mutants.py",
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_fabric_alpha_tie.py",
