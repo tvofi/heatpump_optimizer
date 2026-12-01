@@ -1,0 +1,34 @@
+f8e5c2f459696d20553c0d67dee737b4bb237a67 R11-D3-PINS-solver: same 96 changed 32 gone 0 module 3
+  D3-wave-b25e80c59b31c20d dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-6999e2dab9790b53 dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-cd7bc939ea82fecd dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-de02e0a048abc451 dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-7f026b4dd7d44269 dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-a1576c7241b67401 dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-8fa714bbb756e11e dhw_planner.py DhwPlanner._build_dhw_requirements changed
+  D3-wave-c1d6f40c74ee74ad dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-b1a8d3056bf42597 dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-ddf4602569b157b1 dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-247372989ae65baa dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-b1074e70396100d8 dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-b7a6f145165338bf dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-2074f3eefe8521aa dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-64576dd552491452 dhw_planner.py DhwPlanner._plan_dhw_min_cost changed
+  D3-wave-47430bf93e309e76 optimizer.py HeatPumpOptimizer._build_comfort_bounds changed
+  D3-wave-deb281264473bdd6 optimizer.py HeatPumpOptimizer._optimize_with_dhw changed
+  D3-wave-a66e107749d0ae11 optimizer.py HeatPumpOptimizer._optimize_with_dhw changed
+  D3-wave-4e5a67b907d13871 optimizer.py HeatPumpOptimizer._optimize_with_dhw changed
+  D3-wave-ed5e3ec5b879ed90 optimizer.py HeatPumpOptimizer._optimize_with_dhw changed
+  D3-wave-56de38e47369b2b7 optimizer.py HeatPumpOptimizer._tighten_buffer_caps changed
+  D3-wave-df066a5f3f3d3e0f optimizer.py HeatPumpOptimizer._tighten_buffer_caps changed
+  D3-wave-bbcded8a73c6a2f1 optimizer.py HeatPumpOptimizer._tighten_buffer_caps changed
+  D3-wave-f56e3474baa75dc5 optimizer.py HeatPumpOptimizer.optimize changed
+  D3-wave-1721e50b7537a426 optimizer.py HeatPumpOptimizer.optimize changed
+  D3-wave-2693e4fc04518cbf optimizer.py HeatPumpOptimizer.optimize changed
+  D3-wave-ef7b85a510c47950 optimizer.py _lbfgsb_restart changed
+  D3-wave-3067ff76235329e4 optimizer.py _lbfgsb_restart changed
+  D3-wave-9aa50bd32847b4dd optimizer.py _multi_start_minimize changed
+  D3-wave-1e3d68358832d695 optimizer.py _multi_start_minimize changed
+  D3-wave-b53efc6448b724e4 optimizer.py _multi_start_minimize changed
+  D3-wave-92e6a72a53dd339f optimizer.py _multi_start_minimize changed
+f8e5c2f459696d20553c0d67dee737b4bb237a67 total: same 96 changed 32 gone 0 module 3
