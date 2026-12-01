@@ -1800,6 +1800,7 @@
    "tests/backtest.py",
    "tests/block_duty.py",
    "tests/boost_drift_replay.py",
+   "tests/boost_duration.py",
    "tests/card.mjs",
    "tests/card_browser.mjs",
    "tests/card_drift.mjs",
@@ -2244,6 +2245,7 @@
    "tests/backtest.py",
    "tests/block_duty.py",
    "tests/boost_drift_replay.py",
+   "tests/boost_duration.py",
    "tests/case_select.py",
    "tests/ci_budgets.json",
    "tests/ci_ratchet.py",
@@ -6989,7 +6991,7 @@
   },
   "tests/entities.py": {
    "rc": 0,
-   "seconds": 1182.3
+   "seconds": 2481.5
   },
   "tests/env_drift.py": {
    "rc": 0,
@@ -7005,7 +7007,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 1.3
+   "seconds": 4.0
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -7021,7 +7023,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 7.7
+   "seconds": 18.1
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7033,7 +7035,7 @@
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 9.0
+   "seconds": 19.8
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7061,7 +7063,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 798.0
+   "seconds": 1605.5
   },
   "tests/structure.py": {
    "rc": 0,
