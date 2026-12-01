@@ -2,14 +2,17 @@
 
 ``pump_arbiter`` folds each pass into the step's ledger row (:func:`observe`);
 the row is closed here. A rise of :data:`TANK_RISE_C` over the step is hot
-water. Each step is ``delivered``, ``no-rise`` (a measured hot-water run, read
-from the mode, whose tank read at both ends rose less than
-:data:`TANK_RISE_C`), ``space-instead``, ``dhw-instead``, ``idle-instead``,
-``not-startable`` (a hot-water step left idle on a tank at or above the pump's
-own start temperature, the step's target less ``dhw_hysteresis_entity``),
-``incomplete`` (the passes did not cover the step, :data:`CLOSE_GRACE`),
-``unknown`` (no power meter and no tank rise) or ``baseline``. A step kept on
-by ``frost_hold`` is ``frost-hold``. A concurrent Heating + DHW run reads as
+water. Each step closes on one of :data:`VERDICTS`:
+
+* ``delivered``, ``space-instead``, ``dhw-instead`` or ``idle-instead``;
+* ``no-rise``: a measured hot-water run, read from the mode, whose tank was
+  read at both ends and rose less than :data:`TANK_RISE_C`;
+* ``not-startable``: a hot-water step left idle on a tank at or above the
+  pump's own start temperature, the step's target less ``dhw_hysteresis_entity``;
+* ``incomplete``: the passes did not cover the step (:data:`CLOSE_GRACE`);
+* ``frost-hold``: a pass inside the step kept the pump on (``frost_hold``);
+* ``unknown`` (no power meter and no tank rise) or ``baseline``.
+ A concurrent Heating + DHW run reads as
 hot water; a big draw can hide a tank rise.
 
 A closed row is plain JSON, kept on the arbiter's record across a restart
@@ -38,10 +41,10 @@ CLOSE_GRACE = timedelta(minutes=2)
 #: Every verdict a closed row carries.
 VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",
             "frost-hold", "incomplete", "unknown", "baseline")
-#: Why a supply or mode write landed: the source of the supply's ``on`` (the
-#: plan's step, a boost, the cut action), the gate that changed it, or the
-#: mode write's caller (the step's row, the lead ahead of a switch-on, the
-#: off restore). #3849 case 5.
+#: Why a supply or mode write landed (#3849 case 5). A supply write names
+#: the source of its ``on`` (the plan's step, a boost, the cut action) or the
+#: gate that changed it. A mode write names its caller: the step's row, the
+#: lead ahead of a switch-on, or the off restore.
 WRITE_REASONS = ("plan", "boost", "action", "early_cutoff", "supply_hold", "frost_hold",
                  "step", "lead", "release")
 #: Verdicts that carry no ``writes``: the step did what the plan or a hold asked.
@@ -190,10 +193,10 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
 def restored_row(raw: Any, path: str, bounded: Iterable[str], zone: tzinfo | None) -> dict[str, Any] | None:
     """A stored closed row the ledger could have written at ``path``, or ``None``.
 
-    Its ``start`` parses in ``zone``, lies on the step grid and was not
-    clamped by the store's load (``bounded``: a row stamped ahead of a clock
-    moved back reads as now there, so a not-after-now test alone keeps it);
-    its verdict is one of :data:`VERDICTS`.
+    Its verdict is one of :data:`VERDICTS`, and its ``start`` parses in
+    ``zone`` and lies on the step grid. That start was not clamped by the
+    store's load either (``bounded``). A row stamped ahead of a clock moved
+    back reads as now after the clamp, so a not-after-now test alone keeps it.
     """
     if not isinstance(raw, dict) or raw.get("verdict") not in VERDICTS or f"{path}/start" in bounded:
         return None

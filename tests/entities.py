@@ -582,6 +582,20 @@ R.check(
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
     f"{[(e._attr_translation_key, e.native_value) for e in room_sensors]}",
 )
+# R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists only while the pump duty option is
+# not off, so the default roster above (off) is its null control, as for the room list.
+_duty_coord = FakeCoordinator(DATA)
+_duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
+_duty_all = collect(sensor, coordinator=_duty_coord)
+duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
+R.check(
+    "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
+    "step closes; null control, the default roster with the option off holds none",
+    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
+    and not any(e._attr_translation_key == "duty_step" for e in sensors),
+    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -14043,7 +14057,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in switches]

@@ -963,9 +963,10 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
 
 
 class DutyStepSensor(HeatPumpOptimizerSensorBase):
-    """The duty ledger's last closed step (:mod:`duty_ledger`), so the recorder keeps one state
-    per step (a day of rows as an attribute nears its 16 KiB cap); written on the arbiter's close
-    signal, never the cycle's, and unavailable until a row has closed."""
+    """The duty ledger's last closed step (:mod:`duty_ledger`), one recorder state per step.
+
+    A day of rows as an attribute would near the recorder's 16 KiB cap. Written on
+    the arbiter's close signal, never the cycle's; unavailable until a row has closed."""
 
     # See OptimizationModeSensor: the options are the ledger's own verdicts.
     _attr_device_class = SensorDeviceClass.ENUM
