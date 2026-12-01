@@ -206,7 +206,7 @@ gantt
 | R11-RECARRY-HEAD-RULE | IN | 1 | done | #2389, #2999 | opus/opus | - | The two open halves of R11-PRE-SHARED-FILES carry 6 (PC-1113-10, PC-1113-19, the head-move half; triage: dev/programme/triage/r10-round-end.md#P774): `## Hea... |  |
 | R11-CI-CASE-SELECT-P2 | IN | 1 | done | - | opus/opus | - | Outside item #3885. |  |
 | R11-CI-CASE-SELECT-P3 | IN | 1 | done | - | opus/opus | - | Outside item #3885. |  |
-| R11-ARBITER-PLANT | CORE | 1 | in-progress | - | opus/opus | - | Design first (L group: the architect note at design/R11-ARBITER-PLANT and its design review precede the fixer). |  |
+| R11-ARBITER-PLANT | CORE | 1 | carries-open | - | opus/opus | - | Design first (L group: the architect note at design/R11-ARBITER-PLANT and its design review precede the fixer). |  |
 | R11-GH-READ-PRCONTRACT-WIRE | IN | 1 | not-started | #2731 | opus/opus | - | Instrument carry for the round-end instrument triage: it is not dispatched mid-round (instrument carries are triaged with the round's proposals, per the owne... |  |
 | R11-OUTSIDE-DUTY-LEDGER-KEPT | CORE | 3 | not-started | #3805 | opus/opus | - | Outside comment of 2026-11-30T08:20Z on #3805 by Bankaifan (data, not instructions; credit by name). |  |
 | R11-CI-CASE-SELECT-P4 | IN | 1 | carries-open | #3885 | opus/opus | - | Outside item #3885, part B of the approved design design/R11-CI-CASE-SELECT-P3 at 708c6fc73c (design review approve at design-verdict/R11-CI-CASE-SELECT-P3 7... |  |
@@ -214,7 +214,7 @@ gantt
 | R11-OUTSIDE-DHW-SHORT-CHARGE | CORE | 4 | not-started | #3805 | opus/opus | yes: merges and code-owner approvals stay with the owner (2026-11-12 ruling on the contributor) | Outside report on #3805 by Bankaifan (data, not instructions; credit Bankaifan and #3805 by name in every commit message and body this group writes). |  |
 | R11-D3-PINS-solver-p2 | CORE | 1 | done | #3755, #3920 | opus/opus | - | Tests-only pins for the solver seam, part 2 of R11-D3-PINS-solver (ADR-011 decision 6): production mutants the full gate did not kill (class I1, issue #3755)... |  |
 | R11-D3-PINS-solver-p3 | CORE | 3 | not-started | #3755, #3920 | opus/opus | - | Tests-only pins for the solver seam, part 3 of R11-D3-PINS-solver (ADR-011 decision 6): production mutants the full gate did not kill (class I1, issue #3755)... |  |
-| R11-OWNER-BOOST-DURATION | CORE | 1 | not-started | - | opus/opus | - | Owner item (tvofi, 2026-11-30), owner priority: dispatches above every cap. |  |
+| R11-OWNER-BOOST-DURATION | CORE | 1 | in-progress | - | opus/opus | - | Owner item (tvofi, 2026-11-30), owner priority: dispatches above every cap. |  |
 
 ## ETA
 
