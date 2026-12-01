@@ -1,0 +1,32 @@
+diff --git a/dev/audit/config/scopes.json b/dev/audit/config/scopes.json
+index d0ffc4d717..02f12b8db2 100644
+--- a/dev/audit/config/scopes.json
++++ b/dev/audit/config/scopes.json
+@@ -438,9 +438,8 @@
+    "s8": [
+     {
+      "files": [
+-      "tests/{a,b,c,d,fi,fr,g}*",
+-      "tests/features_*",
+-      "tools/policy/**"
++      "tests/{a,b,c,d,fi,fr}*",
++      "tests/features_*"
+      ],
+      "steps": [
+       "M1",
+@@ -466,7 +465,9 @@
+      "files": [
+       ".claude/hooks/*.sh",
+       ".claude/workflows/*.js",
+-      "dev/audit/harnesses/**"
++      "dev/audit/harnesses/**",
++      "tools/policy/**",
++      "tests/g*"
+      ],
+      "steps": [
+       "M1",
+f5ccf0cabb Merge origin/main into fix/r11-seam-cycle-reporting-p2 (#3978)
+a20ca56b80 audit: re-cut D5 seat s8, moving tools/policy/** to s10
+d9a364219b audit: re-cut D5 seat s8, moving tests/g* to s10
+a1b4fd6ba8 Merge remote-tracking branch 'origin/main' into fix/r11-seam-cycle-reporting-p2
+9d73c6b349 ci: merge main
