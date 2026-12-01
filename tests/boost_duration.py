@@ -301,6 +301,13 @@ def _set_boost_service() -> None:
           lambda: refused(channel=DHW, entry_id="tank", duration=10) == "boost_invalid_duration"
           and refused(channel=DHW, entry_id="tank", extend=500) == "boost_invalid_duration"
           and DHW not in tank.until)
+    try:
+        call(channel=DHW, entry_id="tank", extend=500)
+        placeholders = None
+    except ServiceValidationError as exc:
+        placeholders = getattr(exc, "translation_placeholders", None)
+    check("the refusal names the field, the value and the bounds in minutes",
+          lambda: placeholders == {"field": "extend", "value": "500", "min": "15", "max": "480"})
     check("a call giving both a duration and an extension is refused",
           lambda: refused(channel=DHW, entry_id="tank", duration=60, extend=60) == "schema")
     check("a hot-water boost on an entry with no tank is refused for that entry",
@@ -334,6 +341,9 @@ def _one_helper() -> None:
         boost_mod.press = real
     check("the switch and the service both press through boost.press, each writing set_channel",
           lambda: seen == ["set_channel", "set_channel"])
+    check("neither press waits on a refresh: each hands its actuation to a background task",
+          lambda: coord.refreshes == 0
+          and coord.entry.background_tasks == ["heatpump_optimizer_action_refresh"] * 2)
     check("a switch press runs the two-hour default",
           lambda: boost_mod.held_for(coord).length_of(DHW) == H)
     direct = _Coord(entry_id="direct")
