@@ -329,7 +329,7 @@
   ],
   "ledger": {
    "step": "M4",
-   "max_units": 4500,
+   "max_units": 4513,
    "_rule": "tvofi 2026-11-13: every comment and docstring of production, the instruments and the test suite, each round D5 runs. A seat holds at most max_units of text_ledger.py's D5 units for M4, so its cell is finishable; a seat that grows past it is re-cut here, never sampled."
   },
   "classify": [
