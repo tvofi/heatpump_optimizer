@@ -1,0 +1,63 @@
+1165914e coordinator.py <module> one-line-match occ=1
+cf7be12d coordinator.py HeatPumpOptimizerCoordinator._apply_learner_payloads one-line-match occ=1
+031dba68 coordinator.py HeatPumpOptimizerCoordinator._apply_learner_payloads one-line-match occ=1
+22205dc8 coordinator.py HeatPumpOptimizerCoordinator._apply_learner_payloads one-line-match occ=1
+355c3d7d coordinator.py HeatPumpOptimizerCoordinator._async_learn_house_heat_loss one-line-match occ=1
+ec4b6ee2 coordinator.py HeatPumpOptimizerCoordinator._async_learn_house_heat_loss one-line-match occ=1
+2ec5fda2 coordinator.py HeatPumpOptimizerCoordinator._async_watch_learning_drift one-line-match occ=1
+c0ecc8e0 coordinator.py HeatPumpOptimizerCoordinator._async_watch_learning_drift one-line-match occ=1
+a7dd3153 coordinator.py HeatPumpOptimizerCoordinator._confidence_margins one-line-match occ=1
+7457d714 coordinator.py HeatPumpOptimizerCoordinator._confidence_margins one-line-match occ=1
+c087dc28 coordinator.py HeatPumpOptimizerCoordinator._external_heat_config one-line-match occ=1
+d915157f coordinator.py HeatPumpOptimizerCoordinator._file_lead_predictions one-line-match occ=1
+dff127b3 coordinator.py HeatPumpOptimizerCoordinator._fold_capacity_envelope one-line-match occ=1
+2e4d4a89 coordinator.py HeatPumpOptimizerCoordinator._fold_solar_aperture one-line-match occ=1
+89a3d25e coordinator.py HeatPumpOptimizerCoordinator._fold_solar_aperture one-line-match occ=1
+96fe4cec coordinator.py HeatPumpOptimizerCoordinator._fold_solar_aperture one-line-match occ=1
+1a24365a coordinator.py HeatPumpOptimizerCoordinator._fold_solar_aperture one-line-match occ=1
+d3cad40f coordinator.py HeatPumpOptimizerCoordinator._fold_solar_aperture one-line-match occ=1
+b6ac2d53 coordinator.py HeatPumpOptimizerCoordinator._interval_space_power one-line-match occ=1
+21a2563e coordinator.py HeatPumpOptimizerCoordinator._observe_cop_health one-line-match occ=1
+509893a1 coordinator.py HeatPumpOptimizerCoordinator._observe_cop_health one-line-match occ=1
+cd6eee1c coordinator.py HeatPumpOptimizerCoordinator._observe_cop_health one-line-match occ=1
+b2837799 coordinator.py HeatPumpOptimizerCoordinator._on_power_event one-line-match occ=1
+25fb4eaf coordinator.py HeatPumpOptimizerCoordinator._on_power_event one-line-match occ=1
+104db258 coordinator.py HeatPumpOptimizerCoordinator._record_quiet_comfort_period one-line-match occ=1
+8daaf4fc coordinator.py HeatPumpOptimizerCoordinator._record_quiet_comfort_period one-line-match occ=1
+3cfe3977 coordinator.py HeatPumpOptimizerCoordinator._record_quiet_comfort_period one-line-match occ=1
+425a9196 coordinator.py HeatPumpOptimizerCoordinator._run_system_identification one-line-match occ=1
+0c99189b coordinator.py HeatPumpOptimizerCoordinator._settle_defrost one-line-match occ=1
+df697cc0 coordinator.py HeatPumpOptimizerCoordinator._settle_defrost one-line-match occ=1
+c7054b2e coordinator.py HeatPumpOptimizerCoordinator._track_curve_comfort one-line-match occ=1
+ff56936f coordinator.py HeatPumpOptimizerCoordinator._track_curve_comfort one-line-match occ=1
+f2a191b4 coordinator.py HeatPumpOptimizerCoordinator._update_external_heat_detection one-line-match occ=1
+738102c9 coordinator.py _fold_flow_lift one-line-match occ=1
+names in spec: 34 bad: 0
+coordinator findings in group: 47 fabric: 0
+part-F (not in guard_pins spec):
+622996d7 coordinator.py <module> BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15 -> BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.3 spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+0e6080e5 coordinator.py <module> BUFFER_COOLING_MIN_DELTA = 4.0 -> BUFFER_COOLING_MIN_DELTA = 8.0 spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+021dc214 coordinator.py <module> HOUSE_LOSS_MAX_STEP = 0.05 -> HOUSE_LOSS_MAX_STEP = 0.1 spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+b3a8cff2 coordinator.py HeatPumpOptimizerCoordinator._async_learn_buffer_cooling if dt_h < BUFFER_COOLING_MIN_SAMPLE_HOURS: -> if dt_h <= BUFFER_COOLING_MIN_SAMPLE_HOURS: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+59027d3b coordinator.py HeatPumpOptimizerCoordinator._async_learn_buffer_cooling if dt_h > BUFFER_COOLING_MAX_SAMPLE_HOURS: -> if dt_h >= BUFFER_COOLING_MAX_SAMPLE_HOURS: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+2700e28d coordinator.py HeatPumpOptimizerCoordinator._async_learn_buffer_cooling if end_delta < BUFFER_COOLING_MIN_DELTA: -> if end_delta <= BUFFER_COOLING_MIN_DELTA: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+9d324a1d coordinator.py HeatPumpOptimizerCoordinator._async_learn_buffer_cooling if observed < low or observed > high: -> if observed < low or observed >= high: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+bb1abbfc coordinator.py HeatPumpOptimizerCoordinator._async_learn_buffer_cooling if observed < low or observed > high: -> if observed <= low or observed > high: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+74dbcc2e coordinator.py HeatPumpOptimizerCoordinator._async_learn_buffer_cooling if observed < self._buffer_cooling_rate -> if observed <= self._buffer_cooling_rate spec: custom_components/heatpump_optimizer/fabric_learning.py MISMATCH occ 1
+59337f7f coordinator.py HeatPumpOptimizerCoordinator._fold_internal_gains if previous_time is None or dt_h <= 1e-6: -> if previous_time is None or dt_h < 1e-6: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+4542deee coordinator.py HeatPumpOptimizerCoordinator._fold_internal_gains if capacity <= 1e-6: -> if False: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+e347b689 coordinator.py HeatPumpOptimizerCoordinator._fold_internal_gains if not np.isfinite(y): -> if False: spec: custom_components/heatpump_optimizer/fabric_learning.py match occ 1
+72fbe692 coordinator.py HeatPumpOptimizerCoordinator._fold_internal_gains np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05)) -> np.clip(g, 0.0, INTERNAL_GAI spec: custom_components/heatpump_optimizer/fabric_learning.py MISMATCH occ 1
+extra in features_surface spec: ['CTRL_eqconst', 'CTRL_comment']
+74dbcc2e finder: if observed < self._buffer_cooling_rate -> if observed <= self._buffer_cooling_rate
+--- 
++++ 
+@@ -1 +1 @@
+-        if observed < rate
++        if observed <= rate
+
+72fbe692 finder: np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05)) -> np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * (g0))
+--- 
++++ 
+@@ -1 +1 @@
+-INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05)+INTERNAL_GAINS_MAX_FACTOR * (g0)

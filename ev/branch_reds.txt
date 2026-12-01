@@ -1,0 +1,12 @@
+== 0ca71954a8a13d22bfb8280b46228f6f268412fb
+gate
+pr-contract / pr-contract
+tests / closures
+tests / closures-autofix
+tests / fast (3.14, 3/3)
+== 66feb7a838ea805bb7e73bf7f244830e92aabeb0
+== 6a370cbdccd7b03e5f7481f4a137a69697604cc0
+== e73eaf6b58fb179cd51359b9863f76b280e46844
+== d4a94ffdff856ae5458284b5628423c20aecd1bc
+== 0e72cc59b53d455dc334f8e50ea8ea85688babb2
+== d3766923b0411ea2ae5ad8dc8f673ad13ca42f8a
