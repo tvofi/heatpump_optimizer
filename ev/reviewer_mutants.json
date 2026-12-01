@@ -1,0 +1,9 @@
+[
+ {"name":"REV_copstep_0.04","file":"custom_components/heatpump_optimizer/coordinator.py","old":"COP_LEARNING_MAX_STEP = 0.05\n","new":"COP_LEARNING_MAX_STEP = 0.04\n"},
+ {"name":"REV_houseloss_shift","file":"custom_components/heatpump_optimizer/coordinator.py","old":"        if delta_t < HOUSE_LOSS_MIN_DELTA:\n","new":"        if delta_t < HOUSE_LOSS_MIN_DELTA + 0.05:\n"},
+ {"name":"REV_vent_negate","file":"custom_components/heatpump_optimizer/coordinator.py","old":"        if vent_changed:\n","new":"        if not vent_changed:\n"},
+ {"name":"REV_damp_bigger","file":"custom_components/heatpump_optimizer/coordinator.py","old":"        if damp <= 1e-9:\n","new":"        if damp <= 1e-3:\n"},
+ {"name":"REV_margin_any_all","file":"custom_components/heatpump_optimizer/coordinator.py","old":"        return margins if bool(np.any(margins > 1e-9)) else None\n","new":"        return margins\n"},
+ {"name":"REV_cop_baseline_off","file":"custom_components/heatpump_optimizer/coordinator.py","old":"        if count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5:\n","new":"        if count >= COP_BASELINE_MIN_SAMPLES + 1 and baseline > 0.5:\n"},
+ {"name":"REV_defrost_window","file":"custom_components/heatpump_optimizer/coordinator.py","old":"            if 0.25 * interval_s <= window.seconds <= 3.0 * interval_s:\n","new":"            if 0.25 * interval_s <= window.seconds <= 2.0 * interval_s:\n"}
+]

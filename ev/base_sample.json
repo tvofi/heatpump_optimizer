@@ -1,0 +1,32 @@
+[
+ {
+  "name": "1165914e",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "COP_LEARNING_MAX_STEP = 0.05\n",
+  "new": "COP_LEARNING_MAX_STEP = 0.1\n"
+ },
+ {
+  "name": "355c3d7d",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if delta_t < HOUSE_LOSS_MIN_DELTA:\n",
+  "new": "        if delta_t <= HOUSE_LOSS_MIN_DELTA:\n"
+ },
+ {
+  "name": "a7dd3153",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if damp <= 1e-9:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "425a9196",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not self._sysid.active:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "738102c9",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    if curve is None:\n",
+  "new": "    if False:\n"
+ }
+]
