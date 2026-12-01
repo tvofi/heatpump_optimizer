@@ -9073,9 +9073,9 @@
    "carry": [],
    "source": "audit",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-d3-pins-sysid",
-    "commit": null,
+    "commit": "37004716ad3647e3df9a534ed421b5b51b9dacce",
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
     "next_step": "PR #3978 open: review, then merge",
     "pr": 3978
