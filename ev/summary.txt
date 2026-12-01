@@ -1,0 +1,4 @@
+guard_pins_27ecd8d1.txt: ALL 322 GUARD PIN CHECKS PASSED rc=0  sysid=61 fabric=0 okall=322
+guard_pins_aa8f3a2f.txt: ALL 295 GUARD PIN CHECKS PASSED rc=0  sysid=0 fabric=34 okall=295
+guard_pins_head.txt: ALL 356 GUARD PIN CHECKS PASSED rc=0  sysid=61 fabric=34 okall=356
+union=356 head=356 missing_from_head=0 extra_in_head=0
