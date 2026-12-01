@@ -1,48 +1,51 @@
-Fix review: blocked 4f7c5d8afde51050d0bf0f4fa0c7bc7b9c184855 ci-red: required tests / closures, gate and pr-contract red at this head; closures red is closure.py no-copies on tests/ha_contract.py _release, inherited from main 19a1d2835f
+Fix review: blocked ab27c2fd856754e289f10ed1210642a0c55e42b1 ci-red: pr-contract red, the body's Red checks does not name tests / closures from the range's red-history
 
-bus-nonce: 2fb27761788be7521dec657e214afdbe
+bus-nonce: e8832dec04306a749b6bd13290935ca0
 
 ## Block
 
-The head is red on required checks, so no merge verdict can be taken (C8). The red is not this PR's code, and it is not a defect of its harnesses.
-- `tests / closures` (job 142339822683) fails at `python tests/closure.py no-copies`: `COPY-CLAIMED: tests/ha_contract.py defines '_release', which is production's fault_log._release`. Neither file is in this diff. The same command exits 1 with the same line at the base 19a1d2835f, which is origin/main's tip (ev/base_no_copies.txt, ev/head_no_copies.txt). origin/main's own `gate` reads failure. The last main commit touching either file is f8e5c2f459 (merge of #3967).
-- `gate` (142356277590) prints `FAIL tests / closures: failure` and `pr-contract / pr-contract: failure`.
-- `pr-contract / pr-contract` (142354856904): `check \`tests / closures\` is red and \`## Red checks\` does not name it`.
-Otherwise the review is complete and would read `merge`: mutation proof, finder's harness at both ends, nulls and figures below. A re-dispatch once main's no-copies red is repaired, and the body's `## Red checks` names it or it clears, needs only the live checks re-read at an unchanged diff.
+`merge_train.py classify` exits 1 at this head: `RED ab27c2fd856754e289f10ed1210642a0c55e42b1 pending: none red: gate`. The only failing lane under `gate` is `pr-contract / pr-contract` (job 142436001046). policy_lint prints:
+`record red-history 4 commit(s) between origin/main and this head, every failure conclusion across them: tests / closures`, then
+`ERROR [pr-body] ... check \`tests / closures\` is red and \`## Red checks\` does not name it.`
+This is the inherited closures red the body's `## Head` section itself mentions, while `## Red checks` reads `none`.
 
-## Findings
+This is a body-only defect. The code, tests and harness review below found nothing that blocks. A `merge` cannot be posted at a red (C8), so this verdict blocks on the red alone. Remedy: edit the PR body so `## Red checks` names `tests / closures` and answers it. That is an inherited red, `INHERITED CLAIMS`/`UNDER-SCOPED`-class by `ci-autofix.md`, with main's hotfix #3989 in the merge. A body edit does not move the head, so a re-dispatch at the same head can return `merge` with the evidence below unchanged.
 
-- main's `closure.py no-copies` red (`tests/ha_contract.py` `_release` duplicating `fault_log._release`, at 19a1d2835f) is inherited by every PR whose closures lane runs. It is the orchestrator's to repair on main; this PR cannot settle it. Carry: dismissed: main's own red, inherited at the base, outside this diff; orchestrator repairs main's lane
+Note: root-cause-detectable: pr-contract / pr-contract — running `policy_lint.mjs --pr-body` locally with `--red "tests / closures"` (the range's red-history) before the handoff would have shown this red. The body's `ci_predict.py` line reported no predicted reds.
 
-## Round
+## Scope
 
-First round (review scope full, no prior reviewed head). Measured at head 4f7c5d8afde51050d0bf0f4fa0c7bc7b9c184855 from a detached worktree; base 19a1d2835fed10690e9dc59e99a2942c702c9fb9 (merge base and origin/main tip). `git diff <base>...origin/main -- dev/governance/roles/` is empty, so the contract is current.
+Round 1, full review (no prior verdict). Head ab27c2fd856754e289f10ed1210642a0c55e42b1, merge base c037279b0bcc98658a928817a52afe64519e981f. The three-dot diff touches three files only: `dev/audit/harnesses/r10_combi_tank.py`, `dev/audit/harnesses/r11_honest_starts_runs.py` and `dev/programme/delivery/3995.md`. No file under `custom_components/` changes, and none under `tests/`. `VERSION`, the manifest and the release-notes heading are untouched, and no golden or claim file moves. `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract at this head is current. `git merge-tree --write-tree origin/main <head>` exits 0 (tree 903c17cb758581e599a62f6cb60c058959b08226), so it merges cleanly.
 
 ## Evidence
 
-- Diff: three files, `dev/audit/harnesses/r10_combi_tank.py`, `dev/audit/harnesses/r11_honest_starts_runs.py`, `dev/programme/delivery/3995.md`. No file under `custom_components/`, no `VERSION`, manifest, `RELEASE_NOTES.md`, golden or claim file changes (ev/cheap_checks.txt: 0 diff lines). `env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`.
-- Merge: `git merge-tree --write-tree origin/main 4f7c5d8a` exits 0 (tree d2c0dfa71eaf14a1a5055d94041c213120fcd8a7). No conflict.
-- Scope: `tests/closure.py select --diff <base>` prints `MODE: SCOPED -- 0 script(s) run, 36 scoped out.`; `tests/harness_headers.py`: ALL 112 HARNESS HEADER CHECKS PASSED.
-- Step 1, mutation proof. There is no production line to delete. I mutated the harness arms myself, each on a scratch copy beside the original, which was then removed:
-  - `refused` control schedule `np.full(..., max_electrical_power)` -> `np.zeros(...)`: all six controls read 0.000 kWh, `refused_dead_controls=6`, exit 1 (ev/mut1_control_zeros.txt). Killed.
-  - `_refused_kwh` reading `_step_wood_refused` in place of `_step_buffer_refused`: all six controls read 0.000, exit 1 (ev/mut2_wood_ledger.txt). Killed. This confirms design note n2: the buffer node is the ledger the combi store books.
-  - `gap` pause window `b - a <= 2` -> `<= 0`: the null reads `0 pauses on 0 of 6 days`, exit 1 (ev/mut4_gap_window0.txt). Killed.
-  - The `exchange` round counter: the base copy is the unfixed counter. Base prints `exchange_rounds=0 null_rounds=0`; head prints `exchange_rounds=3 null_rounds=0` (ev/base_exchange.txt, ev/head_exchange.txt).
-- Step 2, finder's harness at both ends: `r11_honest_dhw_runs.py combi` prints identical lines at the base and the head: `combined 0` and `hot-water steps under the floor 0` in all three arms, exit 0 at both (ev/base_finder_combi.txt, ev/head_finder_combi.txt). It is flat by design, because no solve path changes.
-- Step 3, nulls, re-run at the head (Haswell default, `/opt/hpo/venv-ci`):
-  - `refused`: 24 RESULT cells read `refused_kwh=0.000`. The controls read 112.090, 112.224 and 112.146 kWh. `unengaged_rounds0_combined_under_floor=11`, with 11 carrying hot water, each `space 0, dhw 0.6, shortfall 4.000e-01`. At four rounds every arm reads 0. `refused_dead_controls=0`, exit 0 (ev/head_refused.txt).
-  - `gap`: cost 1.0 gives `0 pauses on 0 of 6 days`; null cost 0.0 gives `6 pauses on 5 of 6 days`; exit 0 (ev/head_gap.txt).
-  - `scan`: duty-cycle 2 of 13 days [-3, -2], largest excess 0.0608. Modulating clamped 6 of 13, largest 0.1018. Null 0 of 13 for both. Exit 0 (ev/head_scan.txt).
-  - All of these equal the body's Haswell figures.
-- Steps 6 and 8, figures not re-derived: the per-kernel values for SkylakeX, Sandybridge and Nehalem (run under the Haswell pin only); the `stage` figure, which the body itself quotes as the design's; and the `tail` start/energy figures for carry 21. They stay the fixer's figures. None is a block, since no production code changes.
-- Step 6, class: the PR builds no production shape. The body's carries are dispositions, measured above, not a fix over a seam set, so there is no enumeration rule to run.
-- Step 9: the harnesses are built in this PR as the approved design's evidence plan (design/R11-DHW-CANDIDATE-STAGE e71dd640e2). They are the fixer's instruments, landing in the tree. The finder's harness for carry 20 is `r11_honest_dhw_runs.py combi`, run above.
-- Step 10, forward-carry: Carry 1 and Carry 2 name the PR's own group R11-DHW-CANDIDATE-STAGE. Each names a pending ruling (orchestrator, owner), which `fixer.md`'s own-group exception allows. carry_audit resolves both on origin/handoff/audit-r11-roster.
-- Steps 14 to 16: no budget, closure, ledger or golden figure moves. No actuator path is touched.
-- Code read: the counter now wraps `DhwPlanner._build_dhw_requirements` at class level, counts `self is not planner_`, and restores in `finally`. `_refused_kwh` restores `simulate_step` in `finally`. kW times `dt_hours` gives kWh, matching `_step_buffer_refused = dT * C_buf`. The `__main__` change to `sys.exit(max(...))` keeps every other arm's exit at 0 (they return None).
-- CI: `merge_train.py classify` reads `02:46:02 rc=1 RED 4f7c5d8afde51050d0bf0f4fa0c7bc7b9c184855 pending: none red: gate` (ev/classify.log). Job logs: ev/closures_job.log, ev/prcontract_job.log.
+- RESULT refused arm at head (Haswell, the pinned default): 0.000 kWh refused in all 6 cells (3 arms x rounds 4/0). The p_max control refuses 112.090, 112.224 and 112.146 kWh. The unengaged rounds-0 null ships 11 combined steps under the floor, all 11 with hot water (0.6 kW), each 0.400 kW short; rounds 4 ships 0 such steps in every arm. `refused_dead_controls=0`, exit 0. These match the body. File: ev/refused_head.txt.
+- RESULT exchange arm: head prints `exchange_rounds=3` and `null_rounds=0`. The base copy of the arm, run on the same tree, prints 0 and 0. This matches the body's n1 figure. Files: ev/exchange_head.txt, ev/exchange_base_copy.txt.
+- RESULT gap arm: at cost 1.0, 0 pauses on 0 of 6 days. The null at cost 0 reads 6 pauses on 5 of 6 days (Haswell); exit 0. This matches the body. File: ev/gap_head.txt.
+- RESULT scan arm: duty-cycle 2 of 13 days ([-3, -2], largest excess 0.0608), modulating clamped 6 of 13 (largest 0.1018). The null differs on 0 of 13 days for each install; exit 0, 4m37s. This matches the body's Haswell figures. File: ev/scan_head.txt.
+- RESULT mutation proof, my own mutants on scratch copies (the head copy was restored, `git status` clean):
+  - The ledger hook books 0. The run printed `refused_dead_controls=6` and exited 1: killed.
+  - The replay match is broken (dhw+1). The run printed `refused_dead_controls=6` and exited 1: killed.
+  - The gap detector counts runs of length <= 0 only. The null read 0 pauses and the run exited 1: killed.
+  - The exchange counter adds 0. The run printed 0/0 and exited 0. The arm asserts nothing by design (its docstring says so), so this mutant is detected only by the printed figure moving from 3 to 0. It is not killed by an exit. This is the harness's stated shape, not a defect.
+  - Files: ev/mut_*.txt.
+- RESULT units check: `_step_buffer_refused` is `(dT_buf - dT_cap) * C_buf` (K/h times kWh/K, so kW), and the arm multiplies it by `dt_hours`. The kWh figures are therefore dimensionally right. The control reading about 112 kWh shows that the `simulate_step` hook is live on the combi path.
+- RESULT cheap checks at head, all passing:
+  - `tests/closure.py select` prints `MODE: SCOPED -- 0 script(s) run, 36 scoped out`.
+  - `tests/harness_headers.py`: 112 checks passed.
+  - `tests/entities.py`: 2825 checks passed, exit 0.
+  - `tests/layout.py`: ok.
+  - `tests/closure.py selftest`: 118 pins passed.
+  - `tests/env_drift.py --claims-only origin/main`: ok.
+  - `tests/env_drift.py --all`: NO UNCLAIMED DRIFT and NO STALE FIXTURE, 56 scenarios.
+  - `tests/structure.py`: STRUCTURE RATCHET PASSED.
+  - Files: ev/cheap_checks.txt, ev/cheap_checks2.txt. In ev/cheap_checks.txt the first-pass lines without hastub, and its `exit=` values (those were `tail`'s), are superseded by the re-run.
+- Figures not re-derived here: I measured only the default Haswell kernel. The SkylakeX, Sandybridge and Nehalem per-kernel values, the `tail` arm (carry 21) and the design's `stage` figure are quoted from the body without re-derivation.
+- Finder's harness: the review packet names none. The finding comes from outside PR 3529, which has no finder harness. The arms reviewed here are the fixer's build of the design's evidence plan, and I disclose them as the fixer's.
+- Class: no production shape is built. Each carry is closed on measurement, routed to its owner, or dismissed with a reason, and carry_audit routes all 5 items. No class enumeration is owed by a harness-only diff.
+- Architecture: no production file changes, and the body reports archscore dS +0.0000 NULL. There is no budget, closure or claim movement to earn.
+- CI: classify polled about every 75 s from 05:33Z. It read WAIT until 06:04:40Z, then `RED ... red: gate`. The only failing required run is pr-contract. Every other required context is success or skipped. Files: ev/classify.log, ev/pr-contract_tail.txt.
 
-## Red checks
+## Findings
 
-- `tests / closures`: inherited from main. The base reproduces it locally with `PYTHONPATH=tests/hastub python3 tests/closure.py no-copies` (rc 1), so it is not introduced here. The body's `## Red checks` reads `none` and does not name it. Note: root-cause-unanswered: tests / closures (body), cause on main outside this diff.
-- `gate`, `pr-contract / pr-contract`: downstream of the above.
+none

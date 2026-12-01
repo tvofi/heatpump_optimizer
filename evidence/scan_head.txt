@@ -26,4 +26,8 @@ modulating clamped outdoor 2.0: both 24.5103, operand 24.5053, unpriced 24.5103,
 modulating clamped outdoor 3.0: both 23.1834, operand 23.1978, unpriced 23.1834, both less its better arm 0.0000
 modulating clamped outdoor 4.0: both 21.9150, operand 21.9308, unpriced 21.9150, both less its better arm 0.0000
 modulating clamped: days where both scores above its better arm (> 1e-4) 6 of 13 [-8.0, -6.0, -5.0, -1.0, 0.0, 2.0], largest excess 0.1018; null (empty pair) days whose arms ship different plans 0 of 13
+
+real	4m37.284s
+user	4m23.615s
+sys	0m0.971s
 exit=0
