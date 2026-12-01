@@ -5,5 +5,6 @@
   FAIL a16:debug_inline  [the download 13290B against the 100B cap; 1 row(s) inline]
   FAIL a16:debug_capped  [bundle 268983B against the 100B cap; the download 1294B]
   FAIL a16:debug_capped  [bundle 268983B against the 40000B cap; the download 1271B]
-  FAIL a cycle row carries the learner freeze, its reason and the input verdict, inside the debug store's declared domain  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0, 'learners_frozen': True, 'freeze_reason': 'defrost', 'input_health': 'stale', 'version': '9.9.9'}]
+  FAIL the draw-range view carries the map rows as the store record's column strings and the running window as one string per column, equal cell for cell to the stored samples; a window stored before its commands has only its two columns; an empty store has neither key (carry 6)  [None / ['ceiling_samples', 'effective_max_kw', 'effective_min_kw', 'engaged', 'idle_kw', 'learned_max_kw', 'observed_m
 1 of 194 DEBUG COLLECT CHECKS FAILED
+rc=1
