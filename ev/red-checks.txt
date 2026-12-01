@@ -1,0 +1,6 @@
+142334039470 pr-contract / pr-contract https://github.com/tvofi/heatpump_optimizer/actions/runs/46547268796/job/142334039470
+null
+null
+142302290585 tests / closures https://github.com/tvofi/heatpump_optimizer/actions/runs/46547268796/job/142302290585
+null
+null

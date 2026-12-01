@@ -1,0 +1,9 @@
+selftest-absorb in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46557236271/job/142335275005
+sweep in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46556906799/job/142334172498
+mutation-ledger (3) in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46550999299/job/142314038974
+mutation-ledger (4) in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46550999299/job/142314038851
+mutation-ledger (1) in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46550999299/job/142314038803
+mutation-ledger (2) in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46550999299/job/142314038799
+mutation-nightly in_progress null https://github.com/tvofi/heatpump_optimizer/actions/runs/46550999299/job/142314038735
+gate completed failure https://github.com/tvofi/heatpump_optimizer/actions/runs/46538977977/job/142299982326
+tests / closures completed failure https://github.com/tvofi/heatpump_optimizer/actions/runs/46538977977/job/142272878113
