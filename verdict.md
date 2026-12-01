@@ -26,3 +26,41 @@ Carries 1-6: each one is now in the design body and in its own notes.
 ## Overlap scan, completed
 
 I read every `design/*` ref from origin for boost.py, switch.py, services.py, store.py, settle_tail and the card. Every design hit is merged at base except R11-INTAKE-R10-RESIDUE (no merge found; one mention of services.py, config_flow scope) and r11-seam-cycle-reporting-p2 (PR #3984, file-level only, above). Hits past R11-OWNER-MODE-LEGS: SEAM-actuation-release, SEAM-learners, SEAM-config, SEAM-plant-model, SEAM-cycle-solve, SEAM-comments-production, SEAM-card and PRE-PRODUCT-READS, all merged. No design in flight claims the boost seam.
+
+## Round 3 ruling, on the fixer's BLOCKED.md at handoff-wip 8ba7f09e0a7b
+
+Design review: approve df6ea6e2081bfa1d26c8fc3ba91dfc9233914b6a (BOUND restated)
+
+Ruling: (a). Remedy A stands. The BOUND as written is mis-specified, and the fixer proceeds with remedy A under the bound restated below. This is not the fixer's option (b), and the designer does not revise.
+
+Measured by this seat on one machine, from detached worktrees: the head 8ba7f09e0a7b (`production basecap full none`, with `basecap` = the base's `settle_tail`, capped at 12 h at the window, run through the head's harness) and the base f2d001c5ba, the branch's merge base (`production full none`). `null_no_boost`, every `full` and `none` arm, and the `10x1` and `30x1` production arms are byte-equal between base and head here. The fixer's figures (`null_no_boost` +0.0024) do not reproduce on this machine (+0.0057), as with the BLAS drift in CLAUDE.md rule 3. Any bound must therefore compare arms within one run, never against a stored number.
+
+Why the BOUND as written is void:
+- `null_no_boost`, with no boost and no freeze, walks |+0.0057|. That is above the bound |-0.0034| (`press_120x1_full`) that it sets for every other arm, so the gate fails a house that was never boosted.
+- The freeze arms carry no boost heat, yet their own walk against `null_no_boost` (S = max_d (freeze_d - null_d)/pre) is -0.0066 to -0.0263 under every policy, base included. The `|worst|` of an arm is dominated by the sample selection a freeze makes, not by boost heat reaching the learner.
+- `press_30x1_production` reads -0.0147 at the base too (FAIL there). Remedy A does not reach it: `production` and `basecap` are equal on `10x1` and `30x1` at the head.
+- One correction to BLOCKED.md: on this machine remedy A does change `10x4` (production -0.0039 against basecap -0.0034). By the boost day's last press its sums pass two hours.
+
+The restated BOUND, which the harness exits on:
+- C(arm, policy) = the largest-magnitude max_d (press_d - freeze_d)/pre over the 03:00 rows from day BOOST_DAYS[0]. It compares the same policy's press and freeze twins, so the sample selection is held fixed and only the boost heat remains.
+- For each press arm whose production summary differs from its `basecap` twin (the arms remedy A reaches), |C(arm, production)| must not exceed |C(120x1, full)|.
+- An arm equal to its `basecap` twin prints UNCHANGED and is not gated.
+- The harness gains the `basecap` policy (the round-10 tail, capped at the window). Its default becomes `production basecap full none`.
+
+Its null control, which exits 1 when blind: |C(120x1, none)| must exceed |C(120x1, full)|. The perturbation: `basecap` on `240x1` must FAIL the same bound.
+
+Head figures (C, policies basecap / full / none / production):
+- 10x1: +0.0033 / -0.0013 / +0.0024 / +0.0033 (UNCHANGED)
+- 30x1: +0.0055 / -0.0020 / -0.0009 / +0.0055 (UNCHANGED)
+- 60x1: -0.0008 / -0.0008 / +0.0148 / +0.0014 (PASS)
+- 120x1: -0.0029 / -0.0029 / +0.0578 / -0.0007 (PASS)
+- 10x4: -0.0014 / -0.0014 / +0.0179 / -0.0010 (PASS)
+- 240x1: -0.0044 / -0.0044 / +0.0567 / +0.0017 (PASS)
+- 480x1: -0.0013 / -0.0013 / +0.0318 / -0.0009 (PASS)
+
+The bound is |C(120x1, full)| = 0.0029. The null control sees: 0.0578 > 0.0029. Under the perturbation, `240x1` basecap at 0.0044 FAILs. Remedy A leaks less boost heat than the round-10 cap on every arm it reaches.
+
+Cost, recorded and not gated: remedy A's longer freeze raises the selection walk S on `480x1` from -0.0120 (basecap) to -0.0225 (production), and on `240x1` from -0.0091 to -0.0148. Both stay inside the range the base already shows (`30x1`, -0.0258). That cost comes with the longer tail the owner chose.
+
+- Carry: R11-OWNER-BOOST-DURATION (item 11). Restate `dev/audit/harnesses/boost_press_tail_walk.py`'s BOUND as above: add the `basecap` policy, the C metric, the UNCHANGED rule, the null control and the perturbation; update the docstring. Re-run the restated harness at the handoff head, and have fix review run it at that same head.
+- decision: orchestrator. `30x1` (C +0.0055) and `10x1` (+0.0033) exceed 0.0029 under the round-10 formula, at the base as at the head. Neither is this group's scope. Propagate the figures to the learner-robustness stage's brief (finding-propagation.md), not to an issue.
