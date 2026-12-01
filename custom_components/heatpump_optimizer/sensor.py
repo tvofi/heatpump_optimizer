@@ -973,13 +973,16 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
     _attr_options = list(duty_ledger.VERDICTS)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "duty_step", "duty_step")
-        self._signal, self._log = pump_arbiter.DUTY_STEP_SIGNAL.format(entry.entry_id), pump_arbiter.state_for(coordinator).log
+    _key, _attr_translation_key = "duty_step", "duty_step"
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        self.async_on_remove(async_dispatcher_connect(self.hass, self._signal, self.async_write_ha_state))
+        signal = pump_arbiter.DUTY_STEP_SIGNAL.format(self.coordinator.entry.entry_id)
+        self.async_on_remove(async_dispatcher_connect(self.hass, signal, self.async_write_ha_state))
+
+    @property
+    def _log(self) -> Any:
+        return pump_arbiter.state_for(self.coordinator).log
 
     @property
     def available(self) -> bool:

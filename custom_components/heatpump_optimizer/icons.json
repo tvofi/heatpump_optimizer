@@ -111,6 +111,9 @@
       "dhw_temperature": {
         "default": "mdi:water-thermometer"
       },
+      "duty_step": {
+        "default": "mdi:clipboard-check-outline"
+      },
       "ecl110_displace": {
         "default": "mdi:tune-vertical"
       },

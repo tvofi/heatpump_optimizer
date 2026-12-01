@@ -69573,9 +69573,10 @@ for _pa_m, _pa_sel, _pa_tank in ((1, "DHW (Hot Water)", 45.0), (16, "Heating", 4
     _pa_lg.device("select.pump_mode", _pa_sel)
     _pa_run(_pa_lg, _pa_m)
 R.check(
-    "the ledger: a DHW-only mode is hot water, a small drift is not, a space run delivers both, no plan is baseline",
-    [(r["planned"], r["verdict"]) for r in _pa.state_for(_pa_lg).log]
-    == [("dhw", "delivered"), ("space", "delivered"), ("both", "delivered"), (None, "baseline")],
+    "the ledger: a DHW-only mode is hot water, a small drift is not, a space run delivers both, no plan is baseline; "
+    "the hot-water run on a tank read flat at both ends is no-rise (R11-OUTSIDE-DUTY-LEDGER-KEPT)",
+    [(r["planned"], r["actual"], r["verdict"]) for r in _pa.state_for(_pa_lg).log]
+    == [("dhw", "dhw", "no-rise"), ("space", "space", "delivered"), ("both", "space", "delivered"), (None, "space", "baseline")],
     f"{list(_pa.state_for(_pa_lg).log)}",
 )
 
@@ -90469,6 +90470,10 @@ async def _sa_install(phase, room_cut_at=None, tail=True):
         "heat_pump_power_entity": "sensor.hp_power", "pump_duty_mode": "observe",
     }))
     coord._mode = "auto"
+    # A fresh install: the ledger's rows are kept on the record store, which the storage stub
+    # keeps across installs of one entry id (R11-OUTSIDE-DUTY-LEDGER-KEPT).
+    __import__("homeassistant.helpers.storage", fromlist=["_DISK"])._DISK.pop(
+        f"heatpump_optimizer_{coord.entry.entry_id}_pump_duty", None)
     plan = coord._optimization_result = _sa_plan()
     writes = []
     try:
@@ -106639,6 +106644,39 @@ R.check(
 )
 
 
+# Through the arbiter's own pass: a closed row is saved once, Observe included (it writes nothing
+# else), and the mode writes of the step's row and of the off restore are noted with their reason.
+from plants import _pa_run as _dl_run, _pa_settled as _dl_settled, _pa_turn_off as _dl_turn_off  # noqa: E402
+
+
+def _dl_saved(coord):
+    raw = _dl_storage._DISK.get(f"heatpump_optimizer_{coord.entry.entry_id}_pump_duty")
+    return None if raw is None else [r["start"][11:16] for r in json.loads(raw).get("log", ())]
+
+
+_dl_obs = _PaCoord(_PA_TUYA, duty="observe")
+_dl_run(_dl_obs, 0)
+_dl_run(_dl_obs, 5)
+_dl_obs_open = _dl_saved(_dl_obs)
+_dl_run(_dl_obs, 16)
+_dl_obs_closed = _dl_saved(_dl_obs)
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: under Observe the pass that closes a step saves the record with that row; "
+    "null control: the passes inside the step save nothing",
+    _dl_obs_open is None and _dl_obs_closed == ["06:00"],
+    f"{_dl_obs_open=} {_dl_obs_closed=}",
+)
+_dl_ctl = _PaCoord(_PA_TUYA)
+_dl_settled(_dl_ctl)
+_dl_turn_off(_dl_ctl)
+_dl_ctl_modes = [(value, reason) for _at, slot, value, reason in _dl_pa.state_for(_dl_ctl).writes if slot == "mode"]
+R.check(
+    "R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release",
+    _dl_ctl_modes == [("DHW", "step"), ("HEATDHW", "release")],
+    f"{_dl_ctl_modes=}",
+)
+
+
 # The sensor: created only while the duty option is not off, its state the last closed
 # row's verdict, unavailable before one closes, written on the arbiter's close signal.
 def _dl_sensors(duty):
@@ -106657,7 +106695,7 @@ if _dl_e is not None:
     _dl_e.hass = _dl_coord.hass
     _asyncio.run(_dl_e.async_added_to_hass())
     _dl_pa.state_for(_dl_coord).log.append(_dl_row(_dl_past))
-    _dl_send(_dl_coord.hass, _dl_pa.DUTY_STEP_SIGNAL.format("dl"))
+    _dl_send(_dl_coord.hass, _dl_pa.DUTY_STEP_SIGNAL.format(_dl_coord.entry.entry_id))
 R.check(
     "R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable "
     "until a row closes, then the row's verdict, written once on the close signal",

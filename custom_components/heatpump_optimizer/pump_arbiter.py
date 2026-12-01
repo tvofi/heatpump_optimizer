@@ -1576,7 +1576,7 @@ async def _write(
     """Send one slot's value where it differs; False while a differing write is still owed.
 
     ``release`` is the off restore's own write (:func:`_release_row`): it arms nothing.
-    A landed mode write is noted with ``reason`` for the ledger (:func:`duty_ledger.note_write`).
+    A landed mode write is noted with ``reason`` (:func:`_report_write`).
     """
     held = state_for(coord)
     entity = _slot_entity(inp.config, slot)
@@ -1601,9 +1601,8 @@ async def _write(
         _LOGGER.warning("Pump duty: writing %s to %s failed: %s", value, entity, err)
         return False
     held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
-    if slot == "mode":
-        duty_ledger.note_write(held, now, slot, entity, value, "release" if release else reason)
-    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command)
+    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
+                  "release" if release else reason)
     await _persist(coord)
     return True
 
@@ -1615,9 +1614,10 @@ def _reads_below(reading: Any, setpoint: Any) -> bool:
 
 def _report_write(
     learner: Any, boosts: Any, held: ArbiterState, inp: ArbiterInputs, slot: str,
-    replaced: tuple[Any, datetime] | None, now: datetime, command: PumpCommand | None,
+    replaced: tuple[Any, datetime] | None, now: datetime, command: PumpCommand | None, reason: str,
 ) -> None:
-    """Tell ``duty_switch`` of a landed mode write, with its gates.
+    """Tell the duty ledger (``reason``, :func:`duty_ledger.note_write`) and
+    ``duty_switch`` of a landed mode write, the latter with its gates.
 
     Every mode write lands in :func:`_write`, a re-send after :func:`hold`
     dropped the record included (``replaced`` is then ``None``). The space
@@ -1630,6 +1630,7 @@ def _report_write(
     if slot != "mode":
         return
     context, mode = _switch_context(boosts, held, inp, now), held.written["mode"][0]
+    duty_ledger.note_write(held, now, slot, str(_slot_entity(inp.config, slot)), mode, reason)
     target = pump_mode.SINGLE_DUTY.get(mode)
     if command is not None and target is not None and inp.plan is not None:
         room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
@@ -1778,6 +1779,14 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
                                frost=held.frost_holding)
 
 
+async def _closed(held: ArbiterState, inp: ArbiterInputs, row: dict[str, Any] | None) -> None:
+    """A pass that closed a ledger ``row`` saves the record and tells the duty step sensor:
+    one save per step, Observe included, as it is awaited ahead of the duty mode's return."""
+    if row is not None:
+        await arbiter_record.persist_record(held, store_of(inp.hass, inp.entry.entry_id), inp.entry)
+        async_dispatcher_send(inp.hass, DUTY_STEP_SIGNAL.format(inp.entry.entry_id))
+
+
 def _dhw_gate_c(inp: ArbiterInputs) -> float:
     """The tank set-point a space step with no Heating option writes, °C: no
     hotter than the tank plus its read start hysteresis, so a cold tank is not
@@ -1830,9 +1839,8 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     if boost.release_blocked(coord, inp, now):
         await boost.persist(coord)
     duty = _step_duty(coord, held, inp, now)
-    if _observe(held, inp, duty, now) is not None:  # one save per closed step, Observe too
-        await _persist(coord)
-        async_dispatcher_send(coord.hass, DUTY_STEP_SIGNAL.format(coord.entry.entry_id))
+    closed = _observe(held, inp, duty, now)
+    await _closed(held, inp, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
     if mode != DUTY_CONTROL or _pump_off(inp, held):
         return

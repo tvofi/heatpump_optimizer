@@ -167,14 +167,20 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
 
 
 
-def gated(on: bool, source: str, *gates: Callable[[Any], bool | None]) -> tuple[bool | None, str]:
-    """``on`` through the early cut-off, this gate and the frost hold, in that
-    order (``coordinator._write_supply``), and the reason the write carries on
-    the duty ledger: the first gate whose output differs from its input, else
-    ``source`` (:func:`supply_source`).
+def gated(on: bool, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
+          cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
+    """``on`` through the early cut-off (``cutoff``), this gate's two stages
+    (:func:`supply_write`, :func:`hold_supply`) and the frost hold (``frost``), in
+    that order (``coordinator._write_supply``), and the reason the write carries
+    on the duty ledger: the first gate whose output differs from its input, else
+    the source of ``on`` (:func:`supply_source`).
     """
-    value, reason = on, source
-    for name, gate in zip(("early_cutoff", "supply_hold", "frost_hold"), gates, strict=True):
+    gates: tuple[tuple[str, Callable[[Any], bool | None]], ...] = (
+        ("early_cutoff", cutoff), ("supply_hold", lambda v: supply_write(held, inputs(), v, signals)),
+        ("supply_hold", lambda v: hold_supply(held, inputs, boosts, v)), ("frost_hold", frost))
+    value: bool | None = on
+    reason = source = supply_source(inputs(), boosts)
+    for name, gate in gates:
         passed = gate(value)
         reason = name if passed != value and reason == source else reason
         value = passed
