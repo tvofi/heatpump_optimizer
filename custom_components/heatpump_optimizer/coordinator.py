@@ -7611,10 +7611,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cut-off, mode, minimums, frost hold."""
         held, inp, boosts = pump_arbiter.state_for(self), self.arbiter_inputs, boost.held_for(self)
-        value, reason = pump_arbiter.gated_supply(on, pump_arbiter.supply_source(inp(), boosts), (
-            ("early_cutoff", functools.partial(early_cutoff.allow_on, early_cutoff.state_for(self))),
-            ("supply_hold", lambda v: supply_hold.hold_supply(held, inp, boosts, supply_hold.supply_write(held, inp(), v, self._pump_signals))),
-            ("frost_hold", functools.partial(frost_hold.gate, held, inp))))
+        value, reason = supply_hold.gated(on, supply_hold.supply_source(inp(), boosts), functools.partial(early_cutoff.allow_on, early_cutoff.state_for(self)), lambda v: supply_hold.hold_supply(
+            held, inp, boosts, supply_hold.supply_write(held, inp(), v, self._pump_signals)), functools.partial(frost_hold.gate, held, inp))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value, reason)

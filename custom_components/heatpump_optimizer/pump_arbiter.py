@@ -1949,30 +1949,6 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
     await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
 
 
-def gated_supply(on: bool, source: str,
-                 gates: tuple[tuple[str, Callable[[Any], bool | None]], ...]) -> tuple[bool | None, str]:
-    """``on`` through each ``(reason, gate)`` in turn, and why the result is what it is.
-
-    The reason is the first gate whose output differs from its input, else
-    ``source`` (:func:`supply_source`): the write's reason on the ledger.
-    """
-    value, reason = on, source
-    for name, gate in gates:
-        passed = gate(value)
-        if passed != value and reason == source:
-            reason = name
-        value = passed
-    return value, reason
-
-
-def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) -> str:
-    """Which command :func:`cycle_supply` writes: a ``boost``, the ``plan``'s step, or the cut ``action``."""
-    now = now or dt_util.now()
-    if step_supply(inp, boosts, now) is None:
-        return "action"
-    return "boost" if any(boosts.active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW)) else "plan"
-
-
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
     """The cooling mode the pump reads, or ``None``: the user's season, which no writer touches.
 

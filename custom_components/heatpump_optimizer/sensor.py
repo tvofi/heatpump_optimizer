@@ -17,7 +17,7 @@ from homeassistant.const import (
     UnitOfVolume,
     PERCENTAGE,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -305,17 +305,20 @@ class HeatPumpOptimizerSensorBase(HeatPumpOptimizerEntity, SensorEntity):
 
     _platform_domain = "sensor"
 
+    #: The unique-id key; a sensor declares it beside its ``_attr_translation_key``.
+    _key: str
+
     def __init__(
         self,
         coordinator: HeatPumpOptimizerCoordinator,
         entry: HeatPumpOptimizerConfigEntry,
-        key: str,
-        translation_key: str,
+        key: str | None = None,
+        translation_key: str | None = None,
     ) -> None:
-        """Initialize the sensor."""
+        """Initialize the sensor; ``key`` and ``translation_key`` default to the class's own."""
         super().__init__(coordinator)
-        self._pin_identity(entry, key, translation_key)
-        self._key = key
+        self._key = key or self._key
+        self._pin_identity(entry, self._key, translation_key)
         self._stamped_currency = coordinator.currency
 
     @property
@@ -456,9 +459,7 @@ class OptimizationModeSensor(HeatPumpOptimizerSensorBase):
     # so it lives in const.py beside the producer that bounds it (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(OPTIMIZATION_MODE_STATES)
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "mode", "optimization_mode")
+    _key, _attr_translation_key = "mode", "optimization_mode"
 
     @property
     def native_value(self) -> str | None:
@@ -472,9 +473,7 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
 
     # The solver's own health, not a quantity about the house (#179).
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "optimization_status", "optimization_status")
+    _key, _attr_translation_key = "optimization_status", "optimization_status"
 
     @property
     def native_value(self) -> str | None:
@@ -586,9 +585,7 @@ class SavingsPercentageSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     _payload_path = ("savings_percentage",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "savings_percentage", "plan_savings_percentage")
+    _key, _attr_translation_key = "savings_percentage", "plan_savings_percentage"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -649,9 +646,7 @@ class CurrentSetpointSensor(HeatPumpOptimizerSensorBase):
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "current_setpoint", "optimal_setpoint")
+    _key, _attr_translation_key = "current_setpoint", "optimal_setpoint"
 
     @property
     def native_value(self) -> float | None:
@@ -674,9 +669,7 @@ class CurrentPowerSensor(HeatPumpOptimizerSensorBase):
     _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
     _attr_device_class = SensorDeviceClass.POWER
     _attr_suggested_display_precision = 2
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "current_power", "recommended_power")
+    _key, _attr_translation_key = "current_power", "recommended_power"
 
     @property
     def native_value(self) -> float | None:
@@ -697,9 +690,7 @@ class CurrentPowerSensor(HeatPumpOptimizerSensorBase):
 class CurrentCOPSensor(HeatPumpOptimizerSensorBase):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "current_cop", "learning_estimated_cop")
+    _key, _attr_translation_key = "current_cop", "learning_estimated_cop"
 
     @property
     def native_value(self) -> float | None:
@@ -736,9 +727,7 @@ class IndoorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatPumpO
 
     _payload_path = ("indoor_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "indoor_temp", "indoor_temperature_optimizer")
+    _key, _attr_translation_key = "indoor_temp", "indoor_temperature_optimizer"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -767,9 +756,7 @@ class RoomAverageTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     _attr_suggested_display_precision = 1
 
     _payload_path = ("rooms", "average")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "room_average_temp", "room_average_temperature")
+    _key, _attr_translation_key = "room_average_temp", "room_average_temperature"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -786,9 +773,7 @@ class RoomSeparabilitySensor(HeatPumpOptimizerSensorBase):
     """
 
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "room_separability", "room_separability")
+    _key, _attr_translation_key = "room_separability", "room_separability"
 
     @property
     def native_value(self) -> int | None:
@@ -813,9 +798,7 @@ class RoomSpreadSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     _attr_suggested_display_precision = 1
 
     _payload_path = ("rooms", "spread")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "room_spread", "room_temperature_spread")
+    _key, _attr_translation_key = "room_spread", "room_temperature_spread"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -828,9 +811,7 @@ class OutdoorTempSensor(HeatPumpOptimizerSensorBase):
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "outdoor_temp", "outdoor_temperature_optimizer")
+    _key, _attr_translation_key = "outdoor_temp", "outdoor_temperature_optimizer"
 
     @property
     def native_value(self) -> float | None:
@@ -873,9 +854,7 @@ class SolarIrradianceSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     _payload_path = ("solar_radiation",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "solar_irradiance", "solar_irradiance")
+    _key, _attr_translation_key = "solar_irradiance", "solar_irradiance"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -919,18 +898,14 @@ class SlabTempSensor(
 
     _payload_path = ("slab_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "slab_temp", "slab_temperature_estimated")
+    _key, _attr_translation_key = "slab_temp", "slab_temperature_estimated"
 
 
 class NextOptimizationSensor(HeatPumpOptimizerSensorBase):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     # The integration's own cycle clock (#179).
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "next_optimization", "next_optimization")
+    _key, _attr_translation_key = "next_optimization", "next_optimization"
 
     @property
     def native_value(self) -> datetime | None:
@@ -943,9 +918,7 @@ class LastOptimizationSensor(HeatPumpOptimizerSensorBase):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     # The integration's own cycle clock (#179).
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "last_optimization", "last_optimization")
+    _key, _attr_translation_key = "last_optimization", "last_optimization"
 
     @property
     def native_value(self) -> datetime | None:
@@ -959,9 +932,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
     # HEAT_PUMP_ACTION_STATES (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(HEAT_PUMP_ACTION_STATES)
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "heat_pump_action", "heat_pump_action")
+    _key, _attr_translation_key = "heat_pump_action", "heat_pump_action"
 
     @property
     def native_value(self) -> str | None:
@@ -992,12 +963,9 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
 
 
 class DutyStepSensor(HeatPumpOptimizerSensorBase):
-    """The pump duty ledger's last closed step (:mod:`duty_ledger`), one state per step.
-
-    The recorder keeps the history: the day's rows as an attribute would near
-    its 16 KiB attribute cap. Written when a row closes (the arbiter's
-    ``DUTY_STEP_SIGNAL``), not on the coordinator's cycle; unavailable until one has.
-    """
+    """The duty ledger's last closed step (:mod:`duty_ledger`), so the recorder keeps one state
+    per step (a day of rows as an attribute nears its 16 KiB cap); written on the arbiter's close
+    signal, never the cycle's, and unavailable until a row has closed."""
 
     # See OptimizationModeSensor: the options are the ledger's own verdicts.
     _attr_device_class = SensorDeviceClass.ENUM
@@ -1006,35 +974,24 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(coordinator, entry, "duty_step", "duty_step")
-        self._signal = pump_arbiter.DUTY_STEP_SIGNAL.format(entry.entry_id)
+        self._signal, self._log = pump_arbiter.DUTY_STEP_SIGNAL.format(entry.entry_id), pump_arbiter.state_for(coordinator).log
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        self.async_on_remove(async_dispatcher_connect(self.hass, self._signal, self._closed))
-
-    @callback
-    def _closed(self) -> None:
-        self.async_write_ha_state()
-
-    def _log(self) -> Any:
-        return pump_arbiter.state_for(self.coordinator).log
+        self.async_on_remove(async_dispatcher_connect(self.hass, self._signal, self.async_write_ha_state))
 
     @property
     def available(self) -> bool:
-        return bool(super().available and self._log())
+        return bool(super().available and self._log)
 
     @property
     def native_value(self) -> str | None:
-        log = self._log()
-        return str(log[-1]["verdict"]) if log else None
+        return str(self._log[-1]["verdict"]) if self._log else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        log = self._log()
-        if not log:
-            return {}
-        day = log[-1]["start"][:10]  # the closed step's local date
-        return {**log[-1], "counts": dict(Counter(r["verdict"] for r in log if r["start"][:10] == day))}
+        day = self._log[-1]["start"][:10] if self._log else None  # the closed step's local date
+        return {**self._log[-1], "counts": dict(Counter(r["verdict"] for r in self._log if r["start"][:10] == day))} if day else {}
 
 
 class ScheduleSensor(HeatPumpOptimizerSensorBase):
@@ -1061,9 +1018,7 @@ class ScheduleSensor(HeatPumpOptimizerSensorBase):
     # no interest; recording it would write kilobytes per cycle, the same
     # reason the plan sensors keep their forecasts out of the recorder.
     _unrecorded_attributes = frozenset({"schedule"})
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "schedule", "optimization_schedule")
+    _key, _attr_translation_key = "schedule", "optimization_schedule"
 
     @property
     def native_value(self) -> str | None:
@@ -1096,11 +1051,7 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
     """
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "schedule_steps", "optimization_schedule_steps"
-        )
+    _key, _attr_translation_key = "schedule_steps", "optimization_schedule_steps"
 
     @property
     def native_value(self) -> int | None:
@@ -1154,11 +1105,7 @@ class UpperFloorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatP
 
     _payload_path = ("upper_floor_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "upper_floor_temp", "upper_floor_temperature"
-        )
+    _key, _attr_translation_key = "upper_floor_temp", "upper_floor_temperature"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1191,11 +1138,7 @@ class LowerFloorTempSensor(
 
     _payload_path = ("lower_floor_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "lower_floor_temp", "lower_floor_temperature"
-        )
+    _key, _attr_translation_key = "lower_floor_temp", "lower_floor_temperature"
 
 
 class FloorReturnTempSensor(
@@ -1220,11 +1163,7 @@ class FloorReturnTempSensor(
 
     _payload_path = ("floor_return_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "floor_return_temp", "floor_heating_return_temperature"
-        )
+    _key, _attr_translation_key = "floor_return_temp", "floor_heating_return_temperature"
 
 
 class SolarHeatGainSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
@@ -1237,11 +1176,7 @@ class SolarHeatGainSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     _payload_path = ("solar_heat_gain",)
     _payload_digits = 3
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "solar_heat_gain", "solar_heat_gain"
-        )
+    _key, _attr_translation_key = "solar_heat_gain", "solar_heat_gain"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1277,11 +1212,7 @@ class BufferTankTempSensor(
 
     _payload_path = ("buffer_tank_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "buffer_tank_temp", "buffer_tank_temperature_model"
-        )
+    _key, _attr_translation_key = "buffer_tank_temp", "buffer_tank_temperature_model"
 
 
 # ---------------------------------------------------------------------------
@@ -1312,11 +1243,7 @@ class DHWTemperatureSensor(
 
     _payload_path = ("dhw_temperature",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "dhw_temperature", "dhw_temperature"
-        )
+    _key, _attr_translation_key = "dhw_temperature", "dhw_temperature"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1351,11 +1278,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
 
     # Superseded plans are of no interest; see ScheduleSensor.
     _unrecorded_attributes = frozenset({"dhw_schedule"})
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "dhw_schedule", "dhw_heating_schedule"
-        )
+    _key, _attr_translation_key = "dhw_schedule", "dhw_heating_schedule"
 
     @property
     def native_value(self) -> str | None:
@@ -1441,11 +1364,7 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
     # The per-hour usage profile is series-shaped, read by the card from the
     # live coordinator; the recorder gains nothing from writing it each cycle.
     _unrecorded_attributes = frozenset({"dhw_usage_profile"})
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "predictive_insight", "predictive_optimization_insight"
-        )
+    _key, _attr_translation_key = "predictive_insight", "predictive_optimization_insight"
 
     @property
     def native_value(self) -> str | None:
@@ -1514,9 +1433,7 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
 
     _payload_path = ("ecl110_displace",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "ecl110_displace", "ecl110_displace")
+    _key, _attr_translation_key = "ecl110_displace", "ecl110_displace"
 
 
 class ECL110EffectiveDisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpOptimizerSensorBase):
@@ -1532,14 +1449,7 @@ class ECL110EffectiveDisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, 
 
     _payload_path = ("ecl110_effective_displace",)
     _payload_digits = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator,
-            entry,
-            "ecl110_effective_displace",
-            "ecl110_effective_displace",
-        )
+    _key, _attr_translation_key = "ecl110_effective_displace", "ecl110_effective_displace"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1776,11 +1686,7 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
 
     _plan_key = "space_plan"
     _plan_kind = "space"
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "space_heating_plan", "plan_space_heating"
-        )
+    _key, _attr_translation_key = "space_heating_plan", "plan_space_heating"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1797,9 +1703,7 @@ class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):
 
     _plan_key = "dhw_plan"
     _plan_kind = "dhw"
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "dhw_heating_plan", "plan_dhw_heating")
+    _key, _attr_translation_key = "dhw_heating_plan", "plan_dhw_heating"
 
 
 # ---------------------------------------------------------------------------
@@ -1827,9 +1731,7 @@ class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
 
     _payload_path = ("measured_power",)
     _payload_digits = 3
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "measured_power", "measured_power")
+    _key, _attr_translation_key = "measured_power", "measured_power"
 
     _available_flag = ("measured_power_available",)
 
@@ -1857,9 +1759,7 @@ class ObservedCOPSensor(
     _attr_suggested_display_precision = 2
 
     _payload_path = ("measured_cop",)
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "observed_cop", "learning_observed_cop")
+    _key, _attr_translation_key = "observed_cop", "learning_observed_cop"
 
     def _modelled_cop(self, data: Payload) -> float | None:
         model = getattr(self.coordinator, "thermal_model", None)
@@ -1983,11 +1883,7 @@ class SpaceEnergySensor(_AccumulatingSensor):
     _attr_device_class = SensorDeviceClass.ENERGY
     _payload_path = ("space_energy_kwh",)
     _ledger_line = "space"
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "space_energy", "space_heating_energy"
-        )
+    _key, _attr_translation_key = "space_energy", "space_heating_energy"
 
 
 class DHWEnergySensor(_DHWEntityMixin, _AccumulatingSensor):
@@ -1995,21 +1891,14 @@ class DHWEnergySensor(_DHWEntityMixin, _AccumulatingSensor):
     _attr_device_class = SensorDeviceClass.ENERGY
     _payload_path = ("dhw_energy_kwh",)
     _ledger_line = "dhw"
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        # Translation key (and so the suggested object id on new installs)
-        # moved from hot_water_energy in #174; the unique id did not, so an
-        # existing install keeps sensor.…_hot_water_energy and its history.
-        super().__init__(coordinator, entry, "dhw_energy", "dhw_energy")
+    _key, _attr_translation_key = "dhw_energy", "dhw_energy"
 
 
 class TotalEnergySensor(_AccumulatingSensor):
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
     _attr_device_class = SensorDeviceClass.ENERGY
     _payload_path = ("total_energy_kwh",)
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "total_energy", "total_energy")
+    _key, _attr_translation_key = "total_energy", "total_energy"
 
 
 class _AccumulatingCostSensor(_AccumulatingSensor):
@@ -2024,7 +1913,7 @@ class _AccumulatingCostSensor(_AccumulatingSensor):
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class = SensorStateClass.TOTAL
 
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry, key: str, translation_key: str) -> None:
+    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry, key: str | None = None, translation_key: str | None = None) -> None:
         super().__init__(coordinator, entry, key, translation_key)
         self._attr_native_unit_of_measurement = coordinator.currency
 
@@ -2032,18 +1921,13 @@ class _AccumulatingCostSensor(_AccumulatingSensor):
 class SpaceCostSensor(_AccumulatingCostSensor):
     _payload_path = ("space_cost",)
     _ledger_line = "space"
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "space_cost", "space_heating_cost")
+    _key, _attr_translation_key = "space_cost", "space_heating_cost"
 
 
 class DHWCostSensor(_DHWEntityMixin, _AccumulatingCostSensor):
     _payload_path = ("dhw_cost",)
     _ledger_line = "dhw"
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        # Moved from hot_water_cost in #174; see DHWEnergySensor.
-        super().__init__(coordinator, entry, "dhw_cost_total", "dhw_cost")
+    _key, _attr_translation_key = "dhw_cost_total", "dhw_cost"
 
 
 class TotalCostSensor(_AccumulatingCostSensor):
@@ -2052,9 +1936,7 @@ class TotalCostSensor(_AccumulatingCostSensor):
     # recorder, so the lifetime explanation is written once per cycle rather
     # than once per accumulating sensor (#1462). See _AccumulatingSensor.
     _unrecorded_attributes = frozenset()
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "total_cost", "cost_total_heating")
+    _key, _attr_translation_key = "total_cost", "cost_total_heating"
 
 
 # ---------------------------------------------------------------------------
@@ -2080,11 +1962,7 @@ class PredictionAccuracySensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBa
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_suggested_display_precision = 2
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "prediction_accuracy", "prediction_accuracy"
-        )
+    _key, _attr_translation_key = "prediction_accuracy", "prediction_accuracy"
 
     @property
     def _waiting_for(self) -> str | None:
@@ -2126,11 +2004,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_suggested_display_precision = 1
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "indoor_temp_predicted", "indoor_temperature_predicted"
-        )
+    _key, _attr_translation_key = "indoor_temp_predicted", "indoor_temperature_predicted"
 
     @property
     def _waiting_for(self) -> str | None:
@@ -2181,9 +2055,7 @@ class ModelStatusSensor(HeatPumpOptimizerSensorBase):
     _unrecorded_attributes = frozenset(
         {"internal_gains_kw", "capacity_envelope", "system_identification", "learner_progress"}
     )
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "model_status", "learning_model_status")
+    _key, _attr_translation_key = "model_status", "learning_model_status"
 
     @property
     def native_value(self) -> str | None:
@@ -2303,9 +2175,7 @@ class MonthlyPeakSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizer
     _attr_entity_registry_enabled_default = False
 
     _payload_path = ("billed_peak_kw",)
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "monthly_peak", "cost_monthly_peak_power")
+    _key, _attr_translation_key = "monthly_peak", "cost_monthly_peak_power"
 
     _available_flag = ("peak_tariff_enabled",)
 
@@ -2356,9 +2226,7 @@ class PVSurplusSensor(PayloadFlagMixin, HeatPumpOptimizerSensorBase):
     # surplus forecast is unavailable without it, so disabled rather than
     # shipped dead (#1335). Existing registry entries keep their state.
     _attr_entity_registry_enabled_default = False
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "pv_surplus", "solar_surplus_forecast")
+    _key, _attr_translation_key = "pv_surplus", "solar_surplus_forecast"
 
     _available_flag = ("pv_enabled",)
 
@@ -2399,11 +2267,7 @@ class ThermalBatterySensor(_MeasuredStoreMixin, HeatPumpOptimizerSensorBase):
     # the live coordinator; the recorder gains nothing from writing it each
     # cycle.
     _unrecorded_attributes = frozenset({"components"})
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "thermal_battery", "thermal_battery_charge"
-        )
+    _key, _attr_translation_key = "thermal_battery", "thermal_battery_charge"
 
     @property
     def native_value(self) -> float | None:
@@ -2428,11 +2292,7 @@ class ThermalBatteryEnergySensor(_MeasuredStoreMixin, HeatPumpOptimizerSensorBas
     # plain ENERGY would demand TOTAL/TOTAL_INCREASING and be rejected.
     _attr_device_class = SensorDeviceClass.ENERGY_STORAGE
     _attr_suggested_display_precision = 2
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "thermal_battery_energy", "thermal_battery_energy"
-        )
+    _key, _attr_translation_key = "thermal_battery_energy", "thermal_battery_energy"
 
     @property
     def native_value(self) -> float | None:
@@ -2520,12 +2380,7 @@ class ValveTargetRecommendationSensor(
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     _payload_path = ("valve_target_recommendation", "target")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry,
-            "valve_target_recommendation", "valve_target_recommendation",
-        )
+    _key, _attr_translation_key = "valve_target_recommendation", "valve_target_recommendation"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -2555,9 +2410,7 @@ class ComfortWeightSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     _payload_path = ("comfort_weight",)
     _payload_digits = 2
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "comfort_weight", "learning_comfort_weight")
+    _key, _attr_translation_key = "comfort_weight", "learning_comfort_weight"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -2632,11 +2485,7 @@ class PowerHeadroomSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
     _attr_entity_registry_enabled_default = False
 
     _payload_path = ("power_headroom", "headroom_kw")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "power_headroom", "cost_power_headroom"
-        )
+    _key, _attr_translation_key = "power_headroom", "cost_power_headroom"
 
     _available_flag = ("power_headroom", "available")
 
@@ -2677,11 +2526,7 @@ class DHWSetpointAdvisorSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOpt
     _unrecorded_attributes = frozenset({"candidates"})
 
     _payload_path = ("dhw_advisor", "recommended_setpoint")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "dhw_setpoint_advisor", "dhw_setpoint_advisor"
-        )
+    _key, _attr_translation_key = "dhw_setpoint_advisor", "dhw_setpoint_advisor"
 
     @property
     def available(self) -> bool:
@@ -2729,12 +2574,7 @@ class MixedHotWaterSensor(
     _dhw_probe_slot = CONF_DHW_TEMP_ENTITY
 
     _payload_path = ("dhw_mixed", "litres_40c")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        # Moved from mixed_hot_water in #174; see DHWEnergySensor.
-        super().__init__(
-            coordinator, entry, "dhw_mixed_water", "dhw_mixed_water"
-        )
+    _key, _attr_translation_key = "dhw_mixed_water", "dhw_mixed_water"
 
     _available_flag = ("dhw_mixed",)
 
@@ -2765,11 +2605,7 @@ class DHWHeavyDaySensor(HeatPumpOptimizerSensorBase):
     # accumulates -- not a consumption meter (ENERGY demands
     # TOTAL/TOTAL_INCREASING) and not stored energy (ENERGY_STORAGE). Bare
     # kWh + MEASUREMENT is the honest declaration; tests/entities.py pins it.
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "dhw_heavy_day", "dhw_heavy_day_demand"
-        )
+    _key, _attr_translation_key = "dhw_heavy_day", "dhw_heavy_day_demand"
 
     @property
     def available(self) -> bool:
@@ -2821,9 +2657,7 @@ class PlanNarrativeSensor(HeatPumpOptimizerSensorBase):
     # ENUM an untemplated code raises instead of merely going unsaid (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = sorted(narrative.TEMPLATES["en"])
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(coordinator, entry, "plan_narrative", "plan_narrative")
+    _key, _attr_translation_key = "plan_narrative", "plan_narrative"
 
     @property
     def native_value(self) -> str | None:
@@ -2871,11 +2705,7 @@ class OptimizationScoreSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     _attr_suggested_display_precision = 1
 
     _payload_path = ("insight", "scores", "overall")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "optimization_score", "plan_optimization_score"
-        )
+    _key, _attr_translation_key = "optimization_score", "plan_optimization_score"
 
     # No ``available`` override: with no overall grade the state is
     # ``unknown`` and the attributes stay readable (#2258). The waiting
@@ -2922,11 +2752,7 @@ class CompressorStartsSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOpti
 
     _payload_path = ("insight", "compressor_starts", "lifetime")
     _payload_types = (int,)
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "compressor_starts", "compressor_starts"
-        )
+    _key, _attr_translation_key = "compressor_starts", "compressor_starts"
 
     _available_flag = ("measured_power_available",)
 
@@ -2963,11 +2789,7 @@ class FrequencyAdvisorSensor(
     _attr_entity_registry_enabled_default = False
 
     _payload_path = ("freq_control", "recommended_hz")
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "frequency_advisor", "compressor_frequency_advisor"
-        )
+    _key, _attr_translation_key = "frequency_advisor", "compressor_frequency_advisor"
 
     @property
     def _waiting_for(self) -> str | None:
@@ -3167,11 +2989,7 @@ class WoodBurnAdvisorSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase)
     # (#1335), with the binary twin on the same gate. Existing registry
     # entries keep their state.
     _attr_entity_registry_enabled_default = False
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "wood_burn_advisor", "wood_burn_advisor"
-        )
+    _key, _attr_translation_key = "wood_burn_advisor", "wood_burn_advisor"
 
     def _advice(self) -> dict[str, Any]:
         advice = ((self._data()).get("wood_fuel") or {}).get("night_advice")
@@ -3211,11 +3029,7 @@ class ModelRestartAdvisorSensor(HeatPumpOptimizerSensorBase):
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_suggested_display_precision = 3
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "model_restart_advisor", "model_restart_advisor"
-        )
+    _key, _attr_translation_key = "model_restart_advisor", "model_restart_advisor"
 
     def _advice(self) -> dict[str, Any]:
         """The advice the cycle took once (``insight.model_restart``).

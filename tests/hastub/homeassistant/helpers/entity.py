@@ -1,5 +1,7 @@
 """Minimal stand-in for ``homeassistant.helpers.entity``."""
 
+from homeassistant.core import callback
+
 
 class DeviceInfo(dict):
     pass
@@ -48,6 +50,7 @@ class Entity:
         keeps it on ``on_remove`` so a test can read and run what was left."""
         self.__dict__.setdefault("on_remove", []).append(func)
 
+    @callback  # upstream's own decorator, so the bound method is a loop callback
     def async_write_ha_state(self) -> None:
         """Upstream writes the entity's state to the state machine; the stub
         records each write with the ``is_on`` it would publish, where the

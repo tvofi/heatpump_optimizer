@@ -261,8 +261,9 @@ INVENTORY: dict[str, Entry] = {
     "homeassistant.components.button.ButtonEntity": S(
         "async_press raises NotImplementedError as upstream does; nothing else "
         "of the real base is modelled beyond the helpers Entity base it now "
-        "inherits, whose entity_category reads (#947)",
-        absent=("async_press_action", "async_added_to_hass"),
+        "inherits, whose entity_category reads (#947), and whose empty "
+        "async_added_to_hass stands for upstream's, which restores the last press",
+        absent=("async_press_action",),
     ),
     # -- components.climate -------------------------------------------------
     "homeassistant.components.climate.ClimateEntityFeature": H("integer flags, probed"),
@@ -548,8 +549,9 @@ INVENTORY: dict[str, Entry] = {
         "nothing to do with the code under test). The real base's "
         "name/available/state machinery stays unmodelled; async_write_ha_state "
         "records the is_on each write would publish instead of publishing it, "
-        "async_on_remove keeps its callable on on_remove, and "
-        "async_added_to_hass is upstream's empty hook",
+        "async_on_remove keeps its callable on on_remove, "
+        "async_added_to_hass is upstream's empty hook, and async_write_ha_state "
+        "carries upstream's @callback",
         absent=("available", "name", "unique_id"),
     ),
     # -- helpers.entity_platform --------------------------------------------
@@ -2841,7 +2843,7 @@ def _entity_category_read():
 
 @contract(
     "homeassistant.helpers.entity.Entity",
-    "async_added_to_hass is a coroutine hook and async_on_remove takes one callable",
+    "async_added_to_hass is a coroutine hook, async_on_remove takes one callable, async_write_ha_state is @callback",
     cite="helpers/entity.py -- Entity.async_added_to_hass and Entity.async_on_remove",
 )
 def _entity_lifecycle_hooks():
@@ -2851,6 +2853,7 @@ def _entity_lifecycle_hooks():
 
     assert inspect.iscoroutinefunction(Entity.async_added_to_hass)
     assert list(inspect.signature(Entity.async_on_remove).parameters) == ["self", "func"]
+    assert getattr(Entity.async_write_ha_state, "_hass_callback", False)  # a loop callback a dispatcher runs
 
 
 @contract(

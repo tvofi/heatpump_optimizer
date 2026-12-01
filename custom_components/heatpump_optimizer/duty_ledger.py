@@ -142,30 +142,37 @@ def _not_startable(row: dict[str, Any]) -> bool:
     return start is not None and tank is not None and float(tank) >= start
 
 
-def _missed(row: dict[str, Any], planned: str, actual: str) -> str:
-    """The verdict for a step that did something other than its plan."""
+def _actual(row: dict[str, Any], rose: bool) -> str | None:
+    """What the pump did: a measured run is hot water on a tank rise or the
+    mode's reading, else heating; unmeasured, only a tank rise is seen."""
+    if row["measured"]:
+        return ("dhw" if rose or row["dhw_mode"] else "space") if row["ran"] else "idle"
+    return "dhw" if rose else None
+
+
+def _against_plan(row: dict[str, Any], planned: str, actual: str, flat: bool) -> str:
+    """The verdict of a covered step the pump was seen in, against its plan.
+
+    ``flat``: the tank was read at both ends and rose less than
+    :data:`TANK_RISE_C`, so a hot-water run read from the mode alone is
+    ``no-rise`` (Bankaifan, #3805: 28.11. 21:30, flat at 45.3 degC over a 9
+    min run). With no tank reading at either end the mode decides, as the
+    tank sensor is optional.
+    """
+    if planned in ("dhw", "both") and actual == "dhw" and flat:
+        return "no-rise"
+    if actual == planned or (planned == "both" and actual != "idle"):
+        return "delivered"
     if planned == "dhw" and actual == "idle" and _not_startable(row):
         return "not-startable"
     return f"{actual}-instead"
 
 
 def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dict[str, Any]:
-    """What the pump did over one step, against what the plan wanted.
-
-    ``tank`` is the reading at the step's close. A measured hot-water run read
-    from the mode alone is ``no-rise`` where the tank was read at both ends
-    and rose less than :data:`TANK_RISE_C` (Bankaifan, #3805: 28.11. 21:30,
-    flat at 45.3 degC over a 9 min run). With no tank reading at either end
-    the mode decides, as the tank sensor is optional.
-    """
+    """What the pump did over one step, against what the plan wanted; ``tank`` is the reading at its close."""
     read = None not in (tank, row["tank"])
     rose = read and float(tank) - float(row["tank"]) >= TANK_RISE_C
-    hot = rose or row["dhw_mode"]
-    if row["measured"]:
-        actual: str | None = ("dhw" if hot else "space") if row["ran"] else "idle"
-    else:
-        actual = "dhw" if rose else None
-    planned = row["planned"]
+    actual, planned = _actual(row, rose), row["planned"]
     if row.get("frost"):
         verdict = "frost-hold"  # held on against the plan's idle step (frost_hold)
     elif planned is None:
@@ -174,12 +181,8 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
         verdict = "incomplete"
     elif actual is None:
         verdict = "unknown"
-    elif planned in ("dhw", "both") and actual == "dhw" and read and not rose:
-        verdict = "no-rise"
-    elif actual == planned or (planned == "both" and actual != "idle"):
-        verdict = "delivered"
     else:
-        verdict = _missed(row, planned, actual)
+        verdict = _against_plan(row, planned, actual, read and not rose)
     return {"start": row["start"].isoformat(), "planned": planned, "actual": actual,
             "verdict": verdict, "tank_open": row["tank"], "tank_close": tank}
 

@@ -52,6 +52,7 @@ optimizer read too.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -164,6 +165,28 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
         return False
     return not (step_duty(inp.plan, now) in ("dhw", "both") and tank_reason(inp))
 
+
+
+def gated(on: bool, source: str, *gates: Callable[[Any], bool | None]) -> tuple[bool | None, str]:
+    """``on`` through the early cut-off, this gate and the frost hold, in that
+    order (``coordinator._write_supply``), and the reason the write carries on
+    the duty ledger: the first gate whose output differs from its input, else
+    ``source`` (:func:`supply_source`).
+    """
+    value, reason = on, source
+    for name, gate in zip(("early_cutoff", "supply_hold", "frost_hold"), gates, strict=True):
+        passed = gate(value)
+        reason = name if passed != value and reason == source else reason
+        value = passed
+    return value, reason
+
+
+def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) -> str:
+    """Which command the cycle's ``on`` is (``pump_arbiter.cycle_supply``): a ``boost``, the ``plan``'s step, the cut ``action``."""
+    now = now or dt_util.now()
+    if step_supply(inp, boosts, now) is None:
+        return "action"
+    return "boost" if any(boosts.active(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
 
 def supply_write(held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
     """The switch value to write for ``on``, or ``None`` to leave the switch.

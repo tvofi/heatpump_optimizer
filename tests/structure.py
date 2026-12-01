@@ -385,7 +385,9 @@ def is_ha_convention_method(name: str) -> bool:
 # the entity mixins in ``entity.py``, whose own bases are in-package. The
 # suffix is HA's own naming convention rather than a list that goes stale on
 # the next platform. ``entity_self_check`` pins both halves of the separation.
-HA_ENTITY_METHODS = frozenset({"available", "native_target_temperature"})
+# ``async_added_to_hass``: the platform awaits it on every entity it adds
+# (``helpers/entity_platform.py``), so an entity's override is a root too.
+HA_ENTITY_METHODS = frozenset({"available", "native_target_temperature", "async_added_to_hass"})
 HA_ENTITY_BASE_SUFFIX = "Entity"
 
 
