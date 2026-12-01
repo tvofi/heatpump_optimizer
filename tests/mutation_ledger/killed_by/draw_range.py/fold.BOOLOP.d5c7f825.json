@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:fold BOOLOP d5c7f825",
+  "killed_by": "tests/features.py",
+  "old": "    if not sweep and is_idle_reading(dhw, command, blocked=frozen or distorted or defrost):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not sweep or is_idle_reading(dhw, command, blocked=frozen or distorted or defrost):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=19."
+}

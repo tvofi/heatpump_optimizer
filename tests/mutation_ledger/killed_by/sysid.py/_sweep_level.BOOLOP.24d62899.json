@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_sweep_level BOOLOP 24d62899",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if index and (price is None or _hour_price_refusal(experiment.config, now, price, price_horizon, False)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if index or (price is None or _hour_price_refusal(experiment.config, now, price, price_horizon, False)):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=11."
+}
