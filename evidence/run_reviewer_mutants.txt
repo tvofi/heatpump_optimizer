@@ -1,0 +1,9 @@
+SURVIVED NULL
+KILLED REV_copstep_0.04
+KILLED REV_houseloss_shift
+KILLED REV_vent_negate
+SURVIVED REV_damp_bigger
+KILLED REV_margin_any_all
+KILLED REV_cop_baseline_off
+KILLED REV_defrost_window
+rc=0

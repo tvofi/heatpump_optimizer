@@ -1,30 +1,28 @@
-Fix review: blocked 7fea239749bc2b3acd7d4579bcef0a92d89a1679 tests-red: tests/doc_claims.py comment ratchet refuses a new over-40-word sentence in tests/guard_pins.py
+Fix review: merge cdf1ffdfd28b7215dc9963719359e0af12a42011
 
-bus-nonce: 488c85a0e96b38f89bdc5862a39dd6b1
+bus-nonce: 9ee0324eb26e3277ddf10233a090b3d5
 
-## Block
+## Summary
 
-The required lane `tests / fast (3.14)` is red at this head and at the live head ab8b395eac, because of a test-code defect that this pull request adds. In `tests/doc_claims.py`, the check "no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)" fails with `REFUSE tests/guard_pins.py: long units 2 -> 3; new: "Each pin drives the finding's own entry point on a live coordinator ..."; REFUSE scope total: long units 2292 -> 2293`. The sentence is in the new `# --- R11-D3-PINS-fabric` header comment, `tests/guard_pins.py:1737`.
-
-- Reproduced locally at 7fea239749: `env PYTHONPATH=tests/hastub python3 tests/doc_claims.py` returns rc=1, with 1 of 447 checks failing (ev/doc_claims-at-head.log).
-- Null control: I changed only the `; the key` to `. The key` in that comment, in a separate worktree. The ratchet line then reads `ok` and the run exits rc=0 (ev/null-control-split-sentence.diff, ev/doc_claims-split-null.log). So one comment sentence fully explains the red.
-- CI shows the same failure: `tests / fast (3.14, 3/3)` at 7fea239749 (job 142270482909) and `tests / fast (3.14, 4/4)` at ab8b395eac (job 142289100951), both `FAILED python3 tests/doc_claims.py` (ev/ci-fast-*.log). `tests / fast (3.14)` is in the `merge_train.py owed-reds` set. The bot's closures autofix commit does not touch `tests/guard_pins.py`, so the red carries to the live head.
-
-Repair: split or shorten that comment sentence, then re-run `tests/doc_claims.py`. Nothing else in the review blocks.
-
-## Findings
-
-- Note: root-cause-detectable: tests / fast (3.14): the body's `## Red checks` says `none`, but the red is on the head itself. The scoped gate the body cites (`python3 tests/closure.py select --diff origin/main`, 3 scripts) selects `tests/doc_claims.py`, which is the script CI ran and failed (`MODE: SCOPED -- 3 script(s) run`). Running the local gate before the handoff would have shown this red in about 30 s. Carry: #3916
+Round 2. Round 1 (verdict/3988 at 7b45a0cf1c) blocked 7fea239749 with `tests-red` on the `tests/doc_claims.py` comment ratchet. This head resolves that: the delta from 7fea239749 is the split sentence in the `tests/guard_pins.py` block comment, the `tests/closures.json` rows the autofix recorded (`pins-fabric/run.sh` inert read, `guard_pins.py` seconds, one `process_worker.py` closure entry), and a main merge (ev/delta_7fea239_to_head.txt). `review_carry.py` prints FRESH-REVIEW, so this seat re-ran the whole review at this head. The PR only changes tests: it edits no file under `custom_components/`, no `VERSION`, no `RELEASE_NOTES.md`, no budget file and no golden or claim file.
 
 ## Evidence
 
-- RESULT mutation proof (`bash dev/audit/rounds/round11/D3/pins-fabric/run.sh guard_pins features_surface ledger_features_plan`, at 7fea239749, rc=0, ev/mutation-proof-run.log):
-  - guard_pins: `SURVIVED NULL`, and all 34 part-C patches read `KILLED`, matching the body's kill table.
-  - features_surface: `SURVIVED NULL`, 12 of 13 `KILLED`, `SURVIVED 74dbcc2e`, and `CTRL_eqconst`/`CTRL_comment` read `SURVIVED`, as the body states.
-  - ledger_features_plan: 2 of 2 `KILLED`.
-- Not re-run by me: `ledger_guard_pins` (38 sites) and `ledger_features_surface` (41 sites). Those figures are the fixer's and are not verified here. CI's `tests / mutation` reads success at 7fea239749 and ab8b395eac.
-- RESULT merge-tree: `git merge-tree --write-tree origin/main 7fea239749` exits 0, and the same holds for ab8b395eac. No conflict (ev/merge-tree.txt).
-- RESULT untouched: the merge-base three-dot diff touches nothing under `custom_components/`, `VERSION`, `RELEASE_NOTES.md`, `tests/golden/` or any `*budgets.json`.
-- RESULT head: the PR head moved to ab8b395eac, one `github-actions[bot]` commit `ci: re-record closures` that changes `tests/closures.json` only (the UNDER-SCOPED autofix). `review_carry.py 7fea239749 ab8b395eac` prints `CARRY`. The block holds at both heads.
-- RESULT CI: `merge_train.py classify 7fea239749 --pr 3988` printed `WAIT ... pending: gate red: none` on every poll (ev/classify.log). I did not wait longer, because the block is a reproduced test defect, independent of CI. The packet's red digest at 7fea239749 is `gate`, `tests / closures` (UNDER-SCOPED, autofixed by ab8b395eac), `tests / fast (3.14, 3/3)` (this block) and `tests / nightly-status` (not in owed-reds, so owed no answer).
-- Round: first review of this PR.
+- RESULT head: PR head read back from the API = cdf1ffdfd28b7215dc9963719359e0af12a42011, the SHA measured here (ev/HEAD.txt).
+- RESULT merge: `git merge-tree --write-tree origin/main cdf1ffdf...` exits 0 (ev/merge_tree.txt). The merge base is c037279b0b.
+- RESULT CI: `merge_train.py classify cdf1ffdf... --pr 3988` -> `GREEN ... pending: none red: none`, read twice (ev/classify.txt, ev/classify2.txt). None of the required checks is red at this head, so no `## Red checks` answer is owed. The body still answers the reds from the earlier head (fast 3/3 doc_claims, closures UNDER-APPROXIMATED, closures-autofix).
+- RESULT step 1 mutation proof: `run.sh guard_pins` at this head read NULL SURVIVED, 34 of 34 KILLED, rc=0 (ev/run_guard_pins.txt). Before side, checked on a sample at base c037279b0b (no pins): NULL SURVIVED, and 1165914e, 355c3d7d, a7dd3153, 425a9196 and 738102c9 all SURVIVED (ev/run_base_sample.txt). So the pins cause the kills.
+- RESULT reviewer mutants: these were planted by this seat, not taken from the fixer's spec (ev/reviewer_mutants.json, ev/run_reviewer_mutants.txt). They apply other edits to the same lines: COP step 0.05->0.04, house-loss gate +0.05 K, `not vent_changed`, margins returned unconditionally, COP baseline count +1, and defrost window 3.0->2.0. All six are KILLED, with NULL SURVIVED. One more mutant, `damp <= 1e-9` -> `damp <= 1e-3`, SURVIVED (see Findings).
+- RESULT step 14 ledger rows earned: `run.sh ledger_guard_pins` covers 38 sites, reads 34 KILLED, and the four SURVIVED are exactly 8a040c32.CMP_BOUND.1, 13bad77a.CMP_BOUND.2, ff55e496.CMP_BOUND.1 and e00915fb.CMP_BOUND.2 (ev/run_ledger_guard_pins.txt). The 28 new `coordinator.py` `killed_by` rows are the 32 anchors less those four CMP_BOUND anchors. No row is written for an anchor with a survivor. The BOOLOP rows for 13bad77a and e00915fb are single-site and KILLED.
+- RESULT re-point: `run.sh ledger_features_surface` reads 40 KILLED and 1 SURVIVED (`learned_zone_temperature.3e72e988.GUARD_OFF`, which is the row the body holds back). `run.sh ledger_features_plan` reads 2 of 2 KILLED. The 38 `fabric_learning.py` row diffs change only `killed_by` and `reason` (ev/run_ledger_features_*.txt).
+- RESULT part F / null controls: `run.sh features_surface` reads NULL SURVIVED, 12 KILLED, and 74dbcc2e, CTRL_eqconst and CTRL_comment SURVIVED, which matches the body (ev/run_features_surface.txt).
+- RESULT figures: every `## Figures` line was re-derived at this head and matches: 34/34, 12/13 + 2 controls, 38 sites/34 KILLED, 41/40, 2/2. `tests/guard_pins.py` printed `ALL 285 GUARD PIN CHECKS PASSED` in 11.6 s.
+- RESULT step 4/5: the diff touches nothing under `tests/golden`, no claim file, no `VERSION`, no manifest and no notes heading.
+- RESULT step 6 class: the class is the group's 47 judged findings. 34 are pinned, and 13 are returned to the judge as part F, with the counts measured above. The four surviving sibling CMP_BOUND sites lie outside the 34 and are carried to #3916 part 2. No seam was found undispositioned.
+- RESULT step 10 carry: `carry_audit` at the head (review packet) reports 16 items, all 16 routed (#3916, #3755), 0 bad destinations.
+- RESULT step 1 finder's harness: the review packet names no finder harness. The judge's probes are the finder's instruments, and the body discloses that the proof specs are the fixer's re-location of the judge's D3-FOLD.json patches (e8aefbb452). This seat re-ran those specs and added its own mutants, listed above.
+
+## Findings
+
+- Note: stale-body: the kill table marks 1a24365a (BOOLOP 13bad77a) and ff56936f (BOOLOP e00915fb) "unpinned (sibling site survives)", but the PR writes `killed_by` rows for both BOOLOP anchors, and those rows are earned: each is a single site and KILLED. Only the four CMP_BOUND anchors are unpinned. Carry: dismissed: paperwork only; the ledger rows are correct and measured here
+- Residual: reviewer mutant `if damp <= 1e-9:` -> `if damp <= 1e-3:` in `_confidence_margins` survives `tests/guard_pins.py` (ev/run_reviewer_mutants.txt). The pin tests a damping in (0, 1e-9] and 0.4, so it does not bound the threshold from above. The finding's own GUARD_OFF mutant is killed. Carry: dismissed: near-equivalent, a damping of at most 1e-3 yields margins of at most 1e-3 x sigma (2e-3 C at sigma 2 C), below any plan-visible effect, and this is not the judged mutant
