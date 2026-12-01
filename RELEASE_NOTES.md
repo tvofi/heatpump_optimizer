@@ -1,3 +1,29 @@
+## v10.1.13
+
+**Patch stamp: 14 merges since v10.1.12 (`git log --first-parent --merges --format=%h v10.1.12..HEAD | wc -l`): actuator writes now happen on one step tick and are checked against each entity's grid, range and availability, live inputs are aged and expired where they are read, the current hour is planned at the live outdoor reading, and the rest is evidence harnesses, test pins and tooling.**
+
+### Action needed
+
+Nothing asks you to act.
+
+### #3897 One step tick, grid- and delivery-checked actuator writes (R11-SEAM-actuation-writes)
+
+The step tick runs on every install and re-cuts the action at each plan step. A value is written only on the entity's grid and inside its range; a write to an entity with no state, or reading `unavailable`, is neither sent nor recorded. A frequency write refused by its rate limit is retried at the first minute it is allowed.
+
+### #3930 Age and expiry of live inputs (R11-SEAM-inputs-freshness)
+
+Every coordinator read, the PV meter and the humidity read included, now applies the watchdog switch and age scale. The current weather reads the forecast row covering now instead of the first row, and a fetched reply with no such row counts as a failed fetch. A flag latched yesterday no longer excuses a COP sample today, and a quiet pushed flag is no longer listed as stale. The current hour is planned at the live outdoor reading. An ECL110 state that is a JSON boolean is refused.
+
+### Evidence, tests and tooling
+
+- #3995 hot-water candidate stage: the design's evidence harnesses for outside pull request #3529 by @Bankaifan, with thanks; no production change.
+- #3977, #3992 pin the solver seam's mutation survivors.
+- #3986 case-select gain census harness.
+- #3991 lands the D3 wave-2 verify result.
+- #3967 fixes the Nightly HA-floor probes on main; #3989 renames a test helper that collided with a production name.
+- #3983, #3985, #3990 absorb main's measured self-test reads; #3979 records delivery rows.
+- #3963 bumps four GitHub Actions.
+
 ## v10.1.12
 
 **Patch stamp: 8 merges since v10.1.11 (`git log --first-parent --merges --format=%h v10.1.11..HEAD | wc -l`): hot-water plans no longer ship runs under the pump's floor on installs that can duty-cycle, a persisting save failure is logged once per outage, `set_away` refuses an unreadable return time, the two-zone space plan can no longer be worse than the plan without the half-price continuation, and the rest is tooling and test pins.**

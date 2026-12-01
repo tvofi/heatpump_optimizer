@@ -24,7 +24,6 @@ import asyncio as _asyncio
 import json
 import sys
 from datetime import datetime, timedelta
-from pathlib import Path as _DsPath
 from types import SimpleNamespace
 
 import numpy as np
@@ -50,10 +49,8 @@ R = Results("Feature modules: the plan seam")
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
 # arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.
-_DS_T0 = datetime(2026, 1, 10, 0, 0, tzinfo=UTC)
-_DS_OPTS = ("Heating", "DHW (Hot Water)", "Heating + DHW")
-_DS_LEG = {"d": _ds_legs.DHW, "s": _ds_legs.SPACE}
-_ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}
+from plants import _DS_T0, _DS_OPTS, _DS_LEG, _ML_OFF, _ds_plan, _ds_pkg  # noqa: E402
+from plants import _SA_T0, _sh_inputs, _sh_none  # noqa: E402
 
 
 class _DsArb:
@@ -100,14 +97,6 @@ class _DsArb:
             defrosting=self.defrosting)
 
 
-def _ds_plan(*steps):
-    """A plan of (start second, space kW, hot-water kW) steps."""
-    return SimpleNamespace(
-        timestamps=[_DS_T0 + timedelta(seconds=s) for s, _space, _dhw in steps],
-        power_schedule=[space for _s, space, _dhw in steps], dhw_power_schedule=[dhw for _s, _space, dhw in steps],
-        optimal_setpoints=[21.0] * len(steps))
-
-
 def _ds_split(learner, plan=None, minutes=range(15), between=None, c=None):
     """The duty ``_share`` serves at each minute of ``minutes``; ``between(c, minute)`` runs before each read."""
     if c is None:
@@ -135,8 +124,6 @@ def _dsp_opt():
     cfg.duty_switch_unlatched = (False, False)
     return _DspOpt(_DspTM(params), cfg)
 
-
-_ds_pkg = _DsPath("custom_components/heatpump_optimizer")
 
 # --- R11-OWNER-MODE-LEGS (#3859): minimum heating and hot-water mode legs ------
 # Design: design/R11-OWNER-MODE-LEGS 0e59437a. Two rules, each driven through
@@ -965,28 +952,6 @@ R.check(
 )
 
 
-# The supply-switch rule-three plant, as the frozen script's "supply switch: minimum
-# run and pause, restart" span builds it: one pass's inputs at ``minute`` past
-# _SA_T0, and a boost state with nothing active.
-_SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
-
-
-def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off", nodhw=False):
-    hass = FakeHass({"switch.hp": FakeState(state, last_updated=_SA_T0 - timedelta(hours=1))})
-    plan = SimpleNamespace(
-        timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)],
-        power_schedule=[0.0 if dhw else 1.5, 0.0], dhw_power_schedule=[1.5 if dhw else 0.0, 0.0])
-    return lambda: _sa_pa.ArbiterInputs(
-        hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
-        plan_stale=False, entry_released=False,
-        state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
-        action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
-
-
-_sh_none = SimpleNamespace(active=lambda _c, _n: False)
-
-
 R.section("R11 seam actuation writes — the added write rails, each driven at its own branch")
 # Each check drives one rail #3897 added and reads the value the rail decides;
 # the arm beside it is its null control (the same drive the rail lets through).
@@ -1188,15 +1153,14 @@ from types import SimpleNamespace  # noqa: E402
 import numpy as np  # noqa: E402
 from profiles import solve_inputs  # noqa: E402
 
-from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
-from heatpump_optimizer import thermal_model as _ct_tm  # noqa: E402
 from heatpump_optimizer.dhw_planner import DhwPlanner, _DhwPlanContext  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _StoreOpt, OptimizationConfig as _StoreCfg  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
-# Seam-local copies of the five helpers this span reads from tests/features.py,
-# whose text a seam script may not import: _dhw_ctx, _ct_params (with its
-# _CT_UA_KW and _CT_RATE), _CT_PRICES and _hsr_opt, each as written there.
+# Seam-local copies of the two helpers this span reads from tests/features.py,
+# whose text a seam script may not import: _dhw_ctx and _hsr_opt, each as
+# written there. _ct_params and _CT_PRICES
+# come from tests/plants.py.
 
 
 def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
@@ -1214,25 +1178,13 @@ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
         max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
 
 
-# The issue's MFS 600 S, per the manufacturer manual (carry 4, item 1): 504 l of
-# heating water, a 40 l coil, and an ErP standing loss of 111 W at 65 C. That
-# is a UA of 111/45 W/K, entered as the cooling rate it gives at the code's 25 K.
-_CT_UA_KW = 0.111 / 45.0
-_CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
-_CT_PRICES = np.full(96, 1.5)
+# The issue's MFS 600 S (_ct_params) and the flux exchange's prices,
+# from tests/plants.py. The two price bands are set here, as tests/features.py
+# sets them on the same array.
+from plants import _CT_PRICES, _ct_params  # noqa: E402
+
 _CT_PRICES[:20] = 0.8
 _CT_PRICES[64:80] = 4.0
-
-
-def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
-    base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
-    base.update(kw)
-    try:
-        return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
-                                 combi_potable_volume_l=potable, **base)
-    except TypeError:
-        return None
 
 
 def _hsr_opt(cost, clamp, p_min, loss=0.4):
@@ -2288,17 +2240,7 @@ R.check(
 
 
 R.section("#3795: the seen-sets hold the persisted retention window")
-# The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
-def _t2_quarterly(day, base=1.0):
-    """The same day at 15-minute resolution, all 96 marks present."""
-    return [
-        {
-            "starts_at": f"{day}T{h:02d}:{15 * q:02d}:00",
-            "total": base + 0.5 * (h % 6) + 0.1 * q,
-        }
-        for h in range(24)
-        for q in range(4)
-    ]
+from plants import _t2_quarterly  # noqa: E402
 # -- #3795: the seen-sets hold the persisted retention window, no more -----
 # `store_payload` keeps the newest days of each set, so a restart bounded
 # them and an uptime did not: one long-lived learner kept every day it had
