@@ -1,0 +1,39 @@
+{
+ "key": "db984e8d4acfa08b",
+ "function": "_valve_two_zone_delivery",
+ "baseline_line": 2594,
+ "head_span": [
+  2505,
+  2628
+ ],
+ "head_lines_matching_old": [
+  2621
+ ],
+ "site": "moved",
+ "head_line": 2621,
+ "runs": {
+  "tests/guard_pins.py": {
+   "rc": 1,
+   "fail_lines": [
+    "FAIL a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)"
+   ],
+   "summary": [
+    "1 of 251 GUARD PIN CHECKS FAILED"
+   ],
+   "wall_s": 5.6,
+   "load1": 1.0
+  },
+  "tests/finite_boundary.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+   ],
+   "wall_s": 110.1,
+   "load1": 1.31396484375
+  }
+ },
+ "killed_by": [
+  "tests/guard_pins.py"
+ ]
+}
