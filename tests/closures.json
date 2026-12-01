@@ -1749,6 +1749,7 @@
    "tests/open_meteo.py",
    "tests/optimality.py",
    "tests/plan_view.py",
+   "tests/plants.py",
    "tests/profiles.py",
    "tests/replay.py",
    "tests/rolling.py",
@@ -2197,6 +2198,7 @@
    "tests/open_meteo.py",
    "tests/optimality.py",
    "tests/plan_view.py",
+   "tests/plants.py",
    "tests/profiles.py",
    "tests/pwlane/package-lock.json",
    "tests/replay.py",
@@ -2855,6 +2857,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plants.py",
    "tests/profiles.py",
    "tests/replay.py",
    "tests/replay/owner-2026-10-30-away.json",
@@ -2994,6 +2997,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plants.py",
    "tests/profiles.py"
   ],
   "tests/features_surface.py": [
@@ -6086,6 +6090,13 @@
    "dev/audit/rounds/round11/D3/s2/m5_reach.py",
    "dev/audit/rounds/round11/D3/s2/prescreen.py",
    "dev/audit/rounds/round11/D3/s2/tally.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/at_head.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/compose.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/gatecmp.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/run_v1.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/v2.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/v2_worker.py",
+   "dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/v3_reach_span.py",
    "dev/audit/rounds/round11/D4/leads/dead_placeholder.py",
    "dev/audit/rounds/round11/D4/s1/enumerate_m1.mjs",
    "dev/audit/rounds/round11/D4/s1/m1_browser.mjs",
@@ -6863,7 +6874,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 1.3
+   "seconds": 0.9
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -6919,7 +6930,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 798.0
+   "seconds": 721.6
   },
   "tests/structure.py": {
    "rc": 0,
