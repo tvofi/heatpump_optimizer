@@ -47,9 +47,16 @@ the solve's floats differ across BLAS builds. The verdicts:
   ungated; every other ``|C(arm, production)|`` must not exceed
   ``|C(120x1, full)|``. A FAIL exits 1: it gates R11-OWNER-BOOST-DURATION's
   handoff and fix review.
-- ``PERTURBATION`` (``basecap`` and ``full`` run): ``basecap`` on ``240x1``,
-  the round-10 cap on a four-hour boost, must FAIL the same bound, or the
-  bound would pass the tail remedy A replaces (exit 1).
+- ``PERTURBATION`` (``none`` and ``full`` run): ``none`` on ``240x1``, the
+  tail under test removed on an arm remedy A reaches, must FAIL the same
+  bound, or the bound would pass a four-hour boost with no tail at all
+  (exit 1; orchestrator ruling under mandate 6893738184, option (a)).
+- ``BASECAP`` (``basecap`` and ``full`` run): informational, never a gate.
+  On every arm whose boosted sum reaches two hours the round-10 cap gives the
+  full tail, so ``basecap`` equals ``full`` there, and which of two ``full``
+  arms leaks more is a property of the solve's floats, which differ across
+  BLAS builds. The line prints whether ``press_240x1_basecap`` equals its
+  ``full`` twin, and its C.
 
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/boost_press_tail_walk.py [--flat] [policy ...]
@@ -209,12 +216,16 @@ def main() -> int:
             held = abs(c) <= bound
             print(f"BOUND {arm}: |C {c:+.4f}| vs {bound:.4f}: {'PASS' if held else 'FAIL'}")
             status |= 0 if held else 1
-    if "basecap" in policies:
-        c = leak(outs, "press_240x1_basecap")
+    if "none" in policies:
+        c = leak(outs, "press_240x1_none")
         caught = abs(c) > bound
-        print(f"PERTURBATION press_240x1_basecap: |C {c:+.4f}| vs {bound:.4f}: "
+        print(f"PERTURBATION press_240x1_none: |C {c:+.4f}| vs {bound:.4f}: "
               f"{'FAIL (seen)' if caught else 'PASS (blind)'}")
         status |= 0 if caught else 1
+    if "basecap" in policies:
+        same = comparable(outs["press_240x1_basecap"]) == comparable(outs["press_240x1_full"])
+        print(f"BASECAP press_240x1_basecap: C {leak(outs, 'press_240x1_basecap'):+.4f}, "
+              f"{'equal' if same else 'differs'} to press_240x1_full (informational, ungated)")
     return status
 
 
