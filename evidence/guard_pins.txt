@@ -185,6 +185,67 @@ Persisted price shape hold a bin outside what the learner writes; clipped to [0.
   ok   R11-SEAM-cycle-reporting-p2 d5ce59f9 zero price total is outside the valve ratio
   ok   R11-SEAM-cycle-reporting-p2 7398de95 sub-minute step narrated at one minute
   ok   R11-SEAM-cycle-reporting-p2 65175bb2 no settled interval logs one INFO
+  ok   R11-D3-PINS-sysid 4a189db9 slab fit refusal is returned (D3-wave-4a189db92053760e)
+  ok   R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d)
+  ok   R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D3-wave-f6016f6adb9683a8)
+  ok   R11-D3-PINS-sysid 80cb9a81 slab fit gains clipped to 0 (D3-wave-80cb9a8152f72e57)
+  ok   R11-D3-PINS-sysid 0d5a6ef5 sizer bisection step (D3-wave-0d5a6ef5041b90f9)
+  ok   R11-D3-PINS-sysid 88732fcb fast slab mode admitted at 3 taus (D3-wave-88732fcb7c604858)
+  ok   R11-D3-PINS-sysid 55948495 tau_fast k_s floor (D3-wave-559484953b5cdd5d)
+  ok   R11-D3-PINS-sysid cb38833c tau_fast c_r floor (D3-wave-cb38833c854f6257)
+  ok   R11-D3-PINS-sysid fa6fdd76 tau_fast c_s floor (D3-wave-fa6fdd76e6fa619d)
+  ok   R11-D3-PINS-sysid c1ce480d _slab_refusal tau/UA band refuses (D3-wave-c1ce480d20083d83)
+  ok   R11-D3-PINS-sysid 6f546669 one-state band is shortest phase (D3-wave-6f546669421ba07b)
+  ok   R11-D3-PINS-sysid d8e588be _slab_refusal tau 0.1 inclusive (D3-wave-d8e588be2e0aba89)
+  ok   R11-D3-PINS-sysid e7edbe5b _slab_refusal ua 0.01 inclusive (D3-wave-e7edbe5bae5e180a)
+  ok   R11-D3-PINS-sysid a1ba3ad7 _slab_series five intervals suffice (D3-wave-a1ba3ad7c4c53dd5)
+  ok   R11-D3-PINS-sysid 56294c22 _valve_regulates tank tie regulates (D3-wave-56294c2224449394)
+  ok   R11-D3-PINS-sysid 6c7eefdf adoption base UA 1e-6 refused (D3-wave-6c7eefdfaf64ea5a)
+  ok   R11-D3-PINS-sysid a6c42cff two-state k_s 1e-9 refused (D3-wave-a6c42cff101ffc65)
+  ok   R11-D3-PINS-sysid 7c25d879 one-state band 1e-9 refused (D3-wave-7c25d8795fa2d46c)
+  ok   R11-D3-PINS-sysid 907d1632 one-state c_r 1e-9 refused (D3-wave-907d16324ff11dda)
+  ok   R11-D3-PINS-sysid 990cdd83 one-state k_s 1e-9 refused (D3-wave-990cdd83373504ad)
+  ok   R11-D3-PINS-sysid d0f2d18b one-state c_s 1e-9 refused (D3-wave-d0f2d18b2b49232c)
+  ok   R11-D3-PINS-sysid 4467ecd1 one-state settle tie admits (D3-wave-4467ecd198f47483)
+  ok   R11-D3-PINS-sysid d8e588be/e7edbe5b line: _slab_refusal tau 200 and ua 5.0 inclusive
+  ok   R11-D3-PINS-sysid a6c42cff line: two-state c_r 1e-9 refused
+  ok   R11-D3-PINS-sysid a6c42cff line: two-state c_s 1e-9 refused
+  ok   R11-D3-PINS-sysid 822c0c64 _unadoptable skips dt == 1e-3 h (D3-wave-822c0c6477ed703e)
+  ok   R11-D3-PINS-sysid adc459d2 _unadoptable consults dt == 2.0 h (D3-wave-adc459d2db521041)
+  ok   R11-D3-PINS-sysid a23ed122 _unadoptable adopts hw at bar (D3-wave-a23ed12204379870)
+  ok   R11-D3-PINS-sysid 95090bc5 identify fits six samples (D3-wave-95090bc58c6535b2)
+  ok   R11-D3-PINS-sysid 50542234 identify drops 1e-3 h interval (D3-wave-505422349a01c3ff)
+  ok   R11-D3-PINS-sysid 7dbbb952 identify keeps 2.0 h interval (D3-wave-7dbbb95252ced538)
+  ok   R11-D3-PINS-sysid aa6d264a identify fits five intervals (D3-wave-aa6d264aa0411bcd)
+  ok   R11-D3-PINS-sysid b8d5ec03 identify refuses four intervals (D3-wave-b8d5ec03e8eba5c7)
+  ok   R11-D3-PINS-sysid 756f3beb identify floors thermal_mass_prior (D3-wave-756f3bebd6a42efc)
+  ok   R11-D3-PINS-sysid 84372c0e identify clamps k_hat at zero (D3-wave-84372c0eb1502d14)
+  ok   R11-D3-PINS-sysid 20f72103 identify skips zero-interval triple (D3-wave-20f72103eda78713)
+  ok   R11-D3-PINS-sysid 4eeb3661 identify uses three-triple noise (D3-wave-4eeb366191982f92)
+  ok   R11-D3-PINS-sysid 44bb0ce0 identify admits sigma2 tie (D3-wave-44bb0ce0b258242c)
+  ok   R11-D3-PINS-sysid 10665a84 identify refuses rank-1 fallback (D3-wave-10665a84dc064489)
+  ok   R11-D3-PINS-sysid d7421c10 identify completes rank-2 fallback (D3-wave-d7421c10ed63c281)
+  ok   R11-D3-PINS-sysid 501a5e7c drift subtracted from gains (D3-wave-501a5e7cda702183)
+  ok   R11-D3-PINS-sysid 20cde104 gains 2.0 kW edge admitted (D3-wave-20cde1046cbd5681)
+  ok   R11-D3-PINS-sysid 6cfdb101 gains -0.5 kW edge admitted (D3-wave-6cfdb101dc87a6ea)
+  ok   R11-D3-PINS-sysid d2032309 negative gains clip to zero (D3-wave-d203230963349f60)
+  ok   R11-D3-PINS-sysid 5654f855 excursion drift-corrected (D3-wave-5654f855fcc27724)
+  ok   R11-D3-PINS-sysid 4593852c tau 0.1 h edge admitted (D3-wave-4593852cf3862b3c)
+  ok   R11-D3-PINS-sysid 784e3629 UA 5.0 edge admitted (D3-wave-784e362919d88a92)
+  ok   R11-D3-PINS-sysid 4593852c/784e3629 line: tau 200 h edge admitted
+  ok   R11-D3-PINS-sysid 4593852c/784e3629 line: UA 0.01 edge admitted
+  ok   R11-D3-PINS-sysid a5b06d89 drift at prior skips settle check (D3-wave-a5b06d898bf0ba03)
+  ok   R11-D3-PINS-sysid c51115b0 settle dT 1e-6 skips settle check (D3-wave-c51115b0104a8bf5)
+  ok   R11-D3-PINS-sysid 5104733d full-solve UA band projection (D3-wave-5104733df3085998)
+  ok   R11-D3-PINS-sysid 440c0a6d slab fit admits 6 samples (D3-wave-440c0a6d5ee72d19)
+  ok   R11-D3-PINS-sysid 809e8d14 slab 5-sample refusal reason (D3-wave-809e8d14f04e1127)
+  ok   R11-D3-PINS-sysid 0137ee1f slab 3.6 s interval is a gap (D3-wave-0137ee1f014fb759)
+  ok   R11-D3-PINS-sysid 24aa39e8 slab 2.0 h interval admitted (D3-wave-24aa39e8c4c6d26a)
+  ok   R11-D3-PINS-sysid ae8f8435 slab zero UA prior fits (D3-wave-ae8f84354933d191)
+  ok   R11-D3-PINS-sysid 9460d380 slab C_r seed floor capacity (D3-wave-9460d3802a8903d6)
+  ok   R11-D3-PINS-sysid de6bbadf slab non-finite night fit failed (D3-wave-de6bbadf1499bae9)
+  ok   R11-D3-PINS-sysid 373207a8 _lm_solve single-parameter clip (D3-wave-373207a8e12c37c5)
+  ok   R11-D3-PINS-sysid 291748b4 _lm_solve rejects uphill step (D3-wave-291748b42a54c1f6)
 Comfort miss (margin -0.30 °C) with curve bias -1.0 K applied; bias reset to 0
 Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-fabric cf7be12d restored price shape adopted
@@ -324,5 +385,5 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
   ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
 
-ALL 318 GUARD PIN CHECKS PASSED
-guard_pins rc=0
+ALL 379 GUARD PIN CHECKS PASSED
+rc=0
