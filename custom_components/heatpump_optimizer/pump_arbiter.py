@@ -1779,7 +1779,7 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
                                frost=held.frost_holding)
 
 
-async def _closed(held: ArbiterState, hass: Any, entry: Any, row: dict[str, Any] | None) -> None:
+async def _save_closed_row(held: ArbiterState, hass: Any, entry: Any, row: dict[str, Any] | None) -> None:
     """A pass that closed a ledger ``row`` saves the record and tells the duty step sensor:
     one save per step, Observe included, as it is awaited ahead of the duty mode's return."""
     if row is not None:
@@ -1840,7 +1840,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         await boost.persist(coord)
     duty = _step_duty(coord, held, inp, now)
     closed = _observe(held, inp, duty, now)
-    await _closed(held, coord.hass, coord.entry, closed)
+    await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
     if mode != DUTY_CONTROL or _pump_off(inp, held):
         return
