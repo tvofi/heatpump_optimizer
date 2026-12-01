@@ -1,0 +1,7 @@
+NOT-IN-BASE 1 """Shared fixture plants of tests/features.py and the seam scripts (R11-ARBITER-
+plants non-import statements: 63; not verbatim in base features.py/features_plan.py: 1
+LEDGER-MERGE: resolved tests/closures.json
+c2b2be1f55a4651fc6e75298a6ddb1eeb75c0fac
+merge-tree rc=0
+review_carry: CARRY
+manifest lines: 106526 wc -l features.py: 106526
