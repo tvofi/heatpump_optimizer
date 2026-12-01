@@ -12,4 +12,8 @@ cycling cost 0.0 outdoor 2.0: pauses of one or two steps between running steps 0
 cycling cost 0.0 outdoor 4.0: pauses of one or two steps between running steps 1
 cycling cost 0.0 outdoor 6.0: pauses of one or two steps between running steps 2
 cycling cost 0.0: 6 pauses on 5 of 6 days
+
+real	0m15.842s
+user	0m15.576s
+sys	0m0.076s
 exit=0

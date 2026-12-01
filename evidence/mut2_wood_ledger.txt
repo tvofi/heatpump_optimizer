@@ -1,8 +1,0 @@
-RESULT start_priced_rounds4_control_pmax_refused_kwh=0.000
-RESULT start_priced_rounds0_control_pmax_refused_kwh=0.000
-RESULT cannot_duty_cycle_rounds4_control_pmax_refused_kwh=0.000
-RESULT cannot_duty_cycle_rounds0_control_pmax_refused_kwh=0.000
-RESULT unengaged_rounds4_control_pmax_refused_kwh=0.000
-RESULT unengaged_rounds0_control_pmax_refused_kwh=0.000
-RESULT refused_dead_controls=6
-exit=1

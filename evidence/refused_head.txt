@@ -41,7 +41,7 @@ RESULT unengaged_rounds0_step86_space_kw=0.000000000 dhw_kw=0.600000000 shortfal
 RESULT unengaged_rounds0_step87_space_kw=0.000000000 dhw_kw=0.600000000 shortfall_kw=4.000e-01
 RESULT refused_dead_controls=0
 
-real	0m21.020s
-user	0m16.147s
-sys	0m0.239s
+real	0m20.675s
+user	0m15.693s
+sys	0m0.193s
 exit=0

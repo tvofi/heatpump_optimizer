@@ -1,6 +1,0 @@
-NOTE body item f644a76c: dismissed:measured, nothing owed (design Decisions routed, decision: orchestrator)
-NOTE body item 990007b8: R11-DHW-CANDIDATE-STAGE: R11-DHW-CANDIDATE-STAGE resolved on origin/handoff/audit-r11-roster
-NOTE body item 12aa24e0: R11-DHW-CANDIDATE-STAGE: R11-DHW-CANDIDATE-STAGE resolved on origin/handoff/audit-r11-roster
-NOTE body item 453f3f1d: dismissed:not reproduced at this base (design Decisions routed, decision: orchestrator)
-NOTE body item 278a7f82: dismissed:built in this pull request
-CARRY-AUDIT: 5 finding item(s): 5 routed, 0 unrouted, 0 bad destination(s)

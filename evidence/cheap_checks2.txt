@@ -1,0 +1,8 @@
+[closure select] exit=0
+  MODE: SCOPED -- 0 script(s) run, 36 scoped out.
+
+ALL 112 HARNESS HEADER CHECKS PASSED
+[tests/harness_headers.py] exit=0
+
+ALL 2825 ENTITY CHECKS PASSED
+[tests/entities.py] exit=0
