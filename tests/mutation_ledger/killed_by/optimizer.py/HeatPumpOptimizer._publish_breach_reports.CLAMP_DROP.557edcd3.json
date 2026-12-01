@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP 557edcd3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                        np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`np.max((req[:steps] - planned[:steps]))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -31,7 +31,7 @@ import json
 import logging
 import functools
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from types import MappingProxyType
 from typing import Any, NamedTuple, TypeVar, cast
@@ -56,6 +56,7 @@ from .price_model import (
     QUARTER_FACTOR_MAX, QUARTER_FACTOR_MIN, RESIDUAL_VAR_MAX, SHAPE_MAX, SHAPE_MIN,
 )
 from .issues import create_issue
+from .log_latch import log_held
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -555,7 +556,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "pump_duty": {
         "written/mode/0": _TEXT, "written/dhw_setpoint/0": _R, "written/space_setpoint/0": _R,
         # The silent switch (#1911) and the GCHV night-mode registers (#1913)
-        # are held slots on the same record (``pump_arbiter._writable``).
+        # are held slots on the same record (``arbiter_record.writable``).
         "written/silent/0": _FLAG,
         # A loop move's dropped space write (``pump_arbiter._note_sent``).
         "dropped/space_setpoint": _R,
@@ -565,6 +566,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "mode", "dhw_setpoint", "space_setpoint", "silent",
             "night_start_hour", "night_start_minute", "night_end_hour", "night_end_minute",
         )},
+        # Each night register's reading before the first write, the off
+        # restore's baseline for it (D16-s3-01).
+        **{f"night_before/night_{e}_hour": Domain("int", 0, 23) for e in ("start", "end")},
+        **{f"night_before/night_{e}_minute": Domain("int", 0, 59) for e in ("start", "end")},
     },
     # duty_switch.py: per direction the decayed counts, latch, off times and tallies.
     "duty_switch": {
@@ -804,6 +809,29 @@ async def load_mapping(store: Any, what: str) -> dict[str, Any] | None:
         return None
     return raw if isinstance(raw, dict) else None
 
+
+
+async def save_held(owner: Any, what: str, save: Callable[[], Awaitable[object]]) -> bool:
+    """Run ``save``; whether it landed. A failure is held per ``(owner, what)``.
+
+    D1-s3-05: every persist handler logged its failure at DEBUG, so a save that
+    failed on every pass, or a payload builder that raised, stopped the store
+    persisting with nothing above Home Assistant's default level. ``save``
+    builds its payload inside the call, so a builder bug is held with the
+    transport failures: an ERROR with its traceback when the outage starts,
+    DEBUG while it holds, ``Resolved`` on the first save that lands
+    (``log_held``). ``owner`` outlives the call, as ``log_held`` requires: the
+    kept store, or the coordinator where a store is built per call; a record
+    dataclass is unhashable and cannot key the latch.
+    """
+    key = "persist_" + what.replace(" ", "_")
+    try:
+        await save()
+    except Exception as err:  # noqa: BLE001 - a lost save never breaks its caller
+        log_held(owner, key, True, "Could not persist %s: %s", what, err, exc_info=err)
+        return False
+    log_held(owner, key, False)
+    return True
 
 class QuarantiningStore(Store[_StorePayload]):
     """A ``Store`` whose ``async_load`` scrubs poisoned numeric leaves.
