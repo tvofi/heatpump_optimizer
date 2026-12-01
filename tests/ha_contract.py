@@ -3026,7 +3026,7 @@ def upstream_version() -> str | None:
     return getattr(const, "__version__", None)
 
 
-def _release(version: str | None) -> tuple[int, ...]:
+def _release_order(version: str | None) -> tuple[int, ...]:
     """A Home Assistant version's release order: its leading numbers, ``()`` for none."""
     numbers = []
     for part in (version or "").split("."):
@@ -3360,7 +3360,7 @@ def _excuse_since(report: Report, probe: str, mine: dict, theirs: dict, version:
     """
     kept = dict(mine)
     for (name, member), since in sorted(STUB_SINCE.items()):
-        if name != probe or member not in kept or not version or _release(version) >= _release(since):
+        if name != probe or member not in kept or not version or _release_order(version) >= _release_order(since):
             continue
         if member in theirs:
             report.check(
@@ -3425,7 +3425,7 @@ def _check_since_records(report: Report) -> None:
     report.section("probes: members newer than the floor (STUB_SINCE)")
     report.check(
         "every STUB_SINCE release is newer than the floor and names a probe",
-        all(_release(v) > _release(UPSTREAM) for v in STUB_SINCE.values())
+        all(_release_order(v) > _release_order(UPSTREAM) for v in STUB_SINCE.values())
         and {probe for probe, _ in STUB_SINCE} <= {name for name, _, _ in PROBES},
         str(STUB_SINCE),
     )
@@ -3469,7 +3469,7 @@ def _check_since_records(report: Report) -> None:
         verdict(UPSTREAM) > 0,
         "a member the floor already has passed as excused",
     )
-    late = max(STUB_SINCE.values(), key=_release)
+    late = max(STUB_SINCE.values(), key=_release_order)
     report.check(
         "at its release a STUB_SINCE member absent upstream fails",
         verdict(late, drop=floor_shape) > 0,
