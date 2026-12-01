@@ -1,0 +1,9 @@
+19a1d2835f Merge pull request #3986 from tvofi/fix/r11-ci-case-select-p4
+f2d001c5ba Merge pull request #3897 from tvofi/fix/r11-seam-actuation-writes
+f8e5c2f459 Merge pull request #3967 from tvofi/fix/r11-nightly-ha-floor-probes-pr
+8801b48bd6 Merge pull request #3985 from tvofi/handoff/selftest-absorb
+39c91a61a1 Merge pull request #3977 from tvofi/fix/r11-d3-pins-solver
+36e00b6655 Merge pull request #3979 from tvofi/record/autofix
+fc03312229 Merge pull request #3983 from tvofi/handoff/selftest-absorb
+bcdc0fd21b v10.1.12: stamp cycle-reporting seam and honest hot-water runs
+7eb6c6eb4e Merge pull request #3981 from tvofi/fix/r11-hotfix-codeql-python-pr

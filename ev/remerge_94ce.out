@@ -1,0 +1,19 @@
+ff6bba6497b2061c0f601360ec28879b82516b3e
+100644 84b92f090b247ba84fe06934a3d20d46b9d279fd 1	tests/features_frozen_budgets.json
+100644 98bb5d7155020bbceff83f273b9a4942cb37e1cc 2	tests/features_frozen_budgets.json
+100644 a4309ffd78272580ee5e72a6dcc356a707a60f6a 3	tests/features_frozen_budgets.json
+100644 5044fdd3ce5c621a196fd7698f2f73c2c38577cd 1	tests/features_plan.py
+100644 0532aa098b0ce37e25af1a1e44be64730b92d9f2 2	tests/features_plan.py
+100644 cf261301feb70c9c19f3f24b517db81d8bfa9f76 3	tests/features_plan.py
+
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/store.py
+Auto-merging docs/architecture.md
+Auto-merging tests/case_closures.json
+Auto-merging tests/closures.json
+Auto-merging tests/features.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+Auto-merging tests/features_plan.py
+CONFLICT (content): Merge conflict in tests/features_plan.py
+Auto-merging tests/structure_budgets.json

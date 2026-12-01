@@ -1,0 +1,34 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17087 + both deltas = 17096
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/arch_score_head.py: merged as a set (157 entries)
+  closures.tests/block_duty.py: merged as a set (141 entries)
+  closures.tests/boost_drift_replay.py: merged as a set (121 entries)
+  closures.tests/card.mjs: merged as a set (134 entries)
+  closures.tests/card_drift.mjs: merged as a set (135 entries)
+  closures.tests/config_flow_steps.py: merged as a set (160 entries)
+  closures.tests/cycle_lane.py: merged as a set (120 entries)
+  closures.tests/debug_collect.py: merged as a set (132 entries)
+  closures.tests/deployment_shape.py: merged as a set (155 entries)
+  closures.tests/doc_claims.py: merged as a set (314 entries)
+  closures.tests/entities.py: merged as a set (620 entries)
+  closures.tests/env_drift.py: merged as a set (225 entries)
+  closures.tests/features.py: merged as a set (176 entries)
+  closures.tests/features_plan.py: merged as a set (133 entries)
+  closures.tests/features_surface.py: merged as a set (144 entries)
+  closures.tests/finite_boundary.py: merged as a set (147 entries)
+  closures.tests/golden.py: merged as a set (227 entries)
+  closures.tests/guard_pins.py: merged as a set (121 entries)
+  closures.tests/harness_headers.py: merged as a set (439 entries)
+  closures.tests/manual_plan.py: merged as a set (138 entries)
+  closures.tests/plan_view.py: merged as a set (123 entries)
+  closures.tests/solar_alignment.py: merged as a set (119 entries)
+  closures.tests/structure.py: merged as a set (116 entries)
+  closures.tests/typing_ruler.py: merged as a set (116 entries)
+  closures.tests/wood_advisor.py: merged as a set (125 entries)
+  recorded.tests/features_surface.py.seconds: kept 0.9; a re-timing inside 2x of 2.8 is noise
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing

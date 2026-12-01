@@ -1,0 +1,30 @@
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index d6d942fcea..037eb2cc05 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -8,7 +8,6 @@ are mostly the plan seam's runs here instead, in its own process. Its
+ fixtures are built below rather than imported: a seam script shares no
+ process and no kill path with the frozen file.
+ 
+-<<<<<<< bdaa5d8c7491c3824f5278e9b464efbb184e5a8a
+ The spans here:
+ 
+ - R11-OWNER-MODE-LEGS (#3859): the minimum heating and hot-water mode legs,
+@@ -18,17 +17,9 @@ The spans here:
+   (``dhw_charges``), and the commit stage of a solve that prices a stop.
+ - R11-OUTSIDE-START-APPROACH (#3907): a run's first steps draw what the
+   pump draws (``approach``, ``runs.received``, ``draw_range``).
+-=======
+-The first span is R11-OWNER-MODE-LEGS (#3859): the minimum heating and
+-hot-water mode legs, through ``duty_legs`` (the plan rule), ``duty_switch``
+-(the execution check) and ``optimizer`` (the solve's availability). The
+-second is R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed as runs,
+-through ``optimizer`` and ``runs`` (the start price and the run rule) and
+-``dhw_charges`` (the commit).
+ 
+ The span 'R11 seam actuation writes' (#3897) drives each write rail the step
+ tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
+->>>>>>> 19a1d2835fed10690e9dc59e99a2942c702c9fb9
+ """
+ from __future__ import annotations
+ 

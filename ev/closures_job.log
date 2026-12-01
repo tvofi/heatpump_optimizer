@@ -1,0 +1,164 @@
+:42.9196892Z [36;1m# job exists for -- is identical on both paths. The output goes to[0m
+2026-12-01T02:06:42.9197370Z [36;1m# check.txt in the uploaded recordings: closures-autofix runs the[0m
+2026-12-01T02:06:42.9197851Z [36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+2026-12-01T02:06:42.9198248Z [36;1m# and that one did not (#1846).[0m
+2026-12-01T02:06:42.9198551Z [36;1mset -o pipefail[0m
+2026-12-01T02:06:42.9198838Z [36;1mif [ "$SCOPE_CASE" = "scoped" ]; then[0m
+2026-12-01T02:06:42.9199480Z [36;1m  python -u tests/closure.py check --in-dir "$RUNNER_TEMP/closures" --partial 2>&1 | tee "$RUNNER_TEMP/closures/check.txt"[0m
+2026-12-01T02:06:42.9200058Z [36;1melse[0m
+2026-12-01T02:06:42.9200540Z [36;1m  python -u tests/closure.py check --in-dir "$RUNNER_TEMP/closures" 2>&1 | tee "$RUNNER_TEMP/closures/check.txt"[0m
+2026-12-01T02:06:42.9201060Z [36;1mfi[0m
+2026-12-01T02:06:42.9237119Z shell: /usr/bin/bash -e {0}
+2026-12-01T02:06:42.9237404Z env:
+2026-12-01T02:06:42.9237639Z   DOCS_ONLY_FAST: false
+2026-12-01T02:06:42.9237894Z   MACHINERY_IDLE: false
+2026-12-01T02:06:42.9238209Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:42.9238666Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T02:06:42.9239131Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:42.9239536Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:42.9239945Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:42.9240363Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T02:06:42.9240729Z   PYTHONPATH: tests/hastub
+2026-12-01T02:06:42.9241184Z   SCOPE_CASE: full
+2026-12-01T02:06:42.9241417Z ##[endgroup]
+2026-12-01T02:06:43.3280009Z note: tests/backtest.py lists 7 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3281557Z note: tests/block_duty.py lists 2 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3282921Z note: tests/boost_drift_replay.py lists 4 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3284219Z note: tests/card.mjs lists 4 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3285463Z note: tests/card_drift.mjs lists 9 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3286953Z note: tests/debug_collect.py lists 4 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3288295Z note: tests/deployment_shape.py lists 2 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3289556Z note: tests/edge.py lists 6 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3290699Z note: tests/entities.py lists 3 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3291921Z note: tests/env_drift.py lists 1 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3293124Z note: tests/finite_boundary.py lists 2 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3294332Z note: tests/golden.py lists 1 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3295510Z note: tests/guard_pins.py lists 3 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3297083Z note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3298363Z note: tests/manual_plan.py lists 3 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3306614Z note: tests/optimality.py lists 7 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3336955Z note: tests/plan_view.py lists 4 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3337741Z note: tests/solar_alignment.py lists 4 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3338431Z note: tests/stress.py lists 6 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3339059Z note: tests/validate.py lists 7 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3339698Z note: tests/wood_advisor.py lists 4 file(s) this run did not touch (safe: over-scoped)
+2026-12-01T02:06:43.3346755Z closure: committed closures cover every file this run touched
+2026-12-01T02:06:43.3516300Z ##[group]Run python tests/closure.py no-copies
+2026-12-01T02:06:43.3516936Z [36;1mpython tests/closure.py no-copies[0m
+2026-12-01T02:06:43.3569054Z shell: /usr/bin/bash -e {0}
+2026-12-01T02:06:43.3569482Z env:
+2026-12-01T02:06:43.3569822Z   DOCS_ONLY_FAST: false
+2026-12-01T02:06:43.3570212Z   MACHINERY_IDLE: false
+2026-12-01T02:06:43.3570688Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:43.3571435Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T02:06:43.3572185Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:43.3572849Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:43.3573499Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:43.3574156Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T02:06:43.3574732Z   PYTHONPATH: tests/hastub
+2026-12-01T02:06:43.3575140Z ##[endgroup]
+2026-12-01T02:06:48.9220075Z COPY-CLAIMED: tests/ha_contract.py defines '_release', which is production's fault_log._release
+2026-12-01T02:06:48.9220776Z 
+2026-12-01T02:06:48.9221097Z 1 test-file symbol(s) share a name with production.
+2026-12-01T02:06:48.9221805Z A test must import the production symbol, not re-implement
+2026-12-01T02:06:48.9222528Z it: an assertion against a copy fails when the copy changes,
+2026-12-01T02:06:48.9223241Z not when production does. See tests/README.md -- 'import the
+2026-12-01T02:06:48.9224201Z real thing'.
+2026-12-01T02:06:48.9499530Z ##[error]Process completed with exit code 1.
+2026-12-01T02:06:48.9583726Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-01T02:06:48.9584166Z with:
+2026-12-01T02:06:48.9584396Z   name: closure-recordings
+2026-12-01T02:06:48.9584687Z   path: /home/runner/work/_temp/closures
+2026-12-01T02:06:48.9584990Z   if-no-files-found: ignore
+2026-12-01T02:06:48.9585253Z   retention-days: 3
+2026-12-01T02:06:48.9585492Z   compression-level: 6
+2026-12-01T02:06:48.9586043Z   overwrite: false
+2026-12-01T02:06:48.9586291Z   include-hidden-files: false
+2026-12-01T02:06:48.9586556Z   archive: true
+2026-12-01T02:06:48.9586778Z env:
+2026-12-01T02:06:48.9586995Z   DOCS_ONLY_FAST: false
+2026-12-01T02:06:48.9587249Z   MACHINERY_IDLE: false
+2026-12-01T02:06:48.9587552Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:48.9588001Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T02:06:48.9588461Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:48.9588902Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:48.9589298Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:48.9589688Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T02:06:48.9590027Z ##[endgroup]
+2026-12-01T02:06:49.1218504Z With the provided path, there will be 75 files uploaded
+2026-12-01T02:06:49.1223850Z Artifact name is valid!
+2026-12-01T02:06:49.1224392Z Root directory input is valid!
+2026-12-01T02:06:49.3644724Z Uploading artifact: closure-recordings.zip
+2026-12-01T02:06:49.3680583Z Beginning upload of artifact content to blob storage
+2026-12-01T02:06:49.6828193Z Uploaded bytes 457684
+2026-12-01T02:06:49.7111844Z Finished uploading artifact content to blob storage!
+2026-12-01T02:06:49.7113282Z SHA256 digest of uploaded artifact is 9a2ae3c18f25f34176df2a5cb944d4adb040b28fc3b524943f7123724ec5d74a
+2026-12-01T02:06:49.7114543Z Finalizing artifact upload
+2026-12-01T02:06:50.1067580Z Artifact closure-recordings successfully finalized. Artifact ID 15444034140
+2026-12-01T02:06:50.1068500Z Artifact closure-recordings has been successfully uploaded! Final size is 457684 bytes. Artifact ID is 15444034140
+2026-12-01T02:06:50.1069953Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/46549722919/artifacts/15444034140
+2026-12-01T02:06:50.1270599Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-01T02:06:50.1285163Z with:
+2026-12-01T02:06:50.1285560Z   name: ci-metrics-closures
+2026-12-01T02:06:50.1286254Z   path: /home/runner/work/_temp/ci-metrics-closures.tsv
+2026-12-01T02:06:50.1286805Z   if-no-files-found: ignore
+2026-12-01T02:06:50.1287232Z   retention-days: 7
+2026-12-01T02:06:50.1287617Z   compression-level: 6
+2026-12-01T02:06:50.1288018Z   overwrite: false
+2026-12-01T02:06:50.1288402Z   include-hidden-files: false
+2026-12-01T02:06:50.1288813Z   archive: true
+2026-12-01T02:06:50.1289205Z env:
+2026-12-01T02:06:50.1289491Z   DOCS_ONLY_FAST: false
+2026-12-01T02:06:50.1289864Z   MACHINERY_IDLE: false
+2026-12-01T02:06:50.1290317Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:50.1291061Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-01T02:06:50.1291762Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:50.1292465Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:50.1293118Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-01T02:06:50.1293790Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-01T02:06:50.1294347Z ##[endgroup]
+2026-12-01T02:06:50.2796906Z With the provided path, there will be 1 file uploaded
+2026-12-01T02:06:50.2801173Z Artifact name is valid!
+2026-12-01T02:06:50.2801720Z Root directory input is valid!
+2026-12-01T02:06:50.5228888Z Uploading artifact: ci-metrics-closures.zip
+2026-12-01T02:06:50.5264740Z Beginning upload of artifact content to blob storage
+2026-12-01T02:06:50.6581956Z Uploaded bytes 509
+2026-12-01T02:06:50.6903718Z Finished uploading artifact content to blob storage!
+2026-12-01T02:06:50.6904892Z SHA256 digest of uploaded artifact is 97389b49ea209cf5b7a020b4737d5d97c910587c6cf7243249a96c89f538f375
+2026-12-01T02:06:50.6905917Z Finalizing artifact upload
+2026-12-01T02:06:51.0904004Z Artifact ci-metrics-closures successfully finalized. Artifact ID 15444203545
+2026-12-01T02:06:51.0904968Z Artifact ci-metrics-closures has been successfully uploaded! Final size is 509 bytes. Artifact ID is 15444203545
+2026-12-01T02:06:51.0908453Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/46549722919/artifacts/15444203545
+2026-12-01T02:06:51.1124030Z Post job cleanup.
+2026-12-01T02:06:51.2049962Z [command]/usr/bin/git version
+2026-12-01T02:06:51.2094001Z git version 2.56.1
+2026-12-01T02:06:51.2129694Z Temporarily overriding HOME='/home/runner/work/_temp/a9b93644-c55a-4585-a512-bbf2feabc437' before making global git config changes
+2026-12-01T02:06:51.2131660Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T02:06:51.2135529Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-01T02:06:51.2172855Z Removing SSH command configuration
+2026-12-01T02:06:51.2179072Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T02:06:51.2218460Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T02:06:51.2546508Z Removing HTTP extra header
+2026-12-01T02:06:51.2552157Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T02:06:51.2593346Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T02:06:51.2921984Z Removing includeIf entries pointing to credentials config files
+2026-12-01T02:06:51.2928893Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T02:06:51.2960104Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T02:06:51.2961668Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T02:06:51.2963096Z includeif.gitdir:/github/workspace/.git.path
+2026-12-01T02:06:51.2964091Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T02:06:51.2970541Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-01T02:06:51.2997793Z /home/runner/work/_temp/git-credentials-b87ce969-f857-4633-90cf-598e4b3118b6.config
+2026-12-01T02:06:51.3009122Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b87ce969\-f857\-4633\-90cf\-598e4b3118b6\.config
+2026-12-01T02:06:51.3049851Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-01T02:06:51.3082391Z /home/runner/work/_temp/git-credentials-b87ce969-f857-4633-90cf-598e4b3118b6.config
+2026-12-01T02:06:51.3093495Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b87ce969\-f857\-4633\-90cf\-598e4b3118b6\.config
+2026-12-01T02:06:51.3135217Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-01T02:06:51.3165244Z /github/runner_temp/git-credentials-b87ce969-f857-4633-90cf-598e4b3118b6.config
+2026-12-01T02:06:51.3174377Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b87ce969\-f857\-4633\-90cf\-598e4b3118b6\.config
+2026-12-01T02:06:51.3213507Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T02:06:51.3241481Z /github/runner_temp/git-credentials-b87ce969-f857-4633-90cf-598e4b3118b6.config
+2026-12-01T02:06:51.3251287Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b87ce969\-f857\-4633\-90cf\-598e4b3118b6\.config
+2026-12-01T02:06:51.3296214Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T02:06:51.3629087Z Removing credentials config '/home/runner/work/_temp/git-credentials-b87ce969-f857-4633-90cf-598e4b3118b6.config'
+2026-12-01T02:06:51.3787701Z Cleaning up orphan processes
