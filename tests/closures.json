@@ -3145,6 +3145,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plants.py",
    "tests/profiles.py",
    "tools/devices/gen_device_fixtures.py"
   ],
@@ -6878,7 +6879,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 13.1
+   "seconds": 35.0
   },
   "tests/finite_boundary.py": {
    "rc": 0,
