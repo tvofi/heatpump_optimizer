@@ -1,0 +1,5 @@
+  File "/home/user/heatpump_optimizer/tests/harness_headers.py", line 519, in main
+    from harness import Results
+  File "/home/user/heatpump_optimizer/tests/harness.py", line 29, in <module>
+    from homeassistant.config_entries import ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'

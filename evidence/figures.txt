@@ -1,0 +1,5 @@
+RESULT votes=19 {'verify/medium': 6, 'weaken/low': 13}
+RESULT boxes= ['D3-g46', 'D3-g46-h', 'D3-g47', 'D3-g47-h']
+RESULT baseline=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 main=39c91a61a1e0369ca897c03a7934433ffcdc4196
+RESULT null tests/guard_pins.py 0 ['ALL 251 GUARD PIN CHECKS PASSED']
+RESULT null tests/finite_boundary.py 0 ['ALL 123 FINITE BOUNDARY CHECKS PASSED']
