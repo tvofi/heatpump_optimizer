@@ -60,6 +60,7 @@ class _Coord:
         self._current_action: dict = {}
         self.held_applies = 0
         self.published = 0
+        self.refreshes = 0
 
     def arbiter_inputs(self):
         return None
@@ -68,7 +69,7 @@ class _Coord:
         self._current_action = action
 
     async def async_request_refresh(self):
-        pass
+        self.refreshes += 1
 
     async def async_apply_held(self):
         self.held_applies += 1
@@ -103,6 +104,12 @@ def _length_and_extension() -> None:
     check("an extension is capped at BOOST_MAX from the start",
           lambda: held.until[SPACE] == NOW + 8 * H and held.started(SPACE) == NOW
           and held.length_of(SPACE) == boost_mod.BOOST_MAX == 8 * H)
+    edge = boost_mod.BoostState()
+    edge.set(SPACE, True, NOW, duration=boost_mod.BOOST_MAX - timedelta(milliseconds=500))
+    edge.extend(SPACE, NOW + H, timedelta(seconds=1))
+    check("an extension half a second past BOOST_MAX lands on the cap, not past it",
+          lambda: edge.until[SPACE] == NOW + boost_mod.BOOST_MAX
+          and edge.length_of(SPACE) == boost_mod.BOOST_MAX)
     off = boost_mod.BoostState()
     off.extend(DHW, NOW, H)
     check("an extension of an off channel starts a boost of its own length",
@@ -122,6 +129,17 @@ def _length_and_extension() -> None:
     stop.set(DHW, True, NOW, duration=4 * H)
     stop.set(DHW, False, NOW + H, extend=H)
     check("a cancel carrying an extension cancels", lambda: DHW not in stop.until)
+    gone = boost_mod.BoostState()
+    gone.set(DHW, True, NOW, duration=4 * H)
+    gone.blocked[DHW] = NOW + H
+    kept = boost_mod.BoostState()
+    kept.set(SPACE, True, NOW, duration=4 * H)
+    gone.drop(DHW)
+    check("drop forgets the channel's end, its length and its block",
+          lambda: DHW not in gone.until and DHW not in gone.length
+          and DHW not in gone.blocked and gone.length_of(DHW) == 2 * H)
+    check("null control: an undropped four-hour boost keeps its end and its length",
+          lambda: kept.until[SPACE] == NOW + 4 * H and kept.length_of(SPACE) == 4 * H)
     check("the bounds: 15 and 480 minutes are a boost, 14 and 481 are not",
           lambda: [boost_mod.length_refused(m * M) for m in (15, 480, 14, 481)]
           == [False, False, True, True])
@@ -238,7 +256,7 @@ def _attributes() -> None:
     check("a block switch publishes no boost window", lambda: block.extra_state_attributes is None)
 
 
-def _service() -> None:
+def _set_boost_service() -> None:
     hass = FakeHass()
     services_mod.async_register_services(hass)
     coords = {}
@@ -318,6 +336,12 @@ def _one_helper() -> None:
           lambda: seen == ["set_channel", "set_channel"])
     check("a switch press runs the two-hour default",
           lambda: boost_mod.held_for(coord).length_of(DHW) == H)
+    direct = _Coord(entry_id="direct")
+    _run(boost_mod.set_channel(direct, SPACE, True))
+    asked = direct.refreshes
+    _run(boost_mod.set_channel(direct, SPACE, True, refresh=False))
+    check("set_channel called on its own asks for a refresh; a press's refresh=False does not",
+          lambda: asked == 1 and direct.refreshes == 1)
 
 
 def _tail() -> None:
@@ -345,7 +369,7 @@ def _tail() -> None:
 
 def main() -> int:
     for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
-                    _attributes, _service, _one_helper, _tail):
+                    _attributes, _set_boost_service, _one_helper, _tail):
         try:
             section()
         except Exception as exc:  # noqa: BLE001 - a section that raises is red, the rest still run
