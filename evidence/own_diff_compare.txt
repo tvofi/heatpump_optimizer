@@ -1,0 +1,19 @@
+custom_components own-diff +/- lines differ between a9e85e81f0c81b3342da079c09dc852a03050593 and e7a6db8fb1d3af0fa703e43d9db83e4804a20e53: rc=0 (0 = identical)
+== a9e85e81f0c81b3342da079c09dc852a03050593
+- "class_excess_loc": 17087,
++ "class_excess_loc": 17077,
+- "max_class_loc": 7650,
++ "max_class_loc": 7639,
+- "module_excess_loc": 21456,
++ "module_excess_loc": 21476,
+- "seam_cut_total": 413,
++ "seam_cut_total": 415,
+== e7a6db8fb1d3af0fa703e43d9db83e4804a20e53
+- "class_excess_loc": 17101,
++ "class_excess_loc": 17091,
+- "max_class_loc": 7663,
++ "max_class_loc": 7652,
+- "module_excess_loc": 21444,
++ "module_excess_loc": 21464,
+- "seam_cut_total": 412,
++ "seam_cut_total": 414,

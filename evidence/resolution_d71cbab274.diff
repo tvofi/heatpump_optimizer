@@ -1,0 +1,41 @@
+commit d71cbab274eac7e3908b9882d4fcc899cc4d2e25
+Merge: a9e85e81f0 f2d001c5ba
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Tue Dec 1 00:30:19 2026 +0100
+
+    Merge origin/main into fix/r11-seam-inputs-freshness (union delivers_to + entry_reader imports)
+
+diff --cc custom_components/heatpump_optimizer/coordinator.py
+index 8d8c652e38,388265ee42..2cc7a97468
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@@ -198,8 -197,9 +198,10 @@@ from .inputs import 
+      InputReading,
+      InputReturnWatch,
+      age_of,
++     delivers_to,
+ +    entry_reader,
+      normalize_price_per_kwh,
++     on_entity_grid,
+      parse_bool,
+      read_rooms,
+      read_start_hysteresis,
+diff --cc docs/architecture.md
+index 38e072487e,24fd1cf01c..31ca1e053a
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@@ -314,10 -316,11 +316,10 @@@ custom_components/heatpump_optimizer
+  These modules import `homeassistant` at module level: `__init__`,
+  `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
+  platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
+- and the supporting modules `accuracy`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
++ and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
+  `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
+ -`store`, `supply_hold`. One module outside that set touches it at all: `inputs`
+ -reaches for `homeassistant.util.dt` inside a function, as the fallback when no
+ -clock function was injected.
+ +`store`, `supply_hold`. No module outside that set touches it: `inputs` takes
+ +its clock from its caller, and falls back to the standard library's UTC now.
+  
+  Every other module is deliberately free of it, so each can be driven
+  directly by `tests/features.py` with no Home Assistant running. That matters
