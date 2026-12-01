@@ -18,7 +18,7 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import draw_range, flow_anchor, issues, pump_mode
+from . import draw_range, duty_ledger, flow_anchor, issues, pump_mode
 from .const import DOMAIN
 from .drift import stored_instant
 from .plan_step import PLAN_STEP_MINUTES
@@ -31,6 +31,8 @@ if TYPE_CHECKING:
 #: The v6.6.12 stand-down repair, cleared wherever a record from then loads.
 ISSUE_MANUAL = "pump_manual_change"
 _STORE_VERSION = 1
+#: 2: the duty ledger's closed rows (``log``), which an older release ignores.
+_STORE_MINOR_VERSION = 2
 
 
 def log_steps() -> int:
@@ -82,6 +84,9 @@ class ArbiterState:
     retry: dict[str, datetime] = field(default_factory=dict)
     step: dict[str, Any] | None = None
     log: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=log_steps()))
+    #: The supply and mode writes that landed, as (when, slot, value, reason),
+    #: which a closed row departing from its plan carries; never persisted.
+    writes: deque[tuple[datetime, str, Any, str]] = field(default_factory=lambda: deque(maxlen=32))
     dhw_since: datetime | None = None
     last_duty: str | None = None
     loaded: bool = False
@@ -151,6 +156,7 @@ def store_of(hass: Any, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
         hass,
         _STORE_VERSION,
         f"{DOMAIN}_{entry_id}_pump_duty",
+        minor_version=_STORE_MINOR_VERSION,
         naive_zone=dt_util.DEFAULT_TIME_ZONE,  # load's zone
     )
 
@@ -162,18 +168,20 @@ async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, 
         "written": {k: [v, at.isoformat()] for k, (v, at) in held.written.items()},
         "dropped": dict(held.dropped),
         "night_before": dict(held.night_before),
+        "log": list(held.log),
     }))
 
 
 async def load_record(
     held: ArbiterState, open_store: Callable[[], QuarantiningStore[dict[str, Any]]], hass: Any,
 ) -> None:
-    """Restore the ownership record once, so a restart keeps what it wrote;
-    ``open_store`` is called only on that first load."""
+    """Restore the ownership record and the duty ledger's closed rows once, so
+    a restart keeps what it wrote; ``open_store`` is called only on that first load."""
     if held.loaded:
         return
     held.loaded = True
-    raw = await load_mapping(open_store(), "the pump duty record")
+    store = open_store()
+    raw = await load_mapping(store, "the pump duty record")
     if raw is None:
         return
     if raw.get("manual"):
@@ -188,6 +196,10 @@ async def load_record(
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
     held.night_before = _restored_slots(raw.get("night_before"), NIGHT_KEYS)
+    log = raw.get("log")
+    rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
+            for i, r in enumerate(log if isinstance(log, list) else ()))
+    held.log.extend(r for r in rows if r is not None)
 
 
 def _restored_slots(raw: Any, slots: Any) -> dict[str, Any]:

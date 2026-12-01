@@ -2047,6 +2047,21 @@
       "dhw_temperature": {
         "name": "Warmwassertemperatur"
       },
+      "duty_step": {
+        "name": "Pumpen-Schrittbilanz",
+        "state": {
+          "delivered": "Geliefert",
+          "no-rise": "Warmwasser ohne Speicheranstieg",
+          "space-instead": "Stattdessen Heizung",
+          "dhw-instead": "Stattdessen Warmwasser",
+          "idle-instead": "Stattdessen Leerlauf",
+          "not-startable": "Speicher zu warm zum Start",
+          "frost-hold": "Frostschutz",
+          "incomplete": "Unvollständig",
+          "unknown": "Unbekannt",
+          "baseline": "Grundbetrieb"
+        }
+      },
       "ecl110_displace": {
         "name": "Heizkurven-Parallelverschiebung"
       },

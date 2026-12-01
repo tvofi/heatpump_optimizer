@@ -2047,6 +2047,21 @@
       "dhw_temperature": {
         "name": "DHW Temperature"
       },
+      "duty_step": {
+        "name": "Pump Duty Step",
+        "state": {
+          "delivered": "Delivered",
+          "no-rise": "Hot water without a tank rise",
+          "space-instead": "Heating instead",
+          "dhw-instead": "Hot water instead",
+          "idle-instead": "Idle instead",
+          "not-startable": "Tank too warm to start",
+          "frost-hold": "Frost hold",
+          "incomplete": "Incomplete",
+          "unknown": "Unknown",
+          "baseline": "Baseline"
+        }
+      },
       "ecl110_displace": {
         "name": "Heat-Curve Displace"
       },

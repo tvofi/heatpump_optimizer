@@ -547,7 +547,9 @@ INVENTORY: dict[str, Entry] = {
         "round 4's instrument check classes read zero for a reason that had "
         "nothing to do with the code under test). The real base's "
         "name/available/state machinery stays unmodelled; async_write_ha_state "
-        "records the is_on each write would publish instead of publishing it",
+        "records the is_on each write would publish instead of publishing it, "
+        "async_on_remove keeps its callable on on_remove, and "
+        "async_added_to_hass is upstream's empty hook",
         absent=("available", "name", "unique_id"),
     ),
     # -- helpers.entity_platform --------------------------------------------
@@ -608,6 +610,19 @@ INVENTORY: dict[str, Entry] = {
         "it, a test calls the action. Refuses a plain function as the state "
         "tracker does. Upstream needs an event loop, so what is pinned is the "
         "stub's own wiring"
+    ),
+    # -- helpers.dispatcher -------------------------------------------------
+    "homeassistant.helpers.dispatcher.async_dispatcher_connect": U(
+        "records the target on hass.dispatchers under its signal and returns a "
+        "remove callable, twice harmless; refuses a plain function as the "
+        "state tracker does. Upstream keeps the table in hass.data and needs a "
+        "loop, so what is pinned is the stub's own wiring"
+    ),
+    "homeassistant.helpers.dispatcher.async_dispatcher_send": U(
+        "runs each connected @callback target in place with the signal's "
+        "arguments and schedules a coroutine target on hass.async_create_task; "
+        "a signal nobody connected is a no-op. Upstream's runs the same jobs "
+        "through hass.async_run_hass_job"
     ),
     # -- helpers.issue_registry ---------------------------------------------
     "homeassistant.helpers.issue_registry.IssueSeverity": H("string constants, probed"),
@@ -2197,6 +2212,55 @@ def _call_later_cancel():
     raise AssertionError("an untagged plain timer action was accepted")
 
 
+# -- helpers.dispatcher ------------------------------------------------------
+
+@contract(
+    "homeassistant.helpers.dispatcher.async_dispatcher_connect",
+    "the returned callable removes the target, and twice is harmless; a plain function is refused",
+    cite="helpers/dispatcher.py -- async_dispatcher_connect returns a remove_dispatcher callable",
+    expect="stub",
+)
+def _dispatcher_unsub():
+    from homeassistant.core import callback
+    from homeassistant.helpers.dispatcher import async_dispatcher_connect
+
+    class _Hass:
+        pass
+
+    hass = _Hass()
+    remove = async_dispatcher_connect(hass, "sig", callback(lambda: None))
+    assert len(hass.dispatchers["sig"]) == 1
+    remove()
+    assert hass.dispatchers["sig"] == []
+    remove()
+    try:
+        async_dispatcher_connect(hass, "sig", lambda: None)
+    except TypeError:
+        return
+    raise AssertionError("an untagged plain target was accepted")
+
+
+@contract(
+    "homeassistant.helpers.dispatcher.async_dispatcher_send",
+    "a send reaches the signal's callback targets with its arguments, and no other signal's",
+    cite="helpers/dispatcher.py -- async_dispatcher_send runs every target of the signal",
+    expect="stub",
+)
+def _dispatcher_send():
+    from homeassistant.core import callback
+    from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+
+    class _Hass:
+        pass
+
+    hass, got = _Hass(), []
+    async_dispatcher_send(hass, "sig", 0)
+    async_dispatcher_connect(hass, "sig", callback(lambda *a: got.append(("sig", a))))
+    async_dispatcher_connect(hass, "other", callback(lambda *a: got.append(("other", a))))
+    async_dispatcher_send(hass, "sig", 1, 2)
+    assert got == [("sig", (1, 2))], got
+
+
 # -- helpers.issue_registry --------------------------------------------------
 
 @contract(
@@ -2773,6 +2837,20 @@ def _entity_category_read():
 
     assert _E().entity_category == EntityCategory.DIAGNOSTIC
     assert Entity().entity_category is None
+
+
+@contract(
+    "homeassistant.helpers.entity.Entity",
+    "async_added_to_hass is a coroutine hook and async_on_remove takes one callable",
+    cite="helpers/entity.py -- Entity.async_added_to_hass and Entity.async_on_remove",
+)
+def _entity_lifecycle_hooks():
+    import inspect
+
+    from homeassistant.helpers.entity import Entity
+
+    assert inspect.iscoroutinefunction(Entity.async_added_to_hass)
+    assert list(inspect.signature(Entity.async_on_remove).parameters) == ["self", "func"]
 
 
 @contract(

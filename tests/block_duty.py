@@ -1185,6 +1185,59 @@ def hysteresis_checks() -> None:
     check("null control: with no power meter a tank rise reads as hot water delivered",
           lambda: duty_ledger.step_verdict({**row, "measured": False}, 53.0)["verdict"] == "delivered")
 
+    # R11-OUTSIDE-DUTY-LEDGER-KEPT (Bankaifan, #3805): the 28.11. 21:30 step, planned hot water, ran a
+    # 9 min hot-water run on a tank flat at 45.3 degC. Driven pass by pass through duty_ledger.observe.
+    t0 = datetime(2026, 11, 28, 21, 30, tzinfo=UTC)
+
+    def ledger(passes, writes=()):
+        """Fold ``passes`` of (minute, tank, dhw mode, kW) into one step, close it; the closed rows."""
+        held = arb.ArbiterState()
+        held.writes.extend(writes)
+        for minute, tank, dhw, kw in passes:
+            inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None)
+            duty_ledger.observe(held, inp, "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
+                                ran=kw >= 0.3, dhw_mode=dhw, start_below=None)
+        return list(held.log)
+
+    def bankaifan(close_c=45.3, open_c=45.3, at=15):
+        return ledger([(0, open_c, False, 0.0), (1, open_c, True, 1.4), (5, 45.3, True, 1.4),
+                       (10, 45.3, False, 0.0), (14, 45.3, False, 0.0), (at, close_c, False, 0.0)])[-1]
+
+    check("Bankaifan's 21:30 step: a measured hot-water run with the tank flat at 45.3 degC is no-rise",
+          lambda: bankaifan()["verdict"] == "no-rise" and bankaifan()["actual"] == "dhw"
+          and (bankaifan()["tank_open"], bankaifan()["tank_close"]) == (45.3, 45.3))
+    check("null control: the same run closing on a tank risen by TANK_RISE_C is delivered",
+          lambda: bankaifan(45.3 + duty_ledger.TANK_RISE_C)["verdict"] == "delivered")
+    check("no tank reading at the step's open or at its close: the mode decides, delivered as before",
+          lambda: bankaifan(open_c=None)["verdict"] == "delivered" and bankaifan(None)["verdict"] == "delivered")
+    check("the minutes the mode read hot water are time-weighted between passes (1 to 10), of 15 seen",
+          lambda: (bankaifan()["dhw_min"], bankaifan()["seen_min"]) == (9, 15))
+    check("passes at 0, 1, 7 and 14 min with hot water read from 1 to 7 count 6 hot-water minutes",
+          lambda: ledger([(0, 50.0, False, 0.0), (1, 50.0, True, 1.0), (7, 50.0, False, 0.0),
+                          (14, 50.0, False, 0.0), (15, 50.0, False, 0.0)])[-1]["dhw_min"] == 6)
+    gap = [(0, 45.3, False, 0.0), (1, 45.3, True, 1.4), (10, 45.6, False, 0.0)]
+    check("a step whose passes stop at 10 min and whose next pass is two steps later is incomplete, "
+          "closed on its own last reading",
+          lambda: ledger(gap + [(35, 52.0, False, 0.0)])[-1]["verdict"] == "incomplete"
+          and ledger(gap + [(35, 52.0, False, 0.0)])[-1]["tank_close"] == 45.6)
+    check("null control: passes to 14 min cover the step's end; a late close still takes the row's own reading",
+          lambda: bankaifan(52.0, at=35)["verdict"] == "no-rise" and bankaifan(52.0, at=35)["tank_close"] == 45.3)
+    check("null control: a pass one minute past the boundary closes timely, on its own reading",
+          lambda: bankaifan(45.3, at=16)["verdict"] == "no-rise" and bankaifan(52.0, at=16)["tank_close"] == 52.0)
+    check("a step first seen past CLOSE_GRACE after its start reads incomplete; one seen at its edge does not",
+          lambda: ledger([(3, 45.3, True, 1.4), (14, 45.3, True, 1.4), (15, 45.3, False, 0.0)])[-1]["verdict"]
+          == "incomplete"
+          and ledger([(2, 45.3, True, 1.4), (14, 45.3, True, 1.4), (15, 45.3, False, 0.0)])[-1]["verdict"]
+          == "no-rise")
+    idle = [(0, 45.0, False, 0.0), (5, 45.0, False, 0.0), (14, 45.0, False, 0.0), (15, 45.0, False, 0.0)]
+    cut = [(t0 + timedelta(minutes=4), "supply", False, "early_cutoff"), (t0 - timedelta(minutes=1), "supply", True, "plan"),
+           (t0 + timedelta(minutes=15), "mode", "heat", "step")]
+    check("a row departing from its plan carries the writes that landed inside its step, with their reasons",
+          lambda: ledger(idle, cut)[-1]["verdict"] == "idle-instead"
+          and ledger(idle, cut)[-1]["writes"] == [[4, "supply", False, "early_cutoff"]])
+    check("null control: a delivered row carries no writes",
+          lambda: "writes" not in bankaifan(46.0) and bankaifan(46.0)["verdict"] == "delivered")
+
     def unwritten(**kwargs):
         snap = _hyst_snap(4.0, **kwargs)
         return replace(snap, config={k: v for k, v in snap.config.items() if k != "dhw_setpoint_entity"})

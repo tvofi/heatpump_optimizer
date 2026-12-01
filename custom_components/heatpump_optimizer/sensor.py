@@ -1,6 +1,7 @@
 """Sensor entities for Heat Pump Cost Optimizer."""
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal, Mapping, TypedDict
 
@@ -16,11 +17,12 @@ from homeassistant.const import (
     UnitOfVolume,
     PERCENTAGE,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_switch, narrative, room_history, room_record
+from . import duty_ledger, duty_switch, narrative, pump_arbiter, room_history, room_record
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE
 from .const import (
@@ -285,6 +287,9 @@ async def async_setup_entry(
     if EntryConfig.from_mapping(coordinator.effective_config).room_temperature_entities:
         entities += [RoomAverageTempSensor(coordinator, entry), RoomSpreadSensor(coordinator, entry),
                      RoomSeparabilitySensor(coordinator, entry)]
+    # The duty ledger runs while the pump duty option is not off; changing it reloads the entry.
+    if pump_arbiter.duty_mode(coordinator.effective_config) != pump_arbiter.DUTY_OFF:
+        entities.append(DutyStepSensor(coordinator, entry))
 
     async_add_entities(entities)
 
@@ -984,6 +989,52 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
                 attrs["solar_gain_kw"] = action["solar_gain_kw"]
             return attrs
         return {}
+
+
+class DutyStepSensor(HeatPumpOptimizerSensorBase):
+    """The pump duty ledger's last closed step (:mod:`duty_ledger`), one state per step.
+
+    The recorder keeps the history: the day's rows as an attribute would near
+    its 16 KiB attribute cap. Written when a row closes (the arbiter's
+    ``DUTY_STEP_SIGNAL``), not on the coordinator's cycle; unavailable until one has.
+    """
+
+    # See OptimizationModeSensor: the options are the ledger's own verdicts.
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = list(duty_ledger.VERDICTS)
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
+        super().__init__(coordinator, entry, "duty_step", "duty_step")
+        self._signal = pump_arbiter.DUTY_STEP_SIGNAL.format(entry.entry_id)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(self.hass, self._signal, self._closed))
+
+    @callback
+    def _closed(self) -> None:
+        self.async_write_ha_state()
+
+    def _log(self) -> Any:
+        return pump_arbiter.state_for(self.coordinator).log
+
+    @property
+    def available(self) -> bool:
+        return bool(super().available and self._log())
+
+    @property
+    def native_value(self) -> str | None:
+        log = self._log()
+        return str(log[-1]["verdict"]) if log else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        log = self._log()
+        if not log:
+            return {}
+        day = log[-1]["start"][:10]  # the closed step's local date
+        return {**log[-1], "counts": dict(Counter(r["verdict"] for r in log if r["start"][:10] == day))}
 
 
 class ScheduleSensor(HeatPumpOptimizerSensorBase):

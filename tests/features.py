@@ -67442,7 +67442,7 @@ async def _r11ar_race_write_scn(race):
     async def racing(domain, service, data=None, **kw):
         if race and service == "turn_on" and _r11ar_key(data) == "switch.hp" and not fired:
             fired.append(True)
-            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False)
+            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False, "plan")
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
     await _r11ar_integ.async_unload_entry(hass, entry)
@@ -67858,7 +67858,7 @@ async def _r11ar_late_race_scn(race):
     async def racing(domain, service, data=None, **kw):
         if race and _r11ar_key(data) == "number.valve" and not fired:
             fired.append(True)  # the supply's restore has landed: its key is free to arm again
-            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False)
+            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False, "plan")
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
     await _r11ar_integ.async_unload_entry(hass, entry)
@@ -90486,7 +90486,7 @@ async def _sa_install(phase, room_cut_at=None, tail=True):
                 await coord._apply_action()
             if m == room_cut_at:
                 # An early cut-off, as ``early_cutoff.on_room_event`` writes it.
-                await _sa_pa.switch_supply(hass, coord.entry, coord.arbiter_inputs().config, "switch.hp", False)
+                await _sa_pa.switch_supply(hass, coord.entry, coord.arbiter_inputs().config, "switch.hp", False, "plan")
             for tick in list(ticks):
                 await tick(now)
             for domain, service, _data in hass.services.calls:
@@ -90828,7 +90828,7 @@ async def _mb_run(lead=True, duty="control", mode_entity=True, switch="off", via
         if via == "direct":
             coord._mode = "auto" if optimizer == "released" else optimizer
             coord._entry_released = optimizer == "released"
-            await _sa_pa.write_supply(coord, "switch.hp", True)
+            await _sa_pa.write_supply(coord, "switch.hp", True, "plan")
         elif via == "tick":
             for tick in list(ticks):
                 await tick(_SA_T0)

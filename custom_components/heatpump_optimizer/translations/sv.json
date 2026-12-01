@@ -2047,6 +2047,21 @@
       "dhw_temperature": {
         "name": "Varmvattentemperatur"
       },
+      "duty_step": {
+        "name": "Pumpens stegutfall",
+        "state": {
+          "delivered": "Levererat",
+          "no-rise": "Varmvatten utan tankökning",
+          "space-instead": "Värme i stället",
+          "dhw-instead": "Varmvatten i stället",
+          "idle-instead": "Vila i stället",
+          "not-startable": "Tanken för varm för start",
+          "frost-hold": "Frostskydd",
+          "incomplete": "Ofullständigt",
+          "unknown": "Okänt",
+          "baseline": "Grundläge"
+        }
+      },
       "ecl110_displace": {
         "name": "Värmekurvans förskjutning"
       },
