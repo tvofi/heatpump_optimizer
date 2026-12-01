@@ -1,0 +1,10 @@
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+    from homeassistant.config_entries import ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'
+claims hygiene: origin/main ok
+version/manifest/notes/golden diff lines: 0
+  MODE: SCOPED -- 0 script(s) run, 36 scoped out.
+
+ALL 112 HARNESS HEADER CHECKS PASSED
