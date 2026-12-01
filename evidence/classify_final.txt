@@ -1,4 +1,1 @@
-RED a50853997451d11cb45a0a7c6f556b1c683a5cc4 pending: gate red: none introduced: 2
-INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
-INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
-exit=1
+APPROVAL-OWED d2f8c28c37f127c4a70d812945ddbefa4ef18364 2 budget raise(s), first tests/features_frozen_budgets.json: lines: 106526 -> 107127 (a cap went up): a raise is the owner's (0013): tvofi's approval is on cb91f625fd36, not this head d2f8c28c37f1: an approval covers only the commit it was given on
