@@ -1,0 +1,22 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:108 GUARD_OFF: if boosted is None or boosted >= BOOST_MAX:
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:244 RETURN_DEL: return self.length.get(channel, _BOOST_WINDOW)
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:249 RETURN_DEL: return None if end is None else utc_shift(end, -self.length_of(channel))
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:318 BOOLOP: if active and extend is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:318 GUARD_OFF: if active and extend is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:339 RETURN_DEL: return self.space_since or utc_shift(end, -self.length_of(CHANNEL_SPACE)
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:362 GUARD_OFF: if start is None or not self.active(channel, now):
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:367 GUARD_OFF: if utc_elapsed_seconds(until, cap) > 0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:505 CMP_BOUND: return utc_elapsed_seconds(held.overlay_start(end), now) < 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:505 RETURN_DEL: return utc_elapsed_seconds(held.overlay_start(end), now) < 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:639 GUARD_OFF: if held.length_of(channel) != _BOOST_WINDOW:
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:707 BOOLOP: if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hou
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:707 GUARD_OFF: if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hou
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:709 RETURN_DEL: return _BOOST_WINDOW
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:800 CMP_BOUND*2: return not BOOST_MIN <= length <= BOOST_MAX
+    ADDED UNPINNED custom_components/heatpump_optimizer/boost.py:800 RETURN_DEL: return not BOOST_MIN <= length <= BOOST_MAX
+    ADDED UNPINNED custom_components/heatpump_optimizer/services.py:674 GUARD_OFF: if minutes is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/services.py:677 GUARD_OFF: if boost.length_refused(length):
+    ADDED UNPINNED custom_components/heatpump_optimizer/services.py:686 RETURN_DEL: return length
+    ADDED UNPINNED custom_components/heatpump_optimizer/services.py:696 GUARD_OFF: if active and channel == boost.CHANNEL_DHW and tankless:
+    ADDED UNPINNED custom_components/heatpump_optimizer/switch.py:200 GUARD_OFF: if start is None or not held.active(channel, dt_util.now()):
+MUTATION TABLE REFUSED -- 1271 unpinned site(s) against 1250 at the ratchet base ce099b49a4e2722e6b1c343d6214ab33112dfb79, 22 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.

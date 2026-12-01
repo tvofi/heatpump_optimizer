@@ -1,0 +1,14 @@
+press 10x1 basecap==full: differs; production==basecap: EQUAL
+freeze 10x1 basecap==full: differs; production==basecap: EQUAL
+press 30x1 basecap==full: differs; production==basecap: EQUAL
+freeze 30x1 basecap==full: differs; production==basecap: EQUAL
+press 60x1 basecap==full: EQUAL; production==basecap: differs
+freeze 60x1 basecap==full: EQUAL; production==basecap: differs
+press 120x1 basecap==full: EQUAL; production==basecap: differs
+freeze 120x1 basecap==full: EQUAL; production==basecap: differs
+press 10x4 basecap==full: EQUAL; production==basecap: differs
+freeze 10x4 basecap==full: EQUAL; production==basecap: differs
+press 240x1 basecap==full: EQUAL; production==basecap: differs
+freeze 240x1 basecap==full: EQUAL; production==basecap: differs
+press 480x1 basecap==full: EQUAL; production==basecap: differs
+freeze 480x1 basecap==full: EQUAL; production==basecap: differs

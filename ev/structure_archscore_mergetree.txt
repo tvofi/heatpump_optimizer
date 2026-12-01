@@ -1,0 +1,13 @@
+structure: STRUCTURE RATCHET PASSED
+archscore: Architecture score: dS +0.0000 NULL (score.py --diff 32a92978692f, run at the head)
+MERGE-CLAIM: resolved tests/golden/card_claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+1dd73d2c4a1095d3887091635b33e66a7245c02d
+merge-tree rc=0
+origin/main=ce099b49a4e2722e6b1c343d6214ab33112dfb79

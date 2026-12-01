@@ -1,0 +1,32 @@
+A_boost_window_active: rc=0 ALL 48 BOOST DURATION CHECKS PASSED
+C_extend_length: rc=1 4 of 48 BOOST DURATION CHECKS FAILED
+      FAIL an extension adds to the end and keeps the start  [predicate false]
+      FAIL an extension is capped at BOOST_MAX from the start  [predicate false]
+      FAIL an extension half a second past BOOST_MAX lands on the cap, not past it  [predicate false]
+      FAIL extend: 60 adds an hour and keeps the start  [predicate false]
+D_restored_admitted: rc=1 1 of 48 BOOST DURATION CHECKS FAILED
+      FAIL a stored length outside its declaration restores two hours  [predicate false]
+    1 of 48 BOOST DURATION CHECKS FAILED
+E_set_length: rc=1 16 of 48 BOOST DURATION CHECKS FAILED
+      FAIL a 240-minute press runs four hours from the press  [predicate false]
+      FAIL an extension adds to the end and keeps the start  [predicate false]
+      FAIL an extension is capped at BOOST_MAX from the start  [predicate false]
+      FAIL an extension half a second past BOOST_MAX lands on the cap, not past it  [predicate false]
+F_projection_cap: rc=1 2 of 48 BOOST DURATION CHECKS FAILED
+      FAIL a live four-hour boost projects its freeze on its four hours  [predicate false]
+      FAIL null control: a live two-hour boost projects the two-hour tail  [predicate false]
+    2 of 48 BOOST DURATION CHECKS FAILED
+G_cap_const: rc=1 2 of 48 BOOST DURATION CHECKS FAILED
+      FAIL remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, 20.32 h at 8 h, past it and for an unknown sum  [predicate false]
+      FAIL the store's longest tail is the tail of BOOST_MAX  [predicate false]
+    2 of 48 BOOST DURATION CHECKS FAILED
+H_extend_expired: rc=1 1 of 48 BOOST DURATION CHECKS FAILED
+      FAIL an extension after the end starts afresh, not from the old start  [predicate false]
+    1 of 48 BOOST DURATION CHECKS FAILED
+I_store_hours_upper: rc=1 2 of 48 BOOST DURATION CHECKS FAILED
+      FAIL the store declares the length from 15 min to BOOST_MAX, a boost's lead to eight hours, the tail's to the longest tail  [predicate false]
+      FAIL a stored length outside its declaration restores two hours  [predicate false]
+    2 of 48 BOOST DURATION CHECKS FAILED
+J_duration_default: rc=1 1 of 48 BOOST DURATION CHECKS FAILED
+      FAIL null control: a call naming neither length starts the switch's two hours  [predicate false]
+    1 of 48 BOOST DURATION CHECKS FAILED
