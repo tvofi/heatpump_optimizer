@@ -195,12 +195,12 @@ def c1() -> int:
         om._engaged = kept
 
 
-def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mean: float):
+def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mean: float, cost: float = 0.3):
     params = ThermalParameters()
     params.mixing_valve_mode, params.buffer_tank_volume = "none", 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, 5.5
     params.dhw_enabled = True
-    cfg = om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=0.3)
+    cfg = om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, OFF
     opt = om.HeatPumpOptimizer(ThermalModel(params), cfg)
     kept, counts = om._relaxed_plans, []
@@ -703,6 +703,60 @@ def stage() -> int:
     return 1 if bad else 0
 
 
+SCAN_DAYS = tuple(float(t) for t in range(-8, 5))
+
+
+def scan() -> int:
+    """Carry 22 (R11-DHW-CANDIDATE-STAGE; outside pull request 3529, Bankaifan's)."""
+    if not hasattr(om, "_relaxed_plans"):
+        print("this tree has one descent per space solve: nothing to compare")
+        return 0
+    names = sys.argv[2:] or ["duty-cycle", "modulating clamped"]
+    null_bad = 0
+    for name, clamp, p_min in (i for i in INSTALLS if i[0] in names):
+        above, worst, moved = [], 0.0, 0
+        for out_mean in SCAN_DAYS:
+            got = {arm: _switch_solve(clamp, p_min, PAIR, arm, 30, out_mean)[0] for arm in ("both", "operand", "unpriced")}
+            excess = got["both"] - min(got["operand"], got["unpriced"])
+            print(f"{name} outdoor {out_mean}: " + ", ".join(f"{a} {v:.4f}" for a, v in got.items())
+                  + f", both less its better arm {excess:.4f}")
+            if excess > 1e-4:
+                above.append(out_mean)
+                worst = max(worst, excess)
+            nulls = [_switch_solve(clamp, p_min, (0.0, 0.0), arm, 30, out_mean) for arm in ("both", "operand", "unpriced")]
+            moved += not all(np.array_equal(nulls[0][3], n[3]) and np.array_equal(nulls[0][4], n[4]) for n in nulls)
+        print(f"{name}: days where both scores above its better arm (> 1e-4) {len(above)} of {len(SCAN_DAYS)}"
+              f" {above}, largest excess {worst:.4f}; null (empty pair) days whose arms ship different plans"
+              f" {moved} of {len(SCAN_DAYS)}")
+        null_bad += moved
+    return 1 if null_bad else 0
+
+
+GAP_FLOOR_KW, GAP_DAYS = 0.53, (-4.0, -2.0, 0.0, 2.0, 4.0, 6.0)
+
+
+def pauses(total) -> int:
+    """Maximal runs of one or two steps at or under the running rule, each between running steps."""
+    on = np.asarray(total, float) > RUNS_AT
+    edge = np.flatnonzero(np.diff(on.astype(int)))
+    stops, restarts = edge[~on[edge + 1]] + 1, edge[on[edge + 1]] + 1
+    return sum(1 for a in stops for b in restarts[restarts > a][:1] if b - a <= 2)
+
+
+def gap() -> int:
+    """Carry 3 (#3849 case 6; R11-DHW-CANDIDATE-STAGE, outside pull request 3529, Bankaifan's)."""
+    totals = {}
+    for cost in (1.0, 0.0):
+        days = []
+        for out_mean in GAP_DAYS:
+            _obj, _w, _n, space, dhw = _switch_solve(True, GAP_FLOOR_KW, (0.0, 0.0), "both", 30, out_mean, cost)
+            days.append(pauses(space + dhw))
+            print(f"cycling cost {cost} outdoor {out_mean}: pauses of one or two steps between running steps {days[-1]}")
+        totals[cost] = days
+        print(f"cycling cost {cost}: {sum(days)} pauses on {sum(d > 0 for d in days)} of {len(days)} days")
+    return 1 if sum(totals[0.0]) == 0 else 0
+
+
 KERNELS = ("SkylakeX", "Haswell", "Sandybridge", "Nehalem")
 _BLOCK = 'R.section("R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs")'
 # Stands for the header of whichever block follows this group's in tests/features.py on the tree
@@ -789,4 +843,4 @@ def kernels() -> int:
 if __name__ == "__main__":
     sys.exit({"fixtures": fixtures, "c1": c1, "descents": descents, "grid": grid, "defaults": defaults, "gradient": gradient,
               "stress": stress_cost, "kernels": kernels,
-              "identity": identity, "stage": stage}[sys.argv[1]]())
+              "identity": identity, "stage": stage, "scan": scan, "gap": gap}[sys.argv[1]]())
