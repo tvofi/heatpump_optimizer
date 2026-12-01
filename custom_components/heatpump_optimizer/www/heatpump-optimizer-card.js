@@ -9983,11 +9983,12 @@ class BoostStrip {
     const plan = this.plan;
     if (!this.host.config || this.host.config.show_boost === false) return [];
     const rows = [];
+    // The twin id first, else the plan sensor's device (`deviceTwin`).
+    const find = (suffix, key) => planTwin(plan, "switch", suffix) || deviceTwin(plan, "switch", key);
     for (const row of BOOST_ROWS) {
-      const sw = planTwin(plan, "switch", row.suffix) || deviceTwin(plan, "switch", row.key);
+      const sw = find(row.suffix, row.key);
       if (!sw || sw.state === "unavailable") continue;
-      const block = planTwin(plan, "switch", row.block) || deviceTwin(plan, "switch", row.blockKey);
-      rows.push({ row, sw, block });
+      rows.push({ row, sw, block: find(row.block, row.blockKey) });
     }
     return rows;
   }
@@ -10105,29 +10106,35 @@ class BoostStrip {
    * start shows "starting" until the switch reads on, the call is refused
    * (its text shown at once), or BOOST_START_TIMEOUT_MS passes. */
   async press(channel, fields) {
-    const hass = this.host.hass;
+    const hass = this.plan.hass;
     if (!hass || typeof hass.callService !== "function") return;
     delete this.errors[channel];
-    if (fields.duration !== undefined) {
-      this._settle(channel);
-      const timer = setTimeout(() => {
-        delete this.pending[channel];
-        this.host.renderForced();
-      }, BOOST_START_TIMEOUT_MS);
-      this.pending[channel] = { minutes: fields.duration, timer };
-    }
+    if (fields.duration !== undefined) this._wait(channel, fields.duration);
     this.host.renderForced();
     // A registry that does not answer leaves the call unscoped, which on a
     // one-entry install is the same act.
     const entryId = await configEntryId(this.host);
-    try {
-      await hass.callService("heatpump_optimizer", "set_boost",
-        { channel, ...fields, ...(entryId ? { entry_id: entryId } : {}) });
-    } catch (err) {
-      this._settle(channel);
-      this.errors[channel] = serviceFailureText(hass, err);
+    const data = { channel, ...fields, ...(entryId ? { entry_id: entryId } : {}) };
+    return Promise.resolve(hass.callService("heatpump_optimizer", "set_boost", data))
+      .catch((err) => this._refused(channel, serviceFailureText(hass, err)));
+  }
+
+  /** A start tapped on `channel`: "starting" until its switch reads on or
+   * BOOST_START_TIMEOUT_MS passes. */
+  _wait(channel, minutes) {
+    this._settle(channel);
+    const timer = setTimeout(() => {
+      delete this.pending[channel];
       this.host.renderForced();
-    }
+    }, BOOST_START_TIMEOUT_MS);
+    this.pending[channel] = { minutes, timer };
+  }
+
+  /** A refused call: "starting" dropped at once, the reason shown. */
+  _refused(channel, text) {
+    this._settle(channel);
+    this.errors[channel] = text;
+    this.host.renderForced();
   }
 
   /** Patch each running row's remaining time and bar, without a render; a

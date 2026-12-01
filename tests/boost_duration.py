@@ -118,6 +118,10 @@ def _length_and_extension() -> None:
     check("a press on a running boost restarts it: the later press wins",
           lambda: again.until[DHW] == NOW + 2 * H and again.started(DHW) == NOW + H)
 
+    stop = boost_mod.BoostState()
+    stop.set(DHW, True, NOW, duration=4 * H)
+    stop.set(DHW, False, NOW + H, extend=H)
+    check("a cancel carrying an extension cancels", lambda: DHW not in stop.until)
     check("the bounds: 15 and 480 minutes are a boost, 14 and 481 are not",
           lambda: [boost_mod.length_refused(m * M) for m in (15, 480, 14, 481)]
           == [False, False, True, True])
@@ -294,9 +298,9 @@ def _one_helper() -> None:
     seen: list[tuple] = []
     real = boost_mod.press
 
-    async def spy(coord, channel, active, **kw):
-        seen.append((channel, active, kw.get("duration"), kw.get("extend")))
-        await real(coord, channel, active, **kw)
+    async def spy(coord, write, **kw):
+        seen.append(write.cr_code.co_name)
+        await real(coord, write, **kw)
 
     coord = _Coord()
     coord.entry.runtime_data = coord
@@ -310,8 +314,8 @@ def _one_helper() -> None:
         _run(hass.services.async_call(const_mod.DOMAIN, "set_boost", {"channel": DHW, "duration": 60}))
     finally:
         boost_mod.press = real
-    check("the switch and the service both press through boost.press",
-          lambda: seen == [(DHW, True, None, None), (DHW, True, H, None)])
+    check("the switch and the service both press through boost.press, each writing set_channel",
+          lambda: seen == ["set_channel", "set_channel"])
     check("a switch press runs the two-hour default",
           lambda: boost_mod.held_for(coord).length_of(DHW) == H)
 

@@ -306,11 +306,17 @@ class BoostState:
         *,
         block: bool = False,
         duration: timedelta = _BOOST_WINDOW,
+        extend: timedelta | None = None,
     ) -> None:
+        """One press: a block, a boost started ``duration`` long, the running
+        one extended by ``extend``, or a cancel."""
         if channel not in CHANNELS:
             raise ValueError(channel)
         if block:
             self._set_blocked(channel, active, now)
+            return
+        if active and extend is not None:
+            self.extend(channel, now, extend)
             return
         if active:
             # A boost press clears a block on the same channel, and a press
@@ -326,6 +332,25 @@ class BoostState:
             self.until.pop(channel, None)
             if channel == CHANNEL_SPACE and was_live:
                 self._note_space_boost_ended(now)
+
+    def overlay_start(self) -> datetime | None:
+        """When the live space overlay began: its first press, else its
+        window's start (a restore that kept no start); ``None`` while off."""
+        return self.space_since or self.started(CHANNEL_SPACE)
+
+    def drop(self, channel: str) -> None:
+        """Forget ``channel``'s boost and block, settling no tail."""
+        self.until.pop(channel, None)
+        self.length.pop(channel, None)
+        self.blocked.pop(channel, None)
+
+    def restore_boost(self, channel: str, end: datetime, length: timedelta, now: datetime) -> None:
+        """Adopt a stored boost, held to its own ``length`` from ``now``: the
+        store admits ``_MAX_LEAD`` ahead, so a clock stepped back is held here,
+        before any cycle runs."""
+        self.until[channel] = end
+        self.length[channel] = length
+        self._expire_one(self.until, channel, end, now, length, settle=False)
 
     def extend(self, channel: str, now: datetime, delta: timedelta) -> None:
         """Add ``delta`` to the running boost, its start kept; off, start one of ``delta``.
@@ -477,8 +502,7 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
     end = held.until.get(CHANNEL_SPACE)
     if end is None or utc_elapsed_seconds(end, now) <= 0:
         return False
-    start = held.space_since or utc_shift(end, -held.length_of(CHANNEL_SPACE))
-    return utc_elapsed_seconds(start, now) < 0
+    return utc_elapsed_seconds(held.overlay_start(), now) < 0
 
 
 def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
@@ -572,8 +596,7 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     if not has_hot_water(coord):
         # No tank to heat: a DHW boost or block set or restored anyway is
         # dropped here, the one place it could reach the action (#1527).
-        held.until.pop(CHANNEL_DHW, None)
-        held.blocked.pop(CHANNEL_DHW, None)
+        held.drop(CHANNEL_DHW)
     snap = _floor_snap(coord)
     released = snap is not None and release_blocked(coord, snap, now)
     base = _PLAN_BASES.get(coord)
@@ -661,11 +684,8 @@ async def restore(coord: Any) -> None:
         # store boundary exists to make unreachable. The comparison stays the
         # line the mutation pins name.
         if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
-            held.until[channel] = parsed
-            held.length[channel] = _restored_length(channel, payload)
-            # The store admits eight hours ahead; a boost is held to its own
-            # length from here, before any cycle runs (a clock stepped back).
-            held._expire_one(held.until, channel, parsed, now, held.length_of(channel), settle=False)
+            length = _restored_length(channel, payload)
+            held.restore_boost(channel, parsed, length, now)
         block = raw.get(f"block_{channel}")
         if isinstance(block, Mapping):
             parsed_block = _parse_until(block.get("until"))
@@ -673,7 +693,8 @@ async def restore(coord: Any) -> None:
                 parsed_block is not None
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
-                # A block likewise, to its own two hours.
+                # The store admits a boost's eight hours ahead; a block is
+                # held to its own two from here, before any cycle runs.
                 held.blocked[channel] = parsed_block
                 held._expire_one(held.blocked, channel, parsed_block, now, _BLOCK_LEAD, settle=False)
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
@@ -768,11 +789,7 @@ async def set_channel(
 ) -> None:
     """Start (``duration`` long), extend by ``extend``, or cancel a boost."""
     await session_restored(coord)
-    held = held_for(coord)
-    if active and extend is not None:
-        held.extend(channel, dt_util.now(), extend)
-    else:
-        held.set(channel, active, dt_util.now(), duration=duration)
+    held_for(coord).set(channel, active, dt_util.now(), duration=duration, extend=extend)
     await persist(coord)
     if refresh:
         await coord.async_request_refresh()
@@ -785,26 +802,19 @@ def length_refused(length: timedelta) -> bool:
 
 async def press(
     coord: Any,
-    channel: str,
-    active: bool,
+    write: Coroutine[Any, Any, None],
     *,
     publish: Callable[[], None],
     spawn: Callable[[Coroutine[Any, Any, None]], Any],
-    block: bool = False,
-    duration: timedelta = _BOOST_WINDOW,
-    extend: timedelta | None = None,
 ) -> None:
-    """One press, from a switch or the ``set_boost`` service: set, persist, publish, actuate.
+    """One press, from a switch or the ``set_boost`` service: ``write`` (a
+    ``set_channel`` or ``set_block`` with ``refresh=False``), then publish,
+    then actuate the plan in hand.
 
-    ``spawn`` runs the actuation of the plan in hand as an entry background
-    task, so the press returns before any solve that actuation may ask for.
+    ``spawn`` runs the actuation as an entry background task, so the press
+    returns before any solve that actuation may ask for.
     """
-    if block:
-        await set_block(coord, channel, active, refresh=False)
-    else:
-        await set_channel(
-            coord, channel, active, refresh=False, duration=duration, extend=extend
-        )
+    await write
     publish()
     spawn(coord.async_apply_held())
 

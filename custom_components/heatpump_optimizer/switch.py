@@ -181,10 +181,10 @@ class TimedDutySwitch(_KeyedSwitch):
         return {"block_release": why}
 
     async def _press(self, active: bool) -> None:
+        setter = boost.set_block if self._block else boost.set_channel
         await boost.press(
-            self.coordinator, self._channel, active,
-            block=self._block, publish=self.async_write_ha_state,
-            spawn=partial(off_the_action, self),
+            self.coordinator, setter(self.coordinator, self._channel, active, refresh=False),
+            publish=self.async_write_ha_state, spawn=partial(off_the_action, self),
         )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
