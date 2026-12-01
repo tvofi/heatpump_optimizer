@@ -494,6 +494,7 @@
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
+   "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/components/switch.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
@@ -516,6 +517,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plants.py",
    "tests/profiles.py"
   ],
   "tests/boost_drift_replay.py": [
@@ -6880,7 +6882,7 @@
    "seconds": 29.9
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 1182.3
   },
   "tests/env_drift.py": {
@@ -6888,7 +6890,7 @@
    "seconds": 1.0
   },
   "tests/features.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2235.0
   },
   "tests/features_plan.py": {
@@ -6920,7 +6922,7 @@
    "seconds": 0.2
   },
   "tests/harness_headers.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 181.7
   },
   "tests/layout.py": {
@@ -6956,11 +6958,11 @@
    "seconds": 721.6
   },
   "tests/structure.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 23.2
   },
   "tests/typing_ruler.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 43.6
   },
   "tests/validate.py": {
