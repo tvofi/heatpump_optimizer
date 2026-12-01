@@ -1,0 +1,4 @@
+tests/features_frozen_budgets.json
+tests/features_plan.py
+tests/features_surface.py
+#3845 state=closed merged_at=2026-11-30T15:34:12Z
