@@ -1,0 +1,3 @@
+pr-contract tools/audit/seat/gh_read_run.py | gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq '.head.sha')" = "$HEAD"
+pr-contract tools/audit/seat/gh_read_run.py | gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits"              --jq '.[]
+pr-contract tools/audit/seat/gh_read_run.py | gh api --paginate              "repos/${GITHUB_REPOSITORY}/commits/${PR_HEAD}/check-runs"              --jq '.

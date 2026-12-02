@@ -1,0 +1,26 @@
+19:34:15 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:35:27 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:36:39 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:37:51 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:39:02 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:40:14 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:41:26 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:42:39 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:43:51 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:45:04 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:46:16 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:47:28 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:48:40 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:49:52 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:51:05 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:52:17 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:53:29 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:54:42 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:55:54 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:57:06 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:58:19 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+19:59:32 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+20:00:44 rc=3 WAIT a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none
+20:01:57 rc=1 RED a53a2deb015dc4505d2c59e454207a56ec1d6e5d pending: gate red: none introduced: 1
+INTRODUCED Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal
+DONE rc=1

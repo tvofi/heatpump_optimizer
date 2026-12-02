@@ -1,0 +1,4 @@
+  ok   every gh command in pr-contract runs through gh_read_run.py, restored from the base (#2731)
+  ok   and a pr-contract with one read unwrapped, or the runner unrestored, is refused on it (null control)
+  ok   the census's gh-word predicate over its 18-line input domain (quoting, substitution, pipes, continuations, comments, lookalike words, another program's argv)
+ALL 2854 ENTITY CHECKS PASSED

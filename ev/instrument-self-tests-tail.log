@@ -1,0 +1,91 @@
+2026-12-02T19:56:49.6795882Z ##[endgroup]
+2026-12-02T19:56:51.5810223Z ci_probe self-test: 55 checks, 0 failed
+2026-12-02T19:56:51.5975322Z ##[group]Run set -o pipefail
+2026-12-02T19:56:51.5975659Z [36;1mset -o pipefail[0m
+2026-12-02T19:56:51.5976114Z [36;1mpython3 -I tools/pr/ci_predict.py --self-test | tee "$RUNNER_TEMP/ci-predict-self-test.txt"[0m
+2026-12-02T19:56:51.5976894Z [36;1mgrep -Eq '^ci_predict self-test: 0 failed$' "$RUNNER_TEMP/ci-predict-self-test.txt"[0m
+2026-12-02T19:56:51.6009202Z shell: /usr/bin/bash --noprofile --norc tools/ci/selftest_step.sh {0}
+2026-12-02T19:56:51.6009610Z env:
+2026-12-02T19:56:51.6009833Z   HPO_JOB_GRADES: nothing
+2026-12-02T19:56:51.6010087Z   SELFTEST_TRACE: 
+2026-12-02T19:56:51.6010309Z ##[endgroup]
+2026-12-02T19:58:46.8301488Z   ok   a carry to a live group of the roster is predicted green
+2026-12-02T19:58:46.8302446Z   ok   a carry to a group the roster lacks is predicted red
+2026-12-02T19:58:46.8303200Z   ok   a finding with no carry at all is predicted red
+2026-12-02T19:58:46.8304251Z   ok   a file re-added at a path whose move landed is predicted red (rc 1)
+2026-12-02T19:58:46.8305293Z   ok   the re-added path under a second commit is predicted red (rc 1)
+2026-12-02T19:58:46.8306499Z   ok   the re-added path with its entry dropped from the staged manifest is predicted red (rc 1)
+2026-12-02T19:58:46.8307574Z   ok   a new line citing a landed path is predicted red (rc 1)
+2026-12-02T19:58:46.8308442Z   ok   a manifest that does not parse is predicted red (rc 1)
+2026-12-02T19:58:46.8309245Z   ok   a comment citing nothing is predicted green (null control) (rc 0)
+2026-12-02T19:58:46.8310217Z   ok   the re-added path staged and not committed is predicted green (null control) (rc 0)
+2026-12-02T19:58:46.8311107Z   ok   an unregistered push site is predicted red (rc 1)
+2026-12-02T19:58:46.8312039Z   ok   a guarded pusher's guard dropped in HEAD and restored in the index is predicted red (rc 1)
+2026-12-02T19:58:46.8313503Z   ok   a line that pushes nothing and names the seat's home is predicted green (null control: CI judges with the runner's identity) (rc 0)
+2026-12-02T19:58:46.8315220Z   ok   the push site staged and not committed is predicted green (null control) (rc 0)
+2026-12-02T19:58:46.8316275Z   ok   a grammar registered only in the head's copy is predicted red (rc 1)
+2026-12-02T19:58:46.8317768Z   ok   a grammar the base tip shares and registers, under a HEAD that only edits the lane, is predicted green (CI merges HEAD into the tip) (rc 0)
+2026-12-02T19:58:46.8319698Z   ok   a grammar in two files the lane does not load, the lane untouched, is not run (null control: the key; prepr step 3f4 refuses it under either copy) (rc 0)
+2026-12-02T19:58:46.8321521Z   ok   a lane edit under a branch merge, main already past it, is predicted green (null control: CI's origin/main is the base) (rc 0)
+2026-12-02T19:58:46.8322774Z   ok   a comment in the lane is predicted green (null control) (rc 0)
+2026-12-02T19:58:46.8324005Z   ok   a head copy of the lane that exits 1 is predicted green (null control: CI runs the base's) (rc 0)
+2026-12-02T19:58:46.8325210Z   ok   the registration staged and not committed is predicted green (null control) (rc 0)
+2026-12-02T19:58:46.8326376Z   ok   a self-testing tool the diff adds with no workflow run line is predicted red (rc 1)
+2026-12-02T19:58:46.8328504Z   ok   an INERT read the host's inert_reads omit is predicted for the one host that runs it: a self-test named two lines from the file counts, one past the window does not, an inert_reads-only listing does not, and the file is never its own host
+2026-12-02T19:58:46.8330236Z   ok   a plain read the host's closure omits is UNDER-SCOPED
+2026-12-02T19:58:46.8331258Z   ok   null control: a record inside the host's closure is not
+2026-12-02T19:58:46.8332745Z   ok   a read in the file's own closure but not the host's is graded under the host's key (null control for the file-key mutant: grading under the file's own key passes it)
+2026-12-02T19:58:46.8334445Z   ok   a self-test the recorder cannot finish is a note, never a red
+2026-12-02T19:58:46.8335673Z   ok   null control: a file the diff does not change is never recorded
+2026-12-02T19:58:46.8337198Z   ok   a host runs the self-test by `--self-test` or the quoted `self-test` subcommand (lane_skip's shape); a comment, or a `self_test` table key, is no host
+2026-12-02T19:58:46.8338603Z   ok   rekey: a key whose line only moved is re-keyed to its new line
+2026-12-02T19:58:46.8339678Z   ok   rekey: a key whose line text changed is kept (null control)
+2026-12-02T19:58:46.8340574Z   ok   rekey: a key whose text is on two lines at HEAD is kept (null control)
+2026-12-02T19:58:46.8341556Z   ok   rekey: a key the inventory holds no such kind for at the new line is kept
+2026-12-02T19:58:46.8342631Z   ok   rekey: a key outside ## Unpinned sites is never touched
+2026-12-02T19:58:46.8343410Z   ok   rekey: exactly one key is re-keyed
+2026-12-02T19:58:46.8344457Z   ok   an unwired self-testing tool the diff adds is predicted red
+2026-12-02T19:58:46.8345236Z   ok   the same tool named by a workflow run line is not
+2026-12-02T19:58:46.8346078Z   ok   null control: a tool main already carries is not this branch's
+2026-12-02T19:58:46.8347031Z   ok   a planted MISMATCH on a changed instrument page is predicted red
+2026-12-02T19:58:46.8347995Z   ok   null control: the same MISMATCH on a page the diff leaves alone
+2026-12-02T19:58:46.8348842Z   ok   a planted target edited so its anchor is gone is predicted red
+2026-12-02T19:58:46.8349654Z   ok   the same target with its anchor intact is predicted green
+2026-12-02T19:58:46.8350491Z   ok   a diff touching only the driver runs it: the driver is its own target
+2026-12-02T19:58:46.8351531Z   ok   null control: a diff touching no planted target runs no driver (the anchor is gone, no red)
+2026-12-02T19:58:46.8352479Z   ok   a pool of only a comment-free file is predicted red
+2026-12-02T19:58:46.8353391Z   ok   null control: a pool holding a commented file predicts nothing
+2026-12-02T19:58:46.8354372Z   ok   a mixed pool still has a null control
+2026-12-02T19:58:46.8354994Z   ok   an empty pool predicts nothing
+2026-12-02T19:58:46.8355708Z   ok   an unpinned site in a comment-free file is refused, rc=1
+2026-12-02T19:58:46.8356544Z   ok   null control: the same site in a commented file is no refusal, rc=0
+2026-12-02T19:58:46.8357513Z   ok   tools/policy/vendor/markdown-it.min.js keys every restoring job
+2026-12-02T19:58:46.8358414Z   ok   tools/policy/budget_raise_gate.py keys every restoring job
+2026-12-02T19:58:46.8359559Z   ok   dev/governance/config/corpus_excluded.json keys no job (a data file CI reads as the branch has it)
+2026-12-02T19:58:46.8360813Z   ok   a restored path the base tip lacks keys no job (nothing to restore it from)
+2026-12-02T19:58:46.8362010Z   ok   the arm's job set is every restoring step the workflows hold (the enumeration rule's count)
+2026-12-02T19:58:46.8752616Z Traceback (most recent call last):
+2026-12-02T19:58:46.8761578Z   File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/pr/ci_predict.py", line 2602, in <module>
+2026-12-02T19:58:46.8762343Z     sys.exit(main())
+2026-12-02T19:58:46.8762657Z              ~~~~^^
+2026-12-02T19:58:46.8763378Z   File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/pr/ci_predict.py", line 1655, in main
+2026-12-02T19:58:46.8764485Z     return self_test()
+2026-12-02T19:58:46.8765257Z   File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/pr/ci_predict.py", line 1872, in self_test
+2026-12-02T19:58:46.8766024Z     bad += graders_self_test(root)
+2026-12-02T19:58:46.8766409Z            ~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-02T19:58:46.8767259Z   File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/pr/ci_predict.py", line 2086, in graders_self_test
+2026-12-02T19:58:46.8768359Z     runs = {run_key(*r) for t in texts for r in pinned_runs(t, root)}
+2026-12-02T19:58:46.8768935Z                                                 ~~~~~~~~~~~^^^^^^^^^
+2026-12-02T19:58:46.8769810Z   File "/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/pr/ci_predict.py", line 1041, in pinned_runs
+2026-12-02T19:58:46.8770770Z     run = (job, prog, tuple(shlex.split(rest)))
+2026-12-02T19:58:46.8771227Z                             ~~~~~~~~~~~^^^^^^
+2026-12-02T19:58:46.8771735Z   File "/usr/lib/python3.14/shlex.py", line 312, in split
+2026-12-02T19:58:46.8772177Z     return list(lex)
+2026-12-02T19:58:46.8772622Z   File "/usr/lib/python3.14/shlex.py", line 299, in __next__
+2026-12-02T19:58:46.8773177Z     token = self.get_token()
+2026-12-02T19:58:46.8773912Z   File "/usr/lib/python3.14/shlex.py", line 107, in get_token
+2026-12-02T19:58:46.8774404Z     raw = self.read_token()
+2026-12-02T19:58:46.8774882Z   File "/usr/lib/python3.14/shlex.py", line 189, in read_token
+2026-12-02T19:58:46.8775424Z     raise ValueError("No closing quotation")
+2026-12-02T19:58:46.8775883Z ValueError: No closing quotation
+2026-12-02T19:58:46.8982377Z ##[error]Process completed with exit code 1.
