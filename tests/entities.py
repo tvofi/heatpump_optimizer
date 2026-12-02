@@ -32328,6 +32328,11 @@ _PT_EXEMPT = {
     # analyses and alerts, none of which graders-head-copy's token holds.
     "tools/ci/codescan_wait.py":
         "needs `actions: read` and `security-events: read`, which graders-head-copy lacks",
+    # pr-contract's read runner (#2731): it runs the argv it is handed and grades no
+    # field, so what the token can see is the argv's, not the runner's.
+    "tools/audit/seat/gh_read_run.py":
+        "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
 _PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
 
@@ -34548,8 +34553,8 @@ R.check(
 # on a non-JSON answer; gh_read_run.py retries what gh_read.gh_wait calls
 # transient and refuses the rest after one read. The census is every `gh`
 # command word in the job's run lines, comments stripped and continuations
-# joined: each must be the argv of the runner, and the runner must be restored
-# from the base, or the pull request would choose the program grading its reads.
+# joined. Each must be the runner's argv. The runner must be restored from the
+# base, or the pull request would choose the program grading its reads.
 _GRR_RUNNER = "tools/audit/seat/gh_read_run.py"
 _GRR_GH = re.compile(r"""(?<![\w./-])(["']?)gh\1\s""")
 _GRR_PREFIX = f"python3 -I {_GRR_RUNNER} "
