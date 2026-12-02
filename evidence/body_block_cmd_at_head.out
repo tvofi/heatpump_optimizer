@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/root/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 211, in _main
+    return emit_prelude(path, pos[0], *(pos[1:2] or [CLOSE]), out=emit)
+  File "/root/wt/tools/audit/seat/features_block.py", line 98, in emit_prelude
+    lines, binders = source.splitlines(keepends=True), _binders(source, start)
+                                                       ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 76, in _binders
+    hi = source[: source.index(start)].count("\n") + 1
+                  ~~~~~~~~~~~~^^^^^^^
+ValueError: substring not found

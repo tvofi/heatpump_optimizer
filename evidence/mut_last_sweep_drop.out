@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.AZJTWYF6bU/wt/custom_components/heatpump_optimizer/store.py", line 829, in save_held
+  File "/root/mut/last_sweep_drop/custom_components/heatpump_optimizer/store.py", line 837, in save_held
     await save()
-  File "/tmp/tmp.AZJTWYF6bU/wt/tests/features_surface.py", line 529, in async_save
+  File "/root/mut/last_sweep_drop/tests/features_surface.py", line 529, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.AZJTWYF6bU/wt/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/root/mut/last_sweep_drop/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -90,93 +90,8 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   the last sweep is stored beside the rows and read back to the same yield; store.DOMAINS declares its leaves; a record with none keeps no key; one that does not read whole reads none
   ok   sweep passes within SWEEP_GAP_MIN of the last are the same sweep; past it a new one opens, its levels and energy its own
   ok   the rows a level already holds (sysid's choice of levels reads it): sweep rows at that level only, to a stored cell's precision; none without a store
-  ok   the draw diagnostics publish the last sweep (none: null)
-  ok   the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space
-  ok   the cost: the published metered energy equals the meter's own minute readings summed over the run, and sits under the published bound (5 x 0.5 h x 4.0 kW)
-  ok   where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading
-  ok   null: the same night without its band-top level leaves the ceiling store empty
-  ok   r17: the store takes the meter's reading at the close of the band-top interval, the probe's pairing; on this run it equals that segment's steady drawn mean
-  ok   r2: the sweep night starts the compressor no more often than the same night under the plan at one level; and the floor it held is forgotten by the night's end
-  ok   null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
-  ok   a sweep night on a tank below its start temperature serves hot water on every pass: no level is held and no row kept, the passes are still the sweep's (the window gets none of them), and the energy is metered
-  ok   a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating leg one minute old; the plan step's own share still keeps that leg (null: a plan pass on the same tank, leg and plan, asked for hot water, is served the heating leg)
-  ok   the coordinator's route: the sweep press arms the sweep on a flow-metered install, its levels the hub's band beside the rows held, and is refused with the reason on one that cannot run it; the system-identification press on an unconverged, unlearned install arms the probe first and says so
-  ok   through the coordinator's cycle: an armed sweep on warm water waits, held with the reason, and once the band opens that hold is gone; the band is read from the arbiter's inputs for a sweep's cycle only -- an armed probe's cycle reads no entity for it
-  ok   the two buttons: the system-identification press asks for no sweep, the power-response press asks for one, and the sweep button is the system-identification button's kind (its gate and its busy state)
-  ok   the comfort bound reads the predicted peak, not the final, and a peak exactly on the bound fits
-  ok   the night window: 23 to 5 wraps midnight and excludes 5; 1 to 5 does not wrap; a window whose two ends are the same hour is empty
-  ok   the hour and the price: outside the window refuses first; a price above the horizon's 30th percentile refuses and one on it does not; with no horizon no price refuses; and only a kind that needs a spread (the probe) refuses a flat horizon or none, a spread of half a krona being one
-  ok   the COP floor a probe's heat is sized on is 0.1, not more: at a COP of 0.15 the thin house's top is 0.75 kW of heat, which holds no two cycles, and the probe aborts; at 0.2 it is 1.0 kW and the probe steps
-  ok   the cheap-cycle count stops at a day: an all-day window with no horizon is 48
-  ok   an experiment never armed holds no sweep levels, so a step driven on it reads none
-  ok   after the settle: a probe no two cycles of which fit aborts with its own reason and leaves its clock unset (it never ran); a sweep on a band of exactly 8 K runs; and with exactly two cheap cycles left a sweep the comfort bound refuses says so, not that the night is short
-  ok   arm_from_config arms no sweep unless told the press was the sweep button's; told so, the levels are the plant's band, each beside the sweep rows the store holds for it
-  ok   a sweep's step cycle through the coordinator adopts the experiment's action: its mode, the sweep kind and the first level's power
-  ok   the sweep's stored energy is rounded to four decimals, a ceiling sample to three
-  ok   the energy between passes: a listener's pass 30 seconds on holds the reading for those 30 seconds; a pass stamped behind the last holds it for none; the pass that closes a sweep exactly SWEEP_GAP_MIN later counts that whole gap, one a second later counts none
-  ok   the yield's arithmetic: two runs of one level weigh by their steady minutes (10 and 13: the drawn mean 2.339, the inlet mean 31.13); the fraction is to three decimals (a third is 0.333) and none on a band with no width; the level is to three decimals; a sweep row with an unread level belongs to no level
-  ok   a stored ceiling row drawing exactly RUNNING_FLOOR_KW is dropped, as one under it; hot water asked at any level is no idle reading
-  ok   the feedback loop still runs through desired on a water set-point (the state it and the sweep's floor are read from)
-  ok   the platform adds the sweep button beside the system-identification one, under its own key and translation key
-
--- R11-SEAM-cycle-reporting: how a failure is reported (D1-s3-05, D1-s3-06, D1-s3-07, D10-s1-01, D7-s2-03)
-  ok   D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; null control, a save that lands logs nothing above DEBUG
-  ok   D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its traceback), not raised into the caller, and nothing is saved
-  ok   D1-s3-05: the coordinator's ledger save failing on three cycles logs one ERROR (it was DEBUG on every cycle), and the save that lands logs Resolved and stores the ledger
-  ok   D1-s3-05 census: every store save in the package is held through save_held or propagates to its caller, none swallowed under a broad handler; precondition, the census finds the 18 persist handlers persist_seams.py enumerated at the merge base, each now held
-  ok   D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and every retry), each a translated UpdateFailed; the refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: the transition is still reported)
-  ok   D1-s3-07: the L-BFGS-B restart, a learner summary and a diagnostics view that raise keep their fallbacks (the start's point, 'summary unavailable', 'unavailable') and now each leave a DEBUG record carrying the traceback; nothing above DEBUG
-  ok   D1-s3-07: diagnosis inputs whose state cannot be copied are None, and a weather read that raises records the plan's wind as 0.0; each leaves a DEBUG record with its traceback
-  ok   D1-s3-07 seam rule: a diagnosis whose baseline cannot be simulated is no report (None), and leaves a DEBUG record with its traceback
-  ok   D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam is where the census reads it) and none of them is silent
-  ok   D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the translated away_invalid_return_time, before any write; null control, the clearing values and two parseable times reach the coordinator unchanged
-  ok   D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of the old context keeps the values it was handed (it saw both edits through the shared config)
-  ok   ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the threshold read before the change is the old target's
-
--- fabric_learning: the fabric folds as functions of interval values
-  ok   fabric: the buffer envelope adopts a lower observation fast and a higher one slowly
-  ok   fabric: each buffer gate refuses past its edge and folds on it
-  ok   fabric: the gains fold seeds 24 hours at the configured gain and moves the interval's hour
-  ok   fabric: a zero residual leaves a learned hour where it is, and a non-finite one folds nothing
-  ok   fabric: the gains fold returns a new list and never writes the one it was handed
-  ok   fabric: the gains fold clips an hour to [0, three times the configured gain], floored at 0.05 kW
-  ok   fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded
-  ok   fabric: the house step is learner_newton_step on the fitted zone's terms
-  ok   fabric: the stored anchors in one zone and in two
-Learned house heat loss scale 1.300 (fitted against 0.1500 kW/°C, 2000 samples) cannot be expressed against the newly configured 0.0150 kW/°C: resetting to the configuration
-Learned lower floor loss ratio 2.500 (3000 samples) cannot be expressed against the newly configured lower floor loss: resetting to the configuration
-Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration
-  ok   fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
-  ok   fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample
-  ok   fabric: the coordinator holds the module's own objects, not copies
-
-ALL 125 FEATURE CHECKS (surface) PASSED
-
-real	0m12.436s
-user	0m6.408s
-sys	0m0.393s
+Traceback (most recent call last):
+  File "/root/mut/last_sweep_drop/tests/features_surface.py", line 1538, in <module>
+    _mr_dr.diagnostics_view(_sw_y, _MrParams(), _CPD_CAP, _SW_S0)["last_sweep"] == _sw_yield
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'last_sweep'

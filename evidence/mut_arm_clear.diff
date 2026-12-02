@@ -1,0 +1,13 @@
+diff --git a/root/wt/custom_components/heatpump_optimizer/sysid.py b/root/mut/arm_clear/custom_components/heatpump_optimizer/sysid.py
+index bfa38afc0a..04cc65c303 100644
+--- a/root/wt/custom_components/heatpump_optimizer/sysid.py
++++ b/root/mut/arm_clear/custom_components/heatpump_optimizer/sysid.py
+@@ -1813,7 +1813,7 @@ class SystemIdentification:
+             self.result = SysIdResult(completed=False, reason=why)
+             return False
+         self.kind, self._step_hours, self._sweep = kind, self.config.step_hours, tuple(sweep or ())
+-        self.probe_missed = self.probe_missed and kind != KIND_FIT
++        self.probe_missed = self.probe_missed
+         if why:
+             self.result = SysIdResult(completed=False, reason=f"armed the {KIND_LABELS[kind]}: {why}")
+         self._slab_pair = None

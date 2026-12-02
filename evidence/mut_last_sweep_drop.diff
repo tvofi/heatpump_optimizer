@@ -1,0 +1,13 @@
+diff --git a/root/wt/custom_components/heatpump_optimizer/draw_range.py b/root/mut/last_sweep_drop/custom_components/heatpump_optimizer/draw_range.py
+index 064d02365c..f0b1ba4953 100644
+--- a/root/wt/custom_components/heatpump_optimizer/draw_range.py
++++ b/root/mut/last_sweep_drop/custom_components/heatpump_optimizer/draw_range.py
+@@ -1116,7 +1116,7 @@ def diagnostics_view(
+     view["effective_min_kw"] = None if effective is None else round(effective[0], 3)
+     view["effective_max_kw"] = None if effective is None else round(effective[1], 3)
+     view["learned_max_kw"] = None if learned is None else round(learned, 3)
+-    view["last_sweep"] = sweep_yield(draw)
++    pass
+     # The rows a band fit reads, taken from the store record itself so the two
+     # cannot disagree, and absent when empty: one comma-joined string per column,
+     # which the download writes on one line.
