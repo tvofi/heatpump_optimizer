@@ -1,0 +1,4 @@
+MUTANT tools/audit/seat/cloud_dispatch.py:1532 CMP_BOUND  and 0 < fx.find("Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request reads `DIRTY` (fixer.md step 6")
+MUTANT tools/audit/seat/cloud_dispatch.py:1532 CONST_SWAP  and 1 <= fx.find("Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request reads `DIRTY` (fixer.md step 6")
+MUTANT tools/audit/seat/cloud_dispatch.py:323 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1529 STMT_DEL  pass

@@ -1,0 +1,2 @@
+  FAIL the fixer hands off at its first clean prepr.sh head and re-merges main only on a merge-tree conflict or a DIRTY head (fixer.md step 6)
+cloud_dispatch self-test: 188 checks, 1 failed
