@@ -25,16 +25,16 @@ merges. Time box: 1 h of seat time for L, 2 h for XL.
 4. **List the alternatives**, at least one, each with the reason it lost in
    terms of the code (coupling, call count, state ownership), never taste.
 5. **Enumerate the sibling sites** by a command, as `fixer.md` step 8 asks of
-   the fix: cover each, or say why one is out of scope.
+   the fix: cover each, or say why one is out of scope. A function the note
+   reuses or calls anew is traced to its tail (every state it reads), and the
+   class checks over its seam (`bugclasses.json`) run on that call.
 6. **Plan the evidence, by file**: `fixer.md` steps 2–4's failing test,
    finder's harness, null control, moving goldens with their claim file, and
    the mutation proof's target lines.
 7. **Name the hot files and serial position** the roster's `after` edges need,
    and every carry this group owes or receives. A change set that adds what a
    pinned grader in a restoring job must register names its p1/p2 split
-   (`fixer.md`). A hint, test or edge case for the fixer goes in the note's
-   "Notes for the fixer" section as a carried observation, in `carry_audit.py`'s
-   grammar (`design-review.md`).
+   (`fixer.md`). Fixer hints go under "Notes for the fixer" (`design-review.md`).
 8. **Write it as the group's architect note**, extended, at `design/<group>`:
    one file, at most two pages, every path resolvable by `brief_lint.mjs`.
    Write no production code. A spike that proves a shape may be committed on
@@ -50,8 +50,7 @@ changes behaviour no finding names. Report and stop; never design around
 it.
 
 **A note, not a stop:** a finding with no finder harness.
-- **Owner-reported** (R10-SCORES, R10-UX-HEALTH, R10-HEAT-METER; often a private
-  diagnostics bundle): quote the owner's report as the evidence, name in step 6
+- **Owner-reported**: quote the owner's report as the evidence, name in step 6
   the synthetic fixture and failing test the fixer builds, record "no finder
   harness: owner report", and carry on.
 - **Judge-verified without a committed harness**: name the judge's re-run as

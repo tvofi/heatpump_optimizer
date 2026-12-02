@@ -11,8 +11,7 @@ past the handoff, do not wait. Rotate to a fresh context between stages (rca,
 fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, XL).
 
 1. **Never touch `VERSION`, the manifest version or the `RELEASE_NOTES.md`
-   heading** (`CLAUDE.md` rule 4). The rule is keyed on the manifest's
-   `version` field, not the file; the command is `prepr.sh` step 5's.
+   heading** (`CLAUDE.md` rule 4; `prepr.sh` refuses it).
 2. **Failing test first**, importing the production symbol (a test that
    re-implements a formula pins nothing; `tests/README.md`). Record the
    mutation proof in the PR body: delete the fix's production line(s), run
@@ -238,7 +237,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
       architecture; a production diff also takes sound score gains in code it
       touches, dS in `## Figures`;
     - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
-      one step 14 forces is made, then raised.
+      one step 14 forces is made, then raised. A test or acceptance ordering two
+      solves' scores (priced never above unpriced) holds by construction only on a
+      convex solve: elsewhere measure the order before building.
 
     Cost is no reason to take the worse fix; the preamble's scope still binds,
     and a fix not sound within it stops and asks the orchestrator. An

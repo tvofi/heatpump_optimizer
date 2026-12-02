@@ -21,6 +21,9 @@ command that reaches it needs `--in-place`: the mutant is written into the
 working tree under `dev/audit/harnesses/mutant_guard.py`, which refuses a
 target that differs from HEAD and restores it under SIGTERM, SIGINT and exit.
 Under either mode a signal kills the running command's process group first.
+Each write, restore and signal deletes the target's cached `.pyc`: `python3 -I`
+ignores PYTHONDONTWRITEBYTECODE, and an equal-size edit inside the second a
+`.pyc` is validated on runs the previous run's code (R11-CARRY-FIXER-CONTRACT).
 
 FORK CAP (R10-MUTANT-RUN-FORKCAP). The command runs in its own session; its family (session, process group, every process
 carrying the run's MUTANT_RUN_TOKEN, and every descendant of the driver, which is a child
@@ -305,6 +308,8 @@ class Workspace:
         def on_signal(signum, frame):
             for p, token, skip, root in _child:
                 _kill_family(p.pid, token, skip, root)
+            for rel in self.rels:  # before the guard restores: no command is left to cache the mutant again
+                _drop_bytecode(self.path(rel))
             self.close()
             h = prev[signum]
             if callable(h):
@@ -328,9 +333,19 @@ class Workspace:
         orig = target.read_bytes()
         try:
             target.write_text(text, encoding="utf-8")
+            _drop_bytecode(target)
             return run_cmd(run, self.dir, timeout)
         finally:
             target.write_bytes(orig)
+            _drop_bytecode(target)
+
+
+def _drop_bytecode(target: Path) -> None:
+    """Delete every cached `.pyc` of `target`. A command run as `python3 -I` ignores PYTHONDONTWRITEBYTECODE
+    and caches each import; a `.pyc` is validated on its source's size and mtime in whole seconds, so an
+    equal-size edit written within the second of the last run would execute the last run's code."""
+    for pyc in (target.parent / "__pycache__").glob(target.stem + ".*.pyc"):
+        pyc.unlink(missing_ok=True)
 
 
 # --- spec mode -------------------------------------------------------------
@@ -648,6 +663,13 @@ def f(x):
     print(os.sep)
     return kept
 '''
+TWIN = "A = 1\nB = 1\n"
+TWIN_PINNED = ("import os, sys\n"
+               "here = os.path.dirname(os.path.abspath(__file__))\n"
+               "os.utime(os.path.join(here, 'twin.py'), (0, 0))  # every run inside one mtime second, as on a fast host\n"
+               "sys.path.insert(0, here)\n"
+               "import twin\n"
+               "sys.exit(twin.A != 1)\n")
 SHR = 'def g(x):\n    a = 1; b = 2\n    if x: y = 1\n    c = 3  # note\n    return a\n'
 STM_PINNED = "from stm import f\nassert f(3) == 6\n"
 LOOSE = "from lib import clamp\nassert clamp(3, 0, 5) == 3\n"
@@ -806,7 +828,7 @@ def _self_test() -> int:
         env = throwaway_git_init(repo, "-q", "-b", "main")
         g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, env=env)  # noqa: E731
         for name, body in (("lib.py", LIB), ("check_pinned.py", PINNED), ("check_loose.py", LOOSE),
-                           ("check_norm.py", NORM_PINNED)):
+                           ("check_norm.py", NORM_PINNED), ("twin.py", TWIN), ("check_twin.py", TWIN_PINNED)):
             (repo / name).write_text(body)
         (repo / "dev" / "audit" / "harnesses").mkdir(parents=True)
         shutil.copy(ROOT / "dev" / "audit" / "harnesses" / "mutant_guard.py", repo / "dev/audit/harnesses/mutant_guard.py")
@@ -867,6 +889,16 @@ def _self_test() -> int:
         check("spec: the file is restored between mutants (the second, an equivalent edit, SURVIVES)",
               out.splitlines() == ["SURVIVED NULL", "KILLED ret_hi", "SURVIVED no_edit_equiv"])
 
+        # `python3 -I` writes bytecode whatever the environment says; equal-size mutants inside one mtime second
+        # (the lib.py mutant runs twin.py restored, so it reads the restored file's bytecode, not a_off's)
+        write_spec([{"name": "a_off", "file": "twin.py", "old": "A = 1", "new": "A = 2"},
+                    {"name": "lib_equiv", "file": "lib.py", "old": "    return x\n", "new": "    return x  # same\n"},
+                    {"name": "b_off", "file": "twin.py", "old": "B = 1", "new": "B = 2"}])
+        rc, out, _ = drive("--spec", str(spec), "--cmd", "python3 -I check_twin.py")
+        check("spec: under `python3 -I` each equal-size mutant, and each file it restores, runs its own code, "
+              "not the last run's cached bytecode",
+              rc == 0 and out.splitlines() == ["SURVIVED NULL", "KILLED a_off", "SURVIVED lib_equiv", "SURVIVED b_off"])
+
         # a kill mid-run
         write_spec([bad])
         flag = tmp / "running.flag"
@@ -886,6 +918,21 @@ def _self_test() -> int:
                   rc == 143 and clean and (repo / "lib.py").read_text() == LIB and not listing())
             check(f"SIGTERM mid-mutant ({mode}): the running command was killed with the driver", _gone(flag.read_text()))
             flag.unlink(missing_ok=True)
+
+        # a kill mid-mutant in place leaves no cached bytecode of the mutant beside the restored file
+        hang_twin = tmp / "hang_twin.py"
+        hang_twin.write_text("import os, pathlib, sys, time\n"
+                             "os.utime('twin.py', (0, 0)); sys.path.insert(0, os.getcwd()); import twin\n"
+                             f"if twin.A == 2: pathlib.Path({str(flag)!r}).write_text(str(os.getpid())); time.sleep(60)\n")
+        write_spec([{"name": "a_off", "file": "twin.py", "old": "A = 1", "new": "A = 2"}])
+        rc, out, err = drive("--spec", str(spec), "--cmd", f"python3 -I {hang_twin}", "--in-place",
+                             sig=signal.SIGTERM, watch=flag.exists)
+        after = subprocess.run(["python3", "-I", "check_twin.py"], cwd=str(repo), capture_output=True).returncode
+        check("SIGTERM mid-mutant (--in-place): the restored file runs as itself, not as the mutant's cached bytecode",
+              rc == 143 and after == 0)
+        shutil.rmtree(repo / "__pycache__", ignore_errors=True)
+        flag.unlink(missing_ok=True)
+        write_spec([bad])
 
         # a hung mutant is a kill, and its process group goes with it
         pidf = tmp / "hung.pid"
