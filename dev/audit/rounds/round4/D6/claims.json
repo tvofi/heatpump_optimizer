@@ -292,9 +292,9 @@
   "source": "docs/architecture.md",
   "claim": "the module map is the package's module list",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "missing=[], phantom=[]",
-  "verdict": "true",
-  "truth": "0 modules are absent from the map: "
+  "result": "missing=['valve_store.py'], phantom=[]",
+  "verdict": "false",
+  "truth": "1 modules are absent from the map: valve_store.py"
  },
  {
   "id": "C34",

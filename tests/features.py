@@ -107253,6 +107253,17 @@ for _hy_tz in (False, True):
         "off parity": all(np.array_equal(_hy_offb[k][0], np.asarray(_hy_off[i]))
                           for k, i in (("room", 0), ("upper", 2), ("buffer", 4))),
     }
+    # Free heat behind the valve (no wood tank): the scalar step and the batch
+    # twin take it into the single tank alike.
+    _hy_xm = ThermalModel(_hy_params(_hy_tz))
+    _hy_xs = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                          lower_floor_temperature=20.0, buffer_tank_temperature=30.0,
+                          outdoor_temperature=-5.0)
+    _hy_xw = _hy_WS(outdoor_temps=np.full(8, -5.0), external_heat_kw=np.full(8, 3.0))
+    _hy_xt = _hy_xm.simulate_trajectory(_hy_xs, np.full(8, 1.5), _hy_xw)
+    _hy_xb = _hy_xm.simulate_trajectory_batch(_hy_xs, np.full((1, 8), 1.5), _hy_xw)
+    _hy_res[_hy_tz]["free heat parity"] = all(
+        np.array_equal(_hy_xb[k][0], np.asarray(_hy_xt[i])) for k, i in (("room", 0), ("buffer", 4)))
 # No valve, no store to lift past: the source is read as absent in the scalar
 # walk and the batch twin, and the hot-water trajectory's space side carries
 # the source as the space-only one does.
@@ -107366,6 +107377,10 @@ _hy_hot2 = _hy_vs.two_zone_lift(
 _hy_hot1 = _hy_vs.single_valve_rates(
     _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_hold_src = _hy_vs.SourceStep(_hy_math.inf, 40.0, 5.0)
+_hy_hot2h = _hy_vs.two_zone_lift(_hy_p2, (31.0, 31.0, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_hold_src)
+_hy_hot1h = _hy_vs.single_valve_rates(
+    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src)
 _hy_tiny = _hy_params(True, litres=2.0)
 _hy_tb = _hy_vs.two_zone_lift(
     _hy_tiny, (25.0, 20.0, 40.0), 30.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
@@ -107382,6 +107397,8 @@ R.check(
     _hy_low_hold[0] == _hy_low_hold[1]
     and float(_hy_hot2[0]) == 0.0 and float(_hy_hot2[2]) == 0.0
     and float(_hy_hot1[0]) == 0.0 and float(_hy_hot1[3]) == 0.0
+    and all(float(x) == 0.0 for x in _hy_hot2h) and float(_hy_hot1h[0]) == 0.0
+    and float(_hy_hot1h[3]) == 0.0
     and abs(float(_hy_tb[0] + _hy_tb[1]) - _hy_tb_want) < 1e-12 and float(_hy_tb[2] + _hy_tb[3]) == 0.0
     and _hy_vs.two_tank_active(_hy_params(True), _hy_wood_st) is False
     and _hy_vs.two_tank_active(_hy_wood_p, _hy_wood_st) is True,
