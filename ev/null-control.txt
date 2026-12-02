@@ -1,0 +1,3 @@
+  ERROR   [budgets] (role policy): opens tools/audit/briefs/fixer.md (moved to dev/governance/roles/fixer.md), absent from the tree: re-point each to the file that now serves that surface, or drop it.
+  ERROR   [budgets] (role record): opens .claude/workflows/wave-4-groups.json, absent from the tree: re-point each to the file that now serves that surface, or drop it.
+rc=1

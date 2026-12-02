@@ -1,0 +1,6 @@
+head 5f2474009c5437e6df31a231650f2b907e5aafa6, tools/policy/policy_lint.mjs, default run (assertAcceptance)
+M1-drop-push   (delete out.push inside if (gone.length))           rc=1 FIXTURE VACUOUS ... killed
+M2-no-exists   (drop !fs.existsSync clause)                         rc=1 FIXTURE VACUOUS ... killed
+M3-all         (gone = spec.opens, flag every entry)                rc=1 FIXTURE VACUOUS ... killed
+M4-no-locate   (drop locate(o) !== o clause)                        rc=0 FIXTURE ok  survived, equivalent: a moved path is also absent on disk; only the "(moved to ...)" suffix differs
+M5-warning     (severity 'error' -> 'warning' on the new push)      rc=0 FIXTURE ok  survived; on base policy_budgets.json both dead paths then print WARNING and the run exits rc=0
