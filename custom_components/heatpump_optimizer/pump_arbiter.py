@@ -1383,7 +1383,7 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
 
     A boost adds its duty to the plan's step, not the baseline (tvofi,
     2026-09-27): Heating + DHW would hand the other duty to the pump's own
-    thermostat for the boost's two hours, and when that duty runs is the
+    thermostat for the boost's window, and when that duty runs is the
     plan's. So Boost Space Heating is heating only, DHW boost hot water
     only (leased like any), and ``both`` where the step or the other boost
     wants the other duty too. The global boost mode plans no hot water, so
