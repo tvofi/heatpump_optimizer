@@ -1,7 +1,7 @@
 """R11-OUTSIDE-HONEST-STARTS-RUNS: what the committed runs ship, measured on one tree.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
-        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|scan|gap
+        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|scan|gap|coopt
 
 Synthetic throughout; no private data. The finding is outside pull request
 3529 (Bankaifan), which has no finder harness; this one reproduces the pull
@@ -141,6 +141,15 @@ than 1e-4, with the largest excess. Null: the empty pair, whose three arms
 must ship one plan on every day; exits 1 on a null day that differs. The
 ``stage`` mode reads the same comparison per candidate-stage call.
 
+``coopt [install ...]`` (R11-SEAM-solver-coopt; outside pull request 3529,
+Bankaifan's): one ``optimize`` per ``scan`` day with both descents, and one
+on the -2 degC day with a smart_write valve on the 750 l store (the hold
+rung's install): per install and valve, the mean process CPU seconds per
+cycle and that times ``PI_FACTOR``, the ``_optimize_with_dhw`` calls per
+cycle and how many ran with ``branch_descents``. Run it with
+``OPENBLAS_NUM_THREADS=1`` on an otherwise idle core; on a tree without the
+flag every solve reads unbranched, which is the cost's null.
+
 ``gap`` (R11-DHW-CANDIDATE-STAGE carry 3, #3849 case 6): the ``descents``
 house made on/off (``clamp_planned_levels``) at a 0.53 kW floor, no duty
 switch, outdoor means -4 to 6 degC in 2 K steps, at a start price of 1.0
@@ -212,9 +221,10 @@ def c1() -> int:
         om._engaged = kept
 
 
-def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mean: float, cost: float = 0.3):
+def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mean: float, cost: float = 0.3,
+                  valve: str = "none"):
     params = ThermalParameters()
-    params.mixing_valve_mode, params.buffer_tank_volume = "none", 750.0
+    params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, 5.5
     params.dhw_enabled = True
     cfg = om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
@@ -223,7 +233,8 @@ def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mea
     kept, counts = om._relaxed_plans, []
 
     def plans(*args):
-        res, relaxed = kept(*args)
+        # An arm alone descends both and keeps one, never the solve's own arm switch.
+        res, relaxed = kept(*(args if arm == "both" else args[:6]))
         counts.append(len(relaxed))
         return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
 
@@ -749,6 +760,43 @@ def scan() -> int:
     return 1 if null_bad else 0
 
 
+#: Raspberry-Pi-class seconds per host CPU second, the assumption D9-criteria.md states.
+PI_FACTOR = 5.0
+
+
+def coopt() -> int:
+    """CPU per cycle and the solves that branch (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)."""
+    from heatpump_optimizer import mixing_valve
+
+    real = om.HeatPumpOptimizer._optimize_with_dhw
+    names = sys.argv[2:] or ["duty-cycle", "modulating clamped"]
+    for name, clamp, p_min in (i for i in INSTALLS if i[0] in names):
+        for valve, days in (("none", SCAN_DAYS), (mixing_valve.MODE_SMART_WRITE, (-2.0,))):
+            calls, branched, spent = [], [], []
+
+            def counted(self, h, planner):
+                calls[-1] += 1
+                branched[-1] += bool(getattr(h, "branch_descents", False))
+                return real(self, h, planner)
+
+            om.HeatPumpOptimizer._optimize_with_dhw = counted
+            try:
+                for out_mean in days:
+                    calls.append(0)
+                    branched.append(0)
+                    start = time.process_time()
+                    _switch_solve(clamp, p_min, PAIR, "both", 30, out_mean, valve=valve)
+                    spent.append(time.process_time() - start)
+            finally:
+                om.HeatPumpOptimizer._optimize_with_dhw = real
+            mean = sum(spent) / len(spent)
+            print(f"{name} valve {valve}: {len(days)} cycle(s), mean CPU s per cycle {mean:.2f}"
+                  f" (x{PI_FACTOR:g} = {mean * PI_FACTOR:.1f} Pi s), largest {max(spent):.2f};"
+                  f" _optimize_with_dhw calls per cycle {sorted(set(calls))},"
+                  f" of them branched {sorted(set(branched))}", flush=True)
+    return 0
+
+
 GAP_FLOOR_KW, GAP_DAYS = 0.53, (-4.0, -2.0, 0.0, 2.0, 4.0, 6.0)
 
 
@@ -860,4 +908,4 @@ def kernels() -> int:
 if __name__ == "__main__":
     sys.exit({"fixtures": fixtures, "c1": c1, "descents": descents, "grid": grid, "defaults": defaults, "gradient": gradient,
               "stress": stress_cost, "kernels": kernels,
-              "identity": identity, "stage": stage, "scan": scan, "gap": gap}[sys.argv[1]]())
+              "identity": identity, "stage": stage, "scan": scan, "gap": gap, "coopt": coopt}[sys.argv[1]]())

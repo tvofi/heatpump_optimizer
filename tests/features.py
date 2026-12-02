@@ -38855,8 +38855,8 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
         return _ss_opt._solve_space(
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
-            h if h is not None else _ss_h,
-            _ss_pmax, _ss_dt, _ss_prices, _ss_init, _ss_obj, _ss_batch,
+            _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
+            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -98578,11 +98578,25 @@ R.check(
 )
 
 
+_dsp_real_owd = _DspOpt._optimize_with_dhw
+
+
+def _dsp_unbranched(self, h, planner):
+    """``_optimize_with_dhw`` as a solve that never branches over the descent arms."""
+    if hasattr(h, "branch_descents"):
+        h = _dhw_store_with(h, branch_descents=False)
+    return _dsp_real_owd(self, h, planner)
+
+
 def _dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0, out_mean=2.0,
-               unlatched=(False, False), **install):
+               unlatched=(False, False), branch=False, **install):
     """One full ``optimize``; the planner builds, the published simulation's
-    inputs and the objective closures are recorded beside the result."""
+    inputs and the objective closures are recorded beside the result. Unless
+    ``branch``, no solve runs the descent arms apart (R11-SEAM-solver-coopt):
+    the checks on the stage read one pipeline's calls."""
     opt = _dsp_opt(pair, off, unlatched=unlatched, **install)
+    if not branch:
+        opt._optimize_with_dhw = lambda h, planner: _dsp_unbranched(opt, h, planner)
     seen = _DspNS(
         builds=[], sims=[], objectives=[], solves=[], solved=[], min_runs=[],
         energy=[None], vectors=[0], vectors_outside=[0], solving=[0], stages=[], opt=opt,
@@ -99259,7 +99273,7 @@ _DSP_E_STARTS = {
 def _dsp_e_solve(seen, start):
     args = seen.solves[0]
     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
-    return power, status, score, float(args[7](start, _dsp_e_tank))
+    return power, status, score, float(args[5](start, _dsp_e_tank))
 
 
 _dsp_e_runs = {
@@ -99914,7 +99928,9 @@ _dsp_descents = []
 def _dsp_arm(arm, **kw):
     """One priced duty-cycle solve with an arm of the two descents removed."""
     def plans(*args):
-        res, relaxed = _dsp_real_plans(*args)
+        # An arm alone descends both and keeps one, never the solve's own arm
+        # switch (R11-SEAM-solver-coopt), so mutating that switch moves one side.
+        res, relaxed = _dsp_real_plans(*(args if arm == "both" else args[:6]))
         _dsp_descents.append(len(relaxed))
         return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
 
@@ -99940,6 +99956,87 @@ _dsp_days = {
     # numpy's dispatch has no AVX.
     for day, kw in (("mild", {"out_mean": 1.0}), ("cold", {"out_mean": -1.0}))
 }
+# R11-SEAM-solver-coopt (rests on outside pull request 3529, Bankaifan's two
+# descents): the descents stage ships the lower plan per stage call, and the
+# hot-water re-plans after it are handed that plan, so a solve with both
+# descents could publish above one descent arm run alone through every call.
+# A cycle's first solve, with a stop priced and no pin or throttled cap to
+# re-solve under, now runs each arm through every stage call and publishes
+# the lowest. The day is the scan's duty-cycle cell at -2 degC
+# (dev/audit/harnesses/r11_honest_starts_runs.py scan), above its operand arm
+# by 0.06 at the base on all four kernel classes the design measured. Each arm
+# alone descends both and keeps one in ``_dsp_arm``, never the production arm
+# switch, so a mutant of that switch moves one side of the check only.
+_dsp_coopt = {arm: _dsp_arm(arm, out_mean=-2.0, branch=True) for arm in ("both", "operand", "unpriced")}
+R.check(
+    "a first solve with a stop priced publishes at most each descent arm run alone "
+    "through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
+    _dsp_coopt["both"] <= min(_dsp_coopt["operand"], _dsp_coopt["unpriced"]) + 1e-9,
+    f"{_dsp_coopt}",
+)
+_dsp_flags = []
+
+
+def _dsp_flagged(self, h, planner):
+    _dsp_flags.append(getattr(h, "branch_descents", None))
+    return _dsp_real_owd(self, h, planner)
+
+
+def _dsp_with_owd(owd, **kw):
+    _DspOpt._optimize_with_dhw = owd
+    try:
+        return _dsp_solve(_DSP_PAIR, _DSP_OFF, branch=True, **kw)
+    finally:
+        _DspOpt._optimize_with_dhw = _dsp_real_owd
+
+
+# Running every arm from the same first stage call must not publish above the
+# solve that never branches: an arm set without the both arm did, by 0.1152 on
+# the modulating clamped install at -2 degC (the design's fix2).
+_dsp_mod = dict(out_mean=-2.0, clamp=True)
+_dsp_mod_branched = _dsp_with_owd(_dsp_flagged, **_dsp_mod)
+_dsp_mod_today = _dsp_with_owd(_dsp_unbranched, **_dsp_mod)
+R.check(
+    "a branched first solve publishes at most the same solve unbranched, and only the first "
+    "solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
+    float(_dsp_mod_branched.result.objective_value) <= float(_dsp_mod_today.result.objective_value) + 1e-9
+    and _dsp_flags[:1] == [True] and not any(_dsp_flags[1:]),
+    f"{_dsp_mod_branched.result.objective_value} {_dsp_mod_today.result.objective_value} {_dsp_flags}",
+)
+# The flag's off side: a manual pin, a throttled cap, an unpriced stop or an
+# unpriced start leaves every solve on today's path, bit for bit.
+_dsp_real_caps = _DspOpt._build_space_power_caps
+_dsp_off_cells = {}
+for _dsp_cell, _dsp_kw in (
+    ("pinned", {"pins": np.r_[np.zeros(4), np.full(92, np.nan)]}),
+    ("throttled", {"throttled": True}),
+    ("no stop", {"pair": (0.0, 0.0)}),
+    ("no start", {"cyc": 0.0}),
+):
+    _dsp_flags.clear()
+    _dsp_kw = dict(_dsp_kw)
+    if _dsp_kw.pop("throttled", False):
+        _DspOpt._build_space_power_caps = lambda self, n, *a: (True, np.full(n, 5.5), None)
+    _dsp_pair = _dsp_kw.pop("pair", _DSP_PAIR)
+    _DspOpt._optimize_with_dhw = _dsp_flagged
+    try:
+        _dsp_on = _dsp_solve(_dsp_pair, _DSP_OFF, branch=True, **_dsp_kw)
+    finally:
+        _DspOpt._optimize_with_dhw, _DspOpt._build_space_power_caps = _dsp_real_owd, _dsp_real_caps
+    _DspOpt._optimize_with_dhw = _dsp_unbranched
+    if _dsp_cell == "throttled":
+        _DspOpt._build_space_power_caps = lambda self, n, *a: (True, np.full(n, 5.5), None)
+    try:
+        _dsp_off = _dsp_solve(_dsp_pair, _DSP_OFF, branch=True, **_dsp_kw)
+    finally:
+        _DspOpt._optimize_with_dhw, _DspOpt._build_space_power_caps = _dsp_real_owd, _dsp_real_caps
+    _dsp_off_cells[_dsp_cell] = (list(_dsp_flags), _dsp_same_plan(_dsp_on, _dsp_off))
+R.check(
+    "no solve branches over the descent arms under a manual pin, a throttled cap, no priced "
+    "stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)",
+    all(flags and not any(flags) and same for flags, same in _dsp_off_cells.values()),
+    f"{_dsp_off_cells}",
+)
 # What the commit stage guarantees is read where it decides: each commit call
 # scores the committed form of every relaxed plan (one per descent) on the
 # true objective, start term included, and ships the lowest. The solve's final

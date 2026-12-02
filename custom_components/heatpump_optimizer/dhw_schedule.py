@@ -59,6 +59,8 @@ from collections.abc import Collection, Mapping
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from typing import Any, Final
 
+import numpy as np
+
 from . import const
 from .drift import utc_elapsed_seconds, utc_instant
 
@@ -772,3 +774,23 @@ def parse_day_overrides(
             )
             days.append(None)
     return days if any(day is not None for day in days) else None
+
+
+def weekdays_before_steps(
+    weekly_windows: Any, day_windows: Any, step_datetimes: list[datetime], dt: float
+) -> np.ndarray | None:
+    """The weekday array weekly DHW windows (#3) and per-day overrides (#1260) need.
+
+    ``None`` when neither is configured -- the flat, no-override install
+    every entry was before either feature -- so nothing downstream pays for
+    it. The array carries n+1 entries: entry i is the weekday of the step
+    BEFORE step i (the pre-horizon step for i=0), entry i+1 the weekday of
+    step i itself -- the two lookups the window-start edge test needs,
+    without re-deriving datetimes inside the builder.
+    """
+    if weekly_windows is None and day_windows is None:
+        return None
+    return np.array(
+        [(step_datetimes[0] - timedelta(hours=dt)).weekday()]
+        + [d.weekday() for d in step_datetimes]
+    )
