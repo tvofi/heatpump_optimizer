@@ -6921,7 +6921,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 21.6
+   "seconds": 22.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
