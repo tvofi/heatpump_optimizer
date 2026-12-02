@@ -345,7 +345,7 @@ def _drop_bytecode(target: Path) -> None:
     and caches each import; a `.pyc` is validated on its source's size and mtime in whole seconds, so an
     equal-size edit written within the second of the last run would execute the last run's code."""
     for pyc in (target.parent / "__pycache__").glob(target.stem + ".*.pyc"):
-        pyc.unlink(missing_ok=True)
+        pyc.unlink()  # the glob lists only files that exist, and no command is running
 
 
 # --- spec mode -------------------------------------------------------------
