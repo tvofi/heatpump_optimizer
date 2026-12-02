@@ -38931,8 +38931,9 @@ R.check(
     f"the other 39 land) -> {[(g[0], len(g[1])) if isinstance(g, tuple) else g for g in _HM_GOT]}",
 )
 
-# The writer's grant (decision 0011's amendment) is new killed_by rows and
-# nothing else, checked on the tree before the commit; and the job's verdict
+# The writer's grant (decision 0011's amendment) is new killed_by rows and,
+# below, the survivor record modified in place, checked on the tree before
+# the commit; and the job's verdict
 # reddens every status that means a measured slice did not reach main.
 _KB_ROW = "tests/mutation_ledger/killed_by/a.py/g.GUARD_OFF.cccc.json"
 _WS_GOT = [_mut.drain_write_set_problems(f"?? {_KB_ROW}\n"),
@@ -38963,8 +38964,8 @@ R.check(
 _dr_at = _MUT_BODY.find("    if args.drain:\n        head = ")
 R.check(
     "--drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched",
-    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard)" in _MUT_BODY
-    and "status = write_drain(Path(args.drain), entries, head, survivors)" in _MUT_BODY
+    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,\n" in _MUT_BODY
+    and "status = write_drain(Path(args.drain), entries, head, survivors,\n" in _MUT_BODY
     and 'how="--drain"' in _MUT_BODY
     and 0 < _dr_at < _MUT_BODY.find("        budgets.setdefault(\"killed_by\", {}).update(entries)")
     and "and not (args.pin_killed or args.drain or args.anchor)):" in _MUT_BODY,
