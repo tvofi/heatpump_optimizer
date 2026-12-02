@@ -4875,7 +4875,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             for i in range(n)
         ]
 
-        space_now, dhw_now = action_heating_channels(action)
         space_plan: SpacePlan = {
             "forecast": space_forecast,
             "slots": space_slots,
@@ -4883,7 +4882,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "total_cost": round(
                 sum(p * pr for p, pr in zip(raw_space, raw_prices)) * dt_hours, 2
             ),
-            "active_now": space_now,
+            "active_now": action_heating_channels(action)[0],
         }
         # Only when a hold schedule was adopted (smart_write), so every
         # existing capture of the plan view stays byte-for-byte identical.
@@ -4900,7 +4899,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "total_cost": round(
                     sum(p * pr for p, pr in zip(raw_dhw, raw_prices)) * dt_hours, 2
                 ),
-                "active_now": dhw_now,
+                "active_now": action_heating_channels(action)[1],
             },
         }
 

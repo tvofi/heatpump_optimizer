@@ -12313,11 +12313,11 @@ check("without an indoor reading the corner now label is absent",
       !!p && p.text === want && p.key === (s || d ? "heating" : "idle") && p.tone === (s || d ? "ok" : "idle"),
       JSON.stringify(p));
   }
-  // R11-OWNER-STATUS-PILL parity: plan_view.py's rows are a real coordinator
-  // republished between solves (step advance, boost, a hot-water step, the
-  // fixed comfort mode) with the climate's hvac_action beside the two plan
-  // sensors' active_now; the card's pill reads heating exactly where the
-  // climate does. Its null is the rows where both read idle.
+  // R11-OWNER-STATUS-PILL parity. plan_view.py's rows are a real coordinator
+  // republished between solves: a step advance, a boost, a hot-water step and
+  // the fixed comfort mode. Each row carries the climate's hvac_action beside
+  // the two plan sensors' active_now. The card's pill reads heating exactly
+  // where the climate does; its null is the rows where both read idle.
   const pillRows = plan.status_pill || [];
   check("OWNER-STATUS-PILL parity: the payload carries heating and idle rows",
     pillRows.some((r) => r.hvac_action === "heating") && pillRows.some((r) => r.hvac_action === "idle"),

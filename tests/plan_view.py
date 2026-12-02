@@ -166,15 +166,16 @@ views["savings"] = {
     "ledger_rows": _savings_rows,
 }
 
-# R11-OWNER-STATUS-PILL: the card's pill reads the plan sensors' active_now,
-# the climate entity's hvac_action the live action; between solves the action
-# is re-cut at each step boundary (_cut_action) and boost and the fixed modes
-# rewrite it, so active_now taken from step 0 of the last solve said Idle
-# while the climate said heating. Driven through a real coordinator: a plan
-# [off, on], published at the solve instant (the null control: no advance, no
-# boost, so the verdict is step 0's either way), past the boundary, past the
-# step back off, under a space boost, and under the fixed comfort mode. Each
-# row compares the pill's two inputs with the climate's own verdict.
+# R11-OWNER-STATUS-PILL. The card's pill reads the plan sensors' active_now,
+# and the climate entity's hvac_action reads the live action. Between solves
+# the action is re-cut at each step boundary (_cut_action), and boost and the
+# fixed modes rewrite it. So active_now taken from step 0 of the last solve
+# said Idle while the climate said heating. A real coordinator runs a plan
+# [off, on]. It publishes at the solve instant, the null control: no advance
+# and no boost, so the verdict is step 0's either way. It publishes again past
+# the boundary, past the step back off, under a space boost, on a hot-water
+# step and under the fixed comfort mode. Each row compares the pill's two
+# inputs with the climate's own verdict.
 import homeassistant.util.dt as _sp_dt
 from datetime import timedelta, timezone
 from harness import FakeHass, FakeState
@@ -281,10 +282,10 @@ if _sp_bad or not _sp_resid or not any(any(c) for _, _, c in _sp_grid):
     issues.append(f"status pill grid: climate and channels part on {_sp_bad[:3]}")
 
 # The null control's census: at a solve instant (no step advance, no boost)
-# the fix changes nothing. Every step i of the 24 h solve above, cut at its own
-# start, is graded by the rule active_now used to read (step i's draws through
-# channel_heating_steps) and by the action's (action_heating_channels); the
-# two must agree on every step and channel. This is also the step-schedule
+# the fix changes nothing. Every step i of the 24 h solve above is cut at its
+# own start. The rule active_now used to read grades it (step i's draws
+# through channel_heating_steps), and so does the action's rule
+# (action_heating_channels). The two must agree on every step and channel. This is also the step-schedule
 # (heat_pump_on_schedule) versus draw-threshold (planned_draws_run) question:
 # a step where the two on-rules part would show here.
 from heatpump_optimizer.thermal_model import channel_heating_steps
@@ -300,9 +301,9 @@ if not _sp_new or not any(any(a) for a in _sp_old) or _sp_parted:
 
 # next_slot_start used to infer "slot 0 is running" from active_now, which now
 # follows the running action; it reads the plan instead (slot 0 opens at step
-# 0). Over the 24 h solve's own space plan, under either active_now: slot 1
-# when slot 0 opens the plan, and the first slot when none does (the same plan
-# with its opening slot dropped), never a pick that moves with active_now.
+# 0). Checked over the 24 h solve's own space plan, under either active_now.
+# It is slot 1 when slot 0 opens the plan, and the first slot when none does
+# (the same plan with its opening slot dropped). It never moves with active_now.
 from heatpump_optimizer.sensor import SpaceHeatingPlanSensor
 def _sp_next(plan, active):
     return SpaceHeatingPlanSensor(FakeCoordinator({"space_plan": {**plan, "active_now": active}}),

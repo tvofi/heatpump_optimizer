@@ -84,9 +84,8 @@ def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, boo
     """
     action = action or {}
     on = action_heating(action)
-    space = float(action.get("power") or 0.0)
-    dhw = float(action.get("dhw_power") or 0.0)
-    return on and space > CHANNEL_ACTIVE_KW, on and dhw > CHANNEL_ACTIVE_KW
+    space, dhw = (on and float(action.get(key) or 0.0) > CHANNEL_ACTIVE_KW for key in ("power", "dhw_power"))
+    return space, dhw
 
 
 def effective_outdoor(data: Any) -> tuple[float | None, str | None]:
