@@ -1,0 +1,3 @@
+untouched VERSION
+untouched custom_components/heatpump_optimizer/manifest.json
+untouched RELEASE_NOTES.md

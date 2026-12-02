@@ -1,0 +1,8 @@
+MUTANT unread-branch-drop rc=1 :: IndexError: list index out of range 
+MUTANT final-return-drop rc=1 :: IndexError: list index out of range 
+MUTANT denom-all-groups rc=1 :: FAIL  hotfix share: only a merged group counts, a machinery hotfix over them ok    reds: a failed first attempt with no job listing reads unread 
+MUTANT merged-no-carries-open rc=1 :: FAIL  hotfix share: only a merged group counts, a machinery hotfix over them FAIL  hotfix share: a product hotfix is an escape, not a machinery one 
+MUTANT merged-any-ending rc=1 :: FAIL  hotfix share: only a merged group counts, a machinery hotfix over them FAIL  hotfix share: a product hotfix is an escape, not a machinery one 
+MUTANT none-branch rc=1 :: ZeroDivisionError: division by zero 
+MUTANT zero-pct-fmt rc=1 :: FAIL  hotfix share: only a merged group counts, a machinery hotfix over them FAIL  hotfix share: a product hotfix is an escape, not a machinery one 
+MUTANT drop-is_hotfix rc=1 :: FAIL  hotfix share: only a merged group counts, a machinery hotfix over them FAIL  hotfix share: a product hotfix is an escape, not a machinery one 
