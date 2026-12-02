@@ -1,0 +1,954 @@
+diff --git a/custom_components/heatpump_optimizer/accuracy.py b/custom_components/heatpump_optimizer/accuracy.py
+index 01a17e149b..65d8392ba2 100644
+--- a/custom_components/heatpump_optimizer/accuracy.py
++++ b/custom_components/heatpump_optimizer/accuracy.py
+@@ -1282,7 +1282,7 @@ class MeasuredCop:
+     @staticmethod
+     def judge_floor(
+         asked_kw: float, drawn_kw: float | None, params: Any, draw: DrawRange | None = None,
+-        experiment: bool = False,
++        experiment: bool = False, approach: bool = False,
+     ) -> str | None:
+         """The first judgement every interval meets, or None.
+ 
+@@ -1290,7 +1290,9 @@ class MeasuredCop:
+         ceiling probe; the action that governed it was the
+         system-identification override, the action ``asked_kw`` is read from):
+         an experiment's ask is not the plan's, so drawn over asked is no
+-        efficiency reading. Where heat is metered the COP is heat over the
++        efficiency reading. The same holds inside a run's learned ``approach``
++        (``draw_range.expect``): the pump draws above its ask by its own
++        wind-down. Where heat is metered the COP is heat over the
+         draw, and the reason is the scale's. It is one scalar on a law of lift
+         alone, learned where the plan runs the compressor. An experiment
+         drives it to its band ends, where an inverter's efficiency departs from
+@@ -1300,7 +1302,7 @@ class MeasuredCop:
+         ``drawn_kw`` ``None``: no per-cycle draw (a heat counter's install),
+         judged on the experiment alone, so its span fails the cycle's gate.
+         """
+-        if experiment:
++        if experiment or approach:
+             return COP_REFUSED_OFF_ASK
+         if drawn_kw is not None and min(asked_kw, drawn_kw) < power_floor_kw(draw, params):
+             return COP_REFUSED_DUTY_FLOOR
+diff --git a/custom_components/heatpump_optimizer/approach.py b/custom_components/heatpump_optimizer/approach.py
+new file mode 100644
+index 0000000000..e53622a514
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/approach.py
+@@ -0,0 +1,228 @@
++"""What the pump draws in a space run's first steps, and in a pause's first.
++
++The finding and its series are Bankaifan's (comment 6944433306 on pull
++request 3670). An on/off install holds its running floor, but a space run
++entered from a higher compressor state (off, or a hot-water charge) draws well
++above the floor for most of an hour before it settles there. Once the gate is
++written, the compressor winds down for minutes while the plan books the step
++as off. The plan booked the floor; the meter read more.
++
++:class:`ApproachProfile` keeps that evidence. Per age bin since a
++**space-run entry** (a step with a space level after one with none) it keeps
++the draw while the space ask sat at the floor in force. Per age bin since a
++space run's end it keeps the draw while nothing was asked. It keeps the live
++run's age too. :func:`entry_levels`
++and :func:`ramp_levels` read it as levels by bin, which ``runs.received``
++reads as the draw a plan's run takes. Nothing here books a fee: the heat the
++excess buys is delivered, so the plan reads it as received draw.
++
++A leaf: numpy and the plan's running rule, no Home Assistant.
++"""
++from __future__ import annotations
++
++from collections import deque
++from dataclasses import dataclass, field
++from typing import Any, Deque
++
++import numpy as np
++
++from .const import finite_float
++from .thermal_model import planned_draw_runs
++
++#: Age bin width, minutes. This, :data:`BINS`, :data:`RAMP_BINS`,
++#: :data:`DEPTH` and :data:`MIN_COUNT` are constants from one install's series
++#: (Bankaifan's series D and H), not measured thresholds.
++BIN_MIN = 5.0
++#: The longest age the entry profile keeps, in bins (2 h): series D settles
++#: at the floor after 50 to 60 minutes.
++BINS = 24
++#: The longest age the ramp-down profile keeps, in bins: series H's wind-down
++#: lasted 330 s.
++RAMP_BINS = 3
++#: Samples kept per bin; a bin's level is their median.
++DEPTH = 9
++#: Samples a bin needs before it reads as a level.
++MIN_COUNT = 3
++#: Float slack on an age read into a bin, in bins.
++_SLACK = 1e-9
++
++
++def _bins(n: int) -> list[Deque[float]]:
++    return [deque(maxlen=DEPTH) for _ in range(n)]
++
++
++@dataclass
++class ApproachProfile:
++    """Draw by age since a space-run entry and since a space run's end."""
++
++    #: Metered draw per :data:`BIN_MIN` bin after an entry, oldest first.
++    entry: list[Deque[float]] = field(default_factory=lambda: _bins(BINS))
++    #: Metered draw per bin after a space run's end while nothing was asked.
++    ramp: list[Deque[float]] = field(default_factory=lambda: _bins(RAMP_BINS))
++    #: Epoch seconds the live space run was entered, or ``None``: unknown, or
++    #: no space run live (``running`` says which).
++    entered_s: float | None = None
++    #: Epoch seconds the last space run ended, or ``None``.
++    ended_s: float | None = None
++    #: Whether the last folded interval asked a space level; ``None`` unknown.
++    running: bool | None = None
++    #: The configured ``(min, max)`` the evidence belongs to.
++    config: tuple[float, float] | None = None
++    #: Epoch seconds the last folded interval ended, or ``None``.
++    seen_s: float | None = None
++    #: The draw expected of the interval in hand where it sits inside the
++    #: profile, kW (``draw_range.expect``); not stored: a restart pairs none.
++    expected_kw: float | None = None
++
++    def observe(
++        self, drawn_kw: float | None, split: tuple[float, float], floor_kw: float,
++        start_s: float, end_s: float, *, sample: bool, standby_kw: float,
++        tolerance: float, config: tuple[float, float],
++    ) -> str | None:
++        """Fold one interval ``[start_s, end_s)`` and move the run's clock:
++        ``"ramp"`` for a wind-down sample, ``"inside"`` for an entry sample at
++        an age the profile still covers, else ``None``.
++
++        ``sample`` is ``draw_range.is_running_space`` for a space interval
++        and the learners' gates (not frozen, not distorted, no defrost) for
++        one asking nothing. An entry sample is a running space interval whose
++        ask sits at or under ``floor_kw`` by ``tolerance``: a higher ask draws
++        more by asking more. A ramp-down sample is the first interval after
++        a space run, asking nothing, metered above ``standby_kw``. A changed
++        ``config`` drops the evidence, as ``DrawRange.observe`` drops its own.
++        A gap since the last interval longer than this one (a restart, a
++        stall) leaves the run's state unknown: no entry is read across it.
++        """
++        if self.config != config:
++            self.entry, self.ramp, self.config = _bins(BINS), _bins(RAMP_BINS), config
++        runs, was = self._clock(split[0], start_s, end_s)
++        if drawn_kw is None or not sample:
++            return None
++        if runs and self.entered_s is not None and split[0] <= (1.0 + tolerance) * floor_kw:
++            age_min = (start_s - self.entered_s) / 60.0
++            _put(self.entry, age_min, drawn_kw)
++            return "inside" if age_min < _levels(self.entry, floor_kw, tolerance).size * BIN_MIN else None
++        quiet = not runs and not planned_draw_runs(split[1], modulation_floor=0.0)
++        if quiet and was and drawn_kw > standby_kw and self.ended_s is not None:
++            _put(self.ramp, (start_s - self.ended_s) / 60.0, drawn_kw)
++            return "ramp"
++        return None
++
++    def _clock(self, space_kw: float, start_s: float, end_s: float) -> tuple[bool, bool | None]:
++        """Move the run's clock by one interval: whether it asks a space
++        level, and whether the one before did (``None`` across a gap)."""
++        runs = planned_draw_runs(space_kw, modulation_floor=0.0)
++        gap = self.seen_s is None or start_s - self.seen_s > end_s - start_s
++        was = None if gap else self.running
++        self.seen_s, self.running = end_s, runs
++        if runs and was is False:
++            self.entered_s = start_s
++        elif not runs and was:
++            self.ended_s, self.entered_s = start_s, None
++        elif gap or not runs:
++            self.entered_s = None
++        return runs, was
++
++    def expect(self, total_kw: float, *, inside: bool) -> float:
++        """Keep the draw expected of the interval in hand where it sits
++        inside the profile (``expected_kw``); ``total_kw`` back."""
++        self.expected_kw = total_kw if inside else None
++        return total_kw
++
++    def age_h(self, now_s: float) -> float | None:
++        """The live space run's age, hours: ``0.0`` with none live (a step
++        that runs space next is an entry), ``None`` where unknown, which books
++        no entry and reads as no profile."""
++        if self.running is False:
++            return 0.0
++        if self.running is None or self.entered_s is None or now_s < self.entered_s:
++            return None
++        return (now_s - self.entered_s) / 3600.0
++
++    def as_dict(self) -> dict[str, Any]:
++        return {
++            "entry": [[round(v, 3) for v in b] for b in self.entry],
++            "ramp": [[round(v, 3) for v in b] for b in self.ramp],
++            **({} if self.config is None else {"config": list(self.config)}),
++            **({} if self.entered_s is None else {"entered_s": self.entered_s}),
++            **({} if self.ended_s is None else {"ended_s": self.ended_s}),
++            **({} if self.running is None else {"running": self.running}),
++            **({} if self.seen_s is None else {"seen_s": self.seen_s}),
++        }
++
++    @classmethod
++    def of_record(cls, draw: Any) -> "ApproachProfile":
++        """The profile a stored ``DrawRange`` record carries, if any."""
++        return cls.from_dict(draw.get("approach") if isinstance(draw, dict) else None)
++
++    @classmethod
++    def from_dict(cls, data: Any) -> "ApproachProfile":
++        """A stored profile; a bad cell costs that cell, a bad key its field."""
++        out = cls()
++        out.config = stored_config(data)
++        if out.config is None:
++            return out
++        out.entry = _stored_bins(data.get("entry"), BINS)
++        out.ramp = _stored_bins(data.get("ramp"), RAMP_BINS)
++        out.entered_s = finite_float(data.get("entered_s"))
++        out.ended_s = finite_float(data.get("ended_s"))
++        out.seen_s = finite_float(data.get("seen_s"))
++        running = data.get("running")
++        out.running = running if isinstance(running, bool) else None
++        if out.running and out.entered_s is None:
++            out.running = None
++        return out
++
++
++def stored_config(data: Any) -> tuple[float, float] | None:
++    """A stored record's configured ``(min, max)`` key, or ``None`` where
++    unreadable or not finite: the evidence it keys is dropped with it."""
++    try:
++        lo, hi = (finite_float(v) for v in data["config"])
++    except (TypeError, ValueError, KeyError, IndexError):
++        return None
++    return None if lo is None or hi is None else (lo, hi)
++
++
++def _put(bins: list[Deque[float]], age_min: float, drawn_kw: float) -> None:
++    j = int(np.floor(age_min / BIN_MIN + _SLACK))
++    if 0 <= j < len(bins):
++        bins[j].append(float(drawn_kw))
++
++
++def _stored_bins(raw: Any, n: int) -> list[Deque[float]]:
++    out = _bins(n)
++    for b, cells in zip(out, raw if isinstance(raw, list) else []):
++        b.extend(v for cell in (cells if isinstance(cells, list) else []) if (v := finite_float(cell)) is not None and v >= 0.0)
++    return out
++
++
++def _levels(bins: list[Deque[float]], floor_kw: float, tolerance: float) -> np.ndarray:
++    """Median per bin, at least ``floor_kw``, up to the first bin with too
++    few samples or within ``tolerance`` of the floor: the profile ends there."""
++    out: list[float] = []
++    for b in bins:
++        if len(b) < MIN_COUNT:
++            break
++        level = max(float(np.median(list(b))), floor_kw)
++        if level <= (1.0 + tolerance) * floor_kw:
++            break
++        out.append(level)
++    return np.array(out, dtype=np.float64)
++
++
++def entry_levels(profile: ApproachProfile | None, floor_kw: float, tolerance: float) -> np.ndarray:
++    """The space draw by :data:`BIN_MIN` bin after an entry, kW; empty with
++    no evidence above the floor."""
++    if profile is None or floor_kw <= 0.0:
++        return np.zeros(0)
++    return _levels(profile.entry, floor_kw, tolerance)
++
++
++def ramp_levels(profile: ApproachProfile | None, floor_kw: float, tolerance: float) -> np.ndarray:
++    """The draw by bin after a space run's end, kW; empty with no evidence.
++    Read against the floor, as the entry is: a wind-down at or under it is
++    noise beside the standby draw."""
++    if profile is None or floor_kw <= 0.0:
++        return np.zeros(0)
++    return _levels(profile.ramp, floor_kw, tolerance)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 6840f58433..a5a1977144 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -5002,7 +5002,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # fabricates a confident 0 kW sample. Same gate, same reasoning as
+         # the COP fold: a large total gap is tracking, not measurement, so
+         # the interval carries no usable split (v4.0.5 review).
+-        commanded_total = commanded_space + dhw_share
++        commanded_total = draw_range.inside_approach(self._accuracy.draw) or commanded_space + dhw_share  # inside a run's learned approach, the expected draw
+         if (
+             abs(float(self._measured_power) - commanded_total)
+             / max(commanded_total, 0.5)
+@@ -5278,7 +5278,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale)
+         if (owed := self._measured_cop.owed_scale(lambda: ctx._config.cop_scale, dt_util.now(), not experiment)) is not None:
+             self._apply_cop_scale(owed)
+-        if refusal := MeasuredCop.judge_floor(commanded, self._measured_power, params, draw, experiment):
++        if refusal := MeasuredCop.judge_floor(commanded, self._measured_power, params, draw, experiment, draw_range.inside_approach(draw) is not None):
+             return refusal
+ 
+         # In the frosting band the shortfall belongs to the defrost derate,
+@@ -6156,6 +6156,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             state=pump_signals.with_dhw_under_way(state, self._pump_signals, running := duty_switch.running_now(duty_switch.record_for(self), self._current_action), self._current_action),
+             start_time=solve_now,
+             compressor_running=running,
++            approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
+             forecast=ForecastSeries(
+                 prices=horizon.prices,
+                 outdoor_temps=horizon.outdoor_temps,
+@@ -9760,11 +9761,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # The meter read now closes the interval ``pending`` governed, so the
+         # draw pairs with that interval's ask and set-point, not the next one's
+         # (#2262), within the window the accuracy pairing below trusts; a
+-        # prediction recording no split, or a dwell that saw hot water, is none.
+-        if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) and not heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])):
++        # prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
++        if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
+             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
+             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_evidence(self, pending["split"]))
+-            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), experiment_s=pending["when"].timestamp() if pending.get("mode") == "system_identification" else None, ceiling_frozen=_ceiling_frozen(self))
++            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification"))
+ 
+         # T5 #16: settle every matured lead-time promise against the same
+         # measured temperature the one-step sample below uses. The window
+@@ -9851,11 +9852,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+         self._pending_prediction = {
+             "when": now,
+-            # The meter sees the whole heat pump, so the prediction it is
+-            # compared against has to be the whole plan. Recording space
+-            # heating alone made every hot-water charge look like the unit
+-            # under-delivering, which fed straight into the defrost derate.
+-            "power": self._commanded_power(),
++            # The meter sees the whole heat pump, so the prediction it is compared against is the whole
++            # plan (space alone read every charge as a defrost loss), a run's learned approach included.
++            "power": draw_range.expect(self._accuracy.draw, self._commanded_split(), ctx._thermal_params, now.timestamp(), interval_h),
+             "split": self._commanded_split(),
+             "flow_command": pump_arbiter.flow_command(self),
+             "mode": self._current_action.get("mode"),  # routes draw_range.fold
+@@ -9972,9 +9971,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         trajectory = result.sensor_trajectory(ctx._thermal_params.two_zone_enabled)
+         if not trajectory:
+             return
+-        self._accuracy.note_promise(  # R9-UX-6: the day-ahead replay's promise
+-            solve_time, dt_h, trajectory, result.power_schedule,
+-            result.dhw_power_schedule, result.prices,
++        space = draw_range.received_schedule(self._accuracy.draw, ctx._thermal_params, result.power_schedule, result.dhw_power_schedule, solve_time, dt_h)
++        self._accuracy.note_promise(  # R9-UX-6: the day-ahead replay's promise, on the draw the pump takes
++            solve_time, dt_h, trajectory, space, result.dhw_power_schedule, result.prices,
+         )
+         for lead in LEAD_BUCKETS:
+             idx = int(round(lead / dt_h))
+@@ -11054,6 +11053,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             start_time=solve_at,
+             held_start=held_start,
+             compressor_running=duty_switch.record_for(self).solved_running,
++            approach=draw_range.solve_approach(self._accuracy.draw, scratch_params, solve_at.timestamp()),
+             forecast=ForecastSeries(
+                 prices=horizon.prices,
+                 outdoor_temps=horizon.outdoor_temps,
+diff --git a/custom_components/heatpump_optimizer/draw_range.py b/custom_components/heatpump_optimizer/draw_range.py
+index 064d02365c..a0ac274cca 100644
+--- a/custom_components/heatpump_optimizer/draw_range.py
++++ b/custom_components/heatpump_optimizer/draw_range.py
+@@ -35,10 +35,12 @@ from __future__ import annotations
+ 
+ from collections import deque
+ from dataclasses import dataclass, field
+-from typing import Any, Deque
++from typing import Any, Deque, NamedTuple
+ 
+ import numpy as np
+ 
++from . import runs
++from .approach import BIN_MIN, ApproachProfile, entry_levels, ramp_levels, stored_config
+ from .thermal_model import InstallCapability, on_threshold_kw, planned_draw_runs
+ 
+ #: A metered draw at or below this is standby, circulation and controller
+@@ -477,6 +479,7 @@ class DrawRange:
+     floor_since: int = 0
+     #: The steady-run map rows: never read by the window or the latch.
+     map: MapRows = field(default_factory=MapRows)
++    approach: ApproachProfile = field(default_factory=ApproachProfile)
+ 
+     def idle_kw(self) -> float | None:
+         """The learned idle draw, or ``None`` while too few readings."""
+@@ -697,6 +700,7 @@ class DrawRange:
+             **({} if self.floor_kw is None else {"floor_kw": self.floor_kw}),
+             # Absent with no rows: a store that never kept one is unchanged.
+             **({"map_rows": self.map.as_columns()} if self.map.rows else {}),
++            **({"approach": self.approach.as_dict()} if self.approach.config is not None else {}),
+             **({} if self.map.sweep is None else {"sweep": self.map.sweep.as_dict()}),
+         }
+ 
+@@ -714,13 +718,11 @@ class DrawRange:
+         out.ceiling.extend(_stored_ceiling(data))
+         out.overdraws = _stored_overdraws(data)
+         out.map = _stored_map(data)
+-        try:
+-            lo, hi = (float(v) for v in data["config"])
+-        except (TypeError, ValueError, OverflowError, KeyError, IndexError):
+-            return out
+-        if not (np.isfinite(lo) and np.isfinite(hi)):
++        out.approach = ApproachProfile.of_record(data)
++        config = stored_config(data)
++        if config is None:
+             return out
+-        out.config = (lo, hi)
++        out.config = lo, _ = config
+         out.engaged = data.get("engaged") is True
+         raw = data.get("samples")
+         rows = raw if isinstance(raw, list) else []
+@@ -1026,8 +1028,8 @@ def fold(
+     distorted: bool,
+     defrost: bool,
+     command: Any = None,
+-    experiment_s: float | None = None,
+     ceiling_frozen: bool = False,
++    span: Span | None = None,
+ ) -> None:
+     """Fold one interval into ``draw`` when it is a running sample.
+ 
+@@ -1038,10 +1040,10 @@ def fold(
+     ``ceiling_c``), or ``None`` where nothing commands the draw. An interval
+     held at the gate with no hot water asked is an idle reading.
+ 
+-    ``experiment_s`` is the interval's start, epoch seconds, where the
+-    system-identification experiment commanded it -- the mode the interval's
+-    own action carried, captured beside its split and command, never the
+-    action adopted since -- else ``None``. Such an interval that
++    ``span.experiment``: the system-identification experiment commanded the
++    interval -- the mode the interval's own action carried, captured beside
++    its split and command, never the action adopted since; its start keys the
++    ceiling store's sample. Such an interval that
+     ``takes_ceiling`` goes to the ceiling store and NOT to the window, so no
+     experiment's draw can trip the window's latch; every other interval
+     folds into the window as before. ``ceiling_frozen`` refuses that store
+@@ -1055,17 +1057,57 @@ def fold(
+     A sweep's interval is one any of whose passes the sweep commanded
+     (``MapRows.commit_runs`` says so). It is the one place decided here to
+     feed the map rows. It also feeds the ceiling store where it ``takes_ceiling``
+-    (its band-top level, the probe's command exactly). It feeds nothing else: never the window,
+-    whose latch and draw-floor judgement read the plan's asks, and never an
+-    idle reading.
++    (its band-top level, the probe's command exactly). It feeds nothing else:
++    never the window, whose latch and draw-floor judgement read the plan's
++    asks, and never an idle reading. Nor is it an approach sample, whose entry
++    and wind-down read the plan's asks too; it moves only the approach's run clock.
++
++    Then, given a ``span`` (the interval's start and end, epoch seconds),
++    the approach learner folds it (:func:`note_approach`). A wind-down is no
++    idle reading. A sample inside the learned approach adds no pair to the
++    window, where it would read as a pump that ignores its ask. A
++    ``span.charged`` interval (a dwell that saw hot water) moves only the
++    approach's run clock: a charge before a space run leaves the run an entry.
+     """
+-    space, dhw = split
+     sweep = draw.map.commit_runs(keep=not (frozen or distorted))
++    if span is not None and span.charged:
++        note_approach(draw, None, split, params, span, sample=False)
++        return
++    experiment_s = span.start_s if span is not None and span.experiment else None
++    blocked = frozen or distorted or defrost
++    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
++    kind = None if span is None else note_approach(
++        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
++    _fold_window(
++        draw, None if kind else drawn_kw, split, params, blocked=blocked, running=running,
++        command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)
++
++
++def _fold_window(
++    draw: DrawRange,
++    drawn_kw: float | None,
++    split: tuple[float, float],
++    params: Any,
++    *,
++    blocked: bool,
++    running: bool,
++    command: Any = None,
++    experiment_s: float | None = None,
++    ceiling_frozen: bool = False,
++    sweep: bool = False,
++) -> None:
++    """:func:`fold`'s window, idle and ceiling arms, the map rows already
++    committed: the interval as a running sample (``running``,
++    :func:`is_running_space`), an idle reading (nothing ``blocked`` on the
++    meter), or a ceiling-store sample. ``drawn_kw`` is ``None`` after the
++    approach took the interval; ``sweep`` marks a sweep's interval.
++    """
++    space, dhw = split
+     if drawn_kw is None:
+         return
+-    if not sweep and is_idle_reading(dhw, command, blocked=frozen or distorted or defrost):
++    if not sweep and is_idle_reading(dhw, command, blocked=blocked):
+         draw.observe_idle(drawn_kw)
+-    if not is_running_space(drawn_kw, space, dhw, frozen=frozen, distorted=distorted, defrost=defrost):
++    if not running:
+         return
+     if experiment_s is not None and draw.takes_ceiling(drawn_kw, command):
+         if not ceiling_frozen:
+@@ -1077,6 +1119,86 @@ def fold(
+         )
+ 
+ 
++class Span(NamedTuple):
++    """One settled interval for :func:`fold`: its start and end, epoch
++    seconds, and whether its dwell saw hot water."""
++
++    start_s: float
++    end_s: float
++    charged: bool = False
++    #: The system-identification experiment commanded it (``fold``'s ceiling arm).
++    experiment: bool = False
++
++
++def inside_approach(draw: DrawRange | None) -> float | None:
++    """The draw :func:`expect` expected of the interval in hand where it sits
++    inside a run's learned approach, kW, else ``None``."""
++    return None if draw is None else draw.approach.expected_kw
++
++
++def approach_floor_kw(draw: DrawRange, params: Any) -> float:
++    """The floor an approach is read against: the learned floor where set,
++    else the live configured minimum (the window may be keyed to none yet)."""
++    return float(params.min_electrical_power) if draw.floor_kw is None else draw.floor_kw
++
++
++def note_approach(
++    draw: DrawRange, drawn_kw: float | None, split: tuple[float, float], params: Any,
++    span: Span | tuple[float, float], *, sample: bool,
++) -> str | None:
++    """Fold one interval into the approach learner and move its run clock:
++    ``"ramp"`` for a wind-down sample, ``"inside"`` for an entry sample at an
++    age the learned profile still covers, else ``None``. Every paired interval
++    comes here, a hot-water one with ``drawn_kw`` ``None``, so a charge before
++    a space run leaves the run an entry."""
++    floor = approach_floor_kw(draw, params)
++    configured = (float(params.min_electrical_power), float(params.max_electrical_power))
++    return draw.approach.observe(
++        drawn_kw, split, floor, span[0], span[1], sample=sample, standby_kw=RUNNING_FLOOR_KW,
++        tolerance=AGREE_TOLERANCE, config=configured,
++    )
++
++
++def solve_approach(draw: DrawRange | None, params: Any, now_s: float) -> runs.Approach | None:
++    """The learned approach a solve at ``now_s`` reads (``runs.received``),
++    or ``None``: no evidence above the floor, or evidence keyed to another
++    configured range."""
++    if draw is None or draw.approach.config != (float(params.min_electrical_power), float(params.max_electrical_power)):
++        return None
++    floor = approach_floor_kw(draw, params)
++    entry = entry_levels(draw.approach, floor, AGREE_TOLERANCE)
++    ramp = ramp_levels(draw.approach, floor, AGREE_TOLERANCE)
++    if entry.size == 0 and ramp.size == 0:
++        return None
++    return runs.Approach(entry, ramp, draw.approach.age_h(now_s), BIN_MIN / 60.0)
++
++
++def expect(
++    draw: DrawRange, split: tuple[float, float], params: Any, now_s: float, dt_h: float,
++) -> float:
++    """The draw the plan expects of the meter over the live step, kW: the
++    shipped total plus the learned approach's excess at the live age
++    (``runs.received`` on that step); with none, the shipped total. Kept on
++    the profile while the step sits inside the approach, for the interval's
++    readers when it settles (:func:`inside_approach`)."""
++    space, dhw = split
++    got = runs.received(
++        np.array([float(space)]), dhw, solve_approach(draw, params, now_s),
++        dt=dt_h, p_max=params.max_electrical_power)
++    excess = float(got[0]) - float(space)
++    total = float(space) + float(dhw) + excess
++    return draw.approach.expect(total, inside=excess > 0.0)
++
++
++def received_schedule(draw: DrawRange | None, params: Any, space: Any, dhw: Any, now: Any, dt_h: float) -> Any:
++    """A published space schedule as the pump draws it (``runs.received``):
++    the array the objective costed, for a reader that prices or compares it.
++    ``now``: the solve's time, a timezone-aware datetime."""
++    if not space:
++        return space
++    return runs.received(np.asarray(space, dtype=float), np.asarray(dhw if dhw else 0.0, dtype=float), solve_approach(draw, params, now.timestamp()), dt=dt_h, p_max=params.max_electrical_power)
++
++
+ def planned_range(
+     draw: DrawRange, params: Any, cap: InstallCapability
+ ) -> tuple[float, float] | None:
+@@ -1157,6 +1279,9 @@ class SolveBand:
+     min_reason: str = "awaiting"
+     learned_min_kw: float | None = None
+     min_samples: int = 0
++    #: The learned approach's entry energy above the floor this solve booked
++    #: per run out of a pause, kWh (``solve_approach``), or ``None``.
++    approach_kwh: float | None = None
+ 
+     def as_dict(self) -> dict[str, Any]:
+         return {
+@@ -1173,6 +1298,7 @@ class SolveBand:
+             "min_reason": self.min_reason,
+             "learned_min_kw": None if self.learned_min_kw is None else round(self.learned_min_kw, 3),
+             "min_samples": self.min_samples,
++            "approach_kwh": None if self.approach_kwh is None else round(self.approach_kwh, 3),
+         }
+ 
+ 
+@@ -1201,6 +1327,8 @@ def solve_band(
+     samples = len(draw.ceiling)
+     bottom = _bottom_fields(draw, cfg_min, cfg_max, cap.plan_writes_power(), applies_floor)
+     floor = bottom["learned_min_kw"] if bottom["min_source"] == "metered" else None
++    entry = solve_approach(draw, params, now_s)
++    bottom["approach_kwh"] = None if entry is None else entry.entry_kwh(approach_floor_kw(draw, params))
+ 
+     def band(top: float, source: str, reason: str, learned: float | None = None) -> SolveBand:
+         min_kw = cfg_min if floor is None and source == "configured" else min(floor or cfg_min, top)
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index f8b11338e1..df9a170ef4 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -333,9 +333,11 @@ def _shipped_and_received(
+ ) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+     """The level each circuit ships at, and the space draw the house receives.
+ 
+-    The two differ only where a priced stop keeps the compressor off for part
+-    of a step (``duty_legs.delivered_space``); with no availability vector the
+-    received draw is the shipped array itself, the same object. Space is
++    The two differ where a run's first steps or a pause's draw the learned
++    approach (``runs.received``, true objective only). They differ too where a
++    priced stop then keeps the compressor off for part of a step
++    (``duty_legs.delivered_space``). With neither, the received draw is the
++    shipped array itself, the same object. Space is
+     scored as it stands, and what stands is a committed plan
+     (:func:`_commit_runs`); hot water is its planner's, so a clamped install's
+     ships as its projection, which a descent leaves out.
+@@ -343,9 +345,11 @@ def _shipped_and_received(
+     if dhw is not None and opt.config.clamp_planned_levels and not descent:
+         dhw = project_planned_levels(
+             dhw, opt.model.params.min_electrical_power, opt.model.params.max_electrical_power)
++    received = space if descent else runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
+     if avail is None or dhw is None:
+-        return space, dhw, space
+-    return space, dhw, duty_legs.delivered_space(space, dhw, avail, _duty_floor(opt))
++        return space, dhw, received
++    return space, dhw, duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
++
+ 
+ 
+ def _switch_cost_fn(
+@@ -544,7 +548,7 @@ def _run_plans(
+     heats = (hi >= floor) & ((other <= 0.0) | (space >= floor / 2.0))
+     masks = runs.candidates(
+         space + other, h.prices, floor, hi + other, opt.config.start_price,
+-        dt=h.dt, running=h.compressor_running,
++        dt=h.dt, running=h.compressor_running, entry_kwh=0.0 if opt._approach is None else opt._approach.entry_kwh(floor),
+         forced=np.where((other > 0.0) | (lo > 0.0), 1.0, np.where(hi + other <= 0.0, 0.0, np.nan)),
+     )
+     idle = np.where(cycled, space, lo)
+@@ -3183,6 +3187,7 @@ class SolveInputs:
+     #: The compressor runs at solve time: a run that continues from it is no
+     #: start, in the start term and in the published count alike.
+     compressor_running: bool = False
++    approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
+ 
+ 
+ def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
+@@ -3531,6 +3536,7 @@ class HeatPumpOptimizer:
+         #: The ``duty_legs.availability`` vector the last space solve scored
+         #: with, riding beside its plan; ``None`` when no stop is charged.
+         self._space_avail: np.ndarray | None = None
++        self._approach: runs.Approach | None = None
+         #: The solve's starting buffer temperature; floors the settlement
+         #: value cap so pre-stored heat cannot be drained for free.
+         self._initial_buffer_temp: float | None = None
+@@ -4416,18 +4422,12 @@ class HeatPumpOptimizer:
+         # Only reduce slab pre-heating, not immediate comfort heating
+         solar_reduction = 1.0 - 0.4 * solar_fraction  # max 40% reduction
+ 
+-        # --- Wind analysis ---
+-        # Look at future wind speeds and compute anticipated heat loss increase
+-        wind_weights = np.exp(-np.arange(n) * dt_hours / 12.0)  # decay over 12h
+-        wind_weights /= wind_weights.sum()
+-        avg_future_wind = float(np.sum(wind_speeds * wind_weights))
++        # --- Wind and rain: upcoming, weighted by a 12 h decay, raise heat loss ---
++        future_weights = np.exp(-np.arange(n) * dt_hours / 12.0)
++        future_weights /= future_weights.sum()
++        avg_future_wind = float(np.sum(wind_speeds * future_weights))
+         wind_anticipation = 1.0 + self.model.params.wind_sensitivity * avg_future_wind
+-
+-        # --- Rain analysis ---
+-        # Upcoming rain increases heat loss
+-        rain_weights = np.exp(-np.arange(n) * dt_hours / 12.0)
+-        rain_weights /= rain_weights.sum()
+-        avg_future_precip = float(np.sum(precipitation * rain_weights))
++        avg_future_precip = float(np.sum(precipitation * future_weights))
+         rain_anticipation = 1.0
+         if avg_future_precip > 0.1:
+             rain_intensity = min(avg_future_precip / 2.0, 1.0)
+@@ -4655,6 +4655,7 @@ class HeatPumpOptimizer:
+         # #1295: the plan the caller hands in -- the coordinator seeds it from
+         # the last shipped plan -- is one extra candidate on the FIRST solve
+         # only; ``_warm_start_starts`` says why later solves get none.
++        self._approach = inputs.approach
+         result = _solve(self._warm_start_starts(n_steps))
+ 
+         # A blocked channel is withheld from the release loop entirely. Its
+@@ -5504,7 +5505,7 @@ class HeatPumpOptimizer:
+ 
+             # Electricity cost, piecewise in PV surplus. ``float()`` is
+             # identity on the 1-D branch's return and states it.
+-            drawn = combined if heat_power is space_power else heat_power + dhw_plan_power
++            drawn = combined if heat_power is space_power else heat_power + (0.0 if dhw_plan_power is None else dhw_plan_power)
+             energy_cost = (
+                 float(energy_cost_of(drawn)) * self.config.price_weight
+             )
+@@ -5570,7 +5571,7 @@ class HeatPumpOptimizer:
+             )
+             return self._cost_terms_batch(
+                 traj,
+-                grid_power if heat_matrix is space_matrix else heat_matrix + dhw_plan_power,
++                grid_power if heat_matrix is space_matrix else heat_matrix + (0.0 if dhw_plan_power is None else dhw_plan_power),
+                 level_cost=_with_switch_cost(
+                     _with_switch_cost(capacity_batch(grid_power), start_cost(grid_power, descent)),
+                     switch_cost(space_matrix, dhw_plan_power, descent)),
+@@ -5701,7 +5702,7 @@ class HeatPumpOptimizer:
+             optimal_power = initial_power
+             status = f"failed ({e})"
+ 
+-        # Simulate with optimal schedule
++        # Simulate with optimal schedule, as received (``_shipped_and_received``)
+         (
+             room_temps,
+             slab_temps,
+@@ -5710,7 +5711,7 @@ class HeatPumpOptimizer:
+             buffer_temps,
+             _,
+             wood_temps,
+-        ) = _space_traj(optimal_power)
++        ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
+         # The achieved objective, for candidate comparison across valve
+         # schedules. One extra evaluation, robust on the failure path too.
+         achieved_objective = float(objective(optimal_power))
+@@ -5949,8 +5950,7 @@ class HeatPumpOptimizer:
+         )
+         # Received through the vector the adopted solve scored with, never a
+         # rebuilt one; the schedule and the achieved objective keep the level.
+-        heat_space = optimal_space if self._space_avail is None else duty_legs.delivered_space(
+-            optimal_space, optimal_dhw, self._space_avail, _duty_floor(self))
++        heat_space = _shipped_and_received(self, optimal_space, optimal_dhw, self._space_avail)[2]
+ 
+         # Simulate with optimal schedule
+         published_end: list[ThermalState] = []
+diff --git a/custom_components/heatpump_optimizer/runs.py b/custom_components/heatpump_optimizer/runs.py
+index 0e3e068a09..d2c32e05c6 100644
+--- a/custom_components/heatpump_optimizer/runs.py
++++ b/custom_components/heatpump_optimizer/runs.py
+@@ -26,7 +26,7 @@ shortest run and pause.
+ from __future__ import annotations
+ 
+ from datetime import timedelta
+-from typing import Any, Callable
++from typing import Any, Callable, NamedTuple
+ 
+ import numpy as np
+ 
+@@ -54,6 +54,31 @@ _TIE_BREAK = 1e-9
+ #: Float slack on a level or an energy compared against the floor, kW or kWh.
+ _SLACK = 1e-9
+ 
++class Start(NamedTuple):
++    """What a start costs :func:`commit`: its price, and the learned entry's
++    energy above the level a run out of a pause draws (:meth:`Approach.entry_kwh`)."""
++
++    cost: float
++    entry_kwh: float = 0.0
++
++
++class Approach(NamedTuple):
++    """The learned approach a plan's runs draw (``approach.entry_levels``,
++    ``approach.ramp_levels``): levels by ``bin_h`` bin after a space-run
++    entry and after a run's end, kW, and the live run's age at step 0, hours
++    (``ApproachProfile.age_h``: ``0.0`` with none live, ``None`` unknown)."""
++
++    entry: np.ndarray
++    ramp: np.ndarray
++    age_h: float | None
++    bin_h: float
++
++    def entry_kwh(self, level: float) -> float:
++        """The entry's energy above ``level``, kWh: what a run started from a
++        pause draws beyond its shipped level."""
++        return float(np.sum(np.maximum(self.entry - level, 0.0))) * self.bin_h
++
++
+ #: One thing a step may do in a program: from the scalars of the cells it
+ #: leaves, and whether those cells were running, to the scalars it arrives
+ #: with and what it pays (infinite where it may not be done).
+@@ -108,6 +133,64 @@ def edge_count(total: Any, running: bool = False) -> int:
+     return int(np.sum(on & ~np.r_[bool(running), on[:-1]]))
+ 
+ 
++def _mean_excess(levels: np.ndarray, bin_h: float, age_h: float, dt: float, shipped: float) -> float:
++    """The mean over ``[age_h, age_h + dt)`` of ``levels`` (one per ``bin_h``
++    bin, none past the last) above ``shipped``, kW."""
++    total = 0.0
++    for j in range(max(int(age_h // bin_h), 0), min(levels.size, int(np.ceil((age_h + dt) / bin_h)))):
++        overlap = min(age_h + dt, (j + 1) * bin_h) - max(age_h, j * bin_h)
++        if overlap > 0.0:
++            total += max(float(levels[j]) - shipped, 0.0) * overlap
++    return total / dt
++
++
++def received(space: Any, dhw: Any, approach: Approach | None, *, dt: float, p_max: float) -> Any:
++    """The space draw the pump takes for a shipped space plan, kW per step,
++    given the learned ``approach``. A ``[B, n]`` batch is read row by row, so
++    each row is the one-row answer bit for bit.
++
++    A space run is read off the space plan alone (``MIN_RUNNING_DRAW_KW``): a
++    charge beside a run is no entry, a charge before one leaves it one. A step
++    inside a run at age ``a`` takes the shipped level plus the mean of
++    ``approach.entry`` above it over ``[a, a + dt)``: ``max(shipped, entry)``
++    at bin resolution. A pause's steps after a run's end take
++    ``approach.ramp`` alike, and every other step the shipped level. What is added never
++    takes the step above ``p_max`` less its hot water. ``approach.age_h`` is
++    the live run's age at step 0: ``0.0`` with no run live, ``None`` unknown,
++    which books no entry and no ramp until the plan's next edge. No approach
++    or no levels: ``space`` itself, the same object.
++    """
++    if approach is None or (approach.entry.size == 0 and approach.ramp.size == 0):
++        return space
++    shipped = np.asarray(space, dtype=float)
++    hot = np.broadcast_to(np.asarray(dhw, dtype=float), shipped.shape)
++    if shipped.ndim == 2:
++        return np.stack([_received_row(shipped[b], hot[b], approach, dt, p_max) for b in range(shipped.shape[0])])
++    return _received_row(shipped, hot, approach, dt, p_max)
++
++
++def _received_row(shipped: np.ndarray, hot: np.ndarray, approach: Approach, dt: float, p_max: float) -> np.ndarray:
++    """:func:`received` of one plan: a walk carrying the run's age and the
++    time since its end."""
++    out = shipped.copy()
++    age_h = approach.age_h
++    live = age_h is None or age_h > 0.0
++    age: float | None = None if age_h is None or age_h <= 0.0 else float(age_h)
++    for k in range(shipped.size):
++        on = bool(shipped[k] > MIN_RUNNING_DRAW_KW)
++        if on != live:
++            # an edge: a run entered starts its age at 0, a run left starts the pause's;
++            # a run of unknown age leaves no pause to time
++            age = 0.0 if on or age is not None else None
++        live = on
++        if age is None:
++            continue
++        add = _mean_excess(approach.entry if on else approach.ramp, approach.bin_h, age, dt, float(shipped[k]))
++        out[k] = shipped[k] + min(add, max(float(p_max) - float(hot[k]) - float(shipped[k]), 0.0))
++        age += dt
++    return out
++
++
+ def realizable(total: Any, floor: float) -> bool:
+     """Every step off or at the floor or above: the plan runs as it stands."""
+     q = np.asarray(total, dtype=float)
+@@ -115,7 +198,7 @@ def realizable(total: Any, floor: float) -> bool:
+ 
+ 
+ def commit(
+-    q: Any, prices: Any, floor: float, caps: Any, start_cost: float, band: int,
++    q: Any, prices: Any, floor: float, caps: Any, start_cost: float | Start, band: int,
+     *, dt: float, running: bool = False, forced: Any = None,
+     lengths: tuple[int, int] = (1, 1),
+ ) -> tuple[np.ndarray, bool]:
+@@ -133,10 +216,15 @@ def commit(
+     cut a run or a pause short. A balance outside the band is held at the
+     edge cell and pays :data:`OUT_OF_BAND` for the energy outside: ``False``
+     says the mask left the band, a best effort and never a refusal.
++    A :class:`Start` carries the learned entry's energy above the level: a
++    run started out of a pause also moves the balance by it and pays its
++    step's price for it, so the energy an entry delivers is left out later.
++    At zero the run action is :func:`_shift`.
+     """
+     q = np.asarray(q, dtype=float)
+     n = q.size
+     min_on = lengths[0]
++    start_cost, entry_kwh = start_cost if isinstance(start_cost, Start) else Start(float(start_cost))
+     f = floor_kw(floor)
+     cap = np.broadcast_to(np.asarray(caps, dtype=float), (n,))
+     want = np.full(n, np.nan) if forced is None else np.array(forced, dtype=float)[:n]
+@@ -159,12 +247,13 @@ def commit(
+         ran, paused = tie_break(bool(q[k] > 0.0))
+         cost, bal, back = advance(
+             cost, bal, state_moves(*lengths, want[k]),
+-            ([_shift((level[k] - q[k]) * dt, price[k] * level[k] * dt + ran)], [_shift(-q[k] * dt, paused)]),
++            ([_entry_action((level[k] - q[k]) * dt, price[k] * level[k] * dt + ran, entry_kwh, price[k])], [_shift(-q[k] * dt, paused)]),
+             float(start_cost), cells, min_on)
+         trail.append(back)
+     ending = cost + fine * np.maximum(np.abs(bal) - f * dt / 2.0, 0.0)
+     mask = read_back(trail, ending, min_on)[0]
+-    walk = np.cumsum(np.where(mask, level, 0.0) - q) * dt
++    entered = mask & ~np.r_[bool(running), mask[:-1]]
++    walk = np.cumsum(np.where(mask, level, 0.0) * dt + entered * float(entry_kwh) - q * dt)
+     tracked = bool(
+         np.all(np.abs(walk) <= half * quantum + _SLACK) and abs(walk[-1]) <= f * dt / 2.0 + _SLACK)
+     return mask, tracked
+@@ -172,7 +261,7 @@ def commit(
+ 
+ def candidates(
+     q: Any, prices: Any, floor: float, caps: Any, start_cost: float,
+-    *, dt: float, running: bool = False, forced: Any = None,
++    *, dt: float, running: bool = False, forced: Any = None, entry_kwh: float = 0.0,
+ ) -> list[np.ndarray]:
+     """:func:`commit`'s distinct masks over :data:`BANDS`, tightest first, at
+     the step counts of :data:`MIN_RUN` and :data:`MIN_PAUSE`.
+@@ -187,7 +276,7 @@ def candidates(
+         if tracked and band > BANDS[-1]:
+             break
+         mask, exact = commit(
+-            q, prices, floor, caps, start_cost, band, dt=dt, running=running,
++            q, prices, floor, caps, Start(float(start_cost), entry_kwh), band, dt=dt, running=running,
+             forced=forced, lengths=lengths,
+         )
+         tracked |= exact
+@@ -229,6 +318,14 @@ def _shift(change: float, paid: float) -> Action:
+     return lambda bal, _ran: (bal + change, paid)
+ 
+ 
++def _entry_action(change: float, paid: float, entry_kwh: float, price: float) -> Action:
++    """:func:`commit`'s run action: :func:`_shift`, and out of a pause the
++    entry's energy above the level besides, at the step's price."""
++    if not entry_kwh > 0.0:
++        return _shift(change, paid)
++    return lambda bal, ran: (bal + change + (0.0 if ran else entry_kwh), paid + (0.0 if ran else price * entry_kwh))
++
++
+ def advance(
+     cost: np.ndarray, val: np.ndarray, allowed: list[tuple[int, int, bool]],
+     actions: tuple[list[Action], list[Action]], start_cost: float, place: CellRule, min_on: int,
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+index ab1324a768..6b8b4bdc39 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -2201,7 +2201,7 @@ def _pump_min_power(band: Any) -> dict[str, Any]:
+ _MAX_ROW = {k: k for k in ("configured_max_kw", "planned_max_kw", "learned_max_kw", "samples", "since_s")}
+ _MIN_ROW = {
+     "configured_min_kw": "configured_min_kw", "planned_min_kw": "planned_min_kw",
+-    "learned_min_kw": "learned_min_kw", "samples": "min_samples",
++    "learned_min_kw": "learned_min_kw", "samples": "min_samples", "approach_kwh": "approach_kwh",
+ }
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/store.py b/custom_components/heatpump_optimizer/store.py
+index 6a5671a984..89ddd8d192 100644
+--- a/custom_components/heatpump_optimizer/store.py
++++ b/custom_components/heatpump_optimizer/store.py
+@@ -357,6 +357,13 @@ _ACCURACY: dict[str, Domain | str] = {
+     # unset or 0 (_stored_floor) and costs only itself, never the record.
+     "draw/floor_kw": Domain("real", _POS),
+     "draw/floor_since": _COUNT,
++    # R11-OUTSIDE-START-APPROACH: the draw by age bin after a space-run entry
++    # and after a run's end, the configuration it is keyed to, and the run's
++    # clock; a bad cell or key costs only itself (ApproachProfile.from_dict).
++    "draw/approach/entry/#/#": _Z, "draw/approach/ramp/#/#": _Z,
++    "draw/approach/config/#": Domain("real", whole="the configuration keys the profile: unreadable, its evidence and clock are dropped with it"),
++    "draw/approach/entered_s": _R, "draw/approach/ended_s": _R, "draw/approach/seen_s": _R,
++    "draw/approach/running": _FLAG,
+ }
+ 
+ #: The COP health watch's memory, keyed ``_measured``: a heat measurement
