@@ -815,3 +815,18 @@
 # carry a may-drift entry whose judged key, baseline_cost, it cannot excuse, so
 # those five are suspended above for this release. Direction per fixture,
 # baseline_cost base -> head:
+
+# R11-SEAM-combi-split: split_method, the static string on the six energy
+# accumulators, names the mode dwell and the combi store's count by use
+# (design review note sm1). Measured with tests/env_drift.py --all against the
+# merge base 6aee1e5b9277 in one environment: exactly these five fixtures move,
+# each in its split_method leaves alone (old sentence -> new); every other
+# fixture is byte-identical, which is the null (no plan, cost or schedule
+# moves: no fixture holds a combi store, so no fraction exists). The committed
+# files were patched in that path alone: a local --record moved 911 float
+# leaves of this environment's, which only the canonical one records.
+coord_all_features  # split_method text, R11-SEAM-combi-split
+coord_dhw  # split_method text, R11-SEAM-combi-split
+coord_grid_fee  # split_method text, R11-SEAM-combi-split
+coord_minimal  # split_method text, R11-SEAM-combi-split
+coord_two_zone  # split_method text, R11-SEAM-combi-split
