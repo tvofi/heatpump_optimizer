@@ -10815,6 +10815,64 @@
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-solver-coopt, R11-SEAM-store-cells, R11-SEAM-combi-split): recut 2026-12-02: carries 2, 3 and 15 of R11-SEAM-learners (option A of its approved design); accuracy.py and coordinator.py are shared with R11-OUTSIDE-COP-SOURCE, an after-edge, and optimizer.py with the planner groups as a hot-file order"
    }
+  },
+  {
+   "group": "R11-RECUT-dhw-charge-heat",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [
+    3769
+   ],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-START-APPROACH",
+    "R11-SEAM-combi-split"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/heat_energy.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "dev/audit/rounds/round11/D2/s3/m5_tankfall.py"
+   ],
+   "hot_files": [
+    "dhw_learning.py",
+    "heat_energy.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "learners",
+   "architect_note": "Learners seam: the draw learner needs one more input to separate an unflagged charge's dip from a draw; the design chooses it, so the meter (heat_energy) stays the one owner of the charge evidence.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "audit",
+   "brief": "Learners seam, the hot-water draw learner (DhwProfileLearner in custom_components/heatpump_optimizer/dhw_learning.py) on a charge the plan never flagged: issue 3769's open arm (D2-s3-08). Measured at R11-SEAM-learners part 2 (pull request 3933, 42d4b33cf3): the learner's whole input (time, reading, plan flag) is identical for the pump's own unflagged charge with its start dip and for a real draw that triggers the charge, so no rule over that input books one and not the other.\n\nDESIGN FIRST: a designer writes the note before any fixer (dev/governance/roles/designer.md). It chooses the input the learner must receive to tell them apart (the charge's delivered heat, the heat counter's span set against the tank's net rise through custom_components/heatpump_optimizer/heat_energy.py, or the pump's own hot-water flag) and what an install without that input books, and it states the rule for the draw that triggers a self-setting pump's charge.\n\nThen the fix, failing test first, with dev/audit/rounds/round11/D2/s3/m5_tankfall.py's draw-then-charge arm as the null control and its planned-charge arms as the control that must stay at zero.\n\nHot files: heat_energy.py with R11-SEAM-combi-split, and the hot-water run model with R11-OUTSIDE-START-APPROACH, the group the routing named (its design models a hot-water charge as a run): both are after-edges. Re-measure every carried figure at your own merge base; the carries below are the findings, verbatim.",
+   "carry": [
+    "Moved from R11-SEAM-learners carry 5 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nMoved from dev/programme/carries/carry-3769.json by PR #3835's repair: issue #3769 is this group's, so its brief is the stage's destination (brief_lint). Text verbatim:\n\nStage: the fix of the plan-flag-off charge's start dip booked as a hot-water draw (DhwProfileLearner on a charge the plan never flagged), on the self-setting pump's seam.\nFrom: R11-SEAM-learners (handoff/r11-seam-learners): fixes D2-s3-08 (the planned charge's dip) and measures design section 5's plan-flag-off charge arm without building it. Effect: invalidates.\nControl: dev/audit/rounds/round11/D2/s3/m5_tankfall.py's unplanned arm (booked_kwh_unplanned_max) reads the same booked energy at both ends of R11-SEAM-learners, far past the 0.05 kWh band, while its long arms (booked_kwh_long_max, the planned charge) fall to zero at the head: the planned-charge fix does not reach a charge the plan never flagged. The design's mechanism (open ChargeSettle with its dip credit on an unheated interval whose tank rose past the evidence band, so ChargeSettle.advance takes the dip back) is a no-op on DrawStats.take_back, which takes back charge-folded energy only; widening take_back erases the real draw that starts a self-setting pump's own charge.\nRemeasure: Re-run the D2-s3-08 harness (named under the N-event-misattribution class in dev/audit/rounds/round11/ISSUES.json) at your merge base and read booked_kwh_unplanned_max against booked_kwh_long_max (the planned-charge control).\nBrief: The assumption that ChargeSettle's dip credit covers an unflagged charge does not hold: DrawStats.take_back only returns charge-folded energy. A fix must tell the start dip of the pump's own unflagged charge from a real draw that triggers it (a self-setting pump charges because someone drew water), so it needs the tank rise evidence (heat_energy.unplanned_charge) and a rule for the triggering draw, measured with the draw-then-charge shape as its null control.",
+    "Moved from R11-SEAM-learners carry 17 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nMoved from R11-OUTSIDE-HONEST-DHW-RUNS carry 12 (0-based at roster 5333825821) on 2026-11-30 by the orchestrator's routing (mandate 6893738184): not built at origin/main da4b59e381 (the learner still reads no charge's delivered heat); the learner input is the learners seam's, whose live group holds it. Text verbatim:\n\nFrom r11-seam-learners-p2, body item 19430434: Carry 5 (D2-s3-08's unflagged-charge arm): measured, not built. On the harness's 10-minute trace the learner's whole input (time, reading, plan flag) is identical for the pump's own unflagged charge with its start dip and for a real draw that triggers the charge (`unplanned_inputs_equal_draw_then_charge=True`, and both book the same energy), so no rule over `DhwProfileLearner`'s input books one and not the other: the triggering-draw rule the carry asks for needs an input the learner does not receive, the charge's delivered heat (the heat counter's span, `heat_energy`) set against the tank's net rise, or the pump's own hot-water flag. Precondition for the stage: a design revision choosing that input and what an install without it books; the harness's `draw_then_charge` arm is its null control, re-run at its own merge base. Routed to the group whose design models a hot-water charge as a run, which is where an unflagged charge's delivered heat would be read (#3769's stage). Carry: R11-OUTSIDE-HONEST-DHW-RUNS (items 19430434)",
+    "Moved from R11-SEAM-learners carry 18 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nMoved from R11-OUTSIDE-HONEST-DHW-RUNS carry 14 (0-based at roster 5333825821) on 2026-11-30 by the orchestrator's routing (mandate 6893738184): not built at origin/main da4b59e381 (the learner still reads no charge's delivered heat); the learner input is the learners seam's, whose live group holds it. Text verbatim:\n\nFrom r11-repair-3933, body item 988e6b41: Carry 5 (D2-s3-08's unflagged-charge arm): measured, not built. On the harness's 10-minute trace the learner's whole input (time, reading, plan flag) is identical for the pump's own unflagged charge with its start dip and for a real draw that triggers the charge (`unplanned_inputs_equal_draw_then_charge=True`, and both book the same energy), so no rule over `DhwProfileLearner`'s input books one and not the other. The triggering-draw rule the carry asks for needs an input the learner does not receive: the charge's delivered heat (the heat counter's span, `heat_energy`) set against the tank's net rise, or the pump's own hot-water flag. Precondition for the stage: a design revision choosing that input and what an install without it books; the harness's `draw_then_charge` arm is its null control, re-run at its own merge base. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (items 988e6b41)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-recut-dhw-charge-heat",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the designer; the fixer only on Design review: approve",
+    "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells, R11-SEAM-combi-split, R11-RECUT-cop-ask-band): recut 2026-12-02: carries 5, 17 and 18 of R11-SEAM-learners (issue 3769); heat_energy.py and coordinator.py are shared with R11-SEAM-combi-split, an after-edge"
+   }
   }
  ]
 }
