@@ -3120,12 +3120,16 @@
    "custom_components/heatpump_optimizer/snapshots.py",
    "custom_components/heatpump_optimizer/solve_gate.py",
    "custom_components/heatpump_optimizer/store.py",
+   "custom_components/heatpump_optimizer/strings.json",
    "custom_components/heatpump_optimizer/supply_hold.py",
    "custom_components/heatpump_optimizer/switch.py",
    "custom_components/heatpump_optimizer/sysid.py",
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/translations/de.json",
+   "custom_components/heatpump_optimizer/translations/en.json",
+   "custom_components/heatpump_optimizer/translations/sv.json",
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
@@ -3159,6 +3163,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plants.py",
    "tools/devices/gen_device_fixtures.py"
   ],
   "tests/finite_boundary.py": [
@@ -6905,7 +6910,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 0.9
+   "seconds": 6.0
   },
   "tests/finite_boundary.py": {
    "rc": 0,

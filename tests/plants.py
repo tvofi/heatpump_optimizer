@@ -30,6 +30,8 @@ from heatpump_optimizer import pump_arbiter as _sa_pa  # noqa: E402
 from harness import FakeEntry as _pa_entry  # noqa: E402
 from heatpump_optimizer.const import MODE_AUTO as _PA_AUTO, MODE_OFF as _PA_OFF  # noqa: E402
 from heatpump_optimizer import off_restore as _pa_or  # noqa: E402
+from homeassistant.util import dt as _r11ar_dt  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _r11ar_Result  # noqa: E402
 from heatpump_optimizer import duty_legs as _ds_legs  # noqa: E402
 from pathlib import Path as _DsPath  # noqa: E402
 import asyncio as _cp_aio  # noqa: E402
@@ -308,6 +310,22 @@ def _pa_turn_off(coord):
     coord._mode = _PA_OFF
     _pa_run(coord, 45)
     return sent
+
+
+_R11AR_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=_r11ar_dt.DEFAULT_TIME_ZONE)  # dhw_windows is local
+
+
+def _r11ar_plan(duties, start=_R11AR_T0):
+    """The harness's own solve result: 's' space 1.5 kW, 'd' hot water 2 kW, '-' idle, from ``start``."""
+    n = len(duties)
+    return _r11ar_Result(
+        power_schedule=[1.5 if c in "sb" else 0.0 for c in duties],
+        room_temp_trajectory=[21.0] * n, slab_temp_trajectory=[21.0] * n,
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[1.0] * n,
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=[21.0] * n, status="ok",
+        dhw_power_schedule=[2.0 if c in "db" else 0.0 for c in duties],
+    )
 
 
 _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
