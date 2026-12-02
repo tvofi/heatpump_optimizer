@@ -10411,7 +10411,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "carry": [],
+   "carry": [
+    "From r11-seam-solver-coopt, body item 1dbaf4b7: The objective that ranks the descent arms is the one the publish reports: `arm_through` in `_optimize_with_dhw` simulates each arm's plan and scores it with `objective`, and `_lowest_arm` ships the lowest. A term added to the published objective outside `objective` (after `_lowest_arm`) would rank on one value and publish another; the control is the features check `the branched solve scores the operand and the unpriced arm exactly as each runs alone`, which compares each arm's score with its own single-arm publish bit for bit. The publish walk now lives in `arm_through`, and `_solve_space` takes no `dt`/`prices`. Re-measure at your merge base. Lands in each group's `brief` in dev/programme/rosters/wave-r11-groups.json on handoff/audit-r11-roster (732725772e), by the relay's carry fold. Carry: R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING (items 1dbaf4b7)"
+   ],
    "group": "R11-OWNER-WOOD-COST-SAVING",
    "size": "L",
    "issues": [],
