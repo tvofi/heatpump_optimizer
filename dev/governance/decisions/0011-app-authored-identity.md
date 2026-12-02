@@ -103,12 +103,15 @@ PR 1, `tests.yml` before it; pinned in `tests/entities.py`):
   `github.ref` is `refs/heads/main`, on `schedule` or a
   `workflow_dispatch`. A dispatch on any other ref would drive that ref's tree
   and kill rule and push the kills to `main` (#1848 review, B1).
-- **Write set**: new files under `tests/mutation_ledger/killed_by/` and
-  nothing else, checked twice before the push: on the working tree
-  (`mutation_table.drain_write_set_problems`) and on the commits sent
+- **Write set**: new files under `tests/mutation_ledger/killed_by/`, and
+  `tests/mutation_survivors.json` modified in place (the owner's order of
+  2026-12-02), and nothing else, checked twice before the push: on the working
+  tree (`mutation_table.drain_write_set_problems`) and on the commits sent
   (`mutation_table.drain_push_problems`: exactly one commit, on `main`'s tip,
-  under the subject below, adding rows only). A survivor is never written
-  (`ci-autofix.md`).
+  under the subject below, adding rows and rewriting that record only). A
+  survivor is never written as a disposition (`ci-autofix.md`): the record
+  only orders the next drain (`mutation_table.record_survivors`), and the site
+  stays unpinned until a killing check or a `survivor_triage` verdict lands.
 - **Subject**: `ci: record nightly kills` (`mutation_table.DRAIN_SUBJECT`),
   the `ci:` prefix every bot commit carries. The measuring job runs on
   `schedule` and `workflow_dispatch` alone, so a push of rows cannot start
@@ -161,4 +164,4 @@ remove it). A ruleset read cannot prove the 23698884 bypass admits the push
 The App is no code owner (above), and a row it writes merges no policy: the
 ledger rows are dispositions the ratchet reads, not caps
 (`budget-raise-gate` grades `tests/mutation_budgets.json`, which the write set
-excludes).
+excludes), and the survivor record is read by `drain_pool` alone.

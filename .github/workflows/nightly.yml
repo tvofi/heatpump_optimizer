@@ -292,11 +292,14 @@ jobs:
           path: ${{ runner.temp }}/mutation-ledger
           if-no-files-found: ignore
 
-  # Commits what `mutation-ledger` killed to main, as the ledger-writer App
+  # Commits what `mutation-ledger` killed to main, and rewrites the survivor
+  # record tests/mutation_survivors.json from the night's `survived.json`
+  # (`record_survivors`), as the ledger-writer App
   # through its own installation token -- so this job keeps the workflow's
   # read-only floor; GITHUB_TOKEN writes nothing here
   # (decision 0011's amendment): only NEW rows under
-  # tests/mutation_ledger/killed_by/, under the subject `ci: record nightly
+  # tests/mutation_ledger/killed_by/ and that one record, modified in place,
+  # under the subject `ci: record nightly
   # kills`. No driver runs here. A main that moved since the measurement
   # keeps only the pins whose killing script's closure still holds the
   # mutated module (`stale_pins`), and every pin is re-checked against main's
@@ -419,6 +422,9 @@ jobs:
               at = ""
           changed = m.drain_changed(at, head)
           status = m.apply_drained(pins, head, changed)
+          if status in m.DRAIN_QUIET and m.record_survivors(pins, os.environ["GITHUB_RUN_ID"],
+                                                            m.unpinned_sites(m.load_budgets(), m.inventory())):
+              status = "changed"
           if status == "changed":
               st = subprocess.run(["git", "status", "--porcelain",
                                    "--untracked-files=all"],
@@ -431,7 +437,7 @@ jobs:
           PY
               ) || status="skip-apply-crashed"
               [ "$status" = "changed" ] || break
-              git add tests/mutation_ledger/killed_by/
+              git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json
               git commit -q -m "ci: record nightly kills"
               if ! python3 -I -c 'import sys; sys.path.append("tests"); import mutation_table as m; bad = m.drain_push_problems(); print("\n".join(bad), file=sys.stderr); sys.exit(1 if bad else 0)'; then
                 status="skip-commit-set"

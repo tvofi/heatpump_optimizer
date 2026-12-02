@@ -1145,6 +1145,7 @@ def merge_pin_shards(root: str, out: str) -> str:
     leaves none behind. A `measured` shard whose list is unreadable is
     `skip-measure-failed`, as an unreadable `pins.json` is: a union missing
     a shard's survivors would read as survivors that were never there.
+    Its `survived.json` is unioned the same way, for `record_survivors`.
 
     One shard is one matching artifact, and download-artifact extracts a lone
     match into `root` itself rather than a subdirectory, so a `root` holding
@@ -1155,6 +1156,7 @@ def merge_pin_shards(root: str, out: str) -> str:
     pins: dict = {}
     heads: set[str] = set()
     survivors: set[str] | None = None
+    survived: dict | None = None
     r = Path(root)
     shards = [r] if (r / "status").is_file() else sorted(r.iterdir()) if r.is_dir() else []
     for d in shards:
@@ -1179,6 +1181,12 @@ def merge_pin_shards(root: str, out: str) -> str:
                 statuses[-1] = "skip-measure-failed"
             else:
                 survivors = (survivors or set()) | {x for x in lines if x}
+        if (d / "survived.json").exists():
+            try:
+                survived = {**(survived or {}),
+                            **json.loads((d / "survived.json").read_text())}
+            except (OSError, ValueError):
+                statuses[-1] = "skip-measure-failed"
     if not statuses:
         return "skip-no-measurement"
     rank = {s: i for i, s in enumerate(_SHARD_PRECEDENCE)}
@@ -1191,6 +1199,8 @@ def merge_pin_shards(root: str, out: str) -> str:
     if survivors is not None:
         (o / "survivors.txt").write_text(
             "".join(f"{x}\n" for x in sorted(survivors)))
+    if survived is not None:
+        (o / "survived.json").write_text(survivors_text(survived))
     return status
 
 
@@ -1450,10 +1460,74 @@ DRAIN_ROWS = f"tests/{LEDGER_DIRNAME}/killed_by/"
 DRAIN_QUIET = ("changed", "skip-unchanged", "skip-nothing-killed",
                "skip-nothing-drivable")
 
+# The survivor record (owner order, 2026-12-02). A survivor is listed for a
+# human and never written as a disposition, so with no memory the seeded order
+# re-drew sites that had already survived (dev/audit/harnesses/
+# survivor_repeats.py measures the share). The record keeps, per anchor,
+# the `old` text it survived on and the run and head that measured it;
+# `drain_pool` draws it only after every unmeasured anchor, and an edited line
+# is unmeasured again. It is no disposition -- `unpinned_sites` never reads it,
+# so the site stays counted until a killing check or a survivor_triage verdict
+# lands, and `record_survivors` then retires the row.
+SURVIVORS_REL = "tests/mutation_survivors.json"
+SURVIVORS = ROOT / SURVIVORS_REL
+
+
+def survivors_text(record: dict) -> str:
+    """The record's one canonical form, the bytes `record_survivors` writes."""
+    return json.dumps(record, indent=2, sort_keys=True) + "\n"
+
+
+def load_survivors(path: Path | None = None) -> dict[str, dict]:
+    """{anchor: {"old", "run", "head"}}; {} for an absent or unreadable file,
+    under which `drain_pool` draws exactly the slice it draws with no record."""
+    try:
+        record = json.loads((path or SURVIVORS).read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(record, dict):
+        return {}
+    return {a: e for a, e in record.items() if isinstance(e, dict)}
+
+
+def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
+                     path: Path | None = None) -> bool:
+    """Rewrite the record from a merged `--drain` measurement; True if it changed.
+
+    `unpinned` is the inventory the push writes onto, after its kills were
+    applied. A row stays only while its anchor is unpinned on the same `old`
+    text (a pin, a triage or an edit retires it), and a night's survivor is
+    added only on that condition, so one measured on a line main has since
+    edited is not written. No `survived.json` -- a night that measured
+    nothing -- changes nothing.
+    """
+    d = Path(pins_dir)
+    try:
+        survived = json.loads((d / "survived.json").read_text())
+        head = (d / "head").read_text().strip()
+    except (OSError, ValueError):
+        return False
+    path = path or SURVIVORS
+    live = {(s["anchor"], s["old"]) for s in unpinned}
+    record = {a: e for a, e in load_survivors(path).items()
+              if (a, e.get("old")) in live}
+    for anchor, old in survived.items():
+        if (anchor, old) in live:
+            record[anchor] = {"old": old, "run": str(run), "head": head}
+    text = survivors_text(record)
+    try:
+        if path.read_text() == text:
+            return False
+    except OSError:
+        pass
+    path.write_text(text)
+    return True
+
 
 def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
                seed: int, cap: int,
-               shard: tuple[int, int] | None = None) -> list[dict]:
+               shard: tuple[int, int] | None = None,
+               survived: dict | None = None) -> list[dict]:
     """The slice of the unpinned stock one `--drain` run drives.
 
     Whole anchors only: a disposition covers every site under its anchor, so
@@ -1464,6 +1538,11 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
     the same survivors every night; an anchor no recorded closure reaches is
     left out, and anchors are taken while their sites fit under `cap`.
 
+    `survived` is the survivor record (`load_survivors`): an anchor it holds on
+    the `old` text of one of its sites is ordered after every other anchor, so
+    it is drawn only once no unmeasured anchor fits. An empty record, or one
+    whose rows name other text, orders exactly as no record does.
+
     `shard=(k, n)` is one night's slice cut n ways (P85): the slice for the
     seed is drawn at a cap of n times `cap`, then `pin_shard` deals its whole
     anchors round-robin, so the n shards are disjoint and their union is the
@@ -1472,8 +1551,15 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
     by_anchor: dict[str, list[dict]] = {}
     for s in unpinned:
         by_anchor.setdefault(s["anchor"], []).append(s)
-    order = sorted(by_anchor, key=lambda a: hashlib.sha1(
-        f"{seed}:{a}".encode()).hexdigest())
+    survived = survived or {}
+
+    def measured(anchor: str) -> bool:
+        row = survived.get(anchor)
+        return isinstance(row, dict) and any(
+            s["old"] == row.get("old") for s in by_anchor[anchor])
+
+    order = sorted(by_anchor, key=lambda a: (measured(a), hashlib.sha1(
+        f"{seed}:{a}".encode()).hexdigest()))
     if shard is not None:
         cap *= shard[1]
     pool: list[dict] = []
@@ -1487,17 +1573,19 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
 
 
 def write_drain(out: Path, entries: dict, head: str,
-                survivors: list[str]) -> str:
+                survivors: list[str], survived: dict | None = None) -> str:
     """The measurement `mutation-ledger-push` applies: status, pins, head.
 
     The status says whether there is anything to apply; `survivors.txt` is the
-    human's list, one `triage_key` line per site no driver killed.
+    human's list, one `triage_key` line per site no driver killed;
+    `survived.json` is `drain_survived`'s {anchor: old}, what the push records.
     """
     out.mkdir(parents=True, exist_ok=True)
     status = "measured" if entries else "skip-nothing-killed"
     (out / "pins.json").write_text(json.dumps(entries, indent=2, sort_keys=True))
     (out / "head").write_text(head + "\n")
     (out / "survivors.txt").write_text("".join(f"{s}\n" for s in survivors))
+    (out / "survived.json").write_text(survivors_text(survived or {}))
     (out / "status").write_text(status + "\n")
     return status
 
@@ -1565,15 +1653,18 @@ def apply_drained(pins_dir: str, head: str, changed: list[str] | None) -> str:
 def drain_write_set_problems(porcelain: str) -> list[str]:
     """Every path `git status --porcelain` shows outside the writer's grant.
 
-    The ledger writer may only ADD `killed_by` rows (decision 0011's
-    amendment): a modified, deleted or renamed path, or any path outside
-    `DRAIN_ROWS`, is refused before the commit.
+    The ledger writer may only ADD `killed_by` rows and rewrite the survivor
+    record in place (decision 0011's amendment): any other modified, deleted
+    or renamed path, or any path outside those two, is refused before the
+    commit.
     """
     out = []
     for line in porcelain.splitlines():
         if not line.strip():
             continue
         code, path = line[:2], line[3:]
+        if path == SURVIVORS_REL and code.strip() == "M":
+            continue
         if code != "??" or not path.startswith(DRAIN_ROWS):
             out.append(f"{code} {path}")
     return out
@@ -1599,7 +1690,7 @@ def drain_push_problems(cwd: str | None = None) -> list[str]:
 
     The write-set check reads the working tree; this reads what is SENT:
     exactly one commit, whose parent is main's tip, under DRAIN_SUBJECT, that
-    only adds files under DRAIN_ROWS. A checkout of any other ref, or a reset
+    only adds files under DRAIN_ROWS and modifies SURVIVORS_REL. A checkout of any other ref, or a reset
     that did not happen, puts that ref's own commits under the row commit and
     is refused here, before the push.
     """
@@ -1616,6 +1707,8 @@ def drain_push_problems(cwd: str | None = None) -> list[str]:
         out.append(f"subject is not {DRAIN_SUBJECT!r}")
     for line in git("diff", "--name-status", "origin/main", "HEAD").splitlines():
         code, _, path = line.partition("\t")
+        if code == "M" and path == SURVIVORS_REL:
+            continue
         if code != "A" or not path.startswith(DRAIN_ROWS):
             out.append(f"{code} {path}")
     return out
@@ -3290,13 +3383,26 @@ def partial_note(results: list[tuple[dict, str]]) -> str:
             f"not started for the budget)")
 
 
-def drain_survivors(results: list[tuple[dict, str]], entries: dict) -> list[str]:
-    """`survivors.txt`: the sites a human owes a verdict. Never a site the
-    budget left unstarted, nor any site of an anchor holding one -- that
-    anchor goes back to the stock untouched for a later night."""
+def _drained(results: list[tuple[dict, str]], entries: dict):
+    """The driven results no pin covers. Never a site the budget left
+    unstarted, nor any site of an anchor holding one -- that anchor goes back
+    to the stock untouched for a later night."""
     cut = {m["anchor"] for m, v in results if v == "SKIP-BUDGET"}
-    return [triage_key(m) for m, _ in results
+    return [(m, v) for m, v in results
             if m["anchor"] not in entries and m["anchor"] not in cut]
+
+
+def drain_survivors(results: list[tuple[dict, str]], entries: dict) -> list[str]:
+    """`survivors.txt`: the sites a human owes a verdict (`_drained`)."""
+    return [triage_key(m) for m, _ in _drained(results, entries)]
+
+
+def drain_survived(results: list[tuple[dict, str]], entries: dict) -> dict[str, str]:
+    """`survived.json`: {anchor: old} of every `_drained` site that LIVES --
+    the survivor record's input. A timeout is no survivor: its anchor stays
+    unmeasured."""
+    return {m["anchor"]: m["old"] for m, v in _drained(results, entries)
+            if v == "LIVES"}
 
 
 def deferred_drivers(needed: list[str], scope: str) -> list[str]:
@@ -3991,12 +4097,15 @@ def main(argv: list[str] | None = None) -> int:
         # The null control is the night's, drawn from the whole slice as in
         # --pin-killed: a shard whose files hold no whole-line comment is not
         # refused for a run-level artifact.
+        survived = load_survivors()
         whole = drain_pool(unpinned, closures, allow, args.seed,
-                           args.max * (shard[1] if shard else 1))
-        pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard)
+                           args.max * (shard[1] if shard else 1), survived=survived)
+        pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,
+                          survived=survived)
         print(f"DRAIN{f' SHARD {args.shard}' if shard else ''} -- {len(pool)} "
               f"of {len(unpinned)} unpinned site(s), whole anchors under "
-              f"--seed {args.seed}, to drive")
+              f"--seed {args.seed}, to drive; {len(survived)} recorded "
+              f"survivor anchor(s) drawn last")
         if not pool:
             (Path(args.drain)).mkdir(parents=True, exist_ok=True)
             (Path(args.drain) / "status").write_text("skip-nothing-drivable\n")
@@ -4291,7 +4400,8 @@ def main(argv: list[str] | None = None) -> int:
                                          how="--drain")
         print("\n".join(report))
         survivors = drain_survivors(results, entries)
-        status = write_drain(Path(args.drain), entries, head, survivors)
+        status = write_drain(Path(args.drain), entries, head, survivors,
+                             drain_survived(results, entries))
         print(f"DRAIN: {status}, {len(entries)} anchor(s) to record, "
               f"{len(survivors)} site(s) left for a human verdict")
         return 0

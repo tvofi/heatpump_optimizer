@@ -39228,6 +39228,137 @@ R.check(
     f"push at {_pp_push}",
 )
 
+# The survivor record (owner order 2026-12-02): a night's survivors are kept in
+# `tests/mutation_survivors.json`, so `drain_pool` draws every unmeasured anchor
+# before an anchor that already survived on the same line text. Null control: an
+# empty or absent record, or one whose anchors carry other line text, draws
+# exactly the slice it draws with no record, seed for seed; a recorded anchor is
+# still drawn once no unmeasured anchor fits, so a record defers and never drops.
+# The record is no disposition: `record_survivors` keeps only rows whose anchor
+# and `old` text are still unpinned, so a later kill or triage retires the row.
+_SV_ARGS = (_SH_UN, _DP_CL, ["tests/x.py"])
+try:
+    _sv_key = lambda p: [(s["anchor"], s["line"]) for s in p]  # noqa: E731
+    _sv_null = all(
+        _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2)) == _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2, survived=rec))
+        for seed in range(8)
+        for rec in ({}, {"p.py:g CLAMP_DROP nowhere": {"old": "x"}},
+                    {s["anchor"]: {"old": "changed"} for s in _SH_UN}))
+    _sv_main = _mut.drain_pool(*_SV_ARGS, 7, 2)
+    _sv_rec = {s["anchor"]: {"old": s["old"], "run": "1", "head": "h"} for s in _sv_main}
+    _sv_after = _mut.drain_pool(*_SV_ARGS, 7, 2, survived=_sv_rec)
+    _sv_all = _mut.drain_pool(*_SV_ARGS, 7, 40, survived=_sv_rec)
+    _sv_tail = [s["anchor"] in _sv_rec for s in _sv_all]
+    _sv_parts = [_mut.drain_pool(*_SV_ARGS, 7, 2, (k, 3), survived=_sv_rec) for k in range(1, 4)]
+    _sv_whole = _mut.drain_pool(*_SV_ARGS, 7, 6, survived=_sv_rec)
+    _SV_GOT = [
+        _sv_null,
+        len(_sv_after) == len(_sv_main) > 0
+        and not ({s["anchor"] for s in _sv_after} & set(_sv_rec)),
+        sorted({s["anchor"] for s in _sv_all}) == sorted({s["anchor"] for s in _SH_UN}),
+        _sv_tail == sorted(_sv_tail),
+        sorted(x for p in _sv_parts for x in _sv_key(p)) == sorted(_sv_key(_sv_whole)),
+    ]
+except Exception as _sv_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SV_GOT = [f"{type(_sv_exc).__name__}: {_sv_exc}"]
+R.check(
+    "--drain draws every unmeasured anchor before a recorded survivor on unchanged line text",
+    _SV_GOT == [True, True, True, True, True],
+    "(no/other/changed-text record draws main's slice, recorded slice deferred, "
+    f"deferred not dropped, survivors last, shards still union) -> {_SV_GOT}",
+)
+
+# The measuring half writes `survived.json` (anchor -> `old`) beside
+# `survivors.txt`: anchors with a site that LIVES, never one the night pinned,
+# one the budget cut, nor one whose only miss was a timeout; the shard merge
+# unions it. The push half then rewrites the record against the inventory it
+# pushes on: a row whose site was pinned, or whose line text changed, leaves;
+# a measured survivor whose line moved under the push is not written; a second
+# apply of the same measurement changes nothing.
+_sv_m = lambda a, v: ({"anchor": a, "file": "p.py", "line": 1, "kind": "CMP_BOUND",  # noqa: E731
+                       "old": f"o-{a}", "new": "n"}, v)
+try:
+    _SVR = [_sv_m("live", "LIVES"), _sv_m("live", "killed by tests/x.py"),
+            _sv_m("pinned", "LIVES"), _sv_m("cut", "LIVES"), _sv_m("cut", "SKIP-BUDGET"),
+            _sv_m("slow", "SKIP-TIMED-OUT in tests/x.py"), _sv_m("dead", "killed by tests/x.py")]
+    _sv_drained = _mut.drain_survived(_SVR, {"pinned": {}})
+    with tempfile.TemporaryDirectory() as _sv_td:
+        _sv_td = Path(_sv_td)
+        for _k, _sv in ((1, {"a": "o-a"}), (2, {"b": "o-b"})):
+            _mut.write_drain(_sv_td / "shards" / f"mutation-ledger-{_k}", {}, "h1", [], _sv)
+        _mut.merge_pin_shards(str(_sv_td / "shards"), str(_sv_td / "m"))
+        _sv_merged = json.loads((_sv_td / "m" / "survived.json").read_text())
+        _sv_file = _sv_td / "mutation_survivors.json"
+        _sv_file.write_text(json.dumps({"gone": {"old": "o-gone", "run": "0", "head": "h0"},
+                                        "kept": {"old": "o-kept", "run": "0", "head": "h0"},
+                                        "edited": {"old": "o-was", "run": "0", "head": "h0"}}))
+        (_sv_td / "m" / "survived.json").write_text(json.dumps({"a": "o-a", "b": "o-b-was"}))
+        _sv_unp = [{"anchor": a, "old": f"o-{a}"} for a in ("a", "b", "kept", "edited")]
+        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", _sv_unp, _sv_file)
+        _sv_text = _sv_file.read_text()
+        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", _sv_unp, _sv_file)
+        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", _sv_unp, _sv_td / "absent.json")
+    _SVW_GOT = [_sv_drained, _sv_merged, _sv_first, json.loads(_sv_text),
+                _sv_text == _mut.survivors_text(json.loads(_sv_text)), _sv_second, _sv_none,
+                _mut.load_survivors(_sv_td / "absent.json")]
+except Exception as _svw_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SVW_GOT = [f"{type(_svw_exc).__name__}: {_svw_exc}"]
+R.check(
+    "a night's survivors are recorded by anchor and line text, and leave once pinned or edited",
+    _SVW_GOT == [{"live": "o-live"}, {"a": "o-a", "b": "o-b"}, True,
+                 {"a": {"head": "h1", "old": "o-a", "run": "77"},
+                  "kept": {"head": "h0", "old": "o-kept", "run": "0"}},
+                 True, False, False, {}],
+    "(drained, shard union, changed, record, canonical, re-apply, no measurement, "
+    f"absent file) -> {_SVW_GOT}",
+)
+
+# The writer's grant grows by exactly that one file, modified in place: the
+# record ships in the tree, so a writer that ADDS it, or touches any sibling
+# name, is refused on the working tree and on the commit sent.
+_SV_REL = "tests/mutation_survivors.json"
+_SVG_GOT = [_mut.drain_write_set_problems(f" M {_SV_REL}\n?? {_KB_ROW}\n"),
+            _mut.drain_write_set_problems(f"?? {_SV_REL}\n D {_SV_REL}\n M {_SV_REL}x\n")]
+_PP_DIR = Path(tempfile.mkdtemp(prefix="hpo-drain-survivors-"))
+try:
+    throwaway_git_init(_PP_DIR, "-q", "-b", "main")
+    (_PP_DIR / _SV_REL).parent.mkdir(parents=True, exist_ok=True)
+    (_PP_DIR / _SV_REL).write_text("{}\n")
+    _pp_row("old.json", "{}\n", "base")
+    _sv_base = _pp_git("rev-parse", "HEAD")
+    _pp_git("update-ref", "refs/remotes/origin/main", _sv_base)
+    (_PP_DIR / _SV_REL).write_text("{\"a\": {}}\n")
+    _pp_row("new.json", "{}\n", _mut.DRAIN_SUBJECT)
+    _SVG_GOT.append(_mut.drain_push_problems(str(_PP_DIR)))
+    _pp_git("reset", "-q", "--hard", _sv_base)
+    (_PP_DIR / _SV_REL).unlink()
+    _pp_git("commit", "-q", "-am", _mut.DRAIN_SUBJECT)
+    _SVG_GOT.append(_mut.drain_push_problems(str(_PP_DIR)))
+except Exception as _svg_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SVG_GOT.append(f"{type(_svg_exc).__name__}: {_svg_exc}")
+finally:
+    _mut_shutil.rmtree(_PP_DIR, ignore_errors=True)
+R.check(
+    "the ledger writer may also rewrite the survivor record in place, and nothing beside it",
+    _SVG_GOT == [[], [f"?? {_SV_REL}", f" D {_SV_REL}", f" M {_SV_REL}x"], [], [f"D {_SV_REL}"]]
+    and _mut.SURVIVORS == Path(_mut.ROOT) / _SV_REL
+    and (_mut.ROOT / _SV_REL).is_file(),
+    f"(row + record, add/delete/sibling, commit, commit deleting it) -> {_SVG_GOT}",
+)
+
+# Wired: the drain reads the tracked record and hands it to `drain_pool`; the
+# push job rewrites it from the merged `survived.json` against the inventory
+# it pushes on, with its run id, and stages it beside the rows.
+_sv_main_src = _inspect.getsource(_mut.main)
+R.check(
+    "the nightly drain reads the survivor record and the ledger push writes it",
+    "survived=survived" in _sv_main_src and "load_survivors()" in _sv_main_src
+    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"]" in _ml_push
+    and "git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json" in _ml_push
+    and _ml_push.find("m.record_survivors(") < _ml_push.find("m.drain_write_set_problems(st)"),
+    "main passes the record; the push step records with its run id before the write-set check",
+)
+
 # The token never reaches a log unmasked (#1848 B3): the mint step masks the
 # installation token before it writes it to the step output, and the push
 # step masks the header built from it before any git call uses it.
