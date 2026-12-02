@@ -4066,7 +4066,7 @@
     "Moved from R11-INTAKE-R10-RESIDUE carry 124 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r10-cop-learner-draw-floor, body item cf9d2161: designer.md: unenforced: the approved note reuses `_fold_cop_evidence` for the replay and calls `release` from `_learn_measured_cop`, and neither its evidence plan nor its review ran the #1523 class check or traced that function's tail, which reads the present cycle's draw, command and outdoor bucket. The census refused the call site in the fixer's first scoped gate run, inside `tests/features.py`; the tail was found by reading `_fold_capacity_envelope`, and no check reads it. Carry: R11-INTAKE-R10-RESIDUE (items cf9d2161)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "handoff/r11-carry-fixer-contract",
     "commit": "fe561d0597b44675bf7d9fab30db66389ab2b11c",
     "last_step": "part 1 merged as pull request 4004 (merge fe561d0597): its five carries settled",
