@@ -1,0 +1,4 @@
+head cap 106540 features.py 106540
+head cap 106540 -> plant 106542: lines-raise-seen= True
+control old cap 106609 -> plant 106542: lines-raise-seen= False
+down-move 106609 -> 106540 raises: []
