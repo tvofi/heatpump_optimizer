@@ -1,0 +1,29 @@
+=== M1-docs-revert
+  ok   the build exits 0 with no FAIL line
+  ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+  ok   a build that dies without a FAIL line is red, naming its exit
+  FAIL every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes  [configuration.md: '| Fault alarm | none | On while the pump' lacks *Fault hold* or 10 minutes]
+1 of 449 checks FAILED
+=== M2-sv-revert
+  ok   the build exits 0 with no FAIL line
+  ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+  ok   a build that dies without a FAIL line is red, naming its exit
+  FAIL every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes  [translations/sv.json:config.user_sensors: lacks 'Felpaus' or '10 minuter'; translations/sv.json:config.user_sensors.sections.plant: lacks 'Felpaus' or '10 minuter'; configuration.md: '| Fault alarm | none | On while the pump' lacks *Fault hold* or 10 minutes]
+1 of 449 checks FAILED
+=== M3-predicate
+  ok   the build exits 0 with no FAIL line
+  ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+  ok   a build that dies without a FAIL line is red, naming its exit
+  FAIL every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes  [strings.json:options.entities_pump: lacks 'Fault hold' or '10 minutes'; translations/en.json:options.entities_pump: lacks 'Fault hold' or '10 minutes'; translations/de.json:options.entities_pump: lacks 'Störungspause' or '10 Minuten'; translations/sv.json:config.user_sensors
+1 of 449 checks FAILED
+=== M4-walk-empty
+  ok   the build exits 0 with no FAIL line
+  ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+  ok   a build that dies without a FAIL line is red, naming its exit
+  FAIL every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes  [strings.json:config.device_prefill: pre-fill fault help not reached; strings.json:options.modbus_prefill: pre-fill fault help not reached; translations/en.json:config.device_prefill: pre-fill fault help not reached; translations/en.json:options.modbus_prefill: pre-fill fault 
+  FAIL null: the same texts read against a hold one minute longer are all found  [0 helps, 3 rows]
+2 of 449 checks FAILED
+=== M5-strings-revert
+  ok   the build exits 0 with no FAIL line
+  ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+  ok   a build that dies without a FAIL line is red, naming its exit
