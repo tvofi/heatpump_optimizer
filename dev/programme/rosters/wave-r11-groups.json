@@ -10307,6 +10307,59 @@
     "pr": null
    },
    "source": "outside"
+  },
+  {
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "wave": 1,
+   "fixes": [],
+   "findings": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "carry": [],
+   "group": "R11-OWNER-WOOD-COST-SAVING",
+   "size": "L",
+   "issues": [],
+   "after": [
+    "R11-OUTSIDE-HYBRID-SOURCE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/sensor.py",
+    "docs/configuration.md",
+    "tests/golden/claimed_drift.txt"
+   ],
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "brief": "Owner ruling 2026-12-02 (tvofi): the 2026-11-04 rule that the saving counts wood heat but not firewood cost is reverted; firewood cost is now subtracted from the saving in the same way the hybrid group's part 4 subtracts the second source's fuel. L, DESIGN FIRST (decision 0014): the designer dispatches when R11-OUTSIDE-HYBRID-SOURCE part 4 dispatches, reusing its saving mechanism (planned saving, deferred-energy refill value, metered settlement), so the two sources share one fuel-cost path. Constraint carried from 2026-11-04: burned firewood quantity is not measured; the fuel figure is the modelled wood heat delivered times the configured firewood price per kWh, labelled estimated on the card, which replaces the current disclaimer that firewood cost is not counted. The ledger's wood calibration floor (calibration may only raise the reference on wood houses) must be re-justified or removed in the design. Null control: a house with no wood configured keeps today's saving arithmetic bit for bit.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": "triaged 2026-12-02 from outside #4001",
+    "next_step": "designer (XL) now; design review; parts cut by the design; fixer only on approve and after R11-OUTSIDE-COP-SOURCE",
+    "note": "outside #4001; folds into round 11; a deferral of build parts past closure is the owner's or the contributor's to state; overlap: R11-DHW-CANDIDATE-STAGE (optimizer.py), R11-SEAM-learners (coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE): owner ruling 2026-12-02: firewood cost subtracted like hybrid fuel; reverts 2026-11-04 no-wood-cost rule",
+    "pr": null
+   },
+   "source": "user"
   }
  ]
 }
