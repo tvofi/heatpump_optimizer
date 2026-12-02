@@ -91846,6 +91846,315 @@ for _cg_name, _cg_leave, _cg_want in (
     R.check(f"cooling release: {_cg_name}", _cg_got == _cg_want, f"{_cg_got}")
 
 
+# R11-OWNER-COOLING-AUTORETURN: with ``no_cooling_circuit`` on (off by default)
+# a cooling mode the live select reads is written back to heating
+# (``supply_hold.return_heating``), at the cycle before the signals are read and
+# at the gate before its cooling check, so the refused switch-on lands without
+# a second cycle. Each check's null control is the option off or the guard's
+# own case; the select's ``select_option`` sets its state (``ack``) or leaves
+# it, the lag of a cloud pump.
+from heatpump_optimizer import supply_hold as _ca_sh  # noqa: E402
+from heatpump_optimizer import pump_mode as _ca_pm  # noqa: E402
+
+_CA_OPTIONS = ("Heating", "Cooling", "DHW (Hot Water)", "Cooling + DHW", "Heating + DHW")
+_CA_KEPT = "pump_mode_cooling_kept"
+_CA_FAULT = "binary_sensor.pump_fault"
+
+
+def _ca_mode(hass, entity, value, options=_CA_OPTIONS, minute=-60):
+    hass.states.set(entity, FakeState(value, last_updated=_CG_T0 + timedelta(minutes=minute),
+                                      attributes={"options": list(options)}))
+
+
+def _ca_coord(mode_state, *, option=True, ack=True, options=_CA_OPTIONS, entity="select.hp_mode",
+              fault=None, power=0.0, refuse=False):
+    """``_cg_coord``'s install with the option, a select offering ``options``
+    and a fault alarm reading ``fault`` = (state, since minute) where given."""
+    hass = FakeHass({"switch.hp": FakeState("off", last_updated=_CG_T0 - timedelta(hours=1))})
+    _ca_mode(hass, entity, mode_state, options)
+    extra = {}
+    if fault is not None:
+        extra["heat_pump_fault_entity"] = _CA_FAULT
+        hass.states.set(_CA_FAULT, FakeState(fault[0], last_updated=_CG_T0 + timedelta(minutes=fault[1])))
+    coord = Coord(hass, FakeEntry(data={
+        **_LC_DATA, "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": entity,
+        "pump_duty_mode": "observe", "no_cooling_circuit": option, **extra,
+    }))
+    coord._mode = "auto"
+    coord._optimization_result = SimpleNamespace(
+        timestamps=[_CG_T0 + timedelta(minutes=15 * i) for i in range(4)],
+        power_schedule=[power] * 4, dhw_power_schedule=[0.0] * 4, optimal_setpoints=[21.0] * 4)
+
+    async def _select(call):
+        if refuse:
+            raise RuntimeError("refused")
+        if ack:
+            _ca_mode(hass, call.data["entity_id"], call.data["option"], options, minute=0)
+
+    hass.services.async_register("select", "select_option", _select)
+    return hass, coord
+
+
+def _ca_calls(hass):
+    return [(c[0], c[1], (c[2] or {}).get("option")) for c in hass.services.calls
+            if c[0] == "switch" or c[1] == "select_option"]
+
+
+def _ca_issues(hass, ids=(_CG_ID, _CA_KEPT, "pump_fault_hold")):
+    return sorted({i[1] for i in getattr(hass, "issues", []) if i[1] in ids})
+
+
+def _ca_run(coro):
+    try:
+        return _asyncio.run(coro)
+    except Exception as err:  # noqa: BLE001 -- the check reports what raised
+        return repr(err)
+
+
+_CA_HEAT = ("select", "select_option", "Heating")
+_CA_ON = ("switch", "turn_on", None)
+
+
+# E1. The entry state, a select that takes the write at once: one cycle's read
+# writes Heating before the signals are read (they read Heating), then the
+# boost's switch-on lands. Null control: the option off writes neither and
+# raises the cooling repair, as R11-OWNER-COOLING-GUARD does.
+async def _ca_entry(option):
+    hass, coord = _ca_coord("Cooling", option=option)
+    await _cg_read(coord, 0)
+    after_read = (_ca_calls(hass), coord._pump_signals.mode.label)
+    await _cg_cycle(coord)
+    return after_read, _ca_calls(hass), _ca_issues(hass)
+
+
+for _ca_name, _ca_opt, _ca_want in (
+    ("the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands",
+     True, (([_CA_HEAT], "Heating"), [_CA_HEAT, _CA_ON], [])),
+    ("null control: the option off writes no mode and no switch-on, and raises the cooling repair",
+     False, (([], "Cooling"), [], [_CG_ID])),
+):
+    _ca_got = _ca_run(_ca_entry(_ca_opt))
+    R.check(f"cooling return: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
+
+
+# E1b. The gate alone (no cycle read first): it returns the mode before its own
+# cooling check, so the same write lets the switch-on through.
+async def _ca_gate(option):
+    hass, coord = _ca_coord("Cooling", option=option)
+    await _cg_cycle(coord)
+    return _ca_calls(hass)
+
+
+for _ca_name, _ca_opt, _ca_want in (
+    ("the supply gate alone writes Heating, then the switch-on", True, [_CA_HEAT, _CA_ON]),
+    ("null control: the gate alone with the option off writes nothing", False, []),
+):
+    _ca_got = _ca_run(_ca_gate(_ca_opt))
+    R.check(f"cooling return: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
+
+
+# E2. A lagged acknowledgement: one select call, no switch-on; the state set to
+# Heating, the step tick at +1 min writes the refused ON with no second cycle.
+# Null control: the state left Cooling writes nothing at the tick (the return
+# is not due again within RETRY_MINUTES) and raises the kept-cooling repair
+# once ECHO_GRACE_S has passed, never the cooling one; the select then set to
+# Heating clears it and the ON lands at the next tick.
+async def _ca_lag(acked):
+    hass, coord = _ca_coord("Cooling", ack=False, power=1.5)
+    held = _cg_pa.state_for(coord)
+    held.supply_unsub = lambda: None  # the tick is driven by hand below
+    await _cg_read(coord, 0)
+    on, _calls = await _cg_cycle(coord, boosted=False)
+    wiring = _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply)
+    _cg_pa.note_supply(held, wiring, on, _CG_T0)
+    seen = [(_ca_calls(hass), _ca_issues(hass))]
+    if acked:
+        _ca_mode(hass, "select.hp_mode", "Heating", minute=0)
+    for minute in (1, 2):
+        _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
+        try:
+            await _cg_pa.supply_tick(held, wiring)
+        finally:
+            _cg_dt.freeze(None)
+        seen.append((_ca_calls(hass), _ca_issues(hass)))
+        _ca_mode(hass, "select.hp_mode", "Heating", minute=minute)
+    return seen
+
+
+_ca_got = _ca_run(_ca_lag(True))
+R.check("cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick",
+        _ca_got[:2] == [([_CA_HEAT], []), ([_CA_HEAT, _CA_ON], [])], f"{_ca_got}")
+_ca_got = _ca_run(_ca_lag(False))
+R.check("cooling return, lagged: null control: the select still Cooling, the tick writes nothing and "
+        "raises the kept-cooling repair; Heating then clears it and the ON lands",
+        _ca_got == [([_CA_HEAT], []), ([_CA_HEAT], [_CA_KEPT]), ([_CA_HEAT, _CA_ON], [])], f"{_ca_got}")
+
+
+# E2b. The kept-cooling repair reads the live select only: after a write the
+# select going unavailable (the cycle's last good reading still Cooling) raises
+# nothing at +1 min. Null control: the select still reading Cooling raises it.
+async def _ca_kept(live):
+    hass, coord = _ca_coord("Cooling", ack=False)
+    held = _cg_pa.state_for(coord)
+    coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": _ca_pm.MODES["cool"]})
+    for minute in (0, 1):
+        _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _cg_dt.freeze(None)
+        _ca_mode(hass, "select.hp_mode", live, minute=minute)
+    return len(_ca_calls(hass)), _ca_issues(hass)
+
+
+for _ca_name, _ca_live, _ca_want in (
+    ("an unavailable select after a write raises no kept-cooling repair", "unavailable", (1, [])),
+    ("null control: the select still Cooling raises it", "Cooling", (1, [_CA_KEPT])),
+):
+    _ca_got = _ca_run(_ca_kept(_ca_live))
+    R.check(f"cooling return: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
+
+
+# E3. The counterpart, as the select offers it.
+async def _ca_counter(mode_state, options):
+    hass, coord = _ca_coord(mode_state, options=options)
+    held = _cg_pa.state_for(coord)
+    _cg_dt.freeze(_CG_T0)
+    try:
+        sent = await _ca_sh.return_heating(coord.entry, held, coord.arbiter_inputs())
+    finally:
+        _cg_dt.freeze(None)
+    return sent, [c[2] for c in _ca_calls(hass)], held.cooling_returned is not None
+
+
+for _ca_name, _ca_args, _ca_want in (
+    ("Cooling + DHW returns to Heating + DHW", ("Cooling + DHW", _CA_OPTIONS), (True, ["Heating + DHW"], True)),
+    ("Cooling + DHW returns to Heating where the select offers no Heating + DHW",
+     ("Cooling + DHW", ("Heating", "Cooling", "Cooling + DHW")), (True, ["Heating"], True)),
+    ("Cooling returns to Heating + DHW where the select offers no Heating",
+     ("Cooling", ("Cooling", "Heating + DHW")), (True, ["Heating + DHW"], True)),
+    ("a select offering no heating mode is written nothing and starts no cadence",
+     ("Cooling", ("Cooling", "DHW (Hot Water)")), (False, [], False)),
+):
+    _ca_got = _ca_run(_ca_counter(*_ca_args))
+    R.check(f"cooling return: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
+
+
+# E4. No write, one guard each; every case's null control is the first row,
+# the same pass on a live Cooling select with nothing else changed.
+async def _ca_guard(case):
+    hass, coord = _ca_coord("Cooling + DHW" if case == "sensor" else ("Heating" if case == "heating" else "Cooling"),
+                            entity="sensor.hp_mode" if case == "sensor" else "select.hp_mode")
+    if case == "off":
+        coord._mode = "off"
+    if case == "released":
+        coord._entry_released = True
+    if case in ("dropout", "dropout-null"):  # the cycle's last good reading Cooling
+        cap = _ca_pm.MODES["cool"]
+        coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": cap})
+        if case == "dropout":
+            _ca_mode(hass, "select.hp_mode", "unavailable")
+    else:
+        await _cg_read(coord, 0)
+    await _cg_cycle(coord)
+    return [c for c in _ca_calls(hass) if c[1] == "select_option"]
+
+
+for _ca_name, _ca_case, _ca_want in (
+    ("null control: a live Cooling select is written Heating", "none", [_CA_HEAT]),
+    ("optimizer Off: no write", "off", []),
+    ("the select unavailable over the cycle's last good Cooling: no write", "dropout", []),
+    ("null control: the same last good Cooling with the select readable: the write", "dropout-null", [_CA_HEAT]),
+    ("a sensor mode slot reading Cooling + DHW: no write", "sensor", []),
+    ("a select reading Heating: no write", "heating", []),
+    ("the entry released: no write", "released", []),
+):
+    _ca_got = _ca_run(_ca_guard(_ca_case))
+    R.check(f"cooling return guard: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
+
+
+# E4, the fault hold (R1): the fault slot on for 11 minutes (FAULT_HOLD_AFTER
+# passed) writes no mode and no switch-on at the cycle or at the tick, raises
+# only pump_fault_hold. Null control: the alarm reading a fresh off writes the
+# mode, then the switch-on. Then the clear: the alarm set off, the tick at
+# +1 min writes the mode and then the switch-on.
+async def _ca_fault(state):
+    hass, coord = _ca_coord("Cooling", fault=(state, -11))
+    held = _cg_pa.state_for(coord)
+    held.supply_unsub = lambda: None
+    await _cg_read(coord, 0)
+    on, _calls = await _cg_cycle(coord)
+    wiring = _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply)
+    _cg_pa.note_supply(held, wiring, on, _CG_T0)
+    seen = [(_ca_calls(hass), _ca_issues(hass))]
+    for minute, alarm in ((1, state), (2, "off")):
+        hass.states.set(_CA_FAULT, FakeState(alarm, last_updated=_CG_T0 + timedelta(minutes=-11 if alarm == state else minute)))
+        _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
+        try:
+            await _cg_pa.supply_tick(held, wiring)
+        finally:
+            _cg_dt.freeze(None)
+        seen.append((_ca_calls(hass), _ca_issues(hass)))
+    return seen
+
+
+_ca_got = _ca_run(_ca_fault("on"))
+R.check("cooling return guard: the fault on for 11 minutes: no mode and no switch-on at the cycle or the tick, "
+        "only pump_fault_hold raised",
+        _ca_got[:2] == [([], ["pump_fault_hold"]), ([], ["pump_fault_hold"])], f"{_ca_got}")
+R.check("cooling return guard: the fault cleared: the next tick writes Heating, then the switch-on",
+        _ca_got[2:] == [([_CA_HEAT, _CA_ON], [])], f"{_ca_got}")
+_ca_got = _ca_run(_ca_fault("off"))
+R.check("cooling return guard: null control: the alarm reading off: Heating, then the switch-on, at the cycle",
+        _ca_got[0] == ([_CA_HEAT, _CA_ON], []), f"{_ca_got}")
+
+
+# E5. The cadence: a select that never takes the write is written once inside
+# RETRY_MINUTES and again after it; leaving cooling clears the record, so the
+# next episode is written at once.
+async def _ca_cadence():
+    hass, coord = _ca_coord("Cooling", ack=False)
+    held, counts = _cg_pa.state_for(coord), []
+    for minute in (0, 2, 6):
+        _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _cg_dt.freeze(None)
+        counts.append(len(_ca_calls(hass)))
+    for minute, value in ((7, "Heating"), (8, "Cooling")):
+        _ca_mode(hass, "select.hp_mode", value, minute=minute)
+        _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _cg_dt.freeze(None)
+        counts.append(len(_ca_calls(hass)))
+    return counts
+
+
+_ca_got = _ca_run(_ca_cadence())
+R.check("cooling return cadence: one write inside RETRY_MINUTES, a second after it, and leaving cooling "
+        "lets the next episode write at once", _ca_got == [1, 1, 2, 2, 3], f"{_ca_got}")
+
+
+# The write primitive: a refused call and an option the select does not offer
+# answer False; null control: a call the select takes answers True.
+async def _ca_prim(case):
+    hass, _coord = _ca_coord("Cooling", refuse=case == "refused", options=("Cooling", "Heating"))
+    return await _ca_pm.write_mode(hass, "select.hp_mode", "HEATDHW" if case == "absent" else "heat"), \
+        len(_ca_calls(hass))
+
+
+for _ca_name, _ca_case, _ca_want in (
+    ("a refused select call answers False", "refused", (False, 1)),
+    ("a mode the select does not offer answers False and calls nothing", "absent", (False, 0)),
+    ("null control: a call the select takes answers True", "ok", (True, 1)),
+):
+    _ca_got = _ca_run(_ca_prim(_ca_case))
+    R.check(f"pump_mode.write_mode: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
+
+
 
 from heatpump_optimizer import duty_switch as _ds_mod  # noqa: E402
 from heatpump_optimizer import duty_legs as _ds_legs  # noqa: E402
