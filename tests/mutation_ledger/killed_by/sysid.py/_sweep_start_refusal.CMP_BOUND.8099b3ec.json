@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_sweep_start_refusal CMP_BOUND 8099b3ec",
+  "killed_by": "tests/features_surface.py",
+  "old": "    few = cheap_night_cycles(cfg, now, price_horizon, settle) < SWEEP_MIN_LEVELS",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`few = cheap_night_cycles(cfg, now, price_horizon, settle) <= SWEEP_MIN_LEVELS`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

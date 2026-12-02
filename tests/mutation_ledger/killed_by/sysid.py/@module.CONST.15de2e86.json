@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:<module> CONST 15de2e86",
+  "killed_by": "tests/features_surface.py",
+  "old": "SWEEP_MIN_LEVELS = 2",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SWEEP_MIN_LEVELS = 4`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=8."
+}
