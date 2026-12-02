@@ -384,9 +384,13 @@ def self_test() -> int:
         mr, bu = "-> MERGE-READY: #2896 5f3a5dd6", "-> BLOCKED-UNFIXED: #2933 1a2b3c4d"
         ao, ul = "-> APPROVAL-OWED: #3022 0a1b2c3d", "-> UNLEVELLED: #3029 4e5f6a7b BLOCKED/APPROVED"
         rs = "-> REVIEW STALLED: #3027 7c8d9e0f 315m"
+        def carried_keys():
+            try:
+                return [key_of(f"{l} carried from 99887766") for l in (mr, ao, ul)]
+            except Unreadable:
+                return None
         check("a carried level keys on (#N, head8), the verdict's sha no part of it",
-              [key_of(f"{l} carried from 99887766") for l in (mr, ao, ul)]
-              == [("#2896", ["5f3a5dd6"]), ("#3022", ["0a1b2c3d"]), ("#3029", ["4e5f6a7b"])])
+              carried_keys() == [("#2896", ["5f3a5dd6"]), ("#3022", ["0a1b2c3d"]), ("#3029", ["4e5f6a7b"])])
         for name, line, key, h8 in (("MERGE-READY", mr, "#2896", "5f3a5dd6"),
                                     ("BLOCKED-UNFIXED", bu, "#2933", "1a2b3c4d"),
                                     ("APPROVAL-OWED", ao, "#3022", "0a1b2c3d"),
