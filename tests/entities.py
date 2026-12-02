@@ -1695,9 +1695,13 @@ R.check(
 # release that can guarantee 3.13. It is also well above the 2024.6.0
 # runtime_data needs, so nothing the older rule established is given up.
 _hacs_floor_tuple = tuple(int(part) for part in _hacs_floor.split("."))
+# The admin-only registration (services.py, async_register_admin_service)
+# raised it again: 2025.6.0's helper passes
+# supports_response through and returns the handler's response, which seven of
+# the eight admin actions answer with (R11-OWNER-HACS-ADMIN-SERVICES).
 R.check(
-    "hacs.json's Home Assistant floor is at least 2025.2.0 (the first release whose own requires-python is >=3.13.0)",
-    _hacs_floor_tuple >= (2025, 2, 0),
+    "hacs.json's Home Assistant floor is at least 2025.6.0 (its admin-service helper returns a response; earlier releases unmeasured)",
+    _hacs_floor_tuple >= (2025, 6, 0),
     f"hacs.json says {_hacs_floor}",
 )
 # The Python half of the same declaration. Before #514 CI tested exactly one

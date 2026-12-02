@@ -1480,7 +1480,7 @@ jobs:
       fail-fast: false
       matrix:
         # The floor the integration supports (#514), and whatever is current.
-        image: ["2025.2.0", "stable"]
+        image: ["2025.6.0", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

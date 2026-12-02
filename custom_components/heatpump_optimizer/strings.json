@@ -2416,7 +2416,7 @@
     },
     "set_thermal_parameters": {
       "name": "Set Thermal Parameters",
-      "description": "Update the thermal model parameters used by the optimizer. Useful for fine-tuning the model to match your house's actual thermal behavior. Supports single-zone, two-zone, DHW, and weather sensitivity parameters.",
+      "description": "Update the thermal model parameters used by the optimizer. Useful for fine-tuning the model to match your house's actual thermal behavior. Supports single-zone, two-zone, DHW, and weather sensitivity parameters. Only an administrator can run this action.",
       "fields": {
         "house_thermal_mass": {
           "name": "House Thermal Mass",
@@ -2628,7 +2628,7 @@
     },
     "assign_entity": {
       "name": "Assign Entity",
-      "description": "Assign one of the integration's optional sensors, or clear it. This is what the setup diagram on the dashboard card calls when you click a slot, and it writes the same configuration the options pages write. Changing the configuration reloads the integration.",
+      "description": "Assign one of the integration's optional sensors, or clear it. This is what the setup diagram on the dashboard card calls when you click a slot, and it writes the same configuration the options pages write. Changing the configuration reloads the integration. Only an administrator can run this action.",
       "fields": {
         "key": {
           "name": "Setting",
@@ -2650,7 +2650,7 @@
     },
     "apply_topology": {
       "name": "Apply Topology Layout",
-      "description": "Store the hydronic layout the setup diagram's editor snapped to, plus the cosmetic box positions. Only layouts from the supported catalog are accepted, and only when this system's configuration can honor them — a two-tank layout needs a wood-tank probe, a valved layout needs a valve. Changing the configuration reloads the integration.",
+      "description": "Store the hydronic layout the setup diagram's editor snapped to, plus the cosmetic box positions. Only layouts from the supported catalog are accepted, and only when this system's configuration can honor them — a two-tank layout needs a wood-tank probe, a valved layout needs a valve. Changing the configuration reloads the integration. Only an administrator can run this action.",
       "fields": {
         "layout": {
           "name": "Layout",
@@ -2676,7 +2676,7 @@
     },
     "apply_schedule": {
       "name": "Apply Schedule",
-      "description": "Save a heating and hot water schedule into the integration's configuration, so the optimizer plans against it from now on. This is the deliberate counterpart to simulate_plan, which only prices a schedule without keeping it. Changing the configuration reloads the integration.",
+      "description": "Save a heating and hot water schedule into the integration's configuration, so the optimizer plans against it from now on. This is the deliberate counterpart to simulate_plan, which only prices a schedule without keeping it. Changing the configuration reloads the integration. Only an administrator can run this action.",
       "fields": {
         "day_start_hour": {
           "name": "Heating day starts",
@@ -2758,7 +2758,7 @@
     },
     "restore_learned_snapshot": {
       "name": "Restore Learned Snapshot",
-      "description": "Roll every learner back to the most recent weekly snapshot that was captured while all inputs were healthy and prediction accuracy was in band. Use this if the learned model has visibly gone wrong — after a sensor fed garbage for a while, for example. The drift watchdog does the same thing automatically when it can prove the inputs were healthy throughout; this service is the manual override for when you can see what it cannot. Nothing is lost permanently: learning simply continues from the restored point. The call fails with an error when no snapshot qualifies, instead of answering with an empty restore. With the source set to the heat-loss refit, it instead accepts the drift advisor's refit of the house heat-loss scale, offered while the drift alarm is raised and three settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that reset instead: the settings and learned values come back as they were before it, with the sensors and other entities as they are now.",
+      "description": "Roll every learner back to the most recent weekly snapshot that was captured while all inputs were healthy and prediction accuracy was in band. Use this if the learned model has visibly gone wrong — after a sensor fed garbage for a while, for example. The drift watchdog does the same thing automatically when it can prove the inputs were healthy throughout; this service is the manual override for when you can see what it cannot. Nothing is lost permanently: learning simply continues from the restored point. The call fails with an error when no snapshot qualifies, instead of answering with an empty restore. With the source set to the heat-loss refit, it instead accepts the drift advisor's refit of the house heat-loss scale, offered while the drift alarm is raised and three settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that reset instead: the settings and learned values come back as they were before it, with the sensors and other entities as they are now. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",
@@ -2772,7 +2772,7 @@
     },
     "reset_heat_loss_learners": {
       "name": "Reset Heat Loss Learning",
-      "description": "Return the learned house heat loss scale and the learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings as they stand, and the learners start collecting evidence again from there. Use this after you have corrected those settings, moved a temperature sensor, or when the learned values have visibly gone wrong. Only these two are reset: the comfort weight, the hot water, COP and defrost learners are left as they are. The plan is recalculated straight away.",
+      "description": "Return the learned house heat loss scale and the learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings as they stand, and the learners start collecting evidence again from there. Use this after you have corrected those settings, moved a temperature sensor, or when the learned values have visibly gone wrong. Only these two are reset: the comfort weight, the hot water, COP and defrost learners are left as they are. The plan is recalculated straight away. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",
@@ -2796,7 +2796,7 @@
     },
     "debug_collect": {
       "name": "Debug Collection",
-      "description": "Start, stop or read the week-long debug collection that Download diagnostics carries. Start turns the collection option on (or clears a finished collection and begins again); stop ends it now; status reports how many cycles it holds and how large it is. The status is returned as the service response.",
+      "description": "Start, stop or read the week-long debug collection that Download diagnostics carries. Start turns the collection option on (or clears a finished collection and begins again); stop ends it now; status reports how many cycles it holds and how large it is. The status is returned as the service response. Only an administrator can run this action.",
       "fields": {
         "action": {
           "name": "Action",
@@ -2810,7 +2810,7 @@
     },
     "factory_reset": {
       "name": "Reset to Factory Defaults",
-      "description": "Return one heat pump's settings, its learned values, or both to the state of a fresh installation. Sensors and other assigned entities, the zone, emitter, tank, valve and furnace layout, the price source and the main fuse are kept. A snapshot is taken first, and Restore learned snapshot undoes the reset until the next weekly snapshot. The integration reloads and plans again straight away.",
+      "description": "Return one heat pump's settings, its learned values, or both to the state of a fresh installation. Sensors and other assigned entities, the zone, emitter, tank, valve and furnace layout, the price source and the main fuse are kept. A snapshot is taken first, and Restore learned snapshot undoes the reset until the next weekly snapshot. The integration reloads and plans again straight away. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",

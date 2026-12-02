@@ -28862,9 +28862,16 @@ R.check(
 # module functions -- which take (hass, call) -- are registered bound to the
 # registering hass via functools.partial. The identity asked for is the
 # function behind the binding, and that the binding carries that same hass.
+# An admin action is registered wrapped by Home Assistant's admin gate
+# (async_register_admin_service: partial(_async_admin_handler, hass, <the
+# binding>)); the identity asked for is the binding inside it.
+from homeassistant.helpers import service as _hpo_ha_service
+
 _hpo_wrong = []
 for _hpo_svc, _hpo_fn in _HPO_SERVICE_MAP.items():
     _hpo_obj = _hpo_registered.get(_hpo_svc)
+    if getattr(_hpo_obj, "func", None) is _hpo_ha_service._async_admin_handler:
+        _hpo_obj = _hpo_obj.args[-1]
     if (
         getattr(_hpo_obj, "func", _hpo_obj)
         is not getattr(_hpo_services, _hpo_fn, None)
@@ -28881,10 +28888,11 @@ _hpo_services_path = _Path("custom_components/heatpump_optimizer/services.py")
 _hpo_reg_sites = 0
 if _hpo_services_path.exists():
     for _hpo_n in _hpo_ast.walk(_hpo_ast.parse(_hpo_services_path.read_text())):
-        if (
-            isinstance(_hpo_n, _hpo_ast.Call)
-            and isinstance(_hpo_n.func, _hpo_ast.Attribute)
-            and _hpo_n.func.attr == "async_register"
+        # A plain registration, or one through the admin gate.
+        if isinstance(_hpo_n, _hpo_ast.Call) and (
+            (isinstance(_hpo_n.func, _hpo_ast.Attribute) and _hpo_n.func.attr == "async_register")
+            or (isinstance(_hpo_n.func, _hpo_ast.Name)
+                and _hpo_n.func.id == "async_register_admin_service")
         ):
             _hpo_reg_sites += 1
 R.check(

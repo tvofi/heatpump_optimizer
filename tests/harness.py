@@ -179,6 +179,7 @@ class FakeHass:
         self.states = FakeStates(states)
         self.data = {}
         self.services = FakeServices()
+        self.auth = FakeAuth()
         self.config = FakeConfig()
         self.config_entries = FakeConfigEntries()
         self.http = FakeHttp()
@@ -204,13 +205,42 @@ class FakeHass:
         return func(*args)
 
 
-class FakeServiceCall:
-    """The slice of ``ServiceCall`` the integration's handlers read."""
+class FakeUser:
+    """The slice of ``homeassistant.auth.models.User`` the admin gate reads."""
 
-    def __init__(self, domain, service, data) -> None:
+    def __init__(self, user_id: str, *, is_admin: bool) -> None:
+        self.id = user_id
+        self.is_admin = is_admin
+
+
+class FakeAuth:
+    """``hass.auth``'s user lookup: ``None`` for an id the store does not hold."""
+
+    def __init__(self) -> None:
+        self.users: dict[str, FakeUser] = {}
+
+    def add_user(self, user_id: str, *, is_admin: bool) -> FakeUser:
+        self.users[user_id] = FakeUser(user_id, is_admin=is_admin)
+        return self.users[user_id]
+
+    async def async_get_user(self, user_id: str):
+        return self.users.get(user_id)
+
+
+class FakeServiceCall:
+    """The slice of ``ServiceCall`` the integration's handlers read.
+
+    ``context`` is upstream's: a call made with none gets a fresh one with no
+    user, as ``ServiceRegistry.async_call`` builds it.
+    """
+
+    def __init__(self, domain, service, data, context=None) -> None:
+        from homeassistant.core import Context
+
         self.domain = domain
         self.service = service
         self.data = dict(data or {})
+        self.context = context if context is not None else Context()
 
 
 class FakeServices:
@@ -229,23 +259,28 @@ class FakeServices:
         self.calls = []
         self._registry: dict[str, dict] = {}
         self._schemas: dict[tuple, object] = {}
+        self.supports_response: dict[tuple, object] = {}
 
-    async def async_call(self, domain, service, data=None, **kwargs):
+    async def async_call(self, domain, service, data=None, blocking=False, context=None, **kwargs):
         self.calls.append((domain, service, data))
         handler = self._registry.get(domain, {}).get(service)
         if handler is None:
             return None
         schema = self._schemas.get((domain, service))
         payload = schema(dict(data or {})) if schema is not None else dict(data or {})
-        return await handler(FakeServiceCall(domain, service, payload))
+        return await handler(FakeServiceCall(domain, service, payload, context))
 
-    def async_register(self, domain, service, handler, schema=None, **kwargs):
+    def async_register(self, domain, service, handler, schema=None, supports_response=None, **kwargs):
+        # ``supports_response`` is upstream's fifth positional parameter, which
+        # ``async_register_admin_service`` passes positionally.
         self._registry.setdefault(domain, {})[service] = handler
         self._schemas[(domain, service)] = schema
+        self.supports_response[(domain, service)] = supports_response
 
     def async_remove(self, domain, service):
         self._registry.get(domain, {}).pop(service, None)
         self._schemas.pop((domain, service), None)
+        self.supports_response.pop((domain, service), None)
 
     def async_services(self) -> dict:
         return self._registry

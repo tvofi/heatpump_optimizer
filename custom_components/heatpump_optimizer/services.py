@@ -25,6 +25,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
@@ -1434,6 +1435,16 @@ def async_register_services(hass: HomeAssistant) -> None:
     entries a call acts on is decided when the call arrives, from the
     entries Home Assistant holds and their state, never from anything
     captured at setup.
+
+    The eight that write an entry's configuration (its options or entity
+    assignment) or its learned and stored state are registered through
+    ``async_register_admin_service``: a call made by a logged-in user who is
+    not an administrator is refused with ``Unauthorized`` before the handler
+    runs, and a call with no user (an automation, a script) runs as before.
+    The helper passes ``supports_response`` through and returns the handler's
+    response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
+    Operational controls (mode, away, boost, a manual plan) and the read-only
+    actions stay open to every user, as the entities they mirror are.
     """
     hass.services.async_register(
         DOMAIN,
@@ -1459,7 +1470,8 @@ def async_register_services(hass: HomeAssistant) -> None:
         partial(handle_set_boost, hass),
         schema=SERVICE_SCHEMA_SET_BOOST,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SET_THERMAL_PARAMS,
         partial(handle_set_thermal_params, hass),
@@ -1472,21 +1484,24 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_SIMULATE_PLAN,
         supports_response=SupportsResponse.ONLY,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_APPLY_SCHEDULE,
         partial(handle_apply_schedule, hass),
         schema=SERVICE_SCHEMA_APPLY_SCHEDULE,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_ASSIGN_ENTITY,
         partial(handle_assign_entity, hass),
         schema=SERVICE_SCHEMA_ASSIGN_ENTITY,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_APPLY_TOPOLOGY,
         partial(handle_apply_topology, hass),
@@ -1507,21 +1522,24 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_CLEAR_MANUAL_PLAN,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_RESTORE_SNAPSHOT,
         partial(handle_restore_snapshot, hass),
         schema=SERVICE_SCHEMA_RESTORE_SNAPSHOT,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_RESET_HEAT_LOSS,
         partial(handle_reset_heat_loss, hass),
         schema=SERVICE_SCHEMA_RESET_HEAT_LOSS,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_FACTORY_RESET,
         partial(handle_factory_reset, hass),
@@ -1535,7 +1553,8 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_DIAGNOSE_INTERVAL,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_DEBUG_COLLECT,
         partial(handle_debug_collect, hass),

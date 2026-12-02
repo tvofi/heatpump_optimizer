@@ -4879,9 +4879,9 @@ _HISTORY = re.compile(r"(?i:\bnew in\b|\bsince (?:v\d|version\b|#\d)|\bpreviousl
 _PURPOSE = re.compile(r"(?:^|[.!?|]\s*|,\s*|\b(?:is|are|only|also)\s+)$", re.I)
 # (page, fragment, reason): a literal use of a lexicon phrase. Each fragment must match exactly once on its page.
 STATELESS_EXEMPT: tuple[tuple[str, str, str], ...] = (
-    ("README.md", "Home Assistant: 2025.2.0+", "the minimum Home Assistant release, stated on the badge"),
-    ("README.md", "Home Assistant 2025.2.0 or newer", "the minimum Home Assistant release, stated as a requirement"),
-    ("README.md", "Home Assistant 2025.2.0 and Python", "the minimum Home Assistant release, stated at installation"),
+    ("README.md", "Home Assistant: 2025.6.0+", "the minimum Home Assistant release, stated on the badge"),
+    ("README.md", "Home Assistant 2025.6.0 or newer", "the minimum Home Assistant release, stated as a requirement"),
+    ("README.md", "Home Assistant 2025.6.0 and Python", "the minimum Home Assistant release, stated at installation"),
     ("README.md", "at version 2.2.0", "the fork's attribution names the upstream release it began from, as NOTICE does"),
     ("README.md", "Versions 2.3.0 onward", "the fork's attribution names which releases are this fork's own work"),
 )

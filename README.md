@@ -9,7 +9,7 @@ your own sensors — so the house stays as warm as you asked, bought in better
 hours.
 
 [![HACS: custom](https://img.shields.io/badge/HACS-custom-026aa8.svg)](https://hacs.xyz)
-[![Home Assistant: 2025.2.0+](https://img.shields.io/badge/Home%20Assistant-2025.2.0%2B-026aa8.svg)](https://www.home-assistant.io)
+[![Home Assistant: 2025.6.0+](https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg)](https://www.home-assistant.io)
 [![Python: 3.13+](https://img.shields.io/badge/Python-3.13%2B-026aa8.svg)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-d2601f.svg)](https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE)
 
@@ -176,8 +176,8 @@ flowchart LR
 
 ## Requirements
 
-- Home Assistant 2025.2.0 or newer (the first release whose own
-  `requires-python` is `>=3.13.0`)
+- Home Assistant 2025.6.0 or newer (its admin-only action registration
+  answers with a response; its own `requires-python` is `>=3.13.2`)
 - Python 3.13 or newer. The suite is tested on 3.14.
 - Electricity prices: a Tibber account with an API token
   ([developer.tibber.com](https://developer.tibber.com)), or a price entity — a
@@ -328,7 +328,7 @@ Where the integration is heading, by what it will do, is in
 ## Installation
 
 > [!IMPORTANT]
-> **Home Assistant 2025.2.0 and Python 3.13 are the minimum.** An installation
+> **Home Assistant 2025.6.0 and Python 3.13 are the minimum.** An installation
 > on an older Home Assistant is not offered updates through the Marketplace or
 > HACS. Why the floor sits exactly there is in
 > [docs/architecture.md](./docs/architecture.md).
@@ -825,6 +825,16 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
+
+**Eight of them need an administrator**: `set_thermal_parameters`,
+`apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
+`debug_collect`, `reset_heat_loss_learners` and `restore_learned_snapshot`,
+the ones that change the configuration or what the integration has learned.
+A logged-in user who is not an administrator gets an *Unauthorized* error, and
+the card hides the buttons that would call them; automations and scripts,
+which run with no user, call them as before. The other eight — running the
+optimizer, mode, away, boost, the manual plan, the simulation and the interval
+diagnosis — are open to every user, like the entities they mirror.
 
 `assign_entity` and `apply_topology` are what the card's Setup page calls when
 you click a sensor or move a box. They write the same configuration the options

@@ -64,7 +64,7 @@ from pathlib import Path
 # Upstream is read at the floor ``hacs.json`` declares, never at "latest": a
 # contract written from a newer release would refuse the oldest install this
 # integration claims to support.
-UPSTREAM = "2025.2.0"
+UPSTREAM = "2025.6.0"
 
 # Contracts that state FLOOR behaviour Home Assistant has since changed, keyed
 # by (symbol, contract name) and citing the change. The nightly lane runs two
@@ -78,7 +78,7 @@ UPSTREAM = "2025.2.0"
 # wrong, reddens the lane. A contract NOT listed here that fails at any version
 # is an ordinary failure.
 #
-# `hacs.json` declares 2025.2.0, so the floor is what the stub owes and what
+# `hacs.json` declares 2025.6.0, so the floor is what the stub owes and what
 # these contracts are written from. #590 holds the drift itself, including the
 # measured finding that NEITHER change reaches this integration today: every
 # numeric field goes through config_flow._number, which always passes both
@@ -420,6 +420,11 @@ INVENTORY: dict[str, Entry] = {
         absent=("data", "domain", "service"),
     ),
     "homeassistant.core.SupportsResponse": H("string constants, probed"),
+    "homeassistant.core.Context": S(
+        "user_id, parent_id and id with upstream's constructor and equality "
+        "by id; no origin_event or JSON cache, which nothing here reads",
+        absent=("origin_event", "as_dict", "json_fragment"),
+    ),
     "homeassistant.core.callback": F(
         "tags the decorated function with _hass_callback, as upstream does; the "
         "stub's async_track_state_change_event refuses an untagged plain function, "
@@ -463,6 +468,21 @@ INVENTORY: dict[str, Entry] = {
         "raised with no message, so str(err) is the key rather than the empty "
         "string. The stub's is empty",
         issue="#577",
+    ),
+    "homeassistant.exceptions.Unauthorized": F(
+        "upstream's constructor: the class name as the message and the user id "
+        "read off the context; the admin-gate contracts raise it"
+    ),
+    "homeassistant.exceptions.UnknownUser": F(
+        "subclasses Unauthorized, as upstream; raised by the admin gate for a "
+        "user id the auth store does not hold"
+    ),
+    "homeassistant.helpers.service.async_register_admin_service": F(
+        "the 2025.6.0 helper's gate: an admin or a call with no user id runs "
+        "the handler and returns its response; a non-admin raises Unauthorized "
+        "and an unknown user UnknownUser before it runs; schema and "
+        "supports_response reach the registry. Runs the handler directly, not "
+        "through HassJob, which the admin-gate contracts drive in both providers"
     ),
     "homeassistant.exceptions.ServiceValidationError": F(
         "subclasses HomeAssistantError, which is what lets a caller catch the "
@@ -1195,6 +1215,169 @@ def _service_validation_base():
     from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
     assert issubclass(ServiceValidationError, HomeAssistantError)
+
+
+# -- helpers.service: the admin gate ------------------------------------------
+# services.py registers every action that writes an entry's configuration or
+# learned state through async_register_admin_service. These drive the helper
+# with a duck-typed hass, the same one under both providers: a registry that
+# keeps what is registered, an auth store of two users, and upstream's
+# async_run_hass_job shape (the stub calls the handler itself and never reaches
+# it). Read at 2025.6.0: helpers/service.py _async_admin_handler and
+# async_register_admin_service.
+
+
+def _admin_gate(response=None):
+    """(registered, call) for one admin service whose handler returns ``response``."""
+    import inspect
+
+    from homeassistant.core import Context
+    from homeassistant.helpers.service import async_register_admin_service
+
+    class _User:
+        def __init__(self, is_admin):
+            self.is_admin = is_admin
+
+    class _Auth:
+        users = {"admin": _User(True), "user": _User(False)}
+
+        async def async_get_user(self, user_id):
+            return self.users.get(user_id)
+
+    class _Services:
+        def __init__(self):
+            self.registered = {}
+
+        def async_register(self, domain, service, handler, schema=None, supports_response=None):
+            self.registered[(domain, service)] = (handler, schema, supports_response)
+
+    class _Hass:
+        auth = _Auth()
+        services = _Services()
+
+        def async_run_hass_job(self, job, *args):
+            result = job.target(*args)
+            return result if inspect.isawaitable(result) else None
+
+    ran = []
+
+    async def handler(call):
+        ran.append(call)
+        return response
+
+    hass = _Hass()
+    schema = object()
+    async_register_admin_service(
+        hass, "demo", "write", handler, schema=schema, supports_response="optional"
+    )
+
+    class _Call:
+        def __init__(self, user_id):
+            self.context = Context(user_id=user_id)
+
+    return hass.services.registered[("demo", "write")], _Call, ran, schema
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "schema and supports_response reach the registry",
+    cite="helpers/service.py async_register_admin_service -- "
+    "hass.services.async_register(domain, service, partial(...), schema, supports_response)",
+)
+def _admin_registers_through():
+    (handler, schema, supports), _call, _ran, given = _admin_gate()
+    assert schema is given and supports == "optional"
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "an admin call runs the handler and returns its response",
+    cite="helpers/service.py _async_admin_handler -- `return await task`",
+)
+def _admin_passes():
+    import asyncio
+
+    (handler, _s, _r), call, ran, _g = _admin_gate({"done": True})
+    assert asyncio.run(handler(call("admin"))) == {"done": True} and len(ran) == 1
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "a call with no user id runs the handler",
+    cite="helpers/service.py _async_admin_handler -- `if call.context.user_id:`",
+)
+def _admin_no_user_passes():
+    import asyncio
+
+    (handler, _s, _r), call, ran, _g = _admin_gate({"done": True})
+    assert asyncio.run(handler(call(None))) == {"done": True} and len(ran) == 1
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "a non-admin call raises Unauthorized and the handler does not run",
+    cite="helpers/service.py _async_admin_handler -- "
+    "`if not user.is_admin: raise Unauthorized(context=call.context)`",
+)
+def _admin_refuses_user():
+    import asyncio
+
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    (handler, _s, _r), call, ran, _g = _admin_gate()
+    try:
+        asyncio.run(handler(call("user")))
+    except UnknownUser as err:
+        raise AssertionError("a known non-admin was refused as unknown") from err
+    except Unauthorized as err:
+        assert err.user_id == "user" and not ran
+        return
+    raise AssertionError("a non-admin call ran the handler")
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "an unknown user id raises UnknownUser, an Unauthorized",
+    cite="helpers/service.py _async_admin_handler -- "
+    "`if user is None: raise UnknownUser(context=call.context)`",
+)
+def _admin_refuses_unknown():
+    import asyncio
+
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    (handler, _s, _r), call, ran, _g = _admin_gate()
+    try:
+        asyncio.run(handler(call("nobody")))
+    except UnknownUser:
+        assert not ran
+        return
+    raise AssertionError("an unknown user's call was not refused as unknown")
+
+
+@contract(
+    "homeassistant.exceptions.Unauthorized",
+    "the message is the class name and the user id is read off the context",
+    cite="exceptions.py class Unauthorized -- `super().__init__(self.__class__.__name__)`",
+)
+def _unauthorized_shape():
+    from homeassistant.core import Context
+    from homeassistant.exceptions import HomeAssistantError, Unauthorized
+
+    err = Unauthorized(context=Context(user_id="u1"))
+    assert isinstance(err, HomeAssistantError)
+    assert str(err) == "Unauthorized" and err.user_id == "u1"
+
+
+@contract(
+    "homeassistant.exceptions.UnknownUser",
+    "subclasses Unauthorized",
+    cite="exceptions.py -- `class UnknownUser(Unauthorized)`",
+)
+def _unknown_user_base():
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    assert issubclass(UnknownUser, Unauthorized)
 
 
 # -- data_entry_flow ---------------------------------------------------------

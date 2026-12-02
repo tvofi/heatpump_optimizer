@@ -2416,7 +2416,7 @@
     },
     "set_thermal_parameters": {
       "name": "Thermische Parameter setzen",
-      "description": "Aktualisiert die vom Optimierer verwendeten Parameter des thermischen Modells. Nützlich, um das Modell auf das tatsächliche thermische Verhalten deines Hauses abzustimmen. Unterstützt Parameter für eine Zone, zwei Zonen, Warmwasser und Wetterempfindlichkeit.",
+      "description": "Aktualisiert die vom Optimierer verwendeten Parameter des thermischen Modells. Nützlich, um das Modell auf das tatsächliche thermische Verhalten deines Hauses abzustimmen. Unterstützt Parameter für eine Zone, zwei Zonen, Warmwasser und Wetterempfindlichkeit. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "house_thermal_mass": {
           "name": "Thermische Masse des Hauses",
@@ -2628,7 +2628,7 @@
     },
     "assign_entity": {
       "name": "Entität zuweisen",
-      "description": "Weist einen der optionalen Sensoren der Integration zu oder löscht die Zuweisung. Das ruft das Anlagendiagramm auf der Dashboard-Karte auf, wenn du auf einen Platz klickst, und es schreibt dieselbe Konfiguration wie die Optionsseiten. Eine Änderung der Konfiguration lädt die Integration neu.",
+      "description": "Weist einen der optionalen Sensoren der Integration zu oder löscht die Zuweisung. Das ruft das Anlagendiagramm auf der Dashboard-Karte auf, wenn du auf einen Platz klickst, und es schreibt dieselbe Konfiguration wie die Optionsseiten. Eine Änderung der Konfiguration lädt die Integration neu. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "key": {
           "name": "Einstellung",
@@ -2650,7 +2650,7 @@
     },
     "apply_topology": {
       "name": "Topologie-Layout anwenden",
-      "description": "Speichert das hydraulische Layout, auf das der Editor des Anlagendiagramms eingerastet ist, sowie die rein kosmetischen Kastenpositionen. Es werden nur Layouts aus dem unterstützten Katalog akzeptiert, und nur wenn die Konfiguration dieser Anlage sie unterstützen kann - ein Zwei-Speicher-Layout braucht einen Holzspeicher-Fühler, ein Layout mit Ventil braucht ein Ventil. Eine Änderung der Konfiguration lädt die Integration neu.",
+      "description": "Speichert das hydraulische Layout, auf das der Editor des Anlagendiagramms eingerastet ist, sowie die rein kosmetischen Kastenpositionen. Es werden nur Layouts aus dem unterstützten Katalog akzeptiert, und nur wenn die Konfiguration dieser Anlage sie unterstützen kann - ein Zwei-Speicher-Layout braucht einen Holzspeicher-Fühler, ein Layout mit Ventil braucht ein Ventil. Eine Änderung der Konfiguration lädt die Integration neu. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "layout": {
           "name": "Anordnung",
@@ -2676,7 +2676,7 @@
     },
     "apply_schedule": {
       "name": "Zeitplan anwenden",
-      "description": "Speichert einen Heiz- und Warmwasser-Zeitplan in der Konfiguration der Integration, sodass der Optimierer ab sofort danach plant. Das ist das bewusste Gegenstück zu simulate_plan, das einen Zeitplan nur bewertet, ohne ihn zu behalten. Eine Änderung der Konfiguration lädt die Integration neu.",
+      "description": "Speichert einen Heiz- und Warmwasser-Zeitplan in der Konfiguration der Integration, sodass der Optimierer ab sofort danach plant. Das ist das bewusste Gegenstück zu simulate_plan, das einen Zeitplan nur bewertet, ohne ihn zu behalten. Eine Änderung der Konfiguration lädt die Integration neu. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "day_start_hour": {
           "name": "Heiztag beginnt",
@@ -2758,7 +2758,7 @@
     },
     "restore_learned_snapshot": {
       "name": "Gelernten Snapshot wiederherstellen",
-      "description": "Setzt jedes Lernmodell auf den jüngsten wöchentlichen Snapshot zurück, der erfasst wurde, als alle Eingaben in Ordnung waren und die Prognosegenauigkeit im Rahmen lag. Nutze dies, wenn das gelernte Modell sichtbar danebenliegt, zum Beispiel nachdem ein Sensor eine Zeit lang Unsinn geliefert hat. Der Drift-Wächter tut automatisch dasselbe, wenn er belegen kann, dass die Eingaben durchgehend in Ordnung waren; dieser Dienst ist die manuelle Übersteuerung für den Fall, dass du siehst, was er nicht sehen kann. Nichts geht dauerhaft verloren: Das Lernen setzt einfach ab dem wiederhergestellten Punkt fort. Findet sich kein passender Snapshot, schlägt der Aufruf mit einem Fehler fehl, statt mit einer leeren Wiederherstellung zu antworten. Ist die Quelle auf die Wärmeverlust-Neuanpassung gesetzt, übernimmt er stattdessen die Neuanpassung der Wärmeverlustskala des Hauses durch den Drift-Ratgeber, die angeboten wird, solange der Drift-Alarm ausgelöst ist und drei ausgeglichene Tage an Belegen vorliegen. Bis zum nächsten wöchentlichen Snapshot nach einem Werksreset macht er stattdessen diesen Reset rückgängig: Einstellungen und gelernte Werte kommen so zurück, wie sie davor waren, mit den Sensoren und anderen Entitäten, wie sie jetzt sind.",
+      "description": "Setzt jedes Lernmodell auf den jüngsten wöchentlichen Snapshot zurück, der erfasst wurde, als alle Eingaben in Ordnung waren und die Prognosegenauigkeit im Rahmen lag. Nutze dies, wenn das gelernte Modell sichtbar danebenliegt, zum Beispiel nachdem ein Sensor eine Zeit lang Unsinn geliefert hat. Der Drift-Wächter tut automatisch dasselbe, wenn er belegen kann, dass die Eingaben durchgehend in Ordnung waren; dieser Dienst ist die manuelle Übersteuerung für den Fall, dass du siehst, was er nicht sehen kann. Nichts geht dauerhaft verloren: Das Lernen setzt einfach ab dem wiederhergestellten Punkt fort. Findet sich kein passender Snapshot, schlägt der Aufruf mit einem Fehler fehl, statt mit einer leeren Wiederherstellung zu antworten. Ist die Quelle auf die Wärmeverlust-Neuanpassung gesetzt, übernimmt er stattdessen die Neuanpassung der Wärmeverlustskala des Hauses durch den Drift-Ratgeber, die angeboten wird, solange der Drift-Alarm ausgelöst ist und drei ausgeglichene Tage an Belegen vorliegen. Bis zum nächsten wöchentlichen Snapshot nach einem Werksreset macht er stattdessen diesen Reset rückgängig: Einstellungen und gelernte Werte kommen so zurück, wie sie davor waren, mit den Sensoren und anderen Entitäten, wie sie jetzt sind. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -2772,7 +2772,7 @@
     },
     "reset_heat_loss_learners": {
       "name": "Wärmeverlust-Lernen zurücksetzen",
-      "description": "Setzt die gelernte Wärmeverlustskala des Hauses und das gelernte Verlustverhältnis des Untergeschosses auf 1,0 zurück, sodass der Plan die Wärmeverlustwerte aus den Einstellungen so verwendet, wie sie stehen, und die Lernmodelle von dort aus wieder Belege sammeln. Nutze dies, nachdem du diese Einstellungen korrigiert oder einen Temperatursensor versetzt hast oder wenn die gelernten Werte sichtbar danebenliegen. Nur diese beiden werden zurückgesetzt: Die Lernmodelle für Komfortgewichtung, Warmwasser, COP und Abtauung bleiben unverändert. Der Plan wird sofort neu berechnet.",
+      "description": "Setzt die gelernte Wärmeverlustskala des Hauses und das gelernte Verlustverhältnis des Untergeschosses auf 1,0 zurück, sodass der Plan die Wärmeverlustwerte aus den Einstellungen so verwendet, wie sie stehen, und die Lernmodelle von dort aus wieder Belege sammeln. Nutze dies, nachdem du diese Einstellungen korrigiert oder einen Temperatursensor versetzt hast oder wenn die gelernten Werte sichtbar danebenliegen. Nur diese beiden werden zurückgesetzt: Die Lernmodelle für Komfortgewichtung, Warmwasser, COP und Abtauung bleiben unverändert. Der Plan wird sofort neu berechnet. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -2796,7 +2796,7 @@
     },
     "debug_collect": {
       "name": "Debug-Sammlung",
-      "description": "Startet, stoppt oder liest die einwöchige Debug-Sammlung, die der Download der Diagnosedaten enthält. Start schaltet die Sammeloption ein (oder löscht eine abgeschlossene Sammlung und beginnt von vorn); Stopp beendet sie sofort; Status meldet, wie viele Zyklen sie enthält und wie groß sie ist. Der Status wird als Dienstantwort zurückgegeben.",
+      "description": "Startet, stoppt oder liest die einwöchige Debug-Sammlung, die der Download der Diagnosedaten enthält. Start schaltet die Sammeloption ein (oder löscht eine abgeschlossene Sammlung und beginnt von vorn); Stopp beendet sie sofort; Status meldet, wie viele Zyklen sie enthält und wie groß sie ist. Der Status wird als Dienstantwort zurückgegeben. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "action": {
           "name": "Aktion",
@@ -2810,7 +2810,7 @@
     },
     "factory_reset": {
       "name": "Auf Werkseinstellungen zurücksetzen",
-      "description": "Setzt die Einstellungen einer Wärmepumpe, ihre gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Sensoren und andere zugewiesene Entitäten, das Layout von Zonen, Heizflächen, Speichern, Ventil und Ofen, die Preisquelle und die Hauptsicherung bleiben erhalten. Zuerst wird ein Snapshot erstellt, und „Gelernten Snapshot wiederherstellen“ macht den Reset bis zum nächsten wöchentlichen Snapshot rückgängig. Die Integration lädt neu und plant sofort wieder.",
+      "description": "Setzt die Einstellungen einer Wärmepumpe, ihre gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Sensoren und andere zugewiesene Entitäten, das Layout von Zonen, Heizflächen, Speichern, Ventil und Ofen, die Preisquelle und die Hauptsicherung bleiben erhalten. Zuerst wird ein Snapshot erstellt, und „Gelernten Snapshot wiederherstellen“ macht den Reset bis zum nächsten wöchentlichen Snapshot rückgängig. Die Integration lädt neu und plant sofort wieder. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",

@@ -1416,6 +1416,14 @@ entry — and the other six act on the running coordinator. `run_optimization`,
 `set_away`, `set_mode`, `set_thermal_parameters` and `simulate_plan` always act
 on every loaded entry.
 
+Eight services need an administrator: `set_thermal_parameters`,
+`apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
+`debug_collect` (all three of its actions, `status` included),
+`reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
+logged-in user who is not an administrator fails with *Unauthorized* and
+changes nothing; a call with no user — an automation, a script — runs as
+before. The other eight are open to every user.
+
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
 A call that finds no loaded entry — or names an `entry_id` that does not exist

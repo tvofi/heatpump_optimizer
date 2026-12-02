@@ -10763,7 +10763,7 @@ function advisorRowHtml(host, row) {
   return `<div class="fact-inbox-row">
       <span class="fact-text">${esc(row.title)}<span class="fact-sub">${esc(row.detail)}</span></span>
       <span class="fact-value">${esc(value)}</span>
-      ${row.act ? `<button type="button" class="fact-act" data-act="${row.act}"
+      ${row.act && (isAdmin(host.hass) || !ADMIN_ACTS.has(row.act)) ? `<button type="button" class="fact-act" data-act="${row.act}"
         data-key="${esc(row.key || "")}" data-target="${row.target ?? ""}">${esc(L(act[row.act]))}</button>` : ""}
     </div>`;
 }
@@ -11243,6 +11243,22 @@ function debugStatusOf(res, entryId) {
   return s && typeof s === "object" ? s : null;
 }
 
+/** Whether the logged-in user may call the integration's admin actions
+ * (`services.py` registers them through Home Assistant's admin gate): the
+ * frontend's `hass.user.is_admin`. Only an explicit `false` hides a control;
+ * a hass with no user object (an older frontend, a preview) keeps them, since
+ * the backend refuses a non-admin's call either way. */
+function isAdmin(hass) {
+  return !(hass && hass.user && hass.user.is_admin === false);
+}
+
+/** The inbox actions that end in an admin action: the setup picker
+ * (`assign_entity`), `apply_schedule`, `restore_learned_snapshot` and
+ * `debug_collect`. A non-admin sees the row's advice without its button. */
+const ADMIN_ACTS = new Set([
+  "assign", "apply_dhw", "apply_valve", "adopt_refit", "restore_snapshot", "debug_start",
+]);
+
 /** Ask the backend for this entry's collection and redraw when it changed.
  * The state is on no entity, only in the service's response (#2809). */
 async function healthDebugRefresh(host, action = "status") {
@@ -11263,6 +11279,9 @@ async function healthDebugRefresh(host, action = "status") {
 /** The collection row: active, finished, or off, and a Start that discards a
  * finished collection only on a second press, after saying so (#2815). */
 function healthDebugHtml(host) {
+  // `debug_collect` is an admin action, its status included: a non-admin's
+  // card neither asks for it nor draws a row it could not act on.
+  if (!isAdmin(host.hass)) return "";
   if (Date.now() - (host._debugAt || 0) > 60000) healthDebugRefresh(host);
   const st = host._debug || {};
   const rows = Number(st.rows) || 0;
@@ -13275,9 +13294,9 @@ class WhatIfPanel {
           <button type="button" class="wi-apply">${esc(
             L("whatif.simulate")
           )}</button>
-          <button type="button" class="wi-save">${esc(
+          ${isAdmin(this.host.hass) ? `<button type="button" class="wi-save">${esc(
             L("whatif.save_schedule")
-          )}</button>
+          )}</button>` : ""}
           <button type="button" class="wi-reset">${esc(
             L("whatif.reset")
           )}</button>
@@ -14448,6 +14467,8 @@ class SetupPage {
   }
 
   tankBarHtml(topo) {
+    // The toggles write the topology (`apply_topology`), an admin action.
+    if (!isAdmin(this.host.hass)) return "";
     const dhw = !!(topo && topo.dhw);
     const wood = !!(topo && topo.wood && topo.wood.present);
     return `
@@ -14489,6 +14510,8 @@ class SetupPage {
       // drag, not a request to assign a sensor. Opening the picker over the
       // diagram being edited would put a dialog on top of the drag.
       if (layoutEditing()) return;
+      // The picker's one action is `assign_entity`, an admin action.
+      if (!isAdmin(this.host.hass)) return;
       this.openPicker(key, viaKeyboard);
       this.host.render();
     };
@@ -15039,6 +15062,9 @@ class LayoutEditor {
    * lies about the physics" this feature exists to end.
    */
   barHtml(topo) {
+    // Saving a drawing is `apply_topology`, an admin action: a non-admin gets
+    // no editor to open.
+    if (!isAdmin(this.host.hass) && !this.editing()) return "";
     // An editor already open keeps its toggle even if the catalog goes away
     // under it (an integration downgrade mid-session); a bar that vanished
     // would leave the editor open with no way out of it.

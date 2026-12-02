@@ -104,6 +104,7 @@
   "module:homeassistant.helpers.selector.NumberSelectorMode": false,
   "module:homeassistant.helpers.selector.SelectSelectorMode": false,
   "module:homeassistant.helpers.selector.TextSelectorType": false,
+  "module:homeassistant.helpers.service": true,
   "module:homeassistant.helpers.storage": true,
   "module:homeassistant.helpers.translation": true,
   "module:homeassistant.helpers.typing": true,
@@ -188,6 +189,7 @@
   "name:homeassistant.helpers.selector:TextSelector": true,
   "name:homeassistant.helpers.selector:TextSelectorConfig": true,
   "name:homeassistant.helpers.selector:TextSelectorType": true,
+  "name:homeassistant.helpers.service:async_register_admin_service": true,
   "name:homeassistant.helpers.storage:Store": true,
   "name:homeassistant.helpers.storage:UnsupportedStorageVersionError": false,
   "name:homeassistant.helpers.translation:async_get_translations": true,
@@ -212,6 +214,6 @@
   "name:homeassistant:config_entries": true,
   "name:homeassistant:const": true
  },
- "tag": "2025.2.0",
+ "tag": "2025.6.0",
  "upstream": "home-assistant/core"
 }
