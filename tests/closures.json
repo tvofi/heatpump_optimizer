@@ -195,6 +195,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -334,6 +335,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
@@ -394,6 +396,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -533,6 +536,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -657,6 +661,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -795,6 +800,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -1092,6 +1098,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -1215,6 +1222,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/debugger.py",
@@ -1361,6 +1369,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -1817,6 +1826,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
@@ -2482,6 +2492,24 @@
   ],
   "tests/env_drift.py": [
    "VERSION",
+   "custom_components/.mypy_cache/.gitignore",
+   "custom_components/.mypy_cache/3.14/cache.0.db",
+   "custom_components/.mypy_cache/3.14/cache.1.db",
+   "custom_components/.mypy_cache/3.14/cache.10.db",
+   "custom_components/.mypy_cache/3.14/cache.11.db",
+   "custom_components/.mypy_cache/3.14/cache.12.db",
+   "custom_components/.mypy_cache/3.14/cache.13.db",
+   "custom_components/.mypy_cache/3.14/cache.14.db",
+   "custom_components/.mypy_cache/3.14/cache.15.db",
+   "custom_components/.mypy_cache/3.14/cache.2.db",
+   "custom_components/.mypy_cache/3.14/cache.3.db",
+   "custom_components/.mypy_cache/3.14/cache.4.db",
+   "custom_components/.mypy_cache/3.14/cache.5.db",
+   "custom_components/.mypy_cache/3.14/cache.6.db",
+   "custom_components/.mypy_cache/3.14/cache.7.db",
+   "custom_components/.mypy_cache/3.14/cache.8.db",
+   "custom_components/.mypy_cache/3.14/cache.9.db",
+   "custom_components/.mypy_cache/CACHEDIR.TAG",
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
    "custom_components/heatpump_optimizer/arbiter_record.py",
@@ -2507,6 +2535,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -2726,6 +2755,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -3027,6 +3057,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -3162,6 +3193,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -3312,6 +3344,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -3453,6 +3486,24 @@
   ],
   "tests/golden.py": [
    "VERSION",
+   "custom_components/.mypy_cache/.gitignore",
+   "custom_components/.mypy_cache/3.14/cache.0.db",
+   "custom_components/.mypy_cache/3.14/cache.1.db",
+   "custom_components/.mypy_cache/3.14/cache.10.db",
+   "custom_components/.mypy_cache/3.14/cache.11.db",
+   "custom_components/.mypy_cache/3.14/cache.12.db",
+   "custom_components/.mypy_cache/3.14/cache.13.db",
+   "custom_components/.mypy_cache/3.14/cache.14.db",
+   "custom_components/.mypy_cache/3.14/cache.15.db",
+   "custom_components/.mypy_cache/3.14/cache.2.db",
+   "custom_components/.mypy_cache/3.14/cache.3.db",
+   "custom_components/.mypy_cache/3.14/cache.4.db",
+   "custom_components/.mypy_cache/3.14/cache.5.db",
+   "custom_components/.mypy_cache/3.14/cache.6.db",
+   "custom_components/.mypy_cache/3.14/cache.7.db",
+   "custom_components/.mypy_cache/3.14/cache.8.db",
+   "custom_components/.mypy_cache/3.14/cache.9.db",
+   "custom_components/.mypy_cache/CACHEDIR.TAG",
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
    "custom_components/heatpump_optimizer/arbiter_record.py",
@@ -3478,6 +3529,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -3694,6 +3746,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -3883,6 +3936,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -4303,6 +4357,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/debugger.py",
@@ -4452,6 +4507,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
@@ -4508,6 +4564,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -4633,6 +4690,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -4746,6 +4804,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
@@ -4811,6 +4870,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -4929,6 +4989,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -5035,6 +5096,7 @@
    "custom_components/heatpump_optimizer/batchmath.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/dhw_charges.py",
    "custom_components/heatpump_optimizer/dhw_draws.py",
@@ -5091,6 +5153,7 @@
    "custom_components/heatpump_optimizer/comfort_learning.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/defrost.py",
@@ -6972,15 +7035,15 @@
   },
   "tests/arch_score_head.py": {
    "rc": 0,
-   "seconds": 86.5
+   "seconds": 177.1
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 73.8
+   "seconds": 191.8
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 10.6
+   "seconds": 23.1
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -6988,11 +7051,11 @@
   },
   "tests/card.mjs": {
    "rc": 0,
-   "seconds": 80.4
+   "seconds": 332.0
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 4.4
+   "seconds": 19.5
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -7000,7 +7063,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 91.4
+   "seconds": 211.4
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -7020,7 +7083,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 106.5
   },
   "tests/entities.py": {
    "rc": 0,
@@ -7031,7 +7094,7 @@
    "seconds": 1.0
   },
   "tests/features.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2235.0
   },
   "tests/features_model.py": {
@@ -7040,7 +7103,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 36.7
+   "seconds": 126.3
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7048,7 +7111,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 96.8
+   "seconds": 282.5
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7067,7 +7130,7 @@
    "seconds": 0.2
   },
   "tests/harness_headers.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 181.7
   },
   "tests/layout.py": {
@@ -7088,18 +7151,18 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 145.0
+   "seconds": 433.8
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 3.3
   },
   "tests/solar_alignment.py": {
    "rc": 0,
    "seconds": 1.2
   },
   "tests/stress.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 721.6
   },
   "tests/structure.py": {
@@ -7107,8 +7170,8 @@
    "seconds": 23.2
   },
   "tests/typing_ruler.py": {
-   "rc": 0,
-   "seconds": 0.3
+   "rc": 1,
+   "seconds": 37.5
   },
   "tests/validate.py": {
    "rc": 0,

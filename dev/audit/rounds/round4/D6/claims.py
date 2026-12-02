@@ -51,7 +51,7 @@ against a document that is CORRECT.
     RESULT claims_false=0
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
-    RESULT config_defaults_compared=97
+    RESULT config_defaults_compared=98
     RESULT config_ranges_compared=104
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0

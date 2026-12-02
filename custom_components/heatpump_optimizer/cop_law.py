@@ -24,6 +24,7 @@ import logging
 import re
 from dataclasses import dataclass
 from functools import cached_property
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -212,16 +213,15 @@ def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
     The scale is a ratio to the law in force, and no law maps one base onto
     another, so a payload from another law restarts it rather than re-expressing it.
     """
-    return stored.get(ANCHOR_KEY) != law_anchor(cop_map)
+    return bool(stored.get(ANCHOR_KEY) != law_anchor(cop_map))
 
 
-def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Any) -> Any:
+def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Callable[[], float]) -> Any:
     """The COP law under ``params.cop_map``, scalar (0-d) or per tank.
 
     The map replaces the nameplate factor and the flow lift. The learned
-    ``cop_scale`` multiplies it. The defrost ``derate`` (a callable of nothing,
-    ``None`` with none learned) multiplies it only when the map declares it
-    carries no defrost. The resistive floor of 1.0 holds as on the nameplate law.
+    ``cop_scale`` multiplies it. The learned defrost derate, read by ``derate``,
+    multiplies it only when one is learned and the map declares no defrost. The resistive floor of 1.0 holds as on the nameplate law.
     ``supply_c`` ``None`` prices the reference flow; a store's water (``tank``)
     is floored at it first, so a cold tank earns no boost (D2-s2-01), while a
     curve flow below it is the machine's own supply and reads the lower rows.
@@ -232,8 +232,8 @@ def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Any
     elif tank:
         supply_c = np.fmax(supply_c, ref)
     cop = map_cop(params.cop_map, outdoor_c, supply_c, params.cop_reference_temp) * params.cop_scale
-    if not params.cop_map.includes_defrost and (factor := derate()) is not None:
-        cop = cop * factor
+    if params.defrost_derate is not None and not params.cop_map.includes_defrost:
+        cop = cop * derate()
     return np.maximum(cop, 1.0)
 
 
