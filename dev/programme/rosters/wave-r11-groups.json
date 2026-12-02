@@ -11025,6 +11025,53 @@
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": null
    }
+  },
+  {
+   "group": "R11-RECUT-policy-budgets",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "dev/governance/config/policy_budgets.json"
+   ],
+   "hot_files": [
+    "policy_budgets.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "governance",
+   "architect_note": "Governance instrument: the role caps measure a fixed sample of files; a sample naming absent files measures less than a seat loads.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "Governance instrument, the policy ratchet's role caps (the roles table of dev/governance/config/policy_budgets.json, read by tools/policy/policy_lint.mjs). Its sample paths include files the tree no longer has (the fixer contract's old path, retired wave groups files and the old brief paths), so a role cap is measured under-charged. Re-point each such path to its present file, or drop it with the reason in the commit message; then re-measure the three roles caps and record the result. A cap that rises is a raise in a budgets file: it merges only on the owner's approving review at its head, or under the mandate with a Raise justification (CLAUDE.md rule 2, budget-raise-gate); stop and ask before pushing one. The ratchet's policy is dev/governance/rules/ratchet-budgets.md. Hot file: R11-CARRY-POLICY-BUDGETS (deferred) owns this file too; no edge to a deferred group. The carry below is the finding, verbatim.",
+   "carry": [
+    "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (3), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(3) PR 3668, item 6dc4eb15: the policy role caps table names role paths absent from the tree (the moved fixer contract and a retired wave groups file), so the policy role cap is measured under-charged. Re-measure each at your own base; drop what main already answers."
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-recut-policy-budgets",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": null
+   }
   }
  ]
 }
