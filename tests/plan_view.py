@@ -235,6 +235,32 @@ for _sp_name, (_sp_got, _sp_want) in _sp_rows.items():
 views["status_pill"] = [{"case": _sp_name, "hvac_action": got[0], "space": got[1], "dhw": got[2]}
                         for _sp_name, (got, _) in _sp_rows.items()]
 
+# The predicate's input domain: every action over a grid straddling each
+# threshold (the 0.1 power fraction, the 0.05 kW channel share, an absent,
+# False or True switch, an absent hot-water share), published through the
+# coordinator to the real climate entity. A channel never heats where the
+# climate is not heating; the climate heats with no channel only where both
+# shares sit at or under CHANNEL_ACTIVE_KW (the residual the body states).
+import itertools
+from heatpump_optimizer.thermal_model import CHANNEL_ACTIVE_KW, action_heating_channels
+_sp_grid = []
+for _on, _norm, _kw, _dkw in itertools.product((None, False, True), (None, 0.0, 0.1, 0.11, 1.0),
+                                               (0.0, 0.05, 0.06, 2.0), (None, 0.0, 0.05, 0.06)):
+    _act = {k: v for k, v in (("heat_pump_on", _on), ("power_normalized", _norm), ("power", _kw),
+                              ("dhw_power", _dkw)) if v is not None}
+    _sp_coord.data = {**_sp_coord.data, "current_action": _act}
+    _heats = str(_sp_climate.hvac_action) == "heating"
+    _ch = action_heating_channels(_act)
+    _sp_grid.append((_act, _heats, _ch))
+_sp_bad = [(a, h, c) for a, h, c in _sp_grid
+           if (any(c) and not h) or (h and not any(c) and (a["power"] > CHANNEL_ACTIVE_KW
+                                                          or (a.get("dhw_power") or 0.0) > CHANNEL_ACTIVE_KW))]
+_sp_resid = sum(1 for _, h, c in _sp_grid if h and not any(c))
+print("status pill grid: actions", len(_sp_grid), "climate heating", sum(h for _, h, _ in _sp_grid),
+      "residual (heating, no channel over the share)", _sp_resid, "parted", len(_sp_bad))
+if _sp_bad or not _sp_resid or not any(any(c) for _, _, c in _sp_grid):
+    issues.append(f"status pill grid: climate and channels part on {_sp_bad[:3]}")
+
 # The null control's census: at a solve instant (no step advance, no boost)
 # the fix changes nothing. Every step i of the 24 h solve above, cut at its own
 # start, is graded by the rule active_now used to read (step i's draws through
