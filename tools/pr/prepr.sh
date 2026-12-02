@@ -4035,7 +4035,7 @@ EOF
     throwaway_git_clone -q --no-local "$CA/o" "$CA/c"
     cd "$CA/c"; git update-ref refs/remotes/origin/handoff/audit-r10-roster main
     mkdir -p tools/audit/seat
-    cp "$TOP/tools/audit/carry_audit.py" tools/audit/; cp "$TOP/tools/audit/seat/roster_lib.py" tools/audit/seat/
+    cp "$TOP/tools/audit/carry_audit.py" tools/audit/; cp "$TOP/tools/audit/seat/roster_lib.py" "$TOP/tools/audit/seat/topic_grammar.py" tools/audit/seat/
     printf '{"groups": [{"group": "R10-MAINLINE", "resume": {"stage": "in-progress"}}, {"group": "R10-LOCAL", "resume": {"stage": "in-progress"}}]}\n' > "$RP"
   ) >/dev/null 2>&1
   printf '## Forward-carry\n\n- The widget leaks on restart. Carry: %s\n' R10-ROUND > "$CA/routed.md"

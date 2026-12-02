@@ -135,8 +135,12 @@ T="origin/handoff/$TOPIC"
 git merge-base --is-ancestor "$CODE" "$T" || { echo "code head $CODE is not under $T"; exit 1; }
 # The PR head takes one spelling (topic_grammar.py, R11-INSTR-ref-names): a name origin holds in another
 # case is two refs a case-insensitive checkout cannot hold, so it is refused before anything is pushed.
-tw=$(git ls-remote --heads origin | python3 -I "$SEAT/topic_grammar.py" case-twins "refs/heads/$BR") \
-  || { echo "REFUSE: $BR collides ignoring case with $(echo $tw) on origin; archive the old spelling first (topic_grammar.py census); nothing pushed"; exit 1; }  # mut:hptwin
+tw=$(git ls-remote --heads origin | python3 -I "$SEAT/topic_grammar.py" case-twins "refs/heads/$BR"); rc=$?
+case $rc in
+  0) ;;
+  1) echo "REFUSE: $BR collides ignoring case with $(echo $tw) on origin; archive the old spelling first (topic_grammar.py census); nothing pushed"; exit 1 ;;  # mut:hptwin
+  *) echo "REFUSE: the case check of $BR could not run (rc $rc); nothing pushed"; exit 1 ;;
+esac
 CODE=$(git rev-parse "$CODE")
 # Every commit the code head adds over main, judged before any worktree or pull
 # request exists: the cloud harness pushed handoff/<topic> with no guard of its

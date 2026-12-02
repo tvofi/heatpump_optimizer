@@ -117,6 +117,7 @@ jobs:
             'tools/audit/record-predicate' \
             'tools/audit/round6/D11/fix/codeowners_gap.py' \
             'tools/audit/seat/roster_lib.py' \
+            'tools/audit/seat/topic_grammar.py' \
             'tools/audit/seat/merge_train.py' \
             'tools/audit/seat/gh_read.py' \
             'tools/audit/seat/review_carry.py' \
