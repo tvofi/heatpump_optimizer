@@ -1701,6 +1701,7 @@
    "tests/entities.py",
    "tests/env_drift.py",
    "tests/features.py",
+   "tests/features_actuation.py",
    "tests/features_plan.py",
    "tests/features_surface.py",
    "tests/finite_boundary.py",
