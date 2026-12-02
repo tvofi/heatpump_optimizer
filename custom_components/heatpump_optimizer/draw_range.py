@@ -1074,11 +1074,12 @@ def fold(
         note_approach(draw, None, split, params, span, sample=False)
         return
     experiment_s = span.start_s if span is not None and span.experiment else None
+    blocked = frozen or distorted or defrost
+    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
     kind = None if span is None else note_approach(
-        draw, drawn_kw, split, params, span, sample=not sweep and (
-            is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost) or not (frozen or distorted or defrost)))
+        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
     _fold_window(
-        draw, None if kind else drawn_kw, split, params, frozen=frozen, distorted=distorted, defrost=defrost,
+        draw, None if kind else drawn_kw, split, params, blocked=blocked, running=running,
         command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)
 
 
@@ -1088,9 +1089,8 @@ def _fold_window(
     split: tuple[float, float],
     params: Any,
     *,
-    frozen: bool,
-    distorted: bool,
-    defrost: bool,
+    blocked: bool,
+    running: bool,
     command: Any = None,
     experiment_s: float | None = None,
     ceiling_frozen: bool = False,
@@ -1098,15 +1098,16 @@ def _fold_window(
 ) -> None:
     """:func:`fold`'s window, idle and ceiling arms (``drawn_kw`` ``None``
     after the approach took the interval; ``sweep`` a sweep's interval, the
-    map rows already committed): the interval as a running sample, an idle
-    reading, or a ceiling-store sample.
+    map rows already committed): the interval as a running sample
+    (``running``, :func:`is_running_space`), an idle reading (nothing
+    ``blocked`` on the meter), or a ceiling-store sample.
     """
     space, dhw = split
     if drawn_kw is None:
         return
-    if not sweep and is_idle_reading(dhw, command, blocked=frozen or distorted or defrost):
+    if not sweep and is_idle_reading(dhw, command, blocked=blocked):
         draw.observe_idle(drawn_kw)
-    if not is_running_space(drawn_kw, space, dhw, frozen=frozen, distorted=distorted, defrost=defrost):
+    if not running:
         return
     if experiment_s is not None and draw.takes_ceiling(drawn_kw, command):
         if not ceiling_frozen:
