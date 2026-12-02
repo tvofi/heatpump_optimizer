@@ -10213,7 +10213,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "carry": [],
+   "carry": [
+    "From r11-outside-cop-source, body item 322e8486: Part 2, the observed-COP sensor (`CONF_COP_ENTITY`, `flow_meter.read_cop`, the span accumulator on `flow_lift.FlowCurveBias`, notes n6 and n10 to n14), is the approved design's second pull request in this group, by its \"Owning seams, and the cut: two pull requests\". It lands in the group's brief in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-COP-SOURCE (items 322e8486)"
+   ],
    "group": "R11-OUTSIDE-COP-SOURCE",
    "size": "L",
    "issues": [
