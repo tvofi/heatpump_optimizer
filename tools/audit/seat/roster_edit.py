@@ -1684,6 +1684,15 @@ def op_class(op, value="") -> str:
     return "bookkeeping"
 
 
+def _raises_exit(f) -> bool:
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            f()
+    except SystemExit:
+        return True
+    return False
+
+
 def lane_refusal(op, group):
     """The refusal text for a structural op called outside the roster queue
     runner, else None. set-stage, append-group and set-resume stay directly
@@ -3371,12 +3380,12 @@ def _self_test() -> int:
         seq, napped[:] = list(script), []
         calls = []
 
-        def once(checkout):
+        def once(checkout, refs):
             calls.append(1)
             return seq[min(len(calls), len(seq)) - 1]
         _fetch_once, time.sleep = once, napped.append
         try:
-            fetch_origin("x")
+            fetch_origin("x", ["main"])
             return "ok", len(calls), list(napped)
         except Refuse as e:
             return str(e), len(calls), list(napped)
@@ -3509,6 +3518,51 @@ def _self_test() -> int:
             os.environ.pop(LANE_ENV, None)
         else:
             os.environ[LANE_ENV] = saved_lane
+    # R11-INSTR-roster-queue: move-finding, kind, tree_gate, op classes
+    def rost():
+        return {"groups": [{"group": "A", "issues": [3, 4], "fixes": [4], "resume": {"stage": "in-progress"}},
+                           {"group": "B", "issues": [1], "resume": {"stage": "not-started"}},
+                           {"group": "D", "issues": [], "resume": {"stage": "done"}}]}
+
+    def refused(f):
+        try:
+            f()
+        except Refuse as e:
+            return str(e)
+        return None
+    r = rost()
+    op_move_finding(r, "A", "B", "4")
+    ga, gb = r["groups"][0], r["groups"][1]
+    check("move-finding: the issue leaves each field of the source and joins the same field of the destination",
+          ga["issues"] == [3] and ga["fixes"] == [] and gb["issues"] == [1, 4] and gb["fixes"] == [4]
+          and "move-finding #4 from A" in gb["resume"]["note"])
+    r = rost()
+    check("move-finding: refused when the source holds the issue in neither field, the roster unchanged",
+          "holds #9 in neither" in (refused(lambda: op_move_finding(r, "A", "B", "9")) or "") and r == rost())
+    check("move-finding: refused into a finished group",
+          "D is done" in (refused(lambda: op_move_finding(r, "A", "D", "3")) or "") and r == rost())
+    check("move-finding parses as <group> <dest> <issue> (null: a missing issue is a parse error)",
+          parse_op(["move-finding", "A", "B", "4", "--worktree", "w"])[1:] == ("B", ["4"])
+          and _raises_exit(lambda: parse_op(["move-finding", "A", "B", "--worktree", "w"])))
+    r = rost()
+    op_set_field(r, "A", "kind", "bug")
+    op_set_field(r, "B", "kind", "owner-step")
+    check("set-field kind accepts bug and owner-step",
+          r["groups"][0]["kind"] == "bug" and r["groups"][1]["kind"] == "owner-step")
+    check("set-field kind refuses a word outside roster_lib.KINDS (null: `-` clears it)",
+          "not a kind" in (refused(lambda: op_set_field(r, "A", "kind", "bugfix")) or "")
+          and (op_set_field(r, "A", "kind", "-") or "kind" not in r["groups"][0]))
+    op_set_field(r, "A", roster_lib.TREE_GATE, "docs/decisions/0099-x.md")
+    check("set-field tree_gate accepts a relative path and refuses an absolute one",
+          r["groups"][0][roster_lib.TREE_GATE] == "docs/decisions/0099-x.md"
+          and "relative repository path" in (refused(lambda: op_set_field(r, "B", roster_lib.TREE_GATE, "/etc/x")) or ""))
+    check("op_class: stage, resume, after, new group and gate fields are gating; the rest bookkeeping",
+          [op_class(o, v) for o, v in (("set-stage", "done"), ("set-resume", ""), ("set-after", ""),
+                                       ("append-group", ""), ("set-field", roster_lib.TREE_GATE),
+                                       ("set-field", "gates_finders"))] == ["gating"] * 6
+          and [op_class(o, v) for o, v in (("mark-carry", ""), ("append-carry", ""), ("set-field", "kind"),
+                                           ("move-finding", "B"), ("wire-issue", "3"))] == ["bookkeeping"] * 5)
+
     print(f"roster_edit self-test: {passed} checks, "
           f"{len(failed)} failed")
     for f in failed:

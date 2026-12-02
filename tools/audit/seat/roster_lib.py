@@ -1338,6 +1338,20 @@ def _self_test() -> int:
         if not ok:
             fails.append(f"{name} (got: {got})")
 
+    # the tree gate: a stubbed reader of origin/main
+    present = {"docs/x.md"}
+    gated = {"group": "G", TREE_GATE: "docs/y.md", "resume": {"stage": "not-started"}}
+    check("tree_gate_unmet: an absent path is returned",
+          tree_gate_unmet(gated, present.__contains__) == "docs/y.md")
+    check("tree_gate_unmet null: a present path, and no field, are None",
+          tree_gate_unmet({**gated, TREE_GATE: "docs/x.md"}, present.__contains__) is None
+          and tree_gate_unmet({"group": "G"}, lambda p: False) is None)
+    check("gates is unchanged by a tree_gate: the after-edge reads the stage alone",
+          gates(gated) == gates({k: v for k, v in gated.items() if k != TREE_GATE}))
+    check("tree_gate_why: relative paths pass; absolute, `..` and empty are refused",
+          tree_gate_why("tools/x.py") is None
+          and all(tree_gate_why(v) for v in ("/abs", "a/../b", "..", "", " a", None)))
+    check("KINDS holds every kind code reads", {"owner-step", "bug", "hotfix", "doc"} <= set(KINDS))
     briefs = sorted(p.stem for p in (_ROOT / "dev/governance/dimensions").glob("*.md"))
     check("every brief of the tree is a finder dimension, DX0 included; a near-miss is none",
           len(briefs) > 1 and all(_dimension(d, _ROOT) for d in briefs) and not any(_dimension(d, _ROOT) for d in ("DX01", "DXO", "dX0")),

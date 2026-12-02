@@ -10,7 +10,25 @@
     python3 -I tools/audit/seat/roster_queue.py unwired --edit-checkout DIR --open-issues FILE [--ref REF]
     python3 -I tools/audit/seat/roster_queue.py show --edit-checkout DIR [--ref REF] [--stage S] [GROUP]
     python3 -I tools/audit/seat/roster_queue.py diff --edit-checkout DIR REF_A REF_B
+    python3 -I tools/audit/seat/roster_queue.py enqueue LINE --by SEAT --edit-checkout DIR [--key K] [--state S]
+    python3 -I tools/audit/seat/roster_queue.py pass --edit-checkout DIR --worktree WT --lint-clone LC [--state S]
+    python3 -I tools/audit/seat/roster_queue.py status KEY [--state S]
+    python3 -I tools/audit/seat/roster_queue.py rebaseline [--state S]
+    python3 -I tools/audit/seat/roster_queue.py pending-stage GROUP [--state S]
     python3 -I tools/audit/seat/roster_queue.py --self-test
+
+THE DRAIN (one writer of the round roster; S is $HPO_STATE_DIR). `enqueue`
+appends one line `<op>  # key=K class=gating|bookkeeping by=SEAT at=UTC` to
+S/roster-drain.queue only after `parse_line`, `replay_unsafe` and the editor's
+own refusal at the roster tip (roster_edit.check_op: no lint, no push) pass;
+a refusal is rc 2 with the editor's reason and nothing appended, a key already
+queued appends nothing. `pass` (beat_jobs.py's roster-drain row) runs every
+pending key through ONE `run --batch`, gating ops first (roster_edit.op_class),
+under roster_lib's writer lease, and writes one JSONL record per resolved key
+(S/roster-applied.jsonl, S/roster-refused.jsonl with the reason, which `status`
+prints). A pruned queue loses only resolved keys; while an occurrence-keyed
+legacy line is pending a shrink waits for `rebaseline`. `pending-stage` lists
+a group's queued stage ops (cloud_dispatch.py's PENDING-STAGE refusal).
 
 `show` and `diff` are read-only (`git show` of the roster at a ref, nothing
 written, nothing fetched): one line per group or every field of one group, and
@@ -750,8 +768,12 @@ def enqueue(state, line, by, check, key=None, now=None):
         key = "q-" + hashlib.sha1(f"{text}\0{by}\0{now or utc()}\0{os.getpid()}".encode()).hexdigest()[:12]
     if not re.fullmatch(r"[\w.:-]+", key):
         return 2, f"REFUSED key {key!r} is not [A-Za-z0-9_.:-]+"
-    try:
+    try:  # a marked line (`#done`, `#refused`, `#held`, the pre-key drain's) keeps its key too
         known = {k for k, *_ in entries(state)[0]} | set(records(state))
+        for raw in (Path(state) / QUEUE).read_text().splitlines():
+            for pre in ("#done ", "#refused ", "#held "):
+                if raw.startswith(pre) and (KEY_RE.search(raw) or PM_RE.search(raw)):
+                    known.add(line_key(raw[len(pre):], 0))
     except OSError:
         known = set()
     if key in known:

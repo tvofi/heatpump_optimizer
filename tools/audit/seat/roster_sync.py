@@ -642,11 +642,18 @@ def sync(a) -> int:
                          "branch to push; give --roster-ref to write")
         prs, note = load_prs(a.repo, a.pr_state, a.limit)
         print(f"roster_sync: {note}")
-        try:
-            roster_edit.fetch_origin(a.checkout)
+        base_ref = a.roster_ref or "main"
+        base_ref = base_ref[len("origin/"):] if base_ref.startswith("origin/") else base_ref
+        try:  # the ref first: the round branch is named from the roster at origin/<ref>
+            roster_edit.fetch_origin(a.checkout, [base_ref])
+            ref, branch = target(a.checkout, a.roster_ref, a.branch, a.roster_path)
+            try:
+                roster_edit.fetch_origin(a.checkout, [branch])
+            except roster_edit.Refuse as e:  # a round's first write: no roster branch yet
+                if roster_edit.MISSING_REF not in str(e):
+                    raise
         except roster_edit.Refuse as e:  # not this module's class: it would
             raise Refuse(str(e))         # escape and kill a beat's loop
-        ref, branch = target(a.checkout, a.roster_ref, a.branch, a.roster_path)
         msg = a.message or (f"roster_sync: derive stages from pull requests "
                             f"({SELF})")
         why = ref_privacy.refusal(branch, (("the message", msg),))

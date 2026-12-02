@@ -660,6 +660,38 @@ def design_line(group_id: str, sha: str, part: bool) -> str:
     return line
 
 
+def stage_refusal(role: str, group_id: str, group: dict, repo_dir: str, environ) -> "str | None":
+    """Why `group` may not be dispatched now, read right after the roster
+    (R11-INSTR-roster-queue), else None. No override flag reaches these:
+    a fixer for a finished group (the 2026-11-28 re-dispatch of merged work);
+    any seat while a stage op for the group waits in the drain queue
+    (PENDING-STAGE: the roster read would be stale); any seat while the
+    group's `tree_gate` path is absent at origin/main. A queue this seat
+    cannot read (no HPO_STATE_DIR: a cloud seat) is said, not refused on."""
+    stage = (group.get("resume") or {}).get("stage")
+    if role == "fixer" and stage in roster_lib.FINISHED_STAGES:
+        return (f"{group_id} is {stage}: its work is merged or folded, and a fixer would rebuild it; "
+                "a remaining carry is a later part or another group's")
+    state = environ.get("HPO_STATE_DIR")
+    roster_queue = _sibling("roster_queue")  # the queue's one reader, loaded where it is read
+    try:
+        pending = roster_queue.pending_stage_ops(state, group_id) if state else None
+    except OSError as e:
+        pending = None
+        state = f"{state} ({e.strerror or e})"
+    if pending is None:
+        print(f"cloud_dispatch: the roster drain queue was not read ({state or 'no HPO_STATE_DIR'}); "
+              "no PENDING-STAGE check", file=sys.stderr)
+    elif pending:
+        return (f"PENDING-STAGE {group_id}: `{pending[0]}` is queued and not yet applied; "
+                "dispatch once the drain applies it (roster_queue.py status)")
+    unmet = roster_lib.tree_gate_unmet(group, lambda p: subprocess.run(
+        ["git", "-C", str(repo_dir), "cat-file", "-e", f"origin/main:{p}"], capture_output=True).returncode == 0)
+    if unmet:
+        return f"{group_id}'s {roster_lib.TREE_GATE} {unmet} is absent at origin/main; it gates every dispatch"
+    return None
+
+
 def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
                    roster_ref: str | None = None, head: str = "", pr: str = "", nonce: str = "",
                    overlay: str | None = None, environ=None, design_exempt: str = "",
@@ -685,6 +717,9 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
     group = roster_lib.groups_of(roster).get(group_id)
     if group is None:
         raise Refusal(f"{group_id} is not a group of the roster at {roster_ref}")
+    why = stage_refusal(role, group_id, group, repo_dir, os.environ if environ is None else environ)
+    if why:
+        raise Refusal(why)
     if model:
         why = model_refusal(role, group, model)
         if why:
@@ -848,7 +883,10 @@ def _group_checks(check) -> None:
                  "carry": [f"Self {i}." for i in range(8)]}
         # R11-PRE-TOOLCHAIN-PIN carry 10: an L group split into parts, its design approved below.
         dsplit = {"group": "R10-DSPLIT", "size": "L", "brief": "Redesign in parts.\n", "carry": [f"Seam {i}." for i in range(8)]}
-        land([grp, bad, big, dsplit, two, cbad, ruled, legacy, prod, cons, share, donec, many, five, clash, clash2, alias, selfp])
+        gate = {"group": "R10-GATE", "brief": "Gated.\n", roster_lib.TREE_GATE: "docs/gate.md"}
+        pend = {"group": "R10-PEND", "brief": "Pending.\n", "resume": {"stage": "in-progress"}}
+        land([grp, bad, big, dsplit, two, cbad, ruled, legacy, prod, cons, share, donec, many, five, clash, clash2, alias,
+              selfp, gate, pend])
         git(work, "remote", "add", "origin", str(origin))
         tip = git(work, "rev-parse", "origin/main").strip()
 
@@ -865,6 +903,29 @@ def _group_checks(check) -> None:
             except Refusal as e:
                 return str(e) or "refused"
             return ""
+
+        # R11-INSTR-roster-queue: stage before dispatch
+        qstate = Path(td) / "state"
+        qstate.mkdir()
+        (qstate / "roster-drain.queue").write_text("set-stage R10-PEND done --at-sha abc1234  # key=pm1\n"
+                                                   "set-stage R10-X done  # key=x1\n")
+        (qstate / "roster-applied.jsonl").write_text(json.dumps({"key": "x1", "tag": "applied"}) + "\n")
+        qenv = {**env, "HPO_STATE_DIR": str(qstate)}
+        check("dispatch: a fixer for a done group is refused (the re-dispatch of merged work)",
+              "R10-DONEC is done" in reason("R10-DONEC"))
+        check("dispatch: a group with a queued, unapplied set-stage is refused PENDING-STAGE, naming the op",
+              reason("R10-PEND", environ=qenv).startswith("PENDING-STAGE R10-PEND: `set-stage R10-PEND done")
+              and reason("R10-PEND", role="designer", environ=qenv).startswith("PENDING-STAGE"))
+        check("dispatch: an unmet tree_gate is refused for every role",
+              "tree_gate docs/gate.md is absent at origin/main" in reason("R10-GATE")
+              and "tree_gate" in reason("R10-GATE", role="designer"))
+        check("dispatch null: no finished stage, an applied queued stage op and no gate dispatch as today",
+              not refused("R10-X", environ=qenv) and not refused("R10-PEND"))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            stage_refusal("fixer", "R10-PEND", pend, str(work), {})
+        check("dispatch: a seat with no drain state says the queue was not read, and does not refuse on it",
+              "drain queue was not read (no HPO_STATE_DIR)" in err.getvalue())
 
         @contextlib.contextmanager
         def _env(extra):  # main() reads os.environ, as the orchestrator's shell gives it
