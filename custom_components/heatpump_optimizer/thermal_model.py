@@ -4752,8 +4752,7 @@ class ThermalModel:
                 dt_hours=dt_hours,
                 external_heat_kw=(
                     float(external_heat_kw[i]) if external_heat_kw is not None else 0.0),
-                valve_target=(
-                    float(valve_targets[i]) if valve_targets is not None else None),
+                valve_target=float(valve_targets[i]) if valve_targets is not None else None,
                 humidity=_step_humidity(humidity, i),
                 hour_of_day=float(hours[i]) if gains_hours_matter else None,
                 buffer_exo_kw=exo_i,
