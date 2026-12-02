@@ -2387,17 +2387,16 @@ def _valve_two_zone_delivery(
 def _valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
-    dt: float, two_tank: bool, ua: tuple[float, float],
+    dt: float, two_tank: bool, plant: tuple[float, float, float, float],
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
     """The batch twin of ``_valve_two_zone_delivery``'s store law, ``temps``
-    the upper floor, slab, tank and wood tank: ``(q_rad, q_floor, wood_draw,
+    the upper floor, slab, tank and wood tank, ``plant`` the batch's hoisted
+    radiator and floor conductances and tank and wood capacities: ``(q_rad, q_floor, wood_draw,
     q_wood_loss)``, the last two ``None`` off the two-tank topology. Lifted
     out of ``simulate_trajectory_batch`` unchanged (R11-OUTSIDE-HYBRID-SOURCE,
     #4001, Markus8510), every expression in the scalar's order."""
     T_upper, T_slab, T_buf, T_wood = temps
-    ua_rad, ua_floor = ua
-    C_buf = buffer_capacity(p)
-    C_w = p.wood_tank_thermal_mass
+    ua_rad, ua_floor, C_buf, C_w = plant
     wood_draw = q_wood_loss = None
     supply = (
         np.maximum(T_wood, T_buf)
@@ -4479,8 +4478,7 @@ class ThermalModel:
             if throttled and not p.two_zone_enabled
             else 0.0
         )
-        if two_tank:
-            C_w = p.wood_tank_thermal_mass
+        C_w = p.wood_tank_thermal_mass
 
         T_upper = upper[:, 0].copy()
         T_lower = lower[:, 0].copy()
@@ -4549,7 +4547,7 @@ class ThermalModel:
                     elif throttled:
                         q_rad, q_floor, wood_draw, q_wood_loss = _valve_two_zone_batch(
                             p, (T_upper, T_slab, T_buf, T_wood), flow_set, thermal_power,
-                            q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor),
+                            q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w),
                         )
                     else:
                         q_rad = rad_fraction * thermal_power
