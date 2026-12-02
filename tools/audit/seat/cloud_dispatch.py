@@ -86,6 +86,7 @@ def _sibling(name: str):
 
 ref_privacy = _sibling("ref_privacy")
 roster_lib = _sibling("roster_lib")
+topic_grammar = _sibling("topic_grammar")  # the one composition of a ref name from a group id
 proof_watch = _sibling("proof_watch")  # the bus-nonce line's one Python reader
 token_ledger = _sibling("token_ledger")  # the seat-key line every payload carries
 HOME = re.compile(ref_privacy.HOME_DIR)
@@ -467,8 +468,8 @@ def _git(repo_dir: str, *argv: str, stdin: str | None = None) -> str:
 
 
 def _topic_of(group: dict) -> str:
-    """The topic a group's seat returns under: its branch, less the `handoff/` prefix."""
-    return roster_lib.branch_of(group).removeprefix("handoff/")
+    """The topic a group's seat returns under: its branch, less `handoff/` or `fix/`."""
+    return topic_grammar.branch_topic(roster_lib.branch_of(group))
 
 
 def _tip(repo_dir: str, ref: str) -> str:
@@ -628,10 +629,28 @@ def round_context(group_id: str, design: str, verdict: tuple) -> str:
             f"first line `{first}` (`git show {sha}:verdict.md`).{rng}")
 
 
+def held_ref(repo_dir: str, kind: str, group_id: str) -> "tuple[str, str]":
+    """(`<kind>/<topic>` as origin holds it, read in either case, else as composed; its tip or "").
+    Origin holding it in two spellings refuses: only archiving one decides which is the group's."""
+    out = _git(repo_dir, "ls-remote", "origin", f"refs/heads/{kind}/*")
+    name, why = topic_grammar.resolve(f"refs/heads/{kind}/{topic_grammar.ref_topic(group_id)}",
+                                      topic_grammar.held_refs(out))
+    if why:
+        raise Refusal(why)
+    sha = next((ln.split()[0] for ln in out.splitlines() if ln.split()[1:] == [name]), "")
+    return name.removeprefix("refs/heads/"), sha
+
+
+def seat_refs(role: str, topic: str, ref: str) -> "list[str]":
+    """The refs a seat dispatched at `ref` writes under `topic`: its dispatch ref and its returns."""
+    kinds = {"designer": ("design",), "design-reviewer": ("design-verdict",),
+             "fixer": ("handoff", WIP_NS, "handoff-body"), "probe": ("handoff-body",)}.get(role, ())
+    return [f"refs/heads/{ref}"] + [f"refs/heads/{k}/{topic}" for k in kinds]
+
+
 def design_tip(repo_dir: str, group_id: str) -> str:
     """The 40-hex tip of `design/<group>` on origin, or "" when the designer has pushed none."""
-    out = _git(repo_dir, "ls-remote", "origin", f"refs/heads/design/{group_id}").split()[:1]
-    return out[0] if out else ""
+    return held_ref(repo_dir, "design", group_id)[1]
 
 
 def design_approved(repo_dir: str, group_id: str) -> str:
@@ -640,10 +659,10 @@ def design_approved(repo_dir: str, group_id: str) -> str:
     tip = design_tip(repo_dir, group_id)
     if not tip:
         return ""
-    vref = f"refs/heads/design-verdict/{group_id}"
-    if not _git(repo_dir, "ls-remote", "origin", vref).split():
+    vref, vtip = held_ref(repo_dir, "design-verdict", group_id)
+    if not vtip:
         return ""
-    _git(repo_dir, "fetch", "-q", "origin", vref)
+    _git(repo_dir, "fetch", "-q", "origin", f"refs/heads/{vref}")
     first = _git(repo_dir, "show", "FETCH_HEAD:verdict.md").split("\n", 1)[0]
     return tip if first == f"Design review: approve {tip}" else ""
 
@@ -694,7 +713,9 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
         print(f"cloud_dispatch: model {model} for the {role} of {group_id}, read from {source}", file=sys.stderr)
     environ = os.environ if environ is None else environ
     known = _config(argparse.Namespace(overlay=overlay, env_id=None, model=model, repo=None), environ)
-    topic = group_id if role in DESIGN_ROLES else _topic_of(group)
+    designs = role in DESIGN_ROLES or (role == "fixer" and roster_lib.needs_design(group) and not design_exempt.strip())
+    dref = held_ref(repo_dir, "design", group_id)[0] if designs else ""
+    topic = dref.removeprefix("design/") if role in DESIGN_ROLES else _topic_of(group)
     pline = ""
     if part and role != "fixer":
         raise Refusal(f"--part is the fixer's: a {role} seat is not split")
@@ -705,17 +726,17 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
             raise Refusal(str(e))
         pline = part_line(group_id, roster_lib.pending_carries(group, legacy), part)
         if part > 1:
-            topic = f"{topic}-p{part}"
+            topic = topic_grammar.part_topic(topic, part)
             for other in roster.get("groups", []):  # a part's topic is a roster group's own: one seat ref, one wrong credit
                 if other is not group and topic in (_topic_of(other), roster_lib.norm_group(str(other.get("group")))):
                     raise Refusal(f"--part {part}: {topic} is the topic of {other.get('group')}")
     design = dline = ""
     if role == "fixer" and roster_lib.needs_design(group) and not design_exempt.strip():
         approved = design_approved(repo_dir, group_id)
-        dline = design_line(group_id, approved, bool(pline))
+        dline = design_line(dref.removeprefix("design/"), approved, bool(pline))
         if not approved:
             raise Refusal(f"{group_id} is size {group.get('size')}: no approved `Design review: approve "
-                          f"<sha>` at design-verdict/{group_id} names the current design/{group_id} tip "
+                          f"<sha>` at design-verdict names the current {dref} tip "
                           "(decision 0014). Run the designer and design reviewer, or pass "
                           "--design-exempt <reason> where an approved design, pre-study or prototype "
                           "is already on record")
@@ -724,15 +745,14 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
     if role == "design-reviewer":
         design = design_tip(repo_dir, group_id)
         if not design:
-            raise Refusal(f"no design/{group_id} on origin to review")
+            raise Refusal(f"no {dref} on origin to review")
     verdict = ()
     if role in ("designer", "design-reviewer"):  # a revise routes the next round to the verdict commit, pinned by SHA
-        vref = f"refs/heads/design-verdict/{group_id}"
-        vtip = _git(repo_dir, "ls-remote", "origin", vref).split()[:1]
+        vref, vtip = held_ref(repo_dir, "design-verdict", group_id)
         if vtip:
-            _git(repo_dir, "fetch", "-q", "origin", vref)
-            verdict = (vtip[0], _git(repo_dir, "show", f"{vtip[0]}:verdict.md").split("\n", 1)[0],
-                       int(_git(repo_dir, "rev-list", "--count", vtip[0]).strip()))
+            _git(repo_dir, "fetch", "-q", "origin", f"refs/heads/{vref}")
+            verdict = (vtip, _git(repo_dir, "show", f"{vtip}:verdict.md").split("\n", 1)[0],
+                       int(_git(repo_dir, "rev-list", "--count", vtip).strip()))
     args = dict(design=design, verdict=verdict, env_id=known["env_id"], model=model, repo=roster.get("repo") or known["repo"],
                 pr=pr, topic=topic, group=group_id,
                 brief=group_brief(group, roster, fixer=role == "fixer")
@@ -743,6 +763,13 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
         render(role, head, **args, nonce=BUS_PROBE_NONCE)  # every other refusal, before the bus records
         nonce = _bus_dispatch(repo_dir, pr, head, model, nonce, environ, reviewed_head)
     ref = dispatch_ref(role, topic, "")
+    held = topic_grammar.held_refs(_git(repo_dir, "ls-remote", "--heads", "origin"))
+    twins = [f"{w} (held: {', '.join(t)})" for w in seat_refs(role, topic, ref)
+             if (t := topic_grammar.case_twins(w, held))]
+    if twins:  # mut:cdtwin
+        raise Refusal("the seat would write a ref origin holds in another case, which a case-insensitive "
+                      f"checkout cannot hold as two: {'; '.join(twins)}. Archive the old spelling first "
+                      "(topic_grammar.py census)")
     try:
         publish_seat(repo_dir, ref, role, head, **args, nonce=nonce)
     except Refusal:
@@ -876,6 +903,13 @@ def _group_checks(check) -> None:
                 os.environ.clear()
                 os.environ.update(saved)
 
+        def refused_call(fn, *a):
+            try:
+                fn(*a)
+            except Refusal:
+                return True
+            return False
+
         def fetched(line, name):
             git(work, "fetch", "-q", str(origin), "refs/heads/" + line)
             return git(work, "show", "FETCH_HEAD:" + name)
@@ -883,6 +917,19 @@ def _group_checks(check) -> None:
         line = dispatch()
         check("a group dispatch prints one short line, the ref name",
               line == "dispatch/fixer-r10-x" and "\n" not in line and " " not in line)
+        # One spelling per ref (R11-INSTR-ref-names): a held name is read in either case and never written twice.
+        git(work, "push", "-q", "origin", f"{tip}:refs/heads/handoff-wip/R10-X")
+        check("a seat whose return ref origin holds in another case is refused, naming both spellings",
+              "handoff-wip/r10-x (held: refs/heads/handoff-wip/R10-X)" in reason("R10-X"))
+        git(work, "push", "-q", "origin", ":refs/heads/handoff-wip/R10-X")
+        check("the same seat is dispatched once the old spelling is gone (null control)", dispatch() == line)
+        git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/R10-BIG")
+        check("a design ref the designer pushed in the id's case is read through the lower-case composition",
+              design_tip(str(work), "R10-BIG") == tip and held_ref(str(work), "design", "R10-BIG")[0] == "design/R10-BIG")
+        git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/r10-big")
+        check("a design ref held in two spellings refuses its reader", refused_call(design_tip, str(work), "R10-BIG"))
+        git(work, "push", "-q", "origin", ":refs/heads/design/R10-BIG", ":refs/heads/design/r10-big")
+        check("with neither spelling held the reader finds no design (null control)", design_tip(str(work), "R10-BIG") == "")
         # The design steps (decision 0014).
         check("a fixer for an L group with no design ref is refused",
               refused("R10-BIG") and not git(work, "ls-remote", "origin", "refs/heads/dispatch/fixer-r10-big").strip())
@@ -892,32 +939,32 @@ def _group_checks(check) -> None:
         check("a designer for an S group is refused (only L and XL take a design)",
               refused("R10-X", "designer") and refused("R10-X", "design-reviewer"))
         check("a design reviewer with no design/<group> to review is refused, for that reason",
-              reason("R10-BIG", "design-reviewer") == "no design/R10-BIG on origin to review")
+              reason("R10-BIG", "design-reviewer") == "no design/r10-big on origin to review")
         ref = dispatch("R10-BIG", "designer")
         dtext = fetched(ref, "PROMPT.md")
         check("a designer's ref is dispatch/designer-<group>, pins the base SHA and names its contract",
-              ref == "dispatch/designer-R10-BIG" and tip in dtext
+              ref == "dispatch/designer-r10-big" and tip in dtext
               and "dev/governance/roles/designer.md" in dtext)
         check("the designer's text allows design/<group> alone and no pull request, in its own words",
-              "bus.sh push-design R10-BIG" in dtext and "refs/heads/design/R10-BIG" in dtext
+              "bus.sh push-design r10-big" in dtext and "refs/heads/design/r10-big" in dtext
               and "only to that ref" in dtext and "Open no pull request" in dtext
               and "send no code to any ref" not in dtext)
         check("a designer's text names no design-verdict ref while none exists (null control)",
               "design-verdict/" not in dtext)
-        git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/R10-BIG")
+        git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/r10-big")
         rref = dispatch("R10-BIG", "design-reviewer")
         rtext = fetched(rref, "PROMPT.md")
         check("a design reviewer pins the design tip and the base, names its contract and its one ref",
-              rref == "dispatch/design-reviewer-R10-BIG" and f"Design review: approve {tip}" in rtext
+              rref == "dispatch/design-reviewer-r10-big" and f"Design review: approve {tip}" in rtext
               and tip in rtext and "dev/governance/roles/design-review.md" in rtext
-              and "push-design-verdict R10-BIG" in rtext and "only to that ref" in rtext)
+              and "push-design-verdict r10-big" in rtext and "only to that ref" in rtext)
         check("a first-round design reviewer's text names no round and no verdict ref (null control)",
-              "This is round" not in rtext and "design-verdict/R10-BIG, commit" not in rtext)
+              "This is round" not in rtext and "design-verdict/r10-big, commit" not in rtext)
         check("a fixer is still refused with a design and no verdict", refused("R10-BIG", design_exempt=""))
-        _publish(str(work), "design-verdict/R10-BIG", {"verdict.md": f"Design review: revise {tip} class-open\n"})
+        _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: revise {tip} class-open\n"})
         check("a fixer is refused on a `revise` verdict", refused("R10-BIG"))
-        vtip = git(work, "ls-remote", "origin", "refs/heads/design-verdict/R10-BIG").split()[0]
-        dref = dispatch("R10-BIG", "designer")  # over the existing dispatch/designer-R10-BIG ref
+        vtip = git(work, "ls-remote", "origin", "refs/heads/design-verdict/r10-big").split()[0]
+        dref = dispatch("R10-BIG", "designer")  # over the existing dispatch/designer-r10-big ref
         dtext2 = fetched(dref, "PROMPT.md")
         check("a designer's text pins the revise verdict's own commit and first line",
               dref == ref and vtip != tip and vtip in dtext2 and f"Design review: revise {tip} class-open" in dtext2)
@@ -927,19 +974,19 @@ def _group_checks(check) -> None:
               and f"git diff {tip}..{tip}" not in rtext2)
         vclone = work.parent / "vclone"  # a second clone: this verdict commit is on origin and not in `work` until fetched
         throwaway_git_clone(origin, vclone, "-q", "--no-checkout")
-        vtip3 = _publish(str(vclone), "design-verdict/R10-BIG", {"verdict.md": f"Design review: revise {'b' * 40} class-open\n"})
+        vtip3 = _publish(str(vclone), "design-verdict/r10-big", {"verdict.md": f"Design review: revise {'b' * 40} class-open\n"})
         check("the fixture's third verdict commit is absent from the dispatching clone before the dispatch (the fetch is observable)",
               subprocess.run(["git", "-C", str(work), "cat-file", "-e", vtip3], capture_output=True).returncode != 0)
         rtext3 = fetched(dispatch("R10-BIG", "design-reviewer"), "PROMPT.md")
         check("a second revise names round 3 and the range from the design it names to the design tip",
               "round 3" in rtext3 and f"git diff {'b' * 40}..{tip}" in rtext3 and vtip3 in rtext3)
-        _publish(str(work), "design-verdict/R10-BIG", {"verdict.md": f"Design review: approve {'a' * 40}\n"})
+        _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: approve {'a' * 40}\n"})
         check("a fixer is refused on an approval of a design that has since moved", refused("R10-BIG"))
-        _publish(str(work), "design-verdict/R10-BIG", {"verdict.md": f"Design review: approve {tip}\n"})
+        _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: approve {tip}\n"})
         check("a fixer is dispatched once the verdict approves the current design tip (null control)",
               dispatch("R10-BIG") == "dispatch/fixer-r10-big")
         # R11-PRE-TOOLCHAIN-PIN carry 10: the payload names the design, and a part line's relation to it.
-        dnamed = (f"Approved design (decision 0014): design.md at {tip}, the design/R10-BIG tip "
+        dnamed = (f"Approved design (decision 0014): design.md at {tip}, the design/r10-big tip "
                   f"(`git fetch origin {tip} && git show {tip}:design.md`).")
         btext = fetched("dispatch/fixer-r10-big", "PROMPT.md")
         check("a fixer of a group with an approved design is given the design's ref and SHA in one generated line, its last",
@@ -1043,12 +1090,12 @@ def _group_checks(check) -> None:
             check("--part 1 keeps the group's own topic and names carries 0-4",
                   "topic r10-split, at head" in p1text and "\nPart 1 of 4: build carries 0-4; the others" in p1text)
             # R11-PRE-TOOLCHAIN-PIN carry 10: a part of a designed group.
-            git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/R10-DSPLIT")
+            git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/r10-dsplit")
             check("a design with no verdict ref is not approved by another group's verdict of the same commit, fetched just before",
                   design_approved(str(work), "R10-BIG") == tip and why_any("R10-DSPLIT", part=2).startswith("R10-DSPLIT is size L"))
-            _publish(str(work), "design-verdict/R10-DSPLIT", {"verdict.md": f"Design review: approve {tip}\n"})
+            _publish(str(work), "design-verdict/r10-dsplit", {"verdict.md": f"Design review: approve {tip}\n"})
             stext = fetched(dispatch("R10-DSPLIT", part=2), "PROMPT.md").splitlines()
-            cuts = [ln for ln in stext if ln.startswith("Approved design (decision 0014): design.md at " + tip + ", the design/R10-DSPLIT tip")]
+            cuts = [ln for ln in stext if ln.startswith("Approved design (decision 0014): design.md at " + tip + ", the design/r10-dsplit tip")]
             check("a part of a designed group names both cuts: the design line says its parts are not the part line's, "
                   "and the part line follows it, the payload's last",
                   len(cuts) == 1 and cuts[0].endswith(" Its parts are cut by seam and are not the part line's, which is cut by "

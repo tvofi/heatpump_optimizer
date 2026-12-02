@@ -28,6 +28,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import topic_grammar  # noqa: E402  the one composition of a ref name from a group id
+
 # ------------------------------------------------------------- the stage set
 #
 # ONE registry, so the roster's stage vocabulary cannot drift between the
@@ -873,9 +876,9 @@ def one_line_brief(group: dict, limit: int = 160) -> str:
 
 def branch_of(group: dict) -> str:
     """The branch a group's work rides: `resume.branch`, else
-    `handoff/<group id lowercased>`."""
+    `handoff/<topic>`, the topic `topic_grammar.ref_topic` composes from the id."""
     return ((group.get("resume") or {}).get("branch")
-            or "handoff/" + str(group.get("group") or "").lower())
+            or "handoff/" + topic_grammar.ref_topic(group.get("group")))
 
 
 #: The sizes whose fixer waits for an approved design (decision 0014).

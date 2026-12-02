@@ -4,6 +4,9 @@
     python3 tools/audit/seat/topic_grammar.py pr-topic <head>
     python3 tools/audit/seat/topic_grammar.py handoff-topics <head>...
     python3 tools/audit/seat/topic_grammar.py family-refs <topic> <kind>[,<kind>...] < ls-remote-text
+    python3 tools/audit/seat/topic_grammar.py ref-topic <group-id>
+    python3 tools/audit/seat/topic_grammar.py case-twins <ref> < ls-remote-text
+    python3 tools/audit/seat/topic_grammar.py census < ls-remote-text
     python3 tools/audit/seat/topic_grammar.py --self-test
 
 The topic is the join key between the dispatch ref (`dispatch/fixer-<topic>`), the return refs
@@ -26,6 +29,19 @@ group. A split adds `-p<N>` partway through the work, so a join keyed on the exa
               body check (moved unchanged from open_driver.resolve).
   owner_topic the group(s) a head answers for: the longest matching topic's alone (moved
               unchanged from roster_sync.matches).
+  ref_topic   the one spelling of a ref name composed from a roster group id: lower case. Ids are
+              mixed case; a ref written in the id's case beside one lower-cased differs only in case,
+              which a case-insensitive file system (every local seat's) cannot hold as two refs: a
+              fetch of all branches fails or flips one (R11-INSTR-ref-names). An id already lower
+              case composes what it composed before.
+  branch_topic / part_topic  a branch less one `handoff/` or `fix/` (a topic holds no slash), and
+              a topic's part `<base>-p<N>`, never a second suffix on a topic that carries one.
+  case_twins  the held refs a name collides with ignoring case, ancestors counted (`fix/a` against
+              `Fix/b`); `resolve` reads a name in either case until the old spelling is archived,
+              and refuses when origin holds it in two. `census` lists every colliding set on origin;
+              it is a dry run, archiving is the orchestrator's.
+
+`case-twins` prints each twin and exits 1 when there is one, 0 when the name is free to push.
 
 `family-refs` prints `<sha> <ref>` per match, for the bash callers.
 """
@@ -35,6 +51,68 @@ import re
 import sys
 
 PART = re.compile(r"(.+)-p\d+")
+TOPIC = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # bus.sh topic_ok, cloud_dispatch.dispatch_ref
+
+
+def ref_topic(group_id: str) -> str:
+    """The topic a ref composed from `group_id` carries: the id in lower case, one spelling."""
+    return str(group_id or "").lower()
+
+
+def branch_topic(branch: str) -> str:
+    """The topic a group's branch returns under: one leading `handoff/` or `fix/` off."""
+    for pre in ("handoff/", "fix/"):
+        if branch.startswith(pre):
+            return branch[len(pre):]
+    return branch
+
+
+def part_topic(topic: str, part: int) -> str:
+    """Part `part` of `topic`: `<base>-p<part>`, whatever part suffix the topic already carries."""
+    return f"{base(topic)}-p{part}"
+
+
+def held_refs(ls_remote_text: str) -> "list[str]":
+    """The ref names of `git ls-remote` output, peeled `^{}` lines dropped."""
+    return [f[1] for f in (ln.split() for ln in ls_remote_text.splitlines())
+            if len(f) == 2 and not f[1].endswith("^{}")]
+
+
+def case_twins(ref: str, held) -> "list[str]":
+    """The held refs `ref` collides with on a case-insensitive file system: some path prefix the
+    two share ignoring case is spelled differently (the name itself, or an ancestor directory)."""
+    mine, out = ref.split("/"), []
+    for h in held:
+        for a, b in zip(mine, h.split("/")):
+            if a.lower() != b.lower():
+                break
+            if a != b:  # mut:tgcase
+                out.append(h)
+                break
+    return out
+
+
+def resolve(ref: str, held) -> "tuple[str, str]":
+    """(name, "") the name to read `ref` under: as held, in either case; ("", why) when origin
+    holds it in two spellings, which only archiving one resolves."""
+    same = sorted({h for h in held if h.lower() == ref.lower()})
+    if len(same) > 1:  # mut:tgtwo
+        return "", (f"{ref} is held on origin in {len(same)} spellings ({', '.join(same)}): archive all "
+                    "but the lower-case one first (topic_grammar.py census)")
+    return (same or [ref])[0], ""
+
+
+def census(held) -> "list[list[str]]":
+    """Every set of held names that collide ignoring case, at the shortest colliding prefix: one
+    list per prefix, its distinct spellings each followed by the held refs under it."""
+    spell: "dict[str, dict[str, list[str]]]" = {}
+    for h in held:
+        parts = h.split("/")
+        for k in range(1, len(parts) + 1):
+            spell.setdefault("/".join(parts[:k]).lower(), {}).setdefault("/".join(parts[:k]), []).append(h)
+    hit = sorted(k for k, v in spell.items() if len(v) > 1)
+    top = [k for k in hit if not any(k.startswith(p + "/") for p in hit)]
+    return [[f"{sp}: {' '.join(refs)}" for sp, refs in sorted(spell[k].items())] for k in top]
 
 
 def pr_topic(head: str) -> str:
@@ -109,6 +187,66 @@ def owner_topic(name: str, topics: dict) -> list:
     return [gid for n, gid in hits if n == longest]
 
 
+def cli_in(argv, stdin_text):
+    import contextlib
+    import io
+    out, old = io.StringIO(), sys.stdin
+    sys.stdin = io.StringIO(stdin_text)
+    try:
+        with contextlib.redirect_stdout(out):
+            rc = main(list(argv))
+    finally:
+        sys.stdin = old
+    return out.getvalue(), rc
+
+
+def case_insensitive(d: str) -> bool:
+    """Whether directory `d` folds case: a file written as `a` is found as `A`."""
+    import os
+    probe = os.path.join(d, "case-probe")
+    with open(probe, "w"):
+        pass
+    try:
+        return os.path.exists(os.path.join(d, "CASE-PROBE"))
+    finally:
+        os.remove(probe)
+
+
+def _arm_dirs():
+    """The directories the git arm runs in: a fresh temporary one (case-sensitive on Linux, folded
+    on a macOS seat), and $HPO_CASEFOLD_DIR when set, which names a folded one on a host that has none."""
+    import os
+    import tempfile
+    for root in [None] + ([os.environ["HPO_CASEFOLD_DIR"]] if os.environ.get("HPO_CASEFOLD_DIR") else []):
+        d = tempfile.mkdtemp(dir=root)
+        yield ("case-insensitive" if case_insensitive(d) else "case-sensitive"), d
+
+
+def _git_arm(d: str, kind: str) -> bool:
+    """An origin holding design/R10-X in `d`: the grammar refuses design/r10-x and reads the held
+    spelling; git itself keeps two refs in a case-sensitive directory and one in a folded one,
+    which is the collision a local seat meets."""
+    import os
+    import shutil
+    import subprocess
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+           "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+    g = lambda *a: subprocess.run(["git", *a], cwd=d, env=env, capture_output=True, text=True)
+    try:
+        g("init", "-q", "--bare", "o.git")
+        g("init", "-q", "w")
+        g("-C", "w", "commit", "-q", "--allow-empty", "-m", "x")
+        g("-C", "w", "push", "-q", "../o.git", "HEAD:refs/heads/design/R10-X")
+        held = held_refs(g("ls-remote", "o.git").stdout)
+        refused = case_twins("refs/heads/design/r10-x", held) == ["refs/heads/design/R10-X"]
+        g("-C", "w", "push", "-q", "../o.git", "HEAD:refs/heads/design/r10-x")
+        n = len(held_refs(g("ls-remote", "o.git", "refs/heads/design/*").stdout))
+        return refused and resolve("refs/heads/design/r10-x", held)[0] == "refs/heads/design/R10-X" \
+            and n == (1 if kind == "case-insensitive" else 2)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def self_test() -> int:
     bad = 0
 
@@ -157,6 +295,34 @@ def self_test() -> int:
     ck("owner_topic: the longest topic wins, shared topics share, none is empty",
        owner_topic("r10-stale-paths-2", {"A": "r10-stale-paths", "B": "r10-stale-paths-2"}) == ["B"]
        and owner_topic("x", {"A": "x", "B": "x"}) == ["A", "B"] and owner_topic("y", {"A": "x"}) == [])
+    ck("ref_topic: a mixed-case id composes one lower-case spelling; a lower-case id composes itself (null control)",
+       ref_topic("R11-INSTR-ref-names") == "r11-instr-ref-names" == ref_topic("r11-instr-ref-names")
+       and ref_topic(None) == "")
+    ck("branch_topic: one handoff/ or fix/ off, so a fix/ resume branch yields no slash",
+       [branch_topic(b) for b in ("handoff/a", "fix/a", "a", "fix/handoff/a")] == ["a", "a", "a", "handoff/a"])
+    ck("part_topic: a part suffix is set, never appended twice",
+       [part_topic(t, 2) for t in ("a", "a-p2", "a-p1", "a-2")] == ["a-p2", "a-p2", "a-p2", "a-2-p2"])
+    held = ["refs/heads/design/R10-X", "refs/heads/Fix/b", "refs/heads/design/r10-y"]
+    ck("case_twins: the name in another case, and an ancestor in another case, collide; the same or "
+       "a distinct name does not", case_twins("refs/heads/design/r10-x", held) == ["refs/heads/design/R10-X"]
+       and case_twins("refs/heads/fix/a", held) == ["refs/heads/Fix/b"]
+       and case_twins("refs/heads/design/R10-X", held) == [] and case_twins("refs/heads/design/r10-z", held) == [])
+    ck("resolve: a held spelling is read in either case, an unheld name is itself, two spellings refuse",
+       resolve("refs/heads/design/r10-x", held) == ("refs/heads/design/R10-X", "")
+       and resolve("refs/heads/design/r10-z", held) == ("refs/heads/design/r10-z", "")
+       and resolve("refs/heads/design/r10-y", held + ["refs/heads/design/R10-Y"])[0] == "")
+    ck("census: each colliding set once, at its shortest prefix; a held set with none lists nothing",
+       census(held + ["refs/heads/design/R10-Y", "refs/heads/fix/c", "refs/heads/fix/C"])
+       == [["refs/heads/design/R10-Y: refs/heads/design/R10-Y", "refs/heads/design/r10-y: refs/heads/design/r10-y"],
+           ["refs/heads/Fix: refs/heads/Fix/b", "refs/heads/fix: refs/heads/fix/c refs/heads/fix/C"]]
+       and census(held[:1] + held[2:]) == [])
+    ck("case-twins CLI: rc 1 and each twin on a collision, rc 0 and nothing when the name is free",
+       cli_in(["case-twins", "refs/heads/design/r10-x"], "1\trefs/heads/design/R10-X\n")
+       == ("refs/heads/design/R10-X\n", 1)
+       and cli_in(["case-twins", "refs/heads/design/r10-x"], "1\trefs/heads/design/r10-x\n") == ("", 0))
+    for kind, d in _arm_dirs():  # the refusal is the grammar's, so it reads the same in either directory
+        ck(f"a held upper-case ref refuses its lower-case twin, read from a real origin in a {kind} directory",
+           _git_arm(d, kind))
     print(f"topic_grammar self-test: {bad and 'FAILED' or 'ok'}")
     return 1 if bad else 0
 
@@ -174,6 +340,20 @@ def main(argv) -> int:
     if len(argv) == 3 and argv[0] == "family-refs":
         for sha, ref in family_refs(argv[1], sys.stdin.read(), argv[2].split(",")):
             print(sha, ref)
+        return 0
+    if len(argv) == 2 and argv[0] == "ref-topic":
+        print(ref_topic(argv[1]))
+        return 0
+    if len(argv) == 2 and argv[0] == "case-twins":
+        twins = case_twins(argv[1], held_refs(sys.stdin.read()))
+        for t in twins:
+            print(t)
+        return 1 if twins else 0
+    if argv == ["census"]:
+        sets = census(held_refs(sys.stdin.read()))
+        for spellings in sets:
+            print("collide: " + "  |  ".join(spellings))
+        print(f"census: {len(sets)} colliding set(s); a dry run, nothing archived")
         return 0
     print(__doc__, file=sys.stderr)
     return 2

@@ -42,7 +42,7 @@ handoff_push_self_test() (
     && git -C "$o" update-ref refs/heads/handoff-body/t "$body" \
     && throwaway_git_clone -q "$o" "$m" \
     && mkdir -p "$m/tools/audit/seat" "$m/tools/pr" "$t/bin" \
-    && cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$m/tools/audit/seat/" \
+    && cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/topic_grammar.py" "$m/tools/audit/seat/" \
     && cp "$src/../../pr/head_note.py" "$m/tools/pr/head_note.py" \
     && printf '#!/bin/bash\n[ "$(git -C "$2" rev-parse HEAD)" = "$(git -C "$2" rev-parse --verify "refs/heads/$3")" ] || { echo "app_push: REFUSE: HEAD is not the committed tip of $3"; exit 1; }\nprintf "%%s\\n" "$*" >> "$PUSH_LOG"\necho "PUSHED pull request #42"\n' > "$m/tools/pr/app_push.sh" \
     && chmod +x "$m/tools/pr/app_push.sh" \
@@ -60,7 +60,7 @@ handoff_push_self_test() (
       git -C "$m" worktree remove --force "$w" 2>/dev/null
     done
     git -C "$m" branch -D "fix/$topic" >/dev/null 2>&1
-    cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$m/tools/audit/seat/"
+    cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/topic_grammar.py" "$m/tools/audit/seat/"
     [ "$topic" = h ] && git -C "$m" worktree add -q -b fix/h "$wr/fix-h" origin/fix/h
     [ "$exists" = "$t/pr-exists" ] && : > "$exists"
     : > "$t/push"
@@ -95,6 +95,12 @@ handoff_push_self_test() (
   run trailer "$(git -C "$o" rev-parse handoff/t)"
   [ "$(cat "$t/rc")" = 1 ] && [ ! -s "$t/push" ] && grep -q 'co-author-trailer in the message of' "$t/out"
   ck "a code head carrying a co-author trailer is refused, and nothing is pushed" $?
+  # R11-INSTR-ref-names: a PR head origin holds in another case is refused before any push; `run open` above is its null.
+  git -C "$o" branch fix/G "$base"
+  run open
+  [ "$(cat "$t/rc")" = 1 ] && [ ! -s "$t/push" ] && grep -q 'fix/g collides ignoring case with refs/heads/fix/G' "$t/out"
+  ck "a PR head origin holds in another case is refused, and nothing is pushed" $?
+  git -C "$o" branch -D fix/G >/dev/null
   rm -rf "$t"
   echo "handoff_push self-test: $n checks, $f failed"
   [ "$f" = 0 ]
@@ -127,6 +133,10 @@ push_app() { # <tail count>: the push, asynchronously into its log; its REFUSE/P
 git fetch -q origin "handoff/$TOPIC" || { echo "no handoff/$TOPIC"; exit 1; }
 T="origin/handoff/$TOPIC"
 git merge-base --is-ancestor "$CODE" "$T" || { echo "code head $CODE is not under $T"; exit 1; }
+# The PR head takes one spelling (topic_grammar.py, R11-INSTR-ref-names): a name origin holds in another
+# case is two refs a case-insensitive checkout cannot hold, so it is refused before anything is pushed.
+tw=$(git ls-remote --heads origin | python3 -I "$SEAT/topic_grammar.py" case-twins "refs/heads/$BR") \
+  || { echo "REFUSE: $BR collides ignoring case with $(echo $tw) on origin; archive the old spelling first (topic_grammar.py census); nothing pushed"; exit 1; }  # mut:hptwin
 CODE=$(git rev-parse "$CODE")
 # Every commit the code head adds over main, judged before any worktree or pull
 # request exists: the cloud harness pushed handoff/<topic> with no guard of its
