@@ -107185,6 +107185,21 @@ R.check(
     f"hold {_hy_hold}; at the lift {_hy_top}; capped {_hy_cap}",
 )
 
+# A tank under the return with a 1 kW source: the store would take 2.909 kW
+# and the source give 4.909; clipped to 1 kW the emitters would go negative,
+# so they get nothing and the store takes the source's 1 kW. A tank above the
+# lift draws 2 kW from the store, which a 0.5 kW energy bound scales down.
+_hy_floor = _hy_lift(35.0, 24.0, 26.0, 5.0, 15.0, 2.0, cap=1.0)
+(_hy_bst,), (_hy_bsrc,) = _hy_vs.series_lift(
+    [(2.0, 24.0)], 35.0, 40.0, lambda d: np.minimum(d, 0.5),
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0), 15.0)
+R.check(
+    "hybrid source: a capacity clip never sends the emitters below zero (the store then takes "
+    "only the source's heat), and the tank's energy bound caps the store's draw",
+    _hy_floor == (-1.0, 1.0) and (float(_hy_bst), float(_hy_bsrc)) == (0.5, 0.0),
+    f"floor {_hy_floor}; bound {float(_hy_bst)}, {float(_hy_bsrc)}",
+)
+
 
 def _hy_params(two_zone, design_dt=15.0, litres=750.0):
     p = ThermalParameters()

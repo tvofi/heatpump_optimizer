@@ -321,9 +321,30 @@ class SecondSource:
         return SourceStep(cap, self.hold_temp_c, self.design_spread_k)
 
 
+def source_steps(
+    series: SecondSource | None, n_steps: int,
+) -> tuple[list[SourceStep | None], np.ndarray]:
+    """A trajectory's source per step, ``None`` throughout without one, and
+    the zeroed track its steps book their kW on."""
+    steps = [None] * n_steps if series is None else [series.at(i) for i in range(n_steps)]
+    return steps, np.zeros(n_steps)
+
+
+def source_track(series: SecondSource | None, track: np.ndarray) -> np.ndarray | None:
+    """The track a trajectory returns: ``None`` without a source."""
+    return None if series is None else track
+
+
 def source_active(source: SourceStep | None) -> bool:
     """Whether a step's source delivers at all: off is ``None`` or no capacity."""
     return source is not None and source.capacity_kw > 0.0
+
+
+def source_lifts(p: ThermalParameters, throttled: bool, two_tank: bool) -> bool:
+    """Whether the plant can carry a source in series on the flow: behind a
+    valve, and on two zones neither with a wood tank nor a direct slab (the
+    layouts the mode refuses, which the kernel reads as no source)."""
+    return throttled and not (p.two_zone_enabled and (two_tank or p.slab_fed_direct))
 
 
 def _circuit_total(terms: list[Any]) -> Any:
@@ -421,3 +442,19 @@ def two_zone_lift(
         source, p.emitter_design_delta_t_floored,
     )
     return st_rad, st_floor, src_rad, src_floor
+
+
+def two_zone_lift_step(
+    p: ThermalParameters, state: ThermalState, thermal_power: float, q_buf_loss: float,
+    valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
+    dt_hours: float, source: SourceStep,
+) -> tuple[float, float, float, float]:
+    """``two_zone_lift`` for the scalar step, at the curve the valve holds."""
+    ua_rad, ua_floor = two_zone_uas(p)
+    flow_set = _valve_flow_set(
+        p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+    lift = two_zone_lift(
+        p, (state.upper_floor_temperature, state.slab_temperature,
+            state.buffer_tank_temperature),
+        flow_set, thermal_power, q_buf_loss, dt_hours, source)
+    return float(lift[0]), float(lift[1]), float(lift[2]), float(lift[3])
