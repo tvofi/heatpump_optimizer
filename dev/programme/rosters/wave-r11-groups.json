@@ -4068,7 +4068,7 @@
     "stage": "not-started",
     "branch": "handoff/r11-carry-fixer-contract",
     "commit": "fe561d0597b44675bf7d9fab30db66389ab2b11c",
-    "last_step": null,
+    "last_step": "part 1 merged as pull request 4004 (merge fe561d0597): its five carries settled",
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12",
     "pr": null
