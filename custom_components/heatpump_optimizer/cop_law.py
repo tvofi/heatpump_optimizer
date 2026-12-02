@@ -11,10 +11,10 @@ and ``thermal_model`` call in.
 Interpolation is bilinear on the rectilinear grid, written once as
 elementwise numpy so the scalar law (a 0-d input) and the batch twin (one row
 per tank) run the same float operations. Outside the grid, outdoor is held at
-the edge column and supply below the bottom row at the bottom row; supply above
+the edge column, and supply below the bottom row at the bottom row. Supply above
 the top row pays the Carnot ratio of the supply to the top row on the top row's
-COP, with the ratio taken at one fixed outdoor so a flat top row stays flat in
-outdoor (a ratio varying with outdoor falls as the weather warms).
+COP. That ratio is taken at one fixed outdoor, so a flat top row stays flat in
+outdoor: a ratio varying with outdoor falls as the weather warms.
 """
 
 from __future__ import annotations
@@ -218,10 +218,10 @@ def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
 def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Any) -> Any:
     """The COP law under ``params.cop_map``, scalar (0-d) or per tank.
 
-    The map replaces the nameplate factor and the flow lift; the learned
-    ``cop_scale`` multiplies it, the defrost ``derate`` (a callable of nothing,
-    ``None`` with none learned) only when the map declares it carries no
-    defrost, and the resistive floor of 1.0 holds as on the nameplate law.
+    The map replaces the nameplate factor and the flow lift. The learned
+    ``cop_scale`` multiplies it. The defrost ``derate`` (a callable of nothing,
+    ``None`` with none learned) multiplies it only when the map declares it
+    carries no defrost. The resistive floor of 1.0 holds as on the nameplate law.
     ``supply_c`` ``None`` prices the reference flow; a store's water (``tank``)
     is floored at it first, so a cold tank earns no boost (D2-s2-01), while a
     curve flow below it is the machine's own supply and reads the lower rows.

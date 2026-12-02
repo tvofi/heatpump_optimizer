@@ -7,9 +7,10 @@ The frozen feature script takes no new span and no new line
 are mostly the model seam's runs here instead, in its own process.
 
 The first span is R11-OUTSIDE-COP-SOURCE part 1 (outside request #4002 by
-Markus8510): a user performance map, outdoor x supply -> COP, priced through
-``thermal_model``'s COP law and its batch twin, the options flow's refusal of
-a malformed map, and the learned COP scale re-anchored when the law moves.
+Markus8510). It prices a user performance map, outdoor x supply -> COP, through
+``thermal_model``'s COP law and its batch twin. It also covers the options
+flow's refusal of a malformed map, and the learned COP scale's restart when
+the law moves.
 """
 from __future__ import annotations
 
@@ -62,7 +63,7 @@ R.check("the resistive floor holds under a map: 1.5 x a scale of 0.6 prices 1.0"
         _cm_model(cop_scale=0.6).compute_cop_dhw(-7.0, 55.0) == 1.0
         and _cm_model(cop_scale=0.7).compute_cop_dhw(-7.0, 55.0) == 1.5 * 0.7)
 # An 80 °C tank over a top row at 25 °C: the Carnot ratio at 7 °C outdoor is
-# (353.15/73) / (298.15/18) = 0.292; over a top row at 21 °C it is
+# (353.15/73) / (298.15/18) = 0.292. Over a top row at 21 °C it is
 # (353.15/73) / (294.15/14) = 0.230, under the floor, so 8.0 prices 8.0 x 0.25.
 R.check("the lift ratio above the top row is floored at 0.25",
         abs(_cm_model("-7 7\n20 8.0 8.0\n25 8.0 8.0\n").compute_cop_dhw(0.0, 80.0)
