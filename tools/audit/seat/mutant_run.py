@@ -1217,9 +1217,9 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
     w("fix.py", FIX_BASE)
     g("commit", "-q", "-am", "fix reverted, tests kept")
     spec.write_text(json.dumps([{"name": "eleven", "file": "fix.py", "old": "min(x, 10)", "new": "min(x, 11)"}]))
-    rc, out, _ = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_fix.py")
+    rc, out, err = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_fix.py")
     check("probe: rule B: with the fix reverted the changed test is red on the head, so every kill is VACUOUS and nothing more runs (null control)",
-          rc == 1 and len(out.splitlines()) == 1
+          rc == 1 and len(out.splitlines()) == 1 and "Traceback" not in err
           and out.startswith("VACUOUS eleven rule B: the killing check fails on the unmutated head (UNMEASURED on this host"))
     g("revert", "--no-edit", "HEAD")
 
