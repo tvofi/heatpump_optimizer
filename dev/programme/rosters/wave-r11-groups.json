@@ -4129,7 +4129,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer after R11-PREPR-STEP-TIMING merges; re-measure every carry first",
-    "note": "deferred to the round-11 end-of-round triage with the proposals (owner ruling 2026-11-17); survivors are built in R12; local overlays meanwhile",
+    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built",
     "pr": null
    },
    "source": "programme"
