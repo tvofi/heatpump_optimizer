@@ -4905,13 +4905,12 @@ def _sysid_noise_pins() -> dict[str, bool]:
 # --------------------------------------------------------------------------
 # R11-D3-PINS-actuation: the D3 wave's surviving mutants of coordinator.py's
 # actuation seam (#3755, ADR-011): the circulation pumps, the flue-probe
-# override, the guard's floor hold, the immersion
-# margin, the pump-rise bound, outage recovery, the open-loop seed, the mode
-# notice and shutdown. Each pin drives the production method at the input
-# the judge's probe moved on and asserts the unpatched outcome; the key in
-# each name is the mutant's, and tests/mutation_ledger/killed_by/ holds its
-# row. The wrapper is the cycle-reporting pins' _crp_safe, the coordinator
-# their _crp_coord.
+# override, the guard's floor hold, the immersion margin, the hot-water rise
+# bound, outage recovery, the open-loop seed, the mode notice and shutdown.
+# Each pin drives the production method at the input the judge's probe moved
+# on and asserts the unpatched outcome; the key in each name is the mutant's,
+# and tests/mutation_ledger/killed_by/ holds its row. The wrapper is the
+# cycle-reporting pins' _crp_safe, the coordinator their _crp_coord.
 
 _ACT_T0 = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 _ACT_NOON = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
