@@ -1980,6 +1980,7 @@ jobs:
             'tools/audit/seat/proof_watch.py' \
             'tools/audit/seat/ci_pause.py' \
             'tools/audit/seat/ci_priority.py' \
+            'tools/audit/seat/head_ready.py' \
             'tools/audit/seat/merge_train.py' \
             'tools/audit/seat/queue_pre_flight.py' \
             'tools/audit/seat/ref_privacy.py' \
