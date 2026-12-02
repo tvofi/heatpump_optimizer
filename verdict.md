@@ -1,46 +1,48 @@
-Design review: approve bee723ac4d64b5cce282ddcfa79dbc75e51a7b4f
+Design review: approve c47e10a137151956d9df989f7e77488587251afc
 
-Group R11-SEAM-learners, note design.md at bee723ac4d (revision 2, answering verdict 6b72a4ab21 at 429223e197). This is the third design-review note of three. It is a delta review: `git diff 429223e197 bee723ac4d -- design.md` (209+/41-) plus the prior revise point. Code read at origin/main 78d3b40221.
+Group R11-SEAM-learners, note design.md at c47e10a137 (revision 3, answering the part-1 fixer's BLOCKED.md at 8dea5bb8e5). This is a delta review of `git diff bee723ac4d..c47e10a137 -- design.md` (276+/94-), which touches §3.3, §3.5, §6, §7 and §9. Revision 2's sections stand on verdict 9e06a05e1a. Code read at c33242b84f. Nothing was re-run.
 
-## Prior revise point (verdict 6b72a4ab21)
+## Anchors, against c33242b84f
 
-1 (class-open, `_fold_flow_lift`) is resolved. The §3.2 row matches the code. `coordinator.py:975` is the outdoor-only room-air ask. `:979-980` reads the attribution of `_commanded_split()` against `_COP_CURVE_SHARE` (0.15, `:5244`). `:989` folds `last_supply_c` into `_flow_bias`, which is persisted at `store.py:394-395`. The note adds a §6 failing test with two nulls (no rise; a planned share under 0.15) and a mutation target (room-air restored must fail).
+All of the note's new anchors hold.
 
-## Class enumeration (§5), re-run here at origin/main 78d3b40221
+- `coordinator.py:5005-5010` is the tracking gate in `_interval_space_power`.
+- `const.py:293` is `COP_TRACKING_ERROR_GATE` 0.3. The same gate guards the COP fold at `accuracy.py:1385`, so §3.5 is right to refuse widening it.
+- `accuracy.py:969` is `ScaleDither.levels`, `:847` is `DITHER_SEED` and `:1334` is `owed_scale`.
+- `coordinator.py:6155` is the cycle solve's `SolveRecord` build. `coordinator.py:11051` is the what-if build.
+- In `optimizer.py`: `SolveLimits` is at `:3146`, `optimize` at `:4463`, `_build_space_power_caps` at `:4924`, and `_run_bounds`/`_stage_box` at `:557`/`:605`. The `power_caps_extra` precedent is at `:590-595`.
+- `cop_duty_floor.py:201-202` is the open-loop reprice.
+- In `sysid.py`: `_slab_outcome` is at `:2715`, `slab_ua_adoption_halfwidth` at `:1178`, `_ridged` takes `width_kw` at `:1015`, and `SLAB_INTERCEPT_PRIOR_SD_KW` is 0.1 at `:584`.
 
-E1 prints 35 lines. Every one maps to a listed row (`:979-980`, `:1011-1012`, `:1184`, `:5013-5014`, `:5276`, `:9998`, `:10316-10317`, `heat_energy.py:325-326`), an excluded row (`:1105-1106`, `:1146`, `:1292-1293`, `:4991`, `:10090`, `heat_energy.py:509/540/612`), or a definition (`:1263`, `:10279`, `draw_range.py:427/436/455`, `heat_energy.py:232/239/255/276/418-420/530`).
+## Shape against the findings
 
-E3 prints 14 lines. All map, except `:3149`, which copies `dhw_heating_active` into the published payload and is not a fold.
+- **§3.3.** Each of the three terms is priced alone, with a null: all switches off reproduces the base on all 20 nights. The figures support what the note keeps and drops:
+  - The attenuation term keeps liveness at 7 of 8 and takes `quantised_0.1C` and `white_0.02` to 0 admitted. Its scale-1 choice is the least scale that does this.
+  - The autocorrelation factor drops liveness to 4 of 8 and moves no miss share. It is rightly not built.
+  - The intercept width has no value that both reaches `biased_admitted` 0 and keeps 6 of 8. At 0.12 kW it reaches 2 of 57 biased and keeps 6 of 8. It is rightly not built.
+- **§3.5.** The cause is measured with a control. The `gate_off_*` twins read 671 on every row, and the null twins' tally is 1. It is not a freeze reason, so routing it to carry 2's stage is correct. Under A the scale stays at base, so the tracking gap returns to the null's.
+- **§9.** A keeps one owner of the decision to probe: `MeasuredCop`, beside the a2 dither it already owns. The coordinator only carries the band, and `SolveLimits` gains one None-default field. C precedes A and has its own agreement check against the open loop. A's null 1 (band collapsed) is a perturbation that would move the finding's control.
+- A's status is `pending owner confirmation` until the ruling is in `dev/programme/RULINGS.md`. That matches CLAUDE.md's rule on another agent's instruction.
 
-E2 prints 57 lines. Every learner fold maps to a row, the downstream set or the excluded table. The unnamed lines are not learners of an attributed sample, so no class member is missing. They are listed in the note below, because the fixer's item 9b3d1e22 would otherwise stop the PR on them.
+## Sibling designs
 
-A grep of every other `design/*` ref for `_fold_flow_lift`, `_accumulate_energy`, `_run_system_identification`, `energy_totals` and `flow_bias` found nothing, so the new rows claim no sibling's seam.
+I grepped the 59 `design/*` refs for `SolveLimits`, `owed_scale`, `ScaleDither` and `_build_space_power_caps`.
 
-## The four new §3.2 rows, against the code
+- `design/R11-OUTSIDE-ROOMS-3B` (09049ddbbd) also adds a `SolveLimits` field, and sets it at both builds. That is an adjacent field and a different concern, not a second owner. §7's rule for open `optimizer.py` pull requests covers the order.
+- `design/r11-outside-cop-source` (37fdcb7a13, today) leaves `owed_scale` unchanged.
+- `design/R11-CARRY-DRAWMAP` reads `owed_scale` and does not redefine it.
 
-All four rows match the code.
-
-- flow lift: as above.
-- span close COP: `close.cop` at `coordinator.py:1192-1194`, on the span's `reference`, gated today only by the per-cycle clean AND.
-- sysid experiment: `:11042-11047` feeds `_learning_frozen(indoor, outdoor)` to `sysid.hold_reason` and `stand_down`. `step` books `plan_power_kw * cop` while settling (`sysid.py:1782`) and `_step_power * cop` while stepping (`sysid.py:1795`; the note says `:1792`, see the carry below).
-- energy totals: `:10316-10322` books `dhw_share` of the plan split's attribution.
-
-## §6 tests on today's code
-
-- Flow lift: fails, because no tank condition gates `:989`. The `_fl_coord` fixture is at `tests/features.py:34994`.
-- sysid stand-down: fails, because `hold_reason` sees no tank evidence.
-- Span COP rise under the band: fails, because the per-cycle AND does not read the tank.
-- Energy totals: fails, because an unobserved interval books by the plan split to space.
-- `ceiling_frozen`: fails, because the keyword does not exist today.
-- #944 and the #3737 map run are preservation and after-merge tests, and the note scopes them that way.
-- `HeatEnergyMeter.observe_cycle` has no direct caller in `tests/` at 78d3b40221, as item 9b3d1e19 states.
-
-## Notes for the fixer
-
-- When re-running E2 (item 9b3d1e22), exclude these lines, which are not folds of an attributed sample: `coordinator.py:1121/1129` (the meter's own observe, the evidence owner), `:2169`, `:2768`, `:3139` and `:3218` (dict and vars updates), `:2452` (`_record_manual_release`, solve releases), `:2481` (`_fold_away`, the away payload view), `:6749` (`rooms.record`, a per-cycle readings cache), `:6784` and `:8706` (`_defrost_window`, the defrost flag), `:8798` (`_peak_guard`, the whole meter), `:9650` (snapshot health), `:10297` (ledger spot and savings on the whole meter) and `:10694` (`price_tiles.record`, user answers). E3's `:3149` is the published payload. Carry: R11-SEAM-learners (item c4e1a3b0)
-- The step phase books delivered heat at `sysid.py:1795`, not `:1792`. Correct the anchor in the PR body and the test's comment. Carry: R11-SEAM-learners (item c4e1a3b1)
-- The energy-totals row settles the pending interval. Read the evidence of that same interval (the one the draw-range gate reads as "the pending split's evidence"), not the following cycle's. Pin this with the totals test. Carry: R11-SEAM-learners (item c4e1a3b2)
+No sibling claims the probe's ownership.
 
 ## Routed
 
-Carry 2 (§9, item c25b53cc) is ruled. The coordinator relayed the owner's ruling as option A, built after option C's closed-loop harness ("go with the recommendation"). It is not yet in `dev/programme/RULINGS.md` at origin/main. The fixer builds §9 to A after C, in the second pull request §9 names, and cites the ruling once it is recorded. The two P5 widths (§3.3) stay `decision: owner`. The owner picks them from the fixer's keep table. Neither blocks this verdict.
+- The told COP and outdoor widths are recorded at 0/0 as an orchestrator ruling under mandate 6893738184, whose scope is `all` per `dev/audit/rca/R11-RCA-3729-OPEN-AXIS.md`. I checked this as a recommendation against its measurement, and the measurement supports it. Every livable pair ((0.01,0), (0,0.25), (0.01,0.25)) leaves `admitted_past_bar` at 6, its no-member value. The first pair that moves it, (0.02,0.25), adopts 4 of 8. "Not built" leaves the tree unchanged, so this blocks nothing. The ruling's record in RULINGS.md is the orchestrator's. decision: owner
+- The intercept-width refusal leaves D7-s2-02 open at `biased_admitted` 3. That is a liveness-against-bias trade (0.12 kW buys 3→2 for the check's spare night), so the owner should see it beside the told widths. decision: owner
+
+## Notes for the fixer
+
+- The gate_off arms that §3.5's acceptance and §6's carry-3 row rely on exist only at 95df731b72 (handoff-wip/r11-seam-learners). `cop_dither_fabric.py` at c33242b84f has none. Land them in the tree, cherry-picked and named in the body, no later than A's pull request, before quoting the acceptance. Carry: R11-SEAM-learners (item dr4-b1)
+- The mutation target "the noise term's `d^2/12` floor must fail the quantised-night test" may not be killable. On a night quantised at 0.1 °C with nothing else in it, the fit's white residual variance is itself near `d^2/12`. Show the floor mutant killed, or build the test night so the fitted variance is under `d^2/12` (long runs inside one reading step), and say which. Carry: R11-SEAM-learners (item dr4-b2)
+- A's "the cycle is reported back as not excited" needs a reader. Derive it from the published plan's first step set against the owed band, in `accuracy.py` or at the coordinator's carrier. Do not derive it from a new `OptimizationResult` output, so that the optimizer still owns nothing new. Carry: R11-SEAM-learners (item dr4-b3)
+- §7's order rule lists open `optimizer.py` pull requests only. A also edits `accuracy.py` (`MeasuredCop`, `ScaleDither`), and `design/r11-outside-cop-source` is in flight on that seam. List open heads touching `accuracy.py` the same way, and name the order in the body. Carry: R11-SEAM-learners (item dr4-b4)
+- The noise-term pull request moves its `tests/features.py` spans to the seam script that `features_freeze.py --seam` names (carry 16). If that is a new seam script, the `tests/ci_budgets.json` raise needs the owner's approving review, or the mandate with `## Raise justification` and an `Architecture score: dS` line. Ask before pushing. Carry: R11-SEAM-learners (item dr4-b5)
