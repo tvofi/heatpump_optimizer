@@ -10756,6 +10756,65 @@
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-D3-PINS-solver-p3, R11-SEAM-learners-freeze-walk): recut 2026-12-02: the experiment's hold is the sysid seam's; the only other not-started owner of sysid.py, R11-SEAM-learners-freeze-walk, is an after-edge, and tests/guard_pins.py is append-only"
    }
+  },
+  {
+   "group": "R11-RECUT-cop-ask-band",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [
+    3760
+   ],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-COP-SOURCE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "dev/audit/harnesses/cop_duty_floor.py",
+    "dev/audit/harnesses/cop_dither_fabric.py"
+   ],
+   "hot_files": [
+    "accuracy.py",
+    "coordinator.py",
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": "owner confirmation of design/R11-SEAM-learners section 9 option A in dev/programme/RULINGS.md before the fixer dispatches",
+   "rca": [],
+   "seam": "learners",
+   "architect_note": "Learners seam: the excitation moves from the COP scale to the heat ask, owned by the accuracy module; the coordinator carries it and the optimizer reads one optional field, so the planner owns nothing new (option B, a planner owner, lost on ownership).",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "audit",
+   "brief": "Learners seam, the COP scale's identification on a re-priced install: option A of design/R11-SEAM-learners revision 3 section 9, after option C. Option C, the closed-loop mode of dev/audit/harnesses/cop_duty_floor.py, merged with R11-SEAM-learners part 1 (pull request 4009, 95e30c6d40). Option A is this group's build; the approved note fixes its shape, so no designer is dispatched.\n\nPrecondition (owner_gate): option A is the orchestrator's relay of the owner's ruling of 2026-11-21, which dev/programme/RULINGS.md does not hold; the fixer dispatches once the owner confirms it there.\n\nShape, from the note. The accuracy module owns the decision: MeasuredCop gains the owed heat-ask band beside owed_scale, its level drawn by ScaleDither's seeded coin and spaced as its levels are, and owed_scale returns the base scale while the ask carries the excitation (carry 3's fix, section 3.5). The coordinator copies the band into SolveLimits where it builds the solve and passes none on the what-if solve; it decides nothing. optimizer.py reads one new SolveLimits field, None by default and byte-identical when None: the cap in the space-power caps, the floor in the solver box, comfort winning, and a clipped step reported back as not excited.\n\nAcceptance: the closed twin of carry 2's re-priced heat-led row leaves pending under A, and the note's four nulls hold (the band collapsed reads pending with every plan equal to the no-band plan; the true-equals-scale twin follows unbiased; the self-setting twin reaches the ignored verdict; section 3.5's tracking-gate twins). Carry 15: re-take the figures of design/R11-OUTSIDE-SELF-SETTING-PUMP section 1 at your merge base with null 1 and the gap checks.\n\nHot files: optimizer.py with every open planner pull request (list them per open head and name the order in the body); accuracy.py and coordinator.py with R11-OUTSIDE-COP-SOURCE, an after-edge (outside work lands first). A None band leaves every solve byte-identical, so no golden claim is expected; a moved fixture is claimed, never re-recorded (CLAUDE.md rule 3). Issue 3760 closes on this acceptance and its root-cause record. Re-measure every carried figure at your own merge base; the carries below are the findings, verbatim.",
+   "carry": [
+    "Moved from R11-SEAM-learners carry 2 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 182 (0-based at roster c7e683a6d4) by plan revision 4 (plan/r11 50a932de3b, dev/audit/rounds/round11/PLAN/INTAKE-TRIAGE.md): kept in round 11 by the owner ruling of tvofi 2026-11-18 (the plan had deferred it); accuracy.py, the dither's file, is this group's. Text verbatim:\n\nFrom r11-outside-self-setting-pump-p2, body item c25b53cc: B2 (the heat-ask dither (c1) and the closed-loop planner harness) is not built. Under B1 the re-priced install still learns nothing; it only stops dithering. The control is `repriced_heat1.2_true_0.8_x672`, which reads pending at both ends; identification needs the heat ask itself moved. The orchestrator's ruling (INBOX line 2) routes it to a new design group, which is not on the roster yet; R11-OUTSIDE-SELF-SETTING-PUMP is carries-open. Carry: R11-INTAKE-R10-RESIDUE (items c25b53cc)",
+    "Moved from R11-SEAM-learners carry 3 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 181 (0-based at roster c7e683a6d4) by plan revision 4 (plan/r11 50a932de3b, dev/audit/rounds/round11/PLAN/INTAKE-TRIAGE.md): merged with carry 182, which the owner ruling of tvofi 2026-11-18 keeps in round 11. Text verbatim:\n\nFrom r11-outside-self-setting-pump-p2, body item 4a5e147b: Carry 7's measured residue: on a heat-led install with a COP error, the dither costs the house learner its samples on high-level cycles. That is 93 of 671 at 2 \u00b0C with departure A, against 32 before it, with the stored value unchanged to four decimals. This bears on tuning the dither (the note's follow-up) and on the closed-loop harness. Re-measure with `dev/audit/harnesses/cop_dither_fabric.py` against its `null_dither0_*` rows at that group's merge base. The lower-floor learner is not reached by this instrument and needs a two-zone driver that does not pin the house scale at its clamp. Carry: R11-INTAKE-R10-RESIDUE (items 4a5e147b)",
+    "Moved from R11-SEAM-learners carry 15 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom the design review of design/R11-OUTSIDE-SELF-SETTING-PUMP (verdict e05cbc62d4, approve d34eaeec5f), item dr4-a2: section 1's figures of that note are snapshots taken at d9100de781. Re-measure them at the merge base of whichever group builds (c1) or retunes the dither, with null 1 and the gap checks, as the note says. Carry: R11-SEAM-learners (item dr4-a2)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-recut-cop-ask-band",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-solver-coopt, R11-SEAM-store-cells, R11-SEAM-combi-split): recut 2026-12-02: carries 2, 3 and 15 of R11-SEAM-learners (option A of its approved design); accuracy.py and coordinator.py are shared with R11-OUTSIDE-COP-SOURCE, an after-edge, and optimizer.py with the planner groups as a hot-file order"
+   }
   }
  ]
 }
