@@ -1,0 +1,4 @@
+  ok   the retired band row is not a row this ratchet knows
+  ok   --record re-records every derived metric, the reference included
+ci-ratchet self-test: 72 checks, 0 failed
+rc=0

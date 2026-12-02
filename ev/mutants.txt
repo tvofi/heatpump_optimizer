@@ -1,0 +1,28 @@
+== clean
+cap=2: ok    archscore.layer_violations: 2 (budget 2) grew= 0
+cap=22: ok    archscore.layer_violations: 2 (budget 22) grew= 0
+CARRIER setpoint_check (0 -> 2): edges issues | of which glue themselves: issues
+CARRIER snapshots (0 -> 2): edges store | of which glue themselves: store
+RESULT layer_violations=2 count
+== M1 fn-scope HA import in inputs.py
+cap=2: GREW  archscore.layer_violations: 6 (budget 2) grew= 1
+cap=22: ok    archscore.layer_violations: 6 (budget 22) grew= 0
+CARRIER disinfection (0 -> 2): edges inputs | of which glue themselves: inputs
+CARRIER price_model (0 -> 2): edges inputs | of which glue themselves: inputs
+CARRIER quiet_windows (0 -> 2): edges inputs | of which glue themselves: inputs
+CARRIER setpoint_check (0 -> 2): edges inputs, issues, quiet_windows | of which glue themselves: inputs, issues
+CARRIER snapshots (0 -> 2): edges store | of which glue themselves: store
+CARRIER sysid (0 -> 2): edges quiet_windows | of which glue themselves: -
+RESULT layer_violations=6 count
+== M2 fn-scope HA import in sysid.py
+cap=2: ok    archscore.layer_violations: 2 (budget 2) grew= 0
+cap=22: ok    archscore.layer_violations: 2 (budget 22) grew= 0
+CARRIER setpoint_check (0 -> 2): edges issues | of which glue themselves: issues
+CARRIER snapshots (0 -> 2): edges store | of which glue themselves: store
+RESULT layer_violations=2 count
+== M3 module-level HA import in price_model.py
+cap=2: ok    archscore.layer_violations: 2 (budget 2) grew= 0
+cap=22: ok    archscore.layer_violations: 2 (budget 22) grew= 0
+CARRIER setpoint_check (0 -> 2): edges issues | of which glue themselves: issues
+CARRIER snapshots (0 -> 2): edges store | of which glue themselves: store
+RESULT layer_violations=2 count
