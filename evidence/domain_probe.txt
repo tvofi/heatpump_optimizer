@@ -1,0 +1,22 @@
+SEAM frozenset()
+SEAM dict()
+SEAM {}
+SEAM str()
+SEAM bytes()
+SEAM bytearray()
+SEAM busy=frozenset()
+SEAM busy=dict()
+SEAM busy=str()
+SEAM busy=bytes()
+SEAM busy=bytearray()
+SEAM busy={}
+RESULT corpus=34
+RESULT seams=12
+RESULT reading=4
+RESULT false=0
+rc=0
+RESULT corpus=34
+RESULT seams=0
+RESULT reading=4
+RESULT false=0
+rc=0
