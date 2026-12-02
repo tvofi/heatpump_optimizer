@@ -218,12 +218,12 @@ _RELAXED, _UNPRICED = "relaxed", "unpriced"
 _BOTH, _OPERAND = "both", "operand"
 
 
-def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any, caps: Any, throttling: bool) -> bool:
+def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any, repairs_caps: bool) -> bool:
     """Whether a cycle's first solve runs each descent arm through every stage
     call (R11-SEAM-solver-coopt): a stop is priced, and no pin release or cap
     repair re-solves under other constraints after it."""
     return (opt.config.start_price > 0 and _priced_stops(opt) is not None and space_pins is None
-            and dhw_pins is None and not (caps is not None and throttling))
+            and dhw_pins is None and not repairs_caps)
 
 
 def _descent_pair(
@@ -4601,6 +4601,7 @@ class HeatPumpOptimizer:
         throttling, power_caps, caps_extra_arr = self._build_space_power_caps(
             n_steps, power_caps_extra, space_blocked, off_steps
         )
+        repairs_caps = power_caps is not None and throttling
 
         # Per-step valve target schedule, set by the hold-candidate pass below
         # and read by every solve and re-simulation through the closure.
@@ -4662,7 +4663,7 @@ class HeatPumpOptimizer:
         # only; ``_warm_start_starts`` says why later solves get none.
         # Later rungs ship per stage call's lowest (``_first_solve_branches``).
         result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
-            self, space_pins, dhw_pins, power_caps, throttling))
+            self, space_pins, dhw_pins, repairs_caps))
 
         # A blocked channel is withheld from the release loop entirely. Its
         # floor IS breached — that is the whole point, and the plan reports it
@@ -4786,7 +4787,7 @@ class HeatPumpOptimizer:
                 else:
                     valve_targets = None
 
-        if power_caps is not None and throttling:
+        if repairs_caps:
             result = self._repair_throttled_buffer_caps(
                 weather, initial_state, result, power_caps, dt,
                 prices, step_hours, valve_targets, _solve,
