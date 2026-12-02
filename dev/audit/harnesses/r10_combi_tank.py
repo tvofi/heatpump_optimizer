@@ -32,7 +32,13 @@ exchange took, the worst shortfall below the hot-water requirement, and the
 same solve with zero exchange rounds (the null), plus the solve's seconds,
 the published ``dhw_heating_cost`` and the tap's draw on the same day. The
 rounds are the hot-water builds of any planner but the one handed in: the
-rounds build on a planner of their own, the handed one only commits.
+rounds build on a planner of their own, the handed one only commits. The
+same four figures again on the separate tank (``separate_*``), and per row
+the recount's (R11-SEAM-combi-split): the space heat the settled series
+draws from the store, the result's ``combi_dhw_fraction``, the fraction the
+shipped plan's own flux would give, the recounted hot-water kWh, and the
+bitwise ``repr`` of ``dhw_heating_cost``, ``predicted_savings`` and
+``predicted_cost`` the null controls compare across trees.
 
 ``refused`` (R11-DHW-CANDIDATE-STAGE carry 20, the settle of outside pull
 request 3529, Bankaifan's): on ``r11_honest_dhw_runs.py combi``'s three
@@ -75,7 +81,7 @@ from datetime import datetime
 
 import numpy as np
 
-from heatpump_optimizer import battery, mixing_valve
+from heatpump_optimizer import battery, heat_energy, mixing_valve
 from heatpump_optimizer import optimizer as optmod
 from heatpump_optimizer import thermal_model as tm
 from heatpump_optimizer.dhw_planner import DhwPlanner
@@ -196,12 +202,25 @@ def arm_lp_flux():
             print(f"RESULT lp_flux_{kind}_{label}_kwh={float(np.sum(plan.schedule)) * 0.25:.4f}")
 
 
+def _shipped_flux(opt, h, space, shipped, prior, draws):
+    """The space side's net flux under the shipped hot-water plan itself: the
+    exchange's ``net_under`` closure, rebuilt from its module-level parts."""
+    exo = optmod._combi_dhw_exo(opt.model, h, shipped, draws, prior)
+    temps = opt.model.simulate_trajectory(
+        initial_state=h.initial_state, power_schedule=space,
+        weather=optmod._with_buffer_exo(optmod.WeatherSeries.from_horizon(h), exo), dt_hours=h.dt,
+        valve_targets=h.valve_targets, step_hours=h.step_hours)[4]
+    return optmod.combi_space_net_kw(opt.model.params.dhw_store, temps, exo, h.dt)
+
+
 def arm_exchange():
     prices = np.full(96, 1.5)
     prices[:20] = 0.8
     prices[64:80] = 4.0
     rounds_taken = []
     real = optmod._combi_flux_exchange
+    fraction_of = getattr(heat_energy, "combi_dhw_fraction", None)
+    seen = {}
 
     def counted(opt, h, planner_, space, dhw, draws, p_max):
         # The rounds build on a planner of their own, not the one handed in
@@ -211,19 +230,28 @@ def arm_exchange():
 
         def wrapped(self, *a, **k):
             calls["n"] += self is not planner_
+            seen["settled"] = k.get("tank_exo_kw")
             return build(self, *a, **k)
 
         DhwPlanner._build_dhw_requirements = wrapped
         try:
-            return real(opt, h, planner_, space, dhw, draws, p_max)
+            shipped = real(opt, h, planner_, space, dhw, draws, p_max)
+            if seen.get("settled") is not None:
+                seen["shipped"] = _shipped_flux(opt, h, space, shipped, seen["settled"], draws)
+                seen["draws"], seen["dt"] = draws, h.dt
+            return shipped
         finally:
             DhwPlanner._build_dhw_requirements = build
             rounds_taken.append(calls["n"])
 
-    for label, rounds in (("exchange", None), ("null", 0)):
-        o = opt_for(params())
+    rows = (("exchange", True, None), ("null", True, 0),
+            ("separate_exchange", False, None), ("separate_null", False, 0))
+    for label, combi, rounds in rows:
+        o = opt_for(params(combi=combi))
         saved = optmod._COMBI_EXCHANGE_ROUNDS
         optmod._combi_flux_exchange = counted
+        seen.clear()
+        rounds_taken.clear()
         if rounds is not None:
             optmod._COMBI_EXCHANGE_ROUNDS = rounds
         try:
@@ -238,15 +266,32 @@ def arm_exchange():
             optmod._COMBI_EXCHANGE_ROUNDS = saved
         req = np.asarray(o._dhw_requirement)
         gap = float(np.max(req - np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]))
+        dhw_kwh = float(np.sum(r.dhw_power_schedule)) * 0.25
         print(f"RESULT {label}_rounds={rounds_taken[-1] if rounds_taken else 0}")
         print(f"RESULT {label}_worst_shortfall_c={gap:.3f}")
-        print(f"RESULT {label}_dhw_kwh={float(np.sum(r.dhw_power_schedule)) * 0.25:.3f}")
+        print(f"RESULT {label}_dhw_kwh={dhw_kwh:.3f}")
         # What the user sees for the same day: the published DHW Heating Cost
         # (next 24 h), and the tap's own draw the store serves (kWh_th).
         print(f"RESULT {label}_published_dhw_heating_cost={r.dhw_heating_cost:.3f}")
         draws = o.model.dhw_draw_rates(np.arange(96) * 0.25 % 24.0)
         print(f"RESULT {label}_tap_draw_kwh_th={float(np.sum(draws)) * 0.25:.3f}")
         print(f"RESULT {label}_solve_s={secs:.2f}")
+        # The recount (R11-SEAM-combi-split): the space heat the settled
+        # series draws from the store, the fraction the result carries, the
+        # fraction the shipped plan's own flux would give, and the bitwise
+        # figures the null controls compare (repr, so a last-bit move shows).
+        settled = seen.get("settled")
+        drawn = None if settled is None else float(np.sum(np.maximum(-np.asarray(settled), 0.0))) * 0.25
+        fraction = getattr(r, "combi_dhw_fraction", None)
+        shipped = (None if fraction_of is None or "shipped" not in seen
+                   else fraction_of(seen["draws"], seen["shipped"], seen["dt"]))
+        print(f"RESULT {label}_space_drawn_kwh_th={'none' if drawn is None else f'{drawn:.3f}'}")
+        print(f"RESULT {label}_fraction={fraction!r}")
+        print(f"RESULT {label}_fraction_shipped_flux={shipped!r}")
+        print(f"RESULT {label}_dhw_kwh_recounted={dhw_kwh * (1.0 if fraction is None else fraction):.3f}")
+        print(f"RESULT {label}_dhw_heating_cost_repr={r.dhw_heating_cost!r}")
+        print(f"RESULT {label}_predicted_savings={r.predicted_savings!r}")
+        print(f"RESULT {label}_predicted_cost={r.predicted_cost!r}")
 
 
 def _refused_kwh(model, kw: dict, dhw=None) -> float:
