@@ -27,8 +27,11 @@ rather than a convention:
    and import aliases (`ast.dump` after `canonical`), whose globals mean the
    same thing in the seam script: a global read through an import is spelled
    as that import's origin before comparing, in each file by its own
-   imports, so `_SaCoord` and `Coord` imported from one module attribute are
-   one name, and a name imported from tests/plants.py is its bare name there;
+   imports, an attribute read on it joined to one dotted name, so `_SaCoord`
+   and `Coord` imported from one module attribute are one name, as are
+   `pkg.mod.X` and `_m.X` under `import pkg.mod as _m`, and a name imported
+   from tests/plants.py is its bare name there; a name a file binds both by
+   an import and otherwise is compared as written;
    each other global it reads that the seam script binds at top level is
    bound there by another copy. A statement
    reading a helper the seam script wrote differently is the script's own
@@ -251,17 +254,34 @@ def import_names(tree: ast.Module, plants_names: frozenset[str] = frozenset()) -
     return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1 and None not in v}
 
 
+class _Origins(ast.NodeTransformer):
+    """Spells each read of an import-bound global as its origin, and an
+    attribute read on it as one dotted name, so `X`, `_A.X` and `pkg.mod.X`
+    reading one module attribute dump alike."""
+
+    def __init__(self, reads: dict[str, str]):
+        self.reads = reads
+
+    def visit_Name(self, n: ast.Name) -> ast.AST:
+        if isinstance(n.ctx, ast.Load) and n.id in self.reads:
+            return ast.Name(id=self.reads[n.id], ctx=n.ctx)
+        return n
+
+    def visit_Attribute(self, n: ast.Attribute) -> ast.AST:
+        base = n.value
+        n.value = self.visit(base)
+        if n.value is not base and isinstance(n.value, ast.Name):
+            return ast.Name(id=f"{n.value.id}.{n.attr}", ctx=n.ctx)
+        return n
+
+
 def canonical(node: ast.stmt, imports: dict[str, str]) -> str:
     """`ast.dump` of one top-level statement with every global it reads
     through an import spelled as that import's origin (`import_names`)."""
     reads = _global_reads(node) & imports.keys()
     if not reads:
         return ast.dump(node)
-    node = copy.deepcopy(node)
-    for n in ast.walk(node):
-        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in reads:
-            n.id = imports[n.id]
-    return ast.dump(node)
+    return ast.dump(_Origins({k: imports[k] for k in reads}).visit(copy.deepcopy(node)))
 
 
 def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: frozenset[str] = frozenset()

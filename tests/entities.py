@@ -45746,6 +45746,57 @@ R.check(
     f"{_ffz_r_alias} {_ffz_r_own}"[:900],
 )
 
+# The canonicaliser's input domain: every pair of import spellings of a module
+# attribute (from-import, from-import under an alias, a module import read by
+# attribute, a module import under an alias read by attribute, a relative
+# from-import), at the same origin and at another. A same-text def is a copy
+# exactly when its spelling resolves to the frozen file's origin, and a name
+# bound twice in one file (an import and an assignment) is compared as written.
+_FFZ_FORMS = {
+    "from": ("from {m} import X\n", "X()"),
+    "from-as": ("from {m} import X as _A{i}\n", "_A{i}()"),
+    "module": ("import {m}\n", "{m}.X()"),
+    "module-as": ("import {m} as _M{i}\n", "_M{i}.X()"),
+}
+
+
+def _ffz_form(form, module, i):
+    imp, call = _FFZ_FORMS[form]
+    return imp.format(m=module, i=i) + "\n\ndef f():\n    return " + call.format(m=module, i=i) + "\n"
+
+
+_ffz_grid = {}
+for _ffz_rf in _FFZ_FORMS:
+    for _ffz_sf in _FFZ_FORMS:
+        for _ffz_mod in ("pkg.mod", "pkg.other"):
+            _ffz_got = _ffz_copies(_ffz_form(_ffz_sf, _ffz_mod, 2), frozen=_ffz_form(_ffz_rf, "pkg.mod", 1),
+                                   plants="J = 0\n")
+            _ffz_grid[(_ffz_rf, _ffz_sf, _ffz_mod)] = _ffz_got
+_ffz_want = {k: (["f"] if k[2] == "pkg.mod" else []) for k in _ffz_grid}
+_ffz_edge = {
+    "relative": _ffz_copies("from .mod import X as Y\n\n\ndef f():\n    return Y()\n",
+                            frozen="from .mod import X\n\n\ndef f():\n    return X()\n", plants="J = 0\n"),
+    "relative, another level": _ffz_copies("from ..mod import X\n\n\ndef f():\n    return X()\n",
+                                           frozen="from .mod import X\n\n\ndef f():\n    return X()\n",
+                                           plants="J = 0\n"),
+    "a parameter of the import's name": _ffz_copies(
+        "from b import X\n\n\ndef f(X):\n    return X\n",
+        frozen="from a import X\n\n\ndef f(X):\n    return X\n", plants="J = 0\n"),
+    "a name imported and assigned": _ffz_copies(
+        "from a import X as Y\n\n\ndef f():\n    return Y\n",
+        frozen="from a import X\nX = 1\n\n\ndef f():\n    return X\n", plants="J = 0\n"),
+}
+R.check(
+    f"null control (copy, the import forms): over {len(_ffz_grid)} pairs of a frozen-file and a seam "
+    "spelling of one module attribute or another, a same-text def is a copy exactly when both resolve "
+    "to one origin; a relative import matches at its own level only, a parameter "
+    "shadowing the import is the def's own name, and a name a file also assigns is compared as written",
+    len(_ffz_grid) == 32 and _ffz_grid == _ffz_want
+    and _ffz_edge == {"relative": ["f"], "relative, another level": [],
+                      "a parameter of the import's name": ["f"], "a name imported and assigned": []},
+    str({k: v for k, v in _ffz_grid.items() if v != _ffz_want[k]})[:600] + " " + str(_ffz_edge),
+)
+
 # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
 # copies a binding only that file holds is refused with it, and held without it.
 import tempfile as _ffz_tempfile  # noqa: E402
