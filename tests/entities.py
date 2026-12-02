@@ -34543,6 +34543,76 @@ R.check(
     f"refused per removed pathspec: {_PCR_NULL}",
 )
 
+# EVERY GITHUB READ IN PR-CONTRACT RUNS UNDER gh_read's RULE (#2731,
+# R11-GH-READ-PRCONTRACT-WIRE). One unretried `gh api` failed #2579's contract
+# on a non-JSON answer; gh_read_run.py retries what gh_read.gh_wait calls
+# transient and refuses the rest after one read. The census is every `gh`
+# command word in the job's run lines, comments stripped and continuations
+# joined: each must be the argv of the runner, and the runner must be restored
+# from the base, or the pull request would choose the program grading its reads.
+_GRR_RUNNER = "tools/audit/seat/gh_read_run.py"
+_GRR_GH = re.compile(r"""(?<![\w./-])(["']?)gh\1\s""")
+_GRR_PREFIX = f"python3 -I {_GRR_RUNNER} "
+
+
+def _grr_bare(run: str) -> "tuple[int, list[str]]":
+    """(gh command words in one run block, those not the restored runner's argv)."""
+    run = "\n".join(ln for ln in run.replace("\\\n", " ").splitlines() if not ln.lstrip().startswith("#"))
+    hits = list(_GRR_GH.finditer(run))
+    return len(hits), [run[m.start():m.start() + 60] for m in hits
+                       if not re.search(r"(?<![\w./-])" + re.escape(_GRR_PREFIX.rstrip()) + r"\s+$", run[:m.start()])]
+
+
+def _grr_census(texts: dict) -> "tuple[int, list[str]]":
+    """(gh command words in pr-contract's run lines, those not run by the restored runner)."""
+    sites, bare = 0, []
+    for jid, job in ((_yaml.safe_load(texts["pr-contract.yml"]) or {}).get("jobs") or {}).items():
+        for s in (job or {}).get("steps") or []:
+            n, b = _grr_bare(str(s.get("run") or ""))
+            sites += n
+            bare += [f"{jid}: {x!r}" for x in b]
+    specs = [p for _w, _l, sp, _d, _a in _twp_steps({"pr-contract.yml": texts["pr-contract.yml"]}) for p in sp]
+    if not any(_twp_hit(p, _GRR_RUNNER) for p in specs):
+        bare.append(f"{_GRR_RUNNER} is not restored from the base")
+    return sites, bare
+
+
+_GRR_SITES, _GRR_BARE = _grr_census(_PRW_TEXTS)
+R.check(
+    "every gh command in pr-contract runs through gh_read_run.py, restored from the base (#2731)",
+    _GRR_SITES > 0 and _GRR_BARE == [],
+    f"{_GRR_SITES} gh command(s); not under the restored runner: {_GRR_BARE}",
+)
+_GRR_PC = _PRW_TEXTS["pr-contract.yml"]
+_GRR_NULL = {
+    "one read unwrapped": _grr_census({"pr-contract.yml": _GRR_PC.replace(
+        _GRR_PREFIX + "gh api --paginate \\", "gh api --paginate \\", 1)})[1],
+    "the runner's pathspec removed": _grr_census({"pr-contract.yml": _GRR_PC.replace(
+        f"'{_GRR_RUNNER}' \\\n", "")})[1],
+}
+R.check(
+    "and a pr-contract with one read unwrapped, or the runner unrestored, is refused on it (null control)",
+    len(_GRR_NULL["one read unwrapped"]) == 1
+    and _GRR_NULL["the runner's pathspec removed"] == [f"{_GRR_RUNNER} is not restored from the base"],
+    f"refused per mutation: {_GRR_NULL}",
+)
+# The predicate's input domain: each form a `gh` command word takes on a run line.
+_GRR_DOMAIN = (
+    ("gh api repos/o/r", 1), ("X=$(gh api repos/o/r)", 1), ("a | gh api x", 1), ("a; gh api x", 1),
+    ("a && gh api x", 1), ("'gh' api x", 1), ('"gh" api x', 1), ("env A=1 gh api x", 1),
+    ("gh pr view 1", 1), ("gh\tapi x", 1), ("a \\\ngh api x", 1), ("# gh api x", 0),
+    (f"{_GRR_PREFIX}gh api x", 0), (f"X=$({_GRR_PREFIX}gh api x)", 0),
+    (f"{_GRR_PREFIX}\\\ngh api x", 0), ("echo GH_TOKEN gh_read_run.py ./gh tools/gh x-gh", 0),
+    ("python3 -I tools/other.py gh api x", 1), (f"python3 {_GRR_RUNNER} gh api x", 1),
+)
+_GRR_DOMAIN_WRONG = [line for line, want in _GRR_DOMAIN if len(_grr_bare(line)[1]) != want]
+R.check(
+    f"the census's gh-word predicate over its {len(_GRR_DOMAIN)}-line input domain "
+    "(quoting, substitution, pipes, continuations, comments, lookalike words, another program's argv)",
+    _GRR_DOMAIN_WRONG == [],
+    f"misread: {_GRR_DOMAIN_WRONG}",
+)
+
 
 def _twp_wf(*lines: str) -> dict:
     return {"probe.yml": "jobs:\n  probe:\n    steps:\n      - run: |\n"
