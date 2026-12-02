@@ -1360,9 +1360,9 @@ def self_test() -> int:
         calls = []
 
         def racing(n_races):
-            def once(checkout):
-                calls.append(1)
-                return race if len(calls) <= n_races else real_once(checkout)
+            def once(checkout, refs):
+                calls.append(tuple(refs))
+                return race if len(calls) <= n_races else real_once(checkout, refs)
             return once
 
         re_.time.sleep = lambda _s: None
@@ -1375,7 +1375,7 @@ def self_test() -> int:
                 rc = f"raised {type(e).__name__}: {e}"
             ok("sync arm 4: the beat outlives one injected lock race", rc == 0, rc)
             ok("sync arm 4: the race was retried once, not skipped",
-               len(calls) == 2, len(calls))
+               len(calls) == 2, calls)
             calls.clear()
             re_._fetch_once = racing(10 ** 6)
             tipfile.unlink(missing_ok=True)

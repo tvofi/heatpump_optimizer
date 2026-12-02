@@ -648,7 +648,8 @@ def sync(a) -> int:
             roster_edit.fetch_origin(a.checkout, [base_ref])
             ref, branch = target(a.checkout, a.roster_ref, a.branch, a.roster_path)
             try:
-                roster_edit.fetch_origin(a.checkout, [branch])
+                if branch != base_ref:
+                    roster_edit.fetch_origin(a.checkout, [branch])
             except roster_edit.Refuse as e:  # a round's first write: no roster branch yet
                 if roster_edit.MISSING_REF not in str(e):
                     raise
