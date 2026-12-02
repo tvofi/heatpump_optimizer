@@ -4263,7 +4263,8 @@
     "tools/audit/seat/postmerge.py",
     "tools/audit/seat/beatd.jobs.json",
     "tools/audit/seat/beat_jobs.py",
-    "dev/programme/HANDOVER.md"
+    "dev/programme/HANDOVER.md",
+    "tools/audit/seat/record_row.py"
    ],
    "hot_files": [],
    "fixture": false,
@@ -4294,7 +4295,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer after R11-CARRY-ROSTER-WRITE merges; re-measure every carry first",
-    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own four carries with 159",
+    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own four carries with 159 | set-files files ['tools/audit/seat/record_beat.py', 'tools/audit/seat/postmerge.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/beat_jobs.py', 'dev/programme/HANDOVER.md'] -> ['tools/audit/seat/record_beat.py', 'tools/audit/seat/postmerge.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/beat_jobs.py', 'dev/programme/HANDOVER.md', 'tools/audit/seat/record_row.py']",
     "pr": null
    },
    "source": "programme"
