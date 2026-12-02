@@ -10553,6 +10553,60 @@
     "note": "overlap admitted (R11-SEAM-docs, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-DHW-SHORT-CHARGE, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells): the hot-water and space split of a combi store, one concern held in three modules with no owner; R11-SEAM-docs follows this group by after-edge and the hot-file order is in the brief",
     "pr": null
    }
+  },
+  {
+   "group": "R11-SEAM-learners-freeze-walk",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OWNER-BOOST-DURATION"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/boost.py",
+    "dev/audit/harnesses/boost_press_tail_walk.py",
+    "tests/boost_drift_replay.py"
+   ],
+   "hot_files": [
+    "sysid.py",
+    "boost.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "learners",
+   "architect_note": "Learners seam. A heat-free learning freeze walks the house heat-loss scale as far as a boost press does, so the walk is the freeze's sample selection and not the heat. The explanation is the work; the tail formula is the owner's ruling and changes only if a formula meets the harness's bound.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "Learners seam, the interval learner under a learning freeze. Measured on dev/audit/harnesses/boost_press_tail_walk.py over the replay of tests/boost_drift_replay.py: a freeze with no boost heat behind it walks the house heat-loss scale as far as the press does, and the walk is not monotone in the tail. So the walk is the freeze's sample selection, and it is unexplained.\n\nMEASUREMENT FIRST, before any edit: every press arm and its heat-free freeze twin at your base, with the flat-price run as the null control, and the explanation the carry asks for: why a heat-free freeze of these hours moves the interval learner (custom_components/heatpump_optimizer/sysid.py, frozen through `space_learning_frozen` in custom_components/heatpump_optimizer/boost.py).\n\nThen one of three outcomes, each recorded in the harness's header. (1) The explanation shows a learner defect: fix it in the learner, failing test first, mutation proof, the freeze twins as the null. (2) A scaled formula for `settle_tail` keeps every press arm of the harness within the absolute bound at your base and its arms are not tuned to this scenario's hours: raise it for the owner, whose ruling of 2026-11-12 adopted the present formula; do not change the formula without that ruling. (3) Neither: the precondition and the explanation are recorded and the carry is dismissed on that record. A fix wider than the learner's sample selection is a stop for a design, not a build.\n\nHot file boost.py: R11-OWNER-BOOST-DURATION (pull request 3998) makes the boost durations the user's and merges first, an after-edge; re-run the arms at the durations it ships. Re-measure every carried figure at your own merge base; the carry below is the finding, verbatim.",
+   "carry": [
+    "Moved from R11-INTAKE-R10-RESIDUE carry 29 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nMoved from R10-ROUND-PLAYBOOK-FINAL carry 39 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nFrom r10-outside-learner-robustness-p2, body item 4b518e5d: Round 11: the scaled settling tail. Measured on `dev/audit/harnesses/boost_press_tail_walk.py` (table above, both slopes, with the heat-free `freeze` twins as the null control): neither formula keeps every press arm within `press_120x1_full`'s |worst| on `tests/boost_drift_replay.py`'s replay. The freeze with no heat walks the scale as far as the press does (-0.0232 vs -0.0237), so the walk is the freeze's sample selection, not the heat. The walk is also not monotone in the tail (press 10x1: +0.0028 at a 1.5 h tail, -0.0237 at 4.55 h). Precondition a future formula must meet: every press arm of the harness within the absolute bound under `slope<new>` at its own merge base, re-measured and not carried from these figures, plus an explanation of the freeze-skip walk (why a heat-free freeze of these hours moves the interval learner, and why the formula's arms are not tuned to this scenario's hours). The data such a formula prices on already ships: `BoostState.space_boosted`, persisted as `space_settle/boosted_h`. Carry: R10-ROUND-PLAYBOOK-FINAL (items 4b518e5d)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-seam-learners-freeze-walk",
+    "commit": null,
+    "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
+    "next_step": "fixer (M, opus), measurement first, after R11-OWNER-BOOST-DURATION merges; a fix wider than the learner's sample selection is a stop for a design",
+    "note": null,
+    "pr": null
+   }
   }
  ]
 }
