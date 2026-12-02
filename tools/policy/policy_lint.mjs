@@ -1732,6 +1732,14 @@ function checkBudgets(files, budget) {
   }
   for (const [role, spec] of Object.entries(b.roles || {})) {
     if (refused(`(role ${role})`, `roles.${role}.cap`, spec && spec.cap)) continue
+    // `roleTokens` matches globs against the spelling, not where `locate`
+    // resolves it, so a sample path the tree no longer has keeps charging the
+    // rules of its old home and none of the file that replaced it; a move must
+    // re-point the sample, and `read` would follow the move and pass it.
+    const gone = (spec.opens || []).filter((o) => locate(o) !== o || !fs.existsSync(path.join(ROOT, o)))
+    if (gone.length) {
+      out.push({ severity: 'error', check: 'budgets', where: `(role ${role})`, message: `opens ${gone.map((o) => (locate(o) !== o ? `${o} (moved to ${locate(o)})` : o)).join(', ')}, absent from the tree: re-point each to the file that now serves that surface, or drop it.` })
+    }
     const t = roleTokens(rows, spec.opens)
     if (t > ceiling(spec.cap)) {
       out.push({
@@ -5297,6 +5305,12 @@ function assertAcceptance(derived) {
   for (const cls of capClasses) {
     if (tinyHits.has(cls)) continue
     console.log(`\nFIXTURE VACUOUS: the '${cls}' budget comparison produced nothing against a zero budget, so deleting it would change no output. Every cap is false on a healthy corpus and therefore has no witness unless one is driven.`)
+    return 1
+  }
+  pins += 1
+  const goneHits = checkBudgets(policyFiles(), { ...hugeBudget, roles: { probe: { opens: ['CLAUDE.md', 'dev/no-such-dir/moved.md'], cap: 1e9 } } })
+  if (!goneHits.some((f) => f.where === '(role probe)' && f.message.includes('dev/no-such-dir/moved.md') && !f.message.includes('CLAUDE.md'))) {
+    console.log(`\nFIXTURE VACUOUS: a role sample naming a path absent from the tree produced no finding naming that path alone, so a moved file leaves its role cap measuring a surface no seat opens.`)
     return 1
   }
   const hugeHits = checkBudgets(policyFiles(), hugeBudget)
