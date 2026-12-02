@@ -1,0 +1,12 @@
+dev/governance/dimensions/D4.md                   53   53      670   678   key tools/audit/briefs/D4.md
+
+
+ALL 2851 ENTITY CHECKS PASSED
+STRUCTURE RATCHET PASSED
+FIXTURE ok: 93 error(s) hold 279 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+RULES-SYNC ok: every generated rule is the generated form of its source
+brief=0
+  MODE: SCOPED -- 1 script(s) run, 37 scoped out.
+0
+
+[exited with code 0]

@@ -1,0 +1,8 @@
+head 90939dd0922f6ba5515c8f9c0aa18dfbed133a51
+file                                           lines cap  ~tokens  cap always
+CLAUDE.md                                        219  221     3610  3616   yes
+always-loaded: ~3610 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72257 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6289 tokens, cap 5852 +band 500 = 6352
+role record    ~7236 tokens, cap 7405 +band 500 = 7905
+role policy    ~10015 tokens, cap 9958 +band 500 = 10458

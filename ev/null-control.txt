@@ -1,0 +1,4 @@
+base 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c, node tools/policy/policy_lint.mjs --budgets, CLAUDE.md row:
+unmodified:                         CLAUDE.md 218 221 3616 3616 yes
++ the two added clauses, no payment: CLAUDE.md 220 221 3650 3616 yes   (over cap; body states ~3659)
+head 90939dd0922f6ba5515c8f9c0aa18dfbed133a51:       CLAUDE.md 219 221 3610 3616 yes
