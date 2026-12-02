@@ -10278,7 +10278,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "carry": [],
+   "carry": [
+    "From r11-outside-cop-source, body item 2ac4c7cc: R11-OUTSIDE-HYBRID-SOURCE prices heat-pump heat through `ThermalModel.marginal_cop`, `compute_cop` and `compute_cop_dhw`, whose signatures are unchanged here. A map now changes what they return, and `lift_factor` is the dispatcher a lift normalisation reads. It lands in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-HYBRID-SOURCE (items 2ac4c7cc)"
+   ],
    "group": "R11-OUTSIDE-HYBRID-SOURCE",
    "size": "XL",
    "issues": [
