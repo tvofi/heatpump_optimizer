@@ -27,7 +27,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import ENTITY_FAMILY_OVERRIDES
 from .payload import Payload
-from .thermal_model import CHANNEL_ACTIVE_KW
+from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
     from .coordinator import HeatPumpOptimizerCoordinator
@@ -76,16 +76,17 @@ def action_heating(action: Mapping[str, Any] | None) -> bool:
 def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, bool]:
     """Which channels (space, hot water) the running action heats.
 
-    ``action_heating``, the climate's ``hvac_action`` rule, split by the
-    action's own draws over ``CHANNEL_ACTIVE_KW``: the plan views'
-    ``active_now`` reads this, so the card's status pill and the climate
-    cannot disagree. The live action, never the plan's step 0, which boost,
-    the fixed modes and each step re-cut leave behind (R11-OWNER-STATUS-PILL).
+    ``action_heating``, the climate's ``hvac_action`` rule, as the pump's
+    switch to ``channel_heating_steps`` over the action's own draws: the plan
+    views' ``active_now`` reads this, so the card's status pill and the
+    climate cannot disagree. The live action, never the plan's step 0, which
+    boost, the fixed modes and each step re-cut leave behind
+    (R11-OWNER-STATUS-PILL).
     """
     action = action or {}
-    on = action_heating(action)
-    space, dhw = (on and float(action.get(key) or 0.0) > CHANNEL_ACTIVE_KW for key in ("power", "dhw_power"))
-    return space, dhw
+    space, dhw = (float(action.get(key) or 0.0) for key in ("power", "dhw_power"))
+    runs = [action_heating(action)]
+    return channel_heating_steps([space], runs=runs)[0], channel_heating_steps([dhw], runs=runs)[0]
 
 
 def effective_outdoor(data: Any) -> tuple[float | None, str | None]:

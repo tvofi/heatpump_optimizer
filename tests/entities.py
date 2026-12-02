@@ -4072,7 +4072,9 @@ def _p2_registry(sources):
                  and any(map(_p2_running_floor, (n.left, n.comparators[0])))),
              owners=["thermal_model.py::planned_draws_run", "thermal_model.py::planned_draw_runs"],
              dispositions={
-                 "climate.py::HeatPumpOptimizerClimate.hvac_action":
+                 # R11-OWNER-STATUS-PILL moved hvac_action's test into the one
+                 # reader it shares with the plan views' active_now.
+                 "entity.py::action_heating":
                      "a fraction of the plan's power range, ORed with the "
                      "action's heat_pump_on, which planned_draws_run set",
                  # R10-START-COUNTER-EDGES moved the over test out of

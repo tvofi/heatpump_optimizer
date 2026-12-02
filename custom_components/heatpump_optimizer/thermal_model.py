@@ -1237,22 +1237,21 @@ def planned_draws_run(space_kw: Any, dhw_kw: Any = None) -> list[bool]:
 CHANNEL_ACTIVE_KW = 0.05
 
 
-def channel_heating_steps(channel_kw: Any, other_kw: Any = None) -> list[bool]:
+def channel_heating_steps(channel_kw: Any, other_kw: Any = None, runs: Any = None) -> list[bool]:
     """Which plan steps a channel heats at, in the plan's own terms (D8-s1-01).
 
-    Its own draw above :data:`CHANNEL_ACTIVE_KW`, on a step the plan runs the
-    pump at all (``planned_draws_run`` over both channels): a channel is never
-    "heating now" on a step the plan's on schedule calls off. The plan slot
-    merge and the reason classifiers read this, so neither can count a step
-    the on schedule calls off. An ``other``
-    series shorter than ``channel`` draws nothing past its end.
+    Its own draw above :data:`CHANNEL_ACTIVE_KW`, on a step the pump runs:
+    ``runs``, else ``planned_draws_run`` over both channels, so the plan slot
+    merge and the reason classifiers never count a step the on schedule calls
+    off. ``runs`` is a running action's own switch (``entity.action_heating``).
+    An ``other`` series shorter than ``channel`` draws nothing past its end.
     """
     channel = np.asarray(channel_kw, dtype=float)
     other = np.zeros_like(channel)
     if other_kw is not None:
         given = np.asarray(other_kw, dtype=float)[: len(channel)]
         other[: len(given)] = given
-    runs = planned_draws_run(channel, other)
+    runs = planned_draws_run(channel, other) if runs is None else runs
     return [bool(on and kw > CHANNEL_ACTIVE_KW) for kw, on in zip(channel, runs)]
 
 
