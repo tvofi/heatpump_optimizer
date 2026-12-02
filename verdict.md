@@ -28,4 +28,4 @@ Reviewed design.md at 63adc2d194 from a detached worktree, against base 5b5d86ff
 - design/R11-CARRY-TICK-OWED cites the level decision as :788-808 and this note as :791-802; part E takes the range from that group's merged head, not from either note. Carry: R11-INSTR-head-readiness (item v4)
 - `_approval_owed` fetches the head (:1252) and returns None on a failed fetch, which `one_pr` reads as not reviewable; the gathering method keeps that fail-closed reading as cause unread, not as ready. Carry: R11-INSTR-head-readiness (item v5)
 
-Seat tokens: not reported by the harness (one subagent read of four sibling notes).
+Seat tokens: subagents 85237 (one read of four sibling notes); the main loop's count is not reported by the harness.
