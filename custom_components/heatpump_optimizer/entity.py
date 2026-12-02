@@ -388,10 +388,13 @@ def has_hot_water(coordinator: Any) -> bool:
 #: Which split the hot-water figures show on a combi store: the store is one
 #: node, so the pump's hot-water mode also buys the heat the space side draws
 #: from it (R10-COMBI-TANK's flux exchange), and nothing on the meter
-#: separates the two. A static documentation string, like ``split_method``.
+#: separates the two, so hot water is counted by the plan's use
+#: (``heat_energy.combi_dhw_fraction``). A static documentation string, like
+#: ``split_method``.
 COMBI_DHW_SPLIT = (
-    "what the heat pump spends in hot-water mode; with a combi store this "
-    "includes space heat drawn from the store"
+    "counted by use: the heat pump's hot-water energy times the tap's share of "
+    "the heat the plan draws from the store over its day; space heat drawn from "
+    "the store counts as space heating"
 )
 
 

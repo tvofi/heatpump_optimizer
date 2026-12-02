@@ -5193,7 +5193,7 @@ def check_stateless() -> None:
 def check_combi_dhw_split() -> None:
     from heatpump_optimizer import entity
 
-    claim = "what the heat pump spends in hot-water mode"
+    claim = "counted by use"
     rows = {
         name: next((ln for ln in README.splitlines() if ln.startswith(f"| {name} |")), "")
         for name in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",

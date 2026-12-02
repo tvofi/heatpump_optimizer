@@ -5,7 +5,8 @@ what a point reading cannot: the heat over a span, compressor cycling
 included. This module owns that span (:class:`HeatEnergyMeter`), the time the
 pump spent in each duty (:class:`ModeDwell`), and the one rule that splits an
 interval between space heating and hot water (:func:`attribution`) with its
-three consumers. Pure, with no Home Assistant import: the coordinator reads
+three consumers; on a combi store the hot-water figures count by use
+(:func:`combi_dhw_fraction`, :func:`recount_dhw`). Pure, with no Home Assistant import: the coordinator reads
 the entities and calls in, and holds one meter per coordinator in a weak map
 (:func:`meter_of`, ``boost.py``'s pattern), so its class grows no attribute.
 

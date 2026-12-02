@@ -2186,8 +2186,8 @@ for name in (
     )
 R.check(
     "the DHW/space split is described rather than implied",
-    "apportioned"
-    in by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"],
+    "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
+    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
     "one meter cannot separate two circuits, and pretending otherwise is worse",
 )
 R.check(
@@ -6467,7 +6467,7 @@ R.check(
 # R10-SAV-VALUATION-RESIDUE Carry 10: on a combi store the pump's hot-water
 # mode also buys the space heat drawn from the store (the flux exchange), so
 # the three hot-water figures and the climate attribute carrying the first
-# say which split they show, through ``entity.dhw_split_attributes`` reading
+# say they count by use (R11-SEAM-combi-split), through ``entity.dhw_split_attributes`` reading
 # the model's own ``combi_tank_active``. Static documentation, unrecorded like
 # ``split_method``. The null: the same store with combi off states nothing,
 # and a space figure on the combi store states nothing either.
@@ -6501,12 +6501,12 @@ _c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
 _c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
             "HeatPumpOptimizerClimate")
 R.check(
-    "on a combi store each hot-water figure says it is the pump's hot-water "
-    "mode, space heat drawn from the store included (Carry 10)",
+    "on a combi store each hot-water figure says it is counted by use, space heat "
+    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
     _c10_on["precondition"]
     and isinstance(_c10_split, str)
     and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
-    and "space heat drawn from the store" in _c10_split
+    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
     and "dhw_split" not in _c10_on["SpaceEnergySensor"],
     repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
 )
