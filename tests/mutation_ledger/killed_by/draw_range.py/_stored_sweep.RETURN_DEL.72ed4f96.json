@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_stored_sweep RETURN_DEL 72ed4f96",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return run if bool(np.isfinite(numbers).all()) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

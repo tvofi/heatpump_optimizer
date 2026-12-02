@@ -82,7 +82,6 @@ from .payload import (
     Pv,
     REASON_BOOST,
     REASON_COMFORT_MODE,
-    REASON_SYSTEM_IDENTIFICATION,
     REASON_UNTAGGED,
     Scores,
     SolarForecastStep,
@@ -274,7 +273,7 @@ from .accuracy import (
 )
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
-from . import duty_switch, early_cutoff, frost_hold, pump_arbiter, pump_signals, supply_hold
+from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_seed
@@ -7459,21 +7458,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)
         )
         displace_int = int(round(displace))
-        last_on = self._ecl110_last_payload.get("command", {}).get("heat_pump_on")
-        if boundary and float(displace_int) == self._ecl110_current_displace and last_on == bool(heat_pump_on):
+        if boundary and heat_curve.already_sent(self._ecl110_last_payload, self._ecl110_current_displace, displace_int, heat_pump_on):
             return
 
         legacy_payload = heat_curve.ecl110_legacy_payload(
             reason, heat_pump_on, displace_int, self._current_action
         )
 
-        self._ecl110_last_payload = legacy_payload
         self._ecl110_current_displace = float(displace_int)
 
-        await heat_curve.publish(
+        if await heat_curve.publish(
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
-            mode_off=self._mode == MODE_OFF,
-        )
+            mode_off=self._mode == MODE_OFF, released=self._entry_released,
+        ):
+            self._ecl110_last_payload = legacy_payload  # a payload the fault hold kept back stays owed
 
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
@@ -7581,11 +7579,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off and a stale plan write nothing but the restore of what is still
-        # armed: the retry of one that failed, and the hand-back on staleness.
+        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+        # Off and a stale plan write only the restore of what is still armed: a failed
+        # one's retry, and the hand-back on staleness, which a latched fault holds.
         stale = _plan_let_go(self)
-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale)
+        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
@@ -7611,8 +7609,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cut-off, mode, minimums, frost hold."""
         held = pump_arbiter.state_for(self)
-        value = frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), supply_hold.supply_write(
-            held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals)))
+        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), supply_hold.supply_write(
+            held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value)
@@ -10599,7 +10597,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
         if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
-                or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
+                or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
         target = self._freq_map.recommend(
@@ -10784,12 +10782,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def system_identification_active(self) -> bool:
         return self._sysid.active
 
-    def arm_system_identification(self) -> str | None:
-        """Arm a step-response experiment for the next suitable moment; why not, else ``None``."""
+    def arm_system_identification(self, sweep: bool = False) -> str | None:
+        """Arm an experiment for the next suitable moment (``sweep``: the sweep button's); why not, else ``None``."""
         ctx = getattr(self, "_ctx", self)
         return sysid.arm_refusal(
             self._sysid, dt_util.now(), ctx._config, ctx._thermal_params,
-            self._house_heat_loss_samples, self._accuracy.draw,
+            self._house_heat_loss_samples, self._accuracy.draw, sweep,
         )
 
     async def _run_system_identification(self, prices: np.ndarray) -> None:
@@ -10809,7 +10807,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                   evidence=_space_evidence(self, self._commanded_split())),
             getattr(ctx, "_config", None),
             dt_util.now(),
-        )
+        ) or sysid.sweep_hold_reason(self._sysid, lambda: pump_arbiter.sweep_band_k(self.arbiter_inputs()))
         if why is not None:
             self._sysid.stand_down(why)
             return
@@ -10832,22 +10830,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         # The override rides the plan base (#1752), so a later cycle that
         # keeps the plan still actuates the experiment's own command.
-        boost.adopt_plan(self, {
-            **self._current_action,
-            "power": float(override),
-            "power_normalized": float(
-                override / max(ctx._thermal_params.max_electrical_power, 0.1)
-            ),
-            "heat_pump_on": planned_draw_runs(float(override)),
-            "mode": "system_identification",
-            "kind": self._sysid.kind,
-            # T6: the experiment's draw is not the plan's -- booking it under
-            # the overridden plan's reason would say "cheapest hours" or
-            # whatever the plan claimed for this step; the experiment is the
-            # cause and names itself (#2256).
-            "space_reason": REASON_SYSTEM_IDENTIFICATION,
-            "dhw_reason": REASON_SYSTEM_IDENTIFICATION,
-        })
+        boost.adopt_plan(self, sysid.override_action(
+            self._current_action, override, self._sysid.kind, ctx._thermal_params.max_electrical_power))
     def _adopt_system_identification(self) -> None:
         """Seed the passive learners from a completed experiment.
 
