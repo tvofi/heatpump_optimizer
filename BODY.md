@@ -29,7 +29,7 @@ Each line: `PRICES=<series> PYTHONPATH=tests/hastub:tests:custom_components pyth
 
 ## Red checks
 
-none
+- `governance / policy-docs`: inherited from main, not this diff: machinery_ratchet.py's target nonproduction_merges refuses at origin/main itself. Measured 2026-12-02T13:31Z, origin/main 95e30c6d40: `python3 -I tools/audit/machinery_ratchet.py --check --base origin/main --head <h>` prints `FAIL target nonproduction_merges 454 <= 430 + band 5 (295 merge(s) past anchor b3831ff64eca, 48 down per 290)`, rc=1, for h = 222d91198af46ca9b114b9638e7fb679e3e281ae (the head), h = 6aee1e5b9277ca4291223fa50a1e3fd9221d8072 (the base, no diff) and h = origin/main. Re-measured 2026-12-02, origin/main 5b5d86ff38, with `--pr 4010`: `FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)`, rc=1, for h = the head and h = origin/main alike. The orchestrator's answer to this seat's question: PR #4012's re-anchor clears the target; this pull request takes no raise, no exemption and no rerouting.
 
 ## Forward-carry
 
