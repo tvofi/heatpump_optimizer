@@ -5250,6 +5250,19 @@
    "objects": false,
    "git": []
   },
+  "head-readiness": {
+   "run_sha": "d1e9357394f5869b59874ec6e46a8dca2c16072fc3180bcdb3dd7661fc38fc5b",
+   "files": [
+    "tools/audit/seat/head_ready.py"
+   ],
+   "probes": [
+    "."
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "heartbeat-andon": {
    "run_sha": "c37a5295c81af9650f42bdf9a55da123d3989f942b8d748425ffabd644f2cf47",
    "files": [
@@ -5706,6 +5719,7 @@
     "tools/audit/seat/gh_read.py",
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
     "tools/audit/seat/ledger.py",

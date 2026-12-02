@@ -59,6 +59,7 @@ standing-seat liveness step keep the seats alive.
 - [`autofix_statuses.sh`](instruments/autofix_statuses.sh.md) — re-derives what `mutation-autofix` and `closures-autofix` answered on recent pull-request runs
 - [`bus.sh`](instruments/bus.sh.md) — git refs as the programme's message bus
 - [`review_packet.py`](instruments/review_packet.py.md) — the fix reviewer's packet at the frozen head
+- [`head_ready.py`](instruments/head_ready.py.md) — the one answer to whether a pull request's head is ready for review, a verdict, the train or a merge: ready, pending on named contexts, or not ready with one cause, each red classed introduced, inherited or unread (`--self-test`; asked through `merge_train.py classify --pr N --stage`)
 - [`ci-watch.sh`](instruments/ci-watch.sh.md) — watches open PRs' check states and alerts only on NEW states (per-PR signature file)
 - [`ci_critpath.py`](instruments/ci_critpath.py.md) — one workflow run's critical path from its job and step timestamps (each job's queue, duration and longest step), its `needs:` read from the run's own head
 - [`probe_bridge.py`](instruments/probe_bridge.py.md) — re-derives the host probe's reference seconds from probed push runs on the hosted fleet itself

@@ -734,9 +734,23 @@ SWEEP_SETTLE_POLLS = 1
 CODE_RUN_DEADLINE_SECONDS = 30 * 60
 
 
-def classify_cmd(t: "Train", sha: str, pr, on_main: bool) -> "tuple[int, str]":
+#: A stage answer's word and exit code under `classify --stage`; the approval
+#: row answers APPROVAL-OWED (rc 4) at every stage, as `classify --pr` does today.
+STAGE_WORDS = {"ready": ("GREEN", 0), "pending": ("WAIT", 3), "not-ready": ("RED", 1)}
+
+
+def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = None) -> "tuple[int, str]":
     """The `classify` subcommand's one read at <sha>, as (exit code, line):
-    GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4. A Stop is the caller's REFUSE."""
+    GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4. A Stop is the caller's REFUSE.
+    With <stage> (and <pr>) the word is `Train.readiness`'s answer for that
+    stage, and the line appends its stage, answer, cause and classed reds."""
+    if stage is not None:
+        if pr is None or on_main:
+            raise Stop("classify", "--stage judges a pull request's head: it takes --pr and not --main")
+        ans, _state, pending, red = t.readiness(sha, pr, stage)
+        word, rc = ("APPROVAL-OWED", 4) if ans.cause == "approval" else STAGE_WORDS[ans.answer]
+        return rc, (f"{word} {sha} pending: {' '.join(ans.waits or pending) or 'none'} "
+                    f"red: {' '.join(red) or 'none'} {ans.suffix()}")
     runs = t._check_runs(sha)
     if runs is None:
         raise Stop("ci", f"the check runs at {sha[:12]} could not be read")
@@ -2432,6 +2446,53 @@ class Train:
         busy = (self._sweep_busy(h, runs) or self._gate_busy(h, runs)
                 or (Busy(["sweep"]) if sweep_settling(runs, self.wall()) else None))
         return classify(last, required, busy) if busy else state
+
+    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None):
+        """THE gathering of head_ready's facts at <sha>, the head of <pr>, and its
+        answer for <stage> (R11-INSTR-head-readiness): the head's runs through
+        `classify_at` and `introduced`, `approval_owed`, the pull request's live
+        head and merge state, and main's tip's runs read only when the head
+        carries a red, so a green head costs no extra call. <runs> and <req>
+        spare reads a caller already made. Returns (head_ready.Answer, legacy
+        classify state, pending, red); an unreadable head is a Stop."""
+        import head_ready as hr
+        runs = self._check_runs(sha) if runs is None else runs
+        if runs is None:
+            raise Stop("ci", f"the check runs at {sha[:12]} could not be read")
+        req = self.required(pr_head=True) if req is None else req
+        state, pending, red = self.classify_at(sha, runs, req)
+        intro, _how = self.introduced(sha, runs)
+        why = approval_owed(self, pr, sha, runs, req) if state == "red" else None
+        last = latest_runs(runs)
+        reds = sorted(n for n, c in last.items() if run_state(c) == "red")
+        main = None
+        if reds or intro:
+            tip = self.out("gh", "api", f"repos/{self.repo}/commits/{self.base}", "--jq", ".sha")
+            mruns = self._check_runs(tip) if is_sha(tip) else None
+            if mruns is not None:
+                done = latest_runs([c for c in mruns if c.get("status") == "completed"])
+                main = {n: "cancelled" if c.get("conclusion") == "cancelled" else run_state(c)
+                        for n, c in done.items()}
+        concl = {n: last[n].get("conclusion") or "" for n in reds}
+        required_reds = {} if why else {n: hr.class_red(n, concl[n], main, PR_ONLY) for n in red}
+        if intro:
+            required_reds[SELFTESTS] = hr.INTRODUCED
+        judged_req = set(judged(req))
+        other = {n: hr.class_red(n, concl[n], main, PR_ONLY) for n in reds
+                 if n not in judged_req and n not in required_reds}
+        row = {}
+        raw = self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "headRefOid,mergeStateStatus")
+        try:
+            row = json.loads(raw) if raw else {}
+        except ValueError:
+            row = {}
+        live = str(row.get("headRefOid") or "")
+        if not is_sha(live):
+            raise Stop("head", f"could not read #{pr}'s live head: {raw[:120]}")
+        facts = hr.Facts(asked=sha, live=live, merge_state=str(row.get("mergeStateStatus") or ""),
+                         required_reds=required_reds, other_reds=other,
+                         pending=tuple(pending) + ((SELFTESTS,) if intro is None else ()), approval=why)
+        return hr.decide(facts, stage), state, pending, red
 
     def wait_ci(self, h: str, only: "list[str] | None" = None,
                 beat: "str | None" = None) -> list[str]:
@@ -9403,6 +9464,58 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           and cli(red_pc, "fast\npr-contract\n", "--main")[0] == 1)
     check("K15 (d): a head still in flight is WAIT (rc 3) and reviewable; an unreadable ruleset refuses (rc 2)",
           cli([cr("fast", "in_progress"), cr("pr-contract")])[0] == 3 and cli(red_pc, "")[0] == 2)
+    # R11-INSTR-head-readiness part A: `classify --stage` asks head_ready's table
+    # through `Train.readiness`; main's tip runs are read only when the head is red.
+    def stage_cli(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40) -> "tuple[int, str, list]":
+        calls = []
+
+        def fake_run(argv, cwd=ROOT, stdin=None):
+            a = " ".join(argv)
+            calls.append(a)
+            if a.endswith("commits/main --jq .sha"):
+                return 0, "c" * 40 + "\n"
+            if "check-runs" in a:
+                runs = main_runs if "c" * 40 in a else head_runs
+                return (0, "\n".join(json.dumps(c) for c in runs)) if runs is not None else (1, "HTTP 502")
+            if "/rulesets" in a:
+                return gh_read.fake_ruleset(argv, "7", "fast\npr-contract\n")
+            if argv[:3] == ["gh", "pr", "view"]:
+                return 0, json.dumps({"headRefOid": live, "mergeStateStatus": ms})
+            return 1, "unexpected"
+        saved, buf = Train._run, io.StringIO()
+        Train._run = staticmethod(fake_run)
+        try:
+            with contextlib.redirect_stdout(buf):
+                rc = main(["classify", "a" * 40, "--pr", "7", "--stage", stage])
+        finally:
+            Train._run = saved
+        return rc, buf.getvalue(), calls
+    red_fast = [cr("fast", conclusion="failure"), cr("pr-contract")]
+    rc_i, out_i, _ = stage_cli(red_fast, [cr("fast", conclusion="failure")], "verdict")
+    rc_n, out_n, _ = stage_cli(red_fast, [cr("fast")], "verdict")
+    rc_u, out_u, _ = stage_cli(red_fast, None, "verdict")
+    check("A classify --stage: a required red also red at main's tip is classed inherited, RED rc 1 cause "
+          "red-inherited (row R today); null: green at main's tip is introduced; main unreadable is unread",
+          rc_i == 1 and "cause: red-inherited reds: fast=inherited" in out_i
+          and rc_n == 1 and "cause: red-introduced reds: fast=introduced" in out_n
+          and rc_u == 1 and "cause: unread reds: fast=unread" in out_u)
+    flight = [cr("fast", "in_progress"), cr("pr-contract")]
+    rc_r, out_r, calls_r = stage_cli(flight, [cr("fast", conclusion="failure")], "review")
+    rc_v, out_v, _ = stage_cli(flight, [], "verdict")
+    check("A classify --stage: a pending required context is WAIT rc 3 at review and GREEN rc 0 at verdict; "
+          "a head with no red reads main's tip not at all",
+          rc_r == 3 and out_r.startswith("WAIT ") and "pending: fast " in out_r and "stage: review pending" in out_r
+          and rc_v == 0 and "stage: verdict ready" in out_v and not any("commits/main" in c for c in calls_r))
+    rc_m, out_m, _ = stage_cli([cr("fast"), cr("pr-contract")], [], "merge", live="9" * 40)
+    rc_d, out_d, _ = stage_cli([cr("fast"), cr("pr-contract")], [], "train", ms="DIRTY")
+    rc_g, out_g, _ = stage_cli([cr("fast"), cr("pr-contract"), cr("composed", conclusion="failure")],
+                               [cr("composed", conclusion="failure")], "merge", ms="UNSTABLE")
+    check("A classify --stage: a moved head is RED cause moved, DIRTY is cause conflict; a non-required red "
+          "at UNSTABLE is GREEN at merge, named with its class",
+          rc_m == 1 and "cause: moved" in out_m and rc_d == 1 and "cause: conflict" in out_d
+          and rc_g == 0 and "reds: composed=inherited" in out_g)
+    check("A classify without --stage prints exactly today's line (no stage suffix)",
+          "stage:" not in cli(red_pc)[1] and cli(red_pc)[1].startswith("RED "))
     # P345 (K15 (d)'s raise exception): every raise is red at budget-raise-gate
     # until the owner's approval names its head, and that approval follows the
     # review. With --pr, a RED whose gating red set is gate + RAISE_GATE alone,
@@ -12017,6 +12130,9 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("sha")
     c.add_argument("--main", action="store_true", help="<sha> is main's tip: PR_ONLY contexts are not judged")
     c.add_argument("--pr", type=int, help="the pull request <sha> heads: lets a RED read as APPROVAL-OWED (rc 4)")
+    c.add_argument("--stage", choices=("review", "verdict", "train", "merge"),
+                   help="with --pr: answer head_ready's table for that stage (the reds classed introduced, "
+                        "inherited or unread against main's tip); appends stage, answer, cause and reds")
     i = sub.add_parser("introduced", parents=[common],
                        help=f"the {SELFTESTS} steps red at <sha> that the diff from its merge base (or --base) reaches: "
                             "INTRODUCED lines, rc 1 when any, 0 none, 3 its job still runs, 2 unreadable (fail closed)")
@@ -12114,7 +12230,7 @@ def main(argv: list[str]) -> int:
             if a.cmd == "unstale":
                 t.unstale(a.sha)
                 return 0
-            rc, line = classify_cmd(t, a.sha, a.pr, a.main)
+            rc, line = classify_cmd(t, a.sha, a.pr, a.main, a.stage)
         except Stop as s:
             print(f"REFUSE {s.step}: {s.why}")
             return 1 if a.cmd == "unstale" else 2
