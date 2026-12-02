@@ -1,0 +1,27 @@
+merge-tree origin/main(5b5d86ff) ad8d5bdb: rc=0 tree c00fa3e09f324a580d0865c7d2073eb9ea35ec9a
+roles diff merge-base...origin/main: empty
+VERSION/manifest/RELEASE_NOTES/custom_components/tests/golden diff mb...head: 0 lines
+harness sha1sum at head: press_tail ddf934aa42c2cfb39733c69c9d3c1dbea8f77e1e freeze_fold ff0a5dbcf5482d57c7f437c287a526bc34ea4965
+owed-reds:
+arch-score / arch-score
+budget-raise-gate / budget-raise-gate
+codeql / Analyze (actions)
+codeql / Analyze (javascript-typescript)
+codeql / Analyze (python)
+gate
+governance / env-matrix
+governance / policy-docs
+governance / wave-script
+hassfest / hassfest
+pr-contract / pr-contract
+tests / arch-instrument
+tests / briefs
+tests / browser
+tests / closure-scope
+tests / closures
+tests / coverage
+tests / coverage-ratchet
+tests / fast (3.14)
+tests / mutation
+tests / typing
+validate / validate-hacs

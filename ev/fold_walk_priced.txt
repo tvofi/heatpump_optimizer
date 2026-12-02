@@ -1,0 +1,18 @@
+
+=== #1935 boost drift replay ===
+FOLDS null: 178 after the fork, skipped 0 of the null's, extra 0
+FOLDS f120: 64 after the fork, skipped 114 of the null's, extra 0
+FOLDS f10: 160 after the fork, skipped 18 of the null's, extra 0
+PROFILE null mean residual (K) by local hour: 00h -0.0006, 01h +0.0435, 02h +0.0371, 03h +0.0280, 04h +0.0211, 05h +0.0155, 06h -0.0186, 07h -0.0223, 08h -0.0232, 09h -0.0190, 10h -0.0158, 11h -0.0124, 12h -0.0039, 13h +0.0137, 14h +0.0024, 15h +0.0022, 16h -0.0045, 17h -0.0128, 18h -0.0105, 19h -0.0086, 20h -0.0070, 21h -0.0061, 22h -0.0052, 23h -0.0044; overall -0.0005 over 240 folds
+SWING null: 05 0.0575, 06 0.0470, 07 0.0359, 08 0.0371, 09 0.0350, 10 0.0352, 11 0.0340, 12 0.0322, 13 0.0301
+SWING f120: 05 0.0575, 06 0.0470, 07 0.0359, 08 0.0371, 09 0.0350, 10 0.0346, 12 0.0179, 13 0.0321
+SWING f10: 05 0.0575, 06 0.0470, 07 0.0359, 08 0.0371, 09 0.0350, 10 0.0346, 11 0.0332, 12 0.0308, 13 0.0325
+DECOMP f120 day 6 03:00: measured -0.0045, predicted -0.0079
+DECOMP f120 day 7 03:00: measured -0.0048, predicted -0.0079
+DECOMP f120 day 8 03:00: measured -0.0077, predicted -0.0126
+CONTROL f120: random skip of 114 of 114 null folds in the freeze's span: median -0.0126, 5-95% [-0.0126, -0.0126]; hour-selected -0.0126
+DECOMP f10 day 6 03:00: measured -0.0027, predicted -0.0047
+DECOMP f10 day 7 03:00: measured -0.0051, predicted -0.0086
+DECOMP f10 day 8 03:00: measured -0.0052, predicted -0.0086
+CONTROL f10: random skip of 18 of 73 null folds in the freeze's span: median -0.0045, 5-95% [-0.0160, +0.0076]; hour-selected -0.0086
+elapsed 365 s rc=0
