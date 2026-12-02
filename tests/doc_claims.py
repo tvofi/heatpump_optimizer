@@ -5401,10 +5401,11 @@ _HA_FREE_SUBJECT = {"config_flow": "device_prefill"}
 #: ADR-002 (round 11, D7-s1-06): a module that imports no Home Assistant
 #: itself imports without it, through its whole closure. Part 3 keeps two that
 #: reach it through glue imported at module level: setpoint_check (issues) and
-#: snapshots (store). Part 2's four ride on inputs.py's function-scope clock
-#: import, which an import does not execute, so they import cleanly here; the
-#: architecture score's layering metric counts them. An entry that imports
-#: cleanly is stale and refused, so the set only shrinks.
+#: snapshots (store). An import executes no function-scope import, so this
+#: check cannot see one; the architecture score's layering metric reads those
+#: too, capped at these two in tests/ci_budgets.json since part 2 left
+#: inputs.py with none. An entry that imports cleanly is stale and refused, so
+#: the set only shrinks.
 _HA_REACHED_THROUGH_GLUE = frozenset({"setpoint_check", "snapshots"})
 #: Null control: a module that imports Home Assistant itself must fail under
 #: the same refusal, or the refusal is not running.
@@ -5533,31 +5534,58 @@ def check_ha_free_imports():
 #: The word each shipped catalogue writes after a count of minutes; a language
 #: missing here fails the pre-fill hold check below rather than passing unread.
 _MINUTES_WORD = {"en": "minutes", "sv": "minuter", "de": "Minuten"}
-#: The two pre-fill pages whose fault-alarm help is read, in every catalogue.
+#: The pre-fill pages, which the enumeration below must reach in every catalogue.
 _PREFILL_FAULT_KEYS = (("config", "device_prefill"), ("options", "modbus_prefill"))
 
 
+def _fault_slot_helps(cat: dict) -> dict[str, str]:
+    """Every help text of the fault slot, keyed by its path, on a page that
+    does not carry the Fault hold option itself (that option's help sits
+    beside the slot there and states the hold)."""
+    found: dict[str, str] = {}
+
+    def walk(node: object, path: str, page_has_option: bool) -> None:
+        if not isinstance(node, dict):
+            return
+        if isinstance(node.get("data"), dict):
+            page_has_option = page_has_option or "fault_hold" in node["data"]
+        desc = node.get("data_description")
+        if isinstance(desc, dict) and "heat_pump_fault_entity" in desc and not page_has_option:
+            found[path] = desc["heat_pump_fault_entity"]
+        for key, child in node.items():
+            walk(child, f"{path}.{key}", page_has_option)
+
+    for flow in ("config", "options"):
+        for step, page in cat.get(flow, {}).get("step", {}).items():
+            walk(page, f"{flow}.{step}", False)
+    return found
+
+
 def prefill_fault_hold_findings(catalogues: dict[str, dict], doc: str, minutes: int) -> list[str]:
-    """Fault alarm rows that do not carry the fault hold (R11-OWNER-FAULT-HOLD).
+    """Fault-slot help and Fault alarm rows that do not carry the fault hold (R11-OWNER-FAULT-HOLD).
 
     The option's own help says a fault on for ``fault_hold.FAULT_HOLD_AFTER``
-    suspends actuation; a pre-fill row naming only the learning freeze and the
-    duty-switch void undersells what keeping the suggested alarm does. Each
-    pre-fill help names the option by its catalogue's own label and the hold's
-    minutes; so do configuration.md's pre-fill and entities-table rows."""
+    suspends actuation, and the hold covers whichever page configured the
+    slot. The rule enumerates the class: every ``heat_pump_fault_entity``
+    help in every catalogue on a page without the Fault hold option, and every
+    ``| Fault alarm |`` row of configuration.md. Each names the option by its
+    catalogue's own label and the hold's minutes. The pre-fill pages must be
+    among the helps read, so a walk that reaches nothing refuses."""
     bad = []
     for name, cat in catalogues.items():
         lang = "en" if name == "strings.json" else name.split("/")[-1][:-len(".json")]
         label = cat["options"]["step"]["entities_pump"]["data"]["fault_hold"]
         figure = f"{minutes} {_MINUTES_WORD.get(lang, '?')}"
+        helps = _fault_slot_helps(cat)
         for flow, step in _PREFILL_FAULT_KEYS:
-            text = cat[flow]["step"][step]["data_description"]["heat_pump_fault_entity"]
+            if f"{flow}.{step}" not in helps:
+                bad.append(f"{name}:{flow}.{step}: pre-fill fault help not reached")
+        for path, text in helps.items():
             if label not in text or figure not in text:
-                bad.append(f"{name}:{flow}.{step}: lacks {label!r} or {figure!r}")
+                bad.append(f"{name}:{path}: lacks {label!r} or {figure!r}")
     rows = [line for line in doc.splitlines() if line.startswith("| Fault alarm |")]
-    rows = [r for r in rows if "| read from the device |" in r or "| from setup |" in r]
-    if len(rows) != 2:
-        bad.append(f"configuration.md: {len(rows)} pre-fill and entities-table Fault alarm rows, not 2")
+    if len(rows) < 3:
+        bad.append(f"configuration.md: {len(rows)} Fault alarm rows, fewer than the 3 slot tables")
     for row in rows:
         if "*Fault hold*" not in row or f"{minutes} minutes" not in row:
             bad.append(f"configuration.md: {row[:40]!r} lacks *Fault hold* or {minutes} minutes")
@@ -5565,16 +5593,19 @@ def prefill_fault_hold_findings(catalogues: dict[str, dict], doc: str, minutes: 
 
 
 def check_prefill_fault_hold() -> None:
-    R.section("pre-fill Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)")
+    R.section("fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)")
     from heatpump_optimizer import fault_hold
     minutes = int(fault_hold.FAULT_HOLD_AFTER.total_seconds() // 60)
     catalogues = {name: json.loads((PKG / name).read_text()) for name in ("strings.json", *SHIPPED_CATALOGUES)}
     doc = DOCS["configuration.md"]
     bad = prefill_fault_hold_findings(catalogues, doc, minutes)
-    R.check(f"every pre-fill Fault alarm row names Fault hold and its {minutes} minutes",
-            not bad, "; ".join(bad[:6]))
-    R.check("null: the same rows read against a hold one minute longer are found",
-            len(prefill_fault_hold_findings(catalogues, doc, minutes + 1)) >= 2 * len(catalogues) + 1)
+    R.check(f"every fault-slot help without the option beside it, and every Fault alarm row, "
+            f"names Fault hold and its {minutes} minutes", not bad, "; ".join(bad[:6]))
+    helps = sum(len(_fault_slot_helps(cat)) for cat in catalogues.values())
+    rows = sum(line.startswith("| Fault alarm |") for line in doc.splitlines())
+    R.check("null: the same texts read against a hold one minute longer are all found",
+            len(prefill_fault_hold_findings(catalogues, doc, minutes + 1)) == helps + rows,
+            f"{helps} helps, {rows} rows")
 
 
 def check_comment_length() -> None:

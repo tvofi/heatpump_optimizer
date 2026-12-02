@@ -58,7 +58,9 @@ A mutant that does not compile is skipped. The command runs once unedited (rc 3
 one `SURVIVED file:line OPERATOR  <mutated line>` line is printed per survivor
 and nothing for a kill. rc 0 when nothing survived (an empty diff included),
 1 on survivors unless `--report-only`. A survivor is answered in the PR body;
-an equivalent one still needs a survivor_triage record. `--list` prints the
+an equivalent one under custom_components/ still needs a survivor_triage
+record, and one elsewhere is answered under `## Unpinned sites` (fixer.md step
+2), since tests/mutation_table.py's _TRIAGE_KEY admits no other prefix. `--list` prints the
 mutants without running. The command is the group's named self-test or
 `python3 tools/audit/seat/features_block.py "<marker>"`.
 
