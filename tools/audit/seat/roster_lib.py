@@ -1305,6 +1305,10 @@ def _self_test() -> int:
         if not ok:
             fails.append(f"{name} (got: {got})")
 
+    bo = [branch_of(g) for g in ({"group": "R11-INSTR-ref-names"}, {"group": "r11-a"},
+                                  {"group": "R11-A", "resume": {"branch": "fix/R11-A"}})]
+    check("branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded",
+          bo == ["handoff/r11-instr-ref-names", "handoff/r11-a", "fix/R11-A"], bo)
     briefs = sorted(p.stem for p in (_ROOT / "dev/governance/dimensions").glob("*.md"))
     check("every brief of the tree is a finder dimension, DX0 included; a near-miss is none",
           len(briefs) > 1 and all(_dimension(d, _ROOT) for d in briefs) and not any(_dimension(d, _ROOT) for d in ("DX01", "DXO", "dX0")),
