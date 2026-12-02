@@ -1,0 +1,134 @@
+[
+ {
+  "name": "cd1d099ef87f3ab9",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                if result.timestamps:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "473508040d23cc21",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                    idx = int(max(0.0, since0 / 3600.0 / dt_hours))\n",
+  "new": "                    idx = int((0.0))\n"
+ },
+ {
+  "name": "ad8a02e5c07428ab",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if params.two_zone_enabled:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "20f57d1eea0a5a1d",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            scheduled = params.dhw_enabled and params.dhw_windows_active\n",
+  "new": "            scheduled = params.dhw_enabled or params.dhw_windows_active\n"
+ },
+ {
+  "name": "1ee0ec8960fb9a66",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if tank == \"dhw\":\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "2699efc070f5d4e3",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if probe.problem != \"not_numeric\":\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "94285425a1bc856a",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if pending:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "f11665aaedbf2550",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "9b72b944ac12fa25",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        temps = [state.room_temperature]\n        if params.two_zone_enabled:\n",
+  "new": "        temps = [state.room_temperature]\n        if False:\n"
+ },
+ {
+  "name": "7ffebcb567a4242e",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        return float(trajectory[0]) if starts[0] - now_s <= 900.0 else None\n",
+  "new": "        return float(trajectory[0]) if starts[0] - now_s < 900.0 else None\n"
+ },
+ {
+  "name": "15456e64946920b5",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if capacity <= 1e-6:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "218ac218da41d87d",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            return probe.value > 30.0\n",
+  "new": "            return probe.value >= 30.0\n"
+ },
+ {
+  "name": "bcf290164a0edeeb",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if probe.stale:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "375376c4733a1a51",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                    else -1.0,\n                )\n            return None\n",
+  "new": "                    else -1.0,\n                )\n            pass\n"
+ },
+ {
+  "name": "e880fd3537006726",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if expired == self._pump_mode_expired_notice:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "69b933a6a720006b",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if still_pending:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "4410da4e8eb84cb8",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:\n",
+  "new": "        if params.dhw_enabled or state.dhw_temperature < params.dhw_min_temp:\n"
+ },
+ {
+  "name": "fd1cc23d380739ba",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        return any(t is not None and float(t) < floor for t in temps)\n",
+  "new": "        return any(t is not None and float(t) <= floor for t in temps)\n"
+ },
+ {
+  "name": "9cdf54d2309cfcc8",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            and utc_elapsed_seconds(self._outage_recovery_until, now) > 0\n",
+  "new": "            and utc_elapsed_seconds(self._outage_recovery_until, now) >= 0\n"
+ },
+ {
+  "name": "c20f346300d7efc1",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if when.tzinfo is None and now.tzinfo is not None:\n",
+  "new": "            if when.tzinfo is None or now.tzinfo is not None:\n"
+ },
+ {
+  "name": "60f673da42f9d671",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if when >= cutoff:\n",
+  "new": "            if when > cutoff:\n"
+ },
+ {
+  "name": "420bcb8597761025",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))\n",
+  "new": "        target = on_entity_grid(self.hass, entity_id, float((target)))\n"
+ }
+]

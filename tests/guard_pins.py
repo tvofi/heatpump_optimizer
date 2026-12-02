@@ -4902,6 +4902,347 @@ def _sysid_noise_pins() -> dict[str, bool]:
     return out
 
 
+# --------------------------------------------------------------------------
+# R11-D3-PINS-actuation: the D3 wave's surviving mutants of coordinator.py's
+# actuation seam (#3755, ADR-011): the circulation pumps, the frequency
+# write, the flue-probe override, the guard's floor hold, the immersion
+# margin, the pump-rise bound, outage recovery, the open-loop seed, the mode
+# notice and shutdown. Each pin drives the production method at the input
+# the judge's probe moved on and asserts the unpatched outcome; the key in
+# each name is the mutant's, and tests/mutation_ledger/killed_by/ holds its
+# row. The wrapper is the cycle-reporting pins' _crp_safe, the coordinator
+# their _crp_coord.
+
+_ACT_T0 = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
+_ACT_NOON = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+_ACT_ON_4_7 = [1.0 if 4 <= i < 8 else 0.0 for i in range(96)]
+_ACT_OFF = [0.0] * 96
+
+
+def _act_calls(coord):
+    return [(svc, (data or {}).get("entity_id"))
+            for dom, svc, data in coord.hass.services.calls if dom == "homeassistant"]
+
+
+def _act_space_tick(schedule, elapsed_h, *, two_zone=False, room=21.4, upper=None, lower=None):
+    """One _async_drive_pumps tick ``elapsed_h`` after a plan stamped at T0,
+    the space pump present and off; the pump service calls it made."""
+    states = {"sensor.indoor": FakeState(str(room)), "sensor.outdoor": FakeState("5.0"),
+              "switch.space": FakeState("off")}
+    extra = {"space_circulation_pump_entity": "switch.space", "dhw_tank_volume": 180.0}
+    if two_zone:
+        extra.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    coord = _crp_coord(states, **extra)
+    coord._plan_is_stale = lambda: False
+    try:
+        dt_util.freeze(_ACT_T0)
+        coord._optimization_result = SimpleNamespace(
+            timestamps=[dt_util.now()], power_schedule=list(schedule), dhw_power_schedule=[])
+        dt_util.freeze(_ACT_T0 + timedelta(hours=elapsed_h))
+        coord._current_state = replace(
+            coord._current_state, room_temperature=room, outdoor_temperature=5.0,
+            upper_floor_temperature=room if upper is None else upper,
+            lower_floor_temperature=room if lower is None else lower)
+        asyncio.run(coord._async_drive_pumps())
+    finally:
+        dt_util.freeze(None)
+    return _act_calls(coord)
+
+
+_ACT_SPACE_ON = [("turn_on", "switch.space")]
+
+
+def _act_pin_cd1d099e():
+    """1.25 h into a plan that heats steps 4-7 is step 5: the pump runs, where
+    step 0 (an index never walked) and a plan that never heats leave it off."""
+    return (_act_space_tick(_ACT_ON_4_7, 1.25) == _ACT_SPACE_ON
+            and _act_space_tick(_ACT_OFF, 1.25) != _ACT_SPACE_ON)
+
+
+def _act_pin_47350804():
+    """1.5 h in is step 6, still inside the heated steps; 0.1 h in is step 0."""
+    return (_act_space_tick(_ACT_ON_4_7, 1.5) == _ACT_SPACE_ON
+            and _act_space_tick(_ACT_ON_4_7, 0.1) != _ACT_SPACE_ON)
+
+
+def _act_pin_ad8a02e5():
+    """A two-zone house runs the space pump for a cold upper or lower floor
+    with the room warm and the plan idle; warm floors leave it off."""
+    return (_act_space_tick(_ACT_OFF, 1.25, two_zone=True, upper=15.0) == _ACT_SPACE_ON
+            and _act_space_tick(_ACT_OFF, 1.25, two_zone=True, lower=15.0) == _ACT_SPACE_ON
+            and _act_space_tick(_ACT_OFF, 1.25, two_zone=True) != _ACT_SPACE_ON)
+
+
+def _act_vvc_tick(dhw_enabled):
+    states = {"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("5.0"),
+              "switch.vvc": FakeState("off")}
+    coord = _crp_coord(states, vvc_pump_entity="switch.vvc", dhw_windows="06:00-08:30",
+                       dhw_enabled=dhw_enabled, dhw_schedule_enabled=True)
+    coord._mode = "auto"
+    with mock.patch.object(coordinator_mod.dt_util, "now", lambda: _ACT_NOON):
+        asyncio.run(coord._async_drive_pumps())
+    return _act_calls(coord)
+
+
+def _act_pin_20f57d1e():
+    """Hot water disabled with windows configured: at noon, outside every
+    window, the VVC loop is switched on, not scheduled off."""
+    return _act_vvc_tick(False) == [("turn_on", "switch.vvc")]
+
+
+def _act_pin_420bcb85():
+    """The frequency write stays inside the options' range where the number
+    entity states no maximum: flat out on a 50.06 Hz ceiling writes 50.06,
+    not recommend's 0.1 Hz rounding above it."""
+    from heatpump_optimizer import freq_control
+    states = {"number.freq": FakeState("45.0", attributes={"min": 20.0, "step": 0.01})}
+    coord = _crp_coord(states, compressor_freq_entity="number.freq", freq_control_mode="control",
+                       compressor_freq_max_hz=50.06)
+    coord._mode = "auto"
+    coord._plan_is_stale = lambda: False
+    coord._freq_map = freq_control.FrequencyMap(
+        buckets={d: [0.05, freq_control.FREQ_MIN_SAMPLES] for d in range(freq_control.FREQ_DECILES)})
+    coord._commanded_power = lambda: 9.0
+    coord._freq_last_write = None
+
+    async def arm(*_a, **_k):
+        return True
+
+    with mock.patch.object(coordinator_mod.off_restore, "async_arm", arm):
+        asyncio.run(coord._command_frequency())
+    sent = [d["value"] for dom, svc, d in coord.hass.services.calls if dom == "number"]
+    return sent == [50.06]
+
+
+def _act_flue(value, *, at=None, minutes_old=0.0):
+    """The override's verdict for one flue-probe state read at ``at``."""
+    from heatpump_optimizer.inputs import InputReader
+    now = at or _ACT_NOON
+    states = {}
+    if value is not None:
+        states["sensor.flue"] = FakeState(
+            value, unit="°C", last_updated=_ACT_NOON - timedelta(minutes=minutes_old))
+    coord = _crp_coord(states, external_heat_entity="sensor.flue")
+    reader = InputReader(coord.hass, coord._config, enabled=True, scale=1.0, now=lambda: now)
+    return coord._external_heat_override(reader)
+
+
+def _act_pin_218ac218():
+    """The flue probe reads a fire strictly above 30.0 °C."""
+    return (_act_flue("30.0") is False and _act_flue("30.1") is True
+            and _act_flue("29.9") is False)
+
+
+def _act_stale_warnings(cycles=4):
+    """A flue probe silent for 120 min, read over ``cycles`` five-minute-apart
+    cycles on one coordinator: (verdicts, warnings logged)."""
+    from heatpump_optimizer.inputs import InputReader
+    states = {"sensor.flue": FakeState("400", unit="°C",
+                                       last_updated=_ACT_NOON - timedelta(minutes=120))}
+    coord = _crp_coord(states, external_heat_entity="sensor.flue")
+    warned, verdicts = [], []
+    with mock.patch.object(coordinator_mod._LOGGER, "warning", lambda *a, **k: warned.append(a)):
+        for i in range(cycles):
+            now = _ACT_NOON + timedelta(minutes=5 * i)
+            reader = InputReader(coord.hass, coord._config, enabled=True, scale=1.0, now=lambda n=now: n)
+            verdicts.append(coord._external_heat_override(reader))
+    return verdicts, len(warned)
+
+
+def _act_pin_bcf29016():
+    """A stale flue probe is ignored, and said so once."""
+    verdicts, warned = _act_stale_warnings()
+    return verdicts == [None] * 4 and warned == 1
+
+
+def _act_pin_375376c4():
+    """The stale-probe warning is once per outage, not once per cycle: four
+    cycles of the same silence log one line, and a fresh probe none."""
+    _verdicts, warned = _act_stale_warnings()
+    return warned == 1
+
+
+def _act_pin_2699efc0():
+    """An implausible flue number (-127 °C, 1500 °C) is no reading, not a
+    fire; a word the probe states (on) still is."""
+    return (_act_flue("-127") is None and _act_flue("1500") is None
+            and _act_flue("on") is True)
+
+
+def _act_hold(*, dhw_enabled=False, dhw_temp=55.0, dhw_min=45.0, two_zone=False,
+              room=21.0, upper=21.0, lower=21.0, min_temp=17.0):
+    """_guard_floor_hold's verdict for one state on a live coordinator."""
+    coord = _crp_coord()
+    coord._thermal_params = dataclasses.replace(
+        coord._thermal_params, dhw_enabled=dhw_enabled, dhw_min_temp=dhw_min,
+        two_zone_enabled=two_zone)
+    coord._current_state = dataclasses.replace(
+        coord._current_state, dhw_temperature=dhw_temp, room_temperature=room,
+        upper_floor_temperature=upper, lower_floor_temperature=lower)
+    coord._opt_config.min_temp = min_temp
+    return bool(coord._guard_floor_hold())
+
+
+def _act_pin_4410da4e():
+    """A cold tank holds the floor only where hot water is enabled."""
+    return _act_hold(dhw_enabled=False, dhw_temp=40.0) is False
+
+
+def _act_pin_f11665aa():
+    """With hot water enabled, a tank below its minimum outranks the guard."""
+    return (_act_hold(dhw_enabled=True, dhw_temp=40.0) is True
+            and _act_hold(dhw_enabled=True, dhw_temp=55.0) is False)
+
+
+def _act_pin_9b72b944():
+    """In a two-zone house a breached upper floor outranks the guard with the
+    room warm; the same reading in a one-zone house does not."""
+    return (_act_hold(two_zone=True, upper=16.0) is True
+            and _act_hold(two_zone=False, upper=16.0) is False)
+
+
+def _act_pin_fd1cc23d():
+    """A room exactly at the comfort floor is not below it."""
+    return _act_hold(room=17.0, min_temp=17.0) is False and _act_hold(room=16.9, min_temp=17.0) is True
+
+
+def _act_margin(third):
+    """The immersion margin at noon with two events inside the window and
+    ``third`` (an ISO stamp) as the third."""
+    coord = _crp_coord(immersion_feedback_enabled=True)
+    coord._immersion_events = [(_ACT_NOON - timedelta(days=1)).isoformat(),
+                               (_ACT_NOON - timedelta(days=2)).isoformat(), third]
+    return float(coord._immersion_dhw_margin(_ACT_NOON))
+
+
+def _act_pin_c20f3463():
+    """An event an hour inside the 14-day window, stamped at UTC-5, counts at
+    its true instant (it reads five hours earlier, and outside, if its offset
+    were replaced by now's)."""
+    inside = _ACT_NOON - timedelta(days=14) + timedelta(hours=1)
+    return _act_margin(inside.astimezone(timezone(timedelta(hours=-5))).isoformat()) == 2.0
+
+
+def _act_pin_60f673da():
+    """An event exactly 14 days old is inside the window."""
+    return _act_margin((_ACT_NOON - timedelta(days=14)).isoformat()) == 2.0
+
+
+def _act_pin_1ee0ec89():
+    """The hot-water rise bound is the hot-water tank's: doubling its volume
+    halves it."""
+    small = _crp_coord(dhw_tank_volume=200.0)._max_pump_rise("dhw")
+    large = _crp_coord(dhw_tank_volume=400.0)._max_pump_rise("dhw")
+    return small is not None and large is not None and abs(small / large - 2.0) < 0.05
+
+
+def _act_pin_15456e64():
+    """A hot-water tank of no volume has no rise bound (None), not a division."""
+    return _crp_coord(dhw_tank_volume=0.0)._max_pump_rise("dhw") is None
+
+
+def _act_pin_9cdf54d2():
+    """Outage recovery ends at its deadline: active a second before, not at it."""
+    coord = _crp_coord()
+    until = datetime(2026, 2, 1, 3, 0, tzinfo=timezone.utc)
+    coord._outage_recovery_until = until
+    return (coord._outage_recovery_active(until) is False
+            and coord._outage_recovery_active(until - timedelta(seconds=1)) is True)
+
+
+def _act_pin_7ffebcb5():
+    """A plan starting one full step (900 s) after now still seeds its first
+    value; 901 s ahead says nothing."""
+    start = _ACT_NOON
+    plan = SimpleNamespace(timestamps=[start + timedelta(minutes=15 * i) for i in range(4)],
+                           tank_temp=[42.0, 43.0, 44.0, 45.0])
+    seed = coordinator_mod._open_loop_plan_value
+    return (seed(plan, "tank_temp", start - timedelta(seconds=900)) == 42.0
+            and seed(plan, "tank_temp", start - timedelta(seconds=901)) is None)
+
+
+def _act_pin_e880fd35():
+    """An unchanged mode-source verdict touches the repair registry on no
+    tick; the change to expired raises the notice once."""
+    coord = _crp_coord()
+    touched = []
+    with mock.patch.object(coordinator_mod.ir, "async_delete_issue",
+                           lambda *a, **k: touched.append("delete")), \
+            mock.patch.object(coordinator_mod, "_create_issue",
+                              lambda *a, **k: touched.append("create")):
+        coord._pump_signals = SimpleNamespace(mode_source="sensor")
+        for _ in range(3):
+            coord._check_pump_mode_expired()
+        steady = list(touched)
+        coord._pump_signals = SimpleNamespace(
+            mode_source=coordinator_mod.pump_signals.MODE_SOURCE_EXPIRED)
+        coord._check_pump_mode_expired()
+        coord._check_pump_mode_expired()
+    return steady == [] and touched == ["create"]
+
+
+def _act_shutdown(task_seconds):
+    """async_shutdown on a live coordinator holding one background task that
+    sleeps ``task_seconds``, the 5 s cap scaled to 0.2 s: (task done after
+    shutdown, cap warnings logged)."""
+    coord = _crp_coord({"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("-3.0")})
+    real_wait = asyncio.wait
+    warned = []
+
+    async def capped(fs, timeout=None, **kw):
+        return await real_wait(fs, timeout=None if timeout is None else timeout / 25.0, **kw)
+
+    async def go():
+        task = asyncio.get_running_loop().create_task(asyncio.sleep(task_seconds))
+        coord._background_tasks.add(task)
+        await coordinator_mod.HeatPumpOptimizerCoordinator.async_shutdown(coord)
+        done = task.done()
+        task.cancel()
+        return done
+
+    with mock.patch.object(coordinator_mod.asyncio, "wait", capped), \
+            mock.patch.object(coordinator_mod._LOGGER, "warning", lambda *a, **k: warned.append(a)):
+        done = asyncio.run(go())
+    return done, sum("did not finish" in str(a[0]) for a in warned)
+
+
+def _act_pin_94285425():
+    """Shutdown awaits a pending background task that finishes inside the cap."""
+    return _act_shutdown(0.02) == (True, 0)
+
+
+def _act_pin_69b933a6():
+    """A background task still running at the cap is reported once."""
+    return _act_shutdown(5.0) == (False, 1)
+
+
+def _act_actuation_pins() -> dict[str, bool]:
+    return {
+        "cd1d099e space pump follows the plan step it is in": _crp_safe(_act_pin_cd1d099e),
+        "47350804 plan step index is the elapsed share of the plan": _crp_safe(_act_pin_47350804),
+        "ad8a02e5 two-zone cold floor runs the space pump": _crp_safe(_act_pin_ad8a02e5),
+        "20f57d1e VVC left on with hot water disabled": _crp_safe(_act_pin_20f57d1e),
+        "2699efc0 implausible flue number is no reading": _crp_safe(_act_pin_2699efc0),
+        "f11665aa cold tank outranks the guard": _crp_safe(_act_pin_f11665aa),
+        "9b72b944 breached zone floor outranks the guard": _crp_safe(_act_pin_9b72b944),
+        "1ee0ec89 hot-water rise bound is the hot-water tank's": _crp_safe(_act_pin_1ee0ec89),
+        "94285425 shutdown awaits a pending background task": _crp_safe(_act_pin_94285425),
+        "e880fd35 unchanged mode source leaves the registry alone": _crp_safe(_act_pin_e880fd35),
+        "420bcb85 frequency write inside the options range": _crp_safe(_act_pin_420bcb85),
+        "218ac218 flue probe at exactly 30.0 C is no fire": _crp_safe(_act_pin_218ac218),
+        "bcf29016 stale flue probe ignored and warned": _crp_safe(_act_pin_bcf29016),
+        "375376c4 stale flue warning once per outage": _crp_safe(_act_pin_375376c4),
+        "4410da4e cold tank holds only with hot water enabled": _crp_safe(_act_pin_4410da4e),
+        "fd1cc23d room at the floor is not below it": _crp_safe(_act_pin_fd1cc23d),
+        "c20f3463 immersion event counted at its true instant": _crp_safe(_act_pin_c20f3463),
+        "60f673da immersion event exactly 14 days old counts": _crp_safe(_act_pin_60f673da),
+        "15456e64 massless tank has no rise bound": _crp_safe(_act_pin_15456e64),
+        "9cdf54d2 outage recovery ends at its deadline": _crp_safe(_act_pin_9cdf54d2),
+        "69b933a6 wedged background task reported at the cap": _crp_safe(_act_pin_69b933a6),
+        "7ffebcb5 plan one step ahead seeds its first value": _crp_safe(_act_pin_7ffebcb5),
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -4992,6 +5333,8 @@ def main() -> int:
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _sysid_noise_pins().items():
         R.check(f"R11-SEAM-learners D2-s3-10 {name}", ok)
+    for name, ok in _act_actuation_pins().items():
+        R.check(f"R11-D3-PINS-actuation {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
