@@ -1,12 +1,17 @@
-# BLOCKED: fixer-r11-seam-cycle-reporting-p2 (second seat)
+# BLOCKED: r11-seam-cycle-reporting-p2, dispatch at 42d4b33cf3 (part 1 of 5, carries 0-4)
 
-Question: `handoff/r11-seam-cycle-reporting-p2` was handed off at `3ed8171300` (body `184a490ca2`, 2026-11-30T08:30Z) by another seat of this topic while this seat was verifying the same head; this seat pushed nothing to either return ref. Take this seat's merge of main (this commit's first parent, `e307b67d5f`) as the recipe when the frozen head has to meet main, or discard it?
+Question: carries 0-4 of R11-SEAM-cycle-reporting-p2 are already on main at the dispatched base 42d4b33cf3, merged by #3984 (merge commit 43d7276b5b, first-parent on origin/main); should this dispatch be withdrawn and the group marked done, or does the orchestrator name a residue of these carries that #3984 did not build?
 
-What this seat measured that the handed-off body does not carry:
+Evidence, each read at 42d4b33cf3:
 
-- The frozen head does not merge into main. `git merge-tree --write-tree origin/main 3ed8171300` at origin/main `908956ba3c` reports `CONFLICT (content): Merge conflict in tests/features_surface.py`; the body's "no conflict" reading names origin/main `4c44f71788`. `git merge-tree --write-tree origin/main 2eaf6b1d29` reports the same conflict, and `git diff --stat 2eaf6b1d29...43d38efbc7 -- tests/features_surface.py` prints nothing: it is #3845's with main. `PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main` on the unmerged head exits 1 (`governance / wave-script AGREEMENT UNMERGED`).
-- A resolution, verified: main and #3845 each add a section at the same place (the fabric folds; how a failure is reported) and share no name; both kept, #3845's first (`7740c550d6`, merging origin/main `fd489d1698`). At that tree `tests/features_surface.py` passes, every script `closure.py select` names against #3845's head merged the same way exits 0 (`tests/stress.py` left to CI), with `env_drift.py --claims-only`, `closure.py selftest` and `layout.py`; `tests/structure.py` passes; `r11_cycle_p2_mutants.py` reads `mutants=14 survived=0` with both nulls clean; `ci_predict.py --base origin/main` exits 0 and names the 54 unpinned sites of the body. `e307b67d5f` adds this seat's own rename of the three `no-copies` names, which differs in spelling from `3ed8171300`'s.
-- #3845 merged with main is predicted red on `governance / instrument-self-tests`: `python3 -I tools/audit/check_scopes.py --repo . --ref HEAD` reads `FAIL D5 ... over ledger.max_units 4500: s7 holds 4504 units` (the seat over `tests/fe*`). It reads 4504 with and without this part's commits, passes at origin/main `fd489d1698` and at `2eaf6b1d29` (4489 there), so `owner_only_channel.py`'s `SCOPES null` arm fails only where the two meet. This part adds no unit to that seat; `dev/audit/config/scopes.json` was not touched. The check is outside `merge_train.py owed-reds`.
-- Architecture score against #3845's head merged with main: `score.py --diff` prints `dS -0.0012 WORSENS (inadmissible: coord_footprint 2482->2484)`; against origin/main the same head prints `dS +5.7660 IMPROVES`, every gain #3845's.
-- Mandate 6893738184, read on #3394 on 2026-11-30: by `tvofi`, `scope all, from 2026-11-15T11:38Z until 2026-12-15T12:00Z`, `updated_at` equal to `created_at`, no comment on #3394 containing "revoke". It is not on #201, which is at its comment cap.
-- `tools/pr/prepr.sh` with `PREPR_SKIP_CLOSURES=1` at `7740c550d6` took 5153 s, 3465 s of it in `ci_predict.py --record-self-tests`: against main the stacked diff selects #3845's instrument self-tests too.
+- `git merge-base --is-ancestor 43d7276b5b 42d4b33cf3` exits 0; 43d7276b5b is "Merge pull request #3984 from tvofi/fix/r11-seam-cycle-reporting-p2".
+- #3984's body lists carries 0-23 as built or as non-findings (22, 23), carry by carry.
+- Carry 0 and 1 (S2): `debugger.SECTION_VERSIONS` and `debugger.trace_cell` exist in `custom_components/heatpump_optimizer/debugger.py`.
+- Carry 1 (S4): `dev/governance/dimensions/D15.md` step 5 names the trace (`--trace any trace window`).
+- Carry 2: `debugger.rest_bytes` exists and `diagnostics.py` computes `limit = debugger.INLINE_CAP_BYTES - debugger.rest_bytes(sections)`.
+- Carry 3: the minute sampler reads `pump_arbiter.state_for(coordinator).last_pass` in `debugger.py`.
+- Carry 4: `docs/configuration.md` discloses the hourly rewrite volume of the minute readings (`git diff 37004716ad 43d7276b5b -- docs/configuration.md`).
+
+Control: had #3984 not merged, the merge-base check above exits 1 and none of the symbols resolves at the base.
+
+No code was written; no handoff ref and no body were pushed. The previous seat's commits below this one are unchanged.
