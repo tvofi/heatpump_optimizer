@@ -4099,7 +4099,9 @@
     "tools/pr/ci_predict.py",
     ".github/workflows/pr-contract.yml",
     "tools/policy/policy_lint.mjs",
-    "tools/policy/agreement.mjs"
+    "tools/policy/agreement.mjs",
+    "tools/policy/brief_lint.mjs",
+    "tools/audit/carry_audit.py"
    ],
    "hot_files": [],
    "fixture": false,
@@ -4129,7 +4131,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer after R11-PREPR-STEP-TIMING merges; re-measure every carry first",
-    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built",
+    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built | set-files files ['tools/pr/prepr.sh', 'tools/pr/ci_predict.py', '.github/workflows/pr-contract.yml', 'tools/policy/policy_lint.mjs', 'tools/policy/agreement.mjs'] -> ['tools/pr/prepr.sh', 'tools/pr/ci_predict.py', '.github/workflows/pr-contract.yml', 'tools/policy/policy_lint.mjs', 'tools/policy/agreement.mjs', 'tools/policy/brief_lint.mjs', 'tools/audit/carry_audit.py']",
     "pr": null
    },
    "source": "programme"
