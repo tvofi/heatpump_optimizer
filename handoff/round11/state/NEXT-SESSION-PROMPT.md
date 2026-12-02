@@ -15,7 +15,6 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-INTAKE-R10-RESIDUE (stage carries-open, branch `handoff/r11-intake-r10-residue`): `git fetch origin handoff/r11-intake-r10-residue && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CLOSEOUT-CLEANUP (stage carries-open, branch `fix/r11-closeout-cleanup`): `git fetch origin fix/r11-closeout-cleanup && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-FIXER-CONTRACT (stage carries-open, branch `handoff/r11-carry-fixer-contract`): `git fetch origin handoff/r11-carry-fixer-contract && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-inputs-freshness (stage carries-open, branch `handoff/r11-seam-inputs-freshness`): `git fetch origin handoff/r11-seam-inputs-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-learners (stage carries-open, branch `handoff/r11-seam-learners`): `git fetch origin handoff/r11-seam-learners && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-actuation-writes (stage carries-open, branch `handoff/r11-seam-actuation-writes`): `git fetch origin handoff/r11-seam-actuation-writes && git worktree add --detach $SEAT/wt FETCH_HEAD`
