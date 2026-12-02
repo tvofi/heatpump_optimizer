@@ -1205,6 +1205,9 @@ def grade_reason(o: str) -> str:
 GRADE_POLICY = (".claude/workflows/policy_lint.mjs", "tools/policy/policy_lint.mjs")
 GRADE_STRUCTURE = "tests/structure.py"
 GRADE_CLOSURES = "tests/closures.json"
+# Carry 3: the one budget file a batch may carry, when it raises nothing and the
+# proof runs structure.py (`Train.structure_measured`); every other budget routes serial.
+STRUCTURE_BUDGETS = "tests/structure_budgets.json"
 # CI's own order (`test -f .claude/workflows/... || test -f tools/policy/...`),
 # so the grade runs the linter the gate would run, at the merge tree's copy.
 POLICY_LINT_REL = next((p for p in GRADE_POLICY if (ROOT / p).is_file()), GRADE_POLICY[-1])
@@ -4241,7 +4244,8 @@ class Train:
         bot = self.bot_tip(h)
         self.run(["git", "fetch", "-q", "origin", h])
         files = self.git("diff", "--no-renames", "--name-only", self.git("merge-base", base, h), h).split()
-        route = sorted({c for f in files if (c := mf.file_class(f, graders))} | ({BOT_ROUTE} if bot else set()))
+        measured = self.structure_measured(pr, h, base, files)
+        route = sorted({c for f in files if (c := mf.file_class(f, graders, measured))} | ({BOT_ROUTE} if bot else set()))
         a = dict(item, pr=pr, head=h, files=files, route=route)
         if route:
             self.log(f"#{pr} serial: {', '.join(route)}")
@@ -4272,6 +4276,29 @@ class Train:
             self.log(f"#{pr} approved at admission ({self.approve(pr, h, item, files)})")
         self.log(f"#{pr} admitted at {h[:8]}")
         return a
+
+    def structure_measured(self, pr: int, h: str, base: str, files: "list[str]") -> frozenset:
+        """The `measured` set `admit` hands `merge_fastpath.file_class` (carry 3):
+        the structure budgets' closure unit, so a head whose only budget change
+        is STRUCTURE_BUDGETS joins the batch, exactly when budget_raise_gate
+        reads no raise at <h> (`raise_hold`, the train's one reading of a
+        raise) and the gate's own selection runs structure.py over the head's
+        merge with <base> (`structure_reaches` on `merge_tree`), so the batch
+        proof grades every cap against the combined tree: a lowered cap beside
+        another entry's growth reddens the proof and drops to serial. Any raise,
+        an unread budget, a conflicting or unread merge, or a selection missing
+        structure.py: the empty set, and the file routes serial as before."""
+        if STRUCTURE_BUDGETS not in files:
+            return frozenset()
+        try:
+            if self.raise_hold(pr, h, files)[0]:
+                return frozenset()
+            m = self.merge_tree(base, h)
+            if m is None or m[1] or not self.structure_reaches(m[0], files):
+                return frozenset()
+        except Stop:
+            return frozenset()
+        return frozenset({_fastpath().closure.unit_of(STRUCTURE_BUDGETS)})
 
     def build(self, base: str, entries: list[dict]) -> tuple[list[dict], list[str], list[dict]]:
         """Proof commits over <base>: P_i is the merge GitHub will make of P_(i-1)
@@ -9799,11 +9826,14 @@ def _batch_self_test(check) -> None:
                 "led.json": "1\n2\n3\n4\n5\n6\n", ".gitattributes": "led.json merge=led\n",
                 ".github/workflows/t.yml": "      run: |\n        git checkout \"$PINNED\" -- \\\n          'tools/grader.sh'\n",
                 "tools/grader.sh": "g\n",
+                # The structure ratchet's budget: the stub's cap is its `units`
+                # leaf where lower than cap.txt (carry 3's batch arms).
+                STRUCTURE_BUDGETS: '{"units": %d}\n' % cap,
                 # tests/structure.py's entry: the overlap-grade arms drive the
                 # closure rule the gate itself selects the ratchet by.
                 "tests/closures.json": json.dumps({"closures": {
                     "tests/ratchet.py": ["tests/ratchet.py", "units/b"],
-                    "tests/structure.py": ["tests/structure.py"]}})}
+                    "tests/structure.py": ["tests/structure.py", STRUCTURE_BUDGETS]}})}
         for f, t in tree.items():
             (R / f).parent.mkdir(parents=True, exist_ok=True)
             (R / f).write_text(t)
@@ -9832,7 +9862,9 @@ def _batch_self_test(check) -> None:
     def ci(w: dict, sha: str) -> list[dict]:
         L = w["L"]
         units = g(L, "ls-tree", "-r", "--name-only", sha, "units/")[1].split()
-        over = len(units) > int(g(L, "show", f"{sha}:cap.txt")[1] or 0) or sha in w["red"]
+        cap = min(int(g(L, "show", f"{sha}:cap.txt")[1] or 0),
+                  json.loads(g(L, "show", f"{sha}:{STRUCTURE_BUDGETS}")[1] or "{}").get("units", 1 << 30))
+        over = len(units) > cap or sha in w["red"]
         # The --overlap no-jump arm's clock: an entry the world holds PENDING
         # reports its runs in_progress until its head has been polled twice
         # (wait_ci's first poll sees it incomplete, its second green).
@@ -10094,6 +10126,30 @@ def _batch_self_test(check) -> None:
           w["rc"] == 0 and sorted(w["merged"]) == [1, 6]
           and all(any(f"#{n} serial: {c}" in ln for ln in w["lines"])
                   for n, c in ((2, "workflow"), (3, "claim"), (4, "budget"), (5, "grader"))))
+    sb = STRUCTURE_BUDGETS
+    w = go({1: {sb: '{"units": 1}\n'}, 2: {"b.txt": "B\n"}}, base="main")
+    check("structure-budget batching: a head whose only budget change lowers a structure cap joins the batch (no raise, the "
+          "proof's selection runs structure.py) and both merge proved",
+          w["rc"] == 0 and sorted(w["merged"]) == [1, 2] and len(w["pushed"]) == 1
+          and not any(ln.startswith("#1 serial") for ln in w["lines"]))
+    w = go({1: {sb: '{"units": 3}\n'}, 2: {"b.txt": "B\n"}}, base="main")
+    check("structure-budget batching null: the same file with a cap up stays serial: budget (raise_hold reads the raise)",
+          any(ln == "#1 serial: budget" for ln in w["lines"]))
+    w = go({1: {sb: '{"units": 1}\n', "tests/x_budgets.json": "{}\n"}, 2: {"b.txt": "B\n"}}, base="main")
+    check("structure-budget batching null: a second budget file beside a lowered structure cap stays serial: budget",
+          any(ln == "#1 serial: budget" for ln in w["lines"]))
+    def unreached(w):  # main's closure table stops selecting structure.py for the budget file
+        (w["R"] / GRADE_CLOSURES).write_text(json.dumps({"closures": {GRADE_STRUCTURE: [GRADE_STRUCTURE]}}))
+        g(w["R"], "commit", "-qam", "structure.py no longer reads its budgets")
+    w = go({1: {sb: '{"units": 1}\n'}, 2: {"b.txt": "B\n"}}, base="main", setup=unreached)
+    check("structure-budget batching null: where the gate's selection would not run structure.py over the "
+          "merge, a lowered structure cap stays serial: budget", any(ln == "#1 serial: budget" for ln in w["lines"]))
+    w = go({1: {sb: '{"units": 1}\n'}, 2: {"units/b": "b\n"}}, base="main")
+    check("structure-budget batching planted pair: a lowered cap beside another entry's growth past it reddens the combined "
+          "proof (both admitted to it) and drops the later entry to serial; only the first merges",
+          len(w["pushed"]) >= 1 and list(w["merged"]) == [1]
+          and any(ln.startswith("#2 dropped to serial: the proof is red") for ln in w["lines"])
+          and not any(ln.startswith("#1 serial") for ln in w["lines"]))
     w = go({1: {"a.txt": "A\n"}, 2: {"a.txt": "B\n"}, 3: {"b.txt": "B\n"}})
     check("an entry that conflicts with one before it goes serial; the rest are proved and merge",
           w["rc"] == 0 and sorted(w["merged"]) == [1, 3] and any("#2 serial: conflict" in ln for ln in w["lines"]))
