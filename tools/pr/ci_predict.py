@@ -1105,6 +1105,16 @@ def fetch_round_rosters(run) -> None:
         "+refs/remotes/origin/handoff/audit-r*-roster:refs/remotes/origin/handoff/audit-r*-roster")
 
 
+def main_line_tip(root: Path, tip: str) -> str:
+    """The commit `ci_tree_run`'s clone calls origin/main: `tip`'s merge base
+    with root's origin/main, which is `tip` itself for any base on main's line.
+    A stacked `--base` is a branch head: named main, it put the stack's own
+    merges on the first-parent walk agreement.mjs's merge-subject-pr guard
+    reads (`merge-base HEAD origin/main`), where CI, whose origin/main is main,
+    never walks them. `tip` when origin/main does not resolve."""
+    return (git(root, "merge-base", tip, "refs/remotes/origin/main") or "").strip() or tip
+
+
 def ci_tree_run(root: Path, tip: str, job: str, steps, workflow: str | None = None) -> tuple[str, subprocess.CompletedProcess | None]:
     """Run `steps` (each a function of the tree, its runner and a scratch
     directory) where CI's pull-request run of `job` runs them: the merge of
@@ -1126,7 +1136,7 @@ def ci_tree_run(root: Path, tip: str, job: str, steps, workflow: str | None = No
         def run(*a: str, input: str | None = None) -> subprocess.CompletedProcess:
             return subprocess.run(a, cwd=r, env=env, input=input, capture_output=True, text=True)
 
-        run("git", "update-ref", "refs/remotes/origin/main", tip)
+        run("git", "update-ref", "refs/remotes/origin/main", main_line_tip(root, tip))  # mut:stackbase
         fetch_round_rosters(run)  # mut:roundrefs
         run("git", "checkout", "-q", "--detach", tip)
         if run("git", "merge", "-q", "--no-ff", "-m", f"Merge {head} into {tip}", head).returncode:
@@ -1874,6 +1884,7 @@ def self_test() -> int:
     bad += selftest_scope_self_test()
     bad += gated_arms_self_test()
     bad += roundref_self_test(root)
+    bad += stackbase_self_test(root)
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
         sys.path.insert(0, str(root / "tools" / "ci"))
@@ -1914,6 +1925,57 @@ def gated_arms_self_test() -> int:
     for label, ok in cases:
         print(f"  {'ok  ' if ok else 'FAIL'} {label}")
     return sum(not ok for _, ok in cases)
+
+
+def stackbase_self_test(root: Path) -> int:
+    """A stacked base's own merge is off the merge-subject walk once the clone's
+    origin/main is `main_line_tip` (fail-before: with the base itself as main
+    it is on it); a base on main's line is its own tip (null), as is any base
+    with no origin/main; and the call line in ci_tree_run is pinned."""
+    import inspect
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(root / "tests"))
+    from throwaway_git import throwaway_git_init
+    tmp = Path(tempfile.mkdtemp(prefix="hpo-ci-predict-stackbase-"))
+    bad = 0
+
+    def check(label, ok):
+        nonlocal bad
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}")
+        bad += not ok
+    try:
+        env = throwaway_git_init(tmp, "-q", "-b", "main")
+
+        def g(*a):
+            return subprocess.run(("git",) + a, cwd=tmp, env=env, capture_output=True, text=True, check=True).stdout.strip()
+        g("commit", "-q", "--allow-empty", "-m", "c0")
+        c0 = g("rev-parse", "HEAD")
+        g("checkout", "-q", "-b", "stack")
+        g("commit", "-q", "--allow-empty", "-m", "stack work")
+        g("checkout", "-q", "main")
+        g("commit", "-q", "--allow-empty", "-m", "Merge pull request #1 from o/x")
+        main = g("rev-parse", "HEAD")
+        g("checkout", "-q", "stack")
+        g("merge", "-q", "--no-ff", "-m", "Merge origin/main into stack", "main")
+        stack = g("rev-parse", "HEAD")
+        g("commit", "-q", "--allow-empty", "-m", "head work")
+
+        def walk(as_main):
+            end = g("merge-base", "HEAD", as_main)
+            return g("log", "--first-parent", "--format=%H", f"{c0}..{end}").split()
+        check("with the stacked base named main, the stack's own merge is on the walk (fail-before)", stack in walk(stack))
+        check("before origin/main resolves, the base is its own main line tip", main_line_tip(tmp, stack) == stack)
+        g("update-ref", "refs/remotes/origin/main", main)
+        check("a stacked base's main line tip is its merge base with origin/main", main_line_tip(tmp, stack) == main)
+        check("with that tip named main, the stack's own merge is off the walk", stack not in walk(main_line_tip(tmp, stack)))
+        check("a base on main's line is its own tip (null)", main_line_tip(tmp, main) == main and main_line_tip(tmp, c0) == c0)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    line = [l for l in inspect.getsource(ci_tree_run).splitlines() if "refs/remotes/origin/main" in l]
+    check("ci_tree_run names main_line_tip origin/main on one `# mut:stackbase` line",
+          len(line) == 1 and "main_line_tip(root, tip)" in line[0] and "# mut:stackbase" in line[0])
+    return bad
 
 
 def roundref_self_test(root: Path) -> int:
