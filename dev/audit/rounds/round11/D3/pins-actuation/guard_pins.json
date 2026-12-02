@@ -18,12 +18,6 @@
   "new": "            if False:\n"
  },
  {
-  "name": "20f57d1eea0a5a1d",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "            scheduled = params.dhw_enabled and params.dhw_windows_active\n",
-  "new": "            scheduled = params.dhw_enabled or params.dhw_windows_active\n"
- },
- {
   "name": "1ee0ec8960fb9a66",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "        if tank == \"dhw\":\n",
@@ -124,11 +118,5 @@
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            if when >= cutoff:\n",
   "new": "            if when > cutoff:\n"
- },
- {
-  "name": "420bcb8597761025",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "        target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))\n",
-  "new": "        target = on_entity_grid(self.hass, entity_id, float((target)))\n"
  }
 ]
