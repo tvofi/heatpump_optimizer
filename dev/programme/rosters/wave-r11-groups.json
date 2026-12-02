@@ -11064,12 +11064,13 @@
     "Moved from R11-CLOSEOUT-CLEANUP carry 5 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nInstrument residue left behind (carry census 2026-11-21), for the round-end instrument triage beside the deferred R11-CARRY-PREDICT, which takes no carry (owner ruling 2026-11-17). R11-INTAKE-R10-RESIDUE carries 6 and 7 (0-based, round-11 roster on handoff/audit-r10-roster) are marked moved to R11-PRE-HANDOFF-BOOKKEEPING, but no copy reached that group and it merged without them. From PR 3411, body items 41176b97 (C1) and 300fa7f0 (C2) of dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md section 6: C1, tools/audit/seat/body_push.sh `prepr_trailer` also takes the receipt from the parent body tip's one Prepr trailer when the receipt's sha is an ancestor of the code head and its tree is that sha's, so a re-push from a second clone or a clean merge of main keeps the trailer; null controls: a non-merge commit past the receipt keeps no reuse (`reuse_verdict` in tools/pr/app_push.sh returns 1) and a receipt on a non-ancestor writes no trailer. C2, body_push.sh names which condition failed in a Prepr-absent trailer (no receipt file, not an ancestor, tree mismatch, no parent trailer); null control: a valid receipt writes Prepr and no Prepr-absent. At origin/main `prepr_trailer` still reads only the local receipt. Re-measure the reach with dev/audit/rca/open_prepr_receipts.py over your own window. Carry: R11-CLOSEOUT-CLEANUP (items 41176b97, 300fa7f0)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-recut-prepr-receipt",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
-    "note": null
+    "note": null,
+    "pr": 4035
    }
   },
   {
@@ -11300,13 +11301,13 @@
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the autofix loop (dev/governance/rules/ci-autofix.md): the mutation-autofix job pins killed, unpinned mutants on the pull request's branch; a pin commit moves the head and, with the review-event gate, has re-run review on unchanged code. Owed: a self-test arm that a pin commit by the bot is recognised as not moving the reviewed diff. Survivor triage is never automated; the nightly survivors' receiver (local filing P-R11-RCA-CLASS-I1) waits on the owner and is not built here."
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-instr-mutation-proof",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-FIXER-CONTRACT, R11-CARRY-MACHINERY-CHECK): round-11 instrument triage 2026-12-02: the mutation proof seam; mutant_run.py is shared with R11-CARRY-FIXER-CONTRACT, an after-edge; tests.yml with R11-CARRY-MACHINERY-CHECK is a different job of the file, a hot-file order",
-    "pr": null
+    "pr": 4034
    }
   },
   {
@@ -11365,13 +11366,13 @@
     "Moved from R11-CARRY-ROSTER-WRITE carry 4 (0-based at roster c3c2275e3c) by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184). Text verbatim:\n\nSweep candidates at sweep.md lines 1495, 1513 and 1520 (the batch's entry P785; 1520 measured one drain batch at about 90 min), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P749 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\n- 2026-11-13T07:11:02Z postmerge stage steps for #3510 and #3377 lost the roster race (beat draining ~90 lines); queued set-stage R10-ROUND-PLAYBOOK-FINAL carries-open and R10-ROSTER-BATCH24 done through the drain instead. PROPOSAL CANDIDATE: postmerge's roster_sync should enqueue to roster-drain.queue when the drain is busy rather than race it\n\n- 2026-11-13T08:10:47Z SLIP: cloud fixer for R10-HOTFIX-CARRY-1412-CONTROL pushed BLOCKED.md at 07:28Z (bootstrap: grader+data change, base grader red by construction) and it sat 40 min; the carry-fold board line was the only signal. Local opus seat (seat/carry-1412) takes over: tests a data-only route first, else the bootstrap route. PROPOSAL CANDIDATE: a BLOCKED.md on a handoff-wip ref should raise its own digest line\n\n- 2026-11-13T08:42:55Z direct roster batch failed (rc=3, then refused: wt-now HEAD on no origin ref) and fought the beat's drain; stopped it. PLAYBOOK-FINAL in-progress queued through the drain instead (~90 min: each op runs a full brief_lint, 1.5-4 min). PROPOSAL CANDIDATE: roster drain lints once per pass, not once per op. ci-priority-pause reopen waits for that line"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-instr-roster-queue",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the designer: size L with no approved design (designer.md); the fixer follows Design review: approve",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-BEAT-RECORD): round-11 instrument triage 2026-12-02: the roster writer seam; it absorbs the deferred R11-CARRY-ROSTER-WRITE whole, and R11-CARRY-BEAT-RECORD, which shares postmerge.py and beat_jobs.py, is re-pointed to follow this group",
-    "pr": null
+    "pr": 4036
    }
   },
   {
