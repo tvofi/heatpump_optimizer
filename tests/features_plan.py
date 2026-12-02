@@ -2391,13 +2391,13 @@ def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
 def _sco_arm(arm):
     """``arm`` alone, or both: each one descends both and keeps one, never the
     production arm switch, so a mutant of that switch moves one side only.
-    Returns the solve, each stage call's (starts, arm, plans), and the score
+    Returns the solve, each stage call's (starts, arm, plans, result), and the score
     of each arm ranked against its incumbent."""
     calls, scored = [], []
 
     def plans(*args):
         res, relaxed = _sco_real_plans(*(args if arm == "both" else args[:6]))
-        calls.append((len(args[4]), args[6] if len(args) > 6 else "both", len(relaxed)))
+        calls.append((len(args[4]), args[6] if len(args) > 6 else "both", len(relaxed), res is not None))
         return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
 
     def better(left, right):
@@ -2427,12 +2427,12 @@ R.check(
 _sco_both_opt, _sco_calls, _sco_scored = _sco["both"][0][0], _sco["both"][1], _sco["both"][2]
 R.check(
     "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
-    "descends once from the first call's starts, one descent per single-arm stage call, "
+    "descends once from the first call's starts, one descent and its result per single-arm stage call, "
     "and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)",
     _sco_scored == [_sco_of["operand"], _sco_of["unpriced"]]
-    and sum(n > 2 for n, _, _ in _sco_calls) == 1
-    and all(plans == (2 if arm == "both" else 1) for _, arm, plans in _sco_calls)
-    and {arm for _, arm, _ in _sco_calls} == {"both", "operand", "unpriced"}
+    and sum(n > 2 for n, *_ in _sco_calls) == 1
+    and all(plans == (2 if arm == "both" else 1) and res for _, arm, plans, res in _sco_calls)
+    and {arm for _, arm, *_ in _sco_calls} == {"both", "operand", "unpriced"}
     and _sco_same(_sco_both_opt._space_avail, _sco[_sco_win][0][0]._space_avail)
     and _sco_same(_sco_both_opt._dhw_requirement, _sco[_sco_win][0][0]._dhw_requirement),
     f"scored {_sco_scored} arms {_sco_of} calls {_sco_calls} winner {_sco_win}",
