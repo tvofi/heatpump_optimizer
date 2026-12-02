@@ -22,9 +22,11 @@ if [ "${1:-}" = "--self-test" ]; then
   mkcopy() { mkdir -p "$W/$1/audit/seat" "$W/$1/pr"; cp "$SH/ref_privacy.py" "$W/$1/audit/seat/"
     case $2 in real) cp "$SELF" "$W/$1/audit/seat/body_push.sh";;
       privacy) sed '/# mut:privacy$/s/^\( *\)if .*/\1if false; then/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
+      parent) sed '/# mut:parent$/s/.*/      :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
+      ancestor) sed '/# mut:ancestor$/s/.*/  [ "$2" = "$4" ] || { echo "not-ancestor:${2:0:12}"; return 0; }/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       *) sed '/# mut:keep$/s/.*/    :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";; esac
     printf '#!/bin/bash\n[ "$1" = --body-check ] && [ -f "$FLAGS/lint" ] && { echo lint-stub-refuses; exit 1; }\nexit 0\n' > "$W/$1/pr/prepr.sh"; }
-  mkcopy t real; mkcopy m mutant; mkcopy p privacy
+  mkcopy t real; mkcopy m mutant; mkcopy p privacy; mkcopy pa parent; mkcopy an ancestor
   printf '#!/bin/bash\nexit 0\n' > "$W/packer"; printf '#!/bin/bash\n[ -f "$FLAGS/packet" ] && exit 1\nexit 0\n' > "$W/packer"
   printf '#!/bin/bash\n[ -f "$FLAGS/landed" ] && exit 1\nexit 0\n' > "$W/landed"; chmod +x "$W/packer" "$W/landed"
   throwaway_git_init "$W/o.git" -q --bare; throwaway_git_init "$W/repo" -q
@@ -35,7 +37,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # A hook that refuses any push to handoff-wip/, installed for the failed-keep arm only.
   printf '#!/bin/sh\nwhile read o n r; do case $r in refs/heads/handoff-wip/*) exit 1;; esac; done\n' > "$W/hook"; chmod +x "$W/hook"
   run() { # copy -> rc ; FLAGS names the refusal switches, out in $W/out
-    ( cd "$W/repo" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" HPO_HANDOFF_LANDED="$W/landed" \
+    ( cd "${RD:-$W/repo}" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" HPO_HANDOFF_LANDED="$W/landed" \
         bash "$W/$1/audit/seat/body_push.sh" t "$W/body.md" > "$W/out" 2>&1 ); }
   keepsha() { git -C "$W/o.git" rev-parse -q --verify refs/heads/handoff-wip/t-body 2>/dev/null || echo none; }
   drop() { git -C "$W/o.git" update-ref -d refs/heads/handoff-wip/t-body 2>/dev/null; rm -rf "$W/flags"; mkdir -p "$W/flags"; }
@@ -96,22 +98,91 @@ if [ "${1:-}" = "--self-test" ]; then
   st "$(git -C "$W/o.git" rev-parse -q --verify refs/heads/handoff-body/t 2>/dev/null || echo none)" none "... and nothing is pushed to handoff-body/t"
   printf '## Head\n\n%s\n' "$CODE" > "$W/body.md"; drop; run t; rc=$?
   st "$rc$(grep -c head-stale "$W/out")" 00 "(null) a ## Head naming the code sha passes the head check"
+  # C1 and C2 of R10-RCA-OPEN-PREPR-SLOW section 6: the trailer each receipt writes, read off the
+  # published body commit. K is the receipted code, Mn main's next commit, M the clean merge of
+  # the two from a second clone (R2) holding no receipt, N a non-merge commit past M.
+  G=$(git -C "$W/repo" rev-parse --absolute-git-dir)/hpo-prepr-receipt
+  ptr() { git -C "$W/o.git" log -1 --format="%(trailers:key=$1,valueonly)" refs/heads/handoff-body/t 2>/dev/null | sed '/^[[:space:]]*$/d'; }
+  fresh() { git -C "$W/o.git" update-ref -d refs/heads/handoff-body/t 2>/dev/null; drop; }
+  at() { git -C "${RD:-$W/repo}" push -q -f origin HEAD:refs/heads/handoff/t; printf '## Head\n\n%s\n' "$(git -C "${RD:-$W/repo}" rev-parse HEAD)" > "$W/body.md"; }
+  tri() { local g=$W/repo; [ ! -d "$W/r2" ] || g=$W/r2; printf '%s %s' "$1" "$(git -C "$g" rev-parse "$2^{tree}")"; }
+  ( cd "$W/repo" && throwaway_git_env && echo k > k && git add k && git commit -qm fix ) >/dev/null 2>&1
+  K=$(git -C "$W/repo" rev-parse HEAD); RD=; at; rm -f "$G"; fresh; run t; rc=$?
+  st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0||local=no-file parent=no-parent" "C2 no-file: no receipt and a first body write Prepr-absent local=no-file parent=no-parent"
+  st "$(grep -c '^body_push: no Prepr: trailer -- Prepr-absent: local=no-file parent=no-parent, so the open runs the full prepr$' "$W/out")" 1 "... and the line names it"
+  echo "$(tri "$K" "$K")" > "$G"; fresh; run t; rc=$?
+  st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0|$(tri "$K" "$K")|" "(null) a valid receipt at the code head writes Prepr and no Prepr-absent"
+  ( cd "$W/repo" && throwaway_git_env && git checkout -q -b side "$CODE" && echo m > m && git add m && git commit -qm main \
+    && git push -q origin HEAD:refs/heads/main && git checkout -q - ) >/dev/null 2>&1
+  throwaway_git_clone "$W/o.git" "$W/r2" -q >/dev/null 2>&1
+  ( cd "$W/r2" && throwaway_git_env && git checkout -q --detach "$K" && git merge -q --no-edit origin/main ) >/dev/null 2>&1
+  M=$(git -C "$W/r2" rev-parse HEAD); RD=$W/r2; at; drop; RD=$W/r2 run t; rc=$?
+  st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0|$(tri "$K" "$K")|" "C1: a second clone with no receipt, at a clean merge of main past it, keeps the parent tip's Prepr"
+  eval "$(sed -n '/^reuse_verdict() {/,/^}/p' "$SH/../../pr/app_push.sh")"
+  reuse_verdict "$W/r2" "[]" fix/t > "$W/why"; rc=$?
+  st "$rc|$RV_C" "0|$K" "... and app_push.sh's reuse_verdict reuses it ($(cat "$W/why"))"
+  drop; RD=$W/r2 run pa; st "$(ptr Prepr)" "" "  MUTANT mut:parent (the parent arm never returns): no Prepr, so the C1 arm would fail"
+  fresh; RD=; echo "$(tri "$K" "$K")" > "$G"; git -C "$W/repo" checkout -q --detach "$K"; at; run t; RD=$W/r2; at; drop; RD=$W/r2 run an
+  st "$(ptr Prepr)" "" "  MUTANT mut:ancestor (equality for ancestry): no Prepr at the merge, so the C1 arm would fail"
+  RD=; at; drop; run t
+  ( cd "$W/r2" && throwaway_git_env && echo n > n && git add n && git commit -qm more ) >/dev/null 2>&1
+  RD=$W/r2; at; drop; RD=$W/r2 run t; rc=$?
+  st "$rc|$(ptr Prepr)" "0|$(tri "$K" "$K")" "(null) a non-merge commit past the receipt keeps the trailer"
+  reuse_verdict "$W/r2" "[]" fix/t > "$W/why"; rc=$?
+  st "$rc|$RV_C|$(grep -c 'is not the clean merge of code' "$W/why")" "1||1" "... and reuse_verdict refuses it at the tree test, so the full prepr runs ($(cat "$W/why"))"
+  G2=$(git -C "$W/r2" rev-parse --absolute-git-dir)/hpo-prepr-receipt
+  O=$(git -C "$W/r2" commit-tree "$(git -C "$W/r2" rev-parse "$CODE^{tree}")" -p "$CODE" -m other)
+  for c in "not-ancestor:${O:0:12}|$(tri "$O" "$CODE")" "tree-mismatch:${K:0:12}|$(tri "$K" "$CODE")" "malformed|not a receipt"; do
+    printf '%s\n' "${c#*|}" > "$G2"; fresh; RD=$W/r2 run t; rc=$?
+    st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0||local=${c%%|*} parent=no-parent" "C2 ${c%%[:|]*}: a local receipt that fails names local=${c%%|*}"
+  done
+  rm -f "$G2"; drop; RD=$W/r2 run t; rc=$?
+  st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0||local=no-file parent=no-trailer" "C2 no-trailer: a parent tip holding only Prepr-absent is no receipt"
+  PB=$(git -C "$W/r2" commit-tree "$(git -C "$W/r2" rev-parse "$CODE^{tree}")" -m "$(printf 'body: t\n\nCode: %s\nPrepr: %s' "$O" "$(tri "$O" "$O")")")
+  git -C "$W/r2" push -q -f origin "$PB:refs/heads/handoff-body/t" 2>/dev/null; drop; RD=$W/r2 run t; rc=$?
+  st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0||local=no-file parent=not-ancestor:${O:0:12}" "(null) a parent receipt on a non-ancestor writes no Prepr, and names it"
+  RD=
   echo "body_push self-test: $N checks, $FAILS failed"; [ "$FAILS" = 0 ]; exit $?
 fi
 TOPIC=${1:?topic}; BODY=${2:?body file}; NOTE=${3:-}
 REF=handoff-body/$TOPIC
-# The receipt (P386): prepr.sh's last passing full run in this checkout wrote
-# `<sha> <tree>` to hpo-prepr-receipt in its git dir. When that sha is the code
-# head this body describes and that tree is the head's, the body commit carries
-# it as a `Prepr: <sha> <tree>` trailer, which app_push.sh --reuse reads so the
-# run is not repeated at open or update. Anything else carries none.
-prepr_trailer() { # checkout root, code head -> `Prepr: <sha> <tree>`, or nothing
-  local f s t
+# The receipt (P386; C1 and C2 of dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md): a candidate
+# `<sha> <tree>` from prepr.sh's last passing full run in this checkout (hpo-prepr-receipt in its
+# git dir), else from the one `Prepr:` trailer on the parent body tip, qualifies when its sha is an
+# ancestor of the code head this body describes (equal included) and its tree is that sha's tree.
+# So a re-push from a second clone, or a clean merge of main past the receipt, keeps the trailer
+# app_push.sh --reuse reads. reuse_verdict re-proves the rest from git objects and fails closed: a
+# receipt carried past a non-merge commit is written and still runs the full prepr. Anything else
+# writes `Prepr-absent: local=<why> parent=<why>`, each why one of no-file, no-parent, no-trailer,
+# malformed, not-ancestor:<sha12> or tree-mismatch:<sha12>, which open_prepr_receipts.py splits.
+receipt_fault() { # root, sha, tree, code head -> the failed condition, or nothing
+  [[ $2 =~ ^[0-9a-f]{40}$ && $3 =~ ^[0-9a-f]{40}$ ]] || { echo malformed; return 0; }
+  git -C "$1" merge-base --is-ancestor "$2" "$4" 2>/dev/null || { echo "not-ancestor:${2:0:12}"; return 0; }  # mut:ancestor
+  [ "$3" = "$(git -C "$1" rev-parse "$2^{tree}" 2>/dev/null)" ] || echo "tree-mismatch:${2:0:12}"
+}
+prepr_trailer() { # checkout root, code head, parent body tip or "" -> `Prepr: <sha> <tree>` or `Prepr-absent: ...`
+  local f s="" t="" tr lw pw
   f=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null)/hpo-prepr-receipt
-  [ -f "$f" ] && read -r s t _ < "$f" || return 0
-  [[ $s =~ ^[0-9a-f]{40}$ && $t =~ ^[0-9a-f]{40}$ ]] || return 0
-  [ "$s" = "$2" ] && [ "$t" = "$(git -C "$1" rev-parse "$2^{tree}" 2>/dev/null)" ] || return 0
-  printf 'Prepr: %s %s' "$s" "$t"
+  if [ -f "$f" ]; then
+    read -r s t _ < "$f" || true
+    lw=$(receipt_fault "$1" "$s" "$t" "$2")
+    [ -n "$lw" ] || { printf 'Prepr: %s %s' "$s" "$t"; return 0; }
+  else
+    lw=no-file
+  fi
+  if [ -z "$3" ]; then
+    pw=no-parent
+  else
+    tr=$(git -C "$1" log -1 --format='%(trailers:key=Prepr,valueonly)' "$3" 2>/dev/null | sed '/^[[:space:]]*$/d')
+    if [ "$(printf '%s\n' "$tr" | grep -c .)" != 1 ]; then
+      pw=no-trailer
+    else
+      read -r s t _ <<<"$tr"
+      pw=$(receipt_fault "$1" "$s" "$t" "$2")
+      [ -n "$pw" ] || { printf 'Prepr: %s %s' "$s" "$t"; return 0; }  # mut:parent
+    fi
+  fi
+  printf 'Prepr-absent: local=%s parent=%s' "$lw" "$pw"
 }
 [ -f "$BODY" ] || { echo "body_push: no body at $BODY" >&2; exit 2; }
 [ -z "$NOTE" ] || [ -f "$NOTE" ] || { echo "body_push: no note at $NOTE" >&2; exit 2; }
@@ -272,12 +343,12 @@ rm -f "${TMPDIR:-/tmp}/body_push.$$"
 # naming the handoff it applies (V147). A result body names none.
 MSG="body: $TOPIC"
 [ -z "$HREF" ] || MSG=$(printf 'body: %s\n\nCode: %s' "$TOPIC" "$HREF")
-PT=""; [ -z "$HREF" ] || PT=$(prepr_trailer "$ROOT" "$HREF")
-if [ -n "$PT" ]; then
-  MSG=$(printf '%s\n%s' "$MSG" "$PT"); echo "body_push: $PT (prepr's receipt at this code head)"
-elif [ -n "$HREF" ]; then
-  echo "body_push: no Prepr: trailer -- no receipt of a passing full prepr.sh run at ${HREF:0:12} in this checkout, so the open runs the full prepr"
-fi
+PT=""; [ -z "$HREF" ] || PT=$(prepr_trailer "$ROOT" "$HREF" "$tip")
+[ -z "$PT" ] || MSG=$(printf '%s\n%s' "$MSG" "$PT")
+case $PT in
+  "Prepr: "*) echo "body_push: $PT (a passing full prepr.sh run at an ancestor of this code head)";;
+  ?*) echo "body_push: no Prepr: trailer -- $PT, so the open runs the full prepr";;
+esac
 # shellcheck disable=SC2086 # $P is empty or exactly "-p <sha>"
 C=$(git commit-tree "$TREE" $P -m "$MSG")
 # The topic names the ref and the message: refuse one that names this host

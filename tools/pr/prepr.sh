@@ -4301,15 +4301,17 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(rw 0 body.md '')" "" "receipt: a run whose start HEAD was not read writes none"
   (cd "$RQ/wt" && rm -f "$(receipt_file)" && bash "$OLDPWD/tools/pr/prepr.sh" --body-check "$RQ/none.md" >/dev/null 2>&1)
   st "$([ -f "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt" ] && echo written)" "" "receipt: --body-check writes none"
-  # body_push.sh's trailer, extracted from it: only the receipt at this code head, with its tree.
-  eval "$(sed -n '/^prepr_trailer() {/,/^}/p' tools/audit/seat/body_push.sh)"
+  # body_push.sh's trailer, extracted from it: a receipt at an ancestor of the code head (the head
+  # included) with that sha's tree, else Prepr-absent naming the failed condition (its own self-test
+  # drives the parent-tip arm).
+  eval "$(sed -n '/^receipt_fault() {/,/^}/p;/^prepr_trailer() {/,/^}/p' tools/audit/seat/body_push.sh)"
   (cd "$RQ/wt" && say() { :; } && receipt_write 0 body.md "$RH")
   st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "Prepr: $RH" "body_push: the receipt at the code head becomes the Prepr: trailer"
-  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD~1)")" "" "body_push: a receipt at another sha gives none"
+  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD~1)")" "Prepr-absent: local=not-ancestor:${RH:0:12} parent=no-parent" "body_push: a receipt at a sha not in the code head gives none, and names it"
   printf '%s %s\n' "$(git -C "$RQ/wt" rev-parse HEAD)" "$(git -C "$RQ/wt" rev-parse 'HEAD~1^{tree}')" > "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt"
-  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "" "body_push: a receipt whose tree is not the head's gives none"
+  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "Prepr-absent: local=tree-mismatch:${RH:0:12} parent=no-parent" "body_push: a receipt whose tree is not the head's gives none, and names it"
   printf '%s %s\n' "$(git -C "$RQ/wt" rev-parse HEAD~1)" "$(git -C "$RQ/wt" rev-parse 'HEAD^{tree}')" > "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt"
-  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "" "body_push: a receipt whose tree is the head's but whose sha is not gives none"
+  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "Prepr-absent: local=tree-mismatch:$(git -C "$RQ/wt" rev-parse --short=12 HEAD~1) parent=no-parent" "body_push: a receipt whose tree is the head's but whose sha (an ancestor) is not gives none"
   # (a): a PREPR_SKIP_CODE run takes no heavy slot and runs no code-keyed step, but
   # runs the merged-tree steps through the main flow's own call; and, given a body,
   # it removes an earlier receipt first, so a run that writes none leaves none.
