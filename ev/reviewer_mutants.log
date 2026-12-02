@@ -1,0 +1,15 @@
+KILLED end_return call deleted rc=1 failing=2
+    FAIL cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the 
+    FAIL cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once  [[1, 1, 2, 2,
+KILLED cooling_returned stamp deleted rc=1 failing=7
+    FAIL cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick  [[([('select', 'select_option', 'Heating'), ('select', 'sel
+    FAIL cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the 
+SURVIVED return_unheld not reset at end rc=0 failing=0
+KILLED end_return does not clear issue rc=1 failing=1
+    FAIL cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the 
+KILLED cycle_pass drops note_cooling rc=1 failing=1
+    FAIL cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once  [[1, 1, 2, 2,
+KILLED released guard deleted rc=1 failing=1
+    FAIL cooling return guard: the entry released: no write  [[('select', 'select_option', 'Heating')]]
+SURVIVED return ignores write result rc=0 failing=0
+SURVIVED ISSUE_RETURN placeholder label->key rc=0 failing=0

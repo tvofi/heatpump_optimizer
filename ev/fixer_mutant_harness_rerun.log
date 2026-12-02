@@ -1,0 +1,76 @@
+BASELINE 0 failing
+KILLED option guard (supply_hold.py): 2 failing
+    - cooling return: null control: the option off writes no mode and no switch-on, and raises the cooling repair
+    - cooling return: null control: the gate alone with the option off writes nothing
+KILLED Off guard (supply_hold.py): 1 failing
+    - cooling return guard: optimizer Off: no write
+KILLED released guard (supply_hold.py): 1 failing
+    - cooling return guard: the entry released: no write
+KILLED live-cooling guard (supply_hold.py): 1 failing
+    - cooling return: an unavailable select after a write raises no kept-cooling repair
+KILLED writable-domain guard (supply_hold.py): 1 failing
+    - cooling return guard: a sensor mode slot reading Cooling + DHW: no write
+KILLED no-heating-mode guard (supply_hold.py): 1 failing
+    - cooling return: a select offering no heating mode is written nothing and starts no cadence
+KILLED cadence guard (supply_hold.py): 4 failing
+    - cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return: null control: the select still Cooling raises it
+    - cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once
+KILLED fault consult (supply_hold.py): 1 failing
+    - cooling return guard: the fault on for 11 minutes: no mode and no switch-on at the cycle or the tick, only pump_fault_hold raised
+KILLED notice echo-grace compare (supply_hold.py): 3 failing
+    - cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return: null control: the select still Cooling raises it
+KILLED notice raise (supply_hold.py): 2 failing
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return: null control: the select still Cooling raises it
+KILLED episode end clears the record (supply_hold.py): 2 failing
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once
+KILLED end clears the notice (supply_hold.py): 1 failing
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+KILLED cooling_asked on refusal with the option on (supply_hold.py): 3 failing
+    - cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return guard: the fault cleared: the next tick writes Heating, then the switch-on
+KILLED ISSUE_COOLING suppressed with the option on (supply_hold.py): 3 failing
+    - cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return guard: the fault on for 11 minutes: no mode and no switch-on at the cycle or the tick, only pump_fault_hold raised
+KILLED gate return before its check (supply_hold.py): 4 failing
+    - cooling return: the supply gate alone writes Heating, then the switch-on
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+    - cooling return guard: null control: the same last good Cooling with the select readable: the write
+    - cooling return guard: the fault cleared: the next tick writes Heating, then the switch-on
+KILLED cycle pass return (supply_hold.py): 4 failing
+    - cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+    - cooling return: an unavailable select after a write raises no kept-cooling repair
+    - cooling return: null control: the select still Cooling raises it
+    - cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once
+KILLED counterpart order, Cooling (pump_mode.py): 8 failing
+    - cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+    - cooling return: the supply gate alone writes Heating, then the switch-on
+    - cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+KILLED counterpart order, Cooling + DHW (pump_mode.py): 8 failing
+    - cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+    - cooling return: the supply gate alone writes Heating, then the switch-on
+    - cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+    - cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and
+KILLED heating_for offered filter (pump_mode.py): 3 failing
+    - cooling return: Cooling + DHW returns to Heating where the select offers no Heating + DHW
+    - cooling return: Cooling returns to Heating + DHW where the select offers no Heating
+    - cooling return: a select offering no heating mode is written nothing and starts no cadence
+KILLED write_mode refused answers False (pump_mode.py): 1 failing
+    - pump_mode.write_mode: a refused select call answers False
+KILLED write_mode not offered answers False (pump_mode.py): 1 failing
+    - pump_mode.write_mode: a mode the select does not offer answers False and calls nothing
+KILLED coordinator cycle call deleted (coordinator.py): 1 failing
+    - cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+KILLED coordinator cycle call moved below the read (coordinator.py): 1 failing
+    - cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+RESULT mutants=23
+RESULT survived=0
+rc=0
