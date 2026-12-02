@@ -1,0 +1,3 @@
+RESULT prices recorded_flat outdoor flat: ratio mean-price / realised-price 1.634..2.959 (median 2.712), above 1.5 on 96 of 96
+RESULT prices recorded_flat outdoor flat: ratio mean-price / minimum-price 3.170..3.170; price spread 6.93..6.93
+ERRORS 0 []
