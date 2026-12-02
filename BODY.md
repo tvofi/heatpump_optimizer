@@ -39,7 +39,7 @@ none
 
 ## Red checks
 
-- `budget-raise-gate`: this red is expected. The anchor move is the raise this pull request makes (`dev/governance/config/machinery_target_budgets.json: anchor`), and the check stays red until the owner's approving review at the head (decision 0013, mandate 6893738184). No cheaper detector exists, because the red is the gate working as designed and not a defect.
+- `budget-raise-gate / budget-raise-gate`: this red is expected. The anchor move is the raise this pull request makes (`dev/governance/config/machinery_target_budgets.json: anchor`), and the check stays red until the owner's approving review at the head (decision 0013, mandate 6893738184). No cheaper detector exists, because the red is the gate working as designed and not a defect.
 
 ## Forward-carry
 
