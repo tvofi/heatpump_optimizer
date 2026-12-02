@@ -1150,6 +1150,8 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
     check("order: every LINE_REVERT, across files, precedes every other operator's mutant",
           all(" LINE_REVERT " not in l for l in lines[first_other:]))
     check("diff: each mutant is listed once (a hunk at a file boundary is read once)", len(lines) == len(set(lines)))
+    check("LINE_REVERT: `from .. import mod as m4` in pkg/sub resolves two levels up to pkg/mod.py",
+          gone_names("pkg/sub/x.py", "    return m4.lifted()", "from .. import mod as m4\n", repo) == ["m4.lifted"])
     check("unparsable input: _module_names is None and gone_names names nothing",
           _module_names(repo / "no-such.py") is None and gone_names("x.py", "    return a.b", "def (", repo) == [])
     check("LINE_REVERT: the operator set names it, and every drawn operator is in the set",
@@ -1201,7 +1203,7 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
           rc == 1 and out.splitlines() == ["SURVIVED fix.py:2 RETURN_DEL: not killed, so no proof"])
     for label, args in (("a mutant the diff does not draw", [*probe, "--mutant", "fix.py:1 GUARD_OFF"]),
                         ("a HAND-OWED mutant", [*probe, "--mutant", f"pkg/use.py:{fl} LINE_REVERT"]), ("no mutant", [*probe]),
-                        ("a diff end that is not HEAD", ["--probe", "--diff", f"{base}...{base}", "--mutant", "fix.py:6 LINE_REVERT"]),
+                        ("a diff end spelled other than HEAD, even HEAD's own sha", ["--probe", "--diff", f"{base}...{rev()}", "--mutant", "fix.py:6 LINE_REVERT"]),
                         ("an unresolvable base", ["--probe", "--diff", "nobase...HEAD", "--spec", str(spec)])):
         rc, out, err = drive(*args, "--cmd", "python3 check_fix.py")
         check(f"probe: {label} is refused, rc 2, nothing run", rc == 2 and out == "")
