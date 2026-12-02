@@ -4902,6 +4902,187 @@ def _sysid_noise_pins() -> dict[str, bool]:
     return out
 
 
+# >>> R11-D3-mutant-survivors
+# Killing checks for the unpinned sites the 2026-12-02 nightly mutation-ledger shards reported
+# alive in optimizer.py, coordinator.py, thermal_model.py and dhw_planner.py. Each pin names the
+# ledger anchor's hash it kills and holds its own null arm: the input one step off the boundary.
+
+
+def _msv_reduction(outdoor_c):
+    """_analyze_forecast_trajectory's solar reduction at a flat outdoor temperature, 12 h of 600 W/m2."""
+    n = 48
+    return _svc_opt()._analyze_forecast_trajectory(
+        np.full(n, 600.0), np.zeros(n), np.zeros(n), np.full(n, outdoor_c), 0.25)["solar_reduction_factor"]
+
+
+def _pin_msv_b65ba388():
+    """_analyze_forecast_trajectory: no heat loss (outdoor at target) earns no solar reduction; 10 K colder does (b65ba388)."""
+    return _msv_reduction(21.0) == 1.0 and _msv_reduction(11.0) < 1.0
+
+
+def _msv_cap_breach(bounds):
+    """_publish_breach_reports' power-cap breach for a flat 21 C plan judged against ``bounds``."""
+    o = _svc_opt()
+    res = SimpleNamespace(sensor_trajectory=lambda two_zone: [21.0] * 5,
+                          dhw_temp_trajectory=[], predictive_info={})
+    o._publish_breach_reports(res, np.full(4, 1.0), False, False, 4, bounds)
+    return res.predictive_info["power_cap_breach_c"]
+
+
+def _pin_msv_dd84d80c():
+    """_publish_breach_reports: no floor bounds to judge publish a 0 breach, not a max over nothing (dd84d80c)."""
+    return _msv_cap_breach(np.zeros(0)) == 0.0 and _msv_cap_breach(np.full(4, 22.0)) == 1.0
+
+
+class _MsvOverrideHost:
+    """The coordinator's external-heat override on a host carrying only the flag it writes."""
+
+    def __init__(self):
+        import heatpump_optimizer.coordinator as coordinator_mod
+        self._override = coordinator_mod.HeatPumpOptimizerCoordinator._external_heat_override
+        self._external_probe_stale_warned = False
+
+    def read(self, probe):
+        return self._override(self, SimpleNamespace(read=lambda key: probe))
+
+
+def _msv_probe(value):
+    return _MsvOverrideHost().read(SimpleNamespace(ok=True, value=value, stale=False, problem=None))
+
+
+def _pin_msv_03186ecd():
+    """_external_heat_override: a flue probe at exactly 30 C is no fire, above it is, a hot one returns True (03186ecd)."""
+    return _msv_probe(30.0) is False and _msv_probe(30.5) is True and _msv_probe(60.0) is True
+
+
+def _pin_msv_440ee7e3():
+    """_external_heat_override: a stale probe is ignored and warned about once per outage, not once per cycle (440ee7e3)."""
+    host = _MsvOverrideHost()
+    probe = SimpleNamespace(ok=False, value=None, stale=True, problem="stale", entity_id="sensor.flue",
+                            age_minutes=90.0, max_age_minutes=60.0)
+    out = []
+    levels = _lrn_logged("has not reported", lambda: out.extend([host.read(probe), host.read(probe)]))
+    return out == [None, None] and levels == ["WARNING"]
+
+
+def _pin_msv_e00915fb():
+    """_track_curve_comfort: a miss with no bias applied leaves the comfortable-day count; a zone on the floor resets a -1 K bias (e00915fb)."""
+    return _lrn_curve(-0.3, 0.0) == (0.0, 5, 0) and _lrn_curve(0.0, -1.0) == (0.0, 0, 1)
+
+
+def _msv_pv_surplus(meter_kw):
+    """_pv_forecast's first two surplus steps at night, 0.5 kW house load, the inverter meter reading ``meter_kw``."""
+    import heatpump_optimizer.coordinator as coordinator_mod
+    cfg = coordinator_mod.pv_model.PVConfig(enabled=True, peak_kw=5.0)
+    host = SimpleNamespace(_pv_config=lambda: cfg, _pv_measured_production=lambda c: meter_kw,
+                           _baseline_house_load=lambda n: np.full(n, 0.5),
+                           _opt_config=SimpleNamespace(dt_hours=0.25))
+    surplus, _ = coordinator_mod.HeatPumpOptimizerCoordinator._pv_forecast(host, np.zeros(8), 8)
+    return float(surplus[0]), float(surplus[1])
+
+
+def _pin_msv_4fdd8846():
+    """_pv_forecast: a metered 2 kW replaces the irradiance model's 0 for the current step only (4fdd8846)."""
+    metered, modelled = _msv_pv_surplus(2.0), _msv_pv_surplus(None)
+    return metered[0] > 0.0 and metered[1] == 0.0 and modelled == (0.0, 0.0)
+
+
+def _msv_valve_delivery(q_buf_loss, ext):
+    """_valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    import heatpump_optimizer.thermal_model as tm
+    state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
+                            buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
+    out = tm._valve_two_zone_delivery(tm.ThermalParameters(), state, 0.0, ext, q_buf_loss, None, 0.0,
+                                      (1.0, 1.0), 0.25, True)
+    return out[0], out[1]
+
+
+def _pin_msv_4f3bbbac():
+    """_valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
+    starved, backed = _msv_valve_delivery(1e6, -1e6), _msv_valve_delivery(0.0, 0.0)
+    return starved == (0.0, 0.0) and backed[0] > 0.0 and backed[1] > 0.0
+
+
+def _pin_msv_0486e863():
+    """buffer_tank_heat_loss_coefficient: a repeated read is served from the memo; a new cooling rate recomputes (0486e863)."""
+    import heatpump_optimizer.thermal_model as tm
+    params, calls, real = ThermalParameters(), [], tm.buffer_cooling_rate_bounds
+    with mock.patch.object(tm, "buffer_cooling_rate_bounds", lambda v: (calls.append(v), real(v))[1]):
+        first, again = params.buffer_tank_heat_loss_coefficient, params.buffer_tank_heat_loss_coefficient
+        served = len(calls)
+        params.buffer_cooling_rate = params.buffer_cooling_rate * 1.1 + 0.001
+        moved = params.buffer_tank_heat_loss_coefficient
+    return served == 1 and len(calls) == 2 and first == again and moved != first
+
+
+def _msv_dhw_energy(blocked):
+    """_build_dhw_requirements' scheduled DHW energy over 12 h from a 20 C tank, the mode channel ``blocked`` or not."""
+    n = 12
+    opt = HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig(
+        horizon_hours=12, time_step_minutes=60, target_temp=21.0, min_temp=18.0, max_temp=24.0))
+    h = _Horizon(
+        initial_state=ThermalState(room_temperature=21.0, dhw_temperature=20.0),
+        prices=np.full(n, 1.0), outdoor_temps=np.zeros(n), wind_speeds=np.zeros(n),
+        precipitation=np.zeros(n), solar_radiation=np.zeros(n),
+        start_time=datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc), n_steps=n, dt=1.0,
+        comfort_targets=np.full(n, 21.0), temp_min_bounds=np.full(n, 17.0),
+        temp_max_bounds=np.full(n, 23.0), step_hours=np.arange(n) * 1.0, solar_gains=np.zeros(n),
+        heat_loss_factors=np.ones(n), forecast={}, t_start=0.0)
+    plan, _ = DhwPlanner(opt.model, opt.config)._build_dhw_requirements(h, p_max=4.0, blocked=blocked)
+    return float(np.sum(plan.schedule))
+
+
+def _pin_msv_d5301036():
+    """_build_dhw_requirements: a mode that makes no hot water schedules none; the same cold tank unblocked does (d5301036)."""
+    return _msv_dhw_energy(True) == 0.0 and _msv_dhw_energy(False) > 0.0
+
+
+def _msv_idle_lane_warns(buffer_c):
+    """Whether simulate_trajectory_batch on a valved two-zone house raises a floating-point warning, buffer at ``buffer_c``."""
+    import heatpump_optimizer.mixing_valve as mixing_valve
+    import heatpump_optimizer.thermal_model as tm
+    model = ThermalModel(ThermalParameters(
+        two_zone_enabled=True, buffer_tank_volume=200.0,
+        mixing_valve_mode=mixing_valve.MODE_MANUAL, mixing_valve_target=23.0))
+    n = 8
+    weather = tm.WeatherSeries(outdoor_temps=np.zeros(n), wind_speeds=np.zeros(n), precipitation=np.zeros(n),
+                               solar_radiation=np.zeros(n), humidity=np.full(n, 80.0),
+                               external_heat_kw=np.zeros(n))
+    state = ThermalState(room_temperature=21.0, slab_temperature=21.0, outdoor_temperature=0.0,
+                         upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                         buffer_tank_temperature=buffer_c)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        try:
+            out = model.simulate_trajectory_batch(state, np.zeros((2, n)), weather, dt_hours=0.25,
+                                                  step_hours=np.arange(n) * 0.25)
+        except RuntimeWarning:
+            return True
+    return not all(np.all(np.isfinite(out[k])) for k in ("room", "upper", "lower", "buffer"))
+
+
+def _pin_msv_6428a6b2():
+    """simulate_trajectory_batch: a valved lane whose emitters draw nothing divides by nothing and warns of nothing (6428a6b2)."""
+    return not _msv_idle_lane_warns(15.0) and not _msv_idle_lane_warns(45.0)
+
+
+def _msv_pins() -> dict[str, bool]:
+    pins = {
+        "b65ba388 no heat loss earns no solar reduction": _pin_msv_b65ba388,
+        "dd84d80c an empty floor-bound set breaches by 0": _pin_msv_dd84d80c,
+        "03186ecd a 30 C flue probe is not a fire": _pin_msv_03186ecd,
+        "440ee7e3 a stale probe warns once per outage": _pin_msv_440ee7e3,
+        "e00915fb a miss with no bias leaves the comfortable days": _pin_msv_e00915fb,
+        "4fdd8846 the inverter meter replaces the current PV step": _pin_msv_4fdd8846,
+        "4f3bbbac unbacked tanks deliver nothing": _pin_msv_4f3bbbac,
+        "0486e863 the buffer UA is memoised on its inputs": _pin_msv_0486e863,
+        "d5301036 a blocked mode schedules no hot water": _pin_msv_d5301036,
+        "6428a6b2 an idle valved lane raises no floating-point warning": _pin_msv_6428a6b2,
+    }
+    return {name: _solver_safe(fn) for name, fn in pins.items()}
+# <<< R11-D3-mutant-survivors
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -4992,6 +5173,8 @@ def main() -> int:
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _sysid_noise_pins().items():
         R.check(f"R11-SEAM-learners D2-s3-10 {name}", ok)
+    for name, ok in _msv_pins().items():
+        R.check(f"R11-D3-mutant-survivors {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
