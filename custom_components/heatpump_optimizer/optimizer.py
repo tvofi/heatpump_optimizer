@@ -131,7 +131,7 @@ from .tariff import (
     window_factors,
 )
 from .dhw_schedule import format_resolved_day_spec
-from . import duty_legs, runs
+from . import duty_legs, heat_energy, runs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -2076,6 +2076,7 @@ def _combi_flux_exchange(
         return combi_space_net_kw(store, buffer_temps, dhw_exo, h.dt)
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
+        opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
         plan, opt._dhw_requirement = _dhw_build(by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
@@ -2665,6 +2666,8 @@ class OptimizationResult:
     settlement_schedule: list[CurrentAction] = field(default_factory=list)
     dhw_temp_trajectory: list[float] = field(default_factory=list)
     dhw_heating_cost: float = 0.0
+    #: ``heat_energy.combi_dhw_fraction`` of this solve; ``None`` off a combi store.
+    combi_dhw_fraction: float | None = None
 
     # Predictive insights
     predictive_info: dict[str, Any] = field(default_factory=dict)
@@ -3528,6 +3531,8 @@ class HeatPumpOptimizer:
         # loop: the tank temperature the plan must keep the DHW trajectory
         # above. Assigned at each build, so the last build of a solve wins.
         self._dhw_requirement: np.ndarray | None = None
+        #: ``heat_energy.combi_dhw_fraction`` on the combi flux exchange's settled space flux.
+        self._combi_dhw_fraction: float | None = None
         #: The ``duty_legs.availability`` vector the last space solve scored
         #: with, riding beside its plan; ``None`` when no stop is charged.
         self._space_avail: np.ndarray | None = None
@@ -3979,6 +3984,7 @@ class HeatPumpOptimizer:
         dhw_power: np.ndarray | None = None,
         dhw_temps: np.ndarray | None = None,
         dhw_cost: float = 0.0,
+        combi_dhw_fraction: float | None = None,
         baseline_power: np.ndarray | None = None,
         buffer_temps: np.ndarray | None = None,
         wood_temps: np.ndarray | None = None,
@@ -4061,6 +4067,7 @@ class HeatPumpOptimizer:
                 dhw_temps.tolist() if dhw_temps is not None else []
             ),
             dhw_heating_cost=dhw_cost,
+            combi_dhw_fraction=combi_dhw_fraction,
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
                     mark_room_floor(classify_space_steps(
@@ -5862,6 +5869,7 @@ class HeatPumpOptimizer:
         # hot water must be available; outside it there is no requirement, so
         # the only reason to run the pump is to be ready for the *next* window
         # — and the energy-cost term then decides *when* that happens.
+        self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
         dhw_plan, self._dhw_requirement = _dhw_build(
             planner, h, p_max, wood_temps=planner._dhw_coil_wood_forecast(h))
 
@@ -5992,6 +6000,7 @@ class HeatPumpOptimizer:
             planner._baseline_dhw_economics(
                 outdoor_temps, n_steps, dhw_setpoint,
                 paid_cost_of, baseline_power, heat_space, optimal_dhw, h.humidity,
+                self._combi_dhw_fraction,
             )
         )
 
@@ -6041,6 +6050,7 @@ class HeatPumpOptimizer:
             dhw_power=optimal_dhw,
             dhw_temps=dhw_temps,
             dhw_cost=dhw_cost,
+            combi_dhw_fraction=self._combi_dhw_fraction,
             dhw_in_window=in_demand_window,
             dhw_ready=dhw_ready_temps,
             dhw_legionella_step=dhw_plan.legionella_step,
@@ -6740,38 +6750,27 @@ class HeatPumpOptimizer:
         # the index at settle time would be a second chance to disagree.
         action.update(slot_drivers.step_reasons(result, i))
 
-        # The valve target for *this* step, when a hold schedule is in force.
-        # It rides with the rest of the current action rather than being
-        # re-derived by the actuator: this method already owns the one search
-        # for the step covering now, and a second copy of that search is a
-        # second chance to disagree about which step is current.
+        # The valve target for this step, under a hold schedule; it rides with
+        # the action for the same reason, never re-derived by the actuator.
         if result.valve_target_schedule and i < len(result.valve_target_schedule):
-            action["valve_target"] = round(
-                float(result.valve_target_schedule[i]), 1
-            )
-
-        # Add zone-specific setpoints if available
+            action["valve_target"] = round(float(result.valve_target_schedule[i]), 1)
         if result.upper_setpoints and i < len(result.upper_setpoints):
             action["upper_setpoint"] = result.upper_setpoints[i]
         if result.lower_setpoints and i < len(result.lower_setpoints):
             action["lower_setpoint"] = result.lower_setpoints[i]
-
-        # Add solar gain info
         if result.solar_gain_trajectory and i < len(result.solar_gain_trajectory):
             action["solar_gain_kw"] = round(result.solar_gain_trajectory[i], 3)
-
-        # Add DHW info
         if result.dhw_power_schedule and i < len(result.dhw_power_schedule):
             dhw_power = result.dhw_power_schedule[i]
             action["dhw_power"] = round(dhw_power, 2)
             action["dhw_heating_active"] = dhw_power > 0.1
+        if result.combi_dhw_fraction is not None:
+            action["combi_dhw_fraction"] = result.combi_dhw_fraction
         action.update(_settlement_at(result, i))
         if result.dhw_temp_trajectory and i < len(result.dhw_temp_trajectory):
             action["dhw_temperature"] = round(result.dhw_temp_trajectory[i], 1)
-        if result.predictive_info.get("dhw_target_temperature") is not None:
-            action["dhw_target_temperature"] = result.predictive_info.get(
-                "dhw_target_temperature"
-            )
+        if (dhw_target := result.predictive_info.get("dhw_target_temperature")) is not None:
+            action["dhw_target_temperature"] = dhw_target
 
         # Add predictive info
         if result.predictive_info:

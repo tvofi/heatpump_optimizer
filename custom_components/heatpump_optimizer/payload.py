@@ -188,6 +188,9 @@ class CurrentAction(TypedDict, total=False):
     steady_cop: float
     dhw_power: float
     dhw_heating_active: bool
+    # Hot water's share of a combi store's outflow (``heat_energy.combi_dhw_fraction``);
+    # absent off a combi store. The settlement recounts hot water by it.
+    combi_dhw_fraction: float
     dhw_temperature: float
     dhw_target_temperature: float | None
     solar_reduction_factor: float

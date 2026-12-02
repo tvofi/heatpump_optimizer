@@ -42,6 +42,7 @@ from .dhw_schedule import (
     windows_for_day,
 )
 from .dhw_start import dhw_start_temps, place_startable, startable_steps
+from .heat_energy import recount_dhw
 from .manual_plan import _pin_is_free
 from .thermal_model import (
     TANK_ROOM_AMBIENT_TEMP,
@@ -417,17 +418,15 @@ class DhwPlanner:
         optimal_space: np.ndarray,
         optimal_dhw: np.ndarray,
         humidity: np.ndarray | None = None,
+        combi_fraction: float | None = None,
     ) -> tuple[np.ndarray, float, float, float]:
         """Always-hot DHW baseline, then the space/DHW cost split.
 
-        The baseline house keeps the tank at setpoint around the clock.
-        That costs draw plus standby, converted through COP. The three
-        money figures are piecewise in the PV surplus, like the objective.
+        ``combi_fraction`` (``heat_energy.combi_dhw_fraction``) counts hot
+        water by use on a combi store; the totals never read it.
         """
-        # Baseline DHW: an always-hot tank held at the setpoint. That costs the
-        # energy drawn off as hot water plus the standby loss of keeping a tank
-        # at setpoint around the clock, which is exactly the behaviour the
-        # demand time frames exist to avoid.
+        # Baseline DHW: a tank held at setpoint around the clock, draw plus
+        # standby, the behaviour the demand time frames exist to avoid.
         p = self.model.params
         cop_dhw = max(
             self.model.compute_cop_dhw(
@@ -451,7 +450,9 @@ class DhwPlanner:
         predicted_cost = float(energy_cost_of(total_optimal_power))
         # Hot water's share is its marginal cost on top of space heating, so
         # the two attributions sum exactly to the total.
-        dhw_cost = predicted_cost - float(energy_cost_of(optimal_space))
+        space_side = optimal_space if combi_fraction is None else (
+            total_optimal_power - recount_dhw(optimal_dhw, combi_fraction))
+        dhw_cost = predicted_cost - float(energy_cost_of(space_side))
         return baseline_dhw, baseline_cost, predicted_cost, dhw_cost
 
     # ------------------------------------------------------------------

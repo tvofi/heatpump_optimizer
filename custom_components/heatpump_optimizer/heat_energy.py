@@ -29,6 +29,7 @@ it says what the pump delivered at one instant, not over the interval.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, NamedTuple
@@ -282,6 +283,36 @@ def dhw_share(a: Attribution) -> float:
     """Hot water's share of one metered sum; a split with no weight is all space."""
     total = a.space + a.dhw
     return a.dhw / total if total > 1e-6 else 0.0
+
+
+def combi_dhw_fraction(
+    tap_kw_th: Iterable[float] | None, space_net_kw: Iterable[float] | None, dt_h: float,
+) -> float | None:
+    """Hot water's share of a combi store's outflow over a solve's horizon.
+
+    ``tap_kw_th``: the tap's draw per step. ``space_net_kw``: the space
+    side's net flux into the store per step, as the flux exchange settled
+    it; a negative step is space heat drawn from the store. The share is the
+    tap's kWh over the tap's plus that draw, over the horizon and not per
+    step, since the store time-shifts heat and a charging step has no draw to
+    apportion against. ``None`` with no series (a separate tank, or no
+    exchange round ran) and with no outflow at all.
+    """
+    if space_net_kw is None or tap_kw_th is None:
+        return None
+    tap_kwh_th = sum(float(kw) for kw in tap_kw_th) * dt_h
+    outflow_kwh_th = tap_kwh_th + sum(max(-float(kw), 0.0) for kw in space_net_kw) * dt_h
+    return tap_kwh_th / outflow_kwh_th if outflow_kwh_th > 0.0 else None
+
+
+def recount_dhw(dhw: Any, fraction: float | None) -> Any:
+    """Hot water's figure counted by use on a combi store: ``dhw`` times :func:`combi_dhw_fraction`.
+
+    ``dhw`` is what the pump spent in hot-water mode (a share, kW or kWh).
+    With no fraction it is returned as passed, the duty figure; the rest of
+    the total is space heat, so the two channels still sum to it.
+    """
+    return dhw if fraction is None else dhw * fraction
 
 
 def unplanned_charge(a: Attribution, tank_rise_k: float | None) -> bool:
