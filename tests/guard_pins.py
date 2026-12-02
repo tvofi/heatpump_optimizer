@@ -4904,8 +4904,8 @@ def _sysid_noise_pins() -> dict[str, bool]:
 
 # --------------------------------------------------------------------------
 # R11-D3-PINS-actuation: the D3 wave's surviving mutants of coordinator.py's
-# actuation seam (#3755, ADR-011): the space circulation pump, the
-# flue-probe override, the guard's floor hold, the immersion
+# actuation seam (#3755, ADR-011): the circulation pumps, the frequency
+# write, the flue-probe override, the guard's floor hold, the immersion
 # margin, the pump-rise bound, outage recovery, the open-loop seed, the mode
 # notice and shutdown. Each pin drives the production method at the input
 # the judge's probe moved on and asserts the unpatched outcome; the key in
@@ -4971,6 +4971,47 @@ def _act_pin_ad8a02e5():
     return (_act_space_tick(_ACT_OFF, 1.25, two_zone=True, upper=15.0) == _ACT_SPACE_ON
             and _act_space_tick(_ACT_OFF, 1.25, two_zone=True, lower=15.0) == _ACT_SPACE_ON
             and _act_space_tick(_ACT_OFF, 1.25, two_zone=True) != _ACT_SPACE_ON)
+
+
+def _act_vvc_tick(dhw_enabled):
+    states = {"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("5.0"),
+              "switch.vvc": FakeState("off")}
+    coord = _crp_coord(states, vvc_pump_entity="switch.vvc", dhw_windows="06:00-08:30",
+                       dhw_enabled=dhw_enabled, dhw_schedule_enabled=True)
+    coord._mode = "auto"
+    with mock.patch.object(coordinator_mod.dt_util, "now", lambda: _ACT_NOON):
+        asyncio.run(coord._async_drive_pumps())
+    return _act_calls(coord)
+
+
+def _act_pin_20f57d1e():
+    """Hot water disabled with windows configured: at noon, outside every
+    window, the VVC loop is switched on, not scheduled off."""
+    return _act_vvc_tick(False) == [("turn_on", "switch.vvc")]
+
+
+def _act_pin_420bcb85():
+    """The frequency write stays inside the options' range where the number
+    entity states no maximum: flat out on a 50.06 Hz ceiling writes 50.06,
+    not recommend's 0.1 Hz rounding above it."""
+    from heatpump_optimizer import freq_control
+    states = {"number.freq": FakeState("45.0", attributes={"min": 20.0, "step": 0.01})}
+    coord = _crp_coord(states, compressor_freq_entity="number.freq", freq_control_mode="control",
+                       compressor_freq_max_hz=50.06)
+    coord._mode = "auto"
+    coord._plan_is_stale = lambda: False
+    coord._freq_map = freq_control.FrequencyMap(
+        buckets={d: [0.05, freq_control.FREQ_MIN_SAMPLES] for d in range(freq_control.FREQ_DECILES)})
+    coord._commanded_power = lambda: 9.0
+    coord._freq_last_write = None
+
+    async def arm(*_a, **_k):
+        return True
+
+    with mock.patch.object(coordinator_mod.off_restore, "async_arm", arm):
+        asyncio.run(coord._command_frequency())
+    sent = [d["value"] for dom, svc, d in coord.hass.services.calls if dom == "number"]
+    return sent == [50.06]
 
 
 def _act_flue(value, *, at=None, minutes_old=0.0):
@@ -5180,12 +5221,14 @@ def _act_actuation_pins() -> dict[str, bool]:
         "cd1d099e space pump follows the plan step it is in": _crp_safe(_act_pin_cd1d099e),
         "47350804 plan step index is the elapsed share of the plan": _crp_safe(_act_pin_47350804),
         "ad8a02e5 two-zone cold floor runs the space pump": _crp_safe(_act_pin_ad8a02e5),
+        "20f57d1e VVC left on with hot water disabled": _crp_safe(_act_pin_20f57d1e),
         "2699efc0 implausible flue number is no reading": _crp_safe(_act_pin_2699efc0),
         "f11665aa cold tank outranks the guard": _crp_safe(_act_pin_f11665aa),
         "9b72b944 breached zone floor outranks the guard": _crp_safe(_act_pin_9b72b944),
         "1ee0ec89 hot-water rise bound is the hot-water tank's": _crp_safe(_act_pin_1ee0ec89),
         "94285425 shutdown awaits a pending background task": _crp_safe(_act_pin_94285425),
         "e880fd35 unchanged mode source leaves the registry alone": _crp_safe(_act_pin_e880fd35),
+        "420bcb85 frequency write inside the options range": _crp_safe(_act_pin_420bcb85),
         "218ac218 flue probe at exactly 30.0 C is no fire": _crp_safe(_act_pin_218ac218),
         "bcf29016 stale flue probe ignored and warned": _crp_safe(_act_pin_bcf29016),
         "375376c4 stale flue warning once per outage": _crp_safe(_act_pin_375376c4),
