@@ -1,13 +1,17 @@
-# BLOCKED: R11-CARRY-TICK-OWED part 1 (carries 0-4)
+# BLOCKED: R11-CARRY-TICK-OWED part 1 (carries 0-4) -- body_push REFUSED CARRY-LANDED
 
-Question: may this head be handed off while `prepr.sh` still refuses `machinery ratchet`? That refusal is inherited from main: `python3 -I tools/audit/machinery_ratchet.py --check --base origin/main --head origin/main` prints the same `FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca)` and exits 1, and this branch adds no merge commit. No seat can clear it, so no head can reach a clean `prepr.sh` until main pays it or the target moves.
+The machinery-ratchet question is answered (inherited from main; PR #4012's re-anchor clears it), and BODY.md `## Red checks` now names that step as inherited.
+Code head c733eabefd2b8135480239dcbd10bb2b8d69a131 is pushed to handoff/r11-carry-tick-owed. The refused body is kept at handoff-wip/r11-carry-tick-owed-body d2d1f60894f94da6fbcfb03d22eea9cafa22d2a7 (and as BODY.md here).
 
-Code head: c733eabefd2b8135480239dcbd10bb2b8d69a131 (the parent of this commit), base 5b5d86ff383a44e8cb40b7a95c56aad619d40c66.
-Body: committed on this ref as BODY.md beside this file.
+`bash tools/audit/seat/body_push.sh r11-carry-tick-owed BODY.md` exited 4:
 
-prepr.sh (PREPR_SKIP_CLOSURES=1) at that head, rc 1, 2 REFUSE lines:
-- machinery ratchet: inherited, as above.
-- ci predict: `tests / closures` SELF-TEST READS UNDER-SCOPED tests/entities.py (open_driver.py via the tick self-test). fixer.md step 5 lets a predicted UNDER-SCOPED red be answered by naming it, and BODY.md `## Red checks` names it. The named repair, `tests/derive_closures.sh --single tests/entities.py`, ran here and exited 0 but did not add the read, so the prediction stands.
-Everything else is ok or skip: pr-body 0 errors, figures 8 resolved / 0 refused, carry audit 2 routed. The self-tests pass: ledger 127, orchestrator_tick 410, owed_unactioned 61, open_driver 114, all with 0 failed.
+```
+review-packet handoff: R11-CARRY-TICK-OWED at c733eabefd2b, 12 live, 5 dispatched carries, 0 refused
+CARRY-MISSING R11-CARRY-TICK-OWED body item 972f001c: not in its brief or carries: "- The tick's `wc -l` stands at 6159 against 6140 at base after part 1. Part 2 owes the decrease that"
+CARRY-MISSING R11-CARRY-TICK-OWED body item 7d584d1a: not in its brief or carries: '- `orphans` now reads the roster when a ref is stranded. With the roster unreadable, REPLAN prints t'
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+```
 
-On an answer of yes, the remaining steps are: push the code head to handoff/r11-carry-tick-owed, run `body_push.sh r11-carry-tick-owed BODY.md`, then delete this ref.
+The two carries land on the roster this seat may not write; the relay folds them and re-runs body_push.sh.
