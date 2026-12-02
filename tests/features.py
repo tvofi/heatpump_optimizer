@@ -107187,8 +107187,8 @@ R.check(
 )
 
 # A tank under the return with a 1 kW source: the store would take 2.909 kW
-# and the source give 4.909; clipped to 1 kW the emitters would go negative,
-# so they get nothing and the store takes the source's 1 kW. A tank above the
+# and the source give 4.909. Clipped to 1 kW, the emitters would go negative.
+# So they get nothing, and the store takes the source's 1 kW. A tank above the
 # lift draws 2 kW from the store, which a 0.5 kW energy bound scales down.
 _hy_floor = _hy_lift(35.0, 24.0, 26.0, 5.0, 15.0, 2.0, cap=1.0)
 (_hy_bst,), (_hy_bsrc,) = _hy_vs.series_lift(
@@ -107321,10 +107321,10 @@ R.check(
     str(_hy_res),
 )
 
-# Edges of the law: a circuit within half a kelvin of the curve (return and
-# span under 1 K), a zone above the curve (no delivery, a zero span), a
-# capacity and a store draw under 1 kW, each against the water side or the
-# plain arithmetic it must equal.
+# Edges of the law, each against the water side or plain arithmetic. A
+# circuit half a kelvin under the curve has its return and span under 1 K. A
+# zone above the curve has no delivery and a zero span. A capacity and a
+# store draw sit under 1 kW.
 _hy_thin = (_hy_water_side(35.0, 34.5, 30.0, 5.0, 15.0, 0.5), _hy_lift(35.0, 34.5, 30.0, 5.0, 15.0, 0.5))
 _hy_cold = _hy_lift(35.0, 36.0, 30.0, 5.0, 15.0, 0.0)
 _hy_small_cap = _hy_lift(35.0, 24.0, 30.0, 5.0, 11.0, 0.8, cap=0.3)
@@ -107367,10 +107367,10 @@ R.check(
     f"two-zone {[float(x) for x in _hy_c2]}; single {float(_hy_c1[0])}; zero cap {_hy_z1}",
 )
 
-# A hold under the curve lifts to the curve (the larger of the two); a zone
-# above the curve draws nothing from either side, in both valve laws; a small
-# tank's energy bound is taken above the coldest zone the two circuits feed;
-# a wood reading on a single-tank valve is no second store.
+# A hold under the curve lifts to the curve, the larger of the two. A zone
+# above the curve draws nothing from either side, in both valve laws. A small
+# tank's energy bound is taken above the coldest zone the circuits feed. A
+# wood reading on a single-tank valve is no second store.
 _hy_low_hold = (_hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0, hold=30.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0))
 _hy_hot2 = _hy_vs.two_zone_lift(
     _hy_p2, (31.0, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))

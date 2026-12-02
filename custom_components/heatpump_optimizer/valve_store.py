@@ -326,7 +326,8 @@ def source_steps(
 ) -> tuple[list[SourceStep | None], np.ndarray]:
     """A trajectory's source per step, ``None`` throughout without one, and
     the zeroed track its steps book their kW on."""
-    steps = [None] * n_steps if series is None else [series.at(i) for i in range(n_steps)]
+    steps: list[SourceStep | None] = (
+        [None] * n_steps if series is None else [series.at(i) for i in range(n_steps)])
     return steps, np.zeros(n_steps)
 
 
@@ -462,7 +463,7 @@ def lift_delivery(
     and the source's kW on each circuit: ``delivery`` (the store law's) and
     no source heat where no source lifts this step, else ``two_zone_lift``
     at the curve the valve holds."""
-    if not (source_lifts(p, True, two_tank_active(p, state)) and source_active(source)):
+    if not (source_active(source) and source_lifts(p, True, two_tank_active(p, state))):
         return delivery[0], delivery[1], 0.0, 0.0
     ua_rad, ua_floor = two_zone_uas(p)
     flow_set = valve_flow_set(

@@ -3836,9 +3836,10 @@ class ThermalModel:
                 p, state, thermal_power, ext, q_buf_loss, valve_target,
                 outdoor_temp, (u_upper, u_lower), dt_hours, two_tank,
             )
-            q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
-                p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
-                valve_target, outdoor_temp, (u_upper, u_lower), dt_hours, source)
+            if source is not None:
+                q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
+                    p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
+                    valve_target, outdoor_temp, (u_upper, u_lower), dt_hours, source)
         else:
             # No valve: whatever the pump makes reaches the emitters. These two
             # sum to `thermal_power` identically, so the tank is a pass-through
@@ -4507,7 +4508,7 @@ class ThermalModel:
             )
             ext = np.maximum(0.0, ext_i)
             exo_i = 0.0 if buffer_exo is None else float(buffer_exo[i])
-            src_i = lift.at(i) if lifts else None
+            src_i = lift.at(i) if lift is not None and lifts else None
             source_acc: Any = 0.0  # the second source's kW, summed over sub-steps
             hum_i = float(humidity[i]) if humidity is not None else None
             hour_i = float(gains_clock[i]) % 24.0 if gains_clock is not None else None
