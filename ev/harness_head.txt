@@ -1,0 +1,13 @@
+# head e740b519fcd6b487040569ceff88f1c64d243794
+heat-46.5          settled   charge_under_way=False step0_kept=False
+heat-46.5          unsettled charge_under_way=False step0_kept=False
+heat-46.5          missing   charge_under_way=False step0_kept=False
+dhw-stopped-48.8   settled   charge_under_way=False step0_kept=False
+dhw-stopped-48.8   unsettled charge_under_way=False step0_kept=False
+dhw-stopped-48.8   missing   charge_under_way=True  step0_kept=True
+dhw-charging-47.5  settled   charge_under_way=True  step0_kept=True
+dhw-charging-47.5  unsettled charge_under_way=True  step0_kept=True
+dhw-charging-47.5  missing   charge_under_way=True  step0_kept=True
+RESULT kept_not_running=1
+RESULT kept_settled_wrong=0
+0e93c826ba89f2b46b5da610fcacfe62b3174dac  dev/audit/harnesses/r11_recut_dhw_step0_residual.py

@@ -1,0 +1,12 @@
+# base 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc (git archive custom_components tests/hastub), harness copied from head
+heat-46.5          settled   charge_under_way=False step0_kept=False
+heat-46.5          unsettled charge_under_way=False step0_kept=False
+heat-46.5          missing   charge_under_way=False step0_kept=False
+dhw-stopped-48.8   settled   charge_under_way=False step0_kept=False
+dhw-stopped-48.8   unsettled charge_under_way=True  step0_kept=True
+dhw-stopped-48.8   missing   charge_under_way=True  step0_kept=True
+dhw-charging-47.5  settled   charge_under_way=True  step0_kept=True
+dhw-charging-47.5  unsettled charge_under_way=True  step0_kept=True
+dhw-charging-47.5  missing   charge_under_way=True  step0_kept=True
+RESULT kept_not_running=2
+RESULT kept_settled_wrong=0

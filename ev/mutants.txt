@@ -1,0 +1,19 @@
+== clean head
+ALL 168 BLOCK DUTY CHECKS PASSED
+== MA newest = running
+  FAIL a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw  [predicate false]
+1 of 168 BLOCK DUTY CHECKS FAILED
+== MB solved_fields returns replace(state)
+  FAIL a what-if reads the live solve's charge flag and running reading, on a copy of its state  [predicate false]
+1 of 168 BLOCK DUTY CHECKS FAILED
+== MC pending unknown class read as a class
+  FAIL with no running signal a hot-water leg keeps the planned draw's charge under way  [predicate false]
+1 of 168 BLOCK DUTY CHECKS FAILED
+== MD (reviewer) solve_fields does not record solved_charge
+  FAIL a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw  [predicate false]
+  FAIL a settled stop in a hot-water leg is no charge under way (the control)  [predicate false]
+  FAIL with no running signal a heating step has no charge under way  [predicate false]
+3 of 168 BLOCK DUTY CHECKS FAILED
+== ME (reviewer) solved_charge default False
+  FAIL a what-if reads the live solve's charge flag and running reading, on a copy of its state  [predicate false]
+1 of 168 BLOCK DUTY CHECKS FAILED

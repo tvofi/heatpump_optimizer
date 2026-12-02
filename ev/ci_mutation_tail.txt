@@ -1,0 +1,29 @@
+2026-12-02T19:07:26.3458684Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T19:07:26.3458996Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-02T19:07:26.3459363Z ##[endgroup]
+2026-12-02T19:07:27.2890476Z From https://github.com/tvofi/heatpump_optimizer
+2026-12-02T19:07:27.2890857Z  * branch                  main       -> FETCH_HEAD
+2026-12-02T19:07:30.3571763Z     ADDED UNPINNED custom_components/heatpump_optimizer/duty_switch.py:672 RETURN_DEL: return {"state": state, "compressor_running": running}
+2026-12-02T19:07:30.3572878Z     ADDED UNPINNED custom_components/heatpump_optimizer/duty_switch.py:681 RETURN_DEL: return {"state": replace(state, dhw_charge_under_way=rec.solved_charge),
+2026-12-02T19:07:30.3575035Z MUTATION TABLE REFUSED -- 1117 unpinned site(s) against 1115 at the ratchet base 5b5d86ff383a44e8cb40b7a95c56aad619d40c66, 2 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_ta
+2026-12-02T19:07:30.3577030Z     custom_components/heatpump_optimizer/__init__.py:91 RETURN_DEL: return importlib.import_module(f".{module}", __package__)
+2026-12-02T19:07:30.3577604Z     custom_components/heatpump_optimizer/__init__.py:189 GUARD_OFF: if payload is None or stamped_at is None:
+2026-12-02T19:07:30.3578111Z     custom_components/heatpump_optimizer/__init__.py:198 CMP_BOUND: if age_min > interval_minutes:
+2026-12-02T19:07:30.3578581Z     custom_components/heatpump_optimizer/__init__.py:200 RETURN_DEL: return payload
+2026-12-02T19:07:30.3578996Z     custom_components/heatpump_optimizer/__init__.py:222 RETURN_DEL: return False
+2026-12-02T19:07:30.3579680Z     custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+2026-12-02T19:07:30.3580124Z     custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+2026-12-02T19:07:30.3580624Z     custom_components/heatpump_optimizer/accuracy.py:251 GUARD_OFF: if not np.isfinite(predicted_temp):
+2026-12-02T19:07:30.3581137Z     custom_components/heatpump_optimizer/accuracy.py:274 GUARD_OFF: if not np.isfinite(actual_temp):
+2026-12-02T19:07:30.3581636Z     custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(predicted):
+2026-12-02T19:07:30.3582117Z     custom_components/heatpump_optimizer/accuracy.py:285 CMP_BOUND: if age_h < 0.0:
+2026-12-02T19:07:30.3582554Z     custom_components/heatpump_optimizer/accuracy.py:288 CMP_BOUND: if age_h <= window:
+2026-12-02T19:07:30.3583060Z     custom_components/heatpump_optimizer/accuracy.py:342 CMP_BOUND: or distance < best[0] - 1e-12
+2026-12-02T19:07:30.3583604Z     custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+2026-12-02T19:07:30.3584196Z     custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+2026-12-02T19:07:30.3585088Z     custom_components/heatpump_optimizer/accuracy.py:360 RETURN_DEL: return np.asarray(pred, dtype=float), np.asarray(act, dtype=float)
+2026-12-02T19:07:30.3585709Z     custom_components/heatpump_optimizer/accuracy.py:379 RETURN_DEL: return round(float(np.mean(pred - act)), 3)
+2026-12-02T19:07:30.3586215Z     custom_components/heatpump_optimizer/accuracy.py:384 CMP_BOUND: usable = pred > 0.05
+2026-12-02T19:07:30.3586650Z     custom_components/heatpump_optimizer/accuracy.py:392 GUARD_OFF: if pred.size == 0:
+2026-12-02T19:07:30.3587104Z     custom_components/heatpump_optimizer/accuracy.py:396 CMP_BOUND: if abs(total_act) < 1e-6:
+2026-12-02T19:07:30.3770725Z ##[error]Process completed with exit code 1.
