@@ -6693,7 +6693,6 @@ class HeatPumpOptimizer:
                 return self._idle_action()
             i = 0
         else:
-            # Find the current time step
             for i, start_s in enumerate(starts):
                 if i + 1 < len(starts):
                     if start_s <= now_s < starts[i + 1]:
@@ -6753,7 +6752,9 @@ class HeatPumpOptimizer:
         # The valve target for this step, under a hold schedule; it rides with
         # the action for the same reason, never re-derived by the actuator.
         if result.valve_target_schedule and i < len(result.valve_target_schedule):
-            action["valve_target"] = round(float(result.valve_target_schedule[i]), 1)
+            action["valve_target"] = round(
+                float(result.valve_target_schedule[i]), 1
+            )
         if result.upper_setpoints and i < len(result.upper_setpoints):
             action["upper_setpoint"] = result.upper_setpoints[i]
         if result.lower_setpoints and i < len(result.lower_setpoints):
@@ -6772,7 +6773,6 @@ class HeatPumpOptimizer:
         if (dhw_target := result.predictive_info.get("dhw_target_temperature")) is not None:
             action["dhw_target_temperature"] = dhw_target
 
-        # Add predictive info
         if result.predictive_info:
             action["solar_reduction_factor"] = round(
                 result.predictive_info.get("solar_reduction_factor", 1.0), 2

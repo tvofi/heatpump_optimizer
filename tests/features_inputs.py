@@ -34,9 +34,11 @@ R.section("R11-SEAM-combi-split: hot water counted by use on a combi store, the 
 # 600 S (tests/plants.py's _ct_params) on the flux exchange's two-tier day.
 R.check(
     "combi recount: the fraction is the tap's kWh over the tap's plus the space heat "
-    "drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25)",
+    "drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25; a half kWh "
+    "tap alone: 1.0)",
     heat_energy.combi_dhw_fraction([1.0, 0.0, 0.0], [0.0, -3.0, 2.0], 1.0) == 0.25
-    and heat_energy.combi_dhw_fraction([2.0, 2.0], [-6.0, -6.0], 0.5) == 0.25,
+    and heat_energy.combi_dhw_fraction([2.0, 2.0], [-6.0, -6.0], 0.5) == 0.25
+    and heat_energy.combi_dhw_fraction([0.5], [0.0], 1.0) == 1.0,
     "heat_energy.combi_dhw_fraction",
 )
 R.check(
