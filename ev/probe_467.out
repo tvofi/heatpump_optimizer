@@ -1,0 +1,2 @@
+PROOF tools/audit/seat/mutant_run.py:467 LINE_REVERT: killed by tools/audit/seat/mutant_run.py, which the diff changed; green on the head and on an inert edit
+rc=0

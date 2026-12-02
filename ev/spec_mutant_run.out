@@ -1,0 +1,17 @@
+SURVIVED NULL
+KILLED rank_const
+KILLED gone_off
+KILLED ruleA_off
+KILLED ruleB_inert_off
+KILLED ruleB_head_off
+KILLED bound_ignores_rec
+SURVIVED pin_parents
+KILLED pin_author
+KILLED pin_paths
+SURVIVED changed_ge
+KILLED comment_skip_off
+KILLED null_red_is_ok
+KILLED handowed_not_counted
+KILLED baseline_floor
+KILLED probe_rng_guard
+rc=0

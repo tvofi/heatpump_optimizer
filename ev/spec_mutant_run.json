@@ -1,0 +1,17 @@
+[
+ {"name":"rank_const","file":"tools/audit/seat/mutant_run.py","old":"rank = lambda m: 0 if m[2] == \"LINE_REVERT\" else 1 if m[1] in changed.get(m[0], {}) else 2","new":"rank = lambda m: 0"},
+ {"name":"gone_off","file":"tools/audit/seat/mutant_run.py","old":"        if gone:\n            out.append((rel, n, \"LINE_REVERT\", None","new":"        if False:\n            out.append((rel, n, \"LINE_REVERT\", None"},
+ {"name":"ruleA_off","file":"tools/audit/seat/mutant_run.py","old":"            if not ours:\n","new":"            if False:\n"},
+ {"name":"ruleB_inert_off","file":"tools/audit/seat/mutant_run.py","old":"            elif inert[rel]:\n","new":"            elif False:\n"},
+ {"name":"ruleB_head_off","file":"tools/audit/seat/mutant_run.py","old":"        why = run_baseline(argv, ws.dir, bound)\n        if why:\n            for name","new":"        why = run_baseline(argv, ws.dir, bound)\n        if False:\n            for name"},
+ {"name":"bound_ignores_rec","file":"tools/audit/seat/mutant_run.py","old":"TIMEOUT_SCALE * max(rec, host_s))","new":"TIMEOUT_SCALE * host_s)"},
+ {"name":"pin_parents","file":"tools/audit/seat/mutant_run.py","old":"if len(parents.split()) != 1 or author != PIN_AUTHOR","new":"if author != PIN_AUTHOR"},
+ {"name":"pin_author","file":"tools/audit/seat/mutant_run.py","old":"or author != PIN_AUTHOR or","new":"or"},
+ {"name":"pin_paths","file":"tools/audit/seat/mutant_run.py","old":"        if off:\n            return f","new":"        if False:\n            return f"},
+ {"name":"changed_ge","file":"tools/audit/seat/mutant_run.py","old":"if added and len(added) == len(removed) and _keep(f, only):","new":"if added and len(added) >= len(removed) and _keep(f, only):"},
+ {"name":"comment_skip_off","file":"tools/audit/seat/mutant_run.py","old":" or _code(old) == _code(lines[n - 1].rstrip(\"\\r\\n\")):","new":":"},
+ {"name":"null_red_is_ok","file":"tools/audit/seat/mutant_run.py","old":"    if rc == 0:\n        print(\"mutant_run: \" + bound.measured","new":"    if rc in (0, 1):\n        print(\"mutant_run: \" + bound.measured"},
+ {"name":"handowed_not_counted","file":"tools/audit/seat/mutant_run.py","old":"            if text is None:  # a revert that would die of a name the head removed: owed by hand\n                survivors += 1\n","new":"            if text is None:  # a revert that would die of a name the head removed: owed by hand\n"},
+ {"name":"baseline_floor","file":"tools/audit/seat/mutant_run.py","old":"max(BASELINE_FLOOR_S, TIMEOUT_SCALE * (self.rec[1] if self.rec else 0))","new":"BASELINE_FLOOR_S"},
+ {"name":"probe_rng_guard","file":"tools/audit/seat/mutant_run.py","old":"    if \"...\" not in rng or (rng.split(\"...\")[-1] or \"HEAD\") != \"HEAD\":","new":"    if \"...\" not in rng:"}
+]

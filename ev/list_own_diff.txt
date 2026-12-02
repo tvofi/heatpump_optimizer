@@ -1,0 +1,377 @@
+MUTANT tools/audit/seat/mutant_run.py:145 LINE_REVERT  OPERATORS = ("GUARD_OFF", "RETURN_DEL", "CMP_BOUND", "CALL_DEL", "CONST_SWAP", "STMT_DEL")
+MUTANT tools/audit/seat/mutant_run.py:467 LINE_REVERT  rc = ws.apply(m["file"], text.replace(m["old"], m["new"], 1), argv, timeout)
+MUTANT tools/audit/seat/mutant_run.py:706 LINE_REVERT  def run_diff(rng: str, argv: list[str], root: Path, in_place: bool, timeout: float,
+MUTANT tools/audit/seat/mutant_run.py:728 LINE_REVERT  for rel, n, op, _t, new in mutants:
+MUTANT tools/audit/seat/mutant_run.py:729 LINE_REVERT  print(f"MUTANT {rel}:{n} {op}  {new}")
+MUTANT tools/audit/seat/mutant_run.py:910 LINE_REVERT  return run_spec(spec, cmd, ws, a.timeout)
+MUTANT tools/audit/seat/mutant_run.py:913 LINE_REVERT  return run_diff(a.diff, cmd, root, a.in_place, a.timeout, a.max_mutants, a.report_only, a.list, tuple(a.path))
+MUTANT tools/audit/seat/mutant_run.py:1335 LINE_REVERT  rc, out, _ = drive("--spec", str(spec), "--cmd", 'python3 -c "raise SystemExit(1)"')
+MUTANT tools/audit/seat/mutant_run.py:1336 LINE_REVERT  check("spec: a killed NULL is a broken harness, rc 3, and no mutant ran",
+MUTANT tools/audit/seat/mutant_run.py:1337 LINE_REVERT  rc == 3 and out.splitlines() == ["KILLED NULL"])
+MUTANT tools/audit/seat/mutant_run.py:1427 LINE_REVERT  rc == 1 and len(survivors) >= 5 and {l.split()[2] for l in survivors} == set(OPERATORS))
+MUTANT tools/audit/seat/mutant_run.py:467 CONST_SWAP  rc = ws.apply(m["file"], text.replace(m["old"], m["new"], 2), argv, bound.mutant)
+MUTANT tools/audit/seat/mutant_run.py:910 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:913 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1337 CONST_SWAP  rc == 4 and out.splitlines() == ["UNMEASURED NULL"] and "UNMEASURED on this host" in err)
+MUTANT tools/audit/seat/mutant_run.py:1427 CMP_BOUND  rc == 1 and len(survivors) > 5 and {l.split()[2] for l in survivors} == set(OPERATORS) - {"LINE_REVERT"})
+MUTANT tools/audit/seat/mutant_run.py:1427 CONST_SWAP  rc == 2 and len(survivors) >= 5 and {l.split()[2] for l in survivors} == set(OPERATORS) - {"LINE_REVERT"})
+MUTANT tools/audit/seat/mutant_run.py:145 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:467 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1335 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1336 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:154 CONST_SWAP  TIMEOUT_SCALE = 4  # a mutant's bound over the slower of the recorded and this host's baseline seconds (mutation_table.py's)
+MUTANT tools/audit/seat/mutant_run.py:155 CONST_SWAP  TIMEOUT_FLOOR_S = 120.0  # never below a minute: a sub-second baseline is noise, not a bound
+MUTANT tools/audit/seat/mutant_run.py:156 CONST_SWAP  BASELINE_FLOOR_S = 1200.0  # the unedited run's own bound: the former constant default, or more where recorded
+MUTANT tools/audit/seat/mutant_run.py:326 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:332 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:333 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:334 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:350 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:350 CONST_SWAP  return self.given if self.given is not None else max(BASELINE_FLOOR_S, TIMEOUT_SCALE * (self.rec[2] if self.rec else 0))
+MUTANT tools/audit/seat/mutant_run.py:353 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:354 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:355 CONST_SWAP  rec = self.rec[2] if self.rec else 0.0
+MUTANT tools/audit/seat/mutant_run.py:358 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:366 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:366 CONST_SWAP  if rc == 1:
+MUTANT tools/audit/seat/mutant_run.py:368 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:370 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:460 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:461 CONST_SWAP  print("FORKCAP NULL" if "fork-cap" in why else "UNMEASURED NULL", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:483 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:488 GUARD_OFF  elif False:
+MUTANT tools/audit/seat/mutant_run.py:490 CONST_SWAP  hunk = (cur, [], [], int(m.group(2))) if m else None
+MUTANT tools/audit/seat/mutant_run.py:491 GUARD_OFF  elif False:
+MUTANT tools/audit/seat/mutant_run.py:492 CONST_SWAP  hunk[2].append(hunk[3] + len(hunk[1]))
+MUTANT tools/audit/seat/mutant_run.py:493 GUARD_OFF  elif False:
+MUTANT tools/audit/seat/mutant_run.py:494 CONST_SWAP  hunk[3].append(line[1:])
+MUTANT tools/audit/seat/mutant_run.py:498 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:504 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:505 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:513 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:514 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:515 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:566 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:566 CONST_SWAP  return _mask(line).split("#", 2)[0].strip()
+MUTANT tools/audit/seat/mutant_run.py:574 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:577 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:578 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:579 GUARD_OFF  elif False:
+MUTANT tools/audit/seat/mutant_run.py:580 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:580 CONST_SWAP  names.update((a.asname or a.name).split(".")[1] for a in node.names)
+MUTANT tools/audit/seat/mutant_run.py:582 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:583 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:593 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:596 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:597 CONST_SWAP  base = pkg.joinpath(*[".."] * (node.level - 2)) if node.level else Path()
+MUTANT tools/audit/seat/mutant_run.py:601 GUARD_OFF  elif False:
+MUTANT tools/audit/seat/mutant_run.py:603 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:607 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:609 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:610 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:611 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:620 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:620 CMP_BOUND  if n in skip or n >= len(lines) or _code(old) == _code(lines[n - 1].rstrip("\r\n")):
+MUTANT tools/audit/seat/mutant_run.py:620 CONST_SWAP  if n in skip or n > len(lines) or _code(old) == _code(lines[n - 2].rstrip("\r\n")):
+MUTANT tools/audit/seat/mutant_run.py:623 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:624 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:626 CONST_SWAP  raw = lines[n - 2]
+MUTANT tools/audit/seat/mutant_run.py:627 CONST_SWAP  text = "".join(lines[: n - 2]) + old + raw[len(raw.rstrip("\r\n")):] + "".join(lines[n:])
+MUTANT tools/audit/seat/mutant_run.py:629 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:632 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:633 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:646 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:662 CONST_SWAP  rank = lambda m: 1 if m[2] == "LINE_REVERT" else 1 if m[1] in changed.get(m[0], {}) else 2  # noqa: E731
+MUTANT tools/audit/seat/mutant_run.py:663 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:734 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:739 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:740 CONST_SWAP  survivors += 2
+MUTANT tools/audit/seat/mutant_run.py:741 CONST_SWAP  print(f"HAND-OWED {rel}:{n} {op}  {new}", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:763 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:765 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:774 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:775 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:776 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:785 CONST_SWAP  lo = src[: src.index(m["old"])].count("\n") + 2
+MUTANT tools/audit/seat/mutant_run.py:786 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:786 CONST_SWAP  out.append((m["name"], m["file"], src.replace(m["old"], m["new"], 2), set(range(lo, lo + m["old"].count("\n") + 1))))
+MUTANT tools/audit/seat/mutant_run.py:790 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:793 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:795 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:796 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:804 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:804 CONST_SWAP  if "..." not in rng or (rng.split("...")[-2] or "HEAD") != "HEAD":
+MUTANT tools/audit/seat/mutant_run.py:806 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:808 CONST_SWAP  files = sorted({m["file"] for m in spec} | {n.split(":")[1] for n in names})
+MUTANT tools/audit/seat/mutant_run.py:815 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:817 CONST_SWAP  print(f"VACUOUS {name} rule B: the killing check fails on the unmutated head ({why})", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:818 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:820 CONST_SWAP  for rel in sorted({m[2] for m in mutants}):
+MUTANT tools/audit/seat/mutant_run.py:822 CONST_SWAP  inert[rel] = ws.apply(rel, text + ("" if text.endswith("\n") else "\n") + INERT, argv, bound.mutant) != 1
+MUTANT tools/audit/seat/mutant_run.py:823 CONST_SWAP  bad = 1
+MUTANT tools/audit/seat/mutant_run.py:826 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:826 CONST_SWAP  if rc == FORKCAP_RC or rc == 1:
+MUTANT tools/audit/seat/mutant_run.py:827 CONST_SWAP  bad += 2
+MUTANT tools/audit/seat/mutant_run.py:828 CONST_SWAP  print(f"{'FORKCAP' if rc else 'SURVIVED'} {name}: not killed, so no proof", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:830 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:831 CONST_SWAP  bad += 2
+MUTANT tools/audit/seat/mutant_run.py:834 GUARD_OFF  elif False:
+MUTANT tools/audit/seat/mutant_run.py:835 CONST_SWAP  bad += 2
+MUTANT tools/audit/seat/mutant_run.py:836 CONST_SWAP  print(f"VACUOUS {name} rule B: the killing check also fails on an inert edit of {rel}, so it kills any change", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:838 CONST_SWAP  print(f"PROOF {name}: killed by {', '.join(ours)}, which the diff changed; green on the head and on an inert edit", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:839 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:840 CONST_SWAP  print(f"ADVISORY {name} rule C: the mutant edits no line the diff added, so its kill pins a neighbour", flush=False)
+MUTANT tools/audit/seat/mutant_run.py:841 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:841 CONST_SWAP  return SURVIVE_RC if bad else 1
+MUTANT tools/audit/seat/mutant_run.py:843 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:850 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:851 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:854 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:854 CONST_SWAP  if len(parents.split()) != 2 or author != PIN_AUTHOR or subject != PIN_SUBJECT:
+MUTANT tools/audit/seat/mutant_run.py:855 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:858 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:859 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:860 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:882 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:883 CONST_SWAP  ap.add_argument("--pin-only", nargs=3, metavar=("REVIEWED", "HEAD"),
+MUTANT tools/audit/seat/mutant_run.py:891 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:894 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:894 CONST_SWAP  return 1 if moved is None else SURVIVE_RC
+MUTANT tools/audit/seat/mutant_run.py:895 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:896 GUARD_OFF  if False:
+MUTANT tools/audit/seat/mutant_run.py:900 RETURN_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1116 CONST_SWAP  rev = lambda: subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=False, text=True, env=env).stdout.strip()  # noqa: E731
+MUTANT tools/audit/seat/mutant_run.py:1117 CONST_SWAP  w = lambda rel, body: (repo / rel).parent.mkdir(parents=False, exist_ok=True) or (repo / rel).write_text(body)  # noqa: E731
+MUTANT tools/audit/seat/mutant_run.py:1121 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1122 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1123 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1125 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1126 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1128 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1129 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1130 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1131 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1132 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1133 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1138 CONST_SWAP  lines[:2] == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])
+MUTANT tools/audit/seat/mutant_run.py:1139 CONST_SWAP  ln = lambda text: USE_HEAD.splitlines().index(text) + 2  # noqa: E731
+MUTANT tools/audit/seat/mutant_run.py:1152 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1158 CMP_BOUND  "LINE_REVERT" in OPERATORS and {l.split()[2] for l in lines} < set(OPERATORS))
+MUTANT tools/audit/seat/mutant_run.py:1158 CONST_SWAP  "LINE_REVERT" in OPERATORS and {l.split()[3] for l in lines} <= set(OPERATORS))
+MUTANT tools/audit/seat/mutant_run.py:1160 CONST_SWAP  sorted(l.split()[2] for l in lines if " LINE_REVERT " in l) == sorted(["fix.py:6"] + [f"pkg/use.py:{n}" for n in (fl, gl, h2, h3)]))
+MUTANT tools/audit/seat/mutant_run.py:1162 CONST_SWAP  not any(l.split()[2] in ("fix.py:9",) or l.split()[1].startswith("hh.py") for l in lines if " LINE_REVERT " in l))
+MUTANT tools/audit/seat/mutant_run.py:1167 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1167 CONST_SWAP  check("LINE_REVERT: a test pinning the fix kills its revert", rc == 1 and "LINE_REVERT" not in out)
+MUTANT tools/audit/seat/mutant_run.py:1175 CONST_SWAP  rc == 2 and sorted(out.splitlines()) == owed)
+MUTANT tools/audit/seat/mutant_run.py:1188 CONST_SWAP  rc == 1 and got[0].startswith("PROOF nine: ") and not any(l.startswith("ADVISORY nine") for l in got))
+MUTANT tools/audit/seat/mutant_run.py:1193 CONST_SWAP  rc == 1 and out.startswith("PROOF "))
+MUTANT tools/audit/seat/mutant_run.py:1194 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1197 CONST_SWAP  rc == 2 and out.splitlines() == ["VACUOUS ten rule A: killed by check_ne.py, none of which the diff added or changed"])
+MUTANT tools/audit/seat/mutant_run.py:1200 CONST_SWAP  rc == 2 and out.splitlines() == ["VACUOUS ten rule B: the killing check also fails on an inert edit of fix.py, so it kills any change"])
+MUTANT tools/audit/seat/mutant_run.py:1203 CONST_SWAP  rc == 2 and out.splitlines() == ["SURVIVED fix.py:2 RETURN_DEL: not killed, so no proof"])
+MUTANT tools/audit/seat/mutant_run.py:1209 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1209 CONST_SWAP  check(f"probe: {label} is refused, rc 2, nothing run", rc == 3 and out == "")
+MUTANT tools/audit/seat/mutant_run.py:1211 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1211 CONST_SWAP  check("probe: no --cmd is refused, rc 2", rc == 3 and out == "")
+MUTANT tools/audit/seat/mutant_run.py:1213 CONST_SWAP  clean = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=False, text=True, env=env).stdout == ""
+MUTANT tools/audit/seat/mutant_run.py:1215 CONST_SWAP  rc == 1 and out.startswith("PROOF fix.py:6 LINE_REVERT: ") and clean)
+MUTANT tools/audit/seat/mutant_run.py:1216 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1217 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1218 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1219 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1222 CONST_SWAP  rc == 2 and len(out.splitlines()) == 1 and "Traceback" not in err
+MUTANT tools/audit/seat/mutant_run.py:1224 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1226 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1230 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1230 CONST_SWAP  w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 80.0, "rc": 0}}}))
+MUTANT tools/audit/seat/mutant_run.py:1231 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1232 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1236 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1236 CONST_SWAP  w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 800.0}, "tests/features.py": {"seconds": 9.0}}}))
+MUTANT tools/audit/seat/mutant_run.py:1238 CONST_SWAP  Bound(["python3", "check_ne.py"], repo, None).baseline() == BASELINE_FLOOR_S == 1200.0
+MUTANT tools/audit/seat/mutant_run.py:1239 CONST_SWAP  and Bound(["python3", "check_fix.py"], repo, None).baseline() == 2400.0)
+MUTANT tools/audit/seat/mutant_run.py:1241 CONST_SWAP  recorded_seconds(["python3", "tools/audit/seat/features_block.py", "M"], repo) == ("tests/features.py", 18.0))
+MUTANT tools/audit/seat/mutant_run.py:1242 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1244 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1247 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1248 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1250 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1253 CONST_SWAP  rc == 1 and out.strip() == "PIN-ONLY: the reviewed diff did not move")
+MUTANT tools/audit/seat/mutant_run.py:1255 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1255 CONST_SWAP  check("LINE_REVERT: a diff with no production line yields no revert mutant (null control)", rc == 1 and out == "")
+MUTANT tools/audit/seat/mutant_run.py:1256 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1257 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1260 CONST_SWAP  rc == 2 and out.startswith("MOVED: ") and "touches fix.py, outside the pin ledger" in out)
+MUTANT tools/audit/seat/mutant_run.py:1261 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1262 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1263 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1266 CONST_SWAP  rc == 2 and "is not github-actions[bot]'s single-parent" in out)
+MUTANT tools/audit/seat/mutant_run.py:1268 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1268 CONST_SWAP  check("pin-only: an unreadable range is MOVED (git log failed), never PIN-ONLY", rc == 2 and out.startswith("MOVED: git log failed"))
+MUTANT tools/audit/seat/mutant_run.py:1560 CALL_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:154 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:155 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:156 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:324 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:328 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:330 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:331 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:344 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:345 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:346 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:347 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:355 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:356 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:357 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:364 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:365 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:369 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:459 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:481 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:484 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:485 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:490 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:492 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:494 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:502 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:511 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:572 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:575 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:591 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:594 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:597 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:598 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:600 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:604 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:605 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:608 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:618 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:622 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:626 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:627 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:641 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:662 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:733 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:740 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:743 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:756 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:757 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:758 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:762 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:764 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:771 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:773 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:782 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:784 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:785 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:787 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:789 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:791 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:792 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:794 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:805 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:807 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:808 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:809 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:811 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:812 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:813 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:814 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:819 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:821 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:822 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:823 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:825 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:827 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:831 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:835 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:849 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:853 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:856 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:857 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:872 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:880 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:883 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:892 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:897 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:898 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:899 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1102 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1103 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1104 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1105 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1106 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1109 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1110 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1111 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1116 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1117 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1124 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1127 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1134 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1135 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1136 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1137 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1139 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1140 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1141 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1142 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1147 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1149 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1150 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1153 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1155 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1157 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1159 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1161 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1163 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1164 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1166 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1168 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1169 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1171 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1173 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1174 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1177 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1178 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1179 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1182 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1183 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1185 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1186 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1187 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1189 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1191 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1192 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1195 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1196 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1198 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1199 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1201 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1202 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1208 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1210 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1212 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1213 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1214 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1220 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1221 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1227 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1228 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1233 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1234 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1237 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1240 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1243 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1246 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1249 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1251 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1252 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1254 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1258 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1259 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1264 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1265 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1267 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1411 STMT_DEL  pass
+MUTANT tools/audit/seat/mutant_run.py:1426 STMT_DEL  pass

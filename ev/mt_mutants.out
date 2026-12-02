@@ -1,0 +1,6 @@
+KILLED head_moved_none head_moved check FAIL; scoped check ok; 
+KILLED intersect_pass head_moved check ok; scoped check FAIL; 
+SURVIVED run_to_skip head_moved check ok; scoped check ok; 
+SURVIVED if_moved_off head_moved check ok; scoped check ok; 
+SURVIVED refused_return_del head_moved check ok; scoped check ok; 
+SURVIVED scope_guard_off head_moved check ok; scoped check ok; 
