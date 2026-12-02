@@ -5401,10 +5401,11 @@ _HA_FREE_SUBJECT = {"config_flow": "device_prefill"}
 #: ADR-002 (round 11, D7-s1-06): a module that imports no Home Assistant
 #: itself imports without it, through its whole closure. Part 3 keeps two that
 #: reach it through glue imported at module level: setpoint_check (issues) and
-#: snapshots (store). Part 2's four ride on inputs.py's function-scope clock
-#: import, which an import does not execute, so they import cleanly here; the
-#: architecture score's layering metric counts them. An entry that imports
-#: cleanly is stale and refused, so the set only shrinks.
+#: snapshots (store). An import executes no function-scope import, so this
+#: check cannot see one; the architecture score's layering metric reads those
+#: too, capped at these two in tests/ci_budgets.json since part 2 left
+#: inputs.py with none. An entry that imports cleanly is stale and refused, so
+#: the set only shrinks.
 _HA_REACHED_THROUGH_GLUE = frozenset({"setpoint_check", "snapshots"})
 #: Null control: a module that imports Home Assistant itself must fail under
 #: the same refusal, or the refusal is not running.
