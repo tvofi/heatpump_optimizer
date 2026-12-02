@@ -1,10 +1,12 @@
-# Design: R11-INSTR-prepr-once (size L), revision 2
+# Design: R11-INSTR-prepr-once (size L), revision 3
 
 Base 5b5d86ff383a44e8cb40b7a95c56aad619d40c66 (origin/main); every line cited below was re-read there.
-Revision 1 was ccaa1ac8f7 at 95e30c6d40; this answers verdict 801e5a5747 (`revise ccaa1ac8f7 class-open`),
-points 1-4, in §2, §4 and §5. Neither predecessor has a handoff head: R11-RECUT-prepr-receipt has only
-handoff-wip 2bfaf2380b (body_push.sh's two trailer arms, open_prepr_receipts.py, 12 lines of prepr.sh),
-R11-CARRY-PREDICT only handoff-wip 6fb5384b11 (policy_lint.mjs, ci_predict.py; no prepr.sh line).
+Revision 2 was 69ca0a1ed4; this answers verdict 41def683c8 (`revise 69ca0a1ed4 architecture-unsound`),
+its one point, in §2 "Publishing", §3, §5 and the mutation targets; its carry c3e9a2f4 in §6, d4f0b3a5
+in §4. Revision 1 was ccaa1ac8f7 (verdict 801e5a5747, points 1-4, answered by revision 2 and kept).
+Neither predecessor has a handoff head: R11-RECUT-prepr-receipt has only handoff-wip 2bfaf2380b
+(body_push.sh's two trailer arms, 12 lines of prepr.sh), R11-CARRY-PREDICT only handoff-wip 6fb5384b11
+(policy_lint.mjs, ci_predict.py; no prepr.sh line).
 Re-read both merged diffs before dispatch (designer.md step 9).
 
 ## 1. Owning seam
@@ -29,18 +31,35 @@ over a clean tree, content-addressed, so a second clone, a reproducing rebase an
 It records the lanes run (code steps, closures ran or skipped, self-test ran or skipped), base and main tip,
 wall seconds, caller (`fixer`, `open`, `update`, `recarry`, `relay`) and start time, as an unreferenced
 commit with an empty tree and trailers `Prepr-key`/`Prepr-lanes`/`Prepr-run`/`Prepr-wall-s`. The git-dir
-file `hpo-prepr-receipt` stays the local copy. **prepr.sh never pushes**: each pusher adds one refspec
-`<receipt>:refs/prepr-receipts/<tree>-<lanes>` to the push it already makes, as the App, `--atomic`.
-Measured: origin holds 497 refs there today (`git ls-remote origin 'refs/prepr-receipts/*' | wc -l`),
+file `hpo-prepr-receipt` stays the local copy. **prepr.sh never pushes**; publishing is below.
+Measured: origin holds 497 refs there at revision 2, 498 at revision 3 (`git ls-remote origin 'refs/prepr-receipts/*' | wc -l`),
 all written by the out-of-tree prototype, whose `Prepr-key` is **not** a tree id (ref ff36fab333… names
 `Prepr-code` b2d00de6c5, whose tree is b0c4f78c8b). So no legacy ref is a candidate under this key,
 and the first prune deletes them all (below).
+
+**Publishing (verdict 41def683c8, point 1).** The ref name is unique per receipt:
+`refs/prepr-receipts/<tree>-<lanes>-<receipt>`, `<receipt>` the receipt commit's own id. A name then fixes
+its value, so a publish only ever creates a ref, or re-sends one already there at the same commit (a no-op);
+it never updates one, so no non-fast-forward exists to refuse. Each pusher (app_push.sh at :633, body_patch.sh,
+handoff_push.sh) adds the refspec to the push it already makes, as the App, `--atomic`, **only when** the
+listing `cover` already read (one `ls-remote`, step 1 below) holds no ref for `H^{tree}` whose lanes include
+this run's; a run whose `cover` covered everything writes no receipt and adds nothing. prepr.sh makes that
+decision from its own listing and records it in the git-dir receipt file, so the pusher reads origin no second time. **The receipt is lost,
+never the push:** if the atomic push is refused and a re-push without the refspec succeeds, app_push.sh
+prints `RECEIPT: not published: <git's reason>` and goes on; a refusal of the bare re-push is the branch's own
+and dies at :633 as today. Measured in a scratch spike (bare repo, `git push --atomic`, git 2.43.0): the revision-2
+fixed name refuses the second run's push (rc 1, non-fast-forward); the unique name accepts a second distinct
+receipt (rc 0) and a re-send of the same one (rc 0); a server hook refusing `refs/prepr-receipts/*` refuses
+the atomic push (rc 1) and the bare re-push lands the branch (rc 0). Names stay flat (no `/` after the
+prefix; 0 of the 498 refs `git ls-remote origin 'refs/prepr-receipts/*'` lists at this revision carry one), so no directory/file ref conflict arises.
+`cover` parses only `<40-hex>-<lanes>-<40-hex>`; a two-part legacy name is skipped, never misread.
 
 **Reader (the only one): `cover(H)`**, at prepr's start, before step 1b0.
 1. Candidates, in order: the local file; origin's receipts for T in the trees of `BASE..H` (all parents,
    nearest first, at most 64), read by **one** `git ls-remote origin 'refs/prepr-receipts/*'` filtered
    locally, never one pattern per tree (measured: the whole namespace at 497 refs in 0.34 s, 64 explicit
-   patterns in 0.72 s); and the legacy `Prepr: <sha> <tree>` trailer on handoff-body/<topic>, RECUT's arms
+   patterns in 0.72 s), any ref of T matching (two receipts at one T and lanes are equivalent for coverage);
+   and the legacy `Prepr: <sha> <tree>` trailer on handoff-body/<topic>, RECUT's arms
    included, as a source and not a judge. The read is bounded by the prune below; past 2000 refs `cover`
    prints one line naming prune_refs.py and still answers (a large listing costs time, never coverage).
 2. For the nearest T whose lanes include the code lane: U = { p : H[p] ≠ T[p] and H[p] ≠ M[p] }, M =
@@ -59,9 +78,9 @@ sets it; it stays an explicit override for the fixer and `hotfix_scope`. `--reus
 `--recarry` keep their flags and body tests but no longer read `Prepr:` or compute merges for coverage.
 
 ```
-fixer: prepr.sh ─ pass ─► receipt commit (local) ─► body_push/handoff_push +refspec ─► origin refs/prepr-receipts/<T>-<lanes>
+fixer: prepr.sh ─ pass ─► receipt commit R (local) ─► body_push/handoff_push +refspec ─► origin refs/prepr-receipts/<T>-<lanes>-<R>
 opener/update/relay/remerge ─► app_push ─► prepr.sh: cover(H) ─ one ls-remote ─► U ─► code lane iff U≠∅
-                                         └─ push branch + this run's receipt (caller=open|update|…), --atomic
+                                         └─ push branch [+ this run's receipt, if new], --atomic; refused ─► bare re-push
 closeout ─► prune_refs.py ─ receipt family ─► delete refs whose <T> is no live tree (no archive tag)
 ```
 
@@ -69,7 +88,8 @@ closeout ─► prune_refs.py ─ receipt family ─► delete refs whose <T> is
 first-parent content counts, today's trust. (ii) A receipt without the code lane covers no code. (iii) Written
 only on rc=0, a clean tree, an unmoved HEAD (`receipt_write`, prepr.sh:1750). (iv) No pusher takes the
 closures lane. (v) A deleted receipt costs one re-run of the code lane, never a wrong skip: absence is U =
-the whole diff.
+the whole diff. (vi) A receipt ref is only ever created, never updated; a receipt's publish can cost the
+receipt, never the branch push.
 
 **Receipt lifecycle (point 3).** Owner: tools/audit/seat/prune_refs.py, which already deletes a family
 without an archive tag (`ci-probe/*`, `DELETE_CI_PROBE`, prune_refs.py:141). It gains a `prepr-receipts`
@@ -116,6 +136,14 @@ to whole seconds through `python3 -I` `os.stat`; TTL 0 becomes an explicit no-ca
 
 - *Key by commit sha (today)*: lost on a clean merge, a second clone, a resolution; needed three readers.
 - *Keep `reuse_verdict` and add arms*: one arm per caller in app_push.sh, a second reader in body_push.sh.
+- *Fixed name `<tree>-<lanes>`, refspec skipped when listed (the verdict's first option)*: two pushers at
+  one tree between one `ls-remote` and their push still collide, and `--atomic` then refuses the second
+  branch; it needs the fallback anyway, and still fails it on every race. The unique name removes the race.
+- *Fixed name, forced (`+`)*: overwrites the other run's receipt, losing its `Prepr-run`/`Prepr-wall-s`,
+  which §5's wall-time measurement reads; and a forced ref update in a namespace the App writes widens what
+  a seat push may rewrite.
+- *Receipt pushed separately after the branch*: a second push per pusher, and a receipt can land for a
+  branch push that failed; `--atomic` plus the bare re-push keeps one push in the normal case.
 - *git notes on the tree*: one notes ref written by every concurrent pusher goes non-fast-forward.
 - *Driver commands by `-c merge.<d>.driver=…` (revision 1)*: the strings would be a third copy beside the
   two installers; calling the installers keeps one source each.
@@ -130,7 +158,9 @@ to whole seconds through `python3 -I` `os.stat`; TTL 0 becomes an explicit no-ca
 - Coverage: `git grep -n -E 'app_push\.sh"? .*(--reuse|--row-only|--recarry)|PREPR_SKIP_CODE=|hpo-prepr-receipt|trailers:key=Prepr' -- tools .claude ':!*.md'`
   and `git grep -ln app_push.sh -- tools/audit/seat ':!*.md'`; all through app_push. merge_train.py through
   remerge_main.sh; body_patch.sh and handoff_push.sh add the refspec; dev/audit/rca/open_prepr_receipts.py
-  reads receipt refs.
+  is tracked at the base and reads only `refs/remotes/origin/handoff-body/` and
+  `refs/tags/archive/handoff-body/` trailers (open_prepr_receipts.py:34); the fixer extends it to
+  `refs/prepr-receipts/*`.
 - Merges of main: `git grep -n -E 'merge( -q)? --no-edit( -q)? (origin/main|\$C|"\$CODE")' -- tools/audit/seat tools/pr ':!*.md'`.
   Production hits: the six in §2. Out of scope, each a self-test fixture: pr_args.sh:1587 (a grep of
   update_pr's message), app_push.sh:1115/1119/1401/1437 (fixtures building merges), and bus.sh:1814 (carried).
@@ -140,15 +170,22 @@ to whole seconds through `python3 -I` `os.stat`; TTL 0 becomes an explicit no-ca
 
 - **Failing tests first**, each instrument's own `--self-test`. prepr.sh `cover`: (a) H == T, (b) a clean
   merge of main past T from a second clone, (c) a conflict resolution, U the resolved paths, (d) row-only,
-  (e) one byte of production code past T, (f) a receipt without the code lane, (g) no receipt; each asserts
-  the RECEIPT line and whether the code lane ran. app_push.sh: the push carries the refspec, atomically.
+  (e) one byte of production code past T, (f) a receipt without the code lane, (g) no receipt, (h) a receipt
+  ref under a two-part legacy name at T, skipped; each asserts the RECEIPT line and whether the code lane ran.
+  app_push.sh, against a bare fixture remote: (p1) the push carries the refspec, atomically; **(p2) a second
+  push at the same tree and lanes, a distinct receipt commit, succeeds and leaves at least one receipt `cover`
+  reads as covering**; (p3) a third push at a tree already listed with those lanes adds no refspec; (p4) a
+  pre-receive hook refusing `refs/prepr-receipts/*`: the branch lands, `RECEIPT: not published` printed, rc 0;
+  (p5) a hook refusing the branch: rc non-zero, the :633 message.
   pr_args.sh, one row per merge site: open_pr, handoff_push update arm, handoff_push `$MM` arm, remerge_main,
   update_pr `$C`, update_pr main; each merges a claim-file and a ledger conflict through a clone **without**
   .git/config's merge section and asserts both resolved; open_pr.sh, update_pr.sh, remerge_main_selftest.py
   one row per other edge. prune_refs.py: a receipt on a live head's tree kept, one 25 h old on no live tree
   deleted untagged, one 1 h old kept.
 - **Null controls.** Brief's: arm (e) runs the code lane with the fix and reverted; (a)-(d) skip only with
-  it. Merge helper: each site's row with the installer call removed conflicts on the claim file. Prune: the
+  it. Merge helper: each site's row with the installer call removed conflicts on the claim file.
+  Publishing: (p2) fails with the receipt name built as `<tree>-<lanes>` (the revision-2 refspec, pushed
+  unconditionally), as the spike above measured; (p4) fails with the bare re-push removed. Prune: the
   kept receipt deletes once its head is removed from the fixture's open set.
 - **Finder harnesses (point 4).** None of the six round-11 overlays is in the tree at the base
   (`git ls-tree -r --name-only 5b5d86ff38 | grep -c <name>` prints 0 for prepr-receipt, opener-full-prepr,
@@ -164,7 +201,8 @@ to whole seconds through `python3 -I` `os.stat`; TTL 0 becomes an explicit no-ca
   harness: owner report (2026-11-16, 2026-12-02), synthetic fixtures named above.
 - **Mutation targets:** U's H[p] ≠ M[p] term, the code-lane test of candidate selection, the row exclusion,
   the ownership test before `gh pr close`, the merged_at refusal, the helper's installer calls, the prune's
-  live-tree test and its age test, the self-test's TTL-0 branch.
+  live-tree test and its age test, the self-test's TTL-0 branch, the
+  `-<receipt>` suffix of the ref name, the listed-already skip, and the bare re-push.
 - **Measure before and after** at the fixer's base: prepr wall time per push (`open_prepr_receipts.py`
   extended to `Prepr-wall-s` by caller), share of first pushes with green CI, and the receipt namespace's
   size after one prune. Literals go only in `## Figures`. No goldens move; neither claim file is touched.
@@ -173,7 +211,11 @@ to whole seconds through `python3 -I` `os.stat`; TTL 0 becomes an explicit no-ca
 
 After R11-CARRY-PREDICT (prepr.sh) and R11-RECUT-prepr-receipt (app_push.sh, body_push.sh): rebase onto both.
 update_pr.sh and tick_loop.sh are R11-CARRY-RELAY-P12's, deferred: no edge, second to land rebases.
-prune_refs.py and handoff_push.sh gain lines here; no open group names them as hot. The removed
+prune_refs.py and handoff_push.sh gain lines here. Open designs touching these files at this note's
+time (verdict 41def683c8): design/R11-PRE-TOOLCHAIN-PIN a37706d599, design/R11-PRE-PARALLEL-PIPELINE
+a21ad55901, design/R11-PRE-SHARED-FILES 20cafac7df, design/R11-INSTR-head-readiness 63adc2d194; none
+claims receipt coverage, the merge-of-main installers or the receipt-ref lifecycle, so this is serial order,
+not a seam conflict. Carry: R11-INSTR-prepr-once (decision: orchestrator, serial position) The removed
 `reuse_verdict` pays the structure metrics first; any raise is asked of the owner before the push.
 
 ## Notes for the fixer
