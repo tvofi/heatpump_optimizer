@@ -929,7 +929,10 @@ def _group_checks(check) -> None:
         git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/r10-big")
         check("a design ref held in two spellings refuses its reader", refused_call(design_tip, str(work), "R10-BIG"))
         git(work, "push", "-q", "origin", ":refs/heads/design/R10-BIG", ":refs/heads/design/r10-big")
-        check("with neither spelling held the reader finds no design (null control)", design_tip(str(work), "R10-BIG") == "")
+        check("with neither spelling held the reader finds no design and refuses nothing (null control)",
+              not refused_call(design_tip, str(work), "R10-BIG") and design_tip(str(work), "R10-BIG") == "")
+        check("a dispatch topic outside the ref grammar (a slash) is refused; one inside it is not",
+              refused_call(dispatch_ref, "fixer", "fix/a", "") and dispatch_ref("fixer", "a", "") == "dispatch/fixer-a")
         # The design steps (decision 0014).
         check("a fixer for an L group with no design ref is refused",
               refused("R10-BIG") and not git(work, "ls-remote", "origin", "refs/heads/dispatch/fixer-r10-big").strip())
