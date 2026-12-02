@@ -1,6 +1,0 @@
-  ok   the retired band row is not a row this ratchet knows
-  ok   --record re-records every derived metric, the reference included
-ci-ratchet self-test: 78 checks, 0 failed
-  ok   L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets
-  ok   gather's ci_facts carries the INTRODUCED reading build refuses (M9: its wiring)
-review_packet self-test: 140 checks, 0 failed

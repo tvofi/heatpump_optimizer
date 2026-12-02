@@ -1,0 +1,6 @@
+21:20:15 rc=3 WAIT 6cb92c0abbad46b3cdaf426a1237eed110c483ff pending: gate red: none
+21:21:17 rc=3 WAIT 6cb92c0abbad46b3cdaf426a1237eed110c483ff pending: gate red: none
+21:22:19 rc=3 WAIT 6cb92c0abbad46b3cdaf426a1237eed110c483ff pending: gate red: none
+21:23:21 rc=3 WAIT 6cb92c0abbad46b3cdaf426a1237eed110c483ff pending: gate red: none
+21:24:23 rc=1 RED 6cb92c0abbad46b3cdaf426a1237eed110c483ff pending: none red: gate
+done

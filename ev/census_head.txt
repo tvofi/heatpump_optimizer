@@ -24,3 +24,4 @@ RESULT found=20
 RESULT missed=0
 RESULT verdict_ref_found=20
 RESULT verdict_ref_missed=0
+rc=0

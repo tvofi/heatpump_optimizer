@@ -1,7 +1,0 @@
-merge-tree --write-tree origin/main 6cb92c0abbad46b3cdaf426a1237eed110c483ff: 339feac82c68807c44da4c328000cd28cd72ec0e, rc 0 (no conflict)
-env_drift --all: NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main; NO STALE FIXTURE: 56 committed fixture(s)
-structure.py: STRUCTURE RATCHET PASSED
-three-dot diff over tests/golden/, tests/*budgets*.json, VERSION, RELEASE_NOTES.md: empty
-roles diff merge-base...origin/main -- dev/governance/roles/: empty (contract current)
-census harness git blob 80161c493116408727e47dedf70159fd28d43a07, sha1sum 78b8a398c720178e7e99bd27ea6db4b72e057b72 (matches body)
-owed-reds tail: tests / coverage-ratchet, tests / fast (3.14), tests / mutation, tests / typing, validate / validate-hacs

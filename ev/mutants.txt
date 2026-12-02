@@ -1,45 +1,14 @@
-M1 fix reverted: KILLED
-   tests/ci_ratchet.py: rc=1   FAIL an unreadable run read by its grade 2 prints unread and grades the rest (31) -- ci-ratchet: CI push run 50 carries no jobs list; --gather-runs embeds them (fail closed) |   FAIL an unreadable run read by its grade 3 escalates (fail closed) -- ci-ratchet: CI push run 50 carries no jobs list; --gather-runs embeds them (fail closed) |   FAIL an unreadable run read by its grade 6 escalates (fai
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M2 escalate >: KILLED
-   tests/ci_ratchet.py: rc=1   FAIL an unreadable run read by its grade 3 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread (3 of 3 before escalation; not red): CI push run 50 carries no jobs list; --gather-runs embeds them'] | ci-ratchet self-test: 78 checks, 1 failed
-   tools/audit/seat/review_packet.py: rc=1   FAIL L3: the third consecutive unread introduced-red read escalates, refusing |   FAIL unread: results 1 and 2 pass, the third escalates; the lines say not red / fail closed | review_packet self-test: 140 checks, 2 failed
-M3 pending->unreadable: KILLED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=1   FAIL PC-1113-15: a job still running dispatches, the packet marked `introduced-red: pending`, never read clean | review_packet self-test: 140 checks, 1 failed
-M4 no verdict.md fallback: KILLED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=1   FAIL verdict_text: a verdict ref's VERDICT.md, else a probe ref's verdict.md; neither is empty |   FAIL previous_verdict reads a probe ref's verdict.md naming <rh> after the verdict ref's commits | review_packet self-test: 140 checks, 2 failed
-M5 grade const 1: KILLED
-   tests/ci_ratchet.py: rc=1   FAIL an unreadable run read by its grade 2 prints unread and grades the rest (31) -- got 31.0 unread=['ci-ratchet: unread (1 of 3 before escalation; not red): CI push run 50 carries no jobs list; --gather-runs embeds them'] |   FAIL an unreadable run read by its grade 3 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread (1 of 3 before escalation; not red): CI push run 50 carries no 
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M6 grade ignores status: SURVIVED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M7 tally no reset: KILLED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=1   FAIL l3.tally: one key's consecutive unread count, reset by a read, keys apart; an unreadable state file restarts at this result |   FAIL L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets | review_packet self-test: 140 checks, 2 failed
-M8 probe regex loose: KILLED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=1   FAIL probe_tips: the probe/rev-<pr>-* tips of one pull request, never another's or a topic probe's | review_packet self-test: 140 checks, 1 failed
-M9 live path drops probes: SURVIVED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M10 gather no state: SURVIVED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M11 no warning print: SURVIVED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M12 unread not appended: KILLED
-   tests/ci_ratchet.py: rc=1   FAIL an unreadable run read by its grade 1 prints unread and grades the rest (31) -- got 31.0 unread=[] |   FAIL an unreadable run read by its grade 2 prints unread and grades the rest (31) -- got 31.0 unread=[] | ci-ratchet self-test: 78 checks, 2 failed
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M13 ci_ratchet no escalation: KILLED
-   tests/ci_ratchet.py: rc=1   FAIL an unreadable run read by its grade 3 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread 3 consecutive times, escalated (fail closed): CI push run 50 carries no jobs list; --gather-runs embeds them'] |   FAIL an unreadable run read by its grade 6 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread 6 consecutive times, escalated (fail closed): CI push run 50 carries 
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
-M14 build escalation off: KILLED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=1   FAIL L3: the third consecutive unread introduced-red read escalates, refusing | review_packet self-test: 140 checks, 1 failed
-M15 tally read err keeps: SURVIVED
-   tests/ci_ratchet.py: rc=0 ci-ratchet self-test: 78 checks, 0 failed
-   tools/audit/seat/review_packet.py: rc=0 review_packet self-test: 140 checks, 0 failed
+head 6cb92c0abbad46b3cdaf426a1237eed110c483ff
+M1 fix reverted in grade: ci: rc=1 ci-ratchet self-test: 78 checks, 4 failed | FAIL an unreadable run read by its grade 1 prints unread and grades the rest (31) -- ci-ratchet: CI push run 50 carries no jobs list; --gather-runs embeds them (fail closed) ; FAIL an unreadable run read by its grade 2 prints unread and grades the rest (31) -- ci-ratchet: CI push run 50 carries no jobs list; --gather-runs embeds them (fail closed) ; FAIL an unreadable run read by its grade 3 escalates (fail closed) -- ci-ratchet: CI push run 50 carries no jobs list; --gather-runs embeds them (fail closed) ; FAIL an unreadable run read by its grade 6 escalates (fail closed) -- ci-ratchet: CI push run 50 carries no jobs list; --gather-runs embeds them (fail closed)
+M2 escalate >: ci: rc=1 ci-ratchet self-test: 78 checks, 1 failed | FAIL an unreadable run read by its grade 3 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread (3 of 3 before escalation; not red): CI push run 50 carries no jobs list; --gather-runs embeds them'] || rp: rc=1 review_packet self-test: 140 checks, 2 failed | FAIL L3: the third consecutive unread introduced-red read escalates, refusing ; FAIL unread: results 1 and 2 pass, the third escalates; the lines say not red / fail closed
+M3 running->unreadable: rp: rc=1 review_packet self-test: 140 checks, 1 failed | FAIL PC-1113-15: a job still running dispatches, the packet marked `introduced-red: pending`, never read clean
+M4 no verdict.md fallback: rp: rc=1 review_packet self-test: 140 checks, 2 failed | FAIL verdict_text: a verdict ref's VERDICT.md, else a probe ref's verdict.md; neither is empty ; FAIL previous_verdict reads a probe ref's verdict.md naming <rh> after the verdict ref's commits
+M5 tally never resets: rp: rc=1 review_packet self-test: 140 checks, 2 failed | FAIL l3.tally: one key's consecutive unread count, reset by a read, keys apart; an unreadable state file restarts at this result ; FAIL L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets
+M6 never escalate in build: rp: rc=1 review_packet self-test: 140 checks, 1 failed | FAIL L3: the third consecutive unread introduced-red read escalates, refusing
+M7 grade constant 1: ci: rc=1 ci-ratchet self-test: 78 checks, 3 failed | FAIL an unreadable run read by its grade 2 prints unread and grades the rest (31) -- got 31.0 unread=['ci-ratchet: unread (1 of 3 before escalation; not red): CI push run 50 carries no jobs list; --gather-runs embeds them'] ; FAIL an unreadable run read by its grade 3 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread (1 of 3 before escalation; not red): CI push run 50 carries no jobs list; --gather-runs embeds them'] ; FAIL an unreadable run read by its grade 6 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread (1 of 3 before escalation; not red): CI push run 50 carries no jobs list; --gather-runs embeds them']
+M8 no escalation raise in ratchet: ci: rc=1 ci-ratchet self-test: 78 checks, 2 failed | FAIL an unreadable run read by its grade 3 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread 3 consecutive times, escalated (fail closed): CI push run 50 carries no jobs list; --gather-runs embeds them'] ; FAIL an unreadable run read by its grade 6 escalates (fail closed) -- got 31.0 unread=['ci-ratchet: unread 6 consecutive times, escalated (fail closed): CI push run 50 carries no jobs list; --gather-runs embeds them']
+M9 gather loses unread state: rp: rc=0 review_packet self-test: 140 checks, 0 failed | 
+M10 main drops warning print: ci: rc=0 ci-ratchet self-test: 78 checks, 0 failed | 
+M11 live previous_verdict drops probe shas: rp: rc=0 review_packet self-test: 140 checks, 0 failed | 
+M12 probe_tips loose regex: rp: rc=1 review_packet self-test: 140 checks, 1 failed | FAIL probe_tips: the probe/rev-<pr>-* tips of one pull request, never another's or a topic probe's
+M13 unreadable state not restarted: rp: rc=1 json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) | 
