@@ -4614,8 +4614,13 @@ REGISTRY_SEED = {
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
 }
 #: The render check's seed: a power switch also reveals the frost hold's two
-#: rows. Kept apart, as the clearable roster needs the switch offered undefaulted.
-REGISTRY_RENDER_SEED = {**REGISTRY_SEED, const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+#: rows, and a mode select the no-cooling-circuit row. Kept apart, as the
+#: clearable roster needs both pickers offered undefaulted.
+REGISTRY_RENDER_SEED = {
+    **REGISTRY_SEED,
+    const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp",
+    const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode",
+}
 
 
 def bare_options(pre_options=None):

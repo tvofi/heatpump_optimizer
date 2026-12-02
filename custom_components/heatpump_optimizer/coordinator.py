@@ -6620,6 +6620,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if self._pump_mode_last_good_at is not None
             else None
         )
+        await supply_hold.cycle_pass(self.entry, pump_arbiter.state_for(self), self.arbiter_inputs(), self._pump_signals)  # before the read
         # ``previous``: this attribute still holds last cycle's result
         # until the assignment lands, which is all the rising edge needs.
         self._pump_signals = pump_arbiter.own(self, pump_signals.read(
@@ -6633,7 +6634,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pump_mode_last_good_at = _mode_now
         _observe_heat_energy(self, reader, _mode_now)
         self._check_pump_mode_expired()
-        supply_hold.note_cooling(pump_arbiter.state_for(self), self.arbiter_inputs(), self._pump_signals)  # clears once cooling is left
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
         # back into pump_arbiter (#1739).
@@ -7615,10 +7615,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._cut_action, functools.partial(self._async_step_tail, True)), on)
 
     async def _write_supply(self, on: bool) -> None:
-        """The cycle's and the step tick's one supply gate: cut-off, mode, minimums, frost hold."""
+        """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, minimums, frost hold."""
         held = pump_arbiter.state_for(self)
-        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), supply_hold.supply_write(
-            held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
+        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), await supply_hold.supply_write(
+            self.entry, held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value)

@@ -1099,6 +1099,10 @@ PUMP_DUTY_MODES: Final = ("off", "observe", "control")
 #: holds (fault_hold.py); on by default, off keeps the old behaviour.
 CONF_FAULT_HOLD: Final = "fault_hold"
 DEFAULT_FAULT_HOLD: Final = True
+#: The install has no cooling circuit: a cooling mode the select reads is
+#: written back to heating (supply_hold.return_heating); off by default.
+CONF_NO_COOLING_CIRCUIT: Final = "no_cooling_circuit"
+DEFAULT_NO_COOLING_CIRCUIT: Final = False
 #: The shortest heating leg between two hot-water legs and the shortest
 #: hot-water leg the arbiter serves and the planner prices, minutes, 0 off
 #: (duty_legs.LegRule; tvofi, 2026-11-22: "as settings, default 10 min").
