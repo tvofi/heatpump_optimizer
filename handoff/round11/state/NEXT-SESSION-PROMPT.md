@@ -29,7 +29,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-ARBITER-PLANT (stage carries-open, branch `fix/R11-ARBITER-PLANT`): `git fetch origin fix/R11-ARBITER-PLANT && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-BOOST-DURATION (stage in-progress, branch `handoff/r11-owner-boost-duration`): `git fetch origin handoff/r11-owner-boost-duration && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-ARBITER-PLANT, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-POLICY, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CLOSEOUT-CLEANUP, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INTAKE-R10-RESIDUE, R11-OWNER-BOOST-DURATION, R11-OWNER-FAULT-HOLD, R11-SEAM-actuation-writes, R11-SEAM-combi-split, R11-SEAM-inputs-freshness, R11-SEAM-learners
+Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-ARBITER-PLANT, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-LOOP-POLICY, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INTAKE-R10-RESIDUE, R11-OWNER-BOOST-DURATION, R11-OWNER-FAULT-HOLD, R11-SEAM-actuation-writes, R11-SEAM-combi-split, R11-SEAM-inputs-freshness, R11-SEAM-learners
 
 ## Resume steps
 
