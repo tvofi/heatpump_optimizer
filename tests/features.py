@@ -105430,7 +105430,7 @@ R.check(
 # Leg R's input: the diagnostics log each space pass of a swap's settle span and the first past it.
 _sk_ret_log = [*_sk_n_held.swaps.rows, *_sk_e2e(True, unit="return", after=11)[0].swaps.rows]
 _sk_e2e(True, after=11)
-_sk_log = dict(_fh_diag._VIEWS)["swap_passes"](_sk_e2e.coord)["passes"]
+_sk_log = dict(_rh_diag._VIEWS)["swap_passes"](_sk_e2e.coord)["passes"]
 _sk_log_min = [(datetime.fromisoformat(r["at"]) - datetime.fromisoformat(r["swap_at"])).seconds / 60 for r in _sk_log]
 _sk_sl, _sk_S, _sk_P = _sk_fa.SwapLog(), _sk_e_held.served, _sk_e_held.last_pass  # 33 hourly swaps, then a first pass at 2.5 spans
 for _sk_k, _sk_m in [*__import__("itertools").product(range(33), range(6)), (33, 12.5)]:
