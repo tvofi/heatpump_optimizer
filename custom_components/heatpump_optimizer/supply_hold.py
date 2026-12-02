@@ -246,7 +246,7 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     entity = cfg.heat_pump_mode_entity
     state = inp.hass.states.get(entity) if entity else None
     live = pump_mode.capability(getattr(state, "state", None))
-    if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
+    if not entity or not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
         return False
     last = held.cooling_returned
     if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):
