@@ -107282,6 +107282,25 @@ for _hy_tz in (False, True):
         "same space": all(np.array_equal(_hy_dt[j], _hy_ds[i]) for j, i in ((0, 0), (5, 4), (7, 7)))
         and float(_hy_ds[7].sum()) > 0.0,
     }
+# The layouts the mode refuses read as no source: a slab on raw tank water
+# (no curve to lift to) and the wood tank's own store.
+for _hy_lay, _hy_wood in (("valve_upper_direct_slab", None), ("two_tank_4way", 40.0)):
+    _hy_lp = _hy_params(True)
+    _hy_lp.wood_tank_configured = _hy_wood is not None
+    _hy_lp.topology_layout_override = _hy_lay
+    _hy_lm = ThermalModel(_hy_lp)
+    _hy_ls = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                          lower_floor_temperature=20.0, buffer_tank_temperature=23.0,
+                          wood_tank_temperature=_hy_wood, outdoor_temperature=-5.0)
+    _hy_lw = [_hy_WS(outdoor_temps=np.full(8, -5.0), second_source=src) for src in (
+        None, _hy_vs.SecondSource(capacity_kw=np.full(8, _hy_math.inf), design_spread_k=5.0))]
+    _hy_lt = [_hy_lm.simulate_trajectory(_hy_ls, np.full(8, 1.5), w) for w in _hy_lw]
+    _hy_lb = _hy_lm.simulate_trajectory_batch(_hy_ls, np.full((1, 8), 1.5), _hy_lw[1])
+    _hy_res[_hy_lay] = {
+        "layout": _hy_lp.topology_layout == _hy_lay,
+        "unchanged": all(np.array_equal(a, b) for a, b in zip(_hy_lt[0][:5], _hy_lt[1][:5])),
+        "nothing booked": not _hy_lt[1][7].any() and not _hy_lb["source"].any(),
+    }
 R.check(
     "hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for "
     "bit; an uncapped source books heat and warms the house; the batch twin matches the scalar "
