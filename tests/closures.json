@@ -5379,6 +5379,7 @@
    "dev/audit/harnesses/mode_legs.py",
    "dev/audit/harnesses/mutant_guard.py",
    "dev/audit/harnesses/mutant_run_diff_shards.py",
+   "dev/audit/harnesses/mutation_block_share.py",
    "dev/audit/harnesses/mutation_draw_cost.py",
    "dev/audit/harnesses/nightly_drain_breakdown.py",
    "dev/audit/harnesses/owner_only_channel.py",
