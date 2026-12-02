@@ -2817,7 +2817,8 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/roster_edit.py",
     "tools/audit/seat/roster_lib.py",
-    "tools/pr/app_mint.sh"
+    "tools/pr/app_mint.sh",
+    "tools/pr/app_push.sh"
    ],
    "probes": [],
    "dirs": [
