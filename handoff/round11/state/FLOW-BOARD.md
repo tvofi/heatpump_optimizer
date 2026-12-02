@@ -1,6 +1,6 @@
 # Flow board
 
-Window ends 2026-12-02T21:50:46+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-02T22:21:46+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
@@ -17,7 +17,7 @@ Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `orig
 
 | A critical path | B product | C process | F fly-in |
 |---|---|---|---|
-| 2 | 42 | 0 | 0 |
+| 2 | 43 | 0 | 0 |
 
 ## Rules
 

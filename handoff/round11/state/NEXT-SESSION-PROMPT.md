@@ -20,7 +20,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-store-cells (stage carries-open, branch `handoff/r11-seam-store-cells`): `git fetch origin handoff/r11-seam-store-cells && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-ADVISOR-BRACKET-DAY (stage in-progress, branch `handoff/r11-advisor-bracket-day`): `git fetch origin handoff/r11-advisor-bracket-day && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-LOOP-POLICY, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INSTR-ref-names, R11-INSTR-roster-queue, R11-OWNER-COOLING-AUTORETURN, R11-RECUT-dhw-step0, R11-RECUT-drawmap-band, R11-RECUT-policy-budgets, R11-RECUT-prepr-receipt, R11-SEAM-combi-split, R11-SEAM-learners, R11-SEAM-learners-freeze-walk
+Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-LOOP-POLICY, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-D3-MUTANT-SURVIVORS, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INSTR-ref-names, R11-INSTR-roster-queue, R11-OWNER-COOLING-AUTORETURN, R11-RECUT-dhw-step0, R11-RECUT-drawmap-band, R11-RECUT-policy-budgets, R11-RECUT-prepr-receipt, R11-SEAM-combi-split, R11-SEAM-learners, R11-SEAM-learners-freeze-walk
 
 ## Resume steps
 
