@@ -10422,6 +10422,78 @@
     "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-DHW-SHORT-CHARGE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING): the co-optimisation stage of optimizer.py, a seam no not-started group is chartered to change; the hot-file order is in the brief",
     "pr": null
    }
+  },
+  {
+   "group": "R11-SEAM-store-cells",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-START-APPROACH"
+   ],
+   "files": [
+    "tests/finite_boundary.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/manual_plan.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/legionella.py",
+    "custom_components/heatpump_optimizer/away.py",
+    "custom_components/heatpump_optimizer/debugger.py"
+   ],
+   "hot_files": [
+    "finite_boundary.py",
+    "store.py",
+    "coordinator.py",
+    "ledger.py",
+    "price_model.py",
+    "accuracy.py",
+    "dhw_learning.py",
+    "manual_plan.py",
+    "pump_arbiter.py",
+    "legionella.py",
+    "away.py",
+    "debugger.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "persisted store",
+   "architect_note": "Persisted store seam: what a load admits. The cell-only declarations each cost neighbouring leaves through a real loader. One rule per store sorts a field whose loss invalidates its record from one whose loss should cost only itself; the rule is the design, the per-field verdicts the fixer's. Seven parts, one per loader or per seam's loaders, none crossing a seam of COMPONENTS.md.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "Persisted store seam, what a load admits: each cell-only declaration recorded in `_A6_CELL_SPENT` (tests/finite_boundary.py) costs other leaves through its real loader, so one bad stored cell makes the load drop its neighbours. Each entry owes a whole= reason, stating that dropping the whole is the load's intent, or a loader that keeps its neighbours. SIZE L, DESIGN FIRST (decision 0014): the designer writes the architect note on design/{g} and the fixer starts only on Design review: approve. \n\nTHE DESIGN'S FIRST STEP IS THE MEASUREMENT: the table re-measured at your base (PYTHONPATH=tests/hastub python3 tests/finite_boundary.py, the cell-spent result line), grouped by store. Then one rule per store that sorts a field whose loss invalidates its record (the load is right to drop the record) from a field whose loss should cost only itself (the loader owes the fix). The rule is the design; the per-field verdicts follow from it and are the fixer's.\n\nParts, one pull request each, by loader, each inside one seam of the plan's component view; the loaders are the ones tests/finite_boundary.py's `LOADERS` wires, so re-read that table at your base. (1) Money: the ledger store (`_async_load_ledger` in custom_components/heatpump_optimizer/coordinator.py and the parsers of custom_components/heatpump_optimizer/ledger.py) and the price model store (`_async_load_price_model`, custom_components/heatpump_optimizer/price_model.py). (2) Learners: the accuracy store (`_async_load_accuracy`, custom_components/heatpump_optimizer/accuracy.py). (3) Learners: the thermal learning store (`_async_load_thermal_learning` and `_apply_learner_payloads` in coordinator.py) and the hot-water draws (`async_load_draws` in custom_components/heatpump_optimizer/dhw_learning.py). (4) Solver: the manual plan store (`_async_load_manual_plan`, custom_components/heatpump_optimizer/manual_plan.py). (5) Actuation: the pump duty record (`_load` in custom_components/heatpump_optimizer/pump_arbiter.py) and the legionella store (`async_load` in custom_components/heatpump_optimizer/legionella.py). (6) Cycle: the away override (`restore_override` in custom_components/heatpump_optimizer/away.py). (7) Entity and service surface: the debug ring (`async_load` in custom_components/heatpump_optimizer/debugger.py). Parts 5 to 7 and the draws half of part 3 need no edit to coordinator.py: dispatch them first when the coordinator slot is taken. Owed in each part: a failing test first for every loader changed (the bad cell, the neighbours kept); the entry deleted when its field no longer costs a leaf, since the sweep refuses a stale entry; mutation proof per changed loader; as the null control, a field given a whole= reason keeps its measured cost.\n\nNever shrink the table by weakening the sweep, or by a whole= reason that restates the cost instead of the intent.\n\nHot files: R11-OUTSIDE-START-APPROACH (pull request 3907) edits accuracy.py, coordinator.py and custom_components/heatpump_optimizer/store.py and merges first, an after-edge. Two open pull requests of other groups edit this group's loaders and land first, so the part rebases on them: pull request 3998 (R11-OWNER-BOOST-DURATION) on pump_arbiter.py and store.py, and pull request 4006 (R11-OWNER-COOLING-AUTORETURN) on pump_arbiter.py and coordinator.py; part 5 waits for both. R11-OUTSIDE-DUTY-LEDGER-KEPT also edits tests/finite_boundary.py and store.py, and an outside group lands first when both are ready, so rebase on whichever has merged. Re-measure every carried figure at your own merge base; the carry below is the finding, verbatim.",
+   "carry": [
+    "Moved from R11-INTAKE-R10-RESIDUE carry 176 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom #3714 (r11-outside-honest-metered-floor-p2), body item 8b287256: The 86 cell-only declarations recorded in `_A6_CELL_SPENT` cost other leaves through their real loaders at head 2469c526: each owes a `whole=` reason or a loader that keeps its neighbours. Control: the cell check refuses any such field missing from the table, and refuses a stale entry. Re-measure with `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` (`RESULT domain_cell_spent`). This group is carries-open, so the carry goes to the intake group. Carry: R11-INTAKE-R10-RESIDUE (items 8b287256)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-seam-store-cells",
+    "commit": null,
+    "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
+    "next_step": "designer (L, opus): design first, its first step the table re-measured (decision 0014); fixer only on Design review: approve, in seven parts by loader and seam, after R11-OUTSIDE-START-APPROACH merges; the parts whose loader is outside coordinator.py first",
+    "note": "overlap admitted (R11-SEAM-product-text, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING): what a load admits, the concern of the persisted store, which no not-started group is chartered to change; the hot-file order is in the brief",
+    "pr": null
+   }
   }
  ]
 }
