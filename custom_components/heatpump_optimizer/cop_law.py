@@ -20,6 +20,7 @@ outdoor (a ratio varying with outdoor falls as the weather warms).
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from dataclasses import dataclass
 from functools import cached_property
@@ -46,6 +47,7 @@ ERROR_OUTDOOR_RANGE = "cop_map_outdoor_range"
 ERROR_SUPPLY_RANGE = "cop_map_supply_range"
 ERROR_COP_RANGE = "cop_map_cop_range"
 
+_LOGGER = logging.getLogger(__name__)
 _SEPARATORS = re.compile(r"[;\t ]+")
 #: The thermal store's key for the law its learned COP scale is a ratio to:
 #: a map's fingerprint, written only under a map (absent is the nameplate).
@@ -103,10 +105,6 @@ def _numbers(line: str) -> list[float]:
     return values
 
 
-def _within(values: Any, bounds: tuple[float, float]) -> bool:
-    return all(bounds[0] <= v <= bounds[1] for v in values)
-
-
 def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
     """The map a text describes, ``None`` for an empty text.
 
@@ -123,17 +121,23 @@ def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
     if any(len(r) != len(outdoor) + 1 for r in rows):
         raise CopMapError(ERROR_RAGGED)
     supply = [r[0] for r in rows]
-    if not (MAP_POINTS_MIN <= len(outdoor) <= MAP_POINTS_MAX and MAP_POINTS_MIN <= len(supply) <= MAP_POINTS_MAX):
-        raise CopMapError(ERROR_POINTS)
-    if any(b <= a for a, b in zip(outdoor, outdoor[1:])) or any(b <= a for a, b in zip(supply, supply[1:])):
-        raise CopMapError(ERROR_AXIS_ORDER)
-    if not _within(outdoor, MAP_OUTDOOR_RANGE_C):
-        raise CopMapError(ERROR_OUTDOOR_RANGE)
-    if not _within(supply, MAP_SUPPLY_RANGE_C):
-        raise CopMapError(ERROR_SUPPLY_RANGE)
-    if not all(_within(r[1:], MAP_COP_RANGE) for r in rows):
-        raise CopMapError(ERROR_COP_RANGE)
+    if (key := _grid_refusal(outdoor, supply, [r[1:] for r in rows])) is not None:
+        raise CopMapError(key)
     return CopMap(tuple(outdoor), tuple(supply), tuple(tuple(r[1:]) for r in rows), bool(includes_defrost))
+
+
+def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[float]]) -> str | None:
+    """The first rule a rectangular grid breaks, as its error key, or ``None``."""
+    if not all(MAP_POINTS_MIN <= len(axis) <= MAP_POINTS_MAX for axis in (outdoor, supply)):
+        return ERROR_POINTS
+    if any(b <= a for axis in (outdoor, supply) for a, b in zip(axis, axis[1:])):
+        return ERROR_AXIS_ORDER
+    for key, axis, bounds in ((ERROR_OUTDOOR_RANGE, outdoor, MAP_OUTDOOR_RANGE_C),
+                              (ERROR_SUPPLY_RANGE, supply, MAP_SUPPLY_RANGE_C),
+                              (ERROR_COP_RANGE, [v for row in values for v in row], MAP_COP_RANGE)):
+        if not all(bounds[0] <= v <= bounds[1] for v in axis):
+            return key
+    return None
 
 
 def map_problem(text: str) -> str | None:
@@ -197,6 +201,11 @@ def law_anchor(cop_map: CopMap | None) -> str | None:
     return None if cop_map is None else cop_map.fingerprint
 
 
+def anchor_entry(cop_map: CopMap | None) -> dict[str, str]:
+    """The store's anchor entry: written only under a map, so a nameplate store stays as it was."""
+    return {} if cop_map is None else {ANCHOR_KEY: cop_map.fingerprint}
+
+
 def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
     """Whether a stored learner payload learned its COP scale on another law than ``cop_map``'s.
 
@@ -204,3 +213,42 @@ def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
     another, so a payload from another law restarts it rather than re-expressing it.
     """
     return stored.get(ANCHOR_KEY) != law_anchor(cop_map)
+
+
+def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Any) -> Any:
+    """The COP law under ``params.cop_map``, scalar (0-d) or per tank.
+
+    The map replaces the nameplate factor and the flow lift; the learned
+    ``cop_scale`` multiplies it, the defrost ``derate`` (a callable of nothing,
+    ``None`` with none learned) only when the map declares it carries no
+    defrost, and the resistive floor of 1.0 holds as on the nameplate law.
+    ``supply_c`` ``None`` prices the reference flow; a store's water (``tank``)
+    is floored at it first, so a cold tank earns no boost (D2-s2-01), while a
+    curve flow below it is the machine's own supply and reads the lower rows.
+    """
+    ref = params.cop_flow_reference_temp
+    if supply_c is None:
+        supply_c = ref
+    elif tank:
+        supply_c = np.fmax(supply_c, ref)
+    cop = map_cop(params.cop_map, outdoor_c, supply_c, params.cop_reference_temp) * params.cop_scale
+    if not params.cop_map.includes_defrost and (factor := derate()) is not None:
+        cop = cop * factor
+    return np.maximum(cop, 1.0)
+
+
+def map_lift(params: Any, outdoor_c: float, supply_c: float) -> float:
+    """The map's COP at ``supply_c`` over its COP at the reference flow: the
+    health watch's lift normalisation under a map (#1067)."""
+    m, rating = params.cop_map, params.cop_reference_temp
+    return float(map_cop(m, outdoor_c, supply_c, rating) / map_cop(m, outdoor_c, params.cop_flow_reference_temp, rating))
+
+
+def scale_key(stored: Any, cop_map: CopMap | None, key: str) -> str | None:
+    """The key a stored learned COP scale is read from: ``key``, or ``None``
+    where the payload learned it on another law (:func:`law_moved`), so the
+    scale starts at the configured one with no samples. Logs the restart."""
+    if not law_moved(stored, cop_map):
+        return key
+    _LOGGER.info("The COP law changed (performance map); the learned COP scale starts again")
+    return None

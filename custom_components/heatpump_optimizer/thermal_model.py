@@ -3324,7 +3324,8 @@ class ThermalModel:
         :meth:`compute_cop_dhw` passes :meth:`_cop_law` the tank's own water.
         The lift is one-sided, applied only above the reference flow, which
         is the batch twin's semantics and is kept for its bitwise parity: a
-        curve below 35 °C earns no boost.
+        curve below 35 °C earns no boost. Under a performance map (#4002,
+        ``cop_law.priced``) the curve reads the map's own lower rows instead.
         """
         if not self.params.cop_flow_carnot:
             flow_temp = (
@@ -3362,10 +3363,11 @@ class ThermalModel:
 
         ``tank`` marks a flow that is a store's water (a throttled buffer, the
         hot-water tank) rather than the supply the machine runs at; only a
-        map reads it (:meth:`_map_cop`).
+        map reads it (``cop_law.priced``).
         """
         if self.params.cop_map is not None:
-            return float(self._map_cop(outdoor_temp, humidity, flow_temp, tank))
+            return float(cop_law.priced(self.params, outdoor_temp, flow_temp, tank,
+                                        lambda: self._derate_factor(outdoor_temp, humidity)))
         delta = outdoor_temp - self.params.cop_reference_temp
         factor = max(0.3, 1.0 + 0.025 * delta)
         cop = self.params.cop_nominal * min(factor, 1.5) * self.params.cop_scale
@@ -3405,40 +3407,14 @@ class ThermalModel:
             humidity = self.params.ambient_humidity
         return derate.factor(outdoor_temp, humidity)
 
-    def _map_cop(self, outdoor_temp: float, humidity: float | None, supply: Any, tank: bool) -> Any:
-        """#4002: the law under a performance map, scalar (0-d) or per tank.
-
-        The map replaces the nameplate factor and the flow lift; the learned
-        scale multiplies it, the defrost derate only when the map declares it
-        carries no defrost, and the resistive floor holds as on the nameplate
-        law. ``supply`` ``None`` prices the reference flow; a store's water
-        (``tank``) is floored at it first, so a cold tank earns no boost
-        (D2-s2-01), while a curve flow below it is the machine's own supply
-        and reads the map's lower rows.
-        """
-        p = self.params
-        ref = p.cop_flow_reference_temp
-        if supply is None:
-            supply = ref
-        elif tank:
-            supply = np.fmax(supply, ref)
-        cop = cop_law.map_cop(p.cop_map, outdoor_temp, supply, p.cop_reference_temp) * p.cop_scale
-        if not p.cop_map.includes_defrost:
-            derate = self._derate_factor(outdoor_temp, humidity)
-            if derate is not None:
-                cop = cop * derate
-        return np.maximum(cop, 1.0)
-
     def lift_factor(self, outdoor_temp: float, supply: float) -> float:
         """The COP multiplier of running at ``supply`` against the reference
         flow, as the law in force prices it: :meth:`flow_lift_factor` on the
         nameplate law, the map's own ratio under a map. The health watch
         divides by it (#1067)."""
-        p = self.params
-        if p.cop_map is None:
+        if self.params.cop_map is None:
             return self.flow_lift_factor(outdoor_temp, supply)
-        at = cop_law.map_cop(p.cop_map, outdoor_temp, supply, p.cop_reference_temp)
-        return float(at / cop_law.map_cop(p.cop_map, outdoor_temp, p.cop_flow_reference_temp, p.cop_reference_temp))
+        return cop_law.map_lift(self.params, outdoor_temp, supply)
 
     def flow_lift_factor(self, outdoor_temp: float, flow_temp: float) -> float:
         """The Carnot COP multiplier for lifting water to ``flow_temp``.
@@ -4522,10 +4498,9 @@ class ThermalModel:
         """
         p = self.params
         if p.cop_map is not None:
-            if flow_carnot_eligible and p.cop_flow_carnot:
-                return self._map_cop(out_i, hum_i, T_buf, True)
+            tank = flow_carnot_eligible and p.cop_flow_carnot
             curve = self.curve_flow_temp(out_i) if p.flow_curve_cop and not p.cop_flow_carnot else None
-            return self._map_cop(out_i, hum_i, curve, False)
+            return cop_law.priced(p, out_i, T_buf if tank else curve, tank, lambda: self._derate_factor(out_i, hum_i))
         delta = out_i - p.cop_reference_temp
         factor = max(0.3, 1.0 + 0.025 * delta)
         # float until the optional batch-mode factors (defrate, Carnot) make

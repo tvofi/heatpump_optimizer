@@ -452,10 +452,10 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
         return None
 
 
-def _stored_learner(stored: Mapping[str, Any], key: str, samples: str, apply: Callable[[float], None]) -> int | None:
+def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
     """Apply a scalar learner's stored ``key`` (the thermal store's four); its
-    ``samples`` count, or None where the key is absent or does not parse."""
-    if (value := stored.get(key)) is None:
+    ``samples`` count, or None where the key is absent (or ``None``) or does not parse."""
+    if key is None or (value := stored.get(key)) is None:
         return None
     try:
         apply(float(value))
@@ -4535,11 +4535,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         self._load_scalar_learners(stored)
         # Re-anchored before anything solves; gated write, last: `updated_at` defeats the hash skip.
-        save = self._reanchor_house_heat_loss_scale(stored) or not all(
-            k in stored for k in _HEAT_LOSS_ANCHOR_KEYS)
+        save = self._reanchor_house_heat_loss_scale(stored) or not all(  # a moved COP law is written once, under its anchor
+            k in stored for k in _HEAT_LOSS_ANCHOR_KEYS) or cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map)
         self._measured_cop = MeasuredCop.from_dict(stored.get("measured_cop") if _COP_BASELINE_KEY in stored else None)
-        # A scale reset by a moved COP law is written once, under the new anchor (#4002).
-        save = save or cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map)
 
         # v4.0.0 T4a — the detectors' memory. Absent from every pre-T4
         # payload, and each loader tolerates garbage on its own.
@@ -4551,8 +4549,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 try:
                     # "4" is a pre-v5.3.0 space-curve bucket and is kept as
                     # one; "4:dhw" is the hot-water curve's own baseline and
-                    # "4:lift" the lift-normalised space baseline (#1067),
-                    # "4:maplift" the same under a performance map (#4002).
+                    # "4:lift" the lift-normalised space baseline (#1067), "4:maplift" a map's (#4002).
                     text, _, tag = str(key).partition(":")
                     tags: dict[str, bool | str] = {"": False, "dhw": True, "lift": "lift", "maplift": "maplift"}
                     self._cop_baseline[(int(text), tags[tag])] = _learned_pair(entry)
@@ -4593,18 +4590,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _load_scalar_learners(self, stored: Mapping[str, Any]) -> None:
         """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser.
 
-        #4002: the COP scale is a ratio to the law it learned on, so where that
-        law moved (``cop_law.law_moved``) its pair is skipped and the scale
-        starts at the configured one with no samples."""
-        rows = [("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
-                ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
-                ("lower_floor_loss_ratio", "lower_floor_loss_samples", self._apply_lower_floor_loss_ratio),
-                (_COP_STORE_KEY, "cop_samples", self._apply_cop_scale)]
-        if cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map):
-            _LOGGER.info("The COP law changed (performance map); the learned COP scale starts again")
-            rows[3] = (_COP_STORE_KEY, "cop_samples", None)
-        n = [None if apply is None else _stored_learner(stored, key, samples, apply)
-             for key, samples, apply in rows]
+        A COP scale learned on another law than the one in force is not loaded (``cop_law.scale_key``, #4002)."""
+        n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
+            ("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
+            ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
+            ("lower_floor_loss_ratio", "lower_floor_loss_samples", self._apply_lower_floor_loss_ratio),
+            (cop_law.scale_key(stored, getattr(self, "_ctx", self)._thermal_params.cop_map, _COP_STORE_KEY),
+             "cop_samples", self._apply_cop_scale))]
         cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples, self._cop_samples)
         (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples,
          self._cop_samples) = (c if v is None else v for v, c in zip(n, cur))
@@ -4674,9 +4666,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # all costs on the nameplate figure.
             _COP_STORE_KEY: self._cop_scale,
             "cop_samples": self._cop_samples,
-            # Written only under a map, so a nameplate store stays as it was.
-            **({} if (anchor := cop_law.law_anchor(getattr(self, "_ctx", self)._thermal_params.cop_map)) is None
-               else {cop_law.ANCHOR_KEY: anchor}),
+            **cop_law.anchor_entry(getattr(self, "_ctx", self)._thermal_params.cop_map),
             "measured_cop": self._measured_cop.as_dict(),  # the sensor's value, kept across a restart
             # v4.0.0 T4a — the detectors' memory, all additive keys.
             "vent_cusum": self._vent_cusum.as_dict(),
