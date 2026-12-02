@@ -6538,7 +6538,8 @@
     "R11-SEAM-cycle-solve",
     "R11-SEAM-cycle-reporting",
     "R11-SEAM-card",
-    "R11-SEAM-product-text"
+    "R11-SEAM-product-text",
+    "R11-SEAM-combi-split"
    ],
    "files": [
     "README.md",
