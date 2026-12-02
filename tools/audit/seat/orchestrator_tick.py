@@ -129,7 +129,6 @@ RULESET = "main-protect-checks"
 STUCK_FACTOR = 2  # a lane pending past this many critical-path medians is stuck (ETA and WAITING share it)
 RECUT_BLOCKED = 3          # the owner's three-round rule: the third blocked verdict owes a re-cut
 GATE_CONTEXTS = {"gate", "pr-contract"}  # the contexts an early-gate race reddens
-STALL_MINUTES = 90  # P328: p95 dispatch-to-verdict is 70 min; 90 fires on ~2.6% of reviews
 #: Per merge_train.py (its self-test pins the two equal): under the umbrella
 #: the one required context, `gate`, is written by a dispatch too, so nothing
 #: is PR-only (R10-CI-LAYOUT P2b).
@@ -272,6 +271,8 @@ cpri = _module("ci_priority_tick", "tools/audit/seat/ci_priority.py")
 #: The owed-event watch (R11-PRE-STANDING-SCRIPTS): the one owner of the fired-ledger read,
 #: "a seat is on it" and FIRE-OWED; the methods below delegate to it.
 owatch = _module("owed_watch_tick", "tools/audit/seat/owed_watch.py")
+#: The open driver: the one class vocabulary (hotfix, outside or critical, the rest) the OWED handoffs sort by.
+odrv = _module("open_driver_tick", "tools/audit/seat/open_driver.py")
 #: A paused.json record older than this with no train running is owed (P267).
 PAUSED_OWED_MIN = 60
 
@@ -715,35 +716,16 @@ class Tick:
         return False
 
     def verdict_levels(self, S: str, prs: list) -> None:
-        """Level lines every pass, state not events (the round-10 orchestrator,
-        2026-10-18: #2401 sat merge-ready and #2399 sat blocked, unacted, because
-        only events reached it). From the approver App's newest `Fix review:`:
-          MERGE-READY: #N <head8>      merge at the current head, CLEAN or UNSTABLE;
-          BLOCKED-UNFIXED: #N <head8>  blocked at the current head, and no
-                                       handoff/<topic> tip committed after it;
-          REVIEW STALLED: #N <head8> <m>m
-                                       the head is in the bus dispatch record, no
-                                       approver verdict names it, and the tip of
-                                       dispatch/reviewer-rev-N is over
-                                       STALL_MINUTES old (git only, P328): re-fire
-                                       the reviewer, same nonce, same head;
-          APPROVAL-OWED: #N <head8>    merge at the current head, BLOCKED and
-                                       REVIEW_REQUIRED: queue the PR for the
-                                       train, which posts the approval itself;
+        """Level lines every pass, state not events: `ledger.verdict_levels` decides
+        each (MERGE-READY, carried or at the head, APPROVAL-OWED, UNLEVELLED,
+        BLOCKED-UNFIXED, REVIEW STALLED, REVIEW RETURNED); the tick reads the
+        approver App's verdicts, the dispatch record and the refs it asks for.
           CARRIED: #N <head8> from <verdict8>
                                        bus.sh confirm carried the merge verdict at
                                        <verdict8> to the current head (its
-                                       `carried` record): the verdict holds it;
-          UNLEVELLED: #N <head8> <mergeStateStatus>/<reviewDecision>
-                                       the catch-all barrier: a merge verdict at
-                                       the current head in a state no line above
-                                       covers (BLOCKED under APPROVED, say).
-        A verdict at an older head prints none of these. Documented
-        non-actionable states, which print nothing: a draft, DIRTY and BEHIND
-        (a repair owns them), UNKNOWN (GitHub's transient value right after a
-        push), and any state while one_pr saw a pending, red or absent check
-        at the head (its gate lines own it; the check state is one_pr's, read
-        from `_unsettled`, so no second API read)."""
+                                       `carried` record): the verdict holds it.
+        A pending, red or absent check at the head (one_pr's `_unsettled`, no
+        second API read) prints no merge level."""
         pw = _module("proof_watch_tick", "tools/audit/seat/proof_watch.py")  # the identity and the grammar
         allow = self._verdict_authors(pw)
         if allow is None:
@@ -753,7 +735,7 @@ class Tick:
         self._readback = {}  # {pr: [approver verdict first lines]}, the PRs whose comments were read
         self._verdict_at = {}  # {pr: newest approver verdict created_at}
         lg, dispatched = _module("ledger_tick", "tools/audit/seat/ledger.py"), self._dispatched(S)
-        carried = self._carried(S)
+        carried, newest = self._carried(S), {}
         for pr in sorted(prs, key=lambda p: p["number"]):
             n, head = pr["number"], pr.get("headRefOid") or ""
             if head and carried.get(str(n), ("", ""))[1] == head:  # mut:carriedline
@@ -776,36 +758,17 @@ class Tick:
             self._readback[str(n)] = [(c.get("body") or "").split("\n", 1)[0].rstrip("\r") for c in vs]
             if vs:
                 self._verdict_at[n] = max(c.get("created_at") or "" for c in vs)
-            if dispatched and (str(n), head) in dispatched and not any(
-                    (pw.parse_verdict(f) or ("", ""))[1] == head for f in self._readback[str(n)]):
-                age = self._reviewer_ref_age(n)
-                if age is None:
-                    self.unreadable(S, f"reviewer dispatch ref of #{n}", "git read failed")
-                elif age > STALL_MINUTES:
-                    self.line(S, f"REVIEW STALLED: #{n} {head[:8]} {age}m", flag=True)
-            if not vs:
-                continue
-            v = max(vs, key=lambda c: (c.get("created_at") or "", c.get("id") or 0))
-            first = (v.get("body") or "").split("\n", 1)[0].rstrip("\r")
-            kind, at = pw.parse_verdict(first) or ("", "")
-            ms = (pr.get("mergeStateStatus") or "").upper()
-            rd = (pr.get("reviewDecision") or "").upper()
-            if kind == "merge" and at == head and ms in ("CLEAN", "UNSTABLE"):
-                self.line(S, f"MERGE-READY: #{n} {head[:8]}", flag=True)
-            elif kind == "merge" and at == head:
-                if (pr.get("isDraft") or ms in ("DIRTY", "BEHIND", "UNKNOWN")
-                        or getattr(self, "_unsettled", {}).get(n)):
-                    continue
-                if ms == "BLOCKED" and rd == "REVIEW_REQUIRED":
-                    self.line(S, f"APPROVAL-OWED: #{n} {head[:8]}", flag=True)
+                v = max(vs, key=lambda c: (c.get("created_at") or "", c.get("id") or 0))
+                newest[str(n)] = ((v.get("body") or "").split("\n", 1)[0].rstrip("\r"), v.get("created_at") or "")
+        if lg is not None:
+            for kind, a, b in lg.verdict_levels(
+                    [p for p in prs if str(p["number"]) in self._readback], self._readback, newest, dispatched or {},
+                    pw.parse_verdict, self._reviewer_ref_age, self._probe_ref, self._handoff_newer, self._carries,
+                    {n for n, u in getattr(self, "_unsettled", {}).items() if u}):
+                if kind == "unreadable":
+                    self.unreadable(S, a, b)
                 else:
-                    self.line(S, f"UNLEVELLED: #{n} {head[:8]} {ms}/{rd}", flag=True)
-            elif kind == "blocked" and at == head:
-                newer = self._handoff_newer(pr.get("headRefName") or "", v.get("created_at") or "")
-                if newer is None:
-                    self.unreadable(S, f"handoff ref for blocked #{n}", "git read failed")
-                elif not newer:
-                    self.line(S, f"BLOCKED-UNFIXED: #{n} {head[:8]}", flag=True)
+                    self.line(S, a, flag=kind == "flag")
         if lg is None:
             self.unreadable(S, "REVIEW OWED", "tools/audit/seat/ledger.py absent")
         elif dispatched is not None:
@@ -1125,12 +1088,21 @@ class Tick:
             return None
 
     def _carries(self, verdict: str, head: str) -> bool:
-        """REVIEW OWED's carry filter: `app_approve.sh --carry`, the train's predicate, over a
-        fresh main; a fetch that fails carries nothing, so the head stays owed."""
-        if self.git(["fetch", "-q", "origin", "main", verdict, head])[0]:
-            return False
-        lg = _module("ledger_tick", "tools/audit/seat/ledger.py")
-        return lg.app_approve_carries(self.checkout or ".", "origin/main")(verdict, head)
+        """The carry predicate REVIEW OWED, the verdict levels and the buckets ask: `app_approve.sh
+        --carry`, the train's, over a fresh main, run once per (verdict, head) per pass; a fetch that
+        fails carries nothing, so the head stays owed."""
+        memo = self.__dict__.setdefault("_carry_memo", {})
+        if (verdict, head) not in memo:  # mut:carrymemo
+            lg = _module("ledger_tick", "tools/audit/seat/ledger.py")
+            memo[(verdict, head)] = not self.git(["fetch", "-q", "origin", "main", verdict, head])[0] and \
+                lg.app_approve_carries(self.checkout or ".", "origin/main")(verdict, head)
+        return memo[(verdict, head)]
+
+    def _probe_ref(self, n: int, nonce8: str) -> "str | None":
+        """The tip of probe/rev-<n>-<nonce8>, the returned review the relay holds; '' when absent,
+        None when the read failed (one git read, asked only for a stalled PR)."""
+        code, o = self.git(["ls-remote", "origin", f"refs/heads/probe/rev-{n}-{nonce8}"])
+        return None if code else (o.split()[0] if o.split() else "")
 
     def _carried(self, S: str) -> dict:
         """{pr: (verdict head, carried head)}, the newest of bus.sh's automatic carries per pull
@@ -1146,13 +1118,14 @@ class Tick:
             return {}
 
     def _dispatched(self, S: str) -> "set | None":
-        """{(pr, head)} from bus.sh's dispatch record; a missing record is no
-        dispatch yet, an unreadable one UNREADABLE (None)."""
+        """{(pr, head): nonce} from bus.sh's dispatch record (`<pr> <head> <kind> <nonce>`, the
+        newest row per pair; '' with no nonce column); a missing record is no dispatch yet, an
+        unreadable one UNREADABLE (None)."""
         try:
             with open(os.path.join(self.bus_state, "dispatched"), encoding="utf-8") as fh:
-                return {tuple(l.split()[:2]) for l in fh if len(l.split()) >= 2}
+                return {tuple(f[:2]): (f[3] if len(f) > 3 else "") for f in map(str.split, fh) if len(f) >= 2}
         except FileNotFoundError:
-            return set()
+            return {}
         except OSError as e:
             self.unreadable(S, "bus dispatch record (REVIEW OWED)", str(e)[:100])
             return None
@@ -2687,7 +2660,8 @@ class Tick:
                          f"{len(stranded)} ORPHAN line(s)): OWED handoffs "
                          "UNCHECKED this pass, not confirmed empty", flag=True)
             return
-        stranded.sort(key=lambda l: bool(HELD_TOPIC.match(l)))  # stable: held last, each group in bus order
+        stranded = self._class_order(S, stranded)  # mut:orphanorder
+        stranded.sort(key=lambda l: bool(HELD_TOPIC.match(l)))  # stable: held last, each class in bus order
         held = sum(bool(HELD_TOPIC.match(l)) for l in stranded)
         od = Path(self.state_dir) / "open-driver"
         if stranded and not od.is_dir():
@@ -2711,6 +2685,17 @@ class Tick:
                 self.line(S, f"superseded handoff ref {l[len('SUPERSEDED '):]}"
                              " -- main carries its change: prune")
         self.line(S, summary[0])
+
+    def _class_order(self, S: str, stranded: list) -> list:
+        """The ORPHAN lines in open_driver.order's class order (hotfix, then outside or critical
+        path, then the rest), bus order within a class: the cap must not hide a hotfix (#3482).
+        The topic's group is open_driver.resolve's; an unread roster keeps bus order."""
+        rl, ros = self._roster(S, announce=False) if stranded and odrv is not None else (None, None)
+        if not ros:
+            return stranded
+        groups = set(rl.groups_of(ros))
+        items = [(l.split()[1], odrv.resolve(l.split()[1], groups, "")[0], i) for i, l in enumerate(stranded)]
+        return [stranded[i] for _, _, i in odrv.order(items, [], *odrv.classes(ros))]
 
     # --------------------------------------------------------------- CARRY
     def carry_sweep(self) -> None:
@@ -4206,6 +4191,30 @@ def self_test() -> int:
                      tick(bus_refs=live11 + [summ25.replace("25", "11")], bus_rc=1)))),
         ])
         total, failed = total + a, failed + f
+        # ---- carry 0 (TICK-ORPHAN-CAP-CLASS-ORDER, #3482): open_driver's class order before the cap ----
+        cls_roster = tmp / "orphan-class-roster.json"
+        cls_roster.write_text(json.dumps({"groups": [
+            {"group": "R11-HOT", "hotfix": True, "resume": {"stage": "in-progress"}},
+            {"group": "R11-OUT", "source": "outside", "resume": {"stage": "in-progress"}}]}))
+        plain = [f"ORPHAN r10-plain-{i} {'c3' * 20} 6.0h uncovered=1 repair=opener" for i in range(70)]
+        seventy = plain[:60] + [f"ORPHAN r11-hot {'d4' * 20} 1.0h uncovered=1 repair=opener"] + plain[61:]
+        seventy[62] = f"ORPHAN r11-hotfix-loose {'e5' * 20} 1.0h uncovered=1 repair=opener"
+        seventy[65] = f"ORPHAN r11-out {'f6' * 20} 1.0h uncovered=1 repair=opener"
+        topics = lambda refs, ros=str(cls_roster): (lambda tt: (tt.orphans("REPLAN"), [
+            x["text"].split()[2] for x in tt.findings if x["text"].startswith("OWED handoff: ")])[1])(
+            tick(bus_refs=refs + [summ25.replace("25", str(len(refs)))], bus_rc=1, roster=ros))
+        cls_got, cls_null = topics(seventy), topics(plain)
+        a, f = check("OWED handoffs class order", [
+            ("70 orphans with a hotfix group's topic at position 60 print it first, inside the cap of 20",
+             len(cls_got) == CAP_ORPHANS and cls_got[0] == "r11-hot"),
+            ("an outside group's topic at 65 prints next, then the rest in bus order",
+             cls_got[1] == "r11-out" and cls_got[2:] == [f"r10-plain-{i}" for i in range(18)]),
+            ("an r11-hotfix- topic naming no roster group is no hotfix: it keeps its bus place (outside the cap)",
+             "r11-hotfix-loose" not in cls_got),
+            ("null control: with no hotfix, outside or critical-path topic the order is bus order",
+             cls_null == [f"r10-plain-{i}" for i in range(CAP_ORPHANS)]),
+        ])
+        total, failed = total + a, failed + f
         # ---- OWED handoffs carry the opener's last result; OPENER ABSENT; held by ruling ----
         op_dir = tmp / "state-op" / "open-driver"
         op_dir.mkdir(parents=True)
@@ -5321,13 +5330,8 @@ def self_test() -> int:
         unread, _ = vboard([(49, "CLEAN", [])], fail=(49,))
         owed, _ = vboard([
             (60, "BLOCKED:REVIEW_REQUIRED", [vc(100 + 60, f"Fix review: merge {h(60)}")]),
-            (61, "BLOCKED:REVIEW_REQUIRED", [vc(161, f"Fix review: merge {old_h}")]),
-            (62, "DIRTY:REVIEW_REQUIRED", [vc(162, f"Fix review: merge {h(62)}")]),
             (63, "CLEAN:APPROVED", [vc(163, f"Fix review: merge {h(63)}")]),
             (64, "BLOCKED:APPROVED", [vc(164, f"Fix review: merge {h(64)}")]),
-            (65, "UNKNOWN:REVIEW_REQUIRED", [vc(165, f"Fix review: merge {h(65)}")]),
-            (66, "BEHIND:REVIEW_REQUIRED", [vc(166, f"Fix review: merge {h(66)}")]),
-            (67, "BLOCKED:DRAFT", [vc(167, f"Fix review: merge {h(67)}")]),
             (68, "BLOCKED:REVIEW_REQUIRED", [vc(168, f"Fix review: merge {h(68)}")]),
             (69, "BLOCKED:APPROVED", [vc(169, f"Fix review: merge {h(69)}")]),
         ], unsettled=(68, 69))
@@ -5396,12 +5400,9 @@ def self_test() -> int:
                                    for l in t_st.sections.get("PRS", []))),
             ("BLOCKED + REVIEW_REQUIRED + merge at the head: APPROVAL-OWED, flagged, and nothing else",
              any(l["flag"] and l["text"] == f"APPROVAL-OWED: #60 {h(60)[:8]}" for l in owed) and len(lvl(60)) == 1),
-            ("null control: a stale-head merge verdict prints neither APPROVAL-OWED nor UNLEVELLED", not lvl(61)),
-            ("null control: DIRTY prints neither", not lvl(62)),
             ("null control: APPROVED + CLEAN prints MERGE-READY only", lvl(63) == [f"MERGE-READY: #63 {h(63)[:8]}"]),
             ("the catch-all: BLOCKED under APPROVED prints UNLEVELLED with the state",
              lvl(64) == [f"UNLEVELLED: #64 {h(64)[:8]} BLOCKED/APPROVED"]),
-            ("null control: a one-pass UNKNOWN, BEHIND and a draft print neither", not (lvl(65) or lvl(66) or lvl(67))),
             ("null control: a required check pending or red prints neither level",
              not (lvl(68) or lvl(69))),
         ])
@@ -5584,6 +5585,14 @@ def self_test() -> int:
         t_cr._carries = lambda v, hd: asked.append((v, hd)) or hd == h(64)
         t_cr.verdict_levels("PRS", cr_board)
         cr = [x for x in flagged(t_cr.sections.get("PRS", [])) if x.startswith("REVIEW OWED")]
+        # Carry 2: REVIEW OWED and the verdict level both ask the predicate; one run per (verdict, head).
+        t_mm = tick(prs=cr_board, gh_extra=cr_extra, bus_state=str(tmp / "bus-ro"))
+        t_mm._git.on(("ls-remote",), out="")
+        t_mm._git.on(("fetch",), rc=1, out="")
+        runs, mm_git = [], t_mm.git
+        t_mm.git = lambda argv, *a, **k: (runs.append(tuple(argv[-2:])) if argv[:4] == ["fetch", "-q", "origin", "main"]
+                                          else None) or mm_git(argv, *a, **k)
+        t_mm.verdict_levels("PRS", cr_board)
         # Carry 1 (P322): the record branch is never owed a review; a fix/ PR in the same state is.
         rec_board = [dict(pr_obj(66, h(66)), headRefName="record/autofix"), pr_obj(67, h(67))]
         rec_extra = [((f"issues/{n}/comments?per_page=100",), 0, json.dumps([[]])) for n in (66, 67)]
@@ -5600,7 +5609,12 @@ def self_test() -> int:
             ("of reviewed, dispatched and neither (a draft aside), exactly one line: the one with neither",
              ro == [f"REVIEW OWED: #62 {h(62)[:12]}"]),
             ("a head the newest merge verdict carries to owes no review; one it does not carry to does",
-             cr == [f"REVIEW OWED: #65 {h(65)[:12]}"] and asked == [(h(70), h(64)), (h(70), h(65))]),
+             cr == [f"REVIEW OWED: #65 {h(65)[:12]}"] and sorted(set(asked)) == [(h(70), h(64)), (h(70), h(65))]),
+            ("the carried verdict levels: #64's head prints MERGE-READY carried from the verdict, #65's none",
+             [x for x in flagged(t_cr.sections.get("PRS", [])) if x.startswith("MERGE-READY")]
+             == [f"MERGE-READY: #64 {h(64)[:8]} carried from {h(70)[:8]}"]),
+            ("the predicate runs once per (verdict, head) though REVIEW OWED and the level both ask; "
+             "a second head is a second run (null control)", sorted(runs) == [(h(70), h(64)), (h(70), h(65))]),
             ("P322: a record/autofix PR at an unverdicted head prints no REVIEW OWED; the fix/ PR beside it does",
              rec == [f"REVIEW OWED: #67 {h(67)[:12]}"]),
             ("an unreadable dispatch record is UNREADABLE and owes nothing it cannot know",
@@ -5930,8 +5944,8 @@ def self_test() -> int:
                                not any("R10-OI" in x for x in u_live))],
             "DESIGN-BUILD:": [("a dispatched build removes the line", [x.split()[1] for x in db] == ["R10-G1"])],
         }
-        debt = {"REVIEW OWED:", "RECORD-OWED:", "DISPATCH:", "OWNER FLAG:", "MERGE-READY:", "BLOCKED-UNFIXED:",
-                "APPROVAL-OWED:", "UNLEVELLED:", "REVIEW STALLED:"}
+        armed.update(_module("ledger_census", "tools/audit/seat/ledger.py").discharge_arms())
+        debt: set = set()
         a, f = check("repair-discharges-line census", [
             ("every owed-family kind is armed or debt, none both, none stale", set(armed) | debt == fam and not set(armed) & debt),
             ("every armed kind has at least one arm and each arm holds", all(arms and all(ok for _, ok in arms) for arms in armed.values())),

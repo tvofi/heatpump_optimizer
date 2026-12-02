@@ -83,7 +83,8 @@ def key_of(line: str) -> "tuple[str, list[str]]":
     m = re.match(r"REVIEW OWED: (#\d+)", body)
     if m:
         return m.group(1), shas
-    m = re.match(r"(?:MERGE-READY|BLOCKED-UNFIXED|APPROVAL-OWED): (#\d+) ([0-9a-f]{8})$", body)
+    # a carried level (`... carried from <verdict8>`, ledger.verdict_levels) keys on (#N, head8): the verdict is no key
+    m = re.match(r"(?:MERGE-READY|BLOCKED-UNFIXED|APPROVAL-OWED): (#\d+) ([0-9a-f]{8})(?: carried from [0-9a-f]{8})?$", body)
     if m:
         return m.group(1), [m.group(2)]
     m = re.match(r"REVIEW STALLED: (#\d+) ([0-9a-f]{8}) \d+m$", body)  # the minutes grow each sweep: not in the key
@@ -92,7 +93,7 @@ def key_of(line: str) -> "tuple[str, list[str]]":
     m = re.match(r"RECORD-OWED: (#\d+) ([0-9a-f]{12}) \d+m$", body)  # the minutes grow, as above
     if m:
         return m.group(1), [m.group(2)]
-    m = re.match(r"UNLEVELLED: (#\d+) ([0-9a-f]{8}) \S+$", body)
+    m = re.match(r"UNLEVELLED: (#\d+) ([0-9a-f]{8}) \S+(?: carried from [0-9a-f]{8})?$", body)
     if m:
         return m.group(1), [m.group(2)]
     m = re.match(r"OWED handoff: (\S+) ", body)
@@ -383,6 +384,9 @@ def self_test() -> int:
         mr, bu = "-> MERGE-READY: #2896 5f3a5dd6", "-> BLOCKED-UNFIXED: #2933 1a2b3c4d"
         ao, ul = "-> APPROVAL-OWED: #3022 0a1b2c3d", "-> UNLEVELLED: #3029 4e5f6a7b BLOCKED/APPROVED"
         rs = "-> REVIEW STALLED: #3027 7c8d9e0f 315m"
+        check("a carried level keys on (#N, head8), the verdict's sha no part of it",
+              [key_of(f"{l} carried from 99887766") for l in (mr, ao, ul)]
+              == [("#2896", ["5f3a5dd6"]), ("#3022", ["0a1b2c3d"]), ("#3029", ["4e5f6a7b"])])
         for name, line, key, h8 in (("MERGE-READY", mr, "#2896", "5f3a5dd6"),
                                     ("BLOCKED-UNFIXED", bu, "#2933", "1a2b3c4d"),
                                     ("APPROVAL-OWED", ao, "#3022", "0a1b2c3d"),

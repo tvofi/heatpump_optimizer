@@ -161,6 +161,15 @@ def order(items, priority: list, critical, outside=frozenset(), hotfix=frozenset
     return sorted(items, key=lambda x: (min(cls[x[0]], FENCED + 1), pos(x[0]), cls[x[0]], x[2] or 0, x[0]))
 
 
+def classes(ros: dict) -> tuple:
+    """(critical, outside, hotfix) normalized group sets of a roster: `order`'s class inputs,
+    shared with the tick's OWED handoff list so the two never order apart."""
+    gs = ros.get("groups", []) if isinstance(ros, dict) else []
+    name = lambda g: roster_lib.norm_group(str(g.get("group") or ""))
+    return ({roster_lib.norm_group(g) for g in roster_lib.critical_path(ros)},
+            {name(g) for g in gs if roster_lib.is_outside(g)}, {name(g) for g in gs if roster_lib.is_hotfix(g)})
+
+
 def stem(topic: str) -> str:
     """The topic as one file name: a ref may hold a slash, a file name may not."""
     return topic.replace("%", "%25").replace("/", "%2F")
@@ -302,9 +311,7 @@ def run_pass(board: str, world, sd: Path, now: float, out=print) -> dict:
     main = tips.get("refs/heads/main", "")
     ros = world.roster()
     groups = set(roster_lib.groups_of(ros))
-    critical = {roster_lib.norm_group(g) for g in roster_lib.critical_path(ros)}
-    outside = {roster_lib.norm_group(str(g.get("group") or "")) for g in ros.get("groups", []) if roster_lib.is_outside(g)}
-    hotfix = {roster_lib.norm_group(str(g.get("group") or "")) for g in ros.get("groups", []) if roster_lib.is_hotfix(g)}
+    critical, outside, hotfix = classes(ros)
     titles = _load(sd / "open-titles.json", {})
     priority = _lines(sd / "open-priority.txt")
     try:
