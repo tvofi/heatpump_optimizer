@@ -1,0 +1,9 @@
+Reviewer's own mutants, each applied alone to `git archive df3794d76d14ac077c919dcd0bea96efa5834307`, judged by PYTHONPATH=tests/hastub python3 tests/features_inputs.py (survives only on "ALL 12 FEATURE CHECKS (inputs) PASSED"). Driver: scratchpad mut.sh (out of tree, reviewer-built).
+MUTANT settle_norecount (coordinator.py:10088 -> energy * dhw_share) KILLED :: FAIL combi recount (settled) [{'planned': (0.5, 0.25), 'dwell': (1.0, 0.5), 'unplanned': (2.0, 1.0)}]
+MUTANT fcast_norecount (dhw_planner.py space_side always optimal_space) KILLED :: FAIL combi recount (forecast); FAIL combi recount (forecast, solve)
+MUTANT build_norecord (optimizer.py:2079 deleted) KILLED :: FAIL combi recount (forecast, solve) [None 66.175 76.152]
+MUTANT pending_drop (coordinator.py:9864 deleted) KILLED :: FAIL combi recount: the pending snapshot carries the action's fraction [absent absent]
+MUTANT reset_del (optimizer.py:5872 -> pass) KILLED :: FAIL combi recount: an optimizer's next solve with no exchange round carries no fraction from its last one [0.1240362561992311]
+MUTANT invert (heat_energy.recount_dhw dhw*(1-fraction)) KILLED :: FAIL forecast, forecast solve, settled
+MUTANT partition (coordinator.py:10136 metered_dhw reads the recount) KILLED :: FAIL and the totals and the spot line do not move, and the reason lines keep the duty share
+7 of 7 KILLED, 0 survivors.

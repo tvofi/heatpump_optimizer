@@ -1,46 +1,37 @@
-Fix review: blocked 8340cf737d4123079b9feb51614d9814058d8d2b mutation-survivor: optimizer.py build fraction sign and settled-series mutants survive tests/features_inputs.py
+Fix review: blocked df3794d76d14ac077c919dcd0bea96efa5834307 mutation-survivor: the previous round's M6 and M7 at optimizer.py:2079 still survive tests/features_inputs.py, and the exchange-failure reset is still absent
 
-bus-nonce: rev4014-1796235233
+bus-nonce: rev4014-1796252637
 
-Round 1 (first review; full scope).
+Round 2. The previous round blocked head 8340cf737d (probe/rev-4014-rev4014- at e12e1da13b, nonce rev4014-1796235233). Since then the branch gained only f8b84ac7b0 (mutation-ledger pins) and the origin/main merge df3794d76d, so that block is unresolved. `review_carry.py 8340cf737d df3794d76d` prints FRESH-REVIEW, so this round was a full review; it confirms the block stands.
 
 ## Block
 
-Two mutants of the one line that records the solve's fraction (`optimizer.py:2079`, `build` in `_combi_flux_exchange`) survive all of `tests/features_inputs.py` (`ALL 12 FEATURE CHECKS (inputs) PASSED`). Both move the figure this PR publishes, measured on the finder's harness day (`PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r10_combi_tank.py exchange`, run at the head in a detached worktree):
-
-- M6, call-site sign (`combi_dhw_fraction(draw_rates, -space_net, h.dt)`, so the charging steps count as space heat drawn from the store): `exchange_fraction` 0.1240362561992311 -> 0.44808313239727143, `exchange_published_dhw_heating_cost` 8.208 -> 29.652, `exchange_dhw_kwh_recounted` 2.914 -> 10.526. Every check stays green.
-- M7, first round's series instead of the settled one (the fraction is assigned only when it is still `None`, so the first exchange round's flux is kept): `exchange_fraction` 0.1240362561992311 -> 0.21435977351944968, published cost 8.208 -> 14.185, recounted kWh 2.914 -> 5.036. Every check stays green. The body's review note cs1 says the recount reads the settled series, and no check pins that.
-
-The killing checks pin `combi_dhw_fraction`'s own sign convention on a hand series. The solve-level check ("combi recount (forecast, solve)") only bounds the solve's fraction into (0, 1), and its cost to under twice that fraction's share. So the convention at the call site (`net_under`'s space-side net flux into the store, negative where drawn) and the series it is read on are both unpinned. The fixer's mutants "`build` not recording the fraction" and "result built with `None`" are killed, but a wrong fraction gets through. Owed: a check that ties the solve's recorded fraction to `heat_energy.combi_dhw_fraction` over the exchange's settled flux, recomputed independently of `build`, for example the harness's `exchange_fraction_shipped_flux` path, which reads 0.1240362561992311 under both mutants. Or pin the harness day's value. Then show M6 and M7 killed.
-
-Also owed in the same re-cut, on the same attribute: when `_combi_flux_exchange` raises after a `build` has run, `_co_optimize`'s `except Exception` (`# pragma: no cover - defensive`) returns the pre-exchange hot-water plan, while `self._combi_dhw_fraction` keeps the partial exchange's value. The result then carries a fraction measured on a flux the published plan does not have. Resetting the attribute in that `except`, or in the exchange's caller, closes it.
+- The previous round's two mutants of the line that records the solve's fraction, `optimizer.py:2079` in `_combi_flux_exchange`'s `build`, both survive at this head. Each prints `ALL 12 FEATURE CHECKS (inputs) PASSED` (ev/round2_survivors.txt):
+  - M6, call-site sign: `combi_dhw_fraction(draw_rates, -space_net, h.dt)`. At 8340cf737d this moved the harness day's published cost from 8.208 to 29.652.
+  - M7, the first round's series kept instead of the settled one. At 8340cf737d this moved the published cost from 8.208 to 14.185.
+  The "(forecast, solve)" check only bounds the fraction into (0, 1). Owed: a check that ties the recorded fraction to `heat_energy.combi_dhw_fraction` over the settled flux, recomputed independently of `build` (the harness's `exchange_fraction_shipped_flux` path), or that pins the harness day's 0.1240362561992311. Then show M6 and M7 killed.
+- Also still owed: `_co_optimize`'s `except Exception` (`optimizer.py:4168`, `# pragma: no cover - defensive`) returns the pre-exchange plan without resetting `self._combi_dhw_fraction`. A raise after a `build` therefore publishes a fraction measured on a flux the plan does not have.
 
 ## Findings
 
 none
 
+## Friction
+
+- The return ref `probe/rev-4014-rev4014-` already held the previous round's verdict, because both nonces share their first 8 characters. My parentless commit was rejected as non-fast-forward. I did not force-push over that verdict. Instead I pushed this verdict as a fast-forward child of e12e1da13b, so the ref's tip carries this round's tree and the previous round's record survives. Carry: dismissed: return-ref naming is the relay's, reported here for the orchestrator
+
 ## Evidence
 
-- RESULT head-reviewed: 8340cf737d4123079b9feb51614d9814058d8d2b (ev/HEAD.txt). Merge base with origin/main is 5b5d86ff383a. `git merge-tree --write-tree origin/main <head>` rc=0, so it merges cleanly (ev/merge-tree.txt).
-- RESULT roles-current: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- RESULT mutants (ev/my_mutants.txt, each applied alone to the head worktree and judged by `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`): 8 of 10 KILLED.
-  - M1, the forecast recount removed: killed.
-  - M2, the forecast fraction complemented: killed.
-  - M3, settlement reads no fraction: killed.
-  - M4, `combi_dhw_fraction` complemented: killed.
-  - M5, `dt_h` dropped from the outflow term: killed.
-  - M6, sign of the call-site flux: SURVIVED.
-  - M7, first-round series: SURVIVED.
-  - M8, economics not handed the fraction: killed.
-  - M9, recount leaking into the T6 reason partition: killed.
-  - M10, per-step outflow clamp removed: killed.
-- RESULT harness at head, clean (ev/harness_exchange_head_clean.txt; ev/harness_survivors.txt): `exchange_fraction` 0.1240362561992311, published dhw cost 8.208, recounted 2.914 kWh, `predicted_savings` -22.6584539668547. Separate-tank rows: fraction None, cost 6.215, savings 25.887829501774718. Null row: fraction None, cost 7.304. These match the body's figures.
-- RESULT harness at base 6aee1e5b92 with the head's harness (ev/harness_exchange_base.txt): exchange rounds 3, worst shortfall -1.030, dhw 23.492 kWh, published cost 66.175, tap 7.830, space drawn 55.297. `predicted_savings` -22.6584539668547 (exchange), 28.481298803128247 (null), 25.887829501774718 (both separate rows). This is the body's null control: savings and costs are identical across both trees; only the combi exchange row's hot-water figures move.
-- RESULT features_inputs at head: `ALL 12 FEATURE CHECKS (inputs) PASSED`, about 22 s (ev/features_inputs_head.txt).
-- RESULT features freeze: `FEATURES FREEZE: HOLDS (0 refusal(s))` (ev/freeze_check.txt).
-- RESULT structure at head: `class_excess_loc` 17049, `module_excess_loc` 21807, `max_class_loc` 7637, all ok against the head's budgets. The merge base recorded 17053 and 21808, so the drops are 4 and 1 (ev/structure_head.txt).
-- RESULT claims: `PYTHONPATH=tests/hastub python3 tests/env_drift.py 6aee1e5b9277ca4291223fa50a1e3fd9221d8072 --all` rc=0 prints `NO UNCLAIMED DRIFT: 56 scenario(s) checked` and `NO STALE FIXTURE`. Five fixtures are CLAIMED (coord_all_features, coord_dhw, coord_grid_fee, coord_minimal, coord_two_zone), each with 6 `split_method` leaves moved; every claim moved (ev/env_drift_all.txt).
-- RESULT version files: VERSION, manifest.json and RELEASE_NOTES.md are untouched in the three-dot diff.
-- RESULT sibling seams (the body's `git grep` rule, enumerated at the head): the recount is read only at `_accumulate_energy` (energy, cost, ledger `dhw`/`space`) and `_baseline_dhw_economics`. The duty share stays at `_settle_interval_diag`, `_interval_space_power`, `_fold_flow_lift`, `_interval_measured_heat_kw`, `_propagated_slab`, `_cop_reference_curve`, `_record_accuracy`'s attribution reads and the T6 partition, as the body dispositions them. No seam is left open.
-- RESULT CI on this head: see ev/classify-log.txt; the last classify line is quoted in ev/classify-last.txt.
-- Note: figure: the body's `## Figures` structure line (17074 -> 17070, 21809 -> 21808) is the pre-merge reading. At this head the measured values are 17049 and 21807 against budgets 17053 -> 17049 and 21808 -> 21807. The deltas are the same.
+- RESULT head: measured df3794d76d14ac077c919dcd0bea96efa5834307, the PR's live head at verdict time; merge base 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c (the body's figures cite 6aee1e5b92 as base; every figure re-derived at 7c9ffb609d reads identically).
+- RESULT roles: `git diff <merge-base>...origin/main -- dev/governance/roles/` empty; contract current.
+- RESULT merge: `git merge-tree --write-tree origin/main df3794d7` exit 0, no conflict.
+- RESULT mutation (step 1): beyond M6 and M7 above, 7 more reviewer mutants on the recount's production lines (settlement recount, forecast space_side, build recording, pending key, per-solve reset, inverted fraction, reason partition reading the recount), each alone on a `git archive` copy, judged by tests/features_inputs.py: 7 KILLED, 0 survivors (ev/mutants_head.txt). The five ledger pins in the diff name tests/features_inputs.py / tests/features.py killers consistent with this.
+- RESULT harness (step 2): dev/audit/harnesses/r10_combi_tank.py exchange, the R10-COMBI-TANK harness (in tree since 133fe9d105; the PR extends it with the recount columns and separate-tank rows, so the extension is the fixer's): base harness on base tree reproduces section 0 (rounds 3, shortfall -1.030, dhw 23.492, cost 66.175, tap 7.830; null 0, 29.401, 5.327, 7.304, 7.830). Head harness, base tree vs head tree: only exchange_published_dhw_heating_cost 66.175 -> 8.208, fraction None -> 0.1240362561992311 (shipped-flux fraction identical), dhw_kwh_recounted 23.492 -> 2.914 move (and solve seconds). Re-derived by hand: 7.830 / (7.830 + 55.297) = 0.12404; 23.492 x 0.12404 = 2.914.
+- RESULT null control (step 3): predicted_savings and predicted_cost repr-identical across trees on all four rows; dhw_heating_cost repr-identical on the combi zero-round row and both separate-tank rows (ev/harness_exchange_*.txt).
+- RESULT claims (step 4): `tests/env_drift.py 7c9ffb609d --all` at the head: NO UNCLAIMED DRIFT, 56 scenarios; NO STALE FIXTURE, 56 fixtures. The five coord_* fixtures are claimed in claimed_drift.txt.
+- RESULT version (step 5): VERSION, manifest.json and RELEASE_NOTES.md untouched in the three-dot diff.
+- RESULT class (step 6): the body's rule `git grep -n "_planned_split(\|\.attribution(\|_baseline_dhw_economics(\|dhw_cost\b\|dhw_share" -- custom_components/` run at the head: every hit is recounted in the diff (coordinator settlement 10088, ledger dhw/space lines, dhw_planner economics, optimizer 6032 log reads the recounted forecast) or dispositioned in the body as duty share by design (T6 partition 10136, _settle_interval_diag 1314, _interval_space_power 4977-5012, learner attribution readers 980/1012/1106/5235/9764, heat_energy internals). No open seam.
+- RESULT ratchets: tests/structure.py STRUCTURE RATCHET PASSED (class_excess_loc and module_excess_loc re-recorded down); tests/features_inputs.py ALL 12 FEATURE CHECKS (inputs) PASSED in 20.6 s; archscore `score.py --diff 7c9ffb609d` dS +0.0000 NULL.
+- RESULT raise (step 14): tests/ci_budgets.json script_runs_per_push 64 -> 66 and script_runs_full_case_pr 76 -> 78 for the new seam script tests/features_inputs.py (absent at the merge base), under mandate 6893738184 as the body states. The three payments listed (features.py block refused by its freeze, an existing seam script refused by the home rule, a seam_pins entry raising the frozen manifest) are each a constraint of the features freeze; I found no payment that improves the code instead. The +2 is the same per-seam-script count prior seam scripts recorded.
+- RESULT actuator (step 16): the diff adds no refusal on an actuator write.
+- RESULT checks at verdict time: classify prints `WAIT df3794d76d14ac077c919dcd0bea96efa5834307 pending: gate red: none` for 36 minutes (ev/classify_poll.txt); required tests lanes still queued or in progress. Reds present: budget-raise-gate (the raise's approval) and tests / nightly-status, neither in the `merge_train.py owed-reds` set, so no `## Red checks` answer is owed.
