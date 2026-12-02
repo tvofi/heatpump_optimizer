@@ -143,6 +143,8 @@ Rule: every site `prepr.sh` step 7d lists for this diff (93), each `file:line KI
 - `custom_components/heatpump_optimizer/coordinator.py:5351 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/coordinator.py:9939 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/draw_range.py:578 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:581 GUARD_OFF`: mutation-autofix (the `config is None` guard in `_stored_*`'s reader, moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/coordinator.py:9766 GUARD_OFF`: mutation-autofix (the `pending` pairing guard that calls `draw_range.fold` with the `Span`, moved by the same merge)
 - `custom_components/heatpump_optimizer/draw_range.py:905 BOOLOP`: mutation-autofix
 - `custom_components/heatpump_optimizer/draw_range.py:905 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/draw_range.py:908 BOOLOP`: mutation-autofix
