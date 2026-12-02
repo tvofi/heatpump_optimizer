@@ -10030,7 +10030,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         One meter, two circuits: the duty split is the time the mode entity
         shows in each duty where observed, else what the plan asked each
-        circuit to draw (``heat_energy.attribution``); on a combi store the
+        circuit to draw (``heat_energy.attribution``). On a combi store the
         hot-water line recounts it by use (``heat_energy.recount_dhw``). The
         sensor attributes state it rather than present it as measured.
 

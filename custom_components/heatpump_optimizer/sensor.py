@@ -1894,14 +1894,11 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         attrs = {
-            # Stated rather than implied: one meter cannot separate two
-            # circuits (``heat_energy.attribution``, ``recount_dhw``).
+            # Stated rather than implied: one meter cannot separate two circuits (``heat_energy``).
             "split_method": (
-                "apportioned by the time the mode entity shows in each duty, "
-                "else from the planned space/DHW power split; on a combi store "
-                "hot water is counted by use and space heat drawn from the store "
-                "books as space; the total is measured when a power entity is "
-                "configured"
+                "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW "
+                "power split; on a combi store hot water is counted by use and space heat drawn from the store "
+                "books as space; the total is measured when a power entity is configured"
             ),
             "measured": bool(
                 (self._data()).get("measured_power_available")
