@@ -1,79 +1,85 @@
-# Design: R11-SEAM-combi-split — a combi store's hot-water figures, recounted once
+# R11-SEAM-combi-split: design note (architect note, decision 0014)
 
-Base `4a08b5f060f92ac203d9de0300dcf4c541545906` (origin/main at read time; no predecessor, `After: none`, so no handoff head). Size L, decision 0014. Seat: designer-R11-SEAM-combi-split.
+Base 4a08b5f060f92ac203d9de0300dcf4c541545906 (origin/main at dispatch; no predecessor handoff head, `after: none`). Finding: R11-INTAKE-R10-RESIDUE item 5a1ba9c2, carried verbatim in the brief.
 
-## 1. The measurement (the brief's first step), at the base
+## 0. The measurement (the brief's first step)
 
-`PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r10_combi_tank.py exchange off_identity split_attrs`:
+`PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r10_combi_tank.py exchange split_attrs` at the base:
 
-| row | rounds | DHW channel kWh_el | `dhw_heating_cost` | tap draw kWh_th | worst shortfall K |
+| row | rounds | dhw kWh_e | dhw_heating_cost | tap kWh_th | worst shortfall K |
 |---|---|---|---|---|---|
-| exchange | 3 | 23.492 | 66.175 | 7.830 | -1.030 |
-| null (0 rounds) | 0 | 5.327 | 7.304 | 7.830 | 29.401 |
+| combi, exchange | 3 | 23.492 | 66.175 | 7.830 | -1.030 |
+| combi, null (0 rounds) | 0 | 5.327 | 7.304 | 7.830 | 29.401 |
 
-`off_store_bitwise=1`; `dhw_split` is published by the four hot-water readers on combi and by none on the separate install. The finding stands at this base: on the exchange row the hot-water channel is 4.41x the null row's for the same tap draw.
+`split_attrs`: the four hot-water readers publish `dhw_split` on combi (1 each), the space reader and every separate-tank reader do not (0).
 
-The two conditions were tested with a throwaway spike (scratch, not committed) that applies the recount below over the same day and also solves the separate install (`params(combi=False)`):
+A spike (scratch, not committed: it wraps the optimizer's DHW build to capture the settled hand-in series, the space side's net flux the exchange hands hot water, and solves the same day with combi on and off at the exchange's rounds and at 0) gives the recount's input and both conditions:
 
-| row | R | recounted kWh_el | channel bitwise | `predicted_savings` |
+| row | space heat drawn from store kWh_th | hot-water fraction | dhw kWh_e recounted | predicted_savings |
 |---|---|---|---|---|
-| exchange | 0.2267700002581081 | 5.327 | 0 (moves, the point) | -22.6584539668547, unread by the recount |
-| null | 1.0 | 5.327 | **1** | 28.481298803128247, unread |
-| separate | 1.0 (no exchange) | 4.216 | **1** | 25.887829501774718, unread |
+| combi, exchange | 55.297 | 0.1240 | 2.914 | -22.6584539668547 |
+| combi, null | none (series absent) | 1 (no recount) | 5.327 | 28.481298803128247 |
+| separate, exchange | none | 1 | 4.216 | 25.887829501774718 |
+| separate, 0 rounds | none | 1 | 4.216 | 25.887829501774718 |
 
-At zero rounds `_combi_flux_exchange` is called and returns its input array unchanged, so R is `sum(x)/sum(x)` = 1.0 exactly and `x * 1.0` is `x` bitwise. Savings (`optimizer.py:6015`, `baseline_cost - predicted_cost - deferred_cost`; the settled side books `ledger.observe_spot_and_settle_savings` on the total `energy` before any split, `coordinator.py:10066`) reads total power, never the split. **Both conditions hold; the recount is legitimate and is built.** On the exchange row the recounted forecast, priced linearly as the harness day has no PV, is 15.007 against 66.175; the build measures it through `paid_cost_of`.
+The exchange books 23.492 kWh_e to hot water for a 7.830 kWh_th tap: 87.6 % of the store's outflow over the day is space heat. **Both conditions hold at the base**: the separate-tank install and the combi null row carry no space-flux series, so the recount has no input there and returns its argument unchanged; savings is `baseline_cost - predicted_cost - deferred_cost` in `HeatPumpOptimizer.optimize`, priced on the total of the two channels and never on the split. The recount is built.
 
-## 2. The owning seam
+## 1. The owning seam
 
-One owner: `optimizer.py`'s `_combi_flux_exchange`. It is the one place that holds both the hot-water-only plan (its `dhw_power` argument, built with no space flux) and the plan the store executes (its return). It defines the **hot-water ratio** R = min(1, sum(input plan) / sum(returned plan)), 1.0 when the returned plan sums to zero, and publishes it once per solve. Every other module only reads R and never derives it:
+**Owner: `heat_energy.py`.** It already holds "the one owner of the choice" of the split (`attribution`) and the money booking's share (`HeatEnergyMeter.booked_dhw_share`), imports only `const`, `drift` and `pump_mode`, and is free of Home Assistant, so the optimizer and the DHW planner can call it without a cycle. Callers only:
 
-- `dhw_planner.py` `_baseline_dhw_economics` (forecast): takes R as an argument;
-- `coordinator.py`: carries R from the result into the action and the pending interval, and passes it on; `_planned_split` is **unchanged**;
-- `heat_energy.py` `HeatEnergyMeter.booked_dhw_share` (settled): takes R and scales the hot-water share. `attribution` is **unchanged**.
+- `optimizer.py`: produces the input (the settled space-flux series inside `_combi_flux_exchange`, today a local discarded at return) and hands the fraction to the forecast and to the result.
+- `dhw_planner.py`: `_baseline_dhw_economics` calls the owner's recount for `dhw_cost`; the rule is not restated there.
+- `coordinator.py`: carries the fraction from the result into the action and the pending interval, and passes it to `booked_dhw_share` at the settlement; `_planned_split` itself does not change (it is the commanded split, which the learners read).
 
-Why the attribution and `_planned_split` stay on the mode split: their other readers want pump-mode time, not use. `_settle_interval_diag` (`coordinator.py:1314`) compares the model's space channel, whose input excludes the space heat the hot-water mode bought (that heat reaches the space model as `buffer_exo_kw`); `cop_duty`, `space_heat_kw`, `ran_hot_water` and `unplanned_charge` judge the pump's duty. Recounting there would make the diagnosis compare unlike quantities. The figure a user sees is the booking, and `booked_dhw_share` is its one reader on the settled side (`coordinator.py:10087`).
+`tests/seam_map.json` maps none of these symbols, so no seam entry moves. One concern, one owner: no split is needed, so step 2 does not stop.
 
-## 3. The shape
+## 2. The shape
 
-- `_combi_flux_exchange` returns (plan, R) instead of plan; its one call (`optimizer.py:4140`) threads R to the result builder. A new result field (prose name: the combi hot-water ratio, default 1.0) carries it; off combi it is 1.0 and never computed.
-- `_baseline_dhw_economics` gains a ratio argument, default 1.0. `predicted_cost` stays `energy_cost_of(optimal_space + optimal_dhw)` from the **unrecounted** arrays (savings bitwise). Hot water's cost becomes `predicted_cost - energy_cost_of(optimal_space + optimal_dhw * (1 - R))`. At R = 1.0 the added term is `optimal_dhw * 0.0`, all zeros, and `optimal_space + 0.0` is `optimal_space` bitwise, so the null and separate rows keep their figure exactly.
-- The coordinator writes R into the current action beside `dhw_power` and the pending interval beside `space_power`/`dhw_power` (`coordinator.py:9862`-`9863`); a pending interval without the key reads 1.0 (stored state from before the change).
-- `booked_dhw_share(plan_split, ratio=1.0)`: an unplanned charge stays 1.0 (the whole-unit rule); otherwise `dhw_share(attribution) * ratio`. The space line takes the rest, so the two lines still sum to the metered energy.
+Rule (new, in `heat_energy.py`, named in prose until it exists): **the combi hot-water fraction** = tap kWh_th / (tap kWh_th + space kWh_th drawn from the store), over the solve's horizon, where space drawn = sum of max(-space net flux, 0) * dt over the exchange's settled series. `None` when no series exists (separate tank, combi with zero rounds, exchange not run). A horizon fraction, not per step: the store time-shifts heat, so a step that charges has no draw to apportion against.
+
+Recount: hot-water kW' = hot-water kW * fraction; space' = total - hot-water'. With `None`, the caller's existing expression runs unchanged (not multiplied by 1.0), which is what keeps the null rows bitwise.
+
+Interfaces that change:
+- `_combi_flux_exchange` returns the settled series beside the plan (or the optimizer keeps it on the solve); one new field on `OptimizationResult` carrying the fraction, `None` off combi.
+- `_baseline_dhw_economics` takes the fraction; with it, `dhw_cost = predicted_cost - cost(total - recounted hot water)`. `predicted_cost` and `baseline_cost` stay priced on the unrecounted total, so savings is untouched by construction.
+- `booked_dhw_share(plan_split)` takes the fraction and scales its result, the unplanned-charge branch included (1.0 * fraction).
+- The action and pending dicts gain one key carrying the fraction (`optimizer.py:6766`'s action build, `coordinator.py:9863`'s pending).
+- `entity.COMBI_DHW_SPLIT` is re-pointed: the hot-water figures count hot water's share of the store's outflow; space heat drawn from the store books as space. The attribute name `dhw_split` and its readers stay.
 
 ```
-solve:  space solve -> dhw plan P0 -> _combi_flux_exchange(P0) -> (P, R) -> result{dhw_power_schedule=P, ratio=R}
-                                                                     |-> _baseline_dhw_economics(..., P, R) -> dhw_heating_cost
-cycle:  result -> _current_action{dhw_power=P[0], ratio=R} -> pending -> settle: booked_dhw_share(split, R) -> DHW Energy/Cost
+optimize ─ _combi_flux_exchange ─(plan, space-net series)─▶ heat_energy fraction
+   │                                                           │
+   ├─ _baseline_dhw_economics(…, fraction) ─ heat_energy recount ─▶ result.dhw_heating_cost (forecast)
+   └─ result.fraction ─▶ action ─▶ coordinator pending ─▶ settle: meter.booked_dhw_share(split, fraction)
+                                                                 ─▶ dhw_energy_kwh / dhw_cost / ledger "dhw" (settled)
 ```
 
-Invariants: total power and both savings figures bitwise; separate install and zero-round combi bitwise on every figure; the actuator's `dhw_power` command unchanged (R never reaches a write); the hot-water figure never exceeds the channel (R <= 1).
+Invariants: total power, `predicted_cost`, `baseline_cost`, `predicted_savings` and every energy total's sum are unchanged on every install; separate tank and combi null bitwise on all published figures; the actuator's commanded `dhw_power` is unchanged (the pump really runs in hot-water mode).
 
-## 4. Alternatives
+## 3. Alternatives
 
-- **Net-flux energy ratio** (hot water's heat less the space side's net draw from `combi_space_net_kw` over the horizon): spiked, f = 0.964 on the exchange row, a recounted 0.844 kWh_el for a 7.830 kWh_th tap, below the tap's own floor at any DHW COP in the model. The horizon sum mixes the store's opening heat into the space side's draw. Lost on a wrong figure.
-- **A re-build with zero space flux per solve**: the same number as R's numerator, one extra DHW plan build per combi solve; R reuses the plan already built. Lost on call count.
-- **Recount inside `heat_energy.attribution` / `_planned_split`**: moves the diagnosis and COP duty off pump-mode time (section 2). Lost on the readers it would break.
-- **Per-step pre/post split**: the exchange shifts charges in time, so a step's pre plan can exceed its post plan and the space line goes negative. Lost on sign.
+- **Recount inside `attribution`.** Lost: `attribution` also feeds the learners (`cop_duty`, `ran_hot_water`, `space_heat_kw`, `unplanned_charge`; callers at `coordinator.py:980`, `:1012`, `:1106`, `:1314`, `:5235`, `:9764`), whose question is which duty the compressor ran, not who consumed the heat; recounting there would mis-file DHW-mode COP samples as space.
+- **Recount the plan arrays in the optimizer** (publish a recounted dhw schedule). Lost: `dhw_power_schedule` drives the actuator and the forecast rows (`coordinator.py:4800`); a second schedule doubles the state the result owns, and the settlement still needs the rule for the observed dwell, so the rule would live in two modules.
+- **Per-step fraction.** Lost: undefined on charge-only steps, and it makes the forecast's split depend on step alignment the store does not have.
 
-## 5. Sibling sites
+## 4. Sibling sites
 
-`git grep -n "booked_dhw_share\|\.dhw_heating_cost\|_baseline_dhw_economics(\|dhw_split_attributes(\|_planned_split(" -- custom_components`: `_planned_split` at `coordinator.py:1314` and `:10048` (unchanged, section 2); `booked_dhw_share` at `:10087` (changed); `dhw_heating_cost` published at `coordinator.py:3111` (reads the result, changes with it); `_baseline_dhw_economics` at `optimizer.py:5992` (changed); `dhw_split_attributes` at `climate.py:276`, `sensor.py:1371`, `sensor.py:1921` (unchanged callers; the string they publish changes). The space-only path (`optimizer.py:5722`-`5734`) has no hot-water channel: out of scope.
+`git grep -n "_planned_split(\|\.attribution(\|_baseline_dhw_economics(\|dhw_cost\b" -- custom_components/` at the base. Covered: `coordinator.py:10087` (`booked_dhw_share`, settled energy, cost and ledger), `dhw_planner.py:454` (forecast), `optimizer.py:5992` (its caller). Out of scope, with reason: every `attribution(`/`_commanded_split` reader in `coordinator.py` and `heat_energy.py:452`/`:467`/`:596` (learners, section 3); `coordinator.py:1314` (the diagnosis record compares the space model against space power, a physics figure); `coordinator.py:3989`/`:2365` and `sensor.py:1990` (payload plumbing that reads the totals the settlement books).
 
-## 6. Evidence, by file
+## 5. Evidence, by file
 
-- **Failing tests first**, one per figure, in `tests/features.py`'s R10-COMBI-TANK-STORE block: forecast (exchange row's `dhw_heating_cost` equals the price of R times the channel, through `paid_cost_of`), settled (`booked_dhw_share` with ratio below 1.0 scales; unplanned charge stays 1.0), and the coordinator carrying R from result to pending.
-- **Finder's harness, both ends**: `r10_combi_tank.py exchange` before and after; add an arm printing R and the recounted figures per row, as the spike did.
-- **Null controls**: the null row (`_COMBI_EXCHANGE_ROUNDS = 0`) and `params(combi=False)` bitwise on `dhw_heating_cost`, DHW channel and `predicted_savings`, compared with `==` on the float, never a tolerance; the settled savings line bitwise across a combi interval with R below 1.0.
-- **Goldens**: `tests/golden.py:843` records `dhw_heating_cost`. A combi fixture's value moves and is claimed in `tests/golden/claimed_drift.txt` (direction: down); any non-combi fixture moving is a defect, not a claim.
-- **Mutation proof**: the ratio expression in `_combi_flux_exchange`, its min(1, ...) clip, the `(1 - R)` term in `_baseline_dhw_economics`, the ratio multiply and the unplanned-charge guard in `booked_dhw_share` (its ledger entries GUARD_OFF c6189501 and RETURN_DEL c46109ce must still be killed), and the pending default 1.0.
-- **The sentence the recount makes false, same pull request**: `COMBI_DHW_SPLIT` in `custom_components/heatpump_optimizer/entity.py` reworded to the recount (the hot-water share, the space heat drawn from the store excluded, by the plan's ratio), the three README.md rows (600, 604, 630) and the combi row of docs/configuration.md (1079), and `check_combi_dhw_split` in `tests/doc_claims.py` re-pointed at the new sentence, never deleted.
+- Failing tests first, one per figure, in `tests/features.py`'s R10-COMBI-TANK-STORE block: (a) forecast: the exchange row's `dhw_heating_cost` equals predicted minus the cost of the recounted space and is below the unrecounted 66.175 at the base; (b) settled: on a combi pending interval with a fraction, `booked_dhw_share` books hot water times the fraction, observed dwell and unplanned charge each; (c) the fraction itself from a hand-built series (draw 1, space drawn 3, gives 0.25).
+- Null controls (bitwise, `==` on floats, printed by the harness): separate tank and combi zero-rounds rows of `exchange` give identical `dhw_kwh`, `published_dhw_heating_cost`; `predicted_savings` and `predicted_cost` identical before and after on all four spike rows. The fixer adds the spike as an `exchange` arm output (fraction, recounted kWh, savings) so the finder's harness prints both ends.
+- Goldens: no value golden carries a combi install (`git grep -il combi -- tests/golden` lists only `claimed_drift.txt` and `config_flow.json`); none should move. A moving separate-tank golden is a defect, never a claim.
+- Mutation proof targets: the fraction's numerator/denominator and its `None` guard; the multiplication in `booked_dhw_share` and its unplanned-charge branch; the `None` branch in `_baseline_dhw_economics` (mutating it to always recount must break the separate-tank bitwise control).
+- Docs in the same pull request: `entity.COMBI_DHW_SPLIT`, README.md rows at 600, 604, 630, docs/configuration.md row at 1079, and `check_combi_dhw_split` in tests/doc_claims.py re-pointed to the new sentence, never deleted.
 
-## 7. Hot files, order, carries
+## 6. Hot files, order, carries
 
-Hot: `coordinator.py` (the cycle's), `dhw_planner.py` (shared with R11-OUTSIDE-DHW-SHORT-CHARGE and R11-OUTSIDE-HYBRID-SOURCE; an outside group lands first when both are ready, rebase on whichever merged), `optimizer.py`, `heat_energy.py`. R11-SEAM-docs follows this group. Carry received: R11-INTAKE-R10-RESIDUE item 5a1ba9c2 (this group's brief, Carry 0). Carries owed: none. No pinned grader registration, so no p1/p2 split.
+Hot: `coordinator.py`, `optimizer.py`, `dhw_planner.py`, `heat_energy.py`, `entity.py`. `dhw_planner.py` is shared with R11-OUTSIDE-DHW-SHORT-CHARGE and R11-OUTSIDE-HYBRID-SOURCE: an outside group lands first when both are ready; rebase and re-measure section 0. R11-SEAM-docs follows this group. Carries owed: none; received: R11-INTAKE-R10-RESIDUE item 5a1ba9c2. The coordinator change is a pass-through (one pending key, one argument); a `coordinator_loc` budget at zero headroom is paid inside the coordinator, not raised.
 
 ## Notes for the fixer
 
-- `coordinator_loc` and the other `tests/structure_budgets.json` metrics may sit at zero headroom: the coordinator change is two dictionary keys; read `python3 tests/structure.py` before committing and pay in the same module before asking for a raise. Carry: R11-SEAM-combi-split
-- Never re-sum the recounted pair into a total: `space + dhw*(1-R) + dhw*R` differs from `space + dhw` in the last ulp (spike: 2.22e-16 kW), which would move savings off bitwise. Carry: R11-SEAM-combi-split
-- R is one scalar per solve; a settled interval uses the R of the plan in force when it began, as every other pending key does. Carry: R11-SEAM-combi-split
+- The exchange's settled series is the last hand-in before the commit build; when the committed plan is kept, the fraction still uses that series (the commit is judged against it). Re-measure the spike after any rebase. Carry: R11-SEAM-combi-split
+- A forecast day with no tap draw and no space draw has a zero denominator: the fraction is `None`, not 0 or 1. Carry: R11-SEAM-combi-split
