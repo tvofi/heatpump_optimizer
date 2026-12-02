@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:cheap_night_cycles CMP_BOUND ea62796f",
+  "killed_by": "tests/features_surface.py",
+  "old": "    while count < 24.0 / CYCLE_HOURS and _in_night(cfg, (now + timedelta(hours=(skip + count) * CYCLE_HOURS)).hour):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while count <= 24.0 / CYCLE_HOURS and _in_night(cfg, (now + timedelta(hours=(skip + count) * CYCLE_HOURS)).hour):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:sweep_yield CMP_BOUND bf684ab6",
+  "killed_by": "tests/features_surface.py",
+  "old": "            \"fraction\": round((level_kw - low_kw) / (high_kw - low_kw), 3) if high_kw > low_kw else None,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`\"fraction\": round((level_kw - low_kw) / (high_kw - low_kw), 3) if high_kw >= low_kw else None,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
