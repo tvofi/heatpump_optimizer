@@ -99973,8 +99973,8 @@ def _dsp_coopt_arm(arm):
     real_better, starts, branches = _dsp_om._better_objective, [], []
 
     def plans(*args):
-        starts.append(len(args[4]))
         res, relaxed = _dsp_real_plans(*(args if arm == "both" else args[:6]))
+        starts.append((len(args[4]), args[6] if len(args) > 6 else "both", len(relaxed)))
         return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
 
     def better(left, right):
@@ -100003,10 +100003,13 @@ R.check(
 )
 R.check(
     "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
-    "descends once from the first call's starts, and ships the winning arm's availability "
+    "descends once from the first call's starts, one descent per single-arm stage call, "
+    "and ships the winning arm's availability "
     "and hot-water requirement (R11-SEAM-solver-coopt)",
     _dsp_coopt["both"][2] == [_dsp_coopt_of["operand"], _dsp_coopt_of["unpriced"]]
-    and sum(n > 2 for n in _dsp_coopt["both"][1]) == 1
+    and sum(n > 2 for n, _, _ in _dsp_coopt["both"][1]) == 1
+    and all(plans == (2 if arm == "both" else 1) for _, arm, plans in _dsp_coopt["both"][1])
+    and {arm for _, arm, _ in _dsp_coopt["both"][1]} == {"both", "operand", "unpriced"}
     and _dsp_same_array(_dsp_coopt["both"][0].opt._space_avail, _dsp_coopt[_dsp_coopt_win][0].opt._space_avail)
     and _dsp_same_array(
         _dsp_coopt["both"][0].opt._dhw_requirement, _dsp_coopt[_dsp_coopt_win][0].opt._dhw_requirement),
