@@ -44587,6 +44587,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
         ("supply_hold.py", "note_cooling"): 1,
+        # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
+        # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
+        # the write primitive's failure line is that same write's.
+        ("supply_hold.py", "return_heating"): 1, ("pump_mode.py", "write_mode"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
