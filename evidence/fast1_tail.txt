@@ -1,0 +1,21 @@
+2026-12-02T14:00:20.8023212Z 
+2026-12-02T14:00:20.8023368Z -- The per-span table is INERT (R11-CI-CASE-SELECT-P3)
+2026-12-02T14:00:20.8023764Z   ok   a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), while the same diff with tests/case_select.py runs every script
+2026-12-02T14:00:20.8023770Z 
+2026-12-02T14:00:20.8023938Z -- The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
+2026-12-02T14:00:20.8024367Z   ok   tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home
+2026-12-02T14:00:20.8024819Z   ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and unique span ids covering every span case_select.split yields from tests/features.py
+2026-12-02T14:00:20.8025205Z   ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is not
+2026-12-02T14:00:20.8025574Z   ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+2026-12-02T14:00:20.8026117Z   ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused
+2026-12-02T14:00:20.8026793Z   ok   null control (copy): a plant class's text planted in the plan seam script is refused by name; with features.py's `_DsArb` in place of its own, `_DsArb` and the `_ds_split` reading it are refused, and the live script, whose `_DsArb` differs, holds
+2026-12-02T14:00:20.8027507Z   ok   null control (copy, the resolution rule): a same-text def is a copy when the global it reads is imported from tests/plants.py, imported as tests/features.py imports it, copied beside it or bound nowhere; it is the script's own when that global is bound differently or the def's text differs
+2026-12-02T14:00:20.8027911Z   ok   null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is refused once that file is in the tree, and not before
+2026-12-02T14:00:20.8030178Z   FAIL null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none  [rules [(('lines',), 'max'), (('spans',), 'frozen'), (('seam_pins', '*'), 'frozen')]; ['tests/features_frozen_budgets.json: spans: [\'Input staleness watchdog (item 12)\', "R9 N-clamp-range: the flow-lift bias reaches the plant\'s supply (D2-s2-02)", \'R9 N-future-instant: a persisted instant ahead of the clock (FI-sw1, FI-sw2, FI-sw3, FI-sw4, FI-rca1)\', \'R9 N-plausibility: live inputs meet their physical window (D1-s2-02, D1-s1-03)\', \'R9 N-staleness: a report-on-change probe on a still store (D1-s5-51)\', "R9 P2: the cycle\'s own outcome -- covering quarter, fenced steps, fa]
+2026-12-02T14:00:20.8030571Z CASES: FULL tests/entities.py -- 67 of 67 spans (entry describes no ancestor text: the entry carries no recording commit `at`)
+2026-12-02T14:00:20.8030592Z 
+2026-12-02T14:00:20.8030707Z 1 of 2851 ENTITY CHECKS FAILED
+2026-12-02T14:00:20.8030918Z >>> FAILED: python3 tests/case_select.py run tests/entities.py --sample
+2026-12-02T14:00:20.8030925Z 
+2026-12-02T14:00:20.8031081Z SKIP: tests/block_duty.py (fast shard 2/4 runs it)
+2026-12-02T14:00:20.8031087Z 
