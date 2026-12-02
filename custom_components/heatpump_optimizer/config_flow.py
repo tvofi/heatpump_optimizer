@@ -147,6 +147,10 @@ from .const import (
     CONF_SLAB_THERMAL_MASS,
     CONF_SLAB_HEAT_TRANSFER,
     CONF_HEAT_PUMP_COP_NOMINAL,
+    CONF_COP_MAP,
+    CONF_COP_MAP_INCLUDES_DEFROST,
+    DEFAULT_COP_MAP,
+    DEFAULT_COP_MAP_INCLUDES_DEFROST,
     CONF_HEAT_PUMP_MAX_POWER,
     CONF_HEAT_PUMP_MIN_POWER,
     CONF_HEAT_PUMP_COP_PARTLOAD_DERATE,
@@ -495,6 +499,7 @@ from . import (
 )
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
+from . import cop_law
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -992,6 +997,13 @@ def _power_errors(
     ):
         return {CONF_HEAT_PUMP_MIN_POWER: "min_power_above_max"}
     return {}
+
+
+def _cop_map_errors(candidate: dict[str, Any]) -> dict[str, str]:
+    """#4002: a performance map text the law would refuse, named on its field
+    at save rather than priced as the nameplate unseen."""
+    problem = cop_law.map_problem(candidate.get(CONF_COP_MAP, DEFAULT_COP_MAP))
+    return {} if problem is None else {CONF_COP_MAP: problem}
 
 
 def _partload_errors(
@@ -1837,6 +1849,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_HEAT_PUMP_MIN_POWER, _SUGGESTED, _number(0, 10, 0.5, 'kW')),
     _F("thermal_model", CONF_COMPRESSOR_MODULATION, _Suggested(COMPRESSOR_MODULATION_AUTO), _select(list(COMPRESSOR_MODULATIONS), 'compressor_modulation')),
     _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
+    _F("thermal_model", CONF_COP_MAP, DEFAULT_COP_MAP, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))),
+    _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, DEFAULT_COP_MAP_INCLUDES_DEFROST, selector.BooleanSelector()),
     # -- thermal_model_zones
     _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
@@ -3546,7 +3560,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         current = self._current
         if user_input is not None:
             user_input = _flatten_section_input(user_input)
-            errors = _power_errors(user_input, current) or _partload_errors(user_input, current)
+            errors = (_power_errors(user_input, current) or _partload_errors(user_input, current)
+                      or _cop_map_errors(user_input))
             if not errors:
                 saved = dict(user_input)
                 _disarm_preset_on_derived_edit(saved, self._current)

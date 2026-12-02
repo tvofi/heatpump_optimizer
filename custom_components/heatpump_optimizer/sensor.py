@@ -2168,6 +2168,7 @@ class ModelStatusSensor(HeatPumpOptimizerSensorBase):
             ),
             "cop": {
                 "scale": data.get("cop_scale"),
+                "basis": data.get("cop_basis"),
                 "samples": data.get("cop_samples"),
                 "alarm": bool(cop_health.get("alarm")),
                 "watched_buckets": cop_health.get("watched_buckets"),

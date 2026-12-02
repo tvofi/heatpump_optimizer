@@ -1405,6 +1405,10 @@ class MeasuredCop:
             return COP_REFUSED_NO_EVIDENCE
         return None if self._base_folds(row, params) else COP_REFUSED_NO_EVIDENCE
 
+    def drop_held(self) -> None:
+        """Drop the held intervals unjudged: they were priced on a COP law no longer in force (#4002)."""
+        self.held.clear()
+
     def release(
         self, draw: DrawRange | None, params: Any, now: datetime, measured_heat: bool = False
     ) -> list[CopInterval]:

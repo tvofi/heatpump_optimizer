@@ -787,6 +787,10 @@ CONF_HEAT_PUMP_COP_NOMINAL: Final = "heat_pump_cop_nominal"
 CONF_HEAT_PUMP_MAX_POWER: Final = "heat_pump_max_power"  # kW electrical
 CONF_HEAT_PUMP_MIN_POWER: Final = "heat_pump_min_power"  # kW electrical
 CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: Final = "heat_pump_cop_partload_derate"
+# #4002 (Markus8510): a user performance map, outdoor x supply -> COP, as text
+# (cop_law.parse_map), and whether its values already carry defrost losses.
+CONF_COP_MAP: Final = "heat_pump_cop_map"
+CONF_COP_MAP_INCLUDES_DEFROST: Final = "heat_pump_cop_map_includes_defrost"
 
 # Two-zone model parameters
 #
@@ -1405,6 +1409,8 @@ DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT: Final = 0.15  # kW/°C
 DEFAULT_SLAB_THERMAL_MASS: Final = 5.0  # kWh/°C - concrete slab
 DEFAULT_SLAB_HEAT_TRANSFER: Final = 0.8  # kW/°C - slab to room
 DEFAULT_HEAT_PUMP_COP_NOMINAL: Final = 3.5
+DEFAULT_COP_MAP: Final = ""  # off: the nameplate curve prices COP
+DEFAULT_COP_MAP_INCLUDES_DEFROST: Final = True
 DEFAULT_HEAT_PUMP_MAX_POWER: Final = 5.0  # kW
 DEFAULT_HEAT_PUMP_MIN_POWER: Final = 1.0  # kW
 #: COP share lost at max power against min power. 0 prices no part-load

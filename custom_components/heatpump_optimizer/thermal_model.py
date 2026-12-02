@@ -41,6 +41,7 @@ from typing import Any, cast
 import numpy as np
 
 from . import const
+from . import cop_law
 from . import mixing_valve
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -561,6 +562,9 @@ class ThermalParameters:
     # the nameplate-derived curve untouched; the coordinator moves it only when
     # a measured power entity makes real efficiency observable.
     cop_scale: float = DEFAULT_COP_SCALE
+    # #4002: the user's performance map (cop_law.CopMap). ``None`` prices the
+    # nameplate curve and the flow lift; a map replaces both, not the scale.
+    cop_map: Any = None
     # Learned capacity/efficiency derate as a function of outdoor temperature
     # and humidity — see ``defrost.py``. ``None`` means no derate is applied.
     defrost_derate: Any = None
@@ -1070,6 +1074,9 @@ class ThermalParameters:
             values["mixing_valve_mode"]
         )
         values.update(_flow_curve_values(config, values["cop_flow_carnot"]))
+        values["cop_map"] = cop_law.map_from_config(
+            config.get(const.CONF_COP_MAP, const.DEFAULT_COP_MAP),
+            config.get(const.CONF_COP_MAP_INCLUDES_DEFROST, const.DEFAULT_COP_MAP_INCLUDES_DEFROST))
 
         # Two-tank gating (issue #40): a probe, not a flag. The volume shares
         # the external-heat detector's key — one number for one physical tank.
@@ -3325,7 +3332,8 @@ class ThermalModel:
                 if self.params.flow_curve_cop
                 else None
             )
-        return self._cop_law(outdoor_temp, humidity, flow_temp)
+            return self._cop_law(outdoor_temp, humidity, flow_temp)
+        return self._cop_law(outdoor_temp, humidity, flow_temp, tank=True)
 
     def curve_flow_temp(self, outdoor_temp: float) -> float | None:
         """#1067: the supply a direct plant runs at, as the plan prices it.
@@ -3348,20 +3356,22 @@ class ThermalModel:
         outdoor_temp: float,
         humidity: float | None,
         flow_temp: float | None,
+        tank: bool = False,
     ) -> float:
-        """:meth:`compute_cop`'s law, with ``flow_temp`` already resolved."""
+        """:meth:`compute_cop`'s law, with ``flow_temp`` already resolved.
+
+        ``tank`` marks a flow that is a store's water (a throttled buffer, the
+        hot-water tank) rather than the supply the machine runs at; only a
+        map reads it (:meth:`_map_cop`).
+        """
+        if self.params.cop_map is not None:
+            return float(self._map_cop(outdoor_temp, humidity, flow_temp, tank))
         delta = outdoor_temp - self.params.cop_reference_temp
         factor = max(0.3, 1.0 + 0.025 * delta)
         cop = self.params.cop_nominal * min(factor, 1.5) * self.params.cop_scale
-        derate = self.params.defrost_derate
+        derate = self._derate_factor(outdoor_temp, humidity)
         if derate is not None:
-            # A forecast humidity series marks unknown steps as NaN (#21);
-            # those fall back exactly like an absent argument.
-            if humidity is not None and not np.isfinite(humidity):
-                humidity = None
-            if humidity is None:
-                humidity = self.params.ambient_humidity
-            cop *= derate.factor(outdoor_temp, humidity)
+            cop *= derate
         # Lifting water to a higher flow temperature costs COP. Carnot-derived
         # rather than a fitted %/K: a linear term is fine over the 5-15 K a
         # weather curve moves through, but storage deliberately goes far beyond
@@ -3381,6 +3391,54 @@ class ThermalModel:
         # leaves in the floored band also stops the Carnot ratio's fall
         # from inverting the curve as outdoor rises.
         return max(cop, 1.0)
+
+    def _derate_factor(self, outdoor_temp: float, humidity: float | None) -> float | None:
+        """The learned defrost derate at ``outdoor_temp``, ``None`` with none learned."""
+        derate = self.params.defrost_derate
+        if derate is None:
+            return None
+        # A forecast humidity series marks unknown steps as NaN (#21);
+        # those fall back exactly like an absent argument.
+        if humidity is not None and not np.isfinite(humidity):
+            humidity = None
+        if humidity is None:
+            humidity = self.params.ambient_humidity
+        return derate.factor(outdoor_temp, humidity)
+
+    def _map_cop(self, outdoor_temp: float, humidity: float | None, supply: Any, tank: bool) -> Any:
+        """#4002: the law under a performance map, scalar (0-d) or per tank.
+
+        The map replaces the nameplate factor and the flow lift; the learned
+        scale multiplies it, the defrost derate only when the map declares it
+        carries no defrost, and the resistive floor holds as on the nameplate
+        law. ``supply`` ``None`` prices the reference flow; a store's water
+        (``tank``) is floored at it first, so a cold tank earns no boost
+        (D2-s2-01), while a curve flow below it is the machine's own supply
+        and reads the map's lower rows.
+        """
+        p = self.params
+        ref = p.cop_flow_reference_temp
+        if supply is None:
+            supply = ref
+        elif tank:
+            supply = np.fmax(supply, ref)
+        cop = cop_law.map_cop(p.cop_map, outdoor_temp, supply, p.cop_reference_temp) * p.cop_scale
+        if not p.cop_map.includes_defrost:
+            derate = self._derate_factor(outdoor_temp, humidity)
+            if derate is not None:
+                cop = cop * derate
+        return np.maximum(cop, 1.0)
+
+    def lift_factor(self, outdoor_temp: float, supply: float) -> float:
+        """The COP multiplier of running at ``supply`` against the reference
+        flow, as the law in force prices it: :meth:`flow_lift_factor` on the
+        nameplate law, the map's own ratio under a map. The health watch
+        divides by it (#1067)."""
+        p = self.params
+        if p.cop_map is None:
+            return self.flow_lift_factor(outdoor_temp, supply)
+        at = cop_law.map_cop(p.cop_map, outdoor_temp, supply, p.cop_reference_temp)
+        return float(at / cop_law.map_cop(p.cop_map, outdoor_temp, p.cop_flow_reference_temp, p.cop_reference_temp))
 
     def flow_lift_factor(self, outdoor_temp: float, flow_temp: float) -> float:
         """The Carnot COP multiplier for lifting water to ``flow_temp``.
@@ -3409,13 +3467,7 @@ class ThermalModel:
             ),
             self.params.cop_reference_temp,
         )
-        t_out = t_ratio + 273.15
-        # A minimum lift keeps this finite as outdoor approaches flow.
-        carnot_flow = (flow_temp + 273.15) / max(flow_temp + 273.15 - t_out, 1.0)
-        carnot_ref = (ref + 273.15) / max(ref + 273.15 - t_out, 1.0)
-        if carnot_ref <= 1e-9:
-            return 1.0
-        return max(0.25, carnot_flow / carnot_ref)
+        return float(cop_law.carnot_ratio(t_ratio, flow_temp, ref))
 
     def marginal_cop(
         self,
@@ -3481,7 +3533,7 @@ class ThermalModel:
         space supply the hot-water circuit never runs at, and the lift the tank
         does pay is priced once.
         """
-        return self._cop_law(outdoor_temp, humidity, dhw_temp)
+        return self._cop_law(outdoor_temp, humidity, dhw_temp, tank=True)
 
     def effective_heat_loss_coefficient(
         self, base_u: float, wind_speed: float = 0.0, precipitation: float = 0.0
@@ -4469,44 +4521,27 @@ class ThermalModel:
         either scalar step passes the tank as its flow temperature.
         """
         p = self.params
+        if p.cop_map is not None:
+            if flow_carnot_eligible and p.cop_flow_carnot:
+                return self._map_cop(out_i, hum_i, T_buf, True)
+            curve = self.curve_flow_temp(out_i) if p.flow_curve_cop and not p.cop_flow_carnot else None
+            return self._map_cop(out_i, hum_i, curve, False)
         delta = out_i - p.cop_reference_temp
         factor = max(0.3, 1.0 + 0.025 * delta)
         # float until the optional batch-mode factors (defrate, Carnot) make
         # it an elementwise ndarray over the batch's tanks.
         cop: float | np.ndarray = p.cop_nominal * min(factor, 1.5) * p.cop_scale
-        derate = p.defrost_derate
+        derate = self._derate_factor(out_i, hum_i)
         if derate is not None:
-            # A forecast humidity series marks unknown steps as NaN (#21);
-            # those fall back exactly like an absent argument.
-            if hum_i is not None and not np.isfinite(hum_i):
-                hum_i = None
-            if hum_i is None:
-                hum_i = p.ambient_humidity
-            cop = cop * derate.factor(out_i, hum_i)
+            cop = cop * derate
         if flow_carnot_eligible and p.cop_flow_carnot:
             ref = p.cop_flow_reference_temp
-            t_out = min(
-                max(
-                    out_i,
-                    p.cop_reference_temp - (1.0 - 0.3) / 0.025,
-                ),
-                p.cop_reference_temp,
-            ) + 273.15
-            carnot_flow = (T_buf + 273.15) / np.maximum(
-                T_buf + 273.15 - t_out, 1.0
-            )
-            carnot_ref = (ref + 273.15) / max(ref + 273.15 - t_out, 1.0)
-            if carnot_ref > 1e-9:
-                # The scalar applies the lift cost only ABOVE the reference
-                # flow temperature; below it the term is skipped, not
-                # clipped -- a below-ref tank must not earn a COP boost it
-                # never gets.
-                carnot_mult = np.where(
-                    T_buf > ref,
-                    np.maximum(0.25, carnot_flow / carnot_ref),
-                    1.0,
-                )
-                cop = cop * carnot_mult
+            t_ratio = min(max(out_i, p.cop_reference_temp - (1.0 - 0.3) / 0.025), p.cop_reference_temp)
+            # The scalar applies the lift cost only ABOVE the reference
+            # flow temperature; below it the term is skipped, not
+            # clipped -- a below-ref tank must not earn a COP boost it
+            # never gets.
+            cop = cop * np.where(T_buf > ref, cop_law.carnot_ratio(t_ratio, T_buf, ref), 1.0)
         elif p.flow_curve_cop and not p.cop_flow_carnot:
             # #1067: a direct plant's curve flow is one value per step, the
             # same for every row, so the scalar factor is exact here -- the

@@ -1072,6 +1072,8 @@
           "heat_pump_min_power": "Heat pump min power (kW)",
           "compressor_modulation": "Compressor runs below min power",
           "heat_pump_cop_partload_derate": "Heat pump COP loss at max power",
+          "heat_pump_cop_map": "Heat pump performance map (COP)",
+          "heat_pump_cop_map_includes_defrost": "The map's values include defrost",
           "after_save": "After saving"
         },
         "data_description": {
@@ -1084,6 +1086,8 @@
           "heat_pump_min_power": "Lowest electrical input the pump can run at without cycling on and off.",
           "compressor_modulation": "Whether the compressor can run below the min power above. On/off: every planned step is either off or between min and max power, with hot water and space heating sharing that one compressor. Modulating: a level below min power is planned as an average the pump reaches by running part of the step. Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating.",
           "heat_pump_cop_partload_derate": "Share of efficiency lost running at max power rather than min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers. 0 leaves power out of the COP; typical air-to-water units lose 0.05 to 0.15. A heat meter is not needed. Keep it below band / (band + max power), band being max minus min power, or heat would fall as power rises.",
+          "heat_pump_cop_map": "Optional. Replaces the nominal COP curve with your heat pump's own figures. First line: outdoor temperatures in °C. Then one line per supply temperature: the supply °C, then the COP at each outdoor temperature. Separate with spaces, tabs or semicolons. Empty uses the nominal COP. Changing the map restarts the learned COP correction.",
+          "heat_pump_cop_map_includes_defrost": "On when the figures already carry defrost losses, as EN 14511 tables and measured figures do; then the learned defrost loss is not applied on top. Off for a steady-state table.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
       },
@@ -1644,6 +1648,13 @@
       "disinfection_control_needs_entity": "Control turns the pump's disinfection switch on and off, so it needs one. Pick the switch above, or set the mode back to observe.",
       "dhw_min_too_close": "A hot water minimum this close to the setpoint leaves the tank no working band; keep it at least 5 °C below the setpoint.",
       "invalid_grid_fee_rules": "Those fee rules could not be read. One rule per line, like \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
+      "cop_map_invalid": "That map could not be read. Use numbers separated by spaces, tabs or semicolons.",
+      "cop_map_ragged": "Every map line after the first needs a supply temperature and one COP per outdoor temperature.",
+      "cop_map_points": "The map needs 2 to 16 outdoor temperatures and 2 to 16 supply temperatures.",
+      "cop_map_axis_order": "The outdoor and supply temperatures must each increase.",
+      "cop_map_outdoor_range": "Outdoor temperatures in the map must be between -40 and 40 °C.",
+      "cop_map_supply_range": "Supply temperatures in the map must be between 20 and 80 °C.",
+      "cop_map_cop_range": "COP values in the map must be between 1.0 and 10.0.",
       "grid_fee_rules_negative": "A fee rule has a negative rate. A transfer fee is a charge, so every rate must be zero or above — a minus sign here would make the plan treat those hours as subsidised.",
       "grid_fee_rules_implausible": "A fee rule has a rate above {fee_bound} {currency}/kWh. Transfer fees run a few tenths per kWh, so a value this size is almost always öre or cents typed where whole {currency} were meant — 25 instead of 0.25.",
       "invalid_peak_months": "Those months could not be read. Use ranges like \"Nov-Mar\" or single months like \"Jul\".",
