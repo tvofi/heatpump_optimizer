@@ -39239,11 +39239,13 @@ R.check(
 _SV_ARGS = (_SH_UN, _DP_CL, ["tests/x.py"])
 try:
     _sv_key = lambda p: [(s["anchor"], s["line"]) for s in p]  # noqa: E731
+    # The changed-text record names exactly the seed's own slice, so a record
+    # read without its text would defer that slice and move it.
     _sv_null = all(
         _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2)) == _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2, survived=rec))
         for seed in range(8)
         for rec in ({}, {"p.py:g CLAMP_DROP nowhere": {"old": "x"}},
-                    {s["anchor"]: {"old": "changed"} for s in _SH_UN}))
+                    {s["anchor"]: {"old": "changed"} for s in _mut.drain_pool(*_SV_ARGS, seed, 2)}))
     _sv_main = _mut.drain_pool(*_SV_ARGS, 7, 2)
     _sv_rec = {s["anchor"]: {"old": s["old"], "run": "1", "head": "h"} for s in _sv_main}
     _sv_after = _mut.drain_pool(*_SV_ARGS, 7, 2, survived=_sv_rec)
@@ -39346,13 +39348,14 @@ R.check(
     f"(row + record, add/delete/sibling, commit, commit deleting it) -> {_SVG_GOT}",
 )
 
-# Wired: the drain reads the tracked record and hands it to `drain_pool`; the
+# Wired: the drain reads the tracked record and hands it to both `drain_pool`
+# calls (the shard's slice and the whole night's, whose null control it is); the
 # push job rewrites it from the merged `survived.json` against the inventory
 # it pushes on, with its run id, and stages it beside the rows.
 _sv_main_src = _inspect.getsource(_mut.main)
 R.check(
     "the nightly drain reads the survivor record and the ledger push writes it",
-    "survived=survived" in _sv_main_src and "load_survivors()" in _sv_main_src
+    _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
     and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"]" in _ml_push
     and "git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json" in _ml_push
     and _ml_push.find("m.record_survivors(") < _ml_push.find("m.drain_write_set_problems(st)"),
