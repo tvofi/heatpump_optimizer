@@ -1076,6 +1076,7 @@
   "heat_meter_sees_dhw": true,
   "heat_pump_backup_heater_entity": "sensor.seed_heat_pump_backup_heater_entity",
   "heat_pump_capacity_limited_entity": "sensor.seed_heat_pump_capacity_limited_entity",
+  "heat_pump_cop_map_includes_defrost": true,
   "heat_pump_defrost_entity": "sensor.seed_heat_pump_defrost_entity",
   "heat_pump_dhw_booster_entity": "sensor.seed_heat_pump_dhw_booster_entity",
   "heat_pump_energy_entity": "sensor.seed_heat_pump_energy_entity",
@@ -3703,6 +3704,21 @@
     "default": "'auto'",
     "required": "Optional",
     "selector": "SelectSelector"
+   },
+   "heat_pump_cop_map": {
+    "config": {
+     "multiline": "True",
+     "type": "'text'"
+    },
+    "default": "''",
+    "required": "Optional",
+    "selector": "TextSelector"
+   },
+   "heat_pump_cop_map_includes_defrost": {
+    "config": null,
+    "default": "True",
+    "required": "Optional",
+    "selector": "BooleanSelector"
    },
    "heat_pump_cop_nominal": {
     "config": {
@@ -6431,6 +6447,21 @@
    "default": "'auto'",
    "required": "Optional",
    "selector": "SelectSelector"
+  },
+  "heat_pump_cop_map": {
+   "config": {
+    "multiline": "True",
+    "type": "'text'"
+   },
+   "default": "''",
+   "required": "Optional",
+   "selector": "TextSelector"
+  },
+  "heat_pump_cop_map_includes_defrost": {
+   "config": null,
+   "default": "True",
+   "required": "Optional",
+   "selector": "BooleanSelector"
   },
   "heat_pump_cop_nominal": {
    "config": {
