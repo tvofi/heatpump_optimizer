@@ -8,12 +8,12 @@ are mostly the actuation seam's runs here instead, in its own process. Its
 fixtures are built below rather than imported: a seam script shares no
 process and no kill path with the frozen file.
 
-The first span is R11-OWNER-COOLING-AUTORETURN: on an install declared to
+The first span is R11-OWNER-COOLING-AUTORETURN. On an install declared to
 have no cooling circuit (``no_cooling_circuit``) a cooling mode the select
-reads is written back to heating, through ``supply_hold`` (the return, the
-cooling gate and its notices), ``pump_arbiter`` (the step tick) and
-``pump_mode`` (the write primitive), so the switch-on R11-OWNER-COOLING-GUARD
-refuses in cooling lands without a second cycle.
+reads is written back to heating. It runs through ``supply_hold`` (the
+return, the cooling gate and its notices), ``pump_arbiter`` (the step tick)
+and ``pump_mode`` (the write primitive). The switch-on R11-OWNER-COOLING-GUARD
+refuses in cooling then lands without a second cycle.
 """
 from __future__ import annotations
 
@@ -168,8 +168,8 @@ for _ca_name, _ca_opt, _ca_want in (
 # E2. A lagged acknowledgement: one select call, no switch-on; the state set to
 # Heating, the step tick at +1 min writes the refused ON with no second cycle.
 # Null control: the state left Cooling writes nothing at the tick (the return
-# is not due again within RETRY_MINUTES) and raises the kept-cooling repair
-# once ECHO_GRACE_S has passed, never the cooling one; the select then set to
+# is not due again within RETRY_MINUTES). It raises the kept-cooling repair
+# once ECHO_GRACE_S has passed, never the cooling one. The select then set to
 # Heating clears it and the ON lands at the next tick.
 async def _ca_lag(acked):
     hass, coord = _ca_coord("Cooling", ack=False, power=1.5)

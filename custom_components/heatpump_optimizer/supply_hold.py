@@ -6,15 +6,16 @@ other writer keeps its hands off it. A plan or a boost asking for heat then
 raises :data:`ISSUE_COOLING`, once per episode (:func:`note_cooling`).
 
 **An install with no cooling circuit** (``no_cooling_circuit``, off by
-default) declares that a cooling mode is never meant: :func:`return_heating`
-writes the heating counterpart to the select, at the cycle before the
-signals are read and at the gate before its cooling check, so the switch-on
-the plan or a boost asks lands in the same pass where the select takes the
-write, else at the step tick that first reads it heating. It writes only
-over a live cooling reading on a writable select, never with the optimizer
-Off, the entry released or the fault hold holding (``fault_hold.consult``,
-the answer the fault gate gets), and at most once per :data:`RETRY_MINUTES`
-in an episode. :data:`ISSUE_RETURN` replaces :data:`ISSUE_COOLING` there,
+default) declares that a cooling mode is never meant. There
+:func:`return_heating` writes the heating counterpart to the select. It
+runs at the cycle before the signals are read and at the gate before its
+cooling check. The switch-on the plan or a boost asks then lands in the
+same pass where the select takes the write, else at the step tick that
+first reads it heating. It writes only over a live cooling reading on a
+writable select, at most once per :data:`RETRY_MINUTES` in an episode. It
+never writes with the optimizer Off, the entry released or the fault hold
+holding (``fault_hold.consult``, the answer the fault gate gets).
+:data:`ISSUE_RETURN` replaces :data:`ISSUE_COOLING` there,
 raised once when the select still reads cooling :data:`ECHO_GRACE_S` after
 a write.
 
@@ -232,10 +233,11 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     """Write the heating counterpart of the cooling mode the live select reads,
     on an install declared to have no cooling circuit; whether a write was sent.
 
-    Nothing with the option off, the optimizer Off, the entry released, the
-    select unreadable or not cooling (never the cycle's last good reading), a
-    read-only mode slot, no heating mode offered, a write in this episode
-    under :data:`RETRY_MINUTES` old, or the fault hold holding. The fault is
+    Nothing with the option off, the optimizer Off or the entry released.
+    Nothing with the select unreadable or not cooling (never the cycle's last
+    good reading), a read-only mode slot or no heating mode offered. Nothing
+    after a write in this episode under :data:`RETRY_MINUTES` old, or with
+    the fault hold holding. The fault is
     consulted last, so a pass that writes nothing for another reason moves no
     latch. :data:`ISSUE_RETURN` once the select still reads cooling
     :data:`ECHO_GRACE_S` after a write.
