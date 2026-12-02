@@ -52218,7 +52218,7 @@ _RC2_ROWS += [
      ("coordinator._house_heat_loss_scale", 1.0)),
     (_rc2_button.ForceOptimizationButton, "async_press", (), ("mode", "auto"), None),
     (_rc2_button.DiagnoseIntervalButton, "async_press", (), ("mode", "auto"), None),
-    (_rc2_button.SystemIdentificationButton, "async_press", (), ("mode", "auto"), None),
+    (_rc2_button.SystemIdentificationButton, "async_press", (), ("mode", "auto"), None), (_rc2_button.PowerResponseSweepButton, "async_press", (), ("mode", "auto"), None),
     # The final flag lives in the debug store, not on the coordinator.
     (_rc2_button.DebugFinalizeButton, "async_press", (), ("mode", "auto"), None),
 ]
@@ -86934,11 +86934,12 @@ for _sr_name in ("coordinator.py", "boost.py"):
             _sr_adopt_sites.append((_sr_name, _sr_node.lineno, "plan"))
             continue
         # A builder method (``_fixed_mode_action``) hands over one of its own
-        # mode-keyed dict literals, so each of those is a site.
-        _sr_dicts = [_sr_arg]
+        # mode-keyed dict literals, so each of those is a site (read, reasons too, in a sibling module's).
+        _sr_dicts, _sr_home = [_sr_arg], _sr_mod
         if isinstance(_sr_arg, _sr_ast.Call):
+            _sr_home = next((_o for _o in [getattr(_sr_mod, getattr(getattr(_sr_arg.func, "value", None), "id", ""), None)] if getattr(_o, "__file__", None)), _sr_mod)
             _sr_dicts = [
-                _d for _f in _sr_ast.walk(_sr_tree)
+                _d for _f in _sr_ast.walk(_sr_ast.parse(_sr_Path(_sr_home.__file__).read_text()))
                 if isinstance(_f, _sr_ast.FunctionDef)
                 and _f.name == getattr(_sr_arg.func, "attr", None)
                 for _d in _sr_ast.walk(_f)
@@ -86966,7 +86967,7 @@ for _sr_name in ("coordinator.py", "boost.py"):
             for _sr_key in ("space_reason", "dhw_reason"):
                 _sr_value = _sr_keys.get(_sr_key)
                 _sr_code = (
-                    getattr(_sr_mod, _sr_value.id, None)
+                    getattr(_sr_home, _sr_value.id, None)
                     if isinstance(_sr_value, _sr_ast.Name)
                     else _sr_value.value
                     if isinstance(_sr_value, _sr_ast.Constant)
@@ -94185,7 +94186,7 @@ R.check(
     "nothing, nor does a ceiling draw at the idle draw or a sub-ceiling one; the same "
     "1.4 kW with the ceiling written does",
     _cp_dr.is_running_space(1.4, 5.0, 0.0, frozen=False, distorted=False, defrost=False)
-    and [d for d, _t in _cp_held.ceiling] == [1.4],
+    and [d for d, *_ in _cp_held.ceiling] == [1.4],
     f"{list(_cp_held.ceiling)}",
 )
 # The latch (F6, F7): 48 ceiling samples through ``observe`` on an empty
@@ -94207,7 +94208,7 @@ R.check(
         _cp_latch_s, _cp_params(), _CpNS(plan_writes_power=lambda: False, can_duty_cycle=lambda: False),
         _CP_NOW + 47 * 1800.0,
     ) == {**_cp_latch_s.summary(), "effective_min_kw": None, "effective_max_kw": None,
-          "learned_max_kw": 3.0},
+          "learned_max_kw": 3.0, "last_sweep": None},
     f"window {_cp_latch_w.engaged} {_cp_latch_w.planned(1.0, 5.0)} store {_cp_latch_s.engaged}",
 )
 
@@ -94265,7 +94266,7 @@ _cp_junk = _cp_dr.DrawRange.from_dict({
 })
 R.check(
     "an unreadable store row is dropped, not the record; a non-count overdraw reads 0",
-    list(_cp_junk.ceiling) == [(3.0, _CP_NOW)] and _cp_junk.overdraws == 0,
+    list(_cp_junk.ceiling) == [(3.0, _CP_NOW, "probe")] and _cp_junk.overdraws == 0,
     f"{list(_cp_junk.ceiling)} {_cp_junk.overdraws}",
 )
 
@@ -94309,13 +94310,12 @@ _cp_armable = {
         _cp_cfg(), _CP_T0, None, 482, _cp_dr.DrawRange(), _CP_T0 - timedelta(days=3)),
 }
 R.check(
-    "the kind: the fit while unconverged (150, 199), the probe once converged where "
-    "the install can run one, and a published refusal where it cannot",
+    "the kind: the fit while unconverged (150, 199), the probe once converged where the install can run one (no learned top here), a refusal where it cannot",
     _cp_armable["unconverged"] == ("fit", "") and _cp_armable["199"] == ("fit", "")
-    and _cp_armable["converged, probe"] == ("ceiling_probe", "")
+    and _cp_armable["converged, probe"] == ("ceiling_probe", "the pump's top is not learned yet")
     and _cp_armable["converged, no probe"][0] is None
     and "house already converged" in _cp_armable["converged, no probe"][1]
-    and _cp_armable["fit clock, probe"] == ("ceiling_probe", ""),
+    and _cp_armable["fit clock, probe"] == ("ceiling_probe", "the pump's top is not learned yet"),
     f"{_cp_armable}",
 )
 R.check(
@@ -94442,7 +94442,7 @@ R.check(
 
 _cp_c_probe = _cp_coord(**_CP_PROBE_CFG)
 _cp_c_none = _cp_coord()
-_cp_c_fit = _cp_coord(samples=150, **_CP_PROBE_CFG)
+_cp_c_fit = _cp_coord(samples=150)  # one that can probe, top unlearned, arms the probe first
 R.check(
     "the button's route: a converged flow-metered install arms the probe, a converged "
     "duty-cycling one is refused with the reason, an unconverged one arms the fit",
@@ -94900,7 +94900,7 @@ R.check(
 )
 R.check(
     "the probe's clock is inclusive: exactly 7 days after the newest store sample arms it",
-    _cp_sid.armable(_cp_cfg(), _CP_T0, None, 482, _cp_probe_store(4, 7), None) == ("ceiling_probe", ""),
+    _cp_sid.armable(_cp_cfg(), _CP_T0, None, 482, _cp_probe_store(4, 7), None) == ("ceiling_probe", "the pump's top is not learned yet"),
 )
 _cp_fit200 = _cp_sid.SystemIdentification(_cp_cfg())
 _cp_fit200.arm(_CP_T0, learner_samples=0)
@@ -94942,7 +94942,7 @@ _cp_rows = _cp_dr.DrawRange.from_dict({
 })
 R.check(
     "a stored row at the standby floor is dropped, one above it kept; a negative count reads 0",
-    [d for d, _t in _cp_rows.ceiling] == [0.26] and _cp_rows.overdraws == 0,
+    [d for d, *_ in _cp_rows.ceiling] == [0.26] and _cp_rows.overdraws == 0,
 )
 _cp_plain = _cp_arbitrate({"mode": "eco", "power": 0.0}, power_schedule=(5.0,))
 R.check(

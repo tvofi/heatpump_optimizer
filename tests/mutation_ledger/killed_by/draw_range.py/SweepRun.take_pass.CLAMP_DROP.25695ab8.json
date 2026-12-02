@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:SweepRun.take_pass CLAMP_DROP 25695ab8",
+  "killed_by": "tests/features.py",
+  "old": "        self.last_s, self.open_kw = max(at, self.last_s), rec.drawn_kw",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.last_s, self.open_kw = (at), rec.drawn_kw`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}
