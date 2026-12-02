@@ -50,7 +50,7 @@ On the unmodified tree's rule, a `code` green at the head still reads `external`
 
 ## Red checks
 
-none
+- `governance / policy-docs` (prepr.sh step `machinery ratchet`): inherited from main, not this diff. `python3 -I tools/audit/machinery_ratchet.py --check --base origin/main --head HEAD` refuses only its target, `FAIL target nonproduction_merges 454 <= 430 + band 5 (295 merge(s) past anchor b3831ff64eca, 48 down per 290)`, a schedule over main's first-parent merges since the anchor in `dev/governance/config/machinery_target_budgets.json` that binds every non-production candidate; no change to this diff moves it. PR #4012's re-anchor clears it. Every other prepr step passed at this head.
 
 ## Forward-carry
 
