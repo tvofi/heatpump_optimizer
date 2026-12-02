@@ -179,6 +179,7 @@ class EntryConfig(Mapping[str, Any]):
     dhw_quantile_targets_enabled: bool = _key(const.DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, _flag)
     ecl110_mqtt_retain: bool = _key(const.DEFAULT_ECL110_RETAIN, _flag)
     external_heat_detection_enabled: bool = _key(const.DEFAULT_EXTERNAL_HEAT_ENABLED, _flag)
+    fault_hold: bool = _key(const.DEFAULT_FAULT_HOLD, _flag)
     frost_hold: bool = _key(const.DEFAULT_FROST_HOLD, _flag)
     fuse_guard_enabled: bool = _key(const.DEFAULT_FUSE_GUARD_ENABLED, _flag)
     immersion_feedback_enabled: bool = _key(const.DEFAULT_IMMERSION_FEEDBACK_ENABLED, _flag)

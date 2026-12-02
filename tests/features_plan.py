@@ -671,6 +671,36 @@ R.check(
     str(_ml_t2f),
 )
 
+# T2x (R11-OWNER-MODE-LEGS carry 0 to R11-OWNER-FAULT-HOLD, built here because #3872 merges second): a fault hold
+# standing over a hot-water leg younger than its minimum writes nothing, so the hold wins over the leg. The alarm has
+# been on since 23:50:30, so ``fault_hold`` latches at 00:00:30, one pass after the leg starts. Every number is invented.
+_ML_FAULT = {**_ML_ON, "fault_hold": True, "heat_pump_fault_entity": "binary_sensor.pump_fault"}
+
+
+def _ml_fault(state, clears_at=None):
+    def hook(c, s):
+        if s == 0:
+            c.hass.states.set("binary_sensor.pump_fault", FakeState(state, last_updated=_DS_T0 - timedelta(seconds=570)))
+        if clears_at is not None and s == clears_at:
+            c.hass.states.set("binary_sensor.pump_fault", FakeState("off", last_updated=_DS_T0 + timedelta(seconds=s)))
+    return hook
+
+
+_ml_t2x = {
+    "fault": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("on")),
+    "no fault": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("off")),
+    "fault clears at 00:05": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("on", 300)),
+}
+R.check(
+    "T2x, a fault hold standing from 00:00:30 over a 1-min hot-water leg writes no mode, not even Heating at 00:10 "
+    "when the leg's minimum ends; null controls, the same re-solve with no fault switches at 00:10, and a fault "
+    "clearing at 00:05 hands the still-young leg back to its minimum, Heating at 00:10",
+    _ml_t2x == {"fault": [(0, _ML_D)], "no fault": [(0, _ML_D), (600, _ML_H)],
+                "fault clears at 00:05": [(0, _ML_D), (600, _ML_H)]},
+    str(_ml_t2x),
+)
+
+
 # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
 R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
 # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
@@ -1025,6 +1055,34 @@ R.check(
     "repeat and a changed boundary value each publish",
     _rb_e0 > 0 and _rb_e1 == _rb_e0 and _rb_e2 > _rb_e1 and _rb_e3 > _rb_e2,
     f"{(_rb_e0, _rb_e1, _rb_e2, _rb_e3)}",
+)
+
+# R11-OWNER-FAULT-HOLD over that dedup: a displace the fault hold kept back was
+# never sent, so the first boundary after the clear still sends it. Null
+# control: the same boundary value with no fault in between is deduplicated.
+_RB_FAULT = "binary_sensor.pump_fault"
+
+
+def _rb_fault_seq(fault):
+    c = _rb_coord(**{_rb_set_key: "ecl110/displace/set", "heat_pump_fault_entity": _RB_FAULT})
+    sent = lambda: [d["payload"] for dom, svc, d in c.hass.services.calls if (dom, svc) == ("mqtt", "publish")]  # noqa: E731
+    now = _sa_dt.now()
+    c.hass.states.set(_RB_FAULT, FakeState("off", last_updated=now - _rb_td(hours=2)))
+    _rb_asyncio.run(c.async_publish_ecl110_command(5.0, True))
+    if fault:
+        c.hass.states.set(_RB_FAULT, FakeState("on", last_updated=now - _rb_td(minutes=30)))
+    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    c.hass.states.set(_RB_FAULT, FakeState("off", last_updated=now))
+    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    return sent()
+
+
+_rb_fh = {"fault": _rb_fault_seq(True), "no fault": _rb_fault_seq(False)}
+R.check(
+    "a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, "
+    "with no fault the same boundary value is sent once and then deduplicated",
+    _rb_fh == {"fault": ["5", "6"], "no fault": ["5", "6"]},
+    repr(_rb_fh),
 )
 
 # coordinator._cut_action: the re-cut (no optimizer) re-lays the boost overlay;
