@@ -36,6 +36,9 @@ THE READS, per period (rule, then the null control the self-test holds it to):
             whose `parent` is one); the groups per generation (parent hops to
             a group with no parent) and each generation's ratio to the one
             before.
+  hotfix share  machinery hotfixes (roster_lib.is_hotfix, no escape) over
+            the period's merged groups (MERGED), card L7's second arm; a
+            group stands for its pull requests.
   NO-READ: a read whose owing groups are not all recorded prints
   `unread (k of n ... unrecorded: names)`, never a partial value; no roster
   at all prints `loop_ledger unread`.
@@ -102,6 +105,8 @@ ESCAPE_FIELDS = ("found_by", "owned_by", "caused_by")
 HOTFIX_FIELDS = ("found_by", "caused_by")
 CM_FIELDS = ("caused_by", "family", "cm_kind")
 SHOWN = 5  # unrecorded names printed per read
+#: a merged group: a done stage, or carries-open (merged, its carries pending)
+MERGED = roster_lib.DONE_STAGES + ("carries-open",)
 UNREAD, UNCLEARED = "unread", "uncleared"  # a red's read states: printed beside the causes, never cause words
 #: why the column of a red whose run is no push is unread: gate.status's class there is the pull request's diff, not the row
 NO_CLASS = "(gate.status takes an event class, and pr or pr-cc is not derivable from a cached run row)"
@@ -161,7 +166,7 @@ def generation(g: dict, by_name: dict) -> int | None:
 
 
 def reads(groups: list, every: list) -> list[str]:
-    """The four reads over one period's `groups`; `every` is all groups of all rosters (names, parents)."""
+    """The five reads over one period's `groups`; `every` is all groups of all rosters (names, parents)."""
     names = {g["group"] for g in every}
     by_name = {g["group"]: g for g in every}
     esc = [g for g in groups if is_escape(g)]
@@ -188,8 +193,7 @@ def reads(groups: list, every: list) -> list[str]:
     cms = [g for g in groups if g.get("rca")]
     gap = _gap(cms, CM_FIELDS, names)
     if gap:
-        out.append(_unread("loop", gap, len(cms)))
-        return out
+        return out + [_unread("loop", gap, len(cms)), hotfix_share(groups)]
     cm_names = {g["group"] for g in cms}
     kids = sum(1 for g in every if g.get("parent") in cm_names)
     gens = collections.Counter(generation(g, by_name) for g in groups if g.get("parent") or g["group"] in cm_names)
@@ -200,7 +204,15 @@ def reads(groups: list, every: list) -> list[str]:
     out.append(f"loop countermeasures {len(cms)} by family {_counts(collections.Counter(g['family'] for g in cms))} "
                f"by cm_kind {_counts(collections.Counter(g['cm_kind'] for g in cms))}; k {k}; "
                f"generations {ladder or 'none'}" + (f"; {broken} with a broken parent chain" if broken else ""))
-    return out
+    return out + [hotfix_share(groups)]
+
+
+def hotfix_share(groups: list) -> str:
+    """Card L7's second arm: machinery hotfixes (a hotfix that is no escape) over the period's merged groups."""
+    merged = [g for g in groups if (g.get("resume") or {}).get("stage") in MERGED]
+    own = sum(1 for g in merged if roster_lib.is_hotfix(g) and not is_escape(g))
+    return (f"hotfix share {own} of {len(merged)} merged ({100 * own / len(merged):.0f}%)" if merged
+            else "hotfix share none (no merged group)")
 
 
 def week_of(t: int) -> str:
@@ -651,6 +663,10 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
 #: The gate-reds read's mutants: name -> (needle, occurring once in this file; its replacement; the check that
 #: must then fail). `--self-test` runs each on a copy of this file and fails on a survivor or a stale needle.
 MUTANTS = {
+    "merged stage": ('if (g.get("resume") or {}).get("stage") in MERGED]', "if True]",
+                     "hotfix share: only a merged group"),
+    "machinery only": ("roster_lib.is_hotfix(g) and not is_escape(g))", "roster_lib.is_hotfix(g))",
+                       "hotfix share: a product hotfix"),
     "later attempt": ('if any(k > attempt and c == "success" for k, c in gates.items()):', "if False:",
                       "reds: a gate red at attempt 1 and green at attempt 2"),
     "attempt order": ("k > attempt and c ==", "k != attempt and c ==", "reds: a green attempt before the red one"),
@@ -784,6 +800,17 @@ def self_test(mutants: bool = True) -> int:
         g5[2]["family"] = "N-no-such-class"
         check("a countermeasure whose family is no bug class reads loop unread, never the word",
               reads(g5, g5)[3] == "loop unread (1 of 3 owing groups unrecorded: R9-HOTFIX-M)")
+        check("NULL: hotfix share: no merged group reads none, never 0%", got[4] == "hotfix share none (no merged group)")
+        st = [{**g, "resume": {"stage": w}} for g, w in
+              zip(fx, ("in-progress", "done", "done", "carries-open", "rca-done", "refused"))]
+        check("hotfix share: only a merged group counts, a machinery hotfix over them",
+              reads(st, st)[4] == "hotfix share 1 of 4 merged (25%)")
+        st[2] = {**st[2], "files": ["custom_components/y.py"]}
+        check("hotfix share: a product hotfix is an escape, not a machinery one",
+              reads(st, st)[4] == "hotfix share 0 of 4 merged (0%)")
+        g6 = [{**g, "resume": {"stage": "done"}} for g in g5]
+        check("hotfix share is read beside an unread loop line",
+              reads(g6, g6)[3].startswith("loop unread") and reads(g6, g6)[4] == "hotfix share 1 of 6 merged (17%)")
         g4 = [dict(g) for g in fx]
         g4[2]["found_by"] = "ci"
         check("a non-escape hotfix owes found_by: refix reads unread, escapes stay read",
@@ -803,7 +830,7 @@ def self_test(mutants: bool = True) -> int:
         check("a group with no entry time falls in the week unentered",
               "week unentered" in report([(9, "a", {"groups": [x]})], {}))
         check("a group carried into a later roster is counted once in its week",
-              report([(9, "a", {"groups": [x]}), (10, "b", {"groups": [x]})], {"R9-OUT": 0})[-4]
+              report([(9, "a", {"groups": [x]}), (10, "b", {"groups": [x]})], {"R9-OUT": 0})[-5]
               .startswith("  escapes 1 "))
         check("an unrecorded list names its first five groups, and an ellipsis only past five",
               _unread("x", list("ABCDE"), 9) == "x unread (5 of 9 owing groups unrecorded: A, B, C, D, E)"
