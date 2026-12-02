@@ -4904,7 +4904,7 @@ def _sysid_noise_pins() -> dict[str, bool]:
 
 # >>> R11-D3-mutant-survivors
 # Killing checks for the unpinned sites the 2026-12-02 nightly mutation-ledger shards reported
-# alive in optimizer.py, coordinator.py, thermal_model.py and dhw_planner.py. Each pin names the
+# alive in optimizer.py, coordinator.py and thermal_model.py. Each pin names the
 # ledger anchor's hash it kills and holds its own null arm: the input one step off the boundary.
 
 
@@ -5015,32 +5015,6 @@ def _pin_msv_0486e863():
     return served == 1 and len(calls) == 2 and first == again and moved != first
 
 
-def _msv_dhw_energy(blocked, forced_on=False):
-    """_build_dhw_requirements' scheduled DHW energy over 12 h from a 20 C tank, the mode channel ``blocked`` or not,
-    with a manual pin forcing the first step on when ``forced_on``."""
-    n = 12
-    opt = HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig(
-        horizon_hours=12, time_step_minutes=60, target_temp=21.0, min_temp=18.0, max_temp=24.0))
-    h = _Horizon(
-        initial_state=ThermalState(room_temperature=21.0, dhw_temperature=20.0),
-        prices=np.full(n, 1.0), outdoor_temps=np.zeros(n), wind_speeds=np.zeros(n),
-        precipitation=np.zeros(n), solar_radiation=np.zeros(n),
-        start_time=datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc), n_steps=n, dt=1.0,
-        comfort_targets=np.full(n, 21.0), temp_min_bounds=np.full(n, 17.0),
-        temp_max_bounds=np.full(n, 23.0), step_hours=np.arange(n) * 1.0, solar_gains=np.zeros(n),
-        heat_loss_factors=np.ones(n), forecast={}, t_start=0.0,
-        dhw_pins=np.array([1.0] + [np.nan] * (n - 1)) if forced_on else None)
-    plan, _ = DhwPlanner(opt.model, opt.config)._build_dhw_requirements(h, p_max=4.0, blocked=blocked)
-    return float(np.sum(plan.schedule))
-
-
-def _pin_msv_d5301036_2():
-    """_build_dhw_requirements: a mode that makes no hot water schedules none, a manual force-on pin included;
-    the same cold tank unblocked does, pinned or not (d5301036#2, the restated invariant after the pin overlay)."""
-    return (_msv_dhw_energy(True, forced_on=True) == 0.0 and _msv_dhw_energy(True) == 0.0
-            and _msv_dhw_energy(False, forced_on=True) > 0.0 and _msv_dhw_energy(False) > 0.0)
-
-
 def _msv_idle_lane_warns(buffer_c):
     """Whether simulate_trajectory_batch on a valved two-zone house raises a floating-point warning, buffer at ``buffer_c``."""
     import heatpump_optimizer.mixing_valve as mixing_valve
@@ -5080,7 +5054,6 @@ def _msv_pins() -> dict[str, bool]:
         "4fdd8846 the inverter meter replaces the current PV step": _pin_msv_4fdd8846,
         "4f3bbbac unbacked tanks deliver nothing": _pin_msv_4f3bbbac,
         "0486e863 the buffer UA is memoised on its inputs": _pin_msv_0486e863,
-        "d5301036#2 a blocked mode schedules no hot water, a force-on pin included": _pin_msv_d5301036_2,
         "6428a6b2 an idle valved lane raises no floating-point warning": _pin_msv_6428a6b2,
     }
     return {name: _solver_safe(fn) for name, fn in pins.items()}

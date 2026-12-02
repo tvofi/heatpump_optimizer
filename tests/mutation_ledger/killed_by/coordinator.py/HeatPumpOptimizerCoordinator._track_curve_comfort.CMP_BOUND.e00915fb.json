@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort CMP_BOUND e00915fb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if margin <= 0.0 and self._curve_learner.bias < 0.0:",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`if margin < 0.0 and self._curve_learner.bias < 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
