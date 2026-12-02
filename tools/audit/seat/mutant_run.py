@@ -103,7 +103,7 @@ TIMEOUT_RC, FORKCAP_RC = -1, -2  # run_cmd's two non-exit outcomes: a kill, and 
 FORKCAP = [256]  # processes one command's session may hold (--fork-cap); 0 turns the cap off
 FORKCAP_POLL_S = 0.5
 PROCFS = [Path(os.environ.get("MUTANT_RUN_PROCFS", "/proc"))]  # the procfs root; one that does not exist is a host without procfs
-OPERATORS = ("GUARD_OFF", "RETURN_DEL", "CMP_BOUND", "CALL_DEL", "CONST_SWAP", "STMT_DEL")
+OPERATORS = ("GUARD_OFF", "RETURN_DEL", "CMP_BOUND", "CALL_DEL", "CONST_SWAP", "STMT_DEL", "LINE_REVERT")
 _SIMPLE = (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Expr, ast.Delete, ast.Raise, ast.Assert, ast.Return)
 SKIP_PREFIXES = ("tests/", "dev/")
 _STR = re.compile(r"""("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')""")
@@ -112,6 +112,9 @@ _NUM = re.compile(r"(?<![\w.])(\d+\.\d+|\d+)(?![\w.])")
 _BOOL = re.compile(r"\b(True|False)\b")
 _CALL = re.compile(r"^(?:await\s+)?[A-Za-z_][\w.]*\(.*\)$")
 _BOUND = {"<": "<=", "<=": "<", ">": ">=", ">=": ">"}
+TIMEOUT_SCALE = 3  # a mutant's bound over the slower of the recorded and this host's baseline seconds (mutation_table.py's)
+TIMEOUT_FLOOR_S = 60.0  # never below a minute: a sub-second baseline is noise, not a bound
+BASELINE_FLOOR_S = 600.0  # the unedited run's own bound: the former constant default, or more where recorded
 
 _child: list = []  # the running command, for the signal handler
 
@@ -275,6 +278,59 @@ def run_cmd(argv: list[str], cwd: Path, timeout: float) -> int:
             _subreaper(prev)
 
 
+def recorded_seconds(argv: list[str], root: Path, cwd: Path | None = None) -> tuple[str, float] | None:
+    """(script, seconds) for the first command word that is a script tests/closures.json records
+    (`features_block.py` drives `tests/features.py`), None where the command names none."""
+    try:
+        recorded = json.loads((root / "tests" / "closures.json").read_text(encoding="utf-8")).get("recorded", {})
+    except (OSError, ValueError, AttributeError):
+        return None
+    for word in argv:
+        rel = os.path.relpath(os.path.join(str(cwd or root), word), str(root)) if not os.path.isabs(word) \
+            else os.path.relpath(word, str(root))
+        rel = "tests/features.py" if rel.endswith("features_block.py") else rel
+        row = recorded.get(rel)
+        if isinstance(row, dict) and isinstance(row.get("seconds"), (int, float)):
+            return rel, float(row["seconds"])
+    return None
+
+
+class Bound:
+    """The per-mutant timeout. An explicit `--timeout` (or MUTANT_RUN_TIMEOUT_S, the overlay's) is used
+    as given; otherwise it is TIMEOUT_SCALE x the slower of the killing script's seconds in
+    tests/closures.json and this host's own unedited run, never under TIMEOUT_FLOOR_S, so a slow host
+    reads a hang, not a kill, only past three of its own baselines."""
+
+    def __init__(self, argv: list[str], root: Path, given: float | None):
+        env = os.environ.get("MUTANT_RUN_TIMEOUT_S")
+        self.given = given if given is not None else (float(env) if env else None)
+        self.rec = recorded_seconds(argv, root)
+        self.mutant = self.given
+
+    def baseline(self) -> float:
+        return self.given if self.given is not None else max(BASELINE_FLOOR_S, TIMEOUT_SCALE * (self.rec[1] if self.rec else 0))
+
+    def measured(self, host_s: float) -> str:
+        if self.given is not None:
+            return f"per-mutant timeout {self.given:.0f}s (given)"
+        rec = self.rec[1] if self.rec else 0.0
+        self.mutant = max(TIMEOUT_FLOOR_S, TIMEOUT_SCALE * max(rec, host_s))
+        src = f"{self.rec[0]} recorded {rec:.0f}s" if self.rec else "no recorded script"
+        return f"per-mutant timeout {self.mutant:.0f}s = max({TIMEOUT_FLOOR_S:.0f}, {TIMEOUT_SCALE} x max({src}, this host's baseline {host_s:.1f}s))"
+
+
+def run_baseline(argv: list[str], cwd: Path, bound: Bound) -> str | None:
+    """Run the unedited tree; None when it passed (and the bound is now measured), else why the
+    baseline is UNMEASURED on this host: a red or hung baseline makes every kill the baseline's."""
+    t0 = time.monotonic()
+    rc = run_cmd(argv, cwd, bound.baseline())
+    if rc == 0:
+        print("mutant_run: " + bound.measured(time.monotonic() - t0), file=sys.stderr)
+        return None
+    why = {TIMEOUT_RC: f"hung past {bound.baseline():.0f}s", FORKCAP_RC: "forked past --fork-cap"}.get(rc, f"exited {rc}")
+    return f"UNMEASURED on this host ({sys.platform}): the command {why} on the unedited tree"
+
+
 class Workspace:
     """Where mutants are written: an archive copy of a tree, or the working tree under the guard."""
 
@@ -360,20 +416,16 @@ def load_spec(path: str, root: Path) -> list[dict]:
     return spec
 
 
-def run_spec(spec: list[dict], argv: list[str], ws: Workspace, timeout: float) -> int:
-    rc = run_cmd(argv, ws.dir, timeout)
-    if rc == FORKCAP_RC:
-        print("FORKCAP NULL", flush=True)
-        print("mutant_run: the unedited tree forked past --fork-cap, nothing is readable", file=sys.stderr)
-        return BROKEN_RC
-    if rc != 0:
-        print("KILLED NULL", flush=True)
-        print("mutant_run: the null mutant was killed, the command fails on the unedited tree", file=sys.stderr)
+def run_spec(spec: list[dict], argv: list[str], ws: Workspace, bound: Bound) -> int:
+    why = run_baseline(argv, ws.dir, bound)
+    if why:
+        print("FORKCAP NULL" if "fork-cap" in why else "UNMEASURED NULL", flush=True)
+        print("mutant_run: " + why + "; nothing is readable, and no mutant is reported killed", file=sys.stderr)
         return BROKEN_RC
     print("SURVIVED NULL", flush=True)
     for m in spec:
         text = ws.path(m["file"]).read_text(encoding="utf-8")
-        rc = ws.apply(m["file"], text.replace(m["old"], m["new"], 1), argv, timeout)
+        rc = ws.apply(m["file"], text.replace(m["old"], m["new"], 1), argv, bound.mutant)
         if rc == FORKCAP_RC:
             print("FORKCAP " + m["name"], flush=True)
             continue
@@ -382,23 +434,46 @@ def run_spec(spec: list[dict], argv: list[str], ws: Workspace, timeout: float) -
 
 
 # --- diff mode -------------------------------------------------------------
-def added_lines(root: Path, rng: str, only: tuple = ()) -> dict[str, list[int]]:
+def _hunks(root: Path, rng: str):
+    """Yield (file, head line numbers added, base texts removed) per -U0 hunk of the .py diff."""
     r = git(root, "diff", "-U0", "--no-color", "--diff-filter=AM", rng, "--", "*.py")
     if r.returncode:
         raise Refusal("git diff " + rng + " failed: " + r.stderr.strip())
-    out: dict[str, list[int]] = {}
-    cur, ln = None, 0
-    for line in r.stdout.splitlines():
+    cur, hunk = None, None
+    for line in r.stdout.splitlines() + ["@@ end"]:
+        if line.startswith(("@@", "diff --git")) and hunk is not None:
+            yield hunk
+            hunk = None
         if line.startswith("+++ b/"):
             cur = line[6:]
-            out.setdefault(cur, [])
-        elif line.startswith("@@"):
+        elif line.startswith("@@") and cur:
             m = re.search(r"\+(\d+)", line)
-            ln = int(m.group(1))
-        elif cur and line.startswith("+") and not line.startswith("+++"):
-            out[cur].append(ln)
-            ln += 1
-    return {f: v for f, v in out.items() if v and not f.startswith(SKIP_PREFIXES) and (not only or f.startswith(only))}
+            hunk = (cur, [], [], int(m.group(1))) if m else None
+        elif hunk is not None and line.startswith("+") and not line.startswith("+++"):
+            hunk[1].append(hunk[3] + len(hunk[1]))
+        elif hunk is not None and line.startswith("-") and not line.startswith("---"):
+            hunk[2].append(line[1:])
+
+
+def _keep(f: str, only: tuple) -> bool:
+    return not f.startswith(SKIP_PREFIXES) and (not only or f.startswith(only))
+
+
+def added_lines(root: Path, rng: str, only: tuple = ()) -> dict[str, list[int]]:
+    out: dict[str, list[int]] = {}
+    for f, added, _removed, _start in _hunks(root, rng):
+        out.setdefault(f, []).extend(added)
+    return {f: v for f, v in out.items() if v and _keep(f, only)}
+
+
+def changed_lines(root: Path, rng: str, only: tuple = ()) -> dict[str, dict[int, str]]:
+    """{file: {head line: base text}} for each 1:1-modified line: a hunk replacing n base lines
+    by n head lines pairs them in order. A pure addition or deletion pairs nothing."""
+    out: dict[str, dict[int, str]] = {}
+    for f, added, removed, _start in _hunks(root, rng):
+        if added and len(added) == len(removed) and _keep(f, only):
+            out.setdefault(f, {}).update(zip(added, removed))
+    return out
 
 
 def string_lines(src: str) -> set[int]:
@@ -448,13 +523,88 @@ def mutate_line(line: str):
             yield "CONST_SWAP", line[: m.start()] + ("False" if m.group(1) == "True" else "True") + line[m.end():]
 
 
-def diff_mutants(root: Path, rng: str, rev_root: Path, only: tuple = ()) -> list[tuple[str, int, str, str, str]]:
-    """(file, line, operator, mutated file text, mutated line) for every compiling mutant."""
+def _code(line: str) -> str:
+    return _mask(line).split("#", 1)[0].strip()
+
+
+def _module_names(path: Path) -> set[str] | None:
+    """The names a module defines at its top level, None where it is not a parsable file."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError):
+        return None
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            names.update((a.asname or a.name).split(".")[0] for a in node.names)
+        else:
+            names.update(n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+    return names
+
+
+def gone_names(rel: str, base_line: str, head_src: str, rev_root: Path) -> list[str]:
+    """`module.attr` names in a base line whose module the head file imports from the tree and whose
+    attr the head module no longer defines: reverting to that line dies of AttributeError or NameError,
+    a kill any test makes (R11-RCA-MUTATION-VACUOUS section 5, HAND-OWED)."""
+    try:
+        tree = ast.parse(head_src)
+    except SyntaxError:
+        return []
+    pkg, mods = Path(rel).parent, {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            base = pkg.joinpath(*[".."] * (node.level - 1)) if node.level else Path()
+            base = base.joinpath(*(node.module or "").split(".")) if node.module else base
+            for a in node.names:
+                mods[a.asname or a.name] = base / a.name
+        elif isinstance(node, ast.Import):
+            for a in node.names:
+                if a.asname:
+                    mods[a.asname] = Path(*a.name.split("."))
+    out = []
+    for alias, attr in re.findall(r"(?<![\w.])([A-Za-z_]\w*)\.([A-Za-z_]\w*)", _code(base_line)):
+        if alias in mods:
+            names = _module_names(rev_root / os.path.normpath(str(mods[alias]) + ".py"))
+            if names is not None and attr not in names:
+                out.append(f"{alias}.{attr}")
+    return out
+
+
+def _revert_mutants(rel: str, src: str, lines: list[str], pairs: dict[int, str], skip: set[int], rev_root: Path) -> list[tuple]:
+    """LINE_REVERT: each 1:1-modified line restored to its base text, so the fix itself is a candidate
+    mutant. A comment-, whitespace- or docstring-only change draws none; a revert whose base text names
+    a module attribute the head no longer defines is HAND-OWED (text None), never run."""
+    out = []
+    for n, old in sorted(pairs.items()):
+        if n in skip or n > len(lines) or _code(old) == _code(lines[n - 1].rstrip("\r\n")):
+            continue
+        gone = gone_names(rel, old, src, rev_root)
+        if gone:
+            out.append((rel, n, "LINE_REVERT", None, old.strip() + "  [HAND-OWED: names " + ", ".join(gone) + ", gone at the head]"))
+            continue
+        raw = lines[n - 1]
+        text = "".join(lines[: n - 1]) + old + raw[len(raw.rstrip("\r\n")):] + "".join(lines[n:])
+        try:
+            compile(text, rel, "exec")
+        except (SyntaxError, ValueError):
+            continue
+        out.append((rel, n, "LINE_REVERT", text, old.strip()))
+    return out
+
+
+def diff_mutants(root: Path, rng: str, rev_root: Path, only: tuple = ()) -> list[tuple[str, int, str, str | None, str]]:
+    """(file, line, operator, mutated file text, mutated line) for every compiling mutant, the diff's
+    changed lines first: each LINE_REVERT, then the other operators on 1:1-modified lines, then those on
+    pure additions, so a --max-mutants cap applied after this order always keeps the fix's own revert."""
     found = []
+    changed = changed_lines(root, rng, only)
     for rel, nums in sorted(added_lines(root, rng, only).items()):
         src = (rev_root / rel).read_text(encoding="utf-8")
         lines = src.splitlines(keepends=True)
         skip = string_lines(src)
+        found.extend(_revert_mutants(rel, src, lines, changed.get(rel, {}), skip, rev_root))
         for n in nums:
             if n in skip or n > len(lines):
                 continue
@@ -470,7 +620,8 @@ def diff_mutants(root: Path, rng: str, rev_root: Path, only: tuple = ()) -> list
                     continue
                 found.append((rel, n, op, text, new.strip()))
         found.extend(_stmt_del(rel, src, lines, nums, {m[3] for m in found if m[0] == rel}))
-    return found
+    rank = lambda m: 0 if m[2] == "LINE_REVERT" else 1 if m[1] in changed.get(m[0], {}) else 2  # noqa: E731
+    return sorted(found, key=rank)  # stable: file and line order within each rank
 
 
 def _stmt_del(rel: str, src: str, lines: list[str], nums: list[int], have: set[str]) -> list[tuple]:
@@ -513,7 +664,7 @@ def _stmt_del(rel: str, src: str, lines: list[str], nums: list[int], have: set[s
     return out
 
 
-def run_diff(rng: str, argv: list[str], root: Path, in_place: bool, timeout: float,
+def run_diff(rng: str, argv: list[str], root: Path, in_place: bool, bound: Bound,
              limit: int, report_only: bool, list_only: bool, only: tuple = ()) -> int:
     right = rng.split("...")[-1] if "..." in rng else "HEAD"
     rev = right or "HEAD"
@@ -535,17 +686,22 @@ def run_diff(rng: str, argv: list[str], root: Path, in_place: bool, timeout: flo
         if limit:
             mutants = mutants[:limit]
         if list_only:
-            for rel, n, op, _t, new in mutants:
-                print(f"MUTANT {rel}:{n} {op}  {new}")
+            for rel, n, op, text, new in mutants:
+                print(f"{'MUTANT' if text is not None else 'HAND-OWED'} {rel}:{n} {op}  {new}")
             return 0
         if not mutants:
             return 0
-        if run_cmd(argv, ws.dir, timeout) != 0:
-            print("BASELINE FAILS: the command fails on the unedited tree; no mutant was run")
+        why = run_baseline(argv, ws.dir, bound)
+        if why:
+            print(f"BASELINE FAILS: {why}; no mutant was run")
             return BROKEN_RC
         survivors = 0
         for rel, n, op, text, new in mutants:
-            rc = ws.apply(rel, text, argv, timeout)
+            if text is None:  # a revert that would die of a name the head removed: owed by hand
+                survivors += 1
+                print(f"HAND-OWED {rel}:{n} {op}  {new}", flush=True)
+                continue
+            rc = ws.apply(rel, text, argv, bound.mutant)
             if rc == FORKCAP_RC:  # unresolved, not killed: listed apart from SURVIVED so survivor_list.py skips it
                 survivors += 1
                 print(f"FORKCAP {rel}:{n} {op}  {new}", flush=True)
@@ -557,6 +713,114 @@ def run_diff(rng: str, argv: list[str], root: Path, in_place: bool, timeout: flo
         ws.close() if not in_place else ws.finish()
 
 
+# --- vacuity probe -----------------------------------------------------------
+INERT = "\n# mutant_run vacuity probe: an inert edit\n"
+PIN_AUTHOR, PIN_SUBJECT = "github-actions[bot]", "ci: pin killed mutants"  # tests.yml's mutation-autofix commit
+PIN_PATHS = ("tests/mutation_budgets.json", "tests/mutation_ledger/")
+
+
+def diff_files(root: Path, rng: str) -> set[str]:
+    r = git(root, "diff", "--name-only", "--no-color", "--diff-filter=AM", rng)
+    if r.returncode:
+        raise Refusal("git diff " + rng + " failed: " + r.stderr.strip())
+    return set(r.stdout.split())
+
+
+def cmd_scripts(argv: list[str], root: Path) -> list[str]:
+    """The tracked files the killing command names, relative to root (`features_block.py` drives
+    tests/features.py, whose block is the test)."""
+    out = []
+    for word in argv:
+        rel = os.path.relpath(os.path.join(str(root), word), str(root))
+        if not rel.startswith("..") and (root / rel).is_file():
+            out.append("tests/features.py" if rel.endswith("features_block.py") else rel)
+    return out
+
+
+def probe_mutants(rng: str, root: Path, rev_root: Path, spec: list[dict], names: list[str]) -> list[tuple]:
+    """(name, file, mutated text, head lines the mutant edits) for each named mutant: a spec entry, or
+    a diff-mode `file:line OPERATOR` the diff draws (a LINE_REVERT is the fix itself, reverted)."""
+    out = []
+    for m in spec:
+        src = (rev_root / m["file"]).read_text(encoding="utf-8")
+        lo = src[: src.index(m["old"])].count("\n") + 1
+        out.append((m["name"], m["file"], src.replace(m["old"], m["new"], 1), set(range(lo, lo + m["old"].count("\n") + 1))))
+    drawn = {f"{rel}:{n} {op}": (rel, n, text) for rel, n, op, text, _new in diff_mutants(root, rng, rev_root)} if names else {}
+    for name in names:
+        key = " ".join(name.split())
+        if key not in drawn:
+            raise Refusal(f"--mutant {name!r} is not a mutant this diff draws (see --list)")
+        rel, n, text = drawn[key]
+        if text is None:
+            raise Refusal(f"--mutant {name!r} is HAND-OWED: its revert names a module attribute the head removed")
+        out.append((key, rel, text, {n}))
+    return out
+
+
+def run_probe(rng: str, argv: list[str], root: Path, spec: list[dict], names: list[str], in_place: bool, bound: Bound) -> int:
+    """Whether each named mutant's kill is a proof of the diff's edit. Refusals (VACUOUS, rc 1):
+    rule A, the killing check is no file the diff added or changed; rule B, it fails on the unmutated
+    head or on an inert edit (a comment line appended) of the mutant's file, so it kills any change.
+    Rule C is advisory and never moves rc: the mutant edits no line the diff added, a neighbour's kill."""
+    if "..." not in rng or (rng.split("...")[-1] or "HEAD") != "HEAD":
+        raise Refusal("--probe wants --diff base...HEAD, measured at the head")
+    if not spec and not names:
+        raise Refusal("--probe names its mutants: --spec mutants.json or --mutant 'file:line OPERATOR'")
+    files = sorted({m["file"] for m in spec} | {n.split(":")[0] for n in names})
+    ws = Workspace(root, files, in_place)
+    try:
+        mutants = probe_mutants(rng, root, ws.dir, spec, names)
+        scripts, changed, added = cmd_scripts(argv, root), diff_files(root, rng), added_lines(root, rng)
+        ours = [s for s in scripts if s in changed]
+        why = run_baseline(argv, ws.dir, bound)
+        if why:
+            for name, *_ in mutants:
+                print(f"VACUOUS {name} rule B: the killing check fails on the unmutated head ({why})", flush=True)
+            return SURVIVE_RC
+        inert = {}
+        for rel in sorted({m[1] for m in mutants}):
+            text = ws.path(rel).read_text(encoding="utf-8")
+            inert[rel] = ws.apply(rel, text + ("" if text.endswith("\n") else "\n") + INERT, argv, bound.mutant) != 0
+        bad = 0
+        for name, rel, text, lines in mutants:
+            rc = ws.apply(rel, text, argv, bound.mutant)
+            if rc == FORKCAP_RC or rc == 0:
+                bad += 1
+                print(f"{'FORKCAP' if rc else 'SURVIVED'} {name}: not killed, so no proof", flush=True)
+                continue
+            if not ours:
+                bad += 1
+                print(f"VACUOUS {name} rule A: killed by {', '.join(scripts) or 'no tracked file'}, "
+                      "none of which the diff added or changed", flush=True)
+            elif inert[rel]:
+                bad += 1
+                print(f"VACUOUS {name} rule B: the killing check also fails on an inert edit of {rel}, so it kills any change", flush=True)
+            else:
+                print(f"PROOF {name}: killed by {', '.join(ours)}, which the diff changed; green on the head and on an inert edit", flush=True)
+            if not lines & set(added.get(rel, [])):
+                print(f"ADVISORY {name} rule C: the mutant edits no line the diff added, so its kill pins a neighbour", flush=True)
+        return SURVIVE_RC if bad else 0
+    finally:
+        ws.close() if not in_place else ws.finish()
+
+
+def pin_only(root: Path, reviewed: str, head: str) -> str | None:
+    """None when every commit in reviewed..head is mutation-autofix's pin commit touching only the
+    pin ledger, so the reviewed diff did not move; else the first reason it did."""
+    r = git(root, "log", "--format=%H%x00%an%x00%s%x00%P", f"{reviewed}..{head}")
+    if r.returncode:
+        return "git log failed: " + r.stderr.strip()
+    for row in filter(None, r.stdout.split("\n")):
+        sha, author, subject, parents = row.split("\0")
+        if len(parents.split()) != 1 or author != PIN_AUTHOR or subject != PIN_SUBJECT:
+            return f"{sha[:10]} is not {PIN_AUTHOR}'s single-parent `{PIN_SUBJECT}` commit"
+        paths = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).stdout.split()
+        off = [x for x in paths if not x.startswith(PIN_PATHS)]
+        if off:
+            return f"{sha[:10]} touches {', '.join(off)}, outside the pin ledger"
+    return None
+
+
 # --- entry point -----------------------------------------------------------
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -566,19 +830,35 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--copy-tree", action="store_true", help="the default: run in a git-archive copy")
     ap.add_argument("--in-place", action="store_true", help="mutate the working tree under mutant_guard")
     ap.add_argument("--root", default=str(ROOT))
-    ap.add_argument("--timeout", type=float, default=600.0)
+    ap.add_argument("--timeout", type=float, default=None,
+                    help="per-mutant seconds; default measured: 3 x the killing script's recorded or this host's baseline seconds")
     ap.add_argument("--fork-cap", type=int, default=FORKCAP[0],
                     help="kill the command's session past this many processes and report FORKCAP (0: no cap)")
     ap.add_argument("--max-mutants", type=int, default=0)
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--path", action="append", default=[], help="diff mode: only files under this prefix (repeatable)")
+    ap.add_argument("--probe", action="store_true",
+                    help="with --diff and --spec or --mutant: is each named mutant's kill a proof (rules A, B; C advisory)")
+    ap.add_argument("--mutant", action="append", default=[], help="--probe: a drawn diff mutant, 'file:line OPERATOR'")
+    ap.add_argument("--pin-only", nargs=2, metavar=("REVIEWED", "HEAD"),
+                    help="rc 0 PIN-ONLY when REVIEWED..HEAD holds only mutation-autofix pin commits; else MOVED, rc 1")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     FORKCAP[0] = a.fork_cap
     try:
         if a.copy_tree and a.in_place:
             raise Refusal("--copy-tree and --in-place exclude each other")
+        if a.pin_only:
+            moved = pin_only(root, *a.pin_only)
+            print("PIN-ONLY: the reviewed diff did not move" if moved is None else "MOVED: " + moved)
+            return 0 if moved is None else SURVIVE_RC
+        if a.probe:
+            if not a.diff or not a.cmd:
+                raise Refusal("--probe wants --diff base...HEAD and --cmd '<the killing check>'")
+            spec = load_spec(a.spec, root) if a.spec else []
+            cmd = shlex.split(a.cmd)
+            return run_probe(a.diff, cmd, root, spec, a.mutant, a.in_place, Bound(cmd, root, a.timeout))
         if bool(a.spec) == bool(a.diff):
             raise Refusal("give exactly one of --spec and --diff")
         if not a.cmd and not a.list:
@@ -588,10 +868,10 @@ def main(argv: list[str]) -> int:
             spec = load_spec(a.spec, root)
             ws = Workspace(root, [m["file"] for m in spec], a.in_place)
             try:
-                return run_spec(spec, cmd, ws, a.timeout)
+                return run_spec(spec, cmd, ws, Bound(cmd, root, a.timeout))
             finally:
                 ws.close() if not a.in_place else ws.finish()
-        return run_diff(a.diff, cmd, root, a.in_place, a.timeout, a.max_mutants, a.report_only, a.list, tuple(a.path))
+        return run_diff(a.diff, cmd, root, a.in_place, Bound(cmd, root, a.timeout), a.max_mutants, a.report_only, a.list, tuple(a.path))
     except Refusal as e:
         print("mutant_run: refusing: " + str(e), file=sys.stderr)
         return REFUSE_RC
@@ -780,6 +1060,126 @@ def _procless_checks(check, skip, tmp: Path, host: Path = Path("/proc")) -> None
                 p.wait()
 
 
+FIX_BASE = "def cap(x):\n    return min(x, 10)\n"
+FIX_HEAD = "def twice(x):\n    return x * 2\n\n\ndef cap(x):\n    return min(x, 9)\n"
+MOD_BASE, MOD_HEAD = "def lifted():\n    return 1\n\n\ndef kept():\n    return 2\n", "def kept():\n    return 2\n"
+USE_BASE = "from pkg import mod\n\n\ndef f():\n    return mod.lifted()\n"
+
+
+def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
+    """LINE_REVERT, the changed-first order, the vacuity probe's rules, the measured bound and pin-only."""
+    rev = lambda: subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, env=env).stdout.strip()  # noqa: E731
+    w = lambda rel, body: (repo / rel).parent.mkdir(parents=True, exist_ok=True) or (repo / rel).write_text(body)  # noqa: E731
+    for rel, body in (("fix.py", FIX_BASE), ("check_ne.py", "from fix import cap\nassert cap(12) != 10\n"),
+                      ("check_weak.py", "from fix import cap\nassert cap(3) == 3\n"),
+                      ("pkg/__init__.py", ""), ("pkg/mod.py", MOD_BASE), ("pkg/use.py", USE_BASE)):
+        w(rel, body)
+    g("add", "-A")
+    g("commit", "-q", "-m", "revert base")
+    base = rev()
+    w("fix.py", FIX_HEAD)
+    w("check_fix.py", "from fix import cap\nassert cap(12) == 9 and cap(3) == 3\n")
+    head_sha1 = __import__("hashlib").sha1(FIX_HEAD.encode()).hexdigest()
+    w("check_hash.py", f"import hashlib, pathlib\nassert hashlib.sha1(pathlib.Path('fix.py').read_bytes()).hexdigest() == '{head_sha1}'\n")
+    w("pkg/mod.py", MOD_HEAD)
+    w("pkg/use.py", USE_BASE.replace("mod.lifted()", "mod.kept()"))
+    g("add", "-A")
+    g("commit", "-q", "-m", "the fix")
+    rng = f"{base}...HEAD"
+    rc, out, _ = drive("--diff", rng, "--list")
+    lines = out.splitlines()
+    check("LINE_REVERT: the 1:1-modified line is drawn as its base text, and it is listed first",
+          lines[:1] == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])
+    check("LINE_REVERT: a revert naming a module attribute the head removed is HAND-OWED, never run",
+          "HAND-OWED pkg/use.py:5 LINE_REVERT  return mod.lifted()  [HAND-OWED: names mod.lifted, gone at the head]" in lines)
+    check("LINE_REVERT: exactly one per 1:1-modified line, none for pure additions (the twice() lines)",
+          sorted(l.split()[1] for l in lines if " LINE_REVERT " in l) == ["fix.py:6", "pkg/use.py:5"])
+    rc, out, _ = drive("--diff", rng, "--list", "--max-mutants", "1")
+    check("order: --max-mutants 1 keeps the fix's revert, not the earlier added line's mutant (cap after the order)",
+          out.splitlines() == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])
+    rc, out, _ = drive("--diff", rng, "--path", "fix.py", "--cmd", "python3 check_fix.py", "--report-only")
+    check("LINE_REVERT: a test pinning the fix kills its revert", rc == 0 and "LINE_REVERT" not in out)
+    rc, out, _ = drive("--diff", rng, "--path", "fix.py", "--cmd", "python3 check_weak.py", "--report-only")
+    check("LINE_REVERT: a test that does not tell 10 from 9 leaves the revert SURVIVED (mutation proof of the operator)",
+          "SURVIVED fix.py:6 LINE_REVERT  return min(x, 10)" in out.splitlines())
+    rc, out, _ = drive("--diff", rng, "--path", "pkg/", "--cmd", "python3 check_fix.py")
+    check("LINE_REVERT: a run prints the HAND-OWED line and exits 1 on it", rc == 1 and out.startswith("HAND-OWED pkg/use.py:5 "))
+
+    probe = ("--probe", "--diff", rng)
+    rc, out, _ = drive(*probe, "--mutant", "fix.py:6 LINE_REVERT", "--cmd", "python3 check_fix.py")
+    check("probe: the fix reverted, killed by the test the diff added, is a PROOF, rc 0 (null control)",
+          rc == 0 and out.splitlines() == ["PROOF fix.py:6 LINE_REVERT: killed by check_fix.py, which the diff changed; "
+                                           "green on the head and on an inert edit"])
+    spec = repo.parent / "probe-spec.json"
+    spec.write_text(json.dumps([{"name": "nine", "file": "fix.py", "old": "min(x, 9)", "new": "min(x, 8)"},
+                                {"name": "nb", "file": "fix.py", "old": "def cap(x):", "new": "def cap(y):"}]))
+    rc, out, _ = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_fix.py")
+    got = out.splitlines()
+    check("probe: the fix perturbed (9 to 8), killed by the changed test, is a PROOF with no advisory (null control)",
+          rc == 0 and got[0].startswith("PROOF nine: ") and not any(l.startswith("ADVISORY nine") for l in got))
+    check("probe: rule C is advisory: a mutant on an unchanged line is a PROOF and an ADVISORY, rc 0",
+          "ADVISORY nb rule C: the mutant edits no line the diff added, so its kill pins a neighbour" in got)
+    rc, out, _ = drive(*probe, "--mutant", "fix.py:6 LINE_REVERT", "--cmd", "python3 check_ne.py check_fix.py")
+    check("probe: the killing check is the files the command names, so naming the changed test too is a PROOF",
+          rc == 0 and out.startswith("PROOF "))
+    spec.write_text(json.dumps([{"name": "ten", "file": "fix.py", "old": "min(x, 9)", "new": "min(x, 10)"}]))
+    rc, out, _ = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_ne.py")
+    check("probe: rule A: a kill by a test the diff neither added nor changed is VACUOUS, rc 1",
+          rc == 1 and out.splitlines() == ["VACUOUS ten rule A: killed by check_ne.py, none of which the diff added or changed"])
+    rc, out, _ = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_hash.py")
+    check("probe: rule B: a changed test that fails on an inert edit kills any change, VACUOUS, rc 1",
+          rc == 1 and out.splitlines() == ["VACUOUS ten rule B: the killing check also fails on an inert edit of fix.py, so it kills any change"])
+    rc, out, _ = drive(*probe, "--mutant", "fix.py:2 RETURN_DEL", "--cmd", "python3 check_fix.py")
+    check("probe: a mutant the changed test does not kill is SURVIVED, no proof, rc 1",
+          rc == 1 and out.splitlines() == ["SURVIVED fix.py:2 RETURN_DEL: not killed, so no proof"])
+    for label, args in (("a mutant the diff does not draw", ["--mutant", "fix.py:1 GUARD_OFF"]),
+                        ("a HAND-OWED mutant", ["--mutant", "pkg/use.py:5 LINE_REVERT"]), ("no mutant", [])):
+        rc, out, err = drive(*probe, *args, "--cmd", "python3 check_fix.py")
+        check(f"probe: {label} is refused, rc 2, nothing run", rc == 2 and out == "")
+    w("fix.py", FIX_BASE)
+    g("commit", "-q", "-am", "fix reverted, tests kept")
+    spec.write_text(json.dumps([{"name": "eleven", "file": "fix.py", "old": "min(x, 10)", "new": "min(x, 11)"}]))
+    rc, out, _ = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_fix.py")
+    check("probe: rule B: with the fix reverted the changed test is red on the head, so every kill is VACUOUS (null control)",
+          rc == 1 and out.startswith("VACUOUS eleven rule B: the killing check fails on the unmutated head (UNMEASURED on this host"))
+    g("revert", "--no-edit", "HEAD")
+
+    spec.write_text(json.dumps([{"name": "nine", "file": "fix.py", "old": "min(x, 9)", "new": "min(x, 8)"}]))
+    rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
+    check("bound: with nothing recorded the per-mutant timeout is the 60 s floor over this host's baseline",
+          "per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline " in err)
+    w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 40.0, "rc": 0}}}))
+    g("add", "-A")
+    g("commit", "-q", "-m", "record")
+    rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
+    check("bound: a script tests/closures.json records 40 s for gets 3 x 40 = 120 s per mutant",
+          "per-mutant timeout 120s = max(60, 3 x max(check_fix.py recorded 40s, " in err)
+    rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py", "--timeout", "7")
+    check("bound: an explicit --timeout is used as given", "per-mutant timeout 7s (given)" in err)
+
+    reviewed = rev()
+    w("tests/mutation_budgets.json", "{}\n")
+    g("add", "-A")
+    bot = "--author=github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+    g("commit", "-q", bot, "-m", PIN_SUBJECT)
+    rc, out, _ = drive("--pin-only", reviewed, "HEAD")
+    check("pin-only: the bot's pin commit over the ledger alone leaves the reviewed diff where it was, rc 0",
+          rc == 0 and out.strip() == "PIN-ONLY: the reviewed diff did not move")
+    rc, out, _ = drive("--diff", f"{reviewed}...HEAD", "--list")
+    check("LINE_REVERT: a diff with no production line yields no revert mutant (null control)", rc == 0 and out == "")
+    w("fix.py", FIX_HEAD + "# x\n")
+    g("commit", "-q", "-a", bot, "-m", PIN_SUBJECT)
+    rc, out, _ = drive("--pin-only", reviewed, "HEAD")
+    check("pin-only: a pin-subject commit touching production MOVES the diff, rc 1",
+          rc == 1 and out.startswith("MOVED: ") and "touches fix.py, outside the pin ledger" in out)
+    g("reset", "-q", "--hard", "HEAD~1")
+    w("tests/mutation_budgets.json", "{\"a\": 1}\n")
+    g("commit", "-q", "-am", PIN_SUBJECT)
+    rc, out, _ = drive("--pin-only", reviewed, "HEAD")
+    check("pin-only: the same ledger commit by anyone but the bot MOVES the diff, rc 1",
+          rc == 1 and "is not github-actions[bot]'s single-parent" in out)
+
+
 def _self_test() -> int:
     sys.path.insert(0, str(ROOT / "tests"))
     from throwaway_git import throwaway_git_init
@@ -844,9 +1244,9 @@ def _self_test() -> int:
         rc, out, _ = drive("--spec", str(spec), "--cmd", "python3 check_loose.py", "--copy-tree")
         check("spec: a command that does not pin the line reports the mutant SURVIVED",
               rc == 0 and out.splitlines() == ["SURVIVED NULL", "SURVIVED ret_hi"])
-        rc, out, _ = drive("--spec", str(spec), "--cmd", 'python3 -c "raise SystemExit(1)"')
-        check("spec: a killed NULL is a broken harness, rc 3, and no mutant ran",
-              rc == 3 and out.splitlines() == ["KILLED NULL"])
+        rc, out, err = drive("--spec", str(spec), "--cmd", 'python3 -c "raise SystemExit(1)"')
+        check("spec: a red NULL is UNMEASURED on this host, never a kill: rc 3, and no mutant ran",
+              rc == 3 and out.splitlines() == ["UNMEASURED NULL"] and "UNMEASURED on this host" in err)
         write_spec([{**bad, "old": "return"}])
         rc, out, err = drive("--spec", str(spec), "--cmd", pin)
         check("spec: an old text occurring twice is refused, rc 2, nothing run", rc == 2 and out == "" and "3 times" in err)
@@ -920,7 +1320,8 @@ def _self_test() -> int:
         rng = f"{base}...HEAD"
         rc, out, _ = drive("--diff", rng, "--list")
         ops = {l.split()[2] for l in out.splitlines() if l.startswith("MUTANT ")}
-        check("diff: the added lines yield all six operators", ops == set(OPERATORS))
+        check("diff: pure additions yield the six line operators, and no LINE_REVERT (null control: no base line to restore)",
+              ops == set(OPERATORS) - {"LINE_REVERT"})
         rc, out, _ = drive("--diff", rng, "--list")
         listed = [l for l in out.splitlines() if l.startswith("MUTANT ")]
         src2 = LIB2.splitlines()
@@ -935,7 +1336,7 @@ def _self_test() -> int:
         rc, out, _ = drive("--diff", rng, "--cmd", "python3 check_loose.py")
         survivors = [l for l in out.splitlines() if l.startswith("SURVIVED ")]
         check("diff: a self-test that does not pin them leaves survivors, rc 1, one line each",
-              rc == 1 and len(survivors) >= 5 and {l.split()[2] for l in survivors} == set(OPERATORS))
+              rc == 1 and len(survivors) >= 5 and {l.split()[2] for l in survivors} == set(OPERATORS) - {"LINE_REVERT"})
         rc, out, _ = drive("--diff", rng, "--cmd", "python3 check_norm.py", "--in-place")
         clean = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True, env=env).stdout == ""
         check("diff: --in-place over a pinning command leaves no survivor and the tree clean", rc == 0 and out == "" and clean)
@@ -1068,6 +1469,7 @@ def _self_test() -> int:
         check("operators: no mutant for a comment, an import or a def, and no CALL_DEL for a log call",
               not any(list(mutate_line(s)) for s in ("# if x < 1:", "import a1", "def f(x=1):"))
               and "CALL_DEL" not in {o for o, _ in mutate_line("    _LOGGER.info(x)")})
+        _revert_probe_checks(check, repo, g, drive, env)
         check("skip: each case this host cannot run is counted, once: four without a child subreaper, one without /proc",
               skips == (0 if _can_subreap() else 4) + (0 if Path("/proc", "self", "stat").is_file() else 1))
     finally:
