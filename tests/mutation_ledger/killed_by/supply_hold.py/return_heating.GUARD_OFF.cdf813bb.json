@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/supply_hold.py:return_heating GUARD_OFF cdf813bb",
-  "killed_by": "tests/config_flow_steps.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "    if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
 }
