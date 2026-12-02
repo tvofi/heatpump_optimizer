@@ -1,44 +1,30 @@
-Fix review: merge 909299b612adf9f952d08214bdfc8059e2be335a
+Fix review: blocked ed81004e799cfb625df23876c457a1f6087c68b7 tests-red: the main merge's hand resolution of tests/features_frozen_budgets.json keeps main's lines cap 106609 over a tests/features.py of 106540 lines, so entities.py's laundering null control fails and the required tests / fast (3.14, 1/4) is red
 
-bus-nonce: b8854b1242f429a5918911fef0bd9336
+bus-nonce: 71c520957912f4969ef203503e58d39f
 
 ## Scope
 
-This is round 8 on #3907. It is a delta review under fix-review.md step 12 (tvofi 2026-11-09), covering 38a556747c..909299b612. The prior verdict blocked at 38a556747c (`tests-lost`). The branch-only commits since then are:
-- `ad641aa488`: restores the two commit-stage checks.
-- `c98ff8977a`, `23ce001bc9`, `e77db4edd7`: a hand merge of main #3933's power-response sweep into `draw_range.fold`, with a refactor and a docstring split.
-- `07f08d33b5`: drops 5 stale `fold` ledger pins.
-- `f20b87f84b`: `ci: pin killed mutants`.
-- Merges of main.
+Round 9 on #3907. This is a delta review under fix-review.md step 12, covering 909299b612..ed81004e79. `review_carry.py` prints `FRESH-REVIEW` because `ed3d797fe7` is not the automatic merge of its parents. The branch-only commits are `ed3d797fe7` (merge of main 95e30c6d40) and `ed81004e79` (`tests/boost_duration.py`'s closure gains `approach.py`). The merge differs from `git merge-tree --write-tree 909299b612 95e30c6d40` only in `tests/features_frozen_budgets.json`, which is the one conflicted path. No production line is hand-resolved. The `custom_components/` delta is main's own code, so the review is not widened.
 
-The production delta from the prior head is only the `draw_range.fold`/`_fold_window` resolution (`ev/prod_interdiff.txt`). The review widens to exactly that code.
+## Block
 
-## Prior block: resolved
+- `tests/features_frozen_budgets.json` at the head has `lines` 106609, which is main's figure, and `spans` equal to both parents' 254 ids (checked as sets: union minus head and head minus union are both empty). `tests/features.py` at the head has 106540 lines: the base was 107127, the branch took off 69 and main took off 518. On main (106609/106609) and at the prior head (107058/107058) the cap equals the file. At this head the cap sits 69 lines above the file.
+- `tests/entities.py:45748`, "null control (laundering)", appends a two-line plant to `features.py` (106542 lines) and requires `budget_raise_gate.file_raises` to report a `lines` raise. Against a cap of 106609 it reports none, so the check fails. CI log: `1 of 2851 ENTITY CHECKS FAILED`, failing that check (`ev/fast1_tail.txt`).
+- Reproduced with `file_raises` directly (`ev/laundering_repro.txt`). With cap=106609 the output is `lines-raise-seen=False`. Control, cap=106540: `lines-raise-seen=True`.
+- Repair: re-record `lines` to 106540 (`features_freeze.py`'s recorder). That moves the cap down, which is routine under the gate's `max` rule. `features_freeze.py --check` prints `HOLDS` at the head, because the cap is a maximum, so it does not detect this.
 
-The two checks "a solve that prices a stop commits both descents and ships the lower" and "and the choice is live" are back in `tests/features_plan.py`. The prior mutant `ev/mutant_first_descent.diff` (`_commit_runs` ships the first descent) was run against head `tests/features_plan.py`:
-- Unmutated: `ALL 118 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0 (`ev/run_head_null.log`).
-- Mutated: `2 of 118 FEATURE CHECKS (PLAN SEAM) FAILED`, rc 1. The 2 failures are exactly the restored checks (`ev/run_head_mut.log`).
+## Notes
 
-## The fold resolution
-
-At the head, `fold` calls `map.commit_runs` (which reads and clears the sweep flag) before the `span.charged` return. Main never folded a charged dwell at all, so it left the flag to the next interval. The prior branch side never committed on a charged interval. The head's order ends a sweep's mark with its own interval, and a sweep's interval is no approach sample (`sample=not sweep and ...`). Both choices are pinned. Run against head `tests/features_surface.py`:
-- Unmutated: `ALL 127 FEATURE CHECKS (surface) PASSED`, rc 0 (`ev/surface_head_null.log`).
-- Mutant `ev/mutant_commit_after_charge.diff` (commit moved below the charged return): 1 of 127 FAILED. The failing check is "a sweep's mark ends with its interval". KILLED.
-- Mutant `ev/mutant_sweep_samples_approach.diff` (`not sweep` dropped from the approach sample gate): 1 of 127 FAILED. The failing check is "a sweep's interval is no approach sample". KILLED.
-
-RESULT mutants=3 killed=3 survived=0. The driver was an exact-match replacement in a detached worktree at the head, followed by the whole script, then restored.
+- Note: round: this is round 9 on #3907; fix-review.md owes a re-cut from the fourth round.
+- Note: root-cause-unanswered: tests / fast (3.14): the red is in the owed-reds set and the body does not answer it. A cheaper detector exists: `tests/entities.py` on a merge that conflicts in the freeze manifest, or a re-record of `lines` as part of resolving that conflict.
 
 ## Evidence
 
-- `ev/HEAD.txt` names 909299b612adf9f952d08214bdfc8059e2be335a. That is the PR's live head (`gh api pulls/3907`).
-- `git merge-tree --write-tree origin/main(4a08b5f060) HEAD` exits 0. Its stderr reads `LEDGER-MERGE: resolved tests/closures.json`.
-- `VERSION`, the manifest, `RELEASE_NOTES.md` and both claim files have no three-dot diff from merge base 42d4b33cf3.
-- Budgets against main move only down. `class_excess_loc` goes 17074 -> 17069 and `in_function_copies` 11 -> 10. `features_frozen_budgets.json` `lines` equals `wc -l tests/features.py` (107058). It adds main's R11-OWNER-FAULT-HOLD span.
-- `07f08d33b5` drops 5 `fold` pins whose lines moved into `_fold_window`. That is the mechanical stale-pin case, and mutation-autofix re-pins the sites.
-
-## CI
-
-- `merge_train.py classify` prints `WAIT ... gate red: none`, rc 3 (`ev/classify.txt`).
-- `tests / mutation` is red: `MUTATION TABLE REFUSED -- 1192 unpinned ... 76 of them added by this diff` (`ev/mutation_job.log`). That is the killed-unpinned red, answered by naming it: mutation-autofix's `tests / mutation-pins` shards are in flight (ci-autofix.md).
-- `tests / nightly-status` is red, but it is outside the owed-reds set.
+- RESULT head=ed81004e799cfb625df23876c457a1f6087c68b7 (`ev/HEAD.txt`), which is the PR's live head per `gh api pulls/3907`.
+- RESULT merge-tree origin/main(95e30c6d40) head: exit 0 (`ev/merge_tree.txt`). The head contains main's tip.
+- RESULT prior block and findings at 909299b612: that verdict was `merge` with no open finding.
+- RESULT `ed81004e79` closure commit: adds `approach.py` to `tests/boost_duration.py`'s closure. `tests / closure-scope` is green.
+- RESULT classify: `WAIT ed81004e799cfb625df23876c457a1f6087c68b7 pending: gate red: none` rc 3 (`ev/classify.txt`). Pending: `tests / closures`, the `tests / mutation-pins` shards. I did not wait for CI to finish, because the block is on a failing test the shard already concluded, and I reproduced it.
+- RESULT `tests / mutation` red: the killed-unpinned case. Answered by naming it: the mutation-autofix `mutation-pins` shards are in flight (ci-autofix.md).
+- RESULT `tests / nightly-status` red: not in `merge_train.py owed-reds`, so no answer is owed.
 - Every other check is success or skipped (`ev/check_runs.txt`).

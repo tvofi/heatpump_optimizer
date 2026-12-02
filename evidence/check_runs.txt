@@ -1,50 +1,48 @@
-CodeQL completed success 143292379555
-arch-score / arch-score completed success 143292055630
-arm completed skipped 143291429052
-budget-raise-gate / budget-raise-gate completed success 143292055567
-cancel-superseded completed success 143291495331
-codeql / Analyze (actions) completed success 143292055654
-codeql / Analyze (javascript-typescript) completed success 143292055614
-codeql / Analyze (python) completed success 143292055602
-governance / env-matrix completed success 143292055743
-governance / instrument-self-tests completed success 143292055535
-governance / policy-docs completed success 143292055454
-governance / record completed skipped 143292058780
-governance / wave-script completed success 143292056178
-hassfest / hassfest completed success 143292055387
-kernel-points completed skipped 143292057890
-prelude completed success 143291494638
-tests / arch-instrument completed success 143292522957
-tests / briefs completed success 143292055677
-tests / browser completed success 143292522859
-tests / ci-ratchet completed skipped 143311779832
-tests / claims-autofix completed skipped 143299506753
-tests / closure-scope completed success 143292055543
-tests / closures completed success 143292523187
-tests / closures-autofix completed skipped 143311780492
-tests / coverage completed success 143292522850
-tests / coverage-ratchet completed success 143306381507
-tests / fast (3.14, 1/4) completed success 143292523557
-tests / fast (3.14, 2/4) completed success 143292523193
-tests / fast (3.14, 3/4) completed success 143292523220
-tests / fast (3.14, 4/4) completed success 143292523188
-tests / graders-head-copy completed success 143306381511
-tests / lane-proofs completed success 143306381475
-tests / mutation completed failure 143292055603
-tests / mutation-pins (1) in_progress null 143292734133
-tests / mutation-pins (10) queued null 143292734209
-tests / mutation-pins (11) queued null 143292734186
-tests / mutation-pins (12) queued null 143292734277
-tests / mutation-pins (2) in_progress null 143292734273
-tests / mutation-pins (3) in_progress null 143292734165
-tests / mutation-pins (4) in_progress null 143292734070
-tests / mutation-pins (5) queued null 143292734107
-tests / mutation-pins (6) queued null 143292734090
-tests / mutation-pins (7) queued null 143292734207
-tests / mutation-pins (8) queued null 143292734087
-tests / mutation-pins (9) queued null 143292734117
-tests / nightly-ha completed skipped 143292524732
-tests / nightly-status completed failure 143292055520
-tests / replay completed success 143292523006
-tests / typing completed success 143292522865
-validate / validate-hacs completed success 143292055405
+CodeQL	completed	success	143510318409	2026-12-02T13:48:12Z
+arch-score / arch-score	completed	success	143509795778	2026-12-02T13:47:26Z
+arm	completed	skipped	143508985002	2026-12-02T13:46:06Z
+budget-raise-gate / budget-raise-gate	completed	success	143509795789	2026-12-02T13:47:25Z
+cancel-superseded	completed	success	143509175778	2026-12-02T13:46:27Z
+codeql / Analyze (actions)	completed	success	143509795892	2026-12-02T13:47:26Z
+codeql / Analyze (javascript-typescript)	completed	success	143509795632	2026-12-02T13:47:26Z
+codeql / Analyze (python)	completed	success	143509795822	2026-12-02T13:47:26Z
+governance / env-matrix	completed	success	143509795974	2026-12-02T13:47:25Z
+governance / instrument-self-tests	completed	success	143509796028	2026-12-02T13:47:26Z
+governance / policy-docs	completed	success	143509797173	2026-12-02T13:47:26Z
+governance / record	completed	skipped	143509799550	2026-12-02T13:47:23Z
+governance / wave-script	completed	success	143509795754	2026-12-02T13:47:26Z
+hassfest / hassfest	completed	success	143509795595	2026-12-02T13:47:26Z
+kernel-points	completed	skipped	143509799767	2026-12-02T13:47:23Z
+prelude	completed	success	143509176510	2026-12-02T13:46:27Z
+tests / arch-instrument	completed	success	143510422353	2026-12-02T13:48:24Z
+tests / briefs	completed	success	143509795788	2026-12-02T13:47:26Z
+tests / browser	completed	success	143510422449	2026-12-02T13:48:24Z
+tests / claims-autofix	completed	success	143521828270	2026-12-02T14:05:44Z
+tests / closure-scope	completed	success	143509795969	2026-12-02T13:47:26Z
+tests / closures	in_progress	null	143510422511	2026-12-02T13:48:25Z
+tests / coverage	completed	success	143510422547	2026-12-02T13:48:24Z
+tests / coverage-ratchet	completed	success	143530980794	2026-12-02T14:19:18Z
+tests / fast (3.14, 1/4)	completed	failure	143510422535	2026-12-02T13:48:25Z
+tests / fast (3.14, 2/4)	completed	success	143510422665	2026-12-02T13:48:24Z
+tests / fast (3.14, 3/4)	completed	success	143510422348	2026-12-02T13:48:25Z
+tests / fast (3.14, 4/4)	completed	success	143510422555	2026-12-02T13:48:25Z
+tests / graders-head-copy	completed	success	143530979608	2026-12-02T14:19:19Z
+tests / lane-proofs	completed	success	143530979446	2026-12-02T14:19:18Z
+tests / mutation	completed	failure	143509796001	2026-12-02T13:47:25Z
+tests / mutation-pins (1)	in_progress	null	143510559161	2026-12-02T13:48:38Z
+tests / mutation-pins (10)	queued	null	143510559071	2026-12-02T13:48:34Z
+tests / mutation-pins (11)	queued	null	143510558987	2026-12-02T13:48:34Z
+tests / mutation-pins (12)	queued	null	143510559037	2026-12-02T13:48:34Z
+tests / mutation-pins (2)	in_progress	null	143510559465	2026-12-02T13:48:37Z
+tests / mutation-pins (3)	in_progress	null	143510559281	2026-12-02T13:48:37Z
+tests / mutation-pins (4)	in_progress	null	143510559026	2026-12-02T13:48:37Z
+tests / mutation-pins (5)	queued	null	143510559383	2026-12-02T13:48:34Z
+tests / mutation-pins (6)	queued	null	143510559125	2026-12-02T13:48:34Z
+tests / mutation-pins (7)	queued	null	143510559236	2026-12-02T13:48:34Z
+tests / mutation-pins (8)	queued	null	143510559072	2026-12-02T13:48:34Z
+tests / mutation-pins (9)	queued	null	143510558947	2026-12-02T13:48:34Z
+tests / nightly-ha	completed	skipped	143510424696	2026-12-02T13:48:22Z
+tests / nightly-status	completed	failure	143509795845	2026-12-02T13:47:25Z
+tests / replay	completed	success	143510422631	2026-12-02T13:48:25Z
+tests / typing	completed	success	143510422471	2026-12-02T13:48:25Z
+validate / validate-hacs	completed	success	143509795726	2026-12-02T13:47:25Z
