@@ -1,0 +1,75 @@
+renamed-copy: tests/features_plan.py:396 binds _ml_t7b (4 nodes, family 1), the text of _r9f41_sentinel in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:692 binds _IFR_PV_ENTITY (4 nodes, family 2), the text of _T1_PV_ENTITY in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:693 binds _ifr_pv_cfg (11 nodes, family 2), the text of _t1_pv_cfg in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:818 binds _ifr_quiet_health (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:819 binds _ifr_polled_health (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:990 binds _rb_cl (4 nodes, family 1), the text of _r9f41_sentinel in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:1029 binds _rb_laid (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:1278 binds _hdr_b_plan (9 nodes, family 1), the text of burst in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:1325 binds _hdr_d0_plan (9 nodes, family 1), the text of burst in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:1333 binds _hdr_d0_seen (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:1600 binds _hdr_5_n (4 nodes, family 2), the text of _n948 in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_plan.py:1601 binds _hdr_5_plan (10 nodes, family 2), the text of _f25_tie in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:69 binds _fl_seed_prices (94 nodes, family 1), the text of _seed_prices in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:308 binds _FL_DELAYS, _FL_AFTER (11 nodes, family 1), the text of _f15_fence_rows, _f15_fence_ok in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:339 binds _FL_STOPPED (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:682 binds _sf_spread_prices (10 nodes, family 1), the text of _spread_prices in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:713 binds _SF_DSP_STEPS (9 nodes, family 16), the text of _MPF_STEPS in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:714 binds _SF_DSP_PRICES (31 nodes, family 16), the text of _MPF_SPREAD in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:715 binds _SF_DSP_PAIR, _SF_DSP_OFF (17 nodes, family 3), the text of _DSP_PAIR, _DSP_OFF in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:716 binds _sf_dsp_opt (119 nodes, family 16), the text of _dsp_opt in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:728 binds _sf_dsp_solve (725 nodes, family 16), the text of _dsp_solve in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:814 binds _sf_dsp_pin (13 nodes, family 16), the text of _dsp_pin in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:816 binds _sf_dsp_leg (12 nodes, family 16), the text of _dsp_leg in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:817 binds _sf_dsp_leg_kw, _sf_dsp_leg_h, _sf_dsp_leg_planner, _sf_dsp_leg_plan, _sf_dsp_leg_req (22 nodes, family 16), the text of _dsp_leg_kw, _dsp_leg_h, _dsp_leg_planner, _dsp_leg_plan, _dsp_leg_req in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:818 binds _sf_dsp_g_step (10 nodes, family 16), the text of _dsp_g_step in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:819 binds _sf_dsp_g_space (9 nodes, family 3), the text of _ct_exo in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:821 binds _sf_dsp_g_ban (13 nodes, family 3), the text of _dsp_g_ban in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:823 binds _sf_dsp_g_half (13 nodes, family 1), the text of _dsp_pin in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:826 binds _sf_dsp_g_trickle (17 nodes, family 16), the text of _dsp_g_trickle in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:831 binds _sf_dsp_real_plans, _sf_dsp_real_term (17 nodes, family 16), the text of _dsp_real_plans, _dsp_real_term in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:832 binds _sf_dsp_descents (5 nodes, family 16), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:833 binds _sf_dsp_real_min (7 nodes, family 16), the text of _dsp_real_min in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:834 binds _sf_dsp_caps, _sf_dsp_call_caps (13 nodes, family 16), the text of _cb_samples, _cb_null in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:835 binds _sf_dsp_counted_plans (56 nodes, family 16), the text of _dsp_counted_plans in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:842 binds _sf_dsp_capped_min (27 nodes, family 16), the text of _dsp_capped_min in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:845 binds _sf_dsp_om, _sf_dsp_om (17 nodes, family 16), the text of _dsp_om, _dsp_om in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:846 binds _sf_dsp_marked (10 nodes, family 1), the text of _dsp_marked in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:862 binds _SW_FLAT (10 nodes, family 1), the text of _dsp_marked in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1010 binds _sw_two (8 nodes, family 1), the text of _p in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1093 binds _sw_band_reads (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1170 binds _SW_SPREAD (11 nodes, family 1), the text of cheap in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1362 binds _sw_in (9 nodes, family 1), the text of _mr_in in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1587 binds _sw_seq (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1591 binds _sw_dhw_pass (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1620 binds _sw_y (8 nodes, family 4), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1655 binds _sw_y_doc (8 nodes, family 4), the text of _mr_doc in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1656 binds _sw_y_back (12 nodes, family 4), the text of _mr_back in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1669 binds _sw_again (12 nodes, family 4), the text of _mr_back in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1786 binds _sw_plan_only (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1855 binds _sw_c_none (8 nodes, family 1), the text of _cp_c_fit in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:1875 binds _sw_seen_band (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2015 binds _sw_afc_draw (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2056 binds _sw_e (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2065 binds _sw_e2 (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2079 binds _sw_w (8 nodes, family 1), the text of _mr_win in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2116 binds _sw_built (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2149 binds _CR_CFG (14 nodes, family 1), the text of _FD_CFG in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2316 binds _cr_up_outcomes (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2319 binds _cr_noop (6 nodes, family 1), the text of _qw_et_no_refresh in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2497 binds _cr_refused (5 nodes, family 1), the text of _r9f13_wrong in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+renamed-copy: tests/features_surface.py:2661 binds _fab_held (9 nodes, family 1), the text of _r9egb1_h3_spike in tests/features.py or tests/plants.py under another name; import it from tests/plants.py, or delete it if nothing reads it
+RENAMED COPIES: REFUSED (61) at 58c20e89d3
+rc=1
+RENAMED COPIES: REFUSED (40) at origin/main
+rc=0
+REFUSED: dev/audit/config/scopes.json D5 ledger.max_units 4500 -> 4513 at d2f8c28c37: s8 holds 4502 units in 51 files, so a re-cut fits under 4500: D5 `_rule` says a seat that grows past the cap is re-cut, never the cap raised
+rc=1
+CAP RAISE: none in dev/audit/config/scopes.json between e7c66fb4a4 and d6a87ee25d
+rc=0
+RENAMED COPIES: REFUSED (16) at 58c20e89d3
+rc=1
+RENAMED COPIES: HOLDS (0) at origin/main
+rc=0
+RENAMED COPIES: HOLDS (0) at ebcf9e0d1a
+rc=0
