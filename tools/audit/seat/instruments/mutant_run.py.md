@@ -2,13 +2,24 @@
 
 - `mutant_run.py` — the tracked mutant driver. `--spec mutants.json --cmd
   '<argv>'` takes a list of {name, file, old, new}, runs an automatic NULL
-  mutant first (it must print `SURVIVED NULL`; `KILLED NULL` is a broken
-  command, rc 3) and prints one `KILLED|SURVIVED name` line per mutant.
+  mutant first (it must print `SURVIVED NULL`; `UNMEASURED NULL` is a command
+  red or hung on this host's unedited tree, rc 3, never a kill) and prints one `KILLED|SURVIVED name` line per mutant.
   `--diff <base>...HEAD --cmd '<argv>'` mutates the ADDED Python lines with
-  GUARD_OFF, RETURN_DEL, CMP_BOUND, CALL_DEL, CONST_SWAP and STMT_DEL (a whole simple
-  statement, however many lines, becomes `pass`), and prints one
+  GUARD_OFF, RETURN_DEL, CMP_BOUND, CALL_DEL, CONST_SWAP, STMT_DEL (a whole simple
+  statement, however many lines, becomes `pass`) and LINE_REVERT (a 1:1-modified
+  line restored to its base text, the fix itself; `HAND-OWED` where that text names
+  a module attribute the head removed), the changed lines first so `--max-mutants`
+  keeps the revert, and prints one
   `SURVIVED file:line OPERATOR` line per survivor (rc 1; `--report-only` rc 0;
   `--max-mutants N` caps the pass; `--list` prints the mutants without running).
+  The per-mutant timeout is measured: 3 x the slower of the killing script's
+  `tests/closures.json` seconds and this host's baseline, at least 60 s, unless
+  `--timeout` or `MUTANT_RUN_TIMEOUT_S` gives one. `--probe --diff <base>...HEAD
+  --cmd '<check>' (--spec F | --mutant 'file:line OP')` prints `PROOF` or
+  `VACUOUS <name> rule A|B` (A: the check is no file the diff changed; B: it is red
+  on the head or on an inert edit), rc 1 on any VACUOUS or SURVIVED, and an advisory
+  `rule C` line for a mutant on no added line. `--pin-only REVIEWED HEAD` is rc 0
+  when only mutation-autofix's pin commits lie between them.
   Mutants run in a `git archive` copy by default (`--copy-tree`), so a kill
   cannot leave production mutated; `--in-place` writes into the working tree
   under `dev/audit/harnesses/mutant_guard.py` for a command the #363

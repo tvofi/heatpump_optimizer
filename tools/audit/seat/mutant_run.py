@@ -3,12 +3,15 @@
 
     python3 tools/audit/seat/mutant_run.py --spec mutants.json --cmd '<argv>' [--copy-tree | --in-place] [--fork-cap N]
     python3 tools/audit/seat/mutant_run.py --diff <base>...HEAD --cmd '<argv>' [--max-mutants N] [--report-only] [--list]
+    python3 tools/audit/seat/mutant_run.py --probe --diff <base>...HEAD --cmd '<the killing check>' (--spec mutants.json | --mutant 'file:line OPERATOR')...
+    python3 tools/audit/seat/mutant_run.py --pin-only <reviewed> <head>
     python3 -I tools/audit/seat/mutant_run.py --self-test
 
 SPEC MODE. `mutants.json` is a list of {name, file, old, new}. An automatic
 NULL mutant with no edit runs first and must be reported SURVIVED: a command
-that fails on the unedited tree kills every mutant for the wrong reason, so
-`KILLED NULL` ends the run at rc 3 before any mutant is applied. One
+that fails or hangs on the unedited tree would kill every mutant for the wrong
+reason, so it is `UNMEASURED NULL` (this host's baseline is red), rc 3, before
+any mutant is applied, and never read as a kill. One
 `KILLED name` or `SURVIVED name` line per mutant (a non-zero command exit
 kills). Refusals, rc 2, before anything runs: a spec entry that is malformed,
 a name used twice or named NULL, an `old` that does not occur exactly once in
@@ -35,7 +38,7 @@ reads only SURVIVED lines. A FORKCAP on the NULL run is rc 3, as KILLED NULL is.
 
 DIFF MODE (R10-MUTANT-RUN-DRIVER, card 4). `--diff base...HEAD` reads the
 ADDED lines of the Python files the three-dot diff touches (not under tests/ or
-dev/, not inside a multi-line string) and mutates each with six operators:
+dev/, not inside a multi-line string) and mutates each with seven operators:
 
   GUARD_OFF   `if cond:` / `elif cond:` becomes `if False:`
   RETURN_DEL  `return ...` becomes `pass`
@@ -52,9 +55,21 @@ dev/, not inside a multi-line string) and mutates each with six operators:
               docstring or bare constant, print and _LOGGER calls, imports and
               compound headers, and any statement CALL_DEL or RETURN_DEL already
               deletes to the same text
+  LINE_REVERT each 1:1-modified line (a hunk replacing n base lines by n) is
+              restored to its base text, so the fix itself is a candidate
+              mutant; none for a comment-, whitespace- or docstring-only change.
+              A base line naming `module.attr` the head module no longer defines
+              would die of a missing name, a kill any test makes: it is printed
+              `HAND-OWED file:line LINE_REVERT`, never run, and exits 1 as a
+              survivor does (R11-RCA-MUTATION-VACUOUS)
+
+The diff's changed lines come first: every LINE_REVERT, then the other operators
+on 1:1-modified lines, then those on pure additions; `--max-mutants` caps after
+that order, so a cap never drops the fix's own revert.
 
 A mutant that does not compile is skipped. The command runs once unedited (rc 3
-`BASELINE FAILS` if it fails: nothing is then readable) and once per mutant;
+`BASELINE FAILS: UNMEASURED on this host` if it fails or hangs: nothing is then
+readable) and once per mutant;
 one `SURVIVED file:line OPERATOR  <mutated line>` line is printed per survivor
 and nothing for a kill. rc 0 when nothing survived (an empty diff included),
 1 on survivors unless `--report-only`. A survivor is answered in the PR body;
@@ -63,6 +78,30 @@ record, and one elsewhere is answered under `## Unpinned sites` (fixer.md step
 2), since tests/mutation_table.py's _TRIAGE_KEY admits no other prefix. `--list` prints the
 mutants without running. The command is the group's named self-test or
 `python3 tools/audit/seat/features_block.py "<marker>"`.
+
+TIMEOUT. Without `--timeout` (or MUTANT_RUN_TIMEOUT_S) each mutant's bound is
+3 x the slower of the killing script's seconds in tests/closures.json `recorded`
+(`features_block.py` reads tests/features.py's) and this host's unedited run,
+never under 60 s; the unedited run's own bound is 600 s or 3 x the recorded
+seconds. stderr names the bound and both inputs. A mutant past it is KILLED (a
+hang), so a slow host reads a hang only past three of its own baselines.
+
+PROBE (`--probe`). Whether each named mutant's kill proves the diff's edit, run
+by the fixer before the handoff and by the reviewer at the head. One line each:
+`PROOF`, `SURVIVED`, `FORKCAP`, or `VACUOUS <name> rule A|B: <why>`, rc 1 on any
+but PROOF. Rule A: the files the killing command names include none the diff
+added or changed. Rule B: the command fails on the unmutated head, or on an
+inert edit (a comment line appended) of the mutant's file, so it kills any
+change. Rule C, advisory and never rc: `ADVISORY <name> rule C`, the mutant
+edits no line the diff added, so its kill pins a neighbour. `--mutant` names a
+drawn diff mutant as `--list` prints it (`fix.py:6 LINE_REVERT` is the fix
+reverted); a HAND-OWED or undrawn one is refused, rc 2.
+
+PIN-ONLY (`--pin-only REVIEWED HEAD`). rc 0 `PIN-ONLY` when every commit in
+REVIEWED..HEAD is github-actions[bot]'s single-parent `ci: pin killed mutants`
+commit touching only tests/mutation_budgets.json and tests/mutation_ledger/
+(mutation-autofix's pin), so the reviewed diff did not move; else rc 1
+`MOVED: <the first commit and why>`.
 
 NO PROCFS. Where /proc is absent (macOS, the BSDs) the process table comes from
 `ps -axo pid=,stat=,ppid=,pgid=` with the session from os.getsid; the token leg
