@@ -23,10 +23,14 @@ rather than a convention:
    top-level binding of tests/features.py or of tests/plants.py (the shared
    fixture plants, R11-ARBITER-PLANT) is refused, naming what it binds: a
    fixture two scripts read is imported from tests/plants.py, never pasted.
-   A copy is the same name bound by the same text up to comments and layout
-   (`ast.dump`), whose globals mean the same thing in the seam script: each
-   global it reads that the seam script binds at top level is bound there by
-   an import of the same module attribute, or by another copy. A statement
+   A copy is the same name bound by the same text up to comments, layout
+   and import aliases (`ast.dump` after `canonical`), whose globals mean the
+   same thing in the seam script: a global read through an import is spelled
+   as that import's origin before comparing, in each file by its own
+   imports, so `_SaCoord` and `Coord` imported from one module attribute are
+   one name, and a name imported from tests/plants.py is its bare name there;
+   each other global it reads that the seam script binds at top level is
+   bound there by another copy. A statement
    reading a helper the seam script wrote differently is the script's own
    and is not refused. The condition reads seam scripts only: a copy inside
    tests/features.py is growth, which condition 2 refuses.
@@ -81,6 +85,7 @@ mandate 6893738184 and pending owner confirmation.
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import sys
 from pathlib import Path
@@ -220,6 +225,45 @@ def _import_origin(node: ast.Import | ast.ImportFrom, name: str) -> tuple:
     raise KeyError(name)
 
 
+def _origin_text(origin: tuple, plants_names: frozenset[str]) -> str:
+    """One import origin as a dotted name: `from a import b` and `import a.b`
+    are `a.b`; an attribute of tests/plants.py that file binds is its bare name."""
+    if len(origin) == 1:
+        return origin[0]
+    module, level, attr = origin
+    if (module, level) == (Path(PLANTS).stem, 0) and attr in plants_names:
+        return attr
+    return "." * level + (f"{module}." if module else "") + attr
+
+
+def import_names(tree: ast.Module, plants_names: frozenset[str] = frozenset()) -> dict[str, str]:
+    """Each name the file binds at top level only by imports of one origin,
+    mapped to that origin as `_origin_text` spells it. A name also bound by an
+    assignment or a def, or imported from two origins, is left out: which
+    binding a read meets then depends on the order of execution, so it is
+    compared as written."""
+    seen: dict[str, set[str | None]] = {}
+    for node in tree.body:
+        for name in _binds(node):
+            seen.setdefault(name, set()).add(
+                _origin_text(_import_origin(node, name), plants_names)
+                if isinstance(node, (ast.Import, ast.ImportFrom)) else None)
+    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1 and None not in v}
+
+
+def canonical(node: ast.stmt, imports: dict[str, str]) -> str:
+    """`ast.dump` of one top-level statement with every global it reads
+    through an import spelled as that import's origin (`import_names`)."""
+    reads = _global_reads(node) & imports.keys()
+    if not reads:
+        return ast.dump(node)
+    node = copy.deepcopy(node)
+    for n in ast.walk(node):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in reads:
+            n.id = imports[n.id]
+    return ast.dump(node)
+
+
 def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: frozenset[str] = frozenset()
            ) -> list[ast.stmt]:
     """The top-level statements of a seam script that condition 4 refuses,
@@ -228,23 +272,27 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
     texts: dict[str, set[str]] = {}
     origins: dict[str, set[tuple]] = {}
     for tree in reference:
+        imports = import_names(tree, plants_names)
         for node in tree.body:
             for name in _binds(node):
                 if is_import(node):
                     origins.setdefault(name, set()).add(_import_origin(node, name))
                 else:
-                    texts.setdefault(name, set()).add(ast.dump(node))
+                    texts.setdefault(name, set()).add(canonical(node, imports))
     plants_module = Path(PLANTS).stem
+    seam_imports = import_names(seam_tree, plants_names)
     top: dict[str, list[ast.stmt]] = {}
     for node in seam_tree.body:
         for name in _binds(node):
             top.setdefault(name, []).append(node)
     same = {id(n): n for n in seam_tree.body
-            if not is_import(n) and any(ast.dump(n) in texts.get(b, ()) for b in _binds(n))}
+            if not is_import(n) and any(canonical(n, seam_imports) in texts.get(b, ()) for b in _binds(n))}
 
     def resolves(binding: ast.stmt, name: str) -> bool:
         if not is_import(binding):
             return id(binding) in same
+        if name in seam_imports:  # spelled as its origin, so the text comparison compared it
+            return True
         origin = _import_origin(binding, name)
         return origin in origins.get(name, ()) or (origin == (plants_module, 0, name) and name in plants_names)
 

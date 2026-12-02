@@ -45697,20 +45697,53 @@ _ffz_c = {
     "own K": _ffz_copies("K = 2" + _FFZ_F),
     "copied K": _ffz_copies("K = 1" + _FFZ_F),
     "K from elsewhere": _ffz_copies("from other import K" + _FFZ_F),
-    "the frozen file's import": _ffz_copies("from other import K" + _FFZ_F, frozen="from other import K\n",
-                                            plants="def f():\n    return K\n"),
+    "the frozen file's import": _ffz_copies("from other import K" + _FFZ_F, frozen="from other import K" + _FFZ_F,
+                                            plants="J = 0\n"),
+    "an alias of the frozen file's import": _ffz_copies("from other import K as J\n\n\ndef f():\n    return J\n",
+                                                        frozen="from other import K" + _FFZ_F, plants="J = 0\n"),
+    "an alias of a plants name": _ffz_copies("from plants import K as J\n\n\ndef f():\n    return J\n"),
+    "K assigned under another name": _ffz_copies("J = 1\n\n\ndef f():\n    return J\n"),
     "K unbound": _ffz_copies(_FFZ_F),
     "f rewritten": _ffz_copies("K = 1\n\n\ndef f():\n    return K + 0\n"),
     "comments and layout": _ffz_copies("K = 1  # one\n\n\ndef f():  # the same\n\n    return (K)\n"),
 }
 R.check(
     "null control (copy, the resolution rule): a same-text def is a copy when the global it reads is "
-    "imported from tests/plants.py, imported as tests/features.py imports it, copied beside it or bound "
-    "nowhere; it is the script's own when that global is bound differently or the def's text differs",
+    "imported from tests/plants.py, imported as tests/features.py imports it, either under another alias, "
+    "copied beside it or bound nowhere; it is the script's own when that global is bound differently, "
+    "by an assignment under another name included, or the def's text differs",
     _ffz_c == {"import from plants": ["f"], "own K": [], "copied K": ["K", "f"], "K from elsewhere": [],
-               "the frozen file's import": ["f"], "K unbound": ["f"], "f rewritten": ["K"],
+               "the frozen file's import": ["f"], "an alias of the frozen file's import": ["f"],
+               "an alias of a plants name": ["f"], "K assigned under another name": [],
+               "K unbound": ["f"], "f rewritten": ["K"],
                "comments and layout": ["K", "f"]},
     str(_ffz_c),
+)
+
+# Control A (R11-ARBITER-PLANT phase 2): tests/plants.py's `_t2_coord` re-spelled
+# through seam aliases, as #3907's head wrote it in the plan seam script, is a
+# copy; the text rule alone read it as the script's own.
+_ffz_t2_src = _ffz_stmt(_FFZ_PLANTS, "_t2_coord")[2]
+_ffz_t2_alias = ("\n\nfrom harness import FakeEntry as _FfzEntry  # noqa: E402\n"
+                 "from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _FfzCoord  # noqa: E402\n"
+                 "from plants import _T2_DATA as _FFZ_T2  # noqa: E402\n\n\n"
+                 + _ffz_t2_src.replace("HeatPumpOptimizerCoordinator(", "_FfzCoord(")
+                 .replace("FakeEntry(", "_FfzEntry(").replace("_T2_DATA", "_FFZ_T2"))
+_ffz_r_alias = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + _ffz_t2_alias},
+                             plants_source=_FFZ_PLANTS)
+# Control B: the same def reading a name the seam script binds by assignment
+# in place of the plants import is the script's own.
+_ffz_t2_own = ("\n\n_FFZ_T2 = dict()\n\n\n" + _ffz_t2_src.replace("_T2_DATA", "_FFZ_T2"))
+_ffz_r_own = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + _ffz_t2_own},
+                           plants_source=_FFZ_PLANTS)
+R.check(
+    "null control (copy, aliases): tests/plants.py's `_t2_coord` planted in the plan seam script with "
+    "every global it reads imported under another alias is refused by name; reading a name the script "
+    "binds by assignment instead, it is the script's own",
+    "_FFZ_T2" in _ffz_t2_alias and "_FfzCoord(" in _ffz_t2_alias and "_FfzEntry(" in _ffz_t2_alias
+    and len(_ffz_r_alias) == 1 and " binds _t2_coord," in _ffz_r_alias[0]
+    and _ffz_r_own == [],
+    f"{_ffz_r_alias} {_ffz_r_own}"[:900],
 )
 
 # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
