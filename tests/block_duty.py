@@ -1460,6 +1460,7 @@ def _ledger_kept() -> None:
     from heatpump_optimizer import arbiter_record as _dl_rec
     from heatpump_optimizer import duty_ledger as _dl
     from heatpump_optimizer import early_cutoff as _dl_ec
+    from heatpump_optimizer import fault_hold as _dl_flt
     from heatpump_optimizer import frost_hold as _dl_fh
     from heatpump_optimizer import pump_arbiter as _dl_pa
     from heatpump_optimizer import sensor as _dl_sensor
@@ -1527,6 +1528,27 @@ def _ledger_kept() -> None:
         list(_dl_bad.log) == [_dl_row(_dl_past)],
         f"{list(_dl_bad.log)=}",
     )
+    # A step a pass held under a latched fault (fault_hold) closes device-fault: the row survives the
+    # restart and is a state the duty step sensor can show. Null control: the same step with no fault
+    # pass closes idle-instead and survives too.
+    def _dl_fault_step(faulted):
+        held = _dl_rec.ArbiterState()
+        inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=45.3), plan=None)
+        for minute in (0, 5, 10, 14, 15):
+            _dl.observe(held, inp, "dhw" if minute < 15 else None, _dl_past + timedelta(minutes=minute),
+                        ran=False, dhw_mode=False, start_below=None, faulted=faulted and minute == 5)
+        return held
+
+
+    _dl_faults = {f: [r["verdict"] for r in _dl_reload(held=_dl_fault_step(f)).log] for f in (True, False)}
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a step closed device-fault survives persist_record -> load_record and is "
+        "one of the duty step sensor's options; null control: the step with no fault pass is idle-instead, "
+        "kept too",
+        _dl_faults == {True: ["device-fault"], False: ["idle-instead"]}
+        and "device-fault" in _dl_sensor.DutyStepSensor._attr_options,
+        f"{_dl_faults=} {_dl_sensor.DutyStepSensor._attr_options=}",
+    )
     _dl_old = _dl_reload({"written": {"mode": ["heat", _dl_past.isoformat()]}, "dropped": {}})
     R.check(
         "R11-OUTSIDE-DUTY-LEDGER-KEPT: a record saved before the ledger was kept (no log) loads its written "
@@ -1540,31 +1562,34 @@ def _ledger_kept() -> None:
 
     # The supply's gate chain names the gate that changed the write: driven through the
     # coordinator's own _write_supply with one gate at a time forced, the others passing.
-    async def _dl_gate_reason(cut=False, frost=False, hold=False):
+    async def _dl_gate_reason(cut=False, frost=False, hold=False, fault=False):
         hass = FakeHass({"switch.hp": FakeState("on", last_updated=_SA_T0 - timedelta(hours=1))})
         coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe"}))
         coord.entry.runtime_data = coord
         coord._mode = "auto"
-        saved = _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write
+        saved = _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write, _dl_flt.consult
         _dl_ec.allow_on = lambda held, on, now=None: False if cut else on
         _dl_fh.gate = lambda held, inputs, value, now=None: True if frost and value is False else value
         _dl_sh.hold_supply = lambda held, inputs, boosts, value, *a, **k: None if hold else value
         _dl_sh.supply_write = lambda entry, held, inp, on, signals: on
+        _dl_flt.consult = lambda entry, inp, now=None: fault
         try:
             await coord._write_supply(not frost)
         finally:
-            _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write = saved
+            _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write, _dl_flt.consult = saved
         return [(slot, value, reason) for _at, slot, value, reason in _dl_pa.state_for(coord).writes]
 
 
     _dl_reasons = {k: _asyncio.run(_dl_gate_reason(**{k: True})) for k in ("cut", "frost", "hold")}
     _dl_reasons["none"] = _asyncio.run(_dl_gate_reason())
+    _dl_reasons["fault"] = _asyncio.run(_dl_gate_reason(cut=True, fault=True))
     R.check(
         "R11-OUTSIDE-DUTY-LEDGER-KEPT: a supply write the early cut-off turned off is noted early_cutoff, one a "
-        "frost hold turned on frost_hold, one a supply hold kept back is not noted at all; null control: an "
-        "untouched write carries its source (action, with no plan to speak)",
+        "frost hold turned on frost_hold, one a supply hold kept back is not noted at all, nor an OFF a latched "
+        "fault hold leaves (fault_hold); null control: an untouched write carries its source (action, with no "
+        "plan to speak)",
         _dl_reasons == {"cut": [("supply", False, "early_cutoff")], "frost": [("supply", True, "frost_hold")],
-                        "hold": [], "none": [("supply", True, "action")]},
+                        "hold": [], "none": [("supply", True, "action")], "fault": []},
         f"{_dl_reasons=}",
     )
 
