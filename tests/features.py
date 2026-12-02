@@ -107356,6 +107356,39 @@ R.check(
     f"two-zone {[float(x) for x in _hy_c2]}; single {float(_hy_c1[0])}; zero cap {_hy_z1}",
 )
 
+# A hold under the curve lifts to the curve (the larger of the two); a zone
+# above the curve draws nothing from either side, in both valve laws; a small
+# tank's energy bound is taken above the coldest zone the two circuits feed;
+# a wood reading on a single-tank valve is no second store.
+_hy_low_hold = (_hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0, hold=30.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0))
+_hy_hot2 = _hy_vs.two_zone_lift(
+    _hy_p2, (31.0, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_hot1 = _hy_vs.single_valve_rates(
+    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_tiny = _hy_params(True, litres=2.0)
+_hy_tb = _hy_vs.two_zone_lift(
+    _hy_tiny, (25.0, 20.0, 40.0), 30.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_tb_want = _hy_vs.buffer_capacity(_hy_tiny) * (40.0 - 20.0) / 0.25
+_hy_wood_st = ThermalState(buffer_tank_temperature=40.0, wood_tank_temperature=60.0)
+_hy_wood_p = _hy_params(True)
+_hy_wood_p.wood_tank_configured = True
+_hy_wood_p.topology_layout_override = "two_tank_4way"
+R.check(
+    "hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets "
+    "nothing from the store or the source in either valve law; a 2 l tank's draw is bounded "
+    "above the colder zone (20 C, not 25 C); a wood reading behind a single-tank valve is no "
+    "second store, behind the two-tank layout it is",
+    _hy_low_hold[0] == _hy_low_hold[1]
+    and float(_hy_hot2[0]) == 0.0 and float(_hy_hot2[2]) == 0.0
+    and float(_hy_hot1[0]) == 0.0 and float(_hy_hot1[3]) == 0.0
+    and abs(float(_hy_tb[0] + _hy_tb[1]) - _hy_tb_want) < 1e-12 and float(_hy_tb[2] + _hy_tb[3]) == 0.0
+    and _hy_vs.two_tank_active(_hy_params(True), _hy_wood_st) is False
+    and _hy_vs.two_tank_active(_hy_wood_p, _hy_wood_st) is True,
+    f"hold {_hy_low_hold}; zone above {[float(x) for x in _hy_hot2]} / {float(_hy_hot1[0])}; "
+    f"bounded {float(_hy_tb[0] + _hy_tb[1])} want {_hy_tb_want}",
+)
+
 # The single-zone step's balance: emitter heat is the store's share plus the
 # source's (invariant iii), and the tank pays only its share.
 _hy_p = _hy_params(False)
