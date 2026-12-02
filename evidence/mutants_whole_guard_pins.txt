@@ -1,0 +1,4 @@
+CONST weight 0.5: rc=1 ["  FAIL R11-SEAM-learners D2-s3-10 a flat residual reads the quantum's d^2/12 over the room variance", '1 of 384 GUARD PIN CHECKS FAILED']
+residual var dropped: rc=0 []
+CMP_BOUND spread>=0: rc=1 ['  FAIL R11-D3-PINS-sysid 80cb9a81 slab fit gains clipped to 0 (D3-wave-80cb9a8152f72e57)', '1 of 384 GUARD PIN CHECKS FAILED']
+spread guard inf->0: rc=0 []

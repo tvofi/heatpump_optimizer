@@ -1,0 +1,46 @@
+NIGHT base timber_crawlspace pre_1960 profile=0.0061 prior=0.0481 told=0.0401 noise=- hw=0.0629 bar=0.0953 adopts=True
+NIGHT base timber_crawlspace 1960_1980 profile=0.0091 prior=0.0650 told=0.0528 noise=- hw=0.0842 bar=0.0953 adopts=True
+NIGHT base timber_slab pre_1960 profile=0.0094 prior=0.0470 told=0.0748 noise=- hw=0.0888 bar=0.0953 adopts=True
+NIGHT base timber_slab 1960_1980 profile=0.0153 prior=0.0629 told=0.1075 noise=- hw=0.1255 bar=0.0953 adopts=False
+NIGHT base concrete_slab pre_1960 profile=0.0158 prior=0.0484 told=0.0420 noise=- hw=0.0660 bar=0.0953 adopts=True
+NIGHT base concrete_slab 1960_1980 profile=0.0282 prior=0.0658 told=0.0560 noise=- hw=0.0909 bar=0.0953 adopts=True
+NIGHT base masonry pre_1960 profile=0.0206 prior=0.0498 told=0.0182 noise=- hw=0.0569 bar=0.0953 adopts=True
+NIGHT base masonry 1960_1980 profile=0.0347 prior=0.0689 told=0.0166 noise=- hw=0.0789 bar=0.0953 adopts=True
+RESULT keep_base=7/8
+NIGHT width0.1 timber_crawlspace pre_1960 profile=0.0061 prior=0.0481 told=0.0401 noise=- hw=0.0629 bar=0.0953 adopts=True
+NIGHT width0.1 timber_crawlspace 1960_1980 profile=0.0091 prior=0.0650 told=0.0528 noise=- hw=0.0842 bar=0.0953 adopts=True
+NIGHT width0.1 timber_slab pre_1960 profile=0.0094 prior=0.0470 told=0.0748 noise=- hw=0.0888 bar=0.0953 adopts=True
+NIGHT width0.1 timber_slab 1960_1980 profile=0.0153 prior=0.0629 told=0.1075 noise=- hw=0.1255 bar=0.0953 adopts=False
+NIGHT width0.1 concrete_slab pre_1960 profile=0.0158 prior=0.0484 told=0.0420 noise=- hw=0.0660 bar=0.0953 adopts=True
+NIGHT width0.1 concrete_slab 1960_1980 profile=0.0282 prior=0.0658 told=0.0560 noise=- hw=0.0909 bar=0.0953 adopts=True
+NIGHT width0.1 masonry pre_1960 profile=0.0206 prior=0.0498 told=0.0182 noise=- hw=0.0569 bar=0.0953 adopts=True
+NIGHT width0.1 masonry 1960_1980 profile=0.0347 prior=0.0689 told=0.0166 noise=- hw=0.0789 bar=0.0953 adopts=True
+RESULT keep_width0.1=7/8
+NIGHT width0.12 timber_crawlspace pre_1960 profile=0.0061 prior=0.0579 told=0.0401 noise=- hw=0.0707 bar=0.0953 adopts=True
+NIGHT width0.12 timber_crawlspace 1960_1980 profile=0.0091 prior=0.0783 told=0.0528 noise=- hw=0.0949 bar=0.0953 adopts=True
+NIGHT width0.12 timber_slab pre_1960 profile=0.0094 prior=0.0565 told=0.0748 noise=- hw=0.0942 bar=0.0953 adopts=True
+NIGHT width0.12 timber_slab 1960_1980 profile=0.0153 prior=0.0758 told=0.1075 noise=- hw=0.1324 bar=0.0953 adopts=False
+NIGHT width0.12 concrete_slab pre_1960 profile=0.0158 prior=0.0582 told=0.0420 noise=- hw=0.0735 bar=0.0953 adopts=True
+NIGHT width0.12 concrete_slab 1960_1980 profile=0.0282 prior=0.0792 told=0.0560 noise=- hw=0.1010 bar=0.0953 adopts=False
+NIGHT width0.12 masonry pre_1960 profile=0.0206 prior=0.0599 told=0.0182 noise=- hw=0.0659 bar=0.0953 adopts=True
+NIGHT width0.12 masonry 1960_1980 profile=0.0347 prior=0.0829 told=0.0166 noise=- hw=0.0914 bar=0.0953 adopts=True
+RESULT keep_width0.12=6/8
+NIGHT width0.15 timber_crawlspace pre_1960 profile=0.0061 prior=0.0726 told=0.0401 noise=- hw=0.0832 bar=0.0953 adopts=True
+NIGHT width0.15 timber_crawlspace 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.15 timber_slab pre_1960 profile=0.0094 prior=0.0709 told=0.0748 noise=- hw=0.1035 bar=0.0953 adopts=False
+NIGHT width0.15 timber_slab 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.15 concrete_slab pre_1960 profile=0.0158 prior=0.0730 told=0.0420 noise=- hw=0.0857 bar=0.0953 adopts=True
+NIGHT width0.15 concrete_slab 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.15 masonry pre_1960 profile=0.0206 prior=0.0752 told=0.0182 noise=- hw=0.0801 bar=0.0953 adopts=True
+NIGHT width0.15 masonry 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+RESULT keep_width0.15=3/8
+NIGHT width0.3 timber_crawlspace pre_1960 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 timber_crawlspace 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 timber_slab pre_1960 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 timber_slab 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 concrete_slab pre_1960 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 concrete_slab 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 masonry pre_1960 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+NIGHT width0.3 masonry 1960_1980 profile=- prior=- told=- noise=- hw=- bar=0.0953 adopts=False
+RESULT keep_width0.3=0/8
+rc=0

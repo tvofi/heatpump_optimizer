@@ -1,0 +1,6 @@
+head 6fdae36e03dcd44cc8c358a82de1397d94703b0b
+merge base fe561d0597b44675bf7d9fab30db66389ab2b11c (origin/main at review; git merge-tree --write-tree origin/main 6fdae36e03 rc=0)
+finder's harness: dev/audit/rounds/round11/D2/s3/m5_sysid.py (D2-s3-10), the head's copy run in a base worktree and the head worktree; the base's own copy also run at the head (m5_sysid_head_basecopy.txt)
+keep harness: dev/audit/harnesses/sysid_told_keep.py head copy at both ends (keep_base.txt, keep_wt.txt)
+mutants: mutants.py + run_pins.py (guard_pins._sysid_noise_pins), mutants_out.txt; whole tests/guard_pins.py: mutants_whole_guard_pins.txt; tests/features.py: features_mut_*.txt; finder harness under mutants: m5_sysid_mut_*.txt
+platform: macOS arm64, venv-ci python3

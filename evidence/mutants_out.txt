@@ -1,0 +1,17 @@
+CONST weight 2.0: rc=1 FAILED 1 of 5: ["a flat residual reads the quantum's d^2/12 over the room variance"] 
+CONST weight 0.5: rc=1 FAILED 1 of 5: ["a flat residual reads the quantum's d^2/12 over the room variance"] 
+CLAMP_DROP quantum floor: rc=1 FAILED 1 of 5: ["a flat residual reads the quantum's d^2/12 over the room variance"] 
+quantum_var 0: rc=1 FAILED 1 of 5: ["a flat residual reads the quantum's d^2/12 over the room variance"] 
+residual var dropped: rc=0 FAILED 0 of 5: [] 
+CMP_BOUND steps>=0: rc=1 FAILED 1 of 5: ["a flat residual reads the quantum's d^2/12 over the room variance"] 
+CMP_BOUND spread>=0: rc=0 FAILED 0 of 5: [] 
+spread guard inf->0: rc=0 FAILED 0 of 5: [] 
+Traceback (most recent call last):
+  File "<stdin>", line 11, in <module>
+IndexError: list index out of range
+RETURN_DEL attenuation: rc=2 EXC TypeError must be real number, not NoneType
+RETURN_DEL halfwidth: rc=2 EXC TypeError must be real number, not NoneType
+add deleted: rc=1 FAILED 2 of 5: ['a 0.1 degC quantised night whose UA misses its own interval is refused', 'the term adds to the quadrature sum, it does not join it']
+add into quadrature: rc=1 FAILED 1 of 5: ['the term adds to the quadrature sum, it does not join it']
+gate drops 4th arg: rc=1 FAILED 1 of 5: ['a 0.1 degC quantised night whose UA misses its own interval is refused']
+outcome publishes None: rc=1 FAILED 1 of 5: ['a 0.1 degC quantised night whose UA misses its own interval is refused']
