@@ -379,6 +379,32 @@ def op_unwire_issue(roster, group, issue, field="issues"):
     g[field] = [i for i in held if i != n]
 
 
+def op_move_finding(roster, group, dest, issue):
+    """Move one issue from `group` to `dest` in one edit: out of each of
+    `issues` and `fixes` that holds it, into the same field of `dest`. Refused
+    when `group` holds it in neither, `dest` is `group`, or `dest`'s stage is
+    finished (its work is merged, so nothing would build the finding)."""
+    g, d = _need(roster, group), _need(roster, dest)
+    if dest == group:
+        raise Refuse(f"move-finding: {group} is both source and destination")
+    stage = (d.get("resume") or {}).get("stage")
+    if stage in roster_lib.FINISHED_STAGES:
+        raise Refuse(f"move-finding: {dest} is {stage}; a finished group builds nothing")
+    try:
+        n = int(issue)
+    except ValueError:
+        raise Refuse(f"issue must be an integer: {issue!r}")
+    moved = [f for f in WIRE_FIELDS if n in (g.get(f) or [])]
+    if not moved:
+        raise Refuse(f"move-finding: {group} holds #{n} in neither {' nor '.join(WIRE_FIELDS)}")
+    for f in moved:
+        g[f] = [i for i in g[f] if i != n]
+        if n not in (d.get(f) or []):
+            d.setdefault(f, []).append(n)
+            d[f].sort()
+    _note_append(d, f"move-finding #{n} from {group} ({', '.join(moved)})")
+
+
 #: Files an overlap does not count (carry 5): the instrument index and the
 #: per-instrument notes every instrument group touches.
 INDEX_FILES = ("tools/audit/seat/INSTRUMENTS.md",)
@@ -461,7 +487,8 @@ def op_append_group(roster, json_file, rel="", sizes=(), reason=None):
 
 
 #: `set-field`'s fields (P268): the per-group mapping the CI-priority rule reads through roster_lib.
-SET_FIELDS = ("source", "hotfix", "hotfix_by", "savings", "savings_source", "class", "gates_finders") + roster_lib.CONVERGENCE_FIELDS
+SET_FIELDS = ("source", "hotfix", "hotfix_by", "savings", "savings_source", "class", "gates_finders",
+              "kind", roster_lib.TREE_GATE) + roster_lib.CONVERGENCE_FIELDS
 CITATION = re.compile(r"^[\w./-]+\.md#\w+$")
 REQUIRED_CONTEXTS = Path(__file__).resolve().parents[3] / "tools" / "policy" / "fixtures" / "required-contexts.json"
 
@@ -539,6 +566,15 @@ def op_set_field(roster, group, field, raw):
         why = roster_lib.convergence_why(field, new, g, {x.get("group") for x in roster.get("groups", [])})
         if why:
             raise Refuse(f"set-field: {why}")
+    elif field == "kind":
+        if raw not in roster_lib.KINDS:
+            raise Refuse(f"set-field: {raw!r} is not a kind; one of {', '.join(roster_lib.KINDS)}")
+        new = raw
+    elif field == roster_lib.TREE_GATE:
+        why = roster_lib.tree_gate_why(raw)
+        if why:
+            raise Refuse(f"set-field: {why}")
+        new = raw
     elif field == "source":
         if raw not in roster_lib.SOURCES:
             raise Refuse(f"set-field: {raw!r} is not a source; one of {', '.join(roster_lib.SOURCES)}")
@@ -764,6 +800,8 @@ def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
     elif op == "mark-carry":
         kind, *arg = list(rest) or [""]
         op_mark_carry(roster, group, value, match, kind, " ".join(arg))
+    elif op == "move-finding":
+        op_move_finding(roster, group, value, (list(rest) or [""])[0])
     else:
         op_append_carry(roster, group, value)
 
@@ -1157,9 +1195,17 @@ LOCK_RACE_RE = re.compile(
     r"\Aerror: cannot lock ref '[^']+': is at [0-9a-f]+ but expected [0-9a-f]+\Z")
 
 
-def _fetch_once(checkout):
-    r = subprocess.run(["git", "-C", str(checkout), "fetch", "-q", "origin",
-                        "+refs/heads/*:refs/remotes/origin/*"],
+def refspecs(refs) -> list:
+    """One `+refs/heads/X:refs/remotes/origin/X` per named branch, never a
+    glob: the drain's path fetches main and the roster branch only."""
+    out = [f"+refs/heads/{r}:refs/remotes/origin/{r}" for r in dict.fromkeys(refs) if r]
+    if not out or any("*" in r for r in out):
+        raise Refuse(f"fetch_origin names its branches, not {list(refs)!r}")
+    return out
+
+
+def _fetch_once(checkout, refs):
+    r = subprocess.run(["git", "-C", str(checkout), "fetch", "-q", "origin", *refspecs(refs)],
                        capture_output=True, text=True)
     return r.returncode, r.stdout, r.stderr
 
@@ -1171,21 +1217,40 @@ def _is_lock_race(rc, out, err) -> bool:
     return rc != 0 and bool(lines) and all(LOCK_RACE_RE.match(x) for x in lines)
 
 
-def fetch_origin(checkout) -> None:
-    """Fetch every origin head. A ref-lock race (another process sharing the
+def fetch_origin(checkout, refs) -> None:
+    """Fetch the named origin branches, in one git call. A ref-lock race (another process sharing the
     repository moved a remote-tracking ref mid-fetch) is transient: retried
     with a short backoff, `FETCH_ATTEMPTS` at most. Any other failure, and a
     race outlasting the bound, refuses as before."""
     for attempt in range(FETCH_ATTEMPTS):
-        rc, out, err = _fetch_once(checkout)
+        rc, out, err = _fetch_once(checkout, refs)
         if rc == 0:
             return
         if attempt + 1 == FETCH_ATTEMPTS or not _is_lock_race(rc, out, err):
             break
         time.sleep(FETCH_BACKOFF[attempt])
     raise Refuse(f"git -C {checkout} fetch -q origin "
-                 f"+refs/heads/*:refs/remotes/origin/* (in .) failed: "
+                 f"{' '.join(refspecs(refs))} (in .) failed: "
                  f"{(err or out).strip()[:400]}")
+
+
+MISSING_REF = "couldn't find remote ref"
+
+
+def fetch_target(checkout, roster_ref, branch, roster_path):
+    """(ref, branch) as `roster_target` names them, each fetched: the ref
+    first, because the round branch is read from the roster at
+    origin/<ref> (a branch fetched first would be named from a stale roster),
+    then the branch."""
+    fetch_origin(checkout, [roster_ref or "main"])
+    ref, br = roster_target(checkout, roster_ref, branch, roster_path)
+    if br != ref:
+        try:
+            fetch_origin(checkout, [br])
+        except Refuse as e:  # a round's first edit: no roster branch yet, so the base is origin/<ref>
+            if MISSING_REF not in str(e):
+                raise
+    return ref, br
 
 
 def roster_target(checkout, roster_ref, branch, roster_path):
@@ -1370,7 +1435,7 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
             print(f"pushed {branch} at {head}")
             return 0
         why = (r.stderr or r.stdout).strip()[:400]
-        fetch_origin(checkout)
+        fetch_origin(checkout, [branch])
         tip = subprocess.run(
             ["git", "-C", str(checkout), "rev-parse", "--verify",
              "--quiet", f"origin/{branch}"],
@@ -1395,7 +1460,7 @@ def build_parser():
                                   "edit-brief", "append-carry", "set-resume",
                                   "set-after", "drop-carry", "mark-carry",
                                   "set-size", "set-files", "set-source", "set-field",
-                                  "set-price"))
+                                  "set-price", "move-finding"))
     p.add_argument("group")
     p.add_argument("value", nargs="?")
     p.add_argument("rest", nargs="*",
@@ -1454,7 +1519,9 @@ def parse_op(argv):
         rest, a.value = [a.value] + rest, None
     if a.op == "set-field" and (len(rest) != 1 or a.value is None):
         p.error("set-field needs <group> <field> <value>")
-    if rest and a.op not in ("mark-carry", "set-field"):
+    if a.op == "move-finding" and (len(rest) != 1 or a.value is None):
+        p.error("move-finding needs <group> <dest-group> <issue>")
+    if rest and a.op not in ("mark-carry", "set-field", "move-finding"):
         p.error(f"{a.op} takes one value; extra arguments: {rest}")
     if a.op == "mark-carry" and not rest:
         p.error("mark-carry needs implemented <sha>, moved <GROUP> or "
@@ -1497,8 +1564,10 @@ def parse_op(argv):
     return a, value, rest
 
 
-def make_edit(a, value, rest):
-    """The `edit(roster, rel)` callback of one parsed op, for write_roster."""
+def make_edit(a, value, rest, hold=True):
+    """The `edit(roster, rel)` callback of one parsed op, for write_roster.
+    `hold=False` (enqueue validation, `check_op`) skips the done hold, which
+    reads issue state over the network and holds rather than refuses."""
     def edit(roster, rel) -> bool:
         sizes = ()
         if a.op == "append-group":
@@ -1526,7 +1595,7 @@ def make_edit(a, value, rest):
         apply_op(roster, a.op, a.group, value, a.field, a.at_sha, a.match,
                  rel, sizes, legacy, rest, a.into, a.reason)
         closed = a.op == "mark-carry" and close_discharged(roster, a.group, legacy)
-        if closed or a.op == "set-stage" or (a.op == "set-resume" and a.field == "stage"):
+        if hold and (closed or a.op == "set-stage" or (a.op == "set-resume" and a.field == "stage")):
             try:
                 held = hold_done(roster, a.group, a.worktree, carry_audit.issue_reader(
                     roster.get("repo") or carry_audit.REPO, a.issue_state))
@@ -1564,11 +1633,55 @@ def batch_edit(edits):
     return edit, results
 
 
+def check_op(checkout, argv, ref, branch) -> "str | None":
+    """Why the editor refuses the op `argv` at the roster's origin tip, else
+    None: the parser, then the op and the write path's triage and privacy
+    gates, on the roster at origin/<branch> (origin/<ref> before the branch
+    exists), in a throwaway detached worktree -- no lint, commit or push. The
+    enqueue verb's check (roster_queue.py enqueue); the caller fetches."""
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            a, value, rest = parse_op(list(argv) + ["--worktree", "-"])
+    except SystemExit:
+        return (err.getvalue().strip().splitlines() or ["unparsable"])[-1]
+    with tempfile.TemporaryDirectory(prefix="roster-check.") as td:
+        wt = Path(td) / "wt"
+        try:
+            prepare_worktree(checkout, ref, branch, wt)
+            a.worktree, a.checkout = str(wt), str(checkout)
+            rel = roster_lib.roster_path(str(wt), None, None)
+            text = (wt / rel).read_text(encoding="utf-8")
+            roster, before = json.loads(text), json.loads(text)
+            with contextlib.redirect_stdout(io.StringIO()):
+                make_edit(a, value, rest, hold=False)(roster, rel)
+            return (triage_refusal(added_texts(before, roster), ruling_reader(wt, checkout))
+                    or privacy_refusal(added_texts(before, roster) + added_resume(before, roster)))
+        except (Refuse, roster_lib.RosterNotFound) as e:
+            return str(e)
+        finally:
+            subprocess.run(["git", "-C", str(checkout), "worktree", "remove", "--force", str(wt)],
+                           capture_output=True)
+
+
 # The roster seat's lane (P215): the queue runner sets LANE_ENV in the child's
 # environment; the structural ops refuse any caller that does not carry it.
 LANE_ENV, LANE_VALUE = "HPO_ROSTER_LANE", "queue-runner"
 STRUCTURAL_OPS = ("wire-issue", "unwire-issue", "edit-brief", "append-carry",
-                  "set-after", "drop-carry", "set-source", "set-field")
+                  "set-after", "drop-carry", "set-source", "set-field", "move-finding")
+#: The queue's two op classes (roster_queue.py drains gating ops first in each
+#: pass): an op a dispatch reads -- a stage, a resume field, an after-edge, a
+#: new group, and a gate field -- is gating; every other op is bookkeeping.
+#: This table decides; a `class=` word on a queue line is only informational.
+GATING_OPS = ("set-stage", "set-resume", "set-after", "append-group")
+GATE_FIELDS = (roster_lib.TREE_GATE, "gates_finders")
+
+
+def op_class(op, value="") -> str:
+    """`gating` or `bookkeeping` for one queue op; `value` is set-field's field."""
+    if op in GATING_OPS or (op == "set-field" and value in GATE_FIELDS):
+        return "gating"
+    return "bookkeeping"
 
 
 def lane_refusal(op, group):
@@ -1608,9 +1721,8 @@ def main(argv=None) -> int:
         why = lane_refusal(a.op, a.group)
         if why:
             raise Refuse(why)
-        fetch_origin(a.checkout)
-        ref, branch = roster_target(a.checkout, a.roster_ref, a.branch,
-                                    a.roster_path)
+        ref, branch = fetch_target(a.checkout, a.roster_ref, a.branch,
+                                   a.roster_path)
         msg = a.message or f"roster_edit {a.op} {a.group} ({SELF})"
         why = ref_privacy.refusal(branch, (("the message", msg),))
         if why:

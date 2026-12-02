@@ -46,29 +46,16 @@ ROWS (the job table's `interval_s` in brackets):
                      per board: an unchanged provenance line is no pass.
   owed-check [1800]  owed_unactioned.py once per sweep, never per tick pass:
                      `UNACTIONED <key> sweeps=<n>` on rc 1, `UNREADABLE` on 2.
-  roster-drain [120] each pending op of `S/roster-drain.queue` through
-                     roster_queue.py `run`, one at a time; every `roster:` line
-                     it reports goes to the digest and the exact line (text and
-                     occurrence) is remembered in `state/` as soon as it ran,
-                     applied in roster-done.json, refused in roster-refused.json:
-                     a refusal is never retried, appends `ROSTER-REFUSED
-                     #<occurrence> <line>` to events.txt (the job file is
-                     replaced by the next pass that runs an op), and a pass
-                     killed mid-queue replays at most the op it was killed in.
-                     No op starts past ROSTER_PASS_BUDGET_S into a pass; the
-                     rest wait for the next. `hold <tree-path> <op...>` waits
-                     until `origin/main:<tree-path>` exists, and is
-                     `roster: HOLD-STALE` after HOLD_STALE_S. Done or refused is
-                     read from the exact line roster_queue's `--mark` rewrites
-                     (`#done <op>` / `#refused <op>`): an op it neither reported
-                     nor marked is `roster: UNRUN` and stays pending; a refusal
-                     because the worktree is on no origin ref (an earlier
-                     refusal's leftover) stays pending under one `roster:
-                     CASCADE` line. The lint clone is `S/roster-lint`, the
-                     orchestrator's to provision. Each op runs holding
-                     roster_lib's writer lease `S/roster-writer.lease`, taken
-                     without waiting: while an out-of-queue writer (carry_fold)
-                     holds it the pass starts no further op and writes no line.
+  roster-drain [120] one `roster_queue.py pass` over `S/roster-drain.queue`:
+                     that module owns the keys, the two op classes (gating
+                     first), the holds, the prune baseline and one JSONL record
+                     per resolved key in `S/` (`roster_queue.py status KEY`).
+                     Every `roster:` line it prints goes to the digest; each
+                     `EVENT ROSTER-REFUSED <key> <line> -- <reason>` goes to
+                     events.txt. The lint clone is `S/roster-lint`, the
+                     orchestrator's to provision; the pass takes roster_lib's
+                     writer lease once and starts no single op past
+                     ROSTER_PASS_BUDGET_S.
   plan-beat [1800]   replan.py `--out`, then state_docs.py `--push --mirror
                      --plan`; `plan-beat: PLAN UNAVAILABLE` on a replan failure
                      or state_docs rc 1, `plan-beat: REFUSED` on its rc 2; on
@@ -204,12 +191,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import roster_lib  # noqa: E402  the roster's one-writer lease
 
 ROWS = ("tick-digest", "owed-check", "roster-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
         "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb")
-HOLD_STALE_S = 24 * 3600  # gap 6: a hold line never expired
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
 #: most half the row's timeout_s in beatd.jobs.json (the self-test pins it), so an op started just
 #: before it has as long again (the orchestrator saw ~45 s an op through roster_queue's lint gate).
@@ -411,98 +396,26 @@ def owed_check(ctx: Ctx) -> None:
     write_job(ctx, "owed-check", [f"owed-check: UNREADABLE {why}"])
 
 
-def on_main(ctx: Ctx, path: str) -> bool:
-    return ctx.run(["git", "-C", str(ctx.repo), "cat-file", "-e", f"origin/main:{path}"],
-                   ctx.repo, ctx.env)[0] == 0
-
-
 def roster_drain(ctx: Ctx) -> None:
-    done = set(ctx.memory("roster-done.json", []))
-    refused = set(ctx.memory("roster-refused.json", []))
-    holds = ctx.memory("roster-hold.json", {})
-    lines, count, ran, cascade = [], collections.Counter(), False, 0
-    # The queue is append-only. Only newline-terminated lines run: a last segment read mid-append waits
-    # for its newline. A queue with fewer terminated lines than a past pass drained was cleared or
-    # rotated, which would silently skip a re-queued op under its occurrence key: refuse it visibly.
-    whole = read(ctx.state / "roster-drain.queue").split("\n")[:-1]
-    seen = int(ctx.memory("roster-queue-lines.json", 0))
-
-    def save() -> None:  # after every op, not only at the pass's end: a killed pass keeps what it applied
-        ctx.remember("roster-queue-lines.json", len(whole), 0)
-        ctx.remember("roster-done.json", sorted(done), [])
-        ctx.remember("roster-refused.json", sorted(refused), [])
-        ctx.remember("roster-hold.json", holds, {})
-    if len(whole) < seen or ctx.memory("roster-shrank.json", False):
-        ctx.remember("roster-shrank.json", True, False)  # sticky: the op queued after the clear must not vanish
-        return write_job(ctx, "roster-drain", [
-            f"roster: QUEUE-SHRANK {len(whole)} terminated line(s) now, {seen} drained before; the queue is "
-            "append-only; nothing ran. Rebaseline by deleting roster-done.json, roster-refused.json, "
-            "roster-hold.json, roster-queue-lines.json and roster-shrank.json under the digest state"])
-    def refuse(key: str) -> None:  # the job file is replaced by the next pass that runs an op; events.txt is not
-        refused.add(key)
-        n, _, text = key.partition("\t")
-        event(ctx, f"ROSTER-REFUSED #{n} {text}")
-    start = ctx.clock()
-    for raw in whole:
-        text = raw.strip()
-        if not text or text.startswith("#"):
-            continue
-        count[text] += 1
-        key = f"{count[text]}\t{text}"
-        if key in done or key in refused:
-            continue
-        op = text
-        if text.startswith("hold "):
-            parts = text.split(None, 2)
-            if len(parts) < 3:
-                lines.append(f"roster: refused malformed hold line: {text}")
-                refuse(key)
-                continue
-            first = holds.setdefault(key, ctx.now)
-            if not on_main(ctx, parts[1]):
-                if ctx.now - first > HOLD_STALE_S:
-                    lines.append(f"roster: HOLD-STALE {parts[2]} waits on {parts[1]}")
-                continue
-            op = parts[2]
-        if ctx.clock() - start >= ROSTER_PASS_BUDGET_S:
-            break  # beatd kills the pass at timeout_s; this op and the rest run next pass
-        lease = roster_lib.writer_lease(ctx.state, 0)
-        if lease is None:
-            break  # an out-of-queue writer (carry_fold) holds the roster: this op and the rest run next pass
-        one, report = ctx.digest / "state" / "roster-one.queue", ctx.digest / "state" / "roster-report.txt"
-        atomic(one, op + "\n")
-        report.unlink(missing_ok=True)
-        ran = True
-        try:
-            rc, out, err = ctx.py("tools/audit/seat/roster_queue.py", "run", "1", "1", "--mark", "--queue", str(one),
-                                  "--report", str(report), "--edit-checkout", str(ctx.repo),
-                                  "--worktree", str(ctx.digest / "state" / "roster-wt"),
-                                  "--lint-clone", str(ctx.state / "roster-lint"))
-        finally:
-            os.close(lease)
-        said = [ln for ln in read(report).splitlines() if ln.startswith("roster: ")]
-        mark = read(one).split("\n", 1)[0]  # `--mark` rewrites the exact line `#done <op>` or `#refused <op>`
-        if not said and mark == op:  # no report line and no mark: roster_queue attempted nothing
-            lines.append(f"roster: UNRUN {op} rc={rc} no report line; stays pending")
-            continue
-        if mark == f"#refused {op}" and any("is on no origin ref" in ln for ln in said):
-            cascade += 1  # the worktree an earlier refusal left detached refused it, not the lint gate
-            continue
-        lines += said or [f"roster: {op} {mark.split()[0]} rc={rc} no report line"]
-        if mark == f"#refused {op}":
-            refuse(key)  # never retried past the lint gate, and durable past this pass's digest
-        elif mark != op or not any("no op attempted" in ln for ln in said):
-            done.add(key)  # applied: never re-run
-        else:
-            continue  # roster_queue attempted nothing: retried next pass
-        holds.pop(key, None)
-        save()
-    if cascade:
-        lines.append(f"roster: CASCADE {cascade} op(s) stay pending: the worktree "
-                     f"{ctx.digest / 'state' / 'roster-wt'} is on no origin ref after an earlier refusal; "
-                     "remove it to release them")
-    save()
-    if lines or ran or "HOLD-STALE" in read(ctx.digest / "jobs" / "roster-drain"):
+    """One drain pass through roster_queue.py (`pass`), which owns the queue's
+    keys, classes, order, holds and records; this row relays its report lines
+    to the digest and each `EVENT` line to events.txt."""
+    if not (ctx.state / "roster-drain.queue").exists():
+        return
+    rc, out, err = ctx.py("tools/audit/seat/roster_queue.py", "pass", "--state", str(ctx.state),
+                          "--edit-checkout", str(ctx.repo),
+                          "--worktree", str(ctx.digest / "state" / "roster-wt"),
+                          "--lint-clone", str(ctx.state / "roster-lint"),
+                          "--budget", str(ROSTER_PASS_BUDGET_S))
+    lines = []
+    for ln in out.splitlines():
+        if ln.startswith("EVENT "):
+            event(ctx, ln[len("EVENT "):])  # durable past this pass's digest, the reason in it
+        elif ln.startswith("roster: "):
+            lines.append(ln)
+    if rc != 0:
+        lines.append(f"roster: pass rc={rc} {(err.strip().splitlines() or [''])[-1][:300]}")
+    if lines or "HOLD-STALE" in read(ctx.digest / "jobs" / "roster-drain"):
         write_job(ctx, "roster-drain", lines)  # an idle pass keeps the last drain's lines
 
 

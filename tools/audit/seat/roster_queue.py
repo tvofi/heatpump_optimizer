@@ -209,6 +209,33 @@ def replay_unsafe(op, extra):
     return None
 
 
+def resolve(a, ln, tag, why=""):
+    """One applied (`done`) or refused line: marked under --mark, and handed to
+    the caller's `on_resolve(line, tag, why)` (the pass's durable record) at
+    once, so a pass killed later keeps what it resolved."""
+    if getattr(a, "mark", False):
+        mark_line(a.queue, ln, tag)
+    cb = getattr(a, "on_resolve", None)
+    if cb:
+        cb(ln, tag, why)
+
+
+def op_class(p):
+    """The class of one parsed line by roster_edit's table (`op_class`)."""
+    import roster_edit
+    return roster_edit.op_class(p[0], p[2])
+
+
+def gating_first(lines):
+    """`lines` reordered gating ops first, queue order kept within each class
+    (a stable sort); blank and `#` lines keep no position. The batch and its
+    single-op fallback both run in this order."""
+    def rank(ln):
+        p = parse_line(ln)
+        return 0 if p and op_class(p) == "gating" else 1
+    return sorted((ln for ln in lines if parse_line(ln)), key=rank)
+
+
 def mark_line(queue, ln, tag):
     """Rewrite the first unmarked line equal to `ln` as `#<tag> <ln>`. The
     queue is re-read at write time, so a line another writer appended since
@@ -268,7 +295,11 @@ def run_queue(a, python=None):
             print(msg, file=sys.stderr)
             rep(msg)
             return 2
-    sh("git", "fetch", "-q", "origin")  # fetch only: the edit checkout is never moved
+    try:  # fetch only, main and the roster branch: the edit checkout is never moved
+        import roster_edit
+        roster_edit.fetch_target(a.edit_checkout, None, a.branch, None)
+    except Exception:  # noqa: BLE001 - unchecked, as the fetch always was: each op refetches
+        pass
     mark = getattr(a, "mark", False)
     allq = str(a.first) == "all"
     if allq and not mark:
@@ -276,27 +307,30 @@ def run_queue(a, python=None):
               file=sys.stderr)
         return 2
     qlines = Path(a.queue).read_text().split("\n")
-    lines = qlines if allq else qlines[int(a.first) - 1:int(a.last)]
+    lines = gating_first(qlines if allq else qlines[int(a.first) - 1:int(a.last)])
     if getattr(a, "batch", False):
         return _run_batch(a, sh, rep, py, editor, lines, mark)
+    import time
+    deadline = getattr(a, "deadline", None)
     for ln in lines:
         p = parse_line(ln)
         if not p:
             continue
+        if deadline is not None and time.monotonic() >= deadline:
+            break  # the pass's budget: this op and the rest run next pass
         op, g, arg, extra = p
         why = replay_unsafe(op, extra)
         if why:
             rep(f"roster: {op} {g} refused rc=2 {why}")
-            if mark:
-                mark_line(a.queue, ln, "refused")
+            resolve(a, ln, "refused", why)
             continue
+        seen = []
         try:
-            ok = _run_op(a, sh, rep, py, editor, op, g, arg, extra)
+            ok = _run_op(a, sh, lambda x: (seen.append(x), rep(x)), py, editor, op, g, arg, extra)
         except Exception as e:  # noqa: BLE001 - every op attempted writes one line
             rep(f"roster: {op} {g} FAILED {type(e).__name__}: {e}"[:400].replace("\n", " "))
             return 1
-        if mark:
-            mark_line(a.queue, ln, "done" if ok else "refused")
+        resolve(a, ln, "done" if ok else "refused", (seen or [""])[-1])
     return 0
 
 
@@ -312,8 +346,7 @@ def _run_batch(a, sh, rep, py, editor, lines, mark):
         why = p and replay_unsafe(p[0], p[3])
         if why:
             rep(f"roster: {p[0]} {p[1]} refused rc=2 {why}")
-            if mark:
-                mark_line(a.queue, ln, "refused")
+            resolve(a, ln, "refused", why)
         elif p:
             items.append((ln, p))
     if not items:
@@ -337,16 +370,14 @@ def _run_batch(a, sh, rep, py, editor, lines, mark):
                 # one line the parser refuses: name it, batch the rest (P417)
                 why = (err.getvalue().strip().splitlines() or [str(e)])[-1]
                 rep(f"roster: {op} {g} refused rc=2 {why[:300]}")
-                if mark:
-                    mark_line(a.queue, ln, "refused")
+                resolve(a, ln, "refused", why[:300])
         items = good
         if not items:
             return 0
         edit, results = re_.batch_edit(edits)
-        _git("fetch", "-q", "origin", cwd=a.lint_clone)
+        _git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", cwd=a.lint_clone)
         _git("checkout", "-q", "--detach", "origin/main", cwd=a.lint_clone)
-        re_.fetch_origin(a.edit_checkout)
-        ref, branch = re_.roster_target(a.edit_checkout, None, a.branch, None)
+        ref, branch = re_.fetch_target(a.edit_checkout, None, a.branch, None)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = re_.write_roster(a.edit_checkout, ref, branch, a.worktree, None,
@@ -367,8 +398,7 @@ def _run_batch(a, sh, rep, py, editor, lines, mark):
             rep(f"roster: {op} {g} pushed {(m.group(1)[:9] if m else 'no-change')}")
         else:
             rep(f"roster: {op} {g} refused rc=2 {why[:300]}")
-        if mark:
-            mark_line(a.queue, ln, "done" if why is None else "refused")
+        resolve(a, ln, "done" if why is None else "refused", why[:300] if why else "")
     return 0
 
 
@@ -581,6 +611,314 @@ def diff_rosters(a, b):
     return out
 
 
+# ------------------------------------------------- the keyed drain (one writer)
+# The drain's state lives in its state directory (the beat's HPO_STATE_DIR):
+# the append-only queue, one JSONL record per resolved key, the holds, and the
+# baseline a deliberate prune records. beat_jobs.py's row calls `pass` once.
+QUEUE = "roster-drain.queue"
+APPLIED, REFUSED = "roster-applied.jsonl", "roster-refused.jsonl"
+HOLDS, BASELINE, FIRST_SEEN = "roster-hold.json", "roster-baseline.json", "roster-first-seen.json"
+#: The drain's pre-key memories (beat_jobs.py before this module owned the
+#: drain): their occurrence keys still count as resolved, so a queue drained
+#: under them is not re-run. Read only, never written.
+LEGACY_DONE, LEGACY_REFUSED = "digest/state/roster-done.json", "digest/state/roster-refused.json"
+KEY_RE = re.compile(r"(?:^|\s)#\s*key=(\S+)")
+AT_RE = re.compile(r"\sat=(\S+)")
+BY_RE = re.compile(r"\sby=(\S+)")
+PM_RE = re.compile(r"(?:^|\s)#\s*postmerge\s+([0-9a-f]{7,40})\b")
+HOLD_STALE_S = 24 * 3600
+NO_ORIGIN = "is on no origin ref"
+
+
+def op_text(text):
+    """A queue line less its `# key=` or `# postmerge <sha>` comment."""
+    cut = [m.start() for m in (KEY_RE.search(text), PM_RE.search(text)) if m]
+    return text[:min(cut)].rstrip() if cut else text
+
+
+def postmerge_key(sha, op):
+    """The key of a postmerge op: its merge sha and its op text, so the legacy
+    `  # postmerge <sha>` comment and a `# key=` line for that op are one key."""
+    import hashlib
+    return f"pm-{sha[:12]}-{hashlib.sha1(' '.join(_split(op)).encode()).hexdigest()[:10]}"
+
+
+def line_key(text, occurrence):
+    """A line's key: its `# key=` comment, else its `# postmerge <sha>`, else
+    the legacy occurrence key `<n>\t<text>` (the n-th equal line)."""
+    m = KEY_RE.search(text)
+    if m:
+        return m.group(1)
+    m = PM_RE.search(text)
+    if m:
+        return postmerge_key(m.group(1), text[:m.start()])
+    return f"{occurrence}\t{text}"
+
+
+def utc(t=None):
+    import time
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if t is None else t))
+
+
+def _load(path, default):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def _save(path, value):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(f"{path}.{os.getpid()}")
+    tmp.write_text(json.dumps(value, sort_keys=True))
+    os.replace(tmp, path)
+
+
+def records(state):
+    """{key: record} of every resolved key; a refused record has `reason`.
+    Legacy occurrence keys from the pre-key memories are resolved too."""
+    out = {}
+    for name, tag in ((LEGACY_DONE, "applied"), (LEGACY_REFUSED, "refused")):
+        for k in _load(Path(state) / name, []):
+            out[k] = {"key": k, "tag": tag, "legacy": True}
+    for name in (APPLIED, REFUSED):
+        try:
+            text = (Path(state) / name).read_text()
+        except OSError:
+            continue
+        for ln in text.splitlines():
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue  # a record cut by a kill: its key stays pending
+            out[r["key"]] = r
+    return out
+
+
+def entries(state):
+    """[(key, text, op, parsed, is_legacy)] for every terminated op line of
+    the queue, in queue order. A last segment with no newline is mid-append
+    and waits for it."""
+    whole = (Path(state) / QUEUE).read_text().split("\n")[:-1]
+    count, out = {}, []
+    for raw in whole:
+        text = raw.strip()
+        if not text or text.startswith("#"):
+            continue
+        count[text] = count.get(text, 0) + 1
+        key = line_key(text, count[text])
+        op = text.split(None, 2)[2] if text.startswith("hold ") and len(text.split(None, 2)) == 3 else text
+        out.append((key, text, op, parse_line(op), "\t" in key))
+    return out, len(whole)
+
+
+def pending_stage_ops(state, group):
+    """The queued, unresolved gating stage ops of `group` (set-stage, and
+    set-resume --field stage): the lines a dispatch must not run ahead of.
+    Raises OSError when the queue cannot be read."""
+    done = records(state)
+    out = []
+    for key, text, op, p, _ in entries(state)[0]:
+        if key in done or not p or p[1] != group:
+            continue
+        if p[0] == "set-stage" or (p[0] == "set-resume" and "--field" in p[3]
+                                   and p[3][p[3].index("--field") + 1:][:1] == ["stage"]):
+            out.append(op_text(op))
+    return out
+
+
+def enqueue(state, line, by, check, key=None, now=None):
+    """Append one validated op line; (rc, message). rc 2 and nothing appended
+    when the line is malformed, replay-unsafe, or `check(argv)` (the editor's
+    refusal at the roster tip, roster_edit.check_op) names a reason; rc 0 and
+    nothing appended when its key is already queued (idempotent)."""
+    text = line.strip()
+    held = text.startswith("hold ")
+    op = text.split(None, 2)[2] if held and len(text.split(None, 2)) == 3 else ("" if held else text)
+    p = parse_line(op)
+    if not p or "\n" in line.rstrip("\n"):
+        return 2, f"REFUSED malformed line: {text[:200]!r}"
+    if KEY_RE.search(text):
+        return 2, "REFUSED the line carries its own key= comment; pass --key"
+    why = replay_unsafe(p[0], p[3]) or check([p[0], p[1]] + ([p[2]] if p[2] else []) + p[3])
+    if why:
+        return 2, f"REFUSED {why}"
+    if not key and PM_RE.search(text):
+        key = line_key(text, 0)
+    if not key:
+        import hashlib
+        key = "q-" + hashlib.sha1(f"{text}\0{by}\0{now or utc()}\0{os.getpid()}".encode()).hexdigest()[:12]
+    if not re.fullmatch(r"[\w.:-]+", key):
+        return 2, f"REFUSED key {key!r} is not [A-Za-z0-9_.:-]+"
+    try:
+        known = {k for k, *_ in entries(state)[0]} | set(records(state))
+    except OSError:
+        known = set()
+    if key in known:
+        return 0, f"already queued: key={key}"
+    out = f"{op_text(text)}  # key={key} class={op_class(p)} by={by} at={now or utc()}\n"
+    fd = os.open(Path(state) / QUEUE, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        os.write(fd, out.encode())  # one write of one terminated line: atomic for O_APPEND
+    finally:
+        os.close(fd)
+    return 0, f"QUEUED key={key} {out.strip()}"
+
+
+def status(state, key):
+    """The line for one key: its record (`applied` / `refused` with reason),
+    `pending`, or `unknown`."""
+    r = records(state).get(key)
+    if r:
+        tail = f" reason: {r['reason']}" if r.get("reason") else ""
+        return f"{r.get('tag')} key={key} at {r.get('resolved_at', '?')}: {r.get('line', '')}{tail}"
+    if any(k == key for k, *_ in entries(state)[0]):
+        return f"pending key={key}"
+    return f"unknown key={key}"
+
+
+def rebaseline(state):
+    """Record a deliberate prune: the queue's terminated line count now."""
+    n = entries(state)[1]
+    _save(Path(state) / BASELINE, {"lines": n, "at": utc()})
+    return n
+
+
+def on_main(checkout, path):
+    return _git("cat-file", "-e", f"origin/main:{path}", cwd=checkout).returncode == 0
+
+
+def drain_pass(a, now=None, runner=None):
+    """One drain pass (`pass`): every pending key, gating ops first, through
+    ONE `run --batch` (one lint, one push; its fallback keeps the order),
+    under the writer lease taken once. Each resolution is one JSONL record at
+    once, a refusal with its reason and an `EVENT ROSTER-REFUSED` line the
+    beat appends to events.txt. Returns the report lines."""
+    import time
+    state = Path(a.state)
+    now = time.time() if now is None else now
+    if not (state / QUEUE).exists():
+        return []
+    done = records(state)
+    ents, nlines = entries(state)
+    holds, seen = _load(state / HOLDS, {}), _load(state / FIRST_SEEN, {})
+    base = _load(state / BASELINE, {}).get("lines", 0)
+    lines, run_lines, ref = [], [], {}
+    pend = [e for e in ents if e[0] not in done]
+    shrank = nlines < base and any(e[4] for e in pend)
+    if shrank:
+        lines.append(f"roster: QUEUE-SHRANK {nlines} terminated line(s) now, {base} before; the "
+                     "occurrence-keyed lines wait (a prune would re-key them); keyed lines run. "
+                     "`roster_queue.py rebaseline` records a deliberate prune")
+    else:
+        _save(state / BASELINE, {"lines": nlines, "at": utc(now)})
+
+    def record(key, text, tag, why=""):
+        p = parse_line(text) if not text.startswith("hold ") else None
+        r = {"key": key, "line": op_text(text), "tag": "applied" if tag == "done" else "refused",
+             "class": op_class(p) if p else "bookkeeping", "by": (BY_RE.findall(text) or ["-"])[0],
+             "queued_at": (AT_RE.findall(text) or [seen.get(key, utc(now))])[0],
+             "resolved_at": utc()}
+        if tag != "done":
+            r["reason"] = why or "refused (no reason reported)"
+        with open(state / (APPLIED if tag == "done" else REFUSED), "a") as f:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+        done[key] = r
+        holds.pop(key, None)
+        seen.pop(key, None)
+        if tag != "done":
+            print(f"EVENT ROSTER-REFUSED {key.replace(chr(9), ' #', 1) if chr(9) in key else key} "
+                  f"{r['line'][:160]} -- {r['reason'][:240]}")
+
+    for key, text, op, p, legacy in pend:
+        seen.setdefault(key, utc(now))
+        if legacy and shrank:
+            continue
+        if text.startswith("hold "):
+            parts = text.split(None, 2)
+            if len(parts) < 3 or not p:
+                lines.append(f"roster: refused malformed hold line: {text}")
+                record(key, text, "refused", "malformed hold line")
+                continue
+            first = holds.setdefault(key, now)
+            if not on_main(a.edit_checkout, parts[1]):
+                if now - first > HOLD_STALE_S:
+                    lines.append(f"roster: HOLD-STALE {parts[2]} waits on {parts[1]}")
+                continue
+        run_lines.append(op)
+        ref.setdefault(op, []).append((key, text))
+    _save(state / HOLDS, holds)
+    _save(state / FIRST_SEEN, seen)
+    if not run_lines:
+        return lines
+    lease = roster_lib.writer_lease(state, 0)
+    if lease is None:
+        return lines  # an out-of-queue writer (carry_fold) holds the roster: every op runs next pass
+    cascade = []
+
+    def on_resolve(ln, tag, why):
+        keys = ref.get(ln)
+        if not keys:
+            return
+        key, text = keys.pop(0)
+        if tag != "done" and NO_ORIGIN in why:
+            cascade.append(key)  # the worktree an earlier refusal left detached refused it: stays pending
+            return
+        record(key, text, tag, why)
+    work = state / "roster-pass.queue"
+    work.write_text("".join(ln + "\n" for ln in gating_first(run_lines)))
+    report = state / "roster-report.txt"
+    report.unlink(missing_ok=True)
+    b = argparse.Namespace(first="all", last=None, mark=True, batch=True, queue=str(work),
+                           report=str(report), edit_checkout=a.edit_checkout, worktree=a.worktree,
+                           lint_clone=a.lint_clone, alive=None, branch=a.branch, editor=a.editor,
+                           on_resolve=on_resolve, deadline=time.monotonic() + a.budget)
+    try:
+        (runner or run_queue)(b)
+    finally:
+        os.close(lease)
+    lines += [ln for ln in (report.read_text() if report.exists() else "").splitlines()
+              if ln.startswith("roster: ")]
+    if cascade:
+        lines.append(f"roster: CASCADE {len(cascade)} op(s) stay pending: the worktree {a.worktree} "
+                     "is on no origin ref after an earlier refusal; remove it to release them")
+    return lines
+
+
+def editor_check(a):
+    """The editor's refusal at the roster's origin tip, for `enqueue`: one
+    fetch of main and the roster branch, then roster_edit.check_op per line."""
+    ed = load_editor(resolve_editor(a))
+    ref, branch = ed.fetch_target(a.edit_checkout, None, a.branch, None)
+    return lambda argv: ed.check_op(a.edit_checkout, argv, ref, branch)
+
+
+def state_verb(a):
+    """The CLI of the keyed drain's verbs; rc 2 is a refusal."""
+    if a.cmd == "pass":
+        for ln in drain_pass(a):
+            print(ln)
+        return 0
+    if a.cmd == "status":
+        line = status(a.state, a.key)
+        print(line)
+        return 0 if not line.startswith("unknown") else 1
+    if a.cmd == "rebaseline":
+        print(f"rebaseline: {rebaseline(a.state)} terminated line(s) recorded")
+        return 0
+    if a.cmd == "pending-stage":
+        print("\n".join(pending_stage_ops(a.state, a.group)))
+        return 0
+    try:
+        check = editor_check(a)
+    except Exception as e:  # noqa: BLE001 - a roster tip that cannot be read refuses the line
+        print(f"enqueue: REFUSED the roster tip is unreadable: {e}", file=sys.stderr)
+        return 2
+    rc, msg = enqueue(a.state, a.line, a.by, check, a.key)
+    print(msg, file=sys.stderr if rc else sys.stdout)
+    return rc
+
+
 def _raises(f):
     try:
         f()
@@ -660,12 +998,13 @@ def _self_test():
         run_queue(a, python=sys.executable)
         rep = (t / "rep").read_text().strip().split("\n")
         calls = (t / "calls").read_text().strip().split("\n")
+        # gating ops first (the two set-stage lines), queue order within each class
         ck("run: one report line per op", len(rep) == 4)
-        ck("run: moved main retried (first op called twice)", calls[0] == calls[1])
-        ck("run: pushed + readback on append-carry", rep[0].startswith("roster: append-carry G pushed " + sha[:9])
-           and "exact-match-index=[1]" in rep[0])
-        ck("run: refusal reported, not retried", "refused rc=2" in rep[1] and sum("BAD" in c for c in calls) == 1)
-        ck("run: later op still runs", rep[2] == f"roster: set-stage G pushed {sha[:9]}")
+        ck("run: moved main retried (the first op reaching the push called twice)", calls[1] == calls[2], calls)
+        ck("run: pushed + readback on append-carry", rep[2].startswith("roster: append-carry G pushed " + sha[:9])
+           and "exact-match-index=[1]" in rep[2], rep)
+        ck("run: refusal reported, not retried", "refused rc=2" in rep[0] and sum("BAD" in c for c in calls) == 1)
+        ck("run: later op still runs", rep[1] == f"roster: set-stage G pushed {sha[:9]}")
         dl = [x for x in (t / "argv").read_text().split("\n") if x.startswith("drop-carry")]
         ck("run: drop-carry --match reaches the editor as a flag, not a value",
            len(dl) == 1 and dl[0].startswith("drop-carry G --match x.py:1-2 --checkout ")
@@ -1008,8 +1347,303 @@ def _self_test():
         loop_queue(run_a, once=True, python=sys.executable)
         ck("loop: a missing lint clone is re-provisioned from origin, then the pass runs",
            (lc / ".git").exists() and (t / "q.txt").read_text().startswith("#done 1 set-stage G done"))
+    _drain_tests(ck)
     print(f"roster_queue self-test: {n[0]} checks, {len(fails)} failed")
     return 1 if fails else 0
+
+
+STUB_EDITOR = """
+import argparse, pathlib, sys
+LOG = pathlib.Path(%r)
+FAIL = pathlib.Path(%r)
+SELF = "stub"
+class Refuse(Exception):
+    pass
+def parse_op(argv):
+    a = argparse.Namespace(op=argv[0], group=argv[1])
+    return a, (argv[2] if len(argv) > 2 and not argv[2].startswith("--") else None), []
+def make_edit(a, value, rest):
+    def edit(roster, rel):
+        LOG.open("a").write(a.op + " " + a.group + chr(10))
+    return edit
+def batch_edit(edits):
+    results = [None] * len(edits)
+    def edit(roster, rel):
+        for e in edits:
+            e(roster, rel)
+        return True
+    return edit, results
+def fetch_target(checkout, ref, branch, path):
+    return "main", "handoff/x"
+def roster_target(checkout, ref, branch, path):
+    return "main", "handoff/x"
+def write_roster(checkout, ref, branch, wt, path, msg, push, lint, label, edit):
+    LOG.open("a").write("WRITE" + chr(10))
+    if FAIL.exists():
+        return 3
+    edit({}, "r")
+    print("pushed handoff/x at %s")
+    return 0
+if __name__ == "__main__":
+    LOG.open("a").write(sys.argv[1] + " " + sys.argv[2] + chr(10))
+    print("pushed handoff/x at %s")
+"""
+
+
+def _drain_tests(ck):
+    """The keyed drain: class order on both paths, enqueue validation,
+    durable refusals, keys, prune, holds, lease, kill (R11-INSTR-roster-queue)."""
+    import roster_edit
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+    from throwaway_git import throwaway_git_init
+    rel = f"{roster_lib.ROSTERS_DIR}/wave-r12-groups.json"  # no carry cut-over: no legacy read
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        repo = t / "repo"
+        env = throwaway_git_init(repo, "-q", "-b", "main")
+        (repo / rel).parent.mkdir(parents=True)
+        (repo / rel).write_text(json.dumps({"groups": [
+            {"group": "G", "issues": [5], "carry": ["alpha one", "beta two"],
+             "resume": {"stage": "in-progress"}},
+            {"group": "H", "issues": [], "resume": {"stage": "not-started"}}]}, indent=1))
+        (repo / roster_lib.DURATIONS).parent.mkdir(parents=True)
+        (repo / roster_lib.DURATIONS).write_text(json.dumps({"sizes_hours": {"S": 1}}))
+        _git("add", "-A", cwd=repo, env=env)
+        _git("commit", "-qm", "r", cwd=repo, env=env)
+        sha = _git("rev-parse", "HEAD", cwd=repo, env=env).stdout.strip()
+        _git("update-ref", "refs/remotes/origin/main", sha, cwd=repo, env=env)
+        log, fail = t / "log", t / "fail"
+        stub = t / "stub_editor.py"
+        stub.write_text(STUB_EDITOR % (str(log), str(fail), sha, sha))
+        book = [f"append-carry G note{i}" for i in range(5)]
+        mixed = book[:3] + ["set-resume G --field next_step go"] + book[3:]
+
+        def run_on(lines, batch):
+            q = t / "q"
+            q.write_text("".join(x + "\n" for x in lines))
+            log.write_text("")
+            run_queue(argparse.Namespace(first="all", last=None, mark=True, batch=batch, queue=str(q),
+                                         report=str(t / "rep"), edit_checkout=str(repo),
+                                         worktree=str(t / "wt"), lint_clone=str(repo), alive=None,
+                                         branch=None, editor=str(stub)), python=sys.executable)
+            return [x for x in log.read_text().splitlines() if x != "WRITE"]
+        want = ["set-resume G"] + [f"append-carry G"] * 5
+        ck("(a) batch: a set-resume queued behind bookkeeping ops is applied first",
+           run_on(mixed, True) == want, log.read_text())
+        ck("(e) a pass of six ops is one write, so one lint gate (the write path lints once)",
+           log.read_text().count("WRITE") == 1)
+        fail.write_text("")
+        ck("(a) fallback: the single-op path after a batch failure keeps the gating-first order",
+           run_on(mixed, True) == want and "fell back" in (t / "rep").read_text(), log.read_text())
+        fail.unlink()
+        ck("(a) null control: bookkeeping alone applies in queue order on both paths",
+           run_on(book, True) == ["append-carry G"] * 5 and run_on(book, False) == ["append-carry G"] * 5
+           and [ln.split()[-1] for ln in (t / "q").read_text().splitlines()] == [f"note{i}" for i in range(5)])
+        ck("(a) the order is gating_first's: queue order within a class, comments dropped",
+           gating_first(["a G x", "# c", "set-stage H done", "b G y", "set-after H G"])
+           == ["set-stage H done", "set-after H G", "a G x", "b G y"])
+
+        # (b) enqueue validates at the roster tip with the editor's own refusals
+        st = t / "state"
+        st.mkdir()
+        (st / QUEUE).write_text("")
+        check = lambda argv: roster_edit.check_op(str(repo), argv, "main", "handoff/audit-r12-roster")  # noqa: E731
+        grp = t / "newgrp.json"
+        newg = {"group": "N", "lane": "l", "source": roster_lib.SOURCES[0], "size": "S", "brief": "b", "files": []}
+        grp.write_text(json.dumps({**newg, "after": ["NOPE"]}))
+        okg = t / "okgrp.json"
+        okg.write_text(json.dumps({**newg, "after": ["G"]}))
+        ck("(b) the editor's own reason: an unknown after-group, and the same group after G passes (null)",
+           "after names no group: ['NOPE']" in (check(["append-group", "N", f"@{grp}"]) or "")
+           and check(["append-group", "N", f"@{okg}"]) is None, check(["append-group", "N", f"@{grp}"]))
+        before = (st / QUEUE).read_bytes()
+        bad = [("a malformed line", "set-stage"), ("a mark-carry by index", "mark-carry G 0 dismissed x"),
+               ("an append-group with an unknown after-group", f"append-group N @{grp}"),
+               ("a wire to an unknown group", "wire-issue NOPE 7"),
+               ("a move-finding the source does not hold", "move-finding G H 99")]
+        for name, line in bad:
+            rc, msg = enqueue(st, line, "self-test", check)
+            ck(f"(b) enqueue refuses {name}: rc 2, a reason, the queue byte-identical",
+               rc == 2 and msg.startswith("REFUSED ") and len(msg) > 9
+               and (st / QUEUE).read_bytes() == before, msg)
+        rc, msg = enqueue(st, "wire-issue G 7", "self-test", check, key="k1", now="2026-12-02T10:00:00Z")
+        q = (st / QUEUE).read_text()
+        ck("(b) a valid line appends exactly one terminated, keyed line (null control)",
+           rc == 0 and q == "wire-issue G 7  # key=k1 class=bookkeeping by=self-test at=2026-12-02T10:00:00Z\n", q)
+        rc, msg = enqueue(st, "wire-issue G 7", "self-test", check, key="k1")
+        ck("(b) the same key queued twice appends nothing", rc == 0 and (st / QUEUE).read_text() == q, msg)
+
+        # (g) a postmerge line and its keyed form are one key
+        pm = f"set-stage G done --at-sha {sha}"
+        ck("(g) `# postmerge <sha>` and `# key=` lines for one merge op parse to one key",
+           line_key(f"{pm}  # postmerge {sha}", 1) == line_key(f"{pm}  # key={postmerge_key(sha, pm)}", 1)
+           == postmerge_key(sha, pm) != postmerge_key(sha, "set-stage G carries-open"))
+        ck("(g) null: an unkeyed line keeps its occurrence key", line_key("set-stage G done", 2) == "2\tset-stage G done")
+
+        # pass: an injected runner resolves each line as told
+        verdict = {}
+
+        def runner(b):
+            with open(b.report, "a") as f:
+                for ln in [x for x in Path(b.queue).read_text().splitlines() if x]:
+                    v = verdict.get(parse_line(ln)[1], "done")
+                    if v == "kill":
+                        raise KeyboardInterrupt
+                    why = "" if v == "done" else v
+                    f.write(f"roster: {ln} {'pushed abc' if v == 'done' else 'refused rc=2 ' + why}\n")
+                    b.on_resolve(ln, "done" if v == "done" else "refused", why)
+        pa = argparse.Namespace(state=str(st), edit_checkout=str(repo), worktree=str(t / "wt"),
+                                lint_clone=str(repo), branch=None, editor=None, budget=450.0)
+        (st / QUEUE).write_text("append-carry G x  # key=b1\nset-stage Z done  # key=z1\nset-stage G done  # key=g1\n")
+        verdict.update(Z="REFUSED: no group Z")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            lines = drain_pass(pa, runner=runner)
+        ck("(d) a refusal prints one EVENT line carrying its reason; an applied op prints none (null)",
+           out.getvalue().splitlines() == ["EVENT ROSTER-REFUSED z1 set-stage Z done -- REFUSED: no group Z"],
+           out.getvalue())
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "set-stage H done  # key=h1\n")
+        drain_pass(pa, runner=runner)
+        ck("(d) a refused key's status still prints its reason after a later applied pass",
+           status(st, "z1").startswith("refused key=z1") and "no group Z" in status(st, "z1")
+           and status(st, "h1").startswith("applied key=h1") and status(st, "nope") == "unknown key=nope")
+        ck("a resolved key is never re-run, a refusal never retried",
+           drain_pass(pa, runner=runner) == [] and len(records(st)) == 4)
+        recs = [json.loads(x) for x in (st / APPLIED).read_text().splitlines()]
+        ck("records: applied keys carry class and queued/resolved stamps; refused ones live apart",
+           [r["key"] for r in recs] == ["g1", "b1", "h1"] and recs[0]["class"] == "gating"
+           and all(r.get("queued_at") and r.get("resolved_at") for r in recs)
+           and [json.loads(x)["key"] for x in (st / REFUSED).read_text().splitlines()] == ["z1"])
+        # (c) prune: keyed lines drain with no shrink line; a pending legacy line waits for a rebaseline
+        (st / QUEUE).write_text("set-stage H in-progress  # key=h2\n")
+        ck("(c) a pruned queue of keyed lines drains with no shrink line",
+           not any("SHRANK" in x for x in drain_pass(pa, runner=runner)) and "h2" in records(st))
+        (st / QUEUE).write_text("".join(f"append-carry G n{i}  # key=p{i}\n" for i in range(4)))
+        drain_pass(pa, runner=runner)
+        (st / QUEUE).write_text("append-carry G legacy\n")
+        got = drain_pass(pa, runner=runner)
+        ck("(c) a prune with an occurrence-keyed line pending: one QUEUE-SHRANK line, that line waits",
+           len(got) == 1 and got[0].startswith("roster: QUEUE-SHRANK 1") and "1\tappend-carry G legacy" not in records(st), got)
+        ck("(c) ... and a rebaseline releases it (not sticky)",
+           rebaseline(st) == 1 and not any("SHRANK" in x for x in drain_pass(pa, runner=runner))
+           and "1\tappend-carry G legacy" in records(st))
+        # legacy memories still count as resolved
+        (st / "digest/state").mkdir(parents=True)
+        (st / LEGACY_DONE).write_text(json.dumps(["1\tset-stage G old"]))
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "set-stage G old\n")
+        verdict["G"] = "kill"
+        ck("a key the pre-key memory resolved is not re-run", drain_pass(pa, runner=runner) == [])
+        # kill mid-pass: what resolved before the kill is recorded
+        verdict.clear()
+        verdict["H"] = "kill"
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "set-stage G x  # key=k2\nappend-carry H y  # key=k3\n")
+        try:
+            drain_pass(pa, runner=runner)
+        except KeyboardInterrupt:
+            pass
+        ck("a pass killed mid-batch keeps the records written before the kill; the rest stay pending",
+           "k2" in records(st) and "k3" not in records(st))
+        verdict.clear()
+        drain_pass(pa, runner=runner)
+        ck("... and the next pass applies the rest once", "k3" in records(st)
+           and sum(1 for x in (st / APPLIED).read_text().splitlines() if '"k2"' in x) == 1)
+        # CASCADE: a refusal by a worktree on no origin ref stays pending, then runs; an op the
+        # runner never resolved (no report, no mark) stays pending too (the old UNRUN)
+        verdict["G"] = f"refused rc=1 x | /w HEAD 0123456789ab {NO_ORIGIN}; an unpushed edit"
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "set-stage G cas  # key=c1\n")
+        got = drain_pass(pa, runner=runner)
+        cas = "c1" not in records(st) and got[-1].startswith("roster: CASCADE 1 op(s) stay pending")
+        drain_pass(pa, runner=lambda b: None)
+        unrun = "c1" not in records(st)
+        verdict.clear()
+        drain_pass(pa, runner=runner)
+        ck("a refusal by a worktree on no origin ref is CASCADE and stays pending; an unresolved op too; then it runs",
+           cas and unrun and records(st)["c1"]["tag"] == "applied")
+        verdict["G"] = "lint gate: TOTAL: 1"
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "set-stage G lint  # key=c2\n")
+        got = drain_pass(pa, runner=runner)
+        verdict.clear()
+        ck("null: a lint refusal is recorded refused, no CASCADE line",
+           records(st)["c2"]["tag"] == "refused" and not any("CASCADE" in x for x in got))
+        # an unterminated last line waits for its newline
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "append-carry G half")
+        drain_pass(pa, runner=runner)
+        ck("an unterminated last line waits for its newline", not any("half" in k for k in records(st)))
+        # the lease: an out-of-queue writer holds it, nothing runs, the next pass does
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "\n")
+        fd = roster_lib.writer_lease(st, 0)
+        drain_pass(pa, runner=runner)
+        held = not any("half" in k for k in records(st))
+        os.close(fd)
+        drain_pass(pa, runner=runner)
+        ck("no op starts while another writer holds the lease; the next pass runs it",
+           held and any("half" in k for k in records(st)))
+        # holds: wait for main, HOLD-STALE past a day, malformed refused
+        (st / QUEUE).write_text((st / QUEUE).read_text() + "hold dev/x.md set-stage G y\nhold only-a-path\n")
+        got = drain_pass(pa, runner=runner, now=1000.0)
+        hk = "1\thold dev/x.md set-stage G y"
+        ck("a hold waits for its path on main; a malformed hold is refused once",
+           hk not in records(st) and "roster: refused malformed hold line: hold only-a-path" in got
+           and records(st)["1\thold only-a-path"]["tag"] == "refused")
+        ck("a hold past a day is HOLD-STALE",
+           "roster: HOLD-STALE set-stage G y waits on dev/x.md" in drain_pass(pa, runner=runner, now=1000.0 + HOLD_STALE_S + 1))
+        (repo / "dev/x.md").write_text("x")
+        _git("add", "-A", cwd=repo, env=env)
+        _git("commit", "-qm", "x", cwd=repo, env=env)
+        _git("update-ref", "refs/remotes/origin/main", "HEAD", cwd=repo, env=env)
+        drain_pass(pa, runner=runner, now=2000.0)
+        ck("a hold whose path landed runs its op", records(st)[hk]["line"] == "hold dev/x.md set-stage G y")
+        # pending-stage reader (cloud_dispatch's PENDING-STAGE)
+        (st / QUEUE).write_text((st / QUEUE).read_text()
+                                + "set-stage G done  # key=s1\nset-resume H --field stage done  # key=s2\n"
+                                + "set-resume H --field note x  # key=s3\n")
+        ck("pending_stage_ops: a queued set-stage, and set-resume --field stage, are pending stage ops",
+           pending_stage_ops(st, "G") == ["set-stage G done"]
+           and pending_stage_ops(st, "H") == ["set-resume H --field stage done"])
+        drain_pass(pa, runner=runner)
+        ck("pending_stage_ops null: none once applied", pending_stage_ops(st, "G") == [])
+
+        # (f) gating first: postmerge's set-stage done applies before its marks and ends at done
+        r = json.loads((repo / rel).read_text())
+        order = gating_first([f"mark-carry G --match 'alpha one' implemented {sha}",
+                              f"mark-carry G --match 'beta two' implemented {sha}",
+                              f"set-stage G done --at-sha {sha}"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            for ln in order:
+                op, g, v, fl = parse_line(ln)
+                a, value, rest = roster_edit.parse_op([op, g] + ([v] if v else []) + fl + ["--worktree", "-"])
+                roster_edit.apply_op(r, a.op, a.group, value, a.field, a.at_sha, a.match, rel, (), {}, rest)
+                if op == "mark-carry":
+                    roster_edit.close_discharged(r, g, {})
+        ck("(f) set-stage done and two marks in one pass: set-stage first, then the last mark closes it to done",
+           order[0].startswith("set-stage") and roster_lib.groups_of(r)["G"]["resume"]["stage"] == "done",
+           roster_lib.groups_of(r)["G"]["resume"])
+
+        # the refspec spy: no fetch on the drain's path names refs/heads/*
+        seen, real = [], subprocess.run
+
+        def spy(c, *x, **k):
+            if isinstance(c, (list, tuple)) and "fetch" in c:
+                seen.append([w for w in c if w.startswith("+") or w == "main"])
+            return real(c, *x, **k)
+        subprocess.run = spy
+        try:
+            run_on(mixed, False)
+            run_on(mixed, True)
+            for call in (lambda: roster_edit.fetch_target(str(repo), None, None, None),
+                         lambda: roster_edit.fetch_origin(str(repo), ["handoff/audit-r12-roster"])):
+                try:  # the throwaway repository has no origin: the spy reads the argv, not the result
+                    call()
+                except roster_edit.Refuse:
+                    pass
+        finally:
+            subprocess.run = real
+        names = {w.split(":")[0].replace("+refs/heads/", "") if w != "main" else "main"
+                 for ws in seen for w in ws}
+        ck("refspec spy: every fetch on run_queue, the batch and fetch_target names main or the roster branch",
+           bool(seen) and all(ws for ws in seen) and names <= {"main", "handoff/audit-r12-roster"}
+           and not any("*" in w for ws in seen for w in ws), seen)
+        ck("refspecs refuses a glob (null control for the spy)", _raises(lambda: roster_edit.refspecs(["*"])))
 
 
 def main(argv=None):
@@ -1053,11 +1687,37 @@ def main(argv=None):
     df.add_argument("--edit-checkout", required=True)
     df.add_argument("ref_a")
     df.add_argument("ref_b")
+    for name in ("enqueue", "pass", "status", "rebaseline", "pending-stage"):
+        sp = sub.add_parser(name)
+        sp.add_argument("--state", default=os.environ.get("HPO_STATE_DIR"),
+                        help="the drain's state directory (default $HPO_STATE_DIR)")
+        if name == "enqueue":
+            sp.add_argument("line", help="one queue line: `<op> <group> ...` or `hold <path> <op ...>`")
+            sp.add_argument("--by", required=True, help="the queuing seat")
+            sp.add_argument("--key", help="the idempotence key (default: derived)")
+        if name in ("enqueue", "pass"):
+            sp.add_argument("--edit-checkout", required=True)
+            sp.add_argument("--branch")
+            sp.add_argument("--editor")
+        if name == "pass":
+            sp.add_argument("--worktree", required=True)
+            sp.add_argument("--lint-clone", required=True)
+            sp.add_argument("--budget", type=float, default=450.0,
+                            help="seconds into the pass past which no single op starts")
+        if name == "status":
+            sp.add_argument("key")
+        if name == "pending-stage":
+            sp.add_argument("group")
     b = sub.add_parser("readback")
     b.add_argument("sha")
     b.add_argument("group")
     b.add_argument("file")
     a = p.parse_args(argv)
+    if a.cmd in ("enqueue", "pass", "status", "rebaseline", "pending-stage"):
+        if not a.state:
+            print(f"roster_queue {a.cmd}: no --state and no HPO_STATE_DIR", file=sys.stderr)
+            return 2
+        return state_verb(a)
     if a.cmd == "run":
         if a.first != "all" and (a.last is None or not a.first.isdigit()):
             p.error("run needs FIRST LAST, or `all` with --mark")
