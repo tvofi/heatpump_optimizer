@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:cheap_night_cycles BOOLOP 2fba3ecb",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if cutoff is not None and (len(span) < steps or float(np.max(span)) > cutoff):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if cutoff is not None or (len(span) < steps or float(np.max(span)) > cutoff):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=11."
+}
