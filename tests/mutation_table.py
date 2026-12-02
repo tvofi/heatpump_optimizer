@@ -1219,6 +1219,12 @@ def measurement(table: str, run: str | None, before: dict,
     return ("measured" if added else "skip-nothing-killed"), added
 
 
+def head_moved(start: str) -> str | None:
+    """The head now, when it is not `start` (a commit landed mid-measure)."""
+    now = _rev(ROOT, "HEAD")
+    return now if now != start else None
+
+
 def apply_pins(pins_dir: str, head: str) -> str:
     """Merge the `killed_by` entries `mutation` measured into this ledger.
 
@@ -3950,6 +3956,16 @@ def main(argv: list[str] | None = None) -> int:
                 allow.remove(s)
                 print(f"  SKIP {s} ({why_skip})")
     if args.pin_killed:
+        pin_head = _rev(ROOT, "HEAD") or ""
+        if args.scope == "changed":
+            import closure
+            gate = set(closure.select(closure.changed_files(args.base),
+                                      closure.base_closures(args.base))["run"])
+            n_all = len(allow)
+            allow = [s for s in allow if s in gate]
+            print(f"pin drivers: {len(allow)} of {n_all} recorded closures "
+                  "(scope changed: the scoped gate's selection; --scope full "
+                  "drives every closure)")
         pool = []
         for site in new_unpinned(unpinned, base_sites or []):
             drivers = drivers_for(site["file"], closures, allow)
@@ -4299,6 +4315,12 @@ def main(argv: list[str] | None = None) -> int:
         entries, report, pin_rc = pin_results(results, kill_runs, baseline,
                                               sites)
         print("\n".join(report))
+        moved = head_moved(pin_head)
+        if moved:
+            print(f"PIN KILLED REFUSED: HEAD moved from {pin_head[:10]} to "
+                  f"{moved[:10]} while the pins were measured; nothing "
+                  f"written, rerun at the new head")
+            return 2
         budgets.setdefault("killed_by", {}).update(entries)
         fixed, _ = normalize(budgets, sites)
         write_budgets(fixed)

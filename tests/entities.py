@@ -38411,6 +38411,30 @@ R.check(
     f"kill alone: pinned, rc; kill with no run: pinned, rc; driver) -> {_PR_GOT}",
 )
 
+_HM_HEAD = _mut._rev(_mut.ROOT, "HEAD")
+_HM_GOT = (_mut.head_moved(_HM_HEAD), _mut.head_moved("0" * 40))
+_HM_PIN = _MUT_BODY.split("    if args.pin_killed:\n        entries, report, pin_rc", 1)[-1]
+R.check(
+    "--pin-killed refuses to write pins when HEAD moved under the run",
+    _HM_GOT == (None, _HM_HEAD) and "pin_head = _rev(ROOT" in _MUT_BODY
+    and 0 <= _HM_PIN.find("head_moved(pin_head)") < _HM_PIN.find("write_budgets(fixed)"),
+    f"head_moved(current, other) -> {_HM_GOT}; main must call head_moved(pin_head) "
+    "before write_budgets in the pin branch",
+)
+
+_SC_PIN = _MUT_BODY.split("    if args.pin_killed:\n        pin_head", 1)[-1]
+_SC_CUT = _SC_PIN.find("drivers_for(site[")
+_SC_SEL = _SC_PIN.find("closure.select(closure.changed_files(args.base)")
+_SC_GOT = _mut.drivers_for("x.py", {"a": ["x.py"], "b": ["x.py"]}, ["a"])
+R.check(
+    "--pin-killed is scoped by default: under --scope changed its drivers are the scoped gate's selection",
+    'if args.scope == "changed":' in _SC_PIN and 0 <= _SC_SEL < _SC_CUT
+    and "allow = [s for s in allow if s in gate]" in _SC_PIN
+    and _SC_GOT == ["a"],
+    "pin branch must intersect allow with closure.select(...)['run'] before "
+    f"drivers_for; select@{_SC_SEL} drivers_for@{_SC_CUT}; drivers_for(allow) -> {_SC_GOT}",
+)
+
 # `mutation-autofix` applies what `mutation` measured on the MERGE ref, so an
 # entry lands only where THIS tree has the same anchor and `old` text and no
 # disposition yet; a second apply of the same pins changes nothing, and a
