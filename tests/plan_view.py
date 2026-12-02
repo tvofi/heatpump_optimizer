@@ -266,6 +266,16 @@ _sp_val = {(a.get("heat_pump_on"), a.get("power_normalized")): h for a, h, _ in 
 if _sp_val != {(on, n): bool(on) or (n or 0.0) > 0.1
                for on in (None, False, True) for n in (None, 0.0, 0.1, 0.11, 1.0)}:
     issues.append(f"status pill grid: the climate's heating rule moved: {_sp_val}")
+# A share exactly at CHANNEL_ACTIVE_KW is idle, as channel_heating_steps
+# grades it; no action is no run, as hvac_action reads an empty one.
+from heatpump_optimizer.thermal_model import action_heating
+_sp_edge = (action_heating_channels({"heat_pump_on": True, "power": CHANNEL_ACTIVE_KW,
+                                     "dhw_power": CHANNEL_ACTIVE_KW + 0.01}),
+            action_heating_channels({"heat_pump_on": True, "power": CHANNEL_ACTIVE_KW + 0.01,
+                                     "dhw_power": CHANNEL_ACTIVE_KW}),
+            action_heating(None), action_heating_channels(None))
+if _sp_edge != ((False, True), (True, False), False, (False, False)):
+    issues.append(f"status pill rule at its edges: {_sp_edge}")
 if _sp_bad or not _sp_resid or not any(any(c) for _, _, c in _sp_grid):
     issues.append(f"status pill grid: climate and channels part on {_sp_bad[:3]}")
 
@@ -298,13 +308,17 @@ def _sp_next(plan, active):
                                   FakeEntry()).extra_state_attributes["next_slot_start"]
 _sp_plan = views["space_plan"]
 _sp_late = {**_sp_plan, "slots": _sp_plan["slots"][1:]}
-_sp_ns = {(name, a): _sp_next(pl, a) for name, pl in (("opens", _sp_plan), ("late", _sp_late))
+_sp_one = {**_sp_plan, "slots": _sp_plan["slots"][:1]}
+_sp_none = {**_sp_plan, "slots": []}
+_sp_ns = {(name, a): _sp_next(pl, a) for name, pl in (("opens", _sp_plan), ("late", _sp_late),
+                                                     ("opens alone", _sp_one), ("no slot", _sp_none))
           for a in (True, False)}
 print("status pill next_slot_start:", _sp_ns)
 _sp_slots = _sp_plan["slots"]
 if not (len(_sp_slots) > 1 and _sp_slots[0]["start"] == _sp_plan["forecast"][0]["t"]
         and _sp_ns[("opens", True)] == _sp_ns[("opens", False)] == _sp_slots[1]["start"]
-        and _sp_ns[("late", True)] == _sp_ns[("late", False)] == _sp_slots[1]["start"]):
+        and _sp_ns[("late", True)] == _sp_ns[("late", False)] == _sp_slots[1]["start"]
+        and {_sp_ns[(k, a)] for k in ("opens alone", "no slot") for a in (True, False)} == {None}):
     issues.append(f"next_slot_start does not follow the plan's own first slot: {_sp_ns}")
 
 # The rendered-plan payload for card.mjs. The path is shared via HPO_PLANDATA,
