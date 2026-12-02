@@ -1,0 +1,1258 @@
+{
+ "revision": 6,
+ "roster": "handoff/audit-r11-roster at 8e9ee75c52c26e5e99b844a681aaf8407f3c3d9f, dev/programme/rosters/wave-r11-groups.json, group R11-INTAKE-R10-RESIDUE, 0-based carry index",
+ "ruling": "\"Nothing is to be deferred to round 12\" (tvofi, 2026-12-02)",
+ "new_groups": {
+  "R11-SEAM-solver-coopt": {
+   "size": "L",
+   "seam": "solver",
+   "after": [
+    "R11-OUTSIDE-START-APPROACH"
+   ],
+   "source": "outside",
+   "designer": true,
+   "carries": [
+    177,
+    "R11-DHW-CANDIDATE-STAGE (items 1ecbd3b9)"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/features.py",
+    "tests/golden/claimed_drift.txt",
+    "dev/audit/harnesses/r11_honest_starts_runs.py"
+   ],
+   "hot_files": [
+    "optimizer.py"
+   ]
+  },
+  "R11-SEAM-store-cells": {
+   "size": "L",
+   "seam": "persisted store",
+   "after": [
+    "R11-OUTSIDE-START-APPROACH"
+   ],
+   "source": "programme",
+   "designer": true,
+   "carries": [
+    176
+   ],
+   "files": [
+    "tests/finite_boundary.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/manual_plan.py"
+   ],
+   "hot_files": [
+    "finite_boundary.py",
+    "accuracy.py",
+    "ledger.py",
+    "store.py",
+    "coordinator.py"
+   ]
+  },
+  "R11-SEAM-combi-split": {
+   "size": "L",
+   "seam": "learners (attribution), with the cycle and the solver as callers",
+   "after": [],
+   "source": "programme",
+   "designer": true,
+   "carries": [
+    110
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/heat_energy.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/entity.py",
+    "tests/doc_claims.py",
+    "README.md",
+    "docs/configuration.md",
+    "dev/audit/harnesses/r10_combi_tank.py"
+   ],
+   "hot_files": [
+    "heat_energy.py",
+    "coordinator.py",
+    "dhw_planner.py",
+    "README.md",
+    "docs/configuration.md"
+   ]
+  },
+  "R11-SEAM-learners-freeze-walk": {
+   "size": "M",
+   "seam": "learners",
+   "after": [
+    "R11-OWNER-BOOST-DURATION"
+   ],
+   "source": "programme",
+   "designer": false,
+   "carries": [
+    29
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/boost.py",
+    "dev/audit/harnesses/boost_press_tail_walk.py",
+    "tests/boost_drift_replay.py"
+   ],
+   "hot_files": [
+    "sysid.py",
+    "boost.py"
+   ]
+  },
+  "R11-ADVISOR-BRACKET-DAY": {
+   "size": "S",
+   "seam": "audit harness",
+   "after": [],
+   "source": "programme",
+   "designer": false,
+   "carries": [
+    19
+   ],
+   "files": [
+    "dev/audit/harnesses/r10_advisor_steady_bracket.py"
+   ],
+   "hot_files": []
+  }
+ },
+ "after_added": {
+  "R11-SEAM-docs": [
+   "R11-SEAM-combi-split"
+  ]
+ },
+ "destinations": {
+  "R11-CARRY-MERGE-TRAIN": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    0,
+    27,
+    69
+   ],
+   "parts": "its own carries keep their two parts; carries 0 and 69 are part 3",
+   "files_added": [
+    "tools/audit/seat/ci_pause.py"
+   ]
+  },
+  "R11-CARRY-PREDICT": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    30,
+    128,
+    133,
+    166
+   ],
+   "parts": "part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 to 7 with 166",
+   "files_added": [
+    "tools/policy/brief_lint.mjs",
+    "tools/audit/carry_audit.py"
+   ]
+  },
+  "R11-CARRY-LOOP-POLICY": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    64,
+    71,
+    154,
+    155,
+    180
+   ],
+   "parts": "its own five carries are part 1; 64, 71, 154, 155 and 180 are part 2, one policy pull request",
+   "files_added": []
+  },
+  "R11-CARRY-FIXER-CONTRACT": {
+   "stage_at_roster": "not-started",
+   "carries": [
+    124,
+    153,
+    157
+   ],
+   "parts": "its own five carries are part 1; 124, 153 and 157 are part 2",
+   "files_added": []
+  },
+  "R11-CARRY-MACHINERY-CHECK": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    156
+   ],
+   "parts": "one part: its own four carries with 156",
+   "files_added": []
+  },
+  "R11-CARRY-BEAT-RECORD": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    159
+   ],
+   "parts": "one part: its own four carries with 159",
+   "files_added": [
+    "tools/audit/seat/record_row.py"
+   ]
+  },
+  "R11-CARRY-TICK-OWED": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    163
+   ],
+   "parts": "its own carries keep their two parts; carry 163 is part 3",
+   "files_added": [
+    "tools/audit/seat/sweep_gantt.py",
+    "tools/audit/seat/verdict_audit.py",
+    "tools/audit/seat/owed_watch.py"
+   ]
+  },
+  "R11-CARRY-LOOP-LEDGER": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    173,
+    174,
+    175
+   ],
+   "parts": "one part: its own three carries with 173 and 175",
+   "files_added": []
+  },
+  "R11-CARRY-TOOLCHAIN": {
+   "stage_at_roster": "deferred",
+   "carries": [
+    183
+   ],
+   "parts": "one part: its own four carries with 183",
+   "files_added": [
+    "tools/audit/seat/replay_draws.py"
+   ]
+  },
+  "R11-DX0-OWNER-ACTS": {
+   "stage_at_roster": "not-started",
+   "carries": [
+    184,
+    185,
+    186
+   ],
+   "parts": null,
+   "files_added": []
+  }
+ },
+ "carries": [
+  {
+   "carry": 0,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-MERGE-TRAIN",
+   "reason": "the cancel path and the bounded pause are the merge train's seam; carry 27 rides it",
+   "text": "From r10-ci-priority-pause, body item d76fe7a3: Carry 9 (item 7bd3e57f), name the process sending `@tvofi` cancels at live heads, then land P267's bounded pause"
+  },
+  {
+   "carry": 1,
+   "state": "moved",
+   "mark": "R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3"
+  },
+  {
+   "carry": 2,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 3,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 4,
+   "state": "moved",
+   "mark": "R11-PRE-RELAY-REBUILD"
+  },
+  {
+   "carry": 5,
+   "state": "moved",
+   "mark": "R10-PREPR-DARWIN-SELFTEST-LANE"
+  },
+  {
+   "carry": 6,
+   "state": "moved",
+   "mark": "R11-PRE-HANDOFF-BOOKKEEPING"
+  },
+  {
+   "carry": 7,
+   "state": "moved",
+   "mark": "R11-PRE-HANDOFF-BOOKKEEPING"
+  },
+  {
+   "carry": 8,
+   "state": "moved",
+   "mark": "R11-PREPR-STEP-TIMING"
+  },
+  {
+   "carry": 9,
+   "state": "moved",
+   "mark": "R11-PREPR-STEP-TIMING"
+  },
+  {
+   "carry": 10,
+   "state": "moved",
+   "mark": "R10-PREPR-DARWIN-SELFTEST-LANE"
+  },
+  {
+   "carry": 11,
+   "state": "dismissed",
+   "mark": "duplicate of R11-PRE-HANDOFF-BOOKKEEPING carry 0 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 12,
+   "state": "moved",
+   "mark": "R11-PRE-SHARED-FILES"
+  },
+  {
+   "carry": 13,
+   "state": "moved",
+   "mark": "R11-PRE-SHARED-FILES"
+  },
+  {
+   "carry": 14,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 15,
+   "state": "moved",
+   "mark": "R11-PRE-MACHINERY-LIMITER"
+  },
+  {
+   "carry": 16,
+   "state": "moved",
+   "mark": "R10-GH-READ-RESIDUE-P3"
+  },
+  {
+   "carry": 17,
+   "state": "moved",
+   "mark": "R11-PRE-HANDOFF-BOOKKEEPING"
+  },
+  {
+   "carry": 18,
+   "state": "moved",
+   "mark": "R11-OUTSIDE-HONEST-DHW-RUNS"
+  },
+  {
+   "carry": 19,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-ADVISOR-BRACKET-DAY",
+   "reason": "the harness owes one recorded price day; a seat with network fetches a public day-ahead day and records its provenance",
+   "text": "Moved from R10-ADVISOR-STEADY-START carry 5 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that mo"
+  },
+  {
+   "carry": 20,
+   "state": "moved",
+   "mark": "R11-ADVISOR-MEASURES"
+  },
+  {
+   "carry": 21,
+   "state": "moved",
+   "mark": "R11-ADVISOR-MEASURES"
+  },
+  {
+   "carry": 22,
+   "state": "moved",
+   "mark": "R11-PRE-MACHINERY-LIMITER"
+  },
+  {
+   "carry": 23,
+   "state": "moved",
+   "mark": "R11-PRE-MACHINERY-LIMITER"
+  },
+  {
+   "carry": 24,
+   "state": "moved",
+   "mark": "R11-PRE-BRIEFS-TEXT"
+  },
+  {
+   "carry": 25,
+   "state": "dismissed",
+   "mark": "superseded on main 5825e1346c: .github/dependabot.yml:30-36 ignores homeassistant-stubs and mypy, so no bot bump is owed; a pin move is a deliberate typing-census re-record (tests/requirements-typing.txt pins 2026.9.3)"
+  },
+  {
+   "carry": 26,
+   "state": "dismissed",
+   "mark": "superseded: the round-10 roster holds no open group since the 11-15 cutover, and append-group refuses a group without source on main 5825e1346c (tools/audit/seat/roster_edit.py:420)"
+  },
+  {
+   "carry": 27,
+   "state": "open",
+   "verdict": "merge",
+   "into": "R11-CARRY-MERGE-TRAIN",
+   "reason": "same root as carry 0: enabling priority_cancel waits on that carry's after measure; the moved text of carry 0 states it",
+   "text": "Moved from R10-ROUND-PLAYBOOK-FINAL carry 37 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that m"
+  },
+  {
+   "carry": 28,
+   "state": "moved",
+   "mark": "R11-PRE-STANDING-SCRIPTS"
+  },
+  {
+   "carry": 29,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-SEAM-learners-freeze-walk",
+   "reason": "the freeze-skip walk is the learner's sample selection, measured and unexplained; the explanation is the work, a formula only if it meets the bound",
+   "text": "Moved from R10-ROUND-PLAYBOOK-FINAL carry 39 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that m"
+  },
+  {
+   "carry": 30,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-PREDICT",
+   "reason": "prepr.sh, policy_lint.mjs, carry_audit.py and ci_predict are that group's seam; seven items, so two parts",
+   "text": "Moved from R10-ROUND-PLAYBOOK-FINAL carry 40 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that m"
+  },
+  {
+   "carry": 31,
+   "state": "moved",
+   "mark": "R10-PREPR-DARWIN-SELFTEST-LANE"
+  },
+  {
+   "carry": 32,
+   "state": "moved",
+   "mark": "R11-PRE-TOOLCHAIN-PIN"
+  },
+  {
+   "carry": 33,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 34,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 35,
+   "state": "moved",
+   "mark": "R11-PRE-STANDING-SCRIPTS"
+  },
+  {
+   "carry": 36,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 37,
+   "state": "moved",
+   "mark": "R11-PRE-RELAY-REBUILD"
+  },
+  {
+   "carry": 38,
+   "state": "moved",
+   "mark": "R11-PRE-HANDOFF-BOOKKEEPING"
+  },
+  {
+   "carry": 39,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 40,
+   "state": "dismissed",
+   "mark": "status line on carry 24, which moved to R11-PRE-BRIEFS-TEXT"
+  },
+  {
+   "carry": 41,
+   "state": "moved",
+   "mark": "R11-PRE-MACHINERY-LIMITER"
+  },
+  {
+   "carry": 42,
+   "state": "moved",
+   "mark": "R11-PRE-STANDING-SCRIPTS"
+  },
+  {
+   "carry": 43,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 44,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 45,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 46,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 47,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 48,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 49,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 50,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 51,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 52,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 53,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 54,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 55,
+   "state": "dismissed",
+   "mark": "LOG: pinning tmp_paths.py into a required job is a new gate and waits for one-in-one-out (r10-round-end entry P768)"
+  },
+  {
+   "carry": 56,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 57,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 58,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 59,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 60,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 61,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 62,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 63,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 64,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-POLICY",
+   "reason": "the owner's choice between two barriers (the root-cause record's section 6); asked with the record's recommendation, then recorded",
+   "text": "From r10-closeout-prep-p2, body item 68d05f47: carry-201 entry 16 (file removed): the round-10 root-cause seat for R10-RCA-ORCH-CONTINUITY (class N-silent-stop,"
+  },
+  {
+   "carry": 65,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 66,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 67,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 68,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 69,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-MERGE-TRAIN",
+   "reason": "a count over the train logs, run on the host that holds them",
+   "text": "From r10-closeout-prep-p2, body item c0f01fa0: carry-201 entry 23 (file removed): #3288 (R10-TRAIN-MERGE-LOOP-2) body item 23779576, carried to R10-TRAIN-REJOIN"
+  },
+  {
+   "carry": 70,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 71,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-POLICY",
+   "reason": "issue 3369 owes a keying change, a vocabulary ruling or a recorded refusal: root-cause.md's decision",
+   "text": "Issue 3369, the derived friction family `other (untaught) (family)`, over threshold in every window v7.1.8 to v7.1.13 (4-8 PRs). R10-RCA-OTHER-UNTAUGHT refused "
+  },
+  {
+   "carry": 72,
+   "state": "dismissed",
+   "mark": "duplicate of R11-PRE-HANDOFF-BOOKKEEPING carry 0 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 73,
+   "state": "dismissed",
+   "mark": "duplicate of carry 28 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 74,
+   "state": "dismissed",
+   "mark": "duplicate of carry 30 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 75,
+   "state": "dismissed",
+   "mark": "duplicate of carry 129 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 76,
+   "state": "dismissed",
+   "mark": "LOG: pinning tmp_paths.py into a required job is a new gate and waits for one-in-one-out (r10-round-end entry P768)"
+  },
+  {
+   "carry": 77,
+   "state": "moved",
+   "mark": "R10-NUDGE-RETIRE"
+  },
+  {
+   "carry": 78,
+   "state": "moved",
+   "mark": "R11-PRE-FINDER-CONTRACT"
+  },
+  {
+   "carry": 79,
+   "state": "dismissed",
+   "mark": "record-only: the mutants harness is the evidence of closed group 3404 and the carry owes no fix or re-run"
+  },
+  {
+   "carry": 80,
+   "state": "moved",
+   "mark": "R11-PRE-RELAY-REBUILD"
+  },
+  {
+   "carry": 81,
+   "state": "dismissed",
+   "mark": "superseded: P11 is a carry of R11-PRE-MACHINERY-LIMITER (freeze policy); P13 planted-defect recall and X2 two-finder overlap are owed by R11-PRE-ROUND-METRICS per decision 0018 sections 4-5 (its carry from #3575 item 85db64f3)"
+  },
+  {
+   "carry": 82,
+   "state": "moved",
+   "mark": "R11-OWNER-GENERIC-CONTROL-TEXT"
+  },
+  {
+   "carry": 83,
+   "state": "moved",
+   "mark": "R11-SERVICE-SCHEMA"
+  },
+  {
+   "carry": 84,
+   "state": "moved",
+   "mark": "R11-SERVICE-SCHEMA"
+  },
+  {
+   "carry": 85,
+   "state": "moved",
+   "mark": "R11-SERVICE-SCHEMA"
+  },
+  {
+   "carry": 86,
+   "state": "moved",
+   "mark": "R11-OWNER-GENERIC-CONTROL-TEXT"
+  },
+  {
+   "carry": 87,
+   "state": "dismissed",
+   "mark": "on main 5825e1346c: docs/configuration.md:1146 gives Estimate prices past the published horizon default on"
+  },
+  {
+   "carry": 88,
+   "state": "moved",
+   "mark": "R11-PRODUCT-TEXT-PINS"
+  },
+  {
+   "carry": 89,
+   "state": "moved",
+   "mark": "R11-PRODUCT-TEXT-PINS"
+  },
+  {
+   "carry": 90,
+   "state": "moved",
+   "mark": "R11-PRODUCT-TEXT-PINS"
+  },
+  {
+   "carry": 91,
+   "state": "moved",
+   "mark": "R11-SEAM-docs"
+  },
+  {
+   "carry": 92,
+   "state": "dismissed",
+   "mark": "duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 93,
+   "state": "dismissed",
+   "mark": "duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 94,
+   "state": "dismissed",
+   "mark": "dismiss by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): records a control that is built (the nightly faketime step) and a refusal already measured; it owes nothing"
+  },
+  {
+   "carry": 95,
+   "state": "moved",
+   "mark": "R11-SERVICE-SCHEMA"
+  },
+  {
+   "carry": 96,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 97,
+   "state": "dismissed",
+   "mark": "LOG: the round-11 D14 seat re-measures mutation-vacuous (r10-round-end entry P768)"
+  },
+  {
+   "carry": 98,
+   "state": "dismissed",
+   "mark": "duplicate of carry 115 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 99,
+   "state": "moved",
+   "mark": "R11-VALVE-REFERENCE"
+  },
+  {
+   "carry": 100,
+   "state": "dismissed",
+   "mark": "duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 101,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 102,
+   "state": "dismissed",
+   "mark": "duplicate of carry 88, on main 5825e1346c: docs/configuration.md:1146 default on"
+  },
+  {
+   "carry": 103,
+   "state": "dismissed",
+   "mark": "duplicate of carry 91 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 104,
+   "state": "dismissed",
+   "mark": "duplicate of carry 84 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 105,
+   "state": "dismissed",
+   "mark": "duplicate of carry 85 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 106,
+   "state": "moved",
+   "mark": "R11-PRODUCT-TEXT-PINS"
+  },
+  {
+   "carry": 107,
+   "state": "moved",
+   "mark": "R11-PRODUCT-TEXT-PINS"
+  },
+  {
+   "carry": 108,
+   "state": "dismissed",
+   "mark": "duplicate of carry 86 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 109,
+   "state": "dismissed",
+   "mark": "duplicate of carry 96 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 110,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-SEAM-combi-split",
+   "reason": "a recount across the planned split, the attribution and the forecast: one concern, no owner yet, design first",
+   "text": "From r10-sav-valuation-residue-p3, body item 5a1ba9c2: The one-channel recount (route (b) in the predecessor's BLOCKED question). On a combi store the three fig"
+  },
+  {
+   "carry": 111,
+   "state": "dismissed",
+   "mark": "duplicate of carry 95 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 112,
+   "state": "moved",
+   "mark": "R11-PRE-TOOLCHAIN-PIN"
+  },
+  {
+   "carry": 113,
+   "state": "dismissed",
+   "mark": "duplicate of carry 27, superseded the same way: round-10 roster closed, append-group refuses a source-less group (roster_edit.py:420)"
+  },
+  {
+   "carry": 114,
+   "state": "dismissed",
+   "mark": "duplicate of carry 28 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 115,
+   "state": "dismissed",
+   "mark": "duplicate of carry 28 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 116,
+   "state": "moved",
+   "mark": "R11-PRE-PARALLEL-PIPELINE"
+  },
+  {
+   "carry": 117,
+   "state": "dismissed",
+   "mark": "duplicate of carry 153 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 118,
+   "state": "moved",
+   "mark": "R11-SEAM-tests"
+  },
+  {
+   "carry": 119,
+   "state": "moved",
+   "mark": "R11-OUTSIDE-SELF-SETTING-PUMP"
+  },
+  {
+   "carry": 120,
+   "state": "moved",
+   "mark": "R10-DRAW-MAP-EVIDENCE"
+  },
+  {
+   "carry": 121,
+   "state": "moved",
+   "mark": "R10-DRAW-MAP-EVIDENCE"
+  },
+  {
+   "carry": 122,
+   "state": "dismissed",
+   "mark": "enforced on main 5825e1346c: tests/card.mjs:12705-12709 copCodes fails any COP_REFUSED_ literal lacking its three-language words; judge_ratio sits on CopInterval (accuracy.py:819-899); no fix owed"
+  },
+  {
+   "carry": 123,
+   "state": "dismissed",
+   "mark": "guidance only, no fix owed: per its own text a seat re-running one of these record harnesses ports it first"
+  },
+  {
+   "carry": 124,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-FIXER-CONTRACT",
+   "reason": "designer.md friction, a contract line; that group is un-deferred already",
+   "text": "From r10-cop-learner-draw-floor, body item cf9d2161: designer.md: unenforced: the approved note reuses `_fold_cop_evidence` for the replay and calls `release` f"
+  },
+  {
+   "carry": 125,
+   "state": "moved",
+   "mark": "R11-PRE-SHARED-FILES"
+  },
+  {
+   "carry": 126,
+   "state": "dismissed",
+   "mark": "duplicate of carry 20 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 127,
+   "state": "moved",
+   "mark": "R11-VALVE-REFERENCE"
+  },
+  {
+   "carry": 128,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-PREDICT",
+   "reason": "tools/policy linter seam: the legacy-control survey of brief_lint.mjs",
+   "text": "tools/policy/brief_lint.mjs `assertLegacyControl` reads a legacy carry as repaired when its controls lint clean, and a control whose only error is a stale path:"
+  },
+  {
+   "carry": 129,
+   "state": "moved",
+   "mark": "R11-HOTFIX-SELFTEST-FLAKE-ARMS"
+  },
+  {
+   "carry": 130,
+   "state": "moved",
+   "mark": "R11-VALVE-REFERENCE"
+  },
+  {
+   "carry": 131,
+   "state": "moved",
+   "mark": "R11-PRE-FINDER-CONTRACT"
+  },
+  {
+   "carry": 132,
+   "state": "moved",
+   "mark": "R11-PRE-ACK-COMPLETION"
+  },
+  {
+   "carry": 133,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-PREDICT",
+   "reason": "brief_lint.mjs resolves no group id; same seam as carry 128",
+   "text": "From r10-playbook-round-start, body item cd649fef: brief-citations: unclear: a group id cited in the playbook (R11-PRE-OBJECTIVE-FUNCTION) is resolved by nothin"
+  },
+  {
+   "carry": 134,
+   "state": "dismissed",
+   "mark": "LOG: a standing constraint for the next seat editing the file, no build (r10-round-end entry P768)"
+  },
+  {
+   "carry": 135,
+   "state": "moved",
+   "mark": "R11-PRE-BRIEFS-TEXT"
+  },
+  {
+   "carry": 136,
+   "state": "moved",
+   "mark": "R11-PRE-ROUND-METRICS"
+  },
+  {
+   "carry": 137,
+   "state": "moved",
+   "mark": "R11-PRE-BRIEFS-CENSUS"
+  },
+  {
+   "carry": 138,
+   "state": "moved",
+   "mark": "R11-PRE-ROUND-METRICS"
+  },
+  {
+   "carry": 139,
+   "state": "dismissed",
+   "mark": "duplicate of carry 175, moved by the round-11 finder-roster proposal"
+  },
+  {
+   "carry": 140,
+   "state": "dismissed",
+   "mark": "duplicate of carry 173, moved by the round-11 finder-roster proposal"
+  },
+  {
+   "carry": 141,
+   "state": "moved",
+   "mark": "R11-CLOSEOUT-CLEANUP"
+  },
+  {
+   "carry": 142,
+   "state": "dismissed",
+   "mark": "duplicate of carry 169, moved by the round-11 finder-roster proposal"
+  },
+  {
+   "carry": 143,
+   "state": "dismissed",
+   "mark": "duplicate of carry 170 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 144,
+   "state": "dismissed",
+   "mark": "duplicate of carry 131 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 145,
+   "state": "moved",
+   "mark": "R11-PRE-SHARED-FILES"
+  },
+  {
+   "carry": 146,
+   "state": "dismissed",
+   "mark": "duplicate of carry 1 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 147,
+   "state": "dismissed",
+   "mark": "duplicate of carry 36 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 148,
+   "state": "dismissed",
+   "mark": "duplicate of carry 122 of this group (0-based at roster 572d7d4c86), which stays the one record"
+  },
+  {
+   "carry": 149,
+   "state": "dismissed",
+   "mark": "duplicate of carry 124 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 150,
+   "state": "dismissed",
+   "mark": "duplicate of carry 125 of this group (1-based at roster 8b730d82ba), which stays the one record"
+  },
+  {
+   "carry": 151,
+   "state": "moved",
+   "mark": "R11-PRE-HANDOFF-BOOKKEEPING"
+  },
+  {
+   "carry": 152,
+   "state": "dismissed",
+   "mark": "duplicate of carry 162 (r10-round-end entry P768)"
+  },
+  {
+   "carry": 153,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-FIXER-CONTRACT",
+   "reason": "fixer.md friction line",
+   "text": "Moved from R11-OUTSIDE-HONEST-STARTS-RUNS carry 7 (0-based at roster 61c60707c1) before pull request 3602 merges, because the parent goes carries-open at that m"
+  },
+  {
+   "carry": 154,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-POLICY",
+   "reason": "design-review.md friction line",
+   "text": "Moved from R11-OUTSIDE-HONEST-STARTS-RUNS carry 8 (0-based at roster 61c60707c1) before pull request 3602 merges, because the parent goes carries-open at that m"
+  },
+  {
+   "carry": 155,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-POLICY",
+   "reason": "finding-propagation.md friction line",
+   "text": "Moved from R11-OUTSIDE-HONEST-STARTS-RUNS carry 9 (0-based at roster 61c60707c1) before pull request 3602 merges, because the parent goes carries-open at that m"
+  },
+  {
+   "carry": 156,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-MACHINERY-CHECK",
+   "reason": "review_packet.py is that group's file",
+   "text": "From the fix review of pull request 3602 (R11-OUTSIDE-HONEST-STARTS-RUNS), rounds 2 and 3 (verdict.md on probe/rev-3602-2bc4850d at a372289a88 and on probe/rev-"
+  },
+  {
+   "carry": 157,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-FIXER-CONTRACT",
+   "reason": "mutant_run.py is that group's file; the python3 -I overlay stays until it merges",
+   "text": "From r11-pre-round-metrics-p1, body item 5505fa43: `tools/audit/seat/mutant_run.py` judges a same-size mutant against the previous mutant's bytecode. It sets `P"
+  },
+  {
+   "carry": 158,
+   "state": "dismissed",
+   "mark": "duplicate of carry 157 of this group (0-based at roster 572d7d4c86), which stays the one record"
+  },
+  {
+   "carry": 159,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-BEAT-RECORD",
+   "reason": "the record-autofix automerge path and the board's record line against the ruling of 2026-11-15",
+   "text": "From r11-pre-rulings-file, body item a9e0d119: tvofi's ruling of 2026-11-15 (card \"Hold delivery rows for the stamp too\", recorded in the rulings file (dev/prog"
+  },
+  {
+   "carry": 160,
+   "state": "dismissed",
+   "mark": "on main 5825e1346c: .github/workflows/governance.yml:61-66 gives policy-docs timeout-minutes 10 over the measured sum"
+  },
+  {
+   "carry": 161,
+   "state": "dismissed",
+   "mark": "duplicate of carry 159 of this group (0-based at roster 572d7d4c86), which stays the one record"
+  },
+  {
+   "carry": 162,
+   "state": "moved",
+   "mark": "R11-POLICY-TOKEN-CAP"
+  },
+  {
+   "carry": 163,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-TICK-OWED",
+   "reason": "two more parsers of the stamp owed_watch.fired owns",
+   "text": "From r11-pre-standing-scripts, body item 4427fe25: dev/programme/rosters/wave-r10-groups.json, group R11-INTAKE-R10-RESIDUE: `sweep_gantt.recent_fired` and `ver"
+  },
+  {
+   "carry": 164,
+   "state": "dismissed",
+   "mark": "duplicate of carry 163 of this group (0-based at roster 572d7d4c86), which stays the one record"
+  },
+  {
+   "carry": 165,
+   "state": "moved",
+   "mark": "R11-SEAM-learners"
+  },
+  {
+   "carry": 166,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-PREDICT",
+   "reason": "prepr's cold-run reads: a stated limit, owed a bound or a recorded refusal on the instrument page",
+   "text": "From r10-gh-read-residue-p3, body item 53471b02: Cold-run bar of item 4: the per-commit reads of a first prepr run still grow with the branch's commits (520 ove"
+  },
+  {
+   "carry": 167,
+   "state": "moved",
+   "mark": "R11-SEAM-learners"
+  },
+  {
+   "carry": 168,
+   "state": "dismissed",
+   "mark": "dismiss by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): overtaken: `python3 -I tools/audit/product_reads.py --self-test` exits 0 at main 8751943e17 (86 arms)"
+  },
+  {
+   "carry": 169,
+   "state": "moved",
+   "mark": "R11-READS-RESIDUE"
+  },
+  {
+   "carry": 170,
+   "state": "moved",
+   "mark": "R11-READS-RESIDUE"
+  },
+  {
+   "carry": 171,
+   "state": "moved",
+   "mark": "R11-OUTSIDE-HONEST-DHW-RUNS"
+  },
+  {
+   "carry": 172,
+   "state": "dismissed",
+   "mark": "refuse by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): an orchestrator act (three live checks on a test fork with an App key), not a group ' s work; it goes to the orchestrator ' s own list in the handover"
+  },
+  {
+   "carry": 173,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-LEDGER",
+   "reason": "loop_ledger.gate_reds; carry 174 rides it",
+   "text": "From #3696 (r11-pre-no-read-builders), body item a2d06372: Item d-toolchain-p2-column, re-written (it replaces the text of item 6889317b on R11-PRE-PARALLEL-PIP"
+  },
+  {
+   "carry": 174,
+   "state": "open",
+   "verdict": "merge",
+   "into": "R11-CARRY-LOOP-LEDGER",
+   "reason": "a pointer to carry 173's four departures; the moved text of carry 173 states it",
+   "text": "From #3696 (r11-pre-no-read-builders), body item 8795b262: The four departures above await the orchestrator's ruling; lands in R11-INTAKE-R10-RESIDUE's row of t"
+  },
+  {
+   "carry": 175,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-LEDGER",
+   "reason": "a stated limit of the same instrument",
+   "text": "From #3696 (r11-pre-no-read-builders), body item 5fb56126: A limit of the design's rule, measured by reading `.github/workflows/ci.yml`'s triggers: a `pull_requ"
+  },
+  {
+   "carry": 176,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-SEAM-store-cells",
+   "reason": "what a load admits is the persisted store's concern; the declarations span three loaders, so design first and parts by loader",
+   "text": "From #3714 (r11-outside-honest-metered-floor-p2), body item 8b287256: The 86 cell-only declarations recorded in `_A6_CELL_SPENT` cost other leaves through their"
+  },
+  {
+   "carry": 177,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-SEAM-solver-coopt",
+   "reason": "the co-optimisation stage; same root as the carry R11-DHW-CANDIDATE-STAGE routed to this seam",
+   "text": "From r11-outside-honest-starts-runs-p3-p2, body item 00652efb: Carry 6 (item 2d9b0f43): the solve's published objective can sit above one descent arm alone. Mea"
+  },
+  {
+   "carry": 178,
+   "state": "dismissed",
+   "mark": "merge by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): merged with carry 172: same three live checks as carry 172"
+  },
+  {
+   "carry": 179,
+   "state": "dismissed",
+   "mark": "refuse by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): an orchestrator decision (how a merge result reaches pull request 3529), not a group ' s work; the orchestrator ' s own list"
+  },
+  {
+   "carry": 180,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-LOOP-POLICY",
+   "reason": "finding-propagation.md friction line",
+   "text": "From r11-outside-honest-starts-runs-p3-p2, body item 0ad646f0: finding-propagation.md: unclear: a dependency on a handed-off, unmerged predecessor (P2's mutants"
+  },
+  {
+   "carry": 181,
+   "state": "moved",
+   "mark": "R11-SEAM-learners"
+  },
+  {
+   "carry": 182,
+   "state": "moved",
+   "mark": "R11-SEAM-learners"
+  },
+  {
+   "carry": 183,
+   "state": "open",
+   "verdict": "move",
+   "into": "R11-CARRY-TOOLCHAIN",
+   "reason": "replay_draws.py against the gh release the toolchain pins",
+   "text": "From #3725, body item c94058b0: `tools/audit/seat/replay_draws.py fetch` fails every log download on gh 2.104 (\"the response contains terminal escape sequences\""
+  },
+  {
+   "carry": 184,
+   "state": "open",
+   "verdict": "owner",
+   "into": "R11-DX0-OWNER-ACTS",
+   "reason": "owner act of the security-and-privacy dimension; no seat builds it"
+  },
+  {
+   "carry": 185,
+   "state": "open",
+   "verdict": "owner",
+   "into": "R11-DX0-OWNER-ACTS",
+   "reason": "owner act of the security-and-privacy dimension; no seat builds it"
+  },
+  {
+   "carry": 186,
+   "state": "open",
+   "verdict": "owner",
+   "into": "R11-DX0-OWNER-ACTS",
+   "reason": "owner act of the security-and-privacy dimension; no seat builds it"
+  }
+ ]
+}
