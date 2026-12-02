@@ -21,7 +21,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-COOLING-AUTORETURN (stage in-progress, branch `handoff/r11-owner-cooling-autoreturn`): `git fetch origin handoff/r11-owner-cooling-autoreturn && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-cycle-reporting-p2 (stage carries-open, branch `handoff/r11-seam-cycle-reporting-p2`): `git fetch origin handoff/r11-seam-cycle-reporting-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-D3-PINS-fabric (stage in-progress, branch `handoff/r11-d3-pins-fabric`): `git fetch origin handoff/r11-d3-pins-fabric && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-fabric (stage carries-open, branch `handoff/r11-d3-pins-fabric`): `git fetch origin handoff/r11-d3-pins-fabric && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-solver (stage carries-open, branch `handoff/r11-d3-pins-solver`): `git fetch origin handoff/r11-d3-pins-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-sysid (stage carries-open, branch `handoff/r11-d3-pins-sysid`): `git fetch origin handoff/r11-d3-pins-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-ARBITER-PLANT (stage carries-open, branch `fix/R11-ARBITER-PLANT`): `git fetch origin fix/R11-ARBITER-PLANT && git worktree add --detach $SEAT/wt FETCH_HEAD`
