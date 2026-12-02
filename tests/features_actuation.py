@@ -204,12 +204,12 @@ R.check("cooling return, lagged: null control: the select still Cooling, the tic
 
 # E2b. The kept-cooling repair reads the live select only: after a write the
 # select going unavailable (the cycle's last good reading still Cooling) raises
-# nothing at +1 min. Null control: the select still reading Cooling raises it.
+# nothing at +ECHO_GRACE_S. Null control: the select still reading Cooling raises it.
 async def _ca_kept(live):
     hass, coord = _ca_coord("Cooling", ack=False)
     held = _ca_pa.state_for(coord)
     coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": _ca_pm.MODES["cool"]})
-    for minute in (0, 1):
+    for minute in (0, _ca_pa.ECHO_GRACE_S / 60):  # the notice is due at ECHO_GRACE_S exactly
         _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
         try:
             await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
@@ -327,7 +327,7 @@ R.check("cooling return guard: null control: the alarm reading off: Heating, the
 async def _ca_cadence():
     hass, coord = _ca_coord("Cooling", ack=False)
     held, counts = _ca_pa.state_for(coord), []
-    for minute in (0, 2, 6):
+    for minute in (0, 2, _ca_pa.RETRY_MINUTES):  # due again at RETRY_MINUTES exactly
         _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
         try:
             await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
@@ -346,7 +346,7 @@ async def _ca_cadence():
 
 
 _ca_got = _ca_run(_ca_cadence())
-R.check("cooling return cadence: one write inside RETRY_MINUTES, a second after it, and leaving cooling "
+R.check("cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling "
         "lets the next episode write at once", _ca_got == [1, 1, 2, 2, 3], f"{_ca_got}")
 
 

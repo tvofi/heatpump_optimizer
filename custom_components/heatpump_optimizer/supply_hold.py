@@ -243,8 +243,8 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     :data:`ECHO_GRACE_S` after a write.
     """
     cfg, now = EntryConfig.from_mapping(inp.config), dt_util.as_utc(now or dt_util.now())
-    entity = cfg.heat_pump_mode_entity
-    state = inp.hass.states.get(entity) if entity else None
+    entity = cfg.heat_pump_mode_entity or ""
+    state = inp.hass.states.get(entity)
     live = pump_mode.capability(getattr(state, "state", None))
     if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
         return False
