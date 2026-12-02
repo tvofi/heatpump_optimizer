@@ -177,6 +177,7 @@ custom_components/heatpump_optimizer/
 │
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
+├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
 ├── pump_schedule.py      # Hot-water circulation and space pump windows
