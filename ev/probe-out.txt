@@ -1,0 +1,4 @@
+/tmp/tmp.F0fhffRoFh/ev/stats-v10.1.10.txt untaught members 19 in a declared family 1 ["mutation-survivor"]
+/tmp/tmp.F0fhffRoFh/ev/stats-v10.1.12.txt untaught members 17 in a declared family 0 []
+/tmp/tmp.F0fhffRoFh/ev/stats-v10.1.14.txt untaught members 13 in a declared family 0 []
+/tmp/tmp.F0fhffRoFh/probe/nullctl.txt untaught members 18 in a declared family 0 []

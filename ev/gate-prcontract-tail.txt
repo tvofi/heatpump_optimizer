@@ -1,0 +1,26 @@
+== 143712723793
+2026-12-02T19:24:38.3531220Z [36;1mpython3 -I tools/pr/figure_block.py render scope-line --base "$PR_BASE" --head "$PR_HEAD" >> "$GITHUB_STEP_SUMMARY" 2>&1 || echo "(scope-line not rendered: exit status $?)" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-02T19:24:38.3532944Z [36;1mpython3 -I tools/pr/figure_block.py render structure-ratchet --base "$PR_BASE" --head "$PR_HEAD" >> "$GITHUB_STEP_SUMMARY" 2>&1 || echo "(structure-ratchet not rendered: exit status $?)" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-02T19:25:15.6465580Z Removing includeIf entries pointing to credentials config files
+2026-12-02T19:25:15.6536034Z /home/runner/work/_temp/git-credentials-88f4f8eb-7d67-4ee1-8c36-b6ee4e011b98.config
+2026-12-02T19:25:15.6547864Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-88f4f8eb\-7d67\-4ee1\-8c36\-b6ee4e011b98\.config
+2026-12-02T19:25:15.6614126Z /home/runner/work/_temp/git-credentials-88f4f8eb-7d67-4ee1-8c36-b6ee4e011b98.config
+2026-12-02T19:25:15.6624286Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-88f4f8eb\-7d67\-4ee1\-8c36\-b6ee4e011b98\.config
+2026-12-02T19:25:15.6681333Z /github/runner_temp/git-credentials-88f4f8eb-7d67-4ee1-8c36-b6ee4e011b98.config
+2026-12-02T19:25:15.6690638Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-88f4f8eb\-7d67\-4ee1\-8c36\-b6ee4e011b98\.config
+2026-12-02T19:25:15.6748333Z /github/runner_temp/git-credentials-88f4f8eb-7d67-4ee1-8c36-b6ee4e011b98.config
+2026-12-02T19:25:15.6756485Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-88f4f8eb\-7d67\-4ee1\-8c36\-b6ee4e011b98\.config
+2026-12-02T19:25:15.7103234Z Removing credentials config '/home/runner/work/_temp/git-credentials-88f4f8eb-7d67-4ee1-8c36-b6ee4e011b98.config'
+== 143714290967
+2026-12-02T19:26:24.2773400Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c0fd5105\-2620\-44e5\-8edb\-b0905b69a174\.config
+2026-12-02T19:26:24.2820444Z /github/runner_temp/git-credentials-c0fd5105-2620-44e5-8edb-b0905b69a174.config
+2026-12-02T19:26:24.2826407Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c0fd5105\-2620\-44e5\-8edb\-b0905b69a174\.config
+2026-12-02T19:26:24.3503390Z /github/runner_temp/git-credentials-c0fd5105-2620-44e5-8edb-b0905b69a174.config
+2026-12-02T19:26:24.3509527Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c0fd5105\-2620\-44e5\-8edb\-b0905b69a174\.config
+2026-12-02T19:26:24.3796907Z Removing credentials config '/home/runner/work/_temp/git-credentials-c0fd5105-2620-44e5-8edb-b0905b69a174.config'
+2026-12-02T19:26:24.4129500Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-02T19:26:24.4131070Z [36;1m  echo "programs restored from $PINNED"[0m
+2026-12-02T19:26:24.5028278Z programs restored from 5b5d86ff383a44e8cb40b7a95c56aad619d40c66
+2026-12-02T19:26:27.7797968Z FAIL run(s) [46948676041] at this head are still being judged; their gate decides
+2026-12-02T19:26:27.7934188Z ##[error]Process completed with exit code 1.
+2026-12-02T19:26:27.9396866Z Removing includeIf entries pointing to credentials config files

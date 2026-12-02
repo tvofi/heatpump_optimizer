@@ -1,0 +1,13 @@
+shell: /usr/bin/bash -e {0}
+env:
+  PR_HEAD: 069fd90e9e697441d0570b3da204f27502bf28aa
+  PR_BASE: 5b5d86ff383a44e8cb40b7a95c56aad619d40c66
+  GH_TOKEN: ***
+##[endgroup]
+  record   red-history           2 commit(s) between origin/main and this head, every failure conclusion across them: governance / policy-docs, tests / nightly-status
+
+/tmp/pr-body.md
+  ERROR   [pr-body] /tmp/pr-body.md: check `governance / policy-docs` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+
+PR-BODY: 1 error(s) in /tmp/pr-body.md
+##[error]Process completed with exit code 1.

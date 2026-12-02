@@ -1,0 +1,4 @@
+2026-12-02T19:19:27.5360395Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-17979e70\-7fef\-479b\-92c1\-f06d9b49287e\.config
+2026-12-02T19:19:27.5677046Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T19:19:27.5953480Z Removing credentials config '/home/runner/work/_temp/git-credentials-17979e70-7fef-479b-92c1-f06d9b49287e.config'
+2026-12-02T19:19:27.6121597Z Cleaning up orphan processes

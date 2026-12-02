@@ -1,0 +1,27 @@
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0
+file                                           lines cap  ~tokens  cap always
+dev/governance/roles/design-review.md             51   53      774   778 
+
+always-loaded: ~0 tokens, cap 3349 +band 500 = 3849
+corpus:        ~774 tokens, cap 72206 +band 500 = 72706
+role fixer     ~0 tokens, cap 5852 +band 500 = 6352
+role record    ~0 tokens, cap 7405 +band 500 = 7905
+role policy    ~0 tokens, cap 9958 +band 500 = 10458
+
+The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
+rc=0
+file                                           lines cap  ~tokens  cap always
+.claude/rules/finding-propagation.md              98  101     1329  1336 
+
+always-loaded: ~0 tokens, cap 3349 +band 500 = 3849
+corpus:        ~1329 tokens, cap 72206 +band 500 = 72706
+role fixer     ~0 tokens, cap 5852 +band 500 = 6352
+role record    ~1329 tokens, cap 7405 +band 500 = 7905
+role policy    ~1329 tokens, cap 9958 +band 500 = 10458
+
+The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
+rc=0
+
+STRUCTURE RATCHET PASSED

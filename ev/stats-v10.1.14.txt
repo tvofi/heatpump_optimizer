@@ -1,0 +1,80 @@
+GAP: 0 merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []
+WINDOW_CACHE: off -- no --window-cache, so this mode fetched the window itself
+STATS: 14 merged pull request(s) in v10.1.14..origin/main; verdict grammar ["blocked","merge"] over block classes ["mutation-vacuous","harness","null-control","claims","version","head-moved","carry-missing","root-cause-unanswered","preflight-mismatch","class-open","conflict","other","product-tradeoff-regression","metric-gamed","architecture-unsound","root-cause-detectable","root-cause-unrecorded","absorb-verify"] read from .claude/workflows/web-fix-wave.js
+STATS COVERAGE: 11 of 14 merged pull request(s) in the window carried a parsable verdict; 3 carried none (#3993 #4000 #3999); the histogram's verdict denominator is 11, not the window's merge count
+STATS COVERAGE BY CLASS: merged pull request(s) carrying no parsable verdict, of each class's window, by the title's type -- ci 2 of 2 (#4000 #3999); record 1 of 1 (#3993); (untyped) 0 of 8; rca 0 of 1; store 0 of 1; tests 0 of 1
+STATS ENDPOINTS: parsable verdict(s) by the endpoint they arrived on -- /issues/<n>/comments (issue comment): 39; /pulls/<n>/reviews (review): 0. Both endpoints are read, so a verdict posted as a review is counted rather than read as a merge that carried none.
+STATS ROUNDS: over the 11 merged pull request(s) carrying a parsable verdict, first-verdict yield 8/11 = 0.727 (the first verdict was `merge`), one-round yield 7/11 = 0.636 (merged on that one verdict, no later parsable one). Of the 28 parsable verdict(s) after a pull request's first, by the verdict before each: 9 re-verified a head that moved after a `merge` (3 PR(s), the "head-moved (rework)" row), 19 repaired after a `blocked`, 0 repeated the previous verdict's head. A `Fix review:` line outside the grammar is in none of these; each is reported below.
+
+verdict class (PRs / entries):
+    11 / 20    merge   <- at or over threshold
+     2 / 2     metric-gamed
+     1 / 2     merge-resolution
+     1 / 1     head-moved
+     1 / 1     architecture-unsound
+     1 / 1     tests-frozen
+     1 / 1     features-freeze
+     1 / 1     regression
+     1 / 1     features-crash
+     1 / 1     ci-red
+     1 / 1     tests-red
+     1 / 1     test-red
+     1 / 1     mutation-vacuous
+     1 / 1     unload-row-written
+     1 / 1     test-freeze
+     1 / 1     harness
+     1 / 1     introduced-red
+     1 / 1     merge-conflict
+     1 / 1     mutation (family)
+     3 / 13    other (untaught) (family)   <- at or over threshold
+CENSUS	verdict class	11	20	merge
+CENSUS	verdict class	2	2	metric-gamed
+CENSUS	verdict class	1	2	merge-resolution
+CENSUS	verdict class	1	1	head-moved
+CENSUS	verdict class	1	1	architecture-unsound
+CENSUS	verdict class	1	1	tests-frozen
+CENSUS	verdict class	1	1	features-freeze
+CENSUS	verdict class	1	1	regression
+CENSUS	verdict class	1	1	features-crash
+CENSUS	verdict class	1	1	ci-red
+CENSUS	verdict class	1	1	tests-red
+CENSUS	verdict class	1	1	test-red
+CENSUS	verdict class	1	1	mutation-vacuous
+CENSUS	verdict class	1	1	unload-row-written
+CENSUS	verdict class	1	1	test-freeze
+CENSUS	verdict class	1	1	harness
+CENSUS	verdict class	1	1	introduced-red
+CENSUS	verdict class	1	1	merge-conflict
+CENSUS	verdict family	1	1	mutation (family)
+CENSUS	verdict family	3	13	other (untaught) (family)
+
+rework (PRs / entries):
+     3 / 9     head-moved (rework)   <- at or over threshold
+CENSUS	rework	3	9	head-moved (rework)
+
+friction rule id (PRs / entries):
+     1 / 1     carry_audit.GROUP_TOK
+     1 / 1     tools/audit/briefs/fixer.md
+     1 / 1     features_freeze.py
+     1 / 1     base_fresh
+     1 / 1     features-null-red
+     1 / 1     mutant-run-anchor
+     1 / 1     probe-drift
+CENSUS	friction rule id	1	1	carry_audit.GROUP_TOK
+CENSUS	friction rule id	1	1	tools/audit/briefs/fixer.md
+CENSUS	friction rule id	1	1	features_freeze.py
+CENSUS	friction rule id	1	1	base_fresh
+CENSUS	friction rule id	1	1	features-null-red
+CENSUS	friction rule id	1	1	mutant-run-anchor
+CENSUS	friction rule id	1	1	probe-drift
+
+CENSUS: 28 key(s)
+
+threshold: 3 or more of one key in the window opens "[policy] recurring friction: <key>". Nothing is opened here.
+
+(window)
+  INFO    [stats] (window): not opened: verdict class "merge" at 11 pull request(s) is the passing verdict .claude/workflows/web-fix-wave.js requires before a merge, so this row counts rework nowhere -- a merge verdict re-verifying a head that moved after a `merge` is counted on the "head-moved (rework)" row, and a repair after a block is on the STATS ROUNDS line. Friction is rework.
+  INFO    [stats] (window): would open "[policy] recurring friction: head-moved (rework)" -- rework at 3 in this window, threshold 3. Counted as DISTINCT pull requests (9 entries in all); recurrence is across occasions, not within one body. Not opened here: a seat measures and files, a report does not.
+  INFO    [stats] (window): would open "[policy] recurring friction: other (untaught) (family)" -- verdict family at 3 in this window, threshold 3. The family folds the sibling keys the exact ids split across (FRICTION_FAMILIES), counted as DISTINCT pull requests across them (13 entries in all); it fires once, whatever its members do alone. Not opened here: a seat measures and files, a report does not.
+
+WOULD OPEN: 2 issue(s)

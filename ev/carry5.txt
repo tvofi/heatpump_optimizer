@@ -1,0 +1,2 @@
+N-silent-stop status detector
+RCA {"class": "N-silent-stop", "level": "class", "subject": "N-silent-stop class: when the orchestrator's session or host stops, every consumer stops with its only watchdog and the programme stops silently (4 instances, round 10)", "trigger": "class (4 instances in round 10)", "date": "2026-10-21", "status": "proposed", "parts_missing": ["barrier: the off-host schedule (a scheduled cloud probe, recomm

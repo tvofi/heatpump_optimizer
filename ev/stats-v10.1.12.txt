@@ -1,0 +1,106 @@
+GAP: 0 merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []
+WINDOW_CACHE: off -- no --window-cache, so this mode fetched the window itself
+STATS: 33 merged pull request(s) in v10.1.12..origin/main; verdict grammar ["blocked","merge"] over block classes ["mutation-vacuous","harness","null-control","claims","version","head-moved","carry-missing","root-cause-unanswered","preflight-mismatch","class-open","conflict","other","product-tradeoff-regression","metric-gamed","architecture-unsound","root-cause-detectable","root-cause-unrecorded","absorb-verify"] read from .claude/workflows/web-fix-wave.js
+STATS COVERAGE: 29 of 33 merged pull request(s) in the window carried a parsable verdict; 4 carried none (#3993 #4000 #3999 #3985); the histogram's verdict denominator is 29, not the window's merge count
+STATS COVERAGE BY CLASS: merged pull request(s) carrying no parsable verdict, of each class's window, by the title's type -- ci 3 of 6 (#4000 #3999 #3985); record 1 of 2 (#3993); (untyped) 0 of 15; audit 0 of 1; build 0 of 1; hotfix 0 of 1; rca 0 of 1; store 0 of 1; test 0 of 2; tests 0 of 3
+STATS ENDPOINTS: parsable verdict(s) by the endpoint they arrived on -- /issues/<n>/comments (issue comment): 89; /pulls/<n>/reviews (review): 0. Both endpoints are read, so a verdict posted as a review is counted rather than read as a merge that carried none.
+STATS ROUNDS: over the 29 merged pull request(s) carrying a parsable verdict, first-verdict yield 19/29 = 0.655 (the first verdict was `merge`), one-round yield 15/29 = 0.517 (merged on that one verdict, no later parsable one). Of the 60 parsable verdict(s) after a pull request's first, by the verdict before each: 26 re-verified a head that moved after a `merge` (10 PR(s), the "head-moved (rework)" row), 34 repaired after a `blocked`, 0 repeated the previous verdict's head. A `Fix review:` line outside the grammar is in none of these; each is reported below.
+
+verdict class (PRs / entries):
+    28 / 54    merge   <- at or over threshold
+     4 / 5     ci-red   <- at or over threshold
+     3 / 3     tests-red   <- at or over threshold
+     2 / 2     regression
+     2 / 2     metric-gamed
+     2 / 2     test-red
+     2 / 2     mutation-vacuous
+     2 / 2     introduced-red
+     2 / 2     merge-conflict
+     1 / 2     merge-resolution
+     1 / 1     head-moved
+     1 / 1     architecture-unsound
+     1 / 1     tests-frozen
+     1 / 1     features-freeze
+     1 / 1     features-crash
+     1 / 1     unload-row-written
+     1 / 1     test-freeze
+     1 / 1     harness
+     1 / 1     red-head
+     1 / 1     carry-missing
+     1 / 1     prior-finding-open
+     1 / 1     required-red
+     1 / 1     main-conflict
+     2 / 2     mutation (family)
+     4 / 11    other (untaught) (family) (of 10; ci-red, tests-red file their own)   <- at or over threshold
+CENSUS	verdict class	28	54	merge
+CENSUS	verdict class	4	5	ci-red
+CENSUS	verdict class	3	3	tests-red
+CENSUS	verdict class	2	2	regression
+CENSUS	verdict class	2	2	metric-gamed
+CENSUS	verdict class	2	2	test-red
+CENSUS	verdict class	2	2	mutation-vacuous
+CENSUS	verdict class	2	2	introduced-red
+CENSUS	verdict class	2	2	merge-conflict
+CENSUS	verdict class	1	2	merge-resolution
+CENSUS	verdict class	1	1	head-moved
+CENSUS	verdict class	1	1	architecture-unsound
+CENSUS	verdict class	1	1	tests-frozen
+CENSUS	verdict class	1	1	features-freeze
+CENSUS	verdict class	1	1	features-crash
+CENSUS	verdict class	1	1	unload-row-written
+CENSUS	verdict class	1	1	test-freeze
+CENSUS	verdict class	1	1	harness
+CENSUS	verdict class	1	1	red-head
+CENSUS	verdict class	1	1	carry-missing
+CENSUS	verdict class	1	1	prior-finding-open
+CENSUS	verdict class	1	1	required-red
+CENSUS	verdict class	1	1	main-conflict
+CENSUS	verdict family	2	2	mutation (family)
+CENSUS	verdict family	4	11	other (untaught) (family)
+
+rework (PRs / entries):
+    10 / 26    head-moved (rework)   <- at or over threshold
+CENSUS	rework	10	26	head-moved (rework)
+
+friction rule id (PRs / entries):
+     4 / 4     tools/audit/briefs/fixer.md   <- at or over threshold
+     3 / 3     .claude/rules/finding-propagation.md   <- at or over threshold
+     2 / 2     features-null-red
+     2 / 2     mutant-run-anchor
+     2 / 2     probe-drift
+     1 / 1     carry_audit.GROUP_TOK
+     1 / 1     features_freeze.py
+     1 / 1     base_fresh
+     1 / 1     .claude/rules/ratchet-budgets.md
+     1 / 1     .claude/rules/defect-root-cause.md
+     1 / 1     fixer-step-2
+     1 / 1     .claude/rules/gate-scoping.md
+     1 / 1     dev/governance/roles/designer.md
+CENSUS	friction rule id	4	4	tools/audit/briefs/fixer.md
+CENSUS	friction rule id	3	3	.claude/rules/finding-propagation.md
+CENSUS	friction rule id	2	2	features-null-red
+CENSUS	friction rule id	2	2	mutant-run-anchor
+CENSUS	friction rule id	2	2	probe-drift
+CENSUS	friction rule id	1	1	carry_audit.GROUP_TOK
+CENSUS	friction rule id	1	1	features_freeze.py
+CENSUS	friction rule id	1	1	base_fresh
+CENSUS	friction rule id	1	1	.claude/rules/ratchet-budgets.md
+CENSUS	friction rule id	1	1	.claude/rules/defect-root-cause.md
+CENSUS	friction rule id	1	1	fixer-step-2
+CENSUS	friction rule id	1	1	.claude/rules/gate-scoping.md
+CENSUS	friction rule id	1	1	dev/governance/roles/designer.md
+
+CENSUS: 39 key(s)
+
+threshold: 3 or more of one key in the window opens "[policy] recurring friction: <key>". Nothing is opened here.
+
+(window)
+  INFO    [stats] (window): not opened: verdict class "merge" at 28 pull request(s) is the passing verdict .claude/workflows/web-fix-wave.js requires before a merge, so this row counts rework nowhere -- a merge verdict re-verifying a head that moved after a `merge` is counted on the "head-moved (rework)" row, and a repair after a block is on the STATS ROUNDS line. Friction is rework.
+  INFO    [stats] (window): would open "[policy] recurring friction: ci-red" -- verdict class at 4 in this window, threshold 3. Counted as DISTINCT pull requests (5 entries in all); recurrence is across occasions, not within one body. Not opened here: a seat measures and files, a report does not.
+  INFO    [stats] (window): would open "[policy] recurring friction: tests-red" -- verdict class at 3 in this window, threshold 3. Counted as DISTINCT pull requests (3 entries in all); recurrence is across occasions, not within one body. Not opened here: a seat measures and files, a report does not.
+  INFO    [stats] (window): would open "[policy] recurring friction: head-moved (rework)" -- rework at 10 in this window, threshold 3. Counted as DISTINCT pull requests (26 entries in all); recurrence is across occasions, not within one body. Not opened here: a seat measures and files, a report does not.
+  INFO    [stats] (window): would open "[policy] recurring friction: tools/audit/briefs/fixer.md" -- friction rule id at 4 in this window, threshold 3. Counted as DISTINCT pull requests (4 entries in all); recurrence is across occasions, not within one body. Not opened here: a seat measures and files, a report does not.
+  INFO    [stats] (window): would open "[policy] recurring friction: .claude/rules/finding-propagation.md" -- friction rule id at 3 in this window, threshold 3. Counted as DISTINCT pull requests (3 entries in all); recurrence is across occasions, not within one body. Not opened here: a seat measures and files, a report does not.
+  INFO    [stats] (window): would open "[policy] recurring friction: other (untaught) (family)" -- verdict family at 4 in this window, threshold 3. The family folds the sibling keys the exact ids split across (FRICTION_FAMILIES), counted as DISTINCT pull requests across them (11 entries in all), less the 6 that ci-red, tests-red already file on their own line; it fires once, whatever its members do alone. Not opened here: a seat measures and files, a report does not.
+
+WOULD OPEN: 6 issue(s)
