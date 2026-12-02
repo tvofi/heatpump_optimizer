@@ -3413,6 +3413,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -7181,7 +7182,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 6.0
+   "seconds": 36.2
   },
   "tests/finite_boundary.py": {
    "rc": 0,
