@@ -185,6 +185,7 @@ class EntryConfig(Mapping[str, Any]):
     immersion_feedback_enabled: bool = _key(const.DEFAULT_IMMERSION_FEEDBACK_ENABLED, _flag)
     internal_gains_learning_enabled: bool = _key(const.DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, _flag)
     mold_guard_enabled: bool = _key(const.DEFAULT_MOLD_GUARD_ENABLED, _flag)
+    no_cooling_circuit: bool = _key(const.DEFAULT_NO_COOLING_CIRCUIT, _flag)
     open_window_relax_enabled: bool = _key(const.DEFAULT_OPEN_WINDOW_RELAX_ENABLED, _flag)
     outage_recovery_enabled: bool = _key(const.DEFAULT_OUTAGE_RECOVERY_ENABLED, _flag)
     peak_guard_enabled: bool = _key(const.DEFAULT_PEAK_GUARD_ENABLED, _flag)
