@@ -604,6 +604,10 @@ lane_units() {
   # frozen, so a new surface-seam test lands here, the seam
   # dev/audit/harnesses/features_freeze.py names for it.
   run "$PYTHON" tests/features_surface.py
+  # The actuation seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
+  # and the supply gate.
+  run "$PYTHON" tests/features_actuation.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
