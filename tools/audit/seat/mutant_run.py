@@ -1131,6 +1131,8 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
           lines[:1] == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])
     check("LINE_REVERT: a revert naming a module attribute the head removed is HAND-OWED, never run",
           "HAND-OWED pkg/use.py:5 LINE_REVERT  return mod.lifted()  [HAND-OWED: names mod.lifted, gone at the head]" in lines)
+    check("LINE_REVERT: the operator set names it, and every drawn operator is in the set",
+          "LINE_REVERT" in OPERATORS and {l.split()[2] for l in lines} <= set(OPERATORS))
     check("LINE_REVERT: exactly one per 1:1-modified line, none for pure additions (the twice() lines)",
           sorted(l.split()[1] for l in lines if " LINE_REVERT " in l) == ["fix.py:6", "pkg/use.py:5"])
     rc, out, _ = drive("--diff", rng, "--list", "--max-mutants", "1")
@@ -1193,6 +1195,13 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
     check("bound: a script tests/closures.json records 40 s for gets 3 x 40 = 120 s per mutant",
           "per-mutant timeout 120s = max(60, 3 x max(check_fix.py recorded 40s, " in err)
+    w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 400.0}, "tests/features.py": {"seconds": 9.0}}}))
+    check("bound: the unedited run's own bound is 600 s, or 3 x the recorded seconds where that is longer",
+          Bound(["python3", "check_ne.py"], repo, None).baseline() == BASELINE_FLOOR_S == 600.0
+          and Bound(["python3", "check_fix.py"], repo, None).baseline() == 1200.0)
+    check("bound: features_block.py reads tests/features.py's recorded seconds",
+          recorded_seconds(["python3", "tools/audit/seat/features_block.py", "M"], repo) == ("tests/features.py", 9.0))
+    g("checkout", "--", "tests/closures.json")
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py", "--timeout", "7")
     check("bound: an explicit --timeout is used as given", "per-mutant timeout 7s (given)" in err)
 
