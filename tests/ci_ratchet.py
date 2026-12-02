@@ -796,11 +796,11 @@ def critical_path_minutes(runs_json: Path, stat: str = "grade",
     own window-to-window spread, never one window's luck.
 
     The grade is a process check (loop-study card L3, the owner's 11-11
-    "advisory on a push to main"): a window run whose jobs cannot be read
+    "advisory on a push to main"). A window run whose jobs cannot be read
     (_walk's refusal) is left out with an `unread` line appended to <unread>,
-    never red, until the grade that reads it is its third consecutive one --
-    the completed runs newer than it are the grades that already read it --
-    which escalates (tools/audit/seat/unread.py). A record refuses at once."""
+    never red. The completed runs newer than it are the grades that already
+    read it, so its third consecutive grade escalates
+    (tools/audit/seat/unread.py). A record refuses at once."""
     runs = sorted(json.loads(runs_json.read_text())["workflow_runs"],
                   key=lambda r: r.get("created_at") or "", reverse=True)
     if stat == "record":
