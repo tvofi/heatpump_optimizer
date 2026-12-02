@@ -713,7 +713,7 @@
     "branch": "handoff/r11-intake-r10-residue",
     "commit": null,
     "last_step": null,
-    "next_step": "round 12 architect triage of the carries INTAKE-TRIAGE.json leaves here; the dispatch at handoff-wip/r11-intake-r10-residue a12c4c2ccc is answered (a) and closed",
+    "next_step": "plan revision 7: every open carry is moved, merged or routed to the owner by the lines of this queue; the group closes when the last mark lands",
     "note": "plan revision 4 (plan/r11 50a932de3b): triaged in INTAKE-TRIAGE.md; deferred to round 12, holding no in-round work. Its pending carries ruled into a deferred R11-CARRY-* group stay here, since a deferred group takes no carry: INTAKE-TRIAGE.json names each destination. Carries 184-186 (DX0 owner acts) arrived after the triage pin and are not ruled by it. Carry 182 and its merged carry 181 stay in round 11 on R11-SEAM-learners (tvofi 2026-11-18)",
     "pr": null
    }
