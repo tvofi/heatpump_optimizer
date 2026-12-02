@@ -1,0 +1,9 @@
+## census at head d5a26c4daff19847f8f4a668f07accb65efedd4f, 2026-12-02T21:40:02Z
+17843
+collide: refs/tags/archive/design-verdict/R10-CLONE-2238: refs/tags/archive/design-verdict/R10-CLONE-2238  |  refs/tags/archive/design-verdict/r10-clone-2238: refs/tags/archive/design-verdict/r10-clone-2238
+collide: refs/tags/archive/design/R10-CLONE-2238: refs/tags/archive/design/R10-CLONE-2238  |  refs/tags/archive/design/r10-clone-2238: refs/tags/archive/design/r10-clone-2238
+collide: refs/tags/archive/dispatch/design-reviewer-R10-CLONE-2238: refs/tags/archive/dispatch/design-reviewer-R10-CLONE-2238  |  refs/tags/archive/dispatch/design-reviewer-r10-clone-2238: refs/tags/archive/dispatch/design-reviewer-r10-clone-2238
+collide: refs/tags/archive/dispatch/design-reviewer-R10-WHY-NOW-WIDGET: refs/tags/archive/dispatch/design-reviewer-R10-WHY-NOW-WIDGET  |  refs/tags/archive/dispatch/design-reviewer-r10-why-now-widget: refs/tags/archive/dispatch/design-reviewer-r10-why-now-widget
+census: 4 colliding set(s); a dry run, nothing archived
+## independent awk count
+4

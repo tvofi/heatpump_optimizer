@@ -1,0 +1,6 @@
+## at origin/main 7c9ffb6:
+  ok   target nonproduction_merges 452 <= 454 + band 5 (3 merge(s) past anchor 95e30c6d40ec, 48 down per 290)
+## at base b622014654b3fb6772feae63a7d012666e6b9af1:
+  FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)
+## at head d5a26c4daff19847f8f4a668f07accb65efedd4f vs base:
+  FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)

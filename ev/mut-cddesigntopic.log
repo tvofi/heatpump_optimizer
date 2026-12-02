@@ -1,0 +1,5 @@
+  File "/tmp/tmp.94QFv18Tyu/tools/audit/seat/cloud_dispatch.py", line 770, in dispatch_group
+    raise Refusal("the seat would write a ref origin holds in another case, which a case-insensitive "
+                  f"checkout cannot hold as two: {'; '.join(twins)}. Archive the old spelling first "
+                  "(topic_grammar.py census)")
+Refusal: the seat would write a ref origin holds in another case, which a case-insensitive checkout cannot hold as two: refs/heads/design/R10-BIG (held: refs/heads/design/r10-big). Archive the old spelling first (topic_grammar.py census)

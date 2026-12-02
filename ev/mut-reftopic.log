@@ -1,0 +1,5 @@
+  ok   TOPIC: letters, digits, . _ - and no slash or leading dash
+  FAIL ref-topic CLI prints the lower-case topic, rc 0
+  ok   census CLI: one line per colliding set and the count, rc 0; a free set counts 0
+  ok   a held upper-case ref refuses its lower-case twin, read from a real origin in a case-sensitive directory
+topic_grammar self-test: FAILED

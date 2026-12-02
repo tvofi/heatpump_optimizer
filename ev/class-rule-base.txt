@@ -1,0 +1,21 @@
+## class rule at base b622014654b3fb6772feae63a7d012666e6b9af1
+tools/audit/seat/cloud_dispatch.py:627:    return (f" This is round {count + 1}: the previous verdict is at design-verdict/{group_id}, commit {sha}, "
+tools/audit/seat/cloud_dispatch.py:633:    out = _git(repo_dir, "ls-remote", "origin", f"refs/heads/design/{group_id}").split()[:1]
+tools/audit/seat/cloud_dispatch.py:643:    vref = f"refs/heads/design-verdict/{group_id}"
+tools/audit/seat/cloud_dispatch.py:655:    line = (f"Approved design (decision 0014): design.md at {sha}, the design/{group_id} tip "
+tools/audit/seat/cloud_dispatch.py:718:                          f"<sha>` at design-verdict/{group_id} names the current design/{group_id} tip "
+tools/audit/seat/cloud_dispatch.py:727:            raise Refusal(f"no design/{group_id} on origin to review")
+tools/audit/seat/cloud_dispatch.py:730:        vref = f"refs/heads/design-verdict/{group_id}"
+tools/audit/seat/gantt_drift.py:45:    out = [group.lower()]
+tools/audit/seat/handover_prompt.py:197:                "resume": {"stage": stage, "branch": f"handoff/{gid.lower()}",
+tools/audit/seat/merge_train.py:5841:        m.norm_group = lambda gid: gid.lower()
+tools/audit/seat/orchestrator_tick.py:1846:            if gid not in open_g or not rl.needs_design(g) or gid.lower() in have:
+tools/audit/seat/orchestrator_tick.py:1855:                         f"{self._dispatch_age(rl, groups, g)}, no design/{gid}; dispatch the designer",
+tools/audit/seat/orchestrator_tick.py:5735:            ls = f"{A40}\trefs/heads/design/{gid}\n"
+tools/audit/seat/orchestrator_tick.py:5737:                ls += f"{B40}\trefs/heads/design-verdict/{gid.lower()}\n"
+tools/audit/seat/orchestrator_tick.py:5739:                ls += f"{D40}\trefs/heads/dispatch/design-reviewer-{gid.lower()}\n"
+tools/audit/seat/owed_watch.py:216:        dsha = refs.get(next((r for r in refs if r.lower() == f"design/{gid.lower()}"), ""))
+tools/audit/seat/owed_watch.py:218:            vsha = refs.get(next((r for r in refs if r.lower() == f"design-verdict/{gid.lower()}"), ""))
+tools/audit/seat/owed_watch.py:223:                owe(g, "DESIGN-REVIEW-OWED", gid, ctime[dsha], f"design/{gid} at {dsha[:12]} has no design review")
+tools/audit/seat/plan_table.py:181:                "resume": {"stage": stage, "branch": f"handoff/{gid.lower()}"}}
+tools/audit/seat/resume_doc.py:153:                "resume": {"stage": stage, "branch": f"handoff/{gid.lower()}"}}

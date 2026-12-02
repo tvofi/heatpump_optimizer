@@ -1,0 +1,4 @@
+  ok   census CLI: one line per colliding set and the count, rc 0; a free set counts 0
+  ok   a held upper-case ref refuses its lower-case twin, read from a real origin in a case-sensitive directory
+topic_grammar self-test: ok
+roster_lib self-test: 126 checks, 0 failed

@@ -1,0 +1,5 @@
+  ok   the update path leaves its worktree detached too
+  ok   an update on the detached worktree a previous run left still pushes once
+  ok   a code head carrying a co-author trailer is refused, and nothing is pushed
+  FAIL a PR head origin holds in another case is refused, and nothing is pushed
+handoff_push self-test: 7 checks, 1 failed

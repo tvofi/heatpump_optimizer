@@ -1,0 +1,4 @@
+base design/r10-big: MISSED
+base design/R10-BIG: FOUND
+head design/r10-big: FOUND
+head design/R10-BIG: FOUND

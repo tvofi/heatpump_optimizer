@@ -1,0 +1,2 @@
+roster_lib self-test: 126 checks, 1 failed
+FAIL branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded (got: ['handoff/R11-INSTR-ref-names', 'handoff/r11-a', 'fix/R11-A'])
