@@ -170,7 +170,7 @@ prepr_trailer() { # checkout root, code head, parent body tip or "" -> `Prepr: <
   else
     lw=no-file
   fi
-  if [ -z "$3" ]; then
+  if [ -z "${3:-}" ]; then
     pw=no-parent
   else
     tr=$(git -C "$1" log -1 --format='%(trailers:key=Prepr,valueonly)' "$3" 2>/dev/null | sed '/^[[:space:]]*$/d')
