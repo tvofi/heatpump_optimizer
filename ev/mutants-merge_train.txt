@@ -1,0 +1,8 @@
+all-introduced rc=1 merge_train self-test: 858 checks, 1 failed |   FAIL A classify --stage: a required red also red at main's tip is classed inherited, RED rc 1 cause red-inherited (row R today); null: green at main's tip is introduced; main unreadable is unread 
+mergestate-ignored rc=1 merge_train self-test: 858 checks, 1 failed |   FAIL A classify --stage: a moved head is RED cause moved, DIRTY is cause conflict; a non-required red at UNSTABLE is GREEN at merge, named with its class 
+selftests-intro-dropped rc=0 merge_train self-test: 858 checks, 0 failed | 
+intro-pending-dropped rc=0 merge_train self-test: 858 checks, 0 failed | 
+live-is-asked rc=1 merge_train self-test: 858 checks, 1 failed |   FAIL A classify --stage: a moved head is RED cause moved, DIRTY is cause conflict; a non-required red at UNSTABLE is GREEN at merge, named with its class 
+main-incomplete rc=0 merge_train self-test: 858 checks, 0 failed | 
+approval-word-dropped rc=0 merge_train self-test: 858 checks, 0 failed | 
+reds-or-intro rc=1 merge_train self-test: 858 checks, 1 failed |   FAIL A classify --stage: a pending required context is WAIT rc 3 at review and GREEN rc 0 at verdict; a head with no red reads main's tip not at all 

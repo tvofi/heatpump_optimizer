@@ -1,0 +1,42 @@
+dict: a missing dispatch time is refused with its reason (a pre-R10-ORCH-DISPATCH-REG record stops at the nonce)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a mint before the utc field is not dated by a later --nonce re-record)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a malformed time is no time)
+  ok   stale verdict: a missing dispatch time is refused with its reason (no registry file on this machine)
+  ok   stale verdict: a missing dispatch time is refused with its reason (the blocked verdict carries no bus-nonce)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a record at another head is not this nonce's dispatch)
+  ok   stale verdict: a same-second tie is ordered by the registry's append order (refused, then admitted)
+  ok   stale verdict: the dispatch time decides, not the registry's line order (a merge dispatch recorded after the blocked one but timed before it is refused)
+  ok   stale verdict: a blocked verdict at another head is not this head's finding (admitted, no nonce read)
+  ok   stale verdict: an unreadable verdict/<pr> history (log or fetch) is refused, never read as no blocked verdict
+  ok   introduced: a head red the scope reaches is the PR's; one on an unreached step is inherited
+  ok   no scope reading: every head red counts, the push-only drift step still excluded
+  ok   a step skipped by scoping at the head is never counted
+  ok   null: the unreached set is what clears an inherited red (an empty one clears nothing)
+  ok   selftest_unreached: the gated steps the diff's read sets miss, by selftest_scope's select
+  ok   null: a diff reaching every step leaves none out
+  ok   selftest_unreached: a gate file in the diff (FULL) is None, every red counts
+  ok   selftest_unreached: an empty diff (FULL) is None, every red counts
+  ok   selftest_unreached: git unable to diff is None, every red counts
+  ok   selftest_unreached: the head's table unreadable is None, every red counts
+  ok   introduced_cmd: rc 1, one INTRODUCED line per step the scope reaches, scoped against git merge-base origin/main
+  ok   the cost: one job-step read, and no read of the base's check runs or jobs
+  ok   classify --pr reads an introduced red RED with its INTRODUCED lines, the required set green
+  ok   null: classify without --pr is unchanged (GREEN), and so is --main
+  ok   null: a head red only on steps the diff cannot reach (inherited) is GREEN under classify --pr, introduced rc 0
+  ok   a scope that cannot be read (git unable to diff): every head red but the drift step is INTRODUCED
+  ok   a scope that cannot be read (no merge base): every head red but the drift step is INTRODUCED
+  ok   an explicit base is the diff's left side, with no merge-base read
+  ok   a head whose SELFTESTS concluded success costs no read beyond its check runs
+  ok   fail closed: the head's job unreadable is a Stop (rc 2), never an empty list
+  ok   a hang the PR makes (job timed_out, its reached step cancelled) is RED under classify --pr, step and timeout INTRODUCED
+  ok   a cancelled step inside a failed job is INTRODUCED
+  ok   null: a timeout on a step the diff cannot reach is inherited (GREEN, introduced rc 0)
+  ok   a timeout under an unread scope counts: the timeout and the step INTRODUCED
+  ok   a re-run at one head that went red: the latest run (highest id) is read, its red INTRODUCED
+  ok   a re-run at one head that went green reads clean at no job read
+  ok   a head job still running (a hang before its timeout) is WAIT under classify --pr (rc 3), never GREEN
+  ok   null: a head with no instrument-self-tests run (the prelude skipped it) is GREEN
+  ok   fail closed: the head's job concluded cancelled is a Stop (rc 2), never a clean read
+  ok   fail closed: the head's job concluded startup_failure is a Stop (rc 2), never a clean read
+  ok   fail closed: a red head job with no red step is a Stop (rc 2), never a clean read
+merge_train self-test: 858 checks, 0 failed

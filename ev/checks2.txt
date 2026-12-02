@@ -1,0 +1,16 @@
+== agreement_py --check?
+The Python-side readers of agreement.mjs, run as their own step.
+
+    python3 -I tools/policy/agreement_py.py --out FILE   # writes the JSON
+    python3 -I tools/policy/agreement_py.py --run        # writes it, then runs agreement.mjs on it
+    python3 -I tools/policy/agreement_py.py --restore    # the restore precondition alone
+== machinery ratchet head
+  ok   nonproduction_merges 453 <= 478 + band 5
+  ok   churn_per_kilo_product_lines 27957 <= 34898 + band 3636
+  FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)
+== design commit
+commit
+== pr title
+R11-CARRY-TICK-OWED: carries
+== owed reds
+arch-score / arch-score budget-raise-gate / budget-raise-gate codeql / Analyze (actions) codeql / Analyze (javascript-typescript) codeql / Analyze (python) gate governance / env-matrix governance / policy-docs governance / wave-script hassfest / hassfest pr-contract / pr-contract tests / arch-instrument tests / briefs tests / browser tests / closure-scope tests / closures tests / coverage tests / coverage-ratchet tests / fast (3.14) tests / mutation tests / typing validate / validate-hacs 

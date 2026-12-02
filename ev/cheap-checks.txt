@@ -1,0 +1,13 @@
+== version/claims/manifest touched?
+none
+== structure
+
+STRUCTURE RATCHET PASSED
+== selftest_wiring
+selftest_wiring: 158 self-testing, 158 wired, 0 unwired
+selftest_wiring: 0 index gap(s)
+== closure select
+  MODE: FULL -- every test script runs, nothing is scoped out.
+== merge-tree
+0998eff1148eeca5e86e66ada28b4f7df18fff57
+rc=0

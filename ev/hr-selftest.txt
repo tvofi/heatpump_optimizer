@@ -1,0 +1,13 @@
+ok  class: red at head and at main's tip is inherited; green at main's tip is introduced
+ok  class: main unreadable, the name absent or cancelled at main, or the head cancelled, is unread; a PR_ONLY name is introduced whatever main reads
+ok  A table: an inherited, named required red is not ready at every stage today (row R), and ready at review and verdict with row R flipped, train and merge unmoved
+ok  A table null: an introduced required red is not ready at every stage under both values of row R
+ok  A table: an inherited red not named in the body stays not ready under the flipped row R
+ok  A unread: a required red with main unread is not ready: unread at every stage; introduced wins over it
+ok  pending: review, train and merge wait on the names; verdict is ready (classify rc 3 posts today)
+ok  approval: ready at review and verdict, pending on approval at train and merge
+ok  a non-required red decides nothing, at UNSTABLE included, and is named with its class
+ok  moved: not ready at review, train, merge; at verdict judged when carried, else moved
+ok  conflict: DIRTY is not ready: conflict at every stage; green and clean is ready
+ok  an unknown stage raises
+head_ready self-test: 12 checks, 0 failed
