@@ -35,6 +35,7 @@
   ok   null control: a call naming neither length starts the switch's two hours
   ok   active: false cancels
   ok   10 and 500 minutes are refused, translated, before any write
+  ok   a length no timedelta holds (nan, inf, -inf, 1e300) is refused, translated, before any write
   ok   the refusal names the field, the value and the bounds in minutes
   ok   a call giving both a duration and an extension is refused
   ok   a hot-water boost on an entry with no tank is refused for that entry
@@ -49,5 +50,5 @@
   ok   null control: a live two-hour boost projects the two-hour tail
   ok   the four-hour boost's expiry owes the tail its projection named
 
-ALL 48 BOOST DURATION CHECKS PASSED
-rc=0
+ALL 49 BOOST DURATION CHECKS PASSED
+rc 0

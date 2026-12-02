@@ -1,4 +1,4 @@
- heatpump-optimizer-card  v10.1.14 
+ heatpump-optimizer-card  v10.1.15 
 defined elements: heatpump-optimizer-card, heatpump-optimizer-card-editor
 customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true}]
   ok    every card language is key-for-key with en and keeps en's placeholders
@@ -1211,7 +1211,7 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    and a card with no recorded history draws none
   ok    the live-edge chunk is fetched again once the clock has moved a plan step
   ok    the card element defines at most 26 members of its own (26)
-  ok    the card markup gate's claim file is stamped for v10.1.14
+  ok    the card markup gate's claim file is stamped for v10.1.15
   ok    a docs-only three-dot moves nothing a claim excuses
   ok    the card source moves something a claim excuses
   ok    justifiesCardClaim names the card and nothing beside it
@@ -1496,6 +1496,10 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    boost: the switch reading on ends starting
   ok    boost: a refused call drops starting at once and shows its reason
   ok    boost: the refusal leaves no pending timer
+  ok    boost: with a rejecting registry, a pill sends no set_boost, drops starting and says why
+  ok    boost: with a rejecting registry, +1 h and Stop send no set_boost
+  ok    boost: with a registry entry with no config entry, a pill sends no set_boost, drops starting and says why
+  ok    boost: with a registry entry with no config entry, +1 h and Stop send no set_boost
   ok    boost: a running boost shows the time left and its end, as a timer
   ok    boost: the bar starts at the share left
   ok    boost: +1 h sends extend 60 and Stop sends active false, both scoped to the entry
@@ -1507,4 +1511,4 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    boost: every boost key is in en, sv and de
 
 ALL CARD CHECKS PASSED
-rc=0
+rc 0
