@@ -1,0 +1,11 @@
+=== M6 (diff below)
+-    if (out.has(e.check) || (byCommit.get(head) ?? []).includes(e.check) || !isAncestor(e.fixed_by, head)) continue
++    if (out.has(e.check) || !isAncestor(e.fixed_by, head)) continue
+rc=0
+FIXTURE ok: 93 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+=== M7 (diff below)
+-    if (out.has(e.check) || (byCommit.get(head) ?? []).includes(e.check) || !isAncestor(e.fixed_by, head)) continue
++    if (out.has(e.check) || (byCommit.get(head) ?? []).includes(e.check)) continue
+rc=1
+FIXTURE VACUOUS: inherited reds:
+DONE

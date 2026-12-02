@@ -1,0 +1,8 @@
+  ok   a step that runs only after another step failed is not replayed alone; null control: one conditioned on another's success is
+  ok   predict with a body refreshes the round rosters and notes a failed refresh
+  ok   with the stacked base named main, the stack's own merge is on the walk (fail-before)
+  ok   before origin/main resolves, the base is its own main line tip
+  ok   a stacked base's main line tip is its merge base with origin/main
+  ok   ci_tree_run names main_line_tip origin/main on one `# mut:stackbase` line
+ci_predict self-test: 0 failed
+rc=0

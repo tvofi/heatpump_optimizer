@@ -1,0 +1,39 @@
+=== M1 brief_lint drift branch -> else if (false)
+LEGACY-CONTROL ok: the default roster refuses a live-group collision and accepts an uncovered carry; the legacy set is within its cap and each member still needs the exemption
+LEGACY-LISTED-CLEAN VACUOUS:
+rc=1
+=== M3 main_line_tip -> return tip
+  ok   a step that runs only after another step failed is not replayed alone; null control: one conditioned on another's success is
+  ok   predict with a body refreshes the round rosters and notes a failed refresh
+  FAIL a stacked base's main line tip is its merge base with origin/main
+  FAIL with that tip named main, the stack's own merge is off the walk
+ci_predict self-test: 2 failed
+rc=1
+=== M4 ci_tree_run update-ref back to tip
+  ok   a step that runs only after another step failed is not replayed alone; null control: one conditioned on another's success is
+  ok   predict with a body refreshes the round rosters and notes a failed refresh
+  FAIL ci_tree_run names main_line_tip origin/main on one `# mut:stackbase` line
+ci_predict self-test: 1 failed
+rc=1
+=== M5 every-commit clause -> true
+FIXTURE VACUOUS: inherited reds:
+rc=1
+=== M6 head-red clause dropped
+rc=1
+=== M7 head-carries-fix clause dropped
+FIXTURE ok: 93 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=0
+=== M8 on.length guard dropped
+FIXTURE VACUOUS: inherited reds:
+rc=1
+=== M9 cmdPrBody filter dropped
+FIXTURE VACUOUS: inherited reds:
+  cmdPrBody does not hand the red history to inheritedReds (`// mut:inherited`) and drop what it answers from the reds
+rc=1
+=== M10 readInheritedReds sha regex dropped
+FIXTURE ok: 93 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=0
+=== M11 readInheritedReds catch returns sample
+FIXTURE VACUOUS: inherited reds:
+rc=1
+DONE
