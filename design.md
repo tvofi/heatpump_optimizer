@@ -1,141 +1,169 @@
-# Design: R11-SEAM-store-cells — what a load admits
+# R11-SEAM-store-cells — architect note (designer)
 
-Base `4a08b5f060f92ac203d9de0300dcf4c541545906` (= `origin/main` when read). Predecessor
-R11-OUTSIDE-START-APPROACH (#3907) has no handoff head; read at its PR head `909299b612adf9f952d08214bdfc8059e2be335a`:
-it adds accuracy `draw/approach/*` declarations to `custom_components/heatpump_optimizer/store.py`, all
-cell-only but `config/#`. Every part re-measures at its own merge base after #3907 lands.
+Base 4a08b5f060f92ac203d9de0300dcf4c541545906 (origin/main). Predecessor
+R11-OUTSIDE-START-APPROACH, pull request 3907, unmerged; read at its head
+909299b612adf9f952d08214bdfc8059e2be335a. Its store.py diff declares the new
+accuracy draw/approach/*  cells cell-only and adds no entry to `_A6_CELL_SPENT`;
+part 2 re-measures them at its own merge base.
 
-## 1. The measurement (the first step)
+## 1. The measurement (first step)
 
-Instrument: `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py`, line `RESULT domain_cell_spent`,
-held against `_A6_CELL_SPENT` by `_a6_cell_refusals`. Grouped by store with the enumerator in Figures.
-To see *which* leaves a bad cell costs, the designer wrapped `_a6_whole_cost` (scratch, not committed) to
-dump, per probe, the leaves that changed. Two facts from that dump drive the design:
+Enumerator: `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py`, line
+`RESULT domain_cell_spent`, at the base; the per-label cost is `_a6_whole_cost`.
+To see *which* leaves a label costs, the designer ran a scratch copy that records,
+per label, the changed leaf paths and how many are gone (never committed). The
+mechanism column below is from that run; figures in `## Figures`.
 
-- **The cost is positional.** `_a6_whole_cost` compares leaves by path, so a loader that drops one bad list
-  element and keeps the rest still "costs" every later element, which has shifted one place. `_a6_lost`
-  already counts survivors for the cell probe; the whole-cost probe does not. Re-counted by survivors,
-  `accuracy/draw/idle/#`, `dhw_draws:reservoirs/*/#` and `price_model:days_seen/#` cost nothing,
-  `peaks/peaks/#` costs only its `peak_days` partner, `price_tiles/.../days/#/*` only its own row.
-- **Five entries are not a neighbour cost at all.** `accuracy:comfort/history/#/{t,delta_c,indoor_temp,planned_setpoint,relative_price}`
-  record the probe's own wrong-typed value surviving: `ComfortLearner.from_dict`
-  (`custom_components/heatpump_optimizer/comfort_learning.py`) keeps any dict row of `history` unvalidated,
-  so `[1]` comes back as `history/0/delta_c/0`, which the probe counts as "another leaf". A type leak,
-  hidden because the cell probe's out-of-domain check runs only the domain's own probes, not `_A6_WRONG`.
-
-## 2. The rule (one, applied per store)
-
-A record is the smallest stored object a parser accepts or refuses as a unit (a row, a pair, a sub-object).
-A bad field **invalidates its record** — the load is right to drop it, and the field gets `whole=` stating
-that intent — only when its siblings cannot be read correctly without it:
-
-- **I, identity**: it places or keys the record (`t`, `day`, `month`, `at`, a slot's start/end, an expiry,
-  a written-at stamp, a configuration key). A row with no time cannot be aged, ordered or matched.
-- **C, coupling**: a sibling's meaning is defined against it (value/count, sum/count, a line's kwh/sek, a
-  defrost bucket's duty/duty_counts/duty_events, a grid cell's count/factor, one computation's outputs).
-- **A, actuation**: the record is one command to an actuator; a subset is a command nobody gave.
-
-Otherwise (an independent reading or setting no sibling refers to) **its loss costs only itself**: the
-loader owes a fix (drop or default the field, keep the record). Two bounds hold for every store:
-
-- **B1.** `whole=` never licenses cost outside the smallest record meeting I/C/A. A cost into a sibling
-  record or sub-object is the loader's fix even when the field is that record's identity.
-- **B2.** A cost the positional count shows and the survivor count does not is the instrument's, fixed in
-  the instrument (Part 0), never by a `whole=` reason.
-
-A `whole=` reason names I, C or A in the record's own terms (as `_ARMED` and `_DRAW_KEY` do), never the
-mechanism or the cost ("is dropped whole", "empties the ring" restate it).
-
-### What the rule says per store (starting verdicts; the fixer owns them and re-measures)
-
-| store (part) | record and what the rule implies |
+| store (loader) | mechanism measured |
 |---|---|
-| ledger (1) | `fuse_advisor`: one computation, C → `whole=` once the fixer shows the next advisor run re-derives it. `score_day`: `day` is I, kwh/sek/spot_sum/spot_h C; `free_streak` (#908) is independent → loader keeps it when the day's book is unreadable. `month_reports/<m>`: totals are restated on load (`_RESTATED`), so a bad `total_*` costs itself; `compressor_starts` and `reasons_reconcile` independent → loader; line kwh/sek C within the line. `ledger/months/<m>`: a line's kwh/sek and a meta's sum/count are C within that line/meta; `_clean_month` (`custom_components/heatpump_optimizer/ledger.py`) dropping the month is B1 → loader. `price_tiles` day rows: I+C within the row after Part 0; `overrides` pair: fixer decides I or independent. |
-| price_model (1) | `days_seen/#`: B2 only; Part 0 retires the entry. |
-| accuracy (2) | `samples/#/t`, `lead_pending/#/#` (both trackers): I, cost is the row → `whole=`. `defrost` counts↔factors and duty triples: C per bucket (`custom_components/heatpump_optimizer/defrost.py`). `peaks`: peak↔peak_day C; `window_key` I, sum/samples and weight/wsum C pairs; `window_factor` independent → its cost into the window is a loader fix (`custom_components/heatpump_optimizer/tariff.py`). `comfort`: `configured_weight` C (the learned weight is relative to it); learned_weight/evidence/overrides C among themselves; `history` is a sibling record of observations → B1 loader fix; `history/#/*` is the type leak above. `draw/idle/#`: B2. |
-| thermal_learning (3) | `capacity_envelope`, `freq_map`, `cop_baseline_measured` entries are [value, count] → C. `flow_bias` bias_k/samples → C (`custom_components/heatpump_optimizer/flow_lift.py`). `measured_cop` → I (`at`) + C. All `whole=`. |
-| dhw_draws (3) | `reservoirs/*/#`: B2 only. |
-| manual_plan (4) | A: a plan is one owner command, a partial plan a different one → `whole=` for slots and `expires_at`; `created_at` is independent and must not be costed by them if separable. |
-| pump_duty (5) | `written/<slot>/#` is [value, stamp] → I+A → `whole=` (`custom_components/heatpump_optimizer/arbiter_record.py`). |
-| dhw_legionella (5) | `last_attempt_peak` is the peak of `last_attempt` → C → `whole=`. |
-| away (6) | `migrated_helpers`: falsy re-runs the helper migration over `active`/`return_time`. If that can overwrite an owner change made after migration, loader fix (treat an unreadable flag as migrated); else C with that reason. |
-| debug (7) | `snapshots/#` row: `t` I, `cycle`/`data` C with it → `whole=` naming the row's identity. |
+| ledger (`_async_load_ledger`, ledger.py, price_tiles.py) | fuse_advisor and month_reports/* dropped whole by one admission; score_day/* not installed on any bad field; ledger/months/* dropped whole by `_clean_month`; price_tiles days/# drops its row and shifts the list; overrides/* drops the sibling override |
+| price_model | days_seen/# is str()-cast, never validated: a bad day sorts into a neighbour's place |
+| accuracy (accuracy.py, comfort_learning.py, tariff.py, defrost.py, draw_range.py) | samples/#/t and lead_pending drop their row; comfort learned_weight/evidence/overrides reset the learner *and its history*; configured_weight keys the learner; comfort history/#/* holds a wrong-type cell live (the cost counted is that cell's own child leaf); defrost bins reset their parallel bin; peaks window_* reset the window's accumulators; peaks/peaks/# drops its label and shifts; draw/idle/# is dropped alone and the list shifts |
+| thermal_learning (`_load_scalar_learners`, `_apply_learner_payloads`) | capacity_envelope, freq_map, cop_baseline_measured: a bad half drops its [value, count] pair; flow_bias drops to the inert learner (2 fields); measured_cop drops the measurement |
+| dhw_draws (`async_load_draws`) | a bad event is dropped alone; the later events shift up a place |
+| manual_plan | the plan is discarded whole |
+| pump_duty (`load_record`) | a bad value drops its [value, at] pair |
+| dhw_legionella | a bad last_attempt drops last_attempt_peak |
+| away (`restore_override`) | an unreadable migrated_helpers re-runs the helper migration, overwriting active and return_time |
+| debug (debugger.py `_kept`/`_repair`) | a snapshot row is dropped whole |
+
+## 2. The rule (the design)
+
+**A store's record is the smallest set of leaves that state one fact together:
+the set its writer emits in one constructor and its reader only ever reads
+together.** Five shapes occur in these stores: a *pair or row* (value with its
+count, time or label), a *key and what it keys* (a configuration, a day, a
+month, a stored weight the options must match), a *computed result* recomputed
+at its next run, a *user command* executed as given or not at all, and an
+*estimator's state* (a learned value with its evidence). A field's loss may cost
+its own record — then its declaration takes `whole=` naming that record and why
+its members are joint — and nothing outside it. **A container of records**
+(a ring, a list of days, a map of buckets, a month book, a set of overrides, a
+history) **is never itself the record**: a cost that crosses a record boundary
+is the loader's to fix. **Position in an order-free container is not a leaf's
+identity**: an event dropped alone from a sample ring keeps its neighbours, though
+they move.
+
+Per store, the rule sorts as follows (the per-field verdicts are the fixer's):
+- **ledger**: record = one billed line (kwh with sek), one meta mean (sum with
+  count), one price-tile day row, one fuse-advisor computation, a month report's
+  reconciling set (`restate_total`'s inputs) with its month key, score_day's day
+  key with its accumulator pairs. A month book, the overrides map, the days list,
+  and the report fields no reconciliation reads (compressor_starts) are containers
+  or independent: loader fix.
+- **price_model**: days_seen is an order-free set of day keys; each day is its own
+  record: the loader drops an unparseable day alone.
+- **accuracy**: record = a sample row, a lead triple, a defrost bin across its
+  parallel grids, the open peak window's accumulators, a peak with its label,
+  the comfort estimator (learned_weight, evidence, overrides) keyed by the stored
+  configured weight. Comfort history and last_update are not the estimator: the
+  loader keeps them; history rows are each a record, validated and dropped alone.
+- **thermal_learning**: every finding here is a pair, the measurement, or the flow
+  estimator: `whole=` throughout, no loader edit, the reason citing the dropping
+  code (`_learned_pair`, `QuarantiningStore` for cop_baseline_measured).
+- **dhw_draws**, accuracy draw/idle: order-free rings, no record wider than the
+  event.
+- **manual_plan**: a user command; `whole=`.
+- **pump_duty**, **dhw_legionella**: pairs; `whole=`.
+- **away**: migrated_helpers only gates a one-time migration and is not part of
+  the override's fact: the loader must not let it cost active or return_time.
+- **debug**: a snapshot row (t, cycle, data); `whole=` like `_CYCLE_ROW`.
 
 ## 3. Shape
 
-No interface changes. Per field, one of: a `Domain(..., whole=<I/C/A reason>)` in `store.DOMAINS`
-(owned by `custom_components/heatpump_optimizer/store.py`), or a parser change in the module that owns the
-record; then the entry leaves `_A6_CELL_SPENT`. Flow, unchanged in shape:
-
-```
-coordinator._async_load_<store> ─▶ store (admitted, version) ─▶ <owner>.from_dict / parser ─▶ install
-                                                              (fix lands here: refuse field, keep record)
-tests/finite_boundary.py domain arm ─▶ roundtrip(seed with one bad cell) ─▶ survivors lost ─▶ _A6_CELL_SPENT
-```
-
-**Owning seam.** Each record's parser owns its rule; `store.py` owns only the declaration text; the
-coordinator loaders only call, except where the coordinator itself is the parser (`score_day`,
-`month_reports`, `fuse_advisor` in the ledger loader, seam `grid`; `capacity_envelope`/`cop_baseline_measured`
-in `_async_load_thermal_learning`, seam `learning`). Parts follow the brief, one PR per loader group; Part 2
-edits `comfort_learning.py`, `tariff.py`, `defrost.py` beside `accuracy.py`, all called only by
-`_async_load_accuracy` (seam `core`) — one owner per record, so no split concern.
-
-**Part 0 (new, first, tests only).** `_a6_whole_cost` counts survivors for list indices, as `_a6_lost`
-does, and excludes leaves under the probed path (the probe's own value) — paired, in the same PR, with
-the cell probe also running `_A6_WRONG` through its out-of-domain check, so the comfort leak turns red
-rather than vanishing. Part 0 therefore carries the comfort `history` validation fix, or it lands with
-Part 2; the fixer picks one and the other waits. Entries the survivor count zeroes are deleted.
-
-Invariants kept: `domain_refused`, `domain_unreached`, `domain_whole_unused` stay at zero; no budget in
-`tests/structure_budgets.json` is raised; no stored document changes shape or version.
+- **Part 0 (new, the sweep)**: an order-free marker on a list's declaration in
+  store.DOMAINS (a reason string, the `whole` field's sibling in `Domain`), and
+  `_a6_whole_cost` comparing such a list's elements as a multiset of subtrees
+  instead of by index. Controls it owes: a planted loader that drops the whole
+  ring still costs every element; the marker on a positional grid (one
+  `_a6_grid` admits, e.g. price_model model/shapes) is refused; the domain
+  arm's null control (`round-trips unchanged`) still passes. tests/finite_boundary.py
+  and store.py only.
+- **Interfaces**: no signature changes in parts 1–7. Payload keys unchanged; a
+  loader only keeps more. Declarations gain `whole=` reasons in store.py.
+- **Data flow** (each part): Store.async_load → `QuarantiningStore` scrub →
+  module parser → coordinator install. The fix moves the drop from the
+  container's parser to the record's.
+- **Invariant kept**: no bad value is held live (the domain arm's `refused=0`);
+  end state `_A6_CELL_SPENT` holds no entry whose cost crosses a record.
 
 ## 4. Alternatives
 
-- **`whole=` on all 86.** Lost: it licenses real neighbour loss (`free_streak`, a month report lost to a
-  bad `compressor_starts`, comfort history), which is the defect; and the reasons would restate cost.
-- **Generic quarantine in `store.py`** (admit strips any bad cell, parsers untouched). Lost: `store.py`
-  would need each record's I/C/A knowledge, which its parser owns — two owners of one rule — and it would
-  install half-records for identity and coupled fields.
-- **Leave the instrument positional.** Lost: a loader that keeps its neighbours stays "spent", so B2
-  entries could only leave by a `whole=` reason the rule forbids.
+- **`whole=` on the ring fields** (dhw_draws, draw/idle, days lists): lost — the
+  reason would restate the cost (the shift) instead of an intent, which the brief
+  refuses, and would license a future loader that drops the whole ring.
+- **Placeholders keeping ring positions**: lost — every consumer of a sample ring
+  (`_stored_idle`, the draws reservoir) would have to skip a sentinel, coupling a
+  persistence artefact into the statistics.
+- **Excluding the probed path's descendants from the cost**: lost for comfort
+  history — the cost is real evidence that the loader holds a wrong-type cell
+  live; validating the row fixes the defect, the exclusion would hide it.
 
 ## 5. Sibling sites
 
-Enumerator: the sweep itself — every cell-only field with a measured cost is in `_A6_CELL_SPENT` or
-refused. Out of scope: the existing `whole=` reasons that restate cost (`_CYCLE_ROW`, `room_history`'s,
-`fault_log`'s): their cost is licensed and measured; the bar applies to reasons this group writes.
+Command: the cell refusal lines `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py | grep -E '^  (CELL|COST)'`
+and the table keys of `_A6_CELL_SPENT`, grouped by the prefix before the colon.
+Every store in `LOADERS` without an entry (energy, snapshots, boost, notifier,
+dhw_profile, duty_switch, off_restore, room_history, fault_log) is out of scope:
+it spends no cell-only declaration. The existing `whole=` reasons (`COST` lines)
+are out of scope; any that restates a cost rather than an intent is a finding for
+its store's owner, not this group.
 
-## 6. Evidence, by file
+## 6. Evidence, by part (one pull request each)
 
-- Failing test first: delete the entry from `_A6_CELL_SPENT` → `tests/finite_boundary.py` refuses
-  "costs N other leaves, declared cell-only"; plus a direct test per changed loader in the part's own test
-  script: one bad cell, every neighbour of the record kept.
-- Finder's harness at both ends: the `RESULT domain_cell_spent` line before and after.
-- Null control: a field given `whole=` keeps its measured cost (the "every whole= declaration is used"
-  check stays green, `domain_whole_unused` zero).
-- Mutation proof: revert each loader's keep-neighbour branch → the sweep refuses. Part 0: plant a loader
-  that drops a neighbour row → survivor count still costs; plant a pass-through of `[1]` → refused.
-- Goldens: none move (loaders only); both claim files byte-identical.
+Finder's harness for every part: tests/finite_boundary.py, `RESULT domain_cell_spent`
+falling by the part's entries, `domain_cell_refused=0`, `domain_whole_unused=0`.
+- **0 sweep**: failing test first = the ring control in tests/finite_boundary.py
+  run against today's measure; mutation proof on the multiset comparison in
+  `_a6_whole_cost`.
+- **1 money**: failing test per loader changed (a seed with one bad line in a
+  two-line month: the other line kept; one bad override: the sibling kept; a bad
+  score_day accumulator: the day key and other pairs kept; an unparseable
+  days_seen day: the rest kept). Mutation targets: `_clean_month`,
+  price_tiles.py restore, the score_day install in `_async_load_ledger`,
+  price_model.py restore of days_seen.
+- **2 accuracy**: comfort (history and last_update survive an estimator reset;
+  a bad history row is dropped alone), peaks label pairing. Mutation targets:
+  comfort_learning.py `from_dict`, `_stored_peaks`.
+- **3 thermal + draws**: `whole=` only for thermal; draws needs part 0 only.
+- **4 manual_plan**, **5 pump_duty + legionella**, **7 debug**: `whole=` only, no
+  loader edit, no mutation owed.
+- **6 away**: failing test: a stored override with a non-bool migrated_helpers keeps
+  active and return_time. Mutation target: `restore_override`.
+- **Null control, every part**: each field given `whole=` keeps its measured cost
+  (its `COST` line equals the removed entry's figure); a loader fix's entry is
+  deleted, never left at a lower figure.
+No golden moves: the store loaders feed no solver fixture; neither claim file is
+touched.
 
-## 7. Hot files, order, carries
+## 7. Hot files and order
 
-`tests/finite_boundary.py` is touched by every part and by R11-OUTSIDE-DUTY-LEDGER-KEPT; `store.py` by
-most parts, #3907, #3998 and that group — parts run serially on those two files, rebasing each time.
-Order: after #3907 (after-edge). Part 0 first. Then parts 5–7 and the draws half of 3 (no `coordinator.py`)
-while the coordinator slot is taken; part 5 waits for #3998 and #4006. Carry received: R11-INTAKE-R10-RESIDUE
-item 8b287256 (from #3714). Carry owed: none.
+After R11-OUTSIDE-START-APPROACH (3907: accuracy.py, coordinator.py, store.py).
+Part 5 waits for 3998 and 4006 (pump_arbiter.py). R11-OUTSIDE-DUTY-LEDGER-KEPT
+edits tests/finite_boundary.py and store.py: whichever merges first, rebase.
+Order: part 0 first (no coordinator.py; parts 1–3 rely on it); 4–7 and the draws
+half of 3 run beside it while the coordinator slot is taken; then 1, 2, 3.
+Carries owed: none received beyond the brief's Carry 0; none produced.
 
 ## Notes for the fixer
 
-- #3907 adds cell-only `draw/approach/*` fields to the accuracy store; any it makes spent at merge is
-  this group's under the same rule. Carry: R11-SEAM-store-cells
-- `_a6_whole_cost` returns the full leaf count when the roundtrip raises or returns `None`; Part 0 must
-  keep that branch. Carry: R11-SEAM-store-cells
-- `migrated_helpers` is read through `bool()`, so `"x"` reads as migrated and only `None`/falsy re-runs
-  the migration; probe both. Carry: R11-SEAM-store-cells
+- The figures are the base's; a part re-measures at its merge base, and an entry
+  whose cost changed under a predecessor is re-sorted by the rule, not by the
+  figure. Carry: R11-SEAM-store-cells
+- debug:snapshots/#/* labels belong to the debug store's own snapshot list
+  (debugger.py `_kept`), not to the snapshots store. Carry: R11-SEAM-store-cells
+- peaks/peaks/# and peaks/peak_days/# are parallel lists zipped by index: the
+  order-free marker must measure them as pairs, or part 2 makes the pairing explicit
+  in the stored shape with a migration. Carry: R11-SEAM-store-cells
+- comfort history rows: the probe `[1]` survives the load today; the row
+  validation is the defect fix, its `whole=` row reason the declaration.
+  Carry: R11-SEAM-store-cells
 
 ## Figures
 
-At base 4a08b5f, `RESULT domain_cell_spent=86`; by store (enumerator: `python3 -c "import re,collections;s=open('tests/finite_boundary.py').read();b=s[s.index('_A6_CELL_SPENT = {'):];b=b[:b.index(chr(10)+'}')];print(collections.Counter(re.findall(r'\"(\w+):',b)))"`):
-ledger 36, accuracy 24, thermal_learning 13, manual_plan 4, debug 3, dhw_draws 2, away 1, dhw_legionella 1,
-price_model 1, pump_duty 1.
+At 4a08b5f060, `domain_cell_spent=86`, `domain_cell_fields=208`,
+`domain_whole_fields=78`. Entries per store (`_A6_CELL_SPENT` keys by the prefix before the colon,
+enumerator in section 5): ledger 36, accuracy 24, thermal_learning 13,
+manual_plan 4, debug 3, dhw_draws 2, away 1, dhw_legionella 1, price_model 1,
+pump_duty 1. The per-field sort is the fixer's, re-derived by the rule at each
+part's merge base; no tally is carried as a target.
