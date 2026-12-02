@@ -1948,6 +1948,7 @@
    "custom_components/heatpump_optimizer/config_flow.py",
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
    "custom_components/heatpump_optimizer/currency.py",
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/datetime.py",
@@ -2158,6 +2159,7 @@
    "tests/env_drift.py",
    "tests/features.py",
    "tests/features_frozen_budgets.json",
+   "tests/features_model.py",
    "tests/features_plan.py",
    "tests/features_surface.py",
    "tests/finite_boundary.py",
@@ -7086,7 +7088,7 @@
    "seconds": 106.5
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 1182.3
   },
   "tests/env_drift.py": {

@@ -159,6 +159,8 @@ _cm_refusals = {
 _cm_got = {t: _cm_flow._cop_map_errors({"heat_pump_cop_map": t}).get("heat_pump_cop_map") for t in _cm_refusals}
 R.check("the options flow refuses each malformed map with its own key",
         _cm_got == _cm_refusals, f"{_cm_got}")
+R.check("the learning view names the map basis only under a map",
+        _cm_law.basis_view(None) == {} and _cm_law.basis_view(_cm1.params.cop_map) == {"cop_basis": "map"})
 R.check("an unparseable stored map prices the nameplate, never a guess",
         _CmTP.from_config({"heat_pump_cop_map": "-7 2\n35 2 3 4\n"}).cop_map is None)
 

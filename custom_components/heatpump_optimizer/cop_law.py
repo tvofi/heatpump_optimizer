@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass
 from functools import cached_property
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypedDict
 
 import numpy as np
 
@@ -200,6 +200,20 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
 def law_anchor(cop_map: CopMap | None) -> str | None:
     """The COP law a learned scale is a ratio to: the map's fingerprint, ``None`` for the nameplate."""
     return None if cop_map is None else cop_map.fingerprint
+
+
+class CopBasis(TypedDict, total=False):
+    """The learning view's COP basis keys (``payload.LearningView`` declares them too)."""
+
+    cop_basis: str
+
+
+def basis_view(cop_map: CopMap | None) -> CopBasis:
+    """The learning view's COP basis: ``map`` under a map, nothing on the nameplate,
+    so a nameplate install's published payload is as it was."""
+    if cop_map is None:
+        return {}
+    return {"cop_basis": "map"}
 
 
 def anchor_entry(cop_map: CopMap | None) -> dict[str, str]:
