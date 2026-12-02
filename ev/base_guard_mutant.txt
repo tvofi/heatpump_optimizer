@@ -1,0 +1,1 @@
+BASE 95e30c6d head_sha-guard mutant: 0 FAIL; loop_ledger self-test: 0 failed

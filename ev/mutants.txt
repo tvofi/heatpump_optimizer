@@ -1,0 +1,26 @@
+== MUTANT body: kind branch deleted: 9 FAIL -> KILLED
+    FAIL  reds: a red cleared at its head by a later edit run reads its own pull request, never external
+    FAIL  reds: a red cleared at its head by a later label run reads its own pull request, never external
+    FAIL  reds: a red cleared at its head by a later kernel-points run reads its own pull request, never external
+    FAIL  reds: a red cleared at its head by a later review run reads its own pull request, never external
+    FAIL  reds: the first later green at the head decides its kind: an edit before a code run reads the pull request
+    FAIL  reds: a re-judging green at a head naming no pull request reads unread
+    FAIL  reds: a green at the head whose title None does not parse reads unread, never external
+    FAIL  reds: a green at the head whose title 'Merge branch x' does not parse reads unread, never external
+    FAIL  reds: a green at the head whose title 'CI code pr=5' does not parse reads unread, never external
+== MUTANT head_sha guard dropped: 0 FAIL -> SURVIVED
+== MUTANT non-code reads external: 6 FAIL -> KILLED
+    FAIL  reds: a red cleared at its head by a later edit run reads its own pull request, never external
+    FAIL  reds: a red cleared at its head by a later label run reads its own pull request, never external
+    FAIL  reds: a red cleared at its head by a later kernel-points run reads its own pull request, never external
+    FAIL  reds: a red cleared at its head by a later review run reads its own pull request, never external
+    FAIL  reds: the first later green at the head decides its kind: an edit before a code run reads the pull request
+    FAIL  reds: a re-judging green at a head naming no pull request reads unread
+== MUTANT unread title -> external: 3 FAIL -> KILLED
+    FAIL  reds: a green at the head whose title None does not parse reads unread, never external
+    FAIL  reds: a green at the head whose title 'Merge branch x' does not parse reads unread, never external
+    FAIL  reds: a green at the head whose title 'CI code pr=5' does not parse reads unread, never external
+== MUTANT key(r) -> r['pr']: 0 FAIL -> SURVIVED
+== MUTANT round_metrics title dropped: 2 FAIL -> KILLED
+    FAIL producer: ci_runs.json keeps head_sha, event, head_branch, the first pull request's number and the run's title
+    FAIL producer: a run listed with no head_sha, no pull request and no title keeps each null
