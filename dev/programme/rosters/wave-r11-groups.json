@@ -8504,9 +8504,9 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-d3-pins-fabric",
-    "commit": null,
+    "commit": "9ad238f10823b13f1b240be891499732e53b0713",
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
     "next_step": "local fixer building on the approved design (design-verdict/R11-D3-PINS-fabric approve fabdb28000)",
     "pr": 3994
