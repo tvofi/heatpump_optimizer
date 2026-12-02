@@ -11516,6 +11516,56 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "group": "R11-CI-MUTATION-BUDGET",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-INSTR-SURVIVOR-LEDGER"
+   ],
+   "files": [
+    ".github/workflows/nightly.yml",
+    "tests/mutation_table.py"
+   ],
+   "hot_files": [
+    "nightly.yml",
+    "mutation_table.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "instruments",
+   "architect_note": "Mutation seam: the nightly draws a slice sized for the budget it actually has, and the baseline cost is paid once per shard or not at all.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner order (tvofi, 2026-12-02): fix the nightly mutation budget overrun. The mutation-ledger job in .github/workflows/nightly.yml draws a slice through `drain_pool` (tests/mutation_table.py) sized by its max flag times the shard count, but each shard spends a large part of its minutes budget on driver baselines before the first mutant, and most of the drawn slice ends NOT RUN as would-overrun; the orchestrator's 2026-12-02 measurement over the last good nights read roughly one in six drawn sites evaluated. Build: size the draw from measured cost (baseline seconds plus per-mutant seconds from tests/closures.json), cut the baselines a shard repeats (cache or share them, or run only the drivers its slice needs), and use more shards where the runner budget allows, so evaluated sites per night rise and NOT RUN falls toward zero. No CI billing raise (owner ruling): stay within the current runner minutes. Null control: with the cost model disabled the draw equals main's. Measure before and after from two nightly runs: drawn, evaluated and not-run per shard (the DRAIN SHARD lines). Hot files: R11-INSTR-SURVIVOR-LEDGER touches the same two files; build on its merged head.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-instr-ref-names",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-INSTR-mutation-proof, R11-INSTR-SURVIVOR-LEDGER): owner order tvofi 2026-12-02: fold mutation items 1-3 into round 11; exempt from the instrument freeze as an owner order",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
