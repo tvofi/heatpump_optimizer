@@ -1641,13 +1641,25 @@ def _self_test() -> int:
         else:
             check(f"L3: unread introduced-red read {n} of 3 is an advisory, not a refusal",
                   r_u == [] and any(a.startswith(f"introduced-red: unread ({n} of 3") for a in adv_u))
+    import unread as l3  # the module: _self_test binds `unread` to a local
+    check("unread: results 1 and 2 pass, the third escalates; the lines say not red / fail closed",
+          [l3.escalated(n) for n in (1, 2, 3, 4)] == [False, False, True, True]
+          and "not red" in l3.line("c", "w", 2) and "escalated (fail closed): w" in l3.line("c", "w", 3))
+    with tempfile.TemporaryDirectory() as d:
+        st = Path(d) / "sub" / "l3.json"
+        got = [l3.tally(st, "k", True), l3.tally(st, "k", True), l3.tally(st, "o", True),
+               l3.tally(st, "k", True), l3.tally(st, "k", False), l3.tally(st, "k", True)]
+        st.write_text("not json")
+        check("l3.tally: one key's consecutive unread count, reset by a read, keys apart; "
+              "an unreadable state file restarts at this result",
+              got == [1, 2, 1, 3, 0, 1] and l3.tally(st, "k", True) == 1)
     with tempfile.TemporaryDirectory() as d:
         st = Path(d) / "unread.json"
         bad = reader(hs, broken=("/jobs/1",))[0]
-        counts = [ci_facts(7, H, B, bad, census, state=st)["introduced_unread"] for _ in range(2)]
-        counts.append(ci_facts(8, H, B, bad, census, state=st)["introduced_unread"])
-        counts.append(ci_facts(7, H, B, reader(hs)[0], census, state=st)["introduced_unread"])
-        counts.append(ci_facts(7, H, B, bad, census, state=st)["introduced_unread"])
+        counts = [ci_facts(7, H, B, bad, census, state=st).get("introduced_unread") for _ in range(2)]
+        counts.append(ci_facts(8, H, B, bad, census, state=st).get("introduced_unread"))
+        counts.append(ci_facts(7, H, B, reader(hs)[0], census, state=st).get("introduced_unread"))
+        counts.append(ci_facts(7, H, B, bad, census, state=st).get("introduced_unread"))
         check("L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets",
               counts == [1, 2, 1, 0, 1])
     facts = ci_facts(7, H, B, reader(hs)[0], census)

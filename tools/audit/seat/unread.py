@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
 """A machinery check that cannot read its input prints `unread`, never red (loop-study card L3).
 
-    unread.py --self-test
+A library, no command: its rules are driven by review_packet.py's and
+tests/ci_ratchet.py's self-tests, the two programs that call it.
 
 A check that grades the process (the push-time CI ratchet, the review packet's
 introduced-red read) and cannot read its input -- a cancelled run, a job still
@@ -19,7 +19,6 @@ a clean read resets it.
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 ESCALATE_AFTER = 3   # consecutive unread results of one check on one key
@@ -57,37 +56,3 @@ def tally(state: Path, key: str, unread: bool) -> int:
     except OSError:
         pass
     return n
-
-
-def _self_test() -> int:
-    import tempfile
-    fails = []
-
-    def check(name: str, cond: bool) -> None:
-        print(("ok   " if cond else "FAIL ") + name)
-        if not cond:
-            fails.append(name)
-
-    check("the first and second unread results pass, the third escalates",
-          [escalated(n) for n in (1, 2, 3, 4)] == [False, False, True, True])
-    check("an unread line says unread and not red below the escalation",
-          "unread (2 of 3" in line("c", "why", 2) and "not red" in line("c", "why", 2))
-    check("the escalated line says fail closed",
-          "escalated (fail closed): why" in line("c", "why", 3))
-    with tempfile.TemporaryDirectory() as d:
-        st = Path(d) / "sub" / "unread.json"
-        got = [tally(st, "k", True), tally(st, "k", True), tally(st, "other", True),
-               tally(st, "k", True), tally(st, "k", False), tally(st, "k", True)]
-        check("tally counts one key's consecutive unread results; a read resets it; keys are apart",
-              got == [1, 2, 1, 3, 0, 1])
-        st.write_text("not json")
-        check("an unreadable state file restarts the count at this result", tally(st, "k", True) == 1)
-    print(f"unread self-test: {'FAILED ' + str(len(fails)) if fails else 'all passed'}")
-    return 1 if fails else 0
-
-
-if __name__ == "__main__":
-    if sys.argv[1:] == ["--self-test"]:
-        raise SystemExit(_self_test())
-    print(__doc__)
-    raise SystemExit(2)
