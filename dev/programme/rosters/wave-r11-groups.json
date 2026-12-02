@@ -11418,6 +11418,54 @@
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-FIXER-CONTRACT): round-11 instrument triage 2026-12-02: the ref grammar seam; cloud_dispatch.py is shared with R11-CARRY-FIXER-CONTRACT part two, a hot-file order, built on its merged head",
     "pr": null
    }
+  },
+  {
+   "group": "R11-D3-MUTANT-SURVIVORS",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/mutation_ledger/survivor_triage",
+    "tests/mutation_ledger/killed_by"
+   ],
+   "hot_files": [
+    "survivor_triage",
+    "killed_by"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "architect_note": "Test seam: each unpinned site the nightly reports surviving gets a killing check in the driver test that owns its behaviour, or a survivor_triage verdict (equivalent or gap) with its reason.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner order (tvofi, 2026-12-02): triage the mutation survivors and write killing tests. Scope: the unpinned sites (`unpinned_sites` in tests/mutation_table.py) that a nightly mutation-ledger shard reported in its survivors list, starting with the production modules carrying the most: optimizer.py, coordinator.py, thermal_model.py, dhw_planner.py, sysid.py and sensor.py, then the rest in descending order. For each site: a test asserting the behaviour the mutant breaks, added to the script that drives that module, proven by running the mutant (tools/audit/seat/mutant_run.py) killed after and alive before; or, where no observable behaviour separates it, a survivor_triage row with verdict equivalent or gap and the reason. Survivor triage stays a seat's judgement per site (ci-autofix.md): never a script that writes verdicts in bulk. A test that re-implements the production formula pins nothing (tests/README.md). Null control: a killing test passes on unmutated main. Measure before and after with `python3 tests/mutation_table.py` (the unpinned count) at your own merge base; read the survivor lists from the latest nightly artifacts, re-measured, never carried. Split into one PR per module batch if the diff grows past review size.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-instr-ref-names",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184)",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
