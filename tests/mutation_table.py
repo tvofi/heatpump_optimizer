@@ -1498,8 +1498,9 @@ def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
     applied. A row stays only while its anchor is unpinned on the same `old`
     text (a pin, a triage or an edit retires it), and a night's survivor is
     added only on that condition, so one measured on a line main has since
-    edited is not written. No `survived.json` -- a night that measured
-    nothing -- changes nothing.
+    edited is not written; a row already held keeps the run that first
+    measured it, so a re-applied or re-drawn survivor rewrites nothing. No
+    `survived.json` -- a night that measured nothing -- changes nothing.
     """
     d = Path(pins_dir)
     try:
@@ -1512,7 +1513,7 @@ def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
     record = {a: e for a, e in load_survivors(path).items()
               if (a, e.get("old")) in live}
     for anchor, old in survived.items():
-        if (anchor, old) in live:
+        if (anchor, old) in live and anchor not in record:
             record[anchor] = {"old": old, "run": str(run), "head": head}
     text = survivors_text(record)
     try:
