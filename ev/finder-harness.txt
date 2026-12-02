@@ -1,0 +1,6 @@
+== wtb spec2: SURVIVED NULL KILLED twin ids KILLED path pos 
+== wtb spec_0: SURVIVED NULL KILLED twin ids 
+== wtb spec_1: SURVIVED NULL SURVIVED path pos 
+== wt spec2: SURVIVED NULL KILLED twin ids SURVIVED path pos 
+== wt spec_0: SURVIVED NULL KILLED twin ids 
+== wt spec_1: SURVIVED NULL SURVIVED path pos 

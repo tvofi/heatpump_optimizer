@@ -1,0 +1,5 @@
+== null control: all drops inert (base behaviour)
+  FAIL spec: under `python3 -I` each equal-size mutant, and each file it restores, runs its own code, not the last run's cached bytecode
+  FAIL SIGTERM mid-mutant (--in-place): the restored file runs as itself, not as the mutant's cached bytecode
+  ok   diff: a command failing on the unedited tree is BASELINE FAILS, rc 3
+mutant_run self-test: 85 checks, 2 failed
