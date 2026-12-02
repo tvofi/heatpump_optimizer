@@ -109,7 +109,7 @@ MANIFEST = "tests/features_frozen_budgets.json"
 PKG = "heatpump_optimizer"
 SEAMS = {
     "inputs": "inputs pump_signals pump_mode running_signal flow_meter heat_energy open_meteo external_heat "
-              "setpoint_check rooms room_history room_record",
+              "setpoint_check rooms room_history room_record entry_config",
     "model": "thermal_model sysid accuracy comfort_learning curve_learning dhw_learning defrost learner_progress "
              "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath",
     "plan": "optimizer tariff price_model price_tiles pv battery grid_fee currency solve_gate plan_slots plan_step "
@@ -117,7 +117,8 @@ SEAMS = {
             "duty_legs duty_switch wear runs driving_grade process_worker",
     "dhw": "dhw_planner dhw_schedule dhw_draws dhw_start disinfection legionella draw_range wood_fuel circulation",
     "actuation": "pump_arbiter mixing_valve supply_hold flow_limit power_guard boost away off_restore "
-                 "number_restore slot_drivers pump_schedule manual_plan climate switch datetime",
+                 "number_restore slot_drivers pump_schedule manual_plan climate switch datetime button",
+    "surface": "store",
 }
 ORDER = ("inputs", "model", "plan", "dhw", "actuation", "surface")
 ALL_SEAMS = ORDER + ("cycle",)
