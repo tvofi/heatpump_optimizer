@@ -13,14 +13,34 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
+- R11-CARRY-MERGE-TRAIN (stage in-progress, branch `handoff/r11-carry-merge-train`): `git fetch origin handoff/r11-carry-merge-train && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-FIXER-CONTRACT (stage in-progress, branch `handoff/r11-carry-fixer-contract-p2`): `git fetch origin handoff/r11-carry-fixer-contract-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-PREDICT (stage in-progress, branch `fix/r11-carry-predict`): `git fetch origin fix/r11-carry-predict && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-LOOP-LEDGER (stage in-progress, branch `fix/r11-carry-loop-ledger`): `git fetch origin fix/r11-carry-loop-ledger && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-TICK-OWED (stage in-progress, branch `fix/r11-carry-tick-owed`): `git fetch origin fix/r11-carry-tick-owed && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-LOOP-POLICY (stage in-progress, branch `fix/r11-carry-loop-policy`): `git fetch origin fix/r11-carry-loop-policy && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-MACHINERY-CHECK (stage in-progress, branch `fix/r11-carry-machinery-check`): `git fetch origin fix/r11-carry-machinery-check && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-learners (stage carries-open, branch `handoff/r11-seam-learners`): `git fetch origin handoff/r11-seam-learners && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OWNER-COOLING-AUTORETURN (stage in-progress, branch `handoff/r11-owner-cooling-autoreturn`): `git fetch origin handoff/r11-owner-cooling-autoreturn && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OWNER-COOLING-AUTORETURN (stage carries-open, branch `handoff/r11-owner-cooling-autoreturn`): `git fetch origin handoff/r11-owner-cooling-autoreturn && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-cycle-reporting-p2 (stage carries-open, branch `handoff/r11-seam-cycle-reporting-p2`): `git fetch origin handoff/r11-seam-cycle-reporting-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-inputs (stage in-progress, branch `handoff/r11-d3-pins-inputs`): `git fetch origin handoff/r11-d3-pins-inputs && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-GH-READ-PRCONTRACT-WIRE (stage in-progress, branch `handoff/r11-gh-read-prcontract-wire`): `git fetch origin handoff/r11-gh-read-prcontract-wire && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OUTSIDE-COP-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-SEAM-store-cells (stage carries-open, branch `handoff/r11-seam-store-cells`): `git fetch origin handoff/r11-seam-store-cells && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-combi-split (stage in-progress, branch `handoff/r11-seam-combi-split`): `git fetch origin handoff/r11-seam-combi-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-learners-freeze-walk (stage in-progress, branch `handoff/r11-seam-learners-freeze-walk`): `git fetch origin handoff/r11-seam-learners-freeze-walk && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-ADVISOR-BRACKET-DAY (stage in-progress, branch `handoff/r11-advisor-bracket-day`): `git fetch origin handoff/r11-advisor-bracket-day && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-RECUT-dhw-step0 (stage in-progress, branch `fix/r11-recut-dhw-step0`): `git fetch origin fix/r11-recut-dhw-step0 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-RECUT-policy-budgets (stage in-progress, branch `fix/r11-recut-policy-budgets`): `git fetch origin fix/r11-recut-policy-budgets && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-INSTR-head-readiness (stage in-progress, branch `fix/r11-instr-head-readiness`): `git fetch origin fix/r11-instr-head-readiness && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-INSTR-ref-names (stage in-progress, branch `fix/r11-instr-ref-names`): `git fetch origin fix/r11-instr-ref-names && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-MUTANT-SURVIVORS (stage in-progress, branch `fix/r11-instr-ref-names`): `git fetch origin fix/r11-instr-ref-names && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-INSTR-SURVIVOR-LEDGER (stage in-progress, branch `fix/r11-instr-ref-names`): `git fetch origin fix/r11-instr-ref-names && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CI-MUTATION-BUDGET (stage in-progress, branch `fix/r11-instr-ref-names`): `git fetch origin fix/r11-instr-ref-names && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OWNER-STATUS-PILL (stage in-progress, branch `fix/r11-instr-ref-names`): `git fetch origin fix/r11-instr-ref-names && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-LOOP-POLICY, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-D3-MUTANT-SURVIVORS, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INSTR-ref-names, R11-INSTR-roster-queue, R11-OWNER-COOLING-AUTORETURN, R11-RECUT-dhw-step0, R11-RECUT-drawmap-band, R11-RECUT-policy-budgets, R11-RECUT-prepr-receipt, R11-SEAM-combi-split, R11-SEAM-learners, R11-SEAM-learners-freeze-walk
+Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-LOOP-POLICY, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-D3-MUTANT-SURVIVORS, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INSTR-SURVIVOR-LEDGER, R11-INSTR-ref-names, R11-INSTR-roster-queue, R11-OWNER-COOLING-AUTORETURN, R11-OWNER-STATUS-PILL, R11-RECUT-dhw-step0, R11-RECUT-drawmap-band, R11-RECUT-policy-budgets, R11-RECUT-prepr-receipt, R11-SEAM-combi-split, R11-SEAM-learners, R11-SEAM-learners-freeze-walk
 
 ## Resume steps
 
