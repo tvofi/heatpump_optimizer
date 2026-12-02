@@ -112,7 +112,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 15 services, entry migrations
+├── __init__.py           # Setup and unload, the 16 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -266,7 +266,7 @@ custom_components/heatpump_optimizer/
 │
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
-├── boost.py              # Two-hour maximum-heat overlays, hot water or space
+├── boost.py              # Timed maximum-heat overlays, hot water or space
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
 ├── freq_control.py       # Inverter frequency: observe first, actuate only on opt-in
@@ -292,7 +292,7 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 15 services: schemas, handlers and registration
+├── services.py           # The domain's 16 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -305,7 +305,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 15 service definitions
+├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── de.json           # German

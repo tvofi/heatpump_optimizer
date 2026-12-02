@@ -96,8 +96,8 @@ def _snap(**kw):
 def main() -> int:
     check("BLOCK_HOURS is 2", lambda: boost_mod.BLOCK_HOURS == 2)
     check(
-        "the boost lead stays two hours while both constants are 2",
-        lambda: boost_mod._MAX_LEAD == timedelta(hours=2)
+        "the store's lead is the longest boost; a block's own lead stays two hours",
+        lambda: boost_mod._MAX_LEAD == boost_mod.BOOST_MAX == timedelta(hours=8)
         and boost_mod._BLOCK_LEAD == timedelta(hours=2),
     )
 

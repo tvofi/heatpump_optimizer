@@ -25,6 +25,11 @@
 # next branch restates its own footprint, claims included.
 #
 
+# R11-OWNER-BOOST-DURATION: the boost row. New states, so the base card renders
+# them with no row and only the row (and its own <style>, emitted with it) is
+# the diff; every state without a boost switch is identical. editor_schema
+# gains the show_boost toggle and its default.
+
 # R10-SCORES (#2258): a sub-score published as null renders as "—" and the
 # reason the coordinator names in `reasons` (here none is published, so the
 # fallback "No evidence yet"), in both the hover and the breakdown panel. Only
@@ -824,3 +829,9 @@
 # (sv "Värmer hus+varmvatten") where it read "Heating now" ("Värmer nu");
 # no other text, attribute or stylesheet line moves. The fixtures publish no
 # External Heat Source sensor, so the external heat state renders in none.
+boost_off  # R11-OWNER-BOOST-DURATION: two rows of 2/4/6/8 h pills where the base draws none
+boost_running  # R11-OWNER-BOOST-DURATION: a running space boost's countdown, bar, +1 h and Stop
+boost_expiring  # R11-OWNER-BOOST-DURATION: a hot-water boost past its end reads Ending… with Stop
+boost_no_dhw  # R11-OWNER-BOOST-DURATION: no hot-water boost switch, so only the heating row
+boost_running_sv  # R11-OWNER-BOOST-DURATION: both rows running, in Swedish
+editor_schema  # R11-OWNER-BOOST-DURATION: the editor gains show_boost, default true
