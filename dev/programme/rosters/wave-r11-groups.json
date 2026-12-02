@@ -7409,7 +7409,7 @@
    ],
    "resume": {
     "stage": "carries-open",
-    "commit": "e384d25687092312d14e68c8fadfd3dda62aceda",
+    "commit": "e7c66fb4a447acfc5a30405da855cdcd5f467611",
     "branch": "handoff/r11-owner-fault-hold",
     "last_step": null,
     "next_step": "fixer",
