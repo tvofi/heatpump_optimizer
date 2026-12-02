@@ -929,7 +929,7 @@ def _self_test() -> int:
                              sig=signal.SIGTERM, watch=flag.exists)
         after = subprocess.run(["python3", "-I", "check_twin.py"], cwd=str(repo), capture_output=True).returncode
         check("SIGTERM mid-mutant (--in-place): the restored file runs as itself, not as the mutant's cached bytecode",
-              rc == 143 and after == 0)
+              rc == 143 and flag.exists() and after == 0)  # the flag: the mutant was imported, so cached
         shutil.rmtree(repo / "__pycache__", ignore_errors=True)
         flag.unlink(missing_ok=True)
         write_spec([bad])
