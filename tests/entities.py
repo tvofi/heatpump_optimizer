@@ -45746,12 +45746,10 @@ R.check(
     f"{_ffz_r_alias} {_ffz_r_own}"[:900],
 )
 
-# The canonicaliser's input domain: every pair of import spellings of a module
-# attribute (from-import, from-import under an alias, a module import read by
-# attribute, a module import under an alias read by attribute, a relative
-# from-import), at the same origin and at another. A same-text def is a copy
-# exactly when its spelling resolves to the frozen file's origin, and a name
-# bound twice in one file (an import and an assignment) is compared as written.
+# The canonicaliser's input domain. Each pair of the four import spellings of a
+# module attribute is driven, at the same origin and at another. A same-text def
+# is a copy exactly when its spelling resolves to the frozen file's origin. A name
+# bound twice in one file, by an import and an assignment, is compared as written.
 _FFZ_FORMS = {
     "from": ("from {m} import X\n", "X()"),
     "from-as": ("from {m} import X as _A{i}\n", "_A{i}()"),
