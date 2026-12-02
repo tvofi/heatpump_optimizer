@@ -148,17 +148,17 @@ Rule: every site `prepr.sh` step 7d lists for this diff (93), each `file:line KI
 - `custom_components/heatpump_optimizer/draw_range.py:905 BOOLOP`: mutation-autofix
 - `custom_components/heatpump_optimizer/draw_range.py:905 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/draw_range.py:908 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:966 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:972 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:996 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:1001 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:1001 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:1003 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:1020 CMP_BOUND`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:1020 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:1027 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:969 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:975 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:999 GUARD_OFF`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:1004 BOOLOP`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:1004 GUARD_OFF`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:1006 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:1023 CMP_BOUND`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:1023 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/draw_range.py:1030 GUARD_OFF`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
 - `custom_components/heatpump_optimizer/draw_range.py:1029 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/optimizer.py:354 RETURN_DEL`: mutation-autofix
+- `custom_components/heatpump_optimizer/optimizer.py:351 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
 - `custom_components/heatpump_optimizer/runs.py:79 CLAMP_DROP`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:79 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:140 CLAMP_DROP*2`: mutation-autofix
