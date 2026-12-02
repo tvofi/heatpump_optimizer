@@ -1701,6 +1701,7 @@
    "tests/entities.py",
    "tests/env_drift.py",
    "tests/features.py",
+   "tests/features_actuation.py",
    "tests/features_plan.py",
    "tests/features_surface.py",
    "tests/finite_boundary.py",
@@ -2144,6 +2145,7 @@
    "tests/entities.py",
    "tests/env_drift.py",
    "tests/features.py",
+   "tests/features_actuation.py",
    "tests/features_frozen_budgets.json",
    "tests/features_plan.py",
    "tests/features_surface.py",
@@ -7013,7 +7015,7 @@
   },
   "tests/entities.py": {
    "rc": 0,
-   "seconds": 1182.3
+   "seconds": 2441.6
   },
   "tests/env_drift.py": {
    "rc": 0,
@@ -7061,7 +7063,7 @@
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 9.0
+   "seconds": 18.6
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7089,7 +7091,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 721.6
+   "seconds": 1579.2
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7097,7 +7099,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.3
+   "seconds": 0.7
   },
   "tests/validate.py": {
    "rc": 0,
