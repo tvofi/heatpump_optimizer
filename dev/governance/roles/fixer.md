@@ -20,15 +20,12 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    not the tail**: a line past a script's own return changes nothing, nor
    `exit $?` to `exit 0` under `set -e` (write `|| true; exit 0`; #2709), and a
    vacuous mutation reads exactly like a passing check.
-   A guard that classifies text by shape is driven over a generated spelling
-   corpus (case, quoting, glued options, delimiters, wrapping) with the corpus
-   size named in the body; a spelling the reviewer finds is added to it.
-   A `git archive` copy fails the #363 `recorded_at` check, and a self-test
-   needing a checkout, on every mutant, baseline included.
    **The diff's survivors are yours before the handoff; `--pin-killed` is
    `ci-autofix.md`'s.** Set `prepr.sh`'s `MUTANT_CMD` to the group's self-test
    or a `features_block.py` call (`MUTANT_IN_PLACE=1` for a checkout); it draws only
-   the first 40 mutants of added `.py` lines outside `tests/` and `dev/`. Each
+   the first 40 mutants of added `.py` lines outside `tests/` and `dev/`, and
+   one comparison per line: mutate the rest by hand
+   (`mutant_run.py --diff <base>...HEAD --list`). Each
    `SURVIVED` line and step 6d unpinned site gets a killing check or an `## Unpinned
    sites` disposition: pinned by `mutation-autofix` (its lane mutates `custom_components/`
    only; a `tools/` site needs an in-tree mutant harness), a value check, or a triage under
@@ -50,9 +47,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    the command that produced it and the result that would have appeared had it
    been false. **Never print a conclusion beside a command** — `diff a b &&
    echo IDENTICAL`, never `diff a b; echo "(empty means identical)"`, which
-   prints either way. A figure from a sliding window, or one an instrument
-   prints, is stale after you write it: state the rule or name the instrument,
-   never the number. A learner or guard change is measured at both ends of its
+   prints either way. A learner or guard change is measured at both ends of its
    input range — an install with zero evidence, and one on the clamp — a fix
    has been worse than its bug before. A guard that refuses an actuator write
    is also driven from the previous release's persisted state, and its release
@@ -124,7 +119,11 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    phenomenon states, never by searching for that instance: name a rule that enumerates the class's seams (a command,
    not a description), run it, and put every seam it returns in `## Figures` against
    its disposition — closed in this diff, already guarded, or a distinct finding named
-   by id. An un-dispositioned seam is an open seam, class not closed. A finder's
+   by id. A predicate the diff adds or changes (guard, classifier, allow-list,
+   scrub) also has its input domain enumerated, as `fix-review.md` step 6 blocks on
+   "a predicate's unguarded domain": a generated corpus run at the head (text: case,
+   quoting, glued options, delimiters, wrapping), its size in `## Figures`; a value
+   the reviewer finds joins it. An un-dispositioned seam is an open seam, class not closed. A finder's
    instrument is keyed to its instance (#592). **Every set the claim quantifies over
    is a named rule's output, or wholly residue by a category the claim states**;
    one named by examples (a list, "such as", a census of one) is neither (R11-RCA-3729-OPEN-AXIS).
@@ -157,9 +156,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
     exactly right while the schema accepts anything, so the probe is the
     reader's own null control.
 
-    **Say where a check encodes a design choice** (#546's settled which of two
-    artifacts was authoritative): saying so stops the next seat reading a
-    legitimate tightening as a bug.
+    **Say where a check encodes a design choice.**
 
 12. **The seam a method belongs to is its entry in `tests/seam_map.json`
     (#1539, 548c818), not its name.** A new or renamed coordinator method is
@@ -240,7 +237,8 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
       regressed, or the raise path below where only it lands the better
       architecture; a production diff also takes sound score gains in code it
       touches, dS in `## Figures`;
-    - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made.
+    - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
+      one step 14 forces is made, then raised.
 
     Cost is no reason to take the worse fix; the preamble's scope still binds,
     and a fix not sound within it stops and asks the orchestrator. An
@@ -251,8 +249,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
 18. **What a later round or seat reruns, or a body figure needs reproduced,
     lands in the same pull request** (tvofi, 2026-10-03): a harness in
     `dev/audit/harnesses/`, a driver or env recipe in `tools/audit/seat/`,
-    classified (step 5); a one-off probe, or a reviewer's driver, stays in
-    scratch or evidence. A new harness is a predicted closures red
+    classified (step 5); a one-off probe or a reviewer's driver stays in
+    scratch or evidence, bar a `class-open` verdict's domain probe, which the
+    repair lands for step 8's rule. A new harness is a predicted closures red
     (`tests/harness_headers.py` reads the directory) that
     `tools/pr/ci_predict.py --apply-inert` repairs before the handoff.
     `git status` lists each (`git check-ignore -v` names a local exclude hiding
@@ -271,7 +270,7 @@ never a pull-request body — decision 0010, true under either merge method).
 the single class named by `COORDINATOR_CLASS_NAME`; the rest from every parsed
 module. A method added outside that **class** moves none of the first group, so
 the payment question does not arise there. *Class*, not file: `coordinator.py`
-holds several; `CoordinatorContext` additions move no row. Derive the split at your merge base.
+holds several; `CoordinatorContext` additions move no row.
 
 **An empty payment pool is a halt only where a payment was owed.** Let
 `python3 tests/structure.py` name what moved at your merge base. Outside the
