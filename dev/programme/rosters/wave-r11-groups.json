@@ -3820,7 +3820,8 @@
     "tools/audit/merge_fastpath.py",
     "tools/audit/merge_throughput.py",
     "tools/ci/gate.py",
-    "tools/audit/seat/orchestrator_tick.py"
+    "tools/audit/seat/orchestrator_tick.py",
+    "tools/audit/seat/ci_pause.py"
    ],
    "hot_files": [],
    "fixture": false,
@@ -3857,7 +3858,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
-    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3",
+    "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3 | set-files files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_pause.py']",
     "pr": null
    },
    "source": "programme"
