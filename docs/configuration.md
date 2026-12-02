@@ -1214,8 +1214,8 @@ frosting band as it multiplies the nominal curve.
 ratio to the curve it was learned against. Adding, editing or clearing the
 map, or flipping the defrost switch, starts it again from the configured
 value with no samples; it then re-learns from your meter as it did at
-install. Diagnostics show which curve is in force as `cop_basis`
-(`nameplate` or `map`).
+install. While a map is in force, diagnostics show `cop_basis: map`
+beside the learned correction.
 
 ### Two-zone model
 

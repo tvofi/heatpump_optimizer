@@ -2717,6 +2717,26 @@ async def options_advanced_pages():
         and entry.options.get(const.CONF_HOUSE_THERMAL_MASS) == stored_mass + 2.0,
         f"preset={entry.options.get(const.CONF_BUILDING_PRESET_ENABLED)!r}",
     )
+    # The performance map (#4002, Markus8510): a malformed map is refused on
+    # its field at save and nothing is stored; a valid one saves as typed.
+    flow, entry, _ = fresh_options()
+    await flow.async_step_thermal_model(None)
+    ragged = await submit(flow, "thermal_model", {const.CONF_COP_MAP: "-7 2\n35 2 3 4\n55 1 2\n"})
+    stored_after_refusal = const.CONF_COP_MAP in entry.options
+    good_map = "-7 2\n35 2.0 3.0\n55 1.5 2.2\n"
+    saved = await submit(flow, "thermal_model", {const.CONF_COP_MAP: good_map,
+                                                 const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+    saved_map = {**entry.options, **(saved.get("data") or {})}.get(const.CONF_COP_MAP)
+    check(
+        "opt_thermal_model",
+        "happy",
+        "a malformed performance map is refused on its field and not stored; the corrected one saves",
+        (ragged.get("errors") or {}).get(const.CONF_COP_MAP) == "cop_map_ragged"
+        and not stored_after_refusal
+        and saved.get("type") == "create_entry"
+        and saved_map == good_map,
+        f"errors={ragged.get('errors')!r} type={saved.get('type')!r} saved={saved_map!r}",
+    )
 
     # building_preset: the questionnaire, options-side. Enabling it derives
     # physics from the answers; disabling it leaves the numbers alone.

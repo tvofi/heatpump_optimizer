@@ -7771,7 +7771,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 (self._house_heat_loss_samples, self._lower_floor_loss_samples, self._solar_aperture["n"]),
                 {k: boost.learning_freeze(self, r) for k, r in self._learner_freezes.items()}),
             "cop_scale": round(self._cop_scale, 3),
-            "cop_basis": "nameplate" if ctx._thermal_params.cop_map is None else "map",
+            # Present only under a map, so a nameplate install's view is as it was (#4002).
+            **({} if ctx._thermal_params.cop_map is None else {"cop_basis": "map"}),
             "cop_samples": self._cop_samples,
             "measured_cop": self._measured_cop.cop,
             "measured_cop_at": None if self._measured_cop.at is None else self._measured_cop.at.isoformat(),

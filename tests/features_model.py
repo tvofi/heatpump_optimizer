@@ -56,6 +56,18 @@ R.check("a map node prices map x the learned scale: (-7, 35) = 2.0 x 1.1",
 _cm1 = _cm_model()
 R.check("bilinear between nodes: (0 °C, 45 °C) = 43.4/18",
         abs(_cm1.compute_cop_dhw(0.0, 45.0) - 43.4 / 18) < 1e-12, f"{_cm1.compute_cop_dhw(0.0, 45.0)!r}")
+R.check("bilinear in the second outdoor interval: (4.5 °C, 35 °C) = (3.0 + 4.0) / 2",
+        _cm1.compute_cop(4.5) == 3.5, f"{_cm1.compute_cop(4.5)!r}")
+R.check("the resistive floor holds under a map: 1.5 x a scale of 0.6 prices 1.0",
+        _cm_model(cop_scale=0.6).compute_cop_dhw(-7.0, 55.0) == 1.0
+        and _cm_model(cop_scale=0.7).compute_cop_dhw(-7.0, 55.0) == 1.5 * 0.7)
+# An 80 °C tank over a top row at 25 °C: the Carnot ratio at 7 °C outdoor is
+# (353.15/73) / (298.15/18) = 0.292; over a top row at 21 °C it is
+# (353.15/73) / (294.15/14) = 0.230, under the floor, so 8.0 prices 8.0 x 0.25.
+R.check("the lift ratio above the top row is floored at 0.25",
+        abs(_cm_model("-7 7\n20 8.0 8.0\n25 8.0 8.0\n").compute_cop_dhw(0.0, 80.0)
+            - 8.0 * (353.15 / 73.0) / (298.15 / 18.0)) < 1e-12
+        and _cm_model("-7 7\n20 8.0 8.0\n21 8.0 8.0\n").compute_cop_dhw(0.0, 80.0) == 2.0)
 R.check("outdoor outside the axis holds the edge column",
         _cm1.compute_cop(-20.0) == 2.0 and _cm1.compute_cop(20.0) == 4.0,
         f"{_cm1.compute_cop(-20.0)!r} {_cm1.compute_cop(20.0)!r}")
