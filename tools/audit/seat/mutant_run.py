@@ -1099,19 +1099,25 @@ def _procless_checks(check, skip, tmp: Path, host: Path = Path("/proc")) -> None
                 p.wait()
 
 
-FIX_BASE = "def cap(x):\n    return min(x, 10)\n"
-FIX_HEAD = "def twice(x):\n    return x * 2\n\n\ndef cap(x):\n    return min(x, 9)\n"
-MOD_BASE, MOD_HEAD = "def lifted():\n    return 1\n\n\ndef kept():\n    return 2\n", "def kept():\n    return 2\n"
-USE_BASE = "from pkg import mod\n\n\ndef f():\n    return mod.lifted()\n"
+FIX_BASE = "def cap(x):\n    return min(x, 10)\n\n\nLIMIT = 10  # old note\n"
+FIX_HEAD = "def twice(x):\n    return x * 2\n\n\ndef cap(x):\n    return min(x, 9)\n\n\nLIMIT = 10  # new note\n"
+MOD_HEAD = "from os import sep\n\nCONST = 3\n\n\ndef kept():\n    return 2\n"
+MOD_BASE = MOD_HEAD + "\n\ndef lifted():\n    return 1\n"
+USE_BASE = ("from pkg import mod\nfrom . import mod as m2\nimport pkg.mod as m3\n\n\n"
+            "def f():\n    return mod.lifted()\n\n\ndef g():\n    return (mod.kept(), mod.CONST, mod.sep)\n\n\n"
+            "def h2():\n    return m2.lifted()\n\n\ndef h3():\n    return m3.lifted()\n")
+USE_HEAD = USE_BASE.replace(".lifted()", ".kept()").replace("mod.sep)", "mod.sep, 1)")
+HH_BASE = "def hh(a):\n    if a:\n        return 1\n    pass\n    return 2\n"
+HH_HEAD = "def hh(a):\n    if a:\n        return 1\n    else:\n        return 2\n"
 
 
-def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
+def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
     """LINE_REVERT, the changed-first order, the vacuity probe's rules, the measured bound and pin-only."""
     rev = lambda: subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, env=env).stdout.strip()  # noqa: E731
     w = lambda rel, body: (repo / rel).parent.mkdir(parents=True, exist_ok=True) or (repo / rel).write_text(body)  # noqa: E731
     for rel, body in (("fix.py", FIX_BASE), ("check_ne.py", "from fix import cap\nassert cap(12) != 10\n"),
                       ("check_weak.py", "from fix import cap\nassert cap(3) == 3\n"),
-                      ("pkg/__init__.py", ""), ("pkg/mod.py", MOD_BASE), ("pkg/use.py", USE_BASE)):
+                      ("pkg/__init__.py", ""), ("pkg/mod.py", MOD_BASE), ("pkg/use.py", USE_BASE), ("hh.py", HH_BASE)):
         w(rel, body)
     g("add", "-A")
     g("commit", "-q", "-m", "revert base")
@@ -1121,7 +1127,8 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
     head_sha1 = __import__("hashlib").sha1(FIX_HEAD.encode()).hexdigest()
     w("check_hash.py", f"import hashlib, pathlib\nassert hashlib.sha1(pathlib.Path('fix.py').read_bytes()).hexdigest() == '{head_sha1}'\n")
     w("pkg/mod.py", MOD_HEAD)
-    w("pkg/use.py", USE_BASE.replace("mod.lifted()", "mod.kept()"))
+    w("pkg/use.py", USE_HEAD)
+    w("hh.py", HH_HEAD)
     g("add", "-A")
     g("commit", "-q", "-m", "the fix")
     rng = f"{base}...HEAD"
@@ -1129,12 +1136,28 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
     lines = out.splitlines()
     check("LINE_REVERT: the 1:1-modified line is drawn as its base text, and it is listed first",
           lines[:1] == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])
-    check("LINE_REVERT: a revert naming a module attribute the head removed is HAND-OWED, never run",
-          "HAND-OWED pkg/use.py:5 LINE_REVERT  return mod.lifted()  [HAND-OWED: names mod.lifted, gone at the head]" in lines)
+    ln = lambda text: USE_HEAD.splitlines().index(text) + 1  # noqa: E731
+    fl, gl, h2, h3 = ln("    return mod.kept()"), ln("    return (mod.kept(), mod.CONST, mod.sep, 1)"), ln("    return m2.kept()"), ln("    return m3.kept()")
+    owed = sorted(l for l in lines if l.startswith("HAND-OWED "))
+    check("LINE_REVERT: a revert naming a module attribute the head removed is HAND-OWED, never run, whichever import "
+          "form binds the module (`from pkg import mod`, `from . import mod as m2`, `import pkg.mod as m3`)",
+          owed == sorted([f"HAND-OWED pkg/use.py:{fl} LINE_REVERT  return mod.lifted()  [HAND-OWED: names mod.lifted, gone at the head]",
+                          f"HAND-OWED pkg/use.py:{h2} LINE_REVERT  return m2.lifted()  [HAND-OWED: names m2.lifted, gone at the head]",
+                          f"HAND-OWED pkg/use.py:{h3} LINE_REVERT  return m3.lifted()  [HAND-OWED: names m3.lifted, gone at the head]"]))
+    check("LINE_REVERT: a revert naming a function, an assignment and an import the head module still defines is drawn, not HAND-OWED",
+          f"MUTANT pkg/use.py:{gl} LINE_REVERT  return (mod.kept(), mod.CONST, mod.sep)" in lines)
+    first_other = next(i for i, l in enumerate(lines) if " LINE_REVERT " not in l)
+    check("order: every LINE_REVERT, across files, precedes every other operator's mutant",
+          all(" LINE_REVERT " not in l for l in lines[first_other:]))
+    check("diff: each mutant is listed once (a hunk at a file boundary is read once)", len(lines) == len(set(lines)))
+    check("unparsable input: _module_names is None and gone_names names nothing",
+          _module_names(repo / "no-such.py") is None and gone_names("x.py", "    return a.b", "def (", repo) == [])
     check("LINE_REVERT: the operator set names it, and every drawn operator is in the set",
           "LINE_REVERT" in OPERATORS and {l.split()[2] for l in lines} <= set(OPERATORS))
     check("LINE_REVERT: exactly one per 1:1-modified line, none for pure additions (the twice() lines)",
-          sorted(l.split()[1] for l in lines if " LINE_REVERT " in l) == ["fix.py:6", "pkg/use.py:5"])
+          sorted(l.split()[1] for l in lines if " LINE_REVERT " in l) == sorted(["fix.py:6"] + [f"pkg/use.py:{n}" for n in (fl, gl, h2, h3)]))
+    check("LINE_REVERT: a comment-only change (LIMIT's note) and a revert that does not compile (hh.py's else) draw none",
+          not any(l.split()[1] in ("fix.py:9",) or l.split()[1].startswith("hh.py") for l in lines if " LINE_REVERT " in l))
     rc, out, _ = drive("--diff", rng, "--list", "--max-mutants", "1")
     check("order: --max-mutants 1 keeps the fix's revert, not the earlier added line's mutant (cap after the order)",
           out.splitlines() == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])
@@ -1143,8 +1166,11 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
     rc, out, _ = drive("--diff", rng, "--path", "fix.py", "--cmd", "python3 check_weak.py", "--report-only")
     check("LINE_REVERT: a test that does not tell 10 from 9 leaves the revert SURVIVED (mutation proof of the operator)",
           "SURVIVED fix.py:6 LINE_REVERT  return min(x, 10)" in out.splitlines())
-    rc, out, _ = drive("--diff", rng, "--path", "pkg/", "--cmd", "python3 check_fix.py")
-    check("LINE_REVERT: a run prints the HAND-OWED line and exits 1 on it", rc == 1 and out.startswith("HAND-OWED pkg/use.py:5 "))
+    pkg_ok = ("python3 -c \"import os; from pkg import use; assert use.f() == 2 and use.g() == (2, 3, os.sep, 1) "
+              "and use.h2() == 2 and use.h3() == 2\"")
+    rc, out, _ = drive("--diff", rng, "--path", "pkg/", "--cmd", pkg_ok)
+    check("LINE_REVERT: a run that kills every other pkg/ mutant still exits 1 on the three HAND-OWED lines alone",
+          rc == 1 and sorted(out.splitlines()) == owed)
 
     probe = ("--probe", "--diff", rng)
     rc, out, _ = drive(*probe, "--mutant", "fix.py:6 LINE_REVERT", "--cmd", "python3 check_fix.py")
@@ -1173,16 +1199,26 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
     rc, out, _ = drive(*probe, "--mutant", "fix.py:2 RETURN_DEL", "--cmd", "python3 check_fix.py")
     check("probe: a mutant the changed test does not kill is SURVIVED, no proof, rc 1",
           rc == 1 and out.splitlines() == ["SURVIVED fix.py:2 RETURN_DEL: not killed, so no proof"])
-    for label, args in (("a mutant the diff does not draw", ["--mutant", "fix.py:1 GUARD_OFF"]),
-                        ("a HAND-OWED mutant", ["--mutant", "pkg/use.py:5 LINE_REVERT"]), ("no mutant", [])):
-        rc, out, err = drive(*probe, *args, "--cmd", "python3 check_fix.py")
+    for label, args in (("a mutant the diff does not draw", [*probe, "--mutant", "fix.py:1 GUARD_OFF"]),
+                        ("a HAND-OWED mutant", [*probe, "--mutant", f"pkg/use.py:{fl} LINE_REVERT"]), ("no mutant", [*probe]),
+                        ("a diff end that is not HEAD", ["--probe", "--diff", f"{base}...{base}", "--mutant", "fix.py:6 LINE_REVERT"]),
+                        ("an unresolvable base", ["--probe", "--diff", "nobase...HEAD", "--spec", str(spec)])):
+        rc, out, err = drive(*args, "--cmd", "python3 check_fix.py")
         check(f"probe: {label} is refused, rc 2, nothing run", rc == 2 and out == "")
+    rc, out, _ = drive(*probe, "--mutant", "fix.py:6 LINE_REVERT")
+    check("probe: no --cmd is refused, rc 2", rc == 2 and out == "")
+    rc, out, _ = drive(*probe, "--mutant", "fix.py:6 LINE_REVERT", "--cmd", "python3 check_fix.py", "--in-place")
+    clean = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True, env=env).stdout == ""
+    check("probe: --in-place guards the named mutant's file, proves the same kill and leaves the tree clean",
+          rc == 0 and out.startswith("PROOF fix.py:6 LINE_REVERT: ") and clean)
+    check("probe: no archive copy is left behind", not left())
     w("fix.py", FIX_BASE)
     g("commit", "-q", "-am", "fix reverted, tests kept")
     spec.write_text(json.dumps([{"name": "eleven", "file": "fix.py", "old": "min(x, 10)", "new": "min(x, 11)"}]))
     rc, out, _ = drive(*probe, "--spec", str(spec), "--cmd", "python3 check_fix.py")
-    check("probe: rule B: with the fix reverted the changed test is red on the head, so every kill is VACUOUS (null control)",
-          rc == 1 and out.startswith("VACUOUS eleven rule B: the killing check fails on the unmutated head (UNMEASURED on this host"))
+    check("probe: rule B: with the fix reverted the changed test is red on the head, so every kill is VACUOUS and nothing more runs (null control)",
+          rc == 1 and len(out.splitlines()) == 1
+          and out.startswith("VACUOUS eleven rule B: the killing check fails on the unmutated head (UNMEASURED on this host"))
     g("revert", "--no-edit", "HEAD")
 
     spec.write_text(json.dumps([{"name": "nine", "file": "fix.py", "old": "min(x, 9)", "new": "min(x, 8)"}]))
@@ -1226,6 +1262,8 @@ def _revert_probe_checks(check, repo: Path, g, drive, env) -> None:
     rc, out, _ = drive("--pin-only", reviewed, "HEAD")
     check("pin-only: the same ledger commit by anyone but the bot MOVES the diff, rc 1",
           rc == 1 and "is not github-actions[bot]'s single-parent" in out)
+    rc, out, _ = drive("--pin-only", "no-such-ref", "HEAD")
+    check("pin-only: an unreadable range is MOVED (git log failed), never PIN-ONLY", rc == 1 and out.startswith("MOVED: git log failed"))
 
 
 def _self_test() -> int:
@@ -1517,7 +1555,7 @@ def _self_test() -> int:
         check("operators: no mutant for a comment, an import or a def, and no CALL_DEL for a log call",
               not any(list(mutate_line(s)) for s in ("# if x < 1:", "import a1", "def f(x=1):"))
               and "CALL_DEL" not in {o for o, _ in mutate_line("    _LOGGER.info(x)")})
-        _revert_probe_checks(check, repo, g, drive, env)
+        _revert_probe_checks(check, repo, g, drive, env, listing)
         check("skip: each case this host cannot run is counted, once: four without a child subreaper, one without /proc",
               skips == (0 if _can_subreap() else 4) + (0 if Path("/proc", "self", "stat").is_file() else 1))
     finally:
