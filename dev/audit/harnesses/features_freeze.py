@@ -31,7 +31,8 @@ rather than a convention:
    and `Coord` imported from one module attribute are one name, as are
    `pkg.mod.X` and `_m.X` under `import pkg.mod as _m`, and a name imported
    from tests/plants.py is its bare name there; a name a file binds both by
-   an import and otherwise is compared as written;
+   an import and otherwise is compared as written, and one the seam script
+   binds nowhere as the reference files spell it;
    each other global it reads that the seam script binds at top level is
    bound there by another copy. A statement
    reading a helper the seam script wrote differently is the script's own
@@ -291,8 +292,11 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
     is_import = lambda n: isinstance(n, (ast.Import, ast.ImportFrom))  # noqa: E731
     texts: dict[str, set[str]] = {}
     origins: dict[str, set[tuple]] = {}
+    spelled: dict[str, set[str]] = {}
     for tree in reference:
         imports = import_names(tree, plants_names)
+        for name, origin in imports.items():
+            spelled.setdefault(name, set()).add(origin)
         for node in tree.body:
             for name in _binds(node):
                 if is_import(node):
@@ -305,8 +309,11 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
     for node in seam_tree.body:
         for name in _binds(node):
             top.setdefault(name, []).append(node)
+    # A global the seam script binds nowhere reads as the reference files spell it.
+    spelling = {name: next(iter(o)) for name, o in spelled.items() if len(o) == 1 and name not in top}
+    spelling.update(seam_imports)
     same = {id(n): n for n in seam_tree.body
-            if not is_import(n) and any(canonical(n, seam_imports) in texts.get(b, ()) for b in _binds(n))}
+            if not is_import(n) and any(canonical(n, spelling) in texts.get(b, ()) for b in _binds(n))}
 
     def resolves(binding: ast.stmt, name: str) -> bool:
         if not is_import(binding):
