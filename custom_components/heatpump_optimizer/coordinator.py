@@ -235,6 +235,7 @@ from .fabric_learning import (
     zone_capacity as _zone_capacity,
 )
 from . import circulation
+from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
@@ -407,8 +408,6 @@ _COP_STORE_KEY = CONF_COP_SCALE
 #: from its pre-R10-HOTFIX-COP-UNMEASURED "cop_baseline" and "cop_health_cusum",
 #: whose samples a heat measurement never vouched for: the key is the provenance.
 _COP_BASELINE_KEY: Final = "cop_baseline_measured"
-#: The COP law the learned scale is a ratio to (#4002): a performance map's fingerprint, absent for the nameplate.
-_COP_LAW_ANCHOR_KEY: Final = "cop_law_anchor"
 _COP_HEALTH_CUSUM_KEY: Final = "cop_health_cusum_measured"
 
 # Forecast wind speed arrives in whatever unit the user's Home Assistant is
@@ -4540,7 +4539,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             k in stored for k in _HEAT_LOSS_ANCHOR_KEYS)
         self._measured_cop = MeasuredCop.from_dict(stored.get("measured_cop") if _COP_BASELINE_KEY in stored else None)
         # A scale reset by a moved COP law is written once, under the new anchor (#4002).
-        save = save or self._cop_law_moved(stored)
+        save = save or cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map)
 
         # v4.0.0 T4a — the detectors' memory. Absent from every pre-T4
         # payload, and each loader tolerates garbage on its own.
@@ -4595,13 +4594,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser.
 
         #4002: the COP scale is a ratio to the law it learned on, so where that
-        law moved (:meth:`_cop_law_moved`) its pair is skipped and the scale
+        law moved (``cop_law.law_moved``) its pair is skipped and the scale
         starts at the configured one with no samples."""
         rows = [("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
                 ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
                 ("lower_floor_loss_ratio", "lower_floor_loss_samples", self._apply_lower_floor_loss_ratio),
                 (_COP_STORE_KEY, "cop_samples", self._apply_cop_scale)]
-        if self._cop_law_moved(stored):
+        if cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map):
             _LOGGER.info("The COP law changed (performance map); the learned COP scale starts again")
             rows[3] = (_COP_STORE_KEY, "cop_samples", None)
         n = [None if apply is None else _stored_learner(stored, key, samples, apply)
@@ -4609,15 +4608,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples, self._cop_samples)
         (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples,
          self._cop_samples) = (c if v is None else v for v, c in zip(n, cur))
-
-    def _cop_law_anchor(self) -> str | None:
-        """The COP law the scale learns against: a map's fingerprint, ``None`` for the nameplate."""
-        cop_map = getattr(self, "_ctx", self)._thermal_params.cop_map
-        return None if cop_map is None else cop_map.fingerprint
-
-    def _cop_law_moved(self, stored: Mapping[str, Any]) -> bool:
-        """Whether ``stored`` learned its COP scale on another law (an absent anchor is the nameplate)."""
-        return stored.get(_COP_LAW_ANCHOR_KEY) != self._cop_law_anchor()
 
     def _load_t4b_learners(self, stored: dict[str, Any]) -> None:
         """Parse the T4b learners' additive keys (#17 #36 #53 #2).
@@ -4685,7 +4675,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _COP_STORE_KEY: self._cop_scale,
             "cop_samples": self._cop_samples,
             # Written only under a map, so a nameplate store stays as it was.
-            **({} if (anchor := self._cop_law_anchor()) is None else {_COP_LAW_ANCHOR_KEY: anchor}),
+            **({} if (anchor := cop_law.law_anchor(getattr(self, "_ctx", self)._thermal_params.cop_map)) is None
+               else {cop_law.ANCHOR_KEY: anchor}),
             "measured_cop": self._measured_cop.as_dict(),  # the sensor's value, kept across a restart
             # v4.0.0 T4a — the detectors' memory, all additive keys.
             "vent_cusum": self._vent_cusum.as_dict(),

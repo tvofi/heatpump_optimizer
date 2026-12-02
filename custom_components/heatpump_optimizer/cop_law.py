@@ -47,6 +47,9 @@ ERROR_SUPPLY_RANGE = "cop_map_supply_range"
 ERROR_COP_RANGE = "cop_map_cop_range"
 
 _SEPARATORS = re.compile(r"[;\t ]+")
+#: The thermal store's key for the law its learned COP scale is a ratio to:
+#: a map's fingerprint, written only under a map (absent is the nameplate).
+ANCHOR_KEY = "cop_law_anchor"
 
 
 class CopMapError(ValueError):
@@ -187,3 +190,17 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
     if np.any(above):
         value = np.where(above, value * carnot_ratio(lift_outdoor_c, s, float(ys[-1])), value)
     return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
+
+
+def law_anchor(cop_map: CopMap | None) -> str | None:
+    """The COP law a learned scale is a ratio to: the map's fingerprint, ``None`` for the nameplate."""
+    return None if cop_map is None else cop_map.fingerprint
+
+
+def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
+    """Whether a stored learner payload learned its COP scale on another law than ``cop_map``'s.
+
+    The scale is a ratio to the law in force, and no law maps one base onto
+    another, so a payload from another law restarts it rather than re-expressing it.
+    """
+    return stored.get(ANCHOR_KEY) != law_anchor(cop_map)

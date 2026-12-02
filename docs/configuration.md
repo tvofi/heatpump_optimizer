@@ -1145,6 +1145,8 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
 | Heat pump COP loss at max power | the setup value | 0–0.5 | The share of efficiency lost at max power rather than min power. See [the setup screen](#thermal-model--optimization) for the limit the page enforces. |
+| Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
+| The map's values include defrost | on | on/off | On when the figures already carry defrost losses; then the learned defrost loss is not applied on top of the map. |
 
 **Changing a derived value turns the derivation off.** These fields are what
 *Building type and emitters* works out from the questionnaire. If that switch
@@ -1159,6 +1161,61 @@ blocking the page.** The ranges cover the physics of a 40–400 m² building; a
 20 m² cabin or a 1000 m² block can derive something outside them. The one
 field holding such a value stretches to show it and is flagged with a
 warning; every other field keeps its normal limits.
+
+#### Performance map
+
+Without a map, COP is priced from the nominal COP: a straight line in outdoor
+temperature, with a Carnot correction for supply temperatures above 35 °C.
+A performance map replaces both with the figures from your heat pump's data
+sheet (EN 14511 tables) or from your own measurements. The learned COP
+correction still multiplies the map, and the price never falls below 1.0,
+the electric heater's own figure.
+
+Enter the map as text. The first line lists the outdoor temperatures in °C.
+Each following line starts with a supply temperature in °C, followed by one
+COP for each outdoor temperature. Spaces, tabs or semicolons separate the
+numbers, a decimal comma works as well as a point, and a line starting with
+`#` is ignored. For example, an air-to-water unit rated at four outdoor and
+three supply temperatures:
+
+```
+# outdoor:  -15   -7    2    7
+-15 -7 2 7
+35  2.3  2.8  3.4  4.1
+45  1.9  2.3  2.8  3.4
+55  1.6  1.9  2.3  2.7
+```
+
+Both axes must increase, outdoor between -40 and 40 °C, supply between 20 and
+80 °C, and every COP between 1.0 and 10.0. The page refuses a map that breaks
+any of these and names the problem. Between the points the COP is
+interpolated in both directions (bilinear).
+
+Outside the map:
+
+- **Colder or warmer than the outdoor range**, the COP at the nearest edge is
+  held. In deep cold that is optimistic, so include your design outdoor
+  temperature in the map.
+- **Above the highest supply temperature**, as a hot-water tank often is, the
+  top row's COP is reduced by the Carnot ratio of the two supply temperatures,
+  taken at 7 °C outdoor.
+- **Below the lowest supply temperature**, the lowest row is used. A tank
+  colder than 35 °C is priced at 35 °C, because the store is not the
+  condenser's flow and earns no boost; a direct system whose heat curve calls
+  for less than 35 °C reads the map's own lower rows.
+
+**The defrost switch.** EN 14511 figures in the frosting band and measured
+figures both include defrost losses, so the switch defaults to on, and the
+derate learned from defrost cycles is then not applied on top. Turn it off for
+a steady-state table; the learned derate then multiplies the map in the
+frosting band as it multiplies the nominal curve.
+
+**Changing the map restarts the learned COP correction.** The correction is a
+ratio to the curve it was learned against. Adding, editing or clearing the
+map, or flipping the defrost switch, starts it again from the configured
+value with no samples; it then re-learns from your meter as it did at
+install. Diagnostics show which curve is in force as `cop_basis`
+(`nameplate` or `map`).
 
 ### Two-zone model
 
