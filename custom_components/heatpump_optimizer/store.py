@@ -203,9 +203,9 @@ class Domain(NamedTuple):
     writer may stamp it -- a promise falls due later -- so the load's bound
     (``_bound_instants``) keeps it in every store that embeds it.
     ``order_free``: for a flat list (``.../#``), the consumer that reads it as
-    a multiset (a percentile, mean or ranking), so a load that drops one bad
-    element keeps its neighbours though they move; a list its loader pairs by
-    index with a sibling list names that sibling in backticks.
+    a multiset (a percentile, mean or ranking). A load that drops one bad
+    element then keeps its neighbours, though they move. A list its loader
+    pairs by index with a sibling list names it: zipped with `<sibling>`.
     """
 
     kind: str

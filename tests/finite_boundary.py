@@ -2232,15 +2232,15 @@ def _a6_order_free_refusals(domains) -> list[str]:
     (R11-SEAM-store-cells part 0). The marker excuses a moved survivor, so it
     is admitted only where position is no leaf's identity:
 
-    (a) a flat terminal list, one ``#`` and that the last segment: a ``#/#``
-        grid indexes a coordinate, and a fixed-index row (``/0``, ``/1``) is
-        declared per index, so the marker cannot be written there;
-    (b) no ``whole=``: a grid normalised or indexed jointly is positional;
-    (c) every other flat cell-only list of its record is marked too, or is
-        a marked list's zipped partner: two index-aligned lists of one record
-        are positional (a promise's ``room`` and ``cost`` per step);
-    (d) a named partner is a flat list of the same record, and its own
-        marker, if any, names this list back.
+    (a) A flat terminal list: one ``#``, the last segment. A ``#/#`` grid
+        indexes a coordinate. A fixed-index row is declared per index
+        (``/0``, ``/1``), so the marker cannot be written there.
+    (b) No ``whole=``: a grid normalised or indexed jointly is positional.
+    (c) Every other flat cell-only list of its record is marked too, or is a
+        marked list's zipped partner. Two index-aligned lists of one record
+        are positional (a promise's ``room`` and ``cost`` per step).
+    (d) A named partner is a flat list of the same record. Its own marker,
+        if any, names this list back.
     """
     out = []
     for store, table in sorted(domains.items()):
@@ -2287,12 +2287,14 @@ def _a6_rows(obj, lists):
 
 
 def _a6_multiset_lost(seed, after, lists, cell) -> int:
-    """Elements (index-zipped rows, for a pair) of an order-free list other
-    than the probed ``cell`` that a load lost, compared as multisets: a moved
-    survivor costs nothing, a missing one costs one, and so does a surplus
-    copy of a survivor (a loader filling the dropped place with a neighbour,
-    ``_a6_lost``'s survivor shape); one surplus element equal to no survivor
-    is the probed cell's own repair."""
+    """Elements of an order-free list (index-zipped rows, for a pair) other
+    than the probed ``cell`` that a load lost, compared as multisets.
+
+    A moved survivor costs nothing; a missing one costs one. A surplus copy
+    of a survivor costs one too: a loader filled the dropped place with a
+    neighbour (``_a6_lost``'s survivor shape). One surplus element equal to
+    no survivor is the probed cell's own repair.
+    """
     kept = Counter(r for i, r in enumerate(_a6_rows(seed, lists)) if i != cell)
     have = Counter(_a6_rows(after, lists) if after is not None else [])
     extra = have - kept
@@ -2416,10 +2418,10 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     }
     admitted = marked(peaks, closed, ("dhw_draws", "reservoirs/*/#"), ("accuracy", "accuracy/draw/idle/#"),
                       ("price_model", "days_seen/#"), ("price_model", "quarter_days_seen/#"))
-    # The comparison: a ring through its real loader, one that drops the
-    # whole reservoir, and one that drops the bad element and fills its
-    # place with a copy of a neighbour; then the peaks through a loader that
-    # drops peak i with label j (i != j), and the same marker with no partner.
+    # The comparison, per loader. A ring: its real loader, one dropping the
+    # whole reservoir, one filling the dropped place with a neighbour's copy,
+    # one repairing it. The peaks: a loader dropping peak i with label j
+    # (i != j), and the same marker with no partner named.
     draws, cell = seeds["dhw_draws"], ("reservoirs", "evening", 0)
     ring = _store.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
     real = LOADERS["dhw_draws"]
