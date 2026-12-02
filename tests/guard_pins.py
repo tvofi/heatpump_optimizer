@@ -4902,6 +4902,334 @@ def _sysid_noise_pins() -> dict[str, bool]:
     return out
 
 
+# --- R11-D3-PINS-inputs
+# The input boundary seam's surviving coordinator.py mutants (#3755, class I1),
+# judged at a826f55f8c; ADR-011 fixes the shape and the home. Each pin drives
+# the finding's own entry point on a live coordinator (or the module function)
+# with the probe's moving input beside a null input the patch leaves alone.
+# The key in each name is the mutant's, and tests/mutation_ledger/killed_by/
+# holds its row. dev/audit/rounds/round11/D3/pins-inputs/run.sh is the proof.
+_INP_T0 = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
+
+
+def _inp_coord(states=None, **extra):
+    return _lrn_coord({**_LRN_ROOMS, **(states or {})}, **extra)
+
+
+def _inp_open_meteo(solar, n_steps, covered):
+    """_apply_open_meteo with Open-Meteo publishing the first ``covered`` steps;
+    (series, DEBUG coverage records)."""
+    c = _inp_coord()
+    starts = list(coordinator_mod.utc_step_starts(_INP_T0, n_steps, coordinator_mod.FORECAST_STEP, 0))
+    known = {s: 100.0 + i for i, s in enumerate(starts[:covered])}
+    c._open_meteo = SimpleNamespace(available=True, irradiance_for=lambda start, step: known.get(start))
+    out = []
+    levels = _lrn_logged("Open-Meteo irradiance covered",
+                         lambda: out.append(c._apply_open_meteo(list(solar), n_steps, _INP_T0, 0)))
+    return out[0], levels
+
+
+def _inp_pin_37e0face():
+    """D3-wave-37e0face2a901e71: an entity series shorter than the horizon pads with 0.0, not an IndexError."""
+    return (_inp_open_meteo([5.0, 6.0, 7.0], 6, 2)[0] == [100.0, 101.0, 7.0, 0.0, 0.0, 0.0]
+            and _inp_open_meteo([5.0] * 6, 6, 2)[0] == [100.0, 101.0, 5.0, 5.0, 5.0, 5.0])
+
+
+def _inp_pin_68c8ce17():
+    """D3-wave-68c8ce175dcfa839: partial Open-Meteo coverage is logged once; full coverage is not (null)."""
+    return (_inp_open_meteo([5.0] * 6, 6, 2)[1] == ["DEBUG"]
+            and _inp_open_meteo([5.0] * 6, 6, 6)[1] == [])
+
+
+def _inp_humidity_mean(open_meteo_rh):
+    """Mean ForecastArrays.humidity (%) under an entity forecast at 85 % and,
+    when given, Open-Meteo's production client publishing ``open_meteo_rh``."""
+    from heatpump_optimizer import open_meteo as om
+    c = _inp_coord()
+    c._prices = [{"total": 0.6 + 0.01 * h, "starts_at": (_INP_T0 + timedelta(hours=h)).isoformat(),
+                  "level": "NORMAL"} for h in range(48)]
+    c._weather_forecast = [{"datetime": (_INP_T0 + timedelta(hours=h)).isoformat(), "temperature": -5.0,
+                            "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    c._solar_radiation_forecast = [0.0] * 48
+    if open_meteo_rh is not None:
+        client = om.OpenMeteoSolar(c.hass, 59.3, 18.0)
+        times = [(_INP_T0 + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(72)]
+        block = {"time": times, om._VARIABLE: [300.0] * 72, om._VARIABLE_HUMIDITY: [open_meteo_rh] * 72,
+                 om._VARIABLE_SNOWFALL: [0.0] * 72}
+        client._forecast = om._parse_block(block, om._VARIABLE)
+        client._humidity = om._parse_block(block, om._VARIABLE_HUMIDITY, max_value=100.0)
+        client._snowfall = om._parse_block(block, om._VARIABLE_SNOWFALL, max_value=50.0)
+        c._open_meteo = client
+    saved = dt_util.DEFAULT_TIME_ZONE
+    dt_util.DEFAULT_TIME_ZONE = timezone.utc
+    dt_util.freeze(_INP_T0)
+    try:
+        return round(float(np.mean(c._forecast_arrays().humidity)), 6)
+    finally:
+        dt_util.freeze(None)
+        dt_util.DEFAULT_TIME_ZONE = saved
+
+
+def _inp_pin_f0146f6f():
+    """D3-wave-f0146f6f4901ec82: Open-Meteo's 95 % humidity overlays the entity's 85 %; none keeps 85 % (null)."""
+    return _inp_humidity_mean(95.0) == 95.0 and _inp_humidity_mean(None) == 85.0
+
+
+_INP_SOLAR = np.array([0.0, 100.0, 300.0, 500.0, 600.0, 500.0, 300.0, 100.0])
+
+
+def _inp_pv(peak_kw=6.0, meter_kw=None):
+    """_pv_forecast over a dark-first-step irradiance series: (surplus, summary)."""
+    states, cfg = {}, {"pv_enabled": True, "pv_peak_kw": peak_kw}
+    if meter_kw is not None:
+        states["sensor.pv_power"] = FakeState(str(meter_kw), unit="kW")
+        cfg["pv_production_entity"] = "sensor.pv_power"
+    surplus, summary = _inp_coord(states, **cfg)._pv_forecast(_INP_SOLAR, len(_INP_SOLAR))
+    return [round(float(v), 4) for v in surplus], dict(summary)
+
+
+def _inp_pin_3d83c32f():
+    """D3-wave-3d83c32f185cf411: a 0 kWp array is no PV, so no summary; 6 kWp summarises (null)."""
+    return _inp_pv(peak_kw=0.0)[1] == {} and len(_inp_pv(peak_kw=6.0)[1]) == 5
+
+
+def _inp_pin_002980a1():
+    """D3-wave-002980a15ae8b9a9: a 3 kW meter replaces the dark step 0's modelled zero; no meter keeps it (null)."""
+    return _inp_pv(meter_kw=3.0)[0][0] > 0.0 and _inp_pv()[0][0] == 0.0
+
+
+def _inp_pin_1785780a():
+    """D3-wave-1785780ac9dd1b18: the meter's reading is published in the summary; no meter publishes none (null)."""
+    return (_inp_pv(meter_kw=3.0)[1].get("measured_production_kw") == 3.0
+            and "measured_production_kw" not in _inp_pv()[1])
+
+
+_INP_WOOD = {"wood_tank_top_entity": "sensor.wood_top", "wood_tank_bottom_entity": "sensor.wood_bottom"}
+
+
+def _inp_wood_levels(seq):
+    """``_update_current_state`` per probe reading in ``seq``, two-tank modelled;
+    the levels of the wood tank's stale and active records."""
+    c = _inp_coord({"sensor.wood_top": FakeState("60.0", unit="°C"),
+                    "sensor.wood_bottom": FakeState("50.0", unit="°C")}, **_INP_WOOD)
+
+    def cycles():
+        for v in seq:
+            for eid in ("sensor.wood_top", "sensor.wood_bottom"):
+                c.hass.states.set(eid, FakeState(v, unit="°C"))
+            asyncio.run(c._update_current_state())
+
+    with mock.patch.object(ThermalParameters, "two_tank_modelled",
+                           new_callable=mock.PropertyMock, return_value=True):
+        stale = []
+        active = _lrn_logged("Two-tank model active",
+                             lambda: stale.extend(_lrn_logged("Wood tank probe stale", cycles)))
+    return stale, active
+
+
+def _inp_pin_349b2e11():
+    """D3-wave-349b2e117d076731: a wood probe going stale warns once; one never stale does not (null)."""
+    return (_inp_wood_levels(("60.0", "unavailable", "unavailable"))[0] == ["WARNING"]
+            and _inp_wood_levels(("60.0", "60.0"))[0] == [])
+
+
+def _inp_pin_8ab42c4a():
+    """D3-wave-8ab42c4ab9755537: the two-tank model is announced on activation and recovery only, twice in five cycles."""
+    return (_inp_wood_levels(("60.0", "60.0", "unavailable", "unavailable", "58.0"))[1] == ["INFO", "INFO"]
+            and _inp_wood_levels(("60.0",))[1] == ["INFO"])
+
+
+def _inp_snow(accum_cm, gap_h, rate_cm_h):
+    """One _update_snow_memory call after ``gap_h`` hours: (accumulator cm, damped)."""
+    c = _inp_coord(snow_roof_factor_enabled=True)
+    c._snow_accum_cm, c._snow_accum_last, c._last_heavy_snow = accum_cm, _LRN_T0 - timedelta(hours=gap_h), None
+    damped = c._update_snow_memory(_LRN_T0, np.array([rate_cm_h] * 48, dtype=float))
+    return round(c._snow_accum_cm, 6), bool(damped)
+
+
+def _inp_pin_b871ff04():
+    """D3-wave-b871ff0486182e3e: a 12 h gap credits only 6 h of fall (1.2 cm, not damped); 3 h credits 3 h (null)."""
+    decay12, decay3 = math.exp(-12.0 / 24.0), math.exp(-3.0 / 24.0)
+    return (_inp_snow(0.0, 12.0, 0.2) == (1.2, False) and _inp_snow(0.0, 3.0, 0.2) == (0.6, False)
+            and _inp_snow(1.0, 12.0, 0.0)[0] == round(decay12, 6) and _inp_snow(1.0, 3.0, 0.0)[0] == round(decay3, 6))
+
+
+def _inp_pin_813cb7ae():
+    """D3-wave-813cb7aecbd78f98: an accumulator exactly at SNOW_HEAVY_CM damps solar; 1.5 cm does not (null)."""
+    return (_inp_snow(coordinator_mod.SNOW_HEAVY_CM, 0.0, 0.0)[1] is True
+            and _inp_snow(1.5, 0.0, 0.0)[1] is False)
+
+
+def _inp_pin_6f5898d3():
+    """D3-wave-6f5898d327366799: a step at the 1e-9 mm/h dry floor is wholly liquid; twice it splits (null)."""
+    lf = coordinator_mod._liquid_fraction
+    w = coordinator_mod.SNOW_CM_PER_MM_WATER
+    return (float(lf(np.array([1e-9]), np.array([1e-9 * w]))[0]) == 1.0
+            and float(lf(np.array([2e-9]), np.array([2e-9 * w]))[0]) < 1e-6)
+
+
+def _inp_pin_845155d3():
+    """D3-wave-845155d368e8b524: a heartbeat exactly OUTAGE_GAP_MINUTES old is no outage; one minute more is (null)."""
+    gap = coordinator_mod.OUTAGE_GAP_MINUTES
+
+    def reading(minutes):
+        return coordinator_mod._outage_reading((_LRN_T0 - timedelta(minutes=minutes)).isoformat(), _LRN_T0, False)
+
+    return reading(gap) is None and reading(gap + 1.0) == f"Update gap of {gap + 1.0:.0f} minutes"
+
+
+def _inp_kept(field, value):
+    return coordinator_mod._plausible_forecast_rows([{field: value}])[0][field]
+
+
+def _inp_pin_edges(edge):
+    """A field exactly on its plausibility window's ``edge`` (0 lower, 1 upper) is kept;
+    just past it is dropped (null)."""
+    ranges = coordinator_mod._FORECAST_FIELD_RANGE
+    step = (-1.0, 1.0)[edge]
+    return all(_inp_kept(f, b[edge]) == b[edge] and _inp_kept(f, b[edge] + step) is None
+               for f, b in ranges.items())
+
+
+def _inp_fetch(weather_entity, response=..., held=()):
+    """One _fetch_weather_forecast with the weather entity's state live:
+    (service calls, held forecast rows, warning texts)."""
+    c = _inp_coord({"weather.home": FakeState("-5.0", attributes={"temperature": -5.0,
+                                                                  "temperature_unit": "°C"})},
+                   weather_entity=weather_entity)
+    if response is not ...:
+        async def handler(call):
+            return response
+        c.hass.services.async_register("weather", "get_forecasts", handler)
+    c._weather_forecast = list(held)
+    warns = []
+    with mock.patch.object(coordinator_mod._LOGGER, "warning",
+                           lambda *a, **k: warns.append(a[1] if len(a) > 1 else a[0])):
+        asyncio.run(c._fetch_weather_forecast())
+    return len(c.hass.services.calls), len(c._weather_forecast), warns
+
+
+def _inp_pin_d05457b7():
+    """D3-wave-d05457b7adf4d691: no weather entity calls no service and says so; a configured one calls it (null)."""
+    return (_inp_fetch("") == (0, 0, ["No weather entity configured"])
+            and _inp_fetch("weather.home", {})[0] == 1)
+
+
+def _inp_pin_d943cc9f():
+    """D3-wave-d943cc9f7670a834: a reply for another entity is no data, so no forecast is fabricated;
+    a raising fetch with nothing held fabricates 48 rows (null)."""
+    other = {"weather.other": {"forecast": [{"temperature": 1.0}]}}
+    return (_inp_fetch("weather.home", other) == (1, 0, ["No forecast data returned for weather.home"])
+            and _inp_fetch("weather.home", None)[:2] == (1, 0)
+            and _inp_fetch("weather.home", {"weather.home": None})[1] == 48)
+
+
+class _InpStates:
+    """A states registry counting lookups by a falsy entity id. Home Assistant's
+    StateMachine.get lower-cases the id, so such a lookup raises there."""
+
+    def __init__(self, mapping):
+        self._s, self.falsy = dict(mapping), 0
+
+    def get(self, entity_id):
+        self.falsy += not entity_id
+        return self._s.get(entity_id)
+
+
+def _inp_pin_640a1a68():
+    """D3-wave-640a1a68b6c1eb23: an unset entity reads (None, {}) with no lookup; a set one is looked up (null)."""
+    c = _inp_coord()
+    c.hass.states = _InpStates({"binary_sensor.home": FakeState("on")})
+    unset = (c._entity_state(None), c._entity_state(""))
+    falsy = c.hass.states.falsy
+    return (unset == ((None, {}), (None, {})) and falsy == 0
+            and c._entity_state("binary_sensor.home")[0] == "on")
+
+
+def _inp_pin_4403a4c7():
+    """D3-wave-4403a4c7bec83d8f: no price entity reads None with no lookup; a configured one is read (null)."""
+    hass = SimpleNamespace(states=_InpStates({"sensor.price": "STATE"}))
+    unset = coordinator_mod._price_entity_state(hass, {})
+    return (unset is None and hass.states.falsy == 0
+            and coordinator_mod._price_entity_state(hass, {"price_entity": "sensor.price"}) == "STATE")
+
+
+def _inp_inlet(value, age):
+    """_dhw_inlet_c for an inlet probe reading ``value`` aged ``age`` on a frozen clock."""
+    from harness import FakeStates
+    hass = SimpleNamespace(states=FakeStates(
+        {"sensor.inlet": FakeState(str(value), last_updated=_LRN_T0 - age, unit="°C")}))
+    with mock.patch.object(coordinator_mod.dt_util, "utcnow", lambda: _LRN_T0):
+        return coordinator_mod._dhw_inlet_c(hass, "sensor.inlet")
+
+
+def _inp_pin_4fd094e9():
+    """D3-wave-4fd094e9727818b3: an inlet reading exactly DHW_INLET_MAX_AGE_MINUTES old is used; a minute older is not (null)."""
+    lim = timedelta(minutes=coordinator_mod.DHW_INLET_MAX_AGE_MINUTES)
+    return _inp_inlet(12.0, lim) == 12.0 and _inp_inlet(12.0, lim + timedelta(minutes=1)) is None
+
+
+def _inp_pin_e2b030e0():
+    """D3-wave-e2b030e0716d126c: inlets at -5.0 and 35.0 degC are plausible; -5.1 and 35.1 degC are not (null)."""
+    hour = timedelta(hours=1)
+    return (_inp_inlet(35.0, hour) == 35.0 and _inp_inlet(-5.0, hour) == -5.0
+            and _inp_inlet(35.1, hour) is None and _inp_inlet(-5.1, hour) is None)
+
+
+def _inp_outage_levels(seq):
+    """The levels of the weather fetch's records over fail/recover events."""
+    c = _inp_coord()
+
+    def events():
+        for ev in seq:
+            if ev == "fail":
+                c._weather_fetch_failed("Weather forecast fetch failed")
+            else:
+                c._weather_fetch_recovered()
+
+    rec = []
+    plans = _lrn_logged("Plans continue", lambda: rec.extend(_lrn_logged("eather forecast", events)))
+    return plans, [lv for lv in rec if lv != "WARNING"]
+
+
+def _inp_pin_aa6b718c():
+    """D3-wave-aa6b718c979bf831: the first failure warns, the second only logs at DEBUG."""
+    return _inp_outage_levels(("fail", "fail"))[0] == ["WARNING"] and _inp_outage_levels(())[0] == []
+
+
+def _inp_pin_18fe8955():
+    """D3-wave-18fe89552892dc4b: a recovery after failures is announced; one with no outage is not (null)."""
+    return (_inp_outage_levels(("fail", "fail", "recover"))[1] == ["DEBUG", "INFO"]
+            and _inp_outage_levels(("recover",))[1] == [])
+
+
+def _inp_pins() -> dict[str, bool]:
+    return {
+        "37e0face short entity solar pads with zero": _money_safe(_inp_pin_37e0face),
+        "68c8ce17 partial Open-Meteo coverage logged": _money_safe(_inp_pin_68c8ce17),
+        "640a1a68 unset entity makes no lookup": _money_safe(_inp_pin_640a1a68),
+        "d05457b7 no weather entity calls no service": _money_safe(_inp_pin_d05457b7),
+        "d943cc9f reply for another entity fabricates nothing": _money_safe(_inp_pin_d943cc9f),
+        "f0146f6f Open-Meteo humidity overlays the entity": _money_safe(_inp_pin_f0146f6f),
+        "3d83c32f a 0 kWp array is no PV": _money_safe(_inp_pin_3d83c32f),
+        "002980a1 metered production replaces step 0": _money_safe(_inp_pin_002980a1),
+        "1785780a metered production is published": _money_safe(_inp_pin_1785780a),
+        "349b2e11 stale wood probe warns once": _money_safe(_inp_pin_349b2e11),
+        "8ab42c4a two-tank model announced per activation": _money_safe(_inp_pin_8ab42c4a),
+        "b871ff04 snow credit bounded to 6 h": _money_safe(_inp_pin_b871ff04),
+        "813cb7ae snow at SNOW_HEAVY_CM damps solar": _money_safe(_inp_pin_813cb7ae),
+        "aa6b718c first weather failure warns once": _money_safe(_inp_pin_aa6b718c),
+        "18fe8955 weather recovery announced": _money_safe(_inp_pin_18fe8955),
+        "4fd094e9 inlet at the age limit is used": _money_safe(_inp_pin_4fd094e9),
+        "e2b030e0 inlet at -5 and 35 degC is plausible": _money_safe(_inp_pin_e2b030e0),
+        "6f5898d3 dry floor step is wholly liquid": _money_safe(_inp_pin_6f5898d3),
+        "845155d3 gap of exactly OUTAGE_GAP_MINUTES is no outage": _money_safe(_inp_pin_845155d3),
+        "3e68dcd5 forecast field on its lower edge kept": _money_safe(lambda: _inp_pin_edges(0)),
+        "88ecd932 forecast field on its upper edge kept": _money_safe(lambda: _inp_pin_edges(1)),
+        "4403a4c7 no price entity makes no lookup": _money_safe(_inp_pin_4403a4c7),
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -4990,6 +5318,8 @@ def main() -> int:
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_F().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _inp_pins().items():
+        R.check(f"R11-D3-PINS-inputs {name}", ok)
     for name, ok in _sysid_noise_pins().items():
         R.check(f"R11-SEAM-learners D2-s3-10 {name}", ok)
     return R.close("GUARD PIN CHECKS")
