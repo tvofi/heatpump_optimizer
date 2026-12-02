@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/draw_range.py b/custom_components/heatpump_optimizer/draw_range.py
+index a0ac274cca..c665552239 100644
+--- a/custom_components/heatpump_optimizer/draw_range.py
++++ b/custom_components/heatpump_optimizer/draw_range.py
+@@ -1077,7 +1077,7 @@ def fold(
+     blocked = frozen or distorted or defrost
+     running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
+     kind = None if span is None else note_approach(
+-        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
++        draw, drawn_kw, split, params, span, sample=(running or not blocked))
+     _fold_window(
+         draw, None if kind else drawn_kw, split, params, blocked=blocked, running=running,
+         command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)

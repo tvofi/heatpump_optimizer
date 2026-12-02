@@ -1,0 +1,65 @@
+289,297c289,303
+< -    they never reach the window.
+< +    they never reach the window. Then, given a ``span`` (the interval's start
+< +    and end, epoch seconds), the approach learner folds it
+< +    (:func:`note_approach`). A wind-down is no idle reading. A sample inside
+< +    the learned approach adds no pair to the window, where it would read as a
+< +    pump that ignores its ask. A ``span.charged`` interval (a dwell that
+< +    saw hot water) moves only the approach's run clock: a charge before a space
+< +    run leaves the run an entry.
+< +    """
+---
+> -    (its band-top level, the probe's command exactly). It feeds nothing else: never the window,
+> -    whose latch and draw-floor judgement read the plan's asks, and never an
+> -    idle reading.
+> +    (its band-top level, the probe's command exactly). It feeds nothing else:
+> +    never the window, whose latch and draw-floor judgement read the plan's
+> +    asks, and never an idle reading. Nor is it an approach sample, whose entry
+> +    and wind-down read the plan's asks too; it moves only the approach's run clock.
+> +
+> +    Then, given a ``span`` (the interval's start and end, epoch seconds),
+> +    the approach learner folds it (:func:`note_approach`). A wind-down is no
+> +    idle reading. A sample inside the learned approach adds no pair to the
+> +    window, where it would read as a pump that ignores its ask. A
+> +    ``span.charged`` interval (a dwell that saw hot water) moves only the
+> +    approach's run clock: a charge before a space run leaves the run an entry.
+> -    space, dhw = split
+301a308,309
+> +    blocked = frozen or distorted or defrost
+> +    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
+303,304c311
+< +        draw, drawn_kw, split, params, span,
+< +        sample=is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost) or not (frozen or distorted or defrost))
+---
+> +        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
+306,307c313,314
+< +        draw, None if kind else drawn_kw, split, params, frozen=frozen, distorted=distorted, defrost=defrost,
+< +        command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen)
+---
+> +        draw, None if kind else drawn_kw, split, params, blocked=blocked, running=running,
+> +        command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)
+316,318c323,324
+< +    frozen: bool,
+< +    distorted: bool,
+< +    defrost: bool,
+---
+> +    blocked: bool,
+> +    running: bool,
+321a328
+> +    sweep: bool = False,
+323,325c330,340
+< +    """:func:`fold`'s window, idle and ceiling arms (``drawn_kw`` ``None``
+< +    after the approach took the interval): the interval as a running sample,
+< +    an idle reading, or a ceiling-store sample.
+---
+> +    """:func:`fold`'s window, idle and ceiling arms, the map rows already
+> +    committed: the interval as a running sample (``running``,
+> +    :func:`is_running_space`), an idle reading (nothing ``blocked`` on the
+> +    meter), or a ceiling-store sample. ``drawn_kw`` is ``None`` after the
+> +    approach took the interval; ``sweep`` marks a sweep's interval.
+> +    """
+> +    space, dhw = split
+> -    if not sweep and is_idle_reading(dhw, command, blocked=frozen or distorted or defrost):
+> +    if not sweep and is_idle_reading(dhw, command, blocked=blocked):
+> -    if not is_running_space(drawn_kw, space, dhw, frozen=frozen, distorted=distorted, defrost=defrost):
+> +    if not running:

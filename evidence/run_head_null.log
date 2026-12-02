@@ -1,3 +1,12 @@
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-02T08:34:48.415390+00:00: the optimizer stops actuating the pump until it clears
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
 
 === Feature modules: the plan seam ===
 
@@ -30,6 +39,30 @@
   ok   a step that loses 1/3 to the hot-water minimum and 0.8 to a stop leaves heating a share of 0, never negative; null control, a 0.2 stop leaves 1 - 1/3 - 0.2
   ok   a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating minutes gone); null control, the same solve with the options at 0 reads None, today's arrays
   ok   T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and a hold over a leg already 10.5 min old writes Heating at once
+  ok   T2x, a fault hold standing from 00:00:30 over a 1-min hot-water leg writes no mode, not even Heating at 00:10 when the leg's minimum ends; null controls, the same re-solve with no fault switches at 00:10, and a fault clearing at 00:05 hands the still-young leg back to its minimum, Heating at 00:10
+
+-- R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry
+  ok   inputs.py imports nothing from Home Assistant; a reader with no clock reads the standard library's UTC now (ADR-002 part 2)
+  ok   the humidity read obeys the entry's watchdog switch (D1-s2-52)
+  ok   a PV meter silent past its limit, or stamped ahead of now, is no measurement; a live one still is (D1-s2-02)
+  ok   a held forecast books the row covering now, and no wind past its last row (D14-s2-02)
+  ok   a forecast that stopped advancing marks the data stale; one reaching now does not (D1-s2-03)
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+  ok   the six pushed pump flags quiet 255 min stay stale for control but publish no stale input or problem; polled and silent they still do (D14-s2-01)
+  ok   a live outdoor sensor plans the current hour, the next hour stays forecast (D17-s2-02)
+  ok   the covering row: none for no rows, row 0 untimestamped or before the first row, zero wind kept, and no outdoor value past the end
+  ok   an unavailable pushed flag is still listed as an input problem
+  ok   a cycle reads through the entry's reader and its health hands on the live outdoor value
+  ok   the ECL110 parser refuses a JSON bool and keeps a number (D1-s3-02)
+
+-- R11 seam actuation writes — the added write rails, each driven at its own branch
+  ok   a deduplicated frequency write stamps no rate limit; null control, the first write sent, stamped and returned False (sent, so nothing pending for the step tick)
+  ok   a frequency send that raises stamps no rate limit and records no command
+  ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
+  ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
+  ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
+  ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
+  ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
 
 -- R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store
   ok   acceptance: on an install that can duty-cycle, with a start priced, no shipped hot-water step lies between the running rule and the floor but a charge's last; the same solves with the planner handed no ChargeRuns ship such steps (the plan before this group, the control)
@@ -74,6 +107,8 @@
   ok   the store program keeps a charge that ends exactly on its charge bound (the ceiling less the margin, plus the tolerance) in its cell: on 5-minute steps a floor-level charge onto step 0's bound starts the plan at step 0, where the fill to the ceiling sits under the floor; a ceiling one float lower moves the start off step 0
   ok   the store program's ceiling is the higher of the maximum and the uncommitted plan's own walk: a plan charging steps 0-2 at the run power past a 55 degC maximum ships exactly that plan
   ok   commit_charges ships the plan given, unwalked and with the store program unasked, for a store with no capacity and for a plan that charges nowhere; the same rig with a plan that charges walks it and asks
+  ok   a solve that prices a stop commits both descents and ships the lower: on the duty-cycle days at 2 and -1 degC every commit call scores one committed plan per descent and ships the one that scores lowest
+  ok   and the choice is live: on some commit call the unpriced descent's committed plan scores below the operand's, so shipping the first descent's plan would ship the higher
 
 -- R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)
   ok   approach learner: zero evidence and two runs (bins under MIN_COUNT) read no approach; five series-D runs read an entry whose energy over the floor is series D's within one bin, and series H's ramp
@@ -95,8 +130,6 @@
   ok   under a priced stop the received draw is the stop's share of the approach's draw; with no approach, of the shipped plan
   ok   runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step
   ok   the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total, flags nothing, and the judge reads the floor as before
-No electricity price data available; skipping optimization until prices can be fetched
-No electricity price data available; skipping optimization until prices can be fetched
   ok   the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator that learned no runs hands None on both roads
 
 -- #3795: the seen-sets hold the persisted retention window
@@ -107,5 +140,8 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3795 null: exactly a window of days is kept whole, folded or loaded
   ok   #3795: a full list the previous release stored loads whole
 
-ALL 96 FEATURE CHECKS (PLAN SEAM) PASSED
-rc=0
+ALL 118 FEATURE CHECKS (PLAN SEAM) PASSED
+
+real	0m48.867s
+user	0m46.937s
+sys	0m0.334s
