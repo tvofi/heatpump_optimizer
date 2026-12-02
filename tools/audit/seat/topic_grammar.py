@@ -321,6 +321,14 @@ def self_test() -> int:
        cli_in(["case-twins", "refs/heads/design/r10-x"], "1\trefs/heads/design/R10-X\n")
        == ("refs/heads/design/R10-X\n", 1)
        and cli_in(["case-twins", "refs/heads/design/r10-x"], "1\trefs/heads/design/r10-x\n") == ("", 0))
+    ck("TOPIC: letters, digits, . _ - and no slash or leading dash",
+       [bool(TOPIC.fullmatch(t)) for t in ("r11-a.b_c", "fix/a", "-a", "")] == [True, False, False, False])
+    ck("ref-topic CLI prints the lower-case topic, rc 0", cli_in(["ref-topic", "R11-A"], "") == ("r11-a\n", 0))
+    ck("census CLI: one line per colliding set and the count, rc 0; a free set counts 0",
+       cli_in(["census"], "1\trefs/heads/a/X\n2\trefs/heads/a/x\n")
+       == ("collide: refs/heads/a/X: refs/heads/a/X  |  refs/heads/a/x: refs/heads/a/x\n"
+           "census: 1 colliding set(s); a dry run, nothing archived\n", 0)
+       and cli_in(["census"], "1\trefs/heads/a/x\n")[0].endswith("census: 0 colliding set(s); a dry run, nothing archived\n"))
     for kind, d in _arm_dirs():  # the refusal is the grammar's, so it reads the same in either directory
         ck(f"a held upper-case ref refuses its lower-case twin, read from a real origin in a {kind} directory",
            _git_arm(d, kind))
