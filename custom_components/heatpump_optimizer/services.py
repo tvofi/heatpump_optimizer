@@ -673,8 +673,11 @@ def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
     minutes = call.data.get(key)
     if minutes is None:
         return None
-    length = timedelta(minutes=minutes)
-    if boost.length_refused(length):
+    try:
+        length: timedelta | None = timedelta(minutes=minutes)
+    except (ValueError, OverflowError):  # "nan", "inf", 1e300: ``vol.Coerce(float)`` admits them
+        length = None
+    if length is None or boost.length_refused(length):
         low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
         raise ServiceValidationError(
             f'Invalid {key} "{minutes:g}": a boost lasts {low} to {high} minutes',

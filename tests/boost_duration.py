@@ -301,6 +301,10 @@ def _set_boost_service() -> None:
           lambda: refused(channel=DHW, entry_id="tank", duration=10) == "boost_invalid_duration"
           and refused(channel=DHW, entry_id="tank", extend=500) == "boost_invalid_duration"
           and DHW not in tank.until)
+    check("a length no timedelta holds (nan, inf, -inf, 1e300) is refused, translated, before any write",
+          lambda: all(refused(channel=DHW, entry_id="tank", **{key: text}) == "boost_invalid_duration"
+                      for key in ("duration", "extend") for text in ("nan", "inf", "-inf", "1e300"))
+          and DHW not in tank.until)
     try:
         call(channel=DHW, entry_id="tank", extend=500)
         placeholders = None
