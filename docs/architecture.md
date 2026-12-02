@@ -28,7 +28,7 @@ flowchart TB
         states["Entity states<br/>temperatures, power, tank probes,<br/>presence, humidity"]
 
         subgraph glue["Integration glue — imports homeassistant"]
-            entities["Entity layer<br/>83 entities<br/>62 sensors, 6 binary sensors,<br/>6 buttons, 7 switches,<br/>1 climate, 1 datetime"]
+            entities["Entity layer<br/>84 entities<br/>62 sensors, 6 binary sensors,<br/>7 buttons, 7 switches,<br/>1 climate, 1 datetime"]
             ui["config_flow · services · frontend<br/>repairs · diagnostics · notifier"]
             reader["inputs.py — InputReader<br/>freshness and unit guards"]
             coord["coordinator.py<br/>HeatPumpOptimizerCoordinator<br/>the orchestration seam"]
@@ -112,7 +112,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 15 services, entry migrations
+├── __init__.py           # Setup and unload, the 16 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -216,6 +216,8 @@ custom_components/heatpump_optimizer/
 │                         #   after a hot-water -> space swap
 ├── duty_ledger.py        # The arbiter's step verdicts: what the pump did
 │                         #   over one step against the plan
+├── fault_hold.py         # Latches the pump's fault alarm after 10 minutes and
+│                         #   suspends every actuator write while it holds
 ├── supply_hold.py        # The supply switch's minimum run and pause, held
 │                         #   across a re-solve, a cycle or a restart
 ├── frost_hold.py         # Below the frost threshold, or with no outdoor
@@ -264,7 +266,7 @@ custom_components/heatpump_optimizer/
 │
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
-├── boost.py              # Two-hour maximum-heat overlays, hot water or space
+├── boost.py              # Timed maximum-heat overlays, hot water or space
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
 ├── freq_control.py       # Inverter frequency: observe first, actuate only on opt-in
@@ -290,9 +292,10 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 15 services: schemas, handlers and registration
-├── debugger.py           # A week of cycle rows for one entry, kept across a
-│                         #   reload and carried by Download diagnostics
+├── services.py           # The domain's 16 services: schemas, handlers and registration
+├── debugger.py           # A week of cycle rows and a minute trace of the inputs
+│                         #   for one entry, kept across a reload and carried by
+│                         #   Download diagnostics
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
@@ -302,7 +305,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 15 service definitions
+├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── de.json           # German
@@ -317,7 +320,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 

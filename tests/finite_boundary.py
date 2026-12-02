@@ -70,7 +70,9 @@ import json
 import logging
 import math
 import os
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 for _t in (
@@ -1948,7 +1950,7 @@ def _a6_enrich(coord, t0) -> None:
     draw.samples.extend([(1.25, 1.0), (1.75, 1.5), (2.5, 2.0)])
     draw.commands.extend([(35.5, 55.0), (40.5, 55.0), (45.5, 55.0)])
     draw.idle.extend([0.125, 0.375])
-    draw.ceiling.extend([(3.25, t0.timestamp() - 3600.0)])
+    draw.ceiling.extend([(3.25, t0.timestamp() - 3600.0, "probe")])
     coord._accuracy.draw = draw
     coord._measured_cop.record(3.17, True, 52.5, t0 - _dt.timedelta(hours=2))
     learner = coord._dhw_learner
@@ -2215,12 +2217,101 @@ def _a6_cell_refusals(cell: dict) -> list[str]:
     return out
 
 
+#: How an ``order_free`` reason names the sibling list its loader pairs it with by index.
+_A6_ZIPPED = re.compile(r"zipped with `([^`/]+)`")
+
+
+def _a6_partner(domain) -> str | None:
+    found = _A6_ZIPPED.search(domain.order_free)
+    return found.group(1) if found else None
+
+
+def _a6_order_free_refusals(domains) -> list[str]:
+    """Every ``order_free`` marker in ``domains`` (``store.DOMAINS``'s shape)
+    the sweep refuses, by declaration and never by a seed's shape
+    (R11-SEAM-store-cells part 0). The marker excuses a moved survivor, so it
+    is admitted only where position is no leaf's identity:
+
+    (a) A flat terminal list: one ``#``, the last segment. A ``#/#`` grid
+        indexes a coordinate. A fixed-index row is declared per index
+        (``/0``, ``/1``), so the marker cannot be written there.
+    (b) No ``whole=``: a grid normalised or indexed jointly is positional.
+    (c) Every other flat cell-only list of its record is marked too, or is a
+        marked list's zipped partner. Two index-aligned lists of one record
+        are positional (a promise's ``room`` and ``cost`` per step).
+    (d) A named partner is a flat list of the same record. Its own marker,
+        if any, names this list back.
+    """
+    out = []
+    for store, table in sorted(domains.items()):
+        for key, d in sorted(table.items()):
+            if isinstance(d, str) or not d.order_free:
+                continue
+            label, parts = f"{store}:{key}", key.split("/")
+            if parts.count("#") != 1 or parts[-1] != "#" or len(parts) < 2:
+                out.append(f"(a) {label} order_free, and not a flat terminal list")
+            if d.whole:
+                out.append(f"(b) {label} order_free beside whole={d.whole!r}")
+            prefix, name = "/".join(parts[:-2] + [""]), parts[-2]
+            siblings = {k[len(prefix):-2]: v for k, v in table.items()
+                        if k.startswith(prefix) and k.endswith("/#") and not isinstance(v, str)
+                        and "/" not in k[len(prefix):-2] and k[len(prefix):-2] not in (name, "#", "")}
+            partner = _a6_partner(d)
+            paired = {partner} | {_a6_partner(v) for v in siblings.values() if v.order_free}
+            out += [f"(c) {label} order_free beside the cell-only list `{n}`, neither marked "
+                    f"nor a marked list's zipped partner (index-aligned)"
+                    for n, v in sorted(siblings.items())
+                    if n not in paired and not v.whole and not v.order_free]
+            mate = siblings.get(partner) if partner is not None else None
+            if partner is not None and mate is None:
+                out.append(f"(d) {label} zipped with `{partner}`, no flat list of its record")
+            elif mate is not None and mate.order_free and _a6_partner(mate) != name:
+                out.append(f"(d) {label} zipped with `{partner}`, whose own marker does not name it back")
+    return out
+
+
+def _a6_order_free_lists(path, domain) -> tuple:
+    """The list (and its zipped partner) an ``order_free`` cell belongs to."""
+    if not domain.order_free:
+        return ()
+    partner = _a6_partner(domain)
+    return (tuple(path[:-1]),) + ((tuple(path[:-2]) + (partner,),) if partner else ())
+
+
+def _a6_rows(obj, lists):
+    try:
+        cols = [_a6_get(obj, p) for p in lists]
+    except (KeyError, IndexError, TypeError):
+        return []
+    return [json.dumps(row) for row in zip(*cols)] if all(isinstance(c, list) for c in cols) else []
+
+
+def _a6_multiset_lost(seed, after, lists, cell) -> int:
+    """Elements of an order-free list (index-zipped rows, for a pair) other
+    than the probed ``cell`` that a load lost, compared as multisets.
+
+    A moved survivor costs nothing; a missing one costs one. A surplus copy
+    of a survivor costs one too: a loader filled the dropped place with a
+    neighbour (``_a6_lost``'s survivor shape). One surplus element equal to
+    no survivor is the probed cell's own repair.
+    """
+    kept = Counter(r for i, r in enumerate(_a6_rows(seed, lists)) if i != cell)
+    have = Counter(_a6_rows(after, lists) if after is not None else [])
+    extra = have - kept
+    copies = sum(n for r, n in extra.items() if r in kept)
+    fresh = sum(n for r, n in extra.items() if r not in kept)
+    return sum((kept - have).values()) + copies + max(0, fresh - 1)
+
+
 def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
     """The most leaves of ``store`` other than ``path`` that one bad value at
     ``path`` changes through the real loader and saver: what a ``whole``
-    declaration licenses, measured (R11-OUTSIDE-HONEST-METERED-FLOOR carry 2)."""
+    declaration licenses, measured (R11-OUTSIDE-HONEST-METERED-FLOOR carry 2).
+    An ``order_free`` list (and its zipped partner) is compared as a multiset
+    of its elements, every other leaf by path."""
     cost = 0
     before = dict(_leaf_paths(seed))
+    lists = _a6_order_free_lists(path, domain)
     for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store.in_domain(domain, v)]:
         mutant = json.loads(json.dumps(seed))
         _set_path(mutant, path, sub)
@@ -2229,7 +2320,9 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
             return len(before)
         now = dict(_leaf_paths(after))
         cost = max(cost, sum(1 for k in before.keys() | now.keys()
-                             if k != tuple(path) and before.get(k, _A6_GONE) != now.get(k, _A6_GONE)))
+                             if k != tuple(path) and not any(k[:len(p)] == p for p in lists)
+                             and before.get(k, _A6_GONE) != now.get(k, _A6_GONE))
+                   + (_a6_multiset_lost(seed, after, lists, path[-1]) if lists else 0))
     return cost
 
 
@@ -2285,6 +2378,134 @@ def _a6_store(store, seed, savers, out):
                 lost_sign = all(isinstance(x, (int, float)) for x in (held, sub)) and (held < 0) != (sub < 0)
                 if held != sub and (held == value or lost_sign):
                     out["unreached"].add(f"{label} in-domain {sub!r} came back {held!r}")
+
+
+#: The peak list's planted marker: the loader pairs it with its labels by index.
+_A6_PEAKS_ZIPPED = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
+
+
+def _a6_order_free_arm(seeds, savers) -> dict:
+    """The order-free marker's admission and cost comparison, each driven by
+    its own planted control (R11-SEAM-store-cells part 0)."""
+    from heatpump_optimizer import tariff
+
+    def marked(*keys):
+        table = {store: dict(t) for store, t in _store.DOMAINS.items()}
+        for store, key, *why in keys:
+            table[store][key] = table[store][key]._replace(order_free=why[0] if why else "planted")
+        return _a6_order_free_refusals(table)
+
+    def refused(tag, label, *keys):
+        return any(r.startswith(f"({tag}) {label} ") for r in marked(*keys))
+
+    peaks, closed = ("accuracy", "peaks/peaks/#", _A6_PEAKS_ZIPPED), ("accuracy", "peaks/closed_peaks/#")
+    admission = {
+        "(a) a #/# grid": refused("a", "accuracy:defrost/factors/#/#", ("accuracy", "defrost/factors/#/#")),
+        "(a) a fixed-index row": refused(
+            "a", "pump_duty:written/dhw_setpoint/0", ("pump_duty", "written/dhw_setpoint/0")),
+        "(b) a jointly normalised grid": refused(
+            "b", "price_model:model/shapes/#/#", ("price_model", "model/shapes/#/#")),
+        "(b) an hour-indexed list": refused(
+            "b", "thermal_learning:internal_gains_profile/#", ("thermal_learning", "internal_gains_profile/#")),
+        "(c) a step-indexed promise": refused(
+            "c", "accuracy:accuracy/promises/*/room/#", ("accuracy", "accuracy/promises/*/room/#")),
+        "(c) peaks, partner unnamed": refused(
+            "c", "accuracy:peaks/peaks/#", ("accuracy", "peaks/peaks/#"), closed),
+        "(d) a partner outside the record": refused(
+            "d", "accuracy:peaks/peaks/#", ("accuracy", "peaks/peaks/#", "zipped with `no_such`"), closed),
+        "(d) a partner not naming it back": refused(
+            "d", "accuracy:peaks/peaks/#", peaks, closed, ("accuracy", "peaks/peak_days/#")),
+    }
+    admitted = marked(peaks, closed, ("dhw_draws", "reservoirs/*/#"), ("accuracy", "accuracy/draw/idle/#"),
+                      ("price_model", "days_seen/#"), ("price_model", "quarter_days_seen/#"))
+    # The comparison, per loader. A ring: its real loader, one dropping the
+    # whole reservoir, one filling the dropped place with a neighbour's copy,
+    # one repairing it. The peaks: a loader dropping peak i with label j
+    # (i != j), and the same marker with no partner named.
+    draws, cell = seeds["dhw_draws"], ("reservoirs", "evening", 0)
+    ring = _store.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
+    real = LOADERS["dhw_draws"]
+
+    def planted(change):
+        async def load(c):
+            await real(c)
+            change(c._dhw_learner.draw_stats.reservoirs["evening"])
+        return load
+
+    costs = {"ring unmarked": _a6_whole_cost("dhw_draws", draws, cell, ring._replace(order_free=""), savers)}
+    for name, change in (("ring", None), ("ring dropped whole", lambda r: r.clear()),
+                         ("ring with a copy", lambda r: r.append(r[0])),
+                         ("ring with a repair", lambda r: r.append(0.5))):
+        LOADERS["dhw_draws"] = planted(change) if change else real
+        try:
+            costs[name] = _a6_whole_cost("dhw_draws", draws, cell, ring, savers)
+        finally:
+            LOADERS["dhw_draws"] = real
+    stored = tariff._stored_peaks
+
+    def mispaired(values, days):
+        bad = [i for i, v in enumerate(values) if not _store.in_domain(_store.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
+        if bad and isinstance(days, list) and len(days) > 1:
+            i, j = bad[0], (bad[0] + 1) % len(days)
+            values, days = [v for k, v in enumerate(values) if k != i], [d for k, d in enumerate(days) if k != j]
+        return stored(values, days)
+
+    acc, peak = seeds["accuracy"], _store.DOMAINS["accuracy"]["peaks/peaks/#"]
+    costs["peaks"] = _a6_whole_cost("accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free=peaks[2]), savers)
+    costs["peaks unzipped"] = _a6_whole_cost(
+        "accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free="planted"), savers)
+    tariff._stored_peaks = mispaired
+    try:
+        costs["peaks mispaired"] = _a6_whole_cost(
+            "accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free=peaks[2]), savers)
+    finally:
+        tariff._stored_peaks = stored
+    # Every flat cell-only list, the marker planted on it alone: the domain
+    # the admission decides, printed for the reviewer to sort by meaning.
+    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store.DOMAINS.items())
+            for key, d in sorted(table.items()) if not isinstance(d, str) and not d.whole
+            and key.endswith("/#") and key.count("#") == 1}
+    return {"refused": _a6_order_free_refusals(_store.DOMAINS), "admission": admission, "flat": flat,
+            "admitted": admitted, "costs": costs, "ring": len(draws["reservoirs"]["evening"])}
+
+
+def _a6_order_free_checks(of) -> None:
+    for line in of["refused"]:
+        print(f"  ORDER_FREE {line}")
+    for name, cost in sorted(of["costs"].items()):
+        print(f"  ORDER_FREE_COST {name} {cost} other leaves")
+    for label, refusals in sorted(of["flat"].items()):
+        print(f"  ORDER_FREE_ALONE {label} {refusals[0][:3] if refusals else 'admitted'}")
+    print(f"RESULT domain_order_free_flat={len(of['flat'])} count")
+    print(f"RESULT domain_order_free_refused={len(of['refused'])} count")
+    R.check(
+        "every order_free marker store.DOMAINS declares is admitted: a flat terminal list, "
+        "no whole=, its record's other cell-only lists marked or its zipped partner",
+        not of["refused"],
+        f"refused={of['refused']}",
+    )
+    R.check(
+        "the order-free admission refuses each planted marker by its own clause, and admits "
+        "the rings the rule calls order-free (R11-SEAM-store-cells part 0, its controls)",
+        all(of["admission"].values()) and not of["admitted"],
+        f"missed={[k for k, v in of['admission'].items() if not v]} admitted={of['admitted']}",
+    )
+    c = of["costs"]
+    R.check(
+        "an order-free ring costs nothing for a moved survivor, and still costs a loader that "
+        "drops it whole (every other element) or fills the dropped place with a neighbour's "
+        "copy (one; Carry: R11-SEAM-store-cells item survivor-dup-control); a repaired cell "
+        "equal to no survivor is the cell's own",
+        c["ring"] == 0 and c["ring dropped whole"] == of["ring"] - 1 and c["ring with a copy"] == 1
+        and c["ring with a repair"] == 0 and c["ring unmarked"] > 0,
+        f"costs={c} ring={of['ring']}",
+    )
+    R.check(
+        "a zipped order-free pair costs nothing for a moved (peak, label) row, and costs a "
+        "loader that drops peak i with label j; unzipped, the shifted labels cost",
+        c["peaks"] == 0 and c["peaks mispaired"] > 0 and c["peaks unzipped"] > 0,
+        f"costs={c}",
+    )
 
 
 def _domain_arm() -> None:
@@ -2357,6 +2578,7 @@ def _domain_arm() -> None:
             _store.stored_fields = fields
         cell_control = [r for r in _a6_cell_refusals(cell_out["cell"])
                         if r.startswith("accuracy:accuracy/draw/config/# ")]
+        order_free = _a6_order_free_arm(seeds, savers)
     finally:
         _dt_util.freeze(None)
         _dt_util.DEFAULT_TIME_ZONE = zone_before
@@ -2447,6 +2669,7 @@ def _domain_arm() -> None:
         len(cell_control) == 1,
         f"refused={cell_control}",
     )
+    _a6_order_free_checks(order_free)
     R.check(
         "every in-domain probe reaches live state (the out-probes are not vacuous)",
         not out["unreached"],

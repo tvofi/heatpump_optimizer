@@ -40,6 +40,9 @@
       "learning_finalize_debug": {
         "default": "mdi:bug-check"
       },
+      "learning_measure_power_response": {
+        "default": "mdi:stairs"
+      },
       "learning_reset_comfort_weight": {
         "default": "mdi:restore"
       },
@@ -363,6 +366,9 @@
     },
     "set_away": {
       "service": "mdi:home-export-outline"
+    },
+    "set_boost": {
+      "service": "mdi:rocket-launch"
     },
     "set_mode": {
       "service": "mdi:tune"

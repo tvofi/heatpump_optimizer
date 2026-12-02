@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:trace_cell GUARD_OFF 98e4df50",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    if state in _TRACE_WORDS:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

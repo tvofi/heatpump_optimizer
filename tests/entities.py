@@ -4023,6 +4023,11 @@ def _p2_registry(sources):
                      "the pump's run length is the age of the switch's VALUE "
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
+                 # R11-OWNER-FAULT-HOLD: when the alarm's VALUE turned on.
+                 "fault_hold.py::holding":
+                     "seeds the latch from the fault alarm's last_changed, the "
+                     "instant its VALUE turned on; state_stamp answers when the "
+                     "entity was last heard from, which a re-reported 'on' resets",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "
@@ -7891,10 +7896,11 @@ R.section("Buttons")
 
 buttons = collect(button)
 btn_by_name = {display_name("button", b): b for b in buttons}
-R.check("six buttons are added", len(buttons) == 6, str(len(buttons)))
+R.check("seven buttons are added", len(buttons) == 7, str(len(buttons)))
 for name in (
     "Optimize Now",
     "Learning Run System Identification",
+    "Learning Measure Power Response",
     "Learning Reset Comfort Weight",
     "Learning Finalize Debug Collection",
     "Prediction Accuracy Diagnose Last Interval",
@@ -16732,6 +16738,15 @@ R.check("run_optimization reaches the coordinator", "run_optimization" in _svc_l
 _svc_call(const.SERVICE_SET_AWAY, {"active": True})
 R.check("set_away reaches the coordinator", "set_away" in _svc_log)
 
+_svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "duration": 240})
+R.check(
+    "set_boost holds a four-hour space boost on the coordinator",
+    _boost_mod.held_for(_svc_coord).length_of("space").total_seconds() == 4 * 3600
+    and "space" in _boost_mod.held_for(_svc_coord).until,
+    str(_boost_mod.held_for(_svc_coord)),
+)
+_svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "active": False})
+
 _svc_call(const.SERVICE_SET_MODE, {"mode": "economy"})
 R.check(
     "set_mode changes the coordinator mode",
@@ -17188,6 +17203,7 @@ _svc_covered = {
     const.SERVICE_RUN_OPTIMIZATION,
     const.SERVICE_SET_MODE,
     const.SERVICE_SET_AWAY,
+    const.SERVICE_SET_BOOST,
     const.SERVICE_SET_THERMAL_PARAMS,
     const.SERVICE_SIMULATE_PLAN,
     const.SERVICE_ASSIGN_ENTITY,
@@ -28301,6 +28317,8 @@ R.check(
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
     "coordinator.py": {"_fixed_mode_action", "_run_system_identification"},
+    # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
+    "sysid.py": {"override_action"},
 }
 _emitted_modes = set()
 for _fname, _names in _ACTION_PRODUCERS.items():
@@ -44508,6 +44526,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
         ("supply_hold.py", "note_cooling"): 1,
+        # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
+        # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
+        # the write primitive's failure line is that same write's.
+        ("supply_hold.py", "return_heating"): 1, ("pump_mode.py", "write_mode"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {

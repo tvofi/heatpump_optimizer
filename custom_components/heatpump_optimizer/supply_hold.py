@@ -5,6 +5,20 @@ direction (:func:`supply_write`): cooling is the user's season, as every
 other writer keeps its hands off it. A plan or a boost asking for heat then
 raises :data:`ISSUE_COOLING`, once per episode (:func:`note_cooling`).
 
+**An install with no cooling circuit** (``no_cooling_circuit``, off by
+default) declares that a cooling mode is never meant. There
+:func:`return_heating` writes the heating counterpart to the select. It
+runs at the cycle before the signals are read and at the gate before its
+cooling check. The switch-on the plan or a boost asks then lands in the
+same pass where the select takes the write, else at the step tick that
+first reads it heating. It writes only over a live cooling reading on a
+writable select, at most once per :data:`RETRY_MINUTES` in an episode. It
+never writes with the optimizer Off, the entry released or the fault hold
+holding (``fault_hold.consult``, the answer the fault gate gets).
+:data:`ISSUE_RETURN` replaces :data:`ISSUE_COOLING` there,
+raised once when the select still reads cooling :data:`ECHO_GRACE_S` after
+a write.
+
 The plan switches the supply at its 15-minute step boundaries, but a
 re-solve, a cycle, a restart or a late write can land inside a step, and the
 supply switch bypasses the compressor's own interlocks. So the one gate the
@@ -51,6 +65,7 @@ optimizer read too.
 """
 from __future__ import annotations
 
+import inspect
 import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -58,12 +73,13 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from . import issues
+from . import fault_hold, issues, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
-from .const import MODE_AUTO, MODE_ECONOMY
+from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .pump_arbiter import ArbiterInputs, ArbiterState, cooling_mode, step_duty, step_supply, supply_switch
+from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
+                           step_supply, supply_switch)
 from .runs import MIN_PAUSE, MIN_RUN
 
 #: The ``_learning_frozen`` reason for an interval in which a write was held.
@@ -73,6 +89,8 @@ FREEZE_HELD = "supply_held"
 _UNREADABLE = (None, "unavailable", "unknown")
 #: Raised once per episode of the mode reading cooling while asked for heat.
 ISSUE_COOLING = "pump_mode_cooling"
+#: Raised once per episode when the select still reads cooling after a return.
+ISSUE_RETURN = "pump_mode_cooling_kept"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -166,24 +184,28 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     return not (step_duty(inp.plan, now) in ("dhw", "both") and tank_reason(inp))
 
 
-
-def gated(on: bool, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
-          cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
+async def gated(on: bool, entry: Any, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
+                cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
     """``on`` through every supply gate, and the reason the write carries on the duty ledger.
 
     The gates run in order: the early cut-off (``cutoff``), this module's
-    :func:`supply_write` and :func:`hold_supply`, then the frost hold
-    (``frost``); ``coordinator._write_supply`` passes the outer two. The
-    reason is the first gate whose output differs from its input, else the
-    source of ``on`` (:func:`supply_source`).
+    :func:`supply_write` and :func:`hold_supply`, the frost hold (``frost``),
+    then the fault hold (``fault_hold.gate``); ``coordinator._write_supply``
+    passes ``cutoff`` and ``frost``. The reason is the first gate whose
+    output differs from its input, else the source of ``on``
+    (:func:`supply_source`). The fault hold only turns an OFF into "leave",
+    so it never names a write that lands, and ``duty_ledger.WRITE_REASONS``
+    does not carry it.
     """
-    gates: tuple[tuple[str, Callable[[Any], bool | None]], ...] = (
-        ("early_cutoff", cutoff), ("supply_hold", lambda v: supply_write(held, inputs(), v, signals)),
-        ("supply_hold", lambda v: hold_supply(held, inputs, boosts, v)), ("frost_hold", frost))
+    gates: tuple[tuple[str, Callable[[Any], Any]], ...] = (
+        ("early_cutoff", cutoff), ("supply_hold", lambda v: supply_write(entry, held, inputs(), v, signals)),
+        ("supply_hold", lambda v: hold_supply(held, inputs, boosts, v)), ("frost_hold", frost),
+        ("fault_hold", lambda v: fault_hold.gate(entry, held, inputs(), v)))
     value: bool | None = on
     reason = source = supply_source(inputs(), boosts)
     for name, gate in gates:
         passed = gate(value)
+        passed = await passed if inspect.isawaitable(passed) else passed
         reason = name if passed != value and reason == source else reason
         value = passed
     return value, reason
@@ -196,16 +218,19 @@ def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) 
         return "action"
     return "boost" if any(boosts.active(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
 
-def supply_write(held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
+
+async def supply_write(entry: Any, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
     """The switch value to write for ``on``, or ``None`` to leave the switch.
 
-    Neither direction while the mode reads cooling (:func:`note_cooling`).
+    :func:`return_heating` first, so a select that takes the write lets
+    ``on`` through. Neither direction while the mode reads cooling (:func:`note_cooling`).
     OFF is also skipped when the mode blocks both channels: an empty plan is
     then this integration's doing, not a decision to stop the pump. A
     single-channel block (DHW-only, heating-only) still commands OFF, or a
     summer DHW pulse would leave the supply latched while the tank is
     supposed to drift.
     """
+    await return_heating(entry, held, inp)
     if note_cooling(held, inp, signals, on) is None and (on or not (signals.space_blocked and signals.dhw_blocked)):
         return on
     _LOGGER.debug("Not switching %s: mode %s is cooling or blocks both channels", "on" if on else "off", signals.mode.label)
@@ -213,18 +238,69 @@ def supply_write(held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any)
 
 
 def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat: bool = False) -> Any:
-    """``cooling_mode``; :data:`ISSUE_COOLING` once per episode asked for heat.
+    """``cooling_mode``; :data:`ISSUE_COOLING` once per episode asked for heat,
+    unless the install declares no cooling circuit (:func:`return_heating`).
 
     The supply gate passes ``asks_heat``; the cycle calls it without, so the
-    notice clears when the mode leaves cooling whatever the optimizer's mode.
+    notices clear when the mode leaves cooling whatever the optimizer's mode.
     """
     mode = cooling_mode(inp, signals)
+    if mode is None:
+        _end_return(held, inp)
     if mode is None and held.cooling_asked:
         issues.clear_issue(inp.hass, ISSUE_COOLING)
     elif mode is not None and asks_heat and not held.cooling_asked:
-        _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
-        issues.set_issue(inp.hass, ISSUE_COOLING, True, placeholders={"mode": mode.label})
+        if not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
+            _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
+            issues.set_issue(inp.hass, ISSUE_COOLING, True, placeholders={"mode": mode.label})
     else:
         return mode
     held.cooling_asked = mode is not None
     return mode
+
+
+async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
+    """The cycle's cooling pass, before it reads the signals: :func:`return_heating`
+    where due, then :func:`note_cooling` asking no heat, which clears the notices."""
+    await return_heating(entry, held, inp)
+    note_cooling(held, inp, signals)
+
+
+async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:
+    """Write the heating counterpart of the cooling mode the live select reads,
+    on an install declared to have no cooling circuit; whether a write was sent.
+
+    Nothing with the option off, the optimizer Off or the entry released.
+    Nothing with the select unreadable or not cooling (never the cycle's last
+    good reading), a read-only mode slot or no heating mode offered. Nothing
+    after a write in this episode under :data:`RETRY_MINUTES` old, or with
+    the fault hold holding. The fault is
+    consulted last, so a pass that writes nothing for another reason moves no
+    latch. :data:`ISSUE_RETURN` once the select still reads cooling
+    :data:`ECHO_GRACE_S` after a write.
+    """
+    cfg, now = EntryConfig.from_mapping(inp.config), dt_util.as_utc(now or dt_util.now())
+    entity = cfg.heat_pump_mode_entity or ""
+    state = inp.hass.states.get(entity)
+    live = pump_mode.capability(getattr(state, "state", None))
+    if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
+        return False
+    last = held.cooling_returned
+    if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):
+        held.return_unheld = True
+        issues.set_issue(inp.hass, ISSUE_RETURN, True, placeholders={"mode": live.label})
+    key = pump_mode.heating_for(state, live.key)
+    if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
+            or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):
+        return False
+    held.cooling_returned = now
+    _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
+                    live.label, key)
+    return await pump_mode.write_mode(inp.hass, entity, key)
+
+
+def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
+    """The cooling episode ended: clear :data:`ISSUE_RETURN` and the return's record."""
+    if held.return_unheld:
+        issues.clear_issue(inp.hass, ISSUE_RETURN)
+    held.cooling_returned, held.return_unheld = None, False

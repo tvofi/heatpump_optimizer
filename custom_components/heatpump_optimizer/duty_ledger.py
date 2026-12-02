@@ -10,10 +10,14 @@ water. Each step closes on one of :data:`VERDICTS`:
 * ``not-startable``: a hot-water step left idle on a tank at or above the
   pump's own start temperature, the step's target less ``dhw_hysteresis_entity``;
 * ``incomplete``: the passes did not cover the step (:data:`CLOSE_GRACE`);
-* ``frost-hold``: a pass inside the step kept the pump on (``frost_hold``);
+* ``device-fault``: a pass inside the step found the pump's fault alarm
+  holding actuation (``fault_hold``);
+* ``frost-hold``: a pass inside the step kept the pump on against the plan
+  (``frost_hold``), unless the step is also ``device-fault``;
 * ``unknown`` (no power meter and no tank rise) or ``baseline``.
  A concurrent Heating + DHW run reads as
-hot water; a big draw can hide a tank rise.
+hot water; a big draw can hide a tank rise. A row is closed when its step
+ends, so the step in which a long fault began keeps its own verdict.
 
 A closed row is plain JSON, kept on the arbiter's record across a restart
 (``arbiter_record``); :func:`restored_row` admits a stored one. Pure: a pass
@@ -62,7 +66,7 @@ def note_write(held: Any, at: datetime, slot: str, entity_id: str, value: Any, r
 
 
 def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool | None,
-            dhw_mode: bool, start_below: Any, frost: bool = False) -> dict[str, Any] | None:
+            dhw_mode: bool, start_below: Any, faulted: bool, frost: bool = False) -> dict[str, Any] | None:
     """Fold this pass into the current step's row; the row it closed, or ``None``.
 
     ``planned`` is re-frozen whenever a new plan is adopted inside the step.
@@ -83,7 +87,7 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
             closed = close(row, now, tank, held.writes)
             held.log.append(closed)
         held.step = row = {"start": start, "planned": duty, "plan": inp.plan, "tank": tank,
-                           "measured": False, "ran": False, "dhw_mode": False, "frost": False,
+                           "measured": False, "ran": False, "dhw_mode": False, "faulted": False, "frost": False,
                            "first": now, "dhw_s": 0.0, "seen_s": 0.0}
         row["start_below"] = start_below
     else:
@@ -95,6 +99,7 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
         row["measured"] = True
         row["ran"] = row["ran"] or ran
     row["dhw_mode"] = row["dhw_mode"] or dhw_mode
+    row["faulted"] = row.get("faulted", False) or faulted
     row["frost"] = row.get("frost", False) or frost
     return closed
 
@@ -176,7 +181,9 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
     read = None not in (tank, row["tank"])
     rose = read and float(tank) - float(row["tank"]) >= TANK_RISE_C
     actual, planned = _actual(row, rose), row["planned"]
-    if row.get("frost"):
+    if row.get("faulted"):
+        verdict = "device-fault"  # a pass held actuation on the pump's fault alarm (fault_hold)
+    elif row.get("frost"):
         verdict = "frost-hold"  # held on against the plan's idle step (frost_hold)
     elif planned is None:
         verdict = "baseline"

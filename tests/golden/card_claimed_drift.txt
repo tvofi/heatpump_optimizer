@@ -19,11 +19,16 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.1.13
+# claims-for: 10.1.16
 #
-# v10.1.13: Checked actuator writes and live-input freshness. The stamp empties the list; the
+# v10.1.16: boost duration picker, learner noise term, store cells. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+
+# R11-OWNER-BOOST-DURATION: the boost row. New states, so the base card renders
+# them with no row and only the row (and its own <style>, emitted with it) is
+# the diff; every state without a boost switch is identical. editor_schema
+# gains the show_boost toggle and its default.
 
 # R10-SCORES (#2258): a sub-score published as null renders as "—" and the
 # reason the coordinator names in `reasons` (here none is published, so the

@@ -205,6 +205,10 @@ class Domain(NamedTuple):
     ``ahead_h``: for an ``instant``, how far past its store's ``lead`` the
     writer may stamp it -- a promise falls due later -- so the load's bound
     (``_bound_instants``) keeps it in every store that embeds it.
+    ``order_free``: for a flat list (``.../#``), the consumer that reads it as
+    a multiset (a percentile, mean or ranking). A load that drops one bad
+    element then keeps its neighbours, though they move. A list its loader
+    pairs by index with a sibling list names it: zipped with `<sibling>`.
     """
 
     kind: str
@@ -215,6 +219,7 @@ class Domain(NamedTuple):
     whole: str = ""
     unread: str = ""
     ahead_h: float = 0.0
+    order_free: str = ""
 
 
 def _parses(value: Any, parse: Any, size: int) -> bool:
@@ -341,6 +346,11 @@ _ACCURACY: dict[str, Domain | str] = {
     # its interval's start in epoch seconds, and the overdraws since.
     "draw/ceiling/#/0": _RUNNING_KW._replace(whole=_DRAW_ROW),
     "draw/ceiling/#/1": _R._replace(whole=_DRAW_ROW),
+    # R10-DRAW-MAP-EVIDENCE part B: a sweep's band-top sample names itself in
+    # a third cell (a probe's row keeps two), and the last sweep's record.
+    "draw/ceiling/#/2": _TEXT._replace(whole=_DRAW_ROW),
+    "draw/sweep/start_s": _R, "draw/sweep/last_s": _R, "draw/sweep/kwh": _Z,
+    "draw/sweep/levels/#/#": _R,
     "draw/overdraws": _COUNT,
     # An unreadable latch reads disengaged (``from_dict``: ``is True``) and
     # costs only itself; the samples stay.
@@ -537,8 +547,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
-        # #1935: the settling tail runs past the overlay's own two hours.
-        "space_settle/until": Domain("instant", ahead_h=c.BOOST_SPACE_SETTLE_TAIL_HOURS),
+        # The boost's length, written only when not the switch's two hours.
+        **{f"{ch}/hours": Domain("real", 0.25, c.BOOST_MAX_HOURS) for ch in ("dhw", "space")},
+        # #1935: the settling tail runs past the overlay's own window.
+        "space_settle/until": Domain("instant", ahead_h=c.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS),
         "space_settle/boosted_h": Domain("real", 0.0, _SPAN_MAX_H, null=True),
     },
     "notifier": {"sent/~": _TEXT, "sent/*": _TEXT},
@@ -658,6 +670,14 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "self_tests": _TEXT,
         # #2814: when they ran, so a download can say how old they are.
         "self_tests_at": _AT,
+        # Part F (R10-DRAW-MAP-EVIDENCE): each row's learner freeze and input
+        # verdict; the minute trace's blocks, one text column per config key;
+        # one row per collector load, close and start.
+        "rows/#/learners_frozen": _FLAG, "rows/#/freeze_reason": _TEXT,
+        "rows/#/input_health": _TEXT,
+        "trace/#/start": _AT, "trace/#/n": _COUNT, "trace/#/gap": _TEXT,
+        "trace/#/cols/~": _TEXT, "trace/#/cols/*": _TEXT,
+        "lifecycle/#/t": _AT, "lifecycle/#/event": _TEXT, "lifecycle/#/version": _TEXT,
     },
 }
 

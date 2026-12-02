@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_cheap_cutoff RETURN_DEL 82f73431",
+  "killed_by": "tests/features.py",
+  "old": "    return float(np.percentile(price_horizon, cfg.max_price_percentile))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=9."
+}

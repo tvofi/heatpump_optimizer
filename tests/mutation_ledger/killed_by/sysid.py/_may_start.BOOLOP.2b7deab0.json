@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_may_start BOOLOP 2b7deab0",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return ok and experiment.held is None, experiment.held or reason",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return ok or experiment.held is None, experiment.held or reason`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

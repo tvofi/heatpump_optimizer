@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:DebugCollector.trace_blocks RETURN_DEL e9d4cf6c",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        return self.trace + ([trace_encode(self._block)] if self._block else [])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

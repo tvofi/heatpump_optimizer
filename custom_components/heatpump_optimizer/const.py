@@ -1091,6 +1091,14 @@ DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
 CONF_PUMP_DUTY_MODE: Final = "pump_duty_mode"
 DEFAULT_PUMP_DUTY_MODE: Final = "off"
 PUMP_DUTY_MODES: Final = ("off", "observe", "control")
+#: Suspend actuation while the fault alarm (``CONF_HEAT_PUMP_FAULT_ENTITY``)
+#: holds (fault_hold.py); on by default, off keeps the old behaviour.
+CONF_FAULT_HOLD: Final = "fault_hold"
+DEFAULT_FAULT_HOLD: Final = True
+#: The install has no cooling circuit: a cooling mode the select reads is
+#: written back to heating (supply_hold.return_heating); off by default.
+CONF_NO_COOLING_CIRCUIT: Final = "no_cooling_circuit"
+DEFAULT_NO_COOLING_CIRCUIT: Final = False
 #: The shortest heating leg between two hot-water legs and the shortest
 #: hot-water leg the arbiter serves and the planner prices, minutes, 0 off
 #: (duty_legs.LegRule; tvofi, 2026-11-22: "as settings, default 10 min").
@@ -1129,6 +1137,11 @@ DHW_LEGIONELLA_BOOST_MAX_HOURS: Final = 12.0
 #: (#1935): ``boost.SPACE_SETTLE_TAIL``, which ``boost.settle_tail`` scales to
 #: the boosted time, and the store's look-ahead for the persisted tail.
 BOOST_SPACE_SETTLE_TAIL_HOURS: Final = 12.0
+#: The longest boost a press or an extension sets, hours (``boost.BOOST_MAX``).
+BOOST_MAX_HOURS: Final = 8.0
+#: The tail of a boost that ran ``BOOST_MAX_HOURS``: the two-hour tail plus its
+#: decay constant (half of it) times ln(8 h / 2 h); the store's look-ahead.
+BOOST_SPACE_SETTLE_TAIL_MAX_HOURS: Final = BOOST_SPACE_SETTLE_TAIL_HOURS * (1 + math.log(BOOST_MAX_HOURS / 2) / 2)
 #: The interval learners' longest sample, hours: the coordinator's sample bound
 #: and ``boost.settle_tail``'s floor, which must hold every sample a boost overlaps.
 HOUSE_LOSS_MAX_SAMPLE_HOURS: Final = 1.5
@@ -1790,6 +1803,7 @@ SERVICE_RUN_OPTIMIZATION: Final = "run_optimization"
 SERVICE_SET_MODE: Final = "set_mode"
 SERVICE_SET_THERMAL_PARAMS: Final = "set_thermal_parameters"
 SERVICE_SET_AWAY: Final = "set_away"
+SERVICE_SET_BOOST: Final = "set_boost"
 
 # The buffer tank key is defined after the staleness table above, so its age
 # limit is registered here rather than inline.

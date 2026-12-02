@@ -23,6 +23,7 @@ from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import entity as entity_mod  # noqa: E402
 from heatpump_optimizer import pump_arbiter as arb  # noqa: E402
+from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import setpoint_check  # noqa: E402
 from heatpump_optimizer import switch as switch_mod  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
@@ -95,8 +96,8 @@ def _snap(**kw):
 def main() -> int:
     check("BLOCK_HOURS is 2", lambda: boost_mod.BLOCK_HOURS == 2)
     check(
-        "the boost lead stays two hours while both constants are 2",
-        lambda: boost_mod._MAX_LEAD == timedelta(hours=2)
+        "the store's lead is the longest boost; a block's own lead stays two hours",
+        lambda: boost_mod._MAX_LEAD == boost_mod.BOOST_MAX == timedelta(hours=8)
         and boost_mod._BLOCK_LEAD == timedelta(hours=2),
     )
 
@@ -1169,6 +1170,10 @@ def hysteresis_checks() -> None:
 
     check("an idle hot water step on a tank above the start temperature is not-startable",
           lambda: verdict() == "not-startable")
+    check("a step a pass held under a latched fault is device-fault, before every other verdict "
+          "(R11-OWNER-FAULT-HOLD)",
+          lambda: [verdict(planned=p, faulted=True) for p in ("dhw", "space", "both", None)]
+          == ["device-fault"] * 4 and verdict(faulted=False) == "not-startable")
     check("an idle hot water step on a tank exactly at the start temperature is not-startable",
           lambda: verdict(51.0) == "not-startable")
     check("an idle hot water step on a tank below the start temperature is idle-instead",
@@ -1197,7 +1202,7 @@ def hysteresis_checks() -> None:
         for minute, tank, dhw, kw in passes:
             inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None)
             duty_ledger.observe(held, inp, "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
-                                ran=kw >= 0.3, dhw_mode=dhw, start_below=None)
+                                ran=kw >= 0.3, dhw_mode=dhw, start_below=None, faulted=False)
         return list(held.log)
 
     def bankaifan(close_c=45.3, open_c=45.3, at=15):
@@ -1241,7 +1246,7 @@ def hysteresis_checks() -> None:
         for minute, tank in passes:
             duty_ledger.observe(held, SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None),
                                 "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
-                                ran=None, dhw_mode=False, start_below=None)
+                                ran=None, dhw_mode=False, start_below=None, faulted=False)
         return held.log[-1]
 
     check("with no meter reading a flat-tank step is unknown; null control, a tank rise reads hot water delivered",
@@ -1544,7 +1549,7 @@ def _ledger_kept() -> None:
         _dl_ec.allow_on = lambda held, on, now=None: False if cut else on
         _dl_fh.gate = lambda held, inputs, value, now=None: True if frost and value is False else value
         _dl_sh.hold_supply = lambda held, inputs, boosts, value, *a, **k: None if hold else value
-        _dl_sh.supply_write = lambda held, inp, on, signals: on
+        _dl_sh.supply_write = lambda entry, held, inp, on, signals: on
         try:
             await coord._write_supply(not frost)
         finally:

@@ -329,7 +329,9 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             "`tools/pr/prepr.sh` head (the body check included), fixing what it refuses; a main that has moved "
             "since that run needs no re-merge and no second run, because the train re-proves the head on the "
             "current main. Merge origin/main and rerun prepr.sh only when "
-            "`git merge-tree --write-tree origin/main HEAD` reports a conflict. If you must stop on a question, "
+            "`git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request "
+            "reads `DIRTY` (fixer.md step 6: the merge drivers your clone runs resolve what GitHub's "
+            "driverless merge cannot). If you must stop on a question, "
             f"first push `BLOCKED.md` with a `Question:` line to refs/heads/{WIP_NS}/{topic}, even with no code. Then push the code to "
             f"refs/heads/handoff/{topic}, then write the PR body and run "
             f"`bash tools/audit/seat/body_push.sh {topic} <body.md>`, which pushes "
@@ -1524,10 +1526,10 @@ def self_test() -> int:
           and f"except your return refs and {wip} and {wip}-body." in fx)
     check("the fixer deletes the step ref only after body_push.sh succeeds",
           0 <= fx.find("body_push.sh t-1") < fx.find(f"`git push origin :{wip}`"))
-    check("the fixer hands off at its first clean prepr.sh head and re-merges main only on a merge-tree conflict",
+    check("the fixer hands off at its first clean prepr.sh head and re-merges main only on a merge-tree conflict or a DIRTY head (fixer.md step 6)",
           "Hand off at your first clean `tools/pr/prepr.sh` head" in fx
           and "needs no re-merge and no second run" in fx
-          and 0 <= fx.find("Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict")
+          and 0 <= fx.find("Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request reads `DIRTY` (fixer.md step 6")
           < fx.find("push the code to refs/heads/handoff/t-1")
           and "`git merge origin/main`, rerun" not in fx)
     check("the reviewer blocks on main only for a merge-tree conflict, never a clean head behind main",
