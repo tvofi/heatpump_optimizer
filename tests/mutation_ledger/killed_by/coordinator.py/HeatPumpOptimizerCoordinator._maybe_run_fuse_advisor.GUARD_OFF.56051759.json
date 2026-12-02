@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor GUARD_OFF 56051759",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if \"candidate_kw\" not in self._fuse_advisor:",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave ceee24404849933e)."
+}

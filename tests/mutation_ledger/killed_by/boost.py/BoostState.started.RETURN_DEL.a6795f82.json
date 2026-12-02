@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.started RETURN_DEL a6795f82",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return None if end is None else utc_shift(end, -self.length_of(channel))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=10."
+}

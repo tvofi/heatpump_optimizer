@@ -1,0 +1,1363 @@
+{
+ "2288dfa73cab6c1a": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3852.2,
+   "load1": [
+    0.84,
+    0.92
+   ]
+  }
+ },
+ "b341873adae0cf3c": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3586.7,
+   "load1": [
+    0.87,
+    0.92
+   ]
+  }
+ },
+ "c4e25319de746716": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3566.7,
+   "load1": [
+    0.94,
+    1.0
+   ]
+  }
+ },
+ "db984e8d4acfa08b": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3625.8,
+   "load1": [
+    0.85,
+    1.0
+   ]
+  }
+ },
+ "884d2aba2bbd5409": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3513.8,
+   "load1": [
+    0.92,
+    0.92
+   ]
+  }
+ },
+ "a087d5efb15533ce": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3783.1,
+   "load1": [
+    0.86,
+    0.94
+   ]
+  },
+  "D3-g46-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 2761.1,
+   "load1": [
+    0.79,
+    0.93
+   ]
+  }
+ },
+ "09412cb43997a47f": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3440.3,
+   "load1": [
+    0.85,
+    0.92
+   ]
+  }
+ },
+ "4c3cfbe1e4ad2a14": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3397.2,
+   "load1": [
+    0.95,
+    0.92
+   ]
+  }
+ },
+ "5b6489f7860d73b1": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3516.8,
+   "load1": [
+    0.87,
+    0.92
+   ]
+  },
+  "D3-g47-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3208.8,
+   "load1": [
+    0.93,
+    0.92
+   ]
+  }
+ },
+ "1111a3e5d9c44e3f": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3633.1,
+   "load1": [
+    0.79,
+    0.92
+   ]
+  },
+  "D3-g47-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3113.6,
+   "load1": [
+    0.78,
+    0.92
+   ]
+  }
+ },
+ "67a0550ee998a213": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3622.5,
+   "load1": [
+    0.72,
+    1.0
+   ]
+  },
+  "D3-g47-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3186.5,
+   "load1": [
+    0.87,
+    0.85
+   ]
+  }
+ },
+ "75b300b2bc47485f": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3677.4,
+   "load1": [
+    0.85,
+    0.94
+   ]
+  },
+  "D3-g47-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3187.4,
+   "load1": [
+    0.72,
+    0.92
+   ]
+  }
+ },
+ "6fa8436f09ad7e06": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3936.9,
+   "load1": [
+    1.0,
+    1.0
+   ]
+  },
+  "D3-g47-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3264.8,
+   "load1": [
+    0.95,
+    0.92
+   ]
+  }
+ },
+ "968644425a4f97f8": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3600.1,
+   "load1": [
+    0.85,
+    1.0
+   ]
+  },
+  "D3-g46-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 2692.8,
+   "load1": [
+    0.78,
+    0.92
+   ]
+  }
+ },
+ "449caa49315447b2": {
+  "D3-g46": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 4056.4,
+   "load1": [
+    0.92,
+    0.93
+   ]
+  },
+  "D3-g46-h": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 3
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "3 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 2703.8,
+   "load1": [
+    0.79,
+    0.93
+   ]
+  }
+ },
+ "41063896cdb5ea71": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3583.0,
+   "load1": [
+    0.72,
+    0.92
+   ]
+  }
+ },
+ "b27ac4781778a34a": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3604.9,
+   "load1": [
+    0.86,
+    0.86
+   ]
+  }
+ },
+ "bed063118e10d683": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3579.7,
+   "load1": [
+    0.94,
+    0.92
+   ]
+  }
+ },
+ "721aca562f60ab2c": {
+  "D3-g47": {
+   "verdict": "RED-AS-NULL",
+   "gate_rc": 1,
+   "failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "box_null_failed": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "extra_vs_box_null": [],
+   "missing_vs_box_null": [],
+   "higher_counts_vs_box_null": {},
+   "mutant_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "box_null_counts": {
+    "python3 tests/closure.py selftest": 2,
+    "python3 tests/entities.py": 1,
+    "python3 tests/harness_headers.py": 4
+   },
+   "extra_vs_green_null": [
+    "python3 tests/closure.py selftest",
+    "python3 tests/entities.py",
+    "python3 tests/harness_headers.py"
+   ],
+   "summary": [
+    "3 TEST SCRIPT(S) FAILED"
+   ],
+   "log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "null_log_count_lines": [
+    "1 of 2723 ENTITY CHECKS FAILED",
+    "4 of 115 HARNESS HEADER CHECKS FAILED"
+   ],
+   "log_count_lines_differ": false,
+   "wall_s": 3418.6,
+   "load1": [
+    0.85,
+    0.92
+   ]
+  }
+ }
+}

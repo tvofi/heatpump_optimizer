@@ -1,0 +1,35 @@
+{
+ "key": "449caa49315447b2",
+ "function": "dhw_coil_draw_reduction",
+ "baseline_line": 2998,
+ "head_span": [
+  2993,
+  3033
+ ],
+ "head_lines_matching_old": [
+  3025
+ ],
+ "site": "moved",
+ "head_line": 3025,
+ "runs": {
+  "tests/guard_pins.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 251 GUARD PIN CHECKS PASSED"
+   ],
+   "wall_s": 5.4,
+   "load1": 1.005859375
+  },
+  "tests/finite_boundary.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+   ],
+   "wall_s": 109.8,
+   "load1": 1.15234375
+  }
+ },
+ "killed_by": []
+}

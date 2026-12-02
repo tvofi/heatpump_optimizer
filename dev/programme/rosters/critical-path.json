@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-21T22:42:21Z",
+  "critical": [
+    "R11-SEAM-kernel-step",
+    "R11-SEAM-actuation-writes",
+    "R11-SEAM-product-text",
+    "R11-SEAM-docs"
+  ]
+}

@@ -1,0 +1,2327 @@
+"""Feature checks of the plan seam (tests/features_<seam>.py, R11-OWNER-FEATURES-SPLIT).
+
+    PYTHONPATH=tests/hastub python tests/features_plan.py
+
+The frozen feature script takes no new span and no new line
+(dev/audit/harnesses/features_freeze.py). A span whose production modules
+are mostly the plan seam's runs here instead, in its own process. Its
+fixtures are built below rather than imported: a seam script shares no
+process and no kill path with the frozen file.
+
+The first span is R11-OWNER-MODE-LEGS (#3859): the minimum heating and
+hot-water mode legs, through ``duty_legs`` (the plan rule), ``duty_switch``
+(the execution check) and ``optimizer`` (the solve's availability). The
+second is R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed as runs,
+through ``optimizer`` and ``runs`` (the start price and the run rule) and
+``dhw_charges`` (the commit).
+
+The span 'R11 seam actuation writes' (#3897) drives each write rail the step
+tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
+"""
+from __future__ import annotations
+
+import asyncio as _asyncio
+import json
+import sys
+from datetime import datetime, timedelta
+from types import SimpleNamespace
+
+import numpy as np
+from homeassistant.util import dt as _sa_dt
+
+from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
+
+from heatpump_optimizer import boost as boost_mod
+from heatpump_optimizer import duty_legs as _ds_legs
+from heatpump_optimizer import duty_switch as _ds_mod
+from heatpump_optimizer import frost_hold as _ml_frost_hold
+from heatpump_optimizer import optimizer as _dsp_om
+from heatpump_optimizer import pump_arbiter as _sa_pa
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+from heatpump_optimizer import running_signal as _ds_rs
+from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
+from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP
+
+R = Results("Feature modules: the plan seam")
+
+R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
+# The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
+# arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.
+from plants import _DS_T0, _DS_OPTS, _DS_LEG, _ML_OFF, _ds_plan, _ds_pkg  # noqa: E402
+from plants import _SA_T0, _sh_inputs, _sh_none  # noqa: E402
+
+
+class _DsArb:
+    """The arbiter's coordinator surface: a both step split hot water first, then a space step."""
+
+    def __init__(self, extra=None, entry_id=None):
+        self.hass = FakeHass({
+            "select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(_DS_OPTS)}),
+            "sensor.freq": FakeState("40"),
+            "binary_sensor.defrost": FakeState("on"),
+        })
+        self._config = {
+            "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
+            "compressor_freq_sensor": "sensor.freq", **_ML_OFF, **(extra or {}),
+        }
+        self.plan = SimpleNamespace(
+            timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
+            dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
+        self.params = SimpleNamespace(
+            dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+            max_electrical_power=5.0)
+        # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
+        self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
+        self.passes = 0
+        self.mode, self.disinfecting, self.room_c = "auto", False, 20.0
+        self.defrosting, self.tank_c, self.action = None, 45.0, {"heat_pump_on": True}
+
+    def signal(self):
+        """The coordinator's attach of the running signal, over this surface's frequency source."""
+        _ds_rs.attach(_ds_rs.signal_for(self), *_ds_rs.source(
+            self.hass, _DsConfig.from_mapping(self._config), lambda: self.params, lambda kw: False))
+        return _ds_rs.signal_for(self)
+
+    def arbiter_inputs(self):
+        self.passes += 1
+        # The coordinator attaches the running signal at the first pass's frozen clock.
+        self.signal()
+        return _sa_pa.ArbiterInputs(
+            hass=self.hass, config=self._config, mode=self.mode, plan=self.plan, plan_stale=False,
+            entry_released=False, state=SimpleNamespace(
+                outdoor_temperature=2.0, room_temperature=self.room_c, dhw_temperature=self.tank_c),
+            thermal=SimpleNamespace(params=self.params), params=self.params,
+            action=self.action, measured_power_kw=None, disinfecting=self.disinfecting,
+            defrosting=self.defrosting)
+
+
+def _ds_split(learner, plan=None, minutes=range(15), between=None, c=None):
+    """The duty ``_share`` serves at each minute of ``minutes``; ``between(c, minute)`` runs before each read."""
+    if c is None:
+        c = _DsArb()
+        rec = _ds_mod.record_for(c)
+        rec.learner, rec.loaded = learner, True
+    c.plan = plan or c.plan
+    out = ""
+    for m in minutes:
+        if between is not None:
+            between(c, m)
+        out += str(_sa_pa._share(c, c.arbiter_inputs(), "both", _DS_T0 + timedelta(minutes=m)))[0]
+    return out
+
+
+def _dsp_opt():
+    """A solver over an install with hot water and a buffer tank, no stop priced."""
+    params = _DspTP()
+    params.mixing_valve_mode = "none"
+    params.buffer_tank_volume = 750.0
+    params.min_electrical_power, params.max_electrical_power = 1.5, 5.5
+    params.dhw_enabled = True
+    cfg = _DspCfg(clamp_planned_levels=False, cycling_cost=0.3)
+    cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = (0.0, 0.0), (0.0, 0.0)
+    cfg.duty_switch_unlatched = (False, False)
+    return _DspOpt(_DspTM(params), cfg)
+
+
+# --- R11-OWNER-MODE-LEGS (#3859): minimum heating and hot-water mode legs ------
+# Design: design/R11-OWNER-MODE-LEGS 0e59437a. Two rules, each driven through
+# the production symbols. The plan rule is ``duty_legs``'s R1/R2 to a fixed
+# point, idle continuing the mode. The execution check is
+# ``duty_switch.served_leg``: no leaving a young leg, and no entering a leg the
+# plan keeps for less than its minimum.
+# Every number is invented. tests/features.py's duty-switch checks run with both
+# options at 0, the null control that reproduces today's writes.
+_ML_ON = {"mode_leg_heat_min_minutes": 10, "mode_leg_dhw_min_minutes": 10}
+
+
+def _ml_rule(heat=0.0, dhw=0.0, before=_ds_legs.IDLE):
+    return _ds_legs.LegRule("dhw", None, heat, dhw, before)
+
+
+def _ml_legs(space_kw, dhw_kw, **rule):
+    """Each step's legs as ``duty:minutes`` strings."""
+    return [" ".join(f"{d}:{m:g}" for d, m in step)
+            for step in _ds_legs.plan_legs(space_kw, dhw_kw, rule=_ml_rule(**rule))]
+
+
+def _ml_writes(plans, options=_ML_ON, until_s=1740, every=60, hook=None):
+    """Mode writes ``(second, mode)`` of passes every ``every`` s from 00:00, each plan in ``plans``
+    (second -> plan) adopted by a pass at that second, the cycle's; ``hook(c, second)`` runs first."""
+    c = _DsArb(options)
+    _ds_mod.record_for(c).loaded = True
+    writes = []
+
+    async def run():
+        for s in sorted(set(range(0, until_s + 1, every)) | set(plans)):
+            now = _DS_T0 + timedelta(seconds=s)
+            _sa_dt.freeze(now)
+            c.plan = plans.get(s, c.plan)
+            if hook is not None:
+                hook(c, s)
+            await _sa_pa.apply(c, now)
+            mode = _sa_pa.state_for(c).written.get("mode")
+            if mode and (not writes or writes[-1][1] != mode[0]):
+                writes.append((s, mode[0]))
+                c.hass.states.set("select.pump_mode", FakeState(
+                    next(o for o in _DS_OPTS if _sa_pa.pump_mode.resolve(o) == mode[0]),
+                    attributes={"options": list(_DS_OPTS)}))
+    try:
+        _asyncio.run(run())
+    finally:
+        _sa_dt.freeze(None)
+    return writes
+
+
+_ML_H, _ML_D, _ML_HD = _sa_pa.pump_mode.MODE_HEAT, _sa_pa.pump_mode.MODE_DHW, _sa_pa.pump_mode.MODE_HEAT_DHW
+_ml_space2 = _ds_plan((0, 1.0, 0.0), (900, 1.0, 0.0))
+# T1: a re-solve at 00:09:48 turns the executing space step into a both step whose
+# hot-water leg (10 min, dhw 2.0 of 3.0 kW) ends 12 s later.
+_ml_t1_both = _ds_plan((0, 1.0, 2.0), (900, 1.0, 0.0))
+_ml_t1 = {name: _ml_writes(plans, options) for name, (plans, options) in {
+    "fixed": ({0: _ml_space2, 588: _ml_t1_both}, _ML_ON),
+    "off": ({0: _ml_space2, 588: _ml_t1_both}, {}),
+    "adopted at 00:00": ({0: _ml_t1_both}, _ML_ON),
+}.items()}
+R.check(
+    "T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: "
+    "one Heating write; with the options at 0 the cycle writes hot water and the tick Heating 12 s on; null "
+    "control, the same plan adopted at 00:00 writes hot water at 00:00 and Heating at 00:10",
+    _ml_t1 == {"fixed": [(0, _ML_H)], "off": [(0, _ML_H), (588, _ML_D), (600, _ML_H)],
+               "adopted at 00:00": [(0, _ML_D), (600, _ML_H)]},
+    str(_ml_t1),
+)
+# T1b: a re-solve changes the executing step's single duty: 00:00 becomes a hot-water
+# step with 4 min left (00:11) or 11 min left (00:04, the null).
+_ml_t1b_dhw = _ds_plan((0, 0.0, 1.0), (900, 1.0, 0.0))
+_ml_t1b = {name: _ml_writes(plans, options) for name, (plans, options) in {
+    "fixed": ({0: _ml_space2, 660: _ml_t1b_dhw}, _ML_ON),
+    "off": ({0: _ml_space2, 660: _ml_t1b_dhw}, {}),
+    "re-solved at 00:04": ({0: _ml_space2, 240: _ml_t1b_dhw}, _ML_ON),
+    "next step idle": ({0: _ml_space2, 660: _ds_plan((0, 0.0, 1.0), (900, 0.0, 0.0))}, _ML_ON),
+}.items()}
+R.check(
+    "T1b, a re-solve's single duty is entered only if the plan keeps it for its minimum: hot water with 4 min "
+    "left is not written (with the options at 0 it is, for a 4-min leg); null controls, 11 min left is written "
+    "at once and left for Heating at the step's end, and 4 min followed by an idle step, which keeps the mode, "
+    "is written",
+    _ml_t1b == {"fixed": [(0, _ML_H)], "off": [(0, _ML_H), (660, _ML_D), (900, _ML_H)],
+                "re-solved at 00:04": [(0, _ML_H), (240, _ML_D), (900, _ML_H)],
+                "next step idle": [(0, _ML_H), (660, _ML_D)]},
+    str(_ml_t1b),
+)
+# T2: hot water written at 00:00; a re-solve a minute later makes the step space.
+_ml_dhw2 = _ds_plan((0, 0.0, 1.0), (900, 0.0, 1.0))
+
+
+def _ml_boost_space(c, s):
+    if s == 60:
+        boost_mod.held_for(c).set(boost_mod.CHANNEL_SPACE, True, _DS_T0 + timedelta(seconds=s))
+
+
+_ml_t2 = {
+    "fixed": _ml_writes({0: _ml_dhw2, 60: _ml_space2}),
+    "off": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, {}),
+    "leg already 10.5 min old": _ml_writes({0: _ml_dhw2, 630: _ml_space2}),
+    "space boost": _ml_writes({0: _ml_dhw2}, hook=_ml_boost_space),
+}
+R.check(
+    "T2, a hot-water leg younger than its minimum is not left: the re-solve at 00:01 switches to Heating at "
+    "00:10, not 00:01 (options at 0: 00:01); null controls, a leg already past its minimum and a space boost "
+    "pressed at 00:01 switch at once",
+    _ml_t2 == {"fixed": [(0, _ML_D), (600, _ML_H)], "off": [(0, _ML_D), (60, _ML_H)],
+               "leg already 10.5 min old": [(0, _ML_D), (630, _ML_H)],
+               "space boost": [(0, _ML_D), (60, _ML_HD)]},
+    str(_ml_t2),
+)
+# T3, R1: (space, both with a 6-min hot-water share, space); null, after a hot-water step.
+_ml_t3 = {m: _ml_legs([1.0, 1.5, 1.0], [0.0, 1.0, 0.0], dhw=m)[1] for m in (0, 10, 12, 15)}
+_ml_t3_null = {m: _ml_legs([0.0, 1.5, 1.0], [1.0, 1.0, 0.0], dhw=m)[1] for m in (0, 10, 12, 15)}
+R.check(
+    "T3, R1: a lone 6-min hot-water leg is lengthened to M = 10 (heating 5), and served whole hot water at "
+    "M = 12 (heating 3 < SPLIT_MIN_MINUTES) and 15; null control, the same step after a hot-water step is "
+    "unchanged at every M",
+    _ml_t3 == {0: "dhw:6 space:9", 10: "dhw:10 space:5", 12: "dhw:15", 15: "dhw:15"}
+    and set(_ml_t3_null.values()) == {"dhw:6 space:9"} and _ds_legs.SPLIT_MIN_MINUTES == 5.0,
+    f"{_ml_t3} {_ml_t3_null}",
+)
+# T4, R2: (dhw, both with hot water 8 and heating 7, dhw); null, the next step space.
+_ml_t4 = (_ml_legs([0.0, 7.0, 0.0], [1.0, 8.0, 1.0], heat=10), _ml_legs([0.0, 7.0, 1.0], [1.0, 8.0, 0.0], heat=10),
+          _ml_legs([0.0, 7.0, 0.0], [1.0, 8.0, 1.0], heat=7))
+R.check(
+    "T4, R2: a 7-min heating leg between hot-water legs is served as hot water at N = 10; null controls, the "
+    "next step serving space keeps the split, and N = 7 keeps it",
+    _ml_t4 == (["dhw:15"] * 3, ["dhw:15", "dhw:8 space:7", "space:15"], ["dhw:15", "dhw:8 space:7", "dhw:15"]),
+    str(_ml_t4),
+)
+# T5: a cascade. (space, both hot water 6 heating 9, dhw) at M = 10, N = 8: R1 lengthens the
+# hot-water leg to 10, which leaves a 5-min heating leg between hot-water legs that R2 then merges.
+_ml_t5 = (_ml_legs([1.0, 1.5, 0.0], [0.0, 1.0, 1.0], heat=8, dhw=10),
+          _ml_legs([1.0, 1.5, 0.0], [0.0, 1.0, 1.0], dhw=10), _ml_legs([1.0, 1.5, 0.0], [0.0, 1.0, 1.0], heat=8))
+R.check(
+    "T5, the rule runs to a fixed point: R1's lengthening leaves a 5-min heating leg between hot-water legs, "
+    "which R2 merges; controls, R1 alone stops at that leg and R2 alone (9 >= 8) merges nothing",
+    _ml_t5 == (["space:15", "dhw:15", "dhw:15"], ["space:15", "dhw:10 space:5", "dhw:15"],
+               ["space:15", "dhw:6 space:9", "dhw:15"]),
+    str(_ml_t5),
+)
+# T6: idle continues the mode.
+_ml_t6 = (_ml_legs([0.0, 5.0, 0.0, 0.0], [1.0, 10.0, 0.0, 1.0], heat=10), _ml_legs([0.0, 5.0, 0.0], [1.0, 10.0, 1.0], heat=10))
+R.check(
+    "T6, an idle step continues the heating leg before it: (dhw, both with heating 5, idle, dhw) is not "
+    "merged; null control, without the idle step it is",
+    _ml_t6 == (["dhw:15", "dhw:10 space:5", "idle:15", "dhw:15"], ["dhw:15", "dhw:15", "dhw:15"]),
+    str(_ml_t6),
+)
+# T6b: R2's two sides, each alone. (a) a DHW-first both step at the plan's end, heating 9 < N = 10,
+# nothing to its right; null, a hot-water step after it. (b) a space-first rule: an idle step, then a
+# both step with heating 9 first; null, a hot-water step in place of the idle one.
+_ml_space_first = _ds_legs.LegRule("space", None, 10.0, 0.0, _ds_legs.IDLE)
+
+
+def _ml_space_first_legs(space_kw, dhw_kw):
+    return [" ".join(f"{d}:{m:g}" for d, m in step)
+            for step in _ds_legs.plan_legs(space_kw, dhw_kw, rule=_ml_space_first)]
+
+
+_ml_space_first_fed = {before: _ds_legs.LegRule("space", None, 10.0, 0.0, before)
+                       for before in (_ds_legs.DHW, _ds_legs.SPACE)}
+# T6d: R2's sides at the plan's two edges, space first. (a) step 0's heating leg has the pump's leg
+# on its left; null, the pump in heating. (b) the plan's last step's heating leg has its own
+# hot-water leg on its right; null, N = 9.
+_ml_t6d = tuple([" ".join(f"{d}:{m:g}" for d, m in step) for step in _ds_legs.plan_legs(space, dhw, rule=rule)]
+                for space, dhw, rule in (
+                    ([1.5, 0.0], [1.0, 1.0], _ml_space_first_fed[_ds_legs.DHW]),
+                    ([1.5, 0.0], [1.0, 1.0], _ml_space_first_fed[_ds_legs.SPACE]),
+                    ([0.0, 1.5], [1.0, 1.0], _ml_space_first),
+                    ([0.0, 1.5], [1.0, 1.0], _ds_legs.LegRule("space", None, 9.0, 0.0, _ds_legs.IDLE))))
+R.check(
+    "T6d, R2 reads the plan's edges: a space-first heating leg in step 0 after the pump's hot-water leg, and one "
+    "in the last step before its own hot-water leg, merge at N = 10; null controls, the pump in heating and N = 9 "
+    "keep them",
+    _ml_t6d == (["dhw:15", "dhw:15"], ["space:9 dhw:6", "dhw:15"], ["dhw:15", "dhw:15"], ["dhw:15", "space:9 dhw:6"]),
+    str(_ml_t6d),
+)
+# T6e: leg_minimum's refusals and bounds, and the rule over a batch equal to it per row.
+_ml_t6e_min = [_ds_legs.leg_minimum(v) for v in (None, "abc", float("nan"), -1.0, 7.5, 20.0)]
+_ml_t6e_rows = ([1.0, 1.5, 0.0, 0.0], [0.0, 1.5, 1.0, 0.0])
+_ml_t6e_dhw = ([0.0, 1.0, 1.0, 1.0], [1.0, 1.0, 0.0, 1.0])
+_ml_t6e_rule = _ml_rule(heat=10, dhw=10)
+_ml_t6e_batch = _ds_legs.leg_ends(np.array(_ml_t6e_rows), np.array(_ml_t6e_dhw), rule=_ml_t6e_rule)
+_ml_t6e_each = [_ds_legs.leg_ends(np.array(s), np.array(d), rule=_ml_t6e_rule) for s, d in zip(_ml_t6e_rows, _ml_t6e_dhw)]
+R.check(
+    "T6e, a minimum leg that is not a finite number is 0 and one outside 0..LEG_MIN_MAX_MINUTES is clamped; the "
+    "rule over a two-row batch equals it per row, and the rows differ, so the batch cannot pass by repeating one",
+    _ml_t6e_min == [0.0, 0.0, 0.0, 0.0, 7.5, _ds_legs.LEG_MIN_MAX_MINUTES] and _ds_legs.LEG_MIN_MAX_MINUTES == 15.0
+    and all(np.array_equal(_ml_t6e_batch[k][i], _ml_t6e_each[i][k]) for i in range(2) for k in range(3))
+    and not np.array_equal(_ml_t6e_each[0][0], _ml_t6e_each[1][0]),
+    f"{_ml_t6e_min} {_ml_t6e_batch} {_ml_t6e_each}",
+)
+_ml_t6b = (_ml_legs([1.5], [1.0], heat=10), _ml_legs([1.5, 0.0], [1.0, 1.0], heat=10),
+           _ml_space_first_legs([0.0, 1.5, 0.0], [0.0, 1.0, 1.0]),
+           _ml_space_first_legs([0.0, 1.5, 0.0], [1.0, 1.0, 1.0]))
+R.check(
+    "T6b, R2 merges a heating leg only with hot water on both sides: a 9-min heating leg at the plan's end, "
+    "nothing to its right, is kept at N = 10, and so is a space-first 9-min heating leg after an idle step; null "
+    "controls, a hot-water step after the first and in place of the idle step before the second merge each",
+    _ml_t6b == (["dhw:6 space:9"], ["dhw:15", "dhw:15"], ["idle:15", "space:9 dhw:6", "dhw:15"],
+                ["dhw:15", "dhw:15", "dhw:15"]),
+    str(_ml_t6b),
+)
+# T6c: idle steps continue the leg the pump is in. The pump in hot water, two idle steps, then a
+# DHW-first both step with a 6-min hot-water leg at M = 10. The leg joins the pump's, of unknown
+# length, so it is not lengthened. Null control: the pump in heating lengthens it.
+_ml_t6c = (_ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.DHW),
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE))
+R.check(
+    "T6c, idle steps between the pump's hot-water leg and step 2's 6-min hot-water leg join the two, so M = 10 "
+    "does not lengthen it; null control, the pump in heating lengthens it to 10",
+    _ml_t6c == (["idle:15", "idle:15", "dhw:6 space:9"], ["idle:15", "idle:15", "dhw:10 space:5"]),
+    str(_ml_t6c),
+)
+
+
+def _ml_short(legs, heat, dhw, before):
+    """Legs on the mode timeline under their minimum: hot-water runs under ``dhw``, heating runs under
+    ``heat`` between hot-water runs, idle continuing the run before it and ``before`` ahead of the plan.
+    A property of the output, not the rule's formula."""
+    runs, code = [], {"dhw": "dhw", "space": "space", "idle": None}
+    for step in legs:
+        for duty, minutes in step:
+            mode = code[duty] or (runs[-1][0] if runs else before)
+            if runs and runs[-1][0] == mode:
+                runs[-1][1] += minutes
+            else:
+                runs.append([mode, minutes])
+    if runs and before is not None and runs[0][0] == before:
+        runs[0][1] = float("inf")  # joined to the leg the pump is in, of unknown length
+    out = [r for r in runs if r[0] == "dhw" and r[1] < dhw - 1e-9]
+    return out + [r for i, r in enumerate(runs[1:-1], 1)
+                  if r[0] == "space" and r[1] < heat - 1e-9 and runs[i - 1][0] == runs[i + 1][0] == "dhw"]
+
+
+_ml_rng = np.random.default_rng(3859)
+_ml_t7 = {"fixed": 0, "off": 0, "plans": 0}
+for _ml_i in range(400):
+    _ml_n = 12
+    _ml_sp = np.where(_ml_rng.random(_ml_n) < 0.7, _ml_rng.uniform(0.5, 4.0, _ml_n), 0.0)
+    _ml_dh = np.where(_ml_rng.random(_ml_n) < 0.5, _ml_rng.uniform(0.5, 4.0, _ml_n), 0.0)
+    _ml_m, _ml_nn = (float(_ml_rng.choice([5, 10, 12, 15])) for _ in range(2))
+    _ml_b = int(_ml_rng.choice([_ds_legs.IDLE, _ds_legs.SPACE, _ds_legs.DHW]))
+    _ml_bn = {_ds_legs.IDLE: None, _ds_legs.SPACE: "space", _ds_legs.DHW: "dhw"}[_ml_b]
+    _ml_t7["plans"] += 1
+    _ml_t7["fixed"] += bool(_ml_short(_ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_rule(_ml_nn, _ml_m, _ml_b)),
+                                      _ml_nn, _ml_m, _ml_bn))
+    _ml_t7["off"] += bool(_ml_short(_ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_rule(0.0, 0.0, _ml_b)),
+                                    _ml_nn, _ml_m, _ml_bn))
+R.check(
+    "T7, 400 seeded random 12-step plans with M and N drawn from {5, 10, 12, 15}: no plan has a leg under its "
+    "minimum; null control, the same plans under the rule with both minimums at 0 have such legs, so the "
+    "generator reaches the case",
+    _ml_t7["fixed"] == 0 and _ml_t7["off"] > 0 and _ml_t7["plans"] == 400,
+    str(_ml_t7),
+)
+# T7b: the default rule is free. Both minimums 0 serve today's legs without running
+# the fixed point, the cost the solve's batch path pays per candidate. A minimum
+# stops at its first pass that changes nothing: one change and one confirming pass.
+_ml_t7b_runs, _ml_t7b_real = [], _ds_legs._mode_runs
+
+
+def _ml_t7b_count(*args, **kwargs):
+    _ml_t7b_runs.append(1)
+    return _ml_t7b_real(*args, **kwargs)
+
+
+_ml_t7b = {}
+_ds_legs._mode_runs = _ml_t7b_count
+try:
+    for _ml_t7b_name, _ml_t7b_rule in (("off", {}), ("heat 10", {"heat": 10.0}), ("dhw 10", {"dhw": 10.0})):
+        _ml_t7b_runs.clear()
+        _ml_legs([1.0, 1.0, 0.0], [0.0, 1.0, 1.0], **_ml_t7b_rule)
+        _ml_t7b[_ml_t7b_name] = len(_ml_t7b_runs)
+finally:
+    _ds_legs._mode_runs = _ml_t7b_real
+R.check(
+    "T7b, a rule with both minimums 0 serves its plan without one run computation, and a heating or a "
+    "hot-water minimum of 10 stops after the pass that changes nothing (2 runs, not the cap's 7); null "
+    "control, each minimum runs the fixed point",
+    _ml_t7b == {"off": 0, "heat 10": 2, "dhw 10": 2},
+    str(_ml_t7b),
+)
+# T8: availability. R1 at M = 10 on a 6-min hot-water share moves 4 heating minutes;
+# R2 removes a step's heating; an untouched plan prices nothing.
+_ml_t8_r1 = _ds_legs.availability(np.array([1.0, 1.5, 1.0]), np.array([0.0, 1.0, 0.0]), 0.0, rule=_ml_rule(dhw=10))
+_ml_t8_r2 = _ds_legs.availability(np.array([0.0, 7.0, 0.0]), np.array([1.0, 8.0, 1.0]), 0.0, rule=_ml_rule(heat=10))
+_ml_t8_clamped = _ds_legs.delivered_space(np.array([0.0, 7.0, 0.0]), np.array([1.0, 8.0, 1.0]), _ml_t8_r2, 1.0)
+_ml_t8_dc = _ds_legs.space_headroom(15.0, np.array([1.0, 8.0, 1.0]), _ml_t8_r2, None)
+_ml_t8_null = [_ds_legs.availability(np.array([1.0, 1.5, 1.0]), np.array([0.0, 1.0, 0.0]), 0.0, rule=r)
+               for r in (_ml_rule(), _ml_rule(heat=10, dhw=6))]
+R.check(
+    "T8, the plan prices what is served: an R1 step's heating availability is 1 - (M - x)/15 (x = 6, M = 10), "
+    "an R2 step delivers no space heat on a clamped install and leaves no space headroom on a duty-cycle one; "
+    "null control, a rule that moves nothing gives None, today's arrays",
+    np.allclose(_ml_t8_r1, [1.0, 1.0 - 4.0 / 15.0, 1.0]) and _ml_t8_clamped[1] == 0.0 and _ml_t8_dc[1] == 0.0
+    and _ml_t8_null == [None, None],
+    f"{_ml_t8_r1} {_ml_t8_r2} {_ml_t8_clamped} {_ml_t8_dc} {_ml_t8_null}",
+)
+# T9: the arbiter serves, minute by minute, the legs the planner's leg_ends reads.
+_ml_t9_plans = {
+    "R2 sandwich": _ds_plan((0, 7.0, 8.0), (900, 0.0, 1.0)),
+    "R1 lengthened": _ds_plan((0, 1.5, 1.0), (900, 1.0, 0.0)),
+    "joined to the pump's hot-water leg": _ds_plan((0, 1.0, 1.0), (900, 1.0, 0.0)),
+}
+
+
+def _ml_t9(plan, before):
+    c = _DsArb(_ML_ON)
+    rec = _ds_mod.record_for(c)
+    rec.loaded, rec.solve_before = True, before
+    served = _ds_split(None, plan, c=c)
+    rule = _ml_rule(10, 10, before)
+    first, last, _two = _ds_legs.leg_ends(plan.power_schedule, plan.dhw_power_schedule, rule=rule)
+    legs = _ds_legs.plan_legs(plan.power_schedule, plan.dhw_power_schedule, rule=rule)[0]
+    timeline = "".join((legs[0][0] if m < legs[0][1] else legs[-1][0])[0] for m in range(15))
+    return served, timeline, (_DS_LEG[served[0]], _DS_LEG[served[-1]]) == (int(first[0]), int(last[0]))
+
+
+_ml_t9_runs = {name: _ml_t9(plan, before) for (name, plan), before in zip(
+    _ml_t9_plans.items(), (_ds_legs.DHW, _ds_legs.SPACE, _ds_legs.DHW))}
+R.check(
+    "T9, arbiter and planner read one rule: the duty served each minute of a both step equals plan_legs' "
+    "timeline and leg_ends' first and last leg, for a merged step, a lengthened one, and a 7.5-min hot-water "
+    "leg joined to the hot-water leg the pump is in, which is today's split",
+    all(served == timeline and ends for served, timeline, ends in _ml_t9_runs.values())
+    and [served for served, _t, _e in _ml_t9_runs.values()] == ["d" * 15, "d" * 10 + "s" * 5, "d" * 8 + "s" * 7],
+    str(_ml_t9_runs),
+)
+
+
+def _ml_hook(what):
+    def hook(c, s):
+        if s != 60:
+            return
+        at = _DS_T0 + timedelta(seconds=s)
+        if what == "block":
+            boost_mod.held_for(c).set(boost_mod.CHANNEL_DHW, True, at, block=True)
+        elif what == "disinfection":
+            c.disinfecting = True
+        elif what == "comfort":
+            c.mode = "comfort"
+        elif what == "boost":
+            boost_mod.held_for(c).set(boost_mod.CHANNEL_SPACE, True, at)
+    return hook
+
+
+_ml_t10 = {what: _ml_writes({0: _ml_dhw2, 60: _ml_space2}, hook=_ml_hook(what), until_s=300)
+           for what in ("none", "boost", "block", "disinfection", "comfort")}
+R.check(
+    "T10, a boost, a hot-water block, a disinfection hold and a mode the plan does not command are never held: "
+    "each writes its own mode at 00:01 over a 1-min hot-water leg; null control, without one the leg is held "
+    "past 00:05",
+    _ml_t10 == {"none": [(0, _ML_D)], "boost": [(0, _ML_D), (60, _ML_H)], "block": [(0, _ML_D), (60, _ML_H)],
+                "disinfection": [(0, _ML_D), (60, _ML_HD)], "comfort": [(0, _ML_D), (60, _ML_HD)]},
+    str(_ml_t10),
+)
+# T11: the options. Absent is 10; out of range or not a number is 10; 0 and 15 are kept.
+_ml_cfg = {repr(v): (_DsConfig.from_mapping({"mode_leg_heat_min_minutes": v}).mode_leg_heat_min_minutes,
+                     _DsConfig.from_mapping({"mode_leg_dhw_min_minutes": v}).mode_leg_dhw_min_minutes)
+           for v in (0, 15, 15.5, -1, "x", None, float("nan"))}
+from heatpump_optimizer import config_flow as _ml_cf, const as _ml_const  # noqa: E402
+from heatpump_optimizer import optimizer as _ml_om  # noqa: E402
+
+_ml_rows = {f.key: (f.step, f.default, f.widget.config["min"], f.widget.config["max"]) for f in _ml_cf._OPTION_FIELDS
+            if f.key in (_ml_const.CONF_MODE_LEG_HEAT_MIN_MINUTES, _ml_const.CONF_MODE_LEG_DHW_MIN_MINUTES)}
+_ml_texts = {name: json.loads((_ds_pkg / name).read_text())["options"]["step"]["entities_pump"]
+             for name in ("strings.json", "translations/en.json", "translations/sv.json", "translations/de.json")}
+_ml_c13 = _DsArb({"mode_leg_heat_min_minutes": 13, "mode_leg_dhw_min_minutes": 12})
+_ml_fields = _ds_mod.planner_fields(_ml_c13, _DsConfig.from_mapping(_ml_c13._config))
+_ml_solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ml_fields)))
+_ml_arb = _ds_mod.leg_rule(_ds_mod.record_for(_ml_c13), _DsConfig.from_mapping(_ml_c13._config))
+R.check(
+    "T11, the options: absent reads 10 (DEFAULT_MODE_LEG_MIN_MINUTES); 0 and 15 are kept, and 15.5, -1, text, "
+    "None and NaN read the default; both rows sit on the entities_pump page with default 10 and bounds "
+    "0..LEG_MIN_MAX_MINUTES, labelled and described in strings.json and the three translations; N = 13 and "
+    "M = 12 reach both the solve's rule and the arbiter's",
+    _DsConfig.from_mapping({}).mode_leg_heat_min_minutes == _DsConfig.from_mapping({}).mode_leg_dhw_min_minutes
+    == _ml_const.DEFAULT_MODE_LEG_MIN_MINUTES == 10.0
+    and _ml_cfg == {"0": (0.0, 0.0), "15": (15.0, 15.0), "15.5": (10.0, 10.0), "-1": (10.0, 10.0),
+                    "'x'": (10.0, 10.0), "None": (10.0, 10.0), "nan": (10.0, 10.0)}
+    and set(_ml_rows.values()) == {("entities_pump", 10.0, 0, _ds_legs.LEG_MIN_MAX_MINUTES)} and len(_ml_rows) == 2
+    and _ds_legs.LEG_MIN_MAX_MINUTES == 15
+    and all(key in text[part] for text in _ml_texts.values() for part in ("data", "data_description")
+            for key in _ml_rows)
+    and (_ml_solve.heat_min, _ml_solve.dhw_min) == (_ml_arb.heat_min, _ml_arb.dhw_min) == (13.0, 12.0),
+    f"{_ml_cfg} {_ml_rows} {_ml_solve} {_ml_arb}",
+)
+# The left neighbour: the leg the pump is in as a solve starts is step 0's left in both rules.
+_ml_bc = _DsArb(_ML_ON)
+_ml_brec = _ds_mod.record_for(_ml_bc)
+_ml_brec.leg = (_ML_D, _DS_T0, _ML_H)
+_ml_before = (_ds_mod.planner_fields(_ml_bc, _DsConfig.from_mapping(_ml_bc._config))["duty_leg_before"],
+              _ml_brec.solve_before,
+              _ml_legs([1.5, 1.0], [1.0, 0.0], dhw=10, before=_ds_legs.DHW)[0],
+              _ml_legs([1.5, 1.0], [1.0, 0.0], dhw=10, before=_ds_legs.SPACE)[0])
+R.check(
+    "the leg the pump is in reaches the solve as step 0's left neighbour and the arbiter reads it back: a pump in "
+    "hot water joins step 0's 6-min hot-water leg to it (unchanged); null control, a pump in heating lengthens it",
+    _ml_before == (_ds_legs.DHW, _ds_legs.DHW, "dhw:6 space:9", "dhw:10 space:5"),
+    str(_ml_before),
+)
+# The solve's own rule carries it (#3869 review, block 2): optimizer._leg_rule's
+# legs, priced from OptimizationConfig.duty_leg_before, are the arbiter's. A rule
+# that dropped the neighbour would price a lengthened hot-water leg the arbiter,
+# which reads rec.solve_before, never serves.
+_ml_solve_legs = {
+    before: " ".join(f"{d}:{m:g}" for d, m in _ds_legs.plan_legs(
+        [1.5, 1.0], [1.0, 0.0], rule=_ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(
+            mode_leg_heat_min_minutes=0.0, mode_leg_dhw_min_minutes=10.0, duty_leg_before=before))))[0])
+    for before in (_ds_legs.DHW, _ds_legs.SPACE)
+}
+R.check(
+    "the solve's leg rule (optimizer._leg_rule) joins step 0's 6-min hot-water leg to a pump in hot water; "
+    "null control, a pump in heating lengthens it to 10",
+    _ml_solve_legs == {_ds_legs.DHW: "dhw:6 space:9", _ds_legs.SPACE: "dhw:10 space:5"},
+    str(_ml_solve_legs),
+)
+# The leg record: heard from every landed mode write, before the store is loaded.
+_ml_rc = _ds_mod._Record(None, None)
+_ds_mod.note_mode_write(_ml_rc, _DS_T0, None, _ML_H, _ds_mod.SwitchContext())
+_ds_mod.note_mode_write(_ml_rc, _DS_T0 + timedelta(minutes=1), _ML_H, _ML_H, _ds_mod.SwitchContext())
+_ml_leg1 = _ml_rc.leg
+_ds_mod.note_mode_write(_ml_rc, _DS_T0 + timedelta(minutes=2), _ML_H, _ML_D, _ds_mod.SwitchContext())
+R.check(
+    "the leg record starts at a mode change and not at a re-send, names the mode before it, and is kept by a "
+    "record whose store is not read (a restart's empty record holds nothing)",
+    _ml_leg1 == (_ML_H, _DS_T0, None) and _ml_rc.leg == (_ML_D, _DS_T0 + timedelta(minutes=2), _ML_H)
+    and not _ml_rc.loaded,
+    f"{_ml_leg1} {_ml_rc.leg}",
+)
+# A leg whose stamp is ahead of now has an unknowable age and holds nothing.
+_ml_fut = _ds_mod._Record(None, None, leg=(_ML_D, _DS_T0 + timedelta(minutes=5), _ML_H))
+_ml_fut_duty = _ds_mod._kept_leg(_ml_fut, "space", _DS_T0, _ml_rule(10, 10),
+                                 _ds_legs.plan_legs([1.0, 1.0], [0.0, 0.0]), _DS_T0)
+_ml_now_duty = _ds_mod._kept_leg(_ds_mod._Record(None, None, leg=(_ML_D, _DS_T0, _ML_H)), "space",
+                                 _DS_T0 + timedelta(minutes=5), _ml_rule(10, 10),
+                                 _ds_legs.plan_legs([1.0, 1.0], [0.0, 0.0]), _DS_T0)
+R.check(
+    "a hot-water leg stamped ahead of the reading clock is not held (its age is unknowable, never 0); null "
+    "control, the same leg 5 min old is held",
+    _ml_fut_duty == "space" and _ml_now_duty == "dhw",
+    f"{_ml_fut_duty} {_ml_now_duty}",
+)
+# The minimum legs keep only a single duty: idle and an unknown duty pass a young
+# hot-water leg through (#3869 review, round 4: each bound below was unpinned).
+_ml_young = _ds_mod._Record(None, None, leg=(_ML_D, _DS_T0, _ML_H))
+_ml_space_plan = _ds_legs.plan_legs([1.0, 1.0], [0.0, 0.0])
+_ml_pass = [_ds_mod._kept_leg(_ml_young, wanted, _DS_T0 + timedelta(minutes=2), _ml_rule(10, 10), _ml_space_plan,
+                              _DS_T0) for wanted in ("idle", None, "space")]
+R.check(
+    "a 2-min hot-water leg under a 10-min minimum passes idle and an unknown duty through unchanged; "
+    "null control, it holds against heating",
+    _ml_pass == ["idle", None, "dhw"],
+    str(_ml_pass),
+)
+# The hot-water minimum's two ends: a leg entered this instant is held, and one
+# exactly the minimum old is not.
+_ml_ends = [_ds_mod._kept_leg(_ml_young, "space", _DS_T0 + timedelta(minutes=m), _ml_rule(0, 10), _ml_space_plan,
+                              _DS_T0) for m in (0, 10)]
+R.check(
+    "a hot-water leg is held from the instant it starts (age 0) and released when exactly its 10-min minimum old",
+    _ml_ends == ["dhw", "space"],
+    str(_ml_ends),
+)
+# Entering heating needs the plan to keep it at least the heating minimum: a
+# space-first step of 10 min heating keeps exactly 10 and is entered; one of 9 is not.
+_ml_old = _ds_mod._Record(None, None, leg=(_ML_D, _DS_T0 - timedelta(minutes=30), _ML_H))
+_ml_enter = [_ds_mod._kept_leg(_ml_old, "space", _DS_T0, _ml_rule(10, 10),
+                               _ds_legs.plan_legs([space], [1.0], rule=_ds_legs.LegRule("space", None)), _DS_T0)
+             for space in (2.0, 1.5)]
+R.check(
+    "a heating leg the plan keeps exactly the 10-min heating minimum is entered; null control, one kept 9 min is "
+    "not, and the 30-min-old hot-water leg stays",
+    _ml_enter == ["space", "dhw"],
+    str(_ml_enter),
+)
+# A heating minimum of 0 keeps nothing: heating is entered even where the plan's
+# step holds hot water, at the step's start and 5 min into it.
+_ml_zero = [_ds_mod._kept_leg(_ml_old, "space", _DS_T0 + timedelta(minutes=m), _ml_rule(0, 10),
+                              _ds_legs.plan_legs([0.0], [1.0]), _DS_T0) for m in (0, 5)]
+R.check(
+    "with a heating minimum of 0, heating is entered from an old hot-water leg though the plan's step holds hot "
+    "water, at the step's start and 5 min into it",
+    _ml_zero == ["space", "space"],
+    str(_ml_zero),
+)
+# Heating's share of a step never goes below 0. Take a step whose heating leg
+# the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
+# stop's lost time of 0.8 of a step, it keeps 0, not -0.13.
+_ml_avail = [float(_ds_legs.availability([2.0], [1.0], lost, rule=_ml_rule(0, 10))[0]) for lost in (0.8, 0.2)]
+R.check(
+    "a step that loses 1/3 to the hot-water minimum and 0.8 to a stop leaves heating a share of 0, never negative; "
+    "null control, a 0.2 stop leaves 1 - 1/3 - 0.2",
+    _ml_avail[0] == 0.0 and abs(_ml_avail[1] - (1.0 - 5.0 / 15.0 - 0.2)) < 1e-12,
+    str(_ml_avail),
+)
+
+# R11-OWNER-MODE-LEGS: a solve prices the heating minutes the minimum legs move
+# to hot water even where no stop is priced; a 7.5-min heating leg between
+# hot-water legs at N = 10 is served as hot water.
+_dsp_ml_opt = _dsp_opt()
+_dsp_ml_opt.config.mode_leg_heat_min_minutes = 10.0
+_dsp_ml = (_dsp_om._stop_availability(_dsp_ml_opt, np.array([0.0, 2.0, 0.0]), np.array([1.0, 2.0, 1.0]), 5.5),
+           _dsp_om._stop_availability(_dsp_opt(), np.array([0.0, 2.0, 0.0]), np.array([1.0, 2.0, 1.0]), 5.5))
+R.check(
+    "a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating "
+    "minutes gone); null control, the same solve with the options at 0 reads None, today's arrays",
+    _dsp_ml[0] is not None and _dsp_ml[0].tolist() == [1.0, 0.5, 1.0] and _dsp_ml[1] is None,
+    str(_dsp_ml),
+)
+
+# T2f (R11-OWNER-FROST-HOLD's pin, built here as #3869 merges second): a frost hold standing while a hot-water leg
+# younger than its minimum is latched writes the frost row (Heating) at once, and does not keep the hot-water leg.
+# The hold is set by the production writer ``frost_hold.gate`` on the pass's OFF, as the coordinator's supply gate
+# does; with no outdoor reading the latch is set. Every number is invented.
+_ML_FROST = {**_ML_ON, "frost_hold": True, "frost_hold_below_c": 2.0, "heat_pump_switch_entity": "switch.hp"}
+
+
+def _ml_frost_from(second):
+    def hook(c, s):
+        c.hass.states.set("switch.hp", FakeState("on"))
+        if s >= second:
+            _ml_frost_hold.gate(_sa_pa.state_for(c), c.arbiter_inputs, False, _DS_T0 + timedelta(seconds=s))
+    return hook
+
+
+_ml_t2f = {
+    "frost": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FROST, hook=_ml_frost_from(60)),
+    "no frost": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FROST, hook=_ml_frost_from(10 ** 6)),
+    "frost, leg already 10.5 min old": _ml_writes({0: _ml_dhw2, 630: _ml_space2}, _ML_FROST, hook=_ml_frost_from(630)),
+}
+R.check(
+    "T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 "
+    "when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and "
+    "a hold over a leg already 10.5 min old writes Heating at once",
+    _ml_t2f == {"frost": [(0, _ML_D), (60, _ML_H)], "no frost": [(0, _ML_D), (600, _ML_H)],
+                "frost, leg already 10.5 min old": [(0, _ML_D), (630, _ML_H)]},
+    str(_ml_t2f),
+)
+
+# T2x (R11-OWNER-MODE-LEGS carry 0 to R11-OWNER-FAULT-HOLD, built here because #3872 merges second): a fault hold
+# standing over a hot-water leg younger than its minimum writes nothing, so the hold wins over the leg. The alarm has
+# been on since 23:50:30, so ``fault_hold`` latches at 00:00:30, one pass after the leg starts. Every number is invented.
+_ML_FAULT = {**_ML_ON, "fault_hold": True, "heat_pump_fault_entity": "binary_sensor.pump_fault"}
+
+
+def _ml_fault(state, clears_at=None):
+    def hook(c, s):
+        if s == 0:
+            c.hass.states.set("binary_sensor.pump_fault", FakeState(state, last_updated=_DS_T0 - timedelta(seconds=570)))
+        if clears_at is not None and s == clears_at:
+            c.hass.states.set("binary_sensor.pump_fault", FakeState("off", last_updated=_DS_T0 + timedelta(seconds=s)))
+    return hook
+
+
+_ml_t2x = {
+    "fault": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("on")),
+    "no fault": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("off")),
+    "fault clears at 00:05": _ml_writes({0: _ml_dhw2, 60: _ml_space2}, _ML_FAULT, hook=_ml_fault("on", 300)),
+}
+R.check(
+    "T2x, a fault hold standing from 00:00:30 over a 1-min hot-water leg writes no mode, not even Heating at 00:10 "
+    "when the leg's minimum ends; null controls, the same re-solve with no fault switches at 00:10, and a fault "
+    "clearing at 00:05 hands the still-young leg back to its minimum, Heating at 00:10",
+    _ml_t2x == {"fault": [(0, _ML_D)], "no fault": [(0, _ML_D), (600, _ML_H)],
+                "fault clears at 00:05": [(0, _ML_D), (600, _ML_H)]},
+    str(_ml_t2x),
+)
+
+
+# --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
+R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
+# The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
+from datetime import datetime, timedelta, timezone
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from heatpump_optimizer import presets, price_tiles, pv
+from heatpump_optimizer.inputs import (
+    InputReader,
+    InputReading,
+    normalize_power_kw,
+    parse_bool,
+    stale_summary,
+)
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+import ast as _ifr_ast  # noqa: E402
+import asyncio as _ifr_asyncio  # noqa: E402
+from heatpump_optimizer import coordinator as _ifr_cm  # noqa: E402
+from heatpump_optimizer import inputs as _ifr_in  # noqa: E402
+
+from harness import FakeEntry as _ifr_entry  # noqa: E402
+
+_ifr_now = datetime.now(timezone.utc)
+_IFR_PV_ENTITY = "sensor.pv_now"
+_ifr_pv_cfg = pv.PVConfig(production_entity=_IFR_PV_ENTITY)
+
+
+def _ifr_coord(**config):
+    """A live coordinator over the fake bus, with config overrides applied."""
+    return Coord(FakeHass(), _ifr_entry(
+        data=dict({"tibber_token": "x", "weather_entity": "weather.home"}, **config)))
+
+# ADR-002 part 2: inputs.py imports nothing from Home Assistant, and a reader
+# built with no clock reads the standard library's UTC now.
+_ifr_tree = _ifr_ast.parse(open(_ifr_in.__file__, encoding="utf-8").read())
+_ifr_ha = sorted(
+    {a.name for n in _ifr_ast.walk(_ifr_tree) if isinstance(n, _ifr_ast.Import) for a in n.names}
+    | {n.module or "" for n in _ifr_ast.walk(_ifr_tree) if isinstance(n, _ifr_ast.ImportFrom)}
+)
+_ifr_ha = [m for m in _ifr_ha if m.split(".")[0] == "homeassistant"]
+_ifr_clock = _ifr_in.InputReader(FakeHass(), {})._utcnow()
+R.check(
+    "inputs.py imports nothing from Home Assistant; a reader with no clock "
+    "reads the standard library's UTC now (ADR-002 part 2)",
+    not _ifr_ha and abs((_ifr_clock - datetime.now(timezone.utc)).total_seconds()) < 60,
+    f"imports {_ifr_ha}, clock {_ifr_clock}",
+)
+
+
+# D1-s2-52: the humidity read takes the entry's staleness settings, as the
+# other readers do. Aged 10 h: withheld under the default watchdog, delivered
+# with the watchdog off.
+def _ifr_humidity(**cfg):
+    c = _ifr_coord(indoor_humidity_entity="sensor.rh", **cfg)
+    stamp = _ifr_now - timedelta(hours=10)
+    c.hass.states.set("sensor.rh", FakeState("55.0", last_updated=stamp, last_reported=stamp))
+    return c._indoor_humidity_value()
+
+
+_ifr_rh = (_ifr_humidity(), _ifr_humidity(staleness_watchdog_enabled=False))
+R.check(
+    "the humidity read obeys the entry's watchdog switch (D1-s2-52)",
+    _ifr_rh == (None, 55.0),
+    f"default, watchdog off: {_ifr_rh}",
+)
+
+
+# D1-s2-02: the PV meter is read under its age limit; a future stamp is no age.
+def _ifr_pv(age_min):
+    c = _ifr_coord()
+    stamp = _ifr_now - timedelta(minutes=age_min)
+    c.hass.states.set(_IFR_PV_ENTITY, FakeState(
+        "5000", attributes={"unit_of_measurement": "W"},
+        last_updated=stamp, last_reported=stamp))
+    return c._pv_measured_production(_ifr_pv_cfg)
+
+
+_ifr_pv_cells = {age: _ifr_pv(age) for age in (5, 20, 31, 180, 1440, -90)}
+R.check(
+    "a PV meter silent past its limit, or stamped ahead of now, is no "
+    "measurement; a live one still is (D1-s2-02)",
+    _ifr_pv_cells[5] == 5.0 and _ifr_pv_cells[20] == 5.0
+    and all(_ifr_pv_cells[a] is None for a in (31, 180, 1440, -90)),
+    f"{_ifr_pv_cells}",
+)
+
+
+# Hourly rows starting ``start_h`` hours from now; the wind is the row index.
+def _ifr_rows(start_h, n=48):
+    base = _ifr_now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=start_h)
+    return [{"datetime": (base + timedelta(hours=i)).isoformat(),
+             "temperature": 0.7, "wind_speed": float(i), "precipitation": 0.0}
+            for i in range(n)]
+
+
+# D14-s2-02: the row booked as now is the covering one, and none past the end.
+_ifr_wx = _ifr_coord()
+_ifr_wx._weather_forecast = _ifr_rows(-30)
+_ifr_wind_held = _ifr_wx._current_weather()
+_ifr_wx._weather_forecast = _ifr_rows(-60)
+_ifr_wind_past = _ifr_wx._current_weather()
+R.check(
+    "a held forecast books the row covering now, and no wind past its last "
+    "row (D14-s2-02)",
+    _ifr_wind_held == (30.0, 0.0) and _ifr_wind_past == (0.0, 0.0),
+    f"30 h held {_ifr_wind_held}, past the end {_ifr_wind_past}",
+)
+
+
+# D1-s2-03: a reply whose rows all lie in the past is a failed fetch, not a
+# recovery; one reaching now still recovers (the null control).
+def _ifr_fetch(start_h):
+    c = _ifr_coord(weather_entity="weather.home")
+    c.hass.states.set("weather.home", FakeState("cloudy"))
+    rows = _ifr_rows(start_h)
+
+    async def _call(domain, service, data=None, **kwargs):
+        return {"weather.home": {"forecast": [dict(r) for r in rows]}}
+
+    c.hass.services.async_call = _call
+    _ifr_asyncio.run(c._fetch_weather_forecast())
+    return c._weather_stale_since is not None
+
+
+_ifr_stuck = {h: _ifr_fetch(h) for h in (-49, -72, -47, 0)}
+R.check(
+    "a forecast that stopped advancing marks the data stale; one reaching now "
+    "does not (D1-s2-03)",
+    _ifr_stuck == {-49: True, -72: True, -47: False, 0: False},
+    f"start hour -> stale: {_ifr_stuck}",
+)
+
+# The reason the fetch latches names the arm: an empty reply and an all-past
+# one are both failures, but distinct ones; a reply reaching now is none.
+_ifr_reasons = [
+    _ifr_cm.forecast_reply_problem(rows, _ifr_now, "weather.home")
+    for rows in ([], _ifr_rows(-49), _ifr_rows(0))
+]
+R.check(
+    "a fetched forecast's failure reason tells an empty reply from one that "
+    "ended before now, and a reply reaching now has none (D1-s2-03, D8-02)",
+    _ifr_reasons == ["Empty forecast returned for weather.home",
+                     "Forecast for weather.home ends before now", None],
+    f"empty / all past / reaching now: {_ifr_reasons}",
+)
+
+# D14-s2-01: a pushed pump flag quiet for 255 min stays stale for control (a
+# flag latched on yesterday is no evidence today) but is no Input Problem;
+# the same flag polled and silent is one (the null control).
+_ifr_quiet_health = []
+_ifr_polled_health = []
+for _ifr_key in sorted(_ifr_in.PUSHED_FLAG_KEYS):
+    for _ifr_rep, _ifr_out in ((None, _ifr_quiet_health), (254, _ifr_polled_health)):
+        _ifr_r = InputReader(
+            FakeHass({"sensor.x": FakeState(
+                "off", last_updated=minutes_ago(255, _ifr_now),
+                last_reported=None if _ifr_rep is None else minutes_ago(_ifr_rep, _ifr_now))}),
+            {_ifr_key: "sensor.x"}, now=lambda: _ifr_now,
+        )
+        _ifr_reading = _ifr_r.read_bool(_ifr_key)
+        _ifr_out.append((_ifr_reading.stale, _ifr_r.health.stale_keys, len(_ifr_r.health.details())))
+R.check(
+    "the six pushed pump flags quiet 255 min stay stale for control but "
+    "publish no stale input or problem; polled and silent they still do (D14-s2-01)",
+    len(_ifr_quiet_health) == 6
+    and all(st and not keys and not n for st, keys, n in _ifr_quiet_health)
+    and all(st and keys and n for st, keys, n in _ifr_polled_health),
+    f"quiet {_ifr_quiet_health}, polled {_ifr_polled_health}",
+)
+
+
+# D17-s2-02: a live outdoor sensor plans the current hour; later hours stay
+# forecast, and with no live reading the forecast is the whole series.
+def _ifr_outdoor(reading):
+    c = _ifr_coord()
+    c._weather_forecast = [dict(r, temperature=-5.0) for r in _ifr_rows(-1)]
+    if reading is not None:
+        rd = InputReader(FakeHass({"sensor.o": FakeState(
+            reading, last_updated=_ifr_now, last_reported=_ifr_now)}),
+            {"outdoor_temp_entity": "sensor.o"}, now=lambda: _ifr_now)
+        rd.read("outdoor_temp_entity")
+        c._input_health = rd.health
+    hour = _ifr_now.astimezone().replace(minute=0, second=0, microsecond=0)
+    out = c._weather_series(96, hour.replace(hour=0), hour.hour * 4)[0]
+    return out[0], out[3], out[4]
+
+
+_ifr_out_live = _ifr_outdoor("-25.0")
+_ifr_out_none = _ifr_outdoor(None)
+R.check(
+    "a live outdoor sensor plans the current hour, the next hour stays "
+    "forecast (D17-s2-02)",
+    _ifr_out_live == (-25.0, -25.0, -5.0) and _ifr_out_none == (-5.0, -5.0, -5.0),
+    f"live {_ifr_out_live}, none {_ifr_out_none}",
+)
+
+# The covering row's edges: no rows, untimestamped rows (positional), before
+# the first row (row 0), the covering row at zero wind, and the outdoor
+# lookup's own end rule.
+_ifr_fresh = _ifr_rows(1)
+_ifr_wx._weather_forecast = _ifr_rows(0)
+_ifr_edges = (
+    _ifr_cm.covering_forecast_row([], _ifr_now),
+    _ifr_cm.covering_forecast_row([{"temperature": 1.0}, {"temperature": 2.0}], _ifr_now),
+    _ifr_cm.covering_forecast_row(_ifr_fresh, _ifr_now) is _ifr_fresh[0],
+    _ifr_wx._current_weather(),
+    _ifr_cm.forecast_outdoor_now(_ifr_rows(-60), _ifr_now),
+    _ifr_cm.forecast_outdoor_now(_ifr_rows(0), _ifr_now),
+)
+R.check(
+    "the covering row: none for no rows, row 0 untimestamped or before the "
+    "first row, zero wind kept, and no outdoor value past the end",
+    _ifr_edges == (None, {"temperature": 1.0}, True, (0.0, 0.0), None, 0.7),
+    f"{_ifr_edges}",
+)
+
+# An unavailable input stays an Input Problem: the quiet mark is the stale
+# branch's alone.
+_ifr_gone = InputReader(
+    FakeHass({"sensor.x": FakeState("unavailable", last_updated=_ifr_now)}),
+    {"heat_pump_defrost_entity": "sensor.x"}, now=lambda: _ifr_now,
+)
+_ifr_gone.read_bool("heat_pump_defrost_entity")
+R.check(
+    "an unavailable pushed flag is still listed as an input problem",
+    [d["input"] for d in _ifr_gone.health.details()] == ["heat_pump_defrost_entity"],
+    f"{_ifr_gone.health.details()}",
+)
+
+# The cycle's two entry readers: the state read and the external-heat read
+# both run, and the cycle's health hands on the live outdoor value.
+_ifr_cyc = _ifr_coord(outdoor_temp_entity="sensor.o")
+_ifr_cyc.hass.states.set("sensor.o", FakeState(
+    "-3.0", last_updated=_ifr_now, last_reported=_ifr_now))
+_ifr_asyncio.run(_ifr_cyc._update_current_state())
+_ifr_cyc._update_external_heat_detection()
+R.check(
+    "a cycle reads through the entry's reader and its health hands on the "
+    "live outdoor value",
+    _ifr_cyc._current_state.outdoor_temperature == -3.0
+    and _ifr_cyc._input_health.live("outdoor_temp_entity") == -3.0
+    and _ifr_cyc._input_health.live("indoor_temp_entity") is None,
+    f"state {_ifr_cyc._current_state.outdoor_temperature}, live "
+    f"{_ifr_cyc._input_health.live('outdoor_temp_entity')}",
+)
+
+# D1-s3-02: a JSON bool is never an ECL110 displacement; a number still is.
+_ifr_ecl = [_ifr_cm._parse_ecl110_state(p, None)[0]
+            for p in ("true", "false", '{"displace": true}', "7", '{"displace": "3"}')]
+R.check(
+    "the ECL110 parser refuses a JSON bool and keeps a number (D1-s3-02)",
+    _ifr_ecl == [None, None, None, 7.0, 3.0],
+    f"{_ifr_ecl}",
+)
+
+
+R.section("R11 seam actuation writes — the added write rails, each driven at its own branch")
+# Each check drives one rail #3897 added and reads the value the rail decides;
+# the arm beside it is its null control (the same drive the rail lets through).
+import asyncio as _rb_asyncio  # noqa: E402
+from datetime import timedelta as _rb_td  # noqa: E402
+from types import SimpleNamespace as _rb_ns  # noqa: E402
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _rb_pa  # noqa: E402
+from heatpump_optimizer.const import CONF_ECL110_DISPLACE_SET_TOPIC as _rb_set_key  # noqa: E402
+
+
+def _rb_coord(states=None, **extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
+    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
+
+
+def _rb_freq(attrs=True, **extra):
+    """A control-stage coordinator whose map has evidence for 45 Hz at 2 kW."""
+    state = FakeState("45", attributes={"min": 20.0, "max": 120.0} if attrs else {})
+    c = _rb_coord({"number.freq": state}, compressor_freq_entity="number.freq",
+                  freq_control_mode="control", **extra)
+    c._measured_power = 2.0
+    c._current_action = {"power": 1.5, "dhw_power": 0.5}
+    for _ in range(FREQ_MIN_SAMPLES + 1):
+        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    c._freq_last_write = None
+    return c
+
+
+def _rb_sent(c):
+    return [d["value"] for dom, svc, d in c.hass.services.calls if (dom, svc) == ("number", "set_value")]
+
+
+# coordinator._command_frequency: a write the watchdog dedups stamps no rate
+# limit — else the next real change waits five minutes for a write never made.
+_rb_dd = _rb_freq()
+_rb_dd_ret = _rb_asyncio.run(_rb_dd._command_frequency())
+_rb_dd_first = (_rb_sent(_rb_dd), _rb_dd._freq_last_write is not None, _rb_dd_ret)
+_rb_dd._freq_last_write = None
+_rb_asyncio.run(_rb_dd._command_frequency())
+R.check(
+    "a deduplicated frequency write stamps no rate limit; null control, the first write sent, stamped "
+    "and returned False (sent, so nothing pending for the step tick)",
+    _rb_dd_first[:2] == ([45.0], True) and _rb_dd_first[2] is False and _rb_sent(_rb_dd) == [45.0] and _rb_dd._freq_last_write is None,
+    f"first={_rb_dd_first} sent={_rb_sent(_rb_dd)} stamp={_rb_dd._freq_last_write}",
+)
+
+# A send that raises records nothing: no stamp, no command.
+_rb_er = _rb_freq()
+
+
+async def _rb_boom(*_a, **_k):
+    raise RuntimeError("number.set_value failed")
+
+
+_rb_er.hass.services.async_call = _rb_boom
+_rb_asyncio.run(_rb_er._command_frequency())
+R.check(
+    "a frequency send that raises stamps no rate limit and records no command",
+    _rb_er._freq_last_write is None and _rb_er._freq_watchdog.commanded is None,
+    f"stamp={_rb_er._freq_last_write} commanded={_rb_er._freq_watchdog.commanded}",
+)
+
+# The clamp to the stage's range holds whatever the map answers, on an entity
+# stating no range of its own (where the grid snap clamps nothing).
+_rb_cl = {}
+for _rb_ans in (130.0, 60.0):
+    _rb_c = _rb_freq(attrs=False, compressor_freq_min_hz=20.0, compressor_freq_max_hz=100.0)
+    _rb_c._freq_map.recommend = lambda *_a, _v=_rb_ans: _v
+    _rb_asyncio.run(_rb_c._command_frequency())
+    _rb_cl[_rb_ans] = _rb_sent(_rb_c)
+R.check(
+    "a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged",
+    _rb_cl == {130.0: [100.0], 60.0: [60.0]},
+    repr(_rb_cl),
+)
+
+# coordinator.async_publish_ecl110_command: at a step boundary an unchanged
+# displace and supply publish nothing; a changed one, or a non-boundary call, does.
+_rb_ecl = _rb_coord(**{_rb_set_key: "ecl110/displace/set"})
+
+
+def _rb_pubs():
+    return sum(1 for dom, svc, _d in _rb_ecl.hass.services.calls if (dom, svc) == ("mqtt", "publish"))
+
+
+_rb_asyncio.run(_rb_ecl.async_publish_ecl110_command(5.0, True))
+_rb_e0 = _rb_pubs()
+_rb_asyncio.run(_rb_ecl.async_publish_ecl110_command(5.0, True, boundary=True))
+_rb_e1 = _rb_pubs()
+_rb_asyncio.run(_rb_ecl.async_publish_ecl110_command(5.0, True))
+_rb_e2 = _rb_pubs()
+_rb_asyncio.run(_rb_ecl.async_publish_ecl110_command(6.0, True, boundary=True))
+_rb_e3 = _rb_pubs()
+R.check(
+    "an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary "
+    "repeat and a changed boundary value each publish",
+    _rb_e0 > 0 and _rb_e1 == _rb_e0 and _rb_e2 > _rb_e1 and _rb_e3 > _rb_e2,
+    f"{(_rb_e0, _rb_e1, _rb_e2, _rb_e3)}",
+)
+
+# R11-OWNER-FAULT-HOLD over that dedup: a displace the fault hold kept back was
+# never sent, so the first boundary after the clear still sends it. Null
+# control: the same boundary value with no fault in between is deduplicated.
+_RB_FAULT = "binary_sensor.pump_fault"
+
+
+def _rb_fault_seq(fault):
+    c = _rb_coord(**{_rb_set_key: "ecl110/displace/set", "heat_pump_fault_entity": _RB_FAULT})
+    sent = lambda: [d["payload"] for dom, svc, d in c.hass.services.calls if (dom, svc) == ("mqtt", "publish")]  # noqa: E731
+    now = _sa_dt.now()
+    c.hass.states.set(_RB_FAULT, FakeState("off", last_updated=now - _rb_td(hours=2)))
+    _rb_asyncio.run(c.async_publish_ecl110_command(5.0, True))
+    if fault:
+        c.hass.states.set(_RB_FAULT, FakeState("on", last_updated=now - _rb_td(minutes=30)))
+    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    c.hass.states.set(_RB_FAULT, FakeState("off", last_updated=now))
+    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    return sent()
+
+
+_rb_fh = {"fault": _rb_fault_seq(True), "no fault": _rb_fault_seq(False)}
+R.check(
+    "a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, "
+    "with no fault the same boundary value is sent once and then deduplicated",
+    _rb_fh == {"fault": ["5", "6"], "no fault": ["5", "6"]},
+    repr(_rb_fh),
+)
+
+# coordinator._cut_action: the re-cut (no optimizer) re-lays the boost overlay;
+# a cut by the cycle's optimizer leaves the overlay to the cycle.
+_rb_cut = _rb_coord()
+_rb_laid = []
+_rb_cut._overlay_boost = lambda: _rb_laid.append("overlay")
+_rb_cut._optimization_result = None
+_rb_cut._cut_action()
+_rb_cut._cut_action(_rb_ns())
+R.check(
+    "a re-cut re-lays the boost overlay, a cut by the optimizer does not",
+    _rb_laid == ["overlay"],
+    repr(_rb_laid),
+)
+
+_rb_t0 = _SA_T0 + _rb_td(minutes=3)
+
+
+# pump_arbiter.step_transition: where the step's tail ran, the transition does
+# not publish again; at a step already cut, it publishes and runs no tail.
+async def _rb_transition(cut):
+    held = _rb_pa.ArbiterState()
+    inp = _sh_inputs(3)()
+    ran, published = [], []
+
+    async def _tail(**kw):
+        ran.append(kw.get("reason"))
+        return False
+
+    async def _publish():
+        published.append(True)
+
+    async def _write(_on):
+        return None
+
+    held.wiring = _rb_pa.SupplyWiring(lambda: inp, _sh_none, _write, tail=_tail)
+    if cut:
+        held.step_cut = _rb_pa.plan_step_start(_rb_t0)
+    await _rb_pa.step_transition(held, _publish, "peak_guard", _rb_t0)
+    return ran, published
+
+
+_rb_tr = {_rb_k: _rb_asyncio.run(_rb_transition(_rb_k)) for _rb_k in (False, True)}
+R.check(
+    "a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes",
+    _rb_tr == {False: (["peak_guard"], []), True: ([], [True])},
+    repr(_rb_tr),
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-OUTSIDE-HONEST-DHW-RUNS (pull request 3529, Bankaifan): hot-water
+# charges ship as runs. On a solve that plans runs the planner commits its
+# plan (dhw_charges.commit_charges): the store program's plan or the lifted
+# plan, each only if charge_refusal passes it on the planner's own walk; the
+# uncommitted plan is the one unconditional fallback. The finding, the store
+# program and the tail are the contributor's.
+# ---------------------------------------------------------------------------
+R.section("R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store")
+import golden as _hdr_golden  # noqa: E402
+import heatpump_optimizer.dhw_planner as _hdr_dp  # noqa: E402
+import heatpump_optimizer.dhw_charges as _hdr_dc  # noqa: E402
+import heatpump_optimizer.optimizer as _hdr_om  # noqa: E402
+from heatpump_optimizer import runs as _hdr_runs  # noqa: E402
+from heatpump_optimizer.thermal_model import MIN_RUNNING_DRAW_KW as _HDR_RUNS_AT  # noqa: E402
+from dataclasses import replace as _hdr_with  # noqa: E402
+import dataclasses  # noqa: E402
+from datetime import datetime, timedelta  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+import numpy as np  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+
+from heatpump_optimizer.dhw_planner import DhwPlanner  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _StoreOpt, OptimizationConfig as _StoreCfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+
+from plants import _dhw_ctx, _hsr_opt  # noqa: E402
+
+
+# The issue's MFS 600 S (_ct_params) and the flux exchange's prices,
+# from tests/plants.py. The two price bands are set here, as tests/features.py
+# sets them on the same array.
+from plants import _CT_PRICES, _ct_params  # noqa: E402
+
+_CT_PRICES[:20] = 0.8
+_CT_PRICES[64:80] = 4.0
+
+
+_HDR_N = 32
+
+
+def _hdr_rig(*, start=0.5, clamped=False, running=False, prices=None, draws=None, t0=50.0, p_min=1.0, n=_HDR_N, dt=0.25,
+             p_run=4.8):
+    """A planner that plans runs, on the default 200 l tank, and its context."""
+    params = ThermalParameters(min_electrical_power=p_min, max_electrical_power=6.0)
+    planner = DhwPlanner(
+        ThermalModel(params), SimpleNamespace(pv_export_price=0.0),
+        charge_runs=_hdr_dc.ChargeRuns(start, running, clamped))
+    prices = np.full(n, 1.0) if prices is None else np.asarray(prices, dtype=float)
+    ctx = _dhw_ctx(prices=prices, outdoor=np.full(n, 5.0), n=n, dt=dt, c_dhw=params.dhw_store.capacity_kwh_per_c,
+                   p_dhw_max=p_run, params=params, min_run_power=0.6, max_lead_steps=n)
+    draws = np.zeros(n) if draws is None else np.asarray(draws, dtype=float)
+    return SimpleNamespace(
+        planner=planner, ctx=ctx, tank=(t0, draws), floor=_hdr_runs.floor_kw(p_min),
+        temps=lambda plan: planner._ctx_temps(ctx, t0, draws, np.asarray(plan, dtype=float)))
+
+
+def _hdr_commit(rig, plan, requirement, *, ceiling=55.0, start_below=None, space=None, forced_off=None):
+    n = rig.ctx.n_steps
+    return _hdr_dc.commit_charges(
+        rig.planner, np.asarray(plan, dtype=float), (rig.ctx, *rig.tank),
+        (np.broadcast_to(np.asarray(requirement, dtype=float), (n,)), np.full(n, ceiling)),
+        forced_off, start_below, space)
+
+
+def _hdr_under(plan, floor):
+    """Charging steps under the floor that are not a charge's last step."""
+    plan = np.asarray(plan, dtype=float)
+    low = (plan > _HDR_RUNS_AT) & (plan < floor - 1e-9)
+    last = np.r_[plan[1:] <= 0.0, True] & np.r_[False, plan[:-1] >= floor - 1e-9]
+    return int(np.sum(low & ~last))
+
+
+def _hdr_programs(fn, replace=None):
+    """``fn()`` with the store program's plans recorded, or replaced."""
+    seen, real = [], _hdr_dc._StoreProgram.plan
+
+    def plan(self, may_start):
+        out = real(self, may_start) if replace is None else replace(self, may_start)
+        seen.append(None if out is None else np.array(out))
+        return out
+
+    _hdr_dc._StoreProgram.plan = plan
+    try:
+        return fn(), seen
+    finally:
+        _hdr_dc._StoreProgram.plan = real
+
+
+# 1. The failing case, on the two goldens that price a start on an install
+# that can duty-cycle. Each is solved as the tree solves it and with the
+# planner handed no ChargeRuns (the uncommitted plan, what shipped before).
+def _hdr_capture(name, committed):
+    real, solve, seen = _hdr_om._charge_runs, _hdr_om.HeatPumpOptimizer.optimize, []
+    if not committed:
+        _hdr_om._charge_runs = lambda _opt, _running: None
+    _hdr_om.HeatPumpOptimizer.optimize = lambda self, **kw: (seen.append(self), solve(self, **kw))[1]
+    try:
+        got = _hdr_golden.capture(name, _hdr_golden.SCENARIOS[name])
+    finally:
+        _hdr_om._charge_runs, _hdr_om.HeatPumpOptimizer.optimize = real, solve
+    space, dhw = (np.asarray(got[k], dtype=float) for k in ("power_schedule", "dhw_power_schedule"))
+    short = np.asarray(seen[-1]._dhw_requirement) - np.asarray(got["dhw_temp_trajectory"], dtype=float)[1:]
+    return SimpleNamespace(
+        dhw=dhw, low=_hdr_under(dhw, 1.0), short=float(np.max(short)),
+        starts=_hdr_runs.start_count(space + dhw, 1.0), got=got)
+
+
+_hdr_fix = {name: (_hdr_capture(name, True), _hdr_capture(name, False)) for name in ("cycling_cost", "everything_on")}
+R.check(
+    "acceptance: on an install that can duty-cycle, with a start priced, no shipped hot-water step lies "
+    "between the running rule and the floor but a charge's last; the same solves with the planner handed "
+    "no ChargeRuns ship such steps (the plan before this group, the control)",
+    all(new.low == 0 and old.low > 0 for new, old in _hdr_fix.values()),
+    f"{ {k: (new.low, old.low) for k, (new, old) in _hdr_fix.items()} }",
+)
+R.check(
+    "the committed plans hold the tank no further under its floor than the uncommitted ones (0.05 K, the "
+    "planners' tolerance), and the combined draw starts no more often",
+    all(new.short <= max(old.short, 0.0) + 0.05 and new.starts <= old.starts + 1e-9 for new, old in _hdr_fix.values()),
+    f"{ {k: (round(new.short, 3), round(old.short, 3), new.starts, old.starts) for k, (new, old) in _hdr_fix.items()} }",
+)
+
+# Null control: a solve that plans no runs hands the planner nothing, and a
+# planner handed nothing returns its plan object untouched.
+_hdr_free_opt = _hsr_opt(0.0, False, 1.1)
+_hdr_none = _hdr_rig()
+_hdr_none.planner.charge_runs = None
+_hdr_trickle = np.zeros(_HDR_N)
+_hdr_trickle[[6, 14, 22, 29]] = 0.6
+R.check(
+    "unengaged (no start priced, an install that can duty-cycle) the optimizer hands the planner no "
+    "ChargeRuns, engaged it hands the start price the solve plans with (a clamped install configured "
+    "at zero: the clamped default, never the raw configured zero), the running reading and the clamp; a "
+    "planner handed none returns the plan it was given, the same object",
+    _hdr_om._charge_runs(_hdr_free_opt, True) is None
+    and _hdr_om._charge_runs(_hsr_opt(0.25, False, 1.1), True) == (0.25, True, False)
+    and _hdr_om._charge_runs(_hsr_opt(0.0, True, 1.1), False)
+    == (_hdr_om.CLAMPED_DEFAULT_START_PRICE, False, True)
+    and _hdr_commit(_hdr_none, _hdr_trickle, 50.0) is _hdr_trickle,
+    f"{_hdr_om._charge_runs(_hsr_opt(0.25, False, 1.1), True)}",
+)
+
+# 2a. Ruling b, the boolean. The tank sags under a 51 degC start temperature
+# before each of the plan's four trickles. The program's first plan charges
+# longer early, so the charge it opens later begins on a tank the pump would
+# not start; that step is cleared and the program runs again.
+_hdr_a = _hdr_rig(t0=51.2, draws=np.r_[np.zeros(8), np.full(24, 0.25)])
+_hdr_a_below = np.full(_HDR_N, 51.0)
+_hdr_a_out, _hdr_a_seen = _hdr_programs(lambda: _hdr_commit(_hdr_a, _hdr_trickle, 50.0, start_below=_hdr_a_below))
+R.check(
+    "ruling b: the store program is handed where the pump would start; a charge its own walk refuses "
+    "clears that step and the program runs again, and what ships is the program's last plan, committed, "
+    "in more than one round and fewer than STARTABLE_ROUNDS",
+    1 < len(_hdr_a_seen) < _hdr_dc.STARTABLE_ROUNDS
+    and np.array_equal(_hdr_a_out, _hdr_a_seen[-1])
+    and not np.array_equal(_hdr_a_seen[0], _hdr_a_seen[-1])
+    and _hdr_under(_hdr_a_out, 1.0) == 0 and bool(np.any(_hdr_a_out > 0.0))
+    and _hdr_dc.charge_refusal(_hdr_a_out, _hdr_a_below, _hdr_a.temps, np.full(_HDR_N, -np.inf)) is None
+    and _hdr_dc.charge_refusal(_hdr_a_seen[0], _hdr_a_below, _hdr_a.temps, np.full(_HDR_N, -np.inf))[0] == "start",
+    f"rounds {len(_hdr_a_seen)}, shipped on {np.flatnonzero(_hdr_a_out > 0).tolist()}",
+)
+# With no start condition known every charge is taken to start (verdict
+# item r7): the first plan ships, and drop_unstartable is never asked.
+_hdr_a_free, _hdr_a_free_seen = _hdr_programs(lambda: _hdr_commit(_hdr_a, _hdr_trickle, 50.0))
+R.check(
+    "with no start condition known the program runs once and its plan ships (null of the rounds above)",
+    len(_hdr_a_free_seen) == 1 and np.array_equal(_hdr_a_free, _hdr_a_free_seen[0])
+    and _hdr_dc.charge_refusal(_hdr_a_seen[0], None, _hdr_a.temps, np.full(_HDR_N, -np.inf)) is None,
+    f"{len(_hdr_a_free_seen)}",
+)
+
+# 2b. The start clause, called directly: a plan whose second charge opens on
+# a tank at its start temperature.
+_hdr_b_plan = np.zeros(8)
+_hdr_b_plan[[1, 5]] = 2.0
+_hdr_b_walk = np.array([49.0, 49.0, 52.0, 51.5, 51.2, 51.0, 54.0, 53.5, 53.0])
+R.check(
+    "the acceptance refuses a plan whose second charge opens at its start temperature on the supplied "
+    "walk, at that step; one degree lower it passes",
+    _hdr_dc.charge_refusal(_hdr_b_plan, np.full(8, 51.0), lambda _p: _hdr_b_walk, np.full(8, -np.inf)) == ("start", 5)
+    and _hdr_dc.charge_refusal(_hdr_b_plan, np.full(8, 52.0), lambda _p: _hdr_b_walk, np.full(8, -np.inf)) is None,
+    f"{_hdr_dc.charge_refusal(_hdr_b_plan, np.full(8, 51.0), lambda _p: _hdr_b_walk, np.full(8, -np.inf))}",
+)
+
+# 2c. The lifted plan passes through the acceptance too (design verdict
+# point 1). The program is handed no feasible plan; raising the first
+# trickle to the floor warms the second's opening step past its start
+# temperature, so the uncommitted plan ships. Null: with the floor at 0.7 kW
+# the lift is a quarter of that and the lifted plan ships.
+_hdr_c_plan = np.zeros(_HDR_N)
+_hdr_c_plan[[4, 16]] = 0.6
+
+
+def _hdr_lifted(p_min, plan=_hdr_c_plan, requirement=45.0, t0=50.0, start_below=None):
+    rig = _hdr_rig(t0=t0, p_min=p_min)
+    walk = rig.temps(plan)
+    below = np.full(_HDR_N, float(walk[16]) + 0.5) if start_below is None else start_below
+    out = _hdr_programs(lambda: _hdr_commit(rig, plan, requirement, start_below=below), lambda *_a: None)[0]
+    return out, rig, below
+
+
+_hdr_c_out, _hdr_c_rig, _hdr_c_below = _hdr_lifted(1.0)
+_hdr_c_null = _hdr_lifted(0.7)[0]
+_hdr_c_lift = np.where(_hdr_c_plan > 0.0, 1.0, 0.0)
+R.check(
+    "the lifted plan ships only through the acceptance: where raising a charge to the floor leaves a "
+    "later one unstartable the uncommitted plan ships, the same object; with a floor the lift does not "
+    "carry that far the lifted plan ships",
+    _hdr_c_out is _hdr_c_plan
+    and _hdr_dc.charge_refusal(_hdr_c_lift, _hdr_c_below, _hdr_c_rig.temps, np.full(_HDR_N, -np.inf)) == ("start", 16)
+    and np.array_equal(_hdr_c_null, np.where(_hdr_c_plan > 0.0, 0.7, 0.0)),
+    f"{np.round(_hdr_c_null[_hdr_c_null > 0], 2)}",
+)
+
+# 2d. A charge at the first step (#3863's start rule, dhw_start): the commit
+# judges it as the floor repair does. On a tank at its start temperature it
+# starts only while a charge is under way (ThermalState.dhw_charge_under_way);
+# commit_charges hands that reading to the acceptance and to the program's
+# start mask. Null: under way, the same charge passes. Called without the
+# reading, both take a charge to be under way, as dhw_start's functions do.
+_hdr_d0_plan = np.zeros(8)
+_hdr_d0_plan[0] = 2.0
+_hdr_d0_walk = np.array([52.0, 54.0, 53.8, 53.6, 53.4, 53.2, 53.0, 52.8, 52.6])
+_hdr_d0 = [
+    _hdr_dc.charge_refusal(_hdr_d0_plan, np.full(8, 51.0), lambda _p: _hdr_d0_walk, np.full(8, -np.inf), running)
+    for running in (False, True)
+] + [_hdr_dc.charge_refusal(_hdr_d0_plan, np.full(8, 51.0), lambda _p: _hdr_d0_walk, np.full(8, -np.inf))]
+_hdr_d0_rig = _hdr_rig(t0=52.0)
+_hdr_d0_seen = []
+_hdr_d0_kept = (_hdr_dc.charge_refusal, _hdr_dc.startable_steps)
+_hdr_dc.charge_refusal = lambda *a: _hdr_d0_seen.append(("refusal", a[4:])) or _hdr_d0_kept[0](*a)
+_hdr_dc.startable_steps = lambda *a: _hdr_d0_seen.append(("mask", a[3:])) or _hdr_d0_kept[1](*a)
+try:
+    for _hdr_d0_running in ((False,), (True,), ()):
+        _hdr_d0_seen.append(("run", _hdr_d0_running))
+        _hdr_dc.commit_charges(
+            _hdr_d0_rig.planner, np.where(np.arange(_HDR_N) < 2, 0.6, 0.0), (_hdr_d0_rig.ctx, *_hdr_d0_rig.tank),
+            (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None, np.full(_HDR_N, 51.0), None, *_hdr_d0_running)
+finally:
+    _hdr_dc.charge_refusal, _hdr_dc.startable_steps = _hdr_d0_kept
+R.check(
+    "a charge at the first step on a tank at its start temperature is refused for its start unless a "
+    "charge is under way, and the commit hands that reading to the acceptance and the program's start mask",
+    _hdr_d0 == [("start", 0), None, None]
+    and set(_hdr_d0_seen[_hdr_d0_seen.index(("run", (False,))) + 1 : _hdr_d0_seen.index(("run", (True,)))])
+    == {("refusal", (False,)), ("mask", (False,))}
+    and set(_hdr_d0_seen[_hdr_d0_seen.index(("run", (True,))) + 1 :]) - {("run", ())}
+    == {("refusal", (True,)), ("mask", (True,))},
+    f"{_hdr_d0}, {sorted(set(_hdr_d0_seen))}",
+)
+
+# 2d, through the planner. The solve hands commit_charges the state's
+# dhw_charge_under_way. With the compressor running the store program
+# enters on a run and places step 0 as a continuation. So only that reading
+# refuses a charge the pump would not start. The case: everything_on,
+# engaged (a start priced), compressor running, tank at 52 degC over a 3 K
+# hysteresis. With no charge under way step 0 is off. The null, the same
+# solve under way, keeps the step-0 charge.
+def _hdr_p0_capture(under_way):
+    kept, kept_runs, runs = _hdr_om.HeatPumpOptimizer.optimize, _hdr_om._charge_runs, []
+
+    def solve(self, *, inputs):
+        state = _hdr_with(
+            inputs.state, dhw_charge_under_way=under_way, dhw_start_hysteresis_k=3.0, dhw_temperature=52.0)
+        return kept(self, inputs=_hdr_with(inputs, state=state, compressor_running=True))
+
+    _hdr_om.HeatPumpOptimizer.optimize = solve
+    _hdr_om._charge_runs = lambda opt, running: (runs.append(kept_runs(opt, running)), runs[-1])[1]
+    try:
+        got = _hdr_golden.capture("everything_on", _hdr_golden.SCENARIOS["everything_on"])
+    finally:
+        _hdr_om.HeatPumpOptimizer.optimize, _hdr_om._charge_runs = kept, kept_runs
+    return float(np.asarray(got["dhw_power_schedule"], dtype=float)[0]), runs
+
+
+_hdr_p0 = {under_way: _hdr_p0_capture(under_way) for under_way in (False, True)}
+R.check(
+    "an engaged solve with the compressor running and the tank at its start temperature ships no "
+    "hot-water charge at step 0 unless a charge is under way; under way, the same solve keeps it",
+    _hdr_p0[False][0] == 0.0 and _hdr_p0[True][0] > _HDR_RUNS_AT
+    and all(runs and all(r is not None and r.running for r in runs) for _p, runs in _hdr_p0.values()),
+    f"{ {k: (round(p, 3), runs) for k, (p, runs) in _hdr_p0.items()} }",
+)
+
+# 2d. The shortfall clause, cycling_cost's shape: two trickles fill the tank
+# to its ceiling. Lifted, the first leaves the second no room, the rating
+# clamp cuts it under a runnable block and zeroes it, and the tank ends
+# under the floor the uncommitted plan held.
+_hdr_d_plan = np.zeros(_HDR_N)
+_hdr_d_plan[[4, 5]] = 0.6
+_hdr_d_rig = _hdr_rig(t0=52.6)
+_hdr_d_req = np.where(np.arange(_HDR_N) >= 5, 54.5, 45.0)
+_hdr_d_out = _hdr_programs(lambda: _hdr_commit(_hdr_d_rig, _hdr_d_plan, _hdr_d_req), lambda *_a: None)[0]
+_hdr_d_lift = _hdr_d_rig.planner._ctx_clamp(
+    _hdr_d_rig.ctx, 52.6, _hdr_d_rig.tank[1], np.full(_HDR_N, 55.0), np.where(_hdr_d_plan > 0.0, 1.0, 0.0))
+_hdr_d_held = np.minimum(_hdr_d_req, _hdr_d_rig.temps(_hdr_d_plan)[1:])
+R.check(
+    "the acceptance refuses a lifted plan whose clamped tail leaves the tank under a floor the "
+    "uncommitted plan held, and the uncommitted plan ships; against no floor the same plan passes",
+    _hdr_d_out is _hdr_d_plan
+    and _hdr_d_lift[5] == 0.0 and _hdr_d_lift[4] == 1.0
+    and _hdr_dc.charge_refusal(_hdr_d_lift, None, _hdr_d_rig.temps, _hdr_d_held) == ("floor", 5)
+    and _hdr_dc.charge_refusal(_hdr_d_lift, None, _hdr_d_rig.temps, np.full(_HDR_N, -np.inf)) is None,
+    f"{_hdr_dc.charge_refusal(_hdr_d_lift, None, _hdr_d_rig.temps, _hdr_d_held)}, "
+    f"worst gap {float(np.max(_hdr_d_held - _hdr_d_rig.temps(_hdr_d_lift)[1:])):.3f} K",
+)
+
+# 3. The kernel both programs call (runs.advance, runs.read_back), driven
+# here on an affine store with hard bounds and two charging levels, against
+# an exhaustive search over every on/off/level sequence of nine steps. The
+# kernel's cost is read off its own read-back, so the action index is
+# pinned with it. Null: the search with the bounds ignored.
+def _hdr_small(seed, cells=800, bounds=True):
+    rng = np.random.default_rng(seed)
+    n, heats, decay, top = 9, (1.0, 2.5), 0.97, 20.0
+    price, drift = rng.uniform(0.5, 2.0, n), rng.uniform(-1.5, -0.2, n)
+    floors, ceiling = rng.uniform(2.0, 6.0, n), float(rng.uniform(9.0, 13.0))
+    start, first = float(rng.choice([0.0, 0.7])), float(rng.uniform(6.0, 9.0))
+    width = top / cells
+
+    def place(k):
+        def rule(v, _charged):
+            j = np.rint(v / width).astype(np.int64)
+            inside = (v >= floors[k]) & (v <= ceiling) & (j >= 0) & (j <= cells)
+            return np.clip(j, 0, cells), np.where(inside, 0.0, np.inf)
+        return rule
+
+    def actions(k):
+        return ([lambda v, _r, h=h: (decay * v + drift[k] + h, price[k] * h) for h in heats],
+                [lambda v, _r: (decay * v + drift[k], 0.0)])
+
+    cost = np.full((2, cells + 1), np.inf)
+    val = np.zeros_like(cost)
+    cost[1, int(round(first / width))], val[1, int(round(first / width))] = 0.0, first
+    trail = []
+    for k in range(n):
+        cost, val, back = _hdr_runs.advance(cost, val, _hdr_runs.state_moves(1, 1, np.nan), actions(k), start, place(k), 1)
+        trail.append(back)
+    grid = np.indices((3,) * n).reshape(n, -1).T  # 0 off, 1 and 2 the levels
+    v, paid, ok, was = np.full(len(grid), first), np.zeros(len(grid)), np.ones(len(grid), dtype=bool), np.zeros(len(grid), dtype=bool)
+    for k in range(n):
+        on = grid[:, k] > 0
+        heat = np.where(on, np.take(heats, np.maximum(grid[:, k] - 1, 0)), 0.0)
+        v = decay * v + drift[k] + heat
+        paid += price[k] * heat + start * (on & ~was)
+        ok &= (v >= floors[k]) & (v <= ceiling) if bounds else True
+        was = on
+    best = float(np.min(np.where(ok, paid, np.inf)))
+    if not np.isfinite(cost).any():
+        return best, np.inf, np.inf
+    mask, action = _hdr_runs.read_back(trail, cost, 1)
+    replay = sum(price[k] * heats[action[k]] for k in range(n) if mask[k]) + start * int(np.sum(mask & ~np.r_[False, mask[:-1]]))
+    return best, float(np.min(cost)), float(replay)
+
+
+_hdr_k = [_hdr_small(s) for s in range(60)]
+_hdr_k_null = [_hdr_small(s, bounds=False) for s in range(60)]
+_hdr_k_same = sum(abs(b - c) <= 1e-9 and abs(c - r) <= 1e-9 for b, c, r in _hdr_k if np.isfinite(b))
+_hdr_k_live = sum(bool(np.isfinite(b)) for b, _c, _r in _hdr_k)
+R.check(
+    "the generalised kernel's cost equals an exhaustive search's on every feasible nine-step case with "
+    "two levels and hard bounds at 800 cells, and the cost of the path its read-back returns (mask and "
+    "action index) is that cost; the kernel never beats the search, and declares no plan only where the "
+    "search finds none",
+    _hdr_k_live >= 30 and _hdr_k_same == _hdr_k_live
+    and all(c >= b - 1e-9 for b, c, _r in _hdr_k)
+    and all(np.isfinite(c) == np.isfinite(b) for b, c, _r in _hdr_k),
+    f"{_hdr_k_same} of {_hdr_k_live} feasible, of 60",
+)
+R.check(
+    "null control: a search that ignores the bounds finds a cheaper plan than the kernel in most cases, "
+    "so the agreement above is the bounds' and not the search's",
+    sum(b < c - 1e-9 for b, c, _r in _hdr_k_null) >= 40,
+    f"{sum(b < c - 1e-9 for b, c, _r in _hdr_k_null)} of 60",
+)
+R.check(
+    "the move rule begins no run on a free step it is told the pump would not start, and still does on "
+    "a forced-on step; told nothing it is the rule commit always had",
+    not any(s for _a, _b, s in _hdr_runs.state_moves(2, 2, np.nan, False))
+    and any(s for _a, _b, s in _hdr_runs.state_moves(2, 2, 1.0, False))
+    and _hdr_runs.state_moves(2, 2, np.nan) == _hdr_runs.state_moves(2, 2, np.nan, True)
+    and sum(s for _a, _b, s in _hdr_runs.state_moves(2, 2, np.nan)) == 1,
+    f"{_hdr_runs.state_moves(2, 2, np.nan, False)}",
+)
+
+# 4. Two levels (the contributor's forward-carry). Three trickles hold a
+# 51.5 degC floor late in the horizon, the steps before them dear. Two
+# steps at the floor hold it for less than a fill to the ceiling does, and
+# a whole step at the run power would pass the ceiling. Without the floor level the fill ships, dearer.
+_hdr_l_plan = np.zeros(_HDR_N)
+_hdr_l_plan[[17, 18, 19]] = 0.6
+_hdr_l_req = np.where(np.arange(_HDR_N) >= 19, 51.5, 45.0)
+_hdr_l_prices = np.where(np.arange(_HDR_N) < 16, 3.0, 1.0)  # dear early: no fill while the tank is warm
+
+
+def _hdr_levels(floor_level):
+    real = _hdr_dc._StoreProgram.__init__
+
+    def init(self, *a, **k):
+        real(self, *a, **k)
+        if not floor_level:
+            self.levels = self.levels[-1:]
+
+    _hdr_dc._StoreProgram.__init__ = init
+    try:
+        return _hdr_commit(_hdr_rig(prices=_hdr_l_prices), _hdr_l_plan, _hdr_l_req)
+    finally:
+        _hdr_dc._StoreProgram.__init__ = real
+
+
+_hdr_l_two, _hdr_l_one = _hdr_levels(True), _hdr_levels(False)
+R.check(
+    "a second level at the floor: the long charge at the floor ships where it is the cheaper one (every "
+    "step at the floor, more than one step), and with the floor level taken from the program the plan "
+    "that ships buys more energy",
+    np.all(_hdr_l_two[_hdr_l_two > 0] == 1.0) and int(np.sum(_hdr_l_two > 0)) > 1
+    and float(np.sum(_hdr_l_one)) > float(np.sum(_hdr_l_two)) + 0.5 and _hdr_under(_hdr_l_one, 1.0) == 0,
+    f"kW-steps {float(np.sum(_hdr_l_two)):.2f} with the floor level, {float(np.sum(_hdr_l_one)):.2f} without",
+)
+
+# 5. A start priced as one start, on the combined draw. Two candidates, the
+# same in both arms: the program's (replaced here by a fixed late charge,
+# less energy) and the lifted plan, whose charge follows a space run.
+_hdr_p_plan = np.zeros(_HDR_N)
+_hdr_p_plan[[12, 13]] = 0.6
+_hdr_p_late = np.zeros(_HDR_N)
+_hdr_p_late[20] = 1.0
+_hdr_p_space = np.zeros(_HDR_N)
+_hdr_p_space[8:12] = 2.0
+_hdr_p_req = np.where(np.arange(_HDR_N) >= 24, 49.4, 45.0)
+
+
+def _hdr_priced(space, start=2.0, replace=lambda *_a: _hdr_p_late.copy()):
+    return _hdr_programs(lambda: _hdr_commit(_hdr_rig(start=start), _hdr_p_plan, _hdr_p_req, space=space), replace)[0]
+
+
+_hdr_p_beside, _hdr_p_alone, _hdr_p_free = _hdr_priced(_hdr_p_space), _hdr_priced(None), _hdr_priced(_hdr_p_space, 0.0)
+R.check(
+    "the commit ranks its candidates by energy plus the starts of the combined draw: beside a space run "
+    "the charge that follows it ships though it buys more energy (no start of its own), with no space "
+    "plan the cheaper late charge ships (each is one start), and with no start priced the cheaper ships "
+    "beside the space run too",
+    np.array_equal(_hdr_p_beside, np.where(_hdr_p_plan > 0, 1.0, 0.0))
+    and np.array_equal(_hdr_p_alone, _hdr_p_late) and np.array_equal(_hdr_p_free, _hdr_p_late)
+    and _hdr_runs.start_count(_hdr_p_space + _hdr_p_beside, 1.0) == _hdr_runs.start_count(_hdr_p_space, 1.0) == 1.0,
+    f"{np.flatnonzero(_hdr_p_beside > 0).tolist()} {np.flatnonzero(_hdr_p_alone > 0).tolist()}",
+)
+# The program's own start price (design verdict item r11): what a start
+# pays inside the program is the share the space plan's step before leaves.
+_hdr_p_own = _hdr_priced(_hdr_p_space, replace=None)
+_hdr_p_own_alone = _hdr_priced(None, replace=None)
+R.check(
+    "the store program prices a start by the share of it the space plan's step before leaves open: "
+    "beside a space run its charge begins inside or straight after the run and adds no start to the "
+    "combined draw; with no space plan it stays on the plan's own steps",
+    _hdr_runs.start_count(_hdr_p_space + _hdr_p_own, 1.0) == 1.0
+    and 9 <= int(np.flatnonzero(_hdr_p_own > 0)[0]) <= 12
+    and set(np.flatnonzero(_hdr_p_own_alone > 0).tolist()) <= {12, 13}
+    and _hdr_runs.start_count(_hdr_p_own_alone, 1.0) == 1.0,
+    f"{np.flatnonzero(_hdr_p_own > 0).tolist()} {np.flatnonzero(_hdr_p_own_alone > 0).tolist()}",
+)
+
+# 8. Program cases (the contributor's). A floor at step 8 and a dearer
+# price there: the charge runs step 8 at the floor and fills the tank in
+# step 9, under the floor, ending inside it (the tail).
+_hdr_t_plan = np.zeros(_HDR_N)
+_hdr_t_plan[[7, 8, 9]] = 0.6
+_hdr_t_req = np.where(np.arange(_HDR_N) == 9, 54.85, np.where(np.arange(_HDR_N) == 8, 52.9, 45.0))
+_hdr_t_prices = np.where(np.arange(_HDR_N) == 9, 0.5, 1.0)
+_hdr_t = {
+    clamped: _hdr_commit(
+        _hdr_rig(clamped=clamped, t0=51.55, prices=_hdr_t_prices), _hdr_t_plan, _hdr_t_req)
+    for clamped in (False, True)
+}
+R.check(
+    "the tail: on an install that can end a run at any moment a charge that would pass the ceiling ends "
+    "inside its last step, under the floor, after a step at the floor; an install that cannot ships no "
+    "step under the floor for the same tank",
+    _hdr_t[False][8] == 1.0 and 0.6 <= _hdr_t[False][9] < 1.0 and _hdr_t[False][10] == 0.0
+    and _hdr_under(_hdr_t[False], 1.0) == 0
+    and bool(np.any(_hdr_t[True] > 0.0)) and float(np.min(_hdr_t[True][_hdr_t[True] > 0.0])) >= 1.0,
+    f"{np.round(_hdr_t[False][6:11], 3)} {np.round(_hdr_t[True][6:11], 3)}",
+)
+_hdr_f_off = np.zeros(_HDR_N, dtype=bool)
+_hdr_f_off[[17, 18]] = True
+_hdr_f_plan = np.zeros(_HDR_N)
+_hdr_f_plan[[14, 15]] = 0.9
+_hdr_f_out = _hdr_commit(_hdr_rig(prices=_hdr_l_prices), _hdr_f_plan, _hdr_l_req, forced_off=_hdr_f_off)
+_hdr_f_free = _hdr_commit(_hdr_rig(prices=_hdr_l_prices), _hdr_f_plan, _hdr_l_req)
+R.check(
+    "a forced-off step stays off in the committed plan; the same tank with none forced charges on one "
+    "of those steps (the control)",
+    bool(np.any(_hdr_f_out > 0.0)) and not np.any(_hdr_f_out[_hdr_f_off] > 0.0) and bool(np.any(_hdr_f_free[_hdr_f_off] > 0.0)),
+    f"{np.flatnonzero(_hdr_f_out > 0).tolist()} {np.flatnonzero(_hdr_f_free > 0).tolist()}",
+)
+_hdr_5_n = 96
+_hdr_5_plan = np.zeros(_hdr_5_n)
+_hdr_5_plan[[20, 40, 60, 80]] = 1.8
+_hdr_5_rig = _hdr_rig(n=_hdr_5_n, dt=1.0 / 12.0, draws=np.full(_hdr_5_n, 0.4))
+_hdr_5_out = _hdr_dc.commit_charges(
+    _hdr_5_rig.planner, _hdr_5_plan, (_hdr_5_rig.ctx, *_hdr_5_rig.tank),
+    (np.minimum(48.5, _hdr_5_rig.temps(_hdr_5_plan)[1:]), np.full(_hdr_5_n, 55.0)), None, None, None)
+_hdr_5_on = _hdr_5_out > 0.0
+_hdr_5_runs = [len(g) for g in "".join("1" if v else "0" for v in _hdr_5_on).split("0") if g]
+_hdr_5_gaps = [len(g) for g in "".join("1" if v else "0" for v in _hdr_5_on).strip("0").split("1") if g]
+R.check(
+    "at a 5-minute step every committed charge and every pause between two is at least the two steps "
+    "MIN_RUN and MIN_PAUSE cover, where the uncommitted plan's charges were one step each",
+    len(_hdr_5_runs) >= 1 and min(_hdr_5_runs) >= 2 and (not _hdr_5_gaps or min(_hdr_5_gaps) >= 2)
+    and not np.array_equal(_hdr_5_out, _hdr_5_plan),
+    f"runs {_hdr_5_runs}, pauses {_hdr_5_gaps}",
+)
+# Nothing to commit: a plan that already runs, with no start priced, ships
+# as it is (design verdict item r9: the rule that ships the uncommitted plan
+# is this one, not the ranking).
+_hdr_r_plan = np.zeros(_HDR_N)
+_hdr_r_plan[[17, 18]] = 1.4
+_hdr_r_seen = _hdr_programs(lambda: (
+    _hdr_commit(_hdr_rig(start=0.0), _hdr_r_plan, _hdr_l_req) is _hdr_r_plan,
+    _hdr_commit(_hdr_rig(start=0.0), _hdr_l_plan, _hdr_l_req) is _hdr_l_plan,
+    _hdr_commit(_hdr_rig(start=0.5), _hdr_r_plan, _hdr_l_req) is _hdr_r_plan))
+R.check(
+    "with no start priced a plan whose charges already run ships as it is, the same object, and the "
+    "program is not asked; one with a step under the floor, or with a start priced, is committed",
+    _hdr_r_seen[0][0] is True and _hdr_r_seen[0][1] is False and len(_hdr_r_seen[1]) == 2,
+    f"{_hdr_r_seen[0]}, program calls {len(_hdr_r_seen[1])}",
+)
+R.check(
+    "charges_run: a step under the floor is a charge that runs only as the last step of a charge whose "
+    "step before ran at the floor or above, and only where a run may end inside a step",
+    _hdr_dc.charges_run(np.array([0.0, 1.0, 0.7, 0.0]), 1.0, True)
+    and not _hdr_dc.charges_run(np.array([0.0, 1.0, 0.7, 0.0]), 1.0, False)
+    and not _hdr_dc.charges_run(np.array([0.0, 1.0, 0.7, 1.0]), 1.0, True)
+    and not _hdr_dc.charges_run(np.array([0.0, 0.7, 0.0, 0.0]), 1.0, True)
+    and not _hdr_dc.charges_run(np.array([0.0, 0.8, 0.7, 0.0]), 1.0, True)
+    and _hdr_dc.charges_run(np.array([1.0, 0.7]), 1.0, True)
+    and _hdr_dc.charges_run(np.array([0.0, 1.0, 3.0, 0.0]), 1.0, False),
+    "",
+)
+
+
+# 6. Combi (R10-COMBI-TANK's exchange). The rounds exchange uncommitted
+# plans; one committed build follows on the settled flux and ships only
+# where the store, under the flux that plan itself leaves, falls no further
+# under the requirement than the last round's.
+def _hdr_combi(cost, slack=None, plans=None):
+    opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
+        horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))
+    real, saved, calls = _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K, []
+    dhw_build = _hdr_om._dhw_build
+
+    def exchange(o, h, planner, *rest):
+        build, charge = DhwPlanner._build_dhw_requirements, planner.charge_runs
+
+        def run(runs_planned):
+            builds = []
+
+            def counted(self, *a, **k):
+                got = build(self, *a, **k)
+                builds.append((self.charge_runs is not None, np.array(got[0].schedule)))
+                return got
+
+            def handed(by, *a, **k):
+                got, req = dhw_build(by, *a, **k)
+                return SimpleNamespace(schedule=plans(len(builds), np.asarray(got.schedule))), req
+
+            DhwPlanner._build_dhw_requirements, planner.charge_runs = counted, runs_planned
+            if plans is not None:
+                _hdr_om._dhw_build = handed
+            try:
+                out = real(o, h, planner, *rest)
+            finally:
+                DhwPlanner._build_dhw_requirements, planner.charge_runs = build, charge
+                _hdr_om._dhw_build = dhw_build
+            return SimpleNamespace(rounds=[s for c, s in builds if not c], commits=[s for c, s in builds if c], out=out)
+
+        # The same exchange with the planner handed no ChargeRuns, then as the solve runs it.
+        calls.append((run(None), run(charge)))
+        return calls[-1][1].out
+
+    _hdr_om._combi_flux_exchange = exchange
+    if slack is not None:
+        _hdr_om._COMBI_COMMIT_SLACK_K = slack
+    try:
+        opt.optimize(inputs=solve_inputs(
+            initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, buffer_tank_temperature=50.0,
+                                       dhw_temperature=50.0, outdoor_temperature=0.0),
+            prices=_CT_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
+            precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15)))
+    finally:
+        _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K = real, saved
+    return calls[-1]
+
+
+(_hdr_x_none, _hdr_x), (_hdr_xr_none, _hdr_x_refused), (_, _hdr_x_free) = _hdr_combi(0.5), _hdr_combi(0.5, slack=-np.inf), _hdr_combi(0.0)
+R.check(
+    "combi: the exchange's rounds build with a planner handed no runs to commit, the same number and "
+    "the same last plan as the same exchange with no ChargeRuns at all; that one and an unengaged solve "
+    "make no committed build, an engaged one makes one, after the rounds",
+    0 < len(_hdr_x.rounds) == len(_hdr_x_none.rounds) <= _hdr_om._COMBI_EXCHANGE_ROUNDS
+    and np.array_equal(_hdr_x.rounds[-1], _hdr_x_none.rounds[-1])
+    and not _hdr_x_none.commits and not _hdr_x_free.commits and len(_hdr_x.commits) == 1,
+    f"rounds {len(_hdr_x.rounds)} and {len(_hdr_x_none.rounds)}, committed builds {len(_hdr_x.commits)}",
+)
+R.check(
+    "combi: the committed build ships where the store under its own flux holds what the last round's "
+    "plan held, with no step under the floor but a charge's last; refused (the slack taken away), the "
+    "last round's plan ships, as it does with no ChargeRuns",
+    np.array_equal(_hdr_x.out, _hdr_x.commits[0]) and _hdr_under(_hdr_x.out, 1.0) == 0
+    and not np.array_equal(_hdr_x.out, _hdr_x_none.out)
+    and np.array_equal(_hdr_x_refused.out, _hdr_xr_none.out)
+    and not np.array_equal(_hdr_x_refused.out, _hdr_x_refused.commits[0]),
+    f"under the floor: committed {_hdr_under(_hdr_x.out, 1.0)}, last round {_hdr_under(_hdr_x_none.out, 1.0)}",
+)
+
+# The external-heat and peak-guard suppression runs after the commit point
+# (design verdict item r3): on a solve that plans runs it takes a committed
+# charge whole or leaves it whole.
+_hdr_s_plan = np.array([0.0, 1.0, 1.0, 0.7, 0.0, 1.0, 1.0, 0.0, 0.0, 2.0, 0.0, 0.0])
+_hdr_s_mask = np.array([True, True, True, False, False, True, True, True, False, False, False, False])
+_hdr_s_kept = _hdr_dc.whole_charges(_hdr_dc.ChargeRuns(0.5, False, False), _hdr_s_plan, _hdr_s_mask)
+_hdr_s_left = np.where(_hdr_s_kept, 0.0, _hdr_s_plan)
+R.check(
+    "a suppression takes a committed charge whole or leaves it whole: the charge it would cut before its "
+    "tail stays (no lone step under the floor), the one it covers goes, and the steps outside any "
+    "charge stay suppressed; on a solve that plans no runs the mask is returned as it is, which leaves "
+    "the tail alone (the control)",
+    np.array_equal(_hdr_s_left, [0.0, 1.0, 1.0, 0.7, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0])
+    and _hdr_dc.charges_run(_hdr_s_left, 1.0, True)
+    and bool(_hdr_s_kept[0] and _hdr_s_kept[7])
+    and _hdr_dc.whole_charges(None, _hdr_s_plan, _hdr_s_mask) is _hdr_s_mask
+    and not _hdr_dc.charges_run(np.where(_hdr_s_mask, 0.0, _hdr_s_plan), 1.0, True),
+    f"{_hdr_s_left}",
+)
+
+# The constants and the boundaries a mutant moved without a check failing.
+# The grid, the table spacing and the margin are design choices (the
+# contributor's spike on one install): pinned by value, so a change is a
+# decision and not a drift. The two tolerances are the planners' 0.05 K.
+R.check(
+    "the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's and "
+    "the combi exchange's tolerances are the planners' 0.05 K (design choices, pinned by value)",
+    (_hdr_dc._STORE_GRID_K, _hdr_dc._COP_KNOT_K, _hdr_dc._STORE_MARGIN_K) == (0.25, 1.0, 0.02)
+    and _hdr_dc.SHORTFALL_K == _hdr_om._COMBI_COMMIT_SLACK_K == 0.05,
+    f"{_hdr_dc._STORE_GRID_K} {_hdr_dc._COP_KNOT_K} {_hdr_dc._STORE_MARGIN_K} {_hdr_om._COMBI_COMMIT_SLACK_K}",
+)
+_hdr_e_held = np.full(8, 50.05)
+_hdr_e_edge = _hdr_e_held - _hdr_dc.SHORTFALL_K
+R.check(
+    "the acceptance's floor clause passes a walk exactly the tolerance under the floor and refuses the "
+    "next float down",
+    _hdr_dc.charge_refusal(_hdr_b_plan, None, lambda _p: np.r_[50.0, _hdr_e_edge], _hdr_e_held) is None
+    and _hdr_dc.charge_refusal(
+        _hdr_b_plan, None, lambda _p: np.r_[50.0, np.nextafter(_hdr_e_edge, 0.0)], _hdr_e_held) == ("floor", 0),
+    "",
+)
+# What a start pays inside the program, read off the program itself.
+_hdr_q_space = np.r_[np.zeros(4), np.full(4, 2.0), np.full(4, 0.5), np.zeros(_HDR_N - 12)]
+
+
+def _hdr_start_price(running, space=_hdr_q_space):
+    rig = _hdr_rig(start=2.0, running=running)
+    return _hdr_dc._StoreProgram(
+        rig.planner, rig.ctx, _hdr_p_plan, rig.tank, (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None, space,
+    ).start_price
+
+
+R.check(
+    "the program's start price is the start cost less the share of a start the space plan's step before "
+    "carries: all of it after an idle step, none after a step at the floor or above, half after half the "
+    "floor, and none on the first step while the compressor runs",
+    np.array_equal(_hdr_start_price(False)[[0, 4, 5, 8, 9, 12, 13]], [2.0, 2.0, 0.0, 0.0, 1.0, 1.0, 2.0])
+    and _hdr_start_price(True)[0] == 0.0 and _hdr_start_price(True)[1] == 2.0,
+    f"{_hdr_start_price(False)[:14]}",
+)
+# A tank that starts over its ceiling coasts: the ceiling binds a charging
+# step only. A fill needs room: a tank already at its mark is not filled.
+_hdr_h_plan = np.zeros(_HDR_N)
+_hdr_h_plan[[26, 27]] = 0.6
+_hdr_h_rig = _hdr_rig(t0=56.0, draws=np.full(_HDR_N, 0.5))
+_hdr_h_out, _hdr_h_seen = _hdr_programs(lambda: _hdr_commit(
+    _hdr_h_rig, _hdr_h_plan, np.minimum(49.0, _hdr_h_rig.temps(_hdr_h_plan)[1:])))
+_hdr_h_prog = _hdr_dc._StoreProgram(
+    _hdr_h_rig.planner, _hdr_h_rig.ctx, _hdr_h_plan, _hdr_h_rig.tank,
+    (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None, np.zeros(_HDR_N))
+_hdr_h_mark = np.array([(55.0 - _hdr_dc._STORE_MARGIN_K - _hdr_h_rig.ctx.tank_decay[1]
+                         + 0.5 * 0.25 / _hdr_h_rig.ctx.c_dhw) / _hdr_h_rig.ctx.tank_decay[0]])
+R.check(
+    "a store that begins over its ceiling pauses there and the program still finds its plan (the ceiling "
+    "binds charging arrivals only); a tank that coasts onto its mark has no room and is not filled, one "
+    "a kelvin under is",
+    _hdr_h_seen[0] is not None and np.array_equal(_hdr_h_out, _hdr_h_seen[-1]) and _hdr_under(_hdr_h_out, 1.0) == 0
+    and abs(float(_hdr_h_rig.ctx.coast(_hdr_h_rig.tank[1], 0, _hdr_h_mark)[0]) - (55.0 - _hdr_dc._STORE_MARGIN_K)) < 1e-9
+    and not bool(_hdr_h_prog._to_ceiling(0, _hdr_h_mark + 1e-6)[1][0])
+    and bool(_hdr_h_prog._to_ceiling(0, _hdr_h_mark - 1.0)[1][0]),
+    f"{np.flatnonzero(_hdr_h_out > 0).tolist()}",
+)
+# Whether a real solve's exchange settles before the cap is the solver's
+# arithmetic: the unengaged solve above stops short of it on one BLAS build
+# and oscillates to it on another (round-to-round moves of 4.0, 4.0 and
+# 0.6 kW). The exit is pinned on builds the check hands the rounds instead:
+# one plan built again and again repeats from the second round, and a plan
+# that alternates never repeats, so only the exit tells the two apart.
+_hdr_x_same = _hdr_combi(0.0, plans=lambda n, built: np.full(built.shape, 1.0))[0]
+_hdr_x_flip = _hdr_combi(0.0, plans=lambda n, built: np.full(built.shape, 1.0 + n % 2))[0]
+R.check(
+    "combi: the exchange leaves its rounds when a round's plan repeats the one before: a build that "
+    "repeats stops short of the cap, one that alternates runs to it",
+    0 < len(_hdr_x_same.rounds) <= 2 < len(_hdr_x_flip.rounds) == _hdr_om._COMBI_EXCHANGE_ROUNDS,
+    f"repeating {len(_hdr_x_same.rounds)}, alternating {len(_hdr_x_flip.rounds)} of {_hdr_om._COMBI_EXCHANGE_ROUNDS}",
+)
+
+# The kernel hands an action whether the cells it leaves were running, and
+# the cell rule whether the arrival is in a run: one step from a pause.
+_hdr_g_cost = np.array([[np.inf], [0.0]])
+_hdr_g = _hdr_runs.advance(
+    _hdr_g_cost, np.zeros((2, 1)), _hdr_runs.state_moves(1, 1, np.nan),
+    ([lambda v, ran: (v, np.inf if ran else 1.0)], [lambda v, ran: (v, 5.0 if ran else 2.0)]), 0.0,
+    lambda v, charged: (np.zeros(v.size, dtype=np.int64), np.full(v.size, 10.0 if charged else 20.0)), 1)[0]
+R.check(
+    "from a pause the kernel tells a running and a pausing action their cells were not running, and "
+    "tells the cell rule which arrival is in a run",
+    _hdr_g[0, 0] == 11.0 and _hdr_g[1, 0] == 22.0,
+    f"{_hdr_g.ravel()}",
+)
+# Run and pause lengths are two numbers: with a 30-minute shortest pause at
+# a 15-minute step, a charge may be one step and no pause between two is.
+_hdr_m_real = _hdr_runs.MIN_PAUSE
+_hdr_runs.MIN_PAUSE = timedelta(minutes=30)
+try:
+    _hdr_m_rig = _hdr_rig(draws=np.full(_HDR_N, 0.9), running=True)
+    _hdr_m_plan = np.where(np.arange(_HDR_N) % 2 == 1, 0.8, 0.0)
+    _hdr_m_out = _hdr_commit(_hdr_m_rig, _hdr_m_plan, np.minimum(47.0, _hdr_m_rig.temps(_hdr_m_plan)[1:]))
+finally:
+    _hdr_runs.MIN_PAUSE = _hdr_m_real
+_hdr_m_on = "".join("1" if v else "0" for v in _hdr_m_out > 0.0)
+R.check(
+    "the shortest run and the shortest pause are held apart: with a two-step pause at a one-step run, "
+    "every pause between two committed charges is two steps or more, the plan charges on its first step "
+    "(the compressor runs, so that is no start and waits for no pause), and its charges hold the floors",
+    not np.array_equal(_hdr_m_out, _hdr_m_plan) and "101" not in _hdr_m_on and _hdr_m_on[0] == "1"
+    and _hdr_under(_hdr_m_out, 1.0) == 0
+    and _hdr_dc.charge_refusal(
+        _hdr_m_out, None, _hdr_m_rig.temps, np.minimum(47.0, _hdr_m_rig.temps(_hdr_m_plan)[1:])) is None,
+    _hdr_m_on,
+)
+# The program enters on a run while the compressor runs: a tank that must be
+# charged on the first step is held where the pump would not start a charge
+# then, and is not from a pause. Asked with every start allowed, both hold
+# it, so the entry alone decides.
+_hdr_y_draws = np.r_[3.0, np.zeros(_HDR_N - 1)]
+_hdr_y_blocked = np.r_[False, np.ones(_HDR_N - 1, dtype=bool)]
+
+
+def _hdr_entry(running, may_start):
+    rig = _hdr_rig(running=running, t0=46.0, draws=_hdr_y_draws)
+    return _hdr_dc._StoreProgram(
+        rig.planner, rig.ctx, np.zeros(_HDR_N), rig.tank, (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None,
+        np.zeros(_HDR_N),
+    ).plan(may_start.copy())
+
+
+_hdr_y_run, _hdr_y_pause = _hdr_entry(True, _hdr_y_blocked), _hdr_entry(False, _hdr_y_blocked)
+_hdr_y_free = [_hdr_entry(r, np.ones(_HDR_N, dtype=bool)) for r in (True, False)]
+R.check(
+    "while the compressor runs the store program enters on a run: a tank the first step's draw takes "
+    "under its floor is charged on that step where the pump would start no charge there, and from a "
+    "pause the same program has no plan; with every start allowed both enter to the same plan",
+    _hdr_y_run is not None and _hdr_y_run[0] > 0.0 and _hdr_y_pause is None
+    and all(p is not None and p[0] > 0.0 for p in _hdr_y_free) and np.array_equal(*_hdr_y_free)
+    and np.array_equal(_hdr_y_run, _hdr_y_free[0]),
+    f"{None if _hdr_y_run is None else np.round(_hdr_y_run[:4], 2)} {_hdr_y_pause is None}",
+)
+# The program says so where no mask keeps the store in bounds. A program
+# plan refused for anything but a start is not asked for again. A plan
+# the rating leaves with a step under the floor inside a charge is refused.
+_hdr_n_prog = _hdr_dc._StoreProgram(
+    _hdr_h_rig.planner, _hdr_h_rig.ctx, _hdr_h_plan, (50.0, np.zeros(_HDR_N)),
+    (np.full(_HDR_N, 70.0), np.full(_HDR_N, 55.0)), None, np.zeros(_HDR_N))
+_hdr_n_low = np.zeros(_HDR_N)
+_hdr_n_low[[17, 18, 19]] = [1.0, 0.7, 1.0]
+_hdr_n_out, _hdr_n_seen = _hdr_programs(
+    lambda: _hdr_commit(_hdr_rig(start=0.0), _hdr_l_plan, _hdr_l_req, start_below=np.full(_HDR_N, 80.0)),
+    lambda *_a: _hdr_n_low.copy())
+_hdr_n_cold, _hdr_n_cold_seen = _hdr_programs(
+    lambda: _hdr_commit(_hdr_rig(), _hdr_l_plan, _hdr_l_req, start_below=np.full(_HDR_N, 80.0)),
+    lambda *_a: np.zeros(_HDR_N))
+R.check(
+    "the store program returns no plan where a floor is over the ceiling; a program plan with a step "
+    "under the floor inside a charge does not ship though it is the cheapest and holds every floor, and "
+    "neither it nor one refused for a floor is asked for a second time",
+    _hdr_n_prog.plan(np.ones(_HDR_N, dtype=bool)) is None
+    and _hdr_dc.charge_refusal(_hdr_n_low, None, _hdr_rig().temps, np.minimum(_hdr_l_req, _hdr_rig().temps(_hdr_l_plan)[1:])) is None
+    and float(np.sum(_hdr_n_low)) < float(np.sum(_hdr_n_out)) and not np.array_equal(_hdr_n_out, _hdr_n_low)
+    and len(_hdr_n_seen) == 1 and len(_hdr_n_cold_seen) == 1 and bool(np.any(_hdr_n_cold > 0.0)),
+    f"{len(_hdr_n_seen)} {len(_hdr_n_cold_seen)} {np.round(_hdr_n_out[_hdr_n_out > 0], 2)}",
+)
+# A pump whose run power is its floor still commits: one level.
+_hdr_o_out = _hdr_commit(_hdr_rig(p_run=1.0), _hdr_l_plan, _hdr_l_req)
+_hdr_o_none = _hdr_commit(_hdr_rig(p_run=0.9), _hdr_l_plan, _hdr_l_req)
+R.check(
+    "a run power equal to the floor commits at that one level; a run power under the floor ships the "
+    "plan as it is, the same object",
+    bool(np.any(_hdr_o_out > 0.0)) and bool(np.all(_hdr_o_out[_hdr_o_out > 0.0] == 1.0)) and _hdr_o_none is _hdr_l_plan,
+    f"{np.round(_hdr_o_out[_hdr_o_out > 0], 2)}",
+)
+
+
+# The build hands the suppression its mask through whole_charges, with the
+# planner's own ChargeRuns: the external-heat golden, its planner told the
+# solve plans runs.
+def _hdr_suppressed():
+    real, runs_arg, seen = _hdr_dp.whole_charges, _hdr_om._charge_runs, []
+
+    def spy(charge_runs, plan, mask):
+        out = real(charge_runs, plan, mask)
+        seen.append((charge_runs, bool(np.all(out <= mask))))
+        return out
+
+    _hdr_dp.whole_charges, _hdr_om._charge_runs = spy, lambda _o, running: _hdr_dc.ChargeRuns(0.5, running, False)
+    try:
+        _hdr_golden.capture("external_heat_active", _hdr_golden.SCENARIOS["external_heat_active"])
+    finally:
+        _hdr_dp.whole_charges, _hdr_om._charge_runs = real, runs_arg
+    return seen
+
+
+_hdr_w = _hdr_suppressed()
+R.check(
+    "a build under external heat passes its suppression mask through whole_charges with the planner's "
+    "ChargeRuns, and what comes back suppresses no step the mask did not",
+    len(_hdr_w) >= 1 and all(c == (0.5, False, False) and within for c, within in _hdr_w),
+    f"{len(_hdr_w)} call(s)",
+)
+
+
+
+
+# The cell rule's floor bound, met exactly: a store that coasts onto the
+# floor less the tolerance, plus the margin, is inside it; one float higher
+# a floor puts the same coast outside, and the program charges at once.
+def _hdr_w_edge(t0=50.0):
+    rig = _hdr_rig(t0=t0, draws=np.full(_HDR_N, 0.5))
+    at = float(rig.ctx.coast(rig.tank[1], 0, np.array([t0]))[0])
+    edge = bound = at + _hdr_dc.SHORTFALL_K - _hdr_dc._STORE_MARGIN_K
+    for _ in range(64):
+        bound = edge - _hdr_dc.SHORTFALL_K + _hdr_dc._STORE_MARGIN_K
+        if bound == at:
+            break
+        edge = np.nextafter(edge, np.inf if bound < at else -np.inf)
+
+    def plan(first):
+        floors = np.full(_HDR_N, 45.0)
+        floors[0] = first
+        return _hdr_dc._StoreProgram(
+            rig.planner, rig.ctx, _hdr_l_plan, rig.tank, (floors, np.full(_HDR_N, 55.0)), None, np.zeros(_HDR_N),
+        ).plan(np.ones(_HDR_N, dtype=bool))
+
+    return bound == at, plan(edge), plan(np.nextafter(edge, np.inf))
+
+
+_hdr_w_met, _hdr_w_on, _hdr_w_over = _hdr_w_edge()
+R.check(
+    "the store program keeps a store that coasts exactly onto its floor bound (the floor less the tolerance, "
+    "plus the margin) in its cell and coasts through the first step; a first floor one float higher leaves "
+    "the coast outside and the program charges on the first step",
+    _hdr_w_met and _hdr_w_on is not None and _hdr_w_on[0] == 0.0
+    and _hdr_w_over is not None and _hdr_w_over[0] > 0.0,
+    f"{None if _hdr_w_on is None else np.flatnonzero(_hdr_w_on).tolist()} "
+    f"{None if _hdr_w_over is None else np.flatnonzero(_hdr_w_over).tolist()}",
+)
+# The grid's top: a combi flux that carries the store one cell past the
+# grid's top knot leaves it in no cell, and no mask keeps it in bounds; the
+# same flux onto the top knot itself plans (the control).
+_hdr_y_rig = _hdr_rig()
+_hdr_y_coast = float(_hdr_y_rig.ctx.coast(_hdr_y_rig.tank[1], 0, np.array([50.0]))[0])
+
+
+def _hdr_y_plan(top):
+    flux = np.zeros(_HDR_N)
+    flux[0] = (top - _hdr_y_coast) * _hdr_y_rig.ctx.c_dhw / _hdr_y_rig.ctx.dt
+    prog = _hdr_dc._StoreProgram(
+        _hdr_y_rig.planner, dataclasses.replace(_hdr_y_rig.ctx, tank_exo_kw=flux), _hdr_l_plan, _hdr_y_rig.tank,
+        (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None, np.zeros(_HDR_N))
+    return float(prog.knots[-1]), prog.plan(np.ones(_HDR_N, dtype=bool))
+
+
+_hdr_y_knot, _hdr_y_on = _hdr_y_plan(56.0)
+_hdr_y_past = _hdr_y_plan(56.0 + _hdr_dc._STORE_GRID_K)[1]
+R.check(
+    "the store program's grid ends at its top knot: a store a combi flux carries one cell past it has no "
+    "plan, and the same store carried onto the top knot plans",
+    _hdr_y_knot == 56.0 and _hdr_y_on is not None and _hdr_y_past is None,
+    f"top knot {_hdr_y_knot}; onto it {None if _hdr_y_on is None else np.flatnonzero(_hdr_y_on).tolist()}; "
+    f"past it {_hdr_y_past}",
+)
+# A space plan under zero is no space run: a charge the program plans under
+# it keeps its start, so the dear early charge does not undercut the plan
+# that ships with no space plan at all.
+_hdr_z_early = np.zeros(_HDR_N)
+_hdr_z_early[[14, 15]] = 1.0
+_hdr_z_space = np.where(_hdr_z_early > 0.0, -10.0, 0.0)
+_hdr_z_rig = _hdr_rig(start=2.0, prices=_hdr_l_prices)
+_hdr_z_none, _hdr_z_under = (
+    _hdr_programs(lambda s=s: _hdr_commit(_hdr_z_rig, _hdr_l_plan, _hdr_l_req, space=s), lambda *_a: _hdr_z_early.copy())[0]
+    for s in (np.zeros(_HDR_N), _hdr_z_space))
+R.check(
+    "a space plan under zero commits as no space plan: under the program's dear early charge it hides "
+    "no start, and the plan that ships is the one that ships with a zero space plan, not the early charge "
+    "(which the acceptance passes)",
+    np.array_equal(_hdr_z_under, _hdr_z_none) and not np.array_equal(_hdr_z_none, _hdr_z_early)
+    and _hdr_dc.charge_refusal(
+        _hdr_z_early, None, _hdr_z_rig.temps, np.minimum(_hdr_l_req, _hdr_z_rig.temps(_hdr_l_plan)[1:])) is None,
+    f"{np.flatnonzero(_hdr_z_none).tolist()} {np.flatnonzero(_hdr_z_under).tolist()}",
+)
+
+
+# The combi commit's tolerance, met exactly: the committed plan ships where
+# its store falls exactly the slack further under the requirement than the
+# plan the rounds settled on, and that plan where the slack is a float
+# short. Both plans are the ones the exchange's comparison reads. The
+# slack is set inside the solve, from the two worst gaps the exchange has
+# just read and before its comparison reads the slack, because one solve's
+# gaps need not be the next solve's to the float.
+def _hdr_k_combi(short):
+    real, exchange, saved, worst, inside, slacks, plans = (
+        DhwPlanner._dhw_shortfall, _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K, [], [], [], [])
+
+    def slack_for(committed, last):
+        slack = committed - last
+        for _ in range(64):
+            if last + slack == committed:
+                break
+            slack = np.nextafter(slack, np.inf if last + slack < committed else -np.inf)
+        if short:
+            slack = float(np.nextafter(committed, -np.inf)) - last
+            for _ in range(64):
+                if last + slack < committed:
+                    break
+                # Step the sum; where the sum is far under ``last`` its own
+                # step rounds away in ``- last``, so step the slack instead.
+                stepped = float(np.nextafter(last + slack, -np.inf)) - last
+                slack = stepped if stepped != slack else float(np.nextafter(slack, -np.inf))
+        return slack
+
+    def spy(self, *a, **k):
+        out = real(self, *a, **k)
+        if inside:
+            worst.append(float(np.max(out[1])))
+            plans.append(np.array(a[1]))
+            if len(worst) >= 2:
+                _hdr_om._COMBI_COMMIT_SLACK_K = slack_for(worst[-2], worst[-1])
+                slacks.append(_hdr_om._COMBI_COMMIT_SLACK_K)
+        return out
+
+    def within(*a, **k):
+        inside.append(True)
+        try:
+            return exchange(*a, **k)
+        finally:
+            inside.pop()
+
+    DhwPlanner._dhw_shortfall, _hdr_om._combi_flux_exchange = spy, within
+    try:
+        got = _hdr_combi(0.5)[1]
+        return got, worst[-2], worst[-1], float(slacks[-1]), plans[-2], plans[-1]
+    finally:
+        DhwPlanner._dhw_shortfall, _hdr_om._combi_flux_exchange = real, exchange
+        _hdr_om._COMBI_COMMIT_SLACK_K = saved
+
+
+_hdr_k_at, _hdr_k_c1, _hdr_k_r1, _hdr_k_s1, _hdr_k_pc1, _hdr_k_pr1 = _hdr_k_combi(False)
+_hdr_k_under, _hdr_k_c2, _hdr_k_r2, _hdr_k_s2, _hdr_k_pc2, _hdr_k_pr2 = _hdr_k_combi(True)
+_hdr_k_parts = (
+    _hdr_k_r1 + _hdr_k_s1 == _hdr_k_c1, _hdr_k_r2 + _hdr_k_s2 < _hdr_k_c2,
+    not np.array_equal(_hdr_k_pc1, _hdr_k_pr1), np.array_equal(_hdr_k_at.out, _hdr_k_pc1),
+    not np.array_equal(_hdr_k_pc2, _hdr_k_pr2), np.array_equal(_hdr_k_under.out, _hdr_k_pr2))
+R.check(
+    "combi: the committed build ships where its store falls exactly the slack further under the "
+    "requirement than the plan the rounds settled on, and that plan ships where the slack is a float short",
+    all(_hdr_k_parts),
+    f"{_hdr_k_parts}; committed {_hdr_k_c1!r} round {_hdr_k_r1!r} slack {_hdr_k_s1!r}; "
+    f"committed {_hdr_k_c2!r} round {_hdr_k_r2!r} slack {_hdr_k_s2!r}",
+)
+
+
+# The charge bound, met exactly: on 5-minute steps a floor-level charge
+# from 50 degC that ends exactly on step 0's ceiling less the margin, plus
+# the tolerance, is inside it. The fill to the ceiling sits more than
+# the tolerance under the floor there, so it is no stand-in. One float
+# lower, a ceiling leaves that charge outside, and the start moves off step 0.
+def _hdr_u_plans():
+    rig = _hdr_rig(dt=1.0 / 12.0, draws=np.full(_HDR_N, 0.5), prices=np.where(np.arange(_HDR_N) < 1, 0.2, 3.0))
+    floors = np.where(np.arange(_HDR_N) >= 4, 50.0, 45.0)
+
+    def program(first):
+        ceilings = np.full(_HDR_N, 60.0)
+        ceilings[0] = first
+        return _hdr_dc._StoreProgram(
+            rig.planner, rig.ctx, _hdr_l_plan, rig.tank, (floors, ceilings), None, np.zeros(_HDR_N))
+
+    lands = float(rig.ctx.coast(rig.tank[1], 0, np.array([50.0]))[0]) + float(
+        program(60.0)._rise(0, np.array([50.0]), rig.floor)[0])
+    edge = lands + _hdr_dc._STORE_MARGIN_K - 1e-9
+    for _ in range(64):
+        bound = edge - _hdr_dc._STORE_MARGIN_K + 1e-9
+        if bound == lands:
+            break
+        edge = np.nextafter(edge, np.inf if bound < lands else -np.inf)
+    on = program(edge)
+    fill = float(on._to_ceiling(0, np.array([50.0]))[0][0])
+    return (bound == lands, fill < rig.floor - 1e-9, on.plan(np.ones(_HDR_N, dtype=bool)),
+            program(np.nextafter(edge, -np.inf)).plan(np.ones(_HDR_N, dtype=bool)))
+
+
+_hdr_u_met, _hdr_u_under, _hdr_u_on, _hdr_u_off = _hdr_u_plans()
+R.check(
+    "the store program keeps a charge that ends exactly on its charge bound (the ceiling less the margin, "
+    "plus the tolerance) in its cell: on 5-minute steps a floor-level charge onto step 0's bound starts "
+    "the plan at step 0, where the fill to the ceiling sits under the floor; a ceiling one float lower "
+    "moves the start off step 0",
+    _hdr_u_met and _hdr_u_under and _hdr_u_on is not None and _hdr_u_on[0] == 1.0
+    and _hdr_u_off is not None and _hdr_u_off[0] == 0.0,
+    f"{None if _hdr_u_on is None else np.flatnonzero(_hdr_u_on).tolist()} "
+    f"{None if _hdr_u_off is None else np.flatnonzero(_hdr_u_off).tolist()}",
+)
+# The program's ceiling is the higher of the maximum and the uncommitted
+# plan's own walk: a plan that charges steps 0-2 at the run power over a
+# 55 degC maximum, in the cheap early hours, ships those steps. A program
+# held at the maximum alone cannot carry that walk, and moves the charge.
+_hdr_v_rig = _hdr_rig(prices=np.where(np.arange(_HDR_N) < 8, 0.5, 2.0), draws=np.full(_HDR_N, 0.3))
+_hdr_v_plan = np.where(np.arange(_HDR_N) < 3, 4.8, 0.0)
+_hdr_v_max = _hdr_commit(_hdr_v_rig, _hdr_v_plan, 45.0)
+R.check(
+    "the store program's ceiling is the higher of the maximum and the uncommitted plan's own walk: a plan "
+    "charging steps 0-2 at the run power past a 55 degC maximum ships exactly that plan",
+    float(np.max(_hdr_v_rig.temps(_hdr_v_plan))) > 55.0 and np.array_equal(_hdr_v_max, _hdr_v_plan),
+    f"walk max {float(np.max(_hdr_v_rig.temps(_hdr_v_plan))):.2f}; ships {np.flatnonzero(_hdr_v_max).tolist()}",
+)
+# The commit's early returns: a store with no capacity, and a plan that
+# charges nowhere, ship the plan given, the same object, unwalked (no walk
+# divides by a capacity of zero) and the program unasked. The null control,
+# the same rig and a plan that charges, walks it and asks the program.
+_hdr_x_rig = _hdr_rig()
+_hdr_x_empty = dataclasses.replace(
+    _hdr_x_rig.ctx, store=dataclasses.replace(_hdr_x_rig.ctx.store, capacity_kwh_per_c=0.0))
+
+
+def _hdr_x_commit(ctx, plan):
+    real, walks = DhwPlanner._ctx_temps, []
+
+    def walk(self, *a, **k):
+        walks.append(1)
+        return real(self, *a, **k)
+
+    DhwPlanner._ctx_temps = walk
+    try:
+        out, seen = _hdr_programs(lambda: _hdr_dc.commit_charges(
+            _hdr_x_rig.planner, plan, (ctx, *_hdr_x_rig.tank), (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)),
+            None, None, None))
+    finally:
+        DhwPlanner._ctx_temps = real
+    return out, len(seen) + len(walks)
+
+
+_hdr_x_zero = np.zeros(_HDR_N)
+(_hdr_x_a, _hdr_x_a_seen), (_hdr_x_b, _hdr_x_b_seen), (_hdr_x_c, _hdr_x_c_seen) = (
+    _hdr_x_commit(_hdr_x_empty, _hdr_l_plan), _hdr_x_commit(_hdr_x_rig.ctx, _hdr_x_zero),
+    _hdr_x_commit(_hdr_x_rig.ctx, _hdr_l_plan))
+R.check(
+    "commit_charges ships the plan given, unwalked and with the store program unasked, for a store with no "
+    "capacity and for a plan that charges nowhere; the same rig with a plan that charges walks it and asks",
+    _hdr_x_empty.c_dhw == 0.0 and _hdr_x_a is _hdr_l_plan and _hdr_x_a_seen == 0
+    and _hdr_x_b is _hdr_x_zero and _hdr_x_b_seen == 0 and _hdr_x_c_seen > 0,
+    f"no capacity: same {_hdr_x_a is _hdr_l_plan}, walks and programs {_hdr_x_a_seen}; nowhere: same "
+    f"{_hdr_x_b is _hdr_x_zero}, {_hdr_x_b_seen}; control: {_hdr_x_c_seen}",
+)
+
+
+R.section("#3795: the seen-sets hold the persisted retention window")
+from plants import _t2_quarterly  # noqa: E402
+# -- #3795: the seen-sets hold the persisted retention window, no more -----
+# `store_payload` keeps the newest days of each set, so a restart bounded
+# them and an uptime did not: one long-lived learner kept every day it had
+# ever folded. The window is read off the payload (what a restart keeps),
+# never restated here, and the production constant is checked against it.
+from datetime import date as _ret_date, timedelta as _ret_timedelta  # noqa: E402
+
+from heatpump_optimizer import price_model as _ret_pm  # noqa: E402
+
+
+def _ret_days(count):
+    return [
+        (_ret_date(2026, 1, 1) + _ret_timedelta(days=d)).isoformat()
+        for d in range(count)
+    ]
+
+
+def _ret_folded(count):
+    """One learner, never restarted, folding `count` quarter-resolution days."""
+    learner = _ret_pm.PriceShapeLearner()
+    for day in _ret_days(count):
+        learner.fold(_t2_quarterly(day))
+    return learner
+
+
+_RET_BEYOND = 30
+_ret_probe = _ret_pm.PriceShapeLearner()
+_ret_probe.days_seen = set(_ret_days(1000))
+_RET_WINDOW = len(_ret_probe.store_payload()["days_seen"])
+R.check(
+    "#3795: the retention constant is the window the payload persists",
+    getattr(_ret_pm, "DAYS_SEEN_RETENTION", None) == _RET_WINDOW
+    and 0 < _RET_WINDOW < 1000,
+    f"constant {getattr(_ret_pm, 'DAYS_SEEN_RETENTION', None)!r} "
+    f"payload keeps {_RET_WINDOW}",
+)
+
+_ret_long = _ret_folded(_RET_WINDOW + _RET_BEYOND)
+_ret_newest = set(_ret_days(_RET_WINDOW + _RET_BEYOND)[-_RET_WINDOW:])
+R.check(
+    "#3795: after window+N folded days both seen-sets hold the newest window",
+    _ret_long.days_seen == _ret_newest
+    and _ret_long.quarter_days_seen == _ret_newest,
+    f"days {len(_ret_long.days_seen)} qdays {len(_ret_long.quarter_days_seen)} "
+    f"window {_RET_WINDOW} -- an uptime must hold what a restart would",
+)
+R.check(
+    "#3795: the bound re-folds nothing -- every day entered the model once",
+    sum(_ret_long.model.days) == _RET_WINDOW + _RET_BEYOND
+    and sum(_ret_long.model.quarter_days) == _RET_WINDOW + _RET_BEYOND
+    and _ret_long.fold(_t2_quarterly(max(_ret_newest))) is False,
+    f"model days {_ret_long.model.days} quarter days "
+    f"{_ret_long.model.quarter_days} over {_RET_WINDOW + _RET_BEYOND} folds",
+)
+
+_ret_loaded = _ret_pm.PriceShapeLearner()
+_ret_loaded.restore(
+    {
+        "model": {},
+        "days_seen": _ret_days(_RET_WINDOW + _RET_BEYOND),
+        "quarter_days_seen": _ret_days(_RET_WINDOW + _RET_BEYOND),
+    }
+)
+R.check(
+    "#3795: a stored list longer than the window is pruned on load",
+    _ret_loaded.days_seen == _ret_newest
+    and _ret_loaded.quarter_days_seen == _ret_newest,
+    f"days {len(_ret_loaded.days_seen)} qdays "
+    f"{len(_ret_loaded.quarter_days_seen)} window {_RET_WINDOW}",
+)
+
+# Null control: inside the window the bound evicts nothing, on either path.
+_ret_exact = _ret_folded(_RET_WINDOW)
+_ret_exact_loaded = _ret_pm.PriceShapeLearner()
+_ret_exact_loaded.restore(
+    {"model": {}, "days_seen": _ret_days(_RET_WINDOW),
+     "quarter_days_seen": _ret_days(_RET_WINDOW - 1)}
+)
+R.check(
+    "#3795 null: exactly a window of days is kept whole, folded or loaded",
+    _ret_exact.days_seen == set(_ret_days(_RET_WINDOW))
+    and _ret_exact.quarter_days_seen == set(_ret_days(_RET_WINDOW))
+    and _ret_exact_loaded.days_seen == set(_ret_days(_RET_WINDOW))
+    and _ret_exact_loaded.quarter_days_seen == set(_ret_days(_RET_WINDOW - 1)),
+    f"folded {len(_ret_exact.days_seen)}/{len(_ret_exact.quarter_days_seen)} "
+    f"loaded {len(_ret_exact_loaded.days_seen)}/"
+    f"{len(_ret_exact_loaded.quarter_days_seen)} window {_RET_WINDOW}",
+)
+
+# The previous release persisted the newest 90 days of each set. That literal
+# is the stored state of every install in the field, so it is stated here:
+# a narrower window would forget days a restart used to remember.
+_RET_PREVIOUS_RELEASE_DAYS = 90
+_ret_previous = _ret_pm.PriceShapeLearner()
+_ret_previous.restore(
+    {
+        "model": {},
+        "days_seen": _ret_days(_RET_PREVIOUS_RELEASE_DAYS),
+        "quarter_days_seen": _ret_days(_RET_PREVIOUS_RELEASE_DAYS),
+    }
+)
+R.check(
+    "#3795: a full list the previous release stored loads whole",
+    _ret_previous.days_seen == set(_ret_days(_RET_PREVIOUS_RELEASE_DAYS))
+    and _ret_previous.quarter_days_seen
+    == set(_ret_days(_RET_PREVIOUS_RELEASE_DAYS))
+    and _RET_WINDOW == _RET_PREVIOUS_RELEASE_DAYS,
+    f"days {len(_ret_previous.days_seen)} qdays "
+    f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
+)
+
+sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

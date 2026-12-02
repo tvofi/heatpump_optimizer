@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/modbus_prefill.py:_clock CMP_BOUND f9e658eb",
+  "killed_by": "tests/features.py",
+  "old": "    if hour > 23 or minute > 59:",
+  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`if hour >= 23 or minute > 59:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/frost_hold.py:_note_run GUARD_OFF 3c687b60",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if power is None or float(power) >= ran_kw(inp):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=6. Re-pointed by R11-ARBITER-PLANT (carry 788ffda3): the R11-OWNER-FROST-HOLD span moved from tests/features.py to tests/features_surface.py; `mutation_table.py --anchor` with `--scripts tests/features_surface.py` at 52804758a0 killed it."
+}

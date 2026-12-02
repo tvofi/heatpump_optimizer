@@ -1,0 +1,16 @@
+# The nightly-ha host's own addition (#1758): py-spy, which tests/nightly_ha.py
+# stages into the A15 heartbeat container to dump a stalled loop. Installed by
+# the nightly-ha job alone, beside tests/requirements-ci.txt; no other job
+# imports or runs it. The two Linux wheels only (the runner is x86_64): the
+# hashes are PyPI's published sha256 for py-spy 0.4.3's
+# manylinux_2_5_x86_64 and manylinux_2_17_aarch64 wheels.
+py-spy==0.4.4 \
+    --hash=sha256:1991e9d7dc55bd0a9239d91717aa9fba31068ff5269e1a66ac5041e98d0e2691 \
+    --hash=sha256:286a9ab113d255ffc10bf7e7fe2ae78c82d0dedb95259888e72935cdbd8f41d2 \
+    --hash=sha256:358c97827dfe53fb30e2068862367f3ee4bfacaec7a1ba37a184779a2a899dc3 \
+    --hash=sha256:8a5adbb5b3ef11bf5132edbd9f841052053abab572f18d3beec166c3f3c14790 \
+    --hash=sha256:a91503bfd625a8ebb304f02ebfe34dd8a5e9873043e6e39138d310840cec18cb \
+    --hash=sha256:aaf9a921788fa48fcbc13068f8171af422eb2024888e70406a790fee3613555e \
+    --hash=sha256:b6a19affdc08b2080f1cd6a05b70865700b92b146c3423f57335e0c06866e3a0 \
+    --hash=sha256:d3d3acf5a0cfe7fa8f5b7101dc7d964832e6dc11b0e81877270a071b8ffd6ba0 \
+    --hash=sha256:f8999a122ca2e17875e76114216b3821429f22e0a5d76c10a0a3ff966dca5f3b

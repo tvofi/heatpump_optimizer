@@ -1,0 +1,99 @@
+## v10.1.15
+
+**Patch stamp: 8 merges since v10.1.14 (`git log --first-parent --merges --format=%h v10.1.14..HEAD | wc -l`): the integration now stops commanding the pump while its fault alarm stays on, and the learners gain a power-response sweep armed by its own button.**
+
+### Action needed
+
+Nothing asks you to act. If a Fault alarm entity is configured, the new fault hold is on by default; turn the `fault_hold` option off to keep the old behaviour.
+
+### #3872 Fault hold: suspend actuation while the pump reports a latched fault (R11-OWNER-FAULT-HOLD)
+
+When the pump's fault alarm has been on for 10 minutes, the integration stops commanding the pump: no mode, supply, frequency or curve writes, and no hand-back of a stale plan, until the alarm clears. A `pump_fault_hold` repair tells you it happened and says to turn Optimizer active off first before resetting the pump by hand. Unavailable or unknown alarm readings neither start nor end a hold; turning the optimizer off or the `fault_hold` option off clears it. Steps held this way are marked `device-fault` in the step ledger.
+
+### #4003 Fault hold named on the setup page (R11-OWNER-FAULT-HOLD)
+
+The setup page's Fault alarm help and the Fault alarm row in `docs/configuration.md` now name the hold and its 10 minutes.
+
+### #3933 Learners: power-response sweep and ceiling probe (R11-SEAM-learners part 2)
+
+A power-response sweep now runs only when you press its own button, also on a flat price, and its armed reason states the upper cost bound; the metered energy is kept in `last_sweep`. The ceiling probe can arm ahead of an unconverged fit while the pump's top is still unlearned, and the ceiling row shows where its value came from.
+
+### Evidence, tests and tooling
+
+- #3994 tests: mutation pins on the learners seam.
+- #3993 record: delivery rows.
+- #3999, #4000 ci: the instrument self-tests absorb their own reads.
+- #4004 policy: the fixer contract's carry rules (R11-CARRY-FIXER-CONTRACT).
+
+## v10.1.14
+
+**Patch stamp: 5 merges since v10.1.13 (`git log --first-parent --merges --format=%h v10.1.13..HEAD | wc -l`): the debug collection now also records the configured sensors and switches once a minute, Download diagnostics sizes the collected week to what fits beside its other sections, and the rest is test pins and tooling.**
+
+### Action needed
+
+Nothing asks you to act. If debug collection is on, it now also keeps one row a minute of the readings this entry is set up to read, stored under the entry's own setting names, never entity names or ids; turning it off deletes them with the rest.
+
+### #3984 Minute readings in the debug collection, and a diagnostics bundle sized to its cap (R11-SEAM-cycle-reporting part F)
+
+While debug collection runs, the readings of the sensors and switches the entry reads are stored once a minute for the seven days, with on/off and selector states the only text kept. Download diagnostics now cuts the collected week against the inline cap less what its other sections measure, so the file no longer overruns the cap when those sections are large; a week still too large is carried as its summary. The option's description in English, German and Swedish says what is recorded.
+
+### Evidence, tests and tooling
+
+- #3973 R11-ARBITER-PLANT: the arbiter's test plant; no production change.
+- #3978, #3988 pin the system-identification and fabric learner seams' mutation survivors.
+- #3997 absorbs main's measured self-test reads.
+
+## v10.1.13
+
+**Patch stamp: 14 merges since v10.1.12 (`git log --first-parent --merges --format=%h v10.1.12..HEAD | wc -l`): actuator writes now happen on one step tick and are checked against each entity's grid, range and availability, live inputs are aged and expired where they are read, the current hour is planned at the live outdoor reading, and the rest is evidence harnesses, test pins and tooling.**
+
+### Action needed
+
+Nothing asks you to act.
+
+### #3897 One step tick, grid- and delivery-checked actuator writes (R11-SEAM-actuation-writes)
+
+The step tick runs on every install and re-cuts the action at each plan step. A value is written only on the entity's grid and inside its range; a write to an entity with no state, or reading `unavailable`, is neither sent nor recorded. A frequency write refused by its rate limit is retried at the first minute it is allowed.
+
+### #3930 Age and expiry of live inputs (R11-SEAM-inputs-freshness)
+
+Every coordinator read, the PV meter and the humidity read included, now applies the watchdog switch and age scale. The current weather reads the forecast row covering now instead of the first row, and a fetched reply with no such row counts as a failed fetch. A flag latched yesterday no longer excuses a COP sample today, and a quiet pushed flag is no longer listed as stale. The current hour is planned at the live outdoor reading. An ECL110 state that is a JSON boolean is refused.
+
+### Evidence, tests and tooling
+
+- #3995 hot-water candidate stage: the design's evidence harnesses for outside pull request #3529 by @Bankaifan, with thanks; no production change.
+- #3977, #3992 pin the solver seam's mutation survivors.
+- #3986 case-select gain census harness.
+- #3991 lands the D3 wave-2 verify result.
+- #3967 fixes the Nightly HA-floor probes on main; #3989 renames a test helper that collided with a production name.
+- #3983, #3985, #3990 absorb main's measured self-test reads; #3979 records delivery rows.
+- #3963 bumps four GitHub Actions.
+
+## v10.1.12
+
+**Patch stamp: 8 merges since v10.1.11 (`git log --first-parent --merges --format=%h v10.1.11..HEAD | wc -l`): hot-water plans no longer ship runs under the pump's floor on installs that can duty-cycle, a persisting save failure is logged once per outage, `set_away` refuses an unreadable return time, the two-zone space plan can no longer be worse than the plan without the half-price continuation, and the rest is tooling and test pins.**
+
+### Action needed
+
+Nothing asks you to act. A `set_away` call whose return time neither clears it nor parses is now refused with the error `away_invalid_return_time` instead of being accepted.
+
+### #3805 Hot-water runs honest to the pump's floor (R11-OUTSIDE-HONEST-DHW-RUNS)
+
+Group B of outside pull request #3529 by @Bankaifan, with thanks. On an install that can duty-cycle and has a start priced, the hot-water planner could ship levels under the pump's floor, because its linear program has no start term and no lower level. On a solve that plans runs, the planner now commits its finished plan only if every charge runs at the floor or above and the planner's own start rule accepts it; otherwise the uncommitted plan ships as before. A solve that plans no runs is unchanged.
+
+### #3960 Two-zone continuation never ships a worse plan (R11-CARRY-D0-CONTINUATION)
+
+In the two-zone space solve, the half-price continuation replaced the multi-start's first plain start, so where the half-price basin was the worse one the plan shipped was worse than the one reached without it. The refined start now joins the starts beside the plain one, and the better of the two ships. Cost is one more solve per two-zone space plan; single-zone solves are unchanged.
+
+### #3845 How a failure is reported (R11-SEAM-cycle-reporting)
+
+A save that keeps failing is logged as one error when the outage starts and once more when it resolves, with the 18 persist handlers going through one wrapper. An update-cycle failure is held the same way. A broad handler that swallowed an exception now leaves a record. `set_away` refuses an unparseable return time. A target or comfort-weight change publishes a new context, which the held early cut-off reads at each reading. The quality scale in the manifest stays gold; its strict-typing row is `todo` because `threadpoolctl` ships no type information.
+
+### Tooling and tests
+
+- #3981 codeql: the Python push analysis ignores `tests/features.py`, the file its extraction stalls on.
+- #3982 rca: record of why the 165-minute CodeQL cap did not hold.
+- #3972 selftest_closures: the self-test scope table is re-recorded by a CI job and merged on that job's guard.
+- #3980 case_select: an entry is one recording of one text, with a fail-safe on its commit (part A, P3).
+- #3976 test: D3 judge retake evidence; no production or test file changes.
+
