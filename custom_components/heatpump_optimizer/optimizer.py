@@ -2132,7 +2132,7 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     """The both arm ``through`` every stage call and, on a ``branch``, the lower of it
     and each arm alone, ties to the both arm (today's solve), its state restored
     (R11-SEAM-solver-coopt): published, at most each arm's alone."""
-    entry, first = (opt._space_avail, opt._dhw_requirement), [] if branch else None
+    entry, first = (opt._space_avail, opt._dhw_requirement), list[Any]() if branch else None
     shipped = through(_BOTH, first)
     for arm in (_OPERAND, _UNPRICED) if first else ():
         opt._space_avail, opt._dhw_requirement = entry
@@ -4787,7 +4787,7 @@ class HeatPumpOptimizer:
                 else:
                     valve_targets = None
 
-        if repairs_caps:
+        if repairs_caps and power_caps is not None:
             result = self._repair_throttled_buffer_caps(
                 weather, initial_state, result, power_caps, dt,
                 prices, step_hours, valve_targets, _solve,

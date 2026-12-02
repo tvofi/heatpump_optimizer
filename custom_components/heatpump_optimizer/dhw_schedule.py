@@ -785,7 +785,7 @@ def weekdays_before_steps(
     every entry was before either feature -- so nothing downstream pays for
     it. The array carries n+1 entries: entry i is the weekday of the step
     BEFORE step i (the pre-horizon step for i=0), entry i+1 the weekday of
-    step i itself -- the two lookups the window-start edge test needs,
+    step i itself. Those are the two lookups the window-start edge test needs,
     without re-deriving datetimes inside the builder.
     """
     if weekly_windows is None and day_windows is None:

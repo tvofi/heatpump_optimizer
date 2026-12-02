@@ -2352,4 +2352,185 @@ R.check(
     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
 )
 
+R.section("R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone")
+# Rests on outside pull request 3529 (Bankaifan's two descents). The stage
+# shipped the lower plan per stage call, and the hot-water re-plans after it
+# were handed that plan. So a solve could publish above one descent arm run
+# alone through every stage call. Where a stop is priced and no pin or
+# throttled cap can re-solve after it, the first solve runs each arm through
+# every call and ships the lowest. The house is the finder's
+# (dev/audit/harnesses/r11_honest_starts_runs.py, scan mode, price phase 30).
+# At -2 degC the duty-cycle install published 0.06 above its operand arm on
+# all four kernel classes the design measured.
+import heatpump_optimizer.optimizer as _sco_om  # noqa: E402
+
+_SCO_PAIR, _SCO_OFF, _SCO_STEPS = (1.0, 0.0), (501.0, 0.0), np.arange(96)
+_sco_real_plans, _sco_real_better = _sco_om._relaxed_plans, _sco_om._better_objective
+_sco_real_owd = _sco_om.HeatPumpOptimizer._optimize_with_dhw
+_sco_real_caps = _sco_om.HeatPumpOptimizer._build_space_power_caps
+
+
+def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
+    """The scan's house at -2 degC: the optimizer and its published result."""
+    params = ThermalParameters()
+    params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
+    params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.5, 5.5, True
+    cfg = _sco_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
+    cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, _SCO_OFF
+    opt = _sco_om.HeatPumpOptimizer(ThermalModel(params), cfg)
+    outdoor = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
+    return opt, opt.optimize(inputs=solve_inputs(
+        initial_state=ThermalState(
+            room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+            slab_temperature=21.0, outdoor_temperature=float(outdoor[0]), buffer_tank_temperature=30.0,
+            dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
+        prices=1.3 + 0.9 * np.sin(2 * np.pi * (_SCO_STEPS - 30) / 96.0), outdoor_temps=outdoor,
+        start_time=datetime(2026, 1, 10, tzinfo=timezone.utc), dhw_pins=pins))
+
+
+def _sco_arm(arm):
+    """``arm`` alone, or both: each one descends both and keeps one, never the
+    production arm switch, so a mutant of that switch moves one side only.
+    Returns the solve, each stage call's (starts, arm, plans), and the score
+    of each arm ranked against its incumbent."""
+    calls, scored = [], []
+
+    def plans(*args):
+        res, relaxed = _sco_real_plans(*(args if arm == "both" else args[:6]))
+        calls.append((len(args[4]), args[6] if len(args) > 6 else "both", len(relaxed)))
+        return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
+
+    def better(left, right):
+        scored.append(float(right.objective_value))
+        return _sco_real_better(left, right)
+
+    _sco_om._relaxed_plans, _sco_om._better_objective = plans, better
+    try:
+        return _sco_solve(), calls, scored
+    finally:
+        _sco_om._relaxed_plans, _sco_om._better_objective = _sco_real_plans, _sco_real_better
+
+
+def _sco_same(a, b):
+    return (a is None and b is None) or (a is not None and b is not None and np.array_equal(a, b))
+
+
+_sco = {arm: _sco_arm(arm) for arm in ("both", "operand", "unpriced")}
+_sco_of = {arm: float(got[0][1].objective_value) for arm, got in _sco.items()}
+_sco_win = min(("operand", "unpriced"), key=_sco_of.get)
+R.check(
+    "a first solve with a stop priced publishes at most each descent arm run alone "
+    "through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
+    _sco_of["both"] <= min(_sco_of["operand"], _sco_of["unpriced"]) + 1e-9,
+    f"{_sco_of}",
+)
+_sco_both_opt, _sco_calls, _sco_scored = _sco["both"][0][0], _sco["both"][1], _sco["both"][2]
+R.check(
+    "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
+    "descends once from the first call's starts, one descent per single-arm stage call, "
+    "and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)",
+    _sco_scored == [_sco_of["operand"], _sco_of["unpriced"]]
+    and sum(n > 2 for n, _, _ in _sco_calls) == 1
+    and all(plans == (2 if arm == "both" else 1) for _, arm, plans in _sco_calls)
+    and {arm for _, arm, _ in _sco_calls} == {"both", "operand", "unpriced"}
+    and _sco_same(_sco_both_opt._space_avail, _sco[_sco_win][0][0]._space_avail)
+    and _sco_same(_sco_both_opt._dhw_requirement, _sco[_sco_win][0][0]._dhw_requirement),
+    f"scored {_sco_scored} arms {_sco_of} calls {_sco_calls} winner {_sco_win}",
+)
+
+# ``_lowest_arm`` alone, with a ``through`` that records the state each arm
+# starts from and leaves its own.
+_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement")
+_sco_lo_seen = []
+
+
+def _sco_lo_through(arm, first):
+    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement))
+    if first is not None and not first:
+        first.append("the both arm's first stage call")
+    _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
+    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm,
+                           kept=(f"avail {arm}", f"requirement {arm}"))
+
+
+_sco_lo = getattr(_sco_om, "_lowest_arm", None)
+_sco_lo_branched = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, True)
+_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement)
+_sco_lo_entries = list(_sco_lo_seen)
+_sco_lo_seen.clear()
+_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
+_sco_lo_plain = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, False)
+R.check(
+    "each descent arm starts from the solve's entry availability and requirement, the lowest "
+    "ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)",
+    _sco_lo is not None
+    and [a for a, *_ in _sco_lo_entries] == ["both", "operand", "unpriced"]
+    and all(entry[1:] == ("entry avail", "entry requirement") for entry in _sco_lo_entries)
+    and _sco_lo_branched.arm == "operand" and _sco_lo_state == ("avail operand", "requirement operand")
+    and [a for a, *_ in _sco_lo_seen] == ["both"] and _sco_lo_plain.arm == "both",
+    f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
+)
+_sco_flags = []
+
+
+def _sco_flagged(self, h, planner):
+    _sco_flags.append(getattr(h, "branch_descents", None))
+    return _sco_real_owd(self, h, planner)
+
+
+def _sco_unbranched(self, h, planner):
+    """``_optimize_with_dhw`` as a solve that never branches over the arms."""
+    return _sco_real_owd(self, _hdr_with(h, branch_descents=False) if hasattr(h, "branch_descents") else h, planner)
+
+
+def _sco_with(owd, throttled=False, **kw):
+    _sco_om.HeatPumpOptimizer._optimize_with_dhw = owd
+    if throttled:
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = lambda self, n, *a: (True, np.full(n, 5.5), None)
+    try:
+        return _sco_solve(**kw)[1]
+    finally:
+        _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_real_owd
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_real_caps
+
+
+# Running every arm from the same first stage call must not publish above the
+# solve that never branches. An arm set without the both arm did, by 0.1152 on
+# the modulating clamped install at -2 degC (the design's fix2).
+_sco_mod_branched = _sco_with(_sco_flagged, clamp=True)
+_sco_mod_today = _sco_with(_sco_unbranched, clamp=True)
+R.check(
+    "a branched first solve publishes at most the same solve unbranched, and only the first "
+    "solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
+    float(_sco_mod_branched.objective_value) <= float(_sco_mod_today.objective_value) + 1e-9
+    and _sco_flags[:1] == [True] and not any(_sco_flags[1:]),
+    f"{_sco_mod_branched.objective_value} {_sco_mod_today.objective_value} {_sco_flags}",
+)
+# The flag's off side. A manual pin, a throttled cap, an unpriced stop or an
+# unpriced start leaves every solve on today's path, bit for bit. A smart_write
+# valve on the store throttles, so its first solve, its hold candidate and its
+# cap repair all stay there.
+_sco_off = {}
+for _sco_cell, _sco_kw in (
+    ("pinned", {"pins": np.r_[np.zeros(4), np.full(92, np.nan)]}),
+    ("throttled", {"throttled": True}),
+    ("no stop", {"pair": (0.0, 0.0)}),
+    ("no start", {"cost": 0.0}),
+    ("store", {"valve": "smart_write"}),
+):
+    _sco_flags.clear()
+    _sco_on = _sco_with(_sco_flagged, **_sco_kw)
+    _sco_plain = _sco_with(_sco_unbranched, **_sco_kw)
+    _sco_off[_sco_cell] = (list(_sco_flags), _sco_on.power_schedule == _sco_plain.power_schedule
+                           and _sco_on.dhw_power_schedule == _sco_plain.dhw_power_schedule
+                           and _sco_on.objective_value == _sco_plain.objective_value
+                           and _sco_on.status == _sco_plain.status)
+R.check(
+    "no solve branches over the descent arms under a manual pin, a throttled cap, no priced "
+    "stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)",
+    all(flags and not any(flags) and same for flags, same in _sco_off.values())
+    and len(_sco_off["store"][0]) >= 2,
+    f"{_sco_off}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
