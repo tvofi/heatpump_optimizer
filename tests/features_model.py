@@ -107,6 +107,12 @@ R.check("a map declared with defrost takes no learned derate on top",
 R.check("a map declared without defrost takes it, in the band only",
         _cm_wo.compute_cop(2.0) == 3.0 * 0.8 and _cm_wo.compute_cop(7.0) == _cm_with.compute_cop(7.0),
         f"{_cm_wo.compute_cop(2.0)!r} {_cm_wo.compute_cop(7.0)!r}")
+_cm_np0 = _CmTM(_CmTP.from_config({}))
+_cm_npd = _CmTM(replace(_CmTP.from_config({}), defrost_derate=_CmDerate()))
+R.check("with no map the nameplate law still takes the learned derate, in the band only",
+        _cm_npd.compute_cop(2.0) == _cm_np0.compute_cop(2.0) * 0.8
+        and _cm_npd.compute_cop(12.0) == _cm_np0.compute_cop(12.0),
+        f"{_cm_npd.compute_cop(2.0)!r} vs {_cm_np0.compute_cop(2.0)!r}")
 R.check("the defrost property is part of the fingerprint",
         _cm_with.params.cop_map.fingerprint != _cm_wo.params.cop_map.fingerprint)
 
