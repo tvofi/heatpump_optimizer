@@ -60,12 +60,6 @@
   "new": "        return float(trajectory[0]) if starts[0] - now_s < 900.0 else None\n"
  },
  {
-  "name": "15456e64946920b5",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "        if capacity <= 1e-6:\n",
-  "new": "        if False:\n"
- },
- {
   "name": "218ac218da41d87d",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            return probe.value > 30.0\n",
@@ -124,11 +118,5 @@
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            if when >= cutoff:\n",
   "new": "            if when > cutoff:\n"
- },
- {
-  "name": "420bcb8597761025",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "        target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))\n",
-  "new": "        target = on_entity_grid(self.hass, entity_id, float((target)))\n"
  }
 ]

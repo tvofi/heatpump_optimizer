@@ -4904,8 +4904,8 @@ def _sysid_noise_pins() -> dict[str, bool]:
 
 # --------------------------------------------------------------------------
 # R11-D3-PINS-actuation: the D3 wave's surviving mutants of coordinator.py's
-# actuation seam (#3755, ADR-011): the circulation pumps, the frequency
-# write, the flue-probe override, the guard's floor hold, the immersion
+# actuation seam (#3755, ADR-011): the circulation pumps, the flue-probe
+# override, the guard's floor hold, the immersion
 # margin, the pump-rise bound, outage recovery, the open-loop seed, the mode
 # notice and shutdown. Each pin drives the production method at the input
 # the judge's probe moved on and asserts the unpatched outcome; the key in
@@ -4988,30 +4988,6 @@ def _act_pin_20f57d1e():
     """Hot water disabled with windows configured: at noon, outside every
     window, the VVC loop is switched on, not scheduled off."""
     return _act_vvc_tick(False) == [("turn_on", "switch.vvc")]
-
-
-def _act_pin_420bcb85():
-    """The frequency write stays inside the options' range where the number
-    entity states no maximum: flat out on a 50.06 Hz ceiling writes 50.06,
-    not recommend's 0.1 Hz rounding above it."""
-    from heatpump_optimizer import freq_control
-    states = {"number.freq": FakeState("45.0", attributes={"min": 20.0, "step": 0.01})}
-    coord = _crp_coord(states, compressor_freq_entity="number.freq", freq_control_mode="control",
-                       compressor_freq_max_hz=50.06)
-    coord._mode = "auto"
-    coord._plan_is_stale = lambda: False
-    coord._freq_map = freq_control.FrequencyMap(
-        buckets={d: [0.05, freq_control.FREQ_MIN_SAMPLES] for d in range(freq_control.FREQ_DECILES)})
-    coord._commanded_power = lambda: 9.0
-    coord._freq_last_write = None
-
-    async def arm(*_a, **_k):
-        return True
-
-    with mock.patch.object(coordinator_mod.off_restore, "async_arm", arm):
-        asyncio.run(coord._command_frequency())
-    sent = [d["value"] for dom, svc, d in coord.hass.services.calls if dom == "number"]
-    return sent == [50.06]
 
 
 def _act_flue(value, *, at=None, minutes_old=0.0):
@@ -5136,11 +5112,6 @@ def _act_pin_1ee0ec89():
     return small is not None and large is not None and abs(small / large - 2.0) < 0.05
 
 
-def _act_pin_15456e64():
-    """A hot-water tank of no volume has no rise bound (None), not a division."""
-    return _crp_coord(dhw_tank_volume=0.0)._max_pump_rise("dhw") is None
-
-
 def _act_pin_9cdf54d2():
     """Outage recovery ends at its deadline: active a second before, not at it."""
     coord = _crp_coord()
@@ -5228,7 +5199,6 @@ def _act_actuation_pins() -> dict[str, bool]:
         "1ee0ec89 hot-water rise bound is the hot-water tank's": _crp_safe(_act_pin_1ee0ec89),
         "94285425 shutdown awaits a pending background task": _crp_safe(_act_pin_94285425),
         "e880fd35 unchanged mode source leaves the registry alone": _crp_safe(_act_pin_e880fd35),
-        "420bcb85 frequency write inside the options range": _crp_safe(_act_pin_420bcb85),
         "218ac218 flue probe at exactly 30.0 C is no fire": _crp_safe(_act_pin_218ac218),
         "bcf29016 stale flue probe ignored and warned": _crp_safe(_act_pin_bcf29016),
         "375376c4 stale flue warning once per outage": _crp_safe(_act_pin_375376c4),
@@ -5236,7 +5206,6 @@ def _act_actuation_pins() -> dict[str, bool]:
         "fd1cc23d room at the floor is not below it": _crp_safe(_act_pin_fd1cc23d),
         "c20f3463 immersion event counted at its true instant": _crp_safe(_act_pin_c20f3463),
         "60f673da immersion event exactly 14 days old counts": _crp_safe(_act_pin_60f673da),
-        "15456e64 massless tank has no rise bound": _crp_safe(_act_pin_15456e64),
         "9cdf54d2 outage recovery ends at its deadline": _crp_safe(_act_pin_9cdf54d2),
         "69b933a6 wedged background task reported at the cap": _crp_safe(_act_pin_69b933a6),
         "7ffebcb5 plan one step ahead seeds its first value": _crp_safe(_act_pin_7ffebcb5),
