@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:return_heating GUARD_OFF 57fa9420",
+  "killed_by": "tests/structure.py",
+  "old": "    if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+}
