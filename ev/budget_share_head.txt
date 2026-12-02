@@ -1,0 +1,10 @@
+/root/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:927: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+PR merges v10.0.0..95e30c6d40: 302
+serial by file class: 180
+serial for the budget class alone: 18
+of those, only tests/structure_budgets.json with no cap up: 10 #4009 #3970 #3883 #3863 #3838 #3877 #3737 #3662 #3685 #3593
+
+real	0m33.246s
+user	0m26.816s
+sys	0m6.349s

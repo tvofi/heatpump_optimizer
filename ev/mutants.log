@@ -1,0 +1,73 @@
+== A-raise: rc=1 KILLED (79s)
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   #3293 null: once the code run ends in a content FAIL, no run in progress and no settle -- RED (exit 1)
+    merge_train self-test: 859 checks, 1 failed
+== A-measured: rc=1 KILLED (76s)
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   #3293 null: once the code run ends in a content FAIL, no run in progress and no settle -- RED (exit 1)
+    merge_train self-test: 859 checks, 2 failed
+== A-reach: rc=1 KILLED (76s)
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   #3293 null: once the code run ends in a content FAIL, no run in progress and no settle -- RED (exit 1)
+    merge_train self-test: 859 checks, 1 failed
+== A-conflict: rc=0 KILLED (73s)
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   #3293 null: once the code run ends in a content FAIL, no run in progress and no settle -- RED (exit 1)
+    merge_train self-test: 859 checks, 0 failed
+== A-mergeNone: rc=1 KILLED (70s)
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   #3293 null: once the code run ends in a content FAIL, no run in progress and no settle -- RED (exit 1)
+    merge_train self-test: 859 checks, 1 failed
+== B-filter: rc=1 KILLED (4s)
+      FAIL carry 9 one_pr: WAIT clears the red: the state line reads RUN:gate (carry 1 (i): RED names only the reds classify keeps)
+    orchestrator_tick self-test: 398 checks, 1 failed
+== B-busy: rc=1 KILLED (3s)
+      FAIL carry 9 one_pr: WAIT clears the red: the state line reads RUN:gate (carry 1 (i): RED names only the reds classify keeps)
+    orchestrator_tick self-test: 398 checks, 1 failed
+== C-time: rc=1 KILLED (0s)
+    FAIL refresh, carry 2: a gate started after this run's event is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+    FAIL refresh, carry 2: null: a gate started at the event's own second is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+    gate self-test: 142 checks, 2 failed
+== C-ge: rc=1 KILLED (0s)
+    FAIL refresh, carry 2: null: a gate started at the event's own second is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+    gate self-test: 142 checks, 1 failed
+== C-always: rc=1 KILLED (0s)
+    KeyError: 'started_at'
+== D-serial: rc=1 KILLED (1s)
+      FAIL carry 0 bench forced-serial null: the train's serial entries split by parity read retired, the fast batched entries left out: got (20, 'proposal into P750 and P754'), want (20, 'retire the chains')
+    FAILED: merge_throughput.py self-test
+    FAILED: merge_throughput.py self-test
+== D-gain: rc=1 KILLED (1s)
+      FAIL carry 0 bench forced-serial positive control: a planted 30% chain gain over the same entries reads a proposal: got 'retire the chains', want 'proposal into P750 and P754'
+    FAILED: merge_throughput.py self-test
+    FAILED: merge_throughput.py self-test
+== D-parity: rc=1 KILLED (1s)
+      FAIL carry 0 bench forced-serial positive control: a planted 30% chain gain over the same entries reads a proposal: got 'retire the chains', want 'proposal into P750 and P754'
+      FAIL carry 0 bench forced-serial: entries the train batched stay out of the null arm (their odd rows would read a gain): got 'retire the chains', want 'proposal into P750 and P754'
+    FAILED: merge_throughput.py self-test
+    FAILED: merge_throughput.py self-test
+== D-re: rc=1 KILLED (1s)
+      FAIL carry 0 bench: TRAIN_SERIAL_RE reads admit's and build's serial lines, never a dropped or batch line: got {5, 6, 7}, want {5, 6}
+    FAILED: merge_throughput.py self-test
+    FAILED: merge_throughput.py self-test
+done
