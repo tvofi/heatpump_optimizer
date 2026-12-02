@@ -1837,6 +1837,7 @@
    "tests/entities.py",
    "tests/env_drift.py",
    "tests/features.py",
+   "tests/features_inputs.py",
    "tests/features_plan.py",
    "tests/features_surface.py",
    "tests/finite_boundary.py",
@@ -7122,7 +7123,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 10.6
+   "seconds": 36.4
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7166,7 +7167,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 60.0
   },
   "tests/entities.py": {
    "rc": 0,
@@ -7206,7 +7207,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 10.2
+   "seconds": 23.8
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7214,15 +7215,15 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 181.7
+   "seconds": 367.6
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 9.1
+   "seconds": 19.7
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 6.5
+   "seconds": 15.8
   },
   "tests/md_tables.mjs": {
    "rc": 0,
@@ -7246,7 +7247,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 792.3
+   "seconds": 1880.0
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7254,11 +7255,11 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.3
+   "seconds": 0.9
   },
   "tests/validate.py": {
    "rc": 0,
-   "seconds": 21.5
+   "seconds": 58.6
   },
   "tests/wood_advisor.py": {
    "rc": 0,
