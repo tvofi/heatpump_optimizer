@@ -21,7 +21,7 @@ revision.
 
 `node tools/policy/brief_lint.mjs dev/programme/rosters/wave-r11-groups.json`,
 run in a checkout of `origin/main` `e7c66fb4a4` with each roster in place:
-the live roster (`8171435b99`) reads one error, in the brief of
+the live roster (`8e9ee75c52`) reads one error, in the brief of
 `R11-OUTSIDE-DUTY-LEDGER-KEPT` (a `duty_ledger.py:41` pin whose anchor now
 sits at two other lines). Both amended rosters read the same one error and no
 other. The five new briefs add no error.

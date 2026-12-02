@@ -3,7 +3,7 @@
 Revision 5 is `0e863b4b0b` (the D3 wave fold). The dispatch that asked for this
 revision called it "revision 5"; that number is taken, so this is revision 6.
 It triages one input and nothing else: the carries of `R11-INTAKE-R10-RESIDUE`
-on the live roster, `handoff/audit-r11-roster` at `8171435b99`, which revision
+on the live roster, `handoff/audit-r11-roster` at `8e9ee75c52`, which revision
 4 left `deferred` to round 12 (`INTAKE-TRIAGE.md`), plus one carry
 `R11-DHW-CANDIDATE-STAGE` routed to the same seam. `build_residue_plan.py` is
 the whole change: its `RULES` table is the triage, its `GROUPS` table the new
@@ -21,7 +21,7 @@ applied to the roster and stand.
 
 ## The 187 carries
 
-| state on the roster at `8171435b99` | carries | this revision |
+| state on the roster at `8e9ee75c52` | carries | this revision |
 |---|---|---|
 | marked `[moved: ...]` | 78 | none: each sits on its receiving group |
 | marked `[dismissed: ...]` | 79 | none: `INTAKE-TRIAGE.md` and the earlier triages gave each its reason |
@@ -119,7 +119,7 @@ Why each cut is what it is:
 `fixer.md` bounds a part at five findings. The incoming carries are placed so
 that no existing part plan of a destination changes.
 
-| destination | stage at `8171435b99` | incoming | parts after this revision |
+| destination | stage at `8e9ee75c52` | incoming | parts after this revision |
 |---|---|---|---|
 | `R11-CARRY-MERGE-TRAIN` | deferred | 0, 69 (27 merged) | its own carries keep their two parts; 0 and 69 are part 3 |
 | `R11-CARRY-PREDICT` | deferred | 30, 128, 133, 166 | part 1 its own three with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 to 7 with 166 |
@@ -223,8 +223,8 @@ live roster and two amended ones: **A** sections A and O; **A+B** all three.
 | | closure | wall | critical path | open groups | CI minutes | batches | peak in flight |
 |---|---|---|---|---|---|---|---|
 | live | 2026-12-10T13:19Z | 196.32 h | 156.51 h | 26 | 3037.5 | 20 | 10 |
-| A | same | same | same | 32 | 3600.0 | 24 | 12 |
-| A+B | same | same | same | 38 | 4387.5 | 31 | 17 |
+| A | same | same | same | 31 | 3600.0 | 24 | 11 |
+| A+B | same | same | same | 37 | 4387.5 | 31 | 16 |
 
 The binding chain is unchanged in all three: `R11-SEAM-inputs-freshness`,
 `R11-SEAM-product-text`, `R11-SEAM-docs`. New groups' finishes in A:
@@ -233,7 +233,9 @@ The binding chain is unchanged in all three: `R11-SEAM-inputs-freshness`,
 `R11-SEAM-combi-split` 2026-12-08T13:22Z, `R11-SEAM-store-cells`
 2026-12-10T00:28Z. One existing group moves: `R11-OWNER-WOOD-COST-SAVING`
 finishes 11.0 h later (2026-12-09T00:22Z), on a coordinator slot the new
-groups share; it stays ahead of closure.
+groups share; it stays ahead of closure. `R11-DHW-CANDIDATE-STAGE` reads
+`done` when its last open carry moves to `R11-SEAM-solver-coopt`: its other
+two were dismissed on the roster at `b73d7effe8` and `0b1efbda7d`.
 
 What the model does not price: a designer and its review ahead of each L
 fixer (it prices an L at its size hours whether or not a design precedes it),
@@ -259,12 +261,12 @@ deferred group.
   carries of their own, which this revision does not triage; the projection
   prices them by size only.
 - **The match strings.** Each `mark-carry` is keyed by text. `## Figures`,
-  "dry run", shows all of them resolving on `8171435b99`; a carry edited on
+  "dry run", shows all of them resolving on `8e9ee75c52`; a carry edited on
   the roster since refuses, it does not mis-mark.
 
 ## Figures
 
-Roster `handoff/audit-r11-roster` `8171435b99`; `origin/main` `e7c66fb4a4`;
+Roster `handoff/audit-r11-roster` `8e9ee75c52`; `origin/main` `e7c66fb4a4`;
 plan base `0e863b4b0b`.
 
 Build, `python3 -I dev/audit/rounds/round11/PLAN/build_residue_plan.py --roster <live roster> --roster-sha <sha> --out-dir <scratch> --out-plan dev/audit/rounds/round11/PLAN/RESIDUE-PLAN.json`:
