@@ -2372,15 +2372,15 @@ _sco_real_caps = _sco_om.HeatPumpOptimizer._build_space_power_caps
 
 def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
     """The scan's house at -2 degC: the optimizer and its published result."""
-    params = ThermalParameters()
+    params = _sco_om.ThermalParameters()
     params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
     params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.5, 5.5, True
     cfg = _sco_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, _SCO_OFF
-    opt = _sco_om.HeatPumpOptimizer(ThermalModel(params), cfg)
+    opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(params), cfg)
     outdoor = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
     return opt, opt.optimize(inputs=solve_inputs(
-        initial_state=ThermalState(
+        initial_state=_sco_om.ThermalState(
             room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
             slab_temperature=21.0, outdoor_temperature=float(outdoor[0]), buffer_tank_temperature=30.0,
             dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
