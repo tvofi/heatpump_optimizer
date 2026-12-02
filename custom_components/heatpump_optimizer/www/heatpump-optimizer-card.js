@@ -374,6 +374,7 @@ const STRINGS = {
     "boost.blocked_dhw": "Hot water is blocked; a boost lifts the block",
     "boost.blocked_space": "Space heating is blocked; a boost lifts the block",
     "boost.mode_on": "Boost mode is on for the whole plan",
+    "boost.no_entry": "This card cannot tell which heat pump it belongs to, so it sent no boost; reload the page and try again",
     "setup.tanks": "Tanks",
     "setup.tank_dhw": "DHW tank",
     "setup.tank_wood": "Wood tank",
@@ -1291,6 +1292,7 @@ const STRINGS = {
     "boost.blocked_dhw": "Varmvattnet är blockerat; en boost häver blockeringen",
     "boost.blocked_space": "Rumsvärmen är blockerad; en boost häver blockeringen",
     "boost.mode_on": "Boostläget är på för hela planen",
+    "boost.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så ingen boost skickades; ladda om sidan och försök igen",
     "setup.tanks": "Tankar",
     "setup.tank_dhw": "Varmvattentank",
     "setup.tank_wood": "Vedtank",
@@ -2147,6 +2149,7 @@ const STRINGS = {
     "boost.blocked_dhw": "Warmwasser ist gesperrt; ein Boost hebt die Sperre auf",
     "boost.blocked_space": "Raumheizung ist gesperrt; ein Boost hebt die Sperre auf",
     "boost.mode_on": "Der Boost-Modus gilt für den ganzen Plan",
+    "boost.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde kein Boost gesendet; lade die Seite neu und versuche es erneut",
     "setup.tanks": "Speicher",
     "setup.tank_dhw": "Warmwasserspeicher",
     "setup.tank_wood": "Holzspeicher",
@@ -10111,10 +10114,11 @@ class BoostStrip {
     delete this.errors[channel];
     if (fields.duration !== undefined) this._wait(channel, fields.duration);
     this.host.renderForced();
-    // A registry that does not answer leaves the call unscoped, which on a
-    // one-entry install is the same act.
+    // `set_boost` with no `entry_id` acts on every loaded entry, so a
+    // registry that does not name this card's entry refuses the tap here.
     const entryId = await configEntryId(this.host);
-    const data = { channel, ...fields, ...(entryId ? { entry_id: entryId } : {}) };
+    if (!entryId) return this._refused(channel, L("boost.no_entry"));
+    const data = { channel, ...fields, entry_id: entryId };
     return Promise.resolve(hass.callService("heatpump_optimizer", "set_boost", data))
       .catch((err) => this._refused(channel, serviceFailureText(hass, err)));
   }

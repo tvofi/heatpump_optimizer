@@ -14410,10 +14410,10 @@ check("without an indoor reading the corner now label is absent",
   const dump = (c) => collect(c.shadowRoot).join("\n");
   const rowsOf = (c) => [...dump(c).matchAll(/data-boost-row="(\w+)" data-boost-state="(\w+)"/g)].map((m) => `${m[1]}:${m[2]}`);
   const flush = () => new Promise((r) => setTimeout(r, 0));
-  const wired = (states, { reject = null, config } = {}) => {
+  const wired = (states, { reject = null, config, ws = async () => ({ config_entry_id: "E1" }) } = {}) => {
     const c = build(states, config);
     const calls = [];
-    c._hass.callWS = async () => ({ config_entry_id: "E1" });
+    c._hass.callWS = ws;
     c._hass.callService = async (domain, service, data) => {
       calls.push({ domain, service, data });
       if (reject) throw reject;
@@ -14480,6 +14480,34 @@ check("without an indoor reading the corner now label is absent",
       JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:off"]) && /class="boost-line">No hot water</.test(dump(c)),
       JSON.stringify(rowsOf(c)));
     check("boost: the refusal leaves no pending timer", Object.keys(c.boostStrip.pending).length === 0);
+  }
+  // No entry id, no call: `set_boost` without `entry_id` acts on every loaded
+  // entry, so a registry that rejects, or answers with no config entry, refuses
+  // the tap on the row instead. Driven for a pill, +1 h and Stop; the null
+  // control is the wired registry above, whose pill does send.
+  for (const [why, ws] of [
+    ["a rejecting registry", async () => { throw new Error("registry down"); }],
+    ["a registry entry with no config entry", async (m) => ({ entity_id: m.entity_id, config_entry_id: null })],
+  ]) {
+    const { c, calls } = wired(withBoost({ [DHW_SW]: { state: "off", attributes: {} } }), { ws });
+    click(c, '[data-boost-minutes="480"]');
+    await flush();
+    await flush();
+    check(`boost: with ${why}, a pill sends no set_boost, drops starting and says why`,
+      calls.length === 0 && JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:off"])
+      && /class="boost-line">This card cannot tell which heat pump it belongs to/.test(dump(c))
+      && Object.keys(c.boostStrip.pending).length === 0,
+      JSON.stringify({ calls, rows: rowsOf(c) }));
+    const run = wired(withBoost({ [SPACE_SW]: running(4, 60) }), { ws });
+    click(run.c, '[data-boost-extend="space"]');
+    await flush();
+    click(run.c, '[data-boost-stop="space"]');
+    await flush();
+    await flush();
+    check(`boost: with ${why}, +1 h and Stop send no set_boost`,
+      run.calls.length === 0 && /class="boost-line">This card cannot tell/.test(dump(run.c)),
+      JSON.stringify(run.calls));
+    run.c.boostStrip.disconnect();
   }
   // Running: countdown, bar, +1 h sends extend 60, Stop sends active false.
   {
