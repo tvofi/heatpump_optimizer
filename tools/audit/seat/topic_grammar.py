@@ -225,22 +225,23 @@ def _arm_dirs():
 def _git_arm(d: str, kind: str) -> bool:
     """An origin holding design/R10-X in `d`: the grammar refuses design/r10-x and reads the held
     spelling; git itself keeps two refs in a case-sensitive directory and one in a folded one,
-    which is the collision a local seat meets."""
+    which is the collision a local seat meets. Refs are written in place, nothing is pushed."""
     import os
     import shutil
     import subprocess
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
-           "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
-    g = lambda *a: subprocess.run(["git", *a], cwd=d, env=env, capture_output=True, text=True)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tests"))
+    from throwaway_git import throwaway_git_init
+    o = os.path.join(d, "o.git")
     try:
-        g("init", "-q", "--bare", "o.git")
-        g("init", "-q", "w")
-        g("-C", "w", "commit", "-q", "--allow-empty", "-m", "x")
-        g("-C", "w", "push", "-q", "../o.git", "HEAD:refs/heads/design/R10-X")
-        held = held_refs(g("ls-remote", "o.git").stdout)
+        env = throwaway_git_init(o, "-q", "--bare")
+        g = lambda *a: subprocess.run(["git", *a], cwd=o, env=env, input="", capture_output=True, text=True).stdout
+        tree = g("mktree").strip()  # the empty tree, from empty stdin
+        c = g("commit-tree", tree, "-m", "x").strip()
+        g("update-ref", "refs/heads/design/R10-X", c)
+        held = held_refs(g("ls-remote", "."))
         refused = case_twins("refs/heads/design/r10-x", held) == ["refs/heads/design/R10-X"]
-        g("-C", "w", "push", "-q", "../o.git", "HEAD:refs/heads/design/r10-x")
-        n = len(held_refs(g("ls-remote", "o.git", "refs/heads/design/*").stdout))
+        g("update-ref", "refs/heads/design/r10-x", c)
+        n = len(held_refs(g("ls-remote", ".", "refs/heads/design/*")))
         return refused and resolve("refs/heads/design/r10-x", held)[0] == "refs/heads/design/R10-X" \
             and n == (1 if kind == "case-insensitive" else 2)
     finally:

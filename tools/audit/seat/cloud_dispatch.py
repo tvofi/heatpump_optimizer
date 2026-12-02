@@ -402,11 +402,11 @@ def render(role: str, head: str, *, env_id: str, model: str, repo: str, pr: str 
     if role == "reviewer":
         if not nonce.strip():
             raise Refusal("a reviewer needs a non-empty bus nonce")
-        if not pr and topic.strip() and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", topic):
+        if not pr and topic.strip() and topic_grammar.TOPIC.fullmatch(topic):
             pass  # a reviewer at the handoff: the topic keys the dispatch until the PR opens
         elif not pr.isdigit():
             raise Refusal("a reviewer needs --pr <number> (or --topic <t>, a reviewer at the handoff before the PR opens)")
-    elif not topic.strip() or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", topic):
+    elif not topic.strip() or not topic_grammar.TOPIC.fullmatch(topic):
         raise Refusal("a fixer, probe or design seat needs --topic (letters, digits, . _ -)")
     if reviewed_head and (role != "reviewer" or not is_head(reviewed_head)):
         raise Refusal("--reviewed-head is a reviewer's: the 40-hex head a previous verdict names")
@@ -600,7 +600,7 @@ def _prev_prompt(repo_dir: str, ref: str) -> str:
 def dispatch_ref(role: str, topic: str, pr: str) -> str:
     """`dispatch/<role>-<topic>`, or `dispatch/<role>-rev-<PR>` for a seat with no topic."""
     key = topic or (f"rev-{pr}" if pr.isdigit() else "")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", key):
+    if not topic_grammar.TOPIC.fullmatch(key):
         raise Refusal("a published seat needs a topic (letters, digits, . _ -) or a --pr")
     return f"{DISPATCH_NS}/{role}-{key}"
 

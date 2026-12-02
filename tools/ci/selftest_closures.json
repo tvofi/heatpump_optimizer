@@ -5198,6 +5198,7 @@
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/head_note.py"
    ],
    "probes": [
@@ -10183,6 +10184,7 @@
     "dev/audit/config/bugclasses.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/ci/shards.py",
     "tools/plan/replan.py",
     "tools/release/stamp.py"
@@ -11750,12 +11752,22 @@
   "topic-grammar": {
    "run_sha": "40ac264ceeb40c59d850cd2d025f52a4c92776ec61b0806bd6c52bd159cec58d",
    "files": [
+    "tests/throwaway_git.py",
     "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
-    "."
+    ".",
+    "config",
+    "objects",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat"
    ],
-   "dirs": [],
+   "dirs": [
+    "tests"
+   ],
    "index": false,
    "objects": false,
    "git": []
