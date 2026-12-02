@@ -1,0 +1,1 @@
+AUTOMERGE REFUSE #4028: #4005: the row is not the API's facts (merge `4a08b5f`, title 'R11-SEAM-inputs-freshness part 2: cap layer_violations at the two carriers ADR-002 keeps'); expected '- [#4005](https://github.com/tvofi/heatpump_optimizer/pull/4005) — **merged `4a08b5f`**, R11-SEAM-inputs-freshness part 2: cap layer_violations at the two carriers ADR-002 keeps'

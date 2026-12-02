@@ -1,0 +1,49 @@
+diff --git a/dev/programme/delivery/3998.md b/dev/programme/delivery/3998.md
+index 394e1555db..4e664df511 100644
+--- a/dev/programme/delivery/3998.md
++++ b/dev/programme/delivery/3998.md
+@@ -1 +1 @@
+-- [#3998](https://github.com/tvofi/heatpump_optimizer/pull/3998) — **open**, R11-OWNER-BOOST-DURATION (R11-OWNER-BOOST-DURATION)
++- [#3998](https://github.com/tvofi/heatpump_optimizer/pull/3998) — **merged `6aee1e5`**, R11-OWNER-BOOST-DURATION.
+diff --git a/dev/programme/delivery/4005.md b/dev/programme/delivery/4005.md
+index 9327fa0dfb..72344fed0c 100644
+--- a/dev/programme/delivery/4005.md
++++ b/dev/programme/delivery/4005.md
+@@ -1 +1 @@
+-- [#4005](https://github.com/tvofi/heatpump_optimizer/pull/4005) — **open**, R11-SEAM-inputs-freshness part 2: cap layer_violations at the two carriers ADR-002 keeps (R11-SEAM-inputs-freshness)
++- [#4005](https://github.com/tvofi/heatpump_optimizer/pull/4005) — **merged `4a08b5f`**, R11-SEAM-inputs-freshness part 2: cap layer_violations at the two carriers ADR-002 keeps (R11-SEAM-inputs-freshness).
+diff --git a/dev/programme/delivery/4007.md b/dev/programme/delivery/4007.md
+index 3c1eeb1cdf..f0a8dfe09f 100644
+--- a/dev/programme/delivery/4007.md
++++ b/dev/programme/delivery/4007.md
+@@ -1 +1 @@
+-- [#4007](https://github.com/tvofi/heatpump_optimizer/pull/4007) — **open**, R11-ARBITER-PLANT carries: move the frost-hold span to features_surface (R11-ARBITER-PLANT)
++- [#4007](https://github.com/tvofi/heatpump_optimizer/pull/4007) — **merged `379a761`**, R11-ARBITER-PLANT carries: move the frost-hold span to features_surface.
+diff --git a/dev/programme/delivery/4008.md b/dev/programme/delivery/4008.md
+index 1f470980a0..5b30afa9b3 100644
+--- a/dev/programme/delivery/4008.md
++++ b/dev/programme/delivery/4008.md
+@@ -1 +1 @@
+-- [#4008](https://github.com/tvofi/heatpump_optimizer/pull/4008) — **open**, rca: metric-gamed review blocks (#3872, #3933) (R11-RCA-METRIC-GAMED)
++- [#4008](https://github.com/tvofi/heatpump_optimizer/pull/4008) — **merged `6235032`**, rca: metric-gamed review blocks (#3872, #3933).
+diff --git a/dev/programme/delivery/4009.md b/dev/programme/delivery/4009.md
+index f4e4089b36..33c1c3076b 100644
+--- a/dev/programme/delivery/4009.md
++++ b/dev/programme/delivery/4009.md
+@@ -1 +1 @@
+-- [#4009](https://github.com/tvofi/heatpump_optimizer/pull/4009) — **open**, R11-SEAM-learners part 1: learner seam carries (R11-SEAM-learners)
++- [#4009](https://github.com/tvofi/heatpump_optimizer/pull/4009) — **merged `95e30c6`**, R11-SEAM-learners part 1: learner seam carries.
+diff --git a/dev/programme/delivery/4011.md b/dev/programme/delivery/4011.md
+index 724552fdd2..b7ec7393f1 100644
+--- a/dev/programme/delivery/4011.md
++++ b/dev/programme/delivery/4011.md
+@@ -1 +1 @@
+-- [#4011](https://github.com/tvofi/heatpump_optimizer/pull/4011) — **open**, store: name the spent cells of the persisted store (R11-SEAM-store-cells)
++- [#4011](https://github.com/tvofi/heatpump_optimizer/pull/4011) — **merged `5b5d86f`**, store: name the spent cells of the persisted store.
+diff --git a/dev/programme/delivery/4028.md b/dev/programme/delivery/4028.md
+new file mode 100644
+index 0000000000..cd96f10757
+--- /dev/null
++++ b/dev/programme/delivery/4028.md
+@@ -0,0 +1 @@
++- [#4028](https://github.com/tvofi/heatpump_optimizer/pull/4028) — **open**, record: delivery rows (autofix)

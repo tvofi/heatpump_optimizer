@@ -1,0 +1,52 @@
+arch-score	completed	skipped
+arch-score / arch-score	completed	cancelled
+arm	completed	skipped
+budget-raise-gate	completed	skipped
+budget-raise-gate / budget-raise-gate	completed	cancelled
+cancel-superseded	completed	cancelled
+cancel-superseded	completed	success
+codeql	completed	skipped
+codeql / Analyze (actions)	completed	cancelled
+codeql / Analyze (javascript-typescript)	completed	cancelled
+codeql / Analyze (python)	completed	cancelled
+gate	completed	cancelled
+gate	completed	cancelled
+governance	completed	skipped
+governance / env-matrix	completed	cancelled
+governance / instrument-self-tests	completed	cancelled
+governance / policy-docs	completed	cancelled
+governance / record	completed	skipped
+governance / wave-script	completed	cancelled
+hassfest	completed	skipped
+hassfest / hassfest	completed	cancelled
+kernel-points	completed	skipped
+kernel-points	completed	skipped
+pr-contract	completed	skipped
+pr-contract	completed	skipped
+prelude	completed	cancelled
+prelude	completed	success
+sweep-self	completed	cancelled
+sweep-self	completed	cancelled
+tests	completed	skipped
+tests / arch-instrument	completed	cancelled
+tests / briefs	completed	cancelled
+tests / browser	completed	cancelled
+tests / ci-ratchet	completed	cancelled
+tests / claims-autofix	completed	cancelled
+tests / closure-scope	completed	cancelled
+tests / closures	completed	cancelled
+tests / closures-autofix	completed	cancelled
+tests / coverage	completed	cancelled
+tests / coverage-ratchet	completed	cancelled
+tests / fast (${{ matrix.python-version }}${{ ((matrix.shard && format(', {0}', matrix.shard)) || '') }})	completed	cancelled
+tests / graders-head-copy	completed	cancelled
+tests / lane-proofs	completed	cancelled
+tests / mutation	completed	cancelled
+tests / mutation-autofix	completed	cancelled
+tests / mutation-pins	completed	cancelled
+tests / nightly-ha	completed	cancelled
+tests / nightly-status	completed	cancelled
+tests / replay	completed	cancelled
+tests / typing	completed	cancelled
+validate	completed	skipped
+validate / validate-hacs	completed	cancelled
