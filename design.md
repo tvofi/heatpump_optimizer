@@ -1,0 +1,75 @@
+# R11-OUTSIDE-COP-SOURCE: an observed-COP sensor and a user performance map
+
+Architect note for the group (decision 0014), outside request #4002 by Markus8510; every commit and body of this group credits Markus8510 and #4002 by name. Base: origin/main 9ad238f108. Predecessor R11-SEAM-learners: PR #3933 head 51fc29470e (part 2 of 3) touches none of the lines below; re-read its merged diff before the fixer dispatches (designer.md step 9). Paths are under `custom_components/heatpump_optimizer/` unless they start with `tests/`, `dev/` or `docs/`. No finder harness: outside report (#4002); evidence is the synthetic fixtures and tests below.
+
+## Owning seams, and the cut: two pull requests
+
+Two concerns, two owners, so two PRs in this group, in order:
+
+- **P1, the law (performance map).** Owner: a new pure module `cop_law` (no `homeassistant` import), holding the map's parse, validation, fingerprint and interpolation, plus the Carnot lift ratio that both `ThermalModel.flow_lift_factor` (`thermal_model.py:3385`) and the batch twin's inline copy (`thermal_model.py:4452` `_batch_cop`) compute today. `thermal_model.py` dispatches; `config_flow.py` and `coordinator.py` (store anchor, `_watch_lift`) only call.
+- **P2, the evidence (COP sensor).** Owner: `flow_meter.py`, which already owns "where an interval's heat evidence comes from" (`read_heat_output_kw`, `cop_evidence`, `space_reference_cop`), plus `InstallCapability` in `thermal_model.py` for the source class. `coordinator.py`'s fold tail calls it and computes nothing new.
+
+The two PRs share no lines. P1 lands first because R11-OUTSIDE-HYBRID-SOURCE prices heat-pump heat through the law. The hybrid's seam is unchanged: `ThermalModel.marginal_cop`, `compute_cop` and `compute_cop_dhw` keep their signatures. No module outside `thermal_model.py` and `cop_law` reads the map.
+
+## Shape, P1: the performance map
+
+- **Input surface: the options flow.** `CONF_COP_MAP = "heat_pump_cop_map"` is a multiline text option on the `thermal_model` page beside `CONF_HEAT_PUMP_COP_NOMINAL` (`config_flow.py:1835`), default `""` (off). It follows the grid-fee precedent (`config_flow.py:1913`, `grid_fee.parse_rules`): text stored, parsed by the owning module, refused at save with its own error key. The grid has a header row of outdoor °C and then one row per supply °C (`supply; cop at each outdoor`). The separators are `;`, tab or spaces, and a decimal comma reads as a point. Refused: ragged rows, under 2 or over 16 points per axis, non-increasing axes, outdoor outside -40..40, supply outside 20..80, COP outside 1.0..10.0; one error key each in `strings.json`/`translations/en.json`.
+- **Parsing.** `ThermalParameters.from_config` (`thermal_model.py:1031`) fills a new field `cop_map: CopMap | None = None` (frozen, tuples); unparseable text yields `None`, never a guess.
+- **Law.** `_cop_law` (`thermal_model.py:3346`) and `_batch_cop` each gain one branch at the top: `if p.cop_map is not None:` → `base = cop_law.map_cop(p.cop_map, outdoor, supply)`, then `* cop_scale`, then the defrost derate as today, then `max(·, 1.0)`. The map **replaces** the nameplate factor and the flow lift, **not** the derate, the learned scale, the resistive floor or `cop_partload_derate` (applied elsewhere, `thermal_model.py:2717`). Both learn the residual against what the model priced, so they converge to what the map lacks. With `cop_map is None` the existing lines run unchanged: off is byte-identical by construction.
+- **Supply resolution, the same in scalar and batch:** a passed flow (a throttled tank, the DHW tank's water); else the direct plant's `curve_flow_temp` where `flow_curve_cop`; else `cop_flow_reference_temp`. (today's semantics: no flow prices the reference flow).
+- **Interpolation:** bilinear on the rectilinear grid, written once as elementwise numpy ops. The scalar path calls the same function on a 0-d input, so batch/scalar parity holds by construction, as `batchmath.row_sums` is shared.
+- **Outside the range.** Outdoor is clamped to the axis, which holds the edge column. Supply below the axis is clamped too: the existing one-sided rule, no boost for water the map does not cover. Supply above the axis uses `map(out, s_max)` × the Carnot ratio of `s` to `s_max` at the clamped outdoor (floor 0.25, as today), so a DHW tank above the map's top row pays its lift with the existing physics instead of being priced at 55 °C. The ratio is the one extracted primitive, `cop_law.carnot_ratio(t_out_c, flow_c, ref_c)`. `flow_lift_factor` and `_batch_cop` call it with their own outdoor clip, expressions moved verbatim (float order kept, so `direct_flow_carnot` stays byte-identical).
+- **How the scale composes.** One learned scalar `cop_scale`, bounds `COP_SCALE_MIN/MAX` unchanged, multiplying whichever base law is in force. It is **re-anchored** when the base law changes. The store writes `cop_law_anchor` = `CopMap.fingerprint` (12 hex of a sha256 over the canonical axes and values) **only while a map is in force**, so a map-off store is byte-identical. `_load_scalar_learners` (`coordinator.py:4587`) compares the stored anchor (absent reads as nameplate) with the current one. On a mismatch it skips the COP tuple, so the scale starts at the configured `cop_scale` with 0 samples, drops `MeasuredCop`'s held intervals (priced on the old law), and logs once. Precedent: `_reanchor_house_heat_loss_scale`, without re-expression (no law maps one base onto another).
+- **Health watch.** `_watch_lift` (`coordinator.py:1220`) normalises by `ThermalModel.lift_factor(out, supply)`. That is a new public dispatcher: `flow_lift_factor` without a map, `map_cop(out, supply) / map_cop(out, cop_flow_reference_temp)` with one. Map samples go to their own baseline key `"maplift"`, so a baseline never mixes the two normalisations (the reason `"lift"` exists).
+- **Visible:** `cop_basis: "nameplate" | "map"` beside `cop_scale` in the diagnostics block (`coordinator.py:7766`) and on the COP sensor's attributes (`sensor.py:2170`). The map text is already in the dumped options.
+
+## Shape, P2: the observed-COP sensor
+
+- `CONF_COP_ENTITY = "heat_pump_cop_entity"` and `CONF_COP_SOURCE = "heat_pump_cop_source"` (`auto|meter|estimate`, `DEFAULT_METER_SOURCE`, the `ESTIMATE_ID_MARK` rule via `_estimated`) sit in `const.py` beside `CONF_THERMAL_POWER_SOURCE` (`const.py:1338`), with rows in the `meters` group (`config_flow.py:1691-1692`). The options flow refuses a COP entity without `CONF_POWER_ENTITY` or a heat counter (`cop_entity_needs_power`). (no running signal, else a silent no-op).
+- `InstallCapability` gains `cop_sensor: bool` and `cop_estimated: bool` (`probe_install`, `thermal_model.py:1430`). When a COP sensor is present, `cop_measured(dhw)` is `not cop_estimated and (heat_sees_dhw or not dhw)`: the ratio is the sensor's own, so the power entity's class does not enter it. `CONF_HEAT_METER_SEES_DHW` is read as "the heat or COP reading sees the hot-water circuit", with its help text widened.
+- `flow_meter.read_cop(reader, config) -> float | None`: `reader.read(CONF_COP_ENTITY)` through `InputReader`; `None` when unset, unreadable or outside `COP_READING_RANGE = (0.5, 10.0)` beside it (an idle 0 or spike is no evidence). Read once per cycle beside `observe_water`.
+- **Rank: the sensor answers alone for COP evidence only.** `cop_evidence(..., observed_cop: float | None = None)`: a given `observed_cop` is the observed COP, and the target is `cop_scale * observed_cop / modelled_cop`. The heat and inference branches stay byte for byte. `_fold_cop_evidence` (`coordinator.py:5312`) passes this cycle's reading when `cop_sensor`. A configured sensor that read `None` refuses with a new code `COP_REFUSED_NO_COP`, never falling back to heat or inference, the "a configured one answers alone" rule of `flow_meter.py`'s docstring. `heat_kw` keeps every other use, so the sensor moves only the COP scale and the health watch.
+- `space_reference_cop(model, outdoor, heat_kw, supply)` takes `observed: bool` in place of `heat_kw`, because a sensor COP carries the lift too. Its callers at `coordinator.py:5237` pass `heat_kw is not None or sensor reading is not None`. `_fold_measured_cop` (`coordinator.py:5250`) skips `judge_ratio` for a sensor reading, as it does for heat. `MeasuredCop._admits` (`accuracy.py:1328`) and `release` (`accuracy.py:1408`) receive `measured_heat or cop_sensor`. The span fold (`coordinator.py:1217`) uses the same tail, so a counter install with a sensor folds once per span on the sensor.
+- `cop_observability` (`accuracy.py:867`) gains `sensor=` and returns `"sensor"`/`"sensor_estimate"`. The learning freeze's input keys (`coordinator.py:5268`, `:5624`, `:5778`) add `CONF_COP_ENTITY`, and the card's `health.input_*` label table gains its row.
+
+## Interface needed from R11-SEAM-learners
+
+Two things: (a) after ADR-008, the COP fold's freeze call still takes the list of input keys whose staleness freezes it and a `sample` flag meaning "this interval carries observed evidence", which P2 widens with `CONF_COP_ENTITY` and `or observed_cop is not None`; and (b) `MeasuredCop` keeps one place that drops held intervals, which P1 calls on an anchor mismatch. If (b) does not exist at its merge, P1 adds `MeasuredCop.drop_held()` in `accuracy.py` (the file is in this group). No other dependency.
+
+## Alternatives, and why each lost
+
+- **Map from a file.** Lost: a file-I/O edge, outside the versioned entry and the diagnostics dump, with its own change watch; the options text gets save-time validation and reload for free.
+- **Sensor as synthetic heat, `heat_kw = cop × power`.** Lost: every `heat_kw` consumer (replay freeze, capacity envelope, flow bias) would gain an evidence source no finding names.
+- **Per-cell learned map correction.** Lost: new 2-D learner state in the predecessor's seam; XL.
+- **Keeping the scale across a map change.** Lost: it is a ratio to the old law and mis-prices until it re-converges.
+- **Holding the edge above the supply range.** Lost: a 60-65 °C tank would be priced at the top row's COP.
+- **One PR.** Lost: two owners, two harnesses; the hybrid needs only P1.
+
+## Sibling sites (enumerated)
+
+`grep -rn "cop_nominal\b\|flow_lift_factor\|0\.025\b" custom_components --include=*.py`: the law at `thermal_model.py:3354-3355`, `:3408`, `:4473-4476`, `:4491`, `:4516`, and `coordinator.py:1251`, all covered above. The `cop_nominal_floored` sites (`grep -rn cop_nominal_floored`) are **out of scope**: they size capacity, and the map prices efficiency only. `grep -rn "CONF_THERMAL_POWER_ENTITY\|cop_sample(\|heat_estimated" custom_components --include=*.py`: `flow_meter.py:67`, `thermal_model.py:1451-1458`, `coordinator.py:5268`, `:5624`, `:5778`, `:5325`, `:7774`, all covered in P2.
+
+## Evidence plan
+
+- **Harnesses (new, under `dev/audit/harnesses/`, run at both ends):** `r11_cop_map` builds a `ThermalModel` per arm over an outdoor × supply × {space, DHW, throttled batch} grid. It prints `compute_cop`, `compute_cop_dhw` and the `_batch_cop` row, plus `RESULT parity=<mismatches> off_moved=<cells>`. `r11_cop_source` follows `r10_rca_cop_unmeasured.py`: it drives `_fold_cop_evidence` on the installs `null`, `sensor_meter`, `sensor_estimate`, `sensor_dead` and `thermal_meter`, and prints the scale target and graded/withheld per install.
+- **Failing tests (in `tests/features.py`, fail at the base):** P1: a map whose node at (-7, 35) is 2.0 prices `compute_cop(-7)` at `2.0 × cop_scale`; above-range DHW equals `map(out, s_max) × carnot_ratio`; an anchor mismatch on load resets the scale. P2: a sensor reading 1.2 × modelled moves the target to `1.2 × scale`; an estimate-class sensor trains the scale but `cop_sample` is False; a dead sensor refuses `no_cop` with heat present.
+- **Null controls:** (1) map and sensor off: `tests/env_drift.py --all` shows every value-bearing fixture byte-identical, and `r11_cop_map` prints `off_moved=0` at base vs head. Under perturbation (map on) the same arm must move. (2) A map sampled from the nameplate law at its own nodes (`flow_curve_cop` off, derate None) equals the nameplate law at every node to 1e-12 and differs between nodes. A wrong axis order or weight breaks the node identity. (3) A sensor reading exactly `modelled_cop` leaves the target equal to `cop_scale`, and 1.2 × moves it.
+- **Goldens:** only `tests/golden/config_flow.json` moves (float-free, exact). It is re-recorded with `tests/golden.py --record --only config_flow` and claimed in `tests/golden/claimed_drift.txt` in each PR, as R11-OWNER-FAULT-TEXT did. `cop_scale_learned` and `direct_flow_carnot` are the two fixtures to watch: they must not move.
+- **Mutation proof targets:** `cop_law` interpolation (index pick, both weights, both clamps, the above-range branch), the `cop_map is not None` branch in `_cop_law` and `_batch_cop`, the anchor comparison, `cop_evidence`'s `observed_cop` branch, `cop_measured`'s sensor arm, and `read_cop`'s range bounds.
+
+## Hot files, serial position, carries
+
+Hot: `thermal_model.py`, `coordinator.py`, `config_flow.py`. Serial: after R11-SEAM-learners merges, and P1 before R11-OUTSIDE-HYBRID-SOURCE's fixer. `translations/en.json` overlaps R11-OWNER-LANGUAGES: the later of the two merges main in. The new `cop_law` module and the two harnesses must be classified (`tests/closures.json` or `INERT`), and the new coordinator code is seated under `"learning"` in `tests/seam_map.json`. Owed carries: none received; none owed.
+
+## Notes for the fixer
+
+- Pay `module_excess_loc`/`class_excess_loc` with the Carnot extraction before reaching for a raise. Run `archscore` before and after, dS in `## Figures`. Carry: R11-OUTSIDE-COP-SOURCE (item n1)
+- Pin the bilinear weights at a non-node point with hand-computed literals; a test that re-implements the formula pins nothing (`tests/README.md`). Carry: R11-OUTSIDE-COP-SOURCE (item n2)
+- `docs/configuration.md` gets the grid format with one worked EN 14511-style example, the out-of-range rules, the scale reset on a map change, and the sensor's rank over a heat meter. The release notes name the reset as a one-time re-learning. Carry: R11-OUTSIDE-COP-SOURCE (item n3)
+- `CONF_COP_SCALE` (the configured starting scale) keeps its meaning on both laws, and `owed_scale` is unchanged. Carry: dismissed: no behaviour moves (item n4)
+- Found, not this group's: editing `heat_pump_cop_nominal` re-anchors nothing today, so a learned scale carries onto the new nameplate. Route it to the D2 brief by `finding-propagation.md`, not to an issue. Carry: dismissed: pre-existing nominal edit behaviour, routed to D2 (item n5)
+
+## Decisions routed
+
+- decision: owner. Below the map's outdoor axis the edge is held (optimistic in deep cold), rather than extrapolated from the edge slope. Default taken: hold. The docs ask the user to cover their design outdoor temperature.
+- decision: owner. A configured COP sensor outranks a configured heat meter for COP evidence. Default taken: the sensor ranks first, because the user chose it as the better figure (#4002).
