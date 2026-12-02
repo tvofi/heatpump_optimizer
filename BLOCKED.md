@@ -1,12 +1,16 @@
-# R11-INSTR-mutation-proof: blocked on the machinery target
+# R11-INSTR-mutation-proof: body_push REFUSED CARRY-LANDED
 
-Question: `tools/audit/machinery_ratchet.py --check --base origin/main --head HEAD` refuses this branch, and only this refusal stands between it and a clean `prepr.sh`. The branch has no product lines, so it is a machinery candidate. The output is `FAIL target nonproduction_merges 454 <= 430 + band 5 (295 merge(s) past anchor b3831ff64eca, 48 down per 290)`. The target binds every non-production pull request at this base, not only this one. Which remedy applies? (a) The owner rules a later anchor or a slower step for the round's instrument groups, which is a raise of `dev/governance/config/machinery_target_budgets.json` and the owner's call. (b) The orchestrator holds this group until production merges bring main under 435. (c) An exemption entry in this pull request. I cannot honestly write (c) today: the outcome this group is measured on (the share of mutation-class blocks, and the minutes to the next verdict) has only a before figure, and no "after" exists until the probe is in use. Also, prepr runs the ratchet with no PR number, so an exemption never clears prepr.
+Code is handed off: refs/heads/handoff/r11-instr-mutation-proof = b1ffebeb56494e8ac328be20f6b1e4efa8066e87 (no conflict with origin/main b622014654 by `git merge-tree`). The machinery target red is named in `## Red checks` as inherited from main and cleared by #4012, as answered.
 
-State at b1ffebeb56494e8ac328be20f6b1e4efa8066e87 (code complete, pushed on this ref):
-- `python3 -I tools/audit/seat/mutant_run.py --self-test`: 123 checks, 0 failed.
-- `PYTHONPATH=tests/hastub python3 tests/entities.py`: ALL 2853 ENTITY CHECKS PASSED (at bbe2f5531a; the only later commit records tools/ci/selftest_closures.json).
-- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED.
-- `python3 tools/pr/ci_predict.py --only selftest-scope`: no red predicted.
-- `prepr.sh --body-check`: pr-body, carry, figures and preflight all ok.
-- `prepr.sh` otherwise: the machinery ratchet is the one REFUSE. The full run stopped at my own 3500 s timeout after `ci predict` (898 s). Its one red there, selftest-scope, is repaired at b1ffebeb56.
-- Body ready at the seat's scratch (`fixer-r11-instr-mutation-proof/body.md`). On an answer, it goes to handoff/ and handoff-body/ unchanged, except the Head line.
+The body (Carry 1 now named; review packet `0 refused`) is kept at handoff-wip/r11-instr-mutation-proof-body 9d304453b0d6e8ecfede9369d8997c5b9bbde9d0. body_push.sh exited 4:
+
+```
+review-packet handoff: R11-INSTR-mutation-proof at b1ffebeb5649, 3 live, 3 dispatched carries, 0 refused
+CARRY-MISSING R11-CARRY-FIXER-CONTRACT body item 7da00127: not in its brief or carries: '- The `fixer.md` step 2 sentence the new operator and probe need is policy and R11-CARRY-FIXER-CONTR'
+CARRY-MISSING R11-CARRY-MACHINERY-CHECK body item 9491f0e4: not in its brief or carries: '- `--pin-only` is built and self-tested, but the review-event gate does not call it yet. Wiring it i'
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+```
+
+Question: none. For the relay: fold the two forward-carries above onto the roster, then re-run `body_push.sh r11-instr-mutation-proof` on the kept body.
