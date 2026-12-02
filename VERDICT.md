@@ -1,0 +1,17 @@
+Fix review: merge 9c3c9964beb8d94a3e8161eeb3f0985bd372d54d
+bus-nonce: f433236d14e887273184df481d13666d
+
+Round 1, full review of `git diff e7c66fb4a4...9c3c9964be` from a detached worktree at the head. No production file in the diff; VERSION, manifest and notes heading untouched.
+
+RESULT mutation: re-pointed ledger rows driven at the head with `tests/mutation_table.py --anchor <anchor> --scripts tests/features_surface.py` (evidence/anchor_drives.txt, evidence/anchor_module.txt): frost_hold.py `<module> CONST 9689e5dc`, `_active BOOLOP 294fc7ba`, `gate GUARD_OFF 5cd1f888`, `holding RETURN_DEL 8995542b`, `take_off RETURN_DEL 80a0007e`, `_note_run CMP_BOUND 3c687b60` and supply_hold.py `freeze_span RETURN_DEL cc6f4da1`; each baseline rc=0, each NULL_COMMENT null control survived, each pin re-verified as killed by tests/features_surface.py.
+RESULT move: the lines removed from tests/features.py, less `_R11AR_T0`/`_r11ar_plan` (moved byte-identical into tests/plants.py) and the `_fh_diag` read, reappear in tests/features_surface.py; the added remainder is the import block. `_rh_diag` and `_fh_diag` both bind `heatpump_optimizer.diagnostics`. No top-level `DEFAULT_TIME_ZONE` write precedes base line 66791 (the only writes, base lines 50795/50799, sit inside a function and restore).
+RESULT run: `PYTHONPATH=tests/hastub python3 tests/features_surface.py` at the head: rc=0, `ALL 192 FEATURE CHECKS (surface) PASSED`, the R11-OWNER-FROST-HOLD section present. tests/features.py (2235 s recorded) not re-run: cited CI `tests / fast (3.14, 1-4/4)` green at this head.
+RESULT metrics: `wc -l tests/features.py` 106609 equals the manifest `lines`; base has 107127, so the cap's move is earned by the span leaving. `features_freeze.py --check` HOLDS (0 refusals); `tests/structure.py` PASSED; budget-raise-gate success.
+RESULT merge: `git merge-tree --write-tree origin/main HEAD` exit 0 (`LEDGER-MERGE: resolved tests/closures.json`).
+RESULT checks: live check-runs at the head: one failure, `tests / nightly-status`, outside `merge_train.py owed-reds` (coverage-ratchet, fast, mutation, typing, validate-hacs), so unowed.
+RESULT carry: 76e9daca's seam half is in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster` at ae31cab3a2 (line 7811), stating its order as a precondition with a re-measure instruction.
+RESULT contract: `git diff <merge-base>...origin/main -- dev/governance/roles/` moves fixer.md only; fix-review.md is current.
+
+Note: harness: no finder's harness is named and the span-move parity proof ran from a fixer overlay, not committed; the body routes the instrument to round-end triage under the tooling freeze, and my run of the surface script plus CI's features.py shards stand in. Carry: dismissed: tooling freeze routes new instruments to round-end triage, as the body's `## Friction` records
+Note: ledger-residue: rows pinned to tests/features.py whose JSON does not name the frost hold, but which only the moved span killed, are not enumerated (4614 rows pinned to that script; enumeration by anchor drive is not proportionate); the body states this residue and its detector, the nightly pin re-verification. Carry: dismissed: the nightly pin re-verification is the stated residue detector
+Note: carry-ref: the body names the roster carry's stage but not the `handoff/audit-r11-roster` SHA that carries it (ae31cab3a2 read here). Carry: dismissed: paperwork, the carry is verified on the roster branch

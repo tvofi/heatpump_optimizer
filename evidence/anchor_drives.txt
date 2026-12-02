@@ -1,0 +1,46 @@
+=== custom_components/heatpump_optimizer/frost_hold.py:@module CONST 9689e5dc
+  1116 unpinned site(s) of 8710 candidate sites, 1116 at the ratchet base e7c66fb4a447acfc5a30405da855cdcd5f467611; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+ANCHOR REFUSED -- 'custom_components/heatpump_optimizer/frost_hold.py:@module CONST 9689e5dc' names no inventory site
+=== custom_components/heatpump_optimizer/frost_hold.py:_active BOOLOP 294fc7ba
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_surface.py: rc=0 failed=0 5s
+  null control custom_components/heatpump_optimizer/frost_hold.py:53 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_surface.py: custom_components/heatpump_optimizer/frost_hold.py:102 BOOLOP
+=== custom_components/heatpump_optimizer/frost_hold.py:gate GUARD_OFF 5cd1f888
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_surface.py: rc=0 failed=0 4s
+  null control custom_components/heatpump_optimizer/frost_hold.py:53 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_surface.py: custom_components/heatpump_optimizer/frost_hold.py:123 GUARD_OFF
+=== custom_components/heatpump_optimizer/frost_hold.py:holding RETURN_DEL 8995542b
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_surface.py: rc=0 failed=0 5s
+  null control custom_components/heatpump_optimizer/frost_hold.py:53 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_surface.py: custom_components/heatpump_optimizer/frost_hold.py:156 RETURN_DEL
+=== custom_components/heatpump_optimizer/frost_hold.py:take_off RETURN_DEL 80a0007e
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_surface.py: rc=0 failed=0 9s
+  null control custom_components/heatpump_optimizer/frost_hold.py:53 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_surface.py: custom_components/heatpump_optimizer/frost_hold.py:151 RETURN_DEL
+=== custom_components/heatpump_optimizer/frost_hold.py:_note_run CMP_BOUND 3c687b60
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_surface.py: rc=0 failed=0 4s
+  null control custom_components/heatpump_optimizer/frost_hold.py:53 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_surface.py: custom_components/heatpump_optimizer/frost_hold.py:168 CMP_BOUND
+=== custom_components/heatpump_optimizer/supply_hold.py:freeze_span RETURN_DEL cc6f4da1
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_surface.py: rc=0 failed=0 4s
+  null control custom_components/heatpump_optimizer/supply_hold.py:68 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_surface.py: custom_components/heatpump_optimizer/supply_hold.py:112 RETURN_DEL
