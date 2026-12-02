@@ -2649,7 +2649,9 @@ class OptimizationResult:
     wood_temp_trajectory: list[float] = field(default_factory=list)
     # The achieved objective value of this plan, for candidate comparison --
     # two solves under different valve schedules are two controls priced by
-    # the same physics, so the smaller wins. NaN when a solve failed.
+    # the same physics, so the smaller wins. NaN when a solve failed. At most
+    # each descent arm's alone on a solve ``_first_solve_branches`` admits (the
+    # hold candidate keeps it); elsewhere, each stage call's lower descent.
     objective_value: float = float("nan")
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
