@@ -2431,7 +2431,8 @@ def _a6_order_free_arm(seeds, savers) -> dict:
 
     costs = {"ring unmarked": _a6_whole_cost("dhw_draws", draws, cell, ring._replace(order_free=""), savers)}
     for name, change in (("ring", None), ("ring dropped whole", lambda r: r.clear()),
-                         ("ring with a copy", lambda r: r.append(r[0]))):
+                         ("ring with a copy", lambda r: r.append(r[0])),
+                         ("ring with a repair", lambda r: r.append(0.5))):
         LOADERS["dhw_draws"] = planted(change) if change else real
         try:
             costs[name] = _a6_whole_cost("dhw_draws", draws, cell, ring, savers)
@@ -2482,9 +2483,10 @@ def _a6_order_free_checks(of) -> None:
     R.check(
         "an order-free ring costs nothing for a moved survivor, and still costs a loader that "
         "drops it whole (every other element) or fills the dropped place with a neighbour's "
-        "copy (one; Carry: R11-SEAM-store-cells item survivor-dup-control)",
+        "copy (one; Carry: R11-SEAM-store-cells item survivor-dup-control); a repaired cell "
+        "equal to no survivor is the cell's own",
         c["ring"] == 0 and c["ring dropped whole"] == of["ring"] - 1 and c["ring with a copy"] == 1
-        and c["ring unmarked"] > 0,
+        and c["ring with a repair"] == 0 and c["ring unmarked"] > 0,
         f"costs={c} ring={of['ring']}",
     )
     R.check(
