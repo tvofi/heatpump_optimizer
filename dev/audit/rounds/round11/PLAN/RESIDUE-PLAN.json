@@ -1,6 +1,6 @@
 {
- "revision": 6,
- "roster": "handoff/audit-r11-roster at 8e9ee75c52c26e5e99b844a681aaf8407f3c3d9f, dev/programme/rosters/wave-r11-groups.json, group R11-INTAKE-R10-RESIDUE, 0-based carry index",
+ "revision": 7,
+ "roster": "handoff/audit-r11-roster at ae31cab3a203f0ab1c8c3c63ed657d9d9be3beef, dev/programme/rosters/wave-r11-groups.json, group R11-INTAKE-R10-RESIDUE, 0-based carry index",
  "ruling": "\"Nothing is to be deferred to round 12\" (tvofi, 2026-12-02)",
  "new_groups": {
   "R11-SEAM-solver-coopt": {
@@ -38,18 +38,31 @@
    ],
    "files": [
     "tests/finite_boundary.py",
-    "custom_components/heatpump_optimizer/ledger.py",
-    "custom_components/heatpump_optimizer/accuracy.py",
     "custom_components/heatpump_optimizer/store.py",
     "custom_components/heatpump_optimizer/coordinator.py",
-    "custom_components/heatpump_optimizer/manual_plan.py"
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/manual_plan.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/legionella.py",
+    "custom_components/heatpump_optimizer/away.py",
+    "custom_components/heatpump_optimizer/debugger.py"
    ],
    "hot_files": [
     "finite_boundary.py",
-    "accuracy.py",
-    "ledger.py",
     "store.py",
-    "coordinator.py"
+    "coordinator.py",
+    "ledger.py",
+    "price_model.py",
+    "accuracy.py",
+    "dhw_learning.py",
+    "manual_plan.py",
+    "pump_arbiter.py",
+    "legionella.py",
+    "away.py",
+    "debugger.py"
    ]
   },
   "R11-SEAM-combi-split": {
@@ -142,7 +155,7 @@
     133,
     166
    ],
-   "parts": "part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 to 7 with 166",
+   "parts": "part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built",
    "files_added": [
     "tools/policy/brief_lint.mjs",
     "tools/audit/carry_audit.py"
@@ -161,13 +174,13 @@
    "files_added": []
   },
   "R11-CARRY-FIXER-CONTRACT": {
-   "stage_at_roster": "not-started",
+   "stage_at_roster": "carries-open",
    "carries": [
     124,
     153,
     157
    ],
-   "parts": "its own five carries are part 1; 124, 153 and 157 are part 2",
+   "parts": "part 1, its own five carries, merged as pull request 4004 (merge fe561d0597); part 2 is 124 (designer.md), 153 (fixer.md) and 157 (mutant_run.py). fixer.md and designer.md each sit at their policy_budgets.json caps after part 1 (node tools/policy/policy_lint.mjs --budgets), so part 2 pays for every word it adds with a cut whose sentence has a second home a seat already loads, as pull request 4004 did, and raises a budget only under decision 0013",
    "files_added": []
   },
   "R11-CARRY-MACHINERY-CHECK": {
@@ -399,7 +412,7 @@
    "state": "open",
    "verdict": "move",
    "into": "R11-CARRY-PREDICT",
-   "reason": "prepr.sh, policy_lint.mjs, carry_audit.py and ci_predict are that group's seam; seven items, so two parts",
+   "reason": "prepr.sh, policy_lint.mjs, carry_audit.py and ci_predict are that group's seam; item 6 is implemented on main at b616193b6a, the six others are two parts",
    "text": "Moved from R10-ROUND-PLAYBOOK-FINAL carry 40 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that m"
   },
   {
@@ -1178,7 +1191,7 @@
    "state": "open",
    "verdict": "move",
    "into": "R11-CARRY-LOOP-LEDGER",
-   "reason": "a stated limit of the same instrument",
+   "reason": "a stated limit of the same instrument, already stated on its page: a record unless the group builds the run-kind split",
    "text": "From #3696 (r11-pre-no-read-builders), body item 5fb56126: A limit of the design's rule, measured by reading `.github/workflows/ci.yml`'s triggers: a `pull_requ"
   },
   {
@@ -1186,7 +1199,7 @@
    "state": "open",
    "verdict": "move",
    "into": "R11-SEAM-store-cells",
-   "reason": "what a load admits is the persisted store's concern; the declarations span three loaders, so design first and parts by loader",
+   "reason": "what a load admits is the persisted store's concern; the declarations span several loaders, so design first and parts by loader and seam",
    "text": "From #3714 (r11-outside-honest-metered-floor-p2), body item 8b287256: The 86 cell-only declarations recorded in `_A6_CELL_SPENT` cost other leaves through their"
   },
   {

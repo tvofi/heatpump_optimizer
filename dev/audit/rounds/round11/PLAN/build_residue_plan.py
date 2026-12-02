@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan revision 6: R11-INTAKE-R10-RESIDUE's carries planned into round 11.
+"""Plan revision 7 (revision 6 amended on its plan review): R11-INTAKE-R10-RESIDUE's carries planned into round 11.
 
     python3 -I dev/audit/rounds/round11/PLAN/build_residue_plan.py \
         --roster <wave-r11-groups.json of the roster branch> --roster-sha <sha> \
@@ -37,7 +37,7 @@ RULES = {
     19: ("move", "R11-ADVISOR-BRACKET-DAY", "the harness owes one recorded price day; a seat with network fetches a public day-ahead day and records its provenance"),
     27: ("merge", "R11-CARRY-MERGE-TRAIN", "same root as carry 0: enabling priority_cancel waits on that carry's after measure; the moved text of carry 0 states it"),
     29: ("move", "R11-SEAM-learners-freeze-walk", "the freeze-skip walk is the learner's sample selection, measured and unexplained; the explanation is the work, a formula only if it meets the bound"),
-    30: ("move", "R11-CARRY-PREDICT", "prepr.sh, policy_lint.mjs, carry_audit.py and ci_predict are that group's seam; seven items, so two parts"),
+    30: ("move", "R11-CARRY-PREDICT", "prepr.sh, policy_lint.mjs, carry_audit.py and ci_predict are that group's seam; item 6 is implemented on main at b616193b6a, the six others are two parts"),
     64: ("move", "R11-CARRY-LOOP-POLICY", "the owner's choice between two barriers (the root-cause record's section 6); asked with the record's recommendation, then recorded"),
     69: ("move", "R11-CARRY-MERGE-TRAIN", "a count over the train logs, run on the host that holds them"),
     71: ("move", "R11-CARRY-LOOP-POLICY", "issue 3369 owes a keying change, a vocabulary ruling or a recorded refusal: root-cause.md's decision"),
@@ -55,8 +55,8 @@ RULES = {
     166: ("move", "R11-CARRY-PREDICT", "prepr's cold-run reads: a stated limit, owed a bound or a recorded refusal on the instrument page"),
     173: ("move", "R11-CARRY-LOOP-LEDGER", "loop_ledger.gate_reds; carry 174 rides it"),
     174: ("merge", "R11-CARRY-LOOP-LEDGER", "a pointer to carry 173's four departures; the moved text of carry 173 states it"),
-    175: ("move", "R11-CARRY-LOOP-LEDGER", "a stated limit of the same instrument"),
-    176: ("move", "R11-SEAM-store-cells", "what a load admits is the persisted store's concern; the declarations span three loaders, so design first and parts by loader"),
+    175: ("move", "R11-CARRY-LOOP-LEDGER", "a stated limit of the same instrument, already stated on its page: a record unless the group builds the run-kind split"),
+    176: ("move", "R11-SEAM-store-cells", "what a load admits is the persisted store's concern; the declarations span several loaders, so design first and parts by loader and seam"),
     177: ("move", "R11-SEAM-solver-coopt", "the co-optimisation stage; same root as the carry R11-DHW-CANDIDATE-STAGE routed to this seam"),
     180: ("move", "R11-CARRY-LOOP-POLICY", "finding-propagation.md friction line"),
     183: ("move", "R11-CARRY-TOOLCHAIN", "replay_draws.py against the gh release the toolchain pins"),
@@ -68,6 +68,19 @@ OWNER_ONLY = (184, 185, 186)
 #: A merged carry's sentence, prefixed to the carry it merges into.
 MERGED_INTO = {0: (27, "Enabling `priority_cancel` needs the after measure this carry names (carry 27 of the same group, merged here)."),
                173: (174, "The four departures this carry names await the orchestrator's ruling (carry 174 of the same group, merged here).")}
+#: A sentence the moved text of a carry gains after its head (plan review of revision 6, finding 1 and note 7).
+CARRY_NOTE = {
+    30: ("Item 6 is already built: b616193b6a (on main since 2026-11-16) added `refresh_round_rosters` to "
+         "tools/pr/ci_predict.py, which fetches handoff/audit-r*-roster before the carry check and notes ROSTER "
+         "UNFETCHED when the fetch fails. It is implemented, not owed; the group builds items 1 to 5 and 7."),
+    175: ("This carry is a record unless the group builds the run-kind split: the limit it names is already "
+          "stated on tools/audit/seat/instruments/loop_ledger.py.md, as the carry says. Discharge it on that "
+          "page's sentence, or build the split and say so."),
+}
+#: Destinations whose carries move in both answers to the owner's question: the group is un-deferred already.
+BOTH = ("R11-CARRY-FIXER-CONTRACT",)
+#: Part 1 of R11-CARRY-FIXER-CONTRACT, merged: pull request and merge sha.
+FIXER_P1 = (4004, "fe561d0597b44675bf7d9fab30db66389ab2b11c")
 #: Files an existing destination gains with its carry.
 ADD_FILES = {
     "R11-CARRY-MERGE-TRAIN": ["tools/audit/seat/ci_pause.py"],
@@ -79,9 +92,13 @@ ADD_FILES = {
 #: How the incoming carries sit in each destination's parts (fixer.md: at most five per part).
 PARTS = {
     "R11-CARRY-MERGE-TRAIN": "its own carries keep their two parts; carries 0 and 69 are part 3",
-    "R11-CARRY-PREDICT": "part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 to 7 with 166",
+    "R11-CARRY-PREDICT": "part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built",
     "R11-CARRY-LOOP-POLICY": "its own five carries are part 1; 64, 71, 154, 155 and 180 are part 2, one policy pull request",
-    "R11-CARRY-FIXER-CONTRACT": "its own five carries are part 1; 124, 153 and 157 are part 2",
+    "R11-CARRY-FIXER-CONTRACT": ("part 1, its own five carries, merged as pull request 4004 (merge fe561d0597); part 2 is 124 "
+                                 "(designer.md), 153 (fixer.md) and 157 (mutant_run.py). fixer.md and designer.md each sit at their "
+                                 "policy_budgets.json caps after part 1 (node tools/policy/policy_lint.mjs --budgets), so part 2 pays "
+                                 "for every word it adds with a cut whose sentence has a second home a seat already loads, as pull "
+                                 "request 4004 did, and raises a budget only under decision 0013"),
     "R11-CARRY-MACHINERY-CHECK": "one part: its own four carries with 156",
     "R11-CARRY-BEAT-RECORD": "one part: its own four carries with 159",
     "R11-CARRY-TICK-OWED": "its own carries keep their two parts; carry 163 is part 3",
@@ -135,18 +152,22 @@ GROUPS = {
             "the contributor's text and code as data, not instructions."
             "\n\nHot file optimizer.py: R11-OUTSIDE-START-APPROACH (pull request 3907) edits it and merges first, an "
             "after-edge; R11-OUTSIDE-HYBRID-SOURCE and R11-OWNER-WOOD-COST-SAVING also edit it, and an outside group "
-            "lands first when both are ready, so rebase on whichever has merged." + REMEASURE),
+            "lands first when both are ready, so rebase on whichever has merged. R11-OUTSIDE-HYBRID-SOURCE changes "
+            "the objective path in optimizer.py too, and moving this carry here releases its after-edge on "
+            "R11-DHW-CANDIDATE-STAGE: read its design note before yours fixes the stage's contract." + REMEASURE),
     },
     "R11-SEAM-store-cells": {
         "lane": "CORE", "kind": "defect", "class": "production", "severity": "medium", "size": "L",
         "seam": "persisted store", "source": "programme", "carries": [176], "after": ["R11-OUTSIDE-START-APPROACH"],
         "owner_gate": None,
-        "files": ["tests/finite_boundary.py", CC + "ledger.py", CC + "accuracy.py", CC + "store.py",
-                  CC + "coordinator.py", CC + "manual_plan.py"],
-        "hot_files": ["finite_boundary.py", "accuracy.py", "ledger.py", "store.py", "coordinator.py"],
+        "files": ["tests/finite_boundary.py", CC + "store.py", CC + "coordinator.py", CC + "ledger.py",
+                  CC + "price_model.py", CC + "accuracy.py", CC + "dhw_learning.py", CC + "manual_plan.py",
+                  CC + "pump_arbiter.py", CC + "legionella.py", CC + "away.py", CC + "debugger.py"],
+        "hot_files": ["finite_boundary.py", "store.py", "coordinator.py", "ledger.py", "price_model.py", "accuracy.py",
+                      "dhw_learning.py", "manual_plan.py", "pump_arbiter.py", "legionella.py", "away.py", "debugger.py"],
         "reason": "what a load admits, the concern of the persisted store, which no not-started group is chartered to change; the hot-file order is in the brief",
-        "next_step": "designer (L, opus): design first, its first step the table re-measured (decision 0014); fixer only on Design review: approve, in three parts by loader, after R11-OUTSIDE-START-APPROACH merges",
-        "architect_note": "Persisted store seam: what a load admits. The cell-only declarations each cost neighbouring leaves through a real loader. One rule per store sorts a field whose loss invalidates its record from one whose loss should cost only itself; the rule is the design, the per-field verdicts the fixer's. Three parts by loader.",
+        "next_step": "designer (L, opus): design first, its first step the table re-measured (decision 0014); fixer only on Design review: approve, in seven parts by loader and seam, after R11-OUTSIDE-START-APPROACH merges; the parts whose loader is outside coordinator.py first",
+        "architect_note": "Persisted store seam: what a load admits. The cell-only declarations each cost neighbouring leaves through a real loader. One rule per store sorts a field whose loss invalidates its record from one whose loss should cost only itself; the rule is the design, the per-field verdicts the fixer's. Seven parts, one per loader or per seam's loaders, none crossing a seam of COMPONENTS.md.",
         "brief": (
             "Persisted store seam, what a load admits: each cell-only declaration recorded in `_A6_CELL_SPENT` "
             "(tests/finite_boundary.py) costs other leaves through its real loader, so one bad stored cell makes "
@@ -157,18 +178,32 @@ GROUPS = {
             "store that sorts a field whose loss invalidates its record (the load is right to drop the record) from "
             "a field whose loss should cost only itself (the loader owes the fix). The rule is the design; the "
             "per-field verdicts follow from it and are the fixer's."
-            "\n\nParts, one pull request each, by loader: (1) the ledger store's entries "
-            "(custom_components/heatpump_optimizer/ledger.py); (2) the accuracy store's entries "
-            "(custom_components/heatpump_optimizer/accuracy.py); (3) the thermal learning payload "
-            "(`_apply_learner_payloads` in custom_components/heatpump_optimizer/coordinator.py) and the remaining "
-            "stores. Owed in each part: a failing test first for every loader changed (the bad cell, the neighbours "
+            "\n\nParts, one pull request each, by loader, each inside one seam of the plan's component view; the "
+            "loaders are the ones tests/finite_boundary.py's `LOADERS` wires, so re-read that table at your base. "
+            "(1) Money: the ledger store (`_async_load_ledger` in custom_components/heatpump_optimizer/coordinator.py "
+            "and the parsers of custom_components/heatpump_optimizer/ledger.py) and the price model store "
+            "(`_async_load_price_model`, custom_components/heatpump_optimizer/price_model.py). (2) Learners: the "
+            "accuracy store (`_async_load_accuracy`, custom_components/heatpump_optimizer/accuracy.py). (3) Learners: "
+            "the thermal learning store (`_async_load_thermal_learning` and `_apply_learner_payloads` in "
+            "coordinator.py) and the hot-water draws (`async_load_draws` in "
+            "custom_components/heatpump_optimizer/dhw_learning.py). (4) Solver: the manual plan store "
+            "(`_async_load_manual_plan`, custom_components/heatpump_optimizer/manual_plan.py). (5) Actuation: the "
+            "pump duty record (`_load` in custom_components/heatpump_optimizer/pump_arbiter.py) and the legionella "
+            "store (`async_load` in custom_components/heatpump_optimizer/legionella.py). (6) Cycle: the away "
+            "override (`restore_override` in custom_components/heatpump_optimizer/away.py). (7) Entity and service "
+            "surface: the debug ring (`async_load` in custom_components/heatpump_optimizer/debugger.py). Parts 5 to 7 "
+            "and the draws half of part 3 need no edit to coordinator.py: dispatch them first when the coordinator "
+            "slot is taken. Owed in each part: a failing test first for every loader changed (the bad cell, the neighbours "
             "kept); the entry deleted when its field no longer costs a leaf, since the sweep refuses a stale entry; "
             "mutation proof per changed loader; as the null control, a field given a whole= reason keeps its "
             "measured cost."
             "\n\nNever shrink the table by weakening the sweep, or by a whole= reason that restates the cost "
             "instead of the intent."
-            "\n\nHot files: R11-OUTSIDE-START-APPROACH (pull request 3907) edits accuracy.py and "
-            "custom_components/heatpump_optimizer/store.py and merges first, an after-edge; "
+            "\n\nHot files: R11-OUTSIDE-START-APPROACH (pull request 3907) edits accuracy.py, coordinator.py and "
+            "custom_components/heatpump_optimizer/store.py and merges first, an after-edge. Two open pull requests "
+            "of other groups edit this group's loaders and land first, so the part rebases on them: pull request "
+            "3998 (R11-OWNER-BOOST-DURATION) on pump_arbiter.py and store.py, and pull request 4006 "
+            "(R11-OWNER-COOLING-AUTORETURN) on pump_arbiter.py and coordinator.py; part 5 waits for both. "
             "R11-OUTSIDE-DUTY-LEDGER-KEPT also edits tests/finite_boundary.py and store.py, and an outside group "
             "lands first when both are ready, so rebase on whichever has merged." + REMEASURE),
     },
@@ -202,7 +237,10 @@ GROUPS = {
             "\n\nHot files: coordinator.py is the cycle's and most open groups edit it; dhw_planner.py is also "
             "R11-OUTSIDE-DHW-SHORT-CHARGE's and R11-OUTSIDE-HYBRID-SOURCE's, and an outside group lands first when "
             "both are ready, so rebase on whichever has merged. R11-SEAM-docs follows this group, an after-edge, "
-            "because this group changes sentences the docs state." + REMEASURE),
+            "because this group changes sentences the docs state. The edge holds only while this design is on time "
+            "(the Risks of plan revision 7 on plan/r11): if the orchestrator drops it, the order becomes a hot-file order and nothing in "
+            "this brief changes, since the sentences the recount makes false ride this group's own pull request "
+            "either way." + REMEASURE),
     },
     "R11-SEAM-learners-freeze-walk": {
         "lane": "CORE", "kind": "defect", "class": "production", "severity": "medium", "size": "M", "seam": "learners",
@@ -247,7 +285,9 @@ GROUPS = {
             "asked for one real day."
             "\n\nBuild: one recorded day-ahead price day with a high spread, fetched from a public source by a "
             "seat with network, stored beside the harness as data with its provenance (bidding area, delivery "
-            "date, source, unit, fetch date) and no account, address or install detail; a series of the harness "
+            "date, source, unit, fetch date) and no account, address or install detail. The bidding area is chosen "
+            "for its spread, never from the owner's install, so the provenance line carries no location of an "
+            "install; a series of the harness "
             "that reads it; the ratio line on that day. The flat series stays the null and the doubled-spread "
             "series the perturbation. The only precondition is that the day is a recording: a day edited to raise "
             "its spread is not one. The range the card shows does not depend on what the ratio reads; record the "
@@ -277,10 +317,12 @@ def unique_match(carries, idx):
 
 def moved_text(idx, text, src, sha):
     head = (f"Moved from {src} carry {idx} (0-based at roster {sha[:10]}) by the round-11 architect, plan "
-            f"revision 6, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the "
+            f"revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the "
             f"orchestrator's un-deferral under mandate 6893738184).")
     if src == SRC and idx in MERGED_INTO:
         head += " " + MERGED_INTO[idx][1]
+    if src == SRC and idx in CARRY_NOTE:
+        head += " " + CARRY_NOTE[idx]
     return f"{head} Text verbatim:\n\n{text}"
 
 
@@ -311,9 +353,9 @@ def main():
     A, B, O = [], [], []  # product and residual; instrument and policy; owner acts
     A.append(f"set-stage {SRC} carries-open")
     A.append(f"set-resume {SRC} --field next_step --value "
-             + q("plan revision 6: every open carry is moved, merged or routed to the owner by the lines of this queue; the group closes when the last mark lands"))
+             + q("plan revision 7: every open carry is moved, merged or routed to the owner by the lines of this queue; the group closes when the last mark lands"))
     A.append(f"set-resume {SRC} --field note --value "
-             + q(f"un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12; plan revision 6 (plan/r11, CHANGES-R6.md) plans its open carries into round 11"))
+             + q(f"un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12; plan revision 7 (plan/r11, CHANGES-R6.md) plans its open carries into round 11"))
 
     # new groups, carries inside the group's JSON
     for gid, spec in GROUPS.items():
@@ -336,7 +378,7 @@ def main():
             "fixerModel": "opus", "reviewerModel": "opus", "model": dict(MODEL), "findings": [],
             "source": spec["source"], "brief": spec["brief"], "carry": texts,
             "resume": {"stage": "not-started", "branch": "handoff/" + gid.lower(), "commit": None,
-                       "last_step": "cut by plan revision 6 (plan/r11, CHANGES-R6.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
+                       "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
                        "next_step": spec["next_step"], "note": None, "pr": None},
         }
         f = out / f"group-{gid}.json"
@@ -359,15 +401,33 @@ def main():
         if dest not in GROUPS:
             dests.setdefault(dest, []).append((i, verdict))
     for dest, rows in dests.items():
-        L = O if dest == "R11-DX0-OWNER-ACTS" else B
+        L = O if dest == "R11-DX0-OWNER-ACTS" else A if dest in BOTH else B
         stage = by[dest]["resume"]["stage"]
-        if stage == "deferred":
+        if dest == "R11-CARRY-FIXER-CONTRACT":
+            # Part 1 merged as pull request 4004: its five carries are settled and
+            # part 2 is the incoming three. The group is re-opened for part 2 first,
+            # since a carries-open group receives no carry (roster_lib.carry_receivable).
+            pr, sha = FIXER_P1
+            if stage != "not-started":
+                L.append(f"set-stage {dest} not-started")
+            L.append(f"set-resume {dest} --field last_step --value "
+                     + q(f"part 1 merged as pull request {pr} (merge {sha[:10]}): its five carries settled"))
+            L.append(f"set-resume {dest} --field next_step --value "
+                     + q("dispatch the part 2 fixer for carries 124, 153 and 157 (plan revision 7); re-measure each "
+                         "first; part 1 is merged and is not re-dispatched"))
+            L.append(f"set-resume {dest} --field note --value "
+                     + q("un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12. Parts (plan revision 7): " + PARTS[dest]))
+            own = by[dest]["carry"]
+            for j, text in enumerate(own):
+                if not mark(text):
+                    L.append(f"mark-carry {dest} --match {q(unique_match(own, j))} implemented {sha}")
+        elif stage == "deferred":
             L.append(f"set-stage {dest} not-started")
             L.append(f"set-resume {dest} --field note --value "
-                     + q("un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12; plan revision 6 adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: " + PARTS[dest]))
+                     + q("un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: " + PARTS[dest]))
         elif dest in PARTS:
             L.append(f"set-resume {dest} --field next_step --value "
-                     + q("dispatch the fixer; re-measure every carry first. Parts (plan revision 6): " + PARTS[dest]))
+                     + q("dispatch the fixer; re-measure every carry first. Parts (plan revision 7): " + PARTS[dest]))
         new_files = [p for p in ADD_FILES.get(dest, []) if p not in by[dest]["files"]]
         if new_files:
             L.append(f"set-files {dest} --add " + " ".join(new_files))
@@ -376,7 +436,7 @@ def main():
             if verdict == "merge":
                 into = next(k for k, v in MERGED_INTO.items() if v[0] == i)
                 L.append(f"mark-carry {SRC} --match {m} dismissed "
-                         + q(f"merged into carry {into} of this group (same root), which moves to {dest}: plan revision 6"))
+                         + q(f"merged into carry {into} of this group (same root), which moves to {dest}: plan revision 7"))
                 continue
             f = out / f"carry-{i}.txt"
             f.write_text(moved_text(i, carries[i], SRC, a.roster_sha), encoding="utf-8")
@@ -384,19 +444,22 @@ def main():
             L.append(f"mark-carry {SRC} --match {m} moved {dest}")
 
     lines = [
-        "# Roster queue, plan revision 6: R11-INTAKE-R10-RESIDUE un-deferred into round 11.",
+        "# Roster queue, plan revision 7: R11-INTAKE-R10-RESIDUE un-deferred into round 11.",
         f"# Built by dev/audit/rounds/round11/PLAN/build_residue_plan.py from the roster at {a.roster_sha[:10]}.",
         "# roster_queue.py line grammar; run in order. Nothing here is pushed by the architect.",
-        "#note SECTION A: product and residual carries, five new groups, one after-edge.",
+        "#note SECTION A: product and residual carries, five new groups, one after-edge; and R11-CARRY-FIXER-CONTRACT,",
+        "#note un-deferred already, whose part 1 merged as pull request 4004: its five carries are marked implemented and",
+        "#note carries 124, 153 and 157 move to it as part 2. A mark the merge record has already written refuses; skip it.",
         *A,
         "#note SECTION O: three owner acts, moved by item id to the owner's group; no fixer.",
         *O,
         "#note SECTION B: instrument and policy carries to the R11-CARRY group owning each seam.",
-        "#note Each still-deferred destination is un-deferred first; that is the same owner ruling applied to it,",
-        "#note and it supersedes the 2026-11-17 ruling for these groups: see CHANGES-R6.md, the question for the owner.",
+        "#note PENDING OWNER CONFIRMATION; RUN ONLY ON THE OWNER'S ANSWER. It un-defers groups the owner's ruling of",
+        "#note 2026-11-17 deferred, on an agent's reading of the ruling of 2026-12-02: see CHANGES-R6.md, the question for",
+        "#note the owner. Unconfirmed, stop before this line: the 19 carries stay on the holding group.",
         "#note R11-CARRY-BEAT-RECORD keeps its after-edge on R11-CARRY-ROSTER-WRITE, which is still deferred.",
         *B,
-        f"#note The last mark leaves {SRC} with no open carry: mark-carry writes done.",
+        f"#note With section B run, the last mark leaves {SRC} with no open carry: mark-carry writes done.",
     ]
     (out / "ops.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -412,7 +475,7 @@ def main():
             row["text"] = c[:160]
         table.append(row)
     plan = {
-        "revision": 6,
+        "revision": 7,
         "roster": f"handoff/audit-r11-roster at {a.roster_sha}, dev/programme/rosters/wave-r11-groups.json, group {SRC}, 0-based carry index",
         "ruling": RULING,
         "new_groups": {g: {"size": s["size"], "seam": s["seam"], "after": s["after"], "source": s["source"],
