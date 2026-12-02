@@ -242,7 +242,10 @@ function gridStates(plan) {
     }
     return st;
   };
-  const S = (name, o) => ({ name, config: {}, steps: [], service: false, ...o });
+  // `ws: true` gives the cell Home Assistant's entity registry, answering this
+  // card's plan sensor with a config entry; a cell without it has no registry,
+  // so a boost tap reads as one the card cannot scope and is refused.
+  const S = (name, o) => ({ name, config: {}, steps: [], service: false, ws: false, ...o });
   return [
     S("status_idle", { states: pillIdle() }),
     S("status_stale", { states: pillStale() }),
@@ -285,9 +288,11 @@ function gridStates(plan) {
     S("wood_lane", { states: wood({ cheaper: false, show_whatif: true, ready: true, slots: [{ start: plan.space_plan.forecast[0].t,
       end: plan.space_plan.forecast[Math.min(4, plan.space_plan.forecast.length - 1)].t, source: "detected" }] }) }),
     // The boost row: its pills with the block and boost-mode lines, a tapped
-    // pill's busy fill, and two countdowns with their bars and actions.
+    // pill's busy fill, a tap the card cannot scope to its entry (refused on
+    // the row), and two countdowns with their bars and actions.
     S("boost_off", { states: boost({ block: true, mode: "boost" }) }),
-    S("boost_starting", { states: boost(), service: "ok", steps: [["clickSel", ".boost-pill"]] }),
+    S("boost_starting", { states: boost(), service: "ok", ws: true, steps: [["clickSel", ".boost-pill"]] }),
+    S("boost_no_entry", { states: boost(), service: "ok", steps: [["clickSel", ".boost-pill"]] }),
     S("boost_running", { states: boost({ dhw: "on", space: "on" }) }),
     S("away_return", { states: away({ sw: true }), steps: [["cardClick"]] }),
     S("away_status", { states: away({ resolved: true }), steps: [["cardClick"]] }),
@@ -1762,7 +1767,7 @@ async function p9Grid({ browser, check, plan, cardSrc, log = () => {} }) {
         await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
         await page.addScriptTag({ content: cardSrc });
         await page.addScriptTag({ content: `(${instrument.toString()})();` });
-        await page.evaluate(([themeCss, w, cfg, states2, lang, svc, dark]) => {
+        await page.evaluate(([themeCss, w, cfg, states2, lang, svc, dark, ws]) => {
           document.getElementById("theme").textContent =
             `html{${themeCss};background:var(--primary-background-color)}` +
             `body{margin:0;padding:8px;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}` +
@@ -1783,9 +1788,10 @@ async function p9Grid({ browser, check, plan, cardSrc, log = () => {} }) {
           const hass = { states: states2, language: lang, themes: { darkMode: dark } };
           if (svc === "fail") hass.callService = async () => { throw new Error("Service call failed"); };
           else if (svc) hass.callService = async () => ({ response: { results: {}, applied: { space: { expires_at: new Date(Date.now() + 5 * 3600000).toISOString() } } } });
+          if (ws) hass.callWS = async (m) => ({ entity_id: m.entity_id, config_entry_id: "grid-entry" });
           c.hass = hass;
           document.body.appendChild(c);
-        }, [THEMES[cell.theme], cell.vp[0] - 16, st.config, st.states, cell.lang, st.service, cell.theme === "dark"]);
+        }, [THEMES[cell.theme], cell.vp[0] - 16, st.config, st.states, cell.lang, st.service, cell.theme === "dark", st.ws]);
         await page.waitForTimeout(60);
         const { missed, hover } = await page.evaluate((s) => window.__p9.drive(s), st.steps);
         if (hover) { await page.mouse.move(hover.x, hover.y); await page.waitForTimeout(120); }
