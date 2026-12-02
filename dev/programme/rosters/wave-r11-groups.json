@@ -10494,6 +10494,65 @@
     "note": "overlap admitted (R11-SEAM-product-text, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING): what a load admits, the concern of the persisted store, which no not-started group is chartered to change; the hot-file order is in the brief",
     "pr": null
    }
+  },
+  {
+   "group": "R11-SEAM-combi-split",
+   "lane": "CORE",
+   "kind": "production",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/heat_energy.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/entity.py",
+    "tests/doc_claims.py",
+    "README.md",
+    "docs/configuration.md",
+    "dev/audit/harnesses/r10_combi_tank.py"
+   ],
+   "hot_files": [
+    "heat_energy.py",
+    "coordinator.py",
+    "dhw_planner.py",
+    "README.md",
+    "docs/configuration.md"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "learners (attribution), with the cycle and the solver as callers",
+   "architect_note": "On a combi store three figures split hot water from space heat, in three modules: the settled split, the attribution and the forecast. One concern with three holders is the finding. The design names one owner of the split and decides whether the one-channel recount is legitimate under the carry's two bitwise conditions.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "The combi store's split of hot water from space heat: on a combi store three figures would count only hot water under a one-channel recount, the settled split (`_planned_split` in custom_components/heatpump_optimizer/coordinator.py), the attribution (custom_components/heatpump_optimizer/heat_energy.py) and the forecast (`_baseline_dhw_economics` in custom_components/heatpump_optimizer/dhw_planner.py). One concern held in three modules is itself the finding: the design names its one owner. SIZE L, DESIGN FIRST (decision 0014): the designer writes the architect note on design/{g} and the fixer starts only on Design review: approve. \n\nTHE DESIGN'S FIRST STEP IS THE MEASUREMENT: the census re-measured at your base with the exchange arm of dev/audit/harnesses/r10_combi_tank.py. The recount is legitimate only if the separate-tank install and the combi row with zero exchange rounds stay bitwise equal, and the savings figure, which reads total power and not the split, does not move. If either condition fails at your base, the note says so with the figures and the group closes on that record; the recount is then not built.\n\nOwed in the build, if the design approves a recount: a failing test first per figure; the two bitwise conditions as null controls; mutation proof per changed site. The sentence the recount makes false goes in the same pull request: `COMBI_DHW_SPLIT` in custom_components/heatpump_optimizer/entity.py, the rows of README.md and docs/configuration.md that repeat it, and `check_combi_dhw_split` in tests/doc_claims.py, re-pointed and never deleted to pass.\n\nHot files: coordinator.py is the cycle's and most open groups edit it; dhw_planner.py is also R11-OUTSIDE-DHW-SHORT-CHARGE's and R11-OUTSIDE-HYBRID-SOURCE's, and an outside group lands first when both are ready, so rebase on whichever has merged. R11-SEAM-docs follows this group, an after-edge, because this group changes sentences the docs state. The edge holds only while this design is on time (the Risks of plan revision 7 on plan/r11): if the orchestrator drops it, the order becomes a hot-file order and nothing in this brief changes, since the sentences the recount makes false ride this group's own pull request either way. Re-measure every carried figure at your own merge base; the carry below is the finding, verbatim.",
+   "carry": [
+    "Moved from R11-INTAKE-R10-RESIDUE carry 110 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r10-sav-valuation-residue-p3, body item 5a1ba9c2: The one-channel recount (route (b) in the predecessor's BLOCKED question). On a combi store the three figures would count only hot water: the settled split in the coordinator's planned split and heat_energy's attribution, and the forecast in dhw_planner.py's `_baseline_dhw_economics`. It is legitimate only if the separate-tank install and the combi `null` row (zero exchange rounds) stay bitwise, and if the savings figure, which reads total power and not the split, does not move. The measurement is the census above. Re-measure with `r10_combi_tank.py exchange` at your merge base. Once the recount lands, `dhw_split`'s sentence is false and goes with it: `entity.COMBI_DHW_SPLIT` and the docs pinned by tests/doc_claims.py's `check_combi_dhw_split`. Carry: R11-INTAKE-R10-RESIDUE (items 5a1ba9c2)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-seam-combi-split",
+    "commit": null,
+    "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
+    "next_step": "designer (L, opus): design first, its first step the census re-measured (decision 0014); fixer only on Design review: approve",
+    "note": "overlap admitted (R11-SEAM-docs, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-DHW-SHORT-CHARGE, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells): the hot-water and space split of a combi store, one concern held in three modules with no owner; R11-SEAM-docs follows this group by after-edge and the hot-file order is in the brief",
+    "pr": null
+   }
   }
  ]
 }
