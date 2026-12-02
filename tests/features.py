@@ -100015,6 +100015,40 @@ R.check(
         _dsp_coopt["both"][0].opt._dhw_requirement, _dsp_coopt[_dsp_coopt_win][0].opt._dhw_requirement),
     f"scored {_dsp_coopt['both'][2]} arms {_dsp_coopt_of} starts {_dsp_coopt['both'][1]} winner {_dsp_coopt_win}",
 )
+# ``_lowest_arm`` alone, with a ``through`` that records the state each arm
+# starts from and leaves its own: every arm starts from the solve's entry
+# state, the lowest ships with its own state, and an unbranched solve runs
+# the both arm once (R11-SEAM-solver-coopt).
+_dsp_lo_opt = _DspNS(_space_avail="entry avail", _dhw_requirement="entry requirement")
+_dsp_lo_seen = []
+
+
+def _dsp_lo_through(arm, first):
+    _dsp_lo_seen.append((arm, _dsp_lo_opt._space_avail, _dsp_lo_opt._dhw_requirement))
+    if first is not None and not first:
+        first.append("the both arm's first stage call")
+    _dsp_lo_opt._space_avail, _dsp_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
+    return _DspNS(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm,
+                  kept=(f"avail {arm}", f"requirement {arm}"))
+
+
+_dsp_lo = getattr(_dsp_om, "_lowest_arm", None)
+_dsp_lo_branched = _dsp_lo and _dsp_lo(_dsp_lo_opt, _dsp_lo_through, True)
+_dsp_lo_state = (_dsp_lo_opt._space_avail, _dsp_lo_opt._dhw_requirement)
+_dsp_lo_entries = list(_dsp_lo_seen)
+_dsp_lo_seen.clear()
+_dsp_lo_opt._space_avail, _dsp_lo_opt._dhw_requirement = "entry avail", "entry requirement"
+_dsp_lo_plain = _dsp_lo and _dsp_lo(_dsp_lo_opt, _dsp_lo_through, False)
+R.check(
+    "each descent arm starts from the solve's entry availability and requirement, the lowest "
+    "ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)",
+    _dsp_lo is not None
+    and [a for a, *_ in _dsp_lo_entries] == ["both", "operand", "unpriced"]
+    and all(entry[1:] == ("entry avail", "entry requirement") for entry in _dsp_lo_entries)
+    and _dsp_lo_branched.arm == "operand" and _dsp_lo_state == ("avail operand", "requirement operand")
+    and [a for a, *_ in _dsp_lo_seen] == ["both"] and _dsp_lo_plain.arm == "both",
+    f"{_dsp_lo_entries} {_dsp_lo_state} {_dsp_lo_seen}",
+)
 _dsp_flags = []
 
 
