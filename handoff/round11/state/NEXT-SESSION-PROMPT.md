@@ -24,6 +24,8 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D3-PINS-solver (stage carries-open, branch `handoff/r11-d3-pins-solver`): `git fetch origin handoff/r11-d3-pins-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-sysid (stage carries-open, branch `handoff/r11-d3-pins-sysid`): `git fetch origin handoff/r11-d3-pins-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-ARBITER-PLANT (stage carries-open, branch `fix/R11-ARBITER-PLANT`): `git fetch origin fix/R11-ARBITER-PLANT && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-store-cells (stage carries-open, branch `handoff/r11-seam-store-cells`): `git fetch origin handoff/r11-seam-store-cells && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-ADVISOR-BRACKET-DAY (stage in-progress, branch `handoff/r11-advisor-bracket-day`): `git fetch origin handoff/r11-advisor-bracket-day && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-ADVISOR-BRACKET-DAY, R11-ARBITER-PLANT, R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-LOOP-POLICY, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-OWNER-FAULT-HOLD, R11-RECUT-dhw-step0, R11-RECUT-drawmap-band, R11-RECUT-policy-budgets, R11-RECUT-prepr-receipt, R11-SEAM-actuation-writes, R11-SEAM-combi-split, R11-SEAM-inputs-freshness, R11-SEAM-learners, R11-SEAM-learners-freeze-walk
 
