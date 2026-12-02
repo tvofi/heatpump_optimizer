@@ -109,6 +109,9 @@ class ArbiterState:
     cooling_asked: bool = False
     #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
     last_pass: draw_range.PassRecord | None = None
+    #: The floor set-point a sweep's levels are mapped on, read at its first
+    #: pass (:func:`_hold_sweep`); ``None`` outside a sweep. Never persisted.
+    sweep_floor_c: float | None = None
     #: ``frost_hold``'s, never persisted: whether an OFF is held (read here), and its own record (``frost_hold.FrostRecord``).
     frost_holding: bool = False
     frost: Any = None
