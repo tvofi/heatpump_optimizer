@@ -1,0 +1,23 @@
+2026-12-02T20:04:12.4673956Z 
+2026-12-02T20:04:12.4675159Z KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+2026-12-02T20:04:12.4675696Z 
+2026-12-02T20:04:12.4675961Z TOTAL: 0 error(s) across 58 policy file(s)
+2026-12-02T20:04:12.4676302Z 
+2026-12-02T20:04:12.4676397Z by check: {}
+2026-12-02T20:04:12.4685009Z derivations: {"budgets":21,"scripts":37,"rules":10,"briefs":19,"jobs":20,"states":50,"services":16,"modules":113,"goldens":56,"caps":{".claude/rules/brief-citations.md":42,".claude/rules/ci-autofix.md":96,".claude/rules/claim-files.md":53,".claude/rules/comment-readback.md":68,".claude/rules/defect-root-cause.md":151,".claude/rules/delivery-status-tracking.md":35,".claude/rules/finding-propagation.md":101,".claude/rules/gate-scoping.md":61,".claude/rules/ratchet-budgets.md":114,".claude/rules/writing-for-agents.md":65,".claude/skills/steward/SKILL.md":135,".claude/workflows/fixtures/policy-rot/budgets.md":1,".claude/workflows/web-fragments.md":168,".github/PULL_REQUEST_TEMPLATE.md":38,"AGENTS.md":13,"CLAUDE.md":221,"tests/README.md":800,"tools/audit/README.md":321,"tools/audit/briefs/COMMON.md":115,"tools/audit/briefs/D0.md":76,"tools/audit/briefs/D1.md":72,"tools/audit/briefs/D10.md":32,"tools/audit/briefs/D11.md":126,"tools/audit/briefs/D12.md":74,"tools/audit/briefs/D13.md":84,"tools/audit/briefs/D14.md":35,"dev/governance/dimensions/D15.md":40,"dev/governance/dimensions/D16.md":95,"dev/governance/dimensions/D17.md":37,"dev/governance/dimensions/DX0.md":60,"dev/governance/roles/design-review.md":53,"dev/governance/roles/evaluator.md":27,"dev/governance/roles/designer.md":60,"tools/audit/briefs/D2.md":65,"tools/audit/briefs/D3.md":46,"tools/audit/briefs/D4.md":53,"tools/audit/briefs/D5.md":48,"tools/audit/briefs/D6.md":35,"tools/audit/briefs/D7.md":45,"tools/audit/briefs/D8.md":63,"tools/audit/briefs/D9.md":65,"tools/audit/briefs/fix-review.md":140,"tools/audit/briefs/fixer.md":315,"tools/audit/briefs/judge.md":30,"tools/audit/briefs/orchestrator.md":295,"tools/audit/briefs/root-cause.md":81,"tools/audit/briefs/verifier.md":39,"dev/governance/roles/architect-planner.md":89,"dev/governance/roles/standing.md":50,"dev/governance/roles/standing-merge.md":37,"dev/governance/roles/standing-dispatch.md":39,"dev/governance/roles/proposal-triage.md":42,"dev/governance/roles/standing-roster.md":7,"dev/governance/roles/standing-tick.md":6,"dev/governance/roles/plan-review.md":27,"dev/governance/dimensions/criteria/D4-criteria.md":52,"dev/governance/dimensions/criteria/D9-criteria.md":49,"dev/governance/dimensions/criteria/D5-criteria.md":43,"dev/governance/dimensions/criteria/D10-criteria.md":30}}
+2026-12-02T20:04:17.3917880Z 
+2026-12-02T20:04:17.3918990Z FIXTURE ok: 93 error(s) hold 279 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+2026-12-02T20:04:17.4061887Z ##[group]Run python3 -I tools/audit/machinery_ratchet.py --check-event
+2026-12-02T20:04:17.4062382Z [36;1mpython3 -I tools/audit/machinery_ratchet.py --check-event[0m
+2026-12-02T20:04:17.4084072Z shell: /usr/bin/bash -e {0}
+2026-12-02T20:04:17.4084353Z env:
+2026-12-02T20:04:17.4084632Z   MACHINERY_BASE: 5b5d86ff383a44e8cb40b7a95c56aad619d40c66
+2026-12-02T20:04:17.4085019Z   MACHINERY_HEAD: 6cb92c0abbad46b3cdaf426a1237eed110c483ff
+2026-12-02T20:04:17.4085339Z   MACHINERY_PR: 4026
+2026-12-02T20:04:17.4085570Z ##[endgroup]
+2026-12-02T20:04:37.7473705Z machinery_ratchet: PR mode, #4026 as the candidate on 5b5d86ff383a44e8cb40b7a95c56aad619d40c66; window 580 merge(s): 127 production, 383 machinery, 70 record; 33878 product line(s), 947122 nonproduct
+2026-12-02T20:04:37.7474597Z   ok   nonproduction_merges 453 <= 478 + band 5
+2026-12-02T20:04:37.7475001Z   ok   churn_per_kilo_product_lines 27957 <= 34898 + band 3636
+2026-12-02T20:04:37.7475643Z   FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)
+2026-12-02T20:04:37.7576568Z machinery_ratchet: refused; pay by landing production work, record an exemption the change earns (ratchet-budgets.md), or ask the owner for a raise
+2026-12-02T20:04:37.7590888Z ##[error]Process completed with exit code 1.
