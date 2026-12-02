@@ -1,0 +1,4 @@
+machinery_ratchet: push mode at HEAD; window 580 merge(s): 127 production, 382 machinery, 71 record; 34078 product line(s), 947620 nonproduct
+  ok   nonproduction_merges 453 <= 454 + band 5
+  ok   churn_per_kilo_product_lines 27807 <= 34898 + band 3636
+  info target nonproduction_merges 453 <= 454 + band 5 (2 merge(s) past anchor 95e30c6d40ec, 48 down per 290)
