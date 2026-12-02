@@ -48,6 +48,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from .entity import action_heating_channels
 from .payload import (
     AwayFold,
     Battery,
@@ -354,7 +355,6 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    action_heating_channels,
     channel_heating_steps,
     dhw_mixed_litres,
     is_sunlit_interval,
@@ -4765,14 +4765,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(
-        self, result: OptimizationResult, action: CurrentAction | None = None
-    ) -> PlanViews:
-        """Full-resolution space heating and DHW plans for the plan sensors.
-
-        ``active_now`` is the running ``action``'s, by the climate entity's own
-        rule (``action_heating_channels``); no action is no run, as
-        ``hvac_action`` reads an empty one.
+    def _build_plan_views(self, result: OptimizationResult, action: CurrentAction | None = None) -> PlanViews:
+        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -8054,8 +8048,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action,
-                self._build_plan_views(result, self._current_action),
+                data, result, self._current_action, self._build_plan_views(result, self._current_action)
             )
         else:
             _apply_unsolved_payload(data)

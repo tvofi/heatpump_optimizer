@@ -1242,9 +1242,9 @@ def channel_heating_steps(channel_kw: Any, other_kw: Any = None) -> list[bool]:
 
     Its own draw above :data:`CHANNEL_ACTIVE_KW`, on a step the plan runs the
     pump at all (``planned_draws_run`` over both channels): a channel is never
-    "heating now" on a step the plan's on schedule calls off. The plan views'
-    ``active_now`` and slot merge and the reason classifiers all read this,
-    so none of them can count a step the on schedule calls off. An ``other``
+    "heating now" on a step the plan's on schedule calls off. The plan slot
+    merge and the reason classifiers read this, so neither can count a step
+    the on schedule calls off. An ``other``
     series shorter than ``channel`` draws nothing past its end.
     """
     channel = np.asarray(channel_kw, dtype=float)
@@ -1254,34 +1254,6 @@ def channel_heating_steps(channel_kw: Any, other_kw: Any = None) -> list[bool]:
         other[: len(given)] = given
     runs = planned_draws_run(channel, other)
     return [bool(on and kw > CHANNEL_ACTIVE_KW) for kw, on in zip(channel, runs)]
-
-
-def action_heating(action: Mapping[str, Any] | None) -> bool:
-    """Whether the running action has the pump heating: ``climate.hvac_action``'s rule.
-
-    The action's own switch (``heat_pump_on``), or a commanded power above a
-    tenth of the band. One rule for the climate entity and the plan views'
-    ``active_now`` (``action_heating_channels``), so the card's status pill
-    and the climate cannot disagree about whether the pump runs now.
-    """
-    action = action or {}
-    return float(action.get("power_normalized") or 0.0) > 0.1 or bool(action.get("heat_pump_on"))
-
-
-def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, bool]:
-    """Which channels (space, hot water) the running action heats.
-
-    :func:`action_heating`, split by the action's own commanded draws: a channel
-    heats while the pump runs and its share is over :data:`CHANNEL_ACTIVE_KW`.
-    The live action, not the plan's step 0, because the action is re-cut at
-    each step boundary and rewritten by boost and the fixed modes between
-    solves (R11-OWNER-STATUS-PILL).
-    """
-    action = action or {}
-    on = action_heating(action)
-    space = float(action.get("power") or 0.0)
-    dhw = float(action.get("dhw_power") or 0.0)
-    return on and space > CHANNEL_ACTIVE_KW, on and dhw > CHANNEL_ACTIVE_KW
 
 
 def channel_heating_draw(channel_kw: Any, other_kw: Any = None) -> np.ndarray:

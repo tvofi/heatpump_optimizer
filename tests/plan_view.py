@@ -242,7 +242,8 @@ views["status_pill"] = [{"case": _sp_name, "hvac_action": got[0], "space": got[1
 # climate is not heating; the climate heats with no channel only where both
 # shares sit at or under CHANNEL_ACTIVE_KW (the residual the body states).
 import itertools
-from heatpump_optimizer.thermal_model import CHANNEL_ACTIVE_KW, action_heating_channels
+from heatpump_optimizer.entity import action_heating_channels
+from heatpump_optimizer.thermal_model import CHANNEL_ACTIVE_KW
 _sp_grid = []
 for _on, _norm, _kw, _dkw in itertools.product((None, False, True), (None, 0.0, 0.1, 0.11, 1.0),
                                                (0.0, 0.05, 0.06, 2.0), (None, 0.0, 0.05, 0.06)):
@@ -268,7 +269,7 @@ if _sp_val != {(on, n): bool(on) or (n or 0.0) > 0.1
     issues.append(f"status pill grid: the climate's heating rule moved: {_sp_val}")
 # A share exactly at CHANNEL_ACTIVE_KW is idle, as channel_heating_steps
 # grades it; no action is no run, as hvac_action reads an empty one.
-from heatpump_optimizer.thermal_model import action_heating
+from heatpump_optimizer.entity import action_heating
 _sp_edge = (action_heating_channels({"heat_pump_on": True, "power": CHANNEL_ACTIVE_KW,
                                      "dhw_power": CHANNEL_ACTIVE_KW + 0.01}),
             action_heating_channels({"heat_pump_on": True, "power": CHANNEL_ACTIVE_KW + 0.01,
@@ -286,7 +287,7 @@ if _sp_bad or not _sp_resid or not any(any(c) for _, _, c in _sp_grid):
 # two must agree on every step and channel. This is also the step-schedule
 # (heat_pump_on_schedule) versus draw-threshold (planned_draws_run) question:
 # a step where the two on-rules part would show here.
-from heatpump_optimizer.thermal_model import action_heating_channels, channel_heating_steps
+from heatpump_optimizer.thermal_model import channel_heating_steps
 _sp_old = list(zip(channel_heating_steps(r.power_schedule, r.dhw_power_schedule),
                    channel_heating_steps(r.dhw_power_schedule, r.power_schedule)))
 _sp_new = [action_heating_channels(opt.get_current_action(r, ts)) for ts in r.timestamps]

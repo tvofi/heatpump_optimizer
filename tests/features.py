@@ -40569,7 +40569,7 @@ def _db_band(coord, solve_time=_DB_T0):
 # plan's own on schedule calls off -- active_now read the channel's draw
 # against 0.05 kW, the running rule reads the step's whole ask against
 # MIN_RUNNING_DRAW_KW. R11-OWNER-STATUS-PILL: active_now is the running
-# action's (thermal_model.action_heating_channels), here the action a solve at
+# action's (entity.action_heating_channels), here the action a solve at
 # _DB_T0 cuts, whose on rule is the plan's own (plan_step_runs).
 # Null control: the rows where the step runs keep their verdicts.
 def _ah_active(space0, dhw0):

@@ -1509,6 +1509,12 @@ def _dhw_min_ceiling(setpoint: Any) -> float | None:
     return None if value is None else round(value - DHW_MIN_TEMP_SETPOINT_MARGIN, 1)
 
 
+def _next_slot_start(plan: dict[str, Any], slots: list[Any]) -> str | None:
+    """The slot after one opening the plan at its first step: a plan fact, never the action's ``active_now``."""
+    opens = bool(slots) and slots[0].get("start") == (plan.get("forecast") or [{}])[0].get("t")
+    return slots[1 if opens else 0].get("start") if len(slots) > opens else None
+
+
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     """Shared behaviour for the two full-horizon plan sensors.
 
@@ -1623,13 +1629,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 "wood_fuel": (self._data()).get("wood_fuel"),
             }
         slots = plan.get("slots", [])
-        # The slot after the one the plan opens with, when its first slot
-        # starts at its first step: a plan fact, not ``active_now``, which
-        # follows the running action (boost, a fixed mode, a step re-cut)
-        # rather than the plan's slots (R11-OWNER-STATUS-PILL).
-        forecast = plan.get("forecast") or [{}]
-        opens = bool(slots) and slots[0].get("start") == forecast[0].get("t")
-        next_slot = slots[1 if opens else 0].get("start") if len(slots) > opens else None
+        next_slot = _next_slot_start(plan, slots)
         data = self._data()
         # The resolved per-day schedule the plan was made against (#1260),
         # straight from the optimizer's predictive info -- None whenever no

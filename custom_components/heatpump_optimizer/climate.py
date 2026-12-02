@@ -31,11 +31,10 @@ from .const import (
     MODE_BOOST,
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import HeatPumpOptimizerEntity, commanded_power_kw, publish_then_refresh
+from .entity import HeatPumpOptimizerEntity, action_heating, commanded_power_kw, publish_then_refresh
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
-from .thermal_model import action_heating
 
 _LOGGER = logging.getLogger(__name__)
 

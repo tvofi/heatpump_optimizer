@@ -17,7 +17,7 @@ layer; the coordinator is read through its public names only (#1739).
 from __future__ import annotations
 
 import math
-from collections.abc import Awaitable, Coroutine
+from collections.abc import Awaitable, Coroutine, Mapping
 from typing import TYPE_CHECKING, Any, Callable
 
 import numpy as np
@@ -27,6 +27,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import ENTITY_FAMILY_OVERRIDES
 from .payload import Payload
+from .thermal_model import CHANNEL_ACTIVE_KW
 
 if TYPE_CHECKING:  # coordinator imports this module
     from .coordinator import HeatPumpOptimizerCoordinator
@@ -64,6 +65,28 @@ def commanded_power_kw(action: Any) -> float | None:
     if action.get("heat_pump_on") is False:
         return 0.0
     return round(float(space) + float(dhw), 2)
+
+
+def action_heating(action: Mapping[str, Any] | None) -> bool:
+    """Whether the running action heats: its switch, or a power fraction over 0.1."""
+    action = action or {}
+    return float(action.get("power_normalized") or 0.0) > 0.1 or bool(action.get("heat_pump_on"))
+
+
+def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, bool]:
+    """Which channels (space, hot water) the running action heats.
+
+    ``action_heating``, the climate's ``hvac_action`` rule, split by the
+    action's own draws over ``CHANNEL_ACTIVE_KW``: the plan views'
+    ``active_now`` reads this, so the card's status pill and the climate
+    cannot disagree. The live action, never the plan's step 0, which boost,
+    the fixed modes and each step re-cut leave behind (R11-OWNER-STATUS-PILL).
+    """
+    action = action or {}
+    on = action_heating(action)
+    space = float(action.get("power") or 0.0)
+    dhw = float(action.get("dhw_power") or 0.0)
+    return on and space > CHANNEL_ACTIVE_KW, on and dhw > CHANNEL_ACTIVE_KW
 
 
 def effective_outdoor(data: Any) -> tuple[float | None, str | None]:
