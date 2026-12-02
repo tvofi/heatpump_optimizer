@@ -1220,10 +1220,9 @@ def _service_validation_base():
 # -- helpers.service: the admin gate ------------------------------------------
 # services.py registers every action that writes an entry's configuration or
 # learned state through async_register_admin_service. These drive the helper
-# with a duck-typed hass, the same one under both providers: a registry that
-# keeps what is registered, an auth store of two users, and upstream's
-# async_run_hass_job shape (the stub calls the handler itself and never reaches
-# it). Read at 2025.6.0: helpers/service.py _async_admin_handler and
+# with one duck-typed hass under both providers. It has a registry that keeps
+# what is registered, an auth store of two users, and upstream's
+# async_run_hass_job shape, which the stub never reaches. Read at 2025.6.0: helpers/service.py _async_admin_handler and
 # async_register_admin_service.
 
 

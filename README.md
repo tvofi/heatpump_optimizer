@@ -832,7 +832,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 the ones that change the configuration or what the integration has learned.
 A logged-in user who is not an administrator gets an *Unauthorized* error, and
 the card hides the buttons that would call them; automations and scripts,
-which run with no user, call them as before. The other eight — running the
+which run with no user, can call them. The other eight — running the
 optimizer, mode, away, boost, the manual plan, the simulation and the interval
 diagnosis — are open to every user, like the entities they mirror.
 

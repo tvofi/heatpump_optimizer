@@ -11122,7 +11122,8 @@ class _UtRegistry:
         self.schemas: dict = {}
         self.services = self
 
-    def async_register(self, domain, service, handler, schema=None, **_kw) -> None:
+    def async_register(self, domain, service, handler, schema=None, supports_response=None, **_kw) -> None:
+        # supports_response is positional when async_register_admin_service registers.
         self.schemas[service] = schema
 
 

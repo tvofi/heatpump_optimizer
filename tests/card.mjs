@@ -1281,6 +1281,25 @@ called = null;
 const saveRoot = saver.shadowRoot;
 check("the expanded card offers a save button",
   !!saveRoot.querySelector(".wi-save"));
+{
+  const mk = (user) => {
+    const k = build(slotStates, { what_if: true });
+    k.dialog.open();
+    k._hass = { ...mkHass(k._hass.states, () => ({})), user };
+    k._render();
+    return k;
+  };
+  const adm = mk({ is_admin: true });
+  check("admin gate: admin what-if panel offers Save", !!adm.shadowRoot.querySelector(".wi-save"));
+  const non = mk({ is_admin: false });
+  check("admin gate: non-admin what-if panel omits Save but keeps Apply",
+    !non.shadowRoot.querySelector(".wi-save") && !!non.shadowRoot.querySelector(".wi-apply"));
+  called = null;
+  await non.whatIf.onSaveSchedule({ stopPropagation() {} });
+  await non.whatIf.onSaveSchedule({ stopPropagation() {} });
+  check("admin gate: non-admin double press never calls apply_schedule", called === null, JSON.stringify(called));
+  called = null;
+}
 
 await saver.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the first press does not call the service", called === null);
@@ -4237,6 +4256,23 @@ const restartStates = (patch = {}) => {
   check("price of a degree: the cooler tile is the saving, the warmer one is in the detail",
     /≈ 90 SEK\/month/.test(page) && /Keeping the house a degree cooler is cheaper/.test(page)
     && /Keeping it a degree warmer costs 95 SEK\/month more \(a 30-day average\)/.test(page));
+  {
+    const asUser = (user) => {
+      const c = new Card();
+      c.setConfig({ type: "custom:heatpump-optimizer-card" });
+      c.hass = { states: inboxStates(), user, callService: async () => {} };
+      c._onCardClick({});
+      c.dialog.page = "advisor";
+      c._render();
+      return collect(c.shadowRoot).join("\n");
+    };
+    const adm = asUser({ is_admin: true }), non = asUser({ is_admin: false });
+    check("admin gate: admin inbox rows carry assign, apply_dhw and try_degree buttons",
+      ['assign', 'apply_dhw', 'try_degree'].every((a) => adm.includes(`data-act="${a}"`)));
+    check("admin gate: non-admin inbox keeps its rows and try_degree but no admin action buttons",
+      /class="fact-inbox-row/.test(non) && non.includes('data-act="try_degree"')
+      && !['assign', 'apply_dhw', 'apply_valve'].some((a) => non.includes(`data-act="${a}"`)));
+  }
 
   // #2257 item 8: the price of a degree is checked before it renders. The
   // owner's screenshot pair (2026-10-14) -- a degree cooler 140 cheaper and a
@@ -4665,6 +4701,23 @@ const restartStates = (patch = {}) => {
       /class="layout-edit-toggle[^"]*"/.test(dump0) &&
       !/class="layout-port"/.test(dump0),
       "and draws no drag handles until it is pressed");
+    check("admin gate: admin setup page has the tank bar and the layout toggle",
+      /data-tank="dhw"/.test(dump0) && /class="layout-edit-toggle[" ]/.test(dump0));
+    {
+      const u = mkEditor();
+      u.hass = { ...u.hass, user: { is_admin: false } };
+      u._render();
+      const d = collect(u.shadowRoot).join("\n");
+      check("admin gate: non-admin setup page still draws the diagram but no tank bar or layout toggle",
+        /setup-svg/.test(d) && !/data-tank=/.test(d) && !/class="layout-edit-toggle/.test(d));
+      const hit0 = u.shadowRoot.querySelector(".setup-hit");
+      if (hit0) (hit0._listeners.click || []).forEach((f) =>
+        f({ stopPropagation() {}, currentTarget: hit0 }));
+      u._render();
+      check("admin gate: non-admin click on a sensor slot opens no picker",
+        !!hit0 && !u.shadowRoot.querySelector(".setup-picker") && !u.shadowRoot.querySelector(".sp-save")
+        && !u.setup.pickerKey);
+    }
     const toggle = c.shadowRoot.querySelector(".layout-edit-toggle");
     clickOn(toggle);
     const dump = pageHtml(c);
@@ -13106,6 +13159,23 @@ check("without an indoor reading the corner now label is absent",
     const act = await debugPage({ response: { debug: { [ENTRY_ID]: { ...FINAL, active: true, final: false } } } });
     check("UX-HEALTH H: an active collection shows no Start",
       act.state() === "active" && !/data-act="debug_start"/.test(act.h.html()));
+    for (const [who, user] of [["non-admin", { is_admin: false }], ["admin", { is_admin: true }]]) {
+      const calls = [];
+      const h = mkHealth(healthStates());
+      h.c.hass = { ...h.c.hass, callWS, user,
+        callService: async (...a) => { calls.push(a); return { response: { debug: { [ENTRY_ID]: FINAL } } }; } };
+      h.c._debugAt = 0;
+      h.c._render();
+      for (let i = 0; i < 4; i++) await tick();
+      const asked = calls.some((a) => a[1] === "debug_collect");
+      const page = pageOf(h.html());
+      check(`admin gate: ${who} health page still renders its inputs`,
+        /health-page"/.test(page) && /Inputs/.test(page));
+      if (who === "admin") check("admin gate: admin health page asks debug_collect and draws the debug row",
+        asked && /data-debug="/.test(h.html()), JSON.stringify(calls));
+      else check("admin gate: non-admin health page never calls debug_collect and draws no debug row",
+        !asked && !/data-debug=/.test(h.html()), JSON.stringify(calls));
+    }
   }
 
   // P08/P41: a place the Setup page names is labelled through placeLabel,

@@ -1438,9 +1438,9 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     The eight that write an entry's configuration (its options or entity
     assignment) or its learned and stored state are registered through
-    ``async_register_admin_service``: a call made by a logged-in user who is
-    not an administrator is refused with ``Unauthorized`` before the handler
-    runs, and a call with no user (an automation, a script) runs as before.
+    ``async_register_admin_service``. A logged-in user who is not an
+    administrator is refused with ``Unauthorized`` before the handler runs; a
+    call with no user (an automation, a script) runs.
     The helper passes ``supports_response`` through and returns the handler's
     response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
     Operational controls (mode, away, boost, a manual plan) and the read-only

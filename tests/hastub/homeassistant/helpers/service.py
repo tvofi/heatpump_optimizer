@@ -2,15 +2,15 @@
 
 Mirrors ``async_register_admin_service`` and ``_async_admin_handler`` at
 2025.6.0, the floor ``hacs.json`` declares (``helpers/service.py``, wheel
-sha1 ab8e0f3e28de6588d37dac4a29c5fa9d57b573c9): the handler is registered
+sha1 ab8e0f3e28de6588d37dac4a29c5fa9d57b573c9). The handler is registered
 wrapped, with the caller's ``schema`` and ``supports_response`` passed through
-positionally; a call whose context carries a user id is refused with
-``UnknownUser`` when the auth store has no such user and ``Unauthorized``
-when the user is not an administrator; a call with no user id (an
-automation, a script, the integration itself) passes; and the handler's
-return value is the call's response. Upstream runs the handler through
-``HassJob``/``async_run_hass_job``; the stub calls it and awaits a
-coroutine, the same order of effects for the async handlers registered here.
+positionally. A call whose context carries a user id is refused with
+``UnknownUser`` when the auth store has no such user, and with
+``Unauthorized`` when the user is not an administrator. A call with no user
+id (an automation, a script) passes, and the handler's return value is the
+call's response. Upstream runs the handler through ``HassJob``; the stub
+calls it and awaits a coroutine, the same order of effects for the async
+handlers registered here.
 """
 from __future__ import annotations
 
