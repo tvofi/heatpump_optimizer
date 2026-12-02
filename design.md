@@ -1,20 +1,17 @@
-# Design: R11-SEAM-learners (round 11, size L), revision 2
+# Design: R11-SEAM-learners (round 11, size L), revision 3
 
-Architect note, extended (`dev/governance/roles/designer.md`). Base
-9d65fe80b0cc76f4a65c1963fe244f8c296bdd26; revision 2 re-read at `origin/main`
-78d3b4022154b2cc2792df8ebf4a5d7753e8ed7f, whose production diff from the base
-touches `optimizer.py` and `plan_slots.py` only, so every `coordinator.py`,
-`heat_energy.py`, `dhw_learning.py`, `draw_range.py` and `sysid.py` anchor below
-holds at both. The
-predecessor `R11-SEAM-plant-model` merged as #3731 (an ancestor of the base);
-its handoff head 3bd933a0d482829a3e60eab0cc3cc7b14198228a, so the code read is
-its merged state. Plan of record `plan/r11` at 1a2ff62c9aea96989f7f5c511e53b95d96667027:
-ADR-008 (the predicate), ADR-003 part 2 (the switch), ADR-001 arm `fdjac`.
-Revision 2 revises 429223e1974b9a142fab3cc28d04fb230065ab15 against
-design-verdict 6b72a4ab211b2ab72ea0c51236ca8517dbb42f97 (revision 1 answered
-702ffcc59f1c0a369dbe8d3a552a9d4938152a40); §8 maps each revise point to its
-answer. Sections the verdict approved are unchanged except where a fixer note
-changes what the fixer builds. No production code on this ref.
+Architect note, extended (`dev/governance/roles/designer.md`). Revision 3 base
+42d4b33cf33334bf79fdf5f6e1486221d948430e (origin/main with #3835 and #3933
+merged: §3.1, §3.2, §3.4 and §3.3's mechanical parts are built; production
+files equal at c33242b84f). It answers the part-1 fixer's BLOCKED.md at
+8dea5bb8e576 (refs/heads/handoff-wip/r11-seam-learners) on three points only:
+§3.3 (carry 4, #3767), §9 (carry 2) and §3.5 (carry 3); §8 maps each. Every
+other section is revision 2's (bee723ac4d, design review approve at
+design-verdict/R11-SEAM-learners 9e06a05e1a), whose code read was origin/main
+78d3b40221 against base 9d65fe80b0; its anchors are that read's. Plan of record
+`plan/r11` 1a2ff62c9a: ADR-008, ADR-003 part 2, ADR-001 arm `fdjac`. No
+production code on this ref; the measurements of §3.3 ran on a scratch spike
+(`## Figures`), never pushed.
 
 ## 1. Findings
 
@@ -26,8 +23,9 @@ Sweep instances beyond the findings, now covered: N-confounded-learner (#3760)
 revision 2's enumeration (§5), `_fold_flow_lift` and the sysid experiment's
 freeze ask (§3.2); P5 (#3767)
 `SystemIdentification.step` `cop` and `outdoor_temp` (§3.3). Carries 0-1
-designed (§3.2); carry 3 designed against its harness (§3.5); carry 2 is its
-own bounded part, `pending owner decision` (§9): nothing else waits on it.
+designed (§3.2). Revision 3: carry 4's three terms priced (§3.3); carry 3
+measured and routed into carry 2's stage (§3.5); carry 2 given option A's
+shape behind option C's harness (§9). Nothing in §3.1-§3.4 waits on §9.
 
 ## 2. Owning seam
 
@@ -155,38 +153,61 @@ Other evidence, each by its owner:
 - `fdjac` (ADR-001): one private forward-difference helper (residual, x, value
   -> Jacobian, step `1e-6 * max(|x_i|, 1)`), read by `_lm_solve`
   (`sysid.py:811-817`) and `_slab_ua_profile_halfwidth` (`sysid.py:1040-1045`).
-- D7-s2-02: the ridge has one spelling. `_slab_ua_profile_halfwidth`'s inner
-  residual (`sysid.py:1019-1022`) calls `_ridged` (`sysid.py:995-999`), and
-  `_ridged` takes the width as an argument. The width: `SLAB_INTERCEPT_PRIOR_SD_KW`
-  when the plant carries a learned internal-gains profile, else a second
-  constant at 0.3 kW (the finder's perturbation). `night_gains_prior_kw`
-  (`sysid.py:1291`) stays one float; the signal is the plant's own profile field
-  (the one `internal_gains_at` branches on), read beside it in arm, carried into
-  the gate's three readers (profile, prior, told).
-- D2-s3-10: the regressor-noise term is computed where the series is,
-  `_slab_outcome` (`sysid.py:2389`, holds `rooms` and the error), and handed to
-  `slab_ua_adoption_halfwidth` as a fourth argument, which stays a pure combiner.
-  Reading variance: the larger of the fitted white variance and `d^2/12`, `d`
-  the window's smallest non-zero room step; its attenuation of UA is added
-  linearly (a bias). The profile width is multiplied by `sqrt((1+r)/(1-r))`
-  with `r` clamped to `[0, R_MAX]`, `R_MAX` a named constant of 0.9 (factor at
-  most `sqrt(19)`): a negative `r` never narrows and `r -> 1` never diverges.
-- **P5 told quantities (#3767, beyond the findings): priced.** The fit is told
-  the COP (`step`'s `cop`, `sysid.py:1778-1795`, scaling every power row) and the
-  outdoor reading (`sysid.py:1776`). `_told_path_error` (`sysid.py:966`) gains a
-  heat scale `c` (multiplying the power series) and an outdoor offset `o` (added
-  to the outdoor series), defaults 1 and 0; `_slab_ua_told_halfwidth`
-  (`sysid.py:1132`) moves each by one width either way and re-solves from the
-  converged point, exactly as it moves the slab pair, the four members' largest
-  shifts in quadrature. Widths: a COP log width and an outdoor offset in K, two
-  design constants like `SLAB_PAIR_PRIOR_LOG_SD` (`sysid.py:589`), whose value
-  is priced by the same table (nights kept of those adopted without the term, on
-  the derived presets, noise-free, plant equal to the declaration).
-  `_declared_night_halfwidth` (`sysid.py:1218-1222`) reads the same told
-  function, so a night the widths alone put past the bar is refused before the
-  step, not after. The COP moves UA about one for one, so a COP width near 0.05
-  alone spends the bar: the widths are a liveness trade. decision: owner (the
-  two widths, from the fixer's keep table), as for the slab pair.
+- D7-s2-02, mechanical (built at the base by #3933): the ridge has one
+  spelling; `_ridged` takes its width as an argument.
+- **Priced terms (carry 4, #3767; revision 3).** Each term was switched on
+  alone, at several widths, on a scratch spike at the base that ports
+  5ec5f3d9f0's three terms behind module switches (all off reproduces an
+  untouched 42d4b33 tree on every night, to four decimals of each width
+  component). Liveness is the 8 nights `_r9p5_derived_night` reads
+  (`tests/features.py`, at least 6 of 8 must adopt); the base adopts 7, and
+  the 20 derived presets add nothing (the other 12 produce no fit under any
+  arm, so every count over 20 equals the count over 8). Tables in `## Figures`.
+  - D7-s2-02, the unlearned intercept width: **not built** (recorded refusal).
+    No width drives the finder's `biased_admitted` to 0 while keeping 6 of 8:
+    0.12 kW adopts 6 and leaves 2 biased; 0.15 kW adopts 3 (1 biased); 0.3 kW
+    adopts 0 (0 biased). 0.12 spends the check's one spare night for one cell
+    of 57 and leaves no room for any other term (with the noise term and
+    either livable told width, 3 or 4 of 8). The width stays
+    `SLAB_INTERCEPT_PRIOR_SD_KW` with or without a learned profile, so the
+    plant's profile field is not read. The finding stays open at
+    `biased_admitted` 3: a width cannot tell configured gains from learned on
+    one night; the PR body states this with the table.
+  - D2-s3-10, the regressor-noise term: **built as the attenuation bias
+    alone.** Reading variance is the larger of the fit's white residual
+    variance and `d^2/12` (`d` the window's smallest non-zero room step),
+    over the room series' variance, added linearly to the gate's interval,
+    computed in `_slab_outcome` and handed to `slab_ua_adoption_halfwidth` as
+    its fourth argument, as revision 2 said. Liveness 7 of 8 (unchanged). On
+    `m5_sysid.py`, `quantised_0.1C` admits 0 (11 at base, 9 misses) and
+    `white_0.02` 0 (28, 6 misses); noise-free 6 of 6; `white_0.005` admits 126
+    of 240 against 166, the term's stated price. A half or quarter scale
+    leaves `quantised_0.1C` or `white_0.02` admitting misses, so scale 1. The
+    autocorrelation factor (`sqrt((1+r)/(1-r))`, `R_MAX` 0.9) is **not built**:
+    `r` reaches the clamp on every liveness night (factor `sqrt(19)`), it
+    adopts 4 of 8, and alone it moves no noisy arm's miss share below 0.19.
+  - P5's told COP and outdoor widths: **0 and 0, the members not built**
+    (orchestrator ruling under mandate 6893738184, recorded by this revision
+    at the orchestrator's dispatch note of 2026-12-02; landing it in
+    `dev/programme/RULINGS.md` is the orchestrator's). Measurement: every pair
+    that keeps 6 of 8 with the noise term ((0.01, 0), (0, 0.25), (0.01, 0.25)
+    log/K) leaves `probe_told.py`'s `admitted_past_bar` at 6, its value with no
+    member, so a livable width buys nothing on the finder's instrument; the
+    first pair that moves it ((0.02, 0.25): 6 to 5) adopts 4 of 8. `_told_path_error`
+    and `_slab_ua_told_halfwidth` keep their two-member form. #3767 stays
+    open, narrowed to "not priceable by a width on one night", with these
+    tables as its control.
+  - The keep harness: `dev/audit/harnesses/sysid_told_keep.py` (in the tree
+    only at 0c859e0ca4) is restored by the fix PR under the same path and
+    rewritten to patch only symbols the shipped head has: a base arm, the
+    intercept width (`SLAB_INTERCEPT_PRIOR_SD_KW`) at 0.10/0.12/0.15/0.3, and
+    the noise term on and off (the scale the fix exposes as a module
+    constant), printing adopted of 8 and each liveness night's components
+    against `UA_ADOPTION_HALFWIDTH_BAR`. Its null: the noise-off arm equals the
+    base tree night by night. The told and autocorrelation tables cannot be
+    re-taken in the tree (no symbol at the head); they stay this note's
+    snapshot, re-taken by porting 5ec5f3d9f0's members onto a scratch copy.
+    The fix PR classifies the file (`tests/closure.py`).
 - D5-s4-02: the comments at `sysid.py:1984` and `sysid.py:2073` rewritten on the
   names the code uses.
 
@@ -218,19 +239,35 @@ the round-10 value the study harnesses reproduce, and says which in the PR body.
 `_fold_internal_gains`'s docstring loses "the ridge term keeps every hour
 tethered": the tether is the clip and the gate.
 
-### 3.5 Carry 3 against `dev/audit/harnesses/cop_dither_fabric.py`
+### 3.5 Carry 3 against `dev/audit/harnesses/cop_dither_fabric.py` (revision 3)
 
-The harness gives the house learner's sample count and stored value per arm
-with a null twin: at the base the dither rows lose samples against
-`null_dither0_*` with `house_scale` equal to four decimals (`## Figures`). It
-does **not** give which refusal took each lost cycle. Designed: the fixer first
-adds one row per arm tallying the house fold's refusal codes (the instrument, in
-the same file); a lost cycle whose code is a freeze reason is this group's and is
-scoped by sample kind (the dither moves the COP scale, not room air); any other
-code is routed with its row. Acceptance: the dither rows' `house_samples` within
-the null twin's count less the pre-dither loss the carry records, value
-unchanged. The lower-floor learner stays unreached (the harness docstring: its
-two-zone driver pins the house scale at its clamp).
+Measured, not a freeze reason, so not §3.2's. At 95df731b72 (the fixer's
+`gate_off_*` arms; re-run by this seat, Linux, venv-ci): every lost house
+cycle is refused by `_interval_space_power`'s tracking gate
+(`coordinator.py:5005-5010`, `COP_TRACKING_ERROR_GATE` 0.3 at `const.py:293`),
+tallied as its `no_space_interval_` code; with the gate out of reach the
+dither rows read the null's count. The draw of a heat-led pump on a 0.8 true
+COP is the heat over 0.8; the commanded total is the heat over the plan's
+scale; the a2 dither's upper level (`ScaleDither.levels`, `accuracy.py:969`)
+widens that gap past 0.3 while the scale is unconverged.
+
+**Routed to carry 2's stage (§9).** The gap is the excitation's, and §9's
+option A moves the excitation from the scale to the heat ask, with the scale
+held at its base level, so `_interval_space_power`'s gap returns to the
+null's. Not built here; not built by widening the gate, which also guards the
+COP fold (`accuracy.py:1385`).
+
+Acceptance, restated (at carry 2's stage merge base): `dither_true0.8_2C`
+and `dither_true0.8_9C` read the `house_samples` of their `gate_off_dither_*`
+twins, `house_scale` equal to four decimals, and the refusal tally of each
+equals its `null_dither0_*` twin's. Control: the `gate_off_*` arms, where the
+dither and null twins read equal (proving the gate alone takes the cycles);
+`gate_off_null_dither0_*` equal to `null_dither0_*` (the patch alone moves
+nothing). Revision 2's "within the null less the pre-dither loss" is void:
+the carry's 32 is a snapshot of an earlier head, and no row at 95df731b72
+reads it (each null twin's tally is 1). The
+lower-floor learner stays unreached (the harness's two-zone driver pins the
+house scale at its clamp).
 
 ## 4. Alternatives (lost on the code)
 
@@ -338,8 +375,9 @@ unobserved space-only span with a tank rise refused, with no rise kept, with a
 plan charge kept; the same three for the measured-COP fold and the draw-range
 window; a ceiling sample at the floor in force refused, at 4.0 kW kept; a
 60-minute charge books no dip; `arm` with the switch off writes nothing to the
-collaborator; the R9-P5 sweep gains the learned-profile arm and the COP and
-outdoor arms; the gains step's expectation is zero at the genuine gain.
+collaborator (built); revision 3: a quantised night (0.1 degC readings,
+noise otherwise nil) refused by the noise term and admitted with it off, and a
+noise-free night admitted with it on; the gains step's expectation is zero at the genuine gain.
 
 Added by revision 2, each failing on today's code where it says so:
 - `_fold_flow_lift`, on the `_fl_coord` fixture (`tests/features.py:34994`):
@@ -374,20 +412,21 @@ Added by revision 2, each failing on today's code where it says so:
 | #3760 sweep | the same file, the finding arm's `cop_records` loses the inflated span; a features value probe for the cycle path; the flow-lift and sysid tests above | the plan-only arm's `cop_records` equal at both ends |
 | D2-s3-08 | `dev/audit/rounds/round11/D2/s3/m5_tankfall.py` long_a/long_b under 0.05 kWh | the short shape unchanged |
 | D2-s3-09 | `dev/audit/rounds/round11/D2/s3/m5_drawrange.py` narrowing -> 0 | uncensored top 4.0 still learns 4.0 |
-| D2-s3-10 | `dev/audit/rounds/round11/D2/s3/m5_sysid.py` miss share per noisy arm at most 0.10 | white_0.005 and noise-free still admit |
-| D7-s2-02 | `dev/audit/rounds/round11/D7/s2/m2_sysid_plant.py` biased_admitted 3 -> 0 | told cells admitted |
-| P5 (#3767) | `probe_told.py` at handoff/audit-r11-sweep-SW9 32a372faae, path `dev/audit/rounds/round11/sweep/P5/D14/sweep-P5/`: past_bar -> 0 | its `--null` 0; the keep table |
+| D2-s3-10 | `dev/audit/rounds/round11/D2/s3/m5_sysid.py`: `quantised_0.1C` and `white_0.02` admit no miss (0 admitted at the spike) | noise-free 6 of 6; `white_0.005` admits (126 of 240 at the spike); `sysid_told_keep.py` 7 of 8 |
+| D7-s2-02 | not built (§3.3): `m2_sysid_plant.py` reads `biased_admitted` 3 at both ends | the keep harness's width rows reproduce §3.3's table |
+| P5 (#3767) | not built (§3.3): `probe_told.py` at 32a372faae (`dev/audit/rounds/round11/sweep/P5/D14/sweep-P5/`, run from a copy at `dev/audit/rounds/round11/D14/sweep-P5/` so its root resolves) reads `admitted_past_bar` 6 at both ends | its `--null` 0 |
 | D2-s3-11 | `dev/audit/rounds/round11/D2/s3/m5_crosscov.py`: `gain_recovery_mean` to its `--perturb-ridge0` figure | `scale_bias_nogain_mean` not worse |
 | D5-s4-02 | `dev/audit/rounds/round11/D5/s4/comments.py --file custom_components/heatpump_optimizer/sysid.py` unresolved 2 -> 0 | other units unchanged |
 | carries 0-1 | `dev/audit/harnesses/cop_duty_floor.py` `defrost_inferred_*` toward 1.000 | draw-equals-ask stays 1.000; `selfset_2.2_swing*` unchanged |
-| carry 3 | `dev/audit/harnesses/cop_dither_fabric.py` dither rows' `house_samples` | `null_dither0_*`, `no_probe_*` unchanged |
+| carry 3 (carry 2's stage, A) | `dev/audit/harnesses/cop_dither_fabric.py` at 95df731b72: dither rows' `house_samples` equal their `gate_off_dither_*` twins (§3.5) | `gate_off_*` arms; `null_dither0_*`, `no_probe_*` unchanged |
+| carry 2 (C, then A) | `cop_duty_floor.py`'s closed twin of `repriced_heat1.2_true_0.8_x672` leaves pending under A | §9's four nulls |
 
 Goldens: none expected to move; any that does is claimed with its direction in
 `tests/golden/claimed_drift.txt`, else both claim files byte-identical. Mutation
 targets: each reason's kind row; the order; the plan-no-DHW conjunct and the tank
 band; the floor tolerance; the heated-bound test; the verdict string;
-`sysid.py:1458`'s read; the noise term, the clamp, the prior-width branch, each
-told member; the deleted ridge (restoring it must fail the gains test); revision
+`sysid.py:1458`'s read; the noise term (deleting its add must fail the
+quantised-night test; its `d^2/12` floor must fail it too); the deleted ridge (restoring it must fail the gains test); revision
 2: the space-heat kind at `_fold_flow_lift`'s ask (reverting it to room-air must
 fail the flow-lift test), the evidence passed at the sysid ask, the span COP
 refusal, the energy totals' evidence branch.
@@ -410,7 +449,13 @@ Order with open pull requests: #3737 (R11-CARRY-DRAWMAP, open at
 `accuracy.py:1280` neighbourhood and `draw_range.fold` (`:690`): the fixer forks
 after it merges, or rebases onto it before step 2, and names which in the PR
 body. #3812 adds `_plan_let_go` above `_tail_freeze`: adjacent text only.
-#3714 (the floor in force) has merged. Carry 2 is §9, outside this order.
+#3714 (the floor in force) has merged. Revision 3: the noise term is one pull
+request on `sysid.py` and `tests/features.py` (its spans moved to the seam
+script `features_freeze.py --seam` names, carry 16), with
+`dev/audit/harnesses/sysid_told_keep.py` classified in `tests/closure.py`.
+Carry 2's stage follows, two pull requests in order (§9): C
+(`cop_duty_floor.py` only), then A (`accuracy.py`, `coordinator.py`,
+`optimizer.py`, the harnesses); `optimizer.py` is a hot file of A's alone.
 
 ## 8. Revise points answered
 
@@ -432,27 +477,87 @@ flag as measured first. Fixer notes folded into the body: 9b3d1e10 (§3.2,
 9b3d1e18 (§6), 9b3d1e19 (§6). 9b3d1e12 is R11-ARCH-fabric-learner's. Carry 2:
 §9, `pending owner decision`.
 
-## 9. Carry 2 (item c25b53cc), pending owner decision
+Revision 3, against the part-1 fixer's BLOCKED.md (8dea5bb8e576) as the
+orchestrator relayed it. (1) §3.3: the three terms priced, each alone, at the
+base: the noise term built as its attenuation bias alone; the intercept width,
+the autocorrelation factor and the told widths not built, each with its
+table; the told widths 0/0 as an orchestrator ruling under mandate
+6893738184; the keep harness's path and contents. (2) §9: option A's shape
+(owner, carrier, `optimizer.py` read, hot files and order, C's closed-loop
+mode, four nulls), A pending owner confirmation, C dispatchable. (3) §3.5:
+the tracking gate measured as carry 3's cause, routed to A, acceptance
+restated on the `gate_off_*` twins.
 
-Bounded: c1 of design/R11-OUTSIDE-SELF-SETTING-PUMP (0acbbc8b91), the dither of
-the plan's heat ask, and the closed-loop planner harness it needs. Nothing in
-§1-§7 reads or waits on it; the fixer builds all of that without this answer,
-and this part ships in a second pull request of this group once ruled. The
-owner ruled on 2026-11-18 (`dev/programme/RULINGS.md`) that it stays in this
-group. That ruling did not say which seam moves the plan's ask, and §3.3's two P5
-widths are also the owner's.
+## 9. Carry 2 (item c25b53cc): option A after option C
 
-| option | what moves | cost |
-|---|---|---|
-| A, learner owns the probe | `MeasuredCop` decides the excitation owed this cycle (a bounded heat-ask offset with a seeded coin), as a2 already decides the scale owed; the optimizer reads it as one more input bound, like a comfort bound, and owns nothing new | `optimizer.py` joins this group's hot files (planner groups rebase), one new optimizer input, the closed-loop harness built here first; L. Visible as plan steps off the optimum, within comfort bounds |
-| B, planner owns it | a planner group designs and builds c1; this group keeps only the verdict reader it has | needs the owner to name the planner group and add the edge; this group's carry closes as moved. The planner then moves an ask to identify a learner's parameter, the two-owner shape the self-setting design priced |
-| C, measure first | this group builds only the closed-loop harness mode (`cop_duty_floor.py` re-pricing the ask against the dithered scale, the self-setting design's "open risk"), and the next design picks A or B on its figure | no plan behaviour changes this round; the a2 open risk is measured, not guessed; c1 itself waits for the figure |
+**Status.** Option A, built after option C's closed-loop planner harness, is
+the recorded ruling **pending owner confirmation**: relayed by the orchestrator
+as the owner's of 2026-11-21 (#3835's body, this group's design verdict),
+absent from `dev/programme/RULINGS.md` at 42d4b33 (which holds only the
+2026-11-18 ruling keeping carry 2 in this group). C changes no plan behaviour
+and is needed under A and B alike, so it is dispatchable now; A's pull request
+dispatches once the ruling is in `dev/programme/RULINGS.md`.
 
-Recommendation: A, built after C's harness. One owner keeps the decision to
-probe (the learner, which owns the parameter and already owns a2's dither), and
-the planner's change is an input it obeys, not a decision it makes. The harness
-is needed under A and B alike, so C's step is never wasted. `decision: owner`
-(the seam, A, B or C; and the two P5 widths of §3.3).
+**Stage order, one group, two pull requests after the §3 work:** C (harness
+only), then A (with carry 3's fix, §3.5).
+
+**C, the closed-loop mode** (`dev/audit/harnesses/cop_duty_floor.py`). Today
+the only re-pricing path is open-loop: `run(..., reprice=)` asks a fixed heat
+over the coordinator's scale (`cop_duty_floor.py:201-202`). C adds a mode in
+which each tick's ask is the first step of a production
+`HeatPumpOptimizer.optimize` (`optimizer.py:4463`) solved on a fixed one-day
+fixture with the coordinator's current COP scale, and, under A, the owed band
+in `SolveLimits`; the pump model draws the delivered heat over `true` (or, for
+a self-setting arm, a draw independent of the ask), and the draw folds into
+`MeasuredCop` as today. Rows: the closed twin of
+`repriced_heat1.2_true_0.8_x672` (verdict, learned scale), a self-setting twin,
+and the true-equals-scale twin. C's acceptance is that the open-loop
+`repriced_*` row and its closed twin agree at x672 on the a2 path (both
+pending today), so the mode is shown to read what the open loop reads before
+A moves it. The fixer reports the mode's runtime; a solve per tick may need
+a shortened horizon, which the row name states.
+
+**A, the shape.**
+- *Owner of the decision:* `accuracy.py`. `MeasuredCop` gains the owed heat
+  ask beside `owed_scale` (`accuracy.py:1334`): on a cycle the probe admits,
+  a band on the first step's space power, its level drawn by `ScaleDither`'s
+  existing seeded coin (`DITHER_SEED`, `accuracy.py:847`) and spaced as
+  `ScaleDither.levels` spaces the scale (`FOLLOW_ASK_SPAN`); `ScaleDither.take`
+  and the verdict read the contrast exactly as now, the level applied to the
+  ask instead of the scale. While the ask carries the excitation,
+  `owed_scale` returns the base scale, not a dithered level: that is the
+  carry-3 fix (§3.5).
+- *Carrier:* the coordinator copies the band into `SolveLimits` where it
+  builds the solve (`coordinator.py:6155`); the what-if solve
+  (`coordinator.py:11051`) passes none. It decides nothing.
+- *The optimizer.py read:* `SolveLimits` (`optimizer.py:3146`) gains one
+  field, the first step's owed space-power band, None by default; None leaves
+  every solve byte-identical (the `power_caps_extra` precedent). The cap side
+  is read in `_build_space_power_caps` (`optimizer.py:4924`), the floor side in
+  the solver box (`_stage_box`/`_run_bounds`, `optimizer.py:557-624`). Comfort
+  wins: where the band leaves the comfort-feasible box the step is clipped and
+  the cycle is reported back as not excited, so `ScaleDither.take` drops it.
+  The optimizer owns nothing new.
+- *Hot files and order:* `optimizer.py` joins this group's hot files for A's
+  pull request only, beside `accuracy.py` and `coordinator.py`. A forks after C
+  merges; any open planner pull request touching `optimizer.py` at A's merge
+  base merges first or A rebases onto it (the fixer lists them by
+  `git log origin/main..<branch> -- custom_components/heatpump_optimizer/optimizer.py`
+  per open head and names the order in the PR body).
+- *Null controls:* (1) the band collapsed (`ScaleDither.levels` returning its
+  base twice, `cop_dither_fabric.py`'s null 1) reads pending at x672 and every
+  plan equals the no-band plan; (2) the true-equals-scale twin reads follows
+  with the learned scale unbiased; (3) the self-setting twin reaches
+  `does_not_follow`; (4) carry 3's acceptance (§3.5) with its `gate_off_*`
+  control. The finding's control is `repriced_heat1.2_true_0.8_x672`'s closed
+  twin, which must leave pending under A.
+- *Cost, stated:* plan steps off the optimum within comfort, one cycle in
+  each admitted probe window.
+
+Option B (a planner group owns c1) lost on ownership: the planner would move
+an ask to identify a learner's parameter, the two-owner shape. Carry 15: the
+figures of design/R11-OUTSIDE-SELF-SETTING-PUMP section 1 are re-taken at A's
+merge base with null 1 and the gap checks, as that note says.
 
 ## Figures
 
@@ -470,6 +575,71 @@ command. The verdict's macOS seat read the D12 finding arm as
 - `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/cop_dither_fabric.py`:
   `dither_true0.8_2C` 578 house samples against `null_dither0_true0.8_2C` 671;
   `dither_true0.8_9C` 646 against 671; true1 rows 671 at both; `house_scale=1.1000` on every row.
+
+Revision 3, at base 42d4b33 (Linux, venv-ci python3, `OPENBLAS_CORETYPE=Haswell`,
+one thread). Snapshots; re-take at the building pull request's merge base.
+
+Spike: 5ec5f3d9f0's terms ported onto a scratch copy of the base behind module
+switches; driver adapted from 0c859e0ca4's `sysid_told_keep.py` (the night of
+`_r9p5_derived_night`). Null: all switches off equals an untouched base tree on
+all 20 nights, admit flag and each width component to four decimals.
+
+Liveness nights, base components (bar `UA_ADOPTION_HALFWIDTH_BAR` 0.0953):
+
+| night | profile | prior | told | adopts |
+|---|---|---|---|---|
+| timber crawlspace pre-1960 | .0061 | .0481 | .0401 | yes |
+| timber crawlspace 1960-80 | .0091 | .0650 | .0528 | yes |
+| timber slab pre-1960 | .0094 | .0470 | .0748 | yes |
+| timber slab 1960-80 | .0153 | .0629 | .1075 | no |
+| concrete slab pre-1960 | .0158 | .0484 | .0420 | yes |
+| concrete slab 1960-80 | .0282 | .0658 | .0560 | yes |
+| masonry pre-1960 | .0206 | .0498 | .0182 | yes |
+| masonry 1960-80 | .0347 | .0689 | .0166 | yes |
+
+Intercept width (alone), adopted of 8 / `m2_sysid_plant.py` `biased_admitted`
+(of 57 cells, admitted): 0.10: 7 / 3 (20); 0.12: 6 / 2; 0.15: 3 / 1 (16);
+0.20: 0 / 1 (13); 0.25: 0; 0.30: 0 / 0 (6). No cell carries a learned profile.
+
+Noise term (alone), adopted of 8; `m5_sysid.py` admitted of 240 (misses) for
+`white_0.005`, `white_0.02`, `white_0.05`, `quantised_0.1C`; noise-free 6 of 6 in
+every arm:
+
+| arm | of 8 | white_0.005 | white_0.02 | white_0.05 | quantised_0.1C |
+|---|---|---|---|---|---|
+| off | 7 | 166 (1) | 28 (6) | 4 (4) | 11 (9) |
+| attenuation x0.25 | 7 | 157 (1) | 14 (1) | 0 | 1 (1) |
+| attenuation x0.5 | 7 | 146 (1) | 4 (1) | 0 | 0 |
+| attenuation x1 | 7 | 126 (1) | 0 | 0 | 0 |
+| autocorrelation | 4 | 150 (1) | 26 (5) | 4 (4) | 10 (8) |
+| both | 4 | 110 (1) | 0 | 0 | 0 |
+
+`m5_sysid.py` computes its miss interval without the noise term (as at
+5ec5f3d9f0); admission is the gate's.
+
+Told widths (alone), adopted of 8, COP log width by outdoor K width:
+
+| COP \ outdoor | 0 | 0.25 | 0.5 | 1.0 |
+|---|---|---|---|---|
+| 0 | 7 | 7 | 4 | 0 |
+| 0.01 | 7 | 6 | 4 | 0 |
+| 0.02 | 4 | 4 | 3 | 0 |
+| 0.03 | 3 | 2 | 1 | 0 |
+| 0.05 | 0 | 0 | 0 | 0 |
+
+`probe_told.py` (32a372faae; its `enumerate.py` copy with the retired `enabled=`
+argument removed) `admitted_past_bar`, `--null` 0 at every pair: (0, 0) 6;
+(0.01, 0) 6; (0, 0.25) 6; (0.01, 0.25) 6; (0.02, 0.25) 5; (0.03, 0.5) 3;
+(0.05, 1.0) 0 with nothing admitted.
+
+Combined, adopted of 8: noise x1 with told (0.01, 0.25) 6, (0, 0.25) 7,
+(0.01, 0) 7; width 0.12 with noise 6; width 0.12, noise and told (0.01, 0.25) 3,
+(0, 0.25) 4.
+
+Carry 3, `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/cop_dither_fabric.py`
+at 95df731b72: `dither_true0.8_2C` 578 house samples, tally 94; its null 671,
+tally 1; `dither_true0.8_9C` 646, tally 26; its null 671, tally 1; every
+`gate_off_*` row 671; `house_scale=1.1000` on every row.
 
 ### Notes for the fixer
 
@@ -494,3 +664,15 @@ command. The verdict's macOS seat read the D12 finding arm as
   figure, and do not widen the band to buy liveness. Carry: R11-SEAM-learners (item 9b3d1e21)
 - Re-run §5's E1-E3 at the merge base and paste the line count of each; a line
   no table names stops the PR until it is listed or excluded. Carry: R11-SEAM-learners (item 9b3d1e22)
+- Revision 3, §3.3: build only the noise term's attenuation; do not add the
+  intercept width's learned/unlearned split, the autocorrelation factor or
+  the told COP and outdoor members, and remove 5ec5f3d9f0's spellings of them
+  if ported. Carry: R11-SEAM-learners (item 9b3d1e30)
+- `m5_sysid.py`'s miss interval omits the noise term; make it read the gate's
+  own interval (`slab_ua_adoption_halfwidth` with the fourth argument) before
+  quoting a miss share, or state that it does not. Carry: R11-SEAM-learners (item 9b3d1e31)
+- `probe_told.py` at 32a372faae passes `enabled=` to `SysIdConfig` and
+  `adoption_decision`, retired by ADR-003; run it from a copy without that
+  argument and say so. Carry: R11-SEAM-learners (item 9b3d1e32)
+- Carry 2's A: `owed_scale` returns the base scale on a cycle the ask carries
+  the excitation; a test pins it (the carry-3 acceptance fails if it does not). Carry: R11-SEAM-learners (item 9b3d1e33)
