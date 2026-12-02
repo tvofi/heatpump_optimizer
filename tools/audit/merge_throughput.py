@@ -216,6 +216,23 @@ def _bench_self_test(check) -> None:
           ("retire the chains", {"train": 0, "chain": 1}))
     rs = rows(2, 100, 10)
     b = merge_wait_bench(rs, {100: t0}, {}, None)
+    serial = rows(10, 300, 20) + rows(10, 310, 20)  # 20 serial entries, waits equal by parity
+    fast = [r for r in rows(20, 400, 1) if r["pr"] % 2]  # batch entries the train never routed serial
+    green = {r["pr"]: t0 for r in serial + fast}
+    log = "".join(f"#{r['pr']} serial: budget\n" for r in serial) + "#400 admitted at abc\n"
+    sset = train_serial(log)
+    check("carry 0 bench forced-serial null: the train's serial entries split by parity read retired, "
+          "the fast batched entries left out",
+          (len(sset), forced_serial_null(serial + fast, green, sset)["decision"]), (20, "retire the chains"))
+    check("carry 0 bench forced-serial positive control: a planted 30% chain gain over the same entries reads "
+          "a proposal", forced_serial_null(serial + fast, green, sset, BENCH_PLANTED_GAIN)["decision"],
+          "proposal into P750 and P754")
+    check("carry 0 bench forced-serial: entries the train batched stay out of the null arm (their odd rows "
+          "would read a gain)", forced_serial_null(serial + fast, green, {r["pr"] for r in serial + fast})["decision"],
+          "proposal into P750 and P754")
+    check("carry 0 bench: TRAIN_SERIAL_RE reads admit's and build's serial lines, never a dropped or batch line",
+          train_serial("#5 serial: budget, grader\n#6 serial: conflict onto abcd1234\n#7 dropped to serial: x\n"
+                       "serial: #8 #9\n"), {5, 6})
     check("carry 0 bench: a merge with no GREEN instant is unmatched, never a zero wait",
           (b["waits"], b["unmatched"]), ({"train": [], "chain": [15.0]}, 1))
     log = f"#7 MERGED {'a' * 40}\n#8 OPEN None\nx #9 MERGED {'b' * 40}\n"
@@ -225,6 +242,9 @@ def _bench_self_test(check) -> None:
     check("carry 0 bench: TRAIN_MERGED_RE reads the line `land` writes (its log call and its state read are "
           "in merge_train.py)", ('self.log(f"#{pr} {st}")' in src, '"\\\\(.state) \\\\(.mergeCommit.oid)"' in src),
           (True, True))
+    check("carry 0 bench: TRAIN_SERIAL_RE's lines are the ones merge_train.py writes (admit's route, build's "
+          "conflict)", ('self.log(f"#{pr} serial: {\', \'.join(route)}")' in src,
+                        'self.log(f"#{a[\'pr\']} serial: conflict onto' in src), (True, True))
 
 
 def self_test() -> int:
@@ -1298,6 +1318,38 @@ def merge_wait_bench(rows: list, green_at: dict, by_train: dict, train_skips: in
             "decision": "proposal into P750 and P754" if beats else "retire the chains"}
 
 
+#: `admit`'s serial line (`self.log(f"#{pr} serial: {', '.join(route)}")`) and
+#: `build`'s conflict line: the entries the train routed serial.
+TRAIN_SERIAL_RE = re.compile(r"^#(\d+) serial: ", re.M)
+#: The forced-serial arm's planted chain gain, its positive control: above BENCH_MARGIN.
+BENCH_PLANTED_GAIN = 0.30
+
+
+def train_serial(text: str) -> "set[int]":
+    """Every pull request a train log routed serial."""
+    return {int(m.group(1)) for m in TRAIN_SERIAL_RE.finditer(text)}
+
+
+def forced_serial_null(rows: list, green_at: dict, serial: "set[int]", gain: float = 0.0) -> dict:
+    """Carry 0's null arm, the train forced serial: only the rows the train
+    routed serial (`train_serial`), split against themselves by pull-request
+    parity -- even labelled `train`, odd `chain` -- through the same
+    `merge_wait_bench` rule, which must read retired. With `gain` each odd
+    row's wait is cut by that share: BENCH_PLANTED_GAIN is the positive
+    control, which must read a proposal."""
+    rs = []
+    for r in rows:
+        if r["pr"] not in serial:
+            continue
+        r = dict(r)
+        g = green_at.get(r["pr"])
+        if gain and r["pr"] % 2 and g is not None:
+            start = max(r["verdict_at"], g)
+            r["merged"] = start + (r["merged"] - start) * (1 - gain)
+        rs.append(r)
+    return merge_wait_bench(rs, green_at, {r["pr"]: "serial" for r in rs if r["pr"] % 2 == 0}, None)
+
+
 def render_bench(b: dict) -> str:
     """The benchmark's lines: per path its count, median minutes, wrong merges and refusals."""
     out = []
@@ -1684,6 +1736,10 @@ def flow_main(argv: list[str]) -> int:
         green = {int(k): parse_iso(v) for k, v in json.loads(Path(a.bench_green).read_text()).items()}
         skips = sum(len(b["skips"]) for b in train_batches(log))
         sys.stdout.write(render_bench(merge_wait_bench(mw[0][0], green, train_merged(log), skips)))
+        for label, gain in (("null (train forced serial, split by parity)", 0.0),
+                            (f"planted {int(BENCH_PLANTED_GAIN * 100)}% chain gain (positive control)", BENCH_PLANTED_GAIN)):
+            nb = forced_serial_null(mw[0][0], green, train_serial(log), gain)
+            print(f"bench {label}: n={sum(map(len, nb['waits'].values()))} decision: {nb['decision']}")
         return 0
     text = render_board(board(ctx, until))
     if a.out:
