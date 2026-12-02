@@ -993,6 +993,13 @@ INERT_EXCEPT = (
     # its `_api` reads under, and runs its self_test(), so entities.py's load
     # of the generator reads it the same way -- the ref_privacy.py route below.
     "tools/audit/seat/gh_read.py",
+    # R11-GH-READ-PRCONTRACT-WIRE: pr-contract's base restore names
+    # gh_read_run.py, and tests/entities.py opens it the way it opens
+    # codeowners_gap.py below: a pathspec of that restore, passed to git on a
+    # planted diff. closures job 143720684597 was UNDER-SCOPED on that read and
+    # closures-autofix ended skip-merge-failed (INERT and read), so it leaves the
+    # tools/audit/ prefix and an edit selects tests/entities.py.
+    "tools/audit/seat/gh_read_run.py",
     # R9-RO-14: tests/entities.py loads state_docs.py by importlib and runs
     # its self-test, and that self-test SPAWNS the state-doc generators on
     # subprocess command lines -- a repo path on a command line is a real

@@ -2534,6 +2534,7 @@
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/cloud_dispatch.py",
    "tools/audit/seat/gh_read.py",
+   "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/handover_prompt.py",
    "tools/audit/seat/ledger.py",
    "tools/audit/seat/merge_train.py",
@@ -5242,7 +5243,6 @@
    "tools/audit/seat/flow_metrics.py",
    "tools/audit/seat/gantt_drift.py",
    "tools/audit/seat/gh_calls.py",
-   "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/hooks_setup.py",
    "tools/audit/seat/ledger.py",
    "tools/audit/seat/loop_ledger.py",
@@ -7039,7 +7039,7 @@
    "seconds": 29.9
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
