@@ -1,6 +1,6 @@
 # R11-CARRY-MERGE-TRAIN: five parts, two rulings owed, five carries dismissed
 
-Revision 2, answering `Design review: revise 143e8b3033` (design-verdict/R11-CARRY-MERGE-TRAIN at 306837b721): points 1-4 in parts A-pending, A-budget, E and D; the carry 5b row corrected; note n1 dropped.
+Revision 3, answering `Design review: revise f9e1b19c87` (design-verdict/R11-CARRY-MERGE-TRAIN at 09bdb07e7f): its point 1 in the carry 10 row, part E, section 4's cancel line and evidence row E2; its notes r2 and r3 carried under "Notes for the fixer". Revision 2 answered `Design review: revise 143e8b3033` (306837b721) points 1-4; nothing it settled moves. Same base as revision 2, so the figures are unchanged.
 
 Base 6aee1e5b9277ca4291223fa50a1e3fd9221d8072 (origin/main); no predecessor (`after` is empty), so no handoff head. Source group R11-PRE-PARALLEL-PIPELINE merged as #3675 (ce382be705); its approved design is design/R11-PRE-PARALLEL-PIPELINE at a21ad55901, its harness at tag `archive/design-wip/r11-pre-parallel-pipeline` (24a515dfa505). Every figure below is re-measured at this base; harnesses are named per row and are committed with the fixer's evidence under dev/audit/harnesses/, not here.
 
@@ -30,7 +30,7 @@ Base 6aee1e5b9277ca4291223fa50a1e3fd9221d8072 (origin/main); no predecessor (`af
 | 6, harness on the design ref | durable at tag 24a515dfa505 | Carry: dismissed: the tag carries it |
 | 7, `REQUIRED` and the machinery tuple | `MACHINERY_JOBS` now at gate.py:330; part C edits neither | Carry: dismissed: part C edits no required name |
 | 8, pre-approval precondition | built in d198277611: `pre_approval_refusal` (:3000-3014) refuses when main is not inside and `strict_update` is not False | Carry: dismissed: built at base d198277611 |
-| 10, `@tvofi` cancels; enabling `priority_cancel` | `priority_cancel` false (dev/audit/config/ci_priority.json:10). In-tree cancellers (section 4's command): `cancel_superseded.py` `run` (ci.yml:220, Actions token), `main` (main-cancel.yml:46), `sweep` (beat_jobs.py:628, the operator's `gh`, so `@tvofi`), and ci_pause.py:128 (the operator's `gh`; it records each pause already). GitHub's run object names who triggered a run (`actor`, `triggering_actor`), never who cancelled it, so the sender cannot be read back from the API; it must be written at the cancel | part E's measure, then a ruling, section 3 |
+| 10, `@tvofi` cancels; enabling `priority_cancel` | `priority_cancel` false (dev/audit/config/ci_priority.json:10). In-tree cancellers (section 4's command): `cancel_superseded.py` `run` (ci.yml:220, Actions token), `main` (main-cancel.yml:46), `sweep` (beat_jobs.py:628, the operator's `gh`, so `@tvofi`), ci_pause.py:128 (the operator's `gh`; it records each pause already), and ci_probe.py:229 `do_cancel` (the `cancel <run-id>` subcommand, :338-339; the operator's `gh`, so `@tvofi`; any run id, no owner check on a cancel). ci_probe already records every write: `write` (:171-186) calls `record` (:163-169), which appends `<iso> cancel <run id> ok` on rc 0, `FAILED rc=<n>` on a refused POST (a 409 makes `gh api` exit non-zero) and `dry-run` on a dry run, to the `--log` file it refuses to run without (:135-136). GitHub's run object names who triggered a run (`actor`, `triggering_actor`), never who cancelled it, so the sender cannot be read back from the API; it must be written at the cancel | part E's measure, then a ruling, section 3 |
 
 ## 2. The parts
 
@@ -48,7 +48,7 @@ train.sh start ----> repo lock held by a live pid --> refuse ("train live under 
 
 **B. Tick label** (owner `tools/audit/seat/orchestrator_tick.py`). `one_pr`'s `RED:` (:1354) names only the lanes `_classify_red` keeps; a gate red `classify` defers reads `RUN`. design/R11-INTAKE-R10-RESIDUE (af8f7048ad) names this file only in its `files` (its design.md :34, :68) and has no part on `one_pr` or `judge` (`git show af8f7048ad:design.md | grep -n 'one_pr\|judge'` prints nothing); that group is deferred with no PR, so no ordering is owed.
 
-**E. Cancel sender** (owner `tools/pr/cancel_superseded.py`, outside the roster's `files`: the orchestrator adds it on dispatch). Carry 10's before-measure. Each of `run`, `main` and `sweep` prints one `CANCEL <run id> <head sha> <subcommand>` line per cancel it posts, after the POST and only on HTTP 202; ci_pause.py already records its own. The after-window measure is a command over the window's ci.yml runs with conclusion `cancelled` at a head live at cancel time, less the run ids those lines and ci_pause's record name: what is left has no in-tree sender. The orchestrator's beat digest keeps `sweep`'s lines; `run`'s and `main`'s are in their Actions logs (`gh run view --log`).
+**E. Cancel sender** (owner `tools/pr/cancel_superseded.py`, outside the roster's `files`: the orchestrator adds it on dispatch). Carry 10's before-measure. Each of `run`, `main` and `sweep` prints one `CANCEL <run id> <head sha> <subcommand>` line per cancel it posts, after the POST and only on HTTP 202, at both POSTs: `post_cancel` (:216) and `priority_step`'s direct POST (:312). ci_pause.py and ci_probe.py already record their own (section 1, carry 10), so neither changes and E keeps one owner. The after-window measure is the evidence harness `cancel_senders.py` (dev/audit/harnesses/, not production): the window's ci.yml runs with conclusion `cancelled` at a head live at cancel time, less the run ids named by the `CANCEL` lines, ci_pause's record and the `ok` lines of ci_probe's `cancel` records (a `FAILED` or `dry-run` record subtracts nothing); what is left has no in-tree sender. It takes each record file as an argument and prints the files and line counts it read, so an omitted ci_probe `--log` is visible in the output rather than read as "no sender". The orchestrator's beat digest keeps `sweep`'s lines; `run`'s and `main`'s are in their Actions logs (`gh run view --log`); ci_probe's are wherever its operator's `--log` put them, which the run's operator supplies.
 
 **C. Refresh** (owner `tools/ci/gate.py`, code-owned: `@tvofi` reviews). `refresh` re-runs a green gate only when its job started before the triggering event's instant, read from the event payload `refresh` already receives through its context; `ci.yml`:229 changes only if the payload does not carry it. Build only if the fixer's step-1 count of re-runs `refresh` posted at a gate that already started after its event is above zero in M2's window; else Carry: dismissed with that count.
 
@@ -59,6 +59,7 @@ train.sh start ----> repo lock held by a live pid --> refuse ("train live under 
 - A pending: raise `merge_tries`. Lost: it also lengthens every non-`wait` refusal's blind retries, which `policy_refusal` exists to park.
 - A lock: flock `queue.lock` in a shared state dir. Lost: two trains with two state dirs never share a file, so a per-state-dir lock cannot see them.
 - E: read the canceller from the API. Lost: no run or job field names who cancelled.
+- E: a `CANCEL` line in ci_probe's `do_cancel` too. Lost: a second owner for part E, and a second record of a write `record` already logs with its result; the line would need a GET for the head sha that `do_cancel` does not make.
 - D: a live recorder in each lander. Lost: the chains are session-local under C9 and cannot be edited by a tracked change; replaying `classify` over check-run history reads both paths the same way.
 
 ## 3. Rulings owed (no build waits on them)
@@ -72,7 +73,7 @@ train.sh start ----> repo lock held by a live pid --> refuse ("train live under 
 - Train state dir: `git grep -n 'queue.lock\|train.pid\|HPO_BUS_TRAIN_STATE\|state-dir' -- tools/audit/seat/`.
 - Re-run posts: `git grep -n 'rerun\|gh workflow run' -- tools/ci .github/workflows`; only gate.py:401 is in part C's scope; the dispatches after a bot commit are carry 4's.
 - Merge loops: `git grep -n 'merge attempt' -- tools/audit/seat/`.
-- Cancel posts: `git grep -n 'cancel_superseded\|/cancel' -- tools .github/workflows`; part E covers `cancel_superseded.py`'s three; ci_pause.py:128 records already; the rest are self-tests and docs.
+- Cancel posts: `git grep -n 'cancel_superseded\|/cancel' -- tools .github/workflows`; part E covers `cancel_superseded.py`'s three subcommands at its two POSTs; ci_pause.py:128 and ci_probe.py:229 record already and the harness reads both records; the rest (ci.yml:204, governance.yml:699, ci_pause.py and ci_probe.py self-test asserts, merge_train.py:1751 and :5583, ci_supersede.sh, instruments/ and sweep_template.md) are self-tests, comments and docs.
 - `file_class` callers: `git grep -n 'file_class(' -- tools`; only `admit`'s gains `measured`.
 
 ## 5. Evidence by part
@@ -86,7 +87,8 @@ train.sh start ----> repo lock held by a live pid --> refuse ("train live under 
 | B | a deferred gate red: `one_pr` prints `RED:gate` | a gate red `classify` keeps prints RED | the filter |
 | C | gate job started after the review event: today re-run posted | started before: re-run still posted | the time comparison |
 | D | the recorder over a fixture history returns the instant its last required context went green | a history still pending returns none; the serial-routed entries split by parity read retired, a planted 30 % chain gain over them reads proposal | the earliest-instant selection; the serial filter (all entries in place of serial-routed) |
-| E | a fake API answering 202 to `run`'s cancel: today no `CANCEL` line | a 409 answer prints none | the status test on the line |
+| E1 | a fake API answering 202 to `run`'s cancel, and to `priority_step`'s: today no `CANCEL` line | a 409 answer prints none | the status test on the line, at each POST |
+| E2 (harness) | `cancel_senders.py` over three fixture cancelled runs and records naming them: one `CANCEL` line, one ci_pause record, one ci_probe `<iso> cancel <id> ok` line: prints none left | the ci_probe record reading `FAILED rc=1` (its 409) or `dry-run`, or its log not passed: that run is left, and the input list shows the missing file | the `ok` filter on ci_probe lines |
 
 ## 6. Hot files and serial position
 
@@ -95,4 +97,6 @@ Hot: `tools/audit/seat/merge_train.py` (A, D). R11-CARRY-TOOLCHAIN is after this
 ## Notes for the fixer
 
 - M2 does not attribute re-runs to `refresh`: separate them by `triggering_actor` as `sweep.py` does before part C's count. Carry: R11-CARRY-MERGE-TRAIN (item n2)
+- Part A's budget arm: `structure_reaches(tree, touched)` (merge_train.py:4353) grades a merge tree, which `admit` (:4244) does not yet hold for a batch not composed; state which tree `admit` passes (the head's merge with base), and the planted-pair row then shows the combined proof still drops a lowered-cap-beside-growth pair to serial. Carry: R11-CARRY-MERGE-TRAIN (item r2)
+- Part E: `priority_step`'s cancel (cancel_superseded.py:312) is reached only through `sweep --priority` (:393, :409) and posts directly, not through `post_cancel` (:216); the `CANCEL` line goes at both POSTs. Carry: R11-CARRY-MERGE-TRAIN (item r3)
 - Part D reads the train log only where it lives; the chains stay session-local under ruling C9 and are never tracked. Carry: R11-CARRY-MERGE-TRAIN (item n3)
