@@ -92230,7 +92230,7 @@ _fz_lg_clear = _fz_ledger(-30, clear=20)
 R.check("a step whose fault clears inside it stays device-fault: any held pass marks the step",
         _fz_lg_clear[:2] == ["device-fault"] * 2 and _fz_lg_clear[2:] == _fz_lg_short[2:], f"{_fz_lg_clear}")
 _fz_row = {"start": _PA_T0, "planned": "both", "tank": 50.0, "measured": True, "ran": True, "dhw_mode": True}
-_fz_vd = [_fz_dl.step_verdict({**_fz_row, **mark}, 50.0)["verdict"]
+_fz_vd = [_fz_dl.step_verdict({**_fz_row, **mark}, 51.0)["verdict"]
           for mark in ({"faulted": True}, {"faulted": True, "frost": True}, {"frost": True}, {})]
 R.check("device-fault is decided before every other verdict, a both step and a frost hold included",
         _fz_vd == ["device-fault", "device-fault", "frost-hold", "delivered"], f"{_fz_vd}")
