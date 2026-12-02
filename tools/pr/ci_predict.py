@@ -1036,7 +1036,10 @@ def pinned_runs(text: str, root: Path | None = None) -> list[tuple[str, str, tup
     for job in restore_jobs(text):
         body = "\n".join(l for l in job_text(text, job).splitlines() if not l.lstrip().startswith("#"))
         body = body.replace("\\\n", " ")  # a run line continued with a backslash is one line
-        for prog, rest in re.findall(r"(?:node|python3(?: -I)?|bash)\s+([\w./-]+\.(?:mjs|py|sh))([^;&|\n]*)", body):
+        # The argv runs to the shell's own end of the command: an unquoted
+        # `;`, `&`, `|`, `)` (a `$(...)` closing) or newline; quotes hold them.
+        for prog, rest in re.findall(r"(?:node|python3(?: -I)?|bash)\s+([\w./-]+\.(?:mjs|py|sh))"
+                                     r"""((?:'[^']*'|"(?:[^"\\]|\\.)*"|[^;&|)\n'"])*)""", body):
             rest = rest.split(">")[0]  # a stdout redirect is the run's own capture
             run = (job, prog, tuple(shlex.split(rest)))
             if (root is None or (root / prog).is_file()) and run not in out:
@@ -1067,6 +1070,10 @@ GRADER_PARTIAL = {
     ("pr-contract", "preflight.sh"): "the intended-file list",
 }
 GRADER_EXEMPT[("pr-contract", "codescan_wait.py", "--pr", "--base")] = "it queries the code-scanning API and grades no file"
+# pr-contract's GitHub reads (#2731): the runner runs the `gh api` argv it is
+# handed and passes the answer through; it grades no file.
+for _flags in ((), ("--jq",), ("--paginate", "--jq")):
+    GRADER_EXEMPT[("pr-contract", "gh_read_run.py", *_flags)] = "it runs one GitHub API read and grades no file"
 
 
 # The remedy a refusal carries when the refusing program is itself in the diff:
@@ -1223,7 +1230,8 @@ def grader_gaps(text) -> list[str]:
     texts = [text] if isinstance(text, str) else list(text)
     runs = [r for t in texts for r in pinned_runs(t)]
     gaps = [f"{job}: {prog} {' '.join(argv)} passes {a!r}, which RUN_TOKENS does not map"
-            for job, prog, argv in runs for a in argv if "$" in a and a not in RUN_TOKENS
+            for job, prog, argv in runs if run_key(job, prog, argv) not in GRADER_EXEMPT  # the arm never runs it
+            for a in argv if "$" in a and a not in RUN_TOKENS
             and a not in PR_TOKENS and a not in PR_DROPPED
             and not any(a.startswith(t) and a[len(t):].startswith("/") for t in RUN_TOKENS)]
     held = {run_key(job, prog, argv) for job, prog, argv in runs}
@@ -2077,6 +2085,23 @@ def graders_self_test(root: Path) -> int:
        keys("dev/governance/config/corpus_excluded.json") == [])
     ck("a restored path the base tip lacks keys no job (nothing to restore it from)",
        keys("tools/policy/vendor/markdown-it.min.js", tracked - {"tools/policy/vendor/markdown-it.min.js"}) == [])
+    # A run line's argv ends where the shell ends it: at an unquoted `;`, `&`,
+    # `|`, `)` or newline, never at one inside quotes (pr-contract's reads
+    # through gh_read_run.py carry `|` and newlines in a quoted jq filter, and
+    # sit inside a `$(...)` that more shell follows).
+    quoted = ("jobs:\n  q:\n    steps:\n"
+              f"      {RESTORE_STEP}\n        run: true\n"
+              "      - run: |\n"
+              "          test \"$(python3 -I r.py gh api \"a/${N}\" --jq '.h')\" = \"$H\"\n"
+              "          python3 -I r.py gh api --paginate \"b\" \\\n"
+              "            --jq '.[] | [.s,\n               .t] | @tsv' > /tmp/o.tsv\n")
+    try:
+        got = [argv for _j, _p, argv in pinned_runs(quoted)]
+    except ValueError as e:
+        got = [repr(e)]
+    ck("pinned_runs reads a quoted `|`, a quoted newline and a closing `)` as the shell does", got == [
+        ("gh", "api", "a/${N}", "--jq", ".h"),
+        ("gh", "api", "--paginate", "b", "--jq", ".[] | [.s,\n               .t] | @tsv")], str(got))
     homes = restoring_jobs(root)
     texts = sorted({t for _, _, t in homes.values()})
     listed = (git(root, "grep", "-c", "--", RESTORE_STEP, "HEAD", "--", WORKFLOWS + "/") or "")
