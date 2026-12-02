@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:_levels CMP_BOUND 033bcbeb",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if len(b) < MIN_COUNT:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(b) <= MIN_COUNT:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

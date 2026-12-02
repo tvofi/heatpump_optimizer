@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ApproachProfile.age_h RETURN_DEL 822ee1d1",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return (now_s - self.entered_s) / 3600.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
