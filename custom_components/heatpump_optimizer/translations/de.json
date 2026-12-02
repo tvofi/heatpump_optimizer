@@ -230,7 +230,7 @@
           "heat_pump_mode_entity": "Optional. Die eigene Betriebsartwahl der Pumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, es sei denn, die Steuerung der Pumpenaufgabe ist auf „Steuern“ gesetzt. Eine Pumpe im Kühl- oder reinen Warmwasserbetrieb kann das Haus nicht heizen, und eine im reinen Heizbetrieb kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan also Wärme versprechen, die die Pumpe gerade nicht liefern kann. Bleibt das Feld leer, geht der Optimierer davon aus, dass die Pumpe alles kann.",
           "heat_pump_defrost_entity": "Optional. Ein, solange die Pumpe den Kreislauf umkehrt, um Reif vom Außenregister zu schmelzen. Der während einer Abtauung eingekaufte Strom geht ins Register statt ins Haus. Beachte, dass viele Pumpen nur alle paar Minuten abgefragt werden, sodass kurze Abtauungen völlig übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
           "heat_pump_online_entity": "Optional, aber bei einer cloudverbundenen Pumpe dringend empfohlen. Ein, solange die Pumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre zuletzt bekannten Werte weiter veröffentlichen, obwohl die Pumpe selbst vom Netzwerk getrennt ist; dadurch wirken alle anderen Sensoren völlig aktuell, und dies ist das einzige Signal, das etwas anderes anzeigt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar und dies bringt wenig.",
-          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex."
+          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist."
         },
         "sections": {
           "indoor": {
@@ -275,7 +275,7 @@
               "dhw_temp_entity": "Optional, aber empfohlen. Die tatsächliche Speichertemperatur. Ermöglicht außerdem, dass ein manueller Warmwasser-Boost den Legionellen-Timer zurücksetzt.",
               "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst: das Wasser, das aus den Fußbodenkreisen zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme der Estrich hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als der Boden, und der Plan hielte den Estrich für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor im Fußbodenkreis gibt.",
               "heat_pump_defrost_entity": "Optional. Ein, solange die Pumpe den Kreislauf umkehrt, um Reif vom Außenregister zu schmelzen. Der während einer Abtauung eingekaufte Strom geht ins Register statt ins Haus. Beachte, dass viele Pumpen nur alle paar Minuten abgefragt werden, sodass kurze Abtauungen völlig übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
-              "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex.",
+              "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist.",
               "heat_pump_mode_entity": "Optional. Die eigene Betriebsartwahl der Pumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, es sei denn, die Steuerung der Pumpenaufgabe ist auf „Steuern“ gesetzt. Eine Pumpe im Kühl- oder reinen Warmwasserbetrieb kann das Haus nicht heizen, und eine im reinen Heizbetrieb kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan also Wärme versprechen, die die Pumpe gerade nicht liefern kann. Bleibt das Feld leer, geht der Optimierer davon aus, dass die Pumpe alles kann.",
               "heat_pump_online_entity": "Optional, aber bei einer cloudverbundenen Pumpe dringend empfohlen. Ein, solange die Pumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre zuletzt bekannten Werte weiter veröffentlichen, obwohl die Pumpe selbst vom Netzwerk getrennt ist; dadurch wirken alle anderen Sensoren völlig aktuell, und dies ist das einzige Signal, das etwas anderes anzeigt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar und dies bringt wenig.",
               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird.",
@@ -447,6 +447,12 @@
     },
     "away_invalid_return_time": {
       "message": "Ungültiger Wert für return_time \"{return_time}\": kein Datum mit Uhrzeit"
+    },
+    "boost_invalid_duration": {
+      "message": "Ungültiger Wert für {field} \"{value}\": ein Boost dauert {min} bis {max} Minuten"
+    },
+    "boost_no_hot_water": {
+      "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: es gibt keinen Speicher zum Boosten"
     },
     "manual_plan_invalid_slots": {
       "message": "{error}"
@@ -2363,6 +2369,32 @@
         "return_time": {
           "name": "Erwartete Rückkehr",
           "description": "ISO-Datum und -Uhrzeit, oder leer zum Löschen. Weglassen, um die gespeicherte Zeit beizubehalten. Wird eine Zeit gesetzt, während die Übersteuerung aus ist, wird sie gespeichert, ohne die Abwesenheit einzuschalten."
+        }
+      }
+    },
+    "set_boost": {
+      "name": "Boost setzen",
+      "description": "Startet, verlängert oder beendet den Warmwasser- oder Raumheizungs-Boost einer Wärmepumpe. Mit einer Dauer startet ein Boost dieser Länge, mit einer Verlängerung wird dem laufenden Zeit hinzugefügt; ohne beides startet ein Boost für zwei Stunden, wie über den Schalter. Ein laufender Boost dauert nie länger als acht Stunden ab seinem Start.",
+      "fields": {
+        "channel": {
+          "name": "Kanal",
+          "description": "Welcher Boost: dhw (Warmwasser) oder space (Raumheizung)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Beschränkt den Boost auf eine Wärmepumpe. Weglassen, um alle zu betreffen."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Schaltet den Boost ein (Standard) oder aus. Aus beendet den laufenden Boost."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Minuten, die der Boost ab jetzt läuft, 15 bis 480. Ein Druck auf einen laufenden Boost startet ihn neu. Nicht zusammen mit einer Verlängerung."
+        },
+        "extend": {
+          "name": "Verlängern um",
+          "description": "Minuten, die dem laufenden Boost hinzugefügt werden, 15 bis 480, sein Start bleibt; auf einem gestoppten Kanal ein Boost dieser Länge. Nicht zusammen mit einer Dauer."
         }
       }
     },

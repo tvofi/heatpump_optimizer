@@ -230,7 +230,7 @@
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
           "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
-          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex."
+          "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears."
         },
         "sections": {
           "indoor": {
@@ -275,7 +275,7 @@
               "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
               "floor_return_temp_entity": "Optional. A sensor in the floor loop itself: the water coming back from the floor loops, after any buffer tank or mixing valve. It gauges how much heat the slab is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than the floor, and the plan would believe the slab is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in the floor loop.",
               "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
-              "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
+              "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears.",
               "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
               "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
@@ -447,6 +447,12 @@
     },
     "away_invalid_return_time": {
       "message": "Invalid return_time \"{return_time}\": not a date and time"
+    },
+    "boost_invalid_duration": {
+      "message": "Invalid {field} \"{value}\": a boost lasts {min} to {max} minutes"
+    },
+    "boost_no_hot_water": {
+      "message": "No hot water is configured for {entry_ids}: there is no tank to boost"
     },
     "manual_plan_invalid_slots": {
       "message": "{error}"
@@ -2363,6 +2369,32 @@
         "return_time": {
           "name": "Expected return",
           "description": "ISO datetime, or empty to clear. Omit to leave the stored time. Setting a time while the override is off stores it without turning away on."
+        }
+      }
+    },
+    "set_boost": {
+      "name": "Set Boost",
+      "description": "Start, extend or stop the hot-water or space-heating boost of one heat pump. Give a duration to start a boost of that length, or an extension to add time to the running one; with neither, a boost starts for two hours, as the switch does. A running boost is never longer than eight hours from its start.",
+      "fields": {
+        "channel": {
+          "name": "Channel",
+          "description": "Which boost: dhw (hot water) or space (space heating)."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Restrict the boost to one heat pump. Omit to apply to all of them."
+        },
+        "active": {
+          "name": "Active",
+          "description": "Turn the boost on (default) or off. Off stops the running boost."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Minutes the boost runs from now, 15 to 480. A press on a running boost restarts it. Not with an extension."
+        },
+        "extend": {
+          "name": "Extend by",
+          "description": "Minutes to add to the running boost, 15 to 480, its start kept; on a stopped channel, a boost of this length. Not with a duration."
         }
       }
     },

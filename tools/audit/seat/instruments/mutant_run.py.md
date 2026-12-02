@@ -19,8 +19,10 @@
   `MUTANT_CMD` is set (`--in-place` under `MUTANT_IN_PLACE=1`), and refuses a
   run that measured nothing (rc 2 or 3) rather than reading it as no survivor. Refusal, rc 2, before anything runs: a malformed spec, a
   repeated name, an `old` not occurring exactly once, a target differing from
-  HEAD. A survivor is answered in the PR body; an equivalent one still owes a
-  `survivor_triage` record. The command's family (its session, its process group, any
+  HEAD. A survivor is answered in the PR body; an equivalent one under
+  `custom_components/` still owes a `survivor_triage` record, and one elsewhere is
+  answered under `## Unpinned sites` (`fixer.md` step 2), since
+  `tests/mutation_table.py`'s `_TRIAGE_KEY` admits no other prefix. The command's family (its session, its process group, any
   process carrying the run's `MUTANT_RUN_TOKEN` environment mark, and every descendant of
   the driver, which is a child subreaper while the command runs, so a descendant that left
   the session, cleared its environment or was orphaned is still counted) is polled every 0.5 s and SIGKILLed whole, also at the

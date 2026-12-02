@@ -716,8 +716,8 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Optimizer Active | switch | Turns the optimizer on and off |
 | Away | switch | Turns the away setback on and off |
 | Away Expected Return | datetime | When you expect to be back; the recovery heat is bought before it |
-| DHW Boost | switch | Maximum hot water heat for two hours |
-| Boost Space Heating | switch | Maximum space heat for two hours |
+| DHW Boost | switch | Maximum hot water heat, two hours from the switch or the length chosen on the card |
+| Boost Space Heating | switch | Maximum space heat, two hours from the switch or the length chosen on the card |
 | Block DHW | switch | Holds hot water heating at zero for two hours |
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
@@ -732,14 +732,20 @@ recovery heat in the cheapest hours before it. Both are also driven by the
 `set_away` service.
 
 **DHW Boost** and **Boost Space Heating** each apply maximum heat on that
-channel for two hours: the planner's DHW ceiling, or nameplate space heat with
-the comfort ceiling and full curve displace. They expire on their own and do
-not switch the optimizer into the global boost mode. Without hot water
+channel: the planner's DHW ceiling, or nameplate space heat with the comfort
+ceiling and full curve displace. Turned on from the switch, a boost lasts two
+hours; the dashboard card's boost row starts one of 2, 4, 6 or 8 hours, adds an
+hour to a running one or stops it, through the `set_boost` service (15 minutes
+to 8 hours, never more than 8 hours from the boost's start). While on, each
+switch publishes `started_at`, `finishes_at` and `duration`. They expire on
+their own and do not switch the optimizer into the global boost mode. A space
+boost pauses the house learners for a settling tail after it ends: 12 hours
+after a two-hour boost, less after a shorter one, and up to about 20 hours
+after one of eight hours. Without hot water
 configured, DHW Boost and Block DHW are unavailable and disabled by default,
 and apply no heat.
 
-**Block DHW** and **Block Space Heating** are the opposite, for the same two
-hours: the blocked duty is held at zero and the pump arbiter drops it. The
+**Block DHW** and **Block Space Heating** are the opposite, for two hours: the blocked duty is held at zero and the pump arbiter drops it. The
 later press wins when a block and a boost share a channel. A safety floor
 releases the block and the switch says why: an anti-legionella cycle that is
 due or a disinfection hold, the tank at its minimum inside a demand window,
@@ -795,7 +801,7 @@ that deliver them.
 
 ## Services
 
-15 services are registered under the `heatpump_optimizer` domain. Field-level
+16 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -806,6 +812,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `run_optimization` | Fetch prices and weather and re-solve the 24 h plan now | — |
 | `set_away` | Turn the Plan-page away override on or off, and optionally set or clear the expected return | — |
 | `set_mode` | Set the operating mode: auto, comfort, economy, boost or off | — |
+| `set_boost` | Start a hot-water or space-heating boost of a chosen length (15 minutes to 8 hours), add time to the running one, or stop it; optionally for one heat pump | — |
 | `set_thermal_parameters` | Tune the thermal model directly at runtime | — |
 | `simulate_plan` | Price a hypothetical comfort choice against the current forecast without disturbing operation. Rate-limited, so rapid repeats return the previous answer | Always |
 | `apply_schedule` | Write an edited heating and hot-water schedule into your configuration and reload the entry | Optional |

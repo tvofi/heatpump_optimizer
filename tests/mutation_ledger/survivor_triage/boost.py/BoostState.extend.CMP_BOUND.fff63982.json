@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.extend CMP_BOUND fff63982",
+  "old": "        if utc_elapsed_seconds(until, cap) > 0:",
+  "reason": "Equivalent (CMP_BOUND, `> 0` to `>= 0`). R11-OWNER-BOOST-DURATION, triaged by hand. The arms differ only when the extended end and the cap are the same instant; the mutant's arm then assigns `until = cap`, the value until already holds, so the end and the length set after it are the same either way. tests/boost_duration.py's cap check (an extension past BOOST_MAX lands on start + 8 h) kills the GUARD_OFF mutant on this line.",
+  "verdict": "equivalent"
+}

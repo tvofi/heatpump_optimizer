@@ -1133,6 +1133,11 @@ DHW_LEGIONELLA_BOOST_MAX_HOURS: Final = 12.0
 #: (#1935): ``boost.SPACE_SETTLE_TAIL``, which ``boost.settle_tail`` scales to
 #: the boosted time, and the store's look-ahead for the persisted tail.
 BOOST_SPACE_SETTLE_TAIL_HOURS: Final = 12.0
+#: The longest boost a press or an extension sets, hours (``boost.BOOST_MAX``).
+BOOST_MAX_HOURS: Final = 8.0
+#: The tail of a boost that ran ``BOOST_MAX_HOURS``: the two-hour tail plus its
+#: decay constant (half of it) times ln(8 h / 2 h); the store's look-ahead.
+BOOST_SPACE_SETTLE_TAIL_MAX_HOURS: Final = BOOST_SPACE_SETTLE_TAIL_HOURS * (1 + math.log(BOOST_MAX_HOURS / 2) / 2)
 #: The interval learners' longest sample, hours: the coordinator's sample bound
 #: and ``boost.settle_tail``'s floor, which must hold every sample a boost overlaps.
 HOUSE_LOSS_MAX_SAMPLE_HOURS: Final = 1.5
@@ -1794,6 +1799,7 @@ SERVICE_RUN_OPTIMIZATION: Final = "run_optimization"
 SERVICE_SET_MODE: Final = "set_mode"
 SERVICE_SET_THERMAL_PARAMS: Final = "set_thermal_parameters"
 SERVICE_SET_AWAY: Final = "set_away"
+SERVICE_SET_BOOST: Final = "set_boost"
 
 # The buffer tank key is defined after the staleness table above, so its age
 # limit is registered here rather than inline.

@@ -1990,7 +1990,8 @@
     ],
     "rca": [
       "BULK-2-N-structure-blind",
-      "R10-N-structure-blind"
+      "R10-N-structure-blind",
+      "r11-rca-metric-gamed"
     ],
     "rules": [],
     "rca_planned": [
@@ -5919,6 +5920,25 @@
       "in_tree_home": "dev/audit/rca/r11-codeql-cap.md",
       "doc": [
         "dev/audit/rca/r11-codeql-cap.md"
+      ]
+    },
+    "r11-rca-metric-gamed": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "two metric-gamed blocks in 24 h: #3872 raised D5 ledger.max_units in dev/audit/config/scopes.json 4500 -> 4513, a cap budget-raise-gate (suffix *_budgets.json) does not read, and a merge of main left it unearned; #3933 cleared 22 features_freeze copy refusals by renaming AST-identical copies, which the name-keyed copy rule cannot see (an N-structure-blind instance)",
+      "trigger": "bottleneck_check.py: block-class metric-gamed 33% (2/6 blocks, 24 h) vs 30% (2026-12-02)",
+      "date": "2026-12-02",
+      "status": "proposed",
+      "parts_missing": [
+        "not built: A (scopes.json ledger caps under budget-raise-gate, with the cap-back re-measure naming the seat to re-cut) and B (features_freeze condition 4 keyed by canonical content, families of 5+); tooling freeze, round-end instrument triage, P-R11-METRIC-GAMED",
+        "owner question: metric-gamed has 4 round-11 instances and no class-eliminating barrier for its judgement shape (#3723)"
+      ],
+      "process_state": "(c): budget-raise-gate and the features freeze both ran and passed on the gamed heads; their units (a filename suffix, a name key) did not reach a cap in scopes.json or a renamed copy; #3872 also carries a (d) element, the raise's precondition changed by a merge of main",
+      "countermeasure": "proposed, both narrow (widen an existing barrier's unit), no new refusal, no policy: A ~6 s per cycle, B ~1 min per cycle, against ~9.1 min expected per cycle each (0.053 x (137 + 35) min); both shown refusing the instance, passing the fixed head and main, 0 on the last 20 merged heads",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/r11-rca-metric-gamed.md",
+      "doc": [
+        "dev/audit/rca/r11-rca-metric-gamed.md"
       ]
     }
   },
