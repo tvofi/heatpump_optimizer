@@ -258,6 +258,14 @@ _sp_bad = [(a, h, c) for a, h, c in _sp_grid
 _sp_resid = sum(1 for _, h, c in _sp_grid if h and not any(c))
 print("status pill grid: actions", len(_sp_grid), "climate heating", sum(h for _, h, _ in _sp_grid),
       "residual (heating, no channel over the share)", _sp_resid, "parted", len(_sp_bad))
+# The shared rule's own values, since parity alone holds for any rule both
+# sides read: the power-fraction arm (#1683, an action with no switch) heats
+# over 0.1 and not at it; the switch alone heats.
+_sp_val = {(a.get("heat_pump_on"), a.get("power_normalized")): h for a, h, _ in _sp_grid
+           if a["power"] == 2.0 and "dhw_power" not in a}
+if _sp_val != {(on, n): bool(on) or (n or 0.0) > 0.1
+               for on in (None, False, True) for n in (None, 0.0, 0.1, 0.11, 1.0)}:
+    issues.append(f"status pill grid: the climate's heating rule moved: {_sp_val}")
 if _sp_bad or not _sp_resid or not any(any(c) for _, _, c in _sp_grid):
     issues.append(f"status pill grid: climate and channels part on {_sp_bad[:3]}")
 
