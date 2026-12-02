@@ -1,0 +1,62 @@
+ok   REFUSE pred: exit code (1)
+ok   ... and the output names the refusal REFUSED PREDICTOR
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (pred): nothing is kept, so the arm above would fail
+ok   REFUSE lint: exit code (1)
+ok   ... and the output names the refusal REFUSED BODY-LINT
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (lint): nothing is kept, so the arm above would fail
+ok   REFUSE packet: exit code (1)
+ok   ... and the output names the refusal REFUSED REVIEW-PACKET
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (packet): nothing is kept, so the arm above would fail
+ok   REFUSE landed: exit code (4)
+ok   ... and the output names the refusal REFUSED CARRY-LANDED
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (landed): nothing is kept, so the arm above would fail
+ok   PRIVACY: a lint-refused body naming this host still refuses, exit 1
+ok   ... and nothing is kept on origin
+ok   ... and the output says so and names the local body
+ok   ... and prints no keep line
+ok   PRIVACY: the predictor arm keeps nothing either
+ok   PRIVACY: a RESUME note naming this host keeps nothing either
+ok     null control: the same body under another host is a non-privacy BODY-LINT refusal, kept on origin
+ok     MUTANT mut:privacy (its predicate never true): the privacy body is kept, so the arms above would fail
+ok   a second refusal fast-forwards the keep ref
+ok   a keep whose push fails leaves the same refusal
+ok   ... and says the keep failed
+ok   a refusal is kept before the healthy run
+ok   the healthy run pushes
+ok   ... to handoff-body/t
+ok   ... and the keep ref is gone
+ok   (null) the published body is not in the code head's ancestry
+ok   REFUSE head-stale: a stale ## Head is refused, naming both shas
+ok   ... and nothing is pushed to handoff-body/t
+ok   (null) a ## Head naming the code sha passes the head check
+FAIL C2 no-file: no receipt and a first body write Prepr-absent local=no-file parent=no-parent (got '0||', want '0||local=no-file parent=no-parent')
+FAIL ... and the line names it (got '0', want '1')
+ok   (null) a valid receipt at the code head writes Prepr and no Prepr-absent
+FAIL C1: a second clone with no receipt, at a clean merge of main past it, keeps the parent tip's Prepr (got '0||', want '0|327ab1b99bf5e67c978b3cef31ee09895b84a414 8691ff36ef79b6eae748dd2d331964cd9a4f7219|')
+FAIL ... and app_push.sh's reuse_verdict reuses it (handoff-body/t's tip 4ff597f6 carries no one `Prepr: <sha> <tree>` trailer, so no receipt) (got '1|', want '0|327ab1b99bf5e67c978b3cef31ee09895b84a414')
+ok     MUTANT mut:parent (the parent arm never returns): no Prepr, so the C1 arm would fail
+ok     MUTANT mut:ancestor (equality for ancestry): no Prepr at the merge, so the C1 arm would fail
+FAIL (null) a non-merge commit past the receipt keeps the trailer (got '0|', want '0|327ab1b99bf5e67c978b3cef31ee09895b84a414 8691ff36ef79b6eae748dd2d331964cd9a4f7219')
+FAIL ... and reuse_verdict refuses it at the tree test, so the full prepr runs (handoff-body/t's tip 23baa41d carries no one `Prepr: <sha> <tree>` trailer, so no receipt) (got '1||0', want '1||1')
+FAIL C2 not-ancestor: a local receipt that fails names local=not-ancestor:6a4ddc13bd68 (got '0||', want '0||local=not-ancestor:6a4ddc13bd68 parent=no-parent')
+FAIL C2 tree-mismatch: a local receipt that fails names local=tree-mismatch:327ab1b99bf5 (got '0||', want '0||local=tree-mismatch:327ab1b99bf5 parent=no-parent')
+FAIL C2 malformed: a local receipt that fails names local=malformed (got '0||', want '0||local=malformed parent=no-parent')
+FAIL C2 no-trailer: a parent tip holding only Prepr-absent is no receipt (got '0||', want '0||local=no-file parent=no-trailer')
+FAIL (null) a parent receipt on a non-ancestor writes no Prepr, and names it (got '0||', want '0||local=no-file parent=not-ancestor:6a4ddc13bd68')
+body_push self-test: 61 checks, 11 failed

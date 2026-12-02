@@ -1,0 +1,335 @@
+R11-ARBITER-PLANT-carries	a144599be	never	unrecorded
+R11-ARBITER-PLANT-old	b3c3964ad	never	unrecorded
+allowlist-bankaifan	df64a8576	never	unrecorded
+audit-r11-land-D3-rem	80feebba5	result	
+audit-r11-land-D3-top6	7f347c996	never	unrecorded
+audit-r11-land-D3-u1a	db3c96a42	never	unrecorded
+audit-r11-land-D3-u1b	f0b5d12a6	result	
+audit-r11-land-D3-u1c	8ddf2a313	never	unrecorded
+audit-r11-land-D3-u1d	7619e86fe	never	unrecorded
+audit-r11-land-D3L2	1453f9ecd	never	unrecorded
+audit-r11-land-SW7-SW9	85e31396f	never	unrecorded
+audit-r11-land-finder-boxes	f88f01436	never	unrecorded
+ci-3885-closeout-waste	7141adc35	never	unrecorded
+ci-3885-dup-dispatch	8a9b609c0	never	unrecorded
+ci-3885-main-cancel	e244ca1d4	never	unrecorded
+ci-3885-nonprod-scope	446896e94	result	
+ci-3885-scope-long-scripts	fece6fea3	never	unrecorded
+ci-cards-a	cd1c07dcd	non-merge	no
+ci-cards-b	0367039f4	trailer	
+ci-pages-sigpipe	248dc7fad	never	unrecorded
+fix-codeql-perms	b319670d1	never	unrecorded
+fix-replan-roster-ref	c0cc524d7	non-merge	no
+hotfix-brief-lint-maxbuffer	78f47482a	never	unrecorded
+hotfix-main-fast314	fccaca9e9	never	unrecorded
+r10-closure-record-2	0741d7f7a	never	unrecorded
+r10-closure-record-3	bb1cd6bc4	never	unrecorded
+r10-cop-learner-draw-floor	7c7c4ef9f	trailer	
+r10-draw-map-evidence	4129b7c5d	never	unrecorded
+r10-draw-map-evidence-b	fa83adffa	never	unrecorded
+r10-gh-read-residue-p3	cdbbfb041	never	unrecorded
+r10-hotfix-selftest-scope-rerecord-3	e3bcd7ff8	never	unrecorded
+r10-outside-contributor-cycle-p2	40da48172	trailer	
+r10-prepr-darwin-selftest-lane	ddb6ca1c3	trailer	
+r10-process-slim-p2	af1ebdfce	merge-only	conflict
+r10-selftest-scope-union-guard	8a8bea85e	trailer	
+r10-start-counter-edges	32983b1fa	non-merge	no
+r11-advisor-bracket-day	e0dfb9f2a	never	unrecorded
+r11-advisor-measures	118f16c7a	never	unrecorded
+r11-advisor-measures-p2	2e06b4728	never	unrecorded
+r11-arbiter-plant	b7f2242d5	never	unrecorded
+r11-arch-cycle-surface	a648d4077	trailer	
+r11-arch-fabric-learner	0fc11d735	trailer	
+r11-arch-objective	a2b998b5c	trailer	
+r11-body-3938	deadf0654	result	
+r11-carry-d0-continuation	44aaa70cc	never	unrecorded
+r11-carry-drawmap	0a5397f79	trailer	
+r11-carry-fixer-contract	2850d1d36	never	unrecorded
+r11-carry-fixer-contract-p2	e9fbe1f9d	never	unrecorded
+r11-carry-loop-ledger	9be7f444f	never	unrecorded
+r11-carry-loop-policy	2b5732fc7	never	unrecorded
+r11-carry-loop-policy-p2	d789cecb6	never	unrecorded
+r11-carry-machinery-check	ad52812a8	never	unrecorded
+r11-carry-merge-train	9cbe8bdd7	never	unrecorded
+r11-carry-predict	a56dcd39c	never	unrecorded
+r11-carry-room-lift	fc0ff6975	trailer	
+r11-carry-tick-owed	edbdd8e99	never	unrecorded
+r11-ci-3885-ci5-drop	ae86eb229	never	unrecorded
+r11-ci-3885-queue-l1	a4676bc44	result	
+r11-ci-3885-queue-l3	4fb4b8f92	never	unrecorded
+r11-ci-3885-queue-l4	5991e2dd7	never	unrecorded
+r11-ci-3885-queue-l5	63548431e	never	unrecorded
+r11-ci-3885-queue-l7	1d50e2330	never	unrecorded
+r11-ci-case-select	96015d441	never	unrecorded
+r11-ci-case-select-p2	b06ef985e	never	unrecorded
+r11-ci-case-select-p3	f23183230	never	unrecorded
+r11-ci-case-select-p4	1a440a876	trailer	
+r11-ci-fast-shards	f4c437a6a	never	unrecorded
+r11-closeout-cleanup	d70e84b77	never	unrecorded
+r11-d3-judge-retake	8faee83a6	never	unrecorded
+r11-d3-pin-harvest	f04ba3b47	trailer	
+r11-d3-pins-fabric	4f339d7cc	non-merge	no
+r11-d3-pins-inputs	f61f3eda5	never	unrecorded
+r11-d3-pins-money	75277f19d	never	unrecorded
+r11-d3-pins-plant	11f0145cd	trailer	
+r11-d3-pins-solver	531163306	never	unrecorded
+r11-d3-pins-solver-p2	95a536409	trailer	
+r11-d3-pins-sysid	c2c2dc542	trailer	
+r11-dhw-candidate-stage	05d1448e6	trailer	
+r11-dx0-advisory-ruling	3d5a53834	never	unrecorded
+r11-fix-3973-manifest	9aaa838cb	never	unrecorded
+r11-flow-fg1-counts	7f837ce2c	trailer	
+r11-flow-fg4-replay-timeout	e2d36a29c	never	unrecorded
+r11-gh-read-prcontract-wire	ed14718f6	never	unrecorded
+r11-hotfix-ci-predict-timeout	674553cef	never	unrecorded
+r11-hotfix-codeql-python	9594cdc89	never	unrecorded
+r11-hotfix-codeql-python-hang	78365e664	never	unrecorded
+r11-hotfix-corpus-mirror-py311	81f972093	never	unrecorded
+r11-hotfix-envmatrix-timeout	e975ed2b4	never	unrecorded
+r11-hotfix-figure-block-base	ef414fc2d	never	unrecorded
+r11-hotfix-instrument-selftests	a0ef5efe2	never	unrecorded
+r11-hotfix-liftpeak-blas	055254bbc	never	unrecorded
+r11-hotfix-main-closures	d2109f19c	never	unrecorded
+r11-hotfix-main-fast	4d3ffc4ea	never	unrecorded
+r11-hotfix-main-mutation	297d52dc3	result	
+r11-hotfix-main-selftest-absorb	e920998a4	never	unrecorded
+r11-hotfix-main-selftest-drift	d6d050c21	never	unrecorded
+r11-hotfix-main-selftest-drift-2	144173352	never	unrecorded
+r11-hotfix-main-selftest-red	f55f057db	never	unrecorded
+r11-hotfix-main-selftest-scope-4	1baf9be78	never	unrecorded
+r11-hotfix-main-selftests	a0c0cb9f0	never	unrecorded
+r11-hotfix-mutation-driver-cap	452b2dfb3	trailer	
+r11-hotfix-nightly-slow-month-zone	f8a292a08	never	unrecorded
+r11-hotfix-policy-docs-timeout	0dc8591c2	trailer	
+r11-hotfix-review-gate-shards	3806b49f2	never	unrecorded
+r11-hotfix-runpart-shard	bb7897963	result	
+r11-hotfix-selftest-currency-dir	69740282c	never	unrecorded
+r11-hotfix-selftest-flake-arms	dfe6619d2	never	unrecorded
+r11-hotfix-selftest-scopes	de93c3417	never	unrecorded
+r11-hotfix-stop-selfcheck	7bbbbe6fc	never	unrecorded
+r11-hotfix-tick-seat-window	5664f82f1	never	unrecorded
+r11-hotfix-train-skip-readmit	1db5082b8	non-merge	no
+r11-instr-head-readiness	a5d164aa8	never	unrecorded
+r11-instr-mutation-proof	50c6275e3	never	unrecorded
+r11-instr-ref-names	0c9ea265b	never	unrecorded
+r11-late-p1-options	605b2e86b	result	
+r11-late-p2-replay-finite	d37a05e29	trailer	
+r11-late-p2-zone-gate	6b9ede55d	never	unrecorded
+r11-machinery-target-anchor	8b6b25591	never	unrecorded
+r11-main-gate-red	2c49dfe17	never	unrecorded
+r11-merge-3805	89008a1f4	never	unrecorded
+r11-merge-3845	dcd010f03	never	unrecorded
+r11-merge-3869	3d5120f6a	result	
+r11-merge-3870	c3d5b3b0c	result	
+r11-merge-3882	af3b9650a	result	
+r11-merge-3897	9c3108d4d	never	unrecorded
+r11-merge-3914	e721ba57e	result	
+r11-merge-3930	44e42ae0e	result	
+r11-merge-3933	32bf6bf62	result	
+r11-nightly-grid-window	4e1ea4a23	never	unrecorded
+r11-nightly-ha-floor-probes	8ce51960e	never	unrecorded
+r11-nightly-x62-local-hour	4bdedf8fe	never	unrecorded
+r11-no-read-builders-c	28bd6ab24	trailer	
+r11-outside-3848	e2b9de827	result	
+r11-outside-3849	2847d9a9e	never	unrecorded
+r11-outside-apply-plan-ceiling	6b99918c6	trailer	
+r11-outside-ci-3885-carry2	b8e55b30d	non-merge	no
+r11-outside-ci-3885-l3-timing	d7d9e114d	trailer	
+r11-outside-ci-3885-sampling	89ffb00fc	non-merge	conflict
+r11-outside-contributor-cycle-p3	1cc6a1974	non-merge	no
+r11-outside-cop-source	1da1c26fb	trailer	
+r11-outside-honest-dhw-runs	6a5ef83bc	trailer	
+r11-outside-rooms-3b	66de69f36	non-merge	conflict
+r11-outside-rooms-p1	9dc6b1fd8	non-merge	conflict
+r11-outside-rooms-p2	af762024b	never	unrecorded
+r11-outside-rooms-p3	8558f0023	never	unrecorded
+r11-outside-self-setting-pump	2c78714dd	trailer	
+r11-outside-self-setting-pump-p2	b42b3f265	trailer	
+r11-outside-slab-seed-guard	bf58d95cc	trailer	
+r11-outside-start-approach	254430121	trailer	
+r11-owner-auto-carry	2432abe19	never	unrecorded
+r11-owner-boost-duration	db633cbe5	non-merge	conflict
+r11-owner-card-external-heat	d475d95aa	never	unrecorded
+r11-owner-community-standards	d116de281	trailer	
+r11-owner-cooling-autoreturn	f569001ba	non-merge	no
+r11-owner-cooling-guard	18d2cc620	never	unrecorded
+r11-owner-corpus-mirror-pacing	95fd334e7	never	unrecorded
+r11-owner-extheat-override	03c00fb03	non-merge	no
+r11-owner-fault-hold	768f1f692	never	unrecorded
+r11-owner-fault-hold-carries	0afcd2e53	never	unrecorded
+r11-owner-fault-text	191aa7e57	trailer	
+r11-owner-features-split	bd3f4ebac	never	unrecorded
+r11-owner-flowcap	de5e4e796	merge-only	no
+r11-owner-frost-hold	483426908	never	unrecorded
+r11-owner-generic-control-text	351fabec7	trailer	
+r11-owner-generic-control-text-pr	7ec601121	trailer	
+r11-owner-hotfile-counts	64b05b97f	never	unrecorded
+r11-owner-mode-legs	133356f2e	non-merge	conflict
+r11-owner-mode-legs-mutpin	57dfb0698	trailer	
+r11-owner-roadmap	b8188dbc2	trailer	
+r11-owner-step-kick	22b36beb7	never	unrecorded
+r11-owner-step-kick-p2	0fb486a1b	never	unrecorded
+r11-policy-token-cap	459e21985	never	unrecorded
+r11-pre-ack-completion	259ad818c	never	unrecorded
+r11-pre-ack-completion-p2	f28dcd4c3	non-merge	no
+r11-pre-briefs-census	4f6919b94	never	unrecorded
+r11-pre-briefs-census-p2	7825ea3a1	never	unrecorded
+r11-pre-briefs-text	7c660d4aa	never	unrecorded
+r11-pre-finder-contract	93fa9f1b6	trailer	
+r11-pre-handoff-bookkeeping	45300ffe9	never	unrecorded
+r11-pre-handoff-bookkeeping-p2-p2	2766009b4	trailer	
+r11-pre-handoff-bookkeeping-p3	957ba1946	trailer	
+r11-pre-machinery-limiter	b919d3a97	trailer	
+r11-pre-machinery-limiter-p2	160d54a69	trailer	
+r11-pre-new-dimensions	219f550a9	never	unrecorded
+r11-pre-new-dimensions-p2	944832e33	trailer	
+r11-pre-no-read-builders	538d1bb0b	never	unrecorded
+r11-pre-owner-criteria	afbb7bf2c	trailer	
+r11-pre-owner-criteria-p1	0ad242258	never	unrecorded
+r11-pre-parallel-pipeline	54eccdfd7	never	unrecorded
+r11-pre-plan-render	ddb5134d1	trailer	
+r11-pre-product-reads	7eacde9bb	trailer	
+r11-pre-product-reads-p2	71cbaf407	trailer	
+r11-pre-rca-latch-clauses	b574f26fa	trailer	
+r11-pre-relay-rebuild	8526f28e0	non-merge	no
+r11-pre-relay-rebuild-p2	bf3efa0ec	never	unrecorded
+r11-pre-round-check-gate	295d71797	non-merge	no
+r11-pre-round-check-gate-p2	9c83708f0	trailer	
+r11-pre-round-metrics	eba782958	never	unrecorded
+r11-pre-round-metrics-p1	21db44082	non-merge	no
+r11-pre-round-metrics-p3	9eeaad9fc	trailer	
+r11-pre-rulings-file	fccea2c56	non-merge	no
+r11-pre-security-privacy	55f36d704	never	unrecorded
+r11-pre-security-privacy-p2	b7f29e3c9	never	unrecorded
+r11-pre-shared-files	46c7cdc5f	merge-only	conflict
+r11-pre-shared-files-p2	41f13cd37	trailer	
+r11-pre-standing-scripts	8532201e9	never	unrecorded
+r11-pre-token-ledger	82d4a7028	trailer	
+r11-pre-token-ledger-pr	6aa1e5c37	never	unrecorded
+r11-pre-toolchain-pin	3525b5936	never	unrecorded
+r11-pre-toolchain-pin-p2	1289171b5	never	unrecorded
+r11-pre-toolchain-pin-p3-p3	00317222b	non-merge	no
+r11-prepr-step-timing	f04286fe7	non-merge	no
+r11-product-text-pins	26f2e00e7	trailer	
+r11-r10-objective-record	b953572ff	never	unrecorded
+r11-rca-botmerge-row	4517e583e	never	unrecorded
+r11-rca-carries-open	6ee3559bc	never	unrecorded
+r11-rca-cired-inherited	a14880f8a	trailer	
+r11-rca-class-i1	759293a7c	trailer	
+r11-rca-class-open	2560ef021	never	unrecorded
+r11-rca-codeql-cap	0877cf13d	never	unrecorded
+r11-rca-metric-gamed	171d183d9	never	unrecorded
+r11-rca-mutation-vacuous	e6b1e8c4e	result	
+r11-rca-selftest-table-drift	d2614ee51	trailer	
+r11-rca-tests-red	bf57988e0	never	unrecorded
+r11-reads-residue	0525f0d34	never	unrecorded
+r11-recarry-head-rule	c026d0a22	non-merge	no
+r11-record-1	7cd732760	never	unrecorded
+r11-recut-dhw-step0	c571dfd3e	trailer	
+r11-recut-policy-budgets	1fe633c1c	never	unrecorded
+r11-recut-prepr-receipt	ae036a627	never	local=no-file parent=no-parent
+r11-remerge-3872-d	24c9f0d0c	never	unrecorded
+r11-remerge-3872-e	02ccf5bdc	never	unrecorded
+r11-remerge-3872b	847a7eec0	never	unrecorded
+r11-remerge-3897-c	7becf73f9	never	unrecorded
+r11-remerge-3930-c	625d22084	never	unrecorded
+r11-remerge-3930-d	c7b837a51	never	unrecorded
+r11-remerge-3933-d	69e7bce7b	never	unrecorded
+r11-remerge-3933-e	9f2f93a93	never	unrecorded
+r11-remerge-3973-c	375be8c12	never	unrecorded
+r11-remerge-3978-a	c3adf0da2	never	unrecorded
+r11-remerge-3978-b	18f4ba97f	never	unrecorded
+r11-remerge-3984-a	b4f77f154	never	unrecorded
+r11-repair-3805	574b6868b	never	unrecorded
+r11-repair-3845	50a7e58f3	never	unrecorded
+r11-repair-3869	b6b1e4b2a	never	unrecorded
+r11-repair-3870b	cdfb3adcb	never	unrecorded
+r11-repair-3872	9681018b0	result	
+r11-repair-3872b	7ddafb0a3	result	
+r11-repair-3882	57138bb39	result	
+r11-repair-3882b	9879a6445	result	
+r11-repair-3883	2f230519b	result	
+r11-repair-3897	387490630	never	unrecorded
+r11-repair-3907c	ece91b8db	result	
+r11-repair-3913	6753fb489	trailer	
+r11-repair-3914	4c788fb32	result	
+r11-repair-3914-openmeteo	acaf57634	never	unrecorded
+r11-repair-3914b	00ac775c3	result	
+r11-repair-3923	0c3131519	never	unrecorded
+r11-repair-3928	4eb627847	result	
+r11-repair-3930	b7d9557eb	never	unrecorded
+r11-repair-3930b	860610022	result	
+r11-repair-3931	1143867ba	result	
+r11-repair-3932	8e8dd84ef	never	unrecorded
+r11-repair-3933	eb6245659	never	unrecorded
+r11-repair-3933b	6c6f2f174	result	
+r11-repair-3935	f6c6dbeac	result	
+r11-repair-3942	02bf96446	never	unrecorded
+r11-repair-3977	cd80bf53f	result	
+r11-repair-3978	055faf9bd	result	
+r11-replay-regex-linear	746d9f3f1	trailer	
+r11-roster-copy	69c9d9074	never	unrecorded
+r11-roster-land	c2fd3573c	result	
+r11-roster-land-3881	1732beea3	never	unrecorded
+r11-seam-actuation-release	a50039472	non-merge	conflict
+r11-seam-actuation-writes	42b2e1a83	result	
+r11-seam-card	5353f59c6	trailer	
+r11-seam-combi-split	7df347e50	never	unrecorded
+r11-seam-comments-production	0badc85fe	never	unrecorded
+r11-seam-comments-tests	b277789cd	never	unrecorded
+r11-seam-config	c8093f5a3	never	unrecorded
+r11-seam-cycle-reporting	143ebbdc1	same	
+r11-seam-cycle-reporting-p2	9e52a35f2	never	unrecorded
+r11-seam-cycle-reporting-pr	62d23cc51	trailer	
+r11-seam-cycle-solve	41503524a	non-merge	no
+r11-seam-dead-state	08e8cb8a2	never	unrecorded
+r11-seam-entity-service	87b1778fc	trailer	
+r11-seam-governance-text	eb3ab3bf0	never	unrecorded
+r11-seam-inputs-freshness	f234d02d4	result	
+r11-seam-inputs-freshness-p2	92c43314f	never	unrecorded
+r11-seam-inputs-guards	c9953c64b	trailer	
+r11-seam-kernel-layering	b0fe38fcf	never	unrecorded
+r11-seam-learners	0307a1a62	non-merge	no
+r11-seam-learners-freeze-walk	3b1158159	never	unrecorded
+r11-seam-learners-p2	7e568f650	never	unrecorded
+r11-seam-learners-pr	d80404592	non-merge	no
+r11-seam-money	dbf212d01	trailer	
+r11-seam-plant-model	fc768f13d	never	unrecorded
+r11-seam-ratchet-raise	83ef4e710	never	unrecorded
+r11-seam-ratchets	2c3e6741c	non-merge	no
+r11-seam-solver	6bad4fddb	non-merge	conflict
+r11-seam-store	811ff570a	trailer	
+r11-seam-store-cells	325d980fc	never	unrecorded
+r11-seam-store-part2	8f5b07c6d	never	unrecorded
+r11-seam-tests	0e0b3c4f7	non-merge	conflict
+r11-seam-tests-c	e946313cd	never	unrecorded
+r11-seam-two-zone-slab	8b5586473	result	
+r11-seam-wallclock-dst	303b10f27	never	unrecorded
+r11-selftest-absorb	9e3bbec5c	never	unrecorded
+r11-selftest-scope-p3	77f5bf796	trailer	
+r11-selftest-scope-p3-bot	473b6bcfe	trailer	
+r11-selftests-shard	0f8f664ea	never	unrecorded
+r11-service-schema	218988658	trailer	
+r11-service-schema-p2	14fc5444d	trailer	
+r11-start-evaluation-land	17543718b	never	unrecorded
+r11-start-evaluation-land-p2	1ddaa409f	never	unrecorded
+r11-start-evaluation-land-p3	f380f5ed1	never	unrecorded
+r11-triage-round-end	50c451337	never	unrecorded
+r11-whatif-pair-scatter	9fe8abc57	trailer	
+rca-enobufs	e690f36ad	result	
+rca-modex	ff42f73d1	never	unrecorded
+rca-open-axis	9698e7dcf	never	unrecorded
+repair-3805	d03788299	trailer	
+repair-3845	1adbe0158	never	unrecorded
+repair-3870	ae7c572c1	trailer	
+repair-3907	cd9b2beb3	never	unrecorded
+repair-3930	1903af5dd	never	unrecorded
+repair-3949	c7bb9e61a	never	unrecorded
+repair-3950	ab0ed5c67	trailer	
+repair-3956	236d26389	trailer	
+repair-3958	118a927c2	never	unrecorded
+selftest-timeout	997930640	never	unrecorded
+RESULT tips=331 result=36 code=295 trailer=72 no_trailer=223
+RESULT split same=1 merge-only=3 non-merge=29 not-ancestor=0 never=190 missing=0
+RESULT tree_equal=0 of=32
+RESULT never_by local=no-file,parent=no-parent=1 unrecorded=189

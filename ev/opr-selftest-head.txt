@@ -1,0 +1,15 @@
+ok   result classed result (got ('result', ''))
+ok   trailer classed trailer (got ('trailer', ''))
+ok   same classed same (got ('same', ''))
+ok   mergeonly classed merge-only (got ('merge-only', 'yes'))
+ok   nonmerge classed non-merge (got ('non-merge', 'no'))
+ok   notanc classed not-ancestor (got ('not-ancestor', ''))
+ok   never classed never (got ('never', 'unrecorded'))
+ok   never split by its Prepr-absent reason, shas dropped (got ('never', 'local=not-ancestor parent=no-parent'))
+ok   null control: a never tip without one is unrecorded (got ('never', 'unrecorded'))
+ok   merge-only receipt passes the tree test
+ok   null control: a non-merge commit past the receipt fails it
+ok   window: no tip outside [since, until) is read
+ok   open on a merged code matches its body by the code parent (('1', '92d68adae', 'full', '1.0'))
+ok   open on the never body is full (('2', '562cf1b4b', 'full', '10.0'))
+PASS self-test, 0 failed

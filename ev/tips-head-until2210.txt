@@ -1,0 +1,4 @@
+RESULT tips=330 result=36 code=294 trailer=72 no_trailer=222
+RESULT split same=1 merge-only=3 non-merge=29 not-ancestor=0 never=189 missing=0
+RESULT tree_equal=0 of=32
+RESULT never_by unrecorded=189

@@ -1,0 +1,25 @@
+== B-tree-check-off rc=1 body_push self-test: 61 checks, 1 failed
+FAIL C2 tree-mismatch: a local receipt that fails names local=tree-mismatch:1ac317d910f2 (got '0|1ac317d910f290e518d9760b428b434bc7148042 d692c8f499f030d57bb792109bcae971249e8868|', want '0||local=tree-mismatch:1ac317d910f2 parent=no-parent')
+== C-multi-trailer rc=0 body_push self-test: 61 checks, 0 failed
+== D-no-tip-passed rc=1 body_push self-test: 61 checks, 6 failed
+FAIL C1: a second clone with no receipt, at a clean merge of main past it, keeps the parent tip's Prepr (got '0||local=no-file parent=no-parent', want '0|5a5413a28c8748ff5d2db2728cf0ddf9776a67f6 8691ff36ef79b6eae748dd2d331964cd9a4f7219|')
+FAIL ... and app_push.sh's reuse_verdict reuses it (handoff-body/t's tip a778ad97 carries no one `Prepr: <sha> <tree>` trailer, so no receipt) (got '1|', want '0|5a5413a28c8748ff5d2db2728cf0ddf9776a67f6')
+FAIL (null) a non-merge commit past the receipt keeps the trailer (got '0|', want '0|5a5413a28c8748ff5d2db2728cf0ddf9776a67f6 8691ff36ef79b6eae748dd2d331964cd9a4f7219')
+FAIL ... and reuse_verdict refuses it at the tree test, so the full prepr runs (handoff-body/t's tip f0ace347 carries no one `Prepr: <sha> <tree>` trailer, so no receipt) (got '1||0', want '1||1')
+FAIL C2 no-trailer: a parent tip holding only Prepr-absent is no receipt (got '0||local=no-file parent=no-parent', want '0||local=no-file parent=no-trailer')
+FAIL (null) a parent receipt on a non-ancestor writes no Prepr, and names it (got '0||local=no-file parent=no-parent', want '0||local=no-file parent=not-ancestor:cd2cf11a8462')
+== E-malformed-off rc=1 body_push self-test: 61 checks, 1 failed
+FAIL C2 malformed: a local receipt that fails names local=malformed (got '0||local=not-ancestor:not parent=no-parent', want '0||local=malformed parent=no-parent')
+== F-local-no-return rc=1 body_push self-test: 61 checks, 5 failed
+FAIL (null) a valid receipt at the code head writes Prepr and no Prepr-absent (got '0|439ddc614bfc38353a8cf3540ef2b4f2f4c6b82f 8691ff36ef79b6eae748dd2d331964cd9a4f7219Prepr-absent: local= parent=no-parent|', want '0|439ddc614bfc38353a8cf3540ef2b4f2f4c6b82f 8691ff36ef79b6eae748dd2d331964cd9a4f7219|')
+FAIL C1: a second clone with no receipt, at a clean merge of main past it, keeps the parent tip's Prepr (got '0||local=no-file parent=malformed', want '0|439ddc614bfc38353a8cf3540ef2b4f2f4c6b82f 8691ff36ef79b6eae748dd2d331964cd9a4f7219|')
+FAIL ... and app_push.sh's reuse_verdict reuses it (handoff-body/t's tip a6065119 carries no one `Prepr: <sha> <tree>` trailer, so no receipt) (got '1|', want '0|439ddc614bfc38353a8cf3540ef2b4f2f4c6b82f')
+FAIL (null) a non-merge commit past the receipt keeps the trailer (got '0|', want '0|439ddc614bfc38353a8cf3540ef2b4f2f4c6b82f 8691ff36ef79b6eae748dd2d331964cd9a4f7219')
+FAIL ... and reuse_verdict refuses it at the tree test, so the full prepr runs (handoff-body/t's tip 7a3a3b44 carries no one `Prepr: <sha> <tree>` trailer, so no receipt) (got '1||0', want '1||1')
+== G-keep-shas rc=1 FAIL self-test, 1 failed
+FAIL never split by its Prepr-absent reason, shas dropped (got ('never', 'local=not-ancestor:f615eadfdeba parent=no-parent'))
+FAIL self-test, 1 failed
+== H-no-unrecorded rc=1 FAIL self-test, 1 failed
+FAIL null control: a never tip without one is unrecorded (got ('never', ''))
+FAIL self-test, 1 failed
+== I-never-by-dropped rc=0 PASS self-test, 0 failed
