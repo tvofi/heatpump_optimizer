@@ -1,0 +1,2 @@
+  FAIL null control (copy): a plant class's text planted in the plan seam script is refused by name; with features.py | [] ['copy: tests/features_plan.py:56 binds _DsArb, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it', 'copy: tests/features_plan.py:96 binds _ds_split, a copy of a top-level binding of tests/fea
+RESULT ok=9 fail=1

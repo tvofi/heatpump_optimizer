@@ -1,0 +1,2 @@
+  FAIL null control (copy, the import forms): over 32 pairs of a frozen-file and a seam spelling of one module attrib | {('from', 'module', 'pkg.mod'): [], ('from', 'module-as', 'pkg.mod'): [], ('from-as', 'module', 'pkg.mod'): [], ('from-as', 'module-as', 'pkg.mod'): [], ('module', 'from', 'pkg.mod'): [], ('module', 'from-as', 'pkg.mod'): [], ('module', 'module-as', 'pkg.mod'): [], ('module-as', 'from', 'pkg.mod'): 
+RESULT ok=9 fail=1

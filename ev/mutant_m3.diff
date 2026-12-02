@@ -1,0 +1,14 @@
+diff --git a/dev/audit/harnesses/features_freeze.py b/dev/audit/harnesses/features_freeze.py
+index 9f9001da7f..06eb321779 100644
+--- a/dev/audit/harnesses/features_freeze.py
++++ b/dev/audit/harnesses/features_freeze.py
+@@ -271,8 +271,7 @@ class _Origins(ast.NodeTransformer):
+     def visit_Attribute(self, n: ast.Attribute) -> ast.AST:
+         base = n.value
+         n.value = self.visit(base)
+-        if n.value is not base and isinstance(n.value, ast.Name):
+-            return ast.Name(id=f"{n.value.id}.{n.attr}", ctx=n.ctx)
++        pass
+         return n
+ 
+ 

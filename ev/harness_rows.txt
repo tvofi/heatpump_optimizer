@@ -1,0 +1,11 @@
+# python3 <head's dev/audit/harnesses/r11_arbiter_plant_alias.py> --at <A> --guard <G> [--plant-alias], reviewer's run, 2026-12-02
+# B=5b5d86ff38 (body's merge base), M=7c9ffb609d (current merge base = origin/main), H=fda3323255 (head)
+RESULT at=5b5d86ff38 guard=5b5d86ff38 plant_alias=0 copies=0 names=- other_refusals=0
+RESULT at=5b5d86ff38 guard=fda3323255 plant_alias=0 copies=2 names=_dhw_ctx,_hsr_opt other_refusals=0
+RESULT at=7c9ffb609d guard=fda3323255 plant_alias=0 copies=2 names=_dhw_ctx,_hsr_opt other_refusals=0
+RESULT at=fda3323255 guard=5b5d86ff38 plant_alias=0 copies=0 names=- other_refusals=0
+RESULT at=fda3323255 guard=fda3323255 plant_alias=0 copies=0 names=- other_refusals=0
+RESULT at=fda3323255 guard=5b5d86ff38 plant_alias=1 copies=0 names=- other_refusals=0
+RESULT at=fda3323255 guard=fda3323255 plant_alias=1 copies=1 names=_t2_coord other_refusals=0
+RESULT at=7144d7884c guard=fda3323255 plant_alias=0 copies=3 names=_dhw_ctx,_hsr_opt,_t2_coord other_refusals=0
+RESULT at=7144d7884c guard=5b5d86ff38 plant_alias=0 copies=0 names=- other_refusals=0

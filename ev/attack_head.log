@@ -1,0 +1,5 @@
+from-pkg-import-mod vs import pkg.mod (same): ['f']
+from-pkg-import-mod vs import pkg.other (diff): []
+seam alias of other module same attr (diff): []
+plants import aliased, frozen reads other origin (diff): []
+nested local shadow (same): []

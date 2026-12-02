@@ -1,0 +1,13 @@
+diff --git a/dev/audit/harnesses/features_freeze.py b/dev/audit/harnesses/features_freeze.py
+index 9f9001da7f..87b62ef771 100644
+--- a/dev/audit/harnesses/features_freeze.py
++++ b/dev/audit/harnesses/features_freeze.py
+@@ -318,8 +318,6 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
+     def resolves(binding: ast.stmt, name: str) -> bool:
+         if not is_import(binding):
+             return id(binding) in same
+-        if name in seam_imports:  # spelled as its origin, so the text comparison compared it
+-            return True
+         origin = _import_origin(binding, name)
+         return origin in origins.get(name, ()) or (origin == (plants_module, 0, name) and name in plants_names)
+ 

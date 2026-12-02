@@ -1,0 +1,13 @@
+diff --git a/dev/audit/harnesses/features_freeze.py b/dev/audit/harnesses/features_freeze.py
+index 9f9001da7f..e11676a4d4 100644
+--- a/dev/audit/harnesses/features_freeze.py
++++ b/dev/audit/harnesses/features_freeze.py
+@@ -279,7 +279,7 @@ class _Origins(ast.NodeTransformer):
+ def canonical(node: ast.stmt, imports: dict[str, str]) -> str:
+     """`ast.dump` of one top-level statement with every global it reads
+     through an import spelled as that import's origin (`import_names`)."""
+-    reads = _global_reads(node) & imports.keys()
++    reads = set()
+     if not reads:
+         return ast.dump(node)
+     return ast.dump(_Origins({k: imports[k] for k in reads}).visit(copy.deepcopy(node)))

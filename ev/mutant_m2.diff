@@ -1,0 +1,14 @@
+diff --git a/dev/audit/harnesses/features_freeze.py b/dev/audit/harnesses/features_freeze.py
+index 9f9001da7f..873a64be76 100644
+--- a/dev/audit/harnesses/features_freeze.py
++++ b/dev/audit/harnesses/features_freeze.py
+@@ -235,8 +235,7 @@ def _origin_text(origin: tuple, plants_names: frozenset[str]) -> str:
+     if len(origin) == 1:
+         return origin[0]
+     module, level, attr = origin
+-    if (module, level) == (Path(PLANTS).stem, 0) and attr in plants_names:
+-        return attr
++    pass
+     return "." * level + (f"{module}." if module else "") + attr
+ 
+ 
