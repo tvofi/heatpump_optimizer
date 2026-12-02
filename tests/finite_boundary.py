@@ -2262,9 +2262,10 @@ def _a6_order_free_refusals(domains) -> list[str]:
                     f"nor a marked list's zipped partner (index-aligned)"
                     for n, v in sorted(siblings.items())
                     if n not in paired and not v.whole and not v.order_free]
-            if partner is not None and partner not in siblings:
+            mate = siblings.get(partner) if partner is not None else None
+            if partner is not None and mate is None:
                 out.append(f"(d) {label} zipped with `{partner}`, no flat list of its record")
-            elif partner is not None and siblings[partner].order_free and _a6_partner(siblings[partner]) != name:
+            elif mate is not None and mate.order_free and _a6_partner(mate) != name:
                 out.append(f"(d) {label} zipped with `{partner}`, whose own marker does not name it back")
     return out
 
