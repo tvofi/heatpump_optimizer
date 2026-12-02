@@ -370,11 +370,11 @@ def series_lift(
     water-side capacity rate is the emitter conductance times the design
     flow-to-zone difference over the design spread, so the return is the
     flow less the flow-to-zone difference scaled by spread over design
-    difference. Water leaves the store's section at the tank (no hotter than
-    the source's lift-to temperature, the larger of the curve and the hold),
-    so the store's share is (min(tank, lift) - return) / (lift - return): one
-    at or above the lift, today's law; negative below the return, where the
-    source warms the store and its fuel is booked. The source covers the
+    difference. Water leaves the store's section at the tank, no hotter than
+    the lift-to temperature: the larger of the curve and the source's hold.
+    So the store's share is (min(tank, lift) - return) / (lift - return). It
+    is one at or above the lift, today's law. Below the return it is
+    negative: the source warms the store, and its fuel is booked. The source covers the
     rest, clipped to its capacity; a clip lowers what the emitters receive
     (never below zero), and ``bound`` (the caller's tank energy bound,
     ``_tank_bounded_draw``) caps the store's total draw, scaling each
@@ -425,11 +425,12 @@ def two_zone_lift(
     p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: Any,
     thermal_power: Any, q_buf_loss: Any, dt_hours: float, source: SourceStep,
 ) -> tuple[Any, Any, Any, Any]:
-    """The two-zone valve's circuits under a priced second source, ``temps``
-    the upper floor, slab and tank: ``(radiators from the store, floor from
-    the store, radiators from the source, floor from the source)``, kW, one
-    expression for the scalar step and its batch twin. The store's draw is
-    bounded above the coldest zone it feeds, as without the source."""
+    """The two-zone valve's circuits under a priced second source, kW.
+
+    ``temps`` is the upper floor, slab and tank. Returns the radiators and the
+    floor from the store, then the radiators and the floor from the source.
+    One expression serves the scalar step and its batch twin. The store's
+    draw is bounded above the coldest zone it feeds, as without the source."""
     T_upper, T_slab, T_buf = temps
     ua_rad, ua_floor = two_zone_uas(p)
     floor_temp = np.minimum(T_upper, T_slab)
