@@ -1,0 +1,3 @@
+machinery_ratchet.py --check --base origin/main --head origin/main (origin/main 5b5d86ff383a44e8cb40b7a95c56aad619d40c66):
+  ok   nonproduction_merges 453 <= 478 + band 5
+  FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)

@@ -1,0 +1,6 @@
+reviewed head: 346bf825236dc86508d668b3adc3a95d3e30cf5e
+merge base:    5b5d86ff383a44e8cb40b7a95c56aad619d40c66
+merge-tree --write-tree origin/main 346bf825236dc86508d668b3adc3a95d3e30cf5e: rc=0, tree 4d65134a6b410649218bf2b013abb2e92c4093ee (no conflict)
+probe 326b26f5 at 346bf825 (base-identical coordinator.py; PR edits no custom_components/ file), states registry raising on a falsy id:
+  unmutated: production_entity=None -> (8.72, False) falsy_lookups=0; '' -> (8.72, False) falsy_lookups=0
+  mutant if not entity_id: -> if False: : identical (8.72, False) falsy_lookups=0

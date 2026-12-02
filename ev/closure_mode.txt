@@ -1,0 +1,5 @@
+  MODE: SCOPED -- 3 script(s) run, 34 scoped out.
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/guard_pins.py
+(closure.py select --diff 5b5d86ff38 at 346bf825, via scout relay)
