@@ -366,8 +366,6 @@ class ArbiterInputs:
 
 
 _NIGHT_SLOTS = tuple(_NIGHT_KEYS)
-#: The mode slot's writable domains; its third, ``sensor``, is read-only.
-_MODE_DOMAINS = frozenset(("select", "input_select"))
 
 
 def _entities(config: Any) -> dict[str, Any]:
@@ -486,11 +484,6 @@ def own(coord: Any, signals: Any) -> Any:
 def _slot_state(inp: ArbiterInputs, slot: str) -> Any:
     entity = _entities(inp.config)[slot]
     return inp.hass.states.get(entity) if entity else None
-
-
-def _option_for(state: Any, key: str) -> str | None:
-    options = (getattr(state, "attributes", None) or {}).get("options") or ()
-    return next((o for o in options if pump_mode.resolve(o) == key), None)
 
 
 def _bounded(
@@ -1361,9 +1354,9 @@ def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:
     if duty == "idle" or cooling_mode(inp):
         return None
     single = {"space": pump_mode.MODE_HEAT, "dhw": pump_mode.MODE_DHW}.get(duty or "")
-    if single is not None and _option_for(mode_state, single):
+    if single is not None and pump_mode.option_for(mode_state, single):
         return single
-    return pump_mode.MODE_HEAT_DHW if _option_for(mode_state, pump_mode.MODE_HEAT_DHW) else None
+    return pump_mode.MODE_HEAT_DHW if pump_mode.option_for(mode_state, pump_mode.MODE_HEAT_DHW) else None
 
 
 def dhw_gated(coord: Any, reading: float | None) -> bool:
@@ -1625,7 +1618,7 @@ def _service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | 
     ``None`` for a set-point, which goes through ``inputs.write_setpoint_c``.
     """
     if slot == "mode":
-        return "select_option", {"option": _option_for(state, value)}
+        return "select_option", {"option": pump_mode.option_for(state, value)}
     if slot == "silent":
         return ("turn_on" if value else "turn_off"), {}
     if slot in _NIGHT_KEYS:
@@ -1752,7 +1745,7 @@ async def _held_back(
     mode slot is read-only (D12-s2-02), or its off restore is not armed."""
     if slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:
         return True
-    if slot == "mode" and entity.split(".", 1)[0] not in _MODE_DOMAINS:
+    if slot == "mode" and entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS:
         return True
     if slot == "space_setpoint":
         return not await _arm_space(inp, entry, held, entity, now)
