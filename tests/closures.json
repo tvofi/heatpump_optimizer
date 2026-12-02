@@ -649,6 +649,7 @@
   "tests/boost_duration.py": [
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
+   "custom_components/heatpump_optimizer/approach.py",
    "custom_components/heatpump_optimizer/arbiter_record.py",
    "custom_components/heatpump_optimizer/away.py",
    "custom_components/heatpump_optimizer/batchmath.py",
@@ -7034,7 +7035,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 0.9
+   "seconds": 7.1
   },
   "tests/card.mjs": {
    "rc": 0,
