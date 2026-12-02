@@ -1231,8 +1231,14 @@ jobs:
         run: |
           git fetch --no-tags origin main
           set -o pipefail
+          # --budget-minutes schedules the drive by each driver's measured
+          # seconds (drive_pool admits no mutant that would end past it), so
+          # the job reports NOT RUN instead of reaching its 160-minute timeout,
+          # which cancelled it on 2026-11-28..30 (R11-INSTR-mutation-proof).
+          # 120 of 160 is the pin step's 260 of 340.
           python3 tests/mutation_table.py \
             --scope changed --base origin/main --max 10 --jobs 3 \
+            --budget-minutes 120 \
             | tee "$RUNNER_TEMP/mutation-table.txt"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
