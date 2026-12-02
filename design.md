@@ -1,163 +1,105 @@
-# R11-ARBITER-PLANT: design note (architect note, extended), re-cut
+# R11-ARBITER-PLANT: design note, phase 2 (revalidation at 5b5d86ff and the widened brief)
 
-Re-cut of design base `569de9a7ef` after `Design review: revise 569de9a7ef architecture-unsound`
-(design-verdict/R11-ARBITER-PLANT). Code read at origin/main `456613c0cf`: `b34a7a2386` plus 13 commits, none
-touching tests/features.py, tests/features_plan.py, tools/audit/seat/features_block.py,
-dev/audit/harnesses/features_freeze.py, tests/closure.py or tests/run.sh (`git diff --stat b34a7a2386
-456613c0cf -- <those>` is empty). Roster read at handoff/audit-r11-roster `c67a91412b`. Spike instruments are on
-this ref at `3a7469572f` (`spike/`) and the re-cut's at `c755f24daa` (`spike/r2/`); they never merge.
-Re-derive every figure at the stage's own merge base.
+Base **5b5d86ff383a44e8cb40b7a95c56aad619d40c66** (origin/main; no predecessor handoff head, `after` is empty).
+On top of the approved note `fec90d347c` (`Design review: approve fec90d347c`, design-verdict/R11-ARBITER-PLANT
+`db8262aaef`). That note's extraction merged as #3973 (`ce099b49a4`) and carry 788ffda3 as #4007 (`379a761d54`);
+the roster resume stage is `carries-open`. This note designs only what the brief still names and the tree still
+lacks at 5b5d86ff. Figures are this seat's measurements at 5b5d86ff; the fixer re-derives them at its merge base.
 
-| revise point | answered in |
+## 0. The verdict's points
+
+The verdict has no revise points. Its routed decisions and carried observation, at 5b5d86ff:
+
+| verdict item | state now |
 |---|---|
-| 1, acceptance on the tree's binder | section 5, Acceptance; the binder change is the proposal in section 8 |
-| 2, a guard red at base | section 5, Failing test first |
-| 3, hot files and overlap | section 6 |
+| orchestrator: the three `dt_util` store-replay lines | moot for phase 2: no prelude acceptance here (section 4) |
+| orchestrator: serial position after #3845/#3933, around #3907/#3897 | #3845, #3933, #3897 merged; #3907 open at `7144d7884c`, its merge base `95e30c6d40`: section 5 |
+| orchestrator: roster `files` widening; carries 788ffda3, 76e9daca | 788ffda3 built (#4007); 76e9daca's move half built by R11-SEAM-learners (#4009, `95e30c6d40`): `_SwCoord`/`_SwEntry` are bound in tests/features_surface.py |
+| owner: code-owned tests/closure.py, tests/run.sh | phase 2 edits neither: tests/plants.py is already classified |
+| carried dr2-nonseam (non-seam copies) | unchanged: outside the guard's seam-script scope |
 
 ## 1. Owning seam
 
-One new test module owns the shared fixture plants: **`plants`**, in `tests/` (the file does not exist at base;
-`spike/extract.py` at `3a7469572f` writes it). The name avoids the freeze's refusal of a seam script importing a
-module whose last component is `features` (`dev/audit/harnesses/features_freeze.py`, `_names_frozen`). Callers:
-`tests/features.py` (one header import, one R4 line) and the seam scripts (today `tests/features_plan.py`). No
-production module changes; `tests/seam_map.json` maps coordinator methods only. Classification follows
-`tests/worker_deadlines.py`: `NOT_A_TEST` in `tests/closure.py`, both skip lists in `tests/run.sh` (lines 490,
-844), and a member of the measured closure of each script that reads it. **Closure, never INERT.**
+Unchanged: tests/plants.py owns the shared plants; the guard lives in dev/audit/harnesses/features_freeze.py
+(`copies`, condition 4). Callers: tests/features.py, tests/features_plan.py, tests/features_surface.py. No
+production module changes. One owner, no split.
 
-## 2. Shape
+## 2. What the widened brief still names, measured
 
-The plant is what another span reads; a statement read only in its own span travels with that span when it moves
-(R0, accepted by the orchestrator). Rules R0-R7 and their tallies are unchanged from `569de9a7ef` section 2
-(`spike/plant_closure.py`, `spike/measure_b34a7a2386.txt` at `3a7469572f`): **60 statements, 61 names, 367 lines
-from 12 spans**; R4 re-imports `_t2_coord` once; `tests/features_plan.py` swaps six copies (`_DS_T0`,
-`_DS_OPTS`, `_DS_LEG`, `_ML_OFF`, `_ds_plan`, `_ds_pkg`) for one import line; `_ds_split` stays (R7: it builds
-`_DsArb`, whose text differs in `tests/features_plan.py`). Moved text is byte-identical with its comment block,
-in base order. `extract.py` re-run at `456613c0cf` writes the prototype's `plants.py` and `features_plan.py`
-diff byte-identically.
+- **Already importable, nothing to extract.** `Coord`, `FakeHass`, `FakeEntry`, `_StoreCfg`, `_StoreOpt`, and the
+  `_HsrT*` names are import aliases (tests/harness.py's fakes, production classes), not definitions: the guard's
+  import-origin rule already resolves them. `_T2_DATA`, `_t2_coord`, `_CT_*`, `_ct_params`, the `_r9f13_` makers,
+  `_cp_`/`_mr_`/`_fb_` plants are in tests/plants.py since #3973.
+- **The guard misses alias-renamed copies (the finding of this phase).** `copies` compares `ast.dump` text, so a
+  seam statement equal to a reference binding except that an import-bound name is spelled through a different
+  alias is not refused. At 5b5d86ff tests/features_plan.py holds two: `_hsr_opt` (reads ThermalParameters where
+  tests/features.py reads its alias `_HsrTP`) and `_dhw_ctx` (reads `_hdr_with` where the header reads
+  `_dhw_store_with`, one origin). #3907's head `7144d7884c` adds a third, a `_t2_coord` in tests/features_plan.py
+  equal to tests/plants.py's but through `_SaCoord` and `_DsFakeEntry`. Null control: the merged guard
+  (`features_freeze.tree_refusals`) prints `[]` at 5b5d86ff and at `7144d7884c`, so the text rule is what lets
+  all three through; renaming each Load of an import-bound name to its origin turns exactly these three up and
+  nothing else. Process state (c): the guard ran and passed on copies it was written to refuse.
+- **The arbiter plant regrew inside tests/features.py.** A cross-span scan (each span from `case_select.split`;
+  a family-named non-import top-level binding counted when a Name Load of it occurs in another span or a
+  `tests/features_*.py` script that does not bind it) prints 42 names at `456613c0cf`, 35 at #4007's merge and
+  35 at 5b5d86ff. Of the 35, sixteen are new readers of the release span's fixture: R11-OWNER-FAULT-HOLD
+  (#3872, `e384d25687`) and R11-OUTSIDE-SELF-SETTING-PUMP read `_R11AR_BASE`, `_R11AR_FOUR`, `_R11AR_IDS`,
+  `_R11AR_TUYA`, `_pa_enter_off`, `_pa_unload` and ten `_r11ar_` defs (`_r11ar_config`, `_coord`, `_drive`,
+  `_hass`, `_key`, `_n`, `_ok`, `_settle`, `_states`, `_try`): arbiter-test growth reading the plant from
+  features.py, which a later move of either span would have to copy. Fifteen are defs or plain values;
+  `_R11AR_IDS` builds an itertools counter and draws nothing at import, so R6 does not hold it.
+- **Out of scope, stated:** the other nineteen cross-span names (`_P8_CFG`, `_T2_HOUSE_STATE`, `_t2_*` defs of the
+  W5-G7 span, `_ct_*` of R10-COMBI-TANK-STORE, `_mr_*` of #1230, `_fb_gaps`, `_sw_sched`) are read only between
+  spans no roster group moves; `_r9f13_` and `_hsr_` defs other than `_hsr_opt` have no cross-span reader. R0
+  (the plant is what a moving or seam span reads) leaves them.
 
-**Monkeypatches stay where they are, unwrapped** (alternative D lost). Each `_pa` store in the release span has
-its restore, but `_binders` reads only top-level statements and takes `_pa.x = v` for a binding of `_pa`, so the
-stores reach two preludes as replayed lines, which the acceptance names (section 5).
+## 3. Shape
 
-## 3. Interfaces that change
+1. **Guard, condition 4 canonical.** Before comparing, each statement (seam and reference) is dumped after every
+   Load of a name its own file binds by an import is renamed to that import's origin (module, attribute); an
+   import from the plants module canonicalises to the bare attribute, so a seam's `from plants import _T2_DATA`
+   matches tests/plants.py's own `_T2_DATA`. R7's fixpoint is unchanged and applies after canonicalising. The
+   signature of `refusals`/`copies` is unchanged; the docstring's item 4 says "equal after import aliases resolve".
+2. **Move** `_hsr_opt` and `_dhw_ctx` into tests/plants.py (each with its own imports, base order, comment block);
+   tests/features.py and tests/features_plan.py import them. `_dhw_ctx` is a header def of tests/features.py:
+   the header gains one name on its `from plants import` and loses the def.
+3. **Move the release-span plant** the sixteen names above plus their fixpoint closure, by the approved note's
+   R1-R6 (`plant_closure.py --only <seeds>` at `3a7469572f`), into tests/plants.py; the release span, FAULT-HOLD
+   and SELF-SETTING-PUMP read them from the header import. A closure member that runs a solve or builds a
+   coordinator at import stays with its span and holds its readers back (R3), named in the PR body.
 
-- `features_freeze.refusals` gains a fourth condition, `copy`, and a keyword parameter carrying the plants
-  module's text (default empty, so the existing calls in tests/entities.py stand); `tree_refusals` reads
-  that file when it exists. The module docstring's condition list gains item 4.
-- No production signature, payload key or entity attribute changes. The header import changes features.py's
-  `case_select.split` header hash: the fixer reads its own PR's `CASES:` line and records it.
+Invariants: every check line's text and outcome identical before and after; `import plants` runs no check;
+tests/features.py's `lines` cap moves down only.
 
-## 4. Alternatives (each lost on the code)
+## 4. Alternatives
 
-- A. Every family-named statement: 5.4x the lines for no cross-span reader; nine values run code at import.
-- B. Extend `tests/harness.py`: every test script imports it, so every closure widens.
-- C. A copy per seam script: the class this group removes.
-- D. Wrap the `_pa` stores in a set-and-restore context manager: every site already restores
-  (`tests/features.py:68794` `_pa_orig_track_interval` in a `finally`, and the 68829/68879 restores), so the
-  full run gains nothing; D rewrites four reviewed sites only to hide them from `_binders`, and leaves P1/P2's
-  `dt_util` lines replayed. The defect is the instrument's, and its fix belongs there (section 8).
-- E. The guard in its own new script: a new file to classify and a second freeze-shaped check; the freeze
-  already reads features.py and every seam script, and tests/entities.py already runs it.
+- Keep text equality and refuse aliases by a lint: two rules for one class; the alias is legal and only the
+  copy is wrong.
+- Resolve aliases by import-time identity (import both modules, compare objects): runs the test scripts inside
+  the freeze check, which today reads ASTs only.
+- Leave the regrown reads until a span moves: the copy then lands in the mover's PR, the class this group exists
+  to remove, and the guard refuses it there, one CI round late.
 
-## 5. Sibling sites, evidence, acceptance
+## 5. Evidence, files, serial position, carries
 
-- **Sibling sites:** `python3 spike/r2/copy_guard.py tests` (at `c755f24daa`) enumerates every seam-script copy
-  of a top-level binding of features.py or the plants module; at base it prints exactly the six, so the class is
-  closed by this group. `spike/attr_stores.py` (attribute stores on an imported module) is the binder's reach,
-  not a site this group edits.
-- **Failing test first, the guard (home: dev/audit/harnesses/features_freeze.py, the `copy` refusal).** A
-  top-level def, class or assignment of a seam script is refused when its `ast.dump` equals a top-level binding of
-  the same name in tests/features.py or the plants module, under R7's resolution rule to a fixpoint: it stays a
-  copy only if every global it reads that the seam script binds resolves to the same thing (an import binding the
-  same module attribute, or another surviving copy). Keyed on features.py, it is **red at base**: tests/entities.py's
-  live freeze check (`_FFZ_LIVE == []`) fails naming the six copies; **green after** the extraction
-  (`spike/r2/copy_guard_456613c0cf.txt`, rows base and after). **`_ds_split` is held by R7 before and after**:
-  it reads `_DsArb`, which `tests/features_plan.py` binds to different text than tests/features.py (where
-  `_DsArb.signal` is also stored afterwards), so it is the seam script's own helper and is not refused. Null
-  controls, both in tests/entities.py's freeze section and both run on the spike: (A) `_PaCoord`'s text appended
-  to the extracted `tests/features_plan.py` is refused by name; (B) at base, with that script's `_DsArb` set to
-  features.py's text, `_DsArb` and `_ds_split` join the refusals (8), so R7 is what holds `_ds_split`. The guard
-  reads seam scripts only: a new copy inside features.py needs line growth, which the freeze's `lines` cap refuses.
-- **Acceptance, on the tree's own binder** (tools/audit/seat/features_block.py at the fixer's merge base,
-  unchanged since `b34a7a2386`): after the extraction, `--emit-prelude` on each target writes import lines plus,
-  as the only permitted non-import statements, the store-replay lines its `_binders` takes as bindings. Measured
-  with `fast_prelude.py --faithful` (the same rule, header built once) and census at `456613c0cf`
-  (`spike/r2/census_faithful_after_456613c0cf.txt`): arbiter, release span and HONEST-STARTS-RUNS none;
-  FROST-HOLD and the arbiter's P1/P2 span the `_pa` lines `tests/features.py:68787` `_pa_ticks`,
-  `tests/features.py:68788` `async_track_time_interval`, `tests/features.py:68816` `_pa_orig_delete_issue`,
-  `tests/features.py:68829` `_pa_orig_delete_issue`, `tests/features.py:68862` `_pa_orig_store`,
-  `tests/features.py:68879` `_pa_orig_store`; and in P1/P2 also `tests/features.py:69712` `_SI_STHLM`,
-  `tests/features.py:69714` and `tests/features.py:69776` (`dt_util.DEFAULT_TIME_ZONE`). **The three `dt_util`
-  lines are outside the routed wording (`_pa` only)**: a store replay by the same rule, measured, named here
-  rather than hidden; the orchestrator confirms or the acceptance stops on them. No plant statement remains in any
-  prelude (base: FROST-HOLD 11, P1/P2 9, release 14, the null control). Each prelude run through the tree's
-  `features_block.py --prelude` with the span's own `R.section` line as START (one occurrence each) and the next as
-  END passes every check: 62, 169, 9, 67. Also: the full features.py check list and outcomes identical before
-  and after (`spike/full_run_b34a7a2386.txt`: 6403 checks); `tests/features_plan.py` identical (28 of 28);
-  `import plants` runs no check and reads no `R`.
-- **Mutation proof targets:** the guard's `ast.dump` equality; its R7 resolution test (dropping it turns
-  `_ds_split` red, control B's shape); one moved def's body (`_pa_run`: the release block fails at its header).
-- **Stop rule:** a check's text or outcome changes; a target prelude holds a non-import statement outside the
-  named store-replay lines; `import plants` moves process state; the diff is anything beyond the deletions, the
-  import lines, the classification lines, the guard and its controls.
-
-## 6. Hot files, serial position, carries
-
-**Files edited:** tests/features.py, tests/features_plan.py, the new plants module under tests/,
-dev/audit/harnesses/features_freeze.py (the guard), tests/entities.py (the freeze section's controls),
-tests/closures.json, tests/closure.py, tests/run.sh, tests/features_frozen_budgets.json (`lines` re-recorded
-down). tests/closure.py and tests/run.sh are code-owned (`.github/CODEOWNERS`): the owner reviews. The roster's
-`files` lists tests/features.py only; the orchestrator widens it to this list.
-
-**Overlap, three-dot against each open PR at `456613c0cf`** (`spike/r2/pr_overlap_456613c0cf.txt`, and the file
-list per PR): no open PR edits features_freeze.py, features_block.py, tests/closure.py or the plants module;
-none edits the freeze section of tests/entities.py. Two edit a moving statement: **#3845** (`884e9da762`, one line
-in `_PaCoord`) and **#3933** (`d45d09c27b`, one `_cp_` line). Two add new copies the guard refuses:
-**#3907** (`8cd47bdde5`: `_CT_PRICES`, `_T2_DATA`) and **#3897** (`1abad6450b`: `_SA_T0`, `_sh_inputs`,
-`_sh_none`) (`spike/r2/copy_guard_456613c0cf.txt`); #3872 adds none. The rest (#3970, #3969, #3960, #3947,
-#3930, #3870, #3805) touch features.py, closures.json, entities.py or run.sh by adjacency only.
-**CASE-SELECT designs:** design/R11-CI-CASE-SELECT (`25fa1f763e`) builds span runs on features_block.py, which
-this group no longer edits; -P2 (`b8546515c2`, done) is unaffected; -P3 (`708c6fc73c`, not started) edits
-tests/closure.py's `GATE_FILES`/`INERT` and adds an entities check, neither the `NOT_A_TEST` line nor the freeze
-section: a textual neighbour, either order.
-
-**Serial position: after #3845 and #3933** (or each ports its one line into the plants module). Ahead of
-#3907 and #3897 the guard turns each red at its next rebase until its copies become `from plants import`; behind
-them their copies join the seeds when the fixer re-runs `extract.py`. Either order is sound; the orchestrator
-picks by merge order.
-
-**Carries.** Owed and built here: 7fac3ada; 76e9daca's extraction half. Routed by finding-propagation.md to the
-seam's live owner, each `carry_receivable` at roster `c67a91412b` (the orchestrator moves them with
-`roster_edit.py mark-carry`):
-- 788ffda3 (FROST-HOLD's span to the surface seam script) to **R11-SEAM-cycle-reporting**: #3845, in progress,
-  creates tests/features_surface.py at `884e9da762`.
-- 76e9daca's move half (part B out of tests/features.py; `button`, `entry_config`, `store` assigned in
-  `features_freeze.SEAMS`) to **R11-SEAM-learners**: part B is its #3933 span; the table's last owner,
-  R11-OWNER-FEATURES-SPLIT, is done, so the assignment rides the move.
+- **Failing test first:** with the canonical rule, tests/entities.py's live freeze check (`_FFZ_LIVE == []`) is red
+  at base naming `_dhw_ctx` and `_hsr_opt`, green after step 2. Controls in the freeze section: (A) #3907's
+  `_t2_coord` shape planted in a seam text against tests/plants.py is refused; (B) a def differing from its
+  reference in a name its file binds by assignment, not import, is not refused.
+- **Mutation targets:** the renaming of import-bound Loads (dropped: A unrefused, live check green with copies);
+  the plants-module bare-name case (dropped: A unrefused); one moved `_r11ar_` def body (FAULT-HOLD fails).
+- **Full run:** every `ok`/`FAIL` line of tests/features.py and tests/features_plan.py identical before and after
+  (the approved note's c3-repr trap applies: moved classes change `__module__`).
+- **Files:** tests/plants.py, tests/features.py, tests/features_plan.py, dev/audit/harnesses/features_freeze.py,
+  tests/entities.py (freeze controls), tests/closures.json, tests/features_frozen_budgets.json (down).
+- **Serial:** none blocking. #3907 either order: ahead of it the canonical guard turns its `_t2_coord` red at its
+  next rebase, repaired by importing tests/plants.py's; behind it, its copy joins step 2's moves.
 
 ## Notes for the fixer
 
-- Run `extract.py` and `copy_guard.py` at your own merge base after #3845 and #3933; every copy the guard names
-  there (#3907's and #3897's if merged) joins the seeds. Carry: R11-ARBITER-PLANT (item c2-rederive)
-- The full-run comparison keys on every `ok`/`FAIL` line, not the close: a moved class's `__module__` becomes
-  `plants`, so a check printing a default repr would differ. Carry: R11-ARBITER-PLANT (item c3-repr)
-- Start a `features_block.py` run with the span's whole `R.section(...)` line: `block()` takes START's first
-  occurrence, and `R11-OWNER-FROST-HOLD` first appears in a comment near line 28025. Carry: R11-ARBITER-PLANT
-  (item c5-start)
-- Part B's check "a sweep night on a tank below its start temperature..." fails at `d45d09c27b` in a full run
-  too. Carry: dismissed: #3933's own head state, reported by its CI (item c4-partb)
-
-## 7. Design findings
-
-None that stops this group: the binder fix is out of scope (section 8), and both waiting carries have a live
-receiver (section 6).
-
-## 8. Proposal (round-end instrument triage, tools/audit/seat/features_block.py)
-
-`_binders` takes an attribute store (`_pa.x = v`) for a binding, so `--emit-prelude` replays a store without its
-restore: at `b34a7a2386` RESIDUE-PINS's prelude replays `_coord_mod._await_optimize = _g8_cyc_mid_solve` and the
-span raises `AttributeError` standalone; counting only Name/Tuple/List targets runs it to its end
-(`spike/census_b34a7a2386.txt`, `spike/preludes/base/pre_residue_seeded.py` at `3a7469572f`). `block()` takes
-START's first occurrence. Proposed: bind on Name/Tuple/List targets only, with a self-test arm whose block reads a
-module after an earlier `mod.attr = v`, red on today's binder; refuse a START that occurs twice. Not part of this
-group and not a new group now (orchestrator); once built, this group's permitted store-replay lines drop to none.
+- Re-run the alias rule and the cross-span scan at your merge base; every alias copy and every new release-span
+  reader found there joins the moves. Carry: R11-ARBITER-PLANT (item p2-rederive)
+- #3907's `_t2_coord` in tests/features_plan.py is an alias copy of tests/plants.py's: import it instead.
+  Carry: R11-OUTSIDE-START-APPROACH (item p2-t2coord)
+- The nineteen out-of-scope cross-span names stay until a group moves a span that reads them. Carry: dismissed:
+  no roster group moves their readers (item p2-oos)
