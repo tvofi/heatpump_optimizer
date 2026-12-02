@@ -1,0 +1,59 @@
+CLOUD DESIGNER seat for tvofi/heatpump_optimizer, topic R11-CARRY-TICK-OWED, at head 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc. Never send push notifications. Write no Claude Code footer, no Co-Authored-By or Claude-Session trailer and no claude.ai session link in any commit, pull-request body or comment you produce; check your commits with `git log --format=%B` before pushing. Seat key: group=R11-CARRY-TICK-OWED role=designer dimension=- model=opus seat=designer-R11-CARRY-TICK-OWED
+Setup: `git fetch --unshallow --tags origin`. The session-start `toolchain:` line says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. Then run `bash tools/audit/seat/cloud-setup.sh --check`, and on REFUSE stop: report its line as your result and start no work. Run anything heavy in the background with Monitor and no timeout. Never wait in one tool call longer than 240 s; poll again instead. Read your policy once, verbatim: `python3 -I tools/policy/role_pack.py render designer --out $HOME/role-pack.md`, then that file in place of your role contract and INSTRUMENTS.md; on REFUSE read those files as before.
+Role: read dev/governance/roles/designer.md from main, and follow it exactly. The base is 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc (`git fetch origin 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc`); name it in the note. Write no production code.
+Output: write the note as design.md in a directory of your own and run `bash tools/audit/seat/bus.sh push-design R11-CARRY-TICK-OWED <design.md>`, which pushes refs/heads/design/R11-CARRY-TICK-OWED; that push is the return signal, and the design/R11-CARRY-TICK-OWED tip is the SHA you hand off. You may push only to that ref. Open no pull request, push no handoff ref and write no delivery row.
+Never write to any branch except your return refs. Never work around a hook or a refusal; report it in your result instead.
+Discovery reads (search, list, read across files) go through Agent subagents, as the frugal routing guard requires: when it refuses inline work, dispatch a haiku or sonnet Agent subagent to do it rather than bypassing the guard; never set FRUGAL_ALLOW_INLINE and never edit .claude/settings.json.
+
+Brief (snapshotted when this payload was rendered):
+The owed levels tools/audit/seat/orchestrator_tick.py prints: NOT REVIEWABLE deferral vs a real split and the disabled Gate sweep flag, probe-refused lines classified and ranked by critical path, the unrecorded-merge query, orphan lines sorted hotfix/outside/critical path before the cap (with roster_lib.is_hotfix no longer treating kind bug as a hotfix), REVIEW STALLED and REVIEW RETURNED read from the probe ref, MERGE-READY reading a carried verdict, every wake_filtered NOISE level closing or escalating upstream, repair-discharge arms for the nine DEBT owed kinds, UNDISPATCHED for not-started groups and UNBLOCKED reading seat refs. Null control: per level, a fixture state that must print it and its nearest neighbour that must not. Done when each carry is built with a self-test arm or dismissed with a number. Sources: R11-PRE-ACK-COMPLETION (PR #3635), R11-PRE-STANDING-SCRIPTS (PR #3651). Every carry below is copied verbatim from its source group; re-measure each carried figure at your own merge base before building, and dismiss with the number any carry that no longer reproduces there. Created by the round-11 carry map (handoff-wip/r11-carry-map, the round-11 carry map).
+
+After: none
+
+Carry 0: Moved from R10-TICK-RESIDUE-P3 carry 28 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P751 at 2e17928032; ratified by tvofi 2026-11-15). Text verbatim:
+
+TICK-ORPHAN-CAP-CLASS-ORDER (triage: dev/programme/triage/s6-batch218.md#P660 at bb3a0e5b92), line numbers at 61afd4f2db. tools/audit/seat/orchestrator_tick.py:2438 prints `stranded[:CAP_ORPHANS]` (CAP_ORPHANS = 20, :182) in the order bus.sh prints its orphans, with no class order. Instance 2026-11-11 (s14 sweep record, lines 648 and 660): hotfix handoff r10-hotfix-selftest-scope-union-p2 sat behind "OWED handoffs capped at 20 of 68" and was opened by hand as #3482. Repair: before the cap, sort the orphan lines hotfix first, then outside and critical path, then the rest, using open_driver.py's own class function (default_class, :104-108, over roster_lib). Add no second class vocabulary. Self-test: 70 orphan lines with one hotfix at position 60 print it among the 20. Null control: with no hotfix, outside or critical-path topic, the order is unchanged. Mutation proof: dropping the sort turns the first arm red. The opener is not in scope: it reads the relay level's handoff-no-pr lines, has no line cap and already orders by class.
+
+Carry 1: Moved from R10-TICK-RESIDUE-P3 carry 30 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P751 at 2e17928032; ratified by tvofi 2026-11-15). Text verbatim:
+
+REVIEW-STALLED-READS-PROBE (triage: dev/programme/triage/s6-batch219.md#P672 at 36234d2447), line numbers at 61afd4f2db. tools/audit/seat/orchestrator_tick.py `verdict_levels` (:720-729) prints a flagged REVIEW STALLED when three things hold: the head is in the dispatch record, no approver verdict names it, and `_reviewer_ref_age` (:1046) is over STALL_MINUTES (90). It never checks whether the review has already returned. owed_unactioned.py.md:7 maps the line to re-firing the reviewer. Instance (2026-11-11): #3479 d925d867 printed REVIEW STALLED 95m while probe/rev-3479-aeb68873 f36a81b9 (returned 20:38:46Z) sat HELD-PENDING-CI in the relay. Acting on the line would have re-fired a finished review and raced two verdicts. Fix: once the stall condition holds, read probe/rev-<N>-<nonce8> (nonce from the dispatch record) with one git read, for that PR only. If the ref exists, print `REVIEW RETURNED: #N <head8> probe <sha8> <m>m` instead: not flagged, and not on owed_unactioned's re-fire list. Self-test: the #3479 shape prints REVIEW RETURNED and no REVIEW STALLED. Null control: without the probe ref the line stays REVIEW STALLED. A probe ref at another nonce does not suppress it. Mutant: skipping the probe read restores the false line.
+
+Carry 2: Proposal PC-1113-22, with moved TICK carry 27, routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P783 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:
+
+- PC-1113-22 (2026-11-14T08:06:43Z): no tracked instrument prints "GREEN at the live head with a posted merge verdict that names or carries to it"; the dispatch seat's scratch watch counted verdict shas and missed #3564 for an hour and #3574/#3569/#3561 until read by hand. The tick's MERGE-READY line reads only a verdict AT the head, not a carried one. Candidate: extend MERGE-READY (or verdict_audit) with the review_carry CARRY arm.
+
+Carry 3: The prototype wake_filtered.sh ($HPO_STATE_DIR/s14/wake_filtered.sh, kept running until this group lands), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P791 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:
+
+Its NOISE pattern is the acceptance list: each level it filters must close or escalate upstream (no repeat line), not be filtered a second time.
+
+Carry 4: From r11-pre-ack-completion, body item 8bd8b42f: dev/programme/rosters/wave-r10-groups.json (group R11-PRE-ACK-COMPLETION, parts 2 and 3): the 9 DEBT kinds of carry 1's census need their own repair-discharges arms. Carry: R11-PRE-ACK-COMPLETION (items 8bd8b42f)
+
+Carry 5: From r11-pre-ack-completion, body item 8b860179: dev/programme/rosters/wave-r10-groups.json (group R11-PRE-ACK-COMPLETION, parts 2 and 3): `UNDISPATCHED` does not print for a not-started group (UNBLOCKED already does); whether UNBLOCKED should read the seat refs is the same seam as carry 3 (a) and is left to a later part. Carry: R11-PRE-ACK-COMPLETION (items 8b860179)
+
+Carry 6: Moved from R10-TICK-RESIDUE-P3 carry 0 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P752 at 2e17928032; ratified by tvofi 2026-11-15). Design input for the orchestrator_tick.py redesign decision this group's design owns (L5), not a build item. Text verbatim:
+
+Moved from R10-TICK-LEVELS carry 18 (0-based) by the carries-open audit (orchestrator s13, 2026-11-09); its own pull request merged and nothing dispatched this carry. Text verbatim:
+
+From handoff/r10-rca-tick-blind, body item 2a35d4b3: NOT REVIEWABLE names deferral-only and real, and the board flags a disabled Gate sweep. Carry: R10-TICK-LEVELS (items 2a35d4b3)
+
+Carry 7: Moved from R10-TICK-RESIDUE-P3 carry 2 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P752 at 2e17928032; ratified by tvofi 2026-11-15). Design input for the orchestrator_tick.py redesign decision this group's design owns (L5), not a build item. Text verbatim:
+
+Moved from R10-TICK-LEVELS carry 20 (0-based) by the carries-open audit (orchestrator s13, 2026-11-09); its own pull request merged and nothing dispatched this carry. Text verbatim:
+
+From handoff/r10-rca-tick-blind, body item c4fd2112: probe-refused classified by reason and ranked by critical path. Carry: R10-TICK-LEVELS (items c4fd2112)
+
+Carry 8: Moved from R10-TICK-RESIDUE-P3 carry 3 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P752 at 2e17928032; ratified by tvofi 2026-11-15). Design input for the orchestrator_tick.py redesign decision this group's design owns (L5), not a build item ; re-measure first. Text verbatim:
+
+Moved from R10-TICK-LEVELS carry 21 (0-based) by the carries-open audit (orchestrator s13, 2026-11-09); its own pull request merged and nothing dispatched this carry. Text verbatim:
+
+From handoff/r10-rca-tick-blind, body item f7f2f31d: unrecorded-merge query fixed; HANDOVER line stops naming state_docs. Carry: R10-TICK-LEVELS (items f7f2f31d)
+
+Carry 9: Moved from R11-INTAKE-R10-RESIDUE carry 28 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P752 at 2e17928032; ratified by tvofi 2026-11-15). Text verbatim:
+
+Moved from R10-ROUND-PLAYBOOK-FINAL carry 38 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:
+
+From r10-ci-priority-pause, body item 1655cf71: `roster_lib.is_hotfix` still treats `kind == "bug"` as a hotfix beside `hotfix: true` and the name rule (the existing dispatch-rank checks pin it); carry 3 defines it as the flag or the name only. (into the round-11 opening list held by R10-ROUND-PLAYBOOK-FINAL) Carry: R10-ROUND-PLAYBOOK-FINAL (items 1655cf71)
+
+Carry 10: Moved from R11-INTAKE-R10-RESIDUE carry 163 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:
+
+From r11-pre-standing-scripts, body item 4427fe25: dev/programme/rosters/wave-r10-groups.json, group R11-INTAKE-R10-RESIDUE: `sweep_gantt.recent_fired` and `verdict_audit.recent_lines` each read the fire ledger's leading stamp with their own regex and window. They are a second and a third parser of the stamp `owed_watch.fired` now owns. Each should read `owed_watch.fired` and keep its own 12 h window, so one stamp grammar exists. Not moved here because the design's section 4 enumerates only the tick's callers. Carry: R11-INTAKE-R10-RESIDUE (items 4427fe25)
