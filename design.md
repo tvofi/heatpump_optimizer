@@ -1,93 +1,92 @@
-# R11-CARRY-TICK-OWED: design note (architect note, extended)
+# R11-CARRY-TICK-OWED: design note, round 2 (architect note, extended)
 
-Base 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc (origin/main at dispatch; no predecessor, `after` is empty, so code read at this SHA only). Size L.
+Base 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc (no predecessor; `after` is empty). Size L. Answers design-verdict/R11-CARRY-TICK-OWED c9370baf (revise 11742e30), points 1-3, below; every line number is at the base.
 
-## 1. Owning seam
+## 0. L5 decision for orchestrator_tick.py (verdict point 2)
 
-`tools/audit/seat/orchestrator_tick.py` owns every level line here; one carry each has another single owner, and no carry needs two:
+**Adopted, not superseded:** design/R11-PRE-STANDING-SCRIPTS 375ce7ff3f design.md:85, "no new arm, ever; it shrinks by extraction". For this group that means: no level is added to the tick; each carry lands in the module that already owns its decision (`ledger.py`, `owed_watch.py`, `open_driver.py`, `cloud_relay.sh`, `roster_lib.py`), and the tick keeps only the reads it already makes and the printing. Measure: `wc -l tools/audit/seat/orchestrator_tick.py` at part (c)'s head is below its value at part (c)'s base (6140 at this base). Correction to round 1: neither `tests/structure.py` (its PACKAGE_DIR, :259) nor `tools/audit/archscore/` reads `tools/`, so the tick had no structural headroom to spend; `wc -l` is the only size measure, and the decision supplies the direction. C6 is decided by section 0 too: see C6.
 
-| carry | owner | callers that change |
+## 1. Owning seam, per carry
+
+| carry | owner after this group | the tick's part |
 |---|---|---|
-| 0 orphan class order | tick `orphans` | none; reuses `open_driver.default_class` |
-| 1 REVIEW RETURNED | tick `verdict_levels` | `owed_unactioned.py` (key list), `beat_jobs.py` (reads the line) |
-| 2 MERGE-READY carried | tick `verdict_levels` | `owed_unactioned.py` key regex, `beat_jobs.py` |
-| 3, 4 discharge census | tick self-test census | none |
-| 5 UNBLOCKED / UNDISPATCHED | tick `plan`, `undispatched` | none |
-| 6 gate sweep state | tick `one_pr` | none; `merge_train.classify_at` stays the one deferral reading |
-| 7 probe-refused class | `cloud_relay.sh` (writes the reason) | tick `relay_owed` (ranks) |
-| 8 record search | tick `unrecorded` | none |
-| 9 hotfix definition | `roster_lib.is_hotfix` | 7 caller files, behaviour unchanged at base (section 5) |
-| 10 fire-stamp grammar | `owed_watch.fired` | `sweep_gantt.py`, `verdict_audit.py` |
+| 0 orphan order | `open_driver.order` (:148, over `default_class` :127) | calls it in place of its own sort (orchestrator_tick.py:2690) |
+| 1 REVIEW RETURNED | `ledger.py`, beside `review_owed` | moves the stall decision out of `verdict_levels` (:778-785); passes a probe-ref reader |
+| 2 carried MERGE-READY | `ledger.py`; predicate `ledger.app_approve_carries` (:778-784) | moves the MERGE-READY/APPROVAL-OWED/UNLEVELLED/BLOCKED-UNFIXED decision (:788-808) out; memoises `_carries` (:1127-1133) |
+| 3, 4 discharge census | `ledger.py` self-test (all nine debt kinds are then decided there) | the census at :5933 reads ledger's arms; its `debt` literal is deleted |
+| 5 UNDISPATCHED / UNBLOCKED | `owed_watch.py` (owns "a seat is on it", `seat_on` :99) | `undispatched` (:1710-1743) moves out; `plan` asks the same function |
+| 6 gate sweep flag | none: dismissed (below) | none |
+| 7 probe-refused class, rank | `cloud_relay.sh` writes the class; `ledger.py` orders the level rows | `relay_owed` (:1208) prints in ledger's order, ranked by its existing `_owed_rank` (:953) |
+| 8 record search | tick `unrecorded` (:2383), a one-token fix to an existing arm | query string at :2403 |
+| 9 hotfix definition | `roster_lib.is_hotfix` | none |
+| 10 fire-stamp grammar | `owed_watch.fired` (:74) | none |
 
-`tests/seam_map.json` scopes coordinator methods only and names none of these files. The roster's `files` lacks `owed_watch.py`, `sweep_gantt.py`, `verdict_audit.py`, `beat_jobs.py` and `open_driver.py`; the fixer adds them.
+## 2. Shape (re-measured at base)
 
-## 2. Shape, per carry (re-measured at base)
+**C1, C2 (verdict point 1).** One pure function in `ledger.py` decides a PR's verdict level from: the PR row, its read-back verdict first lines, the dispatch set, the stall age reader, a probe-ref reader, the handoff-newer reader and `carries`. `carries` is the train's predicate: `app_approve.sh --carry` through `ledger.app_approve_carries`, which the tick already wraps as `_carries` and passes to `review_owed` as its `carries` arm (ledger.py:706). The tick memoises `_carries` per `(verdict, head)` for the pass and hands the same callable to both, so one owner decides a carry and no pair is fetched or run twice. `git_recarry` (ledger.py:718-748) stays only the P90 CARRY-line arm of `review_owed`; it is not read for MERGE-READY. Newest verdict `merge` at an older head that `carries` accepts levels as if at the head: `MERGE-READY: #N <head8> carried from <verdict8>`, likewise APPROVAL-OWED and UNLEVELLED; `owed_unactioned.key_of` (:86) keys the carried form on `(#N, head8)`. C1: once the stall condition holds, the probe reader runs one `git ls-remote origin refs/heads/probe/rev-<N>-<nonce8>` (nonce: the dispatch record's fourth column, the newest row per `(pr, head)`); present prints `REVIEW RETURNED: #N <head8> probe <sha8> <m>m`, unflagged and outside `owed_unactioned.FAMILY` (:56); absent, or a ref at another nonce, keeps REVIEW STALLED; a failed read is UNREADABLE.
 
-**C0 reproduces.** `orphans` sorts `stranded` by the held flag only, then slices to `CAP_ORPHANS`. Change: one stable sort key `(held, default_class(topic, group, critical, outside, hotfix))` before the slice, topic and group mapped as `open_driver.py` maps them for its own `order` (reuse that mapping, add none). Held stays last; within a class, bus order holds.
+**C3, C4.** C3's NOISE list is not in the tree: `git grep -c -e wake_filtered -e NOISE -- tools dev/governance` prints nothing at base, so its acceptance is C4's. After C1/C2 the nine debt kinds (census, orchestrator_tick.py:5933-5934) are all decided in `ledger.py` (`review_owed`, `record_owed`, `escalate`, the new verdict function); each gets a repair-discharges arm in ledger's self-test (REVIEW OWED: verdict at head; RECORD-OWED: PR gone; DISPATCH, OWNER FLAG: PR opened for the topic; MERGE-READY: PR gone; BLOCKED-UNFIXED: handoff tip after the verdict; APPROVAL-OWED, UNLEVELLED: state CLEAN; REVIEW STALLED: verdict at head, and C1's probe ref). The tick census imports that arm table; its debt set ends empty.
 
-**C1 reproduces.** `_dispatched` keeps `(pr, head)` and drops the nonce that the record's fourth column carries (`bus.sh` writes `<pr> <head> <reviewer> <nonce> <utc> <model>`). Change: parse the record once into rows; `_dispatched` keeps its set return for `ledger.review_owed`; a sibling map gives the newest nonce per `(pr, head)`. Only once the stall condition holds, one `git ls-remote origin refs/heads/probe/rev-<N>-<nonce[:8]>` (the ref `cloud_dispatch.py` pushes and `cloud_relay.sh` reads). Present: print `REVIEW RETURNED: #N <head8> probe <sha8> <m>m`, unflagged, m the dispatch-ref age already read (no second read); absent or another nonce: `REVIEW STALLED` unchanged. A failed read is UNREADABLE, never RETURNED.
+**C5 reproduces in part.** `undispatched` sets a gate-open time for a `not-started` group only from a merged `start after #N` carry (:1730-1735); a not-started group whose `after` groups are all cleared gets none and prints only UNBLOCKED, which reads no seat ref (:1701-1702). Moved to `owed_watch.py` as one function over (groups, seat listing, commit-time reader, merge-time reader, now): a not-started group with every `after` cleared takes the newest after-group `resume.commit` time; a group with a seat ref prints neither line; a group printing UNDISPATCHED prints no UNBLOCKED. The tick passes its pass-memoised `_seats` listing (one `ls-remote`).
 
-**C2 reproduces.** MERGE-READY requires the verdict's head to equal the PR head. Change: a merge verdict at an older head that `ledger.git_recarry` (the train's carry predicate, already the CARRY arm of `ledger.review_owed`) carries to the head levels as if at the head, printing `MERGE-READY: #N <head8> carried from <verdict8>`; the same for APPROVAL-OWED and UNLEVELLED. Memoise the predicate per `(prior, head, pr)` so `review_owed` does not run it twice. `owed_unactioned.key_of` keys the carried form on `(#N, head8)`.
+**C6: split built at base; flag dismissed.** `one_pr` already prints a `classify_at` WAIT as `gate race`, apart from a real NOT REVIEWABLE. The flag would be a new tick level, refused by section 0, and no existing owner reads a workflow's state (`git grep -n 'actions/workflows/[a-z{$]' -- tools` finds only run listings and `ci_probe.py`'s probe-workflow writes). Number: `gh api repos/tvofi/heatpump_optimizer/actions/workflows/gate-sweep.yml --jq .state` reads `active` (updated 2026-11-30). Dismissed under section 0; it reopens only as a beat row with an owner, never as a tick arm.
 
-**C3, C4 reproduce.** The census in the tick self-test still holds nine kinds as debt (enumerator in section 5). C3's NOISE list is not in the tree (the wake filter script is session-local; `git grep -n NOISE` finds no level list), so its acceptance is defined by C4: each debt kind gets an arm in which the repair having run removes the line on the next pass, and the census ends with the debt set empty. Arms: REVIEW OWED (verdict at head), RECORD-OWED (delivery row present), DISPATCH and OWNER FLAG (PR opened for the topic), MERGE-READY (PR gone from the open list), BLOCKED-UNFIXED (handoff tip after the verdict), APPROVAL-OWED and UNLEVELLED (state moves to CLEAN/APPROVED: MERGE-READY instead), REVIEW STALLED (verdict at head; and C1's probe ref). A NOISE level outside `owed_unactioned.FAMILY` is out of this census; the fixer states the s14 list in `## Figures` if the orchestrator supplies it, else `unread`.
+**C7 reproduces.** The writer's reason is free text at its four refusal branches (cloud_relay.sh:372, :398, :436, :446). The writer prefixes it with its branch's class word; `ledger.py` gains the row order (class, then the caller's rank), and the tick passes `_owed_rank` keyed by the PR in `rev-<N>`. The reason stays the tail column, so `ledger`'s parse is unchanged (its self-test proves it).
 
-**C5 reproduces in part.** UNDISPATCHED already covers `not-started`, but gets a gate-open time only from a merged `start after #N` carry; a not-started group whose `after` groups are all done gets none and is skipped. UNBLOCKED reads no seat ref. Change: (a) `undispatched` takes, for a not-started group with every `after` group cleared, the newest after-group `resume.commit` time as `opened`; (b) UNBLOCKED reads the same pass-memoised seat listing (`_seats`, one `ls-remote`) and prints nothing for a group with a seat ref; (c) a group printing UNDISPATCHED prints no UNBLOCKED (one line per group, the one with the age). A not-started group with no `after` and no carry has no gate time: UNBLOCKED alone, by design.
+**C8 reproduces.** Re-measured: `q=<sha> repo:tvofi/heatpump_optimizer type:comment` is HTTP 422 ("Query must include 'is:issue'"); `is:issue in:comments` returns 1 on main's newest recorded merge. So `unrecorded` is UNREADABLE every pass. Fix the query; the stub at :3116-3121 answers only the pinned string.
 
-**C6: the split exists; the flag does not.** `one_pr` already prints the deferral case (`gate race`, from `classify_at`'s WAIT) apart from the real one (NOT REVIEWABLE). `classify_at` reads a settled gate red as RED on the premise that the sweep re-ran it; nothing reads the sweep's state (`git grep -n disabled_manually -- tools .github` prints nothing). Change: only when a NOT REVIEWABLE's red set is inside `GATE_CONTEXTS`, one `GET actions/workflows/gate-sweep.yml` per pass (memoised); state not `active`: a flagged `GATE SWEEP DISABLED: gate-sweep.yml <state> since <updated_at> -- deferrals are never re-run` once, and that PR's line reads `NOT REVIEWABLE (gate-only, sweep disabled) at <head8>: re-run the gate, not its fixer`. Measured now: state `active` (updated 2026-11-30), so this is a guard with zero calls on a pass with no gate-only red. No FAIL-line read: the tick keeps one reading of a required conclusion (`_classify_reading`'s barrier).
+**C9 reproduces in code** (roster_lib.py:984-992): flag or HOTFIX name only; `open_driver.default_class`'s docstring drops the kind clause.
 
-**C7 reproduces.** `cloud_relay.sh` writes `OWED <utc> probe-refused <ref> <sha> <reason>` with a free reason; the tick prints it flat. Change: the writer, which owns the reason vocabulary, prefixes the reason with a class word (`carry_audit:`, `relayed:`, `no-ev:`, `other:`) from its own refusal branches; the tick ranks probe-refused lines through `_owed_rank` (PR from `rev-<N>`, critical path first). The ledger keeps the reason as the tail column, so no parse changes; the fixer proves that with `ledger.py`'s self-test.
+**C10 reproduces.** `sweep_gantt.recent_fired` and `verdict_audit.recent_lines` parse the stamp with their own regexes. `owed_watch` exposes the line parse `fired` uses; both callers call it and keep their 12 h windows. Precondition measured first: if `verdict_audit` reads a file other than the fire ledger, C10 is dismissed for that caller with the line shapes as the number.
 
-**C8 reproduces, worse.** `unrecorded` still sends `q=<sha40> repo:<repo> type:comment` without `is:issue`. Measured on c0dd3f3f2d05 (merge of #3956): that query is HTTP 422 now; `is:issue type:comment` returns 0; `is:issue in:comments` returns 1. So at base the line is UNREADABLE on every pass. Change: `is:issue in:comments`; the self-test stub answers only that exact query string (the current stub answers any GET search with a chosen count). STATE's `run ... state_docs.py --push` line is not printed when only HANDOVER is behind (state_docs cannot write it).
+## 3. Invariants
 
-**C9 reproduces in code.** `roster_lib.is_hotfix` still returns true for kind `bug`. Change: the flag or a HOTFIX name only; `open_driver.default_class`'s docstring drops the kind clause.
-
-**C10 reproduces.** `sweep_gantt.recent_fired` and `verdict_audit.recent_lines` each parse the stamp with their own regex; neither imports `owed_watch`. Change: `owed_watch` exposes the line-level parse that `fired` already does (fired delegates to it); both callers use it and keep their 12 h windows. Precondition the fixer measures first: `verdict_audit`'s regex also accepts `- ` and `FIRED ` prefixes; if it reads a file other than the fire ledger, it is not this grammar, and C10 is dismissed for that caller with the line shapes as the number.
-
-## 3. Invariants kept
-
-One API read added per pass at most (C6, conditional); C1 adds one git read per stalled PR only. Every owed-family line keeps a key in `owed_unactioned.key_of`. `_classify_reading` stays the only reader of a required conclusion. No class vocabulary beside `open_driver.default_class`.
+One carry predicate (`app_approve.sh --carry`), run at most once per `(verdict, head)` per pass. No tick level added; the tick's `wc -l` falls. One git read per stalled PR (C1); zero added API reads. Every FAMILY line keeps a `key_of` key. No class vocabulary beside `open_driver.default_class`.
 
 ## 4. Alternatives (each lost on the code)
 
-- C1 via the relay's HELD-PENDING-CI log: a second state source for one fact the probe ref already holds; the ref is what the relay itself reads.
-- C2 via the bus `carried` record (the CARRIED line): it holds only bus.sh's automatic carries, a subset of what `git_recarry` accepts, so a train-carried verdict would still miss MERGE-READY.
-- C6 via the RCA's job-log FAIL-line read: a second reading of required conclusions beside `classify_at`, about 25 calls on first sight; the sweep-state read covers the only case `classify_at` misreads.
-- C7 classified in the tick by matching reason text: a second copy of the relay's refusal vocabulary.
-- C5 by retiring UNBLOCKED: it is the only line for a group with no gate time.
+- C2 on `git_recarry` (round 1): it requires every merge's second parent on main (ledger.py:741-743), so it refuses the re-cut merge of the branch's own previous head that `app_approve.sh --carry` carries (app_approve.sh:1830-1843, #2876's shape): MERGE-READY would miss verdicts the train merges.
+- C2 on the bus `carried` record (the CARRIED line): it holds only bus.sh's automatic carries, a subset of what `app_approve.sh --carry` accepts, so a train-carried verdict still misses MERGE-READY.
+- Levels kept in the tick, patched in place: refused by section 0, and it leaves two homes for the carry decision.
+- C1 via the relay's HELD-PENDING-CI log: a second source for the fact the probe ref holds.
+- C7 classed in the tick by reason text: a second copy of the relay's vocabulary.
 
-## 5. Sibling sites and figures (enumerators)
+## 5. Sibling sites (enumerators)
 
-- `git grep -n 'search/issues' -- tools ':!*.md'`: only `unrecorded` queries GitHub; the other hits are argv fixtures in `corpus_mirror.py` and `gh_calls.py`.
-- `git grep -n 'is_hotfix(' -- tools dev/audit/harnesses ':!tools/pr/gate_priority.py'`: every caller; at base `wave-r11-groups.json` has zero groups of kind `bug` (`python3 -c` over its `groups`), so no caller's output moves. `tools/pr/gate_priority.py` has its own branch-based function, out of scope.
-- `git grep -n -e 'REVIEW STALLED' -e 'MERGE-READY' -- tools`: consumers are `owed_unactioned.py`, `beat_jobs.py` (and its fixtures) and the instrument docs; each reads the new forms.
-- `git grep -n probe-refused -- tools`: writer `cloud_relay.sh`, kind in `ledger.py`.
-- Debt kinds: the `debt` set in the tick's census arm; the fixer prints its size before and after.
+- `git grep -n -e 'REVIEW STALLED' -e 'MERGE-READY' -- tools`: `owed_unactioned.py`, `beat_jobs.py` and its fixtures, the instrument docs.
+- `git grep -n 'is_hotfix(' -- tools dev/audit/harnesses ':!tools/pr/gate_priority.py'`: every caller; zero groups of kind `bug` in `wave-r11-groups.json`, so no output moves.
+- `git grep -n probe-refused -- tools`: writer `cloud_relay.sh`, kind in `ledger.py`:109.
+- `git grep -n 'search/issues' -- tools ':!*.md'`: only `unrecorded` queries.
 
-## 6. Evidence plan
+## 6. Parts and evidence (verdict point 3)
 
-Every arm lands in the tick self-test (`orchestrator_tick.py --self-test`), except C7 (`cloud_relay.sh` self-test plus a tick arm), C9 (`roster_lib.py` self-test) and C10 (both callers' self-tests). Per arm: failing first at base, null control, mutant.
+Ordering of the parts against R11-INTAKE-R10-RESIDUE and R11-CARRY-MERGE-TRAIN: decision: orchestrator. Within the group: (a) first, (b) and (c) independent.
 
-| carry | fails at base | null control | mutant |
-|---|---|---|---|
-| 0 | 70 orphans, one hotfix at position 60: inside the 20 | no hotfix/outside/critical topic: bus order unchanged | drop the class key |
-| 1 | the #3479 shape (dispatch 95 min, probe ref at the nonce): REVIEW RETURNED, no STALLED | no ref: STALLED; ref at another nonce: STALLED | skip the probe read |
-| 2 | verdict at an older head that recarries, CLEAN: carried MERGE-READY | a verdict that does not recarry: none | predicate forced false |
-| 3/4 | census: debt set non-empty | each arm's line present before its repair | drop any one arm's discharge |
-| 5 | not-started, after done, no seat: UNDISPATCHED; seat ref present: no UNBLOCKED | after open: neither | skip the seat read in UNBLOCKED |
-| 6 | gate-only red, state `disabled_manually`: flag and reworded line | state `active`: today's NOT REVIEWABLE, no call made on a pass with no gate-only red | ignore the state |
-| 7 | #3327 and #3330 refusals: classed, critical-path first | one plain refusal: order by PR | drop the rank |
-| 8 | stub answers only the pinned query: recorded merge reads recorded | the old query string reads UNREADABLE | restore `type:comment` |
-| 9 | kind `bug`, no flag, plain name: not a hotfix | `hotfix: true` and a HOTFIX name: still hotfix | restore the kind clause |
-| 10 | a stamp shape `owed_watch` accepts and the local regex rejected (or the reverse): both agree | same file through both: same rows | revert one caller to its regex |
+**(a) C8, C9: `orchestrator_tick.py` (query and stub only), `roster_lib.py`, `open_driver.py` (docstring).** C8: fails at base, stub answers only `is:issue in:comments`: a recorded merge reads recorded; null: the old string reads UNREADABLE; mutant: restore `type:comment`. C9 (`roster_lib.py` self-test): kind `bug`, no flag, plain name is not a hotfix; null: `hotfix: true` and a HOTFIX name stay hotfix; mutant: restore the kind clause.
 
-No golden fixture moves; neither claim file is touched.
+**(b) C10: `owed_watch.py`, `sweep_gantt.py`, `verdict_audit.py`; no tick line.** Failing first: a stamp shape `owed_watch` accepts and a local regex rejects (or the reverse) agrees through both callers; null: one file read through both gives the same rows; mutant: revert one caller to its regex.
 
-## 7. Hot files and serial position
+**(c) C0-C5, C7 under section 0: `orchestrator_tick.py`, `ledger.py`, `owed_watch.py`, `open_driver.py`, `cloud_relay.sh`, `owed_unactioned.py`, `beat_jobs.py`.** Arms in the owner's self-test:
 
-No `after` edge. Deferred groups sharing files (enumerated over `wave-r11-groups.json` `files`): R11-INTAKE-R10-RESIDUE and R11-CARRY-MERGE-TRAIN touch `orchestrator_tick.py`; R11-CARRY-FOLD-ARM and R11-CARRY-RELAY-P12 touch `cloud_relay.sh`. Whichever lands first, this branch rebases and re-runs steps 2-8. No pinned grader in a restoring job is added; no p1/p2 split. Carries received: the ten in the brief. Carries owed onward: none.
+| carry | file | fails at base | null control | mutant |
+|---|---|---|---|---|
+| 0 | tick | 70 orphans, one hotfix at 60: inside the 20 | no hotfix/outside/critical topic: bus order unchanged | drop the `order` call |
+| 1 | ledger | #3479 shape (dispatch 95 min, probe ref at the nonce): REVIEW RETURNED, no STALLED | no ref: STALLED; ref at another nonce: STALLED | skip the probe read |
+| 2 | ledger, real `app_approve_carries` in a throwaway repo | #2876 re-cut shape, CLEAN: carried MERGE-READY | a shape `app_approve.sh --carry` refuses (a hand-resolved conflict merge): none; `git_recarry` refuses the #2876 shape, recorded as the arm's label | swap the predicate for `git_recarry` |
+| 2 | tick | `_carries` runs once per `(verdict, head)` with `review_owed` and the level both asking | a second head: a second run | drop the memo |
+| 3/4 | ledger, tick census | census debt set non-empty | each arm's line present before its repair | drop any one discharge |
+| 5 | owed_watch | not-started, after done, no seat: UNDISPATCHED, no UNBLOCKED; seat ref: neither | an `after` open: neither | skip the seat read |
+| 7 | cloud_relay.sh, ledger | #3327 and #3330 refusals: classed, critical path first | one refusal: order unchanged | drop the rank |
+| size | tick | `wc -l` at head below base | (a) and (b) leave it within their own lines | not applicable |
+
+No golden fixture moves; neither claim file is touched. New tracked files: none.
+
+## 7. Hot files, serial position, carries
+
+No `after` edge. R11-INTAKE-R10-RESIDUE and R11-CARRY-MERGE-TRAIN touch `orchestrator_tick.py`; R11-CARRY-FOLD-ARM and R11-CARRY-RELAY-P12 touch `cloud_relay.sh`: whichever lands first, the later part rebases and re-runs steps 2-8. The roster's `files` lacks `owed_watch.py`, `sweep_gantt.py`, `verdict_audit.py`, `beat_jobs.py` and `open_driver.py`; the fixer adds them. No pinned grader in a restoring job is added. Carries received: the eleven in the brief (0-10). Owed onward: none.
 
 ## Notes for the fixer
 
-- `open_driver.default_class` names hotfix topics by the round-pinned prefix `r10-hotfix-`; a round-11 hotfix topic reaches class 0 only through its group, so C0's arm must map topic to group, and a fixture with an `r11-hotfix-` topic and no group pins what happens. Carry: R11-CARRY-TICK-OWED
-- `tests/structure.py` before and after: the tick is large and several metrics sit at zero headroom; pay by extracting the census arms or the record-row parse, never a raise without the owner. Carry: R11-CARRY-TICK-OWED
-- C8's 422 is a live red on every pass at base; it may merit landing first as its own part if the rest runs long. Carry: R11-CARRY-TICK-OWED
+- `open_driver.default_class` names hotfix topics by the prefix `r10-hotfix-`; a round-11 hotfix topic reaches class 0 only through its group, so C0 maps topic to group by `open_driver.resolve`, and a fixture with an `r11-hotfix-` topic and no group pins what happens. Carry: R11-CARRY-TICK-OWED
+- `_carries` fetches before each run (orchestrator_tick.py:1130); the memo must key on the pair, not the PR, since `review_owed` asks with the last verdict and the level with the newest merge verdict. Carry: R11-CARRY-TICK-OWED
+- C8 is a live UNREADABLE on every pass at base; part (a) lands first. Carry: R11-CARRY-TICK-OWED
