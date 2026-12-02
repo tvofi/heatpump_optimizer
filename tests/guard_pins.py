@@ -4830,16 +4830,17 @@ def _solver_pins_F() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver F
 
 
-def _sysid_noise_night(quantised: bool):
-    """One declared-plant step night (ua x1.0, room capacity x0.7), read noise-free or
-    by a 0.1 degC sensor (seed 2): the night m5_sysid.py's quantised arm admits as a miss."""
+def _sysid_noise_night(quantised: bool, white_seed: int | None = None):
+    """One declared-plant step night (ua x1.0, room capacity x0.7), read noise-free, by a
+    0.1 degC sensor (seed 2), or with 0.02 degC white noise (``white_seed``): the nights
+    m5_sysid.py's quantised and white_0.02 arms admit as misses without the term."""
     plant = ThermalParameters()
     ua = plant.heat_loss_coefficient * plant.house_heat_loss_scale
     model = sysid_mod._candidate_model(ua, plant.room_thermal_mass * 0.7, 0.3,
                                        plant.slab_thermal_mass, plant.slab_heat_transfer, None)
     state = sysid_mod._held_state(model, 21.0, 0.0)
     hold, cadence_h, t = max(ua * 21.0 - 0.3, 0.0), 10.0 / 60.0, 0.0
-    rng, samples = np.random.default_rng(2), []
+    rng, samples = np.random.default_rng(2 if white_seed is None else white_seed), []
     sub = int(np.ceil(cadence_h / sysid_mod.SYSID_ROLLOUT_STEP_HOURS - 1e-9))
     for phase, q, n in ((sysid_mod.PHASE_SETTLING, hold, 6), (sysid_mod.PHASE_STEP, hold + 3.0, 12),
                         (sysid_mod.PHASE_RELAX, 0.0, 12)):
@@ -4847,6 +4848,8 @@ def _sysid_noise_night(quantised: bool):
             room = state.room_temperature
             if quantised:
                 room = np.round((room + rng.uniform(-0.05, 0.05)) * 10.0) / 10.0
+            elif white_seed is not None:
+                room = room + rng.normal(0.0, 0.02)
             samples.append(sysid_mod.SysIdSample(datetime(2026, 1, 20, 23, tzinfo=UTC) + timedelta(hours=t),
                                                  float(room), 0.0, q, phase))
             for _ in range(sub):
@@ -4873,6 +4876,24 @@ def _sysid_noise_pins() -> dict[str, bool]:
     out["the same night with the term's weight at 0 is admitted (the term's null)"] = dec0.admit
     _rc, dec_clean, _u = _sysid_noise_night(quantised=False)
     out["the same plant read noise-free is admitted with the term on"] = dec_clean.admit
+    # White noise (unquantised readings, so the d^2/12 floor is ~0): only the
+    # residual's variance can refuse it. Seed 17 is a white_0.02 night whose UA
+    # misses its own interval at weight 0.
+    res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
+    with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
+        res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
+    hw_w0 = sysid_mod.slab_ua_adoption_halfwidth(
+        res_w0.ua_profile_halfwidth, res_w0.ua_prior_halfwidth, res_w0.ua_told_halfwidth, 0.0)
+    out["a 0.02 degC white-noise night the term refuses misses its interval at weight 0"] = (
+        res_w.completed and not dec_w.admit and dec_w0.admit
+        and abs(math.log(res_w0.heat_loss_kw_per_c / ua_w)) > hw_w0)
+    flat = np.full(6, 20.0)
+    out["a flat room series reads an infinite attenuation"] = math.isinf(
+        sysid_mod._reading_noise_attenuation(flat, np.zeros(5)))
+    out["a flat room series is refused by the gate's interval"] = (
+        sysid_mod.slab_ua_adoption_halfwidth(
+            0.01, 0.01, 0.0, sysid_mod._reading_noise_attenuation(flat, np.zeros(5)))
+        > sysid_mod.UA_ADOPTION_HALFWIDTH_BAR)
     rooms = np.array([20.0, 20.1, 20.1, 20.3, 20.5, 20.5])
     out["a flat residual reads the quantum's d^2/12 over the room variance"] = math.isclose(
         sysid_mod._reading_noise_attenuation(rooms, np.zeros(5)), (0.1 ** 2 / 12.0) / float(np.var(rooms)))
