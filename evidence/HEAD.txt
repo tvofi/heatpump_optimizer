@@ -1,0 +1,10 @@
+head: bd268902860b441c82dda24cbc3c5274774e1a90 (merges 385b421132a8a9e329ea2003ef4f29cd92e667ef, tree-identical)
+previously reviewed head: 6fdae36e03dcd44cc8c358a82de1397d94703b0b (review/4009 035faeace5, blocked mutation-vacuous)
+round: 2, delta review (git diff 6fdae36e03 bd26890286: tests/guard_pins.py only)
+files:
+  mutdrive.sh        reviewer's driver: round-1 mutant list (r1_mutants.py) applied one at a time, whole tests/guard_pins.py run
+  mut_base.txt       driver at 6fdae36e03: residual var dropped and spread guard inf->0 SURVIVED, 12 others KILLED
+  mut_head.txt       driver at bd26890286: all 14 KILLED, unmutated 387/387 pass
+  named_pins_head.txt  _sysid_noise_pins at the head under each survivor and under NULL (no edit)
+  r1_*               round-1 driver scripts, copied from review/4009 035faeace5
+  body.txt           PR body read at the head
