@@ -10692,6 +10692,70 @@
     "note": null,
     "pr": null
    }
+  },
+  {
+   "group": "R11-RECUT-sysid",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [
+    3767,
+    3921
+   ],
+   "fixes": [],
+   "after": [
+    "R11-SEAM-learners-freeze-walk"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/sysid.py",
+    "tests/features_surface.py",
+    "tests/guard_pins.py",
+    "tests/mutation_ledger/"
+   ],
+   "hot_files": [
+    "sysid.py",
+    "features_surface.py",
+    "guard_pins.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "learners",
+   "architect_note": "Learners seam, one owner for the experiment's hold, the P5 close-out and the six deferred sysid pins: all three read or pin the experiment's armed-phase path, so one branch avoids re-deriving the pins after a second rewrite.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [
+    "D3-wave-6e67f128730b3ecd",
+    "D3-wave-20e001c48fb19330",
+    "D3-wave-0baef4e86433b225",
+    "D3-wave-b3c0e51c511b2618",
+    "D3-wave-9dd0547496b091b0",
+    "D3-wave-8840eb67a646cd97"
+   ],
+   "source": "audit",
+   "brief": "Learners seam, the system-identification experiment (custom_components/heatpump_optimizer/sysid.py). Three items.\n\n(1) The carry below. A stand-down writes the experiment's hold (stand_down in sysid.py) and only a start clears it, so an armed fit or ceiling probe reports a reason on a later cycle nothing stood down; the power-response sweep re-derives its own hold each cycle, the fit and probe kinds do not. Failing test first: the probe arm of the check \"an armed sweep's hold is the cycle's own\" in tests/features_surface.py asserts the probe's stale hold today; make the check require the re-derived hold and show it fails at your merge base. Null control: a cycle that does stand the probe down still holds it. Mutation proof on the clearing predicate.\n\n(2) Issue 3767 (class P5). R11-SEAM-learners part 1 (pull request 4009, merged at 95e30c6d40) built the regressor-noise term and recorded the refusal of the unlearned intercept width with the table of design/R11-SEAM-learners section 3.3; the told COP and outdoor widths are 0 and 0 under the orchestrator's ruling that design revision 3 records, pending in dev/programme/RULINGS.md. Nothing is built for this item unless the owner rules otherwise: re-measure the refusal at your merge base with dev/audit/rounds/round11/D7/s2/m2_sysid_plant.py and put the ruling and the recorded refusal to the owner; the issue closes on the owner's confirmation, and a ruling that asks for a width is a design stop, not a build.\n\n(3) Issue 3921: the six D3 sysid findings this group lists, in conditions_met and the experiment's step, which R11-D3-PINS-sysid (pull request 3978) left until R11-SEAM-learners part 2 landed (pull request 3933, 42d4b33cf3). Pin them after item (1) is in this branch, in R11-D3-PINS-sysid's shape: re-derive each at your merge base with dev/audit/rounds/round11/PLAN/d3_fnstate.py at e8aefbb452, locate each by its patch text, one check per finding in tests/guard_pins.py and one ledger row each under tests/mutation_ledger/.\n\nHot files: sysid.py with R11-SEAM-learners-freeze-walk, an after-edge (it changes the freeze the hold reads); tests/guard_pins.py with every D3 pins group, append-only. tests/features.py is frozen: a check goes to the seam script the freeze names. Re-measure every carried figure at your own merge base; the carry below is the finding, verbatim.",
+   "carry": [
+    "Moved from R11-SEAM-learners carry 13 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom R11-CARRY-DRAWMAP (PR #3737, merged at 35402f7817; part A of the approved note design/R11-CARRY-DRAWMAP a1688d8d6a, design review approve at design-verdict/R11-CARRY-DRAWMAP 2e7c39a4d9), body carry 13 (item 1b3c50f4), roster carry 13 (item 108e8b09): the fit's and the probe's published hold outlive the freeze that set it: `stand_down` (sysid.py) writes `held` and only a start clears it, so an armed probe reads \"an open window\" on a later cycle nothing stood down (block check \"an armed sweep's hold is the cycle's own\", its probe arm). Part B re-derived the hold for a sweep only; the fit and probe kinds are this group's to re-derive, with that check's probe arm as the control. Part B (the sweep and [CE]) is built on archive/handoff/r10-draw-map-evidence-b 8c1508d9c1 and ported per the note; routed to R11-SEAM-learners, the live owner of draw_range.py and sysid.py (R11-CARRY-DRAWMAP is carries-open and takes no carry). Re-measure at this group's own merge-base before building; a figure here is a snapshot at 35402f7817."
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-recut-sysid",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-D3-PINS-solver-p3, R11-SEAM-learners-freeze-walk): recut 2026-12-02: the experiment's hold is the sysid seam's; the only other not-started owner of sysid.py, R11-SEAM-learners-freeze-walk, is an after-edge, and tests/guard_pins.py is append-only"
+   }
   }
  ]
 }
