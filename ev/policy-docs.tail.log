@@ -1,0 +1,31 @@
+2026-12-02T19:45:36.9538813Z KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+2026-12-02T19:45:36.9539371Z 
+2026-12-02T19:45:36.9539648Z TOTAL: 0 error(s) across 58 policy file(s)
+2026-12-02T19:45:36.9539967Z 
+2026-12-02T19:45:36.9540086Z by check: {}
+2026-12-02T19:45:36.9552201Z derivations: {"budgets":21,"scripts":37,"rules":10,"briefs":19,"jobs":20,"states":50,"services":16,"modules":113,"goldens":56,"caps":{".claude/rules/brief-citations.md":42,".claude/rules/ci-autofix.md":96,".claude/rules/claim-files.md":53,".claude/rules/comment-readback.md":68,".claude/rules/defect-root-cause.md":151,".claude/rules/delivery-status-tracking.md":35,".claude/rules/finding-propagation.md":101,".claude/rules/gate-scoping.md":61,".claude/rules/ratchet-budgets.md":114,".claude/rules/writing-for-agents.md":65,".claude/skills/steward/SKILL.md":135,".claude/workflows/fixtures/policy-rot/budgets.md":1,".claude/workflows/web-fragments.md":168,".github/PULL_REQUEST_TEMPLATE.md":38,"AGENTS.md":13,"CLAUDE.md":221,"tests/README.md":800,"tools/audit/README.md":321,"tools/audit/briefs/COMMON.md":115,"tools/audit/briefs/D0.md":76,"tools/audit/briefs/D1.md":72,"tools/audit/briefs/D10.md":32,"tools/audit/briefs/D11.md":126,"tools/audit/briefs/D12.md":74,"tools/audit/briefs/D13.md":84,"tools/audit/briefs/D14.md":35,"dev/governance/dimensions/D15.md":40,"dev/governance/dimensions/D16.md":95,"dev/governance/dimensions/D17.md":37,"dev/governance/dimensions/DX0.md":60,"dev/governance/roles/design-review.md":53,"dev/governance/roles/evaluator.md":27,"dev/governance/roles/designer.md":60,"tools/audit/briefs/D2.md":65,"tools/audit/briefs/D3.md":46,"tools/audit/briefs/D4.md":53,"tools/audit/briefs/D5.md":48,"tools/audit/briefs/D6.md":35,"tools/audit/briefs/D7.md":45,"tools/audit/briefs/D8.md":63,"tools/audit/briefs/D9.md":65,"tools/audit/briefs/fix-review.md":140,"tools/audit/briefs/fixer.md":315,"tools/audit/briefs/judge.md":30,"tools/audit/briefs/orchestrator.md":295,"tools/audit/briefs/root-cause.md":81,"tools/audit/briefs/verifier.md":39,"dev/governance/roles/architect-planner.md":89,"dev/governance/roles/standing.md":50,"dev/governance/roles/standing-merge.md":37,"dev/governance/roles/standing-dispatch.md":39,"dev/governance/roles/proposal-triage.md":42,"dev/governance/roles/standing-roster.md":7,"dev/governance/roles/standing-tick.md":6,"dev/governance/roles/plan-review.md":27,"dev/governance/dimensions/criteria/D4-criteria.md":52,"dev/governance/dimensions/criteria/D9-criteria.md":49,"dev/governance/dimensions/criteria/D5-criteria.md":43,"dev/governance/dimensions/criteria/D10-criteria.md":30}}
+2026-12-02T19:45:42.3335363Z 
+2026-12-02T19:45:42.3336777Z FIXTURE ok: 93 error(s) hold 279 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+2026-12-02T19:45:42.3557956Z ##[group]Run python3 -I tools/audit/machinery_ratchet.py --check-event
+2026-12-02T19:45:42.3558493Z [36;1mpython3 -I tools/audit/machinery_ratchet.py --check-event[0m
+2026-12-02T19:45:42.3593938Z shell: /usr/bin/bash -e {0}
+2026-12-02T19:45:42.3594208Z env:
+2026-12-02T19:45:42.3594482Z   MACHINERY_BASE: 5b5d86ff383a44e8cb40b7a95c56aad619d40c66
+2026-12-02T19:45:42.3594874Z   MACHINERY_HEAD: 0e98c4d7de91f564fd3349f4ae93bc60b7d2bb68
+2026-12-02T19:45:42.3595188Z   MACHINERY_PR: 4023
+2026-12-02T19:45:42.3595420Z ##[endgroup]
+2026-12-02T19:46:01.5304521Z machinery_ratchet: PR mode, #4023 as the candidate on 5b5d86ff383a44e8cb40b7a95c56aad619d40c66; window 580 merge(s): 127 production, 383 machinery, 70 record; 33878 product line(s), 947147 nonproduct
+2026-12-02T19:46:01.5305838Z   ok   nonproduction_merges 453 <= 478 + band 5
+2026-12-02T19:46:01.5306470Z   ok   churn_per_kilo_product_lines 27958 <= 34898 + band 3636
+2026-12-02T19:46:01.5307466Z   FAIL target nonproduction_merges 453 <= 430 + band 5 (296 merge(s) past anchor b3831ff64eca, 48 down per 290)
+2026-12-02T19:46:01.5309431Z machinery_ratchet: refused; pay by landing production work, record an exemption the change earns (ratchet-budgets.md), or ask the owner for a raise
+2026-12-02T19:46:01.5413577Z ##[error]Process completed with exit code 1.
+2026-12-02T19:46:01.5561121Z Post job cleanup.
+2026-12-02T19:46:01.6456241Z [command]/usr/bin/git version
+2026-12-02T19:46:01.6497364Z git version 2.56.1
+2026-12-02T19:46:01.6530544Z Temporarily overriding HOME='/home/runner/work/_temp/b94e01d2-d051-40f9-901f-4d5645ae6e49' before making global git config changes
+2026-12-02T19:46:01.6531468Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T19:46:01.6535135Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-02T19:46:01.6569249Z Removing SSH command configuration
+2026-12-02T19:46:01.6575539Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T19:46:01.6612894Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"

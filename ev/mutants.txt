@@ -1,0 +1,36 @@
+M0 orphanorder: KILLED rc=1 :: orchestrator_tick self-test: 410 checks, 2 failed
+      FAIL OWED handoffs class order: 70 orphans with a hotfix group's topic at position 60 print it first, inside the cap of 20
+      FAIL OWED handoffs class order: an outside group's topic at 65 prints next, then the rest in bus order
+M1 probe: KILLED rc=1 :: ledger self-test: 127 checks, 3 failed
+      FAIL the #3479 shape (dispatched 95 min, probe ref at the nonce) prints REVIEW RETURNED unflagged, no REVIEW STALLED
+      FAIL an unreadable probe ref is UNREADABLE, never a stall or a return
+      FAIL repair discharges REVIEW STALLED: the returned review's probe ref at the nonce turns it into REVIEW RETURNED
+M1-tick probe: KILLED rc=1 :: orchestrator_tick self-test: 410 checks, 3 failed
+      FAIL verdict levels: carry 1: the probe ref at #75's dispatch nonce prints REVIEW RETURNED, unflagged, no REVIEW STALLED
+      FAIL repair-discharges-line census: every armed kind has at least one arm and each arm holds
+      FAIL repair-discharges-line census: REVIEW STALLED:: the returned review's probe ref at the nonce turns it into REVIEW RETURNED
+M1c nonce-optional: KILLED rc=1 :: ledger self-test: 127 checks, 2 failed
+      FAIL the #3479 shape (dispatched 95 min, probe ref at the nonce) prints REVIEW RETURNED unflagged, no REVIEW STALLED
+      FAIL repair discharges REVIEW STALLED: the returned review's probe ref at the nonce turns it into REVIEW RETURNED
+M2 carriedlevel: KILLED rc=1 :: ledger self-test: 127 checks, 2 failed
+      FAIL a verdict app_approve.sh --carry carries over #2876's re-cut merge prints MERGE-READY carried from it, though git_recarry refuses that shape
+      FAIL repair discharges MERGE-READY: a carried verdict's line goes with the PR too
+M2-tick carriedlevel: KILLED rc=1 :: orchestrator_tick self-test: 410 checks, 3 failed
+      FAIL REVIEW OWED: the carried verdict levels: #64's head prints MERGE-READY carried from the verdict, #65's none
+      FAIL repair-discharges-line census: every armed kind has at least one arm and each arm holds
+      FAIL repair-discharges-line census: MERGE-READY:: a carried verdict's line goes with the PR too
+M2e carried-any: KILLED rc=1 :: ledger self-test: 127 checks, 3 failed
+      FAIL null control: a hand-resolved conflict merge the predicate refuses prints no MERGE-READY
+      FAIL null control: without the predicate the re-cut head prints no MERGE-READY
+      FAIL null control: a stale-head merge verdict the predicate refuses, DIRTY, a one-pass UNKNOWN, BEHIND and a draft print no merge level
+M2c carrymemo: KILLED rc=1 :: orchestrator_tick self-test: 410 checks, 1 failed
+      FAIL REVIEW OWED: the predicate runs once per (verdict, head) though REVIEW OWED and the level both ask; a second head is a second run (null control)
+Mkey: KILLED rc=1 :: owed_unactioned self-test: 61 checks, 1 failed
+    FAIL a carried level keys on (#N, head8), the verdict's sha no part of it
+Mkey-UL: KILLED rc=1 :: owed_unactioned self-test: 61 checks, 1 failed
+    FAIL a carried level keys on (#N, head8), the verdict's sha no part of it
+Mclasses-hotfix: KILLED rc=1 :: open_driver self-test: 114 checks, 1 failed
+    FAIL run_pass: a kind-bug group with no HOTFIX name opens ahead of an outside group, cap 1
+Mclasses-hotfix-tick: SURVIVED rc=0 :: orchestrator_tick self-test: 410 checks, 0 failed
+Mclasses-outside-tick: KILLED rc=1 :: orchestrator_tick self-test: 410 checks, 1 failed
+      FAIL OWED handoffs class order: an outside group's topic at 65 prints next, then the rest in bus order
