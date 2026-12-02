@@ -3856,7 +3856,7 @@
    ],
    "resume": {
     "stage": "not-started",
-    "branch": "fix/r11-carry-merge-train",
+    "branch": "handoff/r11-carry-merge-train",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
