@@ -10976,6 +10976,55 @@
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells, R11-SEAM-combi-split, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat): recut 2026-12-02: two residuals of outside pull request 3848; coordinator.py is the hub every production group touches, a hot-file order, not an edge"
    }
+  },
+  {
+   "group": "R11-RECUT-prepr-receipt",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tools/audit/seat/body_push.sh",
+    "tools/pr/app_push.sh"
+   ],
+   "hot_files": [
+    "body_push.sh",
+    "app_push.sh"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "instruments",
+   "architect_note": "Instrument seam: the receipt reuse rule has one reader (body_push.sh's trailer) and one verdict (app_push.sh); C1 and C2 are that reader's arms.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "Instrument seam, the Prepr trailer a body push writes (tools/audit/seat/body_push.sh), built in round 11 under the owner's ruling of 2026-12-02 that nothing is deferred to round 12. C1: the trailer also takes the receipt from the parent body tip's one Prepr trailer when the receipt's sha is an ancestor of the code head and its tree is that sha's, so a re-push from a second clone or a clean merge of main keeps it. C2: a Prepr-absent trailer names which condition failed. The controls and nulls are in the carry.\n\nMeasure first: the reach with dev/audit/rca/open_prepr_receipts.py over your own window, and drop either arm main already answers. Each touched script's self-test, where it has one, reads 0 failed at your head.\n\nHot files: body_push.sh is also in R11-CARRY-FOLD-ARM and R11-CARRY-DISPATCH, both deferred; no edge to a deferred group, and whichever lands second rebases. The carry below is the finding, verbatim.",
+   "carry": [
+    "Moved from R11-CLOSEOUT-CLEANUP carry 5 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nInstrument residue left behind (carry census 2026-11-21), for the round-end instrument triage beside the deferred R11-CARRY-PREDICT, which takes no carry (owner ruling 2026-11-17). R11-INTAKE-R10-RESIDUE carries 6 and 7 (0-based, round-11 roster on handoff/audit-r10-roster) are marked moved to R11-PRE-HANDOFF-BOOKKEEPING, but no copy reached that group and it merged without them. From PR 3411, body items 41176b97 (C1) and 300fa7f0 (C2) of dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md section 6: C1, tools/audit/seat/body_push.sh `prepr_trailer` also takes the receipt from the parent body tip's one Prepr trailer when the receipt's sha is an ancestor of the code head and its tree is that sha's, so a re-push from a second clone or a clean merge of main keeps the trailer; null controls: a non-merge commit past the receipt keeps no reuse (`reuse_verdict` in tools/pr/app_push.sh returns 1) and a receipt on a non-ancestor writes no trailer. C2, body_push.sh names which condition failed in a Prepr-absent trailer (no receipt file, not an ancestor, tree mismatch, no parent trailer); null control: a valid receipt writes Prepr and no Prepr-absent. At origin/main `prepr_trailer` still reads only the local receipt. Re-measure the reach with dev/audit/rca/open_prepr_receipts.py over your own window. Carry: R11-CLOSEOUT-CLEANUP (items 41176b97, 300fa7f0)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-recut-prepr-receipt",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": null
+   }
   }
  ]
 }
