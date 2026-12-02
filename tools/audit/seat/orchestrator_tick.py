@@ -1352,7 +1352,11 @@ class Tick:
         # carry 2): every lane concluded green also reads WAIT while a required one has no run.
         reading = (self._classify_reading(head, runs, getattr(self, "_req_pr", None) or required)
                    if not run and not red and runs and required is not None else None)
-        state = (f"RUN:{','.join(run)}" if run else f"RED:{','.join(red)}" if red else
+        # RED names only the reds classify keeps (`_red`); a gate red it defers
+        # (WAIT beside a busy run) reads RUN, never RED (carry 1 (i)).
+        kept = self._red.get(n, red) if runs is not None else red
+        busy = run + [r for r in red if r not in kept]
+        state = (f"RUN:{','.join(busy)}" if busy else f"RED:{','.join(kept)}" if kept else
                  "GREEN" if reading is not None and reading[0] == "green" else
                  f"WAIT:{','.join(reading[1])}" if reading is not None else "UNJUDGED")
         self.line(S, f"#{n} [{pr.get('headRefName')}] {state}")
@@ -4425,8 +4429,12 @@ def self_test() -> int:
                 mt.Train.classify_at = stub
                 t = tick(prs=[pr_obj(77, H1)], runs_at={H1: [run_obj("gate", conclusion="failure")]})
                 t.one_pr("PRS", pr_obj(77, H1), None, ["gate"])
+                line = [l["text"] for l in t.sections["PRS"] if l["text"].startswith("#77 [")]
+                state = "RED:gate" if want else "RUN:gate"
                 a, f = check(f"carry 9 one_pr: {label}", [
-                    (f"_red[77] is {want}", t._red.get(77) == want)])
+                    (f"_red[77] is {want}", t._red.get(77) == want),
+                    (f"the state line reads {state} (carry 1 (i): RED names only the reds classify keeps)",
+                     [x.split("] ", 1)[-1] for x in line] == [state])])
                 total, failed = total + a, failed + f
         finally:
             mt.Train.classify_at = _was9
