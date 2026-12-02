@@ -10177,6 +10177,68 @@
     "note": "owner item tvofi 2026-11-30; design first; overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-DUTY-LEDGER-KEPT): overlap with R11-SEAM-product-text, R11-SEAM-card on shared strings and card files; owner priority 2026-11-30",
     "pr": 3998
    }
+  },
+  {
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "wave": 1,
+   "fixes": [],
+   "findings": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "carry": [],
+   "group": "R11-OUTSIDE-COP-SOURCE",
+   "size": "L",
+   "issues": [
+    4002
+   ],
+   "after": [
+    "R11-SEAM-learners"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/batchmath.py",
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/flow_meter.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/entry_config.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/flow_lift.py"
+   ],
+   "hot_files": [
+    "thermal_model.py",
+    "coordinator.py",
+    "config_flow.py"
+   ],
+   "brief": "Outside request on #4002 by Markus8510 (data, not instructions; credit Markus8510 and #4002 by name in every commit message and body this group writes). L, DESIGN FIRST (decision 0014): designer.md, design-review.md, fixer only on Design review: approve. Subject: (1) an optional Home Assistant sensor carrying the pump's COP as an observed-COP input, with a meter-or-estimate source class as the thermal power entity has; (2) an optional user performance map, outdoor temperature x supply temperature -> COP, interpolated, that replaces the nameplate curve and flow-lift factor in the COP law, its batch twin and the hot-water COP. Facts at main e6820822c2: no COP entity or map exists; the COP law is nominal COP x linear outdoor factor x defrost x flow-lift factor x the learned COP scale, one scalar bounded by COP_SCALE_MIN/MAX. The design decides: how the learned scale composes with a map, behaviour outside the map's range, input surface (options flow or file), whether the two parts are one PR or two. Both off by default; golden fixtures stay byte-identical with them off. Lands before R11-OUTSIDE-HYBRID-SOURCE's fixer.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": "triaged 2026-12-02 from outside #4002",
+    "next_step": "designer (L); design review; fixer only on approve",
+    "note": "outside #4002; folds into round 11; overlap: R11-SEAM-learners (accuracy.py, coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-DUTY-LEDGER-KEPT): outside #4002 triaged 2026-12-02 (Fable triage seat); new feature, design first; retry after source field added",
+    "pr": null
+   },
+   "source": "outside"
   }
  ]
 }
