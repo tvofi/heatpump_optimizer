@@ -3552,9 +3552,9 @@ def _self_test() -> int:
     check("set-field kind refuses a word outside roster_lib.KINDS (null: `-` clears it)",
           "not a kind" in (refused(lambda: op_set_field(r, "A", "kind", "bugfix")) or "")
           and (op_set_field(r, "A", "kind", "-") or "kind" not in r["groups"][0]))
-    op_set_field(r, "A", roster_lib.TREE_GATE, "docs/decisions/0099-x.md")
+    op_set_field(r, "A", roster_lib.TREE_GATE, "tools/audit/x/gate.md")
     check("set-field tree_gate accepts a relative path and refuses an absolute one",
-          r["groups"][0][roster_lib.TREE_GATE] == "docs/decisions/0099-x.md"
+          r["groups"][0][roster_lib.TREE_GATE] == "tools/audit/x/gate.md"
           and "relative repository path" in (refused(lambda: op_set_field(r, "B", roster_lib.TREE_GATE, "/etc/x")) or ""))
     check("op_class: stage, resume, after, new group and gate fields are gating; the rest bookkeeping",
           [op_class(o, v) for o, v in (("set-stage", "done"), ("set-resume", ""), ("set-after", ""),
