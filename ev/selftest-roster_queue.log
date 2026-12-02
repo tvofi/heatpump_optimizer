@@ -1,0 +1,13 @@
+SUPERSEDED roster gen=1 held=2
+roster: --lint-clone /tmp/tmpm7014klu/no-such-clone is not a directory; no op attempted, provision it
+roster: `all` needs --mark (a cursor-less run must mark what it applied)
+no group NOPE in the roster at 387340e69e2e50633635241b681089227266a1ba
+cannot list dev/programme/rosters/ at nosuchref in /tmp/tmpndwrcs5_/repo: fatal: Not a valid object name nosuchref
++ H
+~ G carry +second carry
+~ G resume.stage: null -> done
+~ G resume.pr: null -> 7
+no difference
+EVENT ROSTER-REFUSED c2 set-stage G lint -- lint gate: TOTAL: 1
+EVENT ROSTER-REFUSED 1 #hold only-a-path hold only-a-path -- malformed hold line
+roster_queue self-test: 107 checks, 0 failed

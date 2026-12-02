@@ -1,0 +1,8 @@
+  ok   mutant null passes whole
+  ok   mutant queue_unvalidated killed by: a queued op the editor refuses at the roster tip is owed with its reason, never queued
+  ok   mutant no_idempotence_key killed by: (ii) a second postmerge run for that merge queues nothing, the first line marked or not
+  ok   mutant marks_by_index killed by: (i) #3470's body yields exactly the two marks batch 236 queued by hand, keyed on text
+  ok   mutant two_hits_taken killed by: a key hitting two carries, none, or no key is OWED and queues nothing; a marked carry is skipped
+  ok   mutant empty_queue_owed killed by: a clean sync with no roster group owes nothing, queues nothing and opens no ledger event
+  ok   mutant stage_not_queued killed by: (i) a refused or raced stage queues exactly one terminated line for the merge, owing nothing
+postmerge self-test: 42 checks, 0 failed
