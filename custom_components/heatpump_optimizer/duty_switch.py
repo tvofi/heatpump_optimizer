@@ -656,12 +656,13 @@ def solve_fields(rec: _Record, state: Any, signals: Any, action: Any) -> dict[st
     """A scheduled solve's ``SolveInputs`` fields ``state``, with its charge flag, and
     ``compressor_running`` (:func:`running_now`); the record keeps both.
 
-    The flag is ``pump_signals.with_dhw_under_way``'s on the newest reading:
-    a change pending is the class it changes to, so a stop not yet held the
-    debounce ends the charge though the start count keeps the planned draw;
-    with no class read (none configured, unavailable, the element's draw, or
-    before the first edge) it is :func:`running_now`'s planned draw, so a hot-water
-    leg keeps its first step's charge, which no reading can tell from one refused.
+    The flag is ``pump_signals.with_dhw_under_way``'s on the newest reading,
+    where a change pending is the class it changes to. So a stop not yet held
+    the debounce ends the charge, though the start count keeps the planned
+    draw. With no class read (none configured, unavailable, the element's
+    draw, or before the first edge) the flag reads :func:`running_now`'s
+    planned draw. A hot-water leg then keeps its first step's charge, which
+    no reading can tell from one refused.
     """
     running = running_now(rec, action)
     pending = rec.signal.tracker.pending
