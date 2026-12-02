@@ -6953,7 +6953,7 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
         step_hours=7.0 + 0.25 * np.arange(powers.shape[1]))
     mism = []
     for b in range(powers.shape[0]):
-        r, s, u, l, buf, _, wood = m.simulate_trajectory(
+        r, s, u, l, buf, _, wood, _ = m.simulate_trajectory(
             st, powers[b], _WS(ot, wi, ra, so, hum, ext), dt_hours=0.25,
             step_hours=7.0 + 0.25 * np.arange(len(powers[b])))
         refs = (("room", batch["room"][b], r), ("slab", batch["slab"][b], s),
@@ -6982,7 +6982,7 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
     targets = np.full(n, 21.0)
 
     def space_obj(x):
-        rr, _, _, _, _, _, _ = m.simulate_trajectory(
+        rr, _, _, _, _, _, _, _ = m.simulate_trajectory(
             st, np.clip(x, 0.0, None), _WS(ot, wi, ra, so, hum, ext),
             dt_hours=0.25, step_hours=7.0 + 0.25 * np.arange(len(x)))
         room = rr[1:]
@@ -11510,7 +11510,7 @@ def _r4f_parity(m, st, label):
         dt_hours=0.25)
     mism = []
     for b in range(_r4f_pow.shape[0]):
-        r, s, u, l, buf, _, _ = m.simulate_trajectory(
+        r, s, u, l, buf, _, _, _ = m.simulate_trajectory(
             st, _r4f_pow[b],
             _WS(_r4f_deep, _r4f_calm, _r4f_calm, _r4f_calm), dt_hours=0.25)
         for name, arr, ref in (
@@ -11702,7 +11702,7 @@ _u_lo = _m_dp.effective_heat_loss_coefficient(
 )
 # The plant's own curve (R11-SEAM-two-zone-slab: the slab in series, the gains),
 # read from production rather than re-derived here.
-from heatpump_optimizer.thermal_model import _valve_draw_circuits as _vdc_c  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_draw_circuits as _vdc_c  # noqa: E402
 _fs_c = _vdc_c(_m_dp, _st_c, -5.0, 0.0, 0.0)[0][1]
 _tmix_c = min(50.0, _fs_c)
 _q_del = _mv.emitter_delivery(
@@ -11733,7 +11733,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 )
 
 
-from heatpump_optimizer.thermal_model import _valve_draw_circuits as _valve_draw_circuits_s  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_draw_circuits as _valve_draw_circuits_s  # noqa: E402
 
 
 def _storage_plan(price_profile, two_zone=True):
@@ -11776,7 +11776,7 @@ def _storage_plan(price_profile, two_zone=True):
         start_time=datetime(2026, 1, 15),
     ))
     pw = np.asarray(r.power_schedule)
-    _, _, _, _, buf, _, _ = m.simulate_trajectory(
+    _, _, _, _, buf, _, _, _ = m.simulate_trajectory(
         st, pw, _WS(outdoor, zeros, zeros, zeros), dt_hours=0.25)
     _storage_plan.curve = _valve_draw_circuits_s(m, st, -10.0, 0.0, 0.0)[0][1]
     night = float(pw[hours < 5].sum() * 0.25)
@@ -11852,7 +11852,7 @@ _ua_sz = (
 )
 # The plant's own curve (R11-VALVE-REFERENCE: the slab in series, the gains
 # offset), read rather than re-derived: this check pins the energy balance.
-from heatpump_optimizer.thermal_model import _valve_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_flow_set as _vfs_sz  # noqa: E402
 
 _fs_sz = _vfs_sz(
     _p_sz, None, -5.0,
@@ -12278,7 +12278,7 @@ def _ct_published(p):
     space = np.full(_CT_N, 1.5)
     dhw = np.zeros(_CT_N)
     dhw[8:12] = 3.0
-    *_, dhw_t, buf_t, _ = m.simulate_trajectory_with_dhw(
+    *_, dhw_t, buf_t, _, _ = m.simulate_trajectory_with_dhw(
         initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
                                    buffer_tank_temperature=55.0, dhw_temperature=55.0,
                                    outdoor_temperature=0.0),
@@ -13104,7 +13104,7 @@ def _charge_case(need_kw, tank0=25.0):
     peak, what the first step refused, and what the slab received next."""
     from heatpump_optimizer import mixing_valve as _cc_mv
     from heatpump_optimizer.optimizer import _reference_cop
-    from heatpump_optimizer.thermal_model import valve_charge_demand
+    from heatpump_optimizer.valve_store import valve_charge_demand
 
     _cp = ThermalParameters(mixing_valve_mode=_cc_mv.MODE_MANUAL,
                             buffer_tank_volume=750.0, mixing_valve_target=23.0)
@@ -13148,7 +13148,7 @@ def _direct_slab_refused():
     from heatpump_optimizer import mixing_valve as _ds_mv
     from heatpump_optimizer.const import TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
     from heatpump_optimizer.optimizer import _reference_cop
-    from heatpump_optimizer.thermal_model import valve_charge_demand
+    from heatpump_optimizer.valve_store import valve_charge_demand
 
     _dp = ThermalParameters(two_zone_enabled=True, mixing_valve_mode=_ds_mv.MODE_MANUAL,
                             buffer_tank_volume=750.0,
@@ -13257,7 +13257,7 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _ = _single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    _, _sdt, _, _ = _single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
     return 26.0 + float(_sdt) * 0.25, _valve_flow_set(_sp, None, -5.0, _su, _valve_ua(_sp))
 
 
@@ -13450,12 +13450,12 @@ _ht_st = ThermalState(
     buffer_tank_temperature=60.0, outdoor_temperature=-5.0,
 )
 _ht_zero = np.zeros(24)
-_, _, _, _, _ht_open_buf, _, _ = _ht_m.simulate_trajectory(
+_, _, _, _, _ht_open_buf, _, _, _ = _ht_m.simulate_trajectory(
     _ht_st, _ht_zero, _WS(np.full(24, -5.0), _ht_zero, _ht_zero, _ht_zero),
     dt_hours=0.25, valve_targets=np.full(24, 23.0),
 )
 _ht_open_end = float(_ht_open_buf[-1])
-_, _, _, _, _ht_held_buf, _, _ = _ht_m.simulate_trajectory(
+_, _, _, _, _ht_held_buf, _, _, _ = _ht_m.simulate_trajectory(
     _ht_st, _ht_zero, _WS(np.full(24, -5.0), _ht_zero, _ht_zero, _ht_zero),
     dt_hours=0.25, valve_targets=np.full(24, 17.0),
 )
@@ -13517,7 +13517,7 @@ _cp, _cm, _copt, _cst, _cprices, _cout, _czeros = _cap_fixture()
 # The mechanism, directly: a full-power schedule against a near-full tank
 # must refuse heat, and the tighten helper must cut those steps' ceilings.
 _full = np.full(96, _cp.max_electrical_power)
-_, _, _, _, _, _full_refused, _ = _cm.simulate_trajectory(
+_, _, _, _, _, _full_refused, _, _ = _cm.simulate_trajectory(
     _cst, _full, _WS(_cout, _czeros, _czeros, _czeros), dt_hours=0.25
 )
 R.check(
@@ -13554,7 +13554,7 @@ _cres = _copt.optimize(inputs=solve_inputs(
     solar_radiation=_czeros,
     start_time=datetime(2026, 1, 15),
 ))
-_, _, _, _, _cres_buf, _cres_refused, _ = _cm.simulate_trajectory(
+_, _, _, _, _cres_buf, _cres_refused, _, _ = _cm.simulate_trajectory(
     _cst, np.asarray(_cres.power_schedule),
     _WS(_cout, _czeros, _czeros, _czeros), dt_hours=0.25,
 )
@@ -16886,7 +16886,7 @@ _w2t_ua_tot = (
 _w2t_ua_rad = _w2t_p_c.radiator_power_fraction * _w2t_ua_tot
 _w2t_ua_floor = (1.0 - _w2t_p_c.radiator_power_fraction) * _w2t_ua_tot
 # The plant's own curve, read from production (R11-SEAM-two-zone-slab).
-from heatpump_optimizer.thermal_model import _valve_draw_circuits as _w2t_vdc  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_draw_circuits as _w2t_vdc  # noqa: E402
 _w2t_fs = _w2t_vdc(_w2t_m_c, _w2t_s0, -15.0, 0.0, 0.0)[0][1]
 _w2t_tmix = min(
     max(_w2t_s0.wood_tank_temperature, _w2t_s0.buffer_tank_temperature),
@@ -48931,7 +48931,7 @@ R.check(
 
 
 def _tz_unchanged():
-    from heatpump_optimizer.thermal_model import _valve_draw_circuits
+    from heatpump_optimizer.valve_store import _valve_draw_circuits
     from profiles import house as _tz_house
 
     _tz_carnot = ThermalParameters.from_config({
@@ -48980,7 +48980,7 @@ R.check(
 
 
 def _tz_curve_agrees():
-    from heatpump_optimizer.thermal_model import _valve_draw_circuits
+    from heatpump_optimizer.valve_store import _valve_draw_circuits
 
     _tz_out = {}
     for _tz_name, _tz_over in _TZ_SPLITS:
@@ -49047,7 +49047,7 @@ R.check(
 
 
 def _vr_curve_agrees():
-    from heatpump_optimizer.thermal_model import _valve_flow_set, _valve_ua
+    from heatpump_optimizer.valve_store import _valve_flow_set, _valve_ua
 
     _vr_cases = {
         "one-tank": _vr_one_tank(),
@@ -49076,7 +49076,7 @@ R.check(
 
 
 def _vr_mild_curve():
-    from heatpump_optimizer.thermal_model import _valve_flow_set, _valve_ua
+    from heatpump_optimizer.valve_store import _valve_flow_set, _valve_ua
 
     _vr_p = _vr_one_tank()
     _vr_u = ThermalModel(_vr_p).effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
@@ -64915,7 +64915,7 @@ def _r7d203_coil_mismatches(wood_l):
     rates = opt.model.dhw_draw_rates(np.asarray(h.step_hours) % 24.0)
 
     def one_step(rate):
-        *_, wood = opt.model.simulate_trajectory_with_dhw(
+        *_, wood, _ = opt.model.simulate_trajectory_with_dhw(
             initial_state=_copy.deepcopy(h.initial_state),
             space_power_schedule=np.zeros(1), dhw_power_schedule=np.zeros(1),
             weather=WeatherSeries(
@@ -88682,7 +88682,7 @@ def _pli_tighten(derate):
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)
-    _, _, _, _, _, refused, _ = m.simulate_trajectory(st, np.minimum(full, caps), weather, dt_hours=0.25)
+    _, _, _, _, _, refused, _, _ = m.simulate_trajectory(st, np.minimum(full, caps), weather, dt_hours=0.25)
     return float(caps.min()), float(refused.max())
 
 
@@ -107122,6 +107122,145 @@ R.check(
     "a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)",
     [_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)] == [0, 2**31, "refused", "refused"],
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
+)
+
+# R11-OUTSIDE-HYBRID-SOURCE part 1 (#4001, Markus8510): a priced second source in
+# series on the valve's flow. The store gives its share of each emitter
+# circuit's heat, (min(tank, lift) - return) / (lift - return), the source the
+# rest. The expected figures below come from the water-side balance written
+# out here (mass flow from the design point), never from the kernel's own
+# expression.
+import math as _hy_math  # noqa: E402
+
+from heatpump_optimizer import valve_store as _hy_vs  # noqa: E402
+from heatpump_optimizer.thermal_model import WeatherSeries as _hy_WS  # noqa: E402
+
+
+def _hy_water_side(flow, zone, tank, spread_k, design_dt_k, q_kw, hold=None):
+    """(return degC, store kW, source kW) from the circulating water: its
+    capacity rate is the emitters' design output over the design spread."""
+    w_kw_per_k = q_kw / (flow - zone) * design_dt_k / spread_k
+    ret = flow - q_kw / w_kw_per_k
+    lift = flow if hold is None else max(flow, hold)
+    leaves_store = min(tank, lift)
+    store = w_kw_per_k * (leaves_store - ret) * (flow - ret) / (lift - ret)
+    return ret, store, q_kw - store
+
+
+def _hy_lift(flow, zone, tank, spread_k, design_dt_k, q_kw, cap=_hy_math.inf, hold=None):
+    (st,), (src,) = _hy_vs.series_lift(
+        [(q_kw, zone)], flow, tank, lambda d: d,
+        _hy_vs.SourceStep(cap, hold, spread_k), design_dt_k)
+    return float(st), float(src)
+
+
+_hy_rows = {
+    "11K": (_hy_water_side(35.0, 24.0, 30.0, 5.0, 11.0, 2.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 11.0, 2.0)),
+    "15K": (_hy_water_side(35.0, 24.0, 30.0, 5.0, 15.0, 2.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0)),
+}
+R.check(
+    "hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K "
+    "returns at 30, so the store gives nothing and the source the whole delivery; at 15 K the "
+    "return is 31.33, the store's share near -0.36 (the source warms it) and the source's "
+    "near 1.36 of the delivery, each as the water-side balance gives it",
+    abs(_hy_rows["11K"][0][0] - 30.0) < 1e-9
+    and abs(_hy_rows["11K"][1][0]) < 1e-9 and abs(_hy_rows["11K"][1][1] - 2.0) < 1e-9
+    and abs(_hy_rows["15K"][0][0] - 31.0 - 1.0 / 3.0) < 1e-9
+    and abs(_hy_rows["15K"][1][0] / 2.0 + 4.0 / 11.0) < 1e-9
+    and abs(_hy_rows["15K"][1][1] / 2.0 - 15.0 / 11.0) < 1e-9
+    and all(abs(_hy_rows[k][1][0] - _hy_rows[k][0][1]) < 1e-9 for k in _hy_rows),
+    str(_hy_rows),
+)
+_hy_hold = (_hy_water_side(35.0, 24.0, 40.0, 5.0, 15.0, 2.0, hold=50.0),
+            _hy_lift(35.0, 24.0, 40.0, 5.0, 15.0, 2.0, hold=50.0))
+_hy_top = [_hy_lift(35.0, 24.0, t, 5.0, 15.0, 2.0, hold=h) for t, h in ((35.0, None), (60.0, None), (50.0, 50.0))]
+_hy_cap = _hy_lift(35.0, 24.0, 30.0, 5.0, 11.0, 2.0, cap=0.5)
+R.check(
+    "hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as "
+    "the water side has it; a tank at or above the lift-to temperature books no source heat; a "
+    "0.5 kW capacity clips the source and the emitters get less",
+    abs(_hy_hold[1][0] - _hy_hold[0][1]) < 1e-9 and 0.0 < _hy_hold[1][0] < 2.0
+    and all(src == 0.0 and st == 2.0 for st, src in _hy_top)
+    and _hy_cap == (0.0, 0.5),
+    f"hold {_hy_hold}; at the lift {_hy_top}; capped {_hy_cap}",
+)
+
+
+def _hy_params(two_zone, design_dt=15.0, litres=750.0):
+    p = ThermalParameters()
+    p.mixing_valve_mode = _mv.MODE_MANUAL
+    p.mixing_valve_target = 21.0
+    p.buffer_tank_volume = litres
+    p.emitter_design_delta_t = design_dt
+    p.two_zone_enabled = two_zone
+    return p
+
+
+def _hy_run(two_zone, cap, tank=30.0, n=24, power=1.5, litres=750.0):
+    m = ThermalModel(_hy_params(two_zone, litres=litres))
+    st = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                      lower_floor_temperature=20.0, buffer_tank_temperature=tank,
+                      outdoor_temperature=-5.0)
+    src = None if cap is None else _hy_vs.SecondSource(
+        capacity_kw=np.full(n, cap), design_spread_k=5.0)
+    w = _hy_WS(outdoor_temps=np.full(n, -5.0), second_source=src)
+    sc = m.simulate_trajectory(st, np.full(n, power), w)
+    ba = m.simulate_trajectory_batch(st, np.full((2, n), power), w)
+    return sc, ba
+
+
+_hy_res = {}
+for _hy_tz in (False, True):
+    _hy_off, _hy_offb = _hy_run(_hy_tz, None)
+    _hy_zero, _hy_zerob = _hy_run(_hy_tz, 0.0)
+    _hy_on, _hy_onb = _hy_run(_hy_tz, _hy_math.inf)
+    _hy_capd, _ = _hy_run(_hy_tz, 0.3)
+    _hy_hot, _ = _hy_run(_hy_tz, _hy_math.inf, tank=58.0, n=1, power=0.0)
+    # 35 L subdivides each step eightfold: the source's kW is averaged over
+    # the sub-steps in the scalar step as in the batch twin.
+    _hy_sub, _hy_subb = _hy_run(_hy_tz, 0.8, litres=35.0)
+    _hy_res[_hy_tz] = {
+        "zero is off": all(np.array_equal(a, b) for a, b in zip(_hy_off[:7], _hy_zero[:7]))
+        and all(np.array_equal(_hy_offb[k], _hy_zerob[k]) for k in _hy_offb if _hy_offb[k] is not None)
+        and _hy_off[7] is None and not _hy_zero[7].any(),
+        "source books": float(_hy_on[7].sum()) > 1.0,
+        "room warmer": float(_hy_on[0][-1]) > float(_hy_off[0][-1]),
+        "batch parity": all(np.array_equal(_hy_onb[k][r], np.asarray(_hy_on[i]))
+                            for r in (0, 1)
+                            for k, i in (("room", 0), ("slab", 1), ("upper", 2), ("lower", 3),
+                                         ("buffer", 4), ("refused", 5), ("source", 7))),
+        "sub-step parity": all(np.array_equal(_hy_subb[k][1], np.asarray(_hy_sub[i]))
+                               for k, i in (("room", 0), ("buffer", 4), ("source", 7)))
+        and float(_hy_sub[7].sum()) > 0.0,
+        "cap clips": float(_hy_capd[7].max()) <= 0.3 + 1e-12 and float(_hy_capd[0][-1]) < float(_hy_on[0][-1]),
+        "tank at lift": float(_hy_hot[7][0]) == 0.0,
+    }
+R.check(
+    "hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for "
+    "bit; an uncapped source books heat and warms the house; the batch twin matches the scalar "
+    "walk to the bit, source track included; a 0.3 kW capacity clips the track and the room "
+    "sags; a tank above the curve books none",
+    all(all(v.values()) for v in _hy_res.values()),
+    str(_hy_res),
+)
+
+# The single-zone step's balance: emitter heat is the store's share plus the
+# source's (invariant iii), and the tank pays only its share.
+_hy_p = _hy_params(False)
+_hy_flow = _hy_vs._valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs._valve_ua(_hy_p))
+_hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
+_hy_q, _hy_dT, _, _hy_src = _hy_vs._single_valve_rates(
+    _hy_p, _hy_ret, 22.0, 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
+_hy_emit = _hy_vs._valve_ua(_hy_p) * (_hy_flow - 22.0)
+R.check(
+    "hybrid source, single-zone step: with the tank at the return the slab gets the whole curve "
+    "delivery from the source and the tank keeps the pump's heat less its loss",
+    abs(float(_hy_q) - _hy_emit) < 1e-9 and abs(float(_hy_src) - _hy_emit) < 1e-9
+    and abs(float(_hy_dT) * _hy_vs._buffer_capacity(_hy_p) - (3.0 - _hy_loss)) < 1e-9,
+    f"emitters {float(_hy_q):.6f} want {_hy_emit:.6f}, source {float(_hy_src):.6f}, "
+    f"tank {float(_hy_dT) * _hy_vs._buffer_capacity(_hy_p):.6f} want {3.0 - _hy_loss:.6f}",
 )
 
 sys.exit(R.close("FEATURE CHECKS"))

@@ -1,0 +1,423 @@
+"""The store behind a mixing valve: the emitter circuits it feeds, what they
+draw from the tank, and the charge that holds it.
+
+Moved out of ``thermal_model`` whole (R11-OUTSIDE-HYBRID-SOURCE, #4001,
+Markus8510), where the scalar step, its batch twin and the thermostat
+reference call it; nothing here reads ``thermal_model`` at run time, so the
+kernel imports it and never the reverse.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any, Callable, cast
+
+import numpy as np
+
+from . import mixing_valve
+from .const import DHW_COOLING_REFERENCE_AMBIENT_TEMP as TANK_ROOM_AMBIENT_TEMP
+
+if TYPE_CHECKING:
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+def _buffer_capacity(p: ThermalParameters) -> float:
+    """The buffer tank's heat capacity, kWh/K, as every step integrates it:
+    a vanishing configured mass falls back to the 35 L tank's 0.04."""
+    c_buf = p.buffer_tank_thermal_mass
+    return 0.04 if c_buf < 1e-6 else c_buf
+
+
+
+def _valve_ua(p: ThermalParameters) -> float:
+    """Every emitter's conductance behind a valve, kW/K, backed out of the
+    nameplate output at the design flow-to-zone difference."""
+    return (
+        p.max_electrical_power * p.cop_nominal_floored
+        / p.emitter_design_delta_t_floored
+    )
+
+
+def _valve_flow_set(
+    p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
+    heat_loss_coefficient: float, emitter_ua: float,
+    lower_heat_loss_coefficient: float = 0.0,
+) -> float:
+    """The flow temperature the valve regulates to this step. A per-step
+    ``valve_target`` (how a commanded valve holds its charge) beats the
+    configured target; an unconfigured one is the top of the comfort band.
+
+    A single-zone valve feeds every emitter into the slab, which reaches the
+    room through ``slab_heat_transfer`` in series, and the room's
+    ``internal_gains`` cover part of its loss: the curve holds its target only
+    with both in it (R11-VALVE-REFERENCE). Two zones take the upper floor's
+    loss and ``lower_heat_loss_coefficient``: a direct slab sums them; behind a
+    valve-fed slab each term weighs a zone as the steady ``_two_zone_rates``
+    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab)."""
+    target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
+    free_heat_kw = 0.0
+    if not p.two_zone_enabled:
+        k_slab = p.slab_heat_transfer_floored
+        emitter_ua = emitter_ua * k_slab / (emitter_ua + k_slab)
+        free_heat_kw = p.internal_gains
+    elif p.slab_fed_direct:
+        heat_loss_coefficient += lower_heat_loss_coefficient
+    else:
+        r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
+        ua_rad = p.radiator_power_fraction * emitter_ua
+        ua_floor = (1.0 - p.radiator_power_fraction) * emitter_ua
+        ua_slab = ua_floor * k_slab / (ua_floor + k_slab)  # the slab in series
+        w_upper = r * (ua_slab + lower_heat_loss_coefficient + c) + (1.0 - r) * c
+        w_lower = r * c + (1.0 - r) * (ua_rad + heat_loss_coefficient + c)
+        w_sum = w_upper + w_lower
+        free_heat_kw = (w_upper * r + w_lower * (1.0 - r)) * p.internal_gains / w_sum
+        emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
+        heat_loss_coefficient = (
+            w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
+    return mixing_valve.flow_setpoint(
+        target_temp=target,
+        outdoor_temp=outdoor_temp,
+        heat_loss_coefficient=heat_loss_coefficient,
+        emitter_ua=emitter_ua,
+        free_heat_kw=free_heat_kw,
+    )
+
+
+def _tank_bounded_draw(
+    drawn: Any, thermal_power: Any, q_buf_loss: Any, c_buf: float,
+    T_buf: Any, floor_temp: Any, dt_hours: float,
+) -> Any:
+    """What the emitters receive of ``drawn``: no more than this step's
+    input less standing loss plus the heat the tank holds above the coldest
+    store it feeds (the energy bound, never a temperature clip)."""
+    available = (
+        thermal_power
+        - q_buf_loss
+        + c_buf
+        * np.maximum(0.0, T_buf - floor_temp)
+        / max(dt_hours, 1e-6)
+    )
+    return np.minimum(drawn, np.maximum(available, 0.0))
+
+
+def _single_valve_rates(
+    p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
+    outdoor_temp: float, u_eff: float, valve_target: float | None,
+    dt_hours: float, source: SourceStep | None = None,
+) -> tuple[Any, Any, Any, Any]:
+    """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
+    refused kW, second-source kW), floats or batch arrays through one
+    expression.
+
+    The two-zone throttled law with every emitter on the slab: the pump
+    charges the tank, the valve feeds the slab at the curve (or the tank
+    when colder), the draw is bounded by the energy the tank holds above
+    the slab, and the ``buffer_max_temp`` clamp books what it refuses.
+    """
+    ua = _valve_ua(p)
+    c_buf = _buffer_capacity(p)
+    flow_set = _valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
+    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
+        T_buf - TANK_ROOM_AMBIENT_TEMP
+    )
+    source_kw: Any = 0.0
+    lifted = source_active(source)
+    if lifted:
+        # A priced source in series on the flow (R11-OUTSIDE-HYBRID-SOURCE):
+        # the tank gives its share, the source the rest, the slab both.
+        (q_slab,), (source_kw,) = series_lift(
+            [(np.maximum(0.0, ua * (flow_set - T_slab)), T_slab)], flow_set, T_buf,
+            lambda drawn: _tank_bounded_draw(
+                drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours),
+            cast(SourceStep, source), p.emitter_design_delta_t_floored,
+        )
+    else:
+        drawn = np.maximum(0.0, ua * (np.minimum(T_buf, flow_set) - T_slab))
+        q_slab = _tank_bounded_draw(
+            drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours
+        )
+    dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
+    headroom_k = np.maximum(0.0, p.buffer_max_temp - T_buf)
+    dT_cap = headroom_k / max(dt_hours, 1e-6)
+    refused = np.maximum(0.0, dT_buf - dT_cap) * c_buf
+    # Off, the slab gets the store's draw exactly as before the source existed.
+    q_emitted = q_slab + source_kw if lifted else q_slab
+    return q_emitted, np.minimum(dT_buf, dT_cap), refused, source_kw
+
+
+def _valve_draw_circuits(
+    model: "ThermalModel", state: ThermalState, outdoor_temp: float,
+    wind_speed: float, precipitation: float,
+) -> list[tuple[float, float, float]]:
+    """Each emitter circuit behind the valve as ``(ua kW/K, the highest
+    water temperature it sees, the zone it heats)``, at the configured
+    curve: the circuits ``_single_valve_rates`` and
+    ``_valve_two_zone_delivery`` draw through (a direct slab sees raw tank
+    water, so no curve caps it)."""
+    p = model.params
+    if not p.two_zone_enabled:
+        ua = _valve_ua(p)
+        u_eff = model.effective_heat_loss_coefficient(
+            p.heat_loss_coefficient, wind_speed, precipitation)
+        flow_set = _valve_flow_set(p, None, outdoor_temp, u_eff, ua)
+        return [(ua, flow_set, state.slab_temperature)]
+    ua_rad = p.radiator_power_fraction * _valve_ua(p)
+    ua_floor = (1.0 - p.radiator_power_fraction) * _valve_ua(p)
+    u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
+    flow_set = _valve_flow_set(
+        p, None, outdoor_temp, u_upper, ua_rad + ua_floor, u_lower)
+    return [
+        (ua_rad, flow_set, state.upper_floor_temperature),
+        (ua_floor, math.inf if p.slab_fed_direct else flow_set,
+         state.slab_temperature),
+    ]
+
+
+def _circuit_draw(circuits: list[tuple[float, float, float]], tank: float) -> float:
+    """What the circuits draw from a tank at ``tank`` degC, kW."""
+    return sum(ua * max(0.0, min(tank, top) - zone) for ua, top, zone in circuits)
+
+
+def valve_hold_temperature(
+    model: "ThermalModel", state: ThermalState, need_kw: float,
+    outdoor_temp: float, wind_speed: float, precipitation: float,
+) -> float:
+    """The lowest tank temperature whose draw behind the valve is ``need_kw``.
+
+    Capped at the curve the valve mixes down to and ``buffer_max_temp``: heat
+    above it reaches no emitter. Where a thermostat keeps its tank
+    (R10-BUFFER-STORE), and so where its first step starts from.
+    """
+    p = model.params
+    circuits = _valve_draw_circuits(
+        model, state, outdoor_temp, wind_speed, precipitation)
+    # The draw is piecewise linear in the tank temperature, kinked where a
+    # circuit starts drawing (its zone) and where its curve caps it; the
+    # highest kink is the curve's top, or the cap behind a direct slab.
+    # Its inverse is the same line read the other way, and a need past the
+    # highest kink's draw holds that kink.
+    kinks = sorted({
+        min(t, p.buffer_max_temp) for _, top, zone in circuits for t in (top, zone)
+    })
+    return float(np.interp(need_kw, [_circuit_draw(circuits, k) for k in kinks], kinks))
+
+
+def valve_top_draw(
+    model: "ThermalModel", state: ThermalState, outdoor_temp: float,
+    wind_speed: float, precipitation: float,
+) -> float:
+    """The most the emitters can draw behind the valve, kW: the tank at the
+    curve's top (or ``buffer_max_temp``), past which a hotter tank adds nothing."""
+    circuits = _valve_draw_circuits(
+        model, state, outdoor_temp, wind_speed, precipitation)
+    return _circuit_draw(circuits, model.params.buffer_max_temp)
+
+
+
+def valve_top_equilibrium(
+    model: "ThermalModel", state: ThermalState, outdoor_temp: float,
+    wind_speed: float, precipitation: float, solar_radiation: float,
+) -> ThermalState | None:
+    """The two-zone house where the plant settles with every circuit behind
+    the valve drawing at the curve's top (``valve_top_draw``): the floors
+    apart, radiators above, slab-fed floor below -- the warmest steady state
+    the valve lets through. ``None`` where a circuit's top sits at or below
+    the zone it heats, which draws nothing there.
+
+    With each zone below its circuit's top the plant's rates
+    (``_two_zone_rates``) are affine in the three zone temperatures, so one
+    linear solve of them is the equilibrium, exact.
+    """
+    p = model.params
+    (ua_rad, top_rad, _), (ua_floor, top_floor, _) = _valve_draw_circuits(
+        model, state, outdoor_temp, wind_speed, precipitation)
+    t_rad, t_floor = min(top_rad, p.buffer_max_temp), min(top_floor, p.buffer_max_temp)
+    u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
+
+    def rates(x: np.ndarray) -> np.ndarray:
+        return np.array(model._two_zone_rates(
+            x[0], x[1], x[2], outdoor_temp, ua_rad * (t_rad - x[0]),
+            ua_floor * (t_floor - x[2]), u_upper, u_lower, solar_radiation, None))
+
+    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
+    at_x0 = rates(x0)
+    upper, lower, slab = x0 + np.linalg.solve(
+        np.column_stack([rates(x0 + e) - at_x0 for e in np.eye(3)]), -at_x0)
+    if upper >= t_rad or slab >= t_floor:
+        return None
+    return replace(
+        state,
+        room_temperature=float(upper * p.upper_floor_area_ratio
+                               + lower * (1.0 - p.upper_floor_area_ratio)),
+        upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
+        slab_temperature=float(slab),
+    )
+
+
+def valve_charge_demand(
+    model: "ThermalModel", state: ThermalState, need_kw: float,
+    outdoor_temp: float, wind_speed: float, precipitation: float,
+    dt_hours: float,
+) -> float:
+    """Thermal kW a pump behind a valve makes this step so its emitters
+    receive ``need_kw`` the next: what they draw at the tank's present
+    temperature, its standing loss, and the charge that moves the tank to
+    the lowest temperature whose draw is ``need_kw`` -- never past the
+    curve the valve mixes down to, nor ``buffer_max_temp``.
+
+    The thermostat reference's tank law (R10-BUFFER-STORE): sizing the
+    pump to the emitters' need alone charged the tank toward its cap
+    whenever the need exceeded what the curve delivers, and the refused
+    heat was paid for and reported as savings. Heat above the curve
+    reaches no emitter, so a thermostat never buys it.
+    """
+    if need_kw <= 0.0:
+        return 0.0  # no demand: the pump idles and the tank coasts
+    p = model.params
+    circuits = _valve_draw_circuits(
+        model, state, outdoor_temp, wind_speed, precipitation)
+    tank = state.buffer_tank_temperature
+    goal = valve_hold_temperature(
+        model, state, need_kw, outdoor_temp, wind_speed, precipitation)
+    loss = p.buffer_tank_heat_loss_coefficient * (tank - TANK_ROOM_AMBIENT_TEMP)
+    return (
+        _circuit_draw(circuits, tank) + loss
+        + _buffer_capacity(p) * (goal - tank) / dt_hours
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class SourceStep:
+    """A priced second heat source at one step (R11-OUTSIDE-HYBRID-SOURCE, #4001,
+    Markus8510): a boiler, pellet stove or district-heat exchanger in series on
+    the emitters' flow, after the pump's store.
+
+    ``capacity_kw`` is the most it delivers, ``math.inf`` uncapped; zero or
+    less is off, which the kernel reads as no source at all.
+    ``hold_temp_c`` is the temperature it holds its section at, ``None`` for
+    one that only tops the flow up to the curve. ``design_spread_k`` is the
+    emitters' flow-to-return spread at the design point, kelvin.
+    """
+
+    capacity_kw: float
+    hold_temp_c: float | None
+    design_spread_k: float
+
+
+@dataclass(frozen=True, kw_only=True)
+class SecondSource:
+    """The source over a horizon: a capacity per step, zero where it is not
+    available, with the hold temperature and the design spread it keeps."""
+
+    capacity_kw: np.ndarray
+    hold_temp_c: float | None = None
+    design_spread_k: float
+
+    def at(self, i: int) -> SourceStep | None:
+        """Step ``i``'s source, ``None`` where its capacity is zero (off)."""
+        cap = float(self.capacity_kw[i])
+        if not cap > 0.0:
+            return None
+        return SourceStep(cap, self.hold_temp_c, self.design_spread_k)
+
+
+def source_active(source: SourceStep | None) -> bool:
+    """Whether a step's source delivers at all: off is ``None`` or no capacity."""
+    return source is not None and source.capacity_kw > 0.0
+
+
+def _circuit_total(terms: list[Any]) -> Any:
+    """Left-to-right sum of per-circuit terms: builtin ``sum`` compensates on
+    exact floats and not on arrays, which would split the scalar step from its
+    batch twin."""
+    total = terms[0]
+    for term in terms[1:]:
+        total = total + term
+    return total
+
+
+def series_lift(
+    circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
+    bound: Callable[[Any], Any], source: SourceStep, design_dt_k: float,
+) -> tuple[list[Any], list[Any]]:
+    """Each emitter circuit's heat split between the store and the source:
+    ``(store kW per circuit, source kW per circuit)``, floats or batch arrays
+    through one expression, so the scalar step and its twin agree bit for bit.
+
+    ``circuits`` is ``(emitter kW at the curve, zone degC)`` per circuit. The
+    water-side capacity rate is the emitter conductance times the design
+    flow-to-zone difference over the design spread, so the return is the
+    flow less the flow-to-zone difference scaled by spread over design
+    difference. Water leaves the store's section at the tank (no hotter than
+    the source's lift-to temperature, the larger of the curve and the hold),
+    so the store's share is (min(tank, lift) - return) / (lift - return): one
+    at or above the lift, today's law; negative below the return, where the
+    source warms the store and its fuel is booked. The source covers the
+    rest, clipped to its capacity; a clip lowers what the emitters receive
+    (never below zero), and ``bound`` (the caller's tank energy bound,
+    ``_tank_bounded_draw``) caps the store's total draw, scaling each
+    circuit's store share alike.
+    """
+    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
+    spread_ratio = source.design_spread_k / design_dt_k
+    stores, sources = [], []
+    for q_kw, zone_c in circuits:
+        return_c = flow_c - np.maximum(0.0, flow_c - zone_c) * spread_ratio
+        span_k = lift_c - return_c
+        share = np.where(
+            span_k > 0.0,
+            (np.minimum(tank_c, lift_c) - return_c) / np.where(span_k > 0.0, span_k, 1.0),
+            1.0,
+        )
+        stores.append(share * q_kw)
+        sources.append(q_kw - share * q_kw)
+    total_kw = _circuit_total(sources)
+    clip = np.where(
+        total_kw > source.capacity_kw,
+        source.capacity_kw / np.where(total_kw > 0.0, total_kw, 1.0),
+        1.0,
+    )
+    sources = [src * clip for src in sources]
+    stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
+    drawn = _circuit_total(stores)
+    bounded = bound(drawn)
+    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
+    return [st * scale for st in stores], sources
+
+
+
+def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
+    """The radiator and floor circuits' conductances behind a two-zone valve,
+    kW/K, backed out of the nameplate output at the design flow-to-zone
+    difference: the expressions ``_valve_two_zone_delivery`` and the batch
+    twin write out."""
+    design_power = p.max_electrical_power * p.cop_nominal_floored
+    design_dt = p.emitter_design_delta_t_floored
+    return (
+        p.radiator_power_fraction * design_power / design_dt,
+        (1.0 - p.radiator_power_fraction) * design_power / design_dt,
+    )
+
+
+def two_zone_lift(
+    p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: Any,
+    thermal_power: Any, q_buf_loss: Any, dt_hours: float, source: SourceStep,
+) -> tuple[Any, Any, Any, Any]:
+    """The two-zone valve's circuits under a priced second source, ``temps``
+    the upper floor, slab and tank: ``(radiators from the store, floor from
+    the store, radiators from the source, floor from the source)``, kW, one
+    expression for the scalar step and its batch twin. The store's draw is
+    bounded above the coldest zone it feeds, as without the source."""
+    T_upper, T_slab, T_buf = temps
+    ua_rad, ua_floor = two_zone_uas(p)
+    floor_temp = np.minimum(T_upper, T_slab)
+    (st_rad, st_floor), (src_rad, src_floor) = series_lift(
+        [(np.maximum(0.0, ua_rad * (flow_set - T_upper)), T_upper),
+         (np.maximum(0.0, ua_floor * (flow_set - T_slab)), T_slab)],
+        flow_set, T_buf,
+        lambda drawn: _tank_bounded_draw(
+            drawn, thermal_power, q_buf_loss, _buffer_capacity(p), T_buf,
+            floor_temp, dt_hours),
+        source, p.emitter_design_delta_t_floored,
+    )
+    return st_rad, st_floor, src_rad, src_floor

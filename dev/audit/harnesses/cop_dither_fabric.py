@@ -101,7 +101,7 @@ def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: boo
             now = START + timedelta(hours=step * DT_H)
             outdoor = outdoor_c + 3.0 * math.sin(2 * math.pi * (step * DT_H) / 24.0)
             drawn = ASKED_KW * coord._cop_scale / true
-            room, slab, upper, lower, _, _, _ = plant.simulate_trajectory(
+            room, slab, upper, lower, _, _, _, _ = plant.simulate_trajectory(
                 initial_state=state, power_schedule=np.array([drawn]),
                 weather=WeatherSeries(outdoor_temps=np.array([outdoor]), wind_speeds=np.array([0.0]),
                                       precipitation=np.array([0.0]), solar_radiation=np.array([0.0])),

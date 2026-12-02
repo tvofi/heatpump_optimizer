@@ -181,7 +181,7 @@ def run_rolling(
 
         # Advance the *real* house by one step under that command.
         if dhw:
-            room, slab, upper, lower, tank, _, _ = plant.simulate_trajectory_with_dhw(
+            room, slab, upper, lower, tank, _, _, _ = plant.simulate_trajectory_with_dhw(
                 initial_state=state,
                 space_power_schedule=np.array([space_power]),
                 dhw_power_schedule=np.array([dhw_power]),
@@ -195,7 +195,7 @@ def run_rolling(
                 dt_hours=DT,
             )
         else:
-            room, slab, upper, lower, _, _, _ = plant.simulate_trajectory(
+            room, slab, upper, lower, _, _, _, _ = plant.simulate_trajectory(
                 initial_state=state,
                 power_schedule=np.array([space_power]),
                 weather=WeatherSeries(

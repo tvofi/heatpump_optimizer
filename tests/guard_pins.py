@@ -4141,7 +4141,7 @@ def _svc_tighten(refused, caps):
     om._LOGGER.setLevel(logging.DEBUG)
     try:
         with mock.patch.object(o.model, "simulate_trajectory",
-                               lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None)):
+                               lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None, None)):
             changed = o._tighten_buffer_caps(
                 SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
                 SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
