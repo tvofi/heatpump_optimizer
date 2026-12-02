@@ -10607,6 +10607,52 @@
     "note": null,
     "pr": null
    }
+  },
+  {
+   "group": "R11-ADVISOR-BRACKET-DAY",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "evidence",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "dev/audit/harnesses/r10_advisor_steady_bracket.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "audit harness",
+   "architect_note": "An audit harness, no product code. The owner's ruling asked for one real high-spread price day; the harness runs a synthetic one because the tree holds no recording.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "Audit harness, no product code: dev/audit/harnesses/r10_advisor_steady_bracket.py brackets the schedule figure (`schedule_figure` in custom_components/heatpump_optimizer/price_tiles.py) on a synthetic high-spread day, because the tree holds no recorded full price day. The ruling it answers asked for one real day.\n\nBuild: one recorded day-ahead price day with a high spread, fetched from a public source by a seat with network, stored beside the harness as data with its provenance (bidding area, delivery date, source, unit, fetch date) and no account, address or install detail. The bidding area is chosen for its spread, never from the owner's install, so the provenance line carries no location of an install; a series of the harness that reads it; the ratio line on that day. The flat series stays the null and the doubled-spread series the perturbation. The only precondition is that the day is a recording: a day edited to raise its spread is not one. The range the card shows does not depend on what the ratio reads; record the ratio whatever it is.\n\nA new tracked data file is classified in the same pull request (a measured closure or the inert list of tests/closure.py). Re-measure every carried figure at your own merge base; the carry below is the finding, verbatim.",
+   "carry": [
+    "Moved from R11-INTAKE-R10-RESIDUE carry 19 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nMoved from R10-ADVISOR-STEADY-START carry 5 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nFrom #3481, body item b4048305: The ruling's \"one real high-spread price day\" is not met: dev/audit/harnesses/r10_advisor_steady_bracket.py runs a synthetic peaks day, because the tree holds no recorded full price day and this seat has no network. Control to carry: the ratio line of that harness on a recorded day (`PRICES` gains a series); the precondition is only that the day is a recording. The range is already shown whatever that ratio reads. Carry: R10-ADVISOR-STEADY-START; Carry 3: landed at f4c4044aaa on the round roster (handoff/audit-r10-roster), carry_audit landed reports 0 missing (items b4048305)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-advisor-bracket-day",
+    "commit": null,
+    "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
+    "next_step": "fixer (S) on a seat with network: record one public day-ahead price day with its provenance, add it as a series of the harness, print the ratio line on it",
+    "note": null,
+    "pr": null
+   }
   }
  ]
 }
