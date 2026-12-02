@@ -1057,10 +1057,10 @@ def fold(
     A sweep's interval is one any of whose passes the sweep commanded
     (``MapRows.commit_runs`` says so). It is the one place decided here to
     feed the map rows. It also feeds the ceiling store where it ``takes_ceiling``
-    (its band-top level, the probe's command exactly). It feeds nothing else: never the window,
-    whose latch and draw-floor judgement read the plan's asks, never an
-    idle reading, and never an approach sample, whose entry and wind-down
-    read the plan's asks too: it moves only the approach's run clock.
+    (its band-top level, the probe's command exactly). It feeds nothing else:
+    never the window, whose latch and draw-floor judgement read the plan's
+    asks, and never an idle reading. Nor is it an approach sample, whose entry
+    and wind-down read the plan's asks too; it moves only the approach's run clock.
 
     Then, given a ``span`` (the interval's start and end, epoch seconds),
     the approach learner folds it (:func:`note_approach`). A wind-down is no
@@ -1096,11 +1096,11 @@ def _fold_window(
     ceiling_frozen: bool = False,
     sweep: bool = False,
 ) -> None:
-    """:func:`fold`'s window, idle and ceiling arms (``drawn_kw`` ``None``
-    after the approach took the interval; ``sweep`` a sweep's interval, the
-    map rows already committed): the interval as a running sample
-    (``running``, :func:`is_running_space`), an idle reading (nothing
-    ``blocked`` on the meter), or a ceiling-store sample.
+    """:func:`fold`'s window, idle and ceiling arms, the map rows already
+    committed: the interval as a running sample (``running``,
+    :func:`is_running_space`), an idle reading (nothing ``blocked`` on the
+    meter), or a ceiling-store sample. ``drawn_kw`` is ``None`` after the
+    approach took the interval; ``sweep`` marks a sweep's interval.
     """
     space, dhw = split
     if drawn_kw is None:
