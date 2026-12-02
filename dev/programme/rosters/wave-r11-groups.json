@@ -11468,6 +11468,54 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "group": "R11-INSTR-SURVIVOR-LEDGER",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/mutation_table.py",
+    ".github/workflows/nightly.yml"
+   ],
+   "hot_files": [
+    "mutation_table.py",
+    "nightly.yml"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "instruments",
+   "architect_note": "Mutation seam: a measured survivor is state the repository keeps, so `drain_pool` stops spending the budget re-drawing it.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner order (tvofi, 2026-12-02): persist nightly survivors in the repo so the nightly stops re-drawing them. Today `drain_pool` in tests/mutation_table.py orders the unpinned stock by a seeded hash each night with no memory, and a survivor is kept only in the shard artifact (survivors list), which expires; the orchestrator's 2026-12-02 measurement found about a fifth of each night's survivor evaluations were sites that had already survived. Build: the mutation-ledger job in .github/workflows/nightly.yml records each survivor (anchor, the mutated line text, the run and head) in a tracked file beside tests/mutation_ledger, through the same ledger push that pins kills; `drain_pool` draws unmeasured sites before measured survivors, and re-draws a survivor only once its line text changed. A recorded survivor is not a disposition: it stays unpinned and counted by `unpinned_sites` until a killing test or a survivor_triage verdict lands (ci-autofix.md: triage stays manual). Classify the new file (closure or INERT). Null control: with no survivor file, `drain_pool` draws exactly what it draws on main for the same seed. Measure before and after: the share of a night's evaluated sites that are repeats, from two nightly runs.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-instr-ref-names",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-INSTR-mutation-proof): owner order tvofi 2026-12-02: fold mutation items 1-3 into round 11; exempt from the instrument freeze as an owner order",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
