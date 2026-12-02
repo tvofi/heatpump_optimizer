@@ -12406,11 +12406,11 @@ _CT_PRICES[:20] = 0.8
 _CT_PRICES[64:80] = 4.0
 
 
-def _ct_solve(rounds=None, combi=True):
+def _ct_solve(rounds=None, combi=True, opt=None):
     p = _ct_params(combi=combi)
     if p is None:
         return None, None
-    opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
+    opt = opt or _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
     saved = getattr(_optmod, "_COMBI_EXCHANGE_ROUNDS", None)
     if rounds is not None:
@@ -12475,6 +12475,8 @@ R.check(
 #: A space plan where (space + dhw) - dhw is not space in floats, so the
 #: no-fraction branch is told apart from a recount by 1.0 bitwise.
 _CR_SPACE = np.array([0.1, 2.0])
+#: Priced so the 3e-17 residue of (0.1 + 0.2) - 0.2 survives the sum.
+_CR_PRICE = np.array([1.0, 0.0])
 
 
 def _cr_economics(fraction):
@@ -12484,11 +12486,10 @@ def _cr_economics(fraction):
     o = _StoreOpt(ThermalModel(_ct_p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                  target_temp=21.0, min_temp=19.0, max_temp=23.0))
     planner = DhwPlanner(o.model, o.config, o._pv_surplus, o._price_known)
-    price = np.array([1.0, 3.0])
     kwargs = {} if fraction is None else {"combi_fraction": fraction}
     try:
         return planner._baseline_dhw_economics(
-            np.zeros(2), 2, 55.0, lambda kw: float(np.sum(kw * price)), np.ones(2),
+            np.zeros(2), 2, 55.0, lambda kw: float(np.sum(kw * _CR_PRICE)), np.ones(2),
             _CR_SPACE, np.array([0.2, 0.5]), None, **kwargs)
     except TypeError:  # a tree whose forecast takes no fraction
         return None
@@ -12499,7 +12500,7 @@ R.check(
     "combi recount (forecast): with a fraction the hot-water cost is the fraction of the "
     "duty's, and the baseline and predicted costs, which savings reads, do not move",
     _cr_dhw_off is not None and _cr_dhw_on is not None
-    and abs(_cr_dhw_off[3] - 1.7) < 1e-12 and abs(_cr_dhw_on[3] - 0.25 * 1.7) < 1e-12
+    and abs(_cr_dhw_off[3] - 0.2) < 1e-12 and abs(_cr_dhw_on[3] - 0.25 * 0.2) < 1e-12
     and _cr_dhw_on[1] == _cr_dhw_off[1] and _cr_dhw_on[2] == _cr_dhw_off[2]
     and list(_cr_dhw_on[0]) == list(_cr_dhw_off[0]),
     f"{_cr_dhw_off} {_cr_dhw_on}",
@@ -12517,8 +12518,9 @@ R.check(
     "combi recount null control (forecast): with no fraction the hot-water cost is bitwise "
     "the marginal-cost rule's, predicted minus the space plan priced alone",
     _cr_dhw_off is not None
-    and _cr_dhw_off[3] == _cr_dhw_off[2] - float(np.sum(_CR_SPACE * np.array([1.0, 3.0])))
-    and (_CR_SPACE + np.array([0.2, 0.5]) - np.array([0.2, 0.5]) != _CR_SPACE).any(),
+    and _cr_dhw_off[3] == _cr_dhw_off[2] - float(np.sum(_CR_SPACE * _CR_PRICE))
+    and float(np.sum((_CR_SPACE + np.array([0.2, 0.5]) - np.array([0.2, 0.5])) * _CR_PRICE))
+    != float(np.sum(_CR_SPACE * _CR_PRICE)),
     f"{_cr_dhw_off}",
 )
 _cr_opt = _StoreOpt(ThermalModel(_ct_p), _StoreCfg(horizon_hours=24, time_step_minutes=15, target_temp=21.0,
@@ -12534,6 +12536,16 @@ R.check(
     and _cr_act.get("combi_dhw_fraction") is not None
     and "combi_dhw_fraction" not in _cr_act_0 and "dhw_power" in _cr_act_0,
     f"{_cr_act.get('combi_dhw_fraction')} {sorted(_cr_act_0)[:4]}",
+)
+_cr_reused = _StoreOpt(ThermalModel(_ct_p), _StoreCfg(
+    horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0)) if _ct_p else None
+_ct_solve(opt=_cr_reused)
+_, _cr_after = _ct_solve(rounds=0, opt=_cr_reused)
+R.check(
+    "combi recount: an optimizer's next solve with no exchange round carries no fraction from "
+    "its last one (the fraction is reset at each solve's first hot-water build)",
+    _cr_after is not None and getattr(_cr_after, "combi_dhw_fraction", 0.0) is None,
+    f"{getattr(_cr_after, 'combi_dhw_fraction', 'absent')}",
 )
 _, _ct_res_sep = _ct_solve(rounds=0, combi=False)
 _, _ct_res_sep_x = _ct_solve(combi=False)
