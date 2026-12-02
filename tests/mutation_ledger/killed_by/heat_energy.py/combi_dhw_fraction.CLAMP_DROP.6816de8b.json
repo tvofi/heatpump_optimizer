@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:combi_dhw_fraction CLAMP_DROP 6816de8b",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    outflow_kwh_th = tap_kwh_th + sum(max(-float(kw), 0.0) for kw in space_net_kw) * dt_h",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`outflow_kwh_th = tap_kwh_th + sum((-float(kw)) for kw in space_net_kw) * dt_h`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
