@@ -3033,7 +3033,7 @@
    "resume": {
     "stage": "not-started",
     "commit": "66464081cbb2fb07db21bf3be5dbd23a74affdd4",
-    "branch": "fix/r11-closeout-cleanup",
+    "branch": "fix/r11-closeout-cleanup-p2",
     "last_step": null,
     "next_step": "part 2 of 3",
     "note": "created 2026-11-15 by the round-11 orchestrator on tvofi's ruling; supersedes R10-CLOSEOUT-CLEANUP",
