@@ -11852,7 +11852,7 @@ _ua_sz = (
 )
 # The plant's own curve (R11-VALVE-REFERENCE: the slab in series, the gains
 # offset), read rather than re-derived: this check pins the energy balance.
-from heatpump_optimizer.valve_store import _valve_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.valve_store import valve_flow_set as _vfs_sz  # noqa: E402
 
 _fs_sz = _vfs_sz(
     _p_sz, None, -5.0,
@@ -12536,7 +12536,7 @@ R.check(
     "combi_store_of / _combi_dhw_exo off, unmet and on",
 )
 
-# The per-step buffer readers -- `buffer_tank_thermal_mass` through `_buffer_capacity`,
+# The per-step buffer readers -- `buffer_tank_thermal_mass` through `buffer_capacity`,
 # and the buffer UA's memo key -- read `buffer_store_volume` a few thousand times a
 # solve. Off the option it answers from the option's own field and evaluates no combi
 # predicate: with the predicate alone, stress.py's production-call channel read 1.053x
@@ -13171,7 +13171,7 @@ R.check(
     f"a 1000 kW need refused {_ds_ref:.3f} kW; the tank ended at {_ds_tank:.2f} C",
 )
 
-# Only the charging direction is capped (`_single_valve_rates`'s headroom
+# Only the charging direction is capped (`single_valve_rates`'s headroom
 # floor): a tank read above buffer_max_temp cools at its physical rate, the
 # slab's delivery plus its standing loss, and refuses nothing.
 def _over_cap_coast():
@@ -13247,7 +13247,7 @@ def _single_valve_charge_landing():
     from heatpump_optimizer import mixing_valve as _sv_mv
     from heatpump_optimizer.optimizer import _thermostat_demand
     from heatpump_optimizer.thermal_model import (
-        _single_valve_rates, _valve_flow_set, _valve_ua,
+        single_valve_rates, valve_flow_set, valve_ua,
     )
 
     _sp = ThermalParameters(mixing_valve_mode=_sv_mv.MODE_MANUAL, buffer_tank_volume=750.0)
@@ -13257,8 +13257,8 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _, _ = _single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
-    return 26.0 + float(_sdt) * 0.25, _valve_flow_set(_sp, None, -5.0, _su, _valve_ua(_sp))
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
 _sv_tank, _sv_curve = _single_valve_charge_landing()
@@ -49047,7 +49047,7 @@ R.check(
 
 
 def _vr_curve_agrees():
-    from heatpump_optimizer.valve_store import _valve_flow_set, _valve_ua
+    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
 
     _vr_cases = {
         "one-tank": _vr_one_tank(),
@@ -49062,7 +49062,7 @@ def _vr_curve_agrees():
         for _vr_outdoor in (5.0, -5.0, -15.0):
             _vr_out[(_vr_name, _vr_outdoor)] = (
                 _vr_model.flow_target_for_indoor(21.0, _vr_outdoor),
-                _valve_flow_set(_vr_p, 21.0, _vr_outdoor, _vr_u, _valve_ua(_vr_p)))
+                valve_flow_set(_vr_p, 21.0, _vr_outdoor, _vr_u, valve_ua(_vr_p)))
     return _vr_out
 
 
@@ -49076,11 +49076,11 @@ R.check(
 
 
 def _vr_mild_curve():
-    from heatpump_optimizer.valve_store import _valve_flow_set, _valve_ua
+    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
 
     _vr_p = _vr_one_tank()
     _vr_u = ThermalModel(_vr_p).effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
-    return _vr_p.internal_gains, _vr_u * 0.5, _valve_flow_set(_vr_p, 21.0, 20.5, _vr_u, _valve_ua(_vr_p))
+    return _vr_p.internal_gains, _vr_u * 0.5, valve_flow_set(_vr_p, 21.0, 20.5, _vr_u, valve_ua(_vr_p))
 
 
 _vr_gains, _vr_loss, _vr_mild = _vr_mild_curve()
@@ -107262,20 +107262,20 @@ R.check(
 # The single-zone step's balance: emitter heat is the store's share plus the
 # source's (invariant iii), and the tank pays only its share.
 _hy_p = _hy_params(False)
-_hy_flow = _hy_vs._valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs._valve_ua(_hy_p))
+_hy_flow = _hy_vs.valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p))
 _hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
-_hy_q, _hy_dT, _, _hy_src = _hy_vs._single_valve_rates(
+_hy_q, _hy_dT, _, _hy_src = _hy_vs.single_valve_rates(
     _hy_p, _hy_ret, 22.0, 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
-_hy_emit = _hy_vs._valve_ua(_hy_p) * (_hy_flow - 22.0)
+_hy_emit = _hy_vs.valve_ua(_hy_p) * (_hy_flow - 22.0)
 R.check(
     "hybrid source, single-zone step: with the tank at the return the slab gets the whole curve "
     "delivery from the source and the tank keeps the pump's heat less its loss",
     abs(float(_hy_q) - _hy_emit) < 1e-9 and abs(float(_hy_src) - _hy_emit) < 1e-9
-    and abs(float(_hy_dT) * _hy_vs._buffer_capacity(_hy_p) - (3.0 - _hy_loss)) < 1e-9,
+    and abs(float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p) - (3.0 - _hy_loss)) < 1e-9,
     f"emitters {float(_hy_q):.6f} want {_hy_emit:.6f}, source {float(_hy_src):.6f}, "
-    f"tank {float(_hy_dT) * _hy_vs._buffer_capacity(_hy_p):.6f} want {3.0 - _hy_loss:.6f}",
+    f"tank {float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p):.6f} want {3.0 - _hy_loss:.6f}",
 )
 
 sys.exit(R.close("FEATURE CHECKS"))

@@ -43,9 +43,9 @@ import numpy as np
 from . import const
 from . import mixing_valve
 from .valve_store import (
-    SecondSource, SourceStep, _buffer_capacity, _single_valve_rates, _valve_flow_set,
-    _valve_ua, source_active, source_lifts, source_steps, source_track, two_zone_lift,
-    two_zone_lift_step,
+    SecondSource, SourceStep, buffer_capacity, lift_delivery, single_valve_rates,
+    source_lifts, source_steps, source_track, two_tank_active, two_zone_lift, valve_flow_set,
+    valve_ua,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -2135,7 +2135,7 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
     eps = float(p.combi_dhw_effectiveness)
     eps = min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR
     return DhwStore(
-        _buffer_capacity(p), p.buffer_tank_heat_loss_coefficient,
+        buffer_capacity(p), p.buffer_tank_heat_loss_coefficient,
         p.buffer_store_volume, min(p.dhw_max_temp, p.buffer_max_temp),
         min(p.dhw_hard_max_temp, p.buffer_max_temp), eps,
         p.dhw_inlet_reference, True,
@@ -2262,13 +2262,10 @@ def _valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
     q_buf_loss: float, valve_target: float | None, outdoor_temp: float,
     zone_loss: tuple[float, float], dt_hours: float, two_tank: bool,
-    *, source: SourceStep | None = None,
-) -> tuple[float, float, float, float, float, float, float]:
+) -> tuple[float, float, float, float, float]:
     """What the two-zone emitters get from the store behind a valve:
-    ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w, src_rad, src_floor)``,
-    the middle three for the two-tank ledger (zero when that topology is off),
-    the last two what a priced second source in series on the flow adds to
-    each circuit (``valve_store.series_lift``; zero without one).
+    ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
+    two-tank ledger (zero when that topology is off).
 
     ``_simulate_step_two_zone``'s throttled branch, called once per step: the
     class it was written in is capped, and this law is the bulk of what the
@@ -2277,19 +2274,12 @@ def _valve_two_zone_delivery(
     temperatures into parameters would put this signature over the
     ten-parameter guard for a record the caller already holds.
     """
-    if source_lifts(p, True, two_tank) and source_active(source):
-        # R11-OUTSIDE-HYBRID-SOURCE (#4001, Markus8510): decided first, so
-        # the step without a source runs the law below untouched.
-        q_rad, q_floor, src_rad, src_floor = two_zone_lift_step(
-            p, state, thermal_power, q_buf_loss, valve_target, outdoor_temp,
-            zone_loss, dt_hours, cast(SourceStep, source))
-        return q_rad, q_floor, 0.0, 0.0, 0.0, src_rad, src_floor
     T_upper = state.upper_floor_temperature
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
     rad_fraction = p.radiator_power_fraction
-    c_buf = _buffer_capacity(p)
+    c_buf = buffer_capacity(p)
     # The emitter UA is backed out of the nameplate output at a design
     # flow-to-zone difference, so when the valve saturates wide open (tank at
     # or below the curve) this reproduces the delivery the unthrottled branch
@@ -2302,7 +2292,7 @@ def _valve_two_zone_delivery(
     # The plan lowers the curve between charging and the price peak
     # so the tank keeps its heat for when it is worth most, which a
     # fixed target physically cannot do.
-    flow_set = _valve_flow_set(
+    flow_set = valve_flow_set(
         p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
     # The valve mixes return water into the flow, so the emitters see
     # the curve temperature, never raw tank water -- that is what makes
@@ -2391,7 +2381,7 @@ def _valve_two_zone_delivery(
         elif available <= 0.0:
             q_rad_from_buf = 0.0
             q_floor_from_buf = 0.0
-    return q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss, C_w, 0.0, 0.0
+    return q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss, C_w
 
 
 def _valve_two_zone_batch(
@@ -2406,7 +2396,7 @@ def _valve_two_zone_batch(
     #4001, Markus8510), every expression in the scalar's order."""
     T_upper, T_slab, T_buf, T_wood = temps
     ua_rad, ua_floor = ua
-    C_buf = _buffer_capacity(p)
+    C_buf = buffer_capacity(p)
     C_w = p.wood_tank_thermal_mass
     wood_draw = q_wood_loss = None
     supply = (
@@ -3372,7 +3362,7 @@ class ThermalModel:
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.slab_fed_direct:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
                 self.effective_heat_loss_coefficient(p.heat_loss_coefficient), 0.0)
-            return _valve_flow_set(p, indoor_target, outdoor_temp, u, _valve_ua(p), u_lower)
+            return valve_flow_set(p, indoor_target, outdoor_temp, u, valve_ua(p), u_lower)
         heat_loss = self.effective_heat_loss_coefficient(
             p.upper_floor_heat_loss
         ) + self.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
@@ -3721,7 +3711,7 @@ class ThermalModel:
 
         new_buf = state.buffer_tank_temperature
         if throttled:
-            q_slab, dT_buf, refused, source_kw = _single_valve_rates(
+            q_slab, dT_buf, refused, source_kw = single_valve_rates(
                 p, new_buf, state.slab_temperature, thermal_power + buffer_exo_kw,
                 outdoor_temp, u_eff, valve_target, dt_hours, source,
             )
@@ -3790,11 +3780,7 @@ class ThermalModel:
         # abstraction, wood heat and all — which is also the stale-probe
         # fallback: free heat is routed into the HP tank rather than dropped.
         wood_temp = state.wood_tank_temperature
-        two_tank = (
-            throttled
-            and p.two_tank_modelled
-            and wood_temp is not None
-        )
+        two_tank = throttled and two_tank_active(p, state)
         # With a valve the pump is charging the tank, so the tank temperature is
         # the flow temperature and charging it hotter costs COP. That coupling is
         # the entire economics of storing heat; without it storage looks free.
@@ -3835,7 +3821,7 @@ class ThermalModel:
         T_buf = state.buffer_tank_temperature
 
         # --- Buffer tank dynamics ---
-        C_buf = _buffer_capacity(p)
+        C_buf = buffer_capacity(p)
 
         rad_fraction = p.radiator_power_fraction
 
@@ -3846,10 +3832,13 @@ class ThermalModel:
         src_rad = src_floor = 0.0
         if throttled:
             (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
-             C_w, src_rad, src_floor) = _valve_two_zone_delivery(
+             C_w) = _valve_two_zone_delivery(
                 p, state, thermal_power, ext, q_buf_loss, valve_target,
-                outdoor_temp, (u_upper, u_lower), dt_hours, two_tank, source=source,
+                outdoor_temp, (u_upper, u_lower), dt_hours, two_tank,
             )
+            q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
+                p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
+                valve_target, outdoor_temp, (u_upper, u_lower), dt_hours, source)
         else:
             # No valve: whatever the pump makes reaches the emitters. These two
             # sum to `thermal_power` identically, so the tank is a pass-through
@@ -4176,7 +4165,7 @@ class ThermalModel:
                 ua_floor = (
                     (1.0 - p.radiator_power_fraction) * design_power / design_dt
                 )
-                buf_row = design_power / design_dt / _buffer_capacity(p)
+                buf_row = design_power / design_dt / buffer_capacity(p)
             worst = max(
                 (u_upper + p.inter_zone_transfer + ua_rad)
                 / p.upper_floor_thermal_mass,
@@ -4203,7 +4192,7 @@ class ThermalModel:
                         / p.emitter_design_delta_t_floored
                     )
                 if c_buf is None:
-                    c_buf = _buffer_capacity(p)
+                    c_buf = buffer_capacity(p)
                 valve_row = ua_valve / c_buf
             worst = max(
                 (u_upper + p.slab_heat_transfer) / p.room_thermal_mass,
@@ -4465,15 +4454,11 @@ class ThermalModel:
         throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
         # Uniform across the batch by construction: every row shares the
         # initial state, so the wood probe's presence cannot vary per row.
-        two_tank = (
-            throttled
-            and p.two_tank_modelled
-            and initial_state.wood_tank_temperature is not None
-        )
+        two_tank = throttled and two_tank_active(p, initial_state)
         gains_clock = step_hours if p.internal_gains_profile is not None else None
         lifts = lift is not None and source_lifts(p, throttled, two_tank)
         # Configuration constants hoisted out of the step (uniform per batch).
-        C_buf = _buffer_capacity(p)
+        C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
         # Two-zone valve geometry: uniform per batch.
@@ -4484,7 +4469,7 @@ class ThermalModel:
             ua_floor = (1.0 - rad_fraction) * design_power / design_dt
         # The single-zone valve's conductance, uniform per batch: every
         # emitter sits on the slab, so the valve's UA is the nameplate
-        # output's. Written out rather than `_valve_ua(p)` because this is a
+        # output's. Written out rather than `valve_ua(p)` because this is a
         # solver hot path and the production-call channel counts the call;
         # the conditional evaluates nothing on an unvalved batch.
         ua_valve = (
@@ -4538,7 +4523,7 @@ class ThermalModel:
             # to the configured one when the plan names none.
             vt = float(valve_targets[i]) if valve_targets is not None else None
             if p.two_zone_enabled and throttled:  # the curve's inputs are per step
-                flow_set = _valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second)
+                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second)
             for _sub in range(n_sub):
                 dt = dt_hours / n_sub
                 if p.two_zone_enabled:
@@ -4633,7 +4618,7 @@ class ThermalModel:
                         # beats the calls, and this family is re-planned by
                         # the store itself (#2500), the growth the
                         # production-call channel exempts.
-                        q_slab, dT_sub, refused_sub, source_sub = _single_valve_rates(
+                        q_slab, dT_sub, refused_sub, source_sub = single_valve_rates(
                             p, T_buf, T_slab, thermal_power + exo_i, out_i,
                             u_first, vt, dt, src_i,
                         )

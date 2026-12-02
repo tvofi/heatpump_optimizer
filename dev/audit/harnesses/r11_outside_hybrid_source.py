@@ -9,7 +9,7 @@ single-zone and two-zone, valve ``manual`` at 21 C, a 750 l buffer capped at
 a 20 C house and a 30 C tank, unless a row says otherwise.
 
   share   the store's share of the emitter heat against the tank temperature
-          at the curve the valve holds (``_valve_flow_set``): ``kernel`` is
+          at the curve the valve holds (``valve_flow_set``): ``kernel`` is
           ``valve_store.series_lift``'s store kW over the emitter kW;
           ``water`` is the water-side balance written out here from the mass
           flow (capacity rate = design output / design spread, return = flow -
@@ -69,8 +69,8 @@ def kernel_share(flow, zone, tank, spread, design_dt, hold=None):
 p1 = params(False)
 assert p1.mixing_valve_mode == "manual" and not p1.two_zone_enabled
 m1 = ThermalModel(p1)
-flow = vs._valve_flow_set(p1, None, OUT, m1.effective_heat_loss_coefficient(
-    p1.heat_loss_coefficient, 0.0, 0.0), vs._valve_ua(p1))
+flow = vs.valve_flow_set(p1, None, OUT, m1.effective_heat_loss_coefficient(
+    p1.heat_loss_coefficient, 0.0, 0.0), vs.valve_ua(p1))
 slab, dd = 22.0, p1.emitter_design_delta_t_floored
 print(f"curve {flow:.3f} C, slab {slab:.1f} C, design flow-to-zone {dd:.1f} K")
 for tank in np.arange(22.0, 44.0, 2.0):

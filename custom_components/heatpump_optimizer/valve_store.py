@@ -21,7 +21,7 @@ from .const import DHW_COOLING_REFERENCE_AMBIENT_TEMP as TANK_ROOM_AMBIENT_TEMP
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
-def _buffer_capacity(p: ThermalParameters) -> float:
+def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
     a vanishing configured mass falls back to the 35 L tank's 0.04."""
     c_buf = p.buffer_tank_thermal_mass
@@ -29,7 +29,7 @@ def _buffer_capacity(p: ThermalParameters) -> float:
 
 
 
-def _valve_ua(p: ThermalParameters) -> float:
+def valve_ua(p: ThermalParameters) -> float:
     """Every emitter's conductance behind a valve, kW/K, backed out of the
     nameplate output at the design flow-to-zone difference."""
     return (
@@ -38,7 +38,7 @@ def _valve_ua(p: ThermalParameters) -> float:
     )
 
 
-def _valve_flow_set(
+def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
     lower_heat_loss_coefficient: float = 0.0,
@@ -100,7 +100,7 @@ def _tank_bounded_draw(
     return np.minimum(drawn, np.maximum(available, 0.0))
 
 
-def _single_valve_rates(
+def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None,
@@ -114,9 +114,9 @@ def _single_valve_rates(
     when colder), the draw is bounded by the energy the tank holds above
     the slab, and the ``buffer_max_temp`` clamp books what it refuses.
     """
-    ua = _valve_ua(p)
-    c_buf = _buffer_capacity(p)
-    flow_set = _valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
+    ua = valve_ua(p)
+    c_buf = buffer_capacity(p)
+    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
         T_buf - TANK_ROOM_AMBIENT_TEMP
     )
@@ -151,20 +151,20 @@ def _valve_draw_circuits(
 ) -> list[tuple[float, float, float]]:
     """Each emitter circuit behind the valve as ``(ua kW/K, the highest
     water temperature it sees, the zone it heats)``, at the configured
-    curve: the circuits ``_single_valve_rates`` and
+    curve: the circuits ``single_valve_rates`` and
     ``_valve_two_zone_delivery`` draw through (a direct slab sees raw tank
     water, so no curve caps it)."""
     p = model.params
     if not p.two_zone_enabled:
-        ua = _valve_ua(p)
+        ua = valve_ua(p)
         u_eff = model.effective_heat_loss_coefficient(
             p.heat_loss_coefficient, wind_speed, precipitation)
-        flow_set = _valve_flow_set(p, None, outdoor_temp, u_eff, ua)
+        flow_set = valve_flow_set(p, None, outdoor_temp, u_eff, ua)
         return [(ua, flow_set, state.slab_temperature)]
-    ua_rad = p.radiator_power_fraction * _valve_ua(p)
-    ua_floor = (1.0 - p.radiator_power_fraction) * _valve_ua(p)
+    ua_rad = p.radiator_power_fraction * valve_ua(p)
+    ua_floor = (1.0 - p.radiator_power_fraction) * valve_ua(p)
     u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
-    flow_set = _valve_flow_set(
+    flow_set = valve_flow_set(
         p, None, outdoor_temp, u_upper, ua_rad + ua_floor, u_lower)
     return [
         (ua_rad, flow_set, state.upper_floor_temperature),
@@ -282,7 +282,7 @@ def valve_charge_demand(
     loss = p.buffer_tank_heat_loss_coefficient * (tank - TANK_ROOM_AMBIENT_TEMP)
     return (
         _circuit_draw(circuits, tank) + loss
-        + _buffer_capacity(p) * (goal - tank) / dt_hours
+        + buffer_capacity(p) * (goal - tank) / dt_hours
     )
 
 
@@ -437,24 +437,38 @@ def two_zone_lift(
          (np.maximum(0.0, ua_floor * (flow_set - T_slab)), T_slab)],
         flow_set, T_buf,
         lambda drawn: _tank_bounded_draw(
-            drawn, thermal_power, q_buf_loss, _buffer_capacity(p), T_buf,
+            drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf,
             floor_temp, dt_hours),
         source, p.emitter_design_delta_t_floored,
     )
     return st_rad, st_floor, src_rad, src_floor
 
 
-def two_zone_lift_step(
-    p: ThermalParameters, state: ThermalState, thermal_power: float, q_buf_loss: float,
-    valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
-    dt_hours: float, source: SourceStep,
+def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
+    """Whether a valved step models the wood tank as its own store (issue
+    #40): the layout gates it on and the state carries a real wood
+    temperature; either missing reduces to the single tank, the stale-probe
+    fallback included."""
+    return p.two_tank_modelled and state.wood_tank_temperature is not None
+
+
+def lift_delivery(
+    p: ThermalParameters, state: ThermalState, delivery: tuple[float, float],
+    thermal_power: float, q_buf_loss: float, valve_target: float | None,
+    outdoor_temp: float, zone_loss: tuple[float, float], dt_hours: float,
+    source: SourceStep | None,
 ) -> tuple[float, float, float, float]:
-    """``two_zone_lift`` for the scalar step, at the curve the valve holds."""
+    """The scalar two-zone valve step's ``(q_rad, q_floor)`` from the store
+    and the source's kW on each circuit: ``delivery`` (the store law's) and
+    no source heat where no source lifts this step, else ``two_zone_lift``
+    at the curve the valve holds."""
+    if not (source_lifts(p, True, two_tank_active(p, state)) and source_active(source)):
+        return delivery[0], delivery[1], 0.0, 0.0
     ua_rad, ua_floor = two_zone_uas(p)
-    flow_set = _valve_flow_set(
+    flow_set = valve_flow_set(
         p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
     lift = two_zone_lift(
         p, (state.upper_floor_temperature, state.slab_temperature,
             state.buffer_tank_temperature),
-        flow_set, thermal_power, q_buf_loss, dt_hours, source)
+        flow_set, thermal_power, q_buf_loss, dt_hours, cast(SourceStep, source))
     return float(lift[0]), float(lift[1]), float(lift[2]), float(lift[3])
