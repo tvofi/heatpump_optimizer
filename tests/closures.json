@@ -5243,6 +5243,7 @@
    "tools/audit/seat/gantt_drift.py",
    "tools/audit/seat/gh_calls.py",
    "tools/audit/seat/gh_read_run.py",
+   "tools/audit/seat/head_ready.py",
    "tools/audit/seat/hooks_setup.py",
    "tools/audit/seat/ledger.py",
    "tools/audit/seat/loop_ledger.py",
