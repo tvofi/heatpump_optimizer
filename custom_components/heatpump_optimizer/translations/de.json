@@ -1072,6 +1072,8 @@
           "heat_pump_min_power": "Mindestleistung der Wärmepumpe (kW)",
           "compressor_modulation": "Verdichter läuft unterhalb der Mindestleistung",
           "heat_pump_cop_partload_derate": "COP-Verlust der Wärmepumpe bei maximaler Leistung",
+          "heat_pump_cop_map": "Leistungskennfeld der Wärmepumpe (COP)",
+          "heat_pump_cop_map_includes_defrost": "Die Werte des Kennfelds enthalten das Abtauen",
           "after_save": "Nach dem Speichern"
         },
         "data_description": {
@@ -1084,6 +1086,8 @@
           "heat_pump_min_power": "Niedrigste elektrische Leistungsaufnahme, bei der die Wärmepumpe laufen kann, ohne zu takten.",
           "compressor_modulation": "Ob der Verdichter unterhalb der oben angegebenen Mindestleistung laufen kann. Ein/Aus: Jeder geplante Schritt ist entweder aus oder liegt zwischen Mindest- und Maximalleistung, wobei sich Warmwasser und Raumheizung diesen einen Verdichter teilen. Modulierend: Eine Stufe unterhalb der Mindestleistung wird als Mittelwert geplant, den die Wärmepumpe erreicht, indem sie nur während eines Teils des Schritts läuft. Automatisch entscheidet anhand der zugeordneten Entitäten: Ein Ein/Aus-Schalter plus ein Sollwert ohne Frequenz-Entität gilt als Ein/Aus, alles andere als modulierend.",
           "heat_pump_cop_partload_derate": "Anteil der Effizienz, der beim Betrieb mit maximaler statt minimaler Leistung verloren geht, als Bruchteil (0,1 = 10 %). Größere Wärmeströme erfordern größere Temperaturdifferenzen an den Wärmetauschern. 0 lässt die Leistung aus dem COP heraus; typische Luft-Wasser-Geräte verlieren 0,05 bis 0,15. Ein Wärmemengenzähler ist nicht nötig. Halte den Wert unter Spanne / (Spanne + maximale Leistung), wobei die Spanne maximale minus minimale Leistung ist, sonst würde die Wärme bei steigender Leistung sinken.",
+          "heat_pump_cop_map": "Optional. Ersetzt die Kurve der Nenn-COP durch die eigenen Werte Ihrer Wärmepumpe. Erste Zeile: Außentemperaturen in °C. Danach eine Zeile je Vorlauftemperatur: die Vorlauftemperatur in °C, dann der COP bei jeder Außentemperatur. Trennen Sie mit Leerzeichen, Tabulatoren oder Semikolons. Leer verwendet die Nenn-COP. Eine Änderung des Kennfelds startet die gelernte COP-Korrektur neu.",
+          "heat_pump_cop_map_includes_defrost": "Ein, wenn die Werte die Abtauverluste bereits enthalten, wie Tabellen nach EN 14511 und gemessene Werte; dann wird der gelernte Abtauverlust nicht zusätzlich angewendet. Aus für eine Tabelle im stationären Betrieb.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
       },
@@ -1644,6 +1648,13 @@
       "disinfection_control_needs_entity": "Steuern schaltet den Desinfektionsschalter der Pumpe ein und aus und braucht daher einen. Wähle oben den Schalter oder setze den Modus zurück auf Beobachten.",
       "dhw_min_too_close": "Ein Warmwasser-Minimum so nahe am Sollwert lässt dem Speicher kein Arbeitsband; halte mindestens 5 °C Abstand unter dem Sollwert.",
       "invalid_grid_fee_rules": "Diese Entgeltregeln konnten nicht gelesen werden. Eine Regel pro Zeile, etwa „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“.",
+      "cop_map_invalid": "Das Kennfeld konnte nicht gelesen werden. Verwenden Sie Zahlen, getrennt durch Leerzeichen, Tabulatoren oder Semikolons.",
+      "cop_map_ragged": "Jede Zeile nach der ersten braucht eine Vorlauftemperatur und einen COP je Außentemperatur.",
+      "cop_map_points": "Das Kennfeld braucht 2 bis 16 Außentemperaturen und 2 bis 16 Vorlauftemperaturen.",
+      "cop_map_axis_order": "Außen- und Vorlauftemperaturen müssen jeweils ansteigen.",
+      "cop_map_outdoor_range": "Außentemperaturen im Kennfeld müssen zwischen -40 und 40 °C liegen.",
+      "cop_map_supply_range": "Vorlauftemperaturen im Kennfeld müssen zwischen 20 und 80 °C liegen.",
+      "cop_map_cop_range": "COP-Werte im Kennfeld müssen zwischen 1,0 und 10,0 liegen.",
       "grid_fee_rules_negative": "Eine Entgeltregel hat einen negativen Satz. Ein Netzentgelt ist eine Gebühr, daher muss jeder Satz null oder größer sein – ein Minuszeichen würde den Plan diese Stunden als subventioniert behandeln lassen.",
       "grid_fee_rules_implausible": "Eine Entgeltregel hat einen Satz über {fee_bound} {currency}/kWh. Netzentgelte liegen bei einigen Zehnteln pro kWh, ein so großer Wert ist daher fast immer in öre oder Cent eingegeben, wo ganze {currency} gemeint waren – 25 statt 0.25.",
       "invalid_peak_months": "Diese Monate konnten nicht gelesen werden. Verwende Bereiche wie „Nov-Mar“ oder einzelne Monate wie „Jul“.",

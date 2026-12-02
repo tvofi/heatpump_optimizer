@@ -1072,6 +1072,8 @@
           "heat_pump_min_power": "Värmepump min effekt (kW)",
           "compressor_modulation": "Kompressorn går under min effekt",
           "heat_pump_cop_partload_derate": "Värmepumpens COP-förlust vid maxeffekt",
+          "heat_pump_cop_map": "Värmepumpens prestandakarta (COP)",
+          "heat_pump_cop_map_includes_defrost": "Kartans värden inkluderar avfrostning",
           "after_save": "Efter sparande"
         },
         "data_description": {
@@ -1084,6 +1086,8 @@
           "heat_pump_min_power": "Lägsta eleffekt pumpen klarar utan att börja starta och stanna.",
           "compressor_modulation": "Om kompressorn kan gå under min effekt ovan. Av/på: varje planerat steg är antingen avstängt eller mellan min- och maxeffekt, och varmvatten och rumsvärme delar den enda kompressorn. Modulerande: en nivå under min effekt planeras som ett medelvärde som pumpen når genom att gå en del av steget. Automatiskt avgör utifrån de kopplade entiteterna: en strömbrytare plus ett börvärde och ingen frekvensentitet räknas som av/på, allt annat som modulerande.",
           "heat_pump_cop_partload_derate": "Andel av verkningsgraden som går förlorad vid maxeffekt jämfört med mineffekt, som bråkdel (0,1 = 10 %). Större värmeflöden kräver större temperaturskillnad över värmeväxlarna. 0 låter effekten vara utan inverkan på COP; vanliga luft/vatten-pumpar förlorar 0,05 till 0,15. Ingen värmemätare behövs. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt, annars sjunker värmen när effekten stiger.",
+          "heat_pump_cop_map": "Valfritt. Ersätter kurvan för nominell COP med din värmepumps egna värden. Första raden: utetemperaturer i °C. Sedan en rad per framledningstemperatur: framledningstemperaturen i °C, sedan COP vid varje utetemperatur. Separera med mellanslag, tabbar eller semikolon. Tomt använder nominell COP. En ändrad karta startar om den inlärda COP-korrigeringen.",
+          "heat_pump_cop_map_includes_defrost": "På när värdena redan innehåller avfrostningsförluster, som tabeller enligt EN 14511 och uppmätta värden gör; då läggs den inlärda avfrostningsförlusten inte till ovanpå. Av för en tabell vid stationär drift.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
         }
       },
@@ -1642,6 +1646,13 @@
       "disinfection_control_needs_entity": "Styra slår på och av pumpens desinfektionsbrytare, så det kräver en sådan. Välj brytaren ovan, eller ställ tillbaka läget på observera.",
       "dhw_min_too_close": "Ett varmvattenminimum så nära börvärdet lämnar tanken utan arbetsband; håll det minst 5 °C under börvärdet.",
       "invalid_grid_fee_rules": "Avgiftsreglerna kunde inte läsas. En regel per rad, som \"Nov-Mar Mån-Fre 06:00-22:00 = 0.25\".",
+      "cop_map_invalid": "Kartan kunde inte läsas. Använd tal separerade med mellanslag, tabbar eller semikolon.",
+      "cop_map_ragged": "Varje rad efter den första behöver en framledningstemperatur och en COP per utetemperatur.",
+      "cop_map_points": "Kartan behöver 2 till 16 utetemperaturer och 2 till 16 framledningstemperaturer.",
+      "cop_map_axis_order": "Ute- och framledningstemperaturerna måste vara stigande.",
+      "cop_map_outdoor_range": "Utetemperaturer i kartan måste ligga mellan -40 och 40 °C.",
+      "cop_map_supply_range": "Framledningstemperaturer i kartan måste ligga mellan 20 och 80 °C.",
+      "cop_map_cop_range": "COP-värden i kartan måste ligga mellan 1,0 och 10,0.",
       "grid_fee_rules_negative": "En avgiftsregel har en negativ avgift. En överföringsavgift är en kostnad, så varje avgift måste vara noll eller högre – ett minustecken här får planen att behandla de timmarna som subventionerade.",
       "grid_fee_rules_implausible": "En avgiftsregel har en avgift över {fee_bound} {currency}/kWh. Överföringsavgifter ligger på några tiondelar per kWh, så ett så stort värde är nästan alltid öre inskrivet där hela {currency} avsågs – 25 i stället för 0,25.",
       "invalid_peak_months": "Månaderna kunde inte läsas. Använd intervall som \"Nov-Mar\" eller enstaka månader som \"Jul\".",

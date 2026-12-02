@@ -94,7 +94,7 @@ class CopMap:
         return hashlib.sha256(canon.encode()).hexdigest()[:12]
 
 
-def _numbers(line: str) -> list[float]:
+def _row_values(line: str) -> list[float]:
     tokens = [t for t in _SEPARATORS.split(line.strip()) if t]
     try:
         values = [float(t.replace(",", ".").replace("−", "-")) for t in tokens]
@@ -116,8 +116,8 @@ def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
     lines = [ln for ln in str(text or "").splitlines() if ln.strip() and not ln.strip().startswith("#")]
     if not lines:
         return None
-    outdoor = _numbers(lines[0])
-    rows = [_numbers(ln) for ln in lines[1:]]
+    outdoor = _row_values(lines[0])
+    rows = [_row_values(ln) for ln in lines[1:]]
     if any(len(r) != len(outdoor) + 1 for r in rows):
         raise CopMapError(ERROR_RAGGED)
     supply = [r[0] for r in rows]
