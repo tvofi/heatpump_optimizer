@@ -98177,9 +98177,9 @@ R.check(
 
 
 def _dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5.5, cyc=0.3,
-             unlatched=(False, False)):
+             unlatched=(False, False), valve="none"):
     params = _DspTP()
-    params.mixing_valve_mode = "none"
+    params.mixing_valve_mode = valve
     params.buffer_tank_volume = 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, p_max
     params.dhw_enabled = True
@@ -99967,12 +99967,50 @@ _dsp_days = {
 # by 0.06 at the base on all four kernel classes the design measured. Each arm
 # alone descends both and keeps one in ``_dsp_arm``, never the production arm
 # switch, so a mutant of that switch moves one side of the check only.
-_dsp_coopt = {arm: _dsp_arm(arm, out_mean=-2.0, branch=True) for arm in ("both", "operand", "unpriced")}
+def _dsp_coopt_arm(arm):
+    """The -2 degC solve with ``arm`` alone, or both: the solve, each stage
+    call's start count, and each arm the solve scored against its incumbent."""
+    real_better, starts, branches = _dsp_om._better_objective, [], []
+
+    def plans(*args):
+        starts.append(len(args[4]))
+        res, relaxed = _dsp_real_plans(*(args if arm == "both" else args[:6]))
+        return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
+
+    def better(left, right):
+        branches.append(float(right.objective_value))
+        return real_better(left, right)
+
+    _dsp_om._relaxed_plans, _dsp_om._better_objective = plans, better
+    try:
+        return _dsp_solve(_DSP_PAIR, _DSP_OFF, out_mean=-2.0, branch=True), starts, branches
+    finally:
+        _dsp_om._relaxed_plans, _dsp_om._better_objective = _dsp_real_plans, real_better
+
+
+def _dsp_same_array(a, b):
+    return (a is None and b is None) or (a is not None and b is not None and np.array_equal(a, b))
+
+
+_dsp_coopt = {arm: _dsp_coopt_arm(arm) for arm in ("both", "operand", "unpriced")}
+_dsp_coopt_of = {arm: float(got[0].result.objective_value) for arm, got in _dsp_coopt.items()}
+_dsp_coopt_win = min(("operand", "unpriced"), key=_dsp_coopt_of.get)
 R.check(
     "a first solve with a stop priced publishes at most each descent arm run alone "
     "through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
-    _dsp_coopt["both"] <= min(_dsp_coopt["operand"], _dsp_coopt["unpriced"]) + 1e-9,
-    f"{_dsp_coopt}",
+    _dsp_coopt_of["both"] <= min(_dsp_coopt_of["operand"], _dsp_coopt_of["unpriced"]) + 1e-9,
+    f"{_dsp_coopt_of}",
+)
+R.check(
+    "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
+    "descends once from the first call's starts, and ships the winning arm's availability "
+    "and hot-water requirement (R11-SEAM-solver-coopt)",
+    _dsp_coopt["both"][2] == [_dsp_coopt_of["operand"], _dsp_coopt_of["unpriced"]]
+    and sum(n > 2 for n in _dsp_coopt["both"][1]) == 1
+    and _dsp_same_array(_dsp_coopt["both"][0].opt._space_avail, _dsp_coopt[_dsp_coopt_win][0].opt._space_avail)
+    and _dsp_same_array(
+        _dsp_coopt["both"][0].opt._dhw_requirement, _dsp_coopt[_dsp_coopt_win][0].opt._dhw_requirement),
+    f"scored {_dsp_coopt['both'][2]} arms {_dsp_coopt_of} starts {_dsp_coopt['both'][1]} winner {_dsp_coopt_win}",
 )
 _dsp_flags = []
 
@@ -100004,7 +100042,9 @@ R.check(
     f"{_dsp_mod_branched.result.objective_value} {_dsp_mod_today.result.objective_value} {_dsp_flags}",
 )
 # The flag's off side: a manual pin, a throttled cap, an unpriced stop or an
-# unpriced start leaves every solve on today's path, bit for bit.
+# unpriced start leaves every solve on today's path, bit for bit. A smart_write
+# valve on the store throttles, so its first solve, its hold candidate and its
+# cap repair all stay there.
 _dsp_real_caps = _DspOpt._build_space_power_caps
 _dsp_off_cells = {}
 for _dsp_cell, _dsp_kw in (
@@ -100012,6 +100052,7 @@ for _dsp_cell, _dsp_kw in (
     ("throttled", {"throttled": True}),
     ("no stop", {"pair": (0.0, 0.0)}),
     ("no start", {"cyc": 0.0}),
+    ("store", {"valve": "smart_write"}),
 ):
     _dsp_flags.clear()
     _dsp_kw = dict(_dsp_kw)
@@ -100034,7 +100075,8 @@ for _dsp_cell, _dsp_kw in (
 R.check(
     "no solve branches over the descent arms under a manual pin, a throttled cap, no priced "
     "stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)",
-    all(flags and not any(flags) and same for flags, same in _dsp_off_cells.values()),
+    all(flags and not any(flags) and same for flags, same in _dsp_off_cells.values())
+    and len(_dsp_off_cells["store"][0]) >= 2,
     f"{_dsp_off_cells}",
 )
 # What the commit stage guarantees is read where it decides: each commit call
