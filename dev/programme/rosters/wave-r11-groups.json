@@ -11566,6 +11566,58 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "group": "R11-OWNER-STATUS-PILL",
+   "lane": "P",
+   "kind": "production",
+   "class": "product",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/sensor.py",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "tests/plan_view.py",
+    "tests/card.mjs"
+   ],
+   "hot_files": [
+    "coordinator.py",
+    "sensor.py",
+    "heatpump-optimizer-card.js"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "plan-views",
+   "architect_note": "Plan-view seam: what the card calls running is the live action the climate entity already reports, not the plan's first step.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner report (tvofi, 2026-12-02): the card's status pill often shows Idle while the pump has run for some time and the optimizer's climate entity already reports it running. Diagnosis (orchestrator's seat, read at origin/main, unreproduced): the pill (`statusPill` in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js) shows Idle unless a plan sensor's active_now attribute is true; the coordinator computes active_now in `_build_plan_views` (custom_components/heatpump_optimizer/coordinator.py) from step 0 of the last solve only. The climate entity's `hvac_action` (custom_components/heatpump_optimizer/climate.py) reads the live current action, which is re-cut at each plan-step boundary (`_cut_action`) and also set by boost and the fixed comfort/boost modes. So between solves, after a step turns on, or under boost, the action says running and active_now still says the old step 0; any republish without a solve shows the mismatch. Re-measure this at your merge base: reproduce it first as a failing test (solve with plan [off, on], advance past the step boundary, republish without a solve: climate heating, pill Idle; and the boost case). Build: active_now (per channel, space and hot water) derives from the same live action `hvac_action` reads, one source of truth, never a second rule; the per-channel split from the action's commanded split. Pin it in tests/plan_view.py (step advance, boost, fixed mode) and a parity case in tests/card.mjs. Null control: at a solve instant with no step advance and no boost, active_now is unchanged by the fix. Check the step-schedule versus draw-threshold on-rule difference and state in the body whether it can still disagree. Owner constraint (tvofi, 2026-12-02): the fix covers every install type the integration supports, as always: space-heating only, hot-water only, combined space and hot water, combi tank, hybrid and outside-source setups, and installs with or without the optional pump-mode, power and duty entities. The pill must agree with hvac_action on each; the tests run the step-advance and boost cases across those configurations (enumerate them from the config flow's install options, never a hand list), and the body names any install type with no live action and how the pill behaves there.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-instr-ref-names",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-combi-split, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat, R11-RECUT-dhw-step0): owner report tvofi 2026-12-02: card status pill shows Idle while the pump runs; owner item folds into round 11",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
