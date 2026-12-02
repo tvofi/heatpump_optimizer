@@ -1,0 +1,2 @@
+flag-nothing seams= 34 of 34 false= 0
+flag-everything seams= 0 of 34 false= 4
