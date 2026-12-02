@@ -1,0 +1,9 @@
+== residual:  1 file changed, 1 insertion(+), 1 deletion(-)
+FAILED 1 of 8: ['a 0.02 degC white-noise night the term refuses misses its interval at weight 0']
+rc=1
+== spreadinf:  1 file changed, 1 insertion(+), 1 deletion(-)
+FAILED 2 of 8: ['a flat room series reads an infinite attenuation', "a flat room series is refused by the gate's interval"]
+rc=1
+== null: 
+FAILED 0 of 8: []
+rc=0
