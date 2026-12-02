@@ -6,6 +6,25 @@ Base: worktree cut from `origin/main` 0e1eba2b4aafb5dbabbac7e0b0dc31b6ca1ad83e, 
 
 ## Head
 
+`07f08d33b5ff3b2e4a2a15d6bb48e336011921e9`, written 2026-12-02T06:36Z (UTC), `origin/main` at `42d4b33cf33334bf79fdf5f6e1486221d948430e`. It adds four commits to `6f4295fedf3ddef90b55b263ec97ecda23f181cb` (the pull request's head, which merged `1bdfb874c6`): `c98ff8977a` merges `origin/main` `42d4b33cf3`, because `git merge-tree --write-tree origin/main 6f4295fedf` reported `CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/draw_range.py` and two rename/delete conflicts on `tests/mutation_ledger/{killed_by,survivor_triage}/draw_range.py/_fold_window.*.8c264f30.json`; `23ce001bc9`, `e77db4edd7` and `07f08d33b5` follow it. Main's side is R11-SEAM-learners p2 (#3933 port of the power-response sweep: `MapRows.commit_runs` returns whether a sweep pass arrived, and `fold` routes a sweep's interval to the map rows and the ceiling store only). Delta for review: `git show --remerge-diff c98ff8977a` (the resolution against git's automatic merge), then `git diff c98ff8977a 07f08d33b5`.
+
+Resolution, union of both sides:
+- `DrawRange.as_dict` keeps both keys, `approach` and `sweep`.
+- `fold` calls `commit_runs` first, for every interval, as main's docstring states ("First, whatever this interval"); this branch's hot-water (`span.charged`) arm returned before it. Leaving the commit after that return would carry a sweep's mark past its hot-water stand-down onto the plan's next interval, which main's sweep then keeps out of the window.
+- A sweep's interval is no approach sample: `note_approach` gets `sample=not sweep and (...)`, so it moves only the run clock. Main's rule is that a sweep's interval reads none of the plan's asks, and the approach reads the plan's ask. Without this, a sweep at the band top inside a learned entry is folded as entry evidence, and `kind == "inside"` drops its ceiling row.
+- `_fold_window` gets main's sweep routing, with `sweep` as an argument, and drops the three flags for `running` and `blocked`, which `fold` already computes. With `sweep` added beside the flags it read 11 parameters, and `tests/arch_score_head.py` refused it (`every function over ten parameters is a dispositioned row`: `unlisted: ['draw_range._fold_window']`). `is_running_space` reads the three flags only as `frozen or distorted or defrost`, so the change is equivalent.
+- Main's three callers of `fold`'s `experiment_s` (which this branch replaced by `Span.experiment`), in `tests/features_surface.py` (two) and `dev/audit/harnesses/draw_map_sweep.py`, take `span=Span(s, s, experiment=True)`, this branch's own conversion of its callers (`_wrr_folded`, `_cp_fold`).
+- Main's five ledger pins on `fold`'s old lines (`fold.BOOLOP.d5c7f825`, `fold.GUARD_OFF.{0a81fe2a,50adad8e,d18dd8b6,d5c7f825}`) are dropped at `07f08d33b5`. `prepr.sh`'s `ci_predict.py` read each as `STALE PIN ... disposition names no site the inventory generates`, because their lines moved into `_fold_window` with new text (`blocked`, `running`). The new sites are listed under `## Unpinned sites` for `mutation-autofix`, the same treatment main gave the 21 pins its port reshaped (`ad02493c1b`).
+- The two ledger rows stay deleted, as main deleted them: their `old` line (`fold`'s idle condition) is gone from the tree because main moved it into `is_idle_reading`, which carries its own pins.
+
+Failing first, and the mutation proof, for the two new checks in `tests/features_surface.py` (after main's sweep routing check; `PYTHONPATH=tests/hastub python3 tests/features_surface.py`):
+- `a sweep's interval is no approach sample ...`: three runs from off at 1.2 kW over a 0.5 kW ask teach the entry, then a sweep pass at the band top holds the next entry's first interval. At the head the entry bin stays at 3 samples and the ceiling row reads `["sweep"]`. Null control, the same interval with no sweep pass: the bin goes to 4 and there is no ceiling row (`(3, 4, [])`, the approach taking it inside the profile). Mutant `sample=not sweep and (` -> `sample=(`: `FAIL a sweep's interval is no approach sample`, `1 of 126 FEATURE CHECKS (surface) FAILED`. An earlier shape of the resolution had a separate clock-only `note_approach` call for a sweep. Its mutant (dropping that call's `or sweep`) survived because the call was redundant with `sample=False`, so the call was removed rather than pinned.
+- `a sweep's mark ends with its interval ...`: after a sweep pass, the plan's next running-space interval is one window sample whether the sweep's interval charged hot water or ran space. Mutant: `commit_runs` moved back after the charged return (this branch's order): `FAIL a sweep's mark ends with its interval`, `1 of 127 ... FAILED`. Restored: `ALL 127 FEATURE CHECKS (surface) PASSED`.
+
+Gate at `e77db4edd7` (`07f08d33b5` changes only `tests/mutation_ledger/`): `python3 tests/closure.py select --diff 42d4b33cf3` `MODE: SCOPED -- 31 script(s) run, 5 scoped out`. Every script in `scope.run` but `tests/stress.py` (CI's) ran with `PYTHONPATH=tests/hastub`, `GOLDEN_MODE=drift`. 29 of 30 exited 0 at `23ce001bc9`. The 30th, `tests/doc_claims.py`, refused two new docstring sentences over 40 words (`long units 10 -> 12`). `e77db4edd7` splits them, and at the head it reads `ALL 449 checks PASSED`, rc 0, with the comment ratchet at `long_units_base=2292 long_units_head=2292`. Among them: `tests/features.py` `ALL 6526 FEATURE CHECKS PASSED`, `tests/features_surface.py` `ALL 127`, `tests/features_plan.py` `ALL 118`, `tests/entities.py` `ALL 2850 ENTITY CHECKS PASSED`, `tests/arch_score_head.py` rc 0, `tests/golden.py` `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main` and `NO STALE FIXTURE: 56`, and `python3 tests/structure.py` `STRUCTURE RATCHET PASSED`. The claim files are byte-identical to `origin/main` (`git diff --quiet origin/main HEAD -- tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt && echo CLAIMS-IDENTICAL-TO-MAIN` prints it). Architecture score: `python3 tools/audit/archscore/score.py --diff origin/main` `dS +0.0000 NULL`; `--diff 6f4295fedf` `dS +0.0006 IMPROVES` (that diff includes main's own changes). The repository's ledger driver resolved `tests/structure_budgets.json` (`class_excess_loc` 17069) and `tests/closures.json`.
+
+Earlier heads, as recorded:
+
 `1bdfb874c6ec5ab0e6c174ad9b67d0d57ec2aea4`, written 2026-12-02T02:07Z (UTC), `origin/main` at `9ad238f10823b13f1b240be891499732e53b0713`. It adds one commit to `f20b87f84bfa0588916d2c58b0df4ea80bdfd9d5`: `1bdfb874c6` merges `origin/main` `9ad238f108`, because `git merge-tree --write-tree origin/main f20b87f84b` reported `CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json` (the head was DIRTY). Resolution: main's side of the manifest, then `python3 dev/audit/harnesses/features_freeze.py --record` on the merged tree, which moves only `lines` (main 107127 -> 107058, the merged `tests/features.py`'s `wc -l`, a down move against main; the span list is byte-identical to main's); `features_freeze.py --check` on the merge reads `FEATURES FREEZE: HOLDS (0 refusal(s))`. The repository's ledger driver resolved `tests/structure_budgets.json` and `tests/closures.json`. No production file and no test text changes. Delta for review: `git diff f20b87f84b 1bdfb874c6`.
 
 The commit-stage checks the verdict at `38a556747c` named (`tests-lost`): `a solve that prices a stop commits both descents and ships the lower` and `and the choice is live` are at the head once, in `tests/features_plan.py` (`grep -c` 2 there, 0 in `tests/features.py`), where `8c774127a2` moved the R11-OUTSIDE-START-APPROACH and R11-OUTSIDE-HONEST-DHW-RUNS blocks; `ad641aa488` restored them after the `0318aa8141` merge dropped both copies, and the merged tree drops main's `tests/features.py` copy by that move, not by loss. `PYTHONPATH=tests/hastub python3 tests/features_plan.py` at the head: both `ok`, `ALL 118 FEATURE CHECKS (PLAN SEAM) PASSED`, rc 0. Mutation proof at `f20b87f84b`, `optimizer._commit_runs` shipping the first descent: (a) `min((...), key=lambda c: c[0])[1:]` -> `list((...))[0][1:]` (both descents committed, the first shipped): `FAIL a solve that prices a stop commits both descents and ships the lower`, `1 of 116 FEATURE CHECKS (PLAN SEAM) FAILED`, rc 1; (b) -> `next(iter((...)))[1:]` (the first descent alone): both checks `FAIL`, `2 of 116 ... FAILED`, rc 1; null control, the same tree unmutated: both `ok`, rc 0.
@@ -85,82 +104,63 @@ Every figure is at the head named above, against base d972dae309 (the predecesso
 
 - `coordinator.py` `_record_accuracy`, the `Span`'s third field (`heat_energy.ran_hot_water(...)`, whether the settled dwell saw hot water): the hand mutant forcing it `False` survives this block and the R11-SEAM-learners unplanned-charge block. Under the mutant such a dwell reaches `fold`'s other arms; it cannot be a window or idle sample there only where its split asks hot water, and the observable left is the steady-run map's commit timing and an approach sample on a dwell whose split asked space. The arm keeps the base's rule that such a dwell reaches no fold arm but the run clock. A check needs the heat meter's dwell attribution driven to `ran_hot_water`, which no fixture in `tests/features.py` builds today. Disposition: unpinned, stated; `prepr.sh`'s sampled survivors are listed below. Carry: R11-OUTSIDE-START-APPROACH (pending orchestrator ruling: pin by a meter fixture, or accept)
 
-Rule: every site `prepr.sh` step 7d lists for this diff (93), each `file:line KIND` as it prints it. Disposition for each: a production site under `custom_components/`, so `mutation-autofix` pins the ones the suite kills; the hand mutants above already drive the lines that carry the behaviour.
+Rule: every site `prepr.sh` step 7d lists for this diff at `e77db4edd7` against `origin/main` `42d4b33cf3` (73), each `file:line KIND` as it prints it. Disposition for each: a production site under `custom_components/`, so `mutation-autofix` pins the ones the suite kills; the hand mutants above already drive the lines that carry the behaviour. A site whose line only moved with the merges keeps its disposition.
 
-- `custom_components/heatpump_optimizer/accuracy.py:1305 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:35 CONST`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:38 CONST`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:41 CONST`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:43 CONST`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:45 CONST`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:47 CONST`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:96 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:99 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:101 CMP_BOUND`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:101 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:104 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:104 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:105 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:106 CMP_BOUND`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:106 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:108 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:109 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:115 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:118 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:118 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:120 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:120 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:122 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:124 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:130 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:136 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:138 CMP_BOUND`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:138 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:140 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:156 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:163 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:172 BOOLOP`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:172 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:174 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:184 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:189 CMP_BOUND*2`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:189 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:196 BOOLOP`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:196 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:197 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:205 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:205 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:207 CLAMP_DROP`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:208 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:208 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:211 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:217 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:217 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/approach.py:219 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:226 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:226 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/approach.py:228 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/coordinator.py:5351 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/coordinator.py:9939 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:578 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:581 GUARD_OFF`: mutation-autofix (the `config is None` guard in `_stored_*`'s reader, moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/coordinator.py:9766 GUARD_OFF`: mutation-autofix (the `pending` pairing guard that calls `draw_range.fold` with the `Span`, moved by the same merge)
-- `custom_components/heatpump_optimizer/draw_range.py:905 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:905 GUARD_OFF`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:908 BOOLOP`: mutation-autofix
-- `custom_components/heatpump_optimizer/draw_range.py:969 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:975 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:999 GUARD_OFF`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1004 BOOLOP`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1004 GUARD_OFF`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1006 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1023 CMP_BOUND`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1023 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1030 GUARD_OFF`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
-- `custom_components/heatpump_optimizer/draw_range.py:1029 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/optimizer.py:351 RETURN_DEL`: mutation-autofix (line moved by the merge of `origin/main` at `1bdfb874c6`)
+- `custom_components/heatpump_optimizer/coordinator.py:9765 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:723 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1080 BOOLOP`: mutation-autofix; driven by hand at this head: `sample=not sweep and (` -> `sample=(` fails `a sweep's interval is no approach sample` (`## Head`)
+- `custom_components/heatpump_optimizer/draw_range.py:1106 GUARD_OFF`: mutation-autofix (main's sweep routing, now in `_fold_window`; main's pins on its old `fold` text are dropped at `07f08d33b5`, `ci_predict.py` STALE PIN)
+- `custom_components/heatpump_optimizer/draw_range.py:1108 BOOLOP`: mutation-autofix (main's sweep routing, now in `_fold_window`; main's pins on its old `fold` text are dropped at `07f08d33b5`, `ci_predict.py` STALE PIN)
+- `custom_components/heatpump_optimizer/draw_range.py:1108 GUARD_OFF`: mutation-autofix (main's sweep routing, now in `_fold_window`; main's pins on its old `fold` text are dropped at `07f08d33b5`, `ci_predict.py` STALE PIN)
+- `custom_components/heatpump_optimizer/draw_range.py:1110 GUARD_OFF`: mutation-autofix (main's sweep routing, now in `_fold_window`; main's pins on its old `fold` text are dropped at `07f08d33b5`, `ci_predict.py` STALE PIN)
+- `custom_components/heatpump_optimizer/draw_range.py:1115 GUARD_OFF`: mutation-autofix (main's sweep routing, now in `_fold_window`; main's pins on its old `fold` text are dropped at `07f08d33b5`, `ci_predict.py` STALE PIN)
+- `custom_components/heatpump_optimizer/draw_range.py:1136 RETURN_DEL`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1142 RETURN_DEL`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1166 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1171 BOOLOP`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1171 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1173 RETURN_DEL`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1190 CMP_BOUND`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1190 RETURN_DEL`: mutation-autofix
+- `custom_components/heatpump_optimizer/draw_range.py:1197 GUARD_OFF`: mutation-autofix
+- `custom_components/heatpump_optimizer/optimizer.py:351 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:79 CLAMP_DROP`: mutation-autofix
-- `custom_components/heatpump_optimizer/runs.py:79 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:140 CLAMP_DROP*2`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:141 CLAMP_DROP*2`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:142 CMP_BOUND`: mutation-autofix
@@ -171,17 +171,14 @@ Rule: every site `prepr.sh` step 7d lists for this diff (93), each `file:line KI
 - `custom_components/heatpump_optimizer/runs.py:163 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:167 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:169 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/runs.py:177 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:178 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:180 CMP_BOUND`: mutation-autofix
-- `custom_components/heatpump_optimizer/runs.py:181 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:186 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:189 CLAMP_DROP*2`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:191 RETURN_DEL`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:324 CMP_BOUND`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:324 GUARD_OFF`: mutation-autofix
 - `custom_components/heatpump_optimizer/runs.py:326 RETURN_DEL`: mutation-autofix
-- `custom_components/heatpump_optimizer/sysid.py:2508 GUARD_OFF`: mutation-autofix (`arm_refusal`'s switch, read from the configuration at the head; the ledger pin on its old text, `arm_refusal GUARD_OFF 2569c66f`, is dropped because the line it named is gone)
 
 `prepr.sh`'s sampled mutants (`mutant_run.py`, the first 40 of the diff's added lines, `MUTANT_CMD` the block above) left 13 survivors at 89316354b5; six now fail the learner-boundaries check (re-driven by the hand-mutant driver: the ask at the tolerance edge, the covered age, the standby draw, the one-interval gap, the gap inside a live run, `MIN_COUNT`). The other seven:
 - `approach.py:38`, `:41`, `:43`, `:47` CONST_SWAP (`BINS`, `RAMP_BINS`, `DEPTH`, `_SLACK`): constants from one install's series, named so in the module (design note s2); no value is pinned, by design.
