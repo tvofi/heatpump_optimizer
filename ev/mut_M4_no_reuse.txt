@@ -1,0 +1,2 @@
+M4_no_reuse: rc=1 KILLED ['1 of 101 FEATURE CHECKS (PLAN SEAM) FAILED']
+      FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ship

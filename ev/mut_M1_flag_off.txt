@@ -1,0 +1,4 @@
+M1_flag_off: rc=1 KILLED ['3 of 101 FEATURE CHECKS (PLAN SEAM) FAILED']
+      FAIL a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'oper
+      FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ship
+      FAIL a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [31.288302680744128 31.2883026807441

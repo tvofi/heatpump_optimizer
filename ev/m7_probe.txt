@@ -1,0 +1,6 @@
+== wt-head
+duty-cycle published objective [31.41932215906225] flags [True]
+modulating clamped published objective [31.288302680744128] flags [True]
+== mut-M7full
+duty-cycle published objective [31.480083353859808] flags [False]
+modulating clamped published objective [31.288302680744128] flags [False]

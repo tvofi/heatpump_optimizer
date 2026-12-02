@@ -1,0 +1,2 @@
+M8_drop_dhwpins: rc=1 KILLED ['1 of 101 FEATURE CHECKS (PLAN SEAM) FAILED']
+      FAIL no solve branches over the descent arms under a manual pin, a throttled cap, no priced stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)  [{'pinned': ([Tr

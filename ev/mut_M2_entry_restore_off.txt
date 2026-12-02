@@ -1,0 +1,2 @@
+M2_entry_restore_off: rc=1 KILLED ['1 of 101 FEATURE CHECKS (PLAN SEAM) FAILED']
+      FAIL each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)  [[('both', '

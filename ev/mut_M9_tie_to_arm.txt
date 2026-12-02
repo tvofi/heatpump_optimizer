@@ -1,0 +1,3 @@
+M9_tie_to_arm: rc=1 KILLED ['2 of 101 FEATURE CHECKS (PLAN SEAM) FAILED']
+      FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ship
+      FAIL each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)  [[('both', '
