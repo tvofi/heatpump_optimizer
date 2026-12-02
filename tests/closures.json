@@ -6164,6 +6164,7 @@
    "dev/audit/rounds/round11/D3/harvest/summarise.py",
    "dev/audit/rounds/round11/D3/judge-retake/gate/chain.sh",
    "dev/audit/rounds/round11/D3/judge-retake/gate/retake.py",
+   "dev/audit/rounds/round11/D3/pins-actuation/port_probes.py",
    "dev/audit/rounds/round11/D3/pins-actuation/run.sh",
    "dev/audit/rounds/round11/D3/pins-fabric/run.sh",
    "dev/audit/rounds/round11/D3/pins-plant/run.sh",
