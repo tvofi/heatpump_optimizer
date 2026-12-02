@@ -1,0 +1,5 @@
+rows 24 min 1.1272 max 8.0599 spread 6.9327 mean 3.5737
+provenance spread {'min': 1.1272, 'max': 8.0599, 'max_minus_min': 6.9327}
+max |EUR*EXR - SEK| 5e-06 (EUR published to 5 dp, so <= 0.5e-5*11.53 = 5.8e-05 )
+contiguous True
+spread2 min -1.3193
