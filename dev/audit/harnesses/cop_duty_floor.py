@@ -118,6 +118,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import time
 import random
 import sys
 from datetime import datetime, timedelta, timezone
@@ -125,10 +126,14 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, "tests")
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 
+import numpy as np  # noqa: E402
+
 from heatpump_optimizer import draw_range  # noqa: E402
 from heatpump_optimizer.accuracy import AccuracySample  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
-from heatpump_optimizer.thermal_model import on_threshold_kw  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalState, on_threshold_kw  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
 
 CFG = {
     "tibber_token": "x",
@@ -165,8 +170,52 @@ def coord(p_max: float = 14.0, p_min: float = 1.0) -> HeatPumpOptimizerCoordinat
     return c
 
 
+class ClosedLoop:
+    """Option C of design/R11-SEAM-learners section 9: the closed-loop planner.
+
+    Each tick's ask is the first step of a production ``HeatPumpOptimizer``
+    plan, solved on the coordinator's own thermal model (so at its current,
+    possibly dithered, COP scale) from the plant's state, on a fixed fixture:
+    a flat price and ``OUTDOOR_C`` over a ``HORIZON_H``-hour horizon (a day's
+    solve per tick is the open loop's runtime times ~15, so the horizon is
+    shortened and the row names say so). The plant then receives the heat
+    the plan asked for (a heat-led pump delivers the plan's heat whatever its
+    true COP; ``run`` draws that heat over ``true``) for one 15-minute step,
+    and the next tick re-plans from there. The plant starts in steady state
+    at ``ROOM_C``, the comfort floor the flat-price plan holds."""
+
+    HORIZON_H = 3.0
+    OUTDOOR_C = -5.0
+    ROOM_C = 19.5
+
+    def __init__(self, c: HeatPumpOptimizerCoordinator) -> None:
+        p = c._thermal_params
+        self.plant = ThermalModel(p)
+        hold_kw = p.heat_loss_coefficient * p.house_heat_loss_scale * (self.ROOM_C - self.OUTDOOR_C) - p.internal_gains
+        slab = self.ROOM_C + hold_kw / p.slab_heat_transfer
+        self.state = ThermalState(room_temperature=self.ROOM_C, slab_temperature=slab, buffer_tank_temperature=slab,
+                                  outdoor_temperature=self.OUTDOOR_C, dhw_temperature=50.0)
+        self.steps = int(self.HORIZON_H * 4)
+        self.solves = 0
+
+    def ask(self, c: HeatPumpOptimizerCoordinator) -> float:
+        model = c._thermal_model
+        plan = HeatPumpOptimizer(model, OptimizationConfig(horizon_hours=self.HORIZON_H)).optimize(
+            inputs=solve_inputs(initial_state=self.state, prices=np.full(self.steps, 1.0),
+                                outdoor_temps=np.full(self.steps, self.OUTDOOR_C),
+                                start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+        self.solves += 1
+        asked = float(plan.power_schedule[0])
+        heat_kw = asked * model.compute_cop(self.OUTDOOR_C)
+        for _ in range(15):
+            self.state = self.plant.simulate_step(self.state, electrical_power=0.0, outdoor_temp=self.OUTDOOR_C,
+                                                  dt_hours=1.0 / 60, external_heat_kw=heat_kw)
+        return asked
+
+
 def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm=(), moves=None,
-        scale0=None, reload_cop=(), lose_verdict=False, stats=None, reprice=None, noise_seed=1) -> str:
+        scale0=None, reload_cop=(), lose_verdict=False, stats=None, reprice=None, noise_seed=1,
+        closed=False) -> str:
     """Feed (asked, drawn) intervals as the cycle does: the running-draw fold
     (#2065's ``draw_range.fold``) and then the COP learner reading its
     evidence. ``true`` replaces drawn by a heat-led pump's (a callable: its
@@ -184,7 +233,9 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
     base, in dither steps, and the latched scale-response verdict (``-``
     where the code has none). ``reprice``: the heat, kW, a plan re-pricing
     its ask against the scale asks for each tick (asked = reprice / scale,
-    drawn = reprice / ``true``)."""
+    drawn = reprice / ``true``). ``closed``: each tick's ask is a
+    :class:`ClosedLoop` plan's first step instead (a heat-led ``true`` draws
+    it as above; without ``true`` the pair's draw stands, a self-setting pump)."""
     rnd = random.Random(noise_seed)
     c = coord(p_max, p_min)
     if scale0 is not None:
@@ -197,7 +248,10 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
                         frozen=False, distorted=False, defrost=False)
     learn = getattr(c._learn_measured_cop, "__code__", None)
     takes_draw = learn is not None and learn.co_argcount > 1
+    loop = ClosedLoop(c) if closed else None
     for tick, (asked, drawn) in enumerate(pairs):
+        if loop is not None:
+            asked = loop.ask(c)
         if reprice is not None:
             asked, drawn = reprice / c._cop_scale, reprice / true
         elif true is not None:
@@ -402,6 +456,13 @@ def main() -> None:
     for amp, period in ((0.3, 2), (0.4, 3), (0.3, 4)):
         flat_row(f"selfset_2.2_swing{amp:g}_p{period}_s1", swing(672, 2.2, [(amp, period)], 1))
     flat_row("repriced_heat1.2_true_0.8_x672", flat(672), true=0.8, reprice=1.2)
+    # Design/R11-SEAM-learners section 9, option C: the closed twins, each ask
+    # a production plan's first step at the coordinator's scale (ClosedLoop).
+    # Acceptance: the heat-led twin reads what the open loop above reads.
+    for name, kw, true_cop in (("true_0.8", None, 0.8), ("true_1.0", None, 1.0), ("selfset_2.2", 2.2, None)):
+        started = time.process_time()
+        flat_row(f"closed_h{ClosedLoop.HORIZON_H:g}_{name}_x672", flat(672, kw), true=true_cop, closed=True)
+        print(f"RESULT closed_h{ClosedLoop.HORIZON_H:g}_{name}_x672_cpu_s={time.process_time() - started:.0f}")
     dither = getattr(sys.modules[HeatPumpOptimizerCoordinator.__module__.rsplit(".", 1)[0] + ".accuracy"], "ScaleDither", None)
     if dither is None:
         print("RESULT null_dither0_heatled_true_0.8=- null_dither0_selfset_2.2=-")

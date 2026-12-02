@@ -99,8 +99,12 @@ def fit(samples):
     si.samples = samples
     res = si.identify_slab()
     dec = sysid.adoption_decision(res, declared)
+    # The gate's own interval: the reading-noise term where the tree has it
+    # (D2-s3-10, design/R11-SEAM-learners note 9b3d1e31), none at a base without.
     hw = sysid.slab_ua_adoption_halfwidth(res.ua_profile_halfwidth, res.ua_prior_halfwidth,
-                                          res.ua_told_halfwidth) if res.completed else None
+                                          res.ua_told_halfwidth,
+                                          *([res.ua_noise_halfwidth] if hasattr(res, "ua_noise_halfwidth") else [])
+                                          ) if res.completed else None
     return res, dec, hw
 
 
