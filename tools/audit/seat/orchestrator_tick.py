@@ -5339,11 +5339,12 @@ def self_test() -> int:
         lvl = lambda n: [x for x in otx if x.startswith(("APPROVAL-OWED", "UNLEVELLED", "MERGE-READY")) and f"#{n} " in x]
         # P328: REVIEW STALLED, git only. {pr: minutes since the dispatch ref's tip}
         (tmp / "bus-st").mkdir()
-        st_ages = {70: 100, 71: 30, 72: 100, 73: 100, 74: 100}
+        st_ages = {70: 100, 71: 30, 72: 100, 73: 100, 74: 100, 75: 100}
         (tmp / "bus-st" / "dispatched").write_text("".join(
-            f"{n} {old_h if n == 73 else h(n)} thread {'0' * 32}\n" for n in (70, 71, 72, 73, 74)))
+            f"{n} {old_h if n == 73 else h(n)} thread {('aeb68873' if n == 75 else '0' * 8) + '0' * 24}\n"
+            for n in (70, 71, 72, 73, 74, 75)))
         st_specs = [(n, "BLOCKED", [vc(300 + n, f"Fix review: merge {h(n)}")] if n == 72 else [])
-                    for n in (70, 71, 72, 73, 74)]
+                    for n in (70, 71, 72, 73, 74, 75)]
         st_extra = [((f"issues/{n}/comments?per_page=100",), 0, json.dumps([c])) for n, _, c in st_specs]
         st_board = [pr_obj(n, h(n), ms="BLOCKED") for n, _, _ in st_specs]
         # The automatic carry's record: #72's newest carry names its head, #70's an older one.
@@ -5357,6 +5358,7 @@ def self_test() -> int:
             t_st._git.on(("log", "-1", "--format=%ct", f"{n:040x}"),
                          out=f"{int((NOW - datetime.timedelta(minutes=m)).timestamp())}\n")
         t_st._git.on(("fetch",), out="")
+        t_st._git.on(("ls-remote", "refs/heads/probe/rev-75-aeb68873"), out=f"{'f36a81b9' * 5}\trefs/heads/probe/x\n")
         t_st._git.on(("ls-remote",), out="")
         t_st.verdict_levels("PRS", st_board)
         stx = [l for l in t_st.sections.get("PRS", []) if l["text"].startswith("REVIEW STALLED")]
@@ -5393,6 +5395,9 @@ def self_test() -> int:
             ("P328: dispatched at the head, no verdict, tip 100 min old: REVIEW STALLED with the minutes, flagged",
              len(stall(70)) == 1 and stall(70)[0]["flag"] and stall(70)[0]["text"] == f"REVIEW STALLED: #70 {h(70)[:8]} 100m"),
             ("null control: a dispatch tip 30 min old prints no REVIEW STALLED", not stall(71)),
+            ("carry 1: the probe ref at #75's dispatch nonce prints REVIEW RETURNED, unflagged, no REVIEW STALLED",
+             not stall(75) and [(l["text"], l["flag"]) for l in t_st.sections.get("PRS", []) if "#75 " in l["text"]]
+             == [(f"REVIEW RETURNED: #75 {h(75)[:8]} probe f36a81b9 100m", False)]),
             ("null control: a verdict at the head (dispatch 100 min old) prints no REVIEW STALLED", not stall(72)),
             ("null control: a dispatch at an older head prints no REVIEW STALLED", not stall(73)),
             ("an unreadable dispatch ref is UNREADABLE, never a stall or silence",
