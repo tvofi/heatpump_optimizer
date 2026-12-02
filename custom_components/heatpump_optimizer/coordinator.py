@@ -4539,10 +4539,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         save = self._reanchor_house_heat_loss_scale(stored) or not all(
             k in stored for k in _HEAT_LOSS_ANCHOR_KEYS)
         self._measured_cop = MeasuredCop.from_dict(stored.get("measured_cop") if _COP_BASELINE_KEY in stored else None)
-        if self._cop_law_moved(stored):
-            # After the restore, or the restore writes the held rows back.
-            self._measured_cop.drop_held()
-            save = True
+        # A scale reset by a moved COP law is written once, under the new anchor (#4002).
+        save = save or self._cop_law_moved(stored)
 
         # v4.0.0 T4a — the detectors' memory. Absent from every pre-T4
         # payload, and each loader tolerates garbage on its own.

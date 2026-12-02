@@ -604,6 +604,9 @@ lane_units() {
   # frozen, so a new surface-seam test lands here, the seam
   # dev/audit/harnesses/features_freeze.py names for it.
   run "$PYTHON" tests/features_surface.py
+# The model seam script (R11-OUTSIDE-COP-SOURCE, #4002): the span whose
+# production modules are mostly the model seam's, by features_freeze.py.
+run "$PYTHON" tests/features_model.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired

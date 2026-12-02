@@ -1,0 +1,176 @@
+"""Feature checks of the model seam (tests/features_<seam>.py, R11-OWNER-FEATURES-SPLIT).
+
+    PYTHONPATH=tests/hastub python tests/features_model.py
+
+The frozen feature script takes no new span and no new line
+(dev/audit/harnesses/features_freeze.py). A span whose production modules
+are mostly the model seam's runs here instead, in its own process.
+
+The first span is R11-OUTSIDE-COP-SOURCE part 1 (outside request #4002 by
+Markus8510): a user performance map, outdoor x supply -> COP, priced through
+``thermal_model``'s COP law and its batch twin, the options flow's refusal of
+a malformed map, and the learned COP scale re-anchored when the law moves.
+"""
+from __future__ import annotations
+
+import asyncio
+import sys
+from dataclasses import replace
+
+import numpy as np
+
+from harness import FakeEntry, FakeHass, Results
+
+from heatpump_optimizer import config_flow as _cm_flow
+from heatpump_optimizer import cop_law as _cm_law
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP
+
+R = Results("Feature modules: the model seam")
+
+R.section("a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)")
+
+# Outdoor -7, 2, 7 °C; supply 35 and 55 °C. The (-7, 35) node is 2.0.
+_CM_TEXT = "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"
+
+
+def _cm_model(text=_CM_TEXT, defrost=True, **fields):
+    params = _CmTP.from_config({"heat_pump_cop_map": text, "heat_pump_cop_map_includes_defrost": defrost})
+    return _CmTM(replace(params, **fields))
+
+
+class _CmDerate:
+    """A learned defrost derate of 0.8 in the frosting band (-5..5 °C), 1.0 outside it."""
+
+    @staticmethod
+    def factor(outdoor, _humidity):
+        return 0.8 if -5.0 <= outdoor <= 5.0 else 1.0
+
+
+_cm = _cm_model(cop_scale=1.1)
+R.check("a map node prices map x the learned scale: (-7, 35) = 2.0 x 1.1",
+        abs(_cm.compute_cop(-7.0) - 2.2) < 1e-12, f"{_cm.compute_cop(-7.0)!r}")
+# Off the nodes: outdoor 0 is 7/9 of the way from -7 to 2, supply 45 half way
+# from 35 to 55: (2.0*2 + 3.0*7)/9 = 25/9 and (1.5*2 + 2.2*7)/9 = 18.4/9,
+# averaged = 43.4/18. The hot-water tank at 45 °C is the supply.
+_cm1 = _cm_model()
+R.check("bilinear between nodes: (0 °C, 45 °C) = 43.4/18",
+        abs(_cm1.compute_cop_dhw(0.0, 45.0) - 43.4 / 18) < 1e-12, f"{_cm1.compute_cop_dhw(0.0, 45.0)!r}")
+R.check("outdoor outside the axis holds the edge column",
+        _cm1.compute_cop(-20.0) == 2.0 and _cm1.compute_cop(20.0) == 4.0,
+        f"{_cm1.compute_cop(-20.0)!r} {_cm1.compute_cop(20.0)!r}")
+# Above the top row: the top row's COP x the Carnot ratio of 65 to 55 °C at
+# the rating outdoor (7 °C = 280.15 K): (338.15/58) / (328.15/48).
+_cm_dhw65 = 1.5 * (338.15 / 58.0) / (328.15 / 48.0)
+R.check("a tank above the top row pays the Carnot lift from it",
+        abs(_cm1.compute_cop_dhw(-7.0, 65.0) - _cm_dhw65) < 1e-12
+        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_ratio(7.0, 65.0, 55.0)),
+        f"{_cm1.compute_cop_dhw(-7.0, 65.0)!r} vs {_cm_dhw65!r}")
+_cm_flat = _cm_model("-20 0 20\n35 3 3.5 4\n55 2.5 2.5 2.5\n")
+_cm_rows = [[_cm_flat.compute_cop_dhw(o, s) for o in np.arange(-25.0, 31.0, 1.0)] for s in (65.0, 70.0, 75.0)]
+R.check("a flat top row stays non-decreasing in outdoor for a 65-75 °C tank",
+        all(b >= a for row in _cm_rows for a, b in zip(row, row[1:])), f"{[r[:3] for r in _cm_rows]}")
+
+# The lower floor by supply source. Rows 25 and 35 °C, the 25 row 20 % higher:
+# a store's water colder than the 35 °C reference prices the reference row, a
+# direct plant's curve at 25 °C prices its own row.
+_cm_low_text = "-7 7\n25 2.4 3.6\n35 2.0 3.0\n"
+_cm_tank = _cm_model(_cm_low_text, cop_flow_carnot=True)
+_cm_curve = _cm_model(_cm_low_text, flow_curve_cop=True)
+_cm_curve.curve_flow_temp = lambda _o: 25.0
+R.check("a throttled tank at 25 °C prices the 35 °C reference row",
+        _cm_tank.compute_cop(-7.0, flow_temp=25.0) == 2.0, f"{_cm_tank.compute_cop(-7.0, flow_temp=25.0)!r}")
+R.check("a hot-water tank at 25 °C prices the 35 °C reference row",
+        _cm_tank.compute_cop_dhw(-7.0, 25.0) == 2.0, f"{_cm_tank.compute_cop_dhw(-7.0, 25.0)!r}")
+R.check("a direct plant whose curve reads 25 °C prices the 25 °C row",
+        _cm_curve.compute_cop(-7.0) == 2.4, f"{_cm_curve.compute_cop(-7.0)!r}")
+
+# The declared defrost property: a derate of 0.8 in the band multiplies only a
+# map declared without defrost, and nothing outside the band.
+_cm_with = _cm_model(defrost=True, defrost_derate=_CmDerate())
+_cm_wo = _cm_model(defrost=False, defrost_derate=_CmDerate())
+R.check("a map declared with defrost takes no learned derate on top",
+        _cm_with.compute_cop(2.0) == 3.0, f"{_cm_with.compute_cop(2.0)!r}")
+R.check("a map declared without defrost takes it, in the band only",
+        _cm_wo.compute_cop(2.0) == 3.0 * 0.8 and _cm_wo.compute_cop(7.0) == _cm_with.compute_cop(7.0),
+        f"{_cm_wo.compute_cop(2.0)!r} {_cm_wo.compute_cop(7.0)!r}")
+R.check("the defrost property is part of the fingerprint",
+        _cm_with.params.cop_map.fingerprint != _cm_wo.params.cop_map.fingerprint)
+
+# Batch/scalar parity, bitwise, per row: the batch twin's row against the
+# scalar law on the same tank, a throttled plant, derate on, map without defrost.
+_cm_par = _cm_model(defrost=False, defrost_derate=_CmDerate(), cop_flow_carnot=True, cop_scale=0.93)
+_cm_tanks = np.array([20.0, 34.9, 35.0, 41.3, 55.0, 61.7, 72.0, float("nan")])
+_cm_bad = [(o, t) for o in (-25.0, -7.0, -3.3, 0.0, 4.4, 7.0, 15.0)
+           for t, b in zip(_cm_tanks, _cm_par._batch_cop(o, None, _cm_tanks, True))
+           if b != _cm_par.compute_cop(o, flow_temp=float(t))]
+R.check("the batch twin equals the scalar law bitwise on every tank", not _cm_bad, f"{_cm_bad[:4]}")
+
+# A map sampled from the nameplate law at its own nodes equals that law there
+# (flow_curve_cop off, no derate), and differs between them: a wrong axis order
+# or weight breaks the node identity.
+_cm_np = _CmTM(_CmTP.from_config({}))
+_cm_o, _cm_s = (-15.0, -5.0, 5.0, 15.0), (35.0, 45.0, 55.0)
+_cm_np_text = " ".join(map(repr, _cm_o)) + "\n" + "\n".join(
+    repr(s) + " " + " ".join(repr(_cm_np.compute_cop_dhw(o, s)) for o in _cm_o) for s in _cm_s)
+_cm_sampled = _cm_model(_cm_np_text)
+_cm_node_err = max(abs(_cm_sampled.compute_cop_dhw(o, s) - _cm_np.compute_cop_dhw(o, s)) for o in _cm_o for s in _cm_s)
+R.check("a map sampled from the nameplate law equals it at every node",
+        _cm_node_err < 1e-12, f"max error {_cm_node_err!r}")
+R.check("... and differs between the nodes",
+        abs(_cm_sampled.compute_cop_dhw(0.0, 50.0) - _cm_np.compute_cop_dhw(0.0, 50.0)) > 1e-6)
+
+R.check("the health watch's lift factor under a map is the map's own ratio",
+        _cm1.lift_factor(-7.0, 35.0) == 1.0 and _cm1.lift_factor(-7.0, 55.0) == 1.5 / 2.0,
+        f"{_cm1.lift_factor(-7.0, 55.0)!r}")
+
+# The options flow names each refusal on the field.
+_cm_refusals = {
+    "": None,
+    "35 2 3\n": "cop_map_points",
+    "-7 x\n35 2 3\n55 1 2\n": "cop_map_invalid",
+    "-7 2\n35 2 3 4\n55 1 2\n": "cop_map_ragged",
+    "-7\n35 2\n55 1\n": "cop_map_points",
+    "2 -7\n35 2 3\n55 1 2\n": "cop_map_axis_order",
+    "-50 2\n35 2 3\n55 1 2\n": "cop_map_outdoor_range",
+    "-7 2\n35 2 3\n95 1 2\n": "cop_map_supply_range",
+    "-7 2\n35 2 3\n55 0.5 2\n": "cop_map_cop_range",
+    "-7;2\n35;2,0;3,0\n55;1,5;2,2\n": None,
+}
+_cm_got = {t: _cm_flow._cop_map_errors({"heat_pump_cop_map": t}).get("heat_pump_cop_map") for t in _cm_refusals}
+R.check("the options flow refuses each malformed map with its own key",
+        _cm_got == _cm_refusals, f"{_cm_got}")
+R.check("an unparseable stored map prices the nameplate, never a guess",
+        _CmTP.from_config({"heat_pump_cop_map": "-7 2\n35 2 3 4\n"}).cop_map is None)
+
+
+# The learned scale re-anchors when the law moves, read through the real loader.
+def _cm_load(stored, with_map, entry_id):
+    opts = {"heat_pump_cop_map": _CM_TEXT} if with_map else {}
+    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
+                                              "outdoor_temp_entity": "sensor.outdoor"},
+                                        options=opts, entry_id=entry_id))
+    asyncio.run(coord._thermal_learning_store.async_save(stored))
+    asyncio.run(coord._async_load_thermal_learning())
+    return coord
+
+
+_cm_learned = {"cop_scale": 1.3, "cop_samples": 40}
+_cm_fp = _cm_law.parse_map(_CM_TEXT).fingerprint
+_cm_cases = {
+    "nameplate store, map on": (_cm_load(dict(_cm_learned), True, "cm1"), 1.0, 0),
+    "nameplate store, map off": (_cm_load(dict(_cm_learned), False, "cm2"), 1.3, 40),
+    "same map's store, map on": (_cm_load({**_cm_learned, "cop_law_anchor": _cm_fp}, True, "cm3"), 1.3, 40),
+    "map store, map off": (_cm_load({**_cm_learned, "cop_law_anchor": _cm_fp}, False, "cm4"), 1.0, 0),
+}
+_cm_load_bad = {k: (c._cop_scale, c._cop_samples) for k, (c, scale, n) in _cm_cases.items()
+                if (c._cop_scale, c._cop_samples) != (scale, n)}
+R.check("the COP scale restarts only where the stored law differs", not _cm_load_bad, f"{_cm_load_bad}")
+_cm_saved = {k: c._thermal_learning_payload().get("cop_law_anchor") for k, (c, _s, _n) in _cm_cases.items()}
+R.check("the anchor is written only while a map is in force",
+        _cm_saved == {"nameplate store, map on": _cm_fp, "nameplate store, map off": None,
+                      "same map's store, map on": _cm_fp, "map store, map off": None}
+        and "cop_law_anchor" not in _cm_cases["nameplate store, map off"][0]._thermal_learning_payload(),
+        f"{_cm_saved}")
+
+sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

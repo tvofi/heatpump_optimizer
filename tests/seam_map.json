@@ -278,6 +278,8 @@
   "async_request_refresh": "core",
   "_actuate_plan": "core",
   "async_apply_held": "core",
-  "coordinator._publish_uncycled": "core"
+  "coordinator._publish_uncycled": "core",
+  "_cop_law_anchor": "learning",
+  "_cop_law_moved": "learning"
  }
 }
