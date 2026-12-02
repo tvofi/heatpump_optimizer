@@ -263,9 +263,9 @@
  {
   "id": "C30",
   "source": "docs/configuration.md",
-  "claim": "every documented Default (98 rows) is the default the rendered options page actually carries",
+  "claim": "every documented Default (97 rows) is the default the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "98 compared, mismatches=[]",
+  "result": "97 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
