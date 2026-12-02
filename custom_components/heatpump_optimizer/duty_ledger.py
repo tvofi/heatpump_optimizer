@@ -44,7 +44,7 @@ RUN_SETTLE = timedelta(minutes=1)
 CLOSE_GRACE = timedelta(minutes=2)
 #: Every verdict a closed row carries.
 VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",
-            "frost-hold", "incomplete", "unknown", "baseline")
+            "device-fault", "frost-hold", "incomplete", "unknown", "baseline")
 #: Why a supply or mode write landed (#3849 case 5). A supply write names
 #: the source of its ``on`` (the plan's step, a boost, the cut action) or the
 #: gate that changed it. A mode write names its caller: the step's row, the

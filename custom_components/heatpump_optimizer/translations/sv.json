@@ -2074,6 +2074,7 @@
           "dhw-instead": "Varmvatten i stället",
           "idle-instead": "Vila i stället",
           "not-startable": "Tanken för varm för start",
+          "device-fault": "Enhetsfel",
           "frost-hold": "Frostskydd",
           "incomplete": "Ofullständigt",
           "unknown": "Okänt",
