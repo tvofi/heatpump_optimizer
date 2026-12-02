@@ -1,0 +1,7 @@
+# BLOCKED: R11-CARRY-FIXER-CONTRACT part 2 (fixer-r11-carry-fixer-contract-p2)
+
+Question: prepr.sh refuses only on its machinery-ratchet step, `FAIL target nonproduction_merges 454 <= 430 + band 5 (295 merge(s) past anchor b3831ff64eca, 48 down per 290)`, and `python3 -I tools/audit/machinery_ratchet.py --check --base origin/main --head origin/main` refuses the same line with no diff (rc 1, at origin/main 95e30c6d40). No fixer can clear that from a branch. Is a handoff with this red answered under `## Red checks` (predicted `governance / policy-docs` red, cause main's merge mix) accepted, or does it wait for main to pay the target or for an owner exemption or raise?
+
+State: the code is ready at 0bc8ad6a82d382f9b61d1b71457f169b6577ea01 (the parent of this commit). prepr.sh at that head (PREPR_SKIP_CLOSURES=1, MUTANT_CMD="python3 -I tools/audit/seat/mutant_run.py --self-test", 2774 s): every other step ok or skip. The body check passes. Diff mutants: 6 survivors, all on self-test lines, each answered under `## Unpinned sites`. The scoped gate (`MODE: SCOPED`, tests/entities.py) passes, and so does tests/structure.py. The mutant_run self-test is 85 checks, 0 failed. Policy budgets fit: fixer.md 5215/5216, designer.md 871/878.
+
+On an answer: push 0bc8ad6a82 to handoff/r11-carry-fixer-contract-p2 and run body_push.sh with the drafted body (carries 124, 153, 157; `## Approval` awaiting the owner's review).
