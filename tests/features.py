@@ -12406,11 +12406,11 @@ _CT_PRICES[:20] = 0.8
 _CT_PRICES[64:80] = 4.0
 
 
-def _ct_solve(rounds=None, combi=True, opt=None):
-    p = _ct_params(combi=combi)
+def _ct_solve(rounds=None):
+    p = _ct_params()
     if p is None:
         return None, None
-    opt = opt or _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
+    opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
     saved = getattr(_optmod, "_COMBI_EXCHANGE_ROUNDS", None)
     if rounds is not None:
@@ -12432,7 +12432,7 @@ def _ct_solve(rounds=None, combi=True, opt=None):
 
 
 _ct_gap_x, _ct_res = _ct_solve()
-_ct_gap_0, _ct_res_0 = _ct_solve(rounds=0)
+_ct_gap_0, _ = _ct_solve(rounds=0)
 R.check(
     "combi flux exchange: the joint plan's store meets the hot-water requirement the "
     "space side drains, and its published DHW and buffer trajectories are one",
@@ -12445,119 +12445,6 @@ R.check(
     "the store below the requirement",
     _ct_gap_0 is not None and _ct_gap_0 > 1.0,
     f"worst shortfall without the exchange {_ct_gap_0}",
-)
-
-# R11-SEAM-combi-split: hot water counted by use on a combi store. The owner
-# is heat_energy (combi_dhw_fraction, recount_dhw); the forecast reads it in
-# DhwPlanner._baseline_dhw_economics, the settlement in _accumulate_energy
-# (pinned beside the T6 reason partition, where the coordinator fixture is).
-from heatpump_optimizer import heat_energy as _cr_he  # noqa: E402
-
-_cr_fraction = getattr(_cr_he, "combi_dhw_fraction", None)
-R.check(
-    "combi recount: the fraction is the tap's kWh over the tap's plus the space heat "
-    "drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25)",
-    _cr_fraction is not None
-    and _cr_fraction([1.0, 0.0, 0.0], [0.0, -3.0, 2.0], 1.0) == 0.25
-    and _cr_fraction([2.0, 2.0], [-6.0, -6.0], 0.5) == 0.25,
-    "heat_energy.combi_dhw_fraction",
-)
-R.check(
-    "and no series, or no outflow at all, is no fraction (never 0 or 1)",
-    _cr_fraction is not None
-    and _cr_fraction([1.0], None, 1.0) is None
-    and _cr_fraction(None, [-1.0], 1.0) is None
-    and _cr_fraction([0.0, 0.0], [0.0, 3.0], 1.0) is None,
-    "a separate tank and a zero-round solve carry no series",
-)
-
-
-#: A space plan where (space + dhw) - dhw is not space in floats, so the
-#: no-fraction branch is told apart from a recount by 1.0 bitwise.
-_CR_SPACE = np.array([0.1, 2.0])
-#: Priced so the 3e-17 residue of (0.1 + 0.2) - 0.2 survives the sum.
-_CR_PRICE = np.array([1.0, 0.0])
-
-
-def _cr_economics(fraction):
-    """The forecast's split on a fixed two-step plan, priced linearly."""
-    if _ct_p is None:
-        return None
-    o = _StoreOpt(ThermalModel(_ct_p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
-                                                 target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    planner = DhwPlanner(o.model, o.config, o._pv_surplus, o._price_known)
-    kwargs = {} if fraction is None else {"combi_fraction": fraction}
-    try:
-        return planner._baseline_dhw_economics(
-            np.zeros(2), 2, 55.0, lambda kw: float(np.sum(kw * _CR_PRICE)), np.ones(2),
-            _CR_SPACE, np.array([0.2, 0.5]), None, **kwargs)
-    except TypeError:  # a tree whose forecast takes no fraction
-        return None
-
-
-_cr_dhw_off, _cr_dhw_on = _cr_economics(None), _cr_economics(0.25)
-R.check(
-    "combi recount (forecast): with a fraction the hot-water cost is the fraction of the "
-    "duty's, and the baseline and predicted costs, which savings reads, do not move",
-    _cr_dhw_off is not None and _cr_dhw_on is not None
-    and abs(_cr_dhw_off[3] - 0.2) < 1e-12 and abs(_cr_dhw_on[3] - 0.25 * 0.2) < 1e-12
-    and _cr_dhw_on[1] == _cr_dhw_off[1] and _cr_dhw_on[2] == _cr_dhw_off[2]
-    and list(_cr_dhw_on[0]) == list(_cr_dhw_off[0]),
-    f"{_cr_dhw_off} {_cr_dhw_on}",
-)
-R.check(
-    "combi recount (forecast, solve): the exchange's solve carries a fraction in (0, 1) and "
-    "its hot-water cost is that share of the store's outflow; the zero-round solve none",
-    _ct_res is not None and isinstance(getattr(_ct_res, "combi_dhw_fraction", None), float)
-    and 0.0 < _ct_res.combi_dhw_fraction < 1.0
-    and _ct_res_0 is not None and getattr(_ct_res_0, "combi_dhw_fraction", 0.0) is None
-    and _ct_res.dhw_heating_cost < _ct_res.predicted_cost * _ct_res.combi_dhw_fraction * 2.0,
-    f"{getattr(_ct_res, 'combi_dhw_fraction', None)} {getattr(_ct_res, 'dhw_heating_cost', None)}",
-)
-R.check(
-    "combi recount null control (forecast): with no fraction the hot-water cost is bitwise "
-    "the marginal-cost rule's, predicted minus the space plan priced alone",
-    _cr_dhw_off is not None
-    and _cr_dhw_off[3] == _cr_dhw_off[2] - float(np.sum(_CR_SPACE * _CR_PRICE))
-    and float(np.sum((_CR_SPACE + np.array([0.2, 0.5]) - np.array([0.2, 0.5])) * _CR_PRICE))
-    != float(np.sum(_CR_SPACE * _CR_PRICE)),
-    f"{_cr_dhw_off}",
-)
-_cr_opt = _StoreOpt(ThermalModel(_ct_p), _StoreCfg(horizon_hours=24, time_step_minutes=15, target_temp=21.0,
-                                                   min_temp=19.0, max_temp=23.0)) if _ct_p is not None else None
-_cr_act = (_cr_opt.get_current_action(_ct_res, _ct_res.timestamps[0]) if _cr_opt is not None
-           and _ct_res is not None else {})
-_cr_act_0 = (_cr_opt.get_current_action(_ct_res_0, _ct_res_0.timestamps[0]) if _cr_opt is not None
-             and _ct_res_0 is not None else {})
-R.check(
-    "combi recount: the current action carries the solve's fraction to the settlement; "
-    "with none (zero rounds, a separate tank) the key is absent",
-    _cr_act.get("combi_dhw_fraction") == getattr(_ct_res, "combi_dhw_fraction", 0.0)
-    and _cr_act.get("combi_dhw_fraction") is not None
-    and "combi_dhw_fraction" not in _cr_act_0 and "dhw_power" in _cr_act_0,
-    f"{_cr_act.get('combi_dhw_fraction')} {sorted(_cr_act_0)[:4]}",
-)
-_cr_reused = _StoreOpt(ThermalModel(_ct_p), _StoreCfg(
-    horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0)) if _ct_p else None
-_ct_solve(opt=_cr_reused)
-_, _cr_after = _ct_solve(rounds=0, opt=_cr_reused)
-R.check(
-    "combi recount: an optimizer's next solve with no exchange round carries no fraction from "
-    "its last one (the fraction is reset at each solve's first hot-water build)",
-    _cr_after is not None and getattr(_cr_after, "combi_dhw_fraction", 0.0) is None,
-    f"{getattr(_cr_after, 'combi_dhw_fraction', 'absent')}",
-)
-_, _ct_res_sep = _ct_solve(rounds=0, combi=False)
-_, _ct_res_sep_x = _ct_solve(combi=False)
-R.check(
-    "combi recount null control: a separate tank carries no fraction and its published "
-    "figures are bitwise one with exchange rounds and without",
-    _ct_res_sep is not None and getattr(_ct_res_sep, "combi_dhw_fraction", 0.0) is None
-    and getattr(_ct_res_sep_x, "combi_dhw_fraction", 0.0) is None
-    and _ct_res_sep.dhw_heating_cost == _ct_res_sep_x.dhw_heating_cost
-    and _ct_res_sep.predicted_savings == _ct_res_sep_x.predicted_savings
-    and _ct_res_sep.predicted_cost == _ct_res_sep_x.predicted_cost,
-    f"{getattr(_ct_res_sep, 'dhw_heating_cost', None)}",
 )
 
 # Censuses (P2, _P2_CENSUSES in tests/entities.py). Each asserts its own reach.
@@ -25560,64 +25447,6 @@ R.check(
     and abs(_ct_space["sek"] + _ct_dhw["sek"] - _ct_spot["sek"]) < 1e-9,
     "a partition, not a bonus column — receipts built from these must not "
     "overstate",
-)
-# R11-SEAM-combi-split: the settlement's hot-water line is the duty share
-# recounted by use on a combi store (heat_energy.recount_dhw), on the planned,
-# the observed-dwell and the unplanned-charge share alike; the reason lines
-# keep the duty share, which is why the plan ran the channel.
-from heatpump_optimizer import heat_energy as _cr_settle_he  # noqa: E402
-from heatpump_optimizer.heat_energy import Segment as _CrSegment  # noqa: E402
-
-
-def _cr_book(fraction, *, space=1.5, dhw=0.5, dwell=False, rise=False):
-    c = _t2_coord()
-    m = _cr_settle_he.meter_of(c)
-    if dwell:
-        m.cycle = (_T6 - timedelta(hours=1), _T6)
-        m.dwell.segments = [_CrSegment(_T6 - timedelta(hours=2), "space"),
-                            _CrSegment(_T6 - timedelta(minutes=30), "dhw")]
-    if rise:
-        m.tank_c = (45.0, 50.0)
-    pending = dict(_ct_pending, space_power=space, dhw_power=dhw)
-    if fraction is not None:
-        pending["combi_dhw_fraction"] = fraction
-    c._accumulate_energy(AccuracySample(when=_T6, actual_power_kw=2.0), 1.0, pending)
-    return (dict(c._energy_totals), c._ledger.month_summary("2026-03"),
-            m.booked_dhw_share((space, dhw)))
-
-
-_cr_cases = {"planned": {}, "dwell": {"dwell": True}, "unplanned": {"space": 2.0, "dhw": 0.0, "rise": True}}
-_cr_on = {k: _cr_book(0.25, **kw) for k, kw in _cr_cases.items()}
-_cr_off = {k: _cr_book(None, **kw) for k, kw in _cr_cases.items()}
-R.check(
-    "combi recount (settled): hot water books the duty share times the fraction -- planned "
-    "0.25, observed dwell 0.5, unplanned charge 1.0 -- and the duty share itself is unchanged",
-    all(abs(_cr_on[k][0]["dhw_energy_kwh"] - 2.0 * share * 0.25) < 1e-12
-        and abs(_cr_on[k][0]["space_energy_kwh"] - 2.0 * (1.0 - share * 0.25)) < 1e-12
-        and abs(_cr_on[k][1]["dhw"]["kwh"] - 2.0 * share * 0.25) < 1e-12
-        and _cr_on[k][2] == share
-        for k, share in (("planned", 0.25), ("dwell", 0.5), ("unplanned", 1.0))),
-    repr({k: (v[0]["dhw_energy_kwh"], v[2]) for k, v in _cr_on.items()}),
-)
-R.check(
-    "and the totals and the spot line do not move, and the reason lines keep the duty share",
-    all(_cr_on[k][0]["total_energy_kwh"] == _cr_off[k][0]["total_energy_kwh"]
-        and _cr_on[k][0]["total_cost"] == _cr_off[k][0]["total_cost"]
-        and _cr_on[k][1]["spot"] == _cr_off[k][1]["spot"]
-        and {n: v for n, v in _cr_on[k][1].items() if n.startswith("reason:")}
-        == {n: v for n, v in _cr_off[k][1].items() if n.startswith("reason:")}
-        for k in _cr_cases),
-    repr({k: sorted(v[1]) for k, v in _cr_on.items()}),
-)
-R.check(
-    "combi recount null control (settled): with no fraction every total and ledger line is "
-    "bitwise the duty split's (a separate tank, a zero-round solve)",
-    all(_cr_off[k][0]["dhw_energy_kwh"] == 2.0 * share
-        and _cr_off[k][0]["space_energy_kwh"] == 2.0 - 2.0 * share
-        and _cr_off[k][1]["dhw"]["kwh"] == 2.0 * share
-        and _cr_off[k][1]["space"]["kwh"] == 2.0 - 2.0 * share
-        for k, share in (("planned", 0.25), ("dwell", 0.5), ("unplanned", 1.0))),
-    repr({k: (v[0]["dhw_energy_kwh"], v[1]["space"]) for k, v in _cr_off.items()}),
 )
 _ci = _t2_coord()
 _ci._immersion_active = True
@@ -82308,23 +82137,6 @@ R.check(
     _cg_flags == {"plain, fire": None, "wood, quiet": False, "wood, active": True, "wood, fading": True,
                   "wood, displacing": True, "wood, free heat": True},
     repr(_cg_flags),
-)
-# R11-SEAM-combi-split: the pending snapshot carries the action's combi
-# fraction to the settlement, which recounts hot water by it.
-def _cr_pending(action):
-    coord = _Coord(_FakeHass(dict(_CF_STATES)), _FakeEntry(
-        data=dict(_L5_CFG, heat_pump_max_power=14.0, heat_pump_min_power=1.0)))
-    coord._current_action = action
-    coord._record_accuracy()
-    return coord._pending_prediction
-
-
-_cr_p_on = _cr_pending({"power": 1.0, "dhw_power": 0.5, "combi_dhw_fraction": 0.25})
-_cr_p_off = _cr_pending({"power": 1.0, "dhw_power": 0.5})
-R.check(
-    "combi recount: the pending snapshot carries the action's fraction, and none off a combi store",
-    _cr_p_on.get("combi_dhw_fraction") == 0.25 and _cr_p_off.get("combi_dhw_fraction", 0.0) is None,
-    f"{_cr_p_on.get('combi_dhw_fraction', 'absent')} {_cr_p_off.get('combi_dhw_fraction', 'absent')}",
 )
 
 
