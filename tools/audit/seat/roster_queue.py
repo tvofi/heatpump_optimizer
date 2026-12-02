@@ -15,6 +15,7 @@
     python3 -I tools/audit/seat/roster_queue.py status KEY [--state S]
     python3 -I tools/audit/seat/roster_queue.py rebaseline [--state S]
     python3 -I tools/audit/seat/roster_queue.py pending-stage GROUP [--state S]
+    python3 -I tools/audit/seat/roster_queue.py stats [--state S]
     python3 -I tools/audit/seat/roster_queue.py --self-test
 
 THE DRAIN (one writer of the round roster; S is $HPO_STATE_DIR). `enqueue`
@@ -799,6 +800,28 @@ def status(state, key):
     return f"unknown key={key}"
 
 
+def stats(state):
+    """The drain's two figures from its own state: the share of resolved keys
+    refused (the pre-key memories count, under their occurrence keys), and
+    the wait from queueing to application of each gating key that carries
+    both stamps (median and max, seconds). One line."""
+    import statistics
+    import calendar
+    import time as _t
+    recs = list(records(state).values())
+    ref = sum(r.get("tag") == "refused" for r in recs)
+
+    def ts(x):
+        return calendar.timegm(_t.strptime(x, "%Y-%m-%dT%H:%M:%SZ"))
+    waits = [ts(r["resolved_at"]) - ts(r["queued_at"]) for r in recs
+             if r.get("class") == "gating" and r.get("tag") == "applied"
+             and r.get("queued_at") and r.get("resolved_at")]
+    share = f"{ref}/{len(recs)} = {100 * ref / len(recs):.1f}%" if recs else "0/0"
+    wait = (f"median {statistics.median(waits):.0f} s max {max(waits):.0f} s over {len(waits)}"
+            if waits else "none stamped")
+    return f"refused {share} of resolved keys; gating wait {wait}"
+
+
 def rebaseline(state):
     """Record a deliberate prune: the queue's terminated line count now."""
     n = entries(state)[1]
@@ -925,6 +948,9 @@ def state_verb(a):
         line = status(a.state, a.key)
         print(line)
         return 0 if not line.startswith("unknown") else 1
+    if a.cmd == "stats":
+        print(stats(a.state))
+        return 0
     if a.cmd == "rebaseline":
         print(f"rebaseline: {rebaseline(a.state)} terminated line(s) recorded")
         return 0
@@ -1529,6 +1555,9 @@ def _drain_tests(ck):
         ck("(d) a refused key's status still prints its reason after a later applied pass",
            status(st, "z1").startswith("refused key=z1") and "no group Z" in status(st, "z1")
            and status(st, "h1").startswith("applied key=h1") and status(st, "nope") == "unknown key=nope")
+        ck("stats: the refused share and the gating wait read from the records",
+           stats(st).startswith("refused 1/4 = 25.0% of resolved keys; gating wait median ")
+           and stats(t / "nostate") == "refused 0/0 of resolved keys; gating wait none stamped", stats(st))
         ck("a resolved key is never re-run, a refusal never retried",
            drain_pass(pa, runner=runner) == [] and len(records(st)) == 4)
         recs = [json.loads(x) for x in (st / APPLIED).read_text().splitlines()]
@@ -1709,7 +1738,7 @@ def main(argv=None):
     df.add_argument("--edit-checkout", required=True)
     df.add_argument("ref_a")
     df.add_argument("ref_b")
-    for name in ("enqueue", "pass", "status", "rebaseline", "pending-stage"):
+    for name in ("enqueue", "pass", "status", "rebaseline", "pending-stage", "stats"):
         sp = sub.add_parser(name)
         sp.add_argument("--state", default=os.environ.get("HPO_STATE_DIR"),
                         help="the drain's state directory (default $HPO_STATE_DIR)")
@@ -1735,7 +1764,7 @@ def main(argv=None):
     b.add_argument("group")
     b.add_argument("file")
     a = p.parse_args(argv)
-    if a.cmd in ("enqueue", "pass", "status", "rebaseline", "pending-stage"):
+    if a.cmd in ("enqueue", "pass", "status", "rebaseline", "pending-stage", "stats"):
         if not a.state:
             print(f"roster_queue {a.cmd}: no --state and no HPO_STATE_DIR", file=sys.stderr)
             return 2
