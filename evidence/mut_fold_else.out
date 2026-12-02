@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.AZJTWYF6bU/prev/custom_components/heatpump_optimizer/store.py", line 829, in save_held
+  File "/root/mut/fold_else/custom_components/heatpump_optimizer/store.py", line 837, in save_held
     await save()
-  File "/tmp/tmp.AZJTWYF6bU/prev/tests/features_surface.py", line 529, in async_save
+  File "/root/mut/fold_else/tests/features_surface.py", line 529, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.AZJTWYF6bU/prev/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/root/mut/fold_else/tests/harness.py:616: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -80,10 +80,10 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   the band a sweep is gated on is the heating ceiling less the floor a level maps on now (55 - (30 + lift)); a warmer inlet narrows it; an install driving no flow set-point reads none
   ok   the sweep's hot-water bound: with the tank below the pump's own start temperature (48 - 5 = 43 degC) the pass serves hot water; at it, above it, with no tank reading or no hysteresis read it stays space; a probe and a fit keep today's suspension on the same cold tank
   ok   the power feedback is off in a sweep's hold: a plan step at the level is the loop's, the same level under the sweep's action is not
-  ok   the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
+  FAIL the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
   ok   null: the same three intervals with no sweep pass in them route as before -- the window, a ceiling row marked probe, an idle reading
-  ok   a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
-  ok   the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
+  FAIL a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
+  FAIL the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
   ok   the idle rule by name: the gate held, no hot water asked, nothing blocked on the meter; one set-point step above the gate tolerance is not idle; and an interval with no reading is none
   ok   the yield report: per commanded level its fraction of the band, the set-point held, and its rows' steady minutes with the minute-weighted drawn and inlet means; a level whose compressor never ran is a level with zero steady minutes and no means, never a point; a hot-water stand-down is no level
   ok   the sweep's metered energy is each sweep pass's reading held to the next pass, the stand-down's draw included, closed by the first pass after it and no further (null: the 9.0 kW plan minute after it adds nothing)
@@ -93,11 +93,11 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   the draw diagnostics publish the last sweep (none: null)
   ok   the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space
   ok   the cost: the published metered energy equals the meter's own minute readings summed over the run, and sits under the published bound (5 x 0.5 h x 4.0 kW)
-  ok   where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading
+  FAIL where the night's draws went: the band-top level is the one ceiling row, marked sweep, and the probe's clock is unmoved; no sweep interval reached the window (4 plan intervals folded, against 9 on the same night with no sweep) or an idle reading  [[(3.2, 1768269600.0, 'sweep')] window 8]
   ok   null: the same night without its band-top level leaves the ceiling store empty
   ok   r17: the store takes the meter's reading at the close of the band-top interval, the probe's pairing; on this run it equals that segment's steady drawn mean
   ok   r2: the sweep night starts the compressor no more often than the same night under the plan at one level; and the floor it held is forgotten by the night's end
-  ok   null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
+  FAIL null: the window after the sweep night holds only its plan intervals -- samples, commands, the latch and the ask evidence are those of a window fed those four intervals and nothing else
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
 Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying
@@ -175,4 +175,4 @@ Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples)
   ok   fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample
   ok   fabric: the coordinator holds the module's own objects, not copies
 
-ALL 125 FEATURE CHECKS (surface) PASSED
+5 of 125 FEATURE CHECKS (surface) FAILED
