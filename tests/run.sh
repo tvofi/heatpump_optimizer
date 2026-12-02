@@ -607,6 +607,10 @@ lane_units() {
   # The inputs seam script (R11-SEAM-combi-split, the freeze's third): a
   # test whose home the freeze's module table names `inputs` lands here.
   run "$PYTHON" tests/features_inputs.py
+  # The actuation seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
+  # and the supply gate.
+  run "$PYTHON" tests/features_actuation.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
