@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/draw_range.py:SweepRun.take_pass BOOLOP ba93ae18",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "        if self.open_kw is not None and at - self.last_s <= SWEEP_GAP_MIN * 60.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.open_kw is not None or at - self.last_s <= SWEEP_GAP_MIN * 60.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

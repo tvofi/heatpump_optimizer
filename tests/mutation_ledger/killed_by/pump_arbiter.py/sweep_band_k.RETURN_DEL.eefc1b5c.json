@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:sweep_band_k RETURN_DEL eefc1b5c",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "    return _heat_ceiling_c(inp.config) - _floor_on_c(inp, _flow_inlet_c(inp))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

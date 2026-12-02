@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/sysid.py:sweep_levels_kw BOOLOP 2a0a53ed",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "    return tuple(kw for i, kw in enumerate(levels) if planned_draw_runs(kw) and kw not in levels[:i])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return tuple(kw for i, kw in enumerate(levels) if planned_draw_runs(kw) or kw not in levels[:i])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

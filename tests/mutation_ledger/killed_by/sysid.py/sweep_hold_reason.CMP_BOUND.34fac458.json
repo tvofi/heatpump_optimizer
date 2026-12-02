@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/sysid.py:sweep_hold_reason CMP_BOUND 34fac458",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "    return SWEEP_WARM_REASON if band < SWEEP_MIN_BAND_K else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return SWEEP_WARM_REASON if band <= SWEEP_MIN_BAND_K else None`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }
