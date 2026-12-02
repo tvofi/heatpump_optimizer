@@ -4830,6 +4830,57 @@ def _solver_pins_F() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver F
 
 
+def _sysid_noise_night(quantised: bool):
+    """One declared-plant step night (ua x1.0, room capacity x0.7), read noise-free or
+    by a 0.1 degC sensor (seed 2): the night m5_sysid.py's quantised arm admits as a miss."""
+    plant = ThermalParameters()
+    ua = plant.heat_loss_coefficient * plant.house_heat_loss_scale
+    model = sysid_mod._candidate_model(ua, plant.room_thermal_mass * 0.7, 0.3,
+                                       plant.slab_thermal_mass, plant.slab_heat_transfer, None)
+    state = sysid_mod._held_state(model, 21.0, 0.0)
+    hold, cadence_h, t = max(ua * 21.0 - 0.3, 0.0), 10.0 / 60.0, 0.0
+    rng, samples = np.random.default_rng(2), []
+    sub = int(np.ceil(cadence_h / sysid_mod.SYSID_ROLLOUT_STEP_HOURS - 1e-9))
+    for phase, q, n in ((sysid_mod.PHASE_SETTLING, hold, 6), (sysid_mod.PHASE_STEP, hold + 3.0, 12),
+                        (sysid_mod.PHASE_RELAX, 0.0, 12)):
+        for _ in range(n):
+            room = state.room_temperature
+            if quantised:
+                room = np.round((room + rng.uniform(-0.05, 0.05)) * 10.0) / 10.0
+            samples.append(sysid_mod.SysIdSample(datetime(2026, 1, 20, 23, tzinfo=UTC) + timedelta(hours=t),
+                                                 float(room), 0.0, q, phase))
+            for _ in range(sub):
+                state = sysid_mod._valve_drive(model, state, q, 0.0, cadence_h / sub)
+            t += cadence_h
+    sid = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
+    sid._slab_pair = (plant.slab_thermal_mass, plant.slab_heat_transfer)
+    sid._slab_prior = (ua, plant.room_thermal_mass)
+    sid.config.gains_prior_kw = 0.3
+    sid.samples = samples
+    result = sid.identify_slab()
+    return result, sysid_mod.adoption_decision(result, plant), ua
+
+
+def _sysid_noise_pins() -> dict[str, bool]:
+    """D2-s3-10 (R11-SEAM-learners): the reading noise's attenuation joins the adoption gate."""
+    out = {}
+    res, dec, ua = _sysid_noise_night(quantised=True)
+    out["a 0.1 degC quantised night whose UA misses its own interval is refused"] = (
+        res.completed and not dec.admit
+        and abs(math.log(res.heat_loss_kw_per_c / ua)) > sysid_mod.UA_ADOPTION_HALFWIDTH_BAR)
+    with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
+        _r0, dec0, _u = _sysid_noise_night(quantised=True)
+    out["the same night with the term's weight at 0 is admitted (the term's null)"] = dec0.admit
+    _rc, dec_clean, _u = _sysid_noise_night(quantised=False)
+    out["the same plant read noise-free is admitted with the term on"] = dec_clean.admit
+    rooms = np.array([20.0, 20.1, 20.1, 20.3, 20.5, 20.5])
+    out["a flat residual reads the quantum's d^2/12 over the room variance"] = math.isclose(
+        sysid_mod._reading_noise_attenuation(rooms, np.zeros(5)), (0.1 ** 2 / 12.0) / float(np.var(rooms)))
+    out["the term adds to the quadrature sum, it does not join it"] = math.isclose(
+        sysid_mod.slab_ua_adoption_halfwidth(0.03, 0.04, 0.0, 0.01), 0.06)
+    return out
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -4918,6 +4969,8 @@ def main() -> int:
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_F().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _sysid_noise_pins().items():
+        R.check(f"R11-SEAM-learners D2-s3-10 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
