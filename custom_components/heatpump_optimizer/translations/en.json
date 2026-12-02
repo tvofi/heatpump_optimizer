@@ -373,7 +373,7 @@
           "heat_pump_supply_temp_entity": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
           "heat_pump_return_temp_entity": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
           "heat_pump_capacity_limited_entity": "The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
-          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
+          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
           "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics."
         }
       }
@@ -1209,7 +1209,7 @@
           "comfort_learning_enabled": "Every time you override the temperature, you are saying the plan went too far in one direction. This slowly adjusts the comfort setting from that. The learned value is shown on its own sensor and there is a button to reset it.",
           "system_identification_enabled": "Lets the optimizer run a small deliberate heating step on a mild, cheap night to measure your house directly, instead of waiting weeks to infer it. The change is kept too small to notice and it stops if the temperature drifts.",
           "price_prior_enabled": "Tomorrow's prices arrive around 13:00. Until then this fills the rest of the horizon from your learned daily price shape, and the plan marks which hours are estimated. Switched off, the rest of the horizon repeats the last price, which hides every cheap hour ahead.",
-          "debug_collect_enabled": "Records one small row per optimization cycle and one full snapshot a day for seven days, then stops by itself. Ending it runs a few self-tests that only read (15 minutes at most; nothing is switched). Download diagnostics on this entry then carries the week and the test results, for a bug report. Turning this off deletes what was collected.",
+          "debug_collect_enabled": "Records one small row per optimization cycle, one full snapshot a day, and once a minute the readings of the sensors and switches this entry is set up to read, for seven days, then stops by itself. The minute readings are stored under this entry's own setting names, never entity names or ids, and on/off or selector states are the only text kept. Ending it runs a few self-tests that only read (15 minutes at most; nothing is switched). Download diagnostics on this entry then carries the week and the test results, for a bug report. Turning this off deletes what was collected.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
       },
@@ -1308,6 +1308,7 @@
           "heat_pump_online_entity": "Pump online",
           "heat_pump_fault_entity": "Fault alarm",
           "heat_pump_fault_text_entities": "Fault text",
+          "fault_hold": "Fault hold",
           "heat_pump_backup_heater_entity": "Space backup heater",
           "heat_pump_dhw_booster_entity": "Hot water tank booster",
           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
@@ -1326,6 +1327,7 @@
           "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
           "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
           "heat_pump_fault_text_entities": "Optional. Up to 4 entities whose state is the pump's fault description: OK, or a comma list of codes such as \"E5, P3\" - the Tuya integration's Fault Description, or the GCHV Modbus package's four HP Alarm bitmap sensors. Each fault's codes, start and end are kept for the last 200 faults and appear in Download diagnostics. Any text other than OK, normal or an idle word is recorded as a code, whatever the entity is, so pick a fault description rather than a status sensor.",
+          "fault_hold": "On by default. Once the fault alarm above has been on for 10 minutes, the optimizer stops changing the heat pump's mode, set-points, compressor frequency and heat-curve offset, never switches it off, and raises a repair until the alarm clears; the plan keeps being made. Short self-clearing faults change nothing. A fault entity that also reports non-blocking warnings holds too: turn this off to keep writing through them.",
           "heat_pump_backup_heater_entity": "Optional. On while the pump's own electric backup heater is running in the space heating circuit. Resistive kilowatts on the meter are not the compressor being inefficient, so while this is on the optimizer stops reading the meter as an efficiency measurement. The heat still counts: it is real heat into the house, and the house learners keep running. Useful mainly if your pump publishes no power meter, where there is otherwise no way to notice the element at all.",
           "heat_pump_dhw_booster_entity": "Optional. On while the electric heater in the hot water tank is running. Treated the same way as the backup heater above, and each time it switches on it is also recorded as a hot water rescue - if those keep recurring, and you have turned on the immersion feedback option, the plan starts heating the tank a little earlier instead of paying resistive prices for the difference.",
           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
@@ -1610,7 +1612,7 @@
           "heat_pump_return_temp_entity": "The package's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
           "compressor_freq_sensor": "The package's actual compressor frequency sensor, suggested only while this slot is empty.",
           "heat_pump_capacity_limited_entity": "The package's night mode (frequency reduction) active sensor, suggested only while this slot is empty.",
-          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
+          "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
           "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
           "prefill_offer": "When on, setting up a new entry offers this page if a heat-pump device added to this install can fill any of these settings. Off by default: the setup wizard is unchanged while it is off, and this switch is stored, so it survives a restart."
@@ -1953,6 +1955,10 @@
     "space_setpoint_unreadable": {
       "title": "The space-heating set-point entity is not reporting",
       "description": "The entity you chose as the space-heating set-point ({entity}) is missing or unreadable, so nothing can be said about the pump's current target. The space-heating set-point is never recommended; this notice only reports that the entity cannot be read. Check that it still exists and is available, or clear the slot. This notice clears as soon as the entity reports a temperature."
+    },
+    "pump_fault_hold": {
+      "title": "The heat pump reports a fault; the plan is suspended",
+      "description": "{entity} has reported a fault since {since}. Until it clears, the optimizer stops changing the pump's mode and set-points and does not switch it off; this notice then clears itself. Read the fault code on the pump's own display or app. To switch the pump by hand, turn Optimizer active off first, or the optimizer switches it on again within a minute."
     },
     "pump_mode_cooling": {
       "title": "The heat pump's mode reads cooling while the plan asks for heat",

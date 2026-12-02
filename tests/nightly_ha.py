@@ -110,7 +110,8 @@ saves in menu mode, and dumps any stall while it is open.
 A16 is the size check the debugger pre-study owed this lane (#1940, its
 section 8): a planted week goes through ``diagnostics`` and then the file the
 diagnostics download writes (``ha_download_writer``), once as many rows as
-``INLINE_CAP_BYTES`` carries inline, less a 512-row margin (carried whole, the
+``INLINE_CAP_BYTES`` carries inline beside the entry's other keys as measured
+(``debugger.rest_bytes``), less a 512-row margin (carried whole, the
 file within the cap), and once a megabyte past it (the summary, the file
 within the cap).
 
@@ -991,11 +992,14 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
     per_row = (debugger.download_bytes({"cycle_rows": [row, row]})
                - debugger.download_bytes({"cycle_rows": [row]}))
     try:
-        # As many rows as the cap carries inline, less 512 for the coordinator
-        # snapshot the download adds to the bundle.
+        # As many rows as the cap carries inline: the cap less the entry's other
+        # keys as the download measures them, the headroom and the empty bundle
+        # (its coordinator snapshot included), and a 512-row margin.
         collector.rows = []
-        base = debugger.download_bytes(await collector.async_bundle(coord))
-        inline_rows = (cap - debugger.DOWNLOAD_HEADROOM_BYTES - base) // per_row - 512
+        empty = await diag.async_get_config_entry_diagnostics(hass, entry)
+        rest = debugger.rest_bytes({k: v for k, v in empty.items() if k != "debug"})
+        base = debugger.download_bytes(empty["debug"])
+        inline_rows = (cap - rest - debugger.DOWNLOAD_HEADROOM_BYTES - base) // per_row - 512
         collector.rows = [row] * inline_rows
         inline = await diag.async_get_config_entry_diagnostics(hass, entry)
         # A megabyte or so past it, the rows sharing one dict.
