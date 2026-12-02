@@ -2457,7 +2457,12 @@ def _a6_order_free_arm(seeds, savers) -> dict:
             "accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free=peaks[2]), savers)
     finally:
         tariff._stored_peaks = stored
-    return {"refused": _a6_order_free_refusals(_store.DOMAINS), "admission": admission,
+    # Every flat cell-only list, the marker planted on it alone: the domain
+    # the admission decides, printed for the reviewer to sort by meaning.
+    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store.DOMAINS.items())
+            for key, d in sorted(table.items()) if not isinstance(d, str) and not d.whole
+            and key.endswith("/#") and key.count("#") == 1}
+    return {"refused": _a6_order_free_refusals(_store.DOMAINS), "admission": admission, "flat": flat,
             "admitted": admitted, "costs": costs, "ring": len(draws["reservoirs"]["evening"])}
 
 
@@ -2466,6 +2471,9 @@ def _a6_order_free_checks(of) -> None:
         print(f"  ORDER_FREE {line}")
     for name, cost in sorted(of["costs"].items()):
         print(f"  ORDER_FREE_COST {name} {cost} other leaves")
+    for label, refusals in sorted(of["flat"].items()):
+        print(f"  ORDER_FREE_ALONE {label} {refusals[0][:3] if refusals else 'admitted'}")
+    print(f"RESULT domain_order_free_flat={len(of['flat'])} count")
     print(f"RESULT domain_order_free_refused={len(of['refused'])} count")
     R.check(
         "every order_free marker store.DOMAINS declares is admitted: a flat terminal list, "
