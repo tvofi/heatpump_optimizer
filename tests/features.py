@@ -100961,10 +100961,10 @@ R.check(
 import inspect as _hsr_inspect  # noqa: E402
 
 R.check(
-    "the what-if solve takes the reading the live plan was solved with, not a "
-    "fresh one: the two start counts the card compares share r[-1]",
-    "compressor_running=duty_switch.record_for(self).solved_running" in _hsr_inspect.getsource(Coord._whatif_solve)
-    and "duty_switch.running_now(duty_switch.record_for(self), self._current_action)"
+    "the what-if solve takes the reading and the charge flag the live plan was "
+    "solved with, not fresh ones: the two start counts the card compares share r[-1]",
+    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action)"
     in _hsr_inspect.getsource(Coord._solve_record),
 )
 # The same reading tells the planner whether a hot-water charge runs now

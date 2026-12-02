@@ -373,9 +373,8 @@ def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: 
     the executing step (``action``) plans hot water. A combined mode is what
     the arbiter writes for a hot-water duty on a select with no hot-water
     only option. With no mode observed a running compressor keeps the first
-    step's charge as before, and so does an unsettled or missing running
-    signal, which ``running_now`` answers from the planned draw. A pump
-    heating, or stopped, has no charge under way.
+    step's charge as before. ``running`` is ``duty_switch.solve_fields``'s
+    newest reading. A pump heating, or stopped, has no charge under way.
     """
     mode = signals.mode
     dhw = mode.dhw and (not mode.space_heat or float(action.get("dhw_power", 0.0)) > 0.0)

@@ -49,14 +49,14 @@ from __future__ import annotations
 
 import logging
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from typing import Any, Callable
 from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import duty_legs, pump_mode, running_signal
+from . import duty_legs, pump_mode, pump_signals, running_signal
 from .const import DOMAIN
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, save_held
@@ -470,6 +470,8 @@ class _Record:
     order: tuple[datetime, duty_legs.Legs] | None = None
     #: Whether the compressor ran as the last scheduled solve started (:func:`running_now`).
     solved_running: bool = False
+    #: Whether a hot-water charge ran as it started (:func:`solve_fields`); none solved yet keeps the default.
+    solved_charge: bool = True
     #: The landed mode the pump is in, since when, and the mode before it: the
     #: one record of mode legs (R11-OWNER-MODE-LEGS), heard from every landed
     #: mode write and kept in memory only, so a restart holds nothing.
@@ -648,6 +650,34 @@ def running_now(rec: _Record, action: Any) -> bool:
         running = planned_draw_runs(float(action.get("power", 0.0)), float(action.get("dhw_power", 0.0)))
     rec.solved_running = running
     return running
+
+
+def solve_fields(rec: _Record, state: Any, signals: Any, action: Any) -> dict[str, Any]:
+    """A scheduled solve's ``SolveInputs`` fields ``state``, with its charge flag, and
+    ``compressor_running`` (:func:`running_now`); the record keeps both.
+
+    The flag is ``pump_signals.with_dhw_under_way``'s on the newest reading:
+    a change pending is the class it changes to, so a stop not yet held the
+    debounce ends the charge though the start count keeps the planned draw;
+    with no class read (none configured, unavailable, the element's draw, or
+    before the first edge) it is :func:`running_now`'s planned draw, so a hot-water
+    leg keeps its first step's charge, which no reading can tell from one refused.
+    """
+    running = running_now(rec, action)
+    pending = rec.signal.tracker.pending
+    newest = running if pending is None or pending[0] is None else pending[0]
+    state = pump_signals.with_dhw_under_way(state, signals, newest, action)
+    rec.solved_charge = state.dhw_charge_under_way
+    return {"state": state, "compressor_running": running}
+
+
+def solved_fields(rec: _Record, state: Any) -> dict[str, Any]:
+    """A what-if's ``state`` (a copy) and ``compressor_running``: the last scheduled solve's (:func:`solve_fields`).
+
+    Its start count and kept first-step charge stand beside that plan's on the
+    card, so both are read as that solve read them, never afresh.
+    """
+    return {"state": replace(state, dhw_charge_under_way=rec.solved_charge), "compressor_running": rec.solved_running}
 
 
 def planner_fields(coord: Any, cfg: Any) -> dict[str, Any]:
