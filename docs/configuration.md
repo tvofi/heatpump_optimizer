@@ -926,7 +926,8 @@ writes, at every 15-minute plan step:
   ceiling set to anything but its 55 °C default and by the controller's
   maximum set-point, its sensor or the value typed by hand, the lower where both are set. An entity whose maximum it cannot read, or one above
   70 °C (a generic number helper), keeps the planned level instead. A boost
-  lasts two hours and is not trimmed on the room temperature, so on a
+  lasts the length chosen for it (two hours from the switch, up to eight from
+  the card) and is not trimmed on the room temperature, so on a
   low-temperature floor heating set the heating flow ceiling to bound it.
 - **While Optimizer active is on, the optimizer holds what it wrote.** A
   reading of those three entities that differs from what the optimizer wrote —
@@ -1401,14 +1402,14 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 ## Services
 
-15 services are registered under the `heatpump_optimizer` domain. The ten
+16 services are registered under the `heatpump_optimizer` domain. The eleven
 that act on a specific config entry also accept an `entry_id`: optional on
-nine, where omitting it applies the call to every loaded entry, which is what a
-single-heat-pump install wants, and required on `factory_reset`. Of those ten,
+ten, where omitting it applies the call to every loaded entry, which is what a
+single-heat-pump install wants, and required on `factory_reset`. Of those eleven,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect` and
 `factory_reset` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other five act on the running coordinator. `run_optimization`,
+entry — and the other six act on the running coordinator. `run_optimization`,
 `set_away`, `set_mode`, `set_thermal_parameters` and `simulate_plan` always act
 on every loaded entry.
 
@@ -1434,6 +1435,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `factory_reset` | `entry_id`, `scope` (both required) | optional |
 | `diagnose_interval` | `entry_id` | optional |
 | `debug_collect` | `action` (required), `entry_id` | optional |
+| `set_boost` | `channel` (required), `duration` or `extend`, `active`, `entry_id` | — |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -1452,6 +1454,15 @@ store.
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
 comfort floor to ride out expensive hours, never below 15 °C), `boost` (maximum
 heating power) or `off`.
+
+**`set_boost`** starts, extends or stops one boost; the dashboard card's boost
+row calls it. `channel` (required) is `dhw` for hot water or `space` for space
+heating. `duration` starts a boost of that many minutes, `extend` adds minutes
+to the running one, and a call naming neither starts the switch's two hours;
+the two fields cannot be given together. Both lengths run from 15 minutes to
+8 hours, and an extension never takes a boost past 8 hours from its start.
+`active` set to false stops the boost. A hot-water boost that targets an entry
+with no tank is refused before anything is written.
 
 **`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
 are optional and anything omitted is left alone. Unparseable `dhw_windows`

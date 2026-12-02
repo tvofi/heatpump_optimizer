@@ -28836,7 +28836,7 @@ R.check(
 _HPO_SERVICE_MAP = {
     "run_optimization": "handle_run_optimization",
     "set_mode": "handle_set_mode",
-    "set_away": "handle_set_away",
+    "set_away": "handle_set_away", "set_boost": "handle_set_boost",
     "set_thermal_parameters": "handle_set_thermal_params",
     "simulate_plan": "handle_simulate_plan",
     "assign_entity": "handle_assign_entity",
@@ -42757,8 +42757,8 @@ _ET_KEYS = {
     "apply_schedule_comfort_band_violation": {"violations"},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
-    "away_invalid_return_time": {"return_time"},
-    "manual_plan_invalid_slots": {"error"},
+    "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
+    "manual_plan_invalid_slots": {"error"}, "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
     # D10-s1-02: the system-identification press's two refusals.
     "system_identification_disabled": {"entry_ids"},
@@ -42863,7 +42863,7 @@ import voluptuous as _ger_vol  # noqa: E402
 
 #: The fields an action's schema requires; any other's smallest payload is {}.
 _GER_REQUIRED = {
-    "set_mode": {"mode": "auto"}, "set_away": {"active": True},
+    "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"},
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
     "apply_topology": {"layout": "no_valve"},
@@ -89223,11 +89223,11 @@ _bt_nested.set(boost_mod.CHANNEL_SPACE, False, NOW + timedelta(hours=3, seconds=
 R.check(
     "a 38 s boost cancelled owes the floor tail from its end and sums its 38 s; a window "
     "run to its end settles 12 h from that end (null control); a click inside a long "
-    "tail adds to it, so the full tail runs again from the click's end",
+    "tail adds to it, so the 2 h 38 s sum's tail (12 h 114 s) runs from the click's end",
     _bt_click.space_settle_until == NOW + timedelta(seconds=38) + timedelta(hours=1.5)
     and _bt_click.space_boosted == timedelta(seconds=38)
     and _bt_full.space_settle_until == NOW + timedelta(hours=boost_mod.BOOST_HOURS) + boost_mod.SPACE_SETTLE_TAIL
-    and _bt_nested.space_settle_until == NOW + timedelta(hours=3, seconds=38) + boost_mod.SPACE_SETTLE_TAIL,
+    and round((_bt_nested.space_settle_until - NOW - timedelta(hours=3, seconds=38)).total_seconds()) == 43314,
     f"{_bt_click.space_settle_until} {_bt_full.space_settle_until} {_bt_nested.space_settle_until}",
 )
 _bt_restored = boost_mod.BoostState(until={boost_mod.CHANNEL_SPACE: NOW + timedelta(hours=1)})
@@ -89254,10 +89254,10 @@ R.check(
 _bt_store = _he_store._tries().get("boost", {})
 _bt_hdom = _bt_store.get("space_settle", {}).get("boosted_h", {}).get("")
 R.check(
-    "the boost store declares the settling tail's lead past the overlay's two hours, and a "
+    "the boost store declares the settling tail's lead past the longest overlay, and a "
     "boosted sum of any length from zero, or unknown; a negative one is out of its domain",
     getattr(_bt_store.get("space_settle", {}).get("until", {}).get(""), "ahead_h", None)
-    == _fb_const.BOOST_SPACE_SETTLE_TAIL_HOURS
+    == _fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS
     and [_he_store.in_domain(_bt_hdom, v) for v in (0.0, 0.5, None, -0.1)] == [True, True, True, False],
     f"{_bt_store.get('space_settle')}",
 )
@@ -89383,8 +89383,8 @@ _bt_mode_seen.note_mode(True, NOW - timedelta(minutes=30))
 _bt_mode_seen.note_mode(False, NOW)
 R.check(
     "a boost mode restored with no start leaves an unknown sum when left; one seen to "
-    "start sums its own length and owes its tail; the unknown one owes the full tail",
-    _bt_mode_restored.space_settle_until == NOW + boost_mod.SPACE_SETTLE_TAIL
+    "start sums its own length and owes its tail; the unknown one owes the longest, 20.32 h",
+    round((_bt_mode_restored.space_settle_until - NOW).total_seconds() / 3600, 2) == 20.32
     and _bt_mode_restored.space_boosted is None
     and _bt_mode_seen.space_settle_until == NOW + boost_mod.settle_tail(timedelta(minutes=30))
     and boost_mod.settle_tail(timedelta(minutes=30)) < boost_mod.SPACE_SETTLE_TAIL
@@ -89433,7 +89433,7 @@ R.check(
 # (f) A tail further ahead than its declared look-ahead (a clock stepped back)
 # is bounded by the store to that look-ahead, not trusted; one inside it loads
 # unchanged. Null control: the same stamp under the overlay's own field is held
-# to the store's two-hour lead.
+# to the store's eight-hour lead (the longest boost).
 _bt_bound = NOW + boost_mod._MAX_LEAD
 _bt_far = (NOW + timedelta(hours=30)).isoformat()
 _bt_near = (NOW + timedelta(hours=11)).isoformat()
@@ -89445,7 +89445,7 @@ _bt_kept = _he_store._bound_instants(
 R.check(
     "a persisted tail past its declared look-ahead is bounded to it; one inside loads unchanged",
     _bt_loaded["space_settle"]["until"]
-    == (_bt_bound + timedelta(hours=_fb_const.BOOST_SPACE_SETTLE_TAIL_HOURS)).isoformat()
+    == (_bt_bound + timedelta(hours=_fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)).isoformat()
     and _bt_loaded["space"]["until"] == _bt_bound.isoformat()
     and _bt_kept["space_settle"]["until"] == _bt_near,
     f"{_bt_loaded} {_bt_kept}",
@@ -89537,10 +89537,10 @@ R.check(
 _bt_tails = {m: boost_mod.settle_tail(None if m is None else timedelta(minutes=m)).total_seconds() / 3600
              for m in (None, 0, 10, 30, 60, 90, 120, 180)}
 R.check(
-    "the scaled tail: floor 1.5 h to 10 min, 3.68 h at 30 min, 7.84 h at 60 min, "
-    "10.27 h at 90 min, 12 h from the window's 2 h on and for an unknown length",
+    "the scaled tail: floor 1.5 h to 10 min, 3.68 h at 30 min, 7.84 h at 60 min, 10.27 h at "
+    "90 min, 12 h at 2 h, 14.43 h at 3 h, and 20.32 h (BOOST_MAX's) for an unknown length",
     {m: round(v, 2) for m, v in _bt_tails.items()}
-    == {None: 12.0, 0: 1.5, 10: 1.5, 30: 3.68, 60: 7.84, 90: 10.27, 120: 12.0, 180: 12.0},
+    == {None: 20.32, 0: 1.5, 10: 1.5, 30: 3.68, 60: 7.84, 90: 10.27, 120: 12.0, 180: 14.43},
     f"{_bt_tails}",
 )
 
@@ -89587,9 +89587,9 @@ R.check(
     "boost's tail, so the live boost adds to it, over both surfaces",
     _bt_x1_mid == (_bt_x1_tail, 3 * _bt_20)
     and _bt_x1.space_boosted == 3 * _bt_20 + timedelta(minutes=110)
-    and _bt_x1.space_settle_until == _bt_x1_tail + timedelta(minutes=50) + boost_mod.SPACE_SETTLE_TAIL
+    and round((_bt_x1.space_settle_until - _bt_x1_tail).total_seconds() / 3600, 2) == 14.92  # 50 min + 14.09 h
     and _bt_x2.space_boosted == _bt_20 + timedelta(hours=14) - timedelta(minutes=21)
-    and _bt_x2.space_settle_until == NOW + timedelta(hours=14) + boost_mod.SPACE_SETTLE_TAIL,
+    and round((_bt_x2.space_settle_until - NOW).total_seconds() / 3600, 2) == 34.32,  # 14 h + 20.32 h
     f"{_bt_x1_mid} {_bt_x1} {_bt_x2}",
 )
 
@@ -89614,17 +89614,17 @@ R.check(
 
 # X7: ``settle`` never shortens a running tail (an end stamped before a clock
 # step back); a later end lengthens it, even by half a second (null control).
-# The sum starts at a full window, so both settles owe the full tail and the
-# half second is the only difference between the two ends (P3's scaled tail).
-_bt_x7 = boost_mod.BoostState(space_settle_until=NOW + boost_mod.SPACE_SETTLE_TAIL,
-                              space_boosted=timedelta(hours=2))
+# The sum starts at BOOST_MAX, so both settles owe the longest tail and the
+# half second is the only difference between the two ends (remedy A's cap).
+_bt_x7 = boost_mod.BoostState(space_settle_until=NOW + timedelta(hours=_fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS),
+                              space_boosted=timedelta(hours=8))
 _bt_x7.settle(NOW - timedelta(hours=1), NOW - timedelta(hours=2))
 _bt_x7_kept = _bt_x7.space_settle_until
 _bt_x7.settle(NOW + timedelta(milliseconds=500), NOW)
 R.check(
     "a settle ending before the running tail's end leaves it; one ending later moves it",
-    _bt_x7_kept == NOW + boost_mod.SPACE_SETTLE_TAIL
-    and _bt_x7.space_settle_until == NOW + timedelta(milliseconds=500) + boost_mod.SPACE_SETTLE_TAIL,
+    _bt_x7_kept == NOW + timedelta(hours=_fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
+    and _bt_x7.space_settle_until == NOW + timedelta(milliseconds=500, hours=_fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS),
     f"{_bt_x7_kept} {_bt_x7}",
 )
 
@@ -97841,11 +97841,11 @@ _p3_press = _p3_h.freeze_end()
 R.check(
     "P3 end: none with no boost; a live overlay ends its window plus the tail its whole "
     "window owes; a cancel after 10 min moves it earlier (the 1.5 h floor from the cancel); "
-    "a second press moves it later again, to the new window's end plus the summed tail",
+    "a second press moves it later, to its window's end plus the summed 2 h 10 min's tail (14.81 h on)",
     _p3_none is None
     and _p3_live == NOW + _p3_td(hours=boost_mod.BOOST_HOURS) + boost_mod.SPACE_SETTLE_TAIL
     and _p3_cancel == NOW + _p3_td(minutes=10) + _p3_td(hours=1.5) < _p3_live
-    and _p3_press == NOW + _p3_td(minutes=20, hours=boost_mod.BOOST_HOURS) + boost_mod.SPACE_SETTLE_TAIL > _p3_cancel,
+    and round((_p3_press - NOW).total_seconds() / 3600, 2) == 14.81 and _p3_press > _p3_cancel,
     f"{_p3_none} {_p3_live} {_p3_cancel} {_p3_press}",
 )
 class _P3Coord:

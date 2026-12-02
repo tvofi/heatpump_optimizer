@@ -448,6 +448,12 @@
     "away_invalid_return_time": {
       "message": "Invalid return_time \"{return_time}\": not a date and time"
     },
+    "boost_invalid_duration": {
+      "message": "Invalid {field} \"{value}\": a boost lasts {min} to {max} minutes"
+    },
+    "boost_no_hot_water": {
+      "message": "No hot water is configured for {entry_ids}: there is no tank to boost"
+    },
     "manual_plan_invalid_slots": {
       "message": "{error}"
     },
@@ -2363,6 +2369,32 @@
         "return_time": {
           "name": "Expected return",
           "description": "ISO datetime, or empty to clear. Omit to leave the stored time. Setting a time while the override is off stores it without turning away on."
+        }
+      }
+    },
+    "set_boost": {
+      "name": "Set Boost",
+      "description": "Start, extend or stop the hot-water or space-heating boost of one heat pump. Give a duration to start a boost of that length, or an extension to add time to the running one; with neither, a boost starts for two hours, as the switch does. A running boost is never longer than eight hours from its start.",
+      "fields": {
+        "channel": {
+          "name": "Channel",
+          "description": "Which boost: dhw (hot water) or space (space heating)."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Restrict the boost to one heat pump. Omit to apply to all of them."
+        },
+        "active": {
+          "name": "Active",
+          "description": "Turn the boost on (default) or off. Off stops the running boost."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Minutes the boost runs from now, 15 to 480. A press on a running boost restarts it. Not with an extension."
+        },
+        "extend": {
+          "name": "Extend by",
+          "description": "Minutes to add to the running boost, 15 to 480, its start kept; on a stopped channel, a boost of this length. Not with a duration."
         }
       }
     },

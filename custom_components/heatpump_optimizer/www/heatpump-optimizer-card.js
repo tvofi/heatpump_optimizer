@@ -360,6 +360,21 @@ const STRINGS = {
     "away.toggle": "Away",
     "away.return": "Return",
     "away.status_presence": "Away (presence)",
+    "boost.dhw": "Hot water boost",
+    "boost.space": "Heating boost",
+    "boost.pill": "{hours} h",
+    "boost.start_dhw": "Boost hot water for {hours} hours",
+    "boost.start_space": "Boost heating for {hours} hours",
+    "boost.starting": "Starting…",
+    "boost.left": "{left} left · until {time}",
+    "boost.ending": "Ending…",
+    "boost.running": "Running",
+    "boost.extend": "+1 h",
+    "boost.stop": "Stop",
+    "boost.blocked_dhw": "Hot water is blocked; a boost lifts the block",
+    "boost.blocked_space": "Space heating is blocked; a boost lifts the block",
+    "boost.mode_on": "Boost mode is on for the whole plan",
+    "boost.no_entry": "This card cannot tell which heat pump it belongs to, so it sent no boost; reload the page and try again",
     "setup.tanks": "Tanks",
     "setup.tank_dhw": "DHW tank",
     "setup.tank_wood": "Wood tank",
@@ -806,6 +821,8 @@ const STRINGS = {
       "heatpump-optimizer-card: series '{k}' visibility must be true or false",
     "errors.cfg_show_stats":
       "heatpump-optimizer-card: 'show_stats' must be true or false",
+    "errors.cfg_show_boost":
+      "heatpump-optimizer-card: 'show_boost' must be true or false",
 
     // headline stats row
     "headline.savings": "Projected savings",
@@ -951,6 +968,7 @@ const STRINGS = {
     "editor.hours": "Hours to show",
     "editor.what_if": "Show the schedule editor",
     "editor.show_stats": "Show the headline stats",
+    "editor.show_boost": "Show the boost controls",
     "editor.currency": "Currency",
     "editor.series": "Series shown by default",
   },
@@ -1260,6 +1278,21 @@ const STRINGS = {
     "away.toggle": "Borta",
     "away.return": "Hemkomst",
     "away.status_presence": "Borta (närvaro)",
+    "boost.dhw": "Varmvattenboost",
+    "boost.space": "Värmeboost",
+    "boost.pill": "{hours} h",
+    "boost.start_dhw": "Boosta varmvattnet i {hours} timmar",
+    "boost.start_space": "Boosta värmen i {hours} timmar",
+    "boost.starting": "Startar…",
+    "boost.left": "{left} kvar · till {time}",
+    "boost.ending": "Avslutas…",
+    "boost.running": "Pågår",
+    "boost.extend": "+1 h",
+    "boost.stop": "Stoppa",
+    "boost.blocked_dhw": "Varmvattnet är blockerat; en boost häver blockeringen",
+    "boost.blocked_space": "Rumsvärmen är blockerad; en boost häver blockeringen",
+    "boost.mode_on": "Boostläget är på för hela planen",
+    "boost.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så ingen boost skickades; ladda om sidan och försök igen",
     "setup.tanks": "Tankar",
     "setup.tank_dhw": "Varmvattentank",
     "setup.tank_wood": "Vedtank",
@@ -1678,6 +1711,8 @@ const STRINGS = {
       "true eller false",
     "errors.cfg_show_stats":
       "heatpump-optimizer-card: 'show_stats' måste vara true eller false",
+    "errors.cfg_show_boost":
+      "heatpump-optimizer-card: 'show_boost' måste vara true eller false",
 
     "headline.savings": "Beräknad besparing",
     "headline.savings_title":
@@ -1806,6 +1841,7 @@ const STRINGS = {
     "editor.hours": "Timmar att visa",
     "editor.what_if": "Visa schemaredigeraren",
     "editor.show_stats": "Visa nyckeltalsraden",
+    "editor.show_boost": "Visa boostkontrollerna",
     "editor.currency": "Valuta",
     "editor.series": "Serier som visas som standard",
   },
@@ -2099,6 +2135,21 @@ const STRINGS = {
     "away.toggle": "Abwesend",
     "away.return": "Zurück",
     "away.status_presence": "Abwesend (Anwesenheit)",
+    "boost.dhw": "Warmwasser-Boost",
+    "boost.space": "Heiz-Boost",
+    "boost.pill": "{hours} h",
+    "boost.start_dhw": "Warmwasser {hours} Stunden boosten",
+    "boost.start_space": "Heizung {hours} Stunden boosten",
+    "boost.starting": "Startet…",
+    "boost.left": "noch {left} · bis {time}",
+    "boost.ending": "Endet…",
+    "boost.running": "Läuft",
+    "boost.extend": "+1 h",
+    "boost.stop": "Stopp",
+    "boost.blocked_dhw": "Warmwasser ist gesperrt; ein Boost hebt die Sperre auf",
+    "boost.blocked_space": "Raumheizung ist gesperrt; ein Boost hebt die Sperre auf",
+    "boost.mode_on": "Der Boost-Modus gilt für den ganzen Plan",
+    "boost.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde kein Boost gesendet; lade die Seite neu und versuche es erneut",
     "setup.tanks": "Speicher",
     "setup.tank_dhw": "Warmwasserspeicher",
     "setup.tank_wood": "Holzspeicher",
@@ -2382,6 +2433,7 @@ const STRINGS = {
     "errors.cfg_series_unknown": "heatpump-optimizer-card: unbekannte Serie '{k}' in 'series'",
     "errors.cfg_series_visibility": "heatpump-optimizer-card: Sichtbarkeit der Serie '{k}' muss true oder false sein",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' muss true oder false sein",
+    "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' muss true oder false sein",
     "headline.savings": "Voraussichtliche Einsparung",
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
     "headline.savings_caveat": "ggü. unoptimiertem Heizen",
@@ -2477,6 +2529,7 @@ const STRINGS = {
     "editor.hours": "Anzuzeigende Stunden",
     "editor.what_if": "Zeitplan-Editor anzeigen",
     "editor.show_stats": "Kennzahlen im Kopfbereich anzeigen",
+    "editor.show_boost": "Boost-Steuerung anzeigen",
     "editor.currency": "Währung",
     "editor.series": "Standardmäßig angezeigte Serien",
   },
@@ -2566,6 +2619,9 @@ const DEFAULTS = {
   // tile or row with no sensor behind it is simply not rendered, so it costs
   // nothing and is on by default.
   show_stats: true,
+  // The boost row (pills, then a countdown) under the tiles, when this
+  // card's entry has a boost switch. Set `show_boost: false` to hide it.
+  show_boost: true,
 };
 
 // Series metadata. `axis` selects one of four value scales: temp / power /
@@ -9781,20 +9837,349 @@ function planAge(plan, now) {
 const INPUT_PROBLEM_SUFFIX = "_input_problem";
 const EXTERNAL_HEAT_SUFFIX = "_external_heat_source";
 
-/** A binary sensor on the plan sensors' device: its state object, or null.
+/** An entity of `domain` on the plan sensors' device: its state object, or null.
  *
  * Its id is the resolved plan sensor's with the plan suffix swapped for
  * `suffix`, so the read stays scoped to this card's config entry, as
  * `statEntity` scopes the headline sensors; a scan by suffix alone could
- * read another entry's sensor. */
-function planBinaryTwin(plan, suffix) {
+ * read another entry's entity. */
+function planTwin(plan, domain, suffix) {
   for (const [kind, planSuffixes] of Object.entries(PLAN_ID_DERIVE)) {
     const planId = plan.resolveEntity(kind) || "";
     const sfx = planSuffixes.find((s) => planId.endsWith(s));
-    const st = sfx && plan.stateOf(`binary_sensor.${planId.slice(planId.indexOf(".") + 1, -sfx.length)}${suffix}`);
+    const st = sfx && plan.stateOf(`${domain}.${planId.slice(planId.indexOf(".") + 1, -sfx.length)}${suffix}`);
     if (st) return st;
   }
   return null;
+}
+
+/** A binary sensor on the plan sensors' device (`planTwin`). */
+function planBinaryTwin(plan, suffix) {
+  return planTwin(plan, "binary_sensor", suffix);
+}
+
+/** An entity of `domain` with `translationKey` on the plan sensor's own
+ * device, from `hass.entities` (the frontend's registry display entries carry
+ * `device_id` and `translation_key`), for an entity renamed off the twin id.
+ * Never a domain-wide scan: another entry's entity is on another device. */
+function deviceTwin(plan, domain, translationKey) {
+  const ents = (plan.hass && plan.hass.entities) || {};
+  for (const kind of Object.keys(PLAN_ID_DERIVE)) {
+    const own = ents[plan.resolveEntity(kind) || ""];
+    const device = own && own.device_id;
+    if (!device) continue;
+    for (const [id, e] of Object.entries(ents)) {
+      if (id.startsWith(`${domain}.`) && e && e.device_id === device &&
+          e.translation_key === translationKey) {
+        const st = plan.stateOf(id);
+        if (st) return st;
+      }
+    }
+  }
+  return null;
+}
+
+// The card's boost strip (R11-OWNER-BOOST-DURATION): one row per boost switch
+// this card's entry has, read off the switch, written through `set_boost`.
+const BOOST_ROWS = [
+  { channel: "dhw", suffix: "_dhw_boost", key: "dhw_boost", block: "_block_dhw", blockKey: "block_dhw" },
+  { channel: "space", suffix: "_boost_space", key: "boost_space", block: "_block_space", blockKey: "block_space" },
+];
+// The pills, hours; the longest is the integration's BOOST_MAX_HOURS.
+const BOOST_PILL_HOURS = [2, 4, 6, 8];
+const BOOST_MAX_MIN = 480;
+const BOOST_EXTEND_MIN = 60;
+// How long a tap waits for its switch to read on before the row lets go.
+const BOOST_START_TIMEOUT_MS = 15000;
+// The countdown's minute resolution needs no faster tick than this.
+const BOOST_TICK_MS = 30000;
+
+/** A running boost's window from its switch's attributes, or null. */
+function boostWindow(st) {
+  const a = (st && st.attributes) || {};
+  const start = Date.parse(a.started_at);
+  const end = Date.parse(a.finishes_at);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+  return { start, end };
+}
+
+/** The boost row's rules, emitted with the row alone, so a card with no
+ * boost switch carries the stylesheet it carried before the row existed.
+ * The pills, +1 h and Stop take the card's target floor (`cardStyleBlock`),
+ * keyed on the same `_coarsePointer()`. */
+function boostStyleBlock(darkMode) {
+  const floor = _coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX;
+  return `<style>${themeFallbacks(`
+      .boost-pill, .boost-act {
+        min-height: ${floor}px; min-width: ${floor}px; box-sizing: border-box;
+      }
+      /* The boost row: a segmented group of pills while off, a countdown
+         with a depleting bar, +1 h and Stop while on. */
+      .boost-strip {
+        display: flex; flex-direction: column; gap: var(--hpo-space-2, 8px);
+        margin: var(--hpo-space-2, 8px) 0;
+      }
+      .boost-row {
+        display: flex; flex-wrap: wrap; align-items: center;
+        gap: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
+        color: var(--hpo-ink, #212121);
+      }
+      .boost-label { flex: 0 0 auto; min-width: 8em; font-weight: 600; }
+      .boost-pills {
+        display: inline-flex; border: 1px solid var(--hpo-accent, #026aa8);
+        border-radius: var(--hpo-radius-pill, 999px); overflow: hidden;
+      }
+      .boost-pill, .boost-act {
+        font: inherit; cursor: pointer; background: transparent;
+        color: var(--hpo-accent, #026aa8); border: none;
+        padding: 0 var(--hpo-space-3, 12px);
+      }
+      .boost-pill + .boost-pill { border-left: 1px solid var(--hpo-accent, #026aa8); }
+      .boost-pill.busy { background: var(--hpo-accent, #026aa8); color: var(--hpo-plot, #ffffff); }
+      .boost-pill[disabled], .boost-act[disabled] { cursor: default; opacity: 0.6; }
+      .boost-act {
+        border: 1px solid var(--hpo-accent, #026aa8);
+        border-radius: var(--hpo-radius-pill, 999px);
+      }
+      .boost-pill:focus-visible, .boost-act:focus-visible {
+        outline: 2px solid var(--hpo-primary, #03a9f4); outline-offset: 2px;
+      }
+      .boost-left { font-variant-numeric: tabular-nums; }
+      .boost-bar {
+        flex: 1 1 6em; height: 6px; min-width: 4em;
+        border-radius: var(--hpo-radius-pill, 999px);
+        background: var(--hpo-ok-bg, #e8f1ed); overflow: hidden;
+      }
+      .boost-fill {
+        display: block; height: 100%; background: var(--hpo-accent, #026aa8);
+        transition: width 400ms linear;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boost-fill { transition: none; }
+      }
+      .boost-note, .boost-line { color: var(--hpo-ink-2, #727272); }
+      .boost-line { flex: 1 1 100%; }
+`, darkMode)}</style>`;
+}
+
+// ---- BoostStrip -----------------------------------------------------------
+// The boost row under the tiles and on the dialog's plan page: pills that
+// start a boost of that length, then a countdown with +1 h and Stop. Reads
+// `host.plan` and `host.renderForced()`/`host.render()`; owns its pending taps,
+// its refusal text and the countdown's interval, which `disconnect` clears.
+class BoostStrip {
+  constructor(host) {
+    this.host = host;
+    // channel -> { minutes, timer }: a tap waiting for its switch to read on.
+    this.pending = {};
+    // channel -> the refused call's text, until the next tap.
+    this.errors = {};
+    this._tick = null;
+  }
+
+  get plan() {
+    return this.host.plan;
+  }
+
+  /** The rows this card's entry has: each with its switch and its block. */
+  resolve() {
+    const plan = this.plan;
+    if (!this.host.config || this.host.config.show_boost === false) return [];
+    const rows = [];
+    // The twin id first, else the plan sensor's device (`deviceTwin`).
+    const find = (suffix, key) => planTwin(plan, "switch", suffix) || deviceTwin(plan, "switch", key);
+    for (const row of BOOST_ROWS) {
+      const sw = find(row.suffix, row.key);
+      if (!sw || sw.state === "unavailable") continue;
+      rows.push({ row, sw, block: find(row.block, row.blockKey) });
+    }
+    return rows;
+  }
+
+  /** The render signature's share: the switches' states and attributes and
+   * this strip's own pending taps and refusals, never the clock. */
+  signature() {
+    const parts = this.resolve().map(({ row, sw, block }) =>
+      [row.channel, stateSignature(sw), JSON.stringify(sw.attributes || {}), stateSignature(block)].join(":"));
+    const mode = planTwin(this.plan, "switch", "_optimizer_active");
+    parts.push(mode && mode.attributes ? String(mode.attributes.mode) : "-");
+    parts.push(JSON.stringify(Object.keys(this.pending)), JSON.stringify(this.errors));
+    return parts.join(",");
+  }
+
+  _state(channel, sw, now) {
+    const on = sw.state === "on";
+    const pending = this.pending[channel];
+    if (on && pending) this._settle(channel);
+    if (!on && pending) return "starting";
+    if (!on) return "off";
+    const win = boostWindow(sw);
+    return win && now >= win.end ? "expiring" : "running";
+  }
+
+  _settle(channel) {
+    const p = this.pending[channel];
+    if (p && p.timer) clearTimeout(p.timer);
+    delete this.pending[channel];
+  }
+
+  /** The strip, or "" with no boost switch. */
+  html(now, prefix = "") {
+    const rows = this.resolve();
+    if (!rows.length) {
+      this._stopTick();
+      return "";
+    }
+    const mode = planTwin(this.plan, "switch", "_optimizer_active");
+    const modeBoost = !!(mode && mode.attributes && mode.attributes.mode === "boost");
+    let running = false;
+    const out = rows.map(({ row, sw, block }) => {
+      const state = this._state(row.channel, sw, now);
+      running = running || state === "running";
+      return this._rowHtml(row, sw, block, state, now, modeBoost, prefix);
+    });
+    if (running) this._startTick();
+    else this._stopTick();
+    const hass = this.host.hass;
+    const dark = !!(hass && hass.themes && hass.themes.darkMode);
+    return `${boostStyleBlock(dark)}<div class="boost-strip">${out.join("")}</div>`;
+  }
+
+  _rowHtml(row, sw, block, state, now, modeBoost, prefix) {
+    const label = L(`boost.${row.channel}`);
+    const id = `${prefix}hpo-boost-${row.channel}`;
+    let body;
+    if (state === "off" || state === "starting") {
+      const busy = state === "starting" ? this.pending[row.channel].minutes : null;
+      body = `<div class="boost-pills" role="group" aria-labelledby="${id}">${BOOST_PILL_HOURS.map((h) => {
+        const pressed = busy === h * 60;
+        return `<button type="button" class="boost-pill${pressed ? " busy" : ""}" data-boost-start="${row.channel}" data-boost-minutes="${h * 60}"${
+          busy !== null ? " disabled" : ""}${pressed ? ' aria-busy="true"' : ""} aria-label="${esc(
+          L(`boost.start_${row.channel}`, { hours: h }))}">${esc(L("boost.pill", { hours: h }))}</button>`;
+      }).join("")}</div>${state === "starting" ? `<span class="boost-note">${esc(L("boost.starting"))}</span>` : ""}`;
+    } else {
+      const win = boostWindow(sw);
+      const left = state === "expiring" ? L("boost.ending") : this._leftText(win, now);
+      const frac = state === "expiring" || !win ? 0 : Math.max(0, Math.min(1, (win.end - now) / (win.end - win.start)));
+      const capped = !!win && (win.end - win.start) / 60000 > BOOST_MAX_MIN - BOOST_EXTEND_MIN;
+      body = `<span class="boost-left" role="timer" data-boost-left="${row.channel}">${esc(left)}</span>`
+        + `<span class="boost-bar" aria-hidden="true"><span class="boost-fill" data-boost-bar="${row.channel}" style="width:${(frac * 100).toFixed(1)}%"></span></span>`
+        + (state === "running" ? `<button type="button" class="boost-act" data-boost-extend="${row.channel}"${capped ? " disabled" : ""}>${esc(L("boost.extend"))}</button>` : "")
+        + `<button type="button" class="boost-act" data-boost-stop="${row.channel}">${esc(L("boost.stop"))}</button>`;
+    }
+    const lines = [];
+    if (block && block.state === "on") lines.push(L(`boost.blocked_${row.channel}`));
+    if (modeBoost && row.channel === "space") lines.push(L("boost.mode_on"));
+    if (this.errors[row.channel]) lines.push(this.errors[row.channel]);
+    return `<div class="boost-row" data-boost-row="${row.channel}" data-boost-state="${state}">`
+      + `<span class="boost-label" id="${id}">${esc(label)}</span>${body}`
+      + lines.map((t) => `<div class="boost-line">${esc(t)}</div>`).join("")
+      + "</div>";
+  }
+
+  _leftText(win, now) {
+    if (!win) return L("boost.running");
+    return L("boost.left", {
+      left: fmtMinutes(Math.ceil((win.end - now) / 60000)),
+      time: fmtExpiry(new Date(win.end)),
+    });
+  }
+
+  /** Wire the strip's buttons inside `root`. A tap never opens the dialog. */
+  bind(root) {
+    for (const strip of root.querySelectorAll(".boost-strip")) {
+      strip.addEventListener("click", (ev) => ev.stopPropagation());
+    }
+    for (const btn of [...root.querySelectorAll(".boost-pill"), ...root.querySelectorAll(".boost-act")]) {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const start = btn.getAttribute("data-boost-start");
+        if (start) {
+          this.press(start, { duration: Number(btn.getAttribute("data-boost-minutes")) });
+        } else if (btn.getAttribute("data-boost-extend")) {
+          this.press(btn.getAttribute("data-boost-extend"), { extend: BOOST_EXTEND_MIN });
+        } else {
+          this.press(btn.getAttribute("data-boost-stop"), { active: false });
+        }
+      });
+    }
+  }
+
+  /** One `set_boost` call for `channel`, scoped to this card's entry. A
+   * start shows "starting" until the switch reads on, the call is refused
+   * (its text shown at once), or BOOST_START_TIMEOUT_MS passes. */
+  async press(channel, fields) {
+    const hass = this.plan.hass;
+    if (!hass || typeof hass.callService !== "function") return;
+    delete this.errors[channel];
+    if (fields.duration !== undefined) this._wait(channel, fields.duration);
+    this.host.renderForced();
+    // `set_boost` with no `entry_id` acts on every loaded entry, so a
+    // registry that does not name this card's entry refuses the tap here.
+    const entryId = await configEntryId(this.host);
+    if (!entryId) return this._refused(channel, L("boost.no_entry"));
+    const data = { channel, ...fields, entry_id: entryId };
+    return Promise.resolve(hass.callService("heatpump_optimizer", "set_boost", data))
+      .catch((err) => this._refused(channel, serviceFailureText(hass, err)));
+  }
+
+  /** A start tapped on `channel`: "starting" until its switch reads on or
+   * BOOST_START_TIMEOUT_MS passes. */
+  _wait(channel, minutes) {
+    this._settle(channel);
+    const timer = setTimeout(() => {
+      delete this.pending[channel];
+      this.host.renderForced();
+    }, BOOST_START_TIMEOUT_MS);
+    this.pending[channel] = { minutes, timer };
+  }
+
+  /** A refused call: "starting" dropped at once, the reason shown. */
+  _refused(channel, text) {
+    this._settle(channel);
+    this.errors[channel] = text;
+    this.host.renderForced();
+  }
+
+  /** Patch each running row's remaining time and bar, without a render; a
+   * row whose end has passed re-renders into "Ending...". */
+  tick(root, now) {
+    let crossed = false;
+    for (const { row, sw } of this.resolve()) {
+      const win = boostWindow(sw);
+      if (sw.state !== "on" || !win) continue;
+      if (now >= win.end) {
+        crossed = true;
+        continue;
+      }
+      for (const el of root.querySelectorAll(`[data-boost-left="${row.channel}"]`)) {
+        el.textContent = this._leftText(win, now);
+      }
+      for (const el of root.querySelectorAll(`[data-boost-bar="${row.channel}"]`)) {
+        el.setAttribute("style", `width:${(Math.max(0, Math.min(1, (win.end - now) / (win.end - win.start))) * 100).toFixed(1)}%`);
+      }
+    }
+    if (crossed) this.host.render();
+  }
+
+  _startTick() {
+    if (this._tick) return;
+    this._tick = setInterval(() => {
+      const root = this.host.shadowRoot;
+      if (root) this.tick(root, Date.now());
+    }, BOOST_TICK_MS);
+  }
+
+  _stopTick() {
+    if (this._tick) clearInterval(this._tick);
+    this._tick = null;
+  }
+
+  /** Nothing of the strip outlives the card: the tick and every pending timer. */
+  disconnect() {
+    this._stopTick();
+    for (const channel of Object.keys(this.pending)) this._settle(channel);
+  }
 }
 
 /** The header's status pill: `{ key, tone, text, title }`, or null.
@@ -10482,7 +10867,7 @@ function haLink(kind, entryId, entityId) {
 }
 
 /** Follow `haLink(kind, <this card's entry>, entityId)`. The entry id is not
- * in `hass` (the entities carry no device, and `hass.entities` no entry), so
+ * in `hass` (`hass.entities` carries each entity's device, not its entry), so
  * it is asked of the entity registry for the card's own plan sensor; a failed
  * lookup leaves it null and `haLink` links the whole integration. */
 async function openHaLink(host, kind, entityId) {
@@ -15281,6 +15666,9 @@ function parseConfig(config) {
   if (typeof cfg.show_stats !== "boolean") {
     throw new Error(L("errors.cfg_show_stats"));
   }
+  if (typeof cfg.show_boost !== "boolean") {
+    throw new Error(L("errors.cfg_show_boost"));
+  }
   const hours = Number(cfg.hours);
   // The bound the message states and the editor's number selector pins
   // (`min: 1` in `_schema`). R7-D5-02 (#1458): `hours <= 0` admitted 0.5,
@@ -15370,6 +15758,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // hass/renderForced, and the host mediates between it and the view: no
     // arrow between it and view, so the graph stays a chain.
     this.histSource = new HistorySource(this);
+    // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
+    this.boostStrip = new BoostStrip(this);
     this._config = null;
     this._hass = null;
     this._sig = null;
@@ -15580,6 +15970,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // A history fetch in flight belongs to this card; landing it after the
     // disconnect would render into the same detached root.
     this.histSource.disconnect();
+    // Nor the boost row's countdown tick or a tap waiting for its switch.
+    this.boostStrip.disconnect();
     // A modal dialog left open would outlive the card in the top layer.
     if (this.dialog.expanded) this.dialog.closeQuietly();
     // A pending what-if solve, or an armed save confirmation, must not
@@ -15644,6 +16036,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       JSON.stringify([this._debug || null, !!this._debugArmed]),
       JSON.stringify(this.plan.attrRaw("wood_fuel", null)),
       this.plan.awaySignature(),
+      this.boostStrip.signature(),
       // A dark-mode toggle redraws the whatif result colours (D4-s1-01)
       // without any plan data changing.
       !!(this._hass && this._hass.themes && this._hass.themes.darkMode),
@@ -15777,6 +16170,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const stats =
       tilesHtml(this.plan, this._config, indoorState(this), Date.now()) +
       headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
+    // The boost row sits between the tiles and the chart, and on the dialog's
+    // plan page after the away strip; "" with no boost switch.
+    const boost = this.boostStrip.html(Date.now());
 
     // The dialog is a sibling of ha-card, not a child, so a click inside it
     // never bubbles into the card's own open-on-click handler. Rendered
@@ -15798,7 +16194,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
               : page === "health"
               ? healthPageHtml(this)
               : anyData
-                ? `${stats}${this.plan.awayStripHtml()}${this._chartBlock(built, true)}${this.whatIf.html()}`
+                ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
                 : this.plan.noPlanHtml();
       dialog = this.dialog.html({
         title: this._title(),
@@ -15830,7 +16226,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
               : ""
           }
         </div>
-        ${stats}
+        ${stats}${boost}
         ${body}
       </ha-card>
       ${dialog}
@@ -15883,12 +16279,14 @@ class HeatpumpOptimizerCard extends HTMLElement {
 
     const card = this.shadowRoot.querySelector("ha-card");
     if (card && expandable) card.addEventListener("click", this._onCardClick);
+    if (card) this.boostStrip.bind(card);
 
     this.dialog.sync(this.shadowRoot, {
       // The page inside is the host's: the setup page's own wiring, and its
       // status line re-applied after the rebuild.
       attachBody: (dlg) => {
         this.plan.bindAwayStrip(dlg);
+        this.boostStrip.bind(dlg);
         this.layoutEditor.attach(dlg);
         this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
         this.setup.applyNote(dlg);
@@ -16444,6 +16842,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       },
       { name: "what_if", selector: { boolean: {} } },
       { name: "show_stats", selector: { boolean: {} } },
+      { name: "show_boost", selector: { boolean: {} } },
       {
         name: "currency",
         selector: {
@@ -16512,7 +16911,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     config.type = config.type || `custom:${CARD_TAG}`;
     for (const key of [
       "title", "space_entity", "dhw_entity", "solar_entity",
-      "hours", "what_if", "show_stats", "currency",
+      "hours", "what_if", "show_stats", "show_boost", "currency",
     ]) {
       // `title` is the one key where "" is a legitimate stored value (it
       // renders no header text), so an explicitly configured empty title
