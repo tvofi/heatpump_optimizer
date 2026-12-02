@@ -10924,6 +10924,58 @@
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": null
    }
+  },
+  {
+   "group": "R11-RECUT-dhw-step0",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/duty_switch.py",
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "custom_components/heatpump_optimizer/running_signal.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "hot_files": [
+    "duty_switch.py",
+    "pump_signals.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "duty",
+   "architect_note": "Duty seam: the charge-under-way flag has one writer (pump_signals) and one running reading (duty_switch); both residuals are that reading's fallback and its what-if caller.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "outside",
+   "brief": "Duty seam, the two residuals pull request 3848 stated (an outside contributor's fix: a step-0 hot-water run is judged unless a charge is under way, through the solve state's charge flag that pump_signals.with_dhw_under_way sets).\n\n(1) When the running signal is unsettled or missing, duty_switch.running_now falls back to the executing step's planned draw, so a planned hot-water step reads as a charge under way and step 0 keeps the old exemption. Measure first: a re-plan with the signal unsettled while the compressor heats and the tank sits above set-point less hysteresis (the 2026-11-21 shape in pull request 3848's body), against the settled-signal twin as the control. Then either the fallback reads no charge under way, with what a pump with no running signal at all does stated and tested, or the residual is accepted with its number in the body.\n\n(2) The what-if solve keeps the state's default of a charge under way. Wiring the last record's flag raises seam_cut_total by one at its cap: pay it in the pull request or stop and ask before pushing (CLAUDE.md rule 2); a what-if whose start count stands beside the live plan's must read the same flag.\n\nFailing test first for each arm built, mutation proof, the settled-signal arm as the null. Thank the contributor in the body. Hot file coordinator.py: a hot-file order with the open coordinator groups, no edge. Re-measure at your own merge base; the carries below are the findings, verbatim.",
+   "carry": [
+    "Moved from R11-CLOSEOUT-CLEANUP carry 13 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom #3848 (running-signal fallback), body item 9dd174d5: when the running signal is unsettled or missing, duty_switch.running_now falls back to the planned draw, so the old behaviour remains there (items 9dd174d5)",
+    "Moved from R11-CLOSEOUT-CLEANUP carry 14 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom #3848 (what-if default), body item 28656f4b: the what-if path (_solve_hubs without a base) still uses the default True (items 28656f4b)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-recut-dhw-step0",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every carry first",
+    "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells, R11-SEAM-combi-split, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat): recut 2026-12-02: two residuals of outside pull request 3848; coordinator.py is the hub every production group touches, a hot-file order, not an edge"
+   }
   }
  ]
 }
