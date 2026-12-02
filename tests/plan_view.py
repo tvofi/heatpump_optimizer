@@ -56,7 +56,9 @@ class Fake:
     _dhw_accuracy = dhw_acc
     _build_plan_views = Coord._build_plan_views
     _dhw_confidence_band = Coord._dhw_confidence_band
-views = Fake()._build_plan_views(r)
+# The action a solve at START cuts: what the coordinator publishes at the
+# solve instant, so the plan views' active_now is the climate's own reading.
+views = Fake()._build_plan_views(r, opt.get_current_action(r, START))
 
 for key in ("space_plan","dhw_plan"):
     v = views[key]
@@ -163,6 +165,113 @@ views["savings"] = {
     ).extra_state_attributes,
     "ledger_rows": _savings_rows,
 }
+
+# R11-OWNER-STATUS-PILL: the card's pill reads the plan sensors' active_now,
+# the climate entity's hvac_action the live action; between solves the action
+# is re-cut at each step boundary (_cut_action) and boost and the fixed modes
+# rewrite it, so active_now taken from step 0 of the last solve said Idle
+# while the climate said heating. Driven through a real coordinator: a plan
+# [off, on], published at the solve instant (the null control: no advance, no
+# boost, so the verdict is step 0's either way), past the boundary, past the
+# step back off, under a space boost, and under the fixed comfort mode. Each
+# row compares the pill's two inputs with the climate's own verdict.
+import homeassistant.util.dt as _sp_dt
+from datetime import timedelta, timezone
+from harness import FakeHass, FakeState
+from heatpump_optimizer import boost as _sp_boost
+from heatpump_optimizer.climate import HeatPumpOptimizerClimate
+from heatpump_optimizer.const import MODE_COMFORT
+from heatpump_optimizer.optimizer import OptimizationResult
+
+_SP_T0 = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
+_sp_space = [0.0, 2.0] + [0.0] * 6
+_sp_dhw = [0.0] * 4 + [2.0] + [0.0] * 3
+_sp_n = len(_sp_space)
+_sp_entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                            "indoor_temp_entity": "sensor.indoor"})
+_sp_coord = Coord(FakeHass({"sensor.indoor": FakeState("21.0", unit="°C", last_updated=_SP_T0)}), _sp_entry)
+_sp_coord._optimization_result = OptimizationResult(
+    power_schedule=_sp_space, room_temp_trajectory=[21.0] * (_sp_n + 1),
+    slab_temp_trajectory=[22.0] * (_sp_n + 1),
+    timestamps=[_SP_T0 + timedelta(minutes=15 * k) for k in range(_sp_n)], prices=[1.0] * _sp_n,
+    predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
+    optimal_setpoints=[21.0] * _sp_n, status="optimal", dhw_power_schedule=_sp_dhw,
+    dhw_temp_trajectory=[50.0] * (_sp_n + 1),
+    heat_pump_on_schedule=[s + d > 0 for s, d in zip(_sp_space, _sp_dhw)])
+_sp_climate = HeatPumpOptimizerClimate(_sp_coord, _sp_entry)
+
+
+def _sp_publish(minutes, recut=True):
+    """Re-cut the running plan at T0 + ``minutes`` (a fixed mode only re-lays the
+    overlay on its adopted action) and republish without a solve."""
+    real = _sp_dt.now
+    _sp_dt.now = lambda *a, **k: _SP_T0 + timedelta(minutes=minutes)
+    try:
+        _sp_coord._cut_action() if recut else _sp_coord._overlay_boost()
+        _sp_coord.data = _sp_coord._build_data_dict()
+    finally:
+        _sp_dt.now = real
+    data = _sp_coord.data
+    return (str(_sp_climate.hvac_action), data["space_plan"]["active_now"], data["dhw_plan"]["active_now"])
+
+
+_sp_rows = {"solve instant, step 0 off": (_sp_publish(5), ("idle", False, False)),
+            "past the boundary, step 1 on": (_sp_publish(20), ("heating", True, False)),
+            "past the next boundary, off again": (_sp_publish(35), ("idle", False, False))}
+_sp_boost.held_for(_sp_coord).until[_sp_boost.CHANNEL_SPACE] = _SP_T0 + timedelta(hours=3)
+_sp_rows["space boost on an off step"] = (_sp_publish(40), ("heating", True, False))
+_sp_boost.held_for(_sp_coord).until.clear()
+_sp_rows["hot-water step"] = (_sp_publish(65), ("heating", False, True))
+_sp_coord._mode = MODE_COMFORT
+_sp_boost.adopt_plan(_sp_coord, _sp_coord._fixed_mode_action())
+_sp_rows["fixed comfort mode on an off step"] = (_sp_publish(80, recut=False), ("heating", True, False))
+for _sp_name, (_sp_got, _sp_want) in _sp_rows.items():
+    print("status pill:", _sp_name, _sp_got)
+    if _sp_got != _sp_want:
+        issues.append(f"status pill {_sp_name}: (hvac_action, space active_now, dhw active_now) "
+                      f"{_sp_got} != {_sp_want}")
+# card.mjs renders each row's two active_now through the card's own pill and
+# compares it with the row's climate verdict.
+views["status_pill"] = [{"case": _sp_name, "hvac_action": got[0], "space": got[1], "dhw": got[2]}
+                        for _sp_name, (got, _) in _sp_rows.items()]
+
+# The null control's census: at a solve instant (no step advance, no boost)
+# the fix changes nothing. Every step i of the 24 h solve above, cut at its own
+# start, is graded by the rule active_now used to read (step i's draws through
+# channel_heating_steps) and by the action's (action_heating_channels); the
+# two must agree on every step and channel. This is also the step-schedule
+# (heat_pump_on_schedule) versus draw-threshold (planned_draws_run) question:
+# a step where the two on-rules part would show here.
+from heatpump_optimizer.thermal_model import action_heating_channels, channel_heating_steps
+_sp_old = list(zip(channel_heating_steps(r.power_schedule, r.dhw_power_schedule),
+                   channel_heating_steps(r.dhw_power_schedule, r.power_schedule)))
+_sp_new = [action_heating_channels(opt.get_current_action(r, ts)) for ts in r.timestamps]
+_sp_parted = [i for i, (a, b) in enumerate(zip(_sp_old, _sp_new)) if a != b]
+print("status pill census: steps", len(_sp_new), "heating steps", sum(any(a) for a in _sp_old),
+      "parted", _sp_parted)
+if not _sp_new or not any(any(a) for a in _sp_old) or _sp_parted:
+    issues.append(f"status pill census: the solve-instant rules part at steps {_sp_parted} "
+                  f"of {len(_sp_new)} (or the solve heats nowhere, a vacuous census)")
+
+# next_slot_start used to infer "slot 0 is running" from active_now, which now
+# follows the running action; it reads the plan instead (slot 0 opens at step
+# 0). Over the 24 h solve's own space plan, under either active_now: slot 1
+# when slot 0 opens the plan, and the first slot when none does (the same plan
+# with its opening slot dropped), never a pick that moves with active_now.
+from heatpump_optimizer.sensor import SpaceHeatingPlanSensor
+def _sp_next(plan, active):
+    return SpaceHeatingPlanSensor(FakeCoordinator({"space_plan": {**plan, "active_now": active}}),
+                                  FakeEntry()).extra_state_attributes["next_slot_start"]
+_sp_plan = views["space_plan"]
+_sp_late = {**_sp_plan, "slots": _sp_plan["slots"][1:]}
+_sp_ns = {(name, a): _sp_next(pl, a) for name, pl in (("opens", _sp_plan), ("late", _sp_late))
+          for a in (True, False)}
+print("status pill next_slot_start:", _sp_ns)
+_sp_slots = _sp_plan["slots"]
+if not (len(_sp_slots) > 1 and _sp_slots[0]["start"] == _sp_plan["forecast"][0]["t"]
+        and _sp_ns[("opens", True)] == _sp_ns[("opens", False)] == _sp_slots[1]["start"]
+        and _sp_ns[("late", True)] == _sp_ns[("late", False)] == _sp_slots[1]["start"]):
+    issues.append(f"next_slot_start does not follow the plan's own first slot: {_sp_ns}")
 
 # The rendered-plan payload for card.mjs. The path is shared via HPO_PLANDATA,
 # defaulting to a name derived from this checkout's tests/ directory so a run

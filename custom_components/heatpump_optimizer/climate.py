@@ -35,6 +35,7 @@ from .entity import HeatPumpOptimizerEntity, commanded_power_kw, publish_then_re
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
+from .thermal_model import action_heating
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -167,7 +168,6 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     def hvac_action(self) -> HVACAction | None:
         if self.coordinator.data:
             action = self.coordinator.data.get("current_action", {})
-            power_norm = action.get("power_normalized", 0)
 
             # The running action first, not the mode alone: a boost overlay
             # (boost.overlay) sets heat_pump_on/power_normalized on the action
@@ -178,7 +178,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             # (self.coordinator.data["mode"]), which only catches up once the
             # refresh a mode change asks for has run its solve and used to
             # disagree with hvac_mode above during that window (D8-s2-03).
-            if power_norm > 0.1 or action.get("heat_pump_on"):
+            if action_heating(action):
                 return HVACAction.HEATING
             if self.coordinator.mode == MODE_OFF:
                 return HVACAction.OFF

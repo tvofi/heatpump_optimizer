@@ -354,6 +354,7 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
+    action_heating_channels,
     channel_heating_steps,
     dhw_mixed_litres,
     is_sunlit_interval,
@@ -4764,8 +4765,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(self, result: OptimizationResult) -> PlanViews:
+    def _build_plan_views(
+        self, result: OptimizationResult, action: CurrentAction | None = None
+    ) -> PlanViews:
         """Full-resolution space heating and DHW plans for the plan sensors.
+
+        ``active_now`` is the running ``action``'s, by the climate entity's own
+        rule (``action_heating_channels``); no action is no run, as
+        ``hvac_action`` reads an empty one.
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -4874,6 +4881,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             for i in range(n)
         ]
 
+        space_now, dhw_now = action_heating_channels(action)
         space_plan: SpacePlan = {
             "forecast": space_forecast,
             "slots": space_slots,
@@ -4881,9 +4889,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "total_cost": round(
                 sum(p * pr for p, pr in zip(raw_space, raw_prices)) * dt_hours, 2
             ),
-            "active_now": bool(
-                raw_space and channel_heating_steps(raw_space[:1], raw_dhw[:1])[0]
-            ),
+            "active_now": space_now,
         }
         # Only when a hold schedule was adopted (smart_write), so every
         # existing capture of the plan view stays byte-for-byte identical.
@@ -4900,9 +4906,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "total_cost": round(
                     sum(p * pr for p, pr in zip(raw_dhw, raw_prices)) * dt_hours, 2
                 ),
-                "active_now": bool(
-                    raw_dhw and channel_heating_steps(raw_dhw[:1], raw_space[:1])[0]
-                ),
+                "active_now": dhw_now,
             },
         }
 
@@ -8050,7 +8054,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action, self._build_plan_views(result)
+                data, result, self._current_action,
+                self._build_plan_views(result, self._current_action),
             )
         else:
             _apply_unsolved_payload(data)

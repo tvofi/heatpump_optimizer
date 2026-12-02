@@ -1623,11 +1623,13 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 "wood_fuel": (self._data()).get("wood_fuel"),
             }
         slots = plan.get("slots", [])
-        next_slot = None
-        if not plan.get("active_now") and slots:
-            next_slot = slots[0].get("start")
-        elif plan.get("active_now") and len(slots) > 1:
-            next_slot = slots[1].get("start")
+        # The slot after the one the plan opens with, when its first slot
+        # starts at its first step: a plan fact, not ``active_now``, which
+        # follows the running action (boost, a fixed mode, a step re-cut)
+        # rather than the plan's slots (R11-OWNER-STATUS-PILL).
+        forecast = plan.get("forecast") or [{}]
+        opens = bool(slots) and slots[0].get("start") == forecast[0].get("t")
+        next_slot = slots[1 if opens else 0].get("start") if len(slots) > opens else None
         data = self._data()
         # The resolved per-day schedule the plan was made against (#1260),
         # straight from the optimizer's predictive info -- None whenever no
