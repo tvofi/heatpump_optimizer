@@ -12,6 +12,7 @@ from .const import (
     CONF_DHW_WOOD_COIL_ENABLED,
     CONF_EXTERNAL_HEAT_ENABLED,
     CONF_EXTERNAL_HEAT_ENTITY,
+    CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_WOOD_FURNACE_EFFICIENCY,
     CONF_WOOD_FURNACE_ENABLED,
     CONF_WOOD_PACKING,
@@ -94,14 +95,61 @@ def wood_furnace_on(config: Mapping[str, Any]) -> bool:
     return wood_furnace_inferred(config)
 
 
-def saving_includes_wood(data: Mapping[str, Any]) -> bool:
-    """Whether the payload's metered saving includes wood's heat.
+#: The supplier name wood's fuel is planned and booked under.
+WOOD_SOURCE = "wood"
 
-    The reference has no wood, so where wood is configured the saving counts
-    its heat and not firewood's cost (owner ruling, 2026-11-04). Every surface
-    stating that saving reads this one definition.
+#: The payload key carrying ``wood_fuel_sek_per_kwh`` on a wood house.
+WOOD_FUEL_PRICE_KEY = "wood_fuel_sek_per_kwh"
+
+
+def saving_includes_wood(data: Mapping[str, Any]) -> bool:
+    """Whether the payload's saving includes wood's heat: wood is configured.
+
+    The reference has no wood, so its heat lowers only the plan's and the
+    meter's side; ``saving_wood_cost`` says whether firewood's cost is
+    subtracted against it. Every surface stating that saving reads these two.
     """
     return bool((data.get("wood_fuel") or {}).get("show_whatif"))
+
+
+def saving_wood_cost(data: Mapping[str, Any]) -> str | None:
+    """How the saving counts firewood's cost: ``"estimated"``, the modelled
+    wood heat times the firewood price is subtracted (owner ruling,
+    2026-12-02); ``"not_counted"``, the price or the sensors estimating it are
+    missing; ``None`` without wood, where every surface omits the key."""
+    if not saving_includes_wood(data):
+        return None
+    return "estimated" if data.get(WOOD_FUEL_PRICE_KEY) is not None else "not_counted"
+
+
+def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
+    """The firewood price per kWh of useful heat the saving subtracts, or
+    ``None`` where wood's fuel is not estimable: no complete fuel setup
+    (``wood_fuel_ready``), or a missing input of the detector's free heat
+    (the valve outlet and the wood-tank top probes)."""
+    if not (wood_fuel_ready(config) and config.get(CONF_VALVE_OUTLET_TEMP_ENTITY)
+            and config.get(CONF_WOOD_TANK_TOP_ENTITY)):
+        return None
+    return wood_sek_per_kwh(
+        float(config[CONF_WOOD_PRICE_SEK_M3]), config[CONF_WOOD_TYPE],
+        config[CONF_WOOD_PACKING], float(config[CONF_WOOD_FURNACE_EFFICIENCY]))
+
+
+def wood_settlement(config: Mapping[str, Any], heating: bool, free_heat_kw: float) -> dict[str, Any]:
+    """The pending snapshot's wood keys, both from one detector read, so a
+    fading fire cannot book heat on an interval marked wood-free.
+
+    ``wood_heated`` is ``None`` without wood. A heated interval adds its
+    ``fuel`` supplier entry, [modelled kW, price per kWh], both ``None`` where
+    not estimable: the ledger books that interval as unpriced hours.
+    """
+    if not wood_furnace_on(config):
+        return {"wood_heated": None}
+    if not heating:
+        return {"wood_heated": False}
+    price = wood_fuel_sek_per_kwh(config)
+    return {"wood_heated": True,
+            "fuel": {WOOD_SOURCE: [None if price is None else float(free_heat_kw), price]}}
 
 
 def wood_fuel_ready(config: Mapping[str, Any]) -> bool:

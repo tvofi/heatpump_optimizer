@@ -37,7 +37,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
 from .payload import InputProblem, Payload
 from .issues import set_issue
-from .wood_fuel import saving_includes_wood
+from .wood_fuel import saving_includes_wood, saving_wood_cost
 from .store import QuarantiningStore, load_mapping, save_held
 
 NOTIFIER_STORE_VERSION = 1
@@ -48,11 +48,13 @@ EVENT_PLAN_STALE = f"{DOMAIN}_plan_stale"
 EVENT_MANUAL_PLAN_RELEASED = f"{DOMAIN}_manual_plan_released"
 
 #: The data each event carries, in the order ``docs/automations.md`` lists it.
-#: What an event fires is exactly these keys, filled from its occurrence.
+#: What an event fires is exactly these keys, filled from its occurrence, but
+#: an ``OPTIONAL_EVENT_DATA`` key the occurrence leaves out is absent.
 EVENT_DATA: dict[str, tuple[str, ...]] = {
     EVENT_MONTHLY_RECEIPT: (
         "entry_id", "month", "total_sek", "saving_sek", "saving_pct", "currency",
         "saving_old_basis", "saving_includes_wood", "saving_below_meter_floor",
+        "saving_wood_cost",
     ),
     EVENT_COMFORT_AT_RISK: (
         "entry_id", "predicted_min_c", "at", "floor_c",
@@ -64,6 +66,10 @@ EVENT_DATA: dict[str, tuple[str, ...]] = {
         "entry_id", "channel", "steps", "reason", "expires_at",
     ),
 }
+
+#: Event keys fired only where the occurrence sets them: absent, never null,
+#: on a house the key does not describe (no wood).
+OPTIONAL_EVENT_DATA = frozenset({"saving_wood_cost"})
 
 
 class Occurrence(NamedTuple):
@@ -101,6 +107,8 @@ def _monthly_receipt(data: Payload) -> Detected:
         "saving_includes_wood": saving_includes_wood(data),
         # The reference booked under the meter floor: no saving, and why.
         "saving_below_meter_floor": bool(saving and saving.get("below_meter_floor")),
+        # With wood configured, whether firewood's estimated cost is subtracted.
+        **({} if (wood_cost := saving_wood_cost(data)) is None else {"saving_wood_cost": wood_cost}),
     })}
 
 
@@ -304,7 +312,8 @@ class Notifier:
                     fields = {"entry_id": self._entry_id, **occurrence.data}
                     self._hass.bus.async_fire(
                         occurrence.event,
-                        {k: fields.get(k) for k in EVENT_DATA[occurrence.event]},
+                        {k: fields.get(k) for k in EVENT_DATA[occurrence.event]
+                         if k in fields or k not in OPTIONAL_EVENT_DATA},
                     )
             for oid in [o for o in self._sent if o.startswith(prefix) and o not in seen]:
                 del self._sent[oid]

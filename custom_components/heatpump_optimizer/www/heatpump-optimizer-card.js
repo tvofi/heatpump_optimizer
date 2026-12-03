@@ -312,7 +312,8 @@ const STRINGS = {
     "savings.old_basis": "old basis",
     "savings.below_meter_floor": "no saving stated",
     "savings.meter_floor_note": "No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.",
-    "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted.",
+    "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.",
+    "savings.wood_estimated": "The saving subtracts an estimated firewood cost.",
     "savings.empty": "No settled savings months yet.",
     "receipt.closed": "{month} \u00b7 closed",
     "receipt.saved": "Saved {amount} {unit} ({pct}) against a plain thermostat",
@@ -1231,7 +1232,8 @@ const STRINGS = {
     "savings.old_basis": "gammalt underlag",
     "savings.below_meter_floor": "inget sparande anges",
     "savings.meter_floor_note": "Inget sparande anges för en månad vars referens använde under hälften av den energi mätaren registrerade: en så låg referens är ett fel, inte ett sparande.",
-    "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte.",
+    "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.",
+    "savings.wood_estimated": "Sparandet drar av en uppskattad vedkostnad.",
     "savings.empty": "Inga avräknade sparandemånader ännu.",
     "receipt.closed": "{month} \u00b7 avslutad",
     "receipt.saved": "Sparade {amount} {unit} ({pct}) mot en vanlig termostat",
@@ -2090,7 +2092,8 @@ const STRINGS = {
     "savings.old_basis": "alte Basis",
     "savings.below_meter_floor": "keine Einsparung angegeben",
     "savings.meter_floor_note": "Für einen Monat, dessen Referenz weniger als die Hälfte der vom Zähler erfassten Energie verbraucht hat, wird keine Einsparung angegeben: Eine so niedrige Referenz ist ein Fehler, keine Einsparung.",
-    "savings.wood_note": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt.",
+    "savings.wood_note": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt: Preis oder Sensoren für die Schätzung fehlen.",
+    "savings.wood_estimated": "Die Einsparung zieht geschätzte Brennholzkosten ab.",
     "savings.empty": "Noch keine abgeschlossenen Einsparungsmonate.",
     "receipt.closed": "{month} · abgeschlossen",
     "receipt.saved": "{amount} {unit} ({pct}) gegenüber einem einfachen Thermostat gespart",
@@ -11364,6 +11367,14 @@ const RECEIPT_CSS = `
 
 const finiteNum = (n) => typeof n === "number" && Number.isFinite(n);
 
+/** The string a wood house's saving carries: the estimated firewood cost
+ * subtracted, or the cost not counted; "" without wood. */
+function woodNoteKey(st, fuel) {
+  if (!(fuel && fuel.show_whatif)) return "";
+  const cost = st && st.attributes ? st.attributes.saving_wood_cost : undefined;
+  return cost === "estimated" ? "savings.wood_estimated" : "savings.wood_note";
+}
+
 /** The latest receipt's lines, its total and where its spot money went. */
 function receiptHtml(st, rows, cur, wood) {
   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
@@ -11392,7 +11403,7 @@ function receiptHtml(st, rows, cur, wood) {
         amount: row.savings_sek.toFixed(2), unit: cur,
         pct: finiteNum(row.savings_pct) ? `${row.savings_pct.toFixed(0)} %` : "—",
       }))}</div>${wood
-        ? `<div class="receipt-sub receipt-wood-note">${esc(L("savings.wood_note"))}</div>`
+        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
         : ""}`
     : row && row.below_meter_floor
       ? `<div class="receipt-sub receipt-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
@@ -16455,10 +16466,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // R9-UX-6: the closed month's receipt and yesterday's replay come first;
     // the table of every month below them is unchanged.
     // The reference has no wood: on a house with wood configured every saving
-    // the page states, the receipt's and the table's, says so (owner ruling,
-    // 2026-11-04).
-    const fuel = this.plan.woodFuel();
-    const wood = !!(fuel && fuel.show_whatif);
+    // the page states, the receipt's and the table's, says how firewood's cost
+    // counts, by the sensor's saving_wood_cost (owner ruling, 2026-12-02).
+    const wood = woodNoteKey(st, this.plan.woodFuel());
     const drawn = `${receiptHtml(st, rows, cur, wood)}${replayHtml(st, cur)}`;
     const top = drawn ? `<style>${RECEIPT_CSS}</style>${drawn}` : "";
     const money = (n) => (finiteNum(n) ? n.toFixed(2) : "—");
@@ -16497,7 +16507,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // the decimal points out of line.
     const head = (key) => `${esc(L(key))} (${esc(cur)})`;
     const woodNote = wood
-      ? `<div class="savings-wood-note">${esc(L("savings.wood_note"))}</div>`
+      ? `<div class="savings-wood-note">${esc(L(wood))}</div>`
       : "";
     // R10-SAV-METER-FLOOR: a month withheld under the meter floor says why.
     const floorNote = rows.some((r) => r && r.below_meter_floor)
