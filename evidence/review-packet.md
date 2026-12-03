@@ -1,56 +1,56 @@
 # Review packet #4055
-head: 66a6a0ae1ff37680561fef33ea82c56b75ba1c55
-base: 17c0fdfc7927e2872870825bb03cc9a2f3d098fb
+head: 91b6284ed930608b0c496d9e7898d4c38fc16475
+base: 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=144406784710 success
-arch-score / arch-score id=144426763291 success
-budget-raise-gate / budget-raise-gate id=144426762844 success
-cancel-superseded id=144426762312 success
-codeql id=144426762932 skipped
-codeql / Analyze (actions) id=144406490066 success
-codeql / Analyze (javascript-typescript) id=144406490585 success
-codeql / Analyze (python) id=144406490137 success
-gate id=144426762814 success
-governance id=144426762913 skipped
-governance / env-matrix id=144406490265 success
-governance / instrument-self-tests id=144406490145 success
-governance / policy-docs id=144406490196 success
-governance / record id=144406493698 skipped
-governance / wave-script id=144406490157 success
-hassfest id=144426762569 skipped
-hassfest / hassfest id=144406489707 success
-kernel-points id=144426763000 skipped
-pr-contract id=144426765246 skipped
-pr-contract / pr-contract id=144424240368 success
-prelude id=144426761208 success
-sweep-self id=144427662332 skipped
-tests id=144426763211 skipped
-tests / arch-instrument id=144407442673 success
-tests / briefs id=144406489786 success
-tests / browser id=144407442556 success
-tests / ci-ratchet id=144411533406 skipped
-tests / claims-autofix id=144411527757 skipped
-tests / closure-scope id=144406489791 success
-tests / closures id=144407442683 success
-tests / closures-autofix id=144411534005 skipped
-tests / coverage id=144407446164 skipped
-tests / coverage-ratchet id=144407447287 skipped
-tests / fast (3.14, 1/2) id=144407442659 success
-tests / fast (3.14, 2/2) id=144407442602 success
-tests / graders-head-copy id=144407443815 success
-tests / lane-proofs id=144411524587 success
-tests / mutation id=144406490262 success
-tests / mutation-autofix id=144407651860 skipped
-tests / mutation-pins id=144407651598 skipped
-tests / nightly-ha id=144407446349 skipped
-tests / nightly-status id=144406489718 failure
-tests / replay id=144407446807 skipped
-tests / typing id=144407442858 success
-validate id=144426762488 skipped
-validate / validate-hacs id=144406489889 success
+CodeQL id=144454883303 success
+arch-score / arch-score id=144477098109 success
+budget-raise-gate / budget-raise-gate id=144477098198 success
+cancel-superseded id=144477096164 success
+codeql id=144477097856 skipped
+codeql / Analyze (actions) id=144454472520 success
+codeql / Analyze (javascript-typescript) id=144454472656 success
+codeql / Analyze (python) id=144454472488 success
+gate id=144477097961 success
+governance id=144477099580 skipped
+governance / env-matrix id=144454472676 success
+governance / instrument-self-tests id=144454472567 success
+governance / policy-docs id=144454472568 success
+governance / record id=144454474982 skipped
+governance / wave-script id=144454472464 success
+hassfest id=144477098023 skipped
+hassfest / hassfest id=144454472482 success
+kernel-points id=144477099216 skipped
+pr-contract id=144477100670 skipped
+pr-contract / pr-contract id=144474798653 success
+prelude id=144477097104 success
+sweep-self id=144477802144 skipped
+tests id=144477097912 skipped
+tests / arch-instrument id=144457537020 success
+tests / briefs id=144454473014 success
+tests / browser id=144457536850 success
+tests / ci-ratchet id=144462263881 skipped
+tests / claims-autofix id=144461927835 skipped
+tests / closure-scope id=144454472637 success
+tests / closures id=144457536833 success
+tests / closures-autofix id=144462263962 skipped
+tests / coverage id=144457540616 skipped
+tests / coverage-ratchet id=144457541329 skipped
+tests / fast (3.14, 1/2) id=144457536965 success
+tests / fast (3.14, 2/2) id=144457537113 success
+tests / graders-head-copy id=144457538049 success
+tests / lane-proofs id=144461924915 success
+tests / mutation id=144454472711 success
+tests / mutation-autofix id=144457559217 skipped
+tests / mutation-pins id=144457558575 skipped
+tests / nightly-ha id=144457541042 skipped
+tests / nightly-status id=144454472732 failure
+tests / replay id=144457540729 skipped
+tests / typing id=144457536853 success
+validate id=144477099142 skipped
+validate / validate-hacs id=144454472384 success
 
 ## Refusals
 none
@@ -76,7 +76,7 @@ not run
 ## Mutation-ledger diff
 none
 
-## Review scope: full (first round: no --reviewed-head)
+## Review scope: full (the reviewed head 66a6a0ae1ff37680561fef33ea82c56b75ba1c55 is not an ancestor of 91b6284ed930608b0c496d9e7898d4c38fc16475, so its delta is no later round's)
 
 ## Three-dot diff
 diff --git a/dev/programme/delivery/4024.md b/dev/programme/delivery/4024.md
@@ -93,6 +93,13 @@ index bd1f0fe69c..e7b9c2e6cd 100644
 @@ -1 +1 @@
 -- [#4027](https://github.com/tvofi/heatpump_optimizer/pull/4027) — **open**, R11-CARRY-TICK-OWED: carries (R11-CARRY-TICK-OWED)
 +- [#4027](https://github.com/tvofi/heatpump_optimizer/pull/4027) — **merged `17c0fdf`**, R11-INSTR-head-readiness: head-readiness module (part A).
+diff --git a/dev/programme/delivery/4036.md b/dev/programme/delivery/4036.md
+index d457029d31..6b856bb181 100644
+--- a/dev/programme/delivery/4036.md
++++ b/dev/programme/delivery/4036.md
+@@ -1 +1 @@
+-- [#4036](https://github.com/tvofi/heatpump_optimizer/pull/4036) — **open**, roster_queue: the roster queue instrument (R11-INSTR-roster-queue) (R11-INSTR-roster-queue)
++- [#4036](https://github.com/tvofi/heatpump_optimizer/pull/4036) — **merged `9b6fd49`**, roster_queue: the roster queue instrument (R11-INSTR-roster-queue).
 diff --git a/dev/programme/delivery/4042.md b/dev/programme/delivery/4042.md
 index 0283c1ebcf..3c85871d59 100644
 --- a/dev/programme/delivery/4042.md

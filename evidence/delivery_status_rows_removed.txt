@@ -1,5 +1,0 @@
-DELIVERY STATUS OK — 6 rowed, 2 pending, 0 overdue (overdue at 12 commits)
-  pending  #4024 7f3fe47 1 commit(s) since — R11-D3-PINS-inputs: D3 test pins for inputs
-  pending  #4046 e5428f3 6 commit(s) since — ci: absorb main's measured self-test reads
-
-This check is NOT a required context and a red here blocks no merge. Pending is the ordinary state: the protocol writes rows in batches, and only OVERDUE means a batch has stopped being drained.
