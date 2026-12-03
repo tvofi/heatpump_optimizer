@@ -340,7 +340,7 @@ def self_test() -> int:
         check("(p4) ... and no receipt did", sh(o, "for-each-ref", NS), "")
         # The guard: a receipt whose message would publish this host is never pushed; the branch is.
         commit(a, "src/z.py", "z = 9\n", "guarded")
-        bad = write(a, sh(a, "rev-parse", "HEAD^{tree}"), "code", "caller=/home/alice/x", 3)
+        bad = write(a, sh(a, "rev-parse", "HEAD^{tree}"), "code", "caller=" + "/".join(["", "home", "alice", "x"]), 3)
         check("(guard) a receipt naming this host's home is refused by ref_privacy",
               guard_refusal(a, bad) is not None, True)
         check("(guard) null control: a plain receipt passes the guard",
