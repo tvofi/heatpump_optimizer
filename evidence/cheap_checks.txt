@@ -1,0 +1,7 @@
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+claims hygiene: origin/main ok
+FEATURES FREEZE: HOLDS (0 refusal(s))
+inputs	R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast
+inputs	R11-SEAM-combi-split: the settlement counts hot water by use, the reasons by duty
