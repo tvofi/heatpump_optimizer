@@ -2275,5 +2275,32 @@ R.check(
     and _wc_bare[0]["savings_sek"] is not None,
     repr(_wc_bare[0]),
 )
+# Design verdict note w9: with the detector off free_heat_kw never leaves 0, so
+# wood with a price is never estimated: every interval books unpriced hours and
+# the row states no saving. Null: the same house with the detector on.
+_WC_NO_DETECT = {**_WC_WOOD_CFG, _wc_const.CONF_EXTERNAL_HEAT_ENABLED: False}
+_wc_off = _wc_month(_wc_wf.wood_settlement(_WC_NO_DETECT, False, 0.0), wood=True)
+_wc_on_cold = _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0), wood=True)
+R.check(
+    "wood with a price and the detector off is never estimated: no price in force, every interval unpriced, "
+    "no saving stated; with the detector on and no fire the saving stands, estimated",
+    _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_DETECT) is None
+    and _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, **_wc_wf.wood_fuel_price(_WC_NO_DETECT)})
+    == "not_counted"
+    and _wc_off[0]["saving_wood_cost"] == "not_counted" and _wc_off[0]["savings_sek"] is None
+    and _wc_on_cold[0]["saving_wood_cost"] == "estimated" and _wc_on_cold[0]["savings_sek"] is not None,
+    repr((_wc_off[0], _wc_on_cold[0])),
+)
+# A wood house's month booked before its fuel line existed (no wood keys in its
+# snapshots, so no FUEL_BASIS_META) charged no firewood: it states no saving
+# rather than reading estimated. Null: the same month on a house without wood.
+_wc_old_wood, _wc_old_plain = _wc_month(None, wood=True), _wc_month(None, wood=False)
+R.check(
+    "a wood house's month booked before the fuel line states no saving and says not_counted; without wood "
+    "the same month keeps its saving and gains no wood key",
+    _wc_old_wood[0]["saving_wood_cost"] == "not_counted" and _wc_old_wood[0]["savings_sek"] is None
+    and _wc_old_plain[0]["savings_sek"] is not None and "saving_wood_cost" not in _wc_old_plain[0],
+    repr((_wc_old_wood[0], _wc_old_plain[0])),
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -121,6 +121,11 @@ SAVINGS_WOOD_FREE_LINES = ("savings_plan_wood_free", "savings_actual_wood_free")
 #: such line, unscaled by calibration, which corrects the pump's power only.
 FUEL_LINE_PREFIX = "savings_fuel_"
 
+#: Stamped on a month whose first savings booking carried a wood house's
+#: snapshot: its wood line covers the month. A wood house's month without it
+#: was booked before the fuel line existed and states no saving.
+FUEL_BASIS_META = "fuel_basis"
+
 #: Per source, the settled hours it heated with no estimable fuel figure:
 #: the source's name plus this suffix. A month holding any states no saving.
 UNPRICED_META_SUFFIX = "_unpriced_hours"
@@ -384,12 +389,15 @@ class MonthlyLedger:
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
         fee = pending.get("grid_fee")
         fee_per_kwh = float(fee) if isinstance(fee, (int, float)) and math.isfinite(fee) else 0.0
+        first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
         if self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
             planned_kw=pending.get("power"), wood_free=pending.get("wood_heated") is False,
             **{key: pending.get(key) for key in SETTLEMENT_KEYS},
         ):
             self._book_fuel(when, pending.get("fuel") or {}, dt)
+            if first and pending.get("wood_heated") is not None:
+                self._entry(when, "meta", FUEL_BASIS_META, {"sum": 1.0, "count": 1})
 
     def add_savings_settlement(
         self,
@@ -607,12 +615,15 @@ class MonthlyLedger:
     def _fuel_columns(self, key: str, factor: float, wood_configured: bool) -> tuple[float, bool, SavingsMonth]:
         """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
         ``factor`` and never by calibration. Also whether a source heated
-        unpriced, where the row states no saving, and the row's added keys:
+        unpriced, or a wood month predates its line (``FUEL_BASIS_META``),
+        where the row states no saving, and the row's added keys:
         ``fuel_sek`` per source where any was booked, ``saving_wood_cost`` with wood."""
         month = self.months[key]
         fuel = {name.removeprefix(FUEL_LINE_PREFIX): self.line(key, name)["sek"] * factor
                 for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
-        unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in month.get("meta") or {})
+        meta = month.get("meta") or {}
+        unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta) or (
+            wood_configured and FUEL_BASIS_META not in meta)
         extra: SavingsMonth = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
         if wood_configured:
             extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"

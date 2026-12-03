@@ -126,10 +126,11 @@ def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
     """The firewood price per kWh of useful heat the saving subtracts.
 
     ``None`` where wood's fuel is not estimable: no complete fuel setup
-    (``wood_fuel_ready``), or a missing input of the detector's free heat,
-    the valve outlet and the wood-tank top probes."""
+    (``wood_fuel_ready``), a missing input of the detector's free heat, the
+    valve outlet and the wood-tank top probes, or the detector switched off,
+    whose free heat never leaves 0 (design verdict note w9)."""
     if not (wood_fuel_ready(config) and config.get(CONF_VALVE_OUTLET_TEMP_ENTITY)
-            and config.get(CONF_WOOD_TANK_TOP_ENTITY)):
+            and config.get(CONF_WOOD_TANK_TOP_ENTITY) and _detecting(config)):
         return None
     return wood_sek_per_kwh(
         float(config[CONF_WOOD_PRICE_SEK_M3]), config[CONF_WOOD_TYPE],
@@ -142,15 +143,21 @@ def wood_settlement(config: Mapping[str, Any], heating: bool, free_heat_kw: floa
 
     ``wood_heated`` is ``None`` without wood. A heated interval adds its
     ``fuel`` supplier entry, [modelled kW, price per kWh], both ``None`` where
-    not estimable: the ledger books that interval as unpriced hours.
+    not estimable: the ledger books that interval as unpriced hours. With the
+    detector off no interval reads heated, so every one is booked unpriced.
     """
     if not wood_furnace_on(config):
         return {"wood_heated": None}
-    if not heating:
+    if not heating and _detecting(config):
         return {"wood_heated": False}
     price = wood_fuel_sek_per_kwh(config)
-    return {"wood_heated": True,
+    return {"wood_heated": bool(heating),
             "fuel": {WOOD_SOURCE: [None if price is None else float(free_heat_kw), price]}}
+
+
+def _detecting(config: Mapping[str, Any]) -> bool:
+    """Whether the external-heat detector runs, so ``heating`` is a reading."""
+    return EntryConfig.from_mapping(config).external_heat_detection_enabled
 
 
 def wood_fuel_ready(config: Mapping[str, Any]) -> bool:
