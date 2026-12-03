@@ -36,7 +36,12 @@
   nothing; an unreadable answer refuses and records nothing; GREEN and WAIT dispatch, and so does
   APPROVAL-OWED (`classify --pr`, rc 4: the red is only a budget raise's
   approval, which follows the review; its line is printed) (`$HPO_BUS_CLASSIFY`
-  replaces the command in self-tests). With `--reviewed-head <rh>`, a range
+  replaces the command in self-tests). A WAIT head, and a RED one not INTRODUCED,
+  is also read by `dev/audit/rca/inherited_red.py` (R11-CIRED-INHERITED;
+  `$HPO_BUS_INHERITED` in self-tests): WAIT on `INHERITED ... tip=red` holds
+  until the unit concludes, on `tip=green` prints `REPAIR-OWED` naming a merge of
+  `origin/main` (`remerge_main.sh`), on an unread answer refuses; a RED head's
+  `REPAIR-OWED` line names the inheritance. With `--reviewed-head <rh>`, a range
   `review_carry.py` answers CARRY refuses only when the latest verdict naming
   `rh` on `verdict/<pr>` is merge; a blocked one, or none, dispatches and prints
   `review-carry: <rh> was blocked|has no verdict, so a fresh review is owed`,
