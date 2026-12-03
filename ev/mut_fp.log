@@ -1,0 +1,27 @@
+MUTANT M1_batch_operand_revert: features_plan rc=1
+      FAIL the objective twins agree row for row, bit for bit, on a descent  [first divergences: [10, 51, 89]]
+    1 of 101 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT M2_scalar_operand_revert: features_plan rc=1
+      FAIL the objective twins agree row for row, bit for bit, on a descent  [first divergences: [10, 51, 89]]
+      FAIL and that walk reaches the threshold, where a descent prices differently from the scored objective  [no row's descent objective differs from its scored one]
+    2 of 101 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT M3_peak_excess_hard: features_plan rc=1
+      FAIL peak_cost_batch is peak_cost_smooth on every row under the descent's softplus threshold, bit for bit  [first divergences: ['off=0 win=60 row=2', 'off=0 win=60 row=3', 'off=0 win=60 row=2']]
+      FAIL the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike  [scored 0.0, descent 0.0]
+      FAIL the objective twins agree row for row, bit for bit, on a descent  [first divergences: [10, 51, 89]]
+      FAIL and that walk reaches the threshold, where a descent prices differently from the scored objective  [no row's descent objective differs from its scored one]
+    4 of 101 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT M4_batch_hard: features_plan rc=1
+      FAIL peak_cost_batch is peak_cost_smooth on every row under the descent's softplus threshold, bit for bit  [first divergences: ['off=0 win=60 row=2', 'off=0 win=60 row=3', 'off=0 win=60 row=2']]
+      FAIL the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike  [scored 0.0, descent 0.02772590095982476]
+      FAIL the objective twins agree row for row, bit for bit, on a descent  [first divergences: [10, 51, 89]]
+    3 of 101 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT M6_forced_true_scalar: features_plan rc=1
+      FAIL the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike  [scored 0.02772590095982476, descent 0.02772590095982476]
+      FAIL and that walk reaches the threshold, where a descent prices differently from the scored objective  [no row's descent objective differs from its scored one]
+    2 of 101 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT M7_forced_true_both: features_plan rc=1
+      FAIL the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike  [scored 0.02772590095982476, descent 0.02772590095982476]
+      FAIL and that walk reaches the threshold, where a descent prices differently from the scored objective  [no row's descent objective differs from its scored one]
+    2 of 101 FEATURE CHECKS (PLAN SEAM) FAILED
+restored

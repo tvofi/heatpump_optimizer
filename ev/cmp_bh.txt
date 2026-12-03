@@ -1,0 +1,8 @@
+shoulder/tariff+cycle: evals 1616 -> 1474 (E0 1860: 0.869x -> 0.792x), plan moved, objective 18.796730082 -> 18.797472878 (+0.0040 %)
+shoulder/tariff+pv+cycle: evals 3172 -> 1992 (E0 1640: 1.934x -> 1.215x), plan moved, objective 21.436380657 -> 21.470905771 (+0.1611 %)
+winter/tariff+cycle: evals 1086 -> 1266 (E0 1256: 0.865x -> 1.008x), plan moved, objective 155.200917922 -> 155.205875386 (+0.0032 %)
+winter/tariff+pv+cycle: evals 1086 -> 1266 (E0 1256: 0.865x -> 1.008x), plan moved, objective 155.200917922 -> 155.205875386 (+0.0032 %)
+RESULT scenarios=54
+RESULT differing=4
+RESULT evals_a=43118
+RESULT evals_b=42156
