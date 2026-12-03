@@ -2157,9 +2157,9 @@ R.check(
 )
 R.check(
     "saving_wood_cost: estimated with a price, not_counted without, None without wood",
-    (_wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: 0.4}),
-     _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None}),
-     _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": False}, _wc_wf.WOOD_FUEL_PRICE_KEY: 0.4}),
+    (_wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True, _wc_wf.WOOD_FUEL_PRICE_KEY: 0.4}}),
+     _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True, _wc_wf.WOOD_FUEL_PRICE_KEY: None}}),
+     _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": False, _wc_wf.WOOD_FUEL_PRICE_KEY: 0.4}}),
      _wc_wf.saving_wood_cost({})) == ("estimated", "not_counted", None, None),
 )
 
@@ -2210,8 +2210,8 @@ def _wc_receipt(wood: dict) -> dict:
 
 
 _wc_events = (
-    _wc_receipt({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}).get("saving_wood_cost", "ABSENT"),
-    _wc_receipt({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None}).get("saving_wood_cost", "ABSENT"),
+    _wc_receipt({"wood_fuel": {"show_whatif": True, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}}).get("saving_wood_cost", "ABSENT"),
+    _wc_receipt({"wood_fuel": {"show_whatif": True, _wc_wf.WOOD_FUEL_PRICE_KEY: None}}).get("saving_wood_cost", "ABSENT"),
     _wc_receipt({}).get("saving_wood_cost", "ABSENT"),
 )
 R.check(
@@ -2224,7 +2224,7 @@ R.check(
 )
 _wc_fired = tuple(
     _wc_notifier._event_data(_wc_notifier.EVENT_MONTHLY_RECEIPT, _wc_receipt(wood))
-    for wood in ({}, {"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}))
+    for wood in ({}, {"wood_fuel": {"show_whatif": True, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}}))
 R.check(
     "the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set",
     "saving_wood_cost" not in _wc_fired[0] and _wc_fired[1]["saving_wood_cost"] == "estimated"
@@ -2287,7 +2287,7 @@ R.check(
     "wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, "
     "no saving stated; with the detector on and no fire the saving stands, estimated",
     _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_DETECT) is None
-    and _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, **_wc_wf.wood_fuel_price(_WC_NO_DETECT)})
+    and _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True, _wc_wf.WOOD_FUEL_PRICE_KEY: _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_DETECT)}})
     == "not_counted"
     and _wc_off[0]["saving_wood_cost"] == "not_counted" and _wc_off[0]["savings_sek"] is None
     and _wc_on_cold[0]["saving_wood_cost"] == "estimated" and _wc_on_cold[0]["savings_sek"] is not None,

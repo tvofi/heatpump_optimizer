@@ -517,6 +517,9 @@ class WoodFuel(TypedDict, total=False):
     cheaper_windows: list[WoodWindow]
     lighting_start: str
     lighting_end: str
+    # On a wood house, the firewood price per kWh the saving subtracts, None
+    # where not estimable (``wood_fuel.wood_fuel_sek_per_kwh``); absent without wood.
+    saving_sek_per_kwh: float | None
 
 
 class Accuracy(TypedDict, total=False):
@@ -788,9 +791,6 @@ class AssemblerSlice(TypedDict, total=False):
     freq_control: FreqControl
     currency: str
     wood_fuel: WoodFuel
-    # On a wood house, the firewood price per kWh the saving subtracts, None
-    # where not estimable (``wood_fuel.wood_fuel_price``); absent without wood.
-    wood_fuel_sek_per_kwh: NotRequired[float | None]
     manual_plan: ManualPlan
 
 
