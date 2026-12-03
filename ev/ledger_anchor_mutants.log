@@ -1,0 +1,13 @@
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived tests/cycle_lane.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/cycle_lane.py: custom_components/heatpump_optimizer/coordinator.py:5053 GUARD_OFF
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived tests/features_plan.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_plan.py: custom_components/heatpump_optimizer/coordinator.py:10609 CLAMP_DROP
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/coordinator.py:4478 BOOLOP
+DONE
