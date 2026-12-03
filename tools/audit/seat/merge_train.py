@@ -3532,8 +3532,10 @@ class Train:
             raise Stop("preflight", "the title did not pass preflight.sh: " + pf.strip()[-200:])
         self.unstale(h)
         said, swept, carried, undrafted = "(no output)", False, False, False
-        for k in range(1, self.merge_tries + 1):
-            if k == 1:
+        k = waits = 0
+        while k < self.merge_tries:
+            k += 1
+            if k == 1 and not waits:
                 self.review_settle(pr, h)
             else:
                 self.sleep(30)
@@ -3575,6 +3577,12 @@ class Train:
                 self.log(f"#{pr} base-branch policy refusal, whole: {' '.join(whole.split()) or '(no output)'}; "
                          f"read: {why}")
                 if wait:
+                    # Carry 5 (d): a required context still pending is a wait, not a
+                    # spent attempt; the waits are bounded by `polls`, wait_ci's cap.
+                    if waits >= self.polls:
+                        raise Stop("merge", f"not merged after {k} attempt(s) and {waits} wait(s), each refusal "
+                                   f"read as a wait: {why}; the last refusal: {said}", cls=BRANCH_POLICY)
+                    waits, k = waits + 1, k - 1
                     continue
                 if approval and not carried:
                     carried = True
@@ -6278,8 +6286,10 @@ def _self_test() -> int:
           "required context(s) red at aaaaaaaa: fast" in lines[-1]
           and any("policy refusal, whole: X Pull request" in ln and "add --auto." in ln for ln in lines))
     rc, lines, calls = go({"merge_outs": [POL_REF] * 3, "merge": ["OPEN None"] * 3})
-    check("policy refusal null: an unreadable merge state retries as today, three attempts",
-          rc == 1 and n7(calls) == 3 and "[BRANCH-POLICY] not merged after 3 attempts" in lines[-1])
+    check("policy refusal null: an unreadable merge state is a wait (policy_refusal), retried with no attempt "
+          "spent up to `polls` (2) waits, then stopped naming the reading: three merges",
+          rc == 1 and n7(calls) == 3 and "[BRANCH-POLICY] not merged after 1 attempt(s) and 2 wait(s)" in lines[-1]
+          and "the merge state could not be read" in lines[-1])
     rc, lines, calls = go({"merge_outs": [POL_REF], "merge": ["OPEN None", "MERGED " + "e" * 40],
                            "policy_state": pstate(fast=("IN_PROGRESS", None))})
     check("policy refusal with a required context still running waits: the next attempt merges",
@@ -7162,6 +7172,7 @@ def _self_test() -> int:
     _review_settle_self_test(check)
     _pre_approve_self_test(check)
     _rollup_draft_self_test(check)
+    _pending_wait_self_test(check)
     _gate_race_self_test(check)
     _gate_reader_barrier_self_test(check)
     _state_self_test(check, go, merged, throwaway_git_init)
@@ -8393,6 +8404,54 @@ def _rollup_draft_self_test(check) -> None:
     check("stamp hold: the ref names agree between the train and the stamp",
           STAMP_HOLD_REF == "refs/heads/stamp-hold"
           and 'STAMP_HOLD_REF = "refs/heads/stamp-hold"' in (ROOT / "tools/release/stamp.py").read_text())
+
+
+def _pending_wait_self_test(check) -> None:
+    """Carry 5 (d) (PC-1113's train_guard.sh workaround, 2026-11-14): a merge
+    refused by base-branch policy that `policy_refusal` reads as `wait` (a
+    required context pending or unreported) spends no merge attempt; those
+    waits are bounded by `polls`, wait_ci's own cap, then the entry stops with
+    the last reading. A refusal that is not `wait` spends an attempt as before."""
+    H = "b" * 40
+
+    def land(refusals: int, wait: bool = True, polls: int = 6):
+        calls, lines, n = [], [], [0]
+
+        def run(argv, cwd=ROOT, stdin=None):
+            a = " ".join(argv)
+            calls.append(a)
+            if "gh pr merge" in a:
+                n[0] += 1
+                return (0, "") if n[0] > refusals else (1, "the base branch policy prohibits the merge")
+            if "preflight" in a:
+                return 0, "clean\n"
+            return 0, ""
+
+        def out(*argv):
+            return ("MERGED abc" if n[0] > refusals else "OPEN None") if "state,mergeCommit" in " ".join(argv) else ""
+        t = Train("o/r", Path("."), None, "", (), 1, run=run, sleep=lambda s: None, log=lines.append,
+                  polls=polls, merge_tries=2, base="batch/x")
+        t.out, t.head, t.review_settle, t.unstale = out, (lambda pr: H), (lambda pr, h: None), (lambda h: None)
+        t.policy_refusal = lambda pr, h: (("required context(s) not yet green at bbbbbbbb: gate (x)", True, False)
+                                          if wait else ("required context(s) red at bbbbbbbb: gate (x)", False, False))
+        stop = None
+        try:
+            t.land(7, H, {"pr": 7}, [], lambda: None)
+        except Stop as s:
+            stop = s
+        return stop, sum("gh pr merge" in c for c in calls), lines
+    s, merges, _ = land(3)
+    check("carry 5 (d): three policy refusals read `wait` (a required context pending) spend no attempt of "
+          "merge_tries 2: the fourth merge lands",
+          s is None and merges == 4)
+    s, merges, _ = land(3, wait=False)
+    check("carry 5 (d) null: a refusal that is not `wait` (a red required context) parks after one attempt",
+          s is not None and merges == 1 and "parked" in s.why)
+    s, merges, lines = land(100, polls=3)
+    check("carry 5 (d) bound: a context pending forever stops after `polls` (wait_ci's cap) waits plus the "
+          "refusal past it, naming the last reading, under the not-merged prefix the serial recarry reads",
+          s is not None and merges == 4 and s.why.startswith("not merged after")
+          and "not yet green at bbbbbbbb: gate" in s.why and getattr(s, "cls", None) == BRANCH_POLICY)
 
 
 def _pre_approve_self_test(check) -> None:
