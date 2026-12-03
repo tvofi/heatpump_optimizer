@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.1.16";
+const CARD_VERSION = "10.1.17";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -10763,7 +10763,7 @@ function advisorRowHtml(host, row) {
   return `<div class="fact-inbox-row">
       <span class="fact-text">${esc(row.title)}<span class="fact-sub">${esc(row.detail)}</span></span>
       <span class="fact-value">${esc(value)}</span>
-      ${row.act ? `<button type="button" class="fact-act" data-act="${row.act}"
+      ${row.act && (isAdmin(host.hass) || !ADMIN_ACTS.has(row.act)) ? `<button type="button" class="fact-act" data-act="${row.act}"
         data-key="${esc(row.key || "")}" data-target="${row.target ?? ""}">${esc(L(act[row.act]))}</button>` : ""}
     </div>`;
 }
@@ -11216,7 +11216,7 @@ function healthModelHtml(plan) {
   return rows.length ? `<div class="health-model"><h3 class="health-h">${esc(L("health.model"))}</h3>${rows.join("")}</div>` : "";
 }
 
-function healthChecklistHtml(plan) {
+function healthChecklistHtml(plan, admin) {
   const status = (plan.statEntity(HEALTH_STATUS_SUFFIX) || {}).attributes || {};
   const items = [
     ["price", Number(status.prices_available) > 0, ""],
@@ -11229,7 +11229,7 @@ function healthChecklistHtml(plan) {
   return `<h3 class="health-h">${esc(L("health.checklist"))}</h3>` + items.map(([id, done, act]) =>
     `<div class="health-row" data-check="${id}" data-done="${done}"><span class="health-mark">${done ? "✓" : ""}</span>` +
     `<span class="fact-text">${esc(L(`health.check_${id}`))}</span>` +
-    (!done && act ? `<button type="button" class="fact-act" data-act="${act}"${act === "assign" ? ' data-key="heat_pump_power_entity"' : ""}>` +
+    (!done && act && (admin || !ADMIN_ACTS.has(act)) ? `<button type="button" class="fact-act" data-act="${act}"${act === "assign" ? ' data-key="heat_pump_power_entity"' : ""}>` +
       `${esc(L(act === "assign" ? "health.act_assign" : "health.act_show"))}</button>` : "") + `</div>`).join("");
 }
 
@@ -11242,6 +11242,23 @@ function debugStatusOf(res, entryId) {
   const s = res && res.response && res.response.debug && res.response.debug[entryId];
   return s && typeof s === "object" ? s : null;
 }
+
+/** Whether the logged-in user may call the integration's admin actions
+ * (`services.py` registers them through Home Assistant's admin gate): the
+ * frontend's `hass.user.is_admin`. Only an explicit `false` hides a control;
+ * a hass with no user object (an older frontend, a preview) keeps them, since
+ * the backend refuses a non-admin's call either way. */
+function isAdmin(hass) {
+  return !(hass && hass.user && hass.user.is_admin === false);
+}
+
+/** The inbox and Health checklist actions that end in an admin action: the
+ * setup picker (`assign_entity`), `apply_schedule`,
+ * `restore_learned_snapshot` and `debug_collect`. A non-admin sees the row's
+ * advice without its button. */
+const ADMIN_ACTS = new Set([
+  "assign", "apply_dhw", "apply_valve", "adopt_refit", "restore_snapshot", "debug_start",
+]);
 
 /** Ask the backend for this entry's collection and redraw when it changed.
  * The state is on no entity, only in the service's response (#2809). */
@@ -11263,6 +11280,9 @@ async function healthDebugRefresh(host, action = "status") {
 /** The collection row: active, finished, or off, and a Start that discards a
  * finished collection only on a second press, after saying so (#2815). */
 function healthDebugHtml(host) {
+  // `debug_collect` is an admin action, its status included: a non-admin's
+  // card neither asks for it nor draws a row it could not act on.
+  if (!isAdmin(host.hass)) return "";
   if (Date.now() - (host._debugAt || 0) > 60000) healthDebugRefresh(host);
   const st = host._debug || {};
   const rows = Number(st.rows) || 0;
@@ -11298,7 +11318,7 @@ function healthPageHtml(host) {
       <span class="fact-sub">${esc(L("health.support_detail"))}</span></span>
       <button type="button" class="fact-act" data-act="diagnostics">${esc(L("health.act_diagnostics"))}</button></div>
     ${healthDebugHtml(host)}
-    ${healthChecklistHtml(plan)}
+    ${healthChecklistHtml(plan, isAdmin(host.hass))}
     <div class="setup-result" role="status"></div></div>`;
 }
 
@@ -11491,14 +11511,18 @@ function advisorPageHtml(host) {
   // Every quantified row carries the estimate badge and its spread; a row
   // the proxy cannot price renders its reason instead of a number, below
   // every ranked row, so it can never pose as one.
-  const rowHtml = (row) => `<button type="button" class="fact-row"
+  // A row's action is the assign picker, an admin action: a non-admin's
+  // ranking is the same rows as text, without the hint to act on them.
+  const admin = isAdmin(host.hass);
+  const tag = admin ? 'button type="button"' : "div";
+  const rowHtml = (row) => `<${tag} class="fact-row"
       data-key="${esc(String(row.key || ""))}">
       <span class="fact-label">${esc(String(row.label || row.key || ""))}</span>
       <span class="fact-value">${isPriced(row)
         ? spread(row)
         : esc(L(`advisor.reason_${row.reason || "no_clamped_parameter"}`))}
       </span>
-    </button>`;
+    </${admin ? "button" : "div"}>`;
   return `<div class="setup-page advisor-page">
     ${inbox}
     <div class="fact-head">
@@ -11511,7 +11535,7 @@ function advisorPageHtml(host) {
     ${priced.map(rowHtml).join("")}
     ${unpriced.length ? `<div class="fact-unpriced-head">${esc(L("advisor.unpriced_heading"))}</div>` : ""}
     ${unpriced.map(rowHtml).join("")}
-    <div class="setup-hint">${esc(L("advisor.act_hint"))}</div>
+    ${admin ? `<div class="setup-hint">${esc(L("advisor.act_hint"))}</div>` : ""}
     <div class="setup-result" role="status"></div>
   </div>`;
 }
@@ -11540,7 +11564,7 @@ function attachAdvisorPage(host, root) {
  * those users need focus handed into the picker the way the setup page's own
  * keyboard path does, or the rebuild drops them at the top of the dialog. */
 function openSetupSlot(host, key, ev) {
-  host.setup.openPicker(key, !(ev && ev.detail > 0));
+  if (!host.setup.openPicker(key, !(ev && ev.detail > 0))) return;
   host.dialog.page = "setup";
   host.dialog.scroll = 0;
   host._render();
@@ -13275,9 +13299,9 @@ class WhatIfPanel {
           <button type="button" class="wi-apply">${esc(
             L("whatif.simulate")
           )}</button>
-          <button type="button" class="wi-save">${esc(
+          ${isAdmin(this.host.hass) ? `<button type="button" class="wi-save">${esc(
             L("whatif.save_schedule")
-          )}</button>
+          )}</button>` : ""}
           <button type="button" class="wi-reset">${esc(
             L("whatif.reset")
           )}</button>
@@ -14292,11 +14316,16 @@ class SetupPage {
 
   /** Open the picker for one slot: the only writer of a visit's opening
    * state, for a click on the diagram and for every deep link
-   * (`openSetupSlot`) alike. The caller renders. */
+   * (`openSetupSlot`) alike. The caller renders. False, with nothing
+   * opened, for a non-admin. */
   openPicker(key, viaKeyboard) {
     // A fresh visit: no filter, no half-made choice, no armed clear left
     // over from the row before this one.
     this.closePicker();
+    // The picker's one action is `assign_entity`, an admin action. Refused
+    // here, at the one writer, so no route opens it for a non-admin: the
+    // diagram, the inbox, the Health checklist and the advisor ranking.
+    if (!isAdmin(this.host.hass)) return false;
     this.pickerKey = key;
     // A slot with no reading is inside its box's folded block, so the row
     // the picker belongs to is not on the diagram yet -- and both a deep
@@ -14313,6 +14342,7 @@ class SetupPage {
     // MOUSE user is no longer looking at is what left a focus ring stuck
     // on the sensor field after Cancel (v5.1.4).
     this.pickerViaKeyboard = !!viaKeyboard;
+    return true;
   }
 
   /** Close the picker, dropping everything that belonged to that visit. */
@@ -14448,6 +14478,8 @@ class SetupPage {
   }
 
   tankBarHtml(topo) {
+    // The toggles write the topology (`apply_topology`), an admin action.
+    if (!isAdmin(this.host.hass)) return "";
     const dhw = !!(topo && topo.dhw);
     const wood = !!(topo && topo.wood && topo.wood.present);
     return `
@@ -14489,7 +14521,7 @@ class SetupPage {
       // drag, not a request to assign a sensor. Opening the picker over the
       // diagram being edited would put a dialog on top of the drag.
       if (layoutEditing()) return;
-      this.openPicker(key, viaKeyboard);
+      if (!this.openPicker(key, viaKeyboard)) return;
       this.host.render();
     };
     // Any pointer gesture that is not on a row takes focus off whichever row
@@ -15039,6 +15071,9 @@ class LayoutEditor {
    * lies about the physics" this feature exists to end.
    */
   barHtml(topo) {
+    // Saving a drawing is `apply_topology`, an admin action: a non-admin gets
+    // no editor to open.
+    if (!isAdmin(this.host.hass) && !this.editing()) return "";
     // An editor already open keeps its toggle even if the catalog goes away
     // under it (an integration downgrade mid-session); a bar that vanished
     // would leave the editor open with no way out of it.
