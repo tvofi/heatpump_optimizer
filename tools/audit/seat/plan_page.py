@@ -93,8 +93,9 @@ from budget_raise_gate import RECORD_ISSUES  # noqa: E402 -- the one record-issu
 TRACKING_ISSUES = frozenset(RECORD_ISSUES)
 TRACKING_ISSUE = RECORD_ISSUES[-1]
 _ROUND_PREFIX = re.compile(r"\AR\d+-")
-_GROUP_ID = re.compile(r"\bR\d+(?:-[A-Z0-9]+)+\b")
-_DELIVERY_TITLE = re.compile(r"\A(R\d+-[A-Z0-9-]+):")
+# a group id is roster_lib's one shape, lower-case segments included (R11-CARRY-PREDICT)
+_GROUP_ID = re.compile(rf"\b{roster_lib.GROUP_NAME}\b")
+_DELIVERY_TITLE = re.compile(rf"\A({roster_lib.GROUP_NAME}):")
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 
@@ -957,6 +958,19 @@ def _self_test() -> int:
         return {"group": gid, "lane": lane, "kind": "defect", "size": "S",
                 "after": list(after), "issues": list(issues), "fixes": list(fixes),
                 "brief": f"tvofi, 2026-01-01: Does {gid}. More.", "resume": resume, **kw}
+
+    # R11-CARRY-PREDICT: a group id with a lower-case segment is one id, by the title
+    # lookup and by the delivery title; R11-CARRY-PREDICT is the null control
+    low = {"groups": [grp("R11-SEAM-store-cells", "x"), grp("R11-CARRY-PREDICT", "x")]}
+    check("a title naming a lower-case-segment group finds it",
+          group_of_pr(low, "fix/none", "R11-SEAM-store-cells: carries") == "R11-SEAM-store-cells",
+          _GROUP_ID.findall("R11-SEAM-store-cells: carries"))
+    check("null control: an upper-case group is found by its title",
+          group_of_pr(low, "fix/none", "R11-CARRY-PREDICT: carries") == "R11-CARRY-PREDICT")
+    for gid in ("R11-SEAM-store-cells", "R11-CARRY-PREDICT"):
+        dm = _DELIVERY_TITLE.match(f"{gid}: carries")
+        check(f"the delivery title reads {gid} whole", bool(dm) and dm.group(1) == gid,
+              dm and dm.group(1))
 
     roster = {"groups": [
         grp("R9-DONE-SHA", "CO", stage="done", commit="aaaaaaa1", issues=(11,), fixes=(11,)),

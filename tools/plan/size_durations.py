@@ -389,7 +389,7 @@ def held_rows(roster: dict, prs: list, mapping: dict) -> list:
 
 
 P_NUMBER = re.compile(r"\bP\d{2,4}\b")
-MARKER = re.compile(r"Carry: (R\d+(?:-[A-Z0-9]+)+)")
+MARKER = re.compile(rf"Carry: ({roster_lib.GROUP_NAME})")
 
 
 def _norm(text: str) -> str:
@@ -749,6 +749,9 @@ def self_test() -> int:
     check("cited_carries: ranges and lists, not the remainder, not forward-carry",
           cited_carries(prs[3]["body"]) == {2, 3, 4, 6})
     check("cited_carries: a `Carry: R9-X` marker cites nothing", cited_carries("Carry: R9-C") == set())
+    # R11-CARRY-PREDICT: a forward marker to a lower-case-segment group is read whole
+    for gid in ("R11-SEAM-store-cells", "R11-CARRY-PREDICT"):
+        check(f"MARKER reads `Carry: {gid}` whole", MARKER.findall(f"x. Carry: {gid}\n") == [gid])
     check("cited_carries: a forward-carry disposition saying Done counts, one not in this diff does not",
           cited_carries("## Forward-carry\n- Carry 1: built. Done.\n- Carry 2: not in this diff.")
           == {1})

@@ -2576,6 +2576,10 @@ def selftest() -> int:
            and nb["absorbed"]["R10-AB"]["advisory"].startswith("ADVISORY: R10-AB"), str(nb["absorbed"]))
     expect("absorbed (null): the roster minus the absorbed group reproduces the schedule",
            sched(ab, drop=("R10-AB",)) == sched(mk(base_g)), "schedules differ")
+    lo = {"R10-SEAM-low-case": {"resume": {"stage": "not-started"}},
+          "R10-AB": {"resume": {"stage": "absorbed", "note": "absorbed into R10-SEAM-low-case"}}}
+    expect("absorbed: a note naming a lower-case-segment group names it whole (R11-CARRY-PREDICT)",
+           absorbers(lo)["R10-AB"] == ("R10-SEAM-low-case", None), str(absorbers(lo)))
 
     # 2. post-closure groups (carries 10, 11)
     cat = fx("R10-CATALOG-PR", kind="owner-step", lane="Docs", after=["R10-B"],
