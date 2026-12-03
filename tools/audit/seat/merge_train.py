@@ -734,9 +734,23 @@ SWEEP_SETTLE_POLLS = 1
 CODE_RUN_DEADLINE_SECONDS = 30 * 60
 
 
-def classify_cmd(t: "Train", sha: str, pr, on_main: bool) -> "tuple[int, str]":
+#: A stage answer's word and exit code under `classify --stage`; the approval
+#: row answers APPROVAL-OWED (rc 4) at every stage, as `classify --pr` does today.
+STAGE_WORDS = {"ready": ("GREEN", 0), "pending": ("WAIT", 3), "not-ready": ("RED", 1)}
+
+
+def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = None) -> "tuple[int, str]":
     """The `classify` subcommand's one read at <sha>, as (exit code, line):
-    GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4. A Stop is the caller's REFUSE."""
+    GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4. A Stop is the caller's REFUSE.
+    With <stage> (and <pr>) the word is `Train.readiness`'s answer for that
+    stage, and the line appends its stage, answer, cause and classed reds."""
+    if stage is not None:
+        if pr is None or on_main:
+            raise Stop("classify", "--stage judges a pull request's head: it takes --pr and not --main")
+        ans, _state, pending, red = t.readiness(sha, pr, stage)
+        word, rc = ("APPROVAL-OWED", 4) if ans.cause == "approval" else STAGE_WORDS[ans.answer]
+        return rc, (f"{word} {sha} pending: {' '.join(ans.waits or pending) or 'none'} "
+                    f"red: {' '.join(red) or 'none'} {ans.suffix()}")
     runs = t._check_runs(sha)
     if runs is None:
         raise Stop("ci", f"the check runs at {sha[:12]} could not be read")
@@ -1205,6 +1219,9 @@ def grade_reason(o: str) -> str:
 GRADE_POLICY = (".claude/workflows/policy_lint.mjs", "tools/policy/policy_lint.mjs")
 GRADE_STRUCTURE = "tests/structure.py"
 GRADE_CLOSURES = "tests/closures.json"
+# Carry 3: the one budget file a batch may carry, when it raises nothing and the
+# proof runs structure.py (`Train.structure_measured`); every other budget routes serial.
+STRUCTURE_BUDGETS = "tests/structure_budgets.json"
 # CI's own order (`test -f .claude/workflows/... || test -f tools/policy/...`),
 # so the grade runs the linter the gate would run, at the merge tree's copy.
 POLICY_LINT_REL = next((p for p in GRADE_POLICY if (ROOT / p).is_file()), GRADE_POLICY[-1])
@@ -2432,6 +2449,53 @@ class Train:
         busy = (self._sweep_busy(h, runs) or self._gate_busy(h, runs)
                 or (Busy(["sweep"]) if sweep_settling(runs, self.wall()) else None))
         return classify(last, required, busy) if busy else state
+
+    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None):
+        """THE gathering of head_ready's facts at <sha>, the head of <pr>, and its
+        answer for <stage> (R11-INSTR-head-readiness): the head's runs through
+        `classify_at` and `introduced`, `approval_owed`, the pull request's live
+        head and merge state, and main's tip's runs read only when the head
+        carries a red, so a green head costs no extra call. <runs> and <req>
+        spare reads a caller already made. Returns (head_ready.Answer, legacy
+        classify state, pending, red); an unreadable head is a Stop."""
+        import head_ready as hr
+        runs = self._check_runs(sha) if runs is None else runs
+        if runs is None:
+            raise Stop("ci", f"the check runs at {sha[:12]} could not be read")
+        req = self.required(pr_head=True) if req is None else req
+        state, pending, red = self.classify_at(sha, runs, req)
+        intro, _how = self.introduced(sha, runs)
+        why = approval_owed(self, pr, sha, runs, req) if state == "red" else None
+        last = latest_runs(runs)
+        reds = sorted(n for n, c in last.items() if run_state(c) == "red")
+        main = None
+        if reds or intro:
+            tip = self.out("gh", "api", f"repos/{self.repo}/commits/{self.base}", "--jq", ".sha")
+            mruns = self._check_runs(tip) if is_sha(tip) else None
+            if mruns is not None:
+                done = latest_runs([c for c in mruns if c.get("status") == "completed"])
+                main = {n: "cancelled" if c.get("conclusion") == "cancelled" else run_state(c)
+                        for n, c in done.items()}
+        concl = {n: last[n].get("conclusion") or "" for n in reds}
+        required_reds = {} if why else {n: hr.class_red(n, concl[n], main, PR_ONLY) for n in red}
+        if intro:
+            required_reds[SELFTESTS] = hr.INTRODUCED
+        judged_req = set(judged(req))
+        other = {n: hr.class_red(n, concl[n], main, PR_ONLY) for n in reds
+                 if n not in judged_req and n not in required_reds}
+        row = {}
+        raw = self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "headRefOid,mergeStateStatus")
+        try:
+            row = json.loads(raw) if raw else {}
+        except ValueError:
+            row = {}
+        live = str(row.get("headRefOid") or "")
+        if not is_sha(live):
+            raise Stop("head", f"could not read #{pr}'s live head: {raw[:120]}")
+        facts = hr.Facts(asked=sha, live=live, merge_state=str(row.get("mergeStateStatus") or ""),
+                         required_reds=required_reds, other_reds=other,
+                         pending=tuple(pending) + ((SELFTESTS,) if intro is None else ()), approval=why)
+        return hr.decide(facts, stage), state, pending, red
 
     def wait_ci(self, h: str, only: "list[str] | None" = None,
                 beat: "str | None" = None) -> list[str]:
@@ -4241,7 +4305,8 @@ class Train:
         bot = self.bot_tip(h)
         self.run(["git", "fetch", "-q", "origin", h])
         files = self.git("diff", "--no-renames", "--name-only", self.git("merge-base", base, h), h).split()
-        route = sorted({c for f in files if (c := mf.file_class(f, graders))} | ({BOT_ROUTE} if bot else set()))
+        measured = self.structure_measured(pr, h, base, files)
+        route = sorted({c for f in files if (c := mf.file_class(f, graders, measured))} | ({BOT_ROUTE} if bot else set()))
         a = dict(item, pr=pr, head=h, files=files, route=route)
         if route:
             self.log(f"#{pr} serial: {', '.join(route)}")
@@ -4272,6 +4337,29 @@ class Train:
             self.log(f"#{pr} approved at admission ({self.approve(pr, h, item, files)})")
         self.log(f"#{pr} admitted at {h[:8]}")
         return a
+
+    def structure_measured(self, pr: int, h: str, base: str, files: "list[str]") -> frozenset:
+        """The `measured` set `admit` hands `merge_fastpath.file_class` (carry 3):
+        the structure budgets' closure unit, so a head whose only budget change
+        is STRUCTURE_BUDGETS joins the batch, exactly when budget_raise_gate
+        reads no raise at <h> (`raise_hold`, the train's one reading of a
+        raise) and the gate's own selection runs structure.py over the head's
+        merge with <base> (`structure_reaches` on `merge_tree`), so the batch
+        proof grades every cap against the combined tree: a lowered cap beside
+        another entry's growth reddens the proof and drops to serial. Any raise,
+        an unread budget, a conflicting or unread merge, or a selection missing
+        structure.py: the empty set, and the file routes serial as before."""
+        if STRUCTURE_BUDGETS not in files:
+            return frozenset()
+        try:
+            if self.raise_hold(pr, h, files)[0]:
+                return frozenset()
+            m = self.merge_tree(base, h)
+            if m is None or m[1] or not self.structure_reaches(m[0], files):
+                return frozenset()
+        except Stop:
+            return frozenset()
+        return frozenset({_fastpath().closure.unit_of(STRUCTURE_BUDGETS)})
 
     def build(self, base: str, entries: list[dict]) -> tuple[list[dict], list[str], list[dict]]:
         """Proof commits over <base>: P_i is the merge GitHub will make of P_(i-1)
@@ -9403,6 +9491,80 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           and cli(red_pc, "fast\npr-contract\n", "--main")[0] == 1)
     check("K15 (d): a head still in flight is WAIT (rc 3) and reviewable; an unreadable ruleset refuses (rc 2)",
           cli([cr("fast", "in_progress"), cr("pr-contract")])[0] == 3 and cli(red_pc, "")[0] == 2)
+    # R11-INSTR-head-readiness part A: `classify --stage` asks head_ready's table
+    # through `Train.readiness`; main's tip runs are read only when the head is red.
+    def stage_cli(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40, steps=None) -> "tuple[int, str, list]":
+        calls = []
+
+        def fake_run(argv, cwd=ROOT, stdin=None):
+            a = " ".join(argv)
+            calls.append(a)
+            if steps is not None and "/actions/jobs/" in a:  # the head's SELFTESTS job steps
+                return 0, json.dumps(steps)
+            if a.endswith("commits/main --jq .sha"):
+                return 0, "c" * 40 + "\n"
+            if "check-runs" in a:
+                runs = main_runs if "c" * 40 in a else head_runs
+                return (0, "\n".join(json.dumps(c) for c in runs)) if runs is not None else (1, "HTTP 502")
+            if "/rulesets" in a:
+                return gh_read.fake_ruleset(argv, "7", "fast\npr-contract\n")
+            if argv[:3] == ["gh", "pr", "view"]:
+                return 0, json.dumps({"headRefOid": live, "mergeStateStatus": ms})
+            return 1, "unexpected"
+        saved, buf = Train._run, io.StringIO()
+        Train._run = staticmethod(fake_run)
+        try:
+            with contextlib.redirect_stdout(buf):
+                rc = main(["classify", "a" * 40, "--pr", "7", "--stage", stage])
+        finally:
+            Train._run = saved
+        return rc, buf.getvalue(), calls
+    red_fast = [cr("fast", conclusion="failure"), cr("pr-contract")]
+    rc_i, out_i, _ = stage_cli(red_fast, [cr("fast", conclusion="failure")], "verdict")
+    rc_n, out_n, _ = stage_cli(red_fast, [cr("fast")], "verdict")
+    rc_u, out_u, _ = stage_cli(red_fast, None, "verdict")
+    check("A classify --stage: a required red also red at main's tip is classed inherited, RED rc 1 cause "
+          "red-inherited (row R today); null: green at main's tip is introduced; main unreadable is unread",
+          rc_i == 1 and "cause: red-inherited reds: fast=inherited" in out_i
+          and rc_n == 1 and "cause: red-introduced reds: fast=introduced" in out_n
+          and rc_u == 1 and "cause: unread reds: fast=unread" in out_u)
+    flight = [cr("fast", "in_progress"), cr("pr-contract")]
+    rc_r, out_r, calls_r = stage_cli(flight, [cr("fast", conclusion="failure")], "review")
+    rc_v, out_v, _ = stage_cli(flight, [], "verdict")
+    check("A classify --stage: a pending required context is WAIT rc 3 at review and GREEN rc 0 at verdict; "
+          "a head with no red reads main's tip not at all",
+          rc_r == 3 and out_r.startswith("WAIT ") and "pending: fast " in out_r and "stage: review pending" in out_r
+          and rc_v == 0 and "stage: verdict ready" in out_v and not any("commits/main" in c for c in calls_r))
+    rc_m, out_m, _ = stage_cli([cr("fast"), cr("pr-contract")], [], "merge", live="9" * 40)
+    rc_d, out_d, _ = stage_cli([cr("fast"), cr("pr-contract")], [], "train", ms="DIRTY")
+    rc_g, out_g, _ = stage_cli([cr("fast"), cr("pr-contract"), cr("composed", conclusion="failure")],
+                               [cr("composed", conclusion="failure")], "merge", ms="UNSTABLE")
+    check("A classify --stage: a moved head is RED cause moved, DIRTY is cause conflict; a non-required red "
+          "at UNSTABLE is GREEN at merge, named with its class",
+          rc_m == 1 and "cause: moved" in out_m and rc_d == 1 and "cause: conflict" in out_d
+          and rc_g == 0 and "reds: composed=inherited" in out_g)
+    check("A classify without --stage prints exactly today's line (no stage suffix)",
+          "stage:" not in cli(red_pc)[1] and cli(red_pc)[1].startswith("RED "))
+    # The Train.readiness paths fix review 4027 named, each by a mutant the checks above miss.
+    green2 = [cr("fast"), cr("pr-contract")]
+    rc_si, out_si, _ = stage_cli([*green2, cr(SELFTESTS, conclusion="failure", cid=5)], [], "verdict",
+                                 steps=[{"name": "census", "conclusion": "failure"}])
+    rc_sn, out_sn, _ = stage_cli([*green2, cr(SELFTESTS, cid=5)], [], "verdict")
+    check(f"A classify --stage: a {SELFTESTS} step the head made red is a required red classed introduced, "
+          "RED rc 1 cause red-introduced, though the job is not a required context; null: the job green is "
+          "GREEN rc 0",
+          rc_si == 1 and "cause: red-introduced" in out_si and f"{SELFTESTS}=introduced" in out_si
+          and rc_sn == 0 and "stage: verdict ready" in out_sn)
+    rc_sp, out_sp, _ = stage_cli([*green2, cr(SELFTESTS, "in_progress", cid=5)], [], "review")
+    check(f"A classify --stage: a head whose {SELFTESTS} job still runs waits on it, WAIT rc 3 naming it, "
+          "though every required context is green (null: the job green is GREEN rc 0, above)",
+          rc_sp == 3 and out_sp.startswith("WAIT ") and SELFTESTS in out_sp.split(" red:")[0]
+          and "stage: review pending" in out_sp)
+    main_late = [cr("fast", conclusion="failure", started="1", cid=1), cr("fast", "in_progress", started="2", cid=2)]
+    rc_ml, out_ml, _ = stage_cli(red_fast, main_late, "verdict")
+    check("A classify --stage: main's tip is read from its completed runs alone, so a re-run still in flight "
+          "after a red does not hide it: the head's red is inherited, cause red-inherited",
+          rc_ml == 1 and "cause: red-inherited reds: fast=inherited" in out_ml)
     # P345 (K15 (d)'s raise exception): every raise is red at budget-raise-gate
     # until the owner's approval names its head, and that approval follows the
     # review. With --pr, a RED whose gating red set is gate + RAISE_GATE alone,
@@ -9450,6 +9612,8 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
                 return got
             if "/reviews" in a:
                 return 0, _jl(reviews if reviews is not None else [owner_rv(OLD, now)])
+            if argv[:3] == ["gh", "pr", "view"] and "headRefOid,mergeStateStatus" in a:  # Train.readiness
+                return 0, json.dumps({"headRefOid": "a" * 40, "mergeStateStatus": "BLOCKED"})
             if argv[:3] == ["gh", "pr", "view"]:
                 return 0, body
             if "issues/comments/" in a:
@@ -9474,6 +9638,11 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           "approval on an older head) is APPROVAL-OWED, rc 4, naming the raise and the gate's why",
           rc == 4 and out.startswith(f"APPROVAL-OWED {'a' * 40} 1 budget raise(s), first ")
           and "a raise is the owner's" in out)
+    rc_sa, out_sa = owed_cli(shape3045, BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045",
+                             "--stage", "verdict")
+    check("A classify --stage: #3045's shape (P345 row 1) answers APPROVAL-OWED rc 4 cause approval at a "
+          "stage too, never RED",
+          rc_sa == 4 and out_sa.startswith(f"APPROVAL-OWED {'a' * 40} ") and "cause: approval" in out_sa)
     rc, out = owed_cli([*shape3045[:2], cr("tests / fast (3.14)", conclusion="failure")], BUDGET_F,
                        RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045")
     check("P345 row 2 (null): the same plus `tests / fast (3.14)` red stays RED, rc 1",
@@ -9799,11 +9968,14 @@ def _batch_self_test(check) -> None:
                 "led.json": "1\n2\n3\n4\n5\n6\n", ".gitattributes": "led.json merge=led\n",
                 ".github/workflows/t.yml": "      run: |\n        git checkout \"$PINNED\" -- \\\n          'tools/grader.sh'\n",
                 "tools/grader.sh": "g\n",
+                # The structure ratchet's budget: the stub's cap is its `units`
+                # leaf where lower than cap.txt (carry 3's batch arms).
+                STRUCTURE_BUDGETS: '{"units": %d}\n' % cap,
                 # tests/structure.py's entry: the overlap-grade arms drive the
                 # closure rule the gate itself selects the ratchet by.
                 "tests/closures.json": json.dumps({"closures": {
                     "tests/ratchet.py": ["tests/ratchet.py", "units/b"],
-                    "tests/structure.py": ["tests/structure.py"]}})}
+                    "tests/structure.py": ["tests/structure.py", STRUCTURE_BUDGETS]}})}
         for f, t in tree.items():
             (R / f).parent.mkdir(parents=True, exist_ok=True)
             (R / f).write_text(t)
@@ -9832,7 +10004,9 @@ def _batch_self_test(check) -> None:
     def ci(w: dict, sha: str) -> list[dict]:
         L = w["L"]
         units = g(L, "ls-tree", "-r", "--name-only", sha, "units/")[1].split()
-        over = len(units) > int(g(L, "show", f"{sha}:cap.txt")[1] or 0) or sha in w["red"]
+        cap = min(int(g(L, "show", f"{sha}:cap.txt")[1] or 0),
+                  json.loads(g(L, "show", f"{sha}:{STRUCTURE_BUDGETS}")[1] or "{}").get("units", 1 << 30))
+        over = len(units) > cap or sha in w["red"]
         # The --overlap no-jump arm's clock: an entry the world holds PENDING
         # reports its runs in_progress until its head has been polled twice
         # (wait_ci's first poll sees it incomplete, its second green).
@@ -10094,6 +10268,30 @@ def _batch_self_test(check) -> None:
           w["rc"] == 0 and sorted(w["merged"]) == [1, 6]
           and all(any(f"#{n} serial: {c}" in ln for ln in w["lines"])
                   for n, c in ((2, "workflow"), (3, "claim"), (4, "budget"), (5, "grader"))))
+    sb = STRUCTURE_BUDGETS
+    w = go({1: {sb: '{"units": 1}\n'}, 2: {"b.txt": "B\n"}}, base="main")
+    check("structure-budget batching: a head whose only budget change lowers a structure cap joins the batch (no raise, the "
+          "proof's selection runs structure.py) and both merge proved",
+          w["rc"] == 0 and sorted(w["merged"]) == [1, 2] and len(w["pushed"]) == 1
+          and not any(ln.startswith("#1 serial") for ln in w["lines"]))
+    w = go({1: {sb: '{"units": 3}\n'}, 2: {"b.txt": "B\n"}}, base="main")
+    check("structure-budget batching null: the same file with a cap up stays serial: budget (raise_hold reads the raise)",
+          any(ln == "#1 serial: budget" for ln in w["lines"]))
+    w = go({1: {sb: '{"units": 1}\n', "tests/x_budgets.json": "{}\n"}, 2: {"b.txt": "B\n"}}, base="main")
+    check("structure-budget batching null: a second budget file beside a lowered structure cap stays serial: budget",
+          any(ln == "#1 serial: budget" for ln in w["lines"]))
+    def unreached(w):  # main's closure table stops selecting structure.py for the budget file
+        (w["R"] / GRADE_CLOSURES).write_text(json.dumps({"closures": {GRADE_STRUCTURE: [GRADE_STRUCTURE]}}))
+        g(w["R"], "commit", "-qam", "structure.py no longer reads its budgets")
+    w = go({1: {sb: '{"units": 1}\n'}, 2: {"b.txt": "B\n"}}, base="main", setup=unreached)
+    check("structure-budget batching null: where the gate's selection would not run structure.py over the "
+          "merge, a lowered structure cap stays serial: budget", any(ln == "#1 serial: budget" for ln in w["lines"]))
+    w = go({1: {sb: '{"units": 1}\n'}, 2: {"units/b": "b\n"}}, base="main")
+    check("structure-budget batching planted pair: a lowered cap beside another entry's growth past it reddens the combined "
+          "proof (both admitted to it) and drops the later entry to serial; only the first merges",
+          len(w["pushed"]) >= 1 and list(w["merged"]) == [1]
+          and any(ln.startswith("#2 dropped to serial: the proof is red") for ln in w["lines"])
+          and not any(ln.startswith("#1 serial") for ln in w["lines"]))
     w = go({1: {"a.txt": "A\n"}, 2: {"a.txt": "B\n"}, 3: {"b.txt": "B\n"}})
     check("an entry that conflicts with one before it goes serial; the rest are proved and merge",
           w["rc"] == 0 and sorted(w["merged"]) == [1, 3] and any("#2 serial: conflict" in ln for ln in w["lines"]))
@@ -12017,6 +12215,9 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("sha")
     c.add_argument("--main", action="store_true", help="<sha> is main's tip: PR_ONLY contexts are not judged")
     c.add_argument("--pr", type=int, help="the pull request <sha> heads: lets a RED read as APPROVAL-OWED (rc 4)")
+    c.add_argument("--stage", choices=("review", "verdict", "train", "merge"),
+                   help="with --pr: answer head_ready's table for that stage (the reds classed introduced, "
+                        "inherited or unread against main's tip); appends stage, answer, cause and reds")
     i = sub.add_parser("introduced", parents=[common],
                        help=f"the {SELFTESTS} steps red at <sha> that the diff from its merge base (or --base) reaches: "
                             "INTRODUCED lines, rc 1 when any, 0 none, 3 its job still runs, 2 unreadable (fail closed)")
@@ -12114,7 +12315,7 @@ def main(argv: list[str]) -> int:
             if a.cmd == "unstale":
                 t.unstale(a.sha)
                 return 0
-            rc, line = classify_cmd(t, a.sha, a.pr, a.main)
+            rc, line = classify_cmd(t, a.sha, a.pr, a.main, a.stage)
         except Stop as s:
             print(f"REFUSE {s.step}: {s.why}")
             return 1 if a.cmd == "unstale" else 2

@@ -288,6 +288,12 @@ INERT = (
     # whole (case_select.TABLE_REL). `inert_closure_violations` refuses a
     # closure that reads it.
     "tests/case_closures.json",
+    # The nightly survivor record (`mutation_table.SURVIVORS`): only
+    # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and
+    # `mutation-ledger-push` rewrites it on main. No gate script reads it; the
+    # functions that read and write it are pinned in tests/entities.py on
+    # temporary files. An unreadable record draws as no record.
+    "tests/mutation_survivors.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
@@ -698,6 +704,10 @@ INERT_EXCEPT = (
     # plan_page.py: tools/audit/seat/ stays INERT, this file joins the recorded
     # closure, so an edit to the grammar selects tests/entities.py.
     "tools/audit/seat/topic_grammar.py",
+    # R11-INSTR-HEAD-READINESS: tests/entities.py reads head_ready.py (merge_train.py
+    # imports it). Same route as topic_grammar.py: the tools/audit/seat/ prefix stays INERT,
+    # this file joins the recorded closure.
+    "tools/audit/seat/head_ready.py",
     # R11-RECARRY-HEAD-RULE: tests/entities.py's `_recarry_head_fixture` runs
     # review_carry.py beside policy_lint.mjs's `carriedHead`. CI's closures job
     # on #3954 was UNDER-SCOPED on it and closures-autofix ended skip-merge-failed
