@@ -3913,7 +3913,7 @@
     "stage": "carries-open",
     "branch": "handoff/r11-carry-merge-train",
     "commit": "146d8b114f622766ae717790f907771d3750080b",
-    "last_step": null,
+    "last_step": "part 1 of 3 merged as pull request 4029 (146d8b114f); carries 0 to 4 settled",
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3 | set-files files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_pause.py'] | recut 2026-12-02: part 4 is the four carries R11-CLOSEOUT-CLEANUP held for this seam (its carries 0, 4 and 17 and carry 7 item 2)",
     "pr": 4029
@@ -4760,7 +4760,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "fix/r11-carry-machinery-check",
-    "commit": "30d1fee7ee0dfe14d2c84d507de520ac90d7a572",
+    "commit": "a5ce51741d5acbdb578cc77242b1d65a3e17c617",
     "last_step": "part 1 merged as pull request 4026 (30d1fee7ee); carries 0 to 4 settled",
     "next_step": "dispatch part 2: carries 5 and 6 (R11-CLOSEOUT-CLEANUP carry 12 items a and c, the vocabulary drift between the bus.sh and web-fix-wave.js tables; item 9491f0e4, wire --pin-only into the review-event gate); re-measure each first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own four carries with 156 | recut 2026-12-02: carry 12 items a and c of R11-CLOSEOUT-CLEANUP (issue 3766's bus.sh and web-fix-wave.js tables) join its one part",
