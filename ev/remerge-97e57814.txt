@@ -1,0 +1,4 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17046 + both deltas = 17035
+  module_excess_loc: 21798 + both deltas = 21795
+  re-run the gate that owns this file before pushing
