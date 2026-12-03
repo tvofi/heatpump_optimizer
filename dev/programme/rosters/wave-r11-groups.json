@@ -11114,9 +11114,9 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (3), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(3) PR 3668, item 6dc4eb15: the policy role caps table names role paths absent from the tree (the moved fixer contract and a retired wave groups file), so the policy role cap is measured under-charged. Re-measure each at your own base; drop what main already answers."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-recut-policy-budgets",
-    "commit": null,
+    "commit": "3c98a7a2b17269a1e5d62b8214f9c8fcfb703eb3",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": null,
