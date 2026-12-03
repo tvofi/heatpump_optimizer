@@ -1,0 +1,21 @@
+diff --git a/dev/programme/delivery/4006.md b/dev/programme/delivery/4006.md
+index 24a07e11f7..3c4a3594e4 100644
+--- a/dev/programme/delivery/4006.md
++++ b/dev/programme/delivery/4006.md
+@@ -1 +1 @@
+-- [#4006](https://github.com/tvofi/heatpump_optimizer/pull/4006) — **open**, R11-OWNER-COOLING-AUTORETURN: cooling auto-return and the actuation seam script (R11-OWNER-COOLING-AUTORETURN)
++- [#4006](https://github.com/tvofi/heatpump_optimizer/pull/4006) — **merged `7c9ffb6`**, R11-OWNER-COOLING-AUTORETURN: cooling auto-return and the actuation seam script (R11-OWNER-COOLING-AUTORETURN).
+diff --git a/dev/programme/delivery/4012.md b/dev/programme/delivery/4012.md
+index 2cce58a5f7..7c0ce51902 100644
+--- a/dev/programme/delivery/4012.md
++++ b/dev/programme/delivery/4012.md
+@@ -1 +1 @@
+-- [#4012](https://github.com/tvofi/heatpump_optimizer/pull/4012) — **open**, machinery target: re-anchor at 95e30c6d40, cap 454 (R11-CARRY-MACHINERY-CHECK)
++- [#4012](https://github.com/tvofi/heatpump_optimizer/pull/4012) — **merged `186d328`**, machinery target: re-anchor at 95e30c6d40, cap 454.
+diff --git a/dev/programme/delivery/4028.md b/dev/programme/delivery/4028.md
+new file mode 100644
+index 0000000000..cd96f10757
+--- /dev/null
++++ b/dev/programme/delivery/4028.md
+@@ -0,0 +1 @@
++- [#4028](https://github.com/tvofi/heatpump_optimizer/pull/4028) — **open**, record: delivery rows (autofix)
