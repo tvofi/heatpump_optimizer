@@ -11,6 +11,18 @@ Departures from the design note, each measured or forced:
 
 ## Head
 
+`0e43d481fd9c4c365fb505c2a731863a15bbc6fc`, measured on origin/main 7c9ffb609d (the merge base), 2026-12-03T04:39Z. It adds one commit over `98d90ba99b`, answering the fix review's block (`verdict/4013` b0462621e4, mutation-vacuous): `tests/features_model.py` gains seven behaviour checks, one per mutant the review named, and its `tests/closures.json` entry is re-recorded with `tests/derive_closures.sh --single tests/features_model.py` (partial: adds `sensor.py` and two hastub files, which the new sensor check reads). No production line moves, and no budget row moves.
+
+`98d90ba99b4f1fff9a66223ba346a8af9c83b504` is the orchestrator's recarry of main into the previous head. It is not a clean merge of the live head and main (parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr), so prepr checked this head.
+
+`b8825ca90d25aae8b9aba57af78fb310e6f9f20e` is the orchestrator's recarry of main into the previous head. It is not a clean merge of the live head and main (parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr), so prepr checked this head.
+
+`b8825ca90d25aae8b9aba57af78fb310e6f9f20e` is the orchestrator's recarry of main into the previous head. It is not a clean merge of the live head and main (parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr), so prepr checked this head.
+
+`9f1c972d7bf56809abb981fd629558518e9a87e7` is the orchestrator's recarry of main into the previous head. It is not a clean merge of the live head and main (parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr), so prepr checked this head.
+
+`069221a8bc0fd583865f8f07729adae95001f585` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
 16c2aa5f4194349379f00b3c700bb6a5c972dc6c, measured on origin/main 6aee1e5b92 (the merge base), 2026-12-02T12:35Z. The branch merged origin/main 6aee1e5b92 by hand: `tests/ci_budgets.json` conflicted on its reason only, both sides having recorded script_runs_per_push 60 -> 62 and script_runs_full_case_pr 72 -> 74 for one new script each (tests/features_model.py here, tests/boost_duration.py on main). The merged rows read 64 and 76: script_runs_per_push is tests/entities.py's `_cir_once_count` measured on the merged tree (closures 39 + coverage fast 25 = 64; 62 = 38 + 24 at 6aee1e5b92, the control); script_runs_full_case_pr has no offline instrument (`ci_ratchet.derive` reads it from full-case pull-request run artifacts only) and moves by the same measured +2. Every figure below was re-taken on the merged tree. The step ref carried a BLOCKED.md commit (f82633f20e), deleted in 4e0a2d4727 before the merge; the tree before the merge equals 3dea752d72's. After the merge, `tools/pr/ci_predict.py` predicted one UNDER-SCOPED red: main's tests/boost_duration.py reaches cop_law.py through thermal_model.py, so 16c2aa5f41 records its closure with `tests/derive_closures.sh --single tests/boost_duration.py` (Linux; one entry added).
 
 ## Mutation proof
@@ -44,6 +56,18 @@ Each mutant was applied alone to a worktree at the head and the script named was
 
 Earlier passes left five survivors: the index pick, the resistive floor, the ratio floor, the options-page wiring, and the nameplate derate guard. Each gained the check named above.
 
+The fix review (`verdict/4013`) named seven survivors at `98d90ba99b`. Each is now killed by a check in `tests/features_model.py`, the mutant applied alone at this head (driver `mutants.py`, out of tree; `production restored: True` after the run):
+
+- `coordinator._watch_lift` `lift_factor(` -> `flow_lift_factor(`: FAIL a map install's COP watch divides by the map's ratio, into the maplift baseline (reads 0.7213862122028966, not 0.75)
+- `coordinator._watch_lift` tag `"lift" if ... else "maplift"` -> `"lift"`: FAIL a map install's COP watch divides by the map's ratio, into the maplift baseline (reads `(0.75, 'lift')`)
+- store load `"maplift": "maplift"` dropped from `tags`: FAIL a map's COP baseline survives a store round-trip under its own tag (reads only `(4, 'lift')`)
+- store load `or cop_law.law_moved(...)` dropped from `save`: FAIL a moved COP law writes the store once at load, under the map's anchor (writes 0, anchor None)
+- learning view `**cop_law.basis_view(...)` dropped: FAIL the learning view publishes cop_basis map under a map, nothing on the nameplate; FAIL the model-status sensor's cop attribute carries basis map only under a map
+- `sensor.ModelStatusSensor` `basis` entry dropped: FAIL the model-status sensor's cop attribute carries basis map only under a map
+- `cop_law.parse_map` `#` comment-line skip dropped: FAIL the guide's example map, its # comment line included, parses as a 4 x 3 map (reads `cop_map_invalid`)
+
+Null controls: the same watch on a nameplate install reads `(flow_lift_factor(-7, 55), "lift")` = `(0.7213862122028966, 'lift')`; a reload of the same map's store writes nothing (0 writes); the nameplate learning view and sensor carry no basis key.
+
 ## Null control
 
 - Map off is byte-identical. `tests/env_drift.py --all` against 6aee1e5b92 in one environment: `config_flow` is the one fixture that moved (five leaves added; float-free, so claimed and re-recorded). The other 55 are byte-identical, `cop_scale_learned` and `direct_flow_carnot` among them, and still match their committed files.
@@ -55,7 +79,7 @@ Earlier passes left five survivors: the index pick, the resistive floor, the rat
 
 ## Figures
 
-- The model-seam checks, at the head: `PYTHONPATH=tests/hastub python3 tests/features_model.py` (ALL 24 PASSED); at the base, the same script fails with an ImportError on `cop_law`.
+- The model-seam checks, at the head: `PYTHONPATH=tests/hastub python3 tests/features_model.py` (ALL 31 PASSED at 0e43d481fd); at the base, the same script fails with an ImportError on `cop_law`.
 - The options-flow page, at the head: `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py` (ALL 764 checks PASSED).
 - The harness at the base and at the head: `python3 -I dev/audit/harnesses/r11_cop_map.py <root>`, sha1 de5a397e5d5c3620b0b2ebd31ad72b82511ca871. Base: `RESULT off_digest=f3c188561412 parity=na map_cells=0`. Head: `RESULT off_digest=f3c188561412 parity=0 map_cells=135`, `lower_floor tank25=2.0 curve25=2.4`, and `derate_map` 3.2666666666666666 (with defrost) against 2.6133333333333333 (without).
 - Golden drift, one environment, against the merge base: `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 6aee1e5b9277ca4291223fa50a1e3fd9221d8072`. rc 0: NO UNCLAIMED DRIFT over 56 scenarios, NO STALE FIXTURE over 56, CLAIMED config_flow.
@@ -66,6 +90,9 @@ Earlier passes left five survivors: the index pick, the resistive floor, the rat
 - The seam of the new span: `python3 -I dev/audit/harnesses/features_freeze.py --seam tests/features_model.py` (model); `python3 -I dev/audit/harnesses/features_freeze.py --check` (HOLDS, 0 refusals).
 - The claims register: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` (claims_false=0, arch_map_missing=0, config_defaults_compared=97).
 - The live mandate: `gh api repos/tvofi/heatpump_optimizer/issues/comments/6893738184` (tvofi, scope all, until 2026-12-15T12:00Z), with no revoking comment by tvofi on #201 or #3394 naming it.
+- The review's seven mutants, at 0e43d481fd: `python3 mutants.py <worktree>` (out of tree; each mutant applied alone, `tests/features_model.py` run, restored): 7 KILLED, 0 SURVIVED, `production restored: True`.
+- The scoped gate over this commit's delta: `python3 tests/closure.py select --diff 98d90ba99b4f1fff9a66223ba346a8af9c83b504` prints `MODE: SCOPED -- 3 script(s) run, 36 scoped out` (features_model, doc_claims, entities). Against the merge base the gate prints `MODE: FULL` (`tests/case_select.py` is in the PR's diff), left to CI by the fixer contract step 5. features_model ALL 31 PASSED; doc_claims ALL 449 PASSED; entities 2 of 2850 FAILED, against 1 of 2850 at `98d90ba99b` (control, same machine): both runs fail `a measured script's late-writing descendant is waited for, not recorded as nodata`; the head run adds `hb:positive_control survives one hung py-spy sample`, a py-spy sampling-timing check run while three scripts shared the machine, outside this diff's reach.
+- The comment ratchet: `python3 tests/comment_ratchet.py --base 7c9ffb609d`: long units 2280 -> 2280, OK. The structure ratchet: `python3 tests/structure.py`: STRUCTURE RATCHET PASSED, no budget row touched by this commit.
 
 ## Architecture score
 
@@ -81,8 +108,13 @@ Architecture score: dS -2.0104 WORSENS
 
 ## Red checks
 
-- budget-raise-gate: red because this diff raises `tests/structure_budgets.json` and `tests/ci_budgets.json`, and no approving review sits at the head yet. It turns green on an approving review at this head that cites mandate 6893738184, under this body's Raise justification. No cheaper detector exists: the gate is the approval itself, and its offline half, `python3 tools/policy/budget_raise_gate.py --check-body`, passes this body.
-- mutation: predicted from the 64 sites this diff adds with no mutation-ledger pin (`tools/pr/ci_predict.py`'s ADDED UNPINNED arm). `mutation-autofix` pins them after the push; the lane mutates `custom_components/` only, and each site is listed under `## Unpinned sites`. The cheaper detector exists and ran: `ci_predict.py` at prepr step 6d, before the push, at no standing cost beyond that step. The 24 mutants under Mutation proof are killed by the checks this diff adds.
+Read at `98d90ba99b` (runs 46993651726 and 46993654086), each answered:
+
+- `budget-raise-gate / budget-raise-gate` (job 143878282320): its only refusal is `REFUSED: no decisive review by tvofi (id 70032254) on this pull request`, the missing approving review for the two budget raises; this commit raises nothing further. It clears with an approving review at the head citing mandate 6893738184, under this body's Raise justification. No cheaper detector exists: the gate is the approval itself, and its offline half, `python3 tools/policy/budget_raise_gate.py --check-body`, is what body_push runs.
+- `tests / mutation` (job 143872890862): `MUTATION TABLE REFUSED -- 1181 unpinned site(s) against 1115 at the ratchet base 7c9ffb609d, 66 of them added by this diff`, the unpinned-site refusal `mutation-autofix` repairs (`ci-autofix.md`); no survivor is named.
+- `tests / nightly-ha (stable)` (job 143879289239): `FAILED: 2 of 66 checks: ['contract:real_provider', 'run:exit_status']` against the live Home Assistant stable release. Not this diff: the same job fails on fix/r11-outside-duty-ledger-kept (run 47019474383) and fix/r11-owner-hacs-admin-services (run 47019142792), whose diffs do not touch the COP law. No cheaper detector exists for this diff: the red follows the live Home Assistant release, not the tree.
+- `tests / nightly-status` (job 143872890755): `NIGHTLY FAILED: slow failed last night`, scheduled run 46784374957 on main at 590abfb; it reports main's nightly, not this head.
+- `gate` (job 143892199964): `FAIL run(s) [46993651726] at this head are still being judged; their gate decides`, a mirror of the reds above with no cause of its own.
 
 ## Forward-carry
 
@@ -105,7 +137,7 @@ none
 
 Each site is a line this diff adds under `custom_components/`, which `mutation-autofix` mutates and pins. The ones the Mutation proof names are killed there by `tests/features_model.py` or `tests/config_flow_steps.py`.
 
-- custom_components/heatpump_optimizer/config_flow.py:1006 RETURN_DEL: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/config_flow.py:1007 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/coordinator.py:458 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:34 CONST: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:35 CONST: pinned by mutation-autofix
@@ -169,3 +201,7 @@ Each site is a line this diff adds under `custom_components/`, which `mutation-a
 - custom_components/heatpump_optimizer/thermal_model.py:4506 BOOLOP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/thermal_model.py:4507 BOOLOP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/thermal_model.py:4515 GUARD_OFF: pinned by mutation-autofix
+
+
+
+
