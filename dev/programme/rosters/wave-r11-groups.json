@@ -10352,7 +10352,7 @@
     "branch": null,
     "commit": null,
     "last_step": "triaged 2026-12-02 from outside #4002",
-    "next_step": "designer (L); design review; fixer only on approve",
+    "next_step": "RE-FIRE NOTE (orchestrator, 2026-12-03). PR #4013 head e8a768e2: verdict/4013 is `blocked` at 98d90ba9 with 7 surviving mutants. The six budget raises were refused under the mandate: the body's own Raise justification shows Architecture score dS -2.0104 and lists payments still open (ThermalModel, the coordinator, the duplicated Carnot ratio). Kill the 7 surviving mutants (failing test first, mutation proof). Then pay for the raises by improving the architecture (move, delete, share or refactor code so that tools/audit/archscore/, run before and after, does not read worse), starting with the open payments the body lists; re-record the Raise justification with each payment tried and its `Architecture score: dS` line. If no payment exists that you judge sounder, STOP and ask via a blocked-stop; never push a raise unpaid. Hand off at the first clean prepr.",
     "note": "outside #4002; folds into round 11; overlap: R11-SEAM-learners (accuracy.py, coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-DUTY-LEDGER-KEPT): outside #4002 triaged 2026-12-02 (Fable triage seat); new feature, design first; retry after source field added",
     "pr": 4013
    },
