@@ -11217,9 +11217,9 @@
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the packet and the train read a head differently (local filings P-R11-93, P-packet-carry-id-as-sha, P-R11-PACKET-ITEM-ID, P-preflight-fetch-pr-head, P-R11-FG5-TRAINADD, P-R11-NOCOPIES-AT-MERGE, P-R11-45): review_packet.py raises on a carry item id that is not a commit and on a roster ancestor that is not an object (13 ledger lines name a packet refused or unavailable); queue_pre_flight.py does not fetch the pull-request head, so a fork head or a just-pushed head reads as absent; a train add needs the verdict argument and says so only after refusing (prototype $HPO_STATE_DIR/r11/proto/trainadd, 6 min); the no-copies check runs at open and not at merge; merge_pr.sh printed that an optional red let it proceed and then exited 1 on the unstable merge state (2026-11-16, not re-measured at main: re-measure first)."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-instr-head-readiness",
-    "commit": null,
+    "commit": "17c0fdfc7927e2872870825bb03cc9a2f3d098fb",
     "last_step": null,
     "next_step": "dispatch the designer: size L with no approved design (designer.md); the fixer follows Design review: approve",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-MERGE-TRAIN, R11-CARRY-TICK-OWED, R11-CARRY-MACHINERY-CHECK, R11-CARRY-TOOLCHAIN): round-11 instrument triage 2026-12-02: the readiness seam; merge_train.py is shared with R11-CARRY-MERGE-TRAIN and bus.sh and review_packet.py with R11-CARRY-MACHINERY-CHECK, both after-edges; merge_train.py with R11-CARRY-TOOLCHAIN and cloud_relay.sh with R11-CARRY-TICK-OWED are a hot-file order, built on their merged heads",
@@ -11404,9 +11404,9 @@
     "Moved from R11-CARRY-ROSTER-WRITE carry 4 (0-based at roster c3c2275e3c) by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184). Text verbatim:\n\nSweep candidates at sweep.md lines 1495, 1513 and 1520 (the batch's entry P785; 1520 measured one drain batch at about 90 min), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P749 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\n- 2026-11-13T07:11:02Z postmerge stage steps for #3510 and #3377 lost the roster race (beat draining ~90 lines); queued set-stage R10-ROUND-PLAYBOOK-FINAL carries-open and R10-ROSTER-BATCH24 done through the drain instead. PROPOSAL CANDIDATE: postmerge's roster_sync should enqueue to roster-drain.queue when the drain is busy rather than race it\n\n- 2026-11-13T08:10:47Z SLIP: cloud fixer for R10-HOTFIX-CARRY-1412-CONTROL pushed BLOCKED.md at 07:28Z (bootstrap: grader+data change, base grader red by construction) and it sat 40 min; the carry-fold board line was the only signal. Local opus seat (seat/carry-1412) takes over: tests a data-only route first, else the bootstrap route. PROPOSAL CANDIDATE: a BLOCKED.md on a handoff-wip ref should raise its own digest line\n\n- 2026-11-13T08:42:55Z direct roster batch failed (rc=3, then refused: wt-now HEAD on no origin ref) and fought the beat's drain; stopped it. PLAYBOOK-FINAL in-progress queued through the drain instead (~90 min: each op runs a full brief_lint, 1.5-4 min). PROPOSAL CANDIDATE: roster drain lints once per pass, not once per op. ci-priority-pause reopen waits for that line"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-instr-roster-queue",
-    "commit": null,
+    "commit": "9b6fd49b53faa61c752bdb8c3a2bbc3136b60619",
     "last_step": null,
     "next_step": "dispatch the designer: size L with no approved design (designer.md); the fixer follows Design review: approve",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-BEAT-RECORD): round-11 instrument triage 2026-12-02: the roster writer seam; it absorbs the deferred R11-CARRY-ROSTER-WRITE whole, and R11-CARRY-BEAT-RECORD, which shares postmerge.py and beat_jobs.py, is re-pointed to follow this group",
