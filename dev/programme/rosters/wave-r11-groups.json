@@ -4090,9 +4090,9 @@
     "From r11-instr-mutation-proof, body item 7da00127: The `fixer.md` step 2 sentence the new operator and probe need is policy and R11-CARRY-FIXER-CONTRACT's file. Proposed text: \"Name the fix's own revert: `mutant_run.py --diff <base>...HEAD --list` draws each 1:1-modified line as `LINE_REVERT`, first in the list; run `mutant_run.py --probe --diff <base>...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd '<the killing check>'` and paste its `PROOF` line. A `VACUOUS` line (rule A: the check names no file the diff changed; rule B: it is red on the head or on an inert edit) is no proof, and a `HAND-OWED` revert is mutated by hand.\" The control: the self-test's probe arms above. Carry: R11-CARRY-FIXER-CONTRACT (items 7da00127)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-carry-fixer-contract-p2",
-    "commit": "fe561d0597b44675bf7d9fab30db66389ab2b11c",
+    "commit": "d14f9888a431915ff1701e1df760220d8cb8da5d",
     "last_step": "part 1 merged as pull request 4004 (merge fe561d0597): its five carries settled",
     "next_step": "dispatch the part 2 fixer for carries 124, 153 and 157 (plan revision 7); re-measure each first; part 1 is merged and is not re-dispatched",
     "note": "un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12. Parts (plan revision 7): part 1, its own five carries, merged as pull request 4004 (merge fe561d0597); part 2 is 124 (designer.md), 153 (fixer.md) and 157 (mutant_run.py). fixer.md and designer.md each sit at their policy_budgets.json caps after part 1 (node tools/policy/policy_lint.mjs --budgets), so part 2 pays for every word it adds with a cut whose sentence has a second home a seat already loads, as pull request 4004 did, and raises a budget only under decision 0013",
