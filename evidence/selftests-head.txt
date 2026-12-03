@@ -1,0 +1,9 @@
+== ledger
+  ok   every kind cloud_relay.sh writes is a ledger kind (census of level_line and ledger_open)
+ledger self-test: 127 checks, 0 failed
+== orchestrator_tick
+orchestrator_tick self-test: 410 checks, 0 failed
+== owed_unactioned
+owed_unactioned self-test: 61 checks, 0 failed
+== open_driver
+open_driver self-test: 114 checks, 0 failed
