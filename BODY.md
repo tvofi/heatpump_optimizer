@@ -26,7 +26,7 @@ Departures from the probes' inputs, each disclosed in the pin's docstring:
 
 ## Head
 
-`642f237f0ea08745af0e6f6f8ece1f7aebbdaffb` (`handoff/r11-remerge-4041`): a merge of origin/main 9efc23202f2172208c822244580df78b2944b06b into the PR head `a7cab08725760747916a61aaefcc4506c9d02097`, with no change to the PR's own diff. The mutation runs below were taken at `79a93c4d1b`; `585d3b8ab0` adds only `port_probes.py` and its `inert_reads` line.
+`74fdade0367a22f7d3d80d15b177d1acf6f6302c`: a merge of origin/main `9b6fd49b53faa61c752bdb8c3a2bbc3136b60619` (measured 2026-12-03 18:15 UTC) into the PR head `df31c7d8e383fe53bca4a95fc0b758c65394b4ca`, which GitHub read `DIRTY`. The one conflict, `tests/guard_pins.py`, was main's R11-D3-PINS-inputs block and this branch's actuation block, both appended after the sysid noise pins; both are kept whole and share the one closing brace. Control: the resolved file's top-level `def` names equal the union of the two sides' (473, none missing, none duplicated). `tests/closures.json` was resolved by the ledger merge driver. Earlier merges: `642f237f0e` (main `9efc23202f`) and `df31c7d8e3` (main `69c36b4448`) into `a7cab08725760747916a61aaefcc4506c9d02097`, with no change to the PR's own diff. The mutation runs below were taken at `79a93c4d1b`; `585d3b8ab0` adds only `port_probes.py` and its `inert_reads` line.
 
 ## Mutation proof
 
@@ -76,9 +76,9 @@ Failing-first order: every pin was written and run on the unpatched tree, passin
 - The re-location: `python3 -I $EXPORT/dev/audit/rounds/round11/PLAN/d3_fnstate.py $EXPORT/dev/audit/rounds/round11/PLAN/D3-FOLD.json 5b5d86ff383a44e8cb40b7a95c56aad619d40c66 --group R11-D3-PINS-actuation --ids`, where `$EXPORT` is `git archive e8aefbb452` extracted (`d3_fnstate.py` sha1 12167cf457102840685558bc28c9c6833e3aae11, `D3-FOLD.json` sha1 25231ce450a8ddf169b7b56f7f6f3b05b6944900): `same 14 changed 9 gone 0 module 0`. Every changed one was re-located by its patch text. The after-edges, R11-SEAM-actuation-writes (#3897) and R11-OWNER-FAULT-HOLD (#3872, #4003), are merged into this base.
 - The mutation proof: `bash dev/audit/rounds/round11/D3/pins-actuation/run.sh` (above).
 - The ported probes: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/pins-actuation/port_probes.py` at the head: 22 RESULT lines. 10 arms moved: `20f57d1e` 1, `cd1d099e` 2, `47350804` 2, `ad8a02e5` 2, `e880fd35` 2, `420bcb85` 1. 12 held: the 10 null arms and `466c95cb`'s two cases.
-- The scoped gate: `D=$(mktemp -d); python3 tests/closure.py select --diff 5b5d86ff383a44e8cb40b7a95c56aad619d40c66 --workdir "$D"` at the head prints `MODE: SCOPED -- 3 script(s) run, 34 scoped out`, naming `tests/doc_claims.py`, `tests/entities.py` and `tests/guard_pins.py`. Each was run with `PYTHONPATH=tests/hastub` and exits 0 (`ALL 449 checks PASSED`, `ALL 2851 ENTITY CHECKS PASSED`, `ALL 407 GUARD PIN CHECKS PASSED`). So do `tests/run.sh`'s `run_always` lines: `env_drift.py --claims-only origin/main`, `closure.py selftest`, `layout.py` and `harness_headers.py` (`ALL 112 HARNESS HEADER CHECKS PASSED`).
-- `python3 tools/pr/ci_predict.py` at the head: `no closures, fast, governance or instrument red predicted against 5b5d86ff383a`.
-- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED at the head.
+- The scoped gate: `D=$(mktemp -d); python3 tests/closure.py select --diff 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619 --workdir "$D"` at `74fdade036` prints `MODE: SCOPED -- 3 script(s) run, 35 scoped out`, naming `tests/doc_claims.py`, `tests/entities.py` and `tests/guard_pins.py`. Each was run with `PYTHONPATH=tests/hastub` and exits 0 (`ALL 449 checks PASSED`, `ALL 2856 ENTITY CHECKS PASSED`, `ALL 438 GUARD PIN CHECKS PASSED`). So do `tests/run.sh`'s `run_always` lines: `env_drift.py --claims-only origin/main` (`claims hygiene: origin/main ok`), `closure.py selftest` (`ALL 118 closure shrink pins PASSED`), `layout.py` (`layout self-test: ok`) and `harness_headers.py` (`ALL 112 HARNESS HEADER CHECKS PASSED`).
+- `python3 tools/pr/ci_predict.py` at `74fdade036`: `no closures, fast, governance or instrument red predicted against 9b6fd49b53fa`.
+- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED at `74fdade036`.
 - Architecture score: dS 0. No production file is touched (ADR-011, Consequences).
 
 ## Red checks
@@ -93,8 +93,7 @@ Failing-first order: every pin was written and run on the unpatched tree, passin
 
 ## Forward-carry
 
-- A `killed_by` row is not a kill at a later base. `a550a1f3` and `7573e9fc` named `tests/features.py`, which passes under both patches here (`mutation_table.py --anchor ... --scripts tests/features.py`: `PIN NOT REPRODUCED ... LIVES`). Reading the row alone, this group would have dropped two live survivors as non-findings. Before ruling a key a non-finding on a ledger row, a D3 pin group re-drives that anchor against the row's driver with `mutation_table.py --anchor "<anchor>" --scripts <driver>`. The control is the `NULL_COMMENT` surviving and the pin re-verification line, `reproduced` against `LIVES`. Re-measure at your own merge base. Carry: #3917
-- The same precondition, for the solver seam's remaining keys (R11-D3-PINS-solver-p3). Carry: #3920
+- A `killed_by` row is not a kill at a later base. `a550a1f3` and `7573e9fc` named `tests/features.py`, which passes under both patches here (`mutation_table.py --anchor ... --scripts tests/features.py`: `PIN NOT REPRODUCED ... LIVES`). Reading the row alone, this group would have dropped two live survivors as non-findings. Before ruling a key a non-finding on a ledger row, a D3 pin group re-drives that anchor against the row's driver with `mutation_table.py --anchor "<anchor>" --scripts <driver>`. The control is the `NULL_COMMENT` surviving and the pin re-verification line, `reproduced` against `LIVES`. Re-measure at your own merge base. The precondition goes to the solver seam's remaining keys (R11-D3-PINS-solver-p3); R11-D3-PINS-inputs, which held it too, merged as #4024. Carry: #3920
 - The three non-findings (`D3-wave-466c95cb8978ea1d`, `D3-wave-420bcb8597761025`, `D3-wave-15456e64946920b5`), with the measurement that rules each, are returned to the judge above, as ADR-011 decision 4 asks. Carry: dismissed: the judge's record is this body; no later stage's work changes
 
 ## Friction
