@@ -3135,6 +3135,7 @@
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/features_actuation.py",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
@@ -3258,6 +3259,7 @@
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/features_inputs.py",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
@@ -3535,6 +3537,7 @@
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/features_surface.py",
    "tests/fixtures/tuya_heat_pump_000004k4z6.json",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
@@ -7282,7 +7285,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 30.4
+   "seconds": 12.6
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7318,7 +7321,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 59.9
+   "seconds": 25.6
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -7344,6 +7347,10 @@
    "rc": 0,
    "seconds": 5.1
   },
+  "tests/features_inputs.py": {
+   "rc": 0,
+   "seconds": 18.7
+  },
   "tests/features_plan.py": {
    "rc": 0,
    "seconds": 76.3
@@ -7354,7 +7361,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 219.3
+   "seconds": 84.1
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7366,7 +7373,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 27.8
+   "seconds": 12.0
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7374,15 +7381,15 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 443.6
+   "seconds": 221.2
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 18.6
+   "seconds": 8.3
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 13.9
+   "seconds": 6.4
   },
   "tests/md_tables.mjs": {
    "rc": 0,
@@ -7414,7 +7421,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.7
+   "seconds": 0.3
   },
   "tests/validate.py": {
    "rc": 0,
