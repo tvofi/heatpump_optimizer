@@ -1,7 +1,9 @@
-baseline rc=0 merge_train self-test: 858 checks, 0 failed
-selftests-intro-dropped rc=0 merge_train self-test: 858 checks, 0 failed
-intro-pending-dropped rc=0 merge_train self-test: 858 checks, 0 failed
-approval-word-dropped rc=0 merge_train self-test: 858 checks, 0 failed
-main-incomplete rc=0 merge_train self-test: 858 checks, 0 failed
-
-[exited with code 0]
+selftests-intro-dropped rc=1 merge_train self-test: 862 checks, 1 failed
+  FAIL A classify --stage: a governance / instrument-self-tests step the head made red is a required red classed introduced, RED rc 1 cause red-introduced, though the job is not a required context; null: the job green is GREEN rc 0
+intro-pending-dropped rc=1 merge_train self-test: 862 checks, 1 failed
+  FAIL A classify --stage: a head whose governance / instrument-self-tests job still runs waits on it, WAIT rc 3 naming it, though every required context is green (null: the job green is GREEN rc 0, above)
+approval-word-dropped rc=1 merge_train self-test: 862 checks, 1 failed
+  FAIL A classify --stage: #3045's shape (P345 row 1) answers APPROVAL-OWED rc 4 cause approval at a stage too, never RED
+main-incomplete rc=1 merge_train self-test: 862 checks, 1 failed
+  FAIL A classify --stage: main's tip is read from its completed runs alone, so a re-run still in flight after a red does not hide it: the head's red is inherited, cause red-inherited
+baseline rc=0 merge_train self-test: 862 checks, 0 failed
