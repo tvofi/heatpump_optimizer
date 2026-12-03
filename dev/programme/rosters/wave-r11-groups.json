@@ -10970,9 +10970,9 @@
     "Moved from R11-SEAM-learners carry 14 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom R11-CARRY-DRAWMAP (PR #3737, merged at 35402f7817; part A of the approved note design/R11-CARRY-DRAWMAP a1688d8d6a, design review approve at design-verdict/R11-CARRY-DRAWMAP 2e7c39a4d9), roster carry 15 (items f2abf2d0, e97e01d8; issue 3106): the band measurement stays open on named owner data: a diagnostics download with the debug week on from a set-point install whose pump ran across the band (several distinct written flow set-points strictly between gate and ceiling, each held in heat mode with a power reading inside the interval). Decision rule fixed by the design: a fit residual above `AGREE_TOLERANCE` (custom_components/heatpump_optimizer/draw_range.py) times the fitted draw at the ceiling is non-linear and goes to a new design; at or below it, a recorded refusal with the number. Flat-price null: a flat-price bundle prints no fit. Instrument: dev/audit/harnesses/r10_cop_gate_band.py (read the replay half, see this group's carry for item 6fb1f5b0). Item e97e01d8 (whether the download publishes the running-draw rows) went to R11-SEAM-cycle-reporting. Part B (the sweep and [CE]) is built on archive/handoff/r10-draw-map-evidence-b 8c1508d9c1 and ported per the note; routed to R11-SEAM-learners, the live owner of draw_range.py and sysid.py (R11-CARRY-DRAWMAP is carries-open and takes no carry). Re-measure at this group's own merge-base before building; a figure here is a snapshot at 35402f7817."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-recut-drawmap-band",
-    "commit": null,
+    "commit": "b7083dd4a9c5c1c8a74534a437b523badc85f360",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": null,
