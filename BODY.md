@@ -4,11 +4,21 @@ Departures from the note, each the same value by a shorter route: the solve reco
 
 ## Head
 
-f88851e12d99061f89a6c07f57af97f6a51773fc, merge base 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc (origin/main at 2026-12-02T15:43:20Z; origin/main merged in at 8e1ef8d201, branch cut from 6aee1e5b9277ca4291223fa50a1e3fd9221d8072). The harness and tests/features_inputs.py were re-run at this head after the merge: every figure below reads the same.
+2b515b26aa12f0694626518351f5ea4ed346e637, merge base 49776afc431c21412fd5b591fce373f41abda54c (origin/main at 2026-12-03T07:07:13Z; origin/main merged in at df3794d76d and again at fb3d47c39d, because the predictor read the head as not merging into 49776afc43 without this clone's ledger merge drivers, branch cut from 6aee1e5b9277ca4291223fa50a1e3fd9221d8072). This head answers `Fix review: blocked df3794d76d` (mutation-survivor), its delta since df3794d76d being b1c98e12c8, 471b963164, aa73002c1d, e580f8e663 and e6d60c2a5b:
+
+- M6 and M7 at `_combi_flux_exchange`'s `build` (the line recording the solve's fraction): the new check "combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed" captures every `tank_exo_kw` the solve hands `_dhw_build` and the draws `_combi_flux_exchange` receives, and requires the published fraction to equal `heat_energy.combi_dhw_fraction` over the last one, bitwise, computed outside `build`. Its own precondition: at least two builds, and the first round's series and the sign-flipped settled series each give another fraction (0.20023961466080564 and 0.44808313239727143 against the settled 0.1240362561992311), so neither mutant can pass it by coincidence.
+- The exchange-failure reset: `_co_optimize`'s `except Exception` now sets `self._combi_dhw_fraction = None`, since the plan it returns is the pre-exchange one. Pinned by "combi recount: a co-optimization pass that raises after a build publishes no fraction", which makes `_dhw_build` raise at the second exchange build, after `build` has recorded that round's fraction.
+
+The harness, tests/features_inputs.py (15 checks), tests/structure.py, `tests/env_drift.py --claims-only` and the architecture score were re-run on the merged tree at this head: every figure below reads the same, the harness's RESULT lines identical to e6d60c2a5b's but for `solve_s`.
 
 ## Mutation proof
 
-Sixteen hand mutants, each applied alone to a `git archive HEAD` copy and judged by `PYTHONPATH=tests/hastub python3 tests/features_inputs.py` (a mutant counts as surviving only on the script's own `ALL 12 FEATURE CHECKS (inputs) PASSED`). All sixteen KILLED, each by the check named:
+Twenty-five hand mutants, judged by `PYTHONPATH=tests/hastub python3 tests/features_inputs.py` (a mutant counts as surviving only on the script's own `ALL 15 FEATURE CHECKS (inputs) PASSED`; the sixteen before df3794d76d were judged against its then 12 checks on a `git archive HEAD` copy, the nine below applied in place at this head and restored). All KILLED, each by the check named:
+
+- M6, `combi_dhw_fraction(draw_rates, -space_net, h.dt)` in `build`: "combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed" red, `published=0.44808313239727143 settled=0.1240362561992311`
+- M7, `build` recording only while the fraction is still `None` (the first round's series kept): the same check red, `published=0.21435977351944968 settled=0.1240362561992311`
+- `get_current_action`'s three predictive-factor defaults each swapped (1.0 to 2.0, 1.0 to 2.0, 0.0 to 1.0) and each of the three assignments deleted, six mutants: "the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0" red on each; all six survived tests/golden.py (`NO STALE FIXTURE: 56 committed fixture(s)` on each, control the same), which is why the value check is added
+- the `except` path's reset deleted: "combi recount: a co-optimization pass that raises after a build publishes no fraction" red, `fraction=0.13015381942507642`
 
 - `combi_dhw_fraction` None guard to `if False:` -- TypeError in "combi recount: the fraction is the tap's kWh ..."
 - denominator without the tap (`0.0 + sum(`) -- "combi recount: the fraction is the tap's kWh over the tap's plus the space heat drawn from the store"
@@ -39,17 +49,18 @@ At 6aee1e5b92 tests/features_inputs.py stops at its first check (`AttributeError
 - `predicted_savings` -22.6584539668547 (exchange), 28.481298803128247 (null), 25.887829501774718 (separate, both rows), identical at both trees: the same command
 - `split_attrs`: 1 on the four combi hot-water readers, 0 on the space reader and every separate-tank reader, at both trees: the same command with `split_attrs`
 - golden drift: 5 fixtures moved, 6 `split_method` leaves each, every other fixture byte-identical: `PYTHONPATH=tests/hastub python3 tests/env_drift.py 6aee1e5b9277ca4291223fa50a1e3fd9221d8072 --all`
-- structure: class_excess_loc 17074 -> 17070 and module_excess_loc 21809 -> 21808 (both re-recorded down), max_class_loc 7637 flat: `python3 tests/structure.py`
-- the recount's 12 checks, 17 s: `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`
+- structure: class_excess_loc 17074 -> 17070 -> 17047 and module_excess_loc 21809 -> 21808 -> 21800 against origin/main's 17049 and 21802 (the last step folds `get_current_action`'s three wrapped predictive-factor assignments into one line each over one local, paying the `except` path's three-line reset; 471b963164 and aa73002c1d recorded 17046/21799 for a loop and then a walrus form, the first red on tests/typing_ruler.py's `literal-required`, the second rewriting the text of the guard the ledger pins as get_current_action GUARD_OFF 6a806a7b, so e580f8e663 keeps that guard's text and re-records +1 each with the reason in its commit), max_class_loc 7637 flat: `python3 tests/structure.py`
+- the delta's scope, `python3 tests/closure.py select --diff df3794d76d14ac077c919dcd0bea96efa5834307`: `MODE: SCOPED -- 33 script(s) run, 6 scoped out`; all 33 exit 0 at this head with `PYTHONPATH=tests/hastub GOLDEN_MODE=drift` (tests/typing_ruler.py red on 471b963164's loop over TypedDict keys, `literal-required` +1, and green after; typing_ruler, features_inputs, golden, guard_pins and structure re-run green at e580f8e663, whose delta touches only the predictive block's lines and the budget file; tests/features_inputs.py re-run green at e6d60c2a5b). The branch's own scope against the merge base reads `MODE: FULL` (tests/case_select.py changes the gate), left to CI
+- the inputs seam's 15 checks: `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`
 - both spans' home `inputs`, and the freeze holding: `python3 dev/audit/harnesses/features_freeze.py --seam tests/features_inputs.py`, `python3 dev/audit/harnesses/features_freeze.py --check`
-- Architecture score: dS +0.0000: `python3 tools/audit/archscore/score.py --diff 6aee1e5b9277ca4291223fa50a1e3fd9221d8072`
+- Architecture score: dS +0.0000: `python3 tools/audit/archscore/score.py --diff 6aee1e5b9277ca4291223fa50a1e3fd9221d8072`; this round's delta dS +0.0000 NULL: `--diff df3794d76d14ac077c919dcd0bea96efa5834307`
 - sibling seams, `git grep -n "_planned_split(\|\.attribution(\|_baseline_dhw_economics(\|dhw_cost\b\|dhw_share" -- custom_components/`: recounted here -- `_accumulate_energy`'s hot-water energy, cost and ledger `dhw`/`space` lines, `_baseline_dhw_economics`; duty share kept by design -- the T6 reason partition, `_settle_interval_diag`, `_interval_space_power` and every learner reader of `attribution` (design section 3); both docstrings that said the settlement and the diagnosis share one split are rewritten.
 
 The recount's payment, inside the code it touches: the current action's duplicated valve rationale, one double `predictive_info` lookup and three narration comments (optimizer.py), the economics' restated docstring and comment (dhw_planner.py), the settlement docstring's motivation sentence (coordinator.py).
 
 ## Raise justification
 
-tests/ci_budgets.json `script_runs_per_push` 62 -> 64 and `script_runs_full_case_pr` 74 -> 76, under the owner's scope-all mandate 6893738184 (in force until 2026-12-15T12:00Z): tests/features_inputs.py is one more script, measured once by the closures instrument and once by the coverage fast stage, and once more each on a full-case run, the +2 per seam script features_freeze.py states.
+tests/ci_budgets.json `script_runs_per_push` 64 -> 66 and `script_runs_full_case_pr` 76 -> 78 (over origin/main 7c9ffb609d, which recorded 62 -> 64 and 74 -> 76 for tests/features_actuation.py), under the owner's scope-all mandate 6893738184 (in force until 2026-12-15T12:00Z): tests/features_inputs.py is one more script, measured once by the closures instrument and once by the coverage fast stage, and once more each on a full-case run, the +2 per seam script features_freeze.py states.
 
 Payments tried: the checks in tests/features.py (refused by its freeze), a span in either existing seam script (refused by the home rule), and a `seam_pins` entry (a frozen-manifest raise too), each measured below.
 
@@ -61,9 +72,11 @@ Architecture score: dS +0.0000 NULL (`python3 tools/audit/archscore/score.py --d
 
 ## Red checks
 
-- budget-raise-gate: red by construction until an approving review lands at the head, the raise in `## Raise justification` being the one this gate exists to hold. No cheaper detector exists: the red is the approval step itself, not a defect it caught.
+- `budget-raise-gate / budget-raise-gate`, and `gate`, whose only failing input it is at df3794d76d: red by construction until an approving review lands at the head, the raise in `## Raise justification` being the one this gate exists to hold. No cheaper detector exists: the red is the approval step itself, not a defect it caught.
 
-- mutation: the seven added sites below are unpinned until mutation-autofix pins them; each is measured killed at this head. prepr.sh step 6d is the cheaper detector and already caught it here, at no standing cost beyond its run; the pin itself is the autofix lane's by design (`ci-autofix.md`).
+- `tests / closures`: red at 8340cf737d (the orchestrator's delivery-row commit on this branch, job 143670337518), re-recorded by closures-autofix at 9972369fa1 and green at every commit since, df3794d76d included. The cheaper detector is prepr.sh's closures step, which this seat skips under the scoped-prepr ruling (`PREPR_SKIP_CLOSURES=1`, tvofi 2026-11-15) and whose standing cost is a closure re-derivation per run; the repair is closures-autofix's by design (`ci-autofix.md`), so none is built.
+
+- `tests / mutation`: the seven added sites below are unpinned until mutation-autofix pins them; each is measured killed at this head. prepr.sh step 6d is the cheaper detector and already caught it here, at no standing cost beyond its run; the pin itself is the autofix lane's by design (`ci-autofix.md`).
 
 ## Unpinned sites
 
@@ -74,15 +87,15 @@ Each site the diff adds that the ledger's operators reach, with the run that kil
 - custom_components/heatpump_optimizer/heat_energy.py:306 CMP_BOUND (`> 0.0` to `>= 0.0`): ZeroDivisionError in tests/features_inputs.py
 - custom_components/heatpump_optimizer/heat_energy.py:306 RETURN_DEL: "combi recount: the fraction ..." and "combi recount (forecast, solve)" red in tests/features_inputs.py
 - custom_components/heatpump_optimizer/heat_energy.py:316 RETURN_DEL (`recount_dhw`): "combi recount (forecast)", "(forecast, solve)", "(settled)" red in tests/features_inputs.py
-- custom_components/heatpump_optimizer/optimizer.py:6768 GUARD_OFF (`if result.combi_dhw_fraction is not None:`): "combi recount: the current action carries the solve's fraction" red in tests/features_inputs.py
-- custom_components/heatpump_optimizer/optimizer.py:6773 GUARD_OFF (the `dhw_target_temperature` walrus guard): tests/guard_pins.py red (R11-D3-PINS-solver 119b25af, "1 of 379 GUARD PIN CHECKS FAILED"); it replaces the killed_by row 119f45d8, which pinned the guard's base text and is deleted here as stale
+- custom_components/heatpump_optimizer/optimizer.py:6771 GUARD_OFF (`if result.combi_dhw_fraction is not None:`): "combi recount: the current action carries the solve's fraction" red in tests/features_inputs.py
+- custom_components/heatpump_optimizer/optimizer.py:6776 GUARD_OFF (the `dhw_target_temperature` walrus guard): tests/guard_pins.py red (R11-D3-PINS-solver 119b25af, "1 of 379 GUARD PIN CHECKS FAILED"); it replaces the killed_by row 119f45d8, which pinned the guard's base text and is deleted here as stale
 
 The diff's statement deletions, an operator the ledger does not carry, each with its disposition:
 
 - custom_components/heatpump_optimizer/heat_energy.py:306 CONST_SWAP (`> 0.0` to `> 1.0`): killed by the tap-only case (a half kWh tap alone gives 1.0) in tests/features_inputs.py
 - custom_components/heatpump_optimizer/entity.py:394 STMT_DEL (`COMBI_DHW_SPLIT`): AttributeError in tests/doc_claims.py (control green in the same worktree)
 - custom_components/heatpump_optimizer/sensor.py:1896 STMT_DEL (the accumulators' `attrs = {...}`): NameError on the accumulator's attributes in `tests/golden.py --only coord_minimal` (that script's control there is this box's float-leaf DIFF, not an error)
-- custom_components/heatpump_optimizer/optimizer.py:6774 STMT_DEL (the `dhw_target_temperature` assignment): tests/guard_pins.py red (R11-D3-PINS-solver 119b25af)
+- custom_components/heatpump_optimizer/optimizer.py:6777 STMT_DEL (the `dhw_target_temperature` assignment): tests/guard_pins.py red (R11-D3-PINS-solver 119b25af)
 - custom_components/heatpump_optimizer/optimizer.py:3535 STMT_DEL (`self._combi_dhw_fraction: float | None = None` in `__init__`): equivalent; every read (`_build_result`'s argument in the solve) follows the solve's own reset at its first hot-water build, so the declaration only names the attribute where its siblings are named
 - custom_components/heatpump_optimizer/payload.py:193 STMT_DEL (`CurrentAction.combi_dhw_fraction`): equivalent at run time; a `TypedDict` field is an annotation (`total=False`), which only the type checker reads
 
