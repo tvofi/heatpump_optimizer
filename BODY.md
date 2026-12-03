@@ -11,7 +11,7 @@ Departures from the design, raised here:
 
 ## Head
 
-84b5bdb2506fed366152cf0727f6a0da91d4e855, merge base a5ce51741d (origin/main at 2026-12-03). Measurements were taken at that SHA, and the base side at a5ce51741d.
+e36bc0dad56706d986b9c3fc578f50cb327d7e76, merge base 60bf20fb40 (origin/main at e648b60aae, 2026-12-03T23:11:23Z). The repair commit adds only self-test assertions to tools/audit/seat/bus.sh; production lines are unchanged since 84b5bdb2506fed366152cf0727f6a0da91d4e855, where the figures below were taken, bar the ones re-taken at e36bc0dad5 and named so.
 
 ## Mutation proof
 
@@ -36,6 +36,13 @@ The five PROOF lines were taken at a5dd021501ad7716fc3807460ca5003b690e61d5, the
 
 The archive-copy form printed `VACUOUS ... rule B` for all five: the self-test exits 1 outside a git checkout. That is why the proof uses `--in-place`.
 
+Review round 1 found a sixth mutant surviving: snp-rc0, `confirm_post`'s refused branch `return 1` becoming `return 0` (the line printing `BUS signed-not-posted <pr> <commit> <cause>`). tools/audit/seat/cloud_relay.sh reads confirm rc 0 as POSTED, so the exit code is load-bearing. The repair captures confirm's rc on the poster-refusal arm and asserts `[ $rc != 0 ]`, as the read-back arm already does; the card C8 not-ready arm gets the same assertion. Applied by hand (`sed '1045s/return 1$/return 0/'` in a detached worktree, the mutant diff is that one line), `bash tools/audit/seat/bus.sh --self-test`:
+
+    at e36bc0dad5 (head):  bus self-test: 252 checks, 1 failed  (FAIL part B: a poster refusal after the signature ... and confirm exits nonzero)
+    at ef15214356 (null control, the pre-repair head): bus self-test: 252 checks, 0 failed, rc 0
+
+The C8 arm's new rc assertion is not failed by snp-rc0: that mutant fails the poster-refusal arm only.
+
 ## Null control
 
 Control tree: base production with the head's self-test, built by `{ git show a5ce51741d:tools/audit/seat/bus.sh | sed '/^self_test() {/,$d'; sed -n '/^self_test() {/,$p' tools/audit/seat/bus.sh; } > /tmp/bus.sh && cp /tmp/bus.sh tools/audit/seat/bus.sh && bash tools/audit/seat/bus.sh --self-test; git checkout tools/audit/seat/bus.sh`. It prints `bus self-test: 252 checks, 15 failed`. The head prints `252 checks, 0 failed`.
@@ -54,7 +61,7 @@ Each arm has its own null control:
 
 ## Figures
 
-- bus.sh self-test at head: 252 checks, 0 failed (`bash tools/audit/seat/bus.sh --self-test`).
+- bus.sh self-test at head: 252 checks, 0 failed (`bash tools/audit/seat/bus.sh --self-test`), re-taken at e36bc0dad5.
 - Control: 252 checks, 15 failed (the command under Null control).
 - bus.sh production lines, counted as the lines above `self_test() {` (`grep -n '^self_test() {' tools/audit/seat/bus.sh`, less one): 1229 at the merge base, 1242 at head, +13. Design note n1 (net lines must fall) is not met. The cheap-check wait and `dispatch`'s inline classify case move out: 47 lines deleted. Read-back, signed-not-posted and the handoff gate add new behaviour, with no older copy to delete. Item n1 is answered here: the orchestrator decides.
 - bus.sh self-test wall time (design note r5), via `/usr/bin/time -f %e bash tools/audit/seat/bus.sh --self-test`: base 93.7 s (250 checks), head 92.9 s (252 checks), same host, one run each, timed by `date +%s.%N` around the command.
