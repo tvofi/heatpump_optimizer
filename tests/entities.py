@@ -45799,6 +45799,101 @@ R.check(
     str({k: v for k, v in _ffz_grid.items() if v != _ffz_want[k]})[:600] + " " + str(_ffz_edge),
 )
 
+# The canonicaliser's scopes (fix review of #4030: an inner scope binding the
+# import-bound name hid the outer read from the alias spelling). Python's scope
+# rule decides which reads are the module's. _FFZ_SHADOWS is every construct
+# that binds a name in a scope nested inside a top-level def; each is planted in
+# `g` beside an outer read of the imported X. _FFZ_OUTER is every part of a
+# nested construct evaluated in the enclosing scope, and class scope, which no
+# nested function sees; there the seam spells the read Y. Each form is driven
+# aliased to the frozen file's origin (a copy), as written (a copy) and aliased
+# to another origin (the script's own).
+_FFZ_SHADOWS = {
+    "parameter": "def g(X):\n        return X",
+    "positional-only parameter": "def g(X, /):\n        return X",
+    "keyword-only parameter": "def g(*, X):\n        return X",
+    "star parameter": "def g(*X):\n        return X",
+    "double-star parameter": "def g(**X):\n        return X",
+    "lambda parameter": "g = lambda X: X",
+    "list comprehension": "g = [X for X in range(3)]",
+    "set comprehension": "g = {X for X in range(3)}",
+    "dict comprehension": "g = {X: X for X in range(3)}",
+    "generator": "g = list(X for X in range(3))",
+    "a later generator's target": "g = [X for _ in range(2) for X in range(3)]",
+    "assignment": "def g():\n        X = 1\n        return X",
+    "augmented assignment": "def g():\n        X += 1\n        return X",
+    "annotated assignment": "def g():\n        X: int = 1\n        return X",
+    "for target": "def g():\n        for X in range(3):\n            pass\n        return X",
+    "with target": "def g(c):\n        with c as X:\n            return X",
+    "except name": "def g():\n        try:\n            pass\n        except ValueError as X:\n            return X",
+    "import": "def g():\n        import X\n        return X",
+    "from-import": "def g():\n        from b import X\n        return X",
+    "nested def": "def g():\n        def X():\n            pass\n        return X",
+    "nested class": "def g():\n        class X:\n            pass\n        return X",
+    "del": "def g():\n        del X\n        return X",
+    "walrus": "def g():\n        if (X := 1):\n            return X",
+    "walrus in a comprehension": "def g():\n        [(X := i) for i in range(3)]\n        return X",
+    "match capture": "def g(v):\n        match v:\n            case X:\n                return X",
+    "match as": "def g(v):\n        match v:\n            case [1] as X:\n                return X",
+    "match star": "def g(v):\n        match v:\n            case [*X]:\n                return X",
+    "match mapping rest": "def g(v):\n        match v:\n            case {**X}:\n                return X",
+    "class body": "class g:\n        X = 1\n        Z = X",
+    "nonlocal": "def g():\n        X = 1\n\n        def h():\n            nonlocal X\n            return X\n        return h",
+    "type parameter": "def g[X]():\n        return X",
+}
+_FFZ_OUTER = {
+    "default": "def g(X={N}):\n        return X",
+    "keyword-only default": "def g(*, X={N}):\n        return X",
+    "lambda default": "g = lambda X={N}: X",
+    "decorator": "@{N}\n    def g(X):\n        return X",
+    "annotation": "def g(X: {N}) -> {N}:\n        return X",
+    "class base": "class g({N}):\n        X = 1",
+    "class keyword": "class g(metaclass={N}):\n        X = 1",
+    "first iterable": "g = [X for X in {N}]",
+    "class scope skipped": "class g:\n        X = 1\n\n        def m(self):\n            return {N}",
+    "global declaration": "def g():\n        global {N}\n        {N} = 1\n        return {N}",
+}
+
+
+def _ffz_scoped(inner, seam_name, module):
+    """(seam, frozen) texts: a def `f` reading the imported X at its own level beside `inner`."""
+    head = "from {m} import X{a}\n\n\ndef f():\n    {i}\n    return {n}(), g\n"
+    alias = "" if seam_name == "X" else " as " + seam_name
+    return (head.format(m=module, a=alias, i=inner.replace("{N}", seam_name), n=seam_name),
+            head.format(m="a", a="", i=inner.replace("{N}", "X"), n="X"))
+
+
+_ffz_scope = {}
+for _ffz_kind, _ffz_forms in (("shadow", _FFZ_SHADOWS), ("outer", _FFZ_OUTER)):
+    for _ffz_label, _ffz_inner in _ffz_forms.items():
+        for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
+                                            ("another origin", "Y", "b")):
+            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
+            _ffz_scope[(_ffz_kind, _ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+_ffz_scope_want = {k: ([] if k[2] == "another origin" else ["f"]) for k in _ffz_scope}
+# The read set is scope-aware in both directions: a top-level assignment's
+# comprehension shadow, and an outer read of a helper the seam script wrote
+# differently, shadowed in an inner scope, which makes the def the script's own.
+_ffz_scope_edge = {
+    "a top-level assignment": _ffz_copies("from a import X as Y\nG = ([X for X in range(3)], Y)\n",
+                                          frozen="from a import X\nG = ([X for X in range(3)], X)\n",
+                                          plants="J = 0\n"),
+    "a helper written differently, shadowed inside": _ffz_copies(
+        "def h():\n    return 2\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
+        frozen="def h():\n    return 1\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
+        plants="J = 0\n"),
+}
+R.check(
+    f"null control (copy, the scopes): over {len(_FFZ_SHADOWS)} constructs binding the import's name in "
+    f"a nested scope and {len(_FFZ_OUTER)} nested parts read from the enclosing scope, a def reading the "
+    "import at its own level is a copy aliased to the frozen file's origin and as written, and the "
+    "script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an "
+    "outer read of a helper written differently stays the script's own when an inner scope shadows it",
+    len(_ffz_scope) == 3 * (len(_FFZ_SHADOWS) + len(_FFZ_OUTER)) and _ffz_scope == _ffz_scope_want
+    and _ffz_scope_edge == {"a top-level assignment": ["G"], "a helper written differently, shadowed inside": []},
+    str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
+)
+
 # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
 # copies a binding only that file holds is refused with it, and held without it.
 import tempfile as _ffz_tempfile  # noqa: E402
