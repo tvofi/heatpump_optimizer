@@ -4527,6 +4527,32 @@ if __name__ == "__main__":
         f"{_costly_sim} simulate step-equivalents with the batched "
         f"gradient run twice",
     )
+    # (g2) committed hot-water charges cost the engaged descent no more
+    # than a quarter over the uncommitted solve of the same scenario
+    # (R11-HOTFIX-SOLVE-COST). A committed charge parks a metering window
+    # on the capacity threshold, where the plan's optimum lies; the hard
+    # hinge there made the line search backtrack onto its one-sided slope,
+    # about twice the uncommitted evaluations. The bound is the scenario's
+    # own uncommitted count (``_charge_runs`` returning None), measured
+    # here, so it carries no recorded figure.
+    _hinge = next(
+        dict(c) for c in sweep_combinations()
+        if c["label"] == "shoulder/tariff+pv+cycle")
+    _hinge.pop("label")
+    _committed = build_case(**_hinge)["solver_evals"]
+    _orig_charge_runs = optimizer_module._charge_runs
+    optimizer_module._charge_runs = lambda *a, **k: None
+    try:
+        _uncommitted = build_case(**_hinge)["solver_evals"]
+    finally:
+        optimizer_module._charge_runs = _orig_charge_runs
+    R.check(
+        "committed hot-water charges cost shoulder/tariff+pv+cycle's "
+        "descent at most 1.25x its uncommitted evaluations "
+        "(R11-HOTFIX-SOLVE-COST)",
+        0 < _committed <= 1.25 * _uncommitted,
+        f"{_committed} evaluations committed, {_uncommitted} uncommitted",
+    )
     R.check(
         "...and the hook is restored, so nothing downstream is left wrapped",
         all(

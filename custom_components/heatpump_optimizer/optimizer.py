@@ -214,6 +214,16 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 #: duty-switch term as well.
 _RELAXED, _UNPRICED = "relaxed", "unpriced"
 
+#: The softplus width, kW of billed window mean, a descent prices the
+#: capacity threshold at (``tariff.threshold_excess``). A hard hinge the
+#: optimum sits on makes the line search backtrack onto its one-sided
+#: slope: committed hot-water charges put a metering window exactly there,
+#: which cost shoulder/tariff+pv+cycle about twice its uncommitted
+#: evaluations. The smallest width measured to pass the sweep's
+#: per-scenario check (R11-HOTFIX-SOLVE-COST design, section 4.2); wider
+#: moves the shipped plan further from the hard hinge's optimum.
+_DESCENT_HINGE_KW = 0.002
+
 
 def _descent_pair(
     opt: HeatPumpOptimizer, objective: Callable[..., float], objective_batch: Callable[..., np.ndarray],
@@ -4257,11 +4267,18 @@ class HeatPumpOptimizer:
         # under-approximation there; every billed or published figure goes
         # through the exact peak_cost instead (see _grid_report and
         # OptimizationResult.peak_cost).
-        def capacity(total_power: np.ndarray) -> float:
-            return peak_cost_smooth(total_power, baseline, bill)
+        # A descent (_descent_pair) prices the threshold as a softplus hinge
+        # _DESCENT_HINGE_KW wide; the objective a plan is scored by keeps
+        # the hard one.
+        def capacity(total_power: np.ndarray, descent: str | None = None) -> float:
+            return peak_cost_smooth(
+                total_power, baseline, bill, _DESCENT_HINGE_KW if descent else None)
 
-        def capacity_batch(total_power_matrix: np.ndarray) -> np.ndarray:
-            return peak_cost_batch(total_power_matrix, baseline, bill)
+        def capacity_batch(
+            total_power_matrix: np.ndarray, descent: str | None = None
+        ) -> np.ndarray:
+            return peak_cost_batch(
+                total_power_matrix, baseline, bill, _DESCENT_HINGE_KW if descent else None)
 
         return capacity, capacity_batch
 
@@ -5524,7 +5541,7 @@ class HeatPumpOptimizer:
                 # does, or a non-default weight silently re-prices starts and
                 # peaks relative to the electricity they trade against.
                 + float(_with_switch_cost(
-                    _with_switch_cost(capacity(combined), start_cost(combined, descent)),
+                    _with_switch_cost(capacity(combined, descent), start_cost(combined, descent)),
                     switch_cost(space_power, dhw_plan_power, descent)))
                 * self.config.price_weight
                 + terminal_cost(
@@ -5572,7 +5589,7 @@ class HeatPumpOptimizer:
                 traj,
                 grid_power if heat_matrix is space_matrix else heat_matrix + dhw_plan_power,
                 level_cost=_with_switch_cost(
-                    _with_switch_cost(capacity_batch(grid_power), start_cost(grid_power, descent)),
+                    _with_switch_cost(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
                 energy_cost_of=energy_cost_of,
                 terminal_cost_batch=terminal_cost_batch,
