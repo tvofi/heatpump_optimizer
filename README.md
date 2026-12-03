@@ -17,6 +17,14 @@ hours.
 
 [coffee]: https://buymeacoffee.com/rpgshcwb2tp
 
+> [!WARNING]
+> **An experimental hobby project.** This is experimental software and a
+> personal hobby project. It is not a commercial offering, it is provided as
+> is, and it comes with no support obligation. It switches real heating
+> equipment: there is no warranty of any kind, any use is entirely at your own
+> risk, and it is not a safety device. Read the
+> [Disclaimer](./DISCLAIMER.md) before installing.
+
 [Product page](https://tvofi.github.io/heatpump_optimizer/): the project at a glance, every sentence of it quoted from this README and the docs.
 
 ![The dashboard card's plan chart: 24 hours of spot price, forecast temperature and solar, over the heating and hot-water slots the optimizer chose](./docs/img/card/card-plan-chart.png)
@@ -1143,6 +1151,34 @@ so an install whose controller takes nothing over MQTT never touches the
 topics at all. The three ways, their options, payloads and the PI/PID lag
 handling are documented in [docs/heat-curve.md](./docs/heat-curve.md).
 
+## Data and privacy
+
+What leaves your Home Assistant, and what stays:
+
+- **Tibber, if it is your price source.** Your Tibber token is sent to
+  Tibber's API (`api.tibber.com`) to fetch prices, when setup checks it and
+  on each price refresh. With a price entity as the source, nothing
+  is sent to Tibber.
+- **Open-Meteo, if you select it.** The solar irradiance location — your Home
+  Assistant home location unless you change it — is sent to Open-Meteo
+  (`api.open-meteo.com` and `satellite-api.open-meteo.com`) as a coordinate.
+  Nothing is sent while the source is the weather entity.
+- **Nothing else.** The integration makes no other outbound request of its
+  own, and has no telemetry, analytics or usage reporting. Heat-curve commands
+  go to your own MQTT broker through Home Assistant, and notifications are
+  Home Assistant events that your own automations deliver.
+- **Stored locally.** The token and your settings live in the config entry;
+  learned state and ledgers live in the files under `.storage/` listed in
+  [Removal](#removal).
+- **Diagnostics are yours to share or not.** *Download diagnostics* writes a
+  file on your own machine. The Tibber token, the entry name, coordinates and
+  `person.*` and `calendar.*` entity ids are redacted from it; other entity
+  ids, MQTT topics, building and tariff settings and sensor readings are
+  kept. Read the file before attaching it to a public issue.
+
+Those services have their own terms and privacy policies, which this project
+does not control.
+
 ## Project status
 
 Finished plans, the August 2026 audit, the backlog and the closed wave
@@ -1210,12 +1246,27 @@ before installing; it applies with full force.
 
 ## Disclaimer
 
-This software controls real heating equipment and makes claims about money. It
-comes with no warranty of any kind, and any use of it is entirely at your own
-risk. **It is not a safety device**: keep your heat pump's own thermostats, limits
+This is experimental software and a personal hobby project. It is not a
+commercial offering, it is provided as is, and it comes with no support
+obligation. This software controls real heating equipment and makes claims
+about money. It comes with no warranty of any kind, and any use of it is
+entirely at your own risk. The authors and contributors accept no
+responsibility or liability for anything arising from it, including damage to
+equipment or the building, loss of heating or hot water, illness or injury,
+and energy costs. **It is not a safety device**: keep your heat pump's own thermostats, limits
 and safety controls active, and treat the anti-legionella cycle as a convenience
 rather than as compliance with your local rules for hot water hygiene. Every cost
 and saving it reports is the output of a model, not an accounting record.
+Where this documentation says "guaranteed", "safe" or "supported", it describes
+what the plan is solved to achieve or what the integration can interoperate
+with, never a warranty or a commitment to provide support. If the integration
+or Home Assistant stops, the heat pump stays wherever it was last told to be.
+
+This project is not affiliated with, endorsed by, or supported by Home
+Assistant, HACS, Tibber, or any heat pump or controller manufacturer; their
+names are used only to describe what the integration interoperates with. The
+"Buy me a coffee" link is a way to say thanks: a donation is a voluntary gift
+and does not purchase support or any other service.
 
 Read [DISCLAIMER.md](./DISCLAIMER.md) in full before installing.
 

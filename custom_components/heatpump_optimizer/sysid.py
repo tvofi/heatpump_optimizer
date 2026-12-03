@@ -1583,9 +1583,10 @@ def _may_start(
     """``conditions_met``, and for a sweep its own start gate, whose refusal
     is published as the armed experiment's hold.
 
-    A sweep's hold is re-derived on every cycle that reaches here: nothing
+    Every kind's hold is re-derived on every cycle that reaches here: nothing
     stood it down this cycle (``hold_reason``, ``sweep_hold_reason``), so a
-    hold from an earlier one no longer describes it.
+    hold from an earlier one no longer describes it. Only a sweep's is then
+    set again, by its start gate.
     """
     ok, reason = experiment.conditions_met(now, outdoor_temp, price, price_horizon, learner_samples)
     if experiment.kind == KIND_PROBE and reason == PROBE_FLAT_REASON and _fit_waits(
@@ -1594,9 +1595,8 @@ def _may_start(
         # [CE] 2's precondition: a probe that cannot learn the top yields to the fit.
         experiment.abort(f"{PROBE_FLAT_REASON}; the next press arms the fit")
         experiment.probe_missed = True
-    if experiment.kind != KIND_SWEEP:
-        return ok, reason
-    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon) if ok else None
+    sweep_gated = ok and experiment.kind == KIND_SWEEP
+    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon) if sweep_gated else None
     return ok and experiment.held is None, experiment.held or reason
 
 
@@ -2108,7 +2108,6 @@ class SystemIdentification:
                     self.result = SysIdResult(completed=False, reason=reason)
                 return None
             _LOGGER.info("Starting system identification (%s): %s", self.kind, reason)
-            self.held = None
             self.phase = PHASE_SETTLING
             self.phase_started = now
             self._baseline_temp = room_temp
