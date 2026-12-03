@@ -9,7 +9,9 @@ The `slow` red (stress 268x and 52.44x, replay ref31 2.0841) is not changed here
 
 ## Head
 
-185454bb9f5ab4da92def8a2c3f68271d3832d83, cut from origin/main e5428f39dc on 2026-12-03. Main has since gained 69c36b4448 (#4048), which touches none of these files.
+a2fd9beb464e8125a32d24112d98944d3584c6b8: the reviewed 185454bb9f plus the merge of origin/main 69c36b4448 (#4048), the delivery row, mutation-autofix's pins (be04087eab) and one typing commit. Merge base 69c36b44489d7f647ab64725fc361f0b33a6f4a2, 2026-12-03.
+
+- Typing commit: `identity_update` returned `dict[str, str]`, and mypy checks a `**dict[str, str]` spread against every keyword of `async_update_entry`, none of them `str`-only. The return type is now `_IdentityWrite`, a `total=False` TypedDict holding only `unique_id`, so the spread is checked per key. Alternatives: returning `str | None` and branching at each of the three callers adds lines against a budget at zero headroom and restores the per-caller branch the spread removed; a `cast` or `# type: ignore` at each caller hides the check rather than typing it.
 
 ## Mutation proof
 
@@ -37,12 +39,16 @@ Both sites replace lines whose `killed_by` pins this branch deletes (`f48a0b1c`,
 - The same at the floor, `homeassistant==2025.6.0` (Python 3.13, `pycares<5`): head ALL 68 PASSED. The container lane did not run locally because there is no Docker daemon here. This pull request's `nightly-ha (floor)` arm is the first run of the lane at 2025.6.0.
 - Every integration module imported under 2026.12.0 (a scratch probe that imports each module and keeps every warning `helpers.deprecation` logs; 104 of 113 import, the rest need packages not installed): base logs 2 deprecation reports, head logs 0.
 - `python3 tests/structure.py --record`: `class_excess_loc` 17046 -> 17045 and `module_excess_loc` 21798 -> 21795. Both go down; nothing is raised.
+- `tests/typing_ruler.py --mypy` (mypy 2.4.1, homeassistant 2026.11.3, `/opt/hpo/venv-ha`): at be04087eab `errors` 0 -> 15 and `by_code[arg-type]` 0 -> 15 (config_flow.py 11, services.py 4), 2 of 10 checks FAILED, matching CI job 144334928918; at a2fd9beb46 ALL 9 checks PASSED. The TypedDict first cost `module_excess_loc` 21802 > 21795 (+7) in `tests/structure.py`; tightening `identity_update`'s docstring and the one-line functional TypedDict paid it back to 21795, at budget, no row moved.
+- `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` at a2fd9beb46: rc=0; merged structure passed, CI predict no red.
 - `GATE_SCOPE=auto` prints `MODE: FULL` because `.github/actions/nightly-ha/action.yml` changes the gate itself. The full suite was not run locally, so CI is the authority for the code gate. Run locally at the head: `tests/config_flow_steps.py` ALL 763 PASSED; `tests/entities.py` 1 of 2857 FAILED, "a measured script's late-writing descendant is waited for, not recorded as nodata". That check fails the same way on origin/main and is a timing check; the machine was at load average 120-145.
 
 ## Red checks
 
 `nightly-ha (stable)` and `slow` on the Nightly, both on main. The first is closed by this diff. The cheapest detector for an upstream deprecation is a run against the upstream package, which this lane already is. The second is not changed here. Its measured cause is in RESUME.md: #3805 (274078eab0) raised `shoulder/tariff+pv+cycle`'s solver work 2.6x (evaluations 1518 -> 3922), and #3960 (958c1df78f) raised the 2z/space scenarios'. Neither pull request ran stress.py, because #3885 removed it from pull requests.
-- `mutation` at 185454bb9f5a: red by construction on the 2 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / typing` at 2a3466cdd2: 15 `arg-type` errors from the `**identity_update(...)` spread of a `dict[str, str]` (Head above). Fixed in a2fd9beb46: the ruler reads 0. Cheaper detector: the ruler itself, run locally on a production diff before the handoff; it ran in CI only. It needs the typing venv no gate lane has, so no edit-time hook is built: the finding is recorded, and a fixer runs `tests/typing_ruler.py --mypy` before a handoff that changes a signature.
+- `tests / mutation` at 2a3466cdd2: red by construction on the 2 sites under `## Unpinned sites`, replacing the deleted pins. mutation-autofix pinned them in be04087eab (`ci: pin killed mutants`), which this head carries; the head's run is the measurement. No cheaper detector: the pins are written by the job that finds them, as `ci-autofix.md` assigns.
+- `tests / nightly-status`: grades main's last Nightly, red on its `nightly-ha (stable)` and `slow` lanes (the paragraph above), not on this head. The first is the lane this diff repairs and turns green at the first Nightly after the merge; the second is #3805's, the owner's. No cheaper detector than the Nightly for an upstream release: the finding is recorded, nothing built.
 
 ## Forward-carry
 
