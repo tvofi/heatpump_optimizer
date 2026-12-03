@@ -4642,9 +4642,9 @@
     "Moved from R11-INTAKE-R10-RESIDUE carry 180 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r11-outside-honest-starts-runs-p3-p2, body item 0ad646f0: finding-propagation.md: unclear: a dependency on a handed-off, unmerged predecessor (P2's mutants file) has no tree to land a carry in (roster carry 7, item be94cc35). It is a policy and instrument question for the round-end proposal triage, not this part. Carry: R11-INTAKE-R10-RESIDUE (items 0ad646f0)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-loop-policy",
-    "commit": null,
+    "commit": "00c776842f31791dbf7e9085b67eca6657bdc9fd",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own five carries are part 1; 64, 71, 154, 155 and 180 are part 2, one policy pull request",
