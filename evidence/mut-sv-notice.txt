@@ -1,0 +1,20 @@
+from: Välj priskälla och väderprognos. Tibber-token krävs bara när priserna kommer från Tibber. Valfria sensorer kommer på näs
+to:   Välj priskälla och väderprognos. Tibber-token krävs bara när priserna kommer från Tibber. Valfria sensorer kommer på näs
+rc=1
+  ok   every shipped language names its legal-string markers
+  ok   strings.json: the first setup screen carries the experimental, no-warranty notice
+  ok   strings.json: no UI text guarantees an outcome
+  ok   strings.json: four anti-legionella help texts are found (two fields, setup and options)
+  ok   strings.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  ok   de.json: the first setup screen carries the experimental, no-warranty notice
+  ok   de.json: no UI text guarantees an outcome
+  ok   de.json: four anti-legionella help texts are found (two fields, setup and options)
+  ok   de.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  ok   en.json: the first setup screen carries the experimental, no-warranty notice
+  ok   en.json: no UI text guarantees an outcome
+  ok   en.json: four anti-legionella help texts are found (two fields, setup and options)
+  ok   en.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  FAIL sv.json: the first setup screen carries the experimental, no-warranty notice  [missing ['experimentell', 'hobbyprojekt', 'garanti', 'egen risk']]
+  ok   sv.json: no UI text guarantees an outcome
+  ok   sv.json: four anti-legionella help texts are found (two fields, setup and options)
+  ok   sv.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer

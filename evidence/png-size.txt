@@ -1,0 +1,2 @@
+png (1360, 1906)
+01-first-screen.png" data-repo="docs/img/setup/01-first-screen.png" width="1360" height="1906" loading="lazy" alt="The first screen: the experimental, no-warranty notice, a name, the electricity price source, a Tibber token field, a price-sensor picker and the required weather forecast picker"
