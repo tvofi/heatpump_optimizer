@@ -1,0 +1,6 @@
+node_modules/dompurify
+
+1 moderate severity vulnerability
+
+To address all issues, run:
+  npm audit fix
