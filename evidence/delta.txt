@@ -1,0 +1,14 @@
+git log -1 --format='%H %P' e4eae1f2d556abef34c7f33097f0b0420b9a4cf9
+e4eae1f2d556abef34c7f33097f0b0420b9a4cf9 d5a26c4daff19847f8f4a668f07accb65efedd4f 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+own diff old (b622014654..d5a26c4daff19847f8f4a668f07accb65efedd4f):
+9405b3879d0b35399a3aa5c596cac7458c4f87b8 0000000000000000000000000000000000000000
+ 10 files changed, 324 insertions(+), 48 deletions(-)
+own diff new (7c9ffb609d..e4eae1f2d556abef34c7f33097f0b0420b9a4cf9):
+9405b3879d0b35399a3aa5c596cac7458c4f87b8 0000000000000000000000000000000000000000
+ 10 files changed, 324 insertions(+), 48 deletions(-)
+remerge-diff of e4eae1f2d556abef34c7f33097f0b0420b9a4cf9 (empty = clean auto-merge):
+0
+merge-tree origin/main (1951a954a9f008194ce10c6b527b8447c436ec71) vs head:
+rc=0
+delta stat d5a26c4daff19847f8f4a668f07accb65efedd4f..e4eae1f2d556abef34c7f33097f0b0420b9a4cf9:
+ 53 files changed, 934 insertions(+), 80 deletions(-)
