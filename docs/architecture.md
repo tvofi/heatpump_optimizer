@@ -389,19 +389,27 @@ That rule left the *Python* range undeclared and untested: 2024.6.0 implied
 Python 3.12, CI ran only 3.13, and reported installations run 3.14, so neither
 end of the implied range was exercised.
 
-The floor is chosen by the Python range instead, which reverses the inference.
+The floor was then chosen by the Python range, which reverses the inference.
 **2025.2.0 is the first Home Assistant release whose own `pyproject.toml` says
 `requires-python = ">=3.13.0"`** — 2024.12.0 and 2025.1.0 both still say
-`>=3.12.0`, and 2025.8.0 says `>=3.13.2`. So 2025.2.0 is the lowest Home
-Assistant that can guarantee the declared Python 3.13, and it is comfortably
-above the 2024.6.0 that `runtime_data` needs.
+`>=3.12.0`. So 2025.2.0 is the lowest Home Assistant that can guarantee the
+declared Python 3.13, and it is comfortably above the 2024.6.0 that
+`runtime_data` needs.
+
+**The floor is now 2025.6.0, set by an API again.** The actions that change an
+installation's configuration or learned state are registered admin-only, through
+Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
+`supports_response` and drops the handler's return value, so seven of those
+eight actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` through and returns the response. 2025.6.0's own metadata
+says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 
 `tests/entities.py` pins the README's requirement line, its badge and the
 `hacs.json` floor to the interpreters CI actually runs, so none of this can rot
 away from the measurement.
 
 One consequence: config-flow `section()` grouping was rejected in part because
-the floor predated it. At 2025.2.0 that objection is gone. The compatibility
+the floor predated it. Since the 2025.2.0 floor that objection is gone. The compatibility
 shims written for older releases are left in place — removing them is a
 separate change.
 

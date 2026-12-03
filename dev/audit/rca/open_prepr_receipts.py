@@ -13,7 +13,9 @@ merge), `non-merge` (an ancestor, a non-merge commit on that path), `not-ancesto
 delivery rows, the test app_push.sh's reuse_verdict applies; `<base>` is the
 newest commit on --main's first-parent chain the code contains, which, unlike
 merge-base, stays the main the code merged after the code lands on main. A code object absent
-from this clone is `missing`.
+from this clone is `missing`. A `never` row's last column is the tip's
+`Prepr-absent:` reason with its shas dropped (`local=no-file parent=no-trailer`),
+which body_push.sh writes since C2, else `unrecorded`; the summary counts each.
 
 `opens`: for every `record: the delivery row for #N` commit committed in the
 window, the latency is its committer time less the committer time of the newest
@@ -43,17 +45,19 @@ def git(repo, *a, ok=(0,)):
 
 
 def trailers(msg):
-    code = prepr = None
+    code = prepr = absent = None
     for line in msg.splitlines():
         if line.startswith("Code: "):
             code = line.split()[1]
         elif line.startswith("Prepr: ") and len(line.split()) == 3:
             prepr = line.split()[1]
-    return code, prepr
+        elif line.startswith("Prepr-absent: "):
+            absent = " ".join(w.split(":")[0] for w in line.split()[1:])
+    return code, prepr, absent
 
 
 def history(repo, ref):
-    """[(sha, ct, code, prepr)] newest first, along the ref's first parents."""
+    """[(sha, ct, code, prepr, absent)] newest first, along the ref's first parents."""
     _, out = git(repo, "log", "--first-parent", "--format=%H%x00%ct%x00%B%x01", ref)
     rows = []
     for rec in out.split("\x01"):
@@ -98,7 +102,7 @@ def tips(repo, since, until, main):
     rows = []
     for ref in body_refs(repo):
         h = history(repo, ref)
-        sha, ct, code, prepr = h[0]
+        sha, ct, code, prepr, absent = h[0]
         if not since <= ct < until:
             continue
         name = ref.split("handoff-body/", 1)[1]
@@ -108,7 +112,7 @@ def tips(repo, since, until, main):
             rows.append((name, sha[:9], "trailer", "")); continue
         earlier = next((r for r in h[1:] if r[3] is not None), None)
         if earlier is None:
-            rows.append((name, sha[:9], "never", "")); continue
+            rows.append((name, sha[:9], "never", absent or "unrecorded")); continue
         rec = earlier[3]
         if rec == code:
             rows.append((name, sha[:9], "same", "")); continue
@@ -134,7 +138,7 @@ def tips(repo, since, until, main):
 def opens(repo, since, until):
     index = {}
     for ref in body_refs(repo):
-        for sha, ct, code, prepr in history(repo, ref):
+        for sha, ct, code, prepr, _ in history(repo, ref):
             if code:
                 index.setdefault(code, set()).add((ct, prepr is not None))
     _, out = git(repo, "log", "--all", "--format=%H %ct %P%x00%s",
@@ -168,6 +172,8 @@ def summary_tips(rows):
           ("same", "merge-only", "non-merge", "not-ancestor", "never", "missing")))
     anc = [r for r in rows if r[2] in ("merge-only", "non-merge")]
     print(f"RESULT tree_equal={sum(r[3] == 'yes' for r in anc)} of={len(anc)}")
+    why = Counter(r[3] for r in rows if r[2] == "never")
+    print("RESULT never_by " + " ".join(f"{k.replace(' ', ',')}={n}" for k, n in sorted(why.items())))
 
 
 def summary_opens(rows):
@@ -242,11 +248,16 @@ def self_test():
         body("nonmerge", [f"b\n\nCode: {code}\n{rc}", f"b\n\nCode: {moved}"])
         body("notanc", [f"b\n\nCode: {code}\n{rc}", f"b\n\nCode: {other}"])
         body("never", [f"b\n\nCode: {other}"])
+        body("neverwhy", [f"b\n\nCode: {other}\nPrepr-absent: local=not-ancestor:{code[:12]} parent=no-parent"])
         got = {r[0]: (r[2], r[3]) for r in tips(d, T, T + 1000, "refs/remotes/origin/main")}
         for name, want in (("result", "result"), ("trailer", "trailer"), ("same", "same"),
                            ("mergeonly", "merge-only"), ("nonmerge", "non-merge"),
                            ("notanc", "not-ancestor"), ("never", "never")):
             check(f"{name} classed {want} (got {got.get(name)})", got.get(name, ("",))[0] == want)
+        check(f"never split by its Prepr-absent reason, shas dropped (got {got.get('neverwhy')})",
+              got.get("neverwhy") == ("never", "local=not-ancestor parent=no-parent"))
+        check(f"null control: a never tip without one is unrecorded (got {got.get('never')})",
+              got.get("never") == ("never", "unrecorded"))
         check("merge-only receipt passes the tree test", got["mergeonly"][1] == "yes")
         check("null control: a non-merge commit past the receipt fails it", got["nonmerge"][1] == "no")
         check("window: no tip outside [since, until) is read",
