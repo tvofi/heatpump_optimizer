@@ -1,0 +1,68 @@
+diff --git a/tools/audit/seat/merge_train.py b/tools/audit/seat/merge_train.py
+index 7e382458a3..67530e123b 100644
+--- a/tools/audit/seat/merge_train.py
++++ b/tools/audit/seat/merge_train.py
+@@ -9466,12 +9466,14 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
+           cli([cr("fast", "in_progress"), cr("pr-contract")])[0] == 3 and cli(red_pc, "")[0] == 2)
+     # R11-INSTR-head-readiness part A: `classify --stage` asks head_ready's table
+     # through `Train.readiness`; main's tip runs are read only when the head is red.
+-    def stage_cli(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40) -> "tuple[int, str, list]":
++    def stage_cli(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40, steps=None) -> "tuple[int, str, list]":
+         calls = []
+ 
+         def fake_run(argv, cwd=ROOT, stdin=None):
+             a = " ".join(argv)
+             calls.append(a)
++            if steps is not None and "/actions/jobs/" in a:  # the head's SELFTESTS job steps
++                return 0, json.dumps(steps)
+             if a.endswith("commits/main --jq .sha"):
+                 return 0, "c" * 40 + "\n"
+             if "check-runs" in a:
+@@ -9516,6 +9518,26 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
+           and rc_g == 0 and "reds: composed=inherited" in out_g)
+     check("A classify without --stage prints exactly today's line (no stage suffix)",
+           "stage:" not in cli(red_pc)[1] and cli(red_pc)[1].startswith("RED "))
++    # The Train.readiness paths fix review 4027 named, each by a mutant the checks above miss.
++    green2 = [cr("fast"), cr("pr-contract")]
++    rc_si, out_si, _ = stage_cli([*green2, cr(SELFTESTS, conclusion="failure", cid=5)], [], "verdict",
++                                 steps=[{"name": "census", "conclusion": "failure"}])
++    rc_sn, out_sn, _ = stage_cli([*green2, cr(SELFTESTS, cid=5)], [], "verdict")
++    check(f"A classify --stage: a {SELFTESTS} step the head made red is a required red classed introduced, "
++          "RED rc 1 cause red-introduced, though the job is not a required context; null: the job green is "
++          "GREEN rc 0",
++          rc_si == 1 and "cause: red-introduced" in out_si and f"{SELFTESTS}=introduced" in out_si
++          and rc_sn == 0 and "stage: verdict ready" in out_sn)
++    rc_sp, out_sp, _ = stage_cli([*green2, cr(SELFTESTS, "in_progress", cid=5)], [], "review")
++    check(f"A classify --stage: a head whose {SELFTESTS} job still runs waits on it, WAIT rc 3 naming it, "
++          "though every required context is green (null: the job green is GREEN rc 0, above)",
++          rc_sp == 3 and out_sp.startswith("WAIT ") and SELFTESTS in out_sp.split(" red:")[0]
++          and "stage: review pending" in out_sp)
++    main_late = [cr("fast", conclusion="failure", started="1", cid=1), cr("fast", "in_progress", started="2", cid=2)]
++    rc_ml, out_ml, _ = stage_cli(red_fast, main_late, "verdict")
++    check("A classify --stage: main's tip is read from its completed runs alone, so a re-run still in flight "
++          "after a red does not hide it: the head's red is inherited, cause red-inherited",
++          rc_ml == 1 and "cause: red-inherited reds: fast=inherited" in out_ml)
+     # P345 (K15 (d)'s raise exception): every raise is red at budget-raise-gate
+     # until the owner's approval names its head, and that approval follows the
+     # review. With --pr, a RED whose gating red set is gate + RAISE_GATE alone,
+@@ -9563,6 +9585,8 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
+                 return got
+             if "/reviews" in a:
+                 return 0, _jl(reviews if reviews is not None else [owner_rv(OLD, now)])
++            if argv[:3] == ["gh", "pr", "view"] and "headRefOid,mergeStateStatus" in a:  # Train.readiness
++                return 0, json.dumps({"headRefOid": "a" * 40, "mergeStateStatus": "BLOCKED"})
+             if argv[:3] == ["gh", "pr", "view"]:
+                 return 0, body
+             if "issues/comments/" in a:
+@@ -9587,6 +9611,11 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
+           "approval on an older head) is APPROVAL-OWED, rc 4, naming the raise and the gate's why",
+           rc == 4 and out.startswith(f"APPROVAL-OWED {'a' * 40} 1 budget raise(s), first ")
+           and "a raise is the owner's" in out)
++    rc_sa, out_sa = owed_cli(shape3045, BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045",
++                             "--stage", "verdict")
++    check("A classify --stage: #3045's shape (P345 row 1) answers APPROVAL-OWED rc 4 cause approval at a "
++          "stage too, never RED",
++          rc_sa == 4 and out_sa.startswith(f"APPROVAL-OWED {'a' * 40} ") and "cause: approval" in out_sa)
+     rc, out = owed_cli([*shape3045[:2], cr("tests / fast (3.14)", conclusion="failure")], BUDGET_F,
+                        RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045")
+     check("P345 row 2 (null): the same plus `tests / fast (3.14)` red stays RED, rc 1",
