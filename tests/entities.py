@@ -10811,12 +10811,11 @@ _LEGIONELLA_DEFER_MARKERS = {
     "de": ("örtlichen Vorgaben", "Installateur"),
     "sv": ("lokala riktlinjer", "installatör"),
 }
-# Every config/options data_description key naming legionella (prefill
-# steps excluded) is one of two kinds, a design choice the census refuses to
-# leave open: a field that decides whether the cycle runs or how hot it
-# heats, whose help defers to local guidance and the installer; or a field
-# that only times a cycle already decided on. A new legionella key fails here
-# until it is classified.
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
 _LEGIONELLA_DECIDING_KEYS = frozenset((
     "dhw_legionella_enabled", "dhw_legionella_temperature",
     "dhw_combi_legionella_force",
