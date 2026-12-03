@@ -1,0 +1,9 @@
+G2 2120 1390 1.525
+cloud-setup kernels: SkylakeX exit 0
+G2 1992 1640 1.215
+cloud-setup kernels: Haswell exit 0
+G2 2248 1720 1.307
+cloud-setup kernels: Sandybridge exit 0
+G2 2070 1270 1.63
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
