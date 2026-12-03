@@ -2314,9 +2314,9 @@ R.check(
 )
 # The wood floor (design section 5, arm M1): every interval wood-heated, so
 # the calibration takes the floor branch. Over b x u x o it is never further
-# from the pump's power-level error b than the uncalibrated 1.0 where o <= u,
-# nor than the raw meter where the net displacement u - o >= |b - 1| (the
-# design's "u >= |b - 1|" omits o: b=0.8, u=0.2, o=0.2 refutes it).
+# from the pump's power-level error b than the uncalibrated 1.0 where o <= u.
+# Nor is it further than the raw meter where the net displacement u - o >= |b - 1|.
+# The design's "u >= |b - 1|" omits o, and b=0.8, u=0.2, o=0.2 refutes it.
 def _wc_floor(b, u, o):
     led = _wc_ledger.MonthlyLedger()
     for hour in range(24):
