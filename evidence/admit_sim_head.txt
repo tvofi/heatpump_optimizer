@@ -1,0 +1,4 @@
+per-site shared sweep 5804 s, reserved EXCLUSIVE tail 5283 s, budget 7200 s, spent 232 s
+lane: SKIP-BUDGET, SKIP-BUDGET, SKIP-BUDGET, SKIP-BUDGET, SKIP-BUDGET
+tail-free: killed by tests/arch_score_head.py, killed by tests/arch_score_head.py, killed by tests/arch_score_head.py, killed by tests/arch_score_head.py, killed by tests/arch_score_head.py
+no-deadline: killed by tests/arch_score_head.py, killed by tests/arch_score_head.py, killed by tests/arch_score_head.py, killed by tests/arch_score_head.py, killed by tests/arch_score_head.py
