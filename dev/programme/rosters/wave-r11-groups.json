@@ -11628,6 +11628,58 @@
     "pr": 4032
    },
    "carry": []
+  },
+  {
+   "group": "R11-OWNER-LEGAL-RISK",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "docs",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "DISCLAIMER.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "hacs.json",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "docs/"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "docs reader",
+   "architect_note": "Owner-requested review of the repository's liability and legal-risk surface; the files are documents and metadata, no product code.",
+   "effort": "high",
+   "fixerModel": "fable",
+   "reviewerModel": "fable",
+   "model": {
+    "fixer": "fable",
+    "reviewer": "fable",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner-requested liability and legal-risk review of the repository and its user-facing documentation (README, LICENSE, NOTICE, DISCLAIMER, SECURITY, docs, the integration's user-visible text). Find every gap that opens liability or legal risk for the owner and fix it in this group; code-level gaps become their own groups. No license grant or term changes without the owner. No gaps found is an acceptable result.",
+   "resume": {
+    "stage": "in-progress",
+    "branch": "fix/r11-owner-legal-risk",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure every document first",
+    "note": "owner item (tvofi, 2026-12-03); topic r11-owner-legal-risk; overlap admitted (R11-SEAM-docs): owner item tvofi 2026-12-03: liability and legal-risk review; folds into round 11",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
