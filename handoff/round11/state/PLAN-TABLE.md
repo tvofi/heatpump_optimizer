@@ -130,7 +130,7 @@ gantt
 | R11-ARCH-OBJECTIVE | IN | 1 | done | - | opus/opus | yes: policy | Owner item (tvofi 2026-11-16 ~22:05Z): make decision 0018's objective function one of the round architect's goals beside the architecture score, so P3's plan... |  |
 | R11-CARRY-DRAWMAP | IN | 1 | done | #3106 | opus/opus | - | The unbuilt parts of the approved draw-map evidence design (tag archive/design/R10-DRAW-MAP-EVIDENCE): part A (the sweep and its routing), part B (the ceilin... |  |
 | R11-CARRY-ROOM-LIFT | IN | 1 | done | - | opus/opus | - | Two owner rulings the room phase-2 lift in custom_components/heatpump_optimizer/rooms.py still awaits: the 1.0 K lift cap with its opt-in toggle, and whether... |  |
-| R11-CARRY-MERGE-TRAIN | IN | 1 | in-progress | - | opus/opus | - | The merge-train routing and shadow-benchmark residue of R11-PRE-PARALLEL-PIPELINE (PR #3675): the shadow benchmark of landing chains against the train's merg... |  |
+| R11-CARRY-MERGE-TRAIN | IN | 1 | carries-open | - | opus/opus | - | The merge-train routing and shadow-benchmark residue of R11-PRE-PARALLEL-PIPELINE (PR #3675): the shadow benchmark of landing chains against the train's merg... |  |
 | R11-CARRY-ROSTER-WRITE | IN | 1 | absorbed | #3766 | opus/opus | - | One roster writer of record: tools/audit/seat/postmerge.py queues its stage op to the roster-drain on a lost race and derives keyed mark-carry ops from the m... |  |
 | R11-CARRY-FOLD-ARM | IN | 1 | deferred | - | sonnet/opus | - | The relay's carry-fold arm in tools/audit/seat/cloud_relay.sh and its contract with tools/audit/seat/body_push.sh: body_push writes a REFUSAL record the arm... |  |
 | R11-CARRY-RELAY-P12 | IN | 1 | deferred | - | opus/opus | - | The P12 core of R11-PRE-RELAY-REBUILD that PR #3648 did not build (it built carries 0-4): the relay's serial-pass stalls, update_pr's holder loop over seat w... |  |
@@ -253,7 +253,7 @@ gantt
 | R11-OWNER-STATUS-PILL | P | 1 | done | - | opus/opus | - | Owner report (tvofi, 2026-12-02): the card's status pill often shows Idle while the pump has run for some time and the optimizer's climate entity already rep... |  |
 | R11-OWNER-LEGAL-RISK | DOCS | 1 | done | - | fable/fable | - | Owner-requested liability and legal-risk review of the repository and its user-facing documentation (README, LICENSE, NOTICE, DISCLAIMER, SECURITY, docs, the... |  |
 | R11-OWNER-LEGAL-STRINGS | DOCS | 1 | not-started | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. |  |
-| R11-OWNER-LEGAL-PACKAGING | DOCS | 1 | not-started | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, packaging. |  |
+| R11-OWNER-LEGAL-PACKAGING | DOCS | 1 | in-progress | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, packaging. |  |
 | R11-CARRY-PREDICT-P2 | IN | 3 | not-started | #3766 | opus/opus | - | Handoff red-check prediction in tools/pr: prepr.sh body-check parity with pr-contract, one owner of the Forward-carry grammar, ci_predict reading the roster,... |  |
 | R11-HOTFIX-SOLVE-COST | CORE | 1 | not-started | - | opus/opus | - | Production regression, freeze-exempt, size L, designer first (decision 0014). |  |
 | R11-CLOSEOUT-POLICY-FRICTION | IN | 1 | not-started | #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961 | sonnet/opus | - | Policy-friction part of round 11's closeout, split out of R11-CLOSEOUT-CLEANUP on the owner's order (tvofi, 2026-12-03, answering the orchestrator's question... |  |
