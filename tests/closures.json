@@ -5534,6 +5534,7 @@
    "dev/audit/harnesses/nightly_drain_breakdown.py",
    "dev/audit/harnesses/owner_only_channel.py",
    "dev/audit/harnesses/owner_only_mutants.py",
+   "dev/audit/harnesses/pin_only_vs_carry.py",
    "dev/audit/harnesses/prepr_6d_arms.py",
    "dev/audit/harnesses/prepr_slot_nested.py",
    "dev/audit/harnesses/probe_verdict_census.py",

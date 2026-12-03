@@ -10247,6 +10247,7 @@
   "roster-library": {
    "run_sha": "ef4cbcbdebfe734c9270dab5c152611820d5f1abdb65bb51f459535bf08e8287",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
     "dev/audit/config/bugclasses.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/roster_lib.py",
@@ -12156,6 +12157,7 @@
   "verdict-bus": {
    "run_sha": "a781e6b79a8ef1a37712210f6277a5db65f5e0347994818965eac6f5d54e737d",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
     ".github/CODEOWNERS",
     ".github/workflows/ci.yml",
     ".github/workflows/tests.yml",
