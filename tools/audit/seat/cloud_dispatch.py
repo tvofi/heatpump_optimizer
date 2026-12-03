@@ -1295,12 +1295,12 @@ def _group_checks(check) -> None:
                       "Part 2 of 2: build carries 5-7;"))
             # PC-1113-09 (carry 15): a design seat below L on a fixer's recorded design departure.
             mwhy = why_any("R10-X", "designer")
-            _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "Question: which cut?\n"})
+            _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "Question: is a Design departure: owed here?\n"})
             nwhy = why_any("R10-X", "designer", design_request="handoff-wip/r10-x")
             _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "# BLOCKED\n\n  Design departure: split the seam\n"})
             ywhy = why_any("R10-X", "designer", design_request="handoff-wip/r10-x")
             check("--design-requested admits a designer for a group below L only when the ref's BLOCKED.md raises a "
-                  "`Design departure:` line; without the flag, or with a BLOCKED.md that raises none, it refuses",
+                  "`Design departure:` line; without the flag, or with a BLOCKED.md that names one mid-line, it refuses",
                   "--design-requested <its handoff-wip ref>" in mwhy and "holds no BLOCKED.md line" in nwhy
                   and ywhy == "")
             check("--design-requested is refused for a fixer, and for an L group that takes a design anyway",
