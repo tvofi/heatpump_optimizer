@@ -28865,6 +28865,7 @@ R.check(
 _hpo_wrong = []
 for _hpo_svc, _hpo_fn in _HPO_SERVICE_MAP.items():
     _hpo_obj = _hpo_registered.get(_hpo_svc)
+    if getattr(getattr(_hpo_obj, "func", None), "__name__", "") == "_async_admin_handler": _hpo_obj = _hpo_obj.args[-1]  # noqa: E701 -- the admin gate's partial(handler, hass, binding)
     if (
         getattr(_hpo_obj, "func", _hpo_obj)
         is not getattr(_hpo_services, _hpo_fn, None)
@@ -28881,10 +28882,9 @@ _hpo_services_path = _Path("custom_components/heatpump_optimizer/services.py")
 _hpo_reg_sites = 0
 if _hpo_services_path.exists():
     for _hpo_n in _hpo_ast.walk(_hpo_ast.parse(_hpo_services_path.read_text())):
-        if (
-            isinstance(_hpo_n, _hpo_ast.Call)
-            and isinstance(_hpo_n.func, _hpo_ast.Attribute)
-            and _hpo_n.func.attr == "async_register"
+        if isinstance(_hpo_n, _hpo_ast.Call) and (  # plain, or through the admin gate
+            getattr(_hpo_n.func, "attr", None) == "async_register"
+            or getattr(_hpo_n.func, "id", None) == "async_register_admin_service"
         ):
             _hpo_reg_sites += 1
 R.check(
@@ -40568,12 +40568,12 @@ def _db_band(coord, solve_time=_DB_T0):
 # D8-s1-01 (R10-ARCH-SHAPES): the plan view said "heating now" on a step the
 # plan's own on schedule calls off -- active_now read the channel's draw
 # against 0.05 kW, the running rule reads the step's whole ask against
-# MIN_RUNNING_DRAW_KW. Both channels now ask thermal_model.channel_heating_steps.
+# MIN_RUNNING_DRAW_KW. The view now reads the action a solve at _DB_T0 cuts.
 # Null control: the rows where the step runs keep their verdicts.
 def _ah_active(space0, dhw0):
     plan = _db_plan(_DB_T0)
     plan.power_schedule[0], plan.dhw_power_schedule[0] = space0, dhw0
-    views = _ah_coord._build_plan_views(plan)
+    views = _ah_coord._build_plan_views(plan, _r9f13_omod.HeatPumpOptimizer(_ah_coord._thermal_model, _ah_coord._opt_config).get_current_action(plan, _DB_T0))
     return views["space_plan"]["active_now"], views["dhw_plan"]["active_now"]
 
 
@@ -93773,13 +93773,13 @@ _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_s
 R.check(
     "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
     "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
-    "read, beside the running class a solve starts from; the module imports none of them, and the running "
-    "signal it hears imports none of them nor it; the pure half of wear stays pure",
+    "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
+    "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
-    and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "running_now"]
+    and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "detach",
-                     "note_mode_write", "note_pass", "planner_fields", "record_for", "running_now",
-                     "served_leg", "starts_attributes"]
+                     "note_mode_write", "note_pass", "planner_fields", "record_for",
+                     "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -100961,10 +100961,10 @@ R.check(
 import inspect as _hsr_inspect  # noqa: E402
 
 R.check(
-    "the what-if solve takes the reading the live plan was solved with, not a "
-    "fresh one: the two start counts the card compares share r[-1]",
-    "compressor_running=duty_switch.record_for(self).solved_running" in _hsr_inspect.getsource(Coord._whatif_solve)
-    and "duty_switch.running_now(duty_switch.record_for(self), self._current_action)"
+    "the what-if solve takes the reading and the charge flag the live plan was "
+    "solved with, not fresh ones: the two start counts the card compares share r[-1]",
+    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action)"
     in _hsr_inspect.getsource(Coord._solve_record),
 )
 # The same reading tells the planner whether a hot-water charge runs now
