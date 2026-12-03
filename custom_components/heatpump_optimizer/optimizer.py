@@ -120,6 +120,7 @@ from .thermal_model import (
 )
 from .tariff import (
     CapacityTariff,
+    DESCENT_HINGE_KW,
     PeakBilling,
     billed_windows,
     metering_windows,
@@ -213,16 +214,6 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 #: (:func:`_descent_pair`): without the start term, and without the
 #: duty-switch term as well.
 _RELAXED, _UNPRICED = "relaxed", "unpriced"
-
-#: The softplus width, kW of billed window mean, a descent prices the
-#: capacity threshold at (``tariff.threshold_excess``). A hard hinge the
-#: optimum sits on makes the line search backtrack onto its one-sided
-#: slope: committed hot-water charges put a metering window exactly there,
-#: which cost shoulder/tariff+pv+cycle about twice its uncommitted
-#: evaluations. The smallest width measured to pass the sweep's
-#: per-scenario check (R11-HOTFIX-SOLVE-COST design, section 4.2); wider
-#: moves the shipped plan further from the hard hinge's optimum.
-_DESCENT_HINGE_KW = 0.002
 
 
 def _descent_pair(
@@ -4257,28 +4248,15 @@ class HeatPumpOptimizer:
         baseline = self.config.baseline_load_array(n_steps)
         bill = self._peak_billing(n_steps, dt, start_time)
 
-        # One billing record for the scalar closure and its batch twin, so
-        # the two can never disagree about the tariff they are pricing. The
-        # term the SOLVER minimizes is the smooth surrogate (#232/#1210): on
-        # a plateau of more than peak_count tied windows a hard top-k has no
-        # finite-difference gradient in any direction the bounds allow, so
-        # the solver would be blind on exactly the bang-bang plan the tariff
-        # exists to discourage. peak_cost_smooth's value is a bounded
-        # under-approximation there; every billed or published figure goes
-        # through the exact peak_cost instead (see _grid_report and
-        # OptimizationResult.peak_cost).
-        # A descent (_descent_pair) prices the threshold as a softplus hinge
-        # _DESCENT_HINGE_KW wide; the objective a plan is scored by keeps
-        # the hard one.
+        # One billing record for the scalar closure and its batch twin. The
+        # solver minimizes peak_cost_smooth (its docstring says why), its
+        # threshold softened on a descent; every billed or published figure
+        # is the exact peak_cost (_grid_report, OptimizationResult.peak_cost).
         def capacity(total_power: np.ndarray, descent: str | None = None) -> float:
-            return peak_cost_smooth(
-                total_power, baseline, bill, _DESCENT_HINGE_KW if descent else None)
+            return peak_cost_smooth(total_power, baseline, bill, DESCENT_HINGE_KW if descent else None)
 
-        def capacity_batch(
-            total_power_matrix: np.ndarray, descent: str | None = None
-        ) -> np.ndarray:
-            return peak_cost_batch(
-                total_power_matrix, baseline, bill, _DESCENT_HINGE_KW if descent else None)
+        def capacity_batch(matrix: np.ndarray, descent: str | None = None) -> np.ndarray:
+            return peak_cost_batch(matrix, baseline, bill, DESCENT_HINGE_KW if descent else None)
 
         return capacity, capacity_batch
 

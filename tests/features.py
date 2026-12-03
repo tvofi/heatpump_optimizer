@@ -8040,8 +8040,8 @@ R.check(
 # R11-HOTFIX-SOLVE-COST: the descent's softplus threshold keeps the twins
 # row-for-row identical, and only a descent reads it -- the objective a
 # plan is scored by keeps the hard hinge.
+from heatpump_optimizer.tariff import DESCENT_HINGE_KW as _hk948
 from heatpump_optimizer.optimizer import (
-    _DESCENT_HINGE_KW as _hk948,
     HeatPumpOptimizer as _HpoHinge,
     OptimizationConfig as _OcHinge,
 )

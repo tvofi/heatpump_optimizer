@@ -763,6 +763,11 @@ _PEAK_SMOOTH_TAU = 0.05
 # looks tied under a one-window probe; tighter than a 0.1 kW separated
 # peak so those stay on the exact hard sum.
 _PEAK_TIE_BAND = 1e-3
+# The softplus width (kW of billed window mean) at which the solver's
+# descent prices the capacity threshold (``threshold_excess``): the
+# smallest the stress sweep's per-scenario check passes at; narrower
+# backtracks on the hinge again (R11-HOTFIX-SOLVE-COST).
+DESCENT_HINGE_KW = 0.002
 
 
 def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
