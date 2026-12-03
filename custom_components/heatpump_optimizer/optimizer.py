@@ -4167,6 +4167,9 @@ class HeatPumpOptimizer:
             self._space_avail = kept_avail
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
+            # The plan returned is the pre-exchange one, so no exchange round's
+            # fraction describes its flux.
+            self._combi_dhw_fraction = None
 
         return space_power, dhw_power, status
 
@@ -6774,15 +6777,10 @@ class HeatPumpOptimizer:
             action["dhw_target_temperature"] = dhw_target
 
         if result.predictive_info:
-            action["solar_reduction_factor"] = round(
-                result.predictive_info.get("solar_reduction_factor", 1.0), 2
-            )
-            action["wind_anticipation_factor"] = round(
-                result.predictive_info.get("wind_anticipation_factor", 1.0), 2
-            )
-            action["pre_heat_urgency"] = round(
-                result.predictive_info.get("pre_heat_urgency", 0.0), 2
-            )
+            info = result.predictive_info
+            action["solar_reduction_factor"] = round(info.get("solar_reduction_factor", 1.0), 2)
+            action["wind_anticipation_factor"] = round(info.get("wind_anticipation_factor", 1.0), 2)
+            action["pre_heat_urgency"] = round(info.get("pre_heat_urgency", 0.0), 2)
 
         return action
 
