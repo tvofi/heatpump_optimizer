@@ -1,0 +1,5 @@
+review_packet: REFUSE moved-head: the pull request's head is b884186fa2da1626bedabcf02122a3b4f8675ad8, not the dispatched 0ae7e4cd326a043a635a9b3941d7af187659a732
+review_packet: REFUSE head-note: ## Head does not name the dispatched head 0ae7e4cd326a043a635a9b3941d7af187659a732 -- repair: the body's ## Head must name 0ae7e4cd326a043a635a9b3941d7af187659a732; `tools/audit/seat/update_pr.sh record/autofix - <body-file>` (PR branch record/autofix)
+review_packet: REFUSE red-unanswered: concluded red check `gate` is not named in ## Red checks
+review_packet: REFUSE required-red: required context `gate` concluded failure at 0ae7e4cd326a043a635a9b3941d7af187659a732 (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE selftests: the head's governance / instrument-self-tests job 144557518863 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed))
+review-packet: /tmp/tmp.7xypEGfGFm/ev/review-packet.md

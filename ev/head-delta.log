@@ -1,0 +1,9 @@
+b884186fa2 ci: record delivery rows
+e8c7f45deb ci: record delivery rows
+a5ce51741d Merge pull request #4053 from tvofi/fix/r11-carry-machinery-check
+5b1b94d84c record: the delivery row for #4053
+aadf0934d6 Merge remote-tracking branch 'origin/main' into fix/r11-carry-machinery-check
+902b9b2857 R11-CARRY-MACHINERY-CHECK: register the KNOWN_STAGES grammar's two readers; record the two self-test steps' new read; each pin arm checks its own answer
+f0da82233d R11-CARRY-MACHINERY-CHECK: the stage registry comparison moves to roster_lib's self-test; the harness builds its repositories with throwaway_git
+84c77ffc70 closures: classify pin_only_vs_carry.py (ci_predict --apply-inert)
+786f0b428d R11-CARRY-MACHINERY-CHECK: one block-class and one stage vocabulary; the review gate's carry of a pin-only move pinned

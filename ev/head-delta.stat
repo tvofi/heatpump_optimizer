@@ -1,0 +1,11 @@
+ .claude/workflows/web-fix-wave.js        |  41 ++++++++++--
+ dev/audit/harnesses/pin_only_vs_carry.py | 106 +++++++++++++++++++++++++++++++
+ dev/programme/delivery/4053.md           |   1 +
+ tests/closures.json                      |   1 +
+ tools/audit/seat/bus.sh                  |   7 ++
+ tools/audit/seat/review_carry.py         |  34 ++++++++++
+ tools/audit/seat/roster_lib.py           |   7 ++
+ tools/ci/selftest_closures.json          |   2 +
+ tools/policy/agreement.mjs               |   2 +
+ tools/policy/check-wave-script.mjs       |   9 +++
+ 10 files changed, 205 insertions(+), 5 deletions(-)

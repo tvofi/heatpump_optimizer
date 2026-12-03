@@ -1,0 +1,8 @@
+70a71,77
+> diff --git a/dev/programme/delivery/4053.md b/dev/programme/delivery/4053.md
+> index a2be4afa33..d520ef79a5 100644
+> --- a/dev/programme/delivery/4053.md
+> +++ b/dev/programme/delivery/4053.md
+> @@ -1 +1 @@
+> -- [#4053](https://github.com/tvofi/heatpump_optimizer/pull/4053) — **open**, machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer (R11-CARRY-MACHINERY-CHECK)
+> +- [#4053](https://github.com/tvofi/heatpump_optimizer/pull/4053) — **merged `a5ce517`**, machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer (R11-CARRY-MACHINERY-CHECK).
