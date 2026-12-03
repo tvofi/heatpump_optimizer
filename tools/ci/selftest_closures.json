@@ -57,7 +57,8 @@
     "tools/policy/**",
     "tools/pr/app_mint.sh",
     "tools/pr/app_push.sh",
-    "tools/pr/head_note.py"
+    "tools/pr/head_note.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -2817,8 +2818,10 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/roster_edit.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_mint.sh",
-    "tools/pr/app_push.sh"
+    "tools/pr/app_push.sh",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -5213,6 +5216,7 @@
     "tools",
     "tools/audit",
     "tools/audit/seat",
+    "tools/merge/ledger_merge.py",
     "tools/pr"
    ],
    "dirs": [
@@ -6173,6 +6177,7 @@
     "tools/audit/seat/toolchain_selftest.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/audit/seat/train.sh",
+    "tools/audit/seat/unread.py",
     "tools/audit/seat/update_pr.sh",
     "tools/audit/seat/verdict_audit.py",
     "tools/audit/seat/verify_eight.py",
@@ -6236,6 +6241,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -8194,6 +8200,7 @@
     "tools/audit/seat/toolchain_selftest.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/audit/seat/train.sh",
+    "tools/audit/seat/unread.py",
     "tools/audit/seat/update_pr.sh",
     "tools/audit/seat/verdict_audit.py",
     "tools/audit/seat/verify_eight.py",
@@ -8257,6 +8264,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -8401,6 +8409,7 @@
     "tools/audit/seat/review_packet.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
+    "tools/audit/seat/unread.py",
     "tools/audit/worktree_gc.sh",
     "tools/merge/ledger_merge.py",
     "tools/policy/brief_lint.mjs",
@@ -8450,6 +8459,7 @@
     "tools/pr/gate_priority.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh"
    ],
    "probes": [],
@@ -9816,7 +9826,8 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/prune_refs.py",
     "tools/audit/seat/ref_privacy.py",
-    "tools/audit/seat/toolchain.py"
+    "tools/audit/seat/toolchain.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -9827,11 +9838,13 @@
     "tests",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -10459,7 +10472,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "0af52bb7d0336f03692260f2f6fd8c960b92cb8aac412ac1dcfe8782e2def06d",
+   "run_sha": "62e1388a4dfcf2988d1468e21d4fe02aa9bcb38b2ad0eef5962ed7f0462bc153",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",
@@ -11975,6 +11988,7 @@
     "tools/audit/seat/toolchain_selftest.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/audit/seat/train.sh",
+    "tools/audit/seat/unread.py",
     "tools/audit/seat/update_pr.sh",
     "tools/audit/seat/verdict_audit.py",
     "tools/audit/seat/verify_eight.py",
@@ -12038,6 +12052,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
