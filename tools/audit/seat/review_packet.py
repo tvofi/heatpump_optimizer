@@ -20,7 +20,7 @@ same facts is byte-identical.
 A LATER ROUND IS ITS DELTA (tvofi, 2026-11-09; fix-review.md step 12). With
 `--reviewed-head <rh>` (`bus.sh dispatch` passes its own), the packet holds
 `git diff <rh> <head>` and the VERDICT.md of the latest verdict/<pr> commit
-whose first line names <rh>, in place of the three-dot diff. A first round, an
+(else the verdict.md of the newest probe/rev-<pr>-* ref) whose first line names <rh>, in place of the three-dot diff. A first round, an
 <rh> that is not an ancestor of the head, or one no verdict names keeps the
 three-dot diff and says which (`review_scope`).
 
@@ -100,6 +100,7 @@ sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat"))
 import proof_watch  # noqa: E402  (the one Python reader of the verdict grammar)
 import ref_privacy  # noqa: E402
 import topic_grammar  # noqa: E402  (the handoff topics a PR branch carries)
+import unread  # noqa: E402  (L3: an unreadable process input is unread, escalating after three)
 
 class Unavailable(Exception):
     """The packet's INPUTS are absent in this seat, not its facts bad.
@@ -231,9 +232,11 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
     merge_train.introduced_at: the one rule, which `classify --pr` reads too: one
     filtered check-run read and one job-step read of the head through `gh`, and
     only the listing when its job is not red; no merge-base job is read. A scope
-    git cannot read counts every red. A head input with no reading (unreadable, a
-    job-level cancelled, a job still running) is ([], "unreadable: ..."), which
-    `build` refuses: fail closed. `git_read(*args)` replaces git (stdout or None)."""
+    git cannot read counts every red. A job still running is ([], "pending: ..."),
+    which dispatches marked pending (PC-1113-15): the reviewer's bounded CI wait
+    and `classify --pr`'s WAIT carry the fail-closed read. A head input with no
+    reading (unreadable, a job-level cancelled) is ([], "unreadable: ..."), which
+    `build` reads by its unread count (L3). `git_read(*args)` replaces git (stdout or None)."""
     import merge_train
     read = read or gh
 
@@ -266,17 +269,30 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
     except ValueError as e:
         return [], f"unreadable: {e}: an introduced red cannot be ruled out (fail closed)"
     if names is None:
-        return [], f"unreadable: {how} has not concluded: an introduced red cannot be ruled out (fail closed)"
+        return [], (f"pending: {how} has not concluded: the reviewer's bounded CI wait reads it "
+                    "before a merge verdict, and classify --pr reads WAIT until it concludes")
     return names, how
 
 
-def ci_facts(pr: int, head: str, base: str, read=None, git_read=None) -> dict:
+def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Path | None = None) -> dict:
     """gather's check-run keys at <head>: the gate digest, classify's reading of
-    a required red, and the INTRODUCED reading scoped by <base>; `read` replaces gh."""
+    a required red, and the INTRODUCED reading scoped by <base>; `read` replaces gh.
+    With <state> (gather's `unread_state()`), the INTRODUCED read's consecutive
+    unread count on <pr> (unread.tally), which `build` reads; without it, none,
+    and an unreadable read refuses at once."""
     read = read or gh
     gate = gate_digest(read(f"repos/{REPO}/commits/{head}/check-runs?per_page=100").get("check_runs", []))
-    return {"gate": gate, "required_read": required_reading(pr, head) if set(gate[2]) & set(REQUIRED) else None,
-            "introduced": introduced_reading(head, base, read, git_read)}
+    intro = introduced_reading(head, base, read, git_read)
+    facts = {"gate": gate, "required_read": required_reading(pr, head) if set(gate[2]) & set(REQUIRED) else None,
+             "introduced": intro}
+    if state is not None:
+        facts["introduced_unread"] = unread.tally(state, f"introduced-red:{pr}", intro[1].startswith("unreadable"))
+    return facts
+
+
+def unread_state() -> Path:
+    """The clone's unread counts (unread.tally), in its git directory: never tracked."""
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "hpo-unread.json"
 
 
 def head_named(body: str, head: str, base: str) -> bool:
@@ -453,21 +469,42 @@ def verdict_merge_head(sha: str, read=None) -> str | None:
     return v[1] if v and v[0] == "merge" else None
 
 
+def probe_tips(listing: str, pr: int) -> list[str]:
+    """The tips of <pr>'s review probe refs in `git ls-remote` output: cloud_relay.sh's
+    `probe/rev-<pr>-<nonce 8>`, never another pull request's or a topic's `probe/revt-`."""
+    rx = re.compile(rf"^([0-9a-f]{{40}})\trefs/heads/probe/rev-{pr}-[0-9a-f]+$")
+    return [m.group(1) for m in map(rx.match, listing.splitlines()) if m]
+
+
+def verdict_text(sha: str, show) -> str:
+    """A verdict commit's text: VERDICT.md on a verdict/<pr> commit, else the
+    verdict.md a probe ref carries (cloud_relay.sh); "" when neither is there.
+    `show(sha, path)` returns the file's text or ""."""
+    return show(sha, "VERDICT.md") or show(sha, "verdict.md")
+
+
 def previous_verdict(pr: int, rh: str, shas=None, read=None) -> str | None:
-    """VERDICT.md of the newest verdict/<pr> commit whose first line names <rh>,
-    parsed by `proof_watch.parse_verdict`; None when no verdict names it or the
-    ref is absent. An unreadable ref is UNAVAILABLE, never read as no verdict."""
+    """The verdict text of the newest verdict/<pr> commit whose first line names
+    <rh>, else of the newest review probe ref (probe/rev-<pr>-*) naming it -- a
+    handoff review's or a round whose verdict was never relayed to verdict/<pr>
+    (PR 3602's rounds 2 and 3) -- parsed by `proof_watch.parse_verdict`; None
+    when none names it. An unreadable ref is UNAVAILABLE, never read as no verdict."""
     if shas is None:
-        r = subprocess.run(["git", "ls-remote", "origin", f"refs/heads/verdict/{pr}"],
+        r = subprocess.run(["git", "ls-remote", "origin", f"refs/heads/verdict/{pr}",
+                            f"refs/heads/probe/rev-{pr}-*"],
                            cwd=repo(), capture_output=True, text=True)
         if r.returncode:
-            raise Unavailable(f"git ls-remote verdict/{pr}: {r.stderr.strip()[:200]}")
-        tip = r.stdout.split()[:1]
-        if not tip:
-            return None
-        git("fetch", "-q", "origin", f"refs/heads/verdict/{pr}")
-        shas = git("log", "--format=%H", tip[0]).split()
-    read = read or (lambda s: git("show", f"{s}:VERDICT.md", check=False))
+            raise Unavailable(f"git ls-remote verdict/{pr} probe/rev-{pr}-*: {r.stderr.strip()[:200]}")
+        tip = [ln.split("\t")[0] for ln in r.stdout.splitlines() if ln.endswith(f"\trefs/heads/verdict/{pr}")]
+        probes = probe_tips(r.stdout, pr)
+        shas = []
+        if tip:
+            git("fetch", "-q", "origin", f"refs/heads/verdict/{pr}")
+            shas = git("log", "--format=%H", tip[0]).split()
+        if probes:
+            git("fetch", "-q", "origin", *probes)
+            shas += git("log", "--no-walk", "--format=%H", *probes).split()
+    read = read or (lambda s: verdict_text(s, lambda c, p: git("show", f"{c}:{p}", check=False)))
     for sha in shas:
         text = read(sha)
         v = proof_watch.parse_verdict(text.splitlines()[0]) if text.strip() else None
@@ -485,7 +522,7 @@ def review_scope(rh: str | None, head: str, verdict: str | None, is_anc) -> tupl
     if not is_anc(rh, head):
         return "full", f"the reviewed head {rh} is not an ancestor of {head}, so its delta is no later round's"
     if verdict is None:
-        return "full", f"no verdict on verdict/<pr> names the reviewed head {rh}, so there is no finding to confirm resolved"
+        return "full", f"no verdict on verdict/<pr> or a probe/rev-<pr>-* ref names the reviewed head {rh}, so there is no finding to confirm resolved"
     return "delta", f"later round over the reviewed head {rh}"
 
 
@@ -726,14 +763,20 @@ def build(facts: dict) -> tuple[list[str], list[str], str]:
     for n in intro:
         refusals.append(f"introduced-red: INTRODUCED `{n}`: a step of the non-required instrument-self-tests job red at "
                         f"{head} that the diff's scope reaches ({intro_why}), a finding of this pull request (fix-review.md)")
+    intro_adv = [f"introduced-red: {intro_why}"] if intro_why.startswith("pending") else []
     if intro_why.startswith("unreadable"):
-        refusals.append(f"introduced-red: {intro_why}")
+        n = facts.get("introduced_unread")
+        if n is None:
+            refusals.append(f"introduced-red: {intro_why}")
+        else:
+            why = intro_why.removeprefix("unreadable: ").removesuffix(" (fail closed)")
+            (refusals if unread.escalated(n) else intro_adv).append(unread.line("introduced-red", why, n))
     for w in facts["host"]:
         refusals.append(f"host-path: {w}")
     refusals += facts.get("unlanded", [])
     if facts.get("handoff"):
         refusals.append(f"handoff-not-applied: {facts['handoff']}")
-    advisories = [a for a in facts.get("advisories", [])] + owed_adv
+    advisories = [a for a in facts.get("advisories", [])] + owed_adv + intro_adv
     parts = [
         f"# Review packet #{facts['pr']}",
         f"head: {head}", f"base: {facts['base']}", "",
@@ -791,7 +834,7 @@ def gather(a) -> dict:
         rref = fetch_roster_ref(None)
         on_roster, carries_at = roster_carry_reader(handoff_topics(branch), rref)
         unlanded = unlanded_carries(cites, carries_at, on_roster)
-    ci = ci_facts(a.pr, head, base)
+    ci = ci_facts(a.pr, head, base, state=unread_state())
     gate = ci["gate"]
     crc, cout = tool([sys.executable, "-I", "tools/audit/carry_audit.py", "check", "--body", "{BODY}"], body)
     frc, fout = tool(["node", "tools/policy/figure_lint.mjs", "--pr-body", "{BODY}", "--at", head], body)
@@ -1091,6 +1134,23 @@ def _self_test() -> int:
           previous_verdict(7, RH, ["s3", "s0", "s2", "s1"], vs.get) == pv
           and previous_verdict(7, B, ["s3", "s0", "s2", "s1"], vs.get) is None
           and previous_verdict(7, RH, [], vs.get) is None)
+    # R11-CARRY-MACHINERY-CHECK carry 4: PR 3602's rounds 2 and 3 were rendered
+    # full because their previous verdicts sit on probe refs (cloud_relay.sh's
+    # probe/rev-<pr>-<nonce 8>, carrying verdict.md), not on verdict/3602.
+    listing = ("13ade0bbbdda4ee4b61517dd128e9290715526e5\trefs/heads/probe/rev-3602-22e68b73\n"
+               "a372289a882463be87710f5706a5af7c87da42df\trefs/heads/probe/rev-3602-2bc4850d\n"
+               "0000000000000000000000000000000000000001\trefs/heads/probe/rev-36021-2bc4850d\n"
+               "0000000000000000000000000000000000000002\trefs/heads/probe/revt-3602-2bc4850d\n")
+    check("probe_tips: the probe/rev-<pr>-* tips of one pull request, never another's or a topic probe's",
+          probe_tips(listing, 3602) == ["13ade0bbbdda4ee4b61517dd128e9290715526e5",
+                                        "a372289a882463be87710f5706a5af7c87da42df"])
+    files = {("p1", "verdict.md"): pv, ("v1", "VERDICT.md"): f"Fix review: merge {H}\n"}
+    show = lambda s, f: files.get((s, f), "")  # noqa: E731
+    check("verdict_text: a verdict ref's VERDICT.md, else a probe ref's verdict.md; neither is empty",
+          verdict_text("p1", show) == pv and verdict_text("v1", show).startswith("Fix review: merge")
+          and verdict_text("x", show) == "")
+    check("previous_verdict reads a probe ref's verdict.md naming <rh> after the verdict ref's commits",
+          previous_verdict(7, RH, ["v1", "p1"], lambda s: verdict_text(s, show)) == pv)
 
     # EVIDENCE IS NEVER WITHHELD: a refusal still writes the packet, except the
     # one signal a written packet would defeat.
@@ -1555,17 +1615,53 @@ def _self_test() -> int:
           and [r.split("`")[1] for r in build({**clean, "introduced": got})[0]] == got[0])
     got = introduced_reading(H, B, reader(hang)[0], hang_git)
     check("a cancelled step inside a failed job is INTRODUCED", got[0] == ["hang"])
-    for why, concl in (("a job-level cancelled", "cancelled"), ("a job still running", "in_progress")):
-        read, reads = reader(hang, head_concl=concl)
-        if concl == "in_progress":
-            def read(path, _r=read):
-                got = _r(path)
-                for r in got.get("check_runs") or ():
-                    r["status"], r["conclusion"] = "in_progress", None
-                return got
-        got = introduced_reading(H, B, read, hang_git)
-        check(f"fail closed: {why} at the head refuses introduced-red, never reads clean",
-              got[0] == [] and refused("introduced-red", introduced=got))
+    got = introduced_reading(H, B, reader(hang, head_concl="cancelled")[0], hang_git)
+    check("fail closed: a job-level cancelled at the head, with no unread count, refuses introduced-red",
+          got[0] == [] and got[1].startswith("unreadable") and refused("introduced-red", introduced=got))
+    read, reads = reader(hang)
+
+    def running(path, _r=read):
+        got = _r(path)
+        for r in got.get("check_runs") or ():
+            r["status"], r["conclusion"] = "in_progress", None
+        return got
+    got = introduced_reading(H, B, running, hang_git)
+    r_p, adv_p, t_p = build({**clean, "introduced": got})
+    check("PC-1113-15: a job still running dispatches, the packet marked `introduced-red: pending`, never read clean",
+          got[0] == [] and got[1].startswith("pending") and r_p == []
+          and any(a.startswith("introduced-red: pending") for a in adv_p) and "introduced-red: pending" in t_p)
+    # L3: an unreadable head read is unread, never red, until its third
+    # consecutive result on one pull request (tools/audit/seat/unread.py).
+    unread_got = introduced_reading(H, B, reader(hs, broken=("/jobs/1",))[0], census)
+    for n, red in ((1, False), (2, False), (3, True)):
+        r_u, adv_u, _ = build({**clean, "introduced": unread_got, "introduced_unread": n})
+        if red:
+            check("L3: the third consecutive unread introduced-red read escalates, refusing",
+                  len(r_u) == 1 and r_u[0].startswith("introduced-red: unread 3 consecutive times, escalated"))
+        else:
+            check(f"L3: unread introduced-red read {n} of 3 is an advisory, not a refusal",
+                  r_u == [] and any(a.startswith(f"introduced-red: unread ({n} of 3") for a in adv_u))
+    import unread as l3  # the module: _self_test binds `unread` to a local
+    check("unread: results 1 and 2 pass, the third escalates; the lines say not red / fail closed",
+          [l3.escalated(n) for n in (1, 2, 3, 4)] == [False, False, True, True]
+          and "not red" in l3.line("c", "w", 2) and "escalated (fail closed): w" in l3.line("c", "w", 3))
+    with tempfile.TemporaryDirectory() as d:
+        st = Path(d) / "sub" / "l3.json"
+        got = [l3.tally(st, "k", True), l3.tally(st, "k", True), l3.tally(st, "o", True),
+               l3.tally(st, "k", True), l3.tally(st, "k", False), l3.tally(st, "k", True)]
+        st.write_text("not json")
+        check("l3.tally: one key's consecutive unread count, reset by a read, keys apart; "
+              "an unreadable state file restarts at this result",
+              got == [1, 2, 1, 3, 0, 1] and l3.tally(st, "k", True) == 1)
+    with tempfile.TemporaryDirectory() as d:
+        st = Path(d) / "unread.json"
+        bad = reader(hs, broken=("/jobs/1",))[0]
+        counts = [ci_facts(7, H, B, bad, census, state=st).get("introduced_unread") for _ in range(2)]
+        counts.append(ci_facts(8, H, B, bad, census, state=st).get("introduced_unread"))
+        counts.append(ci_facts(7, H, B, reader(hs)[0], census, state=st).get("introduced_unread"))
+        counts.append(ci_facts(7, H, B, bad, census, state=st).get("introduced_unread"))
+        check("L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets",
+              counts == [1, 2, 1, 0, 1])
     facts = ci_facts(7, H, B, reader(hs)[0], census)
     check("gather's ci_facts carries the INTRODUCED reading build refuses (M9: its wiring)",
           facts["introduced"][0] == ["census"] and facts["required_read"] is None
