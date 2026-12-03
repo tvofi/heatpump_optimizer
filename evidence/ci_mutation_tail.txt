@@ -1,0 +1,14 @@
+MUTATION TABLE -- scope changed: 7 production file(s) whose code this diff adds or modifies
+  5 mutant(s) over 7 file(s); drivers in play: tests/arch_score_head.py, tests/backtest.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/edge.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_inputs.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/harness_headers.py, tests/manual_plan.py, tests/optimality.py, tests/plan_view.py, tests/solar_alignment.py, tests/stress.py, tests/structure.py, tests/typing_ruler.py, tests/validate.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'ec0be4ec1f538d8128fce164ed390f3ebb4ec2aa' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/heat_energy.py:48 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/harness_headers.py: baseline and null control deferred until a mutant survives every shared driver
+  NOT RUN custom_components/heatpump_optimizer/heat_energy.py:306 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/heat_energy.py:302 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:6771 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:6776 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/heat_energy.py:306 RETURN_DEL -- not started: it would have overrun --budget-minutes
+
+MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 5 not started for --budget-minutes
+##[error]Process completed with exit code 1.
+job 144117671707 at 887e574133e4d53f24e42fbf95b7eb3ef7fadc9f

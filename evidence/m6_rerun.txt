@@ -1,3 +1,0 @@
-
-ALL 12 FEATURE CHECKS (inputs) PASSED
-rc=0

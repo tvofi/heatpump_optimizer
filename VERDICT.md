@@ -1,29 +1,38 @@
-Fix review: blocked df3794d76d14ac077c919dcd0bea96efa5834307 mutation-survivor: M6 and M7 at optimizer.py:2079 still survive tests/features_inputs.py, and the exchange-failure reset is still absent
+Fix review: blocked 887e574133e4d53f24e42fbf95b7eb3ef7fadc9f ci-red: gate red at this head on tests / mutation, MUTATION TABLE REFUSED with 5 mutants not started for --budget-minutes
 
-bus-nonce: a610b1a7b6fdaef22883181cddaac4f5
-
-This review re-fires the round-2 verdict on probe/rev-4014-rev4014- (tip 27399af232a6). That verdict was not relayed because its nonce was malformed. It reviewed head df3794d76d14ac077c919dcd0bea96efa5834307, which is still the PR's live head. `git diff df3794d76d df3794d76d` is therefore empty, so none of its findings can have been resolved, and its block stands under this nonce.
+bus-nonce: c109c854ef7a42dc12d8b99e81ef0d43
 
 ## Block
 
-- Two mutants of the line that records the solve's fraction still survive tests/features_inputs.py. The line is `optimizer.py:2079`, in `_combi_flux_exchange`'s `build`.
-  - M6, the call-site sign flip `combi_dhw_fraction(draw_rates, -space_net, h.dt)`: I re-ran it independently at this head on a `git archive` copy, with `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`. Result: `ALL 12 FEATURE CHECKS (inputs) PASSED`, rc=0 (ev/m6_rerun.txt).
-  - M7, which keeps the first round's series instead of the settled one, survives per the prior round (ev/prior_round2_survivors.txt). The head is unchanged since then.
-  - Owed: a check that ties the recorded fraction to `heat_energy.combi_dhw_fraction` over the settled flux, computed independently of `build`, or one that pins the harness day's 0.1240362561992311. Then M6 and M7 must be shown killed.
-- `_co_optimize`'s `except Exception` (`optimizer.py:4168`, `# pragma: no cover - defensive`) still returns the pre-exchange plan without resetting `self._combi_dhw_fraction`. A raise after a `build` therefore publishes a fraction measured on a flux the plan does not carry.
+`merge_train.py classify 887e574133 --pr 4014` exits 1: `RED 887e574133e4d53f24e42fbf95b7eb3ef7fadc9f pending: none red: gate` (`ev/classify_poll.txt`, re-read at return). The gate job 144147313104 names two failing inputs, `FAIL tests / mutation: failure (this run)` and `budget-raise-gate / budget-raise-gate: failure (this run)` (`ev/ci_gate_tail.txt`). The budget raise alone would be APPROVAL-OWED. The mutation red is not: job 144117671707 prints `MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 5 not started for --budget-minutes`, after its `tests/env_drift.py` baseline took 232 s (`ev/ci_mutation_tail.txt`). C8 refuses `merge` while the head is red.
 
-## Findings
-
-none
-
-## Red checks
-
-- `gate` is red at this head, and it is in the owed-reds set. Its only failing input is `budget-raise-gate / budget-raise-gate` (job 143936865445 logs `FAIL budget-raise-gate / budget-raise-gate: failure (run 46991025807)`). That check is the approval of the raise in tests/ci_budgets.json (script_runs_per_push 64 -> 66, script_runs_full_case_pr 76 -> 78), and the approval follows a verdict. This red is not a code defect and is not a ground for this block. `tests / nightly-status` is also red, but it is not in the owed set.
+This is the lane's budget, not a survivor. I hand-ran the five sites the lane did not start, in place at this head (`ev/unstarted_sites.py`, `ev/unstarted_sites.txt`, tree clean after), and every one is KILLED: heat_energy.py:302 GUARD_OFF (TypeError), 306 CMP_BOUND (ZeroDivisionError) and 306 RETURN_DEL (`combi recount: the fraction ...` red), all three by tests/features_inputs.py; optimizer.py:6771 GUARD_OFF (`the current action carries the solve's fraction` red); optimizer.py:6776 GUARD_OFF (`R11-D3-PINS-solver 119b25af` red in tests/guard_pins.py, `1 of 396 GUARD PIN CHECKS FAILED`). The code, tests and harness checks below all pass. Re-running the mutation lane at this head with nothing else changed is enough to clear this block; a fresh review is then owed only on the CI state.
 
 ## Evidence
 
-- RESULT head: the PR's live head is df3794d76d14ac077c919dcd0bea96efa5834307 (GitHub API, state open), identical to the prior round's ev/HEAD.txt. The re-fire diff is empty.
-- RESULT mutation: M6 re-run at this head printed `ALL 12 FEATURE CHECKS (inputs) PASSED`, rc=0, so it survives (ev/m6_rerun.txt).
-- RESULT merge: `git merge-tree --write-tree origin/main df3794d76d14ac077c919dcd0bea96efa5834307` exited 0, with no conflict.
-- RESULT CI: `merge_train.py classify df3794d76d14ac077c919dcd0bea96efa5834307 --pr 4014` printed `RED df3794d76d14ac077c919dcd0bea96efa5834307 pending: none red: gate`. The gate's red reduces to budget-raise-gate (see Red checks).
-- RESULT prior round: the full round-2 verdict, including its 7 killed mutants, harness, null-control, claims, version, class-sweep, ratchet and raise checks, is kept as ev/prior_verdict_round2.md. Those results are carried, not re-derived, because the head is unchanged.
+Round: first review of #4014 at this head (the packet's scope reads full, no reviewed head); the body answers the earlier `Fix review: blocked df3794d76d` (mutation-survivor) by its delta.
+
+- RESULT head: 887e574133e4d53f24e42fbf95b7eb3ef7fadc9f, the PR's live head at render and at return (`ev/HEAD.txt`); it merges the authored code head 2b515b26aa, as the body's `## Head` states.
+- RESULT merge: `git merge-tree --write-tree origin/main 887e574133` exits 0; the ledger driver printed `LEDGER-MERGE: resolved tests/closures.json` (`ev/merge_tree.txt`).
+- RESULT role contract: `git diff $(merge-base)...origin/main -- dev/governance/roles/` touches proposal-triage.md and root-cause.md only; fix-review.md is current.
+- RESULT version: `VERSION`, the manifest and RELEASE_NOTES.md are untouched (three-dot diff from 0cb4942b93 is empty for those paths).
+- RESULT mutation proof (step 1): nine reviewer mutants, chosen apart from the body's list where possible, each applied in place at the head and restored (`ev/reviewer_mutants.py`, `ev/mutants.txt`), each judged by `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`. All nine killed: A `abs(kw)` for `max(-kw, 0)` in the outflow; B `dt_h` dropped from the outflow term only; C the forecast never recounts; D the settlement passes `None` to `recount_dhw`; E the pending key not captured in `_record_accuracy`; F the `except` reset deleted; G the per-solve reset deleted; H `recount_dhw` using `1 - fraction`; I the economics handed `None`. The unmutated script prints `ALL 15 FEATURE CHECKS (inputs) PASSED` (26 s). Tree clean after (`git status --short` empty).
+- RESULT harness at the head (`ev/harness_head_full.txt`, `r10_combi_tank.py exchange`): exchange row `published_dhw_heating_cost` 8.208, `dhw_kwh` 23.492, `dhw_kwh_recounted` 2.914, `fraction` 0.1240362561992311 = `fraction_shipped_flux`, `space_drawn_kwh_th` 55.297, `tap_draw_kwh_th` 7.830, `predicted_savings` -22.6584539668547; null 28.481298803128247; both separate rows 25.887829501774718. Re-derived by hand: 7.830 / (7.830 + 55.297) = 0.12404, 23.492 x 0.12404 = 2.914. Every figure in the body's first, third and fourth `## Figures` bullets agrees.
+- RESULT null control (step 3): the head's harness in a 6aee1e5b92 checkout (`ev/harness_base_headharness.txt`) prints exchange cost 66.175, fraction None, and `predicted_savings`/`predicted_cost` reprs identical to the head's on all four rows; the null and both separate rows' `dhw_heating_cost_repr` are identical at both ends. Only the combi exchange row's hot-water cost moves, as the carry's precondition requires.
+- RESULT structure, claims, freeze (`ev/cheap_checks.txt`): `STRUCTURE RATCHET PASSED`; `claims hygiene: origin/main ok`; `FEATURES FREEZE: HOLDS (0 refusal(s))`; `--seam tests/features_inputs.py` homes both spans at `inputs`.
+- RESULT architecture score: `score.py --diff 0cb4942b93` prints `dS +0.0000 NULL` (`ev/archscore.txt`), as the body states against 6aee1e5b92.
+- RESULT golden drift (step 4): `PYTHONPATH=tests/hastub python3 tests/env_drift.py 0cb4942b93 --all` at the head, rc 0 (`ev/env_drift.txt`): `NO UNCLAIMED DRIFT: 56 scenario(s)`, `NO STALE FIXTURE: 56 committed fixture(s)`. The five claimed fixtures (coord_all_features, coord_dhw, coord_grid_fee, coord_minimal, coord_two_zone) each move 6 leaves, all `split_method` text. Every claim moved, and every moved fixture is claimed. This matches the body's figure, which was taken against 6aee1e5b92.
+- RESULT class (step 6): the body's enumeration rule (`git grep` over `_planned_split(`, `.attribution(`, `_baseline_dhw_economics(`, `dhw_cost`, `dhw_share` in custom_components/) re-run at the head. Recounted: `_accumulate_energy` (coordinator.py:10087) and `_baseline_dhw_economics` (dhw_planner.py:454). Duty split kept, as the body states: `_settle_interval_diag`, `_interval_space_power`, `_fold_flow_lift`, `_interval_measured_heat_kw`, `_propagated_slab`, `_cop_reference_curve`, `_record_accuracy`'s attribution and the T6 reason partition. No site the rule returns is missing from the diff or the body's disposition.
+- RESULT budget raise (step 14): tests/ci_budgets.json `script_runs_per_push` 64 -> 66 and `script_runs_full_case_pr` 76 -> 78 for one new seam script, the +2 per seam script that earlier merges recorded. Payment hunt: no existing test script under tests/ owns heat_energy (`ls tests | grep -i energy` returns none), and `features_freeze.py`'s module table puts heat_energy under `inputs`, so the spans have no cheaper home; I found no payment the body missed. Structure rows move down only (class_excess_loc 17050 -> 17044, module_excess_loc 21800 -> 21797).
+- RESULT forward-carry (step 10): the body names `Forward-carry: none`. Review note cs1 defers to design/R11-DHW-CANDIDATE-STAGE, whose roster group is `stage: done` (PR 3995) and so has nothing left open; the harness shows the shipped plan's flux gives the identical fraction.
+- RESULT actuator (step 16): the diff adds no refusal on an actuator write; the fraction rides the current action and the pending snapshot only.
+- RESULT owed reds (step 11): see `## Red checks`.
+
+## Red checks
+
+Owed set: `merge_train.py owed-reds`. Reds at this head (check-runs API for 887e574133):
+
+- `tests / mutation` (owed): the refusal above. The body's `## Red checks` entry for this check describes unpinned sites at an earlier run, not this run's budget refusal, so this run's red is unanswered in the body (`root-cause-unanswered: tests / mutation`). The block above covers it.
+- `budget-raise-gate / budget-raise-gate` and `gate` (owed): the body answers the budget raise as the approval step itself. `gate` also carries the mutation input above.
+- `tests / replay` (not in the owed set): `FAIL synthetic-dhw-only.json: cycle_cost [1 offender(s): cpu_ratio 2.108 over its budget 2.084]`, 1 of 204 checks (`ev/ci_replay_tail.txt`). The gate job does not list it among its failing inputs. That fixture holds no combi store, so the new fraction is `None` on it.
+- `tests / nightly-status` (not in the owed set): blocks nothing.
