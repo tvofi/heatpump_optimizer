@@ -24,7 +24,7 @@ from .const import (
     WOOD_TANK_MAX_TEMP,
 )
 from .const import finite_float
-from .payload import NightAdvice, WoodFuel, WoodSlot, WoodWindow
+from .payload import NightAdvice, Payload, WoodFuel, WoodSlot, WoodWindow
 
 # ``thermal_model.partload_factor``'s signature: (params, draw kW) -> multiplier.
 PartloadAt = Callable[[Any, float], Any]
@@ -98,8 +98,8 @@ def wood_furnace_on(config: Mapping[str, Any]) -> bool:
 #: The supplier name wood's fuel is planned and booked under.
 WOOD_SOURCE = "wood"
 
-#: The wood view's key carrying ``wood_fuel_sek_per_kwh`` on a wood house.
-WOOD_FUEL_PRICE_KEY = "saving_sek_per_kwh"
+#: The payload key carrying ``wood_fuel_sek_per_kwh`` on a wood house.
+WOOD_FUEL_PRICE_KEY = "wood_fuel_sek_per_kwh"
 
 
 def saving_includes_wood(data: Mapping[str, Any]) -> bool:
@@ -119,7 +119,7 @@ def saving_wood_cost(data: Mapping[str, Any]) -> str | None:
     missing; ``None`` without wood, where every surface omits the key."""
     if not saving_includes_wood(data):
         return None
-    return "estimated" if data["wood_fuel"].get(WOOD_FUEL_PRICE_KEY) is not None else "not_counted"
+    return "estimated" if data.get(WOOD_FUEL_PRICE_KEY) is not None else "not_counted"
 
 
 def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
@@ -654,6 +654,15 @@ def _attach_night_advice(
         view["night_advice"] = advice
 
 
+def wood_fuel_price(config: Mapping[str, Any]) -> Payload:
+    """The payload's ``WOOD_FUEL_PRICE_KEY`` on a wood house, the price the
+    saving charges (``wood_fuel_sek_per_kwh``); nothing without wood."""
+    out: Payload = {}
+    if wood_furnace_on(config):
+        out["wood_fuel_sek_per_kwh"] = wood_fuel_sek_per_kwh(config)
+    return out
+
+
 def wood_fuel_from_parts(
     config: Mapping[str, Any],
     *,
@@ -672,8 +681,6 @@ def wood_fuel_from_parts(
     heat detector, the optimization and thermal parameters, the model's COP
     curve, the thermal state and the plan. Nothing reaches a private.
     ``local_tz`` has no default: without it "today" would be the UTC day.
-    A wood house's view also carries the price the saving charges firewood
-    at, ``WOOD_FUEL_PRICE_KEY``.
     """
     n = len(result.timestamps) if result is not None else 0
     det = external_heat
@@ -685,7 +692,7 @@ def wood_fuel_from_parts(
         )
     else:
         forecast_kw = []
-    view = build_wood_fuel_view(
+    return build_wood_fuel_view(
         config,
         prices=list(result.prices) if result is not None else [],
         cops=_derated(
@@ -702,9 +709,6 @@ def wood_fuel_from_parts(
         comfort_min=getattr(opt_config, "min_temp", None),
         local_tz=local_tz,
     )
-    if wood_furnace_on(config):
-        view[WOOD_FUEL_PRICE_KEY] = wood_fuel_sek_per_kwh(config)
-    return view
 
 
 def _plan_partload(
