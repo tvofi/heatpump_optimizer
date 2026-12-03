@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/sysid.py:override_action CLAMP_DROP d626fdc7",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "        \"power_normalized\": float(override_kw / max(max_power_kw, 0.1)),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`\"power_normalized\": float(override_kw / (max_power_kw)),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

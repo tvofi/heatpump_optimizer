@@ -162,3 +162,12 @@ The App is no code owner (above), and a row it writes merges no policy: the
 ledger rows are dispositions the ratchet reads, not caps
 (`budget-raise-gate` grades `tests/mutation_budgets.json`, which the write set
 excludes).
+
+## Exemption: a security advisory's private fork (2026-12-02)
+
+Owner ruling, 2026-12-02 (`dev/programme/RULINGS.md`). A pull request inside
+the temporary private fork of a draft GitHub security advisory is exempt from
+this decision's authorship rule and from `pr-contract`'s author check: the
+owner authors it. GitHub Actions do not run in such a fork, so the local `tools/pr/prepr.sh` run is its gate, and a local
+reviewer seat working under the owner's account reviews it under
+`dev/governance/roles/fix-review.md`. Every other pull request is unchanged.
