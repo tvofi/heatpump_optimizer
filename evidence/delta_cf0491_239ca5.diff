@@ -1,0 +1,359 @@
+diff --git a/dev/audit/harnesses/features_freeze.py b/dev/audit/harnesses/features_freeze.py
+index 9f9001da7f..d566efd9fa 100644
+--- a/dev/audit/harnesses/features_freeze.py
++++ b/dev/audit/harnesses/features_freeze.py
+@@ -32,7 +32,10 @@ rather than a convention:
+    `pkg.mod.X` and `_m.X` under `import pkg.mod as _m`, and a name imported
+    from tests/plants.py is its bare name there; a name a file binds both by
+    an import and otherwise is compared as written, and one the seam script
+-   binds nowhere as the reference files spell it;
++   binds nowhere as the reference files spell it. Which reads are global is
++   Python's scope rule (`_Scopes`): a name an inner scope binds, as a
++   parameter, a comprehension variable or otherwise, is that scope's inside
++   it and the module's outside it;
+    each other global it reads that the seam script binds at top level is
+    bound there by another copy. A statement
+    reading a helper the seam script wrote differently is the script's own
+@@ -205,18 +208,171 @@ def _binds(node: ast.stmt) -> set[str]:
+     return set()
+ 
+ 
++class _Scope:
++    """One scope of a top-level statement: what it binds, what it declares
++    global, and the names it uses. A `nonlocal` declaration needs no record:
++    it names a binding of an enclosing function, which the search meets."""
++
++    def __init__(self, parent: _Scope | None, kind: str):
++        self.parent, self.kind = parent, kind  # kind: module, function, class, comprehension
++        self.bound: set[str] = set()
++        self.globals: set[str] = set()
++        self.uses: list[ast.Name] = []
++
++    def is_module(self, name: str) -> bool:
++        """Whether `name` used in this scope is the module's, by Python's rule:
++        a global declaration wins, a binding here keeps it local,
++        and an enclosing class scope is skipped by everything nested in it."""
++        scope, first = self, True
++        while scope.kind != "module":
++            if name in scope.globals:
++                return True
++            if (first or scope.kind != "class") and name in scope.bound:
++                return False
++            scope, first = scope.parent, False
++        return True
++
++
++class _Scopes(ast.NodeVisitor):
++    """Builds the scope tree of one top-level statement. A def's decorators,
++    defaults and annotations, a class's bases and keywords, and a
++    comprehension's first iterable are evaluated in the enclosing scope; a
++    type parameter binds in a scope between the two; a walrus binds in the
++    nearest scope that is no comprehension."""
++
++    def __init__(self):
++        self.scope = self.module = _Scope(None, "module")
++        self.all = [self.module]
++
++    def _enter(self, kind: str) -> _Scope:
++        self.scope = _Scope(self.scope, kind)
++        self.all.append(self.scope)
++        return self.scope
++
++    def _visit_in(self, scope: _Scope, nodes) -> None:
++        saved, self.scope = self.scope, scope
++        for n in nodes:
++            if n is not None:
++                self.visit(n)
++        self.scope = saved
++
++    def _type_params(self, node) -> _Scope:
++        params = getattr(node, "type_params", None) or []
++        if not params:
++            return self.scope
++        outer = self.scope
++        tp = self._enter("function")
++        tp.bound.update(p.name for p in params)
++        self.scope = outer
++        self._visit_in(tp, [b for p in params for b in (getattr(p, "bound", None), getattr(p, "default_value", None))])
++        return tp
++
++    def _function(self, node, args: ast.arguments, body) -> None:
++        self._visit_in(self.scope, args.defaults + args.kw_defaults)
++        outer = self.scope
++        inner = self._type_params(node) if not isinstance(node, ast.Lambda) else outer
++        every = args.posonlyargs + args.args + args.kwonlyargs + [a for a in (args.vararg, args.kwarg) if a]
++        self._visit_in(inner, [a.annotation for a in every] + [getattr(node, "returns", None)])
++        self.scope = inner
++        fn = self._enter("function")
++        fn.bound.update(a.arg for a in every)
++        self._visit_in(fn, body if isinstance(body, list) else [body])
++        self.scope = outer
++
++    def visit_FunctionDef(self, node) -> None:
++        self._visit_in(self.scope, node.decorator_list)
++        self.scope.bound.add(node.name)
++        self._function(node, node.args, node.body)
++
++    visit_AsyncFunctionDef = visit_FunctionDef
++
++    def visit_Lambda(self, node) -> None:
++        self._function(node, node.args, node.body)
++
++    def visit_ClassDef(self, node) -> None:
++        self._visit_in(self.scope, node.decorator_list)
++        self.scope.bound.add(node.name)
++        outer = self.scope
++        inner = self._type_params(node)
++        self._visit_in(inner, node.bases + node.keywords)
++        self.scope = inner
++        cls = self._enter("class")
++        self._visit_in(cls, node.body)
++        self.scope = outer
++
++    def _comprehension(self, node, results) -> None:
++        first, *rest = node.generators
++        self.visit(first.iter)
++        outer = self.scope
++        comp = self._enter("comprehension")
++        self._visit_in(comp, [first.target, *first.ifs]
++                       + [n for g in rest for n in (g.target, g.iter, *g.ifs)] + results)
++        self.scope = outer
++
++    def visit_ListComp(self, node) -> None:
++        self._comprehension(node, [node.elt])
++
++    visit_SetComp = visit_GeneratorExp = visit_ListComp
++
++    def visit_DictComp(self, node) -> None:
++        self._comprehension(node, [node.key, node.value])
++
++    def visit_NamedExpr(self, node) -> None:
++        self.visit(node.value)
++        scope = self.scope
++        while scope.kind == "comprehension":
++            scope = scope.parent
++        scope.bound.add(node.target.id)
++        scope.uses.append(node.target)
++
++    def visit_Global(self, node) -> None:
++        self.scope.globals.update(node.names)
++
++    def visit_Import(self, node) -> None:
++        self.scope.bound.update((a.asname or a.name).split(".")[0] for a in node.names)
++
++    def visit_ImportFrom(self, node) -> None:
++        self.scope.bound.update(a.asname or a.name for a in node.names if a.name != "*")
++
++    def visit_ExceptHandler(self, node) -> None:
++        if node.name:
++            self.scope.bound.add(node.name)
++        self.generic_visit(node)
++
++    def visit_MatchAs(self, node) -> None:
++        if node.name:
++            self.scope.bound.add(node.name)
++        self.generic_visit(node)
++
++    def visit_MatchStar(self, node) -> None:
++        if node.name:
++            self.scope.bound.add(node.name)
++
++    def visit_MatchMapping(self, node) -> None:
++        if node.rest:
++            self.scope.bound.add(node.rest)
++        self.generic_visit(node)
++
++    def visit_Name(self, node) -> None:
++        if not isinstance(node.ctx, ast.Load):
++            self.scope.bound.add(node.id)
++        self.scope.uses.append(node)
++
++
++def _module_names(node: ast.stmt) -> list[ast.Name]:
++    """Every name node in one top-level statement that Python resolves to the
++    module: a read, a write at its own level, or a write a `global`
++    declaration sends there (any other write binds its own scope)."""
++    scopes = _Scopes()
++    scopes.visit(node)
++    return [n for s in scopes.all for n in s.uses if s.is_module(n.id)]
++
++
+ def _global_reads(node: ast.stmt) -> set[str]:
+-    """The names a top-level statement reads from its module: every name it
+-    loads, less its parameters, the names it stores and its nested defs."""
+-    local = set()
+-    for n in ast.walk(node):
+-        if isinstance(n, ast.arg):
+-            local.add(n.arg)
+-        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
+-            local.add(n.id)
+-        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+-            local.add(n.name)
+-    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)} - local
++    """The names a top-level statement reads from its module, by Python's
++    scope rule (`_Scopes`): a name an inner scope binds is that scope's
++    wherever it is read there, and the module's wherever it is read outside."""
++    return {n.id for n in _module_names(node) if isinstance(n.ctx, ast.Load)}
+ 
+ 
+ def _import_origin(node: ast.Import | ast.ImportFrom, name: str) -> tuple:
+@@ -256,18 +412,23 @@ def import_names(tree: ast.Module, plants_names: frozenset[str] = frozenset()) -
+ 
+ 
+ class _Origins(ast.NodeTransformer):
+-    """Spells each read of an import-bound global as its origin, and an
+-    attribute read on it as one dotted name, so `X`, `_A.X` and `pkg.mod.X`
+-    reading one module attribute dump alike."""
++    """Spells each use of an import-bound global (`names`, the nodes
++    `_module_names` returns) as its origin, and an attribute read on it as one
++    dotted name, so `X`, `_A.X` and `pkg.mod.X` reading one module attribute
++    dump alike. A use an inner scope binds is left as written."""
+ 
+-    def __init__(self, reads: dict[str, str]):
+-        self.reads = reads
++    def __init__(self, reads: dict[str, str], names: set[int]):
++        self.reads, self.names = reads, names
+ 
+     def visit_Name(self, n: ast.Name) -> ast.AST:
+-        if isinstance(n.ctx, ast.Load) and n.id in self.reads:
++        if id(n) in self.names and n.id in self.reads:
+             return ast.Name(id=self.reads[n.id], ctx=n.ctx)
+         return n
+ 
++    def visit_Global(self, n: ast.Global) -> ast.AST:
++        n.names = [self.reads.get(name, name) for name in n.names]
++        return n
++
+     def visit_Attribute(self, n: ast.Attribute) -> ast.AST:
+         base = n.value
+         n.value = self.visit(base)
+@@ -279,10 +440,11 @@ class _Origins(ast.NodeTransformer):
+ def canonical(node: ast.stmt, imports: dict[str, str]) -> str:
+     """`ast.dump` of one top-level statement with every global it reads
+     through an import spelled as that import's origin (`import_names`)."""
+-    reads = _global_reads(node) & imports.keys()
+-    if not reads:
++    if not any(n.id in imports for n in _module_names(node)):
+         return ast.dump(node)
+-    return ast.dump(_Origins({k: imports[k] for k in reads}).visit(copy.deepcopy(node)))
++    node = copy.deepcopy(node)
++    names = {id(n) for n in _module_names(node) if n.id in imports}
++    return ast.dump(_Origins(imports, names).visit(node))
+ 
+ 
+ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: frozenset[str] = frozenset()
+diff --git a/tests/entities.py b/tests/entities.py
+index c4b873946a..e52f6e79c3 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -45799,6 +45799,110 @@ R.check(
+     str({k: v for k, v in _ffz_grid.items() if v != _ffz_want[k]})[:600] + " " + str(_ffz_edge),
+ )
+ 
++# The canonicaliser's scopes (fix review of #4030: an inner scope binding the
++# import-bound name hid the outer read from the alias spelling). Python's scope
++# rule decides which reads are the module's. _FFZ_SHADOWS is every construct
++# that binds a name in a scope nested inside a top-level def. Each is planted in
++# `g` beside an outer read of the imported X. _FFZ_OUTER is every part of a
++# nested construct evaluated in the enclosing scope, plus class scope, which no
++# nested function sees. There the seam spells the read Y. Each form is driven
++# aliased to the frozen file's origin (a copy), as written (a copy) and aliased
++# to another origin (the script's own). A shadow form is driven once more
++# binding the seam's alias name Y inside, on both sides: only the seam imports Y,
++# so a binding the guard missed would re-spell one side alone.
++_FFZ_SHADOWS = {
++    "parameter": "def g(X):\n        return X",
++    "positional-only parameter": "def g(X, /):\n        return X",
++    "keyword-only parameter": "def g(*, X):\n        return X",
++    "star parameter": "def g(*X):\n        return X",
++    "double-star parameter": "def g(**X):\n        return X",
++    "lambda parameter": "g = lambda X: X",
++    "list comprehension": "g = [X for X in range(3)]",
++    "set comprehension": "g = {X for X in range(3)}",
++    "dict comprehension": "g = {X: X for X in range(3)}",
++    "generator": "g = list(X for X in range(3))",
++    "a later generator's target": "g = [X for _ in range(2) for X in range(3)]",
++    "assignment": "def g():\n        X = 1\n        return X",
++    "augmented assignment": "def g():\n        X += 1\n        return X",
++    "annotated assignment": "def g():\n        X: int = 1\n        return X",
++    "for target": "def g():\n        for X in range(3):\n            pass\n        return X",
++    "with target": "def g(c):\n        with c as X:\n            return X",
++    "except name": "def g():\n        try:\n            pass\n        except ValueError as X:\n            return X",
++    "import": "def g():\n        import X\n        return X",
++    "from-import": "def g():\n        from b import X\n        return X",
++    "nested def": "def g():\n        def X():\n            pass\n        return X",
++    "nested class": "def g():\n        class X:\n            pass\n        return X",
++    "del": "def g():\n        del X\n        return X",
++    "walrus": "def g():\n        if (X := 1):\n            return X",
++    "walrus in a comprehension": "def g():\n        [(X := i) for i in range(3)]\n        return X",
++    "match capture": "def g(v):\n        match v:\n            case X:\n                return X",
++    "match as": "def g(v):\n        match v:\n            case [1] as X:\n                return X",
++    "match star": "def g(v):\n        match v:\n            case [*X]:\n                return X",
++    "match mapping rest": "def g(v):\n        match v:\n            case {**X}:\n                return X",
++    "class body": "class g:\n        X = 1\n        Z = X",
++    "nonlocal": "def g():\n        X = 1\n\n        def h():\n            nonlocal X\n            return X\n        return h",
++    "type parameter": "def g[X]():\n        return X",
++    "async def parameter": "async def g(X):\n        return X",
++    "except-star name": "def g():\n        try:\n            pass\n        except* ValueError as X:\n            return X",
++    "match class keyword": "def g(v):\n        match v:\n            case int(real=X):\n                return X",
++}
++_FFZ_OUTER = {
++    "default": "def g(X={N}):\n        return X",
++    "keyword-only default": "def g(*, X={N}):\n        return X",
++    "lambda default": "g = lambda X={N}: X",
++    "decorator": "@{N}\n    def g(X):\n        return X",
++    "annotation": "def g(X: {N}) -> {N}:\n        return X",
++    "class base": "class g({N}):\n        X = 1",
++    "class keyword": "class g(metaclass={N}):\n        X = 1",
++    "first iterable": "g = [X for X in {N}]",
++    "class scope skipped": "class g:\n        X = 1\n\n        def m(self):\n            return {N}",
++    "global declaration": "def g():\n        global {N}\n        {N} = 1\n        return {N}",
++}
++
++
++def _ffz_scoped(inner, seam_name, module):
++    """(seam, frozen) texts: a def `f` reading the imported X at its own level beside `inner`."""
++    head = "from {m} import X{a}\n\n\ndef f():\n    {i}\n    return {n}(), g\n"
++    alias = "" if seam_name == "X" else " as " + seam_name
++    return (head.format(m=module, a=alias, i=inner.replace("{N}", seam_name), n=seam_name),
++            head.format(m="a", a="", i=inner.replace("{N}", "X"), n="X"))
++
++
++_ffz_scope = {}
++for _ffz_kind, _ffz_forms in (("shadow", _FFZ_SHADOWS), ("outer", _FFZ_OUTER)):
++    for _ffz_label, _ffz_inner in _ffz_forms.items():
++        for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
++                                            ("another origin", "Y", "b")):
++            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
++            _ffz_scope[(_ffz_kind, _ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
++        if _ffz_kind == "shadow":
++            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner.replace("X", "Y"), "Y", "a")
++            _ffz_scope[(_ffz_kind, _ffz_label, "alias shadowed")] = _ffz_copies(_ffz_s, frozen=_ffz_fr,
++                                                                                plants="J = 0\n")
++_ffz_scope_want = {k: ([] if k[2] == "another origin" else ["f"]) for k in _ffz_scope}
++# The read set is scope-aware in both directions: a top-level assignment's
++# comprehension shadow, and an outer read of a helper the seam script wrote
++# differently, shadowed in an inner scope, which makes the def the script's own.
++_ffz_scope_edge = {
++    "a top-level assignment": _ffz_copies("from a import X as Y\nG = ([X for X in range(3)], Y)\n",
++                                          frozen="from a import X\nG = ([X for X in range(3)], X)\n",
++                                          plants="J = 0\n"),
++    "a helper written differently, shadowed inside": _ffz_copies(
++        "def h():\n    return 2\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
++        frozen="def h():\n    return 1\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
++        plants="J = 0\n"),
++}
++R.check(
++    f"null control (copy, the scopes): over {len(_FFZ_SHADOWS)} constructs binding the import's name in "
++    f"a nested scope and {len(_FFZ_OUTER)} nested parts read from the enclosing scope, a def reading the "
++    "import at its own level is a copy aliased to the frozen file's origin, as written and with the alias "
++    "name shadowed inside, and the script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an "
++    "outer read of a helper written differently stays the script's own when an inner scope shadows it",
++    len(_ffz_scope) == 4 * len(_FFZ_SHADOWS) + 3 * len(_FFZ_OUTER) and _ffz_scope == _ffz_scope_want
++    and _ffz_scope_edge == {"a top-level assignment": ["G"], "a helper written differently, shadowed inside": []},
++    str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
++)
++
+ # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
+ # copies a binding only that file holds is refused with it, and held without it.
+ import tempfile as _ffz_tempfile  # noqa: E402
