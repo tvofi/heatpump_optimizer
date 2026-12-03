@@ -316,7 +316,8 @@ def cases(m, tests: Path) -> dict[str, bool]:
             if path.endswith("/runs"):
                 return [{"id": 11, "created_at": at(m, 1), "conclusion": "success", "run_attempt": 2, "event": "push", "head_branch": "main"},
                         {"id": 12, "created_at": at(m, 2), "conclusion": "failure", "run_attempt": 1, "event": "pull_request", "head_branch": "x",
-                         "head_sha": "b" * 40, "pull_requests": [{"number": 7}, {"number": 9}]}]
+                         "head_sha": "b" * 40, "pull_requests": [{"number": 7}, {"number": 9}],
+                         "display_title": "CI edit pr=7 base=main sha=" + "c" * 40}]
             return [{"name": "gate", "conclusion": "success", "run_attempt": 2, "started_at": None, "completed_at": None, "id": 5}]
         out = Path(td) / "fetched"
         m.fetch_runs(out, "o/r", T0, fake)
@@ -324,11 +325,13 @@ def cases(m, tests: Path) -> dict[str, bool]:
             [x["id"] for x in m.read_json(out / "runs.json")] == [11] and len(m.read_json(out / "ci_runs.json")) == 2 \
             and m.read_json(out / "jobs" / "jobs_11.json")["attempt"] == 2 and len(calls) == 3
         wide = {x["id"]: x for x in m.read_json(out / "ci_runs.json")}
-        r["producer: ci_runs.json keeps head_sha, event, head_branch and the first pull request's number"] = \
+        r["producer: ci_runs.json keeps head_sha, event, head_branch, the first pull request's number and the run's title"] = \
             wide[12] == {"id": 12, "t": at(m, 2), "c": "failure", "attempt": 1, "head_sha": "b" * 40,
-                         "event": "pull_request", "head_branch": "x", "pr": 7}
-        r["producer: a run listed with no head_sha and no pull request keeps both null"] = \
-            (wide[11].get("head_sha", 0), wide[11].get("pr", 0), wide[11].get("event")) == (None, None, "push")
+                         "event": "pull_request", "head_branch": "x", "pr": 7,
+                         "title": "CI edit pr=7 base=main sha=" + "c" * 40}
+        r["producer: a run listed with no head_sha, no pull request and no title keeps each null"] = \
+            (wide[11].get("head_sha", 0), wide[11].get("pr", 0), wide[11].get("event"), wide[11].get("title", 0)) \
+            == (None, None, "push", None)
         r["producer: a runs.json row holds exactly id, t, c and attempt"] = \
             [sorted(x) for x in m.read_json(out / "runs.json")] == [["attempt", "c", "id", "t"]]
         calls.clear()
