@@ -4116,6 +4116,29 @@ check("the hand-scheduled reason has a label",
   check("and the picker is the setup page's own, filters and all",
     /sp-filter|sp-select/.test(pickerOpen),
     "the advisor must reuse the one assign lane, not grow a second");
+  {
+    // #4043 review: the ranking row is a third route into the picker, whose
+    // Save is `assign_entity`, an admin action. The gate is the picker's own
+    // opener, so no route -- this one, the inbox's or the Health
+    // checklist's -- opens it for a non-admin.
+    const na = build(advStates);
+    na._onCardClick({});
+    na._hass = { ...na._hass, user: { is_admin: false } };
+    na.dialog.page = "advisor";
+    na._render();
+    const naRow = na.shadowRoot.querySelector('[data-key="buffer_tank_temp_entity"]');
+    if (naRow) await Promise.all((naRow._listeners.click || []).map((f) => f({ stopPropagation() {} })));
+    const naHtml = collect(na.shadowRoot).join("\n");
+    check("admin gate: non-admin advisor ranking row opens no picker and stays on the page",
+      !na.setup.pickerKey && !na.shadowRoot.querySelector(".sp-save") && na.dialog.activePage() === "advisor",
+      `page=${na.dialog.activePage()} picker=${na.setup.pickerKey}`);
+    check("admin gate: non-admin advisor ranking keeps its rows but not as buttons",
+      !!naRow && naRow.tagName !== "BUTTON" && /Buffer tank temperature/.test(naHtml)
+      && !/Choose a sensor to assign it/.test(naHtml));
+    na.setup.openPicker("buffer_tank_temp_entity", false);
+    check("admin gate: SetupPage.openPicker itself refuses a non-admin",
+      na.setup.pickerKey === null, String(na.setup.pickerKey));
+  }
 
   // Null control: a coordinator that publishes no advisor attribute (every
   // optional temperature sensor configured) shows the page saying so, not
@@ -12678,6 +12701,16 @@ check("without an indoor reading the corner now label is absent",
   // the Health page on screen until something else re-rendered.
   check("Assign redraws the dialog on the Setup page",
     /setup-page/.test(pw.html()) && !/health-page"/.test(pw.html()));
+  {
+    // #4043 review: the checklist's Assign is the same deep link into the
+    // picker, so a non-admin sees the step without its button.
+    const npw = mkHealth(healthStates());
+    npw.c.hass = { ...npw.c.hass, user: { is_admin: false } };
+    npw.c._render();
+    check("admin gate: non-admin health checklist keeps the power step but no Assign",
+      /data-check="power" data-done="false"/.test(npw.html())
+      && !npw.c.shadowRoot.querySelector('[data-check="power"] [data-act="assign"]'));
+  }
 
   const sig1 = c._signature();
   const s2 = healthStates();
