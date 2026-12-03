@@ -1,3 +1,12 @@
+
+(role policy)
   ERROR   [budgets] (role policy): opens tools/audit/briefs/fixer.md (moved to dev/governance/roles/fixer.md), absent from the tree: re-point each to the file that now serves that surface, or drop it.
+
+(role record)
   ERROR   [budgets] (role record): opens .claude/workflows/wave-4-groups.json, absent from the tree: re-point each to the file that now serves that surface, or drop it.
-rc=1
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 2 error(s) across 58 policy file(s)
+
+FIXTURE ok: 95 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
