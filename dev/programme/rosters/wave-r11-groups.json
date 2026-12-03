@@ -10392,8 +10392,7 @@
     4001
    ],
    "after": [
-    "R11-OUTSIDE-COP-SOURCE",
-    "R11-DHW-CANDIDATE-STAGE"
+    "R11-OUTSIDE-COP-SOURCE"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
