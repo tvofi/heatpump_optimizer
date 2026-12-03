@@ -29,6 +29,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-RECUT-sysid (stage in-progress, branch `fix/r11-recut-sysid`): `git fetch origin fix/r11-recut-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-drawmap-band (stage carries-open, branch `fix/r11-recut-drawmap-band`): `git fetch origin fix/r11-recut-drawmap-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-head-readiness (stage carries-open, branch `fix/r11-instr-head-readiness`): `git fetch origin fix/r11-instr-head-readiness && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-INSTR-prepr-once (stage in-progress, branch `fix/r11-instr-prepr-once`): `git fetch origin fix/r11-instr-prepr-once && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-roster-queue (stage carries-open, branch `fix/r11-instr-roster-queue`): `git fetch origin fix/r11-instr-roster-queue && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LEGAL-PACKAGING (stage in-progress, branch `fix/r11-owner-legal-packaging`): `git fetch origin fix/r11-owner-legal-packaging && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
