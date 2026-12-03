@@ -1,0 +1,8 @@
+strings.json :: With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Drinking-water rules still expect hot water delivered at 60 °C in large systems and 50 °C in small ones.
+  defer markers present (local guidance / installer | örtlichen Vorgaben / Installateur | lokala riktlinjer / installatör): False
+translations/de.json :: Bei 3 L Trinkwasser oder weniger im Speicher steht keines zum Desinfizieren, daher ist der Legionellenzyklus standardmäßig aus; einschalten, um ihn trotzdem auszuführen. Die Trinkwasserregeln erwarten dennoch Warmwasser mit 60 °C in Großanlagen und 50 °C in Kleinanlagen.
+  defer markers present (local guidance / installer | örtlichen Vorgaben / Installateur | lokala riktlinjer / installatör): False
+translations/en.json :: With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Drinking-water rules still expect hot water delivered at 60 °C in large systems and 50 °C in small ones.
+  defer markers present (local guidance / installer | örtlichen Vorgaben / Installateur | lokala riktlinjer / installatör): False
+translations/sv.json :: Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Dricksvattenreglerna förväntar sig ändå varmvatten levererat vid 60 °C i stora system och 50 °C i små.
+  defer markers present (local guidance / installer | örtlichen Vorgaben / Installateur | lokala riktlinjer / installatör): False
