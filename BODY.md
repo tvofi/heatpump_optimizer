@@ -13,7 +13,7 @@ Classification: `tests/mutation_survivors.json` is on `tests/closure.py`'s `INER
 
 ## Head
 
-`7404b9d3467408fc4583fe7b0d0e61e6cea45d06`, cut from `origin/main` `7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c` (the merge base), measured 2026-12-02T22:55Z. The figures, the mutants and the `tests/entities.py` run are at its parent `ed6e545982d5d0d63c849804ab7fd8d5e26922f5`; the head adds only `ci_predict.py --apply-inert`'s one `tests/closures.json` line (`survivor_repeats.py` among `tests/harness_headers.py`'s inert reads).
+`e69a97d03d12636c9d3d8b633a6d41507bccf462` (`handoff/r11-remerge-4039`): a merge of origin/main 9efc23202f2172208c822244580df78b2944b06b into the PR head `97fa90c9f2cb45a6bf46fdacd80a3f8db5ea4311`, with no change to the PR's own diff. Figures, mutants and the `tests/entities.py` run were taken at `ed6e545982` (its own diff is unchanged since).
 
 ## Mutation proof
 
@@ -60,7 +60,8 @@ Run at merge base `7c9ffb609dca` and head `7404b9d346`, 2026-12-02T22:55Z. The l
 
 ## Red checks
 
-none
+`tests / fast (3.14, 3/4)` was red at `e5338054d1` (job 143900431180): `python3 tests/doc_claims.py` FAILED on its comment-ratchet check, `no tests/ or production comment or docstring gains a sentence over 40 words`, refusing `tests/entities.py` long units 405 -> 409 and `tests/mutation_table.py` 61 -> 62 (scope total 2280 -> 2285 against base 7c9ffb609d). The branch's own comment sentences caused it; `97fa90c9f2` (`entities, mutation_table: split the five survivor-ledger comment sentences`) repaired it and the check is not red at that head or after. The cheaper detector exists: `python3 tests/doc_claims.py` (24 s in that job) run before the handoff; `tools/pr/prepr.sh` does not run it (it names it only in a comment at line 3014), so the process state is that no local step covers the comment ratchet. Standing cost of closing that: one 24 s run per handoff. No countermeasure is built by this pull request; the detector is named here for the root-cause seat's count.
+- `tests / nightly-status`: job 144018915138 at 97fa90c9f2 prints `NIGHTLY FAILED: nightly-ha (stable), slow failed in the last verification dispatch` and exits 1; the red it reports is main's own dispatched run 46965669175 (head b622014; failing jobs `nightly-ha (stable)` 143765814637 and `slow` 143765815502), which this diff does not touch. Not owed: `nightly-status` grades main and is outside the set `python3 tools/audit/seat/merge_train.py owed-reds` prints, and the red is one the branch inherits from main's run.
 
 ## Forward-carry
 
