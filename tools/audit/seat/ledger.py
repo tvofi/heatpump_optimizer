@@ -775,6 +775,139 @@ def record_owed(prs: list, now: datetime.datetime, record_prefix: str = "record/
     return out
 
 
+STALL_MINUTES = 90  # P328: p95 dispatch-to-verdict is 70 min; 90 fires on ~2.6% of reviews
+
+
+def verdict_levels(prs: list, readback: dict, newest: dict, dispatch: dict, parse, stall_age, probe, newer,
+                   carries=None, unsettled=frozenset()) -> "list[tuple[str, str, str]]":
+    """A PR's verdict level, every pass (the round-10 orchestrator, 2026-10-18): state, not
+    events. readback {pr: [approver verdict first lines]}, newest {pr: (newest verdict's first
+    line, its created_at)}, dispatch {(pr, head): nonce} (bus.sh's record, the newest row per
+    pair), parse = proof_watch.parse_verdict, stall_age(n) -> minutes since dispatch/reviewer-rev-<n>
+    or None, probe(n, nonce8) -> the probe/rev-<n>-<nonce8> tip, '' or None, newer(branch, at)
+    -> a handoff tip committed after `at`, or None; carries(verdict, head) is the train's
+    predicate (app_approve_carries). Rows ("flag" | "line", text, "") or ("unreadable", what, why):
+      MERGE-READY: #N <head8>[ carried from <v8>]  merge at (or carried to) the head, CLEAN or UNSTABLE;
+      APPROVAL-OWED: #N <head8>[ ...]           the same, BLOCKED under REVIEW_REQUIRED;
+      UNLEVELLED: #N <head8> <ms>/<rd>[ ...]     the same, any other settled state;
+      BLOCKED-UNFIXED: #N <head8>               blocked at the head, no handoff tip after it;
+      REVIEW STALLED: #N <head8> <m>m           dispatched at the head, no verdict names it, the
+                                                dispatch ref over STALL_MINUTES old, no probe ref;
+      REVIEW RETURNED: #N <head8> probe <p8> <m>m  the same with probe/rev-<N>-<nonce8> pushed: the
+                                                review is back (relay-held), not to be re-fired; unflagged.
+    A draft, DIRTY, BEHIND, UNKNOWN or an unsettled check (one_pr's) prints no merge level."""
+    out = []
+    for pr in sorted(prs, key=lambda p: p["number"]):
+        n, head = pr["number"], pr.get("headRefOid") or ""
+        lines = readback.get(str(n))
+        if lines is None:
+            continue
+        nonce = dispatch.get((str(n), head)) if head else None
+        if nonce is not None and not any((parse(f) or ("", ""))[1] == head for f in lines):
+            age = stall_age(n)
+            if age is None:
+                out.append(("unreadable", f"reviewer dispatch ref of #{n}", "git read failed"))
+            elif age > STALL_MINUTES:
+                tip = probe(n, nonce[:8]) if nonce else ""  # mut:probe
+                if tip is None:
+                    out.append(("unreadable", f"probe ref of #{n}", "git read failed"))
+                elif tip:
+                    out.append(("line", f"REVIEW RETURNED: #{n} {head[:8]} probe {tip[:8]} {age}m", ""))
+                else:
+                    out.append(("flag", f"REVIEW STALLED: #{n} {head[:8]} {age}m", ""))
+        if str(n) not in newest:
+            continue
+        first, made = newest[str(n)]
+        kind, at = parse(first) or ("", "")
+        ms, rd = (pr.get("mergeStateStatus") or "").upper(), (pr.get("reviewDecision") or "").upper()
+        tail = ""
+        if kind == "merge" and at and at != head and carries and carries(at, head):  # mut:carriedlevel
+            tail, at = f" carried from {at[:8]}", head
+        if kind == "merge" and at == head and ms in ("CLEAN", "UNSTABLE"):
+            out.append(("flag", f"MERGE-READY: #{n} {head[:8]}{tail}", ""))
+        elif kind == "merge" and at == head:
+            if pr.get("isDraft") or ms in ("DIRTY", "BEHIND", "UNKNOWN") or n in unsettled:
+                continue
+            if ms == "BLOCKED" and rd == "REVIEW_REQUIRED":
+                out.append(("flag", f"APPROVAL-OWED: #{n} {head[:8]}{tail}", ""))
+            else:
+                out.append(("flag", f"UNLEVELLED: #{n} {head[:8]} {ms}/{rd}{tail}", ""))
+        elif kind == "blocked" and at == head:
+            fresh = newer(pr.get("headRefName") or "", made)
+            if fresh is None:
+                out.append(("unreadable", f"handoff ref for blocked #{n}", "git read failed"))
+            elif not fresh:
+                out.append(("flag", f"BLOCKED-UNFIXED: #{n} {head[:8]}", ""))
+    return out
+
+
+def discharge_arms() -> "dict[str, list[tuple[str, bool]]]":
+    """The repair-discharges-line arms (R10-RCA-TICK-BLIND section 2) of every owed-family kind
+    this module decides: each arm prints its line before the repair and none after it. The
+    tick's census reads this table, so no kind it holds is debt."""
+    A, B, H = "a" * 40, "b" * 40, "c" * 40
+    now = datetime.datetime(2026, 11, 11, 21, tzinfo=datetime.timezone.utc)
+
+    def parse(first):
+        m = re.match(r"^Fix review: (merge|blocked) ([0-9a-f]{40})", first)
+        return (m.group(1), m.group(2)) if m else None
+
+    def pr(ms="CLEAN", rd="", **kw):
+        return {"number": 7, "headRefOid": H, "headRefName": "fix/t", "mergeStateStatus": ms,
+                "reviewDecision": rd, "createdAt": "2026-11-11T20:00:00Z", **kw}
+
+    def lv(prs, firsts, disp=None, tip="", fresh=False, carries=None):
+        nw = {"7": (firsts[-1], "2026-11-11T20:00:00Z")} if firsts else {}
+        return [t for k, t, _ in verdict_levels(prs, {"7": firsts}, nw, disp or {}, parse, lambda n: 100,
+                                                lambda n, x: tip if x == "n0nce000" else "",
+                                                lambda b, a: fresh, carries) if k != "unreadable"]
+
+    def has(rows, kind):
+        return any(r.startswith(kind) for r in rows)
+    at_head, old = [f"Fix review: merge {H}"], [f"Fix review: merge {A}"]
+    blk = [f"Fix review: blocked {H} x: y"]
+    stall = {("7", H): "n0nce000" + "0" * 24}
+
+    def git(argv):  # a world with no fix/* head and one handoff tip, two days old
+        return {"rev-parse": (0, A), "for-each-ref": (0, ""),
+                "log": (0, str(int(now.timestamp()) - 48 * 3600))}.get(argv[0], (1, ""))
+    hr = [(B, "refs/heads/handoff/t"), (B, "refs/heads/handoff-body/t")]
+    esc = lambda topics: escalate(handoff_level(hr, topics, git, {}, {}, "NOW")[0], now, AGING_DEFAULT,
+                                  lambda t: "G")
+    rec = pr(headRefName="record/x", reviewDecision="APPROVED")
+    return {
+        "REVIEW OWED:": [("a verdict at the head removes the line",
+                          has(review_owed([pr()], {"7": []}, set()), "REVIEW OWED:")
+                          and not review_owed([pr()], {"7": at_head}, set()))],
+        "RECORD-OWED:": [("the record PR gone (merged or closed) removes the line",
+                          has(record_owed([rec], now), "RECORD-OWED:") and not record_owed([], now))],
+        "DISPATCH:": [("a PR opened for the topic removes the line",
+                       has(esc(set()), "DISPATCH:") and not has(esc({"t"}), "DISPATCH:"))],
+        "OWNER FLAG:": [("a PR opened for the topic removes the line",
+                         has(esc(set()), "OWNER FLAG:") and not has(esc({"t"}), "OWNER FLAG:"))],
+        "MERGE-READY:": [("the PR gone (merged) removes the line",
+                          has(lv([pr()], at_head), "MERGE-READY:") and not lv([], at_head)),
+                         ("a carried verdict's line goes with the PR too",
+                          has(lv([pr()], old, carries=lambda v, h: True), "MERGE-READY:")
+                          and not lv([], old, carries=lambda v, h: True))],
+        "BLOCKED-UNFIXED:": [("a handoff tip after the verdict removes the line",
+                              has(lv([pr("BLOCKED")], blk), "BLOCKED-UNFIXED:")
+                              and not lv([pr("BLOCKED")], blk, fresh=True))],
+        "APPROVAL-OWED:": [("the approval (state CLEAN) removes the line",
+                            has(lv([pr("BLOCKED", "REVIEW_REQUIRED")], at_head), "APPROVAL-OWED:")
+                            and not has(lv([pr("CLEAN", "APPROVED")], at_head), "APPROVAL-OWED:"))],
+        "UNLEVELLED:": [("the state settling CLEAN removes the line",
+                         has(lv([pr("BLOCKED", "APPROVED")], at_head), "UNLEVELLED:")
+                         and not has(lv([pr("CLEAN", "APPROVED")], at_head), "UNLEVELLED:"))],
+        "REVIEW STALLED:": [("a verdict at the head removes the line",
+                             has(lv([pr("BLOCKED")], [], stall), "REVIEW STALLED:")
+                             and not has(lv([pr("BLOCKED")], at_head, stall), "REVIEW STALLED:")),
+                            ("the returned review's probe ref at the nonce turns it into REVIEW RETURNED",
+                             not has(lv([pr("BLOCKED")], [], stall, tip=B), "REVIEW STALLED:")
+                             and has(lv([pr("BLOCKED")], [], stall, tip=B), "REVIEW RETURNED:"))],
+    }
+
+
 def app_approve_carries(cwd: str, main: str, env=None):
     """carries(verdict, head) through `tools/pr/app_approve.sh --carry`, run in `cwd` against
     `main`: True only on its rc 0, so a carry it cannot decide stays owed."""
@@ -1160,6 +1293,52 @@ def self_test() -> int:
               len(cg("rev-list", "--parents", "-n1", conf_head).split()) == 3
               and review_owed(pr7(conf_head), {"7": [f"Fix review: merge {cvh}"]}, set(), None, None, recarry)
               == [f"REVIEW OWED: #7 {conf_head[:12]}"])
+        # ---- carried MERGE-READY (PC-1113-22): the train's predicate, not git_recarry
+        cg("checkout", "-q", "--detach", vh)
+        cg("merge", "-q", "--no-ff", "--no-edit", "main")
+        rem = cg("rev-parse", "HEAD")
+        recut = cg("commit-tree", f"{rem}^{{tree}}", "-p", vh, "-p", rem, "-m", "Merge commit 'x' into fix")
+        cg("branch", "-f", "recut", recut)
+        cg("checkout", "-q", "fix")
+        pw_parse = lambda f: (lambda m: m and (m.group(1), m.group(2)))(
+            re.match(r"^Fix review: (merge|blocked) ([0-9a-f]{40})", f))
+        mr = lambda h_, v_, carries: [t for _, t, _ in verdict_levels(
+            [{"number": 8, "headRefOid": h_, "mergeStateStatus": "CLEAN"}], {"8": [f"Fix review: merge {v_}"]},
+            {"8": (f"Fix review: merge {v_}", "t")}, {}, pw_parse, lambda n: 0, lambda n, x: "",
+            lambda b, a: False, carries)]
+        check("a verdict app_approve.sh --carry carries over #2876's re-cut merge prints MERGE-READY carried from it, "
+              "though git_recarry refuses that shape",
+              mr(recut, vh, carrier) == [f"MERGE-READY: #8 {recut[:8]} carried from {vh[:8]}"]
+              and not recarry(vh, recut, 8))
+        check("null control: a hand-resolved conflict merge the predicate refuses prints no MERGE-READY",
+              mr(conf_head, cvh, carrier) == [])
+        check("null control: without the predicate the re-cut head prints no MERGE-READY", mr(recut, vh, None) == [])
+        lvl_of = lambda ms, rd="", v=C, draft=False: [t for _, t, _ in verdict_levels(
+            [{"number": 9, "headRefOid": C, "mergeStateStatus": ms, "reviewDecision": rd, "isDraft": draft}],
+            {"9": [f"Fix review: merge {v}"]}, {"9": (f"Fix review: merge {v}", "t")}, {}, pw_parse,
+            lambda n: 0, lambda n, x: "", lambda b, a: False, lambda v_, h_: False)]
+        check("null control: a stale-head merge verdict the predicate refuses, DIRTY, a one-pass UNKNOWN, BEHIND "
+              "and a draft print no merge level",
+              [lvl_of("BLOCKED", "REVIEW_REQUIRED", A), lvl_of("DIRTY", "REVIEW_REQUIRED"), lvl_of("UNKNOWN"),
+               lvl_of("BEHIND"), lvl_of("BLOCKED", "REVIEW_REQUIRED", draft=True)] == [[]] * 5
+              and lvl_of("BLOCKED", "REVIEW_REQUIRED") == [f"APPROVAL-OWED: #9 {C[:8]}"])
+        # ---- REVIEW RETURNED (#3479, 2026-11-11): the probe ref at the dispatch nonce
+        nonce = "aeb68873" + "0" * 24
+        rv_ = lambda probe, disp=None: [(k, t) for k, t, _ in verdict_levels(
+            [{"number": 3479, "headRefOid": C, "mergeStateStatus": "BLOCKED"}], {"3479": []}, {},
+            disp or {("3479", C): nonce}, pw_parse, lambda n: 95, probe, lambda b, a: False)]
+        probe_at = lambda n, x: "f36a81b9" + "0" * 32 if (n, x) == (3479, "aeb68873") else ""
+        check("the #3479 shape (dispatched 95 min, probe ref at the nonce) prints REVIEW RETURNED unflagged, "
+              "no REVIEW STALLED", rv_(probe_at) == [("line", f"REVIEW RETURNED: #3479 {C[:8]} probe f36a81b9 95m")])
+        check("null control: no probe ref keeps REVIEW STALLED, flagged",
+              rv_(lambda n, x: "") == [("flag", f"REVIEW STALLED: #3479 {C[:8]} 95m")])
+        check("null control: a probe ref at another nonce keeps REVIEW STALLED",
+              rv_(probe_at, {("3479", C): "0badc0de" + "0" * 24}) == [("flag", f"REVIEW STALLED: #3479 {C[:8]} 95m")])
+        check("an unreadable probe ref is UNREADABLE, never a stall or a return",
+              [k for k, _ in rv_(lambda n, x: None)] == ["unreadable"])
+        for kind, arms in sorted(discharge_arms().items()):
+            for label, ok_ in arms:
+                check(f"repair discharges {kind} {label}", ok_)
         # a clean merge of a branch that is not main brings code no review saw
         cg("checkout", "-q", "-b", "topic", vh)
         cput("topic.txt", "a side branch main never took")
