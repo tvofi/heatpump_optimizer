@@ -1,0 +1,4 @@
+machinery_ratchet: PR mode, head HEAD as the candidate on origin/main; window 580 merge(s): 128 production, 382 machinery, 70 record; 34074 product line(s), 945733 nonproduct
+  ok   nonproduction_merges 452 <= 454 + band 5
+  ok   churn_per_kilo_product_lines 27755 <= 34898 + band 3636
+  ok   target nonproduction_merges 452 <= 454 + band 5 (3 merge(s) past anchor 95e30c6d40ec, 48 down per 290)
