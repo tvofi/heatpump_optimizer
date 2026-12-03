@@ -41439,9 +41439,10 @@ _MUT_BG_OUT = {
     # Two mutants fit 25; the third would end at 30, so it and the fourth
     # are never started.
     "small": _mut_bg_run(_MUT_BG_A, 25),
-    # Admission reserves each undecided mutant's EXCLUSIVE run and releases
-    # it on a kill: mutant 0 is killed by tests/a.py, so mutant 1 fits 65
-    # (20 + 30 at 10); mutant 2 would need 20 + 40 + 30 reserved = 90.
+    # Admission charges shared work only; the EXCLUSIVE tail is admitted
+    # when a survivor reaches it (R11-HOTFIX-MUTATION-BUDGET, as the pin
+    # drive's since R9-CI-1): all three shared runs end at 30, mutant 1's
+    # tail ends at 60, and mutant 2's would end at 90 > 65, a tail cut.
     "exclusive": _mut_bg_run(_MUT_BG_X, 65, kill_line=0),
     # Nothing fits 5.
     "none": _mut_bg_run(_MUT_BG_A, 5),
@@ -41450,15 +41451,61 @@ _MUT_BG_OUT = {
 }
 R.check(
     "a budget too small for its pool starts mutants only while they fit, "
-    "names the rest SKIP-BUDGET, and reserves the EXCLUSIVE runs it owes",
+    "names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer "
+    "fits as SKIP-BUDGET-TAIL",
     _MUT_BG_OUT == {
         "small": (["LIVES", "LIVES", "SKIP-BUDGET", "SKIP-BUDGET"], [0, 1], 20),
-        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET"],
-                      [0, 1], 50),
+        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET-TAIL"],
+                      [0, 1, 2], 60),
         "none": (["SKIP-BUDGET"] * 4, [], 0),
         "unbounded": (["LIVES"] * 4, [0, 1, 2, 3], 40),
     },
     f"out={_MUT_BG_OUT!r}",
+)
+# R11-HOTFIX-MUTATION-BUDGET (#4034 reddened every production PR's `gate`):
+# the per-PR step runs drive_pool at --jobs 3 under --budget-minutes 120, and
+# a mutant in a file ~25 drivers reach was charged its whole SERIAL sweep, so
+# none was started and the table refused with nothing measured (#4051, run
+# 47135484752). Admission now charges the outstanding work spread over the
+# workers, never under its longest run: 25 drivers at 400 s is 10000 s serial
+# but 3334 s on three trees, inside 7200. The null controls: one 400 s driver
+# against 300 s cannot fit however many trees share it, and no deadline
+# drives everything.
+_MUT_PR_T = [0.0]
+
+
+def _mut_pr_run(n, each, workers, deadline):
+    """drive_pool's verdicts and drive count on n drivers of `each` seconds."""
+    _MUT_PR_T[0] = 0.0
+    ran: list = []
+    drivers = [f"tests/d{k}.py" for k in range(n)]
+
+    def drive(w, m, s):
+        ran.append(s)
+        _MUT_PR_T[0] += each / workers
+        return False
+    out = _mut_pool([{"file": "x.py", "line": 1, "kind": "BOOLOP",
+                      "drivers": drivers}], workers,
+                    {s: each for s in drivers}, drive, deadline=deadline,
+                    clock=lambda: _MUT_PR_T[0])
+    return [v for _, v in out], len(ran)
+
+
+_MUT_PR_OUT = {
+    "pr-lane": _mut_pr_run(25, 400.0, 3, 7200.0),
+    "one-run-too-long": _mut_pr_run(1, 400.0, 3, 300.0),
+    "unbounded": _mut_pr_run(25, 400.0, 3, None),
+}
+R.check(
+    "budget admission spreads the outstanding work over the workers: a "
+    "25-driver mutant a serial sweep would overrun runs at --jobs 3 under "
+    "120 minutes, and a driver longer than the budget still refuses",
+    _MUT_PR_OUT == {
+        "pr-lane": (["LIVES"], 25),
+        "one-run-too-long": (["SKIP-BUDGET"], 0),
+        "unbounded": (["LIVES"], 25),
+    },
+    f"out={_MUT_PR_OUT!r}",
 )
 # What main() makes of it: every unstarted mutant named, the cap over the
 # evaluated ones, and a run the budget let evaluate nothing refused -- never
@@ -41688,10 +41735,10 @@ R.check(
 # R9-FR-7 (#1945): the pin-measurement drive, split. `--pin-killed` is the
 # autofix lane's measuring half: every site a diff adds unpinned is driven by
 # every driver whose recorded closure reaches its file, and a kill is the
-# site's `killed_by` pin. drive_pool admits a mutant only if its WHOLE serial
-# sweep -- the sum of every driver's cost, what a survivor costs -- ends by
-# --budget-minutes, so a 13-driver anchor can be refused by an estimate
-# bigger than the whole budget before any run starts (#1887: "34 not started
+# site's `killed_by` pin. drive_pool then admitted a mutant only if its WHOLE
+# serial sweep -- the sum of every driver's cost, what a survivor costs --
+# ended by --budget-minutes, so a 13-driver anchor was refused by an estimate
+# bigger than the whole budget before any run started (#1887: "34 not started
 # for --budget-minutes", nothing measured), and the workers it does start
 # grind one mutant's drivers back to back (#1779: 8 sites overran the pin
 # step's 60 minutes with no table). The drives are independent -- mutant x
@@ -41804,9 +41851,9 @@ R.check(
 )
 
 # The budget under the split: admission compares the outstanding work against
-# the workers left to run it, so the split measures what the serial estimate
+# the workers left to run it, so the split measures what one worker's estimate
 # refuses. Four mutants of one 40 s driver each under a deadline of 100: the
-# serial schedule starts a mutant only if its whole sweep ends by it, so its
+# serial schedule (one worker) starts a mutant only if its sweep ends by it, so its
 # third mutant needs 80 + 40 and closes the pool; the split's fourth mutant
 # needs 40/4 = 10 of outstanding work, which fits at any interleaving.
 _MUT_BG2_T = [0.0]
