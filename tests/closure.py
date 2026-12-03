@@ -288,6 +288,12 @@ INERT = (
     # whole (case_select.TABLE_REL). `inert_closure_violations` refuses a
     # closure that reads it.
     "tests/case_closures.json",
+    # The nightly survivor record (`mutation_table.SURVIVORS`): only
+    # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and
+    # `mutation-ledger-push` rewrites it on main. No gate script reads it; the
+    # functions that read and write it are pinned in tests/entities.py on
+    # temporary files. An unreadable record draws as no record.
+    "tests/mutation_survivors.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
