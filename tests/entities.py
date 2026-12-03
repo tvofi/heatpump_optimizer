@@ -45840,6 +45840,9 @@ _FFZ_SHADOWS = {
     "class body": "class g:\n        X = 1\n        Z = X",
     "nonlocal": "def g():\n        X = 1\n\n        def h():\n            nonlocal X\n            return X\n        return h",
     "type parameter": "def g[X]():\n        return X",
+    "async def parameter": "async def g(X):\n        return X",
+    "except-star name": "def g():\n        try:\n            pass\n        except* ValueError as X:\n            return X",
+    "match class keyword": "def g(v):\n        match v:\n            case int(real=X):\n                return X",
 }
 _FFZ_OUTER = {
     "default": "def g(X={N}):\n        return X",

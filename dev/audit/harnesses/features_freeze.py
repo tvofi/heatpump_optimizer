@@ -210,24 +210,24 @@ def _binds(node: ast.stmt) -> set[str]:
 
 class _Scope:
     """One scope of a top-level statement: what it binds, what it declares
-    global or nonlocal, and the names it uses."""
+    global, and the names it uses. A `nonlocal` declaration needs no record:
+    it names a binding of an enclosing function, which the search meets."""
 
     def __init__(self, parent: _Scope | None, kind: str):
         self.parent, self.kind = parent, kind  # kind: module, function, class, comprehension
         self.bound: set[str] = set()
         self.globals: set[str] = set()
-        self.nonlocals: set[str] = set()
         self.uses: list[ast.Name] = []
 
     def is_module(self, name: str) -> bool:
         """Whether `name` used in this scope is the module's, by Python's rule:
-        a global declaration wins, a binding or nonlocal here keeps it local,
+        a global declaration wins, a binding here keeps it local,
         and an enclosing class scope is skipped by everything nested in it."""
         scope, first = self, True
         while scope.kind != "module":
             if name in scope.globals:
                 return True
-            if (first or scope.kind != "class") and (name in scope.bound or name in scope.nonlocals):
+            if (first or scope.kind != "class") and name in scope.bound:
                 return False
             scope, first = scope.parent, False
         return True
@@ -327,9 +327,6 @@ class _Scopes(ast.NodeVisitor):
 
     def visit_Global(self, node) -> None:
         self.scope.globals.update(node.names)
-
-    def visit_Nonlocal(self, node) -> None:
-        self.scope.nonlocals.update(node.names)
 
     def visit_Import(self, node) -> None:
         self.scope.bound.update((a.asname or a.name).split(".")[0] for a in node.names)
