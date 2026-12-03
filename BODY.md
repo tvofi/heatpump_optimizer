@@ -16,7 +16,7 @@ Can the step-schedule on-rule and the draw-threshold on-rule still disagree? Not
 
 ## Head
 
-84d4c261dde0bf2206ef92a98ba6c0d32c763fd7 (a merge of origin/main `7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c` into the branch, which `body_push.sh`'s predictor required: `tests/structure_budgets.json` merges only under the local ledger driver), measured against that merge base at 2026-12-03T01:37Z.
+`9bed968963be14ebdc21206a903ed98f433b7ea1` is this PR's head. It is `dc7cb92eb193c48b5d5c4cf371c2aacade2618aa` (the record row on 84d4c261dde0bf2206ef92a98ba6c0d32c763fd7, a merge of origin/main `7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c` that `body_push.sh`'s predictor required: `tests/structure_budgets.json` merges only under the local ledger driver) plus a merge of origin/main `1951a954a9f0` (210a85f) and the two autofix commits `c4c95c2` (`ci: pin killed mutants`) and `9bed968` (`ci: re-record closures`). The repair adds no code: it names the closures red below.
 
 ## Mutation proof
 
@@ -65,7 +65,9 @@ At a solve instant the fix changes nothing. For every step of the 24 h fixture s
 
 ## Red checks
 
-- `tests / mutation`, predicted by `prepr.sh` step 6d (`ci_predict.py`, mutation arm) on the seven added unpinned sites above. Predicted, not observed: no CI has run on this branch. The cheaper detector exists and ran before the handoff: that step, at the cost every handoff already pays (about 12 minutes here). The repair is `mutation-autofix`'s pin commit, which `ci-autofix.md` assigns to that job. The four stale `killed_by` pins on removed lines, which the same arm predicted, are deleted in this diff.
+- `tests / mutation`, predicted by `prepr.sh` step 6d (`ci_predict.py`, mutation arm) on the seven added unpinned sites above. Observed at dc7cb92 (run 47018247999), as predicted; `mutation-autofix` pinned the sites in `c4c95c2` (`ci: pin killed mutants`), and `tests / mutation` is green at the head. The cheaper detector exists and ran before the handoff: that step, at the cost every handoff already pays (about 12 minutes here). The repair is `mutation-autofix`'s pin commit, which `ci-autofix.md` assigns to that job. The four stale `killed_by` pins on removed lines, which the same arm predicted, are deleted in this diff.
+- `tests / closures`, observed at dc7cb92 (run 47018247999) and c4c95c2 (run 47028503536): `UNDER-SCOPED: tests/plan_view.py really reads 2 file(s) the committed closure does not list`, `custom_components/heatpump_optimizer/climate.py` and `tests/hastub/homeassistant/components/climate.py`. This diff caused it: the status-pill rows and grid in `tests/plan_view.py` publish through the real `HeatPumpOptimizerClimate`, a new import the committed closure did not list. `closures-autofix` repaired it in `9bed968` (`ci: re-record closures`), and `tests / closures` is green at the head. The cheaper detector exists: `./tests/derive_closures.sh --single tests/plan_view.py`, a Python-lane recording that is sound on Darwin, costing about one run of `tests/plan_view.py`. `prepr.sh` step 6b (`closures_line`) leaves the scoped recordings to CI on a non-Linux seat unless `PREPR_RECORD_CLOSURES=1` is set, so the fixer's prepr did not run it.
+- `tests / nightly-status`: grades main's last concluded nightly, not this head. Dispatch run 46965669175 at main `b622014` failed `nightly-ha (stable)` (`FAILED: 2 of 66 checks: ['contract:real_provider', 'run:exit_status']`) and `slow` (`2 of 122 STRESS CHECKS FAILED`); scheduled run 47008881806 at `7c9ffb6` also failed. The diff touches none of the reporter's inputs (`tests/nightly_status.py`, the CI workflows, an existing delivery row), so the red is main's. Clearing it is the orchestrator's, on main.
 
 ## Forward-carry
 
@@ -74,3 +76,4 @@ none
 ## Friction
 
 none
+
