@@ -1,0 +1,187 @@
+{
+ "provenance": {
+  "kind": "recorded day-ahead spot prices, unedited",
+  "source": "https://www.elprisetjustnu.se/api/v1/prices/2024/12-12_SE4.json",
+  "bidding_area": "SE4 (Sweden), chosen for the day's spread, not from any install",
+  "delivery_date": "2024-12-12",
+  "resolution": "hourly, 24 rows",
+  "unit": "SEK per kWh, spot price excluding VAT, grid fee and tax (SEK_per_kWh as published); EUR_per_kWh and EXR kept as published",
+  "fetched_at": "2026-12-02T13:09Z",
+  "request": "one unauthenticated GET, no user data sent",
+  "spread_sek_per_kwh": {
+   "min": 1.1272,
+   "max": 8.0599,
+   "max_minus_min": 6.9327
+  }
+ },
+ "rows": [
+  {
+   "SEK_per_kWh": 1.29138,
+   "EUR_per_kWh": 0.11201,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T00:00:00+01:00",
+   "time_end": "2024-12-12T01:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.20445,
+   "EUR_per_kWh": 0.10447,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T01:00:00+01:00",
+   "time_end": "2024-12-12T02:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.16121,
+   "EUR_per_kWh": 0.10072,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T02:00:00+01:00",
+   "time_end": "2024-12-12T03:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.14127,
+   "EUR_per_kWh": 0.09899,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T03:00:00+01:00",
+   "time_end": "2024-12-12T04:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.26659,
+   "EUR_per_kWh": 0.10986,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T04:00:00+01:00",
+   "time_end": "2024-12-12T05:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.39237,
+   "EUR_per_kWh": 0.12077,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T05:00:00+01:00",
+   "time_end": "2024-12-12T06:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.98359,
+   "EUR_per_kWh": 0.17205,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T06:00:00+01:00",
+   "time_end": "2024-12-12T07:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 6.16855,
+   "EUR_per_kWh": 0.53504,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T07:00:00+01:00",
+   "time_end": "2024-12-12T08:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 5.50539,
+   "EUR_per_kWh": 0.47752,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T08:00:00+01:00",
+   "time_end": "2024-12-12T09:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 5.44706,
+   "EUR_per_kWh": 0.47246,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T09:00:00+01:00",
+   "time_end": "2024-12-12T10:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 4.88259,
+   "EUR_per_kWh": 0.4235,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T10:00:00+01:00",
+   "time_end": "2024-12-12T11:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 4.06229,
+   "EUR_per_kWh": 0.35235,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T11:00:00+01:00",
+   "time_end": "2024-12-12T12:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 3.60528,
+   "EUR_per_kWh": 0.31271,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T12:00:00+01:00",
+   "time_end": "2024-12-12T13:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 3.69174,
+   "EUR_per_kWh": 0.32021,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T13:00:00+01:00",
+   "time_end": "2024-12-12T14:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 4.14092,
+   "EUR_per_kWh": 0.35917,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T14:00:00+01:00",
+   "time_end": "2024-12-12T15:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 5.5944,
+   "EUR_per_kWh": 0.48524,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T15:00:00+01:00",
+   "time_end": "2024-12-12T16:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 7.62445,
+   "EUR_per_kWh": 0.66132,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T16:00:00+01:00",
+   "time_end": "2024-12-12T17:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 8.0599,
+   "EUR_per_kWh": 0.69909,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T17:00:00+01:00",
+   "time_end": "2024-12-12T18:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 5.83328,
+   "EUR_per_kWh": 0.50596,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T18:00:00+01:00",
+   "time_end": "2024-12-12T19:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 4.77779,
+   "EUR_per_kWh": 0.41441,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T19:00:00+01:00",
+   "time_end": "2024-12-12T20:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 2.61273,
+   "EUR_per_kWh": 0.22662,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T20:00:00+01:00",
+   "time_end": "2024-12-12T21:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.67507,
+   "EUR_per_kWh": 0.14529,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T21:00:00+01:00",
+   "time_end": "2024-12-12T22:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.51942,
+   "EUR_per_kWh": 0.13179,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T22:00:00+01:00",
+   "time_end": "2024-12-12T23:00:00+01:00"
+  },
+  {
+   "SEK_per_kWh": 1.1272,
+   "EUR_per_kWh": 0.09777,
+   "EXR": 11.529135,
+   "time_start": "2024-12-12T23:00:00+01:00",
+   "time_end": "2024-12-13T00:00:00+01:00"
+  }
+ ]
+}

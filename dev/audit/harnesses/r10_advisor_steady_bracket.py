@@ -25,8 +25,11 @@ Run from the tree root:
 PRICES: sawtooth (default; the fixture's 12 h sawtooth 0.60 to 1.06), flat (the
 null: every hour at the sawtooth's mean), spread2 (the perturbation: each
 price twice as far from the mean), peaks (a SYNTHETIC high-spread day, the
-hourly shape of tests/golden/extreme_prices.json, 0.9 to 7.4; no recorded
-price day is in the tree).
+hourly shape of tests/golden/extreme_prices.json, 0.9 to 7.4), recorded (one
+RECORDED day-ahead day, SE4 2024-12-12, SEK/kWh spot, 1.13 to 8.06, read from
+the file RECORDED_DAY names, whose ``provenance`` states source and fetch
+date), recorded_flat (its null: every hour at that day's mean) and
+recorded_spread2 (its perturbation: each hour twice as far from that mean).
 OUTDOOR: flat (default, -5) or diurnal (-5 + 4 sin, coldest at 03:00).
 
 Fixture: ``_solve_coord`` of tests/features.py, hours 01..23 step 2, the what-if
@@ -58,7 +61,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 PRICES = os.environ.get("PRICES", "sawtooth")
 OUTDOOR = os.environ.get("OUTDOOR", "flat")
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
-assert PRICES in ("sawtooth", "flat", "spread2", "peaks"), PRICES
+assert PRICES in ("sawtooth", "flat", "spread2", "peaks", "recorded", "recorded_flat", "recorded_spread2"), PRICES
 assert OUTDOOR in ("flat", "diurnal"), OUTDOOR
 
 _want = {"_SolveHass", "_solve_coord", "_solve_record_now"}
@@ -117,13 +120,28 @@ _PEAKS = (0.9, 0.9, 0.9, 0.9, 0.9, 1.8, 1.8, 4.8, 4.8, 4.8, 1.8, 1.8,
           1.8, 1.8, 1.8, 1.8, 7.4, 7.4, 7.4, 7.4, 1.8, 1.8, 1.2, 1.2)
 
 
+#: The recorded day, unedited; ``_recorded_by_hour`` maps it by local hour of delivery.
+RECORDED_DAY = Path(__file__).with_name("r10_advisor_steady_bracket_day_SE4_2024-12-12.json")
+
+
+def _recorded_by_hour() -> dict[int, float]:
+    rows = json.loads(RECORDED_DAY.read_text())["rows"]
+    by_hour = {datetime.fromisoformat(row["time_start"]).hour: float(row["SEK_per_kWh"]) for row in rows}
+    assert sorted(by_hour) == list(range(24)), sorted(by_hour)
+    return by_hour
+
+
 def _reprice(coord):
+    if PRICES.startswith("recorded"):
+        by_hour = _recorded_by_hour()
+        for row in coord._prices:
+            row["total"] = by_hour[dt_util.parse_datetime(row["starts_at"]).hour]
     totals = [float(row["total"]) for row in coord._prices]
     mean = sum(totals) / len(totals)
     for row, total in zip(coord._prices, totals):
-        if PRICES == "flat":
+        if PRICES in ("flat", "recorded_flat"):
             row["total"] = round(mean, 4)
-        elif PRICES == "spread2":
+        elif PRICES in ("spread2", "recorded_spread2"):
             row["total"] = round(mean + 2.0 * (total - mean), 4)
         elif PRICES == "peaks":
             row["total"] = _PEAKS[dt_util.parse_datetime(row["starts_at"]).hour]
