@@ -9983,7 +9983,6 @@
     "tests/hastub/homeassistant/helpers/event.py",
     "tests/hastub/homeassistant/helpers/issue_registry.py",
     "tests/hastub/homeassistant/helpers/storage.py",
-    "tests/hastub/homeassistant/helpers/typing.py",
     "tests/hastub/homeassistant/helpers/update_coordinator.py",
     "tests/hastub/homeassistant/loader.py",
     "tests/hastub/homeassistant/util/**",
