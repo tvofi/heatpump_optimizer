@@ -1,0 +1,481 @@
+diff --git a/dev/audit/harnesses/features_freeze.py b/dev/audit/harnesses/features_freeze.py
+index 9a8e9a412f..99ce0e1dee 100644
+--- a/dev/audit/harnesses/features_freeze.py
++++ b/dev/audit/harnesses/features_freeze.py
+@@ -35,7 +35,10 @@ rather than a convention:
+    binds nowhere as the reference files spell it. Which reads are global is
+    Python's scope rule (`_Scopes`): a name an inner scope binds, as a
+    parameter, a comprehension variable or otherwise, is that scope's inside
+-   it and the module's outside it;
++   it and the module's outside it. A class body reads a name it binds by the
++   order it runs: the module's before the binding, the class's after it. A
++   read the source cannot order (a conditional or looped binding, a walrus,
++   an annotation) is compared as written and must resolve like any other;
+    each other global it reads that the seam script binds at top level is
+    bound there by another copy. A statement
+    reading a helper the seam script wrote differently is the script's own
+@@ -209,30 +212,130 @@ def _binds(node: ast.stmt) -> set[str]:
+     return set()
+ 
+ 
++def _class_sets(node: ast.stmt) -> set[str]:
++    """The names one class-body statement leaves bound in the class once it
++    has run, whichever way it ran (a conditional or looped binding is none)."""
++    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)):
++        return _binds(node)
++    if isinstance(node, ast.Assign):
++        out, todo = set(), list(node.targets)
++        while todo:
++            t = todo.pop()
++            if isinstance(t, ast.Name):
++                out.add(t.id)
++            elif isinstance(t, (ast.Tuple, ast.List)):
++                todo.extend(t.elts)
++            elif isinstance(t, ast.Starred):
++                todo.append(t.value)
++        return out
++    if isinstance(node, (ast.AugAssign, ast.AnnAssign)) and isinstance(node.target, ast.Name) and node.value:
++        return {node.target.id}
++    return set()
++
++
++def _before_binding(node: ast.stmt) -> list[ast.AST]:
++    """The parts of a class-body statement that run before it binds anything:
++    an assignment's value, a def's decorators and defaults, a class's
++    decorators, bases and keywords."""
++    if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
++        return [node.value] if node.value else []
++    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
++        return [*node.decorator_list, *node.args.defaults, *(d for d in node.args.kw_defaults if d)]
++    if isinstance(node, ast.ClassDef):
++        return [*node.decorator_list, *node.bases, *node.keywords]
++    return []
++
++
++def _annotations(node: ast.stmt) -> list[ast.AST]:
++    """A class-body statement's annotations: Python 3.14 evaluates them lazily,
++    in a scope that sees the class as it stands when they are read."""
++    if isinstance(node, ast.AnnAssign):
++        return [node.annotation]
++    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
++        a = node.args
++        every = a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]
++        return [x.annotation for x in every if x.annotation] + ([node.returns] if node.returns else [])
++    return []
++
++
+ class _Scope:
+     """One scope of a top-level statement: what it binds, what it declares
+-    global, and the names it uses. A `nonlocal` declaration needs no record:
+-    it names a binding of an enclosing function, which the search meets."""
++    global, and the names it uses. A function's `nonlocal` declaration needs
++    no record: it names a binding of an enclosing function, which the search
++    meets. A class scope also records its body and, per name, the statements
++    that bind it, because a class body reads a name by the order it runs."""
+ 
+     def __init__(self, parent: _Scope | None, kind: str):
+-        self.parent, self.kind = parent, kind  # kind: module, function, class, comprehension
++        # kind: module, function, class, comprehension, annotation (type parameters)
++        self.parent, self.kind = parent, kind
+         self.bound: set[str] = set()
+         self.globals: set[str] = set()
++        self.nonlocals: set[str] = set()
+         self.uses: list[ast.Name] = []
+-
+-    def is_module(self, name: str) -> bool:
+-        """Whether `name` used in this scope is the module's, by Python's rule:
+-        a global declaration wins, a binding here keeps it local,
+-        and an enclosing class scope is skipped by everything nested in it."""
++        self.body: list[ast.stmt] = []
++        self.stmt = -1  # the class-body statement being visited
++        self.binds_at: dict[str, set[int]] = {}
++        self.stmt_of: dict[int, int] = {}
++
++    def bind(self, *names: str) -> None:
++        self.bound.update(names)
++        for name in names:
++            self.binds_at.setdefault(name, set()).add(self.stmt)
++
++    def use(self, node: ast.Name) -> None:
++        self.uses.append(node)
++        self.stmt_of[id(node)] = self.stmt
++
++    def is_module(self, node: ast.Name) -> bool | None:
++        """Whether a name used in this scope is the module's, by Python's rule:
++        a global declaration wins, a binding here keeps it local, and an
++        enclosing class scope is skipped by everything nested in it but an
++        annotation scope. A class body's own read of a name the class binds is
++        `_class_read`'s. None is a use the source cannot decide."""
++        name = node.id
+         scope, first = self, True
+         while scope.kind != "module":
+             if name in scope.globals:
+                 return True
++            if first and scope.kind == "class" and name in scope.bound and name not in scope.nonlocals:
++                return scope._class_read(node)
++            if (first and scope.kind == "annotation" and name not in scope.bound
++                    and scope.parent.kind == "class" and name in scope.parent.bound):
++                return None  # it reads the class as it stands when evaluated, else the module
+             if (first or scope.kind != "class") and name in scope.bound:
+                 return False
+             scope, first = scope.parent, False
+         return True
+ 
++    def _class_read(self, node: ast.Name) -> bool | None:
++        """A class body reads by LOAD_NAME: the class's binding if one has run,
++        else the module's. Statements run once, in order, so a read is the
++        module's before the class's first binding (that binding's own value,
++        defaults, decorators and bases included) or after an unconditional
++        `del`, and the class's after an unconditional binding; a conditional
++        or looped binding, a walrus and an annotation leave it undecided."""
++        if not isinstance(node.ctx, ast.Load):
++            return False
++        name, i = node.id, self.stmt_of[id(node)]
++        at = self.binds_at.get(name, set())
++        bare = lambda s: isinstance(s, ast.AnnAssign) and s.value is None  # noqa: E731
++        state: bool | None = True
++        for j, s in enumerate(self.body[:i]):
++            if j not in at or bare(s):
++                continue
++            if isinstance(s, ast.Delete) and any(isinstance(t, ast.Name) and t.id == name for t in s.targets):
++                state = True
++            else:
++                state = False if name in _class_sets(s) else None
++        stmt = self.body[i]
++        inside = lambda parts: any(n is node for p in parts for n in ast.walk(p))  # noqa: E731
++        if inside(_annotations(stmt)):
++            return None
++        if i not in at:
++            return state
++        walrus = any(isinstance(n, ast.NamedExpr) and n.target.id == name for n in ast.walk(stmt))
++        return state if inside(_before_binding(stmt)) and not walrus else None
++
+ 
+ class _Scopes(ast.NodeVisitor):
+     """Builds the scope tree of one top-level statement. A def's decorators,
+@@ -262,8 +365,8 @@ class _Scopes(ast.NodeVisitor):
+         if not params:
+             return self.scope
+         outer = self.scope
+-        tp = self._enter("function")
+-        tp.bound.update(p.name for p in params)
++        tp = self._enter("annotation")
++        tp.bind(*(p.name for p in params))
+         self.scope = outer
+         self._visit_in(tp, [b for p in params for b in (getattr(p, "bound", None), getattr(p, "default_value", None))])
+         return tp
+@@ -276,13 +379,13 @@ class _Scopes(ast.NodeVisitor):
+         self._visit_in(inner, [a.annotation for a in every] + [getattr(node, "returns", None)])
+         self.scope = inner
+         fn = self._enter("function")
+-        fn.bound.update(a.arg for a in every)
++        fn.bind(*(a.arg for a in every))
+         self._visit_in(fn, body if isinstance(body, list) else [body])
+         self.scope = outer
+ 
+     def visit_FunctionDef(self, node) -> None:
+         self._visit_in(self.scope, node.decorator_list)
+-        self.scope.bound.add(node.name)
++        self.scope.bind(node.name)
+         self._function(node, node.args, node.body)
+ 
+     visit_AsyncFunctionDef = visit_FunctionDef
+@@ -292,13 +395,15 @@ class _Scopes(ast.NodeVisitor):
+ 
+     def visit_ClassDef(self, node) -> None:
+         self._visit_in(self.scope, node.decorator_list)
+-        self.scope.bound.add(node.name)
++        self.scope.bind(node.name)
+         outer = self.scope
+         inner = self._type_params(node)
+         self._visit_in(inner, node.bases + node.keywords)
+         self.scope = inner
+         cls = self._enter("class")
+-        self._visit_in(cls, node.body)
++        cls.body = node.body
++        for cls.stmt, stmt in enumerate(node.body):
++            self._visit_in(cls, [stmt])
+         self.scope = outer
+ 
+     def _comprehension(self, node, results) -> None:
+@@ -323,57 +428,74 @@ class _Scopes(ast.NodeVisitor):
+         scope = self.scope
+         while scope.kind == "comprehension":
+             scope = scope.parent
+-        scope.bound.add(node.target.id)
+-        scope.uses.append(node.target)
++        scope.bind(node.target.id)
++        scope.use(node.target)
+ 
+     def visit_Global(self, node) -> None:
+         self.scope.globals.update(node.names)
+ 
++    def visit_Nonlocal(self, node) -> None:
++        self.scope.nonlocals.update(node.names)
++
+     def visit_Import(self, node) -> None:
+-        self.scope.bound.update((a.asname or a.name).split(".")[0] for a in node.names)
++        self.scope.bind(*((a.asname or a.name).split(".")[0] for a in node.names))
+ 
+     def visit_ImportFrom(self, node) -> None:
+-        self.scope.bound.update(a.asname or a.name for a in node.names if a.name != "*")
++        self.scope.bind(*(a.asname or a.name for a in node.names if a.name != "*"))
+ 
+     def visit_ExceptHandler(self, node) -> None:
+         if node.name:
+-            self.scope.bound.add(node.name)
++            self.scope.bind(node.name)
+         self.generic_visit(node)
+ 
+     def visit_MatchAs(self, node) -> None:
+         if node.name:
+-            self.scope.bound.add(node.name)
++            self.scope.bind(node.name)
+         self.generic_visit(node)
+ 
+     def visit_MatchStar(self, node) -> None:
+         if node.name:
+-            self.scope.bound.add(node.name)
++            self.scope.bind(node.name)
+ 
+     def visit_MatchMapping(self, node) -> None:
+         if node.rest:
+-            self.scope.bound.add(node.rest)
++            self.scope.bind(node.rest)
+         self.generic_visit(node)
+ 
+     def visit_Name(self, node) -> None:
+         if not isinstance(node.ctx, ast.Load):
+-            self.scope.bound.add(node.id)
+-        self.scope.uses.append(node)
++            self.scope.bind(node.id)
++        self.scope.use(node)
++
++
++def _resolved(node: ast.stmt) -> list[tuple[ast.Name, bool | None]]:
++    """Each name node in one top-level statement with `_Scope.is_module`'s answer."""
++    scopes = _Scopes()
++    scopes.visit(node)
++    return [(n, s.is_module(n)) for s in scopes.all for n in s.uses]
+ 
+ 
+ def _module_names(node: ast.stmt) -> list[ast.Name]:
+     """Every name node in one top-level statement that Python resolves to the
+     module: a read, a write at its own level, or a write a `global`
+-    declaration sends there (any other write binds its own scope)."""
+-    scopes = _Scopes()
+-    scopes.visit(node)
+-    return [n for s in scopes.all for n in s.uses if s.is_module(n.id)]
++    declaration sends there (any other write binds its own scope). A use the
++    source cannot decide is not one, so it is compared as written."""
++    return [n for n, mod in _resolved(node) if mod]
+ 
+ 
+ def _global_reads(node: ast.stmt) -> set[str]:
+-    """The names a top-level statement reads from its module, by Python's
++    """The names a top-level statement may read from its module, by Python's
+     scope rule (`_Scopes`): a name an inner scope binds is that scope's
+-    wherever it is read there, and the module's wherever it is read outside."""
+-    return {n.id for n in _module_names(node) if isinstance(n.ctx, ast.Load)}
++    wherever it is read there, and the module's wherever it is read outside;
++    a read the source cannot decide counts, so its binding must resolve."""
++    return {n.id for n, mod in _resolved(node) if mod is not False and isinstance(n.ctx, ast.Load)}
++
++
++def _undecided_reads(node: ast.stmt) -> set[str]:
++    """The names a top-level statement reads where the source cannot say whose
++    binding answers: `canonical` leaves them as written, so even an import-bound
++    one must resolve to the reference files' origin."""
++    return {n.id for n, mod in _resolved(node) if mod is None and isinstance(n.ctx, ast.Load)}
+ 
+ 
+ def _import_origin(node: ast.Import | ast.ImportFrom, name: str) -> tuple:
+@@ -478,10 +600,10 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
+     same = {id(n): n for n in seam_tree.body
+             if not is_import(n) and any(canonical(n, spelling) in texts.get(b, ()) for b in _binds(n))}
+ 
+-    def resolves(binding: ast.stmt, name: str) -> bool:
++    def resolves(binding: ast.stmt, name: str, written: bool) -> bool:
+         if not is_import(binding):
+             return id(binding) in same
+-        if name in seam_imports:  # spelled as its origin, so the text comparison compared it
++        if name in seam_imports and not written:  # spelled as its origin, so the text comparison compared it
+             return True
+         origin = _import_origin(binding, name)
+         return origin in origins.get(name, ()) or (origin == (plants_module, 0, name) and name in plants_names)
+@@ -490,7 +612,9 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
+     while changed:  # dropping one statement can unresolve another's read: to a fixpoint
+         changed = False
+         for key, node in list(same.items()):
+-            if not all(resolves(b, g) for g in _global_reads(node) - _binds(node) for b in top.get(g, ())):
++            written = _undecided_reads(node)
++            if not all(resolves(b, g, g in written)
++                       for g in _global_reads(node) - _binds(node) for b in top.get(g, ())):
+                 del same[key]
+                 changed = True
+     return [n for n in seam_tree.body if id(n) in same]
+diff --git a/tests/entities.py b/tests/entities.py
+index 581c7a1f4e..ce48fef4ed 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -46009,6 +46009,160 @@ R.check(
+     str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
+ )
+ 
++# A class body reads a name by the order it runs. Fix review of #4030 at
++# af4d03326d: a read before the class binds the name is the module's, and the
++# alias copy passed. _FFZ_CLASS_ORDER lists the ways a class-body statement
++# reads a name it also binds. Each row names whose read it is. The module's is
++# a copy aliased and as written. The class's is a copy as written only. An
++# unknown order is compared as written, so it too is a copy as written only.
++# The unknown rows are a conditional or looped binding, a walrus, and an
++# annotation. Python 3.14 evaluates an annotation lazily, in a scope that sees
++# the whole class.
++_FFZ_CLASS_ORDER = {
++    "the `X = X` idiom": ("module", "class g:\n        X = {N}"),
++    "a read before the binding": ("module", "class g:\n        Z = {N}\n        X = 1"),
++    "an augmented assignment after": ("module", "class g:\n        X = {N}\n        X += 1"),
++    "a read before a def binds it": ("module", "class g:\n        Z = {N}\n\n        def X(self):\n            pass"),
++    "a def's default": ("module", "class g:\n        def X(self, a={N}):\n            pass"),
++    "a def's decorator": ("module", "class g:\n        @{N}\n        def X(self):\n            pass"),
++    "a nested class's base": ("module", "class g:\n        class X({N}):\n            pass"),
++    "a compound statement before the binding": ("module", "class g:\n        if J:\n            Z = {N}\n        X = 1"),
++    "a read after a del": ("module", "class g:\n        X = 1\n        del X\n        Z = {N}"),
++    "a bare annotation binds nothing": ("module", "class g:\n        X: int\n        Z = {N}"),
++    "a read after the def binds it": ("class", "class g:\n        def X(self):\n            pass\n\n        Z = {N}"),
++    "a read after an import binds it": ("class", "class g:\n        from b import X\n        Z = {N}"),
++    "a conditional binding before": ("unknown", "class g:\n        if J:\n            X = 1\n        Z = {N}"),
++    "a loop binding": ("unknown", "class g:\n        for X in range(2):\n            Z = {N}"),
++    "a walrus in the reading statement": ("unknown", "class g:\n        Z = [(X := 1), {N}]"),
++    "a method annotation": ("unknown", "class g:\n        def m(self, a: {N}):\n            pass\n\n        X = 1"),
++    "a type parameter's annotation scope": (
++        "unknown", "class g:\n        X = 1\n\n        def m[T](self, a: {N}) -> T:\n            pass"),
++}
++_ffz_order = {}
++for _ffz_label, (_ffz_is, _ffz_inner) in _FFZ_CLASS_ORDER.items():
++    for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
++                                        ("another origin", "Y", "b")):
++        _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
++        _ffz_order[(_ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
++_ffz_order_want = {(k, c): (["f"] if c == "as written" or (c == "aliased" and _FFZ_CLASS_ORDER[k][0] == "module")
++                            else []) for (k, c) in _ffz_order}
++# A read the order leaves unknown may be the module's. It is a global read
++# whose binding must resolve. With no outer read beside it, a class importing X
++# from another origin is the script's own. One reading its own def is a copy.
++_ffz_order_edge = {
++    k: _ffz_copies("from b import X\n\n\nclass C:\n" + body, frozen="from a import X\n\n\nclass C:\n" + body,
++                   plants="J = 0\n")
++    for k, body in (("unknown, another origin as written", "    if J:\n        X = 1\n    Z = X\n"),
++                    ("the class's, another origin as written", "    def X(self):\n        pass\n\n    Z = X\n"))
++}
++R.check(
++    f"null control (copy, a class body's order): over {len(_FFZ_CLASS_ORDER)} class-body reads of a name the "
++    "class binds, a read the module answers is a copy aliased and as written, one the class or an unknown "
++    "order answers is a copy as written only, and every one aliased to another origin is the script's own; "
++    "an unknown read of an import from another origin must resolve, and a read of the class's own def need not",
++    len(_ffz_order) == 3 * len(_FFZ_CLASS_ORDER) and _ffz_order == _ffz_order_want
++    and _ffz_order_edge == {"unknown, another origin as written": [], "the class's, another origin as written": ["C"]},
++    str({k: v for k, v in _ffz_order.items() if v != _ffz_order_want[k]})[:700] + " " + str(_ffz_order_edge),
++)
++
++# The class-body order rule against CPython itself, over a generated corpus.
++# Each class body is a prefix of up to two statements binding or deleting X,
++# then one statement reading X at a tagged position, alone or binding X too.
++# After an empty prefix a suffix binding X follows. Each body runs with the
++# module's X a sentinel, and the tagged read records whether it saw it. The
++# guard may leave a read undecided (None). Every read it decides must be the
++# one CPython made, and every store of X is the class's (False). Each form
++# also states whether the guard decides it: a read after the binding form
++# alone, and the read form before `X = 1`. A guard deciding less than the rule
++# says is refused too. Each read form runs once more under `nonlocal X`, in a
++# class inside a def binding X. There every read is decided and is the def's.
++# The census asserts its preconditions: every binding form ran, and the guard
++# decided reads both ways.
++_FFZ_BINDS = {  # form: a read right after it is decided
++    "X = 1": True, "X, W = 1, 2": True, "[X, *W] = 1, 2, 3": True, "*X, W = 1, 2, 3": True, "X: int = 1": True, "X: int": True,
++    "X += 'c'": True, "def X(self):\n    pass": True, "async def X(self):\n    pass": True,
++    "class X:\n    pass": True, "import os as X": True, "from os import sep as X": True,
++    "if J:\n    X = 1": False, "if not J:\n    X = 1": False, "for X in [1]:\n    pass": False,
++    "while J:\n    X = 1": False, "with _ffz_nc as X:\n    pass": False,
++    "try:\n    X = 1\nexcept OSError:\n    pass": False, "match 1:\n    case X:\n        pass": False,
++    "(X := 1)": False, "del X": True,
++}
++_FFZ_READS = {  # form: the read is decided before a later `X = 1`
++    "_ffz_cap({t}, X)": True, "Z = _ffz_cap({t}, X)": True, "def m(self, a=_ffz_cap({t}, X)):\n    pass": True,
++    "@_ffz_dec({t}, X)\ndef m(self):\n    pass": True, "class K(_ffz_base({t}, X)):\n    pass": True,
++    "if _ffz_cap({t}, X):\n    pass": True, "for _ in [_ffz_cap({t}, X)]:\n    pass": True,
++    "def m(self, a: _ffz_cap({t}, X)):\n    pass": False,
++    "X = _ffz_cap({t}, X)": True, "X, W = _ffz_cap({t}, X), 2": True, "X += _ffz_cap({t}, X)": True,
++    "X: int = _ffz_cap({t}, X)": True, "def X(self, a=_ffz_cap({t}, X)):\n    pass": True,
++    "@_ffz_dec({t}, X)\ndef X(self):\n    pass": True, "class X(_ffz_base({t}, X)):\n    pass": True,
++    "if _ffz_cap({t}, X):\n    X = 1": False, "for X in [_ffz_cap({t}, X)]:\n    pass": False,
++    "Z = [(X := 1), _ffz_cap({t}, X)]": False,
++}
++
++
++def _ffz_census(guard):
++    """(reads run, decided, wrong, binding forms run, verdicts): the guard's class-body reads against
++    CPython's; a store not resolved to the class, or an undecided read under `nonlocal`, is wrong too."""
++    import contextlib
++    seen, ran, n, decided, wrong, verdicts = {}, set(), 0, {True: 0, False: 0}, [], {}
++
++    def cap(t, v):
++        seen[t] = v == "module"
++        return v
++
++    env = {"_ffz_cap": cap, "_ffz_dec": lambda t, v: (cap(t, v), lambda f: f)[1],
++           "_ffz_base": lambda t, v: (cap(t, v), object)[1], "_ffz_nc": contextlib.nullcontext(1), "J": 0}
++    bodies = [(p, r, s) for p in [()] + [(b,) for b in _FFZ_BINDS] + [(b, d) for b in _FFZ_BINDS for d in _FFZ_BINDS]
++              for r in _FFZ_READS for s in ([()] + [(b,) for b in _FFZ_BINDS] if not p else [()])]
++    for prefix, read, suffix in bodies + [(("nonlocal X",), r, ()) for r in _FFZ_READS]:
++        lines = [*prefix, read.format(t=1), *suffix]
++        src = "class C:\n" + "\n".join("    " + ln for stmt in lines for ln in stmt.split("\n"))
++        enclosed = prefix == ("nonlocal X",)
++        if enclosed:
++            src = "def _h():\n    X = 'fn'\n" + "".join("    " + ln + "\n" for ln in src.split("\n")) + "\n\n_h()\n"
++        seen.clear()
++        try:
++            exec(compile(src, "<ffz-census>", "exec"), {**env, "X": "module"})
++        except Exception:  # a body CPython refuses (del of an unbound X, str += int) reads nothing
++            continue
++        ran.update(() if enclosed else prefix + suffix)
++        for node, verdict in guard._resolved(_ffz_ast.parse(src).body[0]):
++            if node.id != "X":
++                continue
++            if not isinstance(node.ctx, _ffz_ast.Load):
++                if verdict is not False:
++                    wrong.append(f"store {verdict}: {src}")
++                continue
++            n += 1
++            verdicts[(prefix, read, suffix)] = verdict
++            if verdict is None and enclosed:
++                wrong.append(f"undecided under nonlocal: {src}")
++            if verdict is None or 1 not in seen:
++                continue
++            decided[verdict] += 1
++            if verdict != seen[1]:
++                wrong.append(src)
++    return n, decided, wrong, ran, verdicts
++
++
++_ffz_cn, _ffz_cdec, _ffz_cwrong, _ffz_cran, _ffz_cv = _ffz_census(_ffz)
++_ffz_after = "Z = _ffz_cap({t}, X)"
++_ffz_cprec = {
++    **{b: _ffz_cv.get((("X = 1", b) if b == "del X" else (b,), _ffz_after, ())) is not None for b in _FFZ_BINDS},
++    **{r: _ffz_cv.get(((), r, ("X = 1",))) is not None for r in _FFZ_READS},
++}
++_ffz_cprec_want = {**_FFZ_BINDS, **_FFZ_READS}
++R.check(
++    f"census (a class body's order against CPython): {_ffz_cn} class-body reads of X over generated bodies "
++    f"({len(_FFZ_BINDS)} binding forms, {len(_FFZ_READS)} read positions), every read the guard decides is "
++    "the one CPython made, each form is decided as the order rule states, and the guard decides reads both ways",
++    not _ffz_cwrong and _ffz_cdec[True] > 0 and _ffz_cdec[False] > 0 and _ffz_cran == set(_FFZ_BINDS)
++    and _ffz_cprec == _ffz_cprec_want,
++    f"decided {_ffz_cdec}, unrun binds {sorted(set(_FFZ_BINDS) - _ffz_cran)}, precision "
++    f"{ {k: v for k, v in _ffz_cprec.items() if v != _ffz_cprec_want[k]} }, wrong {len(_ffz_cwrong)}: "
++    + " | ".join(_ffz_cwrong[:3]),
++)
++
+ # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
+ # copies a binding only that file holds is refused with it, and held without it.
+ import tempfile as _ffz_tempfile  # noqa: E402

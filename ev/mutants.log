@@ -1,0 +1,37 @@
+== m1 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m2 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m3 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m4 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m5 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m6 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+RESULT checks=12 fail=1
+== m7 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m8 
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=1
+== m9 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+RESULT checks=12 fail=1
+== m10 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2

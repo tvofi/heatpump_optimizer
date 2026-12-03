@@ -1,0 +1,10 @@
+m1 _class_read bypassed (a class-bound read always the class's)
+m2 an unconditional del no longer resets the read to the module's
+m3 a walrus in the reading statement ignored
+m4 annotations in the reading statement decided instead of undecided
+m5 _before_binding drops a def's defaults
+m6 undecided reads no longer compared to their origin (written = set())
+m7 a conditional or looped binding treated as the class's
+m8 a nonlocal declaration ignored in a class body
+m9 a type-parameter annotation read of a class-bound name decided as the module's
+m10 a bare annotation counted as a binding
