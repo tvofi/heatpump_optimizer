@@ -58,8 +58,10 @@ def main() -> int:
     mutant = load("tools/audit/seat/mutant_run.py")
     root = Path(tempfile.mkdtemp(prefix="pin_only_vs_carry."))
     origin, seat = root / "origin.git", root / "seat"
-    git(root, "init", "-q", "--bare", str(origin))
-    git(root, "init", "-q", "-b", "main", str(seat))
+    sys.path.insert(0, str(TREE / "tests"))
+    from throwaway_git import throwaway_git_init
+    throwaway_git_init(str(origin), "-q", "--bare")
+    ENV.update(throwaway_git_init(str(seat), "-q", "-b", "main"))
     git(seat, "remote", "add", "origin", str(origin))
     git(seat, "commit", "-q", "--allow-empty", "-m", "base")
     git(seat, "push", "-q", "origin", "HEAD:refs/heads/main")
