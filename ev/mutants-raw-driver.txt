@@ -1,0 +1,61 @@
+resolvecall: KILLED rc=0 ['merge_train self-test: 885 checks, 0 failed'] fails=11
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+livedir: KILLED rc=1 ['merge_train self-test: 885 checks, 1 failed'] fails=12
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      FAIL carry 5 (b): `sweep` and `add --auto` given no --state-dir read the live train's dir
+maintrain: KILLED rc=1 ['merge_train self-test: 885 checks, 1 failed'] fails=12
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      FAIL carry 5 (b): `run` and `batch` on main beside the live train refuse (rc 2) before any train runs
+greenat: KILLED rc=1 ['merge_train self-test: 885 checks, 5 failed'] fails=16
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      FAIL carry 9: the instant classify first reads GREEN is the re-run gate's completion, not the failed attempt's and not a later non-required completion
+repolock: KILLED rc=1 ['merge_train self-test: 885 checks, 3 failed'] fails=14
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      FAIL carry 5 (b): a second train for the repository under another state dir is refused, naming the live one's pid and state dir
+finallyclear: KILLED rc=0 ['merge_train self-test: 885 checks, 0 failed'] fails=11
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+filterall: KILLED rc=1 ['merge_train self-test: 885 checks, 1 failed'] fails=12
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      FAIL carry 9 green-at: a merged head's instant is folded into the file beside the entries already there; a head never GREEN and an unmerged one are left out (rc 1), read over every attempt (filter=a
+waitsettle: KILLED rc=0 ['merge_train self-test: 885 checks, 0 failed'] fails=11
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+mergedonly: KILLED rc=1 ['merge_train self-test: 885 checks, 1 failed'] fails=12
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+      FAIL carry 9 green-at: a merged head's instant is folded into the file beside the entries already there; a head never GREEN and an unmerged one are left out (rc 1), read over every attempt (filter=a
+waitaccount: KILLED rc=1 ['merge_train self-test: 885 checks, 3 failed'] fails=14
+      FAIL policy refusal null: an unreadable merge state is a wait (policy_refusal), retried with no attempt spent up to `polls` (2) waits, then stopped naming the reading: three merges
+      ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run
+      ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wording
+      ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it)
+      ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait
+ALLDONE

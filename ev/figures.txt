@@ -1,0 +1,10 @@
+  MODE: FULL -- every test script runs, nothing is scoped out.
+STRUCTURE RATCHET PASSED
+Architecture score: dS +0.0000 NULL
+  ok   churn_per_kilo_product_lines 28118 <= 34898 + band 3636
+  ok   target nonproduction_merges 453 <= 454 + band 5 (41 merge(s) past anchor 95e30c6d40ec, 48 down per 290)
+version-untouched-check-done
+# re-run via scout at /root/gwt (head 1b3daa11c6c7381f7e04952f0febbd97f2c80d39):
+# closure.py select --diff e648b60aaeb6 (the head's true merge base): MODE: SCOPED -- 2 script(s) run, 36 scoped out.
+# closure.py select --diff a5ce51741d (the body's stated base, now 41 files behind incl. main's own commits): MODE: FULL (nightly.yml, main's change, not the PR's)
+# train.sh --self-test: ok, rc=0
