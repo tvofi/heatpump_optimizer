@@ -1,0 +1,9 @@
+M1-minor3:   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal  1 of 194 BLOCK DUTY CHECKS FAILED 
+M2-close-lo-strict:   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal  6 of 194 BLOCK DUTY CHECKS FAILED 
+M3-close-hi-strict:   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal  1 of 194 BLOCK DUTY CHECKS FAILED 
+M4-source-always-plan:   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal  1 of 194 BLOCK DUTY CHECKS FAILED 
+M5-source-boost-dhw-only:   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal  1 of 194 BLOCK DUTY CHECKS FAILED 
+R1-exempt-off: controls 44 failed 1  FAIL control:not_frozen:record_held bad=['sensor.row.tank_close stayed 3.0 at cycle 4 while sensor.in moved 3.0 -> 2.0'] good=['sensor.row.tank_close stayed 3.0 at cycle 4 while sensor.in moved 3.0 -> 2.0'] 
+R2-exempt-all: controls 44 failed 0 
+R3-unturned-ignore-none: controls 44 failed 0 
+R4-key-renamed: controls 44 failed 1  FAIL control:not_frozen:record_keys_name_the_ledger_row DutyStepSensor key duty_step; row keys ['actual', 'planned', 'start', 'tank_close', 'tank_open', 'verdict'] 
