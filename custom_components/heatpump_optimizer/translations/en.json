@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Heat Pump Optimizer Setup",
-        "description": "Choose a price source and a weather forecast. A Tibber token is required only when prices come from Tibber. Optional sensors come on the next screen.",
+        "description": "Choose a price source and a weather forecast. A Tibber token is required only when prices come from Tibber. Optional sensors come on the next screen. This is experimental software and a personal hobby project, provided as is with no warranty of any kind; any use is entirely at your own risk.",
         "data": {
           "name": "Name for this integration",
           "price_source": "Electricity price source",
@@ -145,14 +145,14 @@
       },
       "dhw": {
         "title": "Domestic Hot Water (DHW) Configuration",
-        "description": "Tell the optimizer when you actually need hot water. It then guarantees a usable tank temperature during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
+        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
         "data": {
           "dhw_tank_volume": "Hot water tank size",
           "dhw_setpoint": "Highest tank temperature to charge to",
           "dhw_min_temperature": "Hot water temperature you need",
           "dhw_daily_consumption": "Hot water used per day",
           "dhw_cooling_rate": "Tank heat loss (learned)",
-          "dhw_schedule_enabled": "Only guarantee hot water at set times",
+          "dhw_schedule_enabled": "Only plan hot water for set times",
           "dhw_windows": "When you need hot water",
           "dhw_legionella_enabled": "Run an anti-legionella cycle",
           "dhw_legionella_interval_days": "Anti-legionella interval",
@@ -161,16 +161,16 @@
           "dhw_enabled": "The house has a hot water tank"
         },
         "data_description": {
-          "dhw_schedule_enabled": "On: hot water is guaranteed only during the times below, and the tank may cool down in between. Off: the tank is kept hot around the clock, which costs noticeably more.",
+          "dhw_schedule_enabled": "On: the plan aims for hot water only during the times below, and the tank may cool down in between. Off: the tank is kept hot around the clock, which costs noticeably more.",
           "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Without a selector the times apply every day.",
-          "dhw_min_temperature": "The temperature the tank is guaranteed to reach during the periods above. Around 45 °C is enough for a normal shower.",
+          "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
           "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
           "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit.",
           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
-          "dhw_legionella_enabled": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated hot enough to kill legionella bacteria. Strongly recommended.",
-          "dhw_legionella_temperature": "60 °C is the usual recommendation.",
+          "dhw_legionella_enabled": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated to the temperature below. Whether to run this cycle follows local guidance; ask your installer.",
+          "dhw_legionella_temperature": "The temperature each cycle heats the tank to. Take the value from local guidance or your installer.",
           "dhw_legionella_interval_days": "How often the disinfection heat-up runs. It is placed in the cheapest hour before each deadline.",
           "dhw_enabled": "On: hot water is planned and the tank charged. Leave off unless the heat pump really heats a tank — the other fields only apply when this is on."
         }
@@ -740,7 +740,7 @@
       },
       "hot_water": {
         "title": "Hot water",
-        "description": "Tell the optimizer when you actually need hot water. It then guarantees a usable tank temperature during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
+        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
         "data": {
           "after_save": "After saving"
         },
@@ -751,13 +751,13 @@
           "schedule": {
             "name": "Demand windows",
             "data": {
-              "dhw_schedule_enabled": "Only guarantee hot water at set times",
+              "dhw_schedule_enabled": "Only plan hot water for set times",
               "dhw_windows": "When you need hot water",
               "holiday_dhw_windows": "Holiday hot-water windows",
               "dhw_windows_by_day": "Customize by weekday"
             },
             "data_description": {
-              "dhw_schedule_enabled": "On: hot water is guaranteed only during the times below, and the tank may cool down in between. Off: the tank is kept hot around the clock, which costs noticeably more.",
+              "dhw_schedule_enabled": "On: the plan aims for hot water only during the times below, and the tank may cool down in between. Off: the tank is kept hot around the clock, which costs noticeably more.",
               "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Without a selector the times apply every day.",
               "holiday_dhw_windows": "Same grammar as the ordinary windows. Used on days the holiday calendar is on, instead of weekday/weekend. Leave empty to keep the ordinary schedule.",
               "dhw_windows_by_day": "On: each weekday field below overrides both the holiday and the ordinary windows for its day. Off: the holiday windows apply on days the holiday calendar is on, the ordinary windows everywhere else. Precedence, in one line: weekday field, then holiday windows, then the ordinary windows."
@@ -794,7 +794,7 @@
             },
             "data_description": {
               "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
-              "dhw_min_temperature": "The temperature the tank is guaranteed to reach during the periods above. Around 45 °C is enough for a normal shower.",
+              "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
               "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit.",
               "dhw_setpoint_entity": "Optional. The number, helper, climate or water_heater entity that is the pump's own hot-water set-point. When it sits below the disinfection temperature or the hot-water minimum you configured here, a repair card offers to raise it to that figure."
             }
@@ -807,9 +807,9 @@
               "dhw_legionella_temperature": "Anti-legionella temperature"
             },
             "data_description": {
-              "dhw_legionella_enabled": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated hot enough to kill legionella bacteria. Strongly recommended.",
+              "dhw_legionella_enabled": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated to the temperature below. Whether to run this cycle follows local guidance; ask your installer.",
               "dhw_legionella_interval_days": "How often the disinfection heat-up runs. It is placed in the cheapest hour before each deadline.",
-              "dhw_legionella_temperature": "60 °C is the usual recommendation."
+              "dhw_legionella_temperature": "The temperature each cycle heats the tank to. Take the value from local guidance or your installer."
             }
           }
         }
@@ -2488,7 +2488,7 @@
         },
         "dhw_schedule_enabled": {
           "name": "DHW Time Frames Enabled",
-          "description": "When on, hot water is only guaranteed during the configured time frames. When off, hot water is required around the clock."
+          "description": "When on, the plan aims for hot water only during the configured time frames. When off, hot water is required around the clock."
         },
         "dhw_windows": {
           "name": "DHW Demand Time Frames",

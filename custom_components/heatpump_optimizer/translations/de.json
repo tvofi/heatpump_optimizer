@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Einrichtung des Wärmepumpen-Optimierers",
-        "description": "Wähle eine Preisquelle und eine Wettervorhersage. Ein Tibber-Token ist nur erforderlich, wenn die Preise von Tibber kommen. Optionale Sensoren folgen auf dem nächsten Bildschirm.",
+        "description": "Wähle eine Preisquelle und eine Wettervorhersage. Ein Tibber-Token ist nur erforderlich, wenn die Preise von Tibber kommen. Optionale Sensoren folgen auf dem nächsten Bildschirm. Dies ist experimentelle Software und ein privates Hobbyprojekt, bereitgestellt wie besehen und ohne jegliche Gewährleistung; jede Nutzung erfolgt ganz auf eigenes Risiko.",
         "data": {
           "name": "Name für diese Integration",
           "price_source": "Quelle für den Strompreis",
@@ -145,14 +145,14 @@
       },
       "dhw": {
         "title": "Warmwasserkonfiguration",
-        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser benötigst. Er garantiert dann in diesen Zeiträumen eine nutzbare Speichertemperatur und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass keine Energie darauf verwendet wird, Wasser warm zu halten, das niemand nutzt.",
+        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser benötigst. Er zielt dann darauf ab, in diesen Zeiträumen eine nutzbare Speichertemperatur bereitzuhalten, und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass keine Energie darauf verwendet wird, Wasser warm zu halten, das niemand nutzt.",
         "data": {
           "dhw_tank_volume": "Größe des Warmwasserspeichers",
           "dhw_setpoint": "Höchste Speichertemperatur beim Laden",
           "dhw_min_temperature": "Benötigte Warmwassertemperatur",
           "dhw_daily_consumption": "Warmwasserverbrauch pro Tag",
           "dhw_cooling_rate": "Wärmeverlust des Speichers (gelernt)",
-          "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten garantieren",
+          "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten einplanen",
           "dhw_windows": "Wann du Warmwasser benötigst",
           "dhw_legionella_enabled": "Legionellenschaltung ausführen",
           "dhw_legionella_interval_days": "Intervall der Legionellenschaltung",
@@ -161,16 +161,16 @@
           "dhw_enabled": "Das Haus hat einen Warmwasserspeicher"
         },
         "data_description": {
-          "dhw_schedule_enabled": "Ein: Warmwasser wird nur in den unten genannten Zeiten garantiert, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
+          "dhw_schedule_enabled": "Ein: Der Plan zielt nur in den unten genannten Zeiten auf Warmwasser, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
           "dhw_windows": "Zeiten, in denen Warmwasser verfügbar sein muss, z. B. 06:00-08:30, 17:00-22:00. Verschiedene Tage können mit einer Tagesauswahl unterschiedliche Zeiten erhalten: 'weekdays 06:00-08:30, weekend 08:00-09:30', oder bestimmte Tage: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Ohne Tagesauswahl gelten die Zeiten täglich.",
-          "dhw_min_temperature": "Die Temperatur, die der Speicher in den oben genannten Zeiträumen garantiert erreicht. Etwa 45 °C genügen für eine normale Dusche.",
+          "dhw_min_temperature": "Die Temperatur, die der Plan im Speicher in den oben genannten Zeiträumen erreichen will. Etwa 45 °C genügen für eine normale Dusche.",
           "dhw_idle_min_temperature": "Wie kalt der Speicher außerhalb dieser Zeiträume werden darf. Niedriger spart mehr. Der Standardwert entspricht in etwa der Raumtemperatur, sodass überhaupt keine Energie aufgewendet wird.",
           "dhw_setpoint": "Eine Obergrenze für das Laden, kein Ziel. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Speichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen.",
           "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen.",
           "dhw_daily_consumption": "Ungefähr, wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Dient zur Berechnung, wie viel vor jedem Zeitraum gespeichert werden muss.",
           "dhw_cooling_rate": "Wie schnell der Speicher auskühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Auskühlung deines Speichers und verfeinert den Wert automatisch. Ein Speicher, der die Wärme gut hält, kann früher im Voraus geladen werden, sodass mehr des Heizens in günstige Stunden fällt.",
-          "dhw_legionella_enabled": "Da der Speicher nun lange Zeit kühl bleiben darf, wird er regelmäßig so heiß aufgeheizt, dass Legionellen abgetötet werden. Dringend empfohlen.",
-          "dhw_legionella_temperature": "60 °C sind die übliche Empfehlung.",
+          "dhw_legionella_enabled": "Da der Speicher nun lange Zeit kühl bleiben darf, wird er regelmäßig auf die unten genannte Temperatur aufgeheizt. Ob dieser Zyklus laufen soll, richtet sich nach den örtlichen Vorgaben; frage deinen Installateur.",
+          "dhw_legionella_temperature": "Die Temperatur, auf die jeder Zyklus den Speicher aufheizt. Den Wert geben die örtlichen Vorgaben oder dein Installateur vor.",
           "dhw_legionella_interval_days": "Wie oft die Desinfektionsaufheizung läuft. Sie wird in die günstigste Stunde vor jeder Frist gelegt.",
           "dhw_enabled": "Ein: Warmwasser wird geplant und der Speicher geladen. Lass es aus, solange die Wärmepumpe nicht wirklich einen Speicher beheizt – die übrigen Felder gelten nur, wenn dies eingeschaltet ist."
         }
@@ -740,7 +740,7 @@
       },
       "hot_water": {
         "title": "Warmwasser",
-        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser brauchst. Er garantiert dann in diesen Zeiträumen eine nutzbare Speichertemperatur und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass nichts dafür ausgegeben wird, Wasser warm zu halten, das niemand nutzt.",
+        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser brauchst. Er zielt dann darauf ab, in diesen Zeiträumen eine nutzbare Speichertemperatur bereitzuhalten, und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass nichts dafür ausgegeben wird, Wasser warm zu halten, das niemand nutzt.",
         "data": {
           "after_save": "Nach dem Speichern"
         },
@@ -751,13 +751,13 @@
           "schedule": {
             "name": "Bedarfszeiträume",
             "data": {
-              "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten garantieren",
+              "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten einplanen",
               "dhw_windows": "Wann du Warmwasser brauchst",
               "holiday_dhw_windows": "Warmwasserzeiträume an Feiertagen",
               "dhw_windows_by_day": "Nach Wochentag anpassen"
             },
             "data_description": {
-              "dhw_schedule_enabled": "An: Warmwasser wird nur zu den unten genannten Zeiten garantiert, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
+              "dhw_schedule_enabled": "An: Der Plan zielt nur zu den unten genannten Zeiten auf Warmwasser, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
               "dhw_windows": "Zeiten, zu denen Warmwasser verfügbar sein muss, z. B. 06:00-08:30, 17:00-22:00. Mit einem Tagesselektor können verschiedene Tage unterschiedliche Zeiten erhalten: 'weekdays 06:00-08:30, weekend 08:00-09:30', oder bestimmte Tage: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Ohne Selektor gelten die Zeiten jeden Tag.",
               "holiday_dhw_windows": "Gleiche Syntax wie bei den normalen Zeiträumen. Gilt an Tagen, an denen der Feiertagskalender aktiv ist, anstelle von Wochentag/Wochenende. Leer lassen, um den normalen Zeitplan beizubehalten.",
               "dhw_windows_by_day": "An: Jedes Wochentagsfeld unten überschreibt für seinen Tag sowohl die Feiertags- als auch die normalen Zeiträume. Aus: Die Feiertagszeiträume gelten an Tagen, an denen der Feiertagskalender aktiv ist, die normalen Zeiträume überall sonst. Rangfolge in einer Zeile: Wochentagsfeld, dann Feiertagszeiträume, dann normale Zeiträume."
@@ -794,7 +794,7 @@
             },
             "data_description": {
               "dhw_idle_min_temperature": "Wie kalt der Speicher außerhalb dieser Zeiträume werden darf. Niedriger spart mehr. Der Standard liegt etwa bei Raumtemperatur, sodass gar keine Energie aufgewendet wird.",
-              "dhw_min_temperature": "Die Temperatur, die der Speicher in den obigen Zeiträumen garantiert erreicht. Etwa 45 °C genügen für eine normale Dusche.",
+              "dhw_min_temperature": "Die Temperatur, die der Plan im Speicher in den obigen Zeiträumen erreichen will. Etwa 45 °C genügen für eine normale Dusche.",
               "dhw_setpoint": "Eine Obergrenze für das Laden, kein Zielwert. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Einspeichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen.",
               "dhw_setpoint_entity": "Optional. Die Entität (Zahl, Helfer, Climate oder water_heater), die der eigene Warmwasser-Sollwert der Pumpe ist. Liegt er unter der Desinfektionstemperatur oder dem hier konfigurierten Warmwasser-Minimum, bietet eine Reparaturkarte an, ihn auf diesen Wert anzuheben."
             }
@@ -807,9 +807,9 @@
               "dhw_legionella_temperature": "Temperatur der Legionellenschaltung"
             },
             "data_description": {
-              "dhw_legionella_enabled": "Da der Speicher nun lange kühl bleiben darf, wird er regelmäßig so heiß erhitzt, dass Legionellen abgetötet werden. Dringend empfohlen.",
+              "dhw_legionella_enabled": "Da der Speicher nun lange kühl bleiben darf, wird er regelmäßig auf die unten genannte Temperatur erhitzt. Ob dieser Zyklus laufen soll, richtet sich nach den örtlichen Vorgaben; frage deinen Installateur.",
               "dhw_legionella_interval_days": "Wie oft die Desinfektionsaufheizung läuft. Sie wird in die günstigste Stunde vor jeder Frist gelegt.",
-              "dhw_legionella_temperature": "60 °C sind die übliche Empfehlung."
+              "dhw_legionella_temperature": "Die Temperatur, auf die jeder Zyklus den Speicher aufheizt. Den Wert geben die örtlichen Vorgaben oder dein Installateur vor."
             }
           }
         }
@@ -2488,7 +2488,7 @@
         },
         "dhw_schedule_enabled": {
           "name": "Warmwasser-Zeiträume aktiviert",
-          "description": "Wenn aktiviert, ist Warmwasser nur während der konfigurierten Zeiträume garantiert. Wenn deaktiviert, wird Warmwasser rund um die Uhr benötigt."
+          "description": "Wenn aktiviert, zielt der Plan nur während der konfigurierten Zeiträume auf Warmwasser. Wenn deaktiviert, wird Warmwasser rund um die Uhr benötigt."
         },
         "dhw_windows": {
           "name": "Warmwasser-Bedarfszeiträume",
