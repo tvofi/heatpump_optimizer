@@ -1,0 +1,53 @@
+The Nightly's `nightly-ha (stable)` lane has been red since Home Assistant 2026.12.0 (runs 46965669175, 47008881806). Two contracts fail on the real package: `helpers.typing.UndefinedType` and `helpers.typing.UNDEFINED`. 2026.12.0 replaced that Enum sentinel with `typing_extensions` `Undefined` and kept the two old names only as deprecated aliases, which go in 2027.12. `config_flow.py` imported both names, so every install on 2026.12 logs "The deprecated alias UNDEFINED was used from heatpump_optimizer ... please report it to the author", and at 2027.12 the module would fail to import. The 2025.6 floor has no `Undefined`.
+
+- `config_flow.identity_update` now returns the `unique_id=` keyword to spread into `async_update_entry`: `{"unique_id": ...}`, or `{}` when the id stays. Before, it returned the id or Home Assistant's sentinel. Its three callers spread the result, so production no longer reaches `homeassistant.helpers.typing`.
+- The stub `helpers/typing.py`, its two fidelity rows and contracts, and `harness.py`'s sentinel skip no longer have a reader, so they are deleted. `tests/closure.py prune` removes the phantom path from 29 closures. `case_closures.json` and `selftest_closures.json` lose the same line by hand, because neither has a prune command.
+- `tests/nightly_ha.py`'s `log:no_deprecated_member` read "0 line(s)" while that warning was in the log. The check only knew the entity-member wording. `deprecation_reports()` now also reads `helpers.deprecation`'s report on this package. It is pinned in `tests/entities.py` on the recorded line, with a foreign-integration copy and a clean log as null controls.
+- Owner ruling, 12-03: nightly-ha runs exactly the floor and the latest stable. Both matrices are `["floor", "stable"]`, and the composite action resolves `floor` from `hacs.json`. Three literals are gone. The check names become `nightly-ha (floor)` and `nightly-ha (stable)`.
+
+The `slow` red (stress 268x and 52.44x, replay ref31 2.0841) is not changed here. Its cause is #3805's solver-work increase, and the answer belongs to the owner. Details are in the note on `handoff-body/r11-nightly-reds-1203` (RESUME.md).
+
+## Head
+
+185454bb9f5ab4da92def8a2c3f68271d3832d83, cut from origin/main e5428f39dc on 2026-12-03. Main has since gained 69c36b4448 (#4048), which touches none of these files.
+
+## Mutation proof
+
+Each mutant was planted on the head in a scratch copy:
+- M1, `identity_update` writes the id even when another entry holds it: `tests/entities.py` FAIL "an identity edit whose id another entry holds leaves the id alone; a free id is still written (#1799 B1)" `[held={'unique_id': 'aa6d...'} free={'unique_id': 'aa6d...'}]`. `tests/config_flow_steps.py` passes it (ALL 763), so entities.py is the check that kills it.
+- M2, an unchanged identity still returns `{"unique_id": ...}`: `tests/config_flow_steps.py` 1 of 763 FAILED, "the after-save close choice creates the entry result with the same keys".
+- M3, `_save` writes the identity whatever `identity_update` returns: the same check fails, 1 of 763.
+- The log check: origin/main's matcher (`DEPRECATED_MEMBER` and the package name) does not flag the recorded 2026.12 line, which is what job 143921244402 showed: the warning was in the log and `log:no_deprecated_member` read 0 lines. The head's `deprecation_reports()` returns 1 for that line and 0 for the same line naming another integration (the recorded line from `tests/entities.py` passed through both matchers).
+
+## Unpinned sites
+
+Both sites replace lines whose `killed_by` pins this branch deletes (`f48a0b1c`, `0d6fe5c3`). Each mutant was planted by hand at the head and is left for `mutation-autofix` to pin (`ci-autofix.md`).
+- custom_components/heatpump_optimizer/config_flow.py:635 RETURN_DEL: pinned by mutation-autofix. Killed by `tests/config_flow_steps.py`: it stops with `TypeError: ... argument after ** must be a mapping, not NoneType` at the reauth caller.
+- custom_components/heatpump_optimizer/config_flow.py:3431 GUARD_OFF: pinned by mutation-autofix. Killed by `tests/config_flow_steps.py`, 1 of 763 FAILED: "the after-save close choice creates the entry result with the same keys".
+
+## Null control
+
+- Real Home Assistant 2026.12.0, `tests/ha_contract.py --contracts-only`: origin/main e5428f39dc gives 2 of 70 FAILED (the two above); the head gives ALL 68 PASSED.
+- The nightly deprecation check: a clean log passes it, and the same 2026.12 report naming another integration passes it (tests/entities.py).
+- The floor check, on the head with both matrices set back to `["2025.2.0", "stable"]`, gives FAIL "both nightly-ha matrices run exactly the floor and the latest stable ...". On the head as committed it passes. On origin/main with the same planted pin, the existing check gives FAIL "nightly-ha re-asks the floor-names snapshot in the floor's own image [1 verify step(s); floor 2025.6.0]". Main already refused that pin; the new check also refuses any literal that happens to equal the floor.
+
+## Figures
+
+- `python3 tests/ha_contract.py --contracts-only` with real `homeassistant==2026.12.0` (Python 3.14 venv): base 2 of 70 FAILED, head ALL 68 PASSED. Stub provider at the head: ALL 112 PASSED. `--compare`: ALL 22 PASSED.
+- The same at the floor, `homeassistant==2025.6.0` (Python 3.13, `pycares<5`): head ALL 68 PASSED. The container lane did not run locally because there is no Docker daemon here. This pull request's `nightly-ha (floor)` arm is the first run of the lane at 2025.6.0.
+- Every integration module imported under 2026.12.0 (a scratch probe that imports each module and keeps every warning `helpers.deprecation` logs; 104 of 113 import, the rest need packages not installed): base logs 2 deprecation reports, head logs 0.
+- `python3 tests/structure.py --record`: `class_excess_loc` 17046 -> 17045 and `module_excess_loc` 21798 -> 21795. Both go down; nothing is raised.
+- `GATE_SCOPE=auto` prints `MODE: FULL` because `.github/actions/nightly-ha/action.yml` changes the gate itself. The full suite was not run locally, so CI is the authority for the code gate. Run locally at the head: `tests/config_flow_steps.py` ALL 763 PASSED; `tests/entities.py` 1 of 2857 FAILED, "a measured script's late-writing descendant is waited for, not recorded as nodata". That check fails the same way on origin/main and is a timing check; the machine was at load average 120-145.
+
+## Red checks
+
+`nightly-ha (stable)` and `slow` on the Nightly, both on main. The first is closed by this diff. The cheapest detector for an upstream deprecation is a run against the upstream package, which this lane already is. The second is not changed here. Its measured cause is in RESUME.md: #3805 (274078eab0) raised `shoulder/tariff+pv+cycle`'s solver work 2.6x (evaluations 1518 -> 3922), and #3960 (958c1df78f) raised the 2z/space scenarios'. Neither pull request ran stress.py, because #3885 removed it from pull requests.
+- `mutation` at 185454bb9f5a: red by construction on the 2 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
