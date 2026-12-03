@@ -1,0 +1,3 @@
+At head ea3812dffb3b85571ed2e25db5e637a0a81c417b, one site at a time, file restored after each:
+M1 mut:probe (ledger.py:811, probe -> "")      : ledger self-test 127 checks, 3 failed  -> KILLED
+M2c mut:carrymemo (orchestrator_tick.py:1095, -> if True:) : orchestrator_tick self-test 410 checks, 1 failed -> KILLED
