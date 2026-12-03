@@ -1,0 +1,2 @@
+actuation|  PIN NOT REPRODUCED custom_components/heatpump_optimizer/supply_hold.py:freeze_span RETURN_DEL cc6f4da1: pinned to tests/features_surface.py, LIVES; tests/features_surface.py no longer drives this file -- a human re-pins, triages or adds the test; the pin is untouched
+actuation|  LIVES: custom_components/heatpump_optimizer/supply_hold.py:129 RETURN_DEL
