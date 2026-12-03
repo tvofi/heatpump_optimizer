@@ -10874,9 +10874,9 @@
     "The house heat-loss learner's 03:00 row samples a daily swing of 3.0 to 3.5 % (2.1 to 3.0 % at flat prices) on `tests/boost_drift_replay.py`'s converged twin, driven by an hour-structured replay residual whose source is not established. A later stage touching the learner, or judging any freeze or tail against a single daily row, must state its bound against that swing. It must re-measure with `dev/audit/harnesses/boost_freeze_fold_walk.py` at its own merge base, null `null_no_boost`, `--flat` as the plan control, and `boost_press_tail_walk.py --shift` as the hours control. A bound inside the swing judges the hours, not the heat (here |C(press_120x1_full)| 0.0002 to 0.0062 over four runs). Removing the walk is a design (hour-balanced folding, or a replay with no hour-structured residual), not a sample-selection fix. [dismissed: pull request 4051: no learner or daily-row bound in this diff]"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-recut-sysid",
-    "commit": "23aeef53504b01d034a32ba603f1fbe04c7c5f6b",
+    "commit": "23aeef53504b",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-D3-PINS-solver-p3, R11-SEAM-learners-freeze-walk): recut 2026-12-02: the experiment's hold is the sysid seam's; the only other not-started owner of sysid.py, R11-SEAM-learners-freeze-walk, is an after-edge, and tests/guard_pins.py is append-only",
