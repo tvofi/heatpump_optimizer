@@ -1,0 +1,8 @@
+PR 4065, head cd14953069aaf04036724391b24e257718c3470c (parent 60bf20fb40194468d6edf4f81dba2632449dd37d). This is the standing absorb PR path in fix-review.md.
+- The own diff (merge-base three-dot) is tools/ci/selftest_closures.json only, one line: steps/verdict-bus/probes gains "-". It is identical to the prior verdicted head b349f7e1's own diff. The head was re-cut on main 60bf20fb40.
+- selftest_absorb.py verify --repo-dir <fresh detached worktree> --head cd14953069aa printed SELFTEST-ABSORB VERIFIED, rc 0, in 69 s (verify-cd14953069aa.log).
+- Null control: a local commit cf0110d1ee95 on the same parent with the same message plus one unearned probe "zz-null-control". verify printed SELFTEST-ABSORB VERIFY-REFUSED (table differs from regeneration), rc 1 (null-control-verify.log).
+- git merge-tree --write-tree origin/main(e648b60aaeb6) head: rc 0. Main has not touched the table since 60bf20fb40.
+- VERSION, manifest and RELEASE_NOTES.md are untouched.
+- Checks at the head: governance / instrument-self-tests success. tests / nightly-status failed; it is outside merge_train.py owed-reds. Each `gate` failure is a pull_request_review-event run whose gate.py printed "run(s) [47215933787] at this head are still being judged; their gate decides". That is not a verdict on the head.
+- The commit message figure "2 read(s) added to 2 step(s)" does not match the structural diff (1 read, 1 step). Logged as P-R11-ABSORB-COUNT, out of tree.
