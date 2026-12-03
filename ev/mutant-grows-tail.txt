@@ -1,0 +1,12 @@
+  UNDER-SCOPED step selftest-wiring: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step cloud-dispatcher: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step outside-contract: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step beat-job-rows: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step hooks-setup: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step merge-train: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step prepr: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step open-pr: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step pr-args: files misses ['tools/audit/seat/unread.py']
+  UNDER-SCOPED step update-pr: files misses ['tools/audit/seat/unread.py']
+selftest_scope grows: 12 read(s) of the old table the new one drops
+mutant (head->parent, drops 12 reads) rc=1
