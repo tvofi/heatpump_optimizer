@@ -1,23 +1,23 @@
 # Flow board
 
-Window ends 2026-12-03T23:24:28+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-03T23:46:15+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
-| roster groups closed vs takt | 0 / 1.0 | 17 / 24.0 |
+| roster groups closed vs takt | 2 / 1.0 | 19 / 24.0 |
 | fly-ins closed | 1 | 10 |
 | main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 1 | 26 / 2 / 0 / 10 |
-| first-pass fix-review yield | 0/2 (0.00) | 33/49 (0.67) |
-| blocked-class mix | absorb-verify:1, class-open:1 | absorb-verify:3, architecture-unsound:1, ci-red:3, class-open:4, head-moved:1, introduced-red:1, mutation-survivor:1, mutation-survivors:1, mutation-vacuous:1, red-unanswered:1, test-gap:1, tests:1, tests-gap:1 |
+| first-pass fix-review yield | 0/3 (0.00) | 33/50 (0.66) |
+| blocked-class mix | absorb-verify:1, class-open:2 | absorb-verify:3, architecture-unsound:1, ci-red:3, class-open:5, head-moved:1, introduced-red:1, mutation-survivor:1, mutation-survivors:1, mutation-vacuous:1, red-unanswered:1, test-gap:1, tests:1, tests-gap:1 |
 | lead time per size (h, n/p50/max) | M n=1 p50=10.88 max=10.88 | L n=4 p50=23.86 max=28.66; M n=15 p50=14.21 max=22.01; S n=7 p50=15.05 max=18.05 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
 | A critical path | B product | C process | F fly-in |
 |---|---|---|---|
-| 2 | 36 | 0 | 0 |
+| 2 | 34 | 0 | 0 |
 
 ## Rules
 

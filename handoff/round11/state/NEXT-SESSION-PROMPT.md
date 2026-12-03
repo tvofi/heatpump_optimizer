@@ -17,7 +17,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-CARRY-FIXER-CONTRACT (stage carries-open, branch `handoff/r11-carry-fixer-contract-p2`): `git fetch origin handoff/r11-carry-fixer-contract-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-PREDICT (stage carries-open, branch `fix/r11-carry-predict`): `git fetch origin fix/r11-carry-predict && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-TICK-OWED (stage carries-open, branch `fix/r11-carry-tick-owed`): `git fetch origin fix/r11-carry-tick-owed && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-MACHINERY-CHECK (stage carries-open, branch `fix/r11-carry-machinery-check`): `git fetch origin fix/r11-carry-machinery-check && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-actuation (stage in-progress, branch `handoff/r11-d3-pins-actuation`): `git fetch origin handoff/r11-d3-pins-actuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-inputs (stage carries-open, branch `handoff/r11-d3-pins-inputs`): `git fetch origin handoff/r11-d3-pins-inputs && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -26,14 +25,13 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-solver-coopt (stage in-progress, branch `handoff/r11-seam-solver-coopt`): `git fetch origin handoff/r11-seam-solver-coopt && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-store-cells (stage carries-open, branch `handoff/r11-seam-store-cells`): `git fetch origin handoff/r11-seam-store-cells && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-combi-split (stage in-progress, branch `handoff/r11-seam-combi-split`): `git fetch origin handoff/r11-seam-combi-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-RECUT-sysid (stage in-progress, branch `fix/r11-recut-sysid`): `git fetch origin fix/r11-recut-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-drawmap-band (stage carries-open, branch `fix/r11-recut-drawmap-band`): `git fetch origin fix/r11-recut-drawmap-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-head-readiness (stage carries-open, branch `fix/r11-instr-head-readiness`): `git fetch origin fix/r11-instr-head-readiness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-prepr-once (stage in-progress, branch `fix/r11-instr-prepr-once`): `git fetch origin fix/r11-instr-prepr-once && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-roster-queue (stage carries-open, branch `fix/r11-instr-roster-queue`): `git fetch origin fix/r11-instr-roster-queue && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LEGAL-PACKAGING (stage in-progress, branch `fix/r11-owner-legal-packaging`): `git fetch origin fix/r11-owner-legal-packaging && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-FIXER-CONTRACT, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-POLICY-FRICTION, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-HOTFIX-SOLVE-COST, R11-INSTR-roster-queue, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-START-APPROACH, R11-OWNER-CONTRIB-LICENCE-CHECK, R11-OWNER-LEGAL-PACKAGING, R11-OWNER-LEGAL-STRINGS, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-drawmap-band, R11-RECUT-sysid, R11-SEAM-combi-split
+Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-FIXER-CONTRACT, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-POLICY-FRICTION, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-HOTFIX-SOLVE-COST, R11-INSTR-roster-queue, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-START-APPROACH, R11-OWNER-CONTRIB-LICENCE-CHECK, R11-OWNER-LEGAL-PACKAGING, R11-OWNER-LEGAL-STRINGS, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-drawmap-band, R11-SEAM-combi-split
 
 ## Resume steps
 
