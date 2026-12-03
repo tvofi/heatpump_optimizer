@@ -1,0 +1,7 @@
+baseline rc=0 merge_train self-test: 858 checks, 0 failed
+selftests-intro-dropped rc=0 merge_train self-test: 858 checks, 0 failed
+intro-pending-dropped rc=0 merge_train self-test: 858 checks, 0 failed
+approval-word-dropped rc=0 merge_train self-test: 858 checks, 0 failed
+main-incomplete rc=0 merge_train self-test: 858 checks, 0 failed
+
+[exited with code 0]

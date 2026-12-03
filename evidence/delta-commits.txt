@@ -1,0 +1,2 @@
+7dfb514ec0 closures: tools/audit/seat/head_ready.py joins the recorded closure of tests/entities.py (INERT_EXCEPT), re-recorded with --single
+e7bae70279 Merge remote-tracking branch 'origin/main' into fix/r11-instr-head-readiness
