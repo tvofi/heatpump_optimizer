@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/49847624-6ba6-59ae-8816-9ad27d3951a6/scratchpad/wt/tests/plan_view.py", line 61, in <module>
+    views = Fake()._build_plan_views(r, opt.get_current_action(r, START))
+TypeError: HeatPumpOptimizerCoordinator._build_plan_views() takes 2 positional arguments but 3 were given

@@ -1,0 +1,14 @@
+M1 plan_view rc=1 card rc=1 4 4 CARD CHECK(S) FAILED
+M2 plan_view rc=1 card rc=0 0 
+M3 plan_view rc=1 card rc=0 0 
+M5 plan_view rc=1 card rc=0 0 
+M7 plan_view rc=1 card rc=0 0 
+M9 plan_view rc=1 card rc=0 0 
+MX_space_only plan_view rc=1 card rc=1 1 1 CARD CHECK(S) FAILED
+MX_gt_zero plan_view rc=1 card rc=0 0 
+MX_nextslot_old plan_view rc=1 card rc=0 0 
+card head rc=0
+
+ALL CARD CHECKS PASSED
+
+[exited with code 0]
