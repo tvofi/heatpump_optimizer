@@ -1,0 +1,120 @@
+2026-12-03T20:56:53.6719233Z      FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met []; null control: the head's step traced alone meets nobody, [])
+2026-12-03T20:56:53.6719767Z      FAIL precheck: a head trace that raises ('') leaves the merge base's trace ended, never running on past precheck (ended: False)
+2026-12-03T20:56:53.6720135Z      FAIL precheck: under the real tracer the step's new read is refused the same
+2026-12-03T20:56:53.6720382Z    selftest_scope self-test: 177 checks, 12 failed
+2026-12-03T20:56:53.6720649Z == touched_steps takes any path a script name contains or ends: self-test rc 1
+2026-12-03T20:56:53.6721156Z      FAIL touched_steps: a changed script a step's command names is that step's, a waiter's through its launcher line; a file a step only recorded, and a path that merely ends or starts like one, is none's
+2026-12-03T20:56:53.6721590Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6721840Z == touched_steps forgets what a waiter launcher starts: self-test rc 1
+2026-12-03T20:56:53.6722339Z      FAIL touched_steps: a changed script a step's command names is that step's, a waiter's through its launcher line; a file a step only recorded, and a path that merely ends or starts like one, is none's
+2026-12-03T20:56:53.6722769Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6723036Z == touched_steps passes over a step recorded under another run text: self-test rc 1
+2026-12-03T20:56:53.6723376Z      FAIL touched_steps: a step with no entry, or recorded under another run text, is touched by any diff
+2026-12-03T20:56:53.6723648Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6723842Z == precheck grades no drift: self-test rc 1
+2026-12-03T20:56:53.6724210Z      FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+2026-12-03T20:56:53.6724664Z      FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+2026-12-03T20:56:53.6725237Z      FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+2026-12-03T20:56:53.6725714Z      FAIL precheck: the merge base is traced once for all the head's refusals, not once for each of them
+2026-12-03T20:56:53.6726046Z      FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+2026-12-03T20:56:53.6726386Z      FAIL precheck: under the real tracer the step's new read is refused the same
+2026-12-03T20:56:53.6726631Z    selftest_scope self-test: 177 checks, 6 failed
+2026-12-03T20:56:53.6726863Z == precheck charges the branch main's own drift: self-test rc 1
+2026-12-03T20:56:53.6727300Z      FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+2026-12-03T20:56:53.6727811Z      FAIL precheck: the merge base is traced once for all the head's refusals, not once for each of them
+2026-12-03T20:56:53.6728078Z    selftest_scope self-test: 177 checks, 2 failed
+2026-12-03T20:56:53.6728337Z == precheck traces the merge base once for each refusal: self-test rc 1
+2026-12-03T20:56:53.6728735Z    TypeError: base_drift() takes 2 positional arguments but 4 were given
+2026-12-03T20:56:53.6729019Z == base_drift excuses a refusal the base does not draw: self-test rc 1
+2026-12-03T20:56:53.6729677Z      FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+2026-12-03T20:56:53.6730117Z      FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+2026-12-03T20:56:53.6730598Z      FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+2026-12-03T20:56:53.6731039Z      FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+2026-12-03T20:56:53.6731337Z      FAIL precheck: under the real tracer the step's new read is refused the same
+2026-12-03T20:56:53.6731588Z    selftest_scope self-test: 177 checks, 5 failed
+2026-12-03T20:56:53.6731796Z == base_trace traces the head again: self-test rc 1
+2026-12-03T20:56:53.6732178Z      FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+2026-12-03T20:56:53.6732750Z      FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+2026-12-03T20:56:53.6733189Z      FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+2026-12-03T20:56:53.6733663Z      FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met []; null control: the head's step traced alone meets nobody, [])
+2026-12-03T20:56:53.6734229Z      FAIL precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: False)
+2026-12-03T20:56:53.6734627Z      FAIL precheck: under the real tracer the step's new read is refused the same
+2026-12-03T20:56:53.6734868Z    selftest_scope self-test: 177 checks, 6 failed
+2026-12-03T20:56:53.6735110Z == base_trace grades the base against the head's table: self-test rc 1
+2026-12-03T20:56:53.6735428Z      FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+2026-12-03T20:56:53.6735697Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6735971Z == precheck leaves the merge base's trace running when the head's raises: self-test rc 1
+2026-12-03T20:56:53.6736403Z      FAIL precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: False)
+2026-12-03T20:56:53.6736749Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6737002Z == the scratch clone lays the working tree over a named commit: self-test rc 1
+2026-12-03T20:56:53.6737413Z      FAIL scratch clone at a commit: that commit's tree, nothing of the working tree laid over it
+2026-12-03T20:56:53.6737676Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6737962Z == precheck passes a step that failed under the tracer: self-test rc 1
+2026-12-03T20:56:53.6738434Z      FAIL precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
+2026-12-03T20:56:53.6739051Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6739289Z == precheck skips over a refusal when a step failed: self-test rc 1
+2026-12-03T20:56:53.6739624Z      FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+2026-12-03T20:56:53.6739870Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6740075Z == precheck drops a broken trace: self-test rc 1
+2026-12-03T20:56:53.6740440Z      FAIL precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
+2026-12-03T20:56:53.6740778Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6740991Z == precheck runs on with no strace: self-test rc 1
+2026-12-03T20:56:53.6741226Z    FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+2026-12-03T20:56:53.6741476Z == precheck traces when nothing is touched: self-test rc 1
+2026-12-03T20:56:53.6741772Z      FAIL precheck: a diff changing no gated step's own script traces nothing (rc 0, null control)
+2026-12-03T20:56:53.6742030Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6742251Z == a partial drift names the untraced steps: self-test rc 1
+2026-12-03T20:56:53.6742548Z      FAIL grows: the absorbed table covers the live one, its run_sha moves included (null control)
+2026-12-03T20:56:53.6742859Z      FAIL grows: a file collapsed into its directory's `D/**` is still covered
+2026-12-03T20:56:53.6743350Z      FAIL drift over a part of the job: the traced step's miss is refused, the untraced steps are neither UNMEASURED nor EXTRA (whole-job drift over the same measurement names both: the control)
+2026-12-03T20:56:53.6743858Z      FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+2026-12-03T20:56:53.6744342Z      FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+2026-12-03T20:56:53.6744748Z      FAIL precheck: after `record --step a` the same diff passes
+2026-12-03T20:56:53.6745201Z      FAIL precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
+2026-12-03T20:56:53.6745601Z    selftest_scope self-test: 177 checks, 7 failed
+2026-12-03T20:56:53.6745824Z == a partial drift names an extra entry: self-test rc 1
+2026-12-03T20:56:53.6746278Z      FAIL drift over a part of the job: the traced step's miss is refused, the untraced steps are neither UNMEASURED nor EXTRA (whole-job drift over the same measurement names both: the control)
+2026-12-03T20:56:53.6746696Z    selftest_scope self-test: 177 checks, 1 failed
+2026-12-03T20:56:53.6746908Z SELFTEST-SCOPE MUTANTS: every mutant refused
+2026-12-03T20:56:53.6877331Z ##[group]Run . "$RUNNER_TEMP/bg/lib.sh"
+2026-12-03T20:56:53.6877514Z [36;1m. "$RUNNER_TEMP/bg/lib.sh"[0m
+2026-12-03T20:56:53.6877657Z [36;1mbg_unread[0m
+2026-12-03T20:56:53.6902701Z shell: /usr/bin/bash --noprofile --norc tools/ci/selftest_step.sh {0}
+2026-12-03T20:56:53.6902897Z env:
+2026-12-03T20:56:53.6903008Z   HPO_JOB_GRADES: nothing
+2026-12-03T20:56:53.6903147Z   SELFTEST_TRACE: 
+2026-12-03T20:56:53.6903261Z ##[endgroup]
+2026-12-03T20:56:53.7054582Z bg_unread: 5 started, 0 unread
+2026-12-03T20:56:53.7120619Z Post job cleanup.
+2026-12-03T20:56:53.7716380Z [command]/usr/bin/git version
+2026-12-03T20:56:53.7748089Z git version 2.56.1
+2026-12-03T20:56:53.7769506Z Temporarily overriding HOME='/home/runner/work/_temp/26b0cc28-2889-4ad7-817a-8a10e96e7475' before making global git config changes
+2026-12-03T20:56:53.7770299Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:56:53.7773053Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-03T20:56:53.7801767Z Removing SSH command configuration
+2026-12-03T20:56:53.7805780Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:56:53.7833643Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:56:53.8073873Z Removing HTTP extra header
+2026-12-03T20:56:53.8078705Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:56:53.8109959Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:56:53.8344498Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:56:53.8350805Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:56:53.8374676Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T20:56:53.8375270Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T20:56:53.8375759Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T20:56:53.8376192Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T20:56:53.8381959Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T20:56:53.8404667Z /home/runner/work/_temp/git-credentials-83af54e9-8d05-4fb3-b042-539ffcd2caec.config
+2026-12-03T20:56:53.8412282Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-83af54e9\-8d05\-4fb3\-b042\-539ffcd2caec\.config
+2026-12-03T20:56:53.8447383Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T20:56:53.8466313Z /home/runner/work/_temp/git-credentials-83af54e9-8d05-4fb3-b042-539ffcd2caec.config
+2026-12-03T20:56:53.8473290Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-83af54e9\-8d05\-4fb3\-b042\-539ffcd2caec\.config
+2026-12-03T20:56:53.8500295Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T20:56:53.8518194Z /github/runner_temp/git-credentials-83af54e9-8d05-4fb3-b042-539ffcd2caec.config
+2026-12-03T20:56:53.8523665Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-83af54e9\-8d05\-4fb3\-b042\-539ffcd2caec\.config
+2026-12-03T20:56:53.8550494Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T20:56:53.8569651Z /github/runner_temp/git-credentials-83af54e9-8d05-4fb3-b042-539ffcd2caec.config
+2026-12-03T20:56:53.8574513Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-83af54e9\-8d05\-4fb3\-b042\-539ffcd2caec\.config
+2026-12-03T20:56:53.8601965Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:56:53.8834747Z Removing credentials config '/home/runner/work/_temp/git-credentials-83af54e9-8d05-4fb3-b042-539ffcd2caec.config'
+2026-12-03T20:56:53.8984518Z Cleaning up orphan processes
