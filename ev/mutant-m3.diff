@@ -1,0 +1,3 @@
+311,312d310
+<             for rel in self.rels:  # before the guard restores: no command is left to cache the mutant again
+<                 _drop_bytecode(self.path(rel))

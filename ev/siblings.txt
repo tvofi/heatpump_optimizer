@@ -1,3 +1,0 @@
-Workspace.apply is the only mutant write path in mutant_run.py (call sites: spec mode :391, diff mode :563); restore under signal via on_signal (:311-313) then close().
-Other mutation harnesses (scout read): boost_duration_mutants, boost_tail_mutants, r10_seat_selftests_mutants, r10_duty_switch_price_section run without -I under PYTHONDONTWRITEBYTECODE=1 (honoured);
-r10_gh_read_retry_mutants adds -B and rmtrees __pycache__; ci3885_sampling enables bytecode but its mutants change the file's byte length (size-validated .pyc invalidated).

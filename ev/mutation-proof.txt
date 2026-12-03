@@ -1,7 +1,0 @@
-head 3b9b5e708ad10610f3a4035dca35cb2c3573110e, python3 -I tools/audit/seat/mutant_run.py --self-test after each mutant, file restored between (git status clean after)
-unmutated: 85 checks, 0 failed
-M1 _drop_bytecode after write_text -> pass: FAIL spec equal-size check; FAIL SIGTERM --in-place check; 85 checks, 2 failed
-M2 _drop_bytecode after write_bytes(orig) -> pass: FAIL spec equal-size check; 85 checks, 1 failed
-M3 signal-handler drop loop body -> pass: FAIL SIGTERM --in-place check; 85 checks, 1 failed
-M4 pyc.unlink() -> pass: both checks FAIL; 85 checks, 2 failed
-null (all drops inert): 85 checks, 2 failed (see null-control.txt)
