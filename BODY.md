@@ -16,7 +16,7 @@ Gaps fixed, each with where it was read:
 
 ## Head
 
-6bcdca5b4b932202f2b6efade0a4fb9ecfa1af3a, cut from origin/main 2bccf085c1.
+74fd3df0fc2320bb6e6a2b6ecff7fff48de059e2, cut from origin/main 2bccf085c1.
 
 ## Mutation proof
 
@@ -38,10 +38,10 @@ none
 
 ## Forward-carry
 
-- The installed copy carries no licence text: `.github/workflows/release.yml` step "Build the integration ZIP" archives `custom_components/heatpump_optimizer` alone, and `LICENSE` and `NOTICE` are at the root. Copies inside the folder were tried and withdrawn: `tests/closure.py selftest` refuses an `INERT` path under `custom_components/` (three shrink pins red, green at the merge base), so they need a measured closure. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-RISK
-- `.github/workflows/pages.yml` copies Mermaid's minified bundle into the site with no licence file beside it. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-RISK
-- The first setup screen (`strings.json`, config step `user`) shows no notice; the legionella help texts state health facts in the product's voice; the hot-water strings say "guarantees". Proposed group R11-OWNER-LEGAL-STRINGS, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-RISK
-- HACS and the Marketplace show the GitHub repository description, which no tracked file sets; setting it is a repository setting, pending the owner's ruling. Carry: R11-OWNER-LEGAL-RISK
+- The installed copy carries no licence text: `.github/workflows/release.yml` step "Build the integration ZIP" archives `custom_components/heatpump_optimizer` alone, and `LICENSE` and `NOTICE` are at the root. Copies inside the folder were tried and withdrawn: `tests/closure.py selftest` refuses an `INERT` path under `custom_components/` (three shrink pins red, green at the merge base), so they need a measured closure. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING
+- `.github/workflows/pages.yml` copies Mermaid's minified bundle into the site with no licence file beside it. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING
+- The first setup screen (`strings.json`, config step `user`) shows no notice; the legionella help texts state health facts in the product's voice; the hot-water strings say "guarantees". Proposed group R11-OWNER-LEGAL-STRINGS, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-STRINGS
+- HACS and the Marketplace show the GitHub repository description, which no tracked file sets; setting it is a repository setting, pending the owner's ruling. Carry: dismissed: owner repository setting, raised with the owner directly
 
 ## Friction
 
