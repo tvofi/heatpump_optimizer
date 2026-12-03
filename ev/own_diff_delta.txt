@@ -1,0 +1,13 @@
+319a320,331
+> diff --git a/tests/closures.json b/tests/closures.json
+> index 21baba1895..9f6a8f6fda 100644
+> --- a/tests/closures.json
+> +++ b/tests/closures.json
+> @@ -6286,6 +6286,7 @@
+>     "dev/audit/rounds/round11/D3/judge-retake/gate/chain.sh",
+>     "dev/audit/rounds/round11/D3/judge-retake/gate/retake.py",
+>     "dev/audit/rounds/round11/D3/pins-fabric/run.sh",
+> +   "dev/audit/rounds/round11/D3/pins-inputs/run.sh",
+>     "dev/audit/rounds/round11/D3/pins-plant/run.sh",
+>     "dev/audit/rounds/round11/D3/pins-solver/run.sh",
+>     "dev/audit/rounds/round11/D3/pins-sysid/run.sh",

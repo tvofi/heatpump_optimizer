@@ -1,0 +1,3 @@
+  ok   R11-SEAM-learners D2-s3-10 the term adds to the quadrature sum, it does not join it
+
+ALL 409 GUARD PIN CHECKS PASSED
