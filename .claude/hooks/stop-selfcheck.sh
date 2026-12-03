@@ -77,8 +77,14 @@ if [ "${1:-}" = "--self-test" ]; then
   # A scratch repository rather than a seam in production code: the linter is a
   # stub whose exit status this test chooses, so the refusal path and the
   # null-control path are both driven for real.
+  # THE PAYLOAD IS A HERE-STRING, never `printf ... |`. Under pipefail a
+  # pipeline's status is its last failing member's, and a hook path that exits
+  # before reading stdin (the third WIRED case's, every time) leaves a racing
+  # printf to take SIGPIPE: rc 141 where 0 is wanted, about 1 run in 3000,
+  # which reddened main at 1059c04a (R11-HOTFIX-STOP-SELFCHECK). A here-string
+  # has no writer process, so the status measured is the hook's alone.
   e2e() { # want-rc, project-dir, payload, label
-    printf '%s' "$3" | CLAUDE_PROJECT_DIR="$2" bash "$0" >/dev/null 2>&1
+    CLAUDE_PROJECT_DIR="$2" bash "$0" >/dev/null 2>&1 <<<"$3"
     local got=$?
     if [ "$got" -eq "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$4"
     else fail=$((fail+1)); printf '  FAIL %s (rc %s, wanted %s)\n' "$4" "$got" "$1"; fi
@@ -87,7 +93,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # than refused, so its whole effect lands on the stream `e2e` discards.
   e2e_err() { # want-rc, project-dir, want-hits, needle, label
     local err got n
-    err=$(printf '{}' | CLAUDE_PROJECT_DIR="$2" bash "$0" 2>&1 >/dev/null); got=$?
+    err=$(CLAUDE_PROJECT_DIR="$2" bash "$0" 2>&1 >/dev/null <<<'{}'); got=$?
     n=$(printf '%s' "$err" | grep -c -- "$4")
     if [ "$got" -eq "$1" ] && [ "$n" -eq "$3" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$5"
     else fail=$((fail+1)); printf '  FAIL %s (rc %s want %s; %s hit(s) want %s)\n' "$5" "$got" "$1" "$n" "$3"; fi
@@ -164,7 +170,7 @@ if [ "${1:-}" = "--self-test" ]; then
           "$(dirname -- "$0")/../settings.json")
     E=$(mktemp -d); mkdir -p "$T/.claude/hooks"; printf 'exit 3\n' >"$T/.claude/hooks/stop-selfcheck.sh"
     wired() { # want-rc, cwd, project-dir, label
-      (cd "$2" && printf '{}' | CLAUDE_PROJECT_DIR="$3" sh -c "$CMD" >/dev/null 2>&1); st $? "$1" "$4"
+      (cd "$2" && CLAUDE_PROJECT_DIR="$3" sh -c "$CMD" >/dev/null 2>&1 <<<'{}'); st $? "$1" "$4"
     }
     wired 3 "$T" "$T" "WIRED: the project dir's hook runs"
     wired 3 "$T" "$E" "WIRED: a project dir without the hook runs the repository's, found from the cwd"

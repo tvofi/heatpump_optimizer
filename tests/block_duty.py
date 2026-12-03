@@ -23,6 +23,7 @@ from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import entity as entity_mod  # noqa: E402
 from heatpump_optimizer import pump_arbiter as arb  # noqa: E402
+from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import setpoint_check  # noqa: E402
 from heatpump_optimizer import switch as switch_mod  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
@@ -55,6 +56,7 @@ class _Coord:
         self.hass = FakeHass()
         self._current_action = {}
         self.refreshed = 0
+        self.held_applies = 0
         self.entry = SimpleNamespace(entry_id="block-duty")
 
     def arbiter_inputs(self):
@@ -65,6 +67,9 @@ class _Coord:
 
     async def async_request_refresh(self):
         self.refreshed += 1
+
+    async def async_apply_held(self):
+        self.held_applies += 1
 
 
 def _snap(**kw):
@@ -91,8 +96,8 @@ def _snap(**kw):
 def main() -> int:
     check("BLOCK_HOURS is 2", lambda: boost_mod.BLOCK_HOURS == 2)
     check(
-        "the boost lead stays two hours while both constants are 2",
-        lambda: boost_mod._MAX_LEAD == timedelta(hours=2)
+        "the store's lead is the longest boost; a block's own lead stays two hours",
+        lambda: boost_mod._MAX_LEAD == boost_mod.BOOST_MAX == timedelta(hours=8)
         and boost_mod._BLOCK_LEAD == timedelta(hours=2),
     )
 
@@ -1017,6 +1022,37 @@ def hysteresis_checks() -> None:
                    under_way(True, "Heating + DHW", 2.0), under_way(True, "Heating + DHW"),
                    under_way(True, None)] == [False, False, True, True, False, True])
 
+    from heatpump_optimizer import duty_switch
+
+    def solve_flag(settled, pending, mode="DHW", action=None):
+        """The scheduled solve's charge flag, running reading and recorded flag (``duty_switch.solve_fields``)."""
+        rec = duty_switch._Record(None, None)
+        rec.signal.tracker.settled = settled
+        rec.signal.tracker.pending = None if pending is ... else (pending, datetime(2026, 11, 22, 6, 5, tzinfo=UTC))
+        signals = pump_signals.PumpSignals(mode=pump_mode.capability(mode), mode_observed=True)
+        fields = duty_switch.solve_fields(rec, ThermalState(), signals, action or {"power": 0.0, "dhw_power": 2.0})
+        return fields["state"].dhw_charge_under_way, fields["compressor_running"], rec.solved_charge
+
+    # A hot-water leg (2026-11-22 in pull request 3848's body): the executing step plans hot
+    # water, so the planned draw reads running whatever the compressor does.
+    check("a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw",
+          lambda: solve_flag(True, False) == (False, True, False))
+    check("a settled stop in a hot-water leg is no charge under way (the control)",
+          lambda: solve_flag(False, ...) == (False, False, False))
+    check("a start pending in a hot-water leg is a charge under way",
+          lambda: solve_flag(False, True) == (True, True, True))
+    check("with no running signal a hot-water leg keeps the planned draw's charge under way",
+          lambda: solve_flag(None, ...) == (True, True, True) and solve_flag(True, None) == (True, True, True))
+    check("with no running signal a heating step has no charge under way",
+          lambda: solve_flag(None, ..., "Heating", {"power": 3.0, "dhw_power": 0.0}) == (False, True, False))
+    warm_rec = duty_switch._Record(None, None)
+    warm_rec.solved_charge, warm_rec.solved_running = False, True
+    what_if = duty_switch.solved_fields(warm_rec, ThermalState(dhw_temperature=48.8))
+    check("a what-if reads the live solve's charge flag and running reading, on a copy of its state",
+          lambda: (what_if["state"].dhw_charge_under_way, what_if["compressor_running"], what_if["state"].dhw_temperature)
+          == (False, True, 48.8)
+          and duty_switch.solved_fields(duty_switch._Record(None, None), ThermalState())["state"].dhw_charge_under_way is True)
+
     # 8. The repair loop.
     def raises(_plan):
         raise AssertionError("temps_of must not be read")
@@ -1164,6 +1200,10 @@ def hysteresis_checks() -> None:
 
     check("an idle hot water step on a tank above the start temperature is not-startable",
           lambda: verdict() == "not-startable")
+    check("a step a pass held under a latched fault is device-fault, before every other verdict "
+          "(R11-OWNER-FAULT-HOLD)",
+          lambda: [verdict(planned=p, faulted=True) for p in ("dhw", "space", "both", None)]
+          == ["device-fault"] * 4 and verdict(faulted=False) == "not-startable")
     check("an idle hot water step on a tank exactly at the start temperature is not-startable",
           lambda: verdict(51.0) == "not-startable")
     check("an idle hot water step on a tank below the start temperature is idle-instead",
@@ -1224,6 +1264,14 @@ def hysteresis_checks() -> None:
     stray, bad_calls, sites = [], [], 0
     for path in sorted(root.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
+        # A module's own one-line reader of the lift (pump_arbiter._floor_lift_k, read by the floor write and
+        # the full-draw set-point alike, class P3) is the owner's call one level down: its body is only
+        # ``return start_flow_min_lift_k(...)``.
+        owners = {"start_flow_min_lift_k"} | {
+            f.name for f in tree.body if isinstance(f, ast.FunctionDef)
+            and [type(x) for x in f.body if not isinstance(x, ast.Expr)] == [ast.Return]
+            and isinstance(f.body[-1].value, ast.Call)
+            and getattr(f.body[-1].value.func, "id", None) == "start_flow_min_lift_k"}
         for node in ast.walk(tree):
             names = {getattr(node, "id", None), getattr(node, "attr", None)}
             if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -1240,7 +1288,7 @@ def hysteresis_checks() -> None:
                 (k.value for k in node.keywords if k.arg == "lift_k"), None)
             callee = None if not isinstance(third, ast.Call) else (
                 getattr(third.func, "id", None) or getattr(third.func, "attr", None))
-            if callee != "start_flow_min_lift_k":
+            if callee not in owners:
                 bad_calls.append((path.name, node.lineno))
     check("precondition: the census finds a call of modulation_floor_flow_c outside thermal_model",
           lambda: sites >= 1)

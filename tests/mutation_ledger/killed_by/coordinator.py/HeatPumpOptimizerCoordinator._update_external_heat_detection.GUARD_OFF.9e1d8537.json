@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_external_heat_detection GUARD_OFF 9e1d8537",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if state.active:",
+  "reason": "Recorded by hand for R11-D3-PINS-fabric (D3-wave f2a191b4): `mutation_table.py --pin-killed` reaches only diff-added sites. GUARD_OFF (`if False:`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

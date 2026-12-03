@@ -125,6 +125,10 @@ NOT_A_TEST = {
     # runs, kept out of features.py so CodeQL's extraction of that module
     # fits its job limit. Measured through features.py's closure.
     "worker_deadlines.py",
+    # The shared fixture plants (R11-ARBITER-PLANT): the fixtures tests/features.py
+    # and the seam scripts both read, imported and never run. Measured through
+    # the closure of each script importing it.
+    "plants.py",
     # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
     # never a test of its own; tests/entities.py runs its self-test.
     "case_select.py",
@@ -274,6 +278,16 @@ PRODUCERS = {
 #     an inconsistency waiting to be believed.
 INERT = (
     "LICENSE",
+    # The per-span table (R11-CI-CASE-SELECT-P3, design 708c6fc7 section 3).
+    # Only `case_select.plan` reads it, and only on a pull request under
+    # GATE_SCOPE=auto; every other run runs every span whatever it says, and
+    # tools/ci/shards.py reads only its span seconds to balance shards. So a
+    # table-only commit changes no script's outcome and selects none; what can
+    # be wrong is the table, which `plan`'s `at` check and the nightly's
+    # `case_select.py underscoped` read. A plan over a diff that moves it runs
+    # whole (case_select.TABLE_REL). `inert_closure_violations` refuses a
+    # closure that reads it.
+    "tests/case_closures.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
@@ -527,11 +541,10 @@ GATE_FILES = (
     # itself, so it is a gate file -- the same argument as closure.py.
     "tests/lane_skip.py",
     # R11-CI-CASE-SELECT (design 25fa1f76): the case splitter, runner and
-    # recorder, and the per-span table it writes. How a long script's cases
-    # are cut, run and recorded is as load-bearing as how its closure is
-    # derived, so a change to either runs everything.
+    # recorder. How a long script's cases are cut, run and recorded is as
+    # load-bearing as how its closure is derived, so a change runs everything.
+    # The per-span table it writes is INERT, not here (P3, design 708c6fc7).
     "tests/case_select.py",
-    "tests/case_closures.json",
 )
 
 
@@ -685,6 +698,13 @@ INERT_EXCEPT = (
     # plan_page.py: tools/audit/seat/ stays INERT, this file joins the recorded
     # closure, so an edit to the grammar selects tests/entities.py.
     "tools/audit/seat/topic_grammar.py",
+    # R11-RECARRY-HEAD-RULE: tests/entities.py's `_recarry_head_fixture` runs
+    # review_carry.py beside policy_lint.mjs's `carriedHead`. CI's closures job
+    # on #3954 was UNDER-SCOPED on it and closures-autofix ended skip-merge-failed
+    # (INERT and read). Same route as topic_grammar.py: tools/audit/seat/ stays
+    # INERT, this file joins the recorded closure, so a carry-rule edit selects
+    # tests/entities.py.
+    "tools/audit/seat/review_carry.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared
@@ -973,6 +993,10 @@ INERT_EXCEPT = (
     # its `_api` reads under, and runs its self_test(), so entities.py's load
     # of the generator reads it the same way -- the ref_privacy.py route below.
     "tools/audit/seat/gh_read.py",
+    # R11-GH-READ-PRCONTRACT-WIRE: entities.py's pinned-grader census resolves
+    # pr-contract's read runner (#2731), which CI's recording measures as a
+    # read, so closures-autofix refused it INERT and read. The gh_read.py route.
+    "tools/audit/seat/gh_read_run.py",
     # R9-RO-14: tests/entities.py loads state_docs.py by importlib and runs
     # its self-test, and that self-test SPAWNS the state-doc generators on
     # subprocess command lines -- a repo path on a command line is a real
@@ -1081,6 +1105,10 @@ INERT_EXCEPT = (
     # R10-DEPENDABOT-3414-COMPAT: tests/entities.py imports this harness and
     # runs its `--tree` reader over every hash lock, so an edit selects it.
     "dev/audit/harnesses/dependabot_stale_hash.py",
+    # R11-OWNER-FEATURES-SPLIT: tests/entities.py imports the freeze harness
+    # and runs its `tree_refusals` over tests/features.py, so an edit to the
+    # seam rule or the refusals selects it.
+    "dev/audit/harnesses/features_freeze.py",
 )
 
 

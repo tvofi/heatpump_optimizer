@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes RETURN_DEL 1c1d953a",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return math.inf",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1. Re-pointed to tests/features_plan.py when the checks that kill it moved there (tests/features.py is frozen, R11-OWNER-FEATURES-SPLIT): `mutant_run.py --spec` drove it against tests/features_plan.py and printed KILLED."
+}

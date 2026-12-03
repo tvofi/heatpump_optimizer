@@ -436,7 +436,8 @@ tools/audit/seat/body_push.sh mention: comments; it writes the Prepr: trailer ap
 tools/pr/prepr.sh mention: comments; it honours the receipt app_push.sh --reuse passes it, and runs no push
 tools/pr/app_mint.sh mention: comments; sourced by app_push.sh, it launches nothing
 tools/policy/policy_lint.mjs mention: a refusal message
-tools/audit/seat/remerge_main_selftest.py mention: it writes a fake app_push.sh into a scratch origin and pushes nothing'
+tools/audit/seat/remerge_main_selftest.py mention: it writes a fake app_push.sh into a scratch origin and pushes nothing
+tools/audit/seat/session_yield.py mention: its docstring and self-test fixture lines name the pushers as sample instruments; it runs only git ls-files and a throwaway-repo git add, never a push'
 pr_pushers() { # [<root>] [<rev>]: the census; one line per seam, exit 1 on any OPEN
   local root=${1:-$(cd "$PR_ARGS_DIR/../../.." && pwd)} rev=${2:-} f kind txt bad=0
   local found
@@ -494,10 +495,11 @@ pr_args_self_test() (
   # The programs under test are copied from a snapshot of them taken here, never from the live
   # checkout: a job step that moves the checkout mid-run (tick_loop.sh's restart onto origin/main)
   # would otherwise hand the later arms the base's copies (R10-HOTFIX-UPDATEPR-FIGURE-REFRESH).
-  # Only the files the arms copy in, and roster_lib.py, which pr_cap.py loads from beside itself: an arm
-  # naming one not listed fails at its cp, never reads the tree.
+  # Only the files the arms copy in, roster_lib.py, which pr_cap.py loads from beside itself, and
+  # topic_grammar.py, which roster_lib.py and handoff_push.sh load: an arm naming one not listed fails
+  # at its cp, never reads the tree.
   seat=$t/seat; mkdir "$seat" && (cd "$src" && cp -p delivery_row.sh gh_read.py handoff_push.sh open_pr.sh \
-    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py update_pr.sh "$seat/") \
+    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py topic_grammar.py update_pr.sh "$seat/") \
     || { echo "pr_args self-test: no snapshot of the programs under test"; rm -rf "$t"; return 1; }
   # The pusher stubs the reap arms drive read this directory ($T is open_pr's topic).
   REAP_DIR=$t; export REAP_DIR
@@ -552,7 +554,7 @@ STUB
   # line), a fresh state root, the output in $t/out and the status in $t/rc.
   copyin() { # <mutant|->: copies of the scripts, less the named mutant's line
     local g
-    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py gh_read.py; do
+    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py gh_read.py topic_grammar.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"
       else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done

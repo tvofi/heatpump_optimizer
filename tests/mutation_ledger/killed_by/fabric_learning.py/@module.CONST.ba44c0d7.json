@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST ba44c0d7",
+  "killed_by": "tests/features_surface.py",
+  "old": "BUFFER_COOLING_MAX_SAMPLE_HOURS = 3.0",
+  "reason": "Re-pointed by R11-D3-PINS-fabric from tests/features.py, whose check #3947 moved to tests/features_surface.py: CONST (`BUFFER_COOLING_MAX_SAMPLE_HOURS = 6.0`) fails tests/features_surface.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_features_surface` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

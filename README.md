@@ -9,7 +9,7 @@ your own sensors — so the house stays as warm as you asked, bought in better
 hours.
 
 [![HACS: custom](https://img.shields.io/badge/HACS-custom-026aa8.svg)](https://hacs.xyz)
-[![Home Assistant: 2025.2.0+](https://img.shields.io/badge/Home%20Assistant-2025.2.0%2B-026aa8.svg)](https://www.home-assistant.io)
+[![Home Assistant: 2025.6.0+](https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg)](https://www.home-assistant.io)
 [![Python: 3.13+](https://img.shields.io/badge/Python-3.13%2B-026aa8.svg)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-d2601f.svg)](https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE)
 
@@ -176,8 +176,8 @@ flowchart LR
 
 ## Requirements
 
-- Home Assistant 2025.2.0 or newer (the first release whose own
-  `requires-python` is `>=3.13.0`)
+- Home Assistant 2025.6.0 or newer (its admin-only action registration
+  answers with a response; its own `requires-python` is `>=3.13.2`)
 - Python 3.13 or newer. The suite is tested on 3.14.
 - Electricity prices: a Tibber account with an API token
   ([developer.tibber.com](https://developer.tibber.com)), or a price entity — a
@@ -328,7 +328,7 @@ Where the integration is heading, by what it will do, is in
 ## Installation
 
 > [!IMPORTANT]
-> **Home Assistant 2025.2.0 and Python 3.13 are the minimum.** An installation
+> **Home Assistant 2025.6.0 and Python 3.13 are the minimum.** An installation
 > on an older Home Assistant is not offered updates through the Marketplace or
 > HACS. Why the floor sits exactly there is in
 > [docs/architecture.md](./docs/architecture.md).
@@ -522,7 +522,7 @@ Every field and its range is documented in
 
 ### Your first week
 
-- **Immediately.** All 83 entities appear and the first plan is solved within one
+- **Immediately.** All 84 entities appear and the first plan is solved within one
   optimization interval (30 minutes by default). Add the dashboard card and you
   can see what it intends to do.
 - **Day one.** If you want the commissioning step test, first switch on *Allow a
@@ -697,12 +697,13 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Mold Floor Breach | The measured room sits below the mold-safe floor the plan promises | Diagnostic; on when the measured room is below the mold floor by the configured margin (default 0.5 °C), typically because space heating is blocked. `floor_c`, `shortfall_c` and `space_blocked` in attributes |
 | Wood Cheaper Than Heat Pump | Burning wood costs less per kWh than running the heat pump | Disabled by default. Unavailable until the furnace is on, a wood-tank probe is set, external-heat detection or the DHW wood coil is on, type and packing are set, the billed price per m³ is greater than 0 (no silent default), and furnace efficiency is 10–95 %. A usable wood tank alone is not enough. Attributes: `sek_per_kwh` (wood's price per kWh), `cheaper_hour_count`, `cheaper_windows` (today's runs of planned heat-pump steps whose heat costs more than wood's, each a `start` and `end` in local time) and `lighting_start` / `lighting_end` (when to light the furnace: from the wood page's lead time before the first window, never before the plan's current step, to that window's start). On a day with no cheaper window, `cheaper_windows` is empty and both lighting times are empty |
 
-### Buttons (6 total)
+### Buttons (7 total)
 
 | Button | What it does |
 |---|---|
 | Optimize Now | Force an optimization run. Unavailable while one is in flight |
 | Learning Run System Identification | Arm the commissioning step test for the next mild, cheap night. Inert until *Allow a one-off measurement experiment* is enabled on Advanced settings → Self-learning and diagnostics, which is off by default |
+| Learning Measure Power Response | Arm the power-response sweep for the next mild, cheap night: after an hour's settle the heat pump is held at up to five levels across its power range, half an hour each, and the metered draw at each held set-point is recorded. Hot water pauses meanwhile unless the tank falls below the pump's own start temperature. Needs Pump duty control set to Control, a flow or return set-point and a power meter, and the same option as the step test. It changes no setting; the result is in Download diagnostics |
 | Learning Reset Comfort Weight | Undo the revealed-preference tuning |
 | Learning Reset Heat Loss | Return the learned house heat loss scale and lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings; learning starts again from there. The other learners are left alone |
 | Learning Finalize Debug Collection | End the week of debug data now, so Download diagnostics carries it final. Unavailable unless *Collect a week of debug data* is on and the collection has not already stopped |
@@ -715,8 +716,8 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Optimizer Active | switch | Turns the optimizer on and off |
 | Away | switch | Turns the away setback on and off |
 | Away Expected Return | datetime | When you expect to be back; the recovery heat is bought before it |
-| DHW Boost | switch | Maximum hot water heat for two hours |
-| Boost Space Heating | switch | Maximum space heat for two hours |
+| DHW Boost | switch | Maximum hot water heat, two hours from the switch or the length chosen on the card |
+| Boost Space Heating | switch | Maximum space heat, two hours from the switch or the length chosen on the card |
 | Block DHW | switch | Holds hot water heating at zero for two hours |
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
@@ -731,14 +732,20 @@ recovery heat in the cheapest hours before it. Both are also driven by the
 `set_away` service.
 
 **DHW Boost** and **Boost Space Heating** each apply maximum heat on that
-channel for two hours: the planner's DHW ceiling, or nameplate space heat with
-the comfort ceiling and full curve displace. They expire on their own and do
-not switch the optimizer into the global boost mode. Without hot water
+channel: the planner's DHW ceiling, or nameplate space heat with the comfort
+ceiling and full curve displace. Turned on from the switch, a boost lasts two
+hours; the dashboard card's boost row starts one of 2, 4, 6 or 8 hours, adds an
+hour to a running one or stops it, through the `set_boost` service (15 minutes
+to 8 hours, never more than 8 hours from the boost's start). While on, each
+switch publishes `started_at`, `finishes_at` and `duration`. They expire on
+their own and do not switch the optimizer into the global boost mode. A space
+boost pauses the house learners for a settling tail after it ends: 12 hours
+after a two-hour boost, less after a shorter one, and up to about 20 hours
+after one of eight hours. Without hot water
 configured, DHW Boost and Block DHW are unavailable and disabled by default,
 and apply no heat.
 
-**Block DHW** and **Block Space Heating** are the opposite, for the same two
-hours: the blocked duty is held at zero and the pump arbiter drops it. The
+**Block DHW** and **Block Space Heating** are the opposite, for two hours: the blocked duty is held at zero and the pump arbiter drops it. The
 later press wins when a block and a boost share a channel. A safety floor
 releases the block and the switch says why: an anti-legionella cycle that is
 due or a disinfection hold, the tank at its minimum inside a demand window,
@@ -794,7 +801,7 @@ that deliver them.
 
 ## Services
 
-15 services are registered under the `heatpump_optimizer` domain. Field-level
+16 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -805,6 +812,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `run_optimization` | Fetch prices and weather and re-solve the 24 h plan now | — |
 | `set_away` | Turn the Plan-page away override on or off, and optionally set or clear the expected return | — |
 | `set_mode` | Set the operating mode: auto, comfort, economy, boost or off | — |
+| `set_boost` | Start a hot-water or space-heating boost of a chosen length (15 minutes to 8 hours), add time to the running one, or stop it; optionally for one heat pump | — |
 | `set_thermal_parameters` | Tune the thermal model directly at runtime | — |
 | `simulate_plan` | Price a hypothetical comfort choice against the current forecast without disturbing operation. Rate-limited, so rapid repeats return the previous answer | Always |
 | `apply_schedule` | Write an edited heating and hot-water schedule into your configuration and reload the entry | Optional |
@@ -817,6 +825,16 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
+
+**Eight of them need an administrator**: `set_thermal_parameters`,
+`apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
+`debug_collect`, `reset_heat_loss_learners` and `restore_learned_snapshot`,
+the ones that change the configuration or what the integration has learned.
+A logged-in user who is not an administrator gets an *Unauthorized* error, and
+the card hides the buttons that would call them; automations and scripts,
+which run with no user, can call them. The other eight — running the
+optimizer, mode, away, boost, the manual plan, the simulation and the interval
+diagnosis — are open to every user, like the entities they mirror.
 
 `assign_entity` and `apply_topology` are what the card's Setup page calls when
 you click a sensor or move a box. They write the same configuration the options
@@ -1092,7 +1110,9 @@ Each clears itself once the cause is gone.
 - **Valve target above comfort** — the mixing-valve target is read as the room temperature the circuit holds, not a water temperature, and it is above the top of your comfort band. Nothing is changed (it can be deliberate, for example slab charging); if it is a flow temperature, set the room temperature or 0 on **Mixing valve**.
 - **The heat pump's hot water set-point is below the configured temperature** — the pump's own set-point stops it reaching the disinfection or minimum temperature. The notice's fix writes the needed value to the pump's entity.
 - **The space-heating set-point entity is not reporting** — the set-point entity is missing or unreadable. Check it, or clear the slot.
-- **The heat pump's mode reads cooling while the plan asks for heat** — the pump is in Cooling or Cooling + DHW, which a power cut, a reconnect or a fault reset can leave it in, and the plan or a boost asks for heat. The optimizer leaves a cooling pump alone, its power switch included, and never changes the mode back. Set a heating mode on the pump; the notice clears when the mode leaves cooling.
+- **The heat pump reports a fault; the plan is suspended** — the pump's fault alarm has been on for 10 minutes, so the optimizer stops changing its mode and set-points and does not switch it off until the alarm clears; the notice then clears itself. Read the code on the pump's own display or app.
+- **The heat pump's mode reads cooling while the plan asks for heat** — the pump is in Cooling or Cooling + DHW, which a power cut, a reconnect or a fault reset can leave it in, and the plan or a boost asks for heat. The optimizer leaves a cooling pump alone, its power switch included, and never changes the mode back. Set a heating mode on the pump; the notice clears when the mode leaves cooling. On an install with no cooling circuit, turn on **No cooling circuit** on the Heat pump telemetry page, and the optimizer writes a heating mode back itself.
+- **The heat pump stays in cooling after the optimizer wrote a heating mode** — **No cooling circuit** is on and the optimizer wrote a heating mode, but the pump's mode still reads cooling. It writes again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump; the notice clears when the mode leaves cooling.
 - **The heat pump does not hold a setting the optimizer wrote** — the pump reads back something else after two writes. To change the pump by hand, turn **Optimizer Active** off first.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.

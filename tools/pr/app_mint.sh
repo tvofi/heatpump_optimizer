@@ -5,8 +5,10 @@
 # no `set`, no exit of its own. The sourcing script defines `die` (a function
 # that exits) and `ACCEPT` and `API` before it calls anything here.
 #
-#   mint_identity            reads $HPO_IDENTITY_DIR/hpo-author.{appid.txt,pem}
-#                            (default directory ~/.zcode); sets MINT_APPID and
+#   mint_identity            reads $HPO_IDENTITY_DIR/$MINT_ID.{appid.txt,pem}
+#                            (default directory ~/.zcode, default MINT_ID
+#                            hpo-author; .github/workflows/selftest-absorb.yml
+#                            mints hpo-approver too); sets MINT_APPID and
 #                            MINT_KEY. Fails closed, before any call, when the id
 #                            file is not digits only or the key is missing.
 #   mint_token <owner/repo>  makes the mode-700 private directory PRIV, writes the
@@ -28,9 +30,9 @@ mint_cleanup() {
 }
 
 mint_identity() {
-  local idir="${HPO_IDENTITY_DIR:-$HOME/.zcode}"
-  local appid_f="$idir/hpo-author.appid.txt"
-  MINT_KEY="$idir/hpo-author.pem"
+  local idir="${HPO_IDENTITY_DIR:-$HOME/.zcode}" id="${MINT_ID:-hpo-author}"
+  local appid_f="$idir/$id.appid.txt"
+  MINT_KEY="$idir/$id.pem"
   [ -s "$appid_f" ] || die "App id file missing or empty: $appid_f (fail closed)"
   [ -s "$MINT_KEY" ] || die "App private key missing or empty: $MINT_KEY (fail closed)"
   MINT_APPID=$(cat "$appid_f")

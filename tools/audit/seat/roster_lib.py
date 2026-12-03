@@ -28,6 +28,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import topic_grammar  # noqa: E402  the one composition of a ref name from a group id
+
 # ------------------------------------------------------------- the stage set
 #
 # ONE registry, so the roster's stage vocabulary cannot drift between the
@@ -395,6 +398,7 @@ _ROUND_DIR = re.compile(r"\Around\d+\Z")
 ROUND_RECORDS = frozenset({
     ("tools/audit/seat/roster_lib.py", "CARRY_CUTOVER"),   # round 10's carry cut-over commit
     ("tools/release/stamp.py", "REGISTER_DIR"),            # the D6 register round 4 built
+    ("tools/merge/ledger_merge.py", "D6_REGISTER"),        # the same register, its merge arm
     ("tools/policy/agreement_py.py", "SEARCH"),            # round 4's and 6's D11 libraries
     ("tools/pr/gh_comment.py", "REAL_NEGATIVES"),          # bodies really posted, verbatim
 })
@@ -872,9 +876,9 @@ def one_line_brief(group: dict, limit: int = 160) -> str:
 
 def branch_of(group: dict) -> str:
     """The branch a group's work rides: `resume.branch`, else
-    `handoff/<group id lowercased>`."""
+    `handoff/<topic>`, the topic `topic_grammar.ref_topic` composes from the id."""
     return ((group.get("resume") or {}).get("branch")
-            or "handoff/" + str(group.get("group") or "").lower())
+            or "handoff/" + topic_grammar.ref_topic(group.get("group")))
 
 
 #: The sizes whose fixer waits for an approved design (decision 0014).
@@ -1301,6 +1305,10 @@ def _self_test() -> int:
         if not ok:
             fails.append(f"{name} (got: {got})")
 
+    bo = [branch_of(g) for g in ({"group": "R11-INSTR-ref-names"}, {"group": "r11-a"},
+                                  {"group": "R11-A", "resume": {"branch": "fix/R11-A"}})]
+    check("branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded",
+          bo == ["handoff/r11-instr-ref-names", "handoff/r11-a", "fix/R11-A"], bo)
     briefs = sorted(p.stem for p in (_ROOT / "dev/governance/dimensions").glob("*.md"))
     check("every brief of the tree is a finder dimension, DX0 included; a near-miss is none",
           len(briefs) > 1 and all(_dimension(d, _ROOT) for d in briefs) and not any(_dimension(d, _ROOT) for d in ("DX01", "DXO", "dX0")),

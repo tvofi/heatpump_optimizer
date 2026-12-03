@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event CMP_BOUND bbe3b0ca",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if tariff.enabled and factor > 0.0:",
+  "reason": "Recorded by hand for R11-D3-PINS-fabric (D3-wave 25fb4eaf): `mutation_table.py --pin-killed` reaches only diff-added sites. CMP_BOUND (`if tariff.enabled and factor >= 0.0:`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

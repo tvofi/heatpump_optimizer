@@ -293,12 +293,27 @@ shard_of() {
 
 # The script a `run` line is actually running, for the scope lookup: the
 # first argument that names a file under tests/. Not the last argument --
-# env_drift.py takes a ref after its script path.
+# env_drift.py takes a ref after its script path. tests/case_select.py is the
+# span runner a sampled script runs under (run_cases), never the script.
 scope_script() {
   local a
   for a in "$@"; do
-    case "$a" in tests/*.py|tests/*.mjs) printf '%s' "$a"; return ;; esac
+    case "$a" in
+      tests/case_select.py) ;;
+      tests/*.py|tests/*.mjs) printf '%s' "$a"; return ;;
+    esac
   done
+}
+
+# #3885 item 2: on a pull request under a scoped gate, the two long flat
+# scripts run through tests/case_select.py's span runner. It keeps every
+# span the diff reaches and a seeded 30% of the rest (HPO_CASE_SEED, the PR
+# number and head tests.yml exports). Every other event and scope, and a
+# local run, runs the script whole, as `python3 <script>`.
+cases_sampled() {
+  [ "${HPO_CI_EVENT:-}" = pull_request ] && [ "$GATE_SCOPE" = auto ] && [ "$#" -eq 2 ] || return 1
+  case "$2" in tests/features.py|tests/entities.py) return 0 ;; esac
+  return 1
 }
 
 # Is this script in the scoped run set? True when scoping is off.
@@ -353,7 +368,11 @@ run() {
       "SKIP: $scoped_out (scoped out: $(scope_reason "$scoped_out"))"
     return 0
   fi
-  run_always "$@"
+  if cases_sampled "$@"; then
+    run_always "$1" tests/case_select.py run "$2" --sample
+  else
+    run_always "$@"
+  fi
 }
 
 # The lease `gate_lock.py needs-lease` names decides each run: `lease` for the
@@ -487,7 +506,7 @@ skip() {
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py) continue ;;  # shared plumbing, not tests
+    harness.py|profiles.py|worker_deadlines.py|plants.py) continue ;;  # shared plumbing, not tests
     # The throwaway-repository helper (R9-RCA-stamp-race): a library; its
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
@@ -578,11 +597,24 @@ lane_units() {
   # merge aborted every sibling at the first shrink. Cheap, no recording.
   run_always "$PYTHON" tests/closure.py selftest
   run "$PYTHON" tests/features.py
+  # The plan seam's feature checks (R11-OWNER-FEATURES-SPLIT): features.py is
+  # frozen, so a new span whose home is the plan seam runs in its own script.
+  run "$PYTHON" tests/features_plan.py
+  # The surface seam script (R11-OWNER-FEATURES-SPLIT): tests/features.py is
+  # frozen, so a new surface-seam test lands here, the seam
+  # dev/audit/harnesses/features_freeze.py names for it.
+  run "$PYTHON" tests/features_surface.py
+  # The actuation seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
+  # and the supply gate.
+  run "$PYTHON" tests/features_actuation.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
   # at the start, and never-ran at the accounting.
   run "$PYTHON" tests/block_duty.py
+  # R11-OWNER-BOOST-DURATION: a boost of the chosen length, without a solve.
+  run "$PYTHON" tests/boost_duration.py
   # #1413: derive the claim set from the reader docs and the fact set from
   # code, fail-closed on a contradiction -- the stale-prose class (D5-01/D6-01/
   # D6-03). Own script so the claim shapes are scanned, not enumerated.
@@ -838,7 +870,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.

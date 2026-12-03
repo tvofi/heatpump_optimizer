@@ -32,6 +32,14 @@ held at 1.0 with the probe never admitted (a measured-heat-free install whose
 window evidence never turns unobtainable is not reachable here, so the probe
 is removed by making ``MeasuredCop._admits`` false).
 
+``gate_off_dither`` names the refusal behind the ``refusals_*`` tally, whose
+house-fold text ("no space interval ...") ``_interval_space_power`` returns
+for several gates: the dither run again with ``COP_TRACKING_ERROR_GATE``
+(the measured-against-commanded draw gap ``_interval_space_power`` refuses
+past) raised out of reach. Its house samples against the dither row are the
+cycles that gate took (R11-SEAM-learners, carry 3); the null row under the
+same patch is its control.
+
 Not reached: the lower-floor learner. It needs a lower-floor sensor and a
 two-zone house; ``run(two_zone=True)`` on ``profiles.house(two_zone=True)``
 learns no lower-floor sample and pins the house scale at its 0.3 clamp at
@@ -158,10 +166,20 @@ def main() -> None:
                 off, _ = run(true, **kw)
             finally:
                 accuracy.MeasuredCop._admits = staticmethod(admits)
+            gate, coord_module.COP_TRACKING_ERROR_GATE = coord_module.COP_TRACKING_ERROR_GATE, math.inf
+            try:
+                gate_off, _ = run(true, **kw)
+                sd.levels = staticmethod(lambda base: (base, base))
+                gate_off_null, _ = run(true, **kw)
+            finally:
+                coord_module.COP_TRACKING_ERROR_GATE = gate
+                sd.levels = staticmethod(levels)
             gap = max(abs(a - b) for a, b in zip(live_trace, null_trace))
             row(f"dither_{tag}", live, gap)
             row(f"null_dither0_{tag}", null)
             row(f"no_probe_{tag}", off)
+            row(f"gate_off_dither_{tag}", gate_off)
+            row(f"gate_off_null_dither0_{tag}", gate_off_null)
             for name, out in (("dither", live), ("null_dither0", null), ("no_probe", off)):
                 print(f"RESULT refusals_{name}_{tag}={out['refusals']}")
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CLAMP_DROP 7c0715b8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        prior_sd = 0.5 / max(self.config.thermal_mass_prior, 0.1)",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`prior_sd = 0.5 / (self.config.thermal_mass_prior)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

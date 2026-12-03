@@ -1,0 +1,152 @@
+[
+ {
+  "name": "f1549576a94b99be",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                if need > boost_top:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "35d61c87783ebe66",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                if known is not None:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "7da9151a6a79c43e",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if not candidates:\n                candidates = [j for j in range(0, k + 1) if usable(j)]\n",
+  "new": "            if False:\n                candidates = [j for j in range(0, k + 1) if usable(j)]\n"
+ },
+ {
+  "name": "936bcb2da6441e86",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                if np.array_equal(plan, before):\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "df4de55e12588fdf",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]\n",
+  "new": "        weak = np.where((plan >= 1e-6) & (plan < min_run_power))[0]\n"
+ },
+ {
+  "name": "3685cdbd27c1680f",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            jointly_raised: np.ndarray = np.clip(joint, 0.0, p_dhw_max)\n",
+  "new": "            jointly_raised: np.ndarray = (joint)\n"
+ },
+ {
+  "name": "1c0e818b4bb24fcd",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        repaired: np.ndarray = np.clip(plan, 0.0, p_dhw_max)\n",
+  "new": "        repaired: np.ndarray = (plan)\n"
+ },
+ {
+  "name": "0b51e1d1975513aa",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        for i in range(min(len(out), len(dhw_pins))):\n",
+  "new": "        for i in range((len(out))):\n"
+ },
+ {
+  "name": "0e3fc2bc64c2bf63",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if pin >= 0.5:\n",
+  "new": "            if pin > 0.5:\n"
+ },
+ {
+  "name": "a1ebeff0870dfa76",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                if need > boost_top:\n",
+  "new": "                if need >= boost_top:\n"
+ },
+ {
+  "name": "7cd9b966a3bd0008",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                if need <= floor_temps[m]:\n",
+  "new": "                if need < floor_temps[m]:\n"
+ },
+ {
+  "name": "31c1881164f2dcdf",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]\n",
+  "new": "            hot = np.where(ramp[1:] > params.dhw_legionella_temp - 1e-6)[0]\n"
+ },
+ {
+  "name": "7640e80a994db479",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if deadline_step < n_steps:\n",
+  "new": "            if deadline_step <= n_steps:\n"
+ },
+ {
+  "name": "8fc6a207d6600867",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        if surplus is None or not np.any(surplus[: len(prices)] > 1e-6):\n",
+  "new": "        if surplus is None or not np.any(surplus[: len(prices)] >= 1e-6):\n"
+ },
+ {
+  "name": "72882f2ac25c19b1",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            surplus = np.clip(surplus - space_demand[: len(prices)], 0.0, None)\n",
+  "new": "            surplus = (surplus - space_demand[: len(prices)])\n"
+ },
+ {
+  "name": "a21e5757eab163a7",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if not bool(np.all(candidate[pos + 1: end + 1] <= limit + 1e-9)):\n",
+  "new": "            if not bool(np.all(candidate[pos + 1: end + 1] < limit + 1e-9)):\n"
+ },
+ {
+  "name": "41000bf52dbaa1ad",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        threshold = max(1.0, float(np.percentile(pattern, 60)))\n",
+  "new": "        threshold = (1.0)\n"
+ },
+ {
+  "name": "88d911d796fdd71d",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        busy_hours = [h for h in range(24) if pattern[h] >= threshold]\n",
+  "new": "        busy_hours = [h for h in range(24) if pattern[h] > threshold]\n"
+ },
+ {
+  "name": "3ec31b99309ca722",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        if not busy_hours:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "84eb14f49ff66736",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                j for j in range(max(0, k - max_lead_steps), k + 1) if usable(j)\n",
+  "new": "                j for j in range((0), k + 1) if usable(j)\n"
+ },
+ {
+  "name": "50ae25437a296deb",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                if take <= 1e-6:\n",
+  "new": "                if take < 1e-6:\n"
+ },
+ {
+  "name": "61862d35b6b2885d",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        return np.clip(plan, 0.0, p_dhw_max)\n",
+  "new": "        return (plan)\n"
+ },
+ {
+  "name": "5b123e9e5b76ebc3",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                    plan[j] < p_dhw_max - 1e-6\n",
+  "new": "                    plan[j] <= p_dhw_max - 1e-6\n"
+ },
+ {
+  "name": "4f1f941124291aeb",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                    and temps[j + 1] < ceiling[j] - 0.1\n",
+  "new": "                    and temps[j + 1] <= ceiling[j] - 0.1\n"
+ },
+ {
+  "name": "91617fb42e33ebdf",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            pinned = np.where(temps[: b + 1] >= ceiling[: b + 1] - 0.1)[0]\n",
+  "new": "            pinned = np.where(temps[: b + 1] > ceiling[: b + 1] - 0.1)[0]\n"
+ }
+]

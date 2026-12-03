@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -63,7 +64,7 @@ from pathlib import Path
 # Upstream is read at the floor ``hacs.json`` declares, never at "latest": a
 # contract written from a newer release would refuse the oldest install this
 # integration claims to support.
-UPSTREAM = "2025.2.0"
+UPSTREAM = "2025.6.0"
 
 # Contracts that state FLOOR behaviour Home Assistant has since changed, keyed
 # by (symbol, contract name) and citing the change. The nightly lane runs two
@@ -77,7 +78,7 @@ UPSTREAM = "2025.2.0"
 # wrong, reddens the lane. A contract NOT listed here that fails at any version
 # is an ordinary failure.
 #
-# `hacs.json` declares 2025.2.0, so the floor is what the stub owes and what
+# `hacs.json` declares 2025.6.0, so the floor is what the stub owes and what
 # these contracts are written from. #590 holds the drift itself, including the
 # measured finding that NEITHER change reaches this integration today: every
 # numeric field goes through config_flow._number, which always passes both
@@ -117,6 +118,21 @@ UPSTREAM_DRIFT = {
 }
 
 
+# Stub members upstream added AFTER the floor, keyed by (probe, member) and
+# naming the first release that carries the member. The stub models them
+# because production reads them through ``getattr`` with a floor fallback
+# (``sensor._TEMPERATURE_DELTA``), and the suite must drive the branch a
+# current core takes. Same discipline as UPSTREAM_DRIFT, one axis over. At a
+# real provider OLDER than the release the member must be ABSENT upstream,
+# and one present there fails as a stale record; at or past the release it
+# is compared like any other member. So an entry excuses one member at the
+# floor and nothing anywhere else.
+STUB_SINCE = {
+    ("components.sensor.SensorDeviceClass", "TEMPERATURE_DELTA"): "2025.11.0",
+    ("components.sensor.DEVICE_CLASS_STATE_CLASSES", "temperature_delta"): "2025.11.0",
+}
+
+
 # ---------------------------------------------------------------------------
 # reporting
 # ---------------------------------------------------------------------------
@@ -132,20 +148,31 @@ class Report:
         self.checks = 0
         print(f"\n=== {title} ===")
 
+    @classmethod
+    def quiet(cls) -> "Report":
+        """A report that counts and prints nothing: a nested compare's sink."""
+        report = cls.__new__(cls)
+        report.title, report.failures, report.checks = "", 0, 0
+        report.print = lambda *_args: None
+        return report
+
+    def _say(self, line: str) -> None:
+        getattr(self, "print", print)(line)
+
     def section(self, name: str) -> None:
-        print(f"\n-- {name}")
+        self._say(f"\n-- {name}")
 
     def check(self, name: str, ok: object, detail: str = "") -> bool:
         self.checks += 1
         if ok:
-            print(f"  ok   {name}")
+            self._say(f"  ok   {name}")
         else:
             self.failures += 1
-            print(f"  FAIL {name}" + (f"  [{detail}]" if detail else ""))
+            self._say(f"  FAIL {name}" + (f"  [{detail}]" if detail else ""))
         return bool(ok)
 
     def note(self, name: str, detail: str = "") -> None:
-        print(f"  ..   {name}" + (f"  [{detail}]" if detail else ""))
+        self._say(f"  ..   {name}" + (f"  [{detail}]" if detail else ""))
 
     def close(self, label: str) -> int:
         if self.failures:
@@ -393,6 +420,11 @@ INVENTORY: dict[str, Entry] = {
         absent=("data", "domain", "service"),
     ),
     "homeassistant.core.SupportsResponse": H("string constants, probed"),
+    "homeassistant.core.Context": S(
+        "user_id, parent_id and id with upstream's constructor and equality "
+        "by id; no origin_event or JSON cache, which nothing here reads",
+        absent=("origin_event", "as_dict", "json_fragment"),
+    ),
     "homeassistant.core.callback": F(
         "tags the decorated function with _hass_callback, as upstream does; the "
         "stub's async_track_state_change_event refuses an untagged plain function, "
@@ -436,6 +468,21 @@ INVENTORY: dict[str, Entry] = {
         "raised with no message, so str(err) is the key rather than the empty "
         "string. The stub's is empty",
         issue="#577",
+    ),
+    "homeassistant.exceptions.Unauthorized": F(
+        "upstream's constructor: the class name as the message and the user id "
+        "read off the context; the admin-gate contracts raise it"
+    ),
+    "homeassistant.exceptions.UnknownUser": F(
+        "subclasses Unauthorized, as upstream; raised by the admin gate for a "
+        "user id the auth store does not hold"
+    ),
+    "homeassistant.helpers.service.async_register_admin_service": F(
+        "the 2025.6.0 helper's gate: an admin or a call with no user id runs "
+        "the handler and returns its response; a non-admin raises Unauthorized "
+        "and an unknown user UnknownUser before it runs; schema and "
+        "supports_response reach the registry. Runs the handler directly, not "
+        "through HassJob, which the admin-gate contracts drive in both providers"
     ),
     "homeassistant.exceptions.ServiceValidationError": F(
         "subclasses HomeAssistantError, which is what lets a caller catch the "
@@ -1168,6 +1215,170 @@ def _service_validation_base():
     from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
     assert issubclass(ServiceValidationError, HomeAssistantError)
+
+
+# -- helpers.service: the admin gate ------------------------------------------
+# services.py registers every action that writes an entry's configuration or
+# learned state through async_register_admin_service. These drive the helper
+# with one duck-typed hass under both providers. It has a registry that keeps
+# what is registered, an auth store of two users, and upstream's
+# async_run_hass_job shape, which the stub never reaches. Read at 2025.6.0: helpers/service.py _async_admin_handler and
+# async_register_admin_service.
+
+
+def _admin_gate(response=None):
+    """(registered, call) for one admin service whose handler returns ``response``."""
+    import inspect
+
+    from homeassistant.core import Context
+    from homeassistant.helpers.service import async_register_admin_service
+
+    class _User:
+        def __init__(self, is_admin):
+            self.is_admin = is_admin
+
+    class _Auth:
+        users = {"admin": _User(True), "user": _User(False)}
+
+        async def async_get_user(self, user_id):
+            return self.users.get(user_id)
+
+    class _Services:
+        def __init__(self):
+            self.registered = {}
+
+        # Keyword arguments past the two read here are accepted unread: 2026.12
+        # forwards `description_placeholders=`, which 2025.6.0 did not have.
+        def async_register(self, domain, service, handler, schema=None, supports_response=None, **_kw):
+            self.registered[(domain, service)] = (handler, schema, supports_response)
+
+    class _Hass:
+        auth = _Auth()
+        services = _Services()
+
+        def async_run_hass_job(self, job, *args):
+            result = job.target(*args)
+            return result if inspect.isawaitable(result) else None
+
+    ran = []
+
+    async def handler(call):
+        ran.append(call)
+        return response
+
+    hass = _Hass()
+    schema = object()
+    async_register_admin_service(
+        hass, "demo", "write", handler, schema=schema, supports_response="optional"
+    )
+
+    class _Call:
+        def __init__(self, user_id):
+            self.context = Context(user_id=user_id)
+
+    return hass.services.registered[("demo", "write")], _Call, ran, schema
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "schema and supports_response reach the registry",
+    cite="helpers/service.py async_register_admin_service -- "
+    "hass.services.async_register(domain, service, partial(...), schema, supports_response)",
+)
+def _admin_registers_through():
+    (handler, schema, supports), _call, _ran, given = _admin_gate()
+    assert schema is given and supports == "optional"
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "an admin call runs the handler and returns its response",
+    cite="helpers/service.py _async_admin_handler -- `return await task`",
+)
+def _admin_passes():
+    import asyncio
+
+    (handler, _s, _r), call, ran, _g = _admin_gate({"done": True})
+    assert asyncio.run(handler(call("admin"))) == {"done": True} and len(ran) == 1
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "a call with no user id runs the handler",
+    cite="helpers/service.py _async_admin_handler -- `if call.context.user_id:`",
+)
+def _admin_no_user_passes():
+    import asyncio
+
+    (handler, _s, _r), call, ran, _g = _admin_gate({"done": True})
+    assert asyncio.run(handler(call(None))) == {"done": True} and len(ran) == 1
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "a non-admin call raises Unauthorized and the handler does not run",
+    cite="helpers/service.py _async_admin_handler -- "
+    "`if not user.is_admin: raise Unauthorized(context=call.context)`",
+)
+def _admin_refuses_user():
+    import asyncio
+
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    (handler, _s, _r), call, ran, _g = _admin_gate()
+    try:
+        asyncio.run(handler(call("user")))
+    except UnknownUser as err:
+        raise AssertionError("a known non-admin was refused as unknown") from err
+    except Unauthorized as err:
+        assert err.user_id == "user" and not ran
+        return
+    raise AssertionError("a non-admin call ran the handler")
+
+
+@contract(
+    "homeassistant.helpers.service.async_register_admin_service",
+    "an unknown user id raises UnknownUser, an Unauthorized",
+    cite="helpers/service.py _async_admin_handler -- "
+    "`if user is None: raise UnknownUser(context=call.context)`",
+)
+def _admin_refuses_unknown():
+    import asyncio
+
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    (handler, _s, _r), call, ran, _g = _admin_gate()
+    try:
+        asyncio.run(handler(call("nobody")))
+    except UnknownUser:
+        assert not ran
+        return
+    raise AssertionError("an unknown user's call was not refused as unknown")
+
+
+@contract(
+    "homeassistant.exceptions.Unauthorized",
+    "the message is the class name and the user id is read off the context",
+    cite="exceptions.py class Unauthorized -- `super().__init__(self.__class__.__name__)`",
+)
+def _unauthorized_shape():
+    from homeassistant.core import Context
+    from homeassistant.exceptions import HomeAssistantError, Unauthorized
+
+    err = Unauthorized(context=Context(user_id="u1"))
+    assert isinstance(err, HomeAssistantError)
+    assert str(err) == "Unauthorized" and err.user_id == "u1"
+
+
+@contract(
+    "homeassistant.exceptions.UnknownUser",
+    "subclasses Unauthorized",
+    cite="exceptions.py -- `class UnknownUser(Unauthorized)`",
+)
+def _unknown_user_base():
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    assert issubclass(UnknownUser, Unauthorized)
 
 
 # -- data_entry_flow ---------------------------------------------------------
@@ -2999,6 +3210,17 @@ def upstream_version() -> str | None:
     return getattr(const, "__version__", None)
 
 
+def _release_order(version: str | None) -> tuple[int, ...]:
+    """A Home Assistant version's release order: its leading numbers, ``()`` for none."""
+    numbers = []
+    for part in (version or "").split("."):
+        digits = "".join(itertools.takewhile(str.isdigit, part))
+        if not digits:
+            break
+        numbers.append(int(digits))
+    return tuple(numbers)
+
+
 def provider_name() -> str:
     """Which Home Assistant is on the path.
 
@@ -3120,7 +3342,7 @@ def _run_probes(provider: str) -> dict:
             values[name] = {"rel": rel, "value": fn()}
         except Exception as err:  # noqa: BLE001
             values[name] = {"rel": rel, "error": f"{type(err).__name__}: {err}"}
-    return {"provider": provider, "upstream": UPSTREAM, "probes": values}
+    return {"provider": provider, "upstream": UPSTREAM, "version": upstream_version(), "probes": values}
 
 
 # ---------------------------------------------------------------------------
@@ -3314,6 +3536,27 @@ def _print_inventory() -> None:
 # ---------------------------------------------------------------------------
 
 
+def _excuse_since(report: Report, probe: str, mine: dict, theirs: dict, version: str | None) -> dict:
+    """``mine`` less the STUB_SINCE members ``version`` predates and lacks.
+
+    One the release predates but upstream already has is a stale record and
+    fails here; a report naming no version excuses nothing.
+    """
+    kept = dict(mine)
+    for (name, member), since in sorted(STUB_SINCE.items()):
+        if name != probe or member not in kept or not version or _release_order(version) >= _release_order(since):
+            continue
+        if member in theirs:
+            report.check(
+                f"{probe}.{member} is absent upstream before {since}",
+                False,
+                f"Home Assistant {version} already has it: correct its STUB_SINCE release",
+            )
+            continue
+        del kept[member]
+    return kept
+
+
 def _compare(report: Report, stub: dict, real: dict) -> None:
     report.section("probes: the stub's values against real Home Assistant's")
     if stub.get("provider") != "stub" or real.get("provider") != "real":
@@ -3337,6 +3580,8 @@ def _compare(report: Report, stub: dict, real: dict) -> None:
             report.check(f"{name} reads the stub", False, entry["error"])
             continue
         mine, theirs, rel = entry["value"], counterpart["value"], entry["rel"]
+        if rel != "equal":
+            mine = _excuse_since(report, name, mine, theirs, real.get("version"))
         if rel == "equal":
             report.check(f"{name} equals upstream's", mine == theirs, f"{mine!r} != {theirs!r}")
         elif rel == "subset":
@@ -3353,6 +3598,80 @@ def _compare(report: Report, stub: dict, real: dict) -> None:
                 not wrong,
                 f"{[(k, mine[k], theirs.get(k)) for k in wrong]}",
             )
+
+
+def _check_since_records(report: Report) -> None:
+    """``_compare`` excuses a STUB_SINCE member below its release, and only there.
+
+    Driven with synthetic probe reports, so the gate measures what the
+    nightly's floor and stable arms would conclude without either image.
+    """
+    report.section("probes: members newer than the floor (STUB_SINCE)")
+    report.check(
+        "every STUB_SINCE release is newer than the floor and names a probe",
+        all(_release_order(v) > _release_order(UPSTREAM) for v in STUB_SINCE.values())
+        and {probe for probe, _ in STUB_SINCE} <= {name for name, _, _ in PROBES},
+        str(STUB_SINCE),
+    )
+    emitted = _run_probes("stub")
+    stub_values = emitted["probes"]
+    # The nightly compares two EMITTED reports, so the real one must carry the
+    # version the excusal keys on; a missing key would excuse nothing there.
+    report.check(
+        "an emitted probe report names its provider version",
+        "version" in emitted and emitted["version"] == upstream_version(),
+        f"keys {sorted(emitted)}",
+    )
+    report.check(
+        "every STUB_SINCE member is one the stub declares",
+        all(member in stub_values.get(probe, {}).get("value", {}) for probe, member in STUB_SINCE),
+        str(sorted(STUB_SINCE)),
+    )
+
+    def verdict(version, *, drop=(), invent=None):
+        real = {probe: dict(entry) for probe, entry in stub_values.items()}
+        for probe, member in drop:
+            real[probe] = {**real[probe], "value": {k: v for k, v in real[probe]["value"].items() if k != member}}
+        stub = {name: dict(entry) for name, entry in stub_values.items()}
+        if invent:
+            probe, member, value = invent
+            stub[probe] = {**stub[probe], "value": {**stub[probe]["value"], member: value}}
+        sink = Report.quiet()
+        _compare(sink, {"provider": "stub", "probes": stub},
+                 {"provider": "real", "version": version, "probes": real})
+        return sink.failures
+
+    floor_shape = tuple(STUB_SINCE)
+    at_floor = verdict(UPSTREAM, drop=floor_shape)
+    report.check(
+        "at the floor a STUB_SINCE member absent upstream is excused",
+        at_floor == 0,
+        f"{at_floor} failure(s)",
+    )
+    report.check(
+        "at the floor a STUB_SINCE member PRESENT upstream fails: the record is stale",
+        verdict(UPSTREAM) > 0,
+        "a member the floor already has passed as excused",
+    )
+    late = max(STUB_SINCE.values(), key=_release_order)
+    report.check(
+        "at its release a STUB_SINCE member absent upstream fails",
+        verdict(late, drop=floor_shape) > 0,
+        f"absent at {late} and still excused",
+    )
+    report.check(
+        "a report naming no version excuses nothing",
+        verdict(None, drop=floor_shape) > 0,
+        "an unversioned real report excused a member",
+    )
+    # Null control: a member the stub invents that no record names still
+    # fails at the floor, so the excusal is keyed on the record, not the probe.
+    report.check(
+        "null control: an unrecorded invented member fails at the floor",
+        verdict(UPSTREAM, drop=floor_shape,
+                invent=("components.sensor.SensorDeviceClass", "NOT_UPSTREAM", "not_upstream")) > 0,
+        "an invented member passed at the floor",
+    )
 
 
 def _report_unmodelled(real: dict) -> None:
@@ -3583,6 +3902,7 @@ def main(argv: list[str] | None = None) -> int:
         _check_declared_absences(report)
         _check_dropped(report)
         _run_hooked(report)
+        _check_since_records(report)
         _print_inventory()
     elif not args.contracts_only:
         report.check(

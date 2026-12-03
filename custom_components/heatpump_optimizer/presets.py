@@ -8,9 +8,10 @@ other house started from a wrong prior, and the learners then spent weeks
 walking away from it, rate-limited by guard thresholds that exist precisely
 because the prior might be bad.
 
-This module replaces two unanswerable questions with three answerable ones:
-what the building is made of, roughly when it was built, and what the heat is
-emitted through. Those map onto physics that is well characterised, especially
+This module replaces two unanswerable questions with answerable ones -- the
+questions ``preset_from_config`` reads: what the building is made of, what it
+stands on, roughly when it was built, how much of it is heated, and what the
+heat is emitted through on each floor. Those map onto physics that is well characterised, especially
 for Swedish era bands, which track the insulation standards of their time
 fairly closely.
 
@@ -38,6 +39,7 @@ from .const import (
     CONF_UPPER_FLOOR_AREA_RATIO,
     DEFAULT_HEATED_AREA,
     DEFAULT_UPPER_FLOOR_AREA_RATIO,
+    finite_float,
 )
 from .thermal_model import ThermalParameters
 
@@ -308,11 +310,11 @@ def preset_from_config(
         structure=answers.get(CONF_BUILDING_STRUCTURE, STRUCTURE_TIMBER_SLAB),
         era=answers.get(CONF_BUILDING_ERA, ERA_1980_2005),
         foundation=answers.get(CONF_BUILDING_FOUNDATION, FOUNDATION_NONE),
-        heated_area_m2=float(answers.get(CONF_HEATED_AREA, DEFAULT_HEATED_AREA)),
+        heated_area_m2=finite_float(answers.get(CONF_HEATED_AREA), DEFAULT_HEATED_AREA),
         upper_emitter=answers.get(CONF_UPPER_EMITTER, EMITTER_RADIATORS),
         lower_emitter=answers.get(CONF_LOWER_EMITTER, EMITTER_FLOOR),
-        upper_area_ratio=float(
-            current.get(CONF_UPPER_FLOOR_AREA_RATIO, DEFAULT_UPPER_FLOOR_AREA_RATIO)
+        upper_area_ratio=finite_float(
+            current.get(CONF_UPPER_FLOOR_AREA_RATIO), DEFAULT_UPPER_FLOOR_AREA_RATIO
         ),
         two_zone=ThermalParameters.from_config(dict(current)).two_zone_enabled,
     ).validate()

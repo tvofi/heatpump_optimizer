@@ -758,6 +758,16 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
         cap["args"] = tuple(kw.get("args", a[0] if a else ()))
         cap["maxiter"] = kw.get("maxiter")
         cap["batch_objective"] = kw.get("batch_objective")
+        # The count is of the starts the multi-start SOLVES: a two-zone
+        # continuation adds its refined start beside the plain one (#3881).
+        cap["n_solved"] = len(cap["candidates"])
+        move = kw.get("move_starts")
+        if move is not None:
+            def counted(cands, maxiter):
+                out = move(cands, maxiter)
+                cap["n_solved"] = len(out)
+                return out
+            kw = dict(kw, move_starts=counted)
         return real_ms(objective, candidates, bounds, *a, **kw)
 
     def rec_restart(*a, **kw):
@@ -786,7 +796,7 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
             solar_radiation=so,
             start_time=_kb_start,
         ))
-    cap["n_cand"] = len(cap["candidates"])
+    cap["n_cand"] = cap["n_solved"]
     cap["n_restart"] = n_restart[0]
     cap["base_energy"] = base.get("energy", 0.0)
     cap["pmax"] = base.get("pmax", 0.0)
@@ -890,5 +900,57 @@ R.check("the warm start adds one candidate and refines it (refined == candidates
         f"warm {_warm_warm_cap['n_cand']}->{_warm_warm_cap['n_restart']} -- a "
         f"warm refine count below the candidate count means the cut dropped a "
         f"candidate")
+
+R.section("the two-zone continuation ships no worse plan than the plain multi-start (#3881)")
+# The half-price continuation of `_optimize_space_only` refines the first
+# plain start. From a low buffer tank the half-price basin is the worse one,
+# and a refined start that replaced the plain one shipped a plan scoring above
+# the multi-start without it. That read 0.043 to 0.057 on the 750 L house from
+# a 35 C tank, on each of four OpenBLAS kernel classes. Kept beside the plain
+# start, the refined start can only add to the candidates, so the bound is 0
+# on every kernel. The sweep over seven tank starts per kernel class is
+# `dev/audit/harnesses/r11_carry_d0_continuation_sweep.py`.
+_cont_real_ms = _kb_mod._multi_start_minimize
+
+
+def _cont_solve(continuation):
+    """tests/features.py's R9-F2.1 storage house, two-zone, tank at 35 C."""
+    cfg = house(two_zone=True, dhw=False, buffer_tank_volume=750.0,
+                buffer_max_temperature=70.0, mixing_valve_mode="manual")
+    p = ThermalParameters.from_config(cfg)
+    p.dhw_enabled = False
+    o = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(
+        horizon_hours=24, time_step_minutes=15,
+        target_temp=cfg["target_temperature"],
+        min_temp=cfg["min_temperature"], max_temp=cfg["max_temperature"]))
+    t0 = datetime(2026, 1, 15)
+    ot, wi, ra, so = weather("winter_cold", t0)
+    st = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0,
+        lower_floor_temperature=20.0, slab_temperature=21.0,
+        buffer_tank_temperature=35.0, outdoor_temperature=float(ot[0]))
+    inputs = solve_inputs(
+        initial_state=st, prices=prices("winter_typical", t0),
+        outdoor_temps=ot, wind_speeds=wi, precipitation=ra,
+        solar_radiation=so, start_time=t0)
+    if continuation:
+        return float(o.optimize(inputs=inputs).objective_value)
+
+    def plain(objective, starts, bounds, *a, **kw):
+        # `move_starts` at its own default identity: the plain multi-start.
+        return _cont_real_ms(objective, starts, bounds, *a,
+                             **dict(kw, move_starts=lambda c, m: c))
+    with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", plain):
+        return float(o.optimize(inputs=inputs).objective_value)
+
+
+_cont_on, _cont_off = _cont_solve(True), _cont_solve(False)
+print(f"RESULT continuation_low_tank j_on={_cont_on:.6f} j_off={_cont_off:.6f} "
+      f"regression={_cont_on - _cont_off:+.6f}")
+R.check("from a 35 C tank the two-zone continuation ships no plan worse than "
+        "the same solve without it",
+        _cont_on <= _cont_off,
+        f"shipped {_cont_on:.6f} against {_cont_off:.6f} with the continuation "
+        f"removed: the refined start replaced the plain one")
 
 sys.exit(R.close("OPTIMALITY CHECKS"))

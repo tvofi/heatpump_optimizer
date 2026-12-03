@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stash_price_horizon CMP_BOUND 164830ff",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if np.any(risk > 0.0):",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`if np.any(risk >= 0.0):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

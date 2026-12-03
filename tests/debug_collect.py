@@ -770,9 +770,20 @@ def _ha_download(payload):
                           indent=2, default=str).encode())
 
 
+def _sections(payload):
+    """A download's keys beside the debug bundle, as ``rest_bytes`` measures them."""
+    return {key: value for key, value in payload.items() if key != "debug"}
+
+
+def _entry_file(payload):
+    """The entry's part of the download, before Home Assistant's own sections."""
+    return len(json.dumps({"data": payload}, indent=2, default=debugger._wire).encode())
+
+
 async def _near_cap():
-    """A bundle carried inline at exactly its cap, with the headroom set to the
-    size of the rest of the file: the downloaded file must then fit the cap."""
+    """A bundle carried inline at exactly its cap: the bundle, the entry's other
+    keys as measured, and the headroom set to Home Assistant's own share of the
+    file. The downloaded file must then fit the cap."""
     dt_util.freeze(T0)
     coord = FakeCoordinator()
     coord.integration_version = "0.0.0"
@@ -787,26 +798,51 @@ async def _near_cap():
     saved = debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES
     try:
         debugger._COLLECTORS.pop(coord)
-        rest = _ha_download(await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry))
+        bare = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+        rest = debugger.rest_bytes(_sections(bare))
         debugger._COLLECTORS[coord] = collector
         bundle = await collector.async_bundle(
             coord, diagnostics_mod._coordinator_snapshot(coord), entry)
-        debugger.DOWNLOAD_HEADROOM_BYTES = rest
-        debugger.INLINE_CAP_BYTES = debugger.download_bytes(bundle) + rest
+        debugger.DOWNLOAD_HEADROOM_BYTES = _ha_download(bare) - _entry_file(bare)
+        debugger.INLINE_CAP_BYTES = (debugger.download_bytes(bundle) + rest
+                                     + debugger.DOWNLOAD_HEADROOM_BYTES)
         payload = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
-        return payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES
+        exact = (debugger.download_bytes(payload["debug"])
+                 + debugger.rest_bytes(_sections(payload)) == _entry_file(payload))
+        again = diagnostics_mod._without_values(diagnostics_mod.async_redact_data(
+            diagnostics_mod._without_private_ids(_sections(payload)),
+            diagnostics_mod.TO_REDACT), frozenset(diagnostics_mod._private_values(
+                [dict(entry.data), dict(entry.options)])))
+        growth = debugger.download_bytes(payload["debug"]) - debugger.download_bytes(bundle)
+        return (payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES,
+                exact, again == _sections(payload) and rest > 0,
+                (growth, debugger.DOWNLOAD_HEADROOM_BYTES, saved[1]))
     finally:
         debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES = saved
         debugger._COLLECTORS.pop(coord, None)
         dt_util.freeze(None)
 
 
-near, near_file, near_cap = asyncio.run(_near_cap())
+near, near_file, near_cap, near_exact, near_idem, near_unmeasured = asyncio.run(_near_cap())
 R.check(
     "a bundle carried inline at exactly its cap gives a download, written with indent=2 "
     "as Home Assistant writes it, that fits the cap",
     "inline" not in near and len(near["cycle_rows"]) == 300 and near_file <= near_cap,
     f"download {near_file}B against the cap {near_cap}B",
+)
+R.check(
+    "the bundle's bytes and the other sections' sum to the entry's part of the file "
+    "exactly, and redacting the redacted sections again changes nothing",
+    near_exact and near_idem,
+    f"exact={near_exact} idempotent={near_idem}",
+)
+print(f"RESULT near_cap_redaction_growth={near_unmeasured[0]} "
+      f"home_assistant_share={near_unmeasured[1]} headroom={near_unmeasured[2]} unit=byte")
+R.check(
+    "what the cap does not measure, the bundle's growth under redaction and Home "
+    "Assistant's own sections, fits the headroom on the near-cap download",
+    near_unmeasured[0] + near_unmeasured[1] <= near_unmeasured[2],
+    str(near_unmeasured),
 )
 R.check(
     "the headroom for the rest of the download is 256 KiB",
@@ -1069,7 +1105,9 @@ R.check(
     str(no_price["debug"]["manifest"].get("replay")),
 )
 whole = asyncio.run(_replay_download(raw=True))
-whole_size = debugger.download_bytes(whole) + debugger.DOWNLOAD_HEADROOM_BYTES
+# The file's cap: the bundle, the headroom, and the entry's other keys as measured.
+_replay_rest = debugger.rest_bytes(_sections(asyncio.run(_replay_download())))
+whole_size = debugger.download_bytes(whole) + debugger.DOWNLOAD_HEADROOM_BYTES + _replay_rest
 short = asyncio.run(_replay_download(cap=whole_size - 1))
 R.check(
     "a replay half that would take the download past the inline cap gives way to the "
@@ -1078,14 +1116,17 @@ R.check(
     and short["debug"]["replay"]["window"]["start"] == (T0 + timedelta(hours=18)).isoformat()
     and len(short["debug"]["replay"]["states"]["sensor.indoor_temp"]) == 7
     and debugger.download_bytes(short["debug"]) + debugger.DOWNLOAD_HEADROOM_BYTES
-    <= whole_size - 1,
+    + _replay_rest <= whole_size - 1,
     str(short["debug"].get("manifest", {}).get("replay")),
 )
 bare_size = debugger.download_bytes({**whole, "replay": None,
                                      "manifest": {**whole["manifest"],
                                                   "replay": "over the inline cap at every "
-                                                  "window tried"}})
-none_fit = asyncio.run(_replay_download(cap=bare_size + debugger.DOWNLOAD_HEADROOM_BYTES + 10))
+                                                  "window tried", "dropped": [
+                                                      "replay: over the inline cap at every "
+                                                      "window tried"]}})
+none_fit = asyncio.run(_replay_download(
+    cap=bare_size + debugger.DOWNLOAD_HEADROOM_BYTES + _replay_rest + 10))
 R.check(
     "when no window fits the inline cap the replay half is empty, the manifest says so, "
     "and the rest of the bundle stays inline",
@@ -1577,6 +1618,10 @@ async def _planted_download(value_pass=True):
     collector.snapshots = [{"t": T0.isoformat(), "cycle": 1,
                             "data": json.dumps({"msg": _leak_text("snapshot")})}]
     collector.self_tests = {"feeds": {"error": _leak_text("self-test")}}
+    # Part F's sections: a trace cell and a lifecycle row, each carrying the text.
+    collector.trace = [{"start": T0.isoformat(), "n": 1, "gap": "0",
+                        "cols": {"heat_pump_mode_entity": _leak_text("trace")}}]
+    collector.lifecycle = [{"t": T0.isoformat(), "event": "load", "version": _leak_text("life")}]
     dt_util.freeze(T0 + timedelta(days=1))
     saved = _value_pass(value_pass)
     try:
@@ -2188,23 +2233,23 @@ def _literal_classes(tree):
 
 
 _census = []
-for _cls, _key, _state, _unit, _read in _PRECEDENCE_ROWS:
-    _pub = _published(_key, _state, _unit, _read, PUBLISHED)
+for _cls, _key, _reading, _unit, _read in _PRECEDENCE_ROWS:
+    _pub = _published(_key, _reading, _unit, _read, PUBLISHED)
     _entry = (_pub["input_problems"] or [{}])[0]
     _limit = _entry.get("max_age_minutes")
-    _row = f"{_cls}/{_key}"
+    _census_row = f"{_cls}/{_key}"
     _bounded = isinstance(_limit, (int, float))
     _ok_pre = (_entry.get("problem") == _cls and _entry.get("age_minutes") == 5.0
-               and _bounded == (_row not in _UNBOUNDED_ROWS))
+               and _bounded == (_census_row not in _UNBOUNDED_ROWS))
     if not _bounded:
-        _census.append({"row": _row, "pre": _ok_pre, "unbounded": True})
+        _census.append({"row": _census_row, "pre": _ok_pre, "unbounded": True})
         continue
     _at = PUBLISHED + timedelta(minutes=(_limit if _ok_pre else 0) - 5 + 1)
     _exported = diagnostics_mod._inputs_at(_pub, _at)
-    _reread = _published(_key, _state, _unit, _read, _at)
+    _reread = _published(_key, _reading, _unit, _read, _at)
     _at_read = diagnostics_mod._inputs_at(_pub, PUBLISHED)
     _census.append({
-        "row": _row, "pre": _ok_pre, "unbounded": False,
+        "row": _census_row, "pre": _ok_pre, "unbounded": False,
         "exported": _exported["input_problems"][0]["problem"] if _ok_pre else None,
         "reread": _reread["input_problems"][0]["problem"] if _ok_pre else None,
         "stale_agree": _ok_pre and _exported["stale_inputs"] == _reread["stale_inputs"],
@@ -2252,5 +2297,581 @@ R.check(
     "the solver self-test spreads only rows where a solve ran: a not-run 0 is no duration (D15-s3-01)",
     _smoke is not None and _smoke["n"] == 2 and _smoke["min"] == 9806.0,
     str(_smoke),
+)
+# -- part F (R10-DRAW-MAP-EVIDENCE): the minute trace, lifecycle rows, schema 2 --
+sys.path.insert(0, "tools/replay")
+import dataclasses  # noqa: E402
+from heatpump_optimizer import draw_range  # noqa: E402
+
+import debug_ingest  # noqa: E402
+
+_cols = debugger.trace_columns({
+    "indoor_temp_entity": "sensor.indoor", "price_source": "entity",
+    "away_calendar": "calendar.family", "presence": ["person.anna", "sensor.b", "sensor.c"],
+    "zones": {"floor": "sensor.floor"}, "boost_minutes": 30})
+R.check(
+    "the trace's columns are the config keys holding an entity id, a list's indexed and a "
+    "mapping's by its sub-key; a person and a calendar are never a column, and no key "
+    "is spelled like an entity id",
+    _cols == {"indoor_temp_entity": "sensor.indoor", "presence[0]": "sensor.b",
+              "presence[1]": "sensor.c", "zones/floor": "sensor.floor"}
+    and not any("." in key for key in _cols),
+    str(_cols),
+)
+_cells = {
+    ("sensor.t", "21.456"): "21.46", ("sensor.t", "21.0"): "21", ("sensor.t", "-0.001"): "0",
+    ("sensor.t", "nan"): "~", ("sensor.t", "inf"): "~", ("sensor.t", None): "~",
+    ("sensor.t", "unavailable"): "unavailable", ("sensor.t", "cloudy"): "~",
+    ("select.m", "heat"): "heat", ("switch.b", "on"): "on", ("input_select.m", "Eco mode"): "Eco mode",
+    ("input_boolean.x", "off"): "off", ("binary_sensor.d", "on"): "on",
+    ("select.m", "59.334591"): "59.33", ("select.m", "59.334591,18.063240"): "~",
+    ("select.m", "person.anna"): "~", ("select.m", "Storgatan 12"): "~",
+    ("select.m", "tibber-secret-0123456789abcdef"): "~", ("select.m", ""): "~",
+    ("climate.c", "heat"): "~",
+}
+_got = {key: debugger.trace_cell(*key) for key in _cells}
+R.check(
+    "a trace cell: a number at two decimals (a full-precision coordinate leaves as the "
+    "replay half's), text only from an on/off or selector entity and only as the export "
+    "passes it, a gap for no state, a non-finite number, a comma, a person id, an "
+    "address, a token, empty text or another domain's text",
+    _got == _cells, str({k: v for k, v in _got.items() if v != _cells[k]}),
+)
+_trace_eve = T0.replace(hour=23, minute=55)
+_block = debugger.trace_open(_trace_eve)
+_steps = [debugger.trace_add(_block, _trace_eve, {"a": "1", "b": "x"}),
+          debugger.trace_add(_block, _trace_eve, {"a": "9", "b": "x"}),
+          debugger.trace_add(_block, _trace_eve + timedelta(minutes=2), {"a": "1", "b": "y", "c": "5"}),
+          debugger.trace_add(_block, _trace_eve + timedelta(minutes=3), {"a": "2", "c": "5"}),
+          debugger.trace_add(_block, _trace_eve + timedelta(minutes=5), {"a": "2"})]
+_enc = debugger.trace_encode(_block)
+R.check(
+    "a trace block: an unchanged cell is empty, a minute already written is skipped, a "
+    "skipped minute is counted in the gap column, a column new to the block opens with "
+    "a gap, one gone from it reads a gap, and the next UTC day opens a new block",
+    _steps == [True, True, True, True, False]
+    and _enc == {"start": _trace_eve.isoformat(), "n": 3, "gap": "0,1,",
+                 "cols": {"a": "1,,2", "b": "x,y,~", "c": "~,5,"}},
+    f"{_steps} {_enc}",
+)
+_summary = debugger.trace_summary([_enc, {**_enc, "start": (_trace_eve + timedelta(minutes=10)).isoformat()}])
+R.check(
+    "the manifest's trace summary counts the minutes held and the minutes between the "
+    "first and the last that are not, and says the arbiter column is absent",
+    _summary["minutes"] == 6 and _summary["missing_minutes"] == 14 - 6
+    and _summary["first_minute"] == _trace_eve.isoformat() and _summary["columns"] == ["a", "b", "c"]
+    and _summary["arbiter"].startswith("absent")
+    and debug_ingest.decode_trace([_enc, {**_enc, "start": (_trace_eve + timedelta(minutes=10)).isoformat()}])[
+        "missing"] == _summary["missing_minutes"],
+    str(_summary),
+)
+def _passed(record):
+    """The arbiter cells one fired minute of the trace holds, from a setup whose
+    coordinator's arbiter state has ``record`` as its last pass."""
+    async def run():
+        timers = []
+        saved = debugger.async_track_time_interval
+        debugger.async_track_time_interval = lambda hass, action, every: (
+            timers.append(action) or (lambda: None))
+        coord = _coord()
+        try:
+            coord.async_add_listener = lambda listener: (lambda: None)
+            coord.integration_version = "9.9.9"
+            debugger.pump_arbiter.state_for(coord).last_pass = record
+            await debugger.async_setup_debugger(
+                FakeHass(), FakeEntry(entry_id="arb", options={CONF_DEBUG_COLLECT: True}), coord)
+            collector = debugger.collector_for(coord)
+            collector.record(coord, {"mode": "auto"}, T0)
+            timers[-1](T0 + timedelta(seconds=30))
+            return {key: cell for block in collector.trace_blocks()
+                    for key, cell in block["cols"].items()}
+        finally:
+            debugger.async_track_time_interval = saved
+            debugger._COLLECTORS.pop(coord, None)
+    return asyncio.run(run())
+
+
+_none = _passed(None)
+_arb = debugger.arbiter_cells({
+    "origin": "sweep", "written_c": 41.234, "defrost": True, "held": False, "t": T0,
+    "note": "Storgatan 12"})
+_PassRecord = dataclasses.make_dataclass("_PassRecord", [("origin", str), ("kw", float)])
+_arb_dc = _passed(_PassRecord("gate", 1.005))
+_arb_cls = _passed(_PassRecord)
+# The arbiter's own record, as a Control pass leaves it on ``ArbiterState``.
+_real_pass = draw_range.PassRecord(
+    at=T0, written_c=41.234, gate_c=20.0, ceiling_c=55.0, floor_c=None, level_kw=1.5,
+    band_low_kw=0.6, band_high_kw=3.0, heat_ceiling_c=55.0, inlet_c=30.126, drawn_kw=None,
+    outdoor_c=-2.0, duty="space", mode="heat", defrost=True, origin="sweep")
+_arb_real = _passed(_real_pass)
+_arb_summary = debugger.trace_summary([{"start": T0.isoformat(), "n": 1, "gap": "0",
+                                        "cols": _arb_real}])
+R.check(
+    "the arbiter's pass record, a mapping or a dataclass instance, becomes prefixed columns "
+    "where the arbiter publishes one, through the same cell rules; none where it does not "
+    "(nor for a dataclass type), and the manifest says which",
+    _none == {} and _arb == {"arbiter/origin": "sweep", "arbiter/written_c": "41.23",
+                             "arbiter/defrost": "1", "arbiter/held": "0", "arbiter/t": "~",
+                             "arbiter/note": "~"}
+    and _arb_summary["arbiter"] == "present"
+    and _arb_dc == {"arbiter/origin": "gate", "arbiter/kw": "1"} and _arb_cls == {},
+    f"{_none} {_arb} {_arb_dc} {_arb_cls}",
+)
+R.check(
+    "the trace's hook reads the arbiter's own state: a pass record on ArbiterState.last_pass "
+    "lands as arbiter cells, its defrost flag 1, its mode, duty and origin as text, its "
+    "instant and an unread value as gaps; no record, no cells (carry 3)",
+    _arb_real.get("arbiter/defrost") == "1" and _arb_real.get("arbiter/mode") == "heat"
+    and _arb_real.get("arbiter/duty") == "space" and _arb_real.get("arbiter/origin") == "sweep"
+    and _arb_real.get("arbiter/written_c") == "41.23" and _arb_real.get("arbiter/at") == "~"
+    and _arb_real.get("arbiter/floor_c") == "~"
+    and set(_arb_real) == {f"arbiter/{f.name}" for f in dataclasses.fields(draw_range.PassRecord)}
+    and _none == {},
+    str(_arb_real),
+)
+
+# Carry 6: the download's draw-range view carries the rows a band fit reads, taken
+# from the store record itself, so a plain download (no debug week) can run the fit.
+from types import SimpleNamespace as _NS  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+_dv_cap = _NS(plan_writes_power=lambda: False, can_duty_cycle=lambda: False)
+_dv_params = ThermalParameters(max_electrical_power=4.0, min_electrical_power=0.5)
+_dv_draw = draw_range.DrawRange()
+_dv_draw.map.rows.append((29563210, 2) + (None,) * 13 + ("hold", "space"))
+_dv_draw.map.rows.append((29563240, 24, 41.5, 25.0, 55.0, 38.2, 1.38, 0.5, 4.0, 55.0, 30.5,
+                          0.6, -2.3, 1.75, 0.18, "plan", "space"))
+_dv_draw.observe(2.0, 2.0, 0.5, 4.0, (35.0, 45.0))
+_dv_draw.observe(1.25, 1.5, 0.5, 4.0, None)
+_dv_view = draw_range.diagnostics_view(_dv_draw, _dv_params, _dv_cap, 0.0)
+_dv_stored = _dv_draw.as_dict()
+_dv_window = _dv_view.get("window_rows") or {}
+_dv_empty = draw_range.diagnostics_view(draw_range.DrawRange(), _dv_params, _dv_cap, 0.0)
+_dv_old = draw_range.DrawRange.from_dict({"samples": [[2.0, 2.0]], "config": [0.5, 4.0]})
+R.check(
+    "the draw-range view carries the map rows as the store record's column strings and "
+    "the running window as one string per column, equal cell for cell to the stored "
+    "samples; a window stored before its commands has only its two columns; an empty "
+    "store has neither key (carry 6)",
+    _dv_view.get("map_rows") == _dv_stored["map_rows"]
+    and _dv_stored["map_rows"]["origin"] == "hold,plan"
+    and _dv_window == {"drawn_kw": "2.0,1.25", "asked_kw": "2.0,1.5",
+                       "written_c": "35.0,", "ceiling_c": "45.0,"}
+    and [[float(c) if c else None for c in row] for row in zip(
+        *(col.split(",") for col in _dv_window.values()))] == _dv_stored["samples"]
+    and tuple(_dv_window) == draw_range.WINDOW_COLUMNS
+    and draw_range.diagnostics_view(_dv_old, _dv_params, _dv_cap, 0.0).get("window_rows")
+    == {"drawn_kw": "2.0", "asked_kw": "2.0"}
+    and "map_rows" not in _dv_empty and "window_rows" not in _dv_empty,
+    f"{_dv_view.get('window_rows')} / {sorted(_dv_empty)}",
+)
+
+
+def _states(**values):
+    hass = FakeHass()
+    for entity_id, state in values.items():
+        hass.states.set(entity_id.replace("__", "."), types.SimpleNamespace(state=state))
+    return hass
+
+
+async def _traced():
+    """Setup with the option on and off; the minute callback, a reload, the store."""
+    storage._DISK.clear()
+    storage._VERSIONS.clear()
+    timers = []
+    saved = debugger.async_track_time_interval
+    debugger.async_track_time_interval = lambda hass, action, every: (
+        timers.append((action, every)) or (lambda: None))
+    try:
+        hass = _states(sensor__indoor="21.04", select__mode="heat")
+        off = FakeEntry(entry_id="toff", options={CONF_DEBUG_COLLECT: False},
+                        data={"indoor_temp_entity": "sensor.indoor"})
+        await debugger.async_setup_debugger(hass, off, FakeCoordinator())
+        off_timers, off_disk = len(timers), dict(storage._DISK)
+        entry = FakeEntry(entry_id="tr", options={CONF_DEBUG_COLLECT: True}, data={
+            "indoor_temp_entity": "sensor.indoor", "heat_pump_mode_entity": "select.mode"})
+        coord = _coord()
+        coord.async_add_listener = lambda listener: (lambda: None)
+        coord.integration_version = "9.9.9"
+        await debugger.async_setup_debugger(hass, entry, coord)
+        collector = debugger.collector_for(coord)
+        action, every = timers[-1]
+        action(T0)  # before the first payload: no collection yet
+        before = collector.trace_blocks()
+        collector.record(coord, {"mode": "auto", "learners_frozen": True,
+                                 "learner_freeze_reason": "defrost", "input_health": "stale"}, T0)
+        for minute in range(3):
+            if minute == 2:
+                hass.states.set("sensor.indoor", types.SimpleNamespace(state="21.5"))
+            action(T0 + timedelta(minutes=minute, seconds=30))
+        await debugger.async_unload_debugger(coord)
+        stored = json.loads(storage._DISK[f"{DOMAIN}_tr_debug"])
+        coord2 = _coord()
+        coord2.async_add_listener = lambda listener: (lambda: None)
+        coord2.integration_version = "9.9.10"
+        await debugger.async_setup_debugger(hass, entry, coord2)
+        again = debugger.collector_for(coord2)
+        action2, _every = timers[-1]
+        action2(T0 + timedelta(minutes=9))
+        return {"off_timers": off_timers, "off_disk": off_disk, "every": every,
+                "before": before, "stored": stored, "again": again}
+    finally:
+        debugger.async_track_time_interval = saved
+        for coord_ in list(debugger._COLLECTORS):
+            debugger._COLLECTORS.pop(coord_, None)
+
+
+_traced_run = asyncio.run(_traced())
+_stored_trace = _traced_run["stored"].get("trace") or [{}]
+R.check(
+    "with the debug option off no minute timer is registered and nothing is stored "
+    "(the trace's null control); with it on, one timer a minute",
+    _traced_run["off_timers"] == 0 and _traced_run["off_disk"] == {}
+    and _traced_run["every"] == debugger.TRACE_EVERY == timedelta(minutes=1),
+    str(_traced_run["off_timers"]),
+)
+R.check(
+    "the minute timer samples nothing before the collection starts, then each mapped "
+    "input once a minute, and the unload's flush stores the open block",
+    _traced_run["before"] == []
+    and _stored_trace == [{"start": T0.isoformat(), "n": 3, "gap": "0,,",
+                           "cols": {"heat_pump_mode_entity": "heat,,",
+                                    "indoor_temp_entity": "21.04,,21.5"}}],
+    str(_traced_run["stored"].get("trace")),
+)
+_life = [(row["event"], row.get("version")) for row in _traced_run["again"].lifecycle]
+R.check(
+    "lifecycle rows: the collection's start, the unload's close and the next load, "
+    "each with the release that ran it",
+    _life == [("start", "9.9.9"), ("close", "9.9.9"), ("load", "9.9.10")],
+    str(_traced_run["again"].lifecycle),
+)
+R.check(
+    "a reload keeps the stored trace block and opens the next one beside it",
+    [b["n"] for b in _traced_run["again"].trace_blocks()] == [3, 1]
+    and _traced_run["again"].trace_blocks()[1]["start"] == (T0 + timedelta(minutes=9)).isoformat(),
+    str(_traced_run["again"].trace_blocks()),
+)
+_row_f = _traced_run["stored"]["rows"][0]
+R.check(
+    "a cycle row carries the learner freeze, its reason and the input verdict, inside "
+    "the debug store's declared domain",
+    (_row_f.get("learners_frozen"), _row_f.get("freeze_reason"), _row_f.get("input_health"))
+    == (True, "defrost", "stale")
+    and admitted("debug", {"rows": [_row_f], "trace": _stored_trace,
+                           "lifecycle": _traced_run["stored"]["lifecycle"]}),
+    str(_row_f),
+)
+
+
+async def _bad_blocks():
+    storage._DISK.clear()
+    storage._VERSIONS.clear()
+    key = f"{DOMAIN}_dbg_debug"
+    good = {"start": T0.isoformat(), "n": 1, "gap": "0", "cols": {"a": "1"}}
+    storage._DISK[key] = json.dumps({"started_at": T0.isoformat(), "rows": [], "snapshots": [],
+                                      "trace": [good, {**good, "n": "x"}, {**good, "n": 0},
+                                                {**good, "start": "no"},
+                                                {**good, "cols": {"a": 1}}, "x"]})
+    storage._VERSIONS[key] = 1
+    collector, _ = _collector()
+    await collector.async_load()
+    return collector.trace
+
+
+R.check(
+    "a stored trace block outside its domain is dropped alone; the rest loads",
+    asyncio.run(_bad_blocks()) == [{"start": T0.isoformat(), "n": 1, "gap": "0", "cols": {"a": "1"}}],
+)
+for _n in range(debugger.LIFECYCLE_ROWS + 3):
+    _traced_run["again"].mark("load", T0 + timedelta(minutes=_n))
+R.check(
+    "a reload storm keeps only the newest lifecycle rows, 500 of them",
+    debugger.LIFECYCLE_ROWS == 500 and len(_traced_run["again"].lifecycle) == debugger.LIFECYCLE_ROWS
+    and _traced_run["again"].lifecycle[-1]["t"] == (T0 + timedelta(minutes=debugger.LIFECYCLE_ROWS + 2)).isoformat(),
+)
+
+
+# The block's and the collector's edges, each at the input that separates its branch.
+_late = debugger.trace_open(T0)
+for _m, _cells_m in enumerate(({"a": "1"}, {"a": "1"}, {"a": "1"}, {"a": "2", "d": "7"})):
+    debugger.trace_add(_late, T0 + timedelta(minutes=_m), _cells_m)
+_bad_start = {"start": "never", "n": 2, "gap": "0,", "cols": {"a": "1,"}}
+R.check(
+    "a column new after three samples opens with one gap then two unchanged cells; a "
+    "block with an unreadable start counts toward nothing, its minutes included; an "
+    "empty trace holds 0 minutes",
+    debugger.trace_encode(_late)["cols"]["d"] == "~,,,7"
+    and debugger.trace_summary([_bad_start])["first_minute"] is None
+    and debugger.trace_summary([_bad_start, debugger.trace_encode(_late)])["missing_minutes"] == 0
+    and debugger.trace_summary([])["minutes"] == 0,
+    str(debugger.trace_encode(_late)),
+)
+
+
+def _edges():
+    collector, _spawned = _collector()
+    collector.started_at = T0
+    collector.sample(T0 + timedelta(hours=23, minutes=59), {"arbiter/origin": "plan"})
+    collector.sample(T0 + timedelta(days=1), {"arbiter/origin": "plan"})
+    rolled = [b["start"] for b in collector.trace_blocks()]
+    stored = list(collector.trace)
+    collector.sample(T0 + debugger.COLLECT_SPAN, {"arbiter/origin": "plan"})
+    collector.sample(T0 + debugger.COLLECT_SPAN + timedelta(minutes=1), {"arbiter/origin": "plan"})
+    after = sum(b["n"] for b in collector.trace_blocks())
+    cols = collector.trace_blocks()[0]["cols"]
+    collector.restart()
+    return rolled, stored, after, cols, collector.trace_blocks(), collector.lifecycle
+
+
+_rolled, _stored_b, _after, _cols_e, _restarted, _life_r = _edges()
+R.check(
+    "a collector with no mapped column still samples its extra cells; the next UTC day "
+    "stores the closed block and opens another; at and past seven days nothing more is "
+    "sampled; a restart clears the trace and the lifecycle rows",
+    _rolled == [(T0 + timedelta(hours=23, minutes=59)).isoformat(), (T0 + timedelta(days=1)).isoformat()]
+    and len(_stored_b) == 1 and _after == 2 and _cols_e == {"arbiter/origin": "plan"}
+    and _restarted == [] and _life_r == [],
+    f"{_rolled} {_stored_b} {_after} {_cols_e}",
+)
+
+
+# The drop order at the inline cap: a perturbation that adds columns walks it.
+def _fit_bundle(days, snaps=7):
+    trace = [{"start": (T0 + timedelta(days=d)).isoformat(), "n": 1, "gap": "0",
+              "cols": {"k": "x" * 2000}} for d in range(days)]
+    return {"schema": debugger.BUNDLE_SCHEMA, "manifest": {"replay": None, "dropped": []},
+            "replay": None, "trace": trace, "cycle_rows": [],
+            "payload_snapshots": [{"t": str(i), "data": "s" * 3000} for i in range(snaps)]}
+
+
+def _doc_of(since, end=T0 + timedelta(days=7)):
+    hours = int((end - since).total_seconds() // 3600)
+    return {"window": {"start": since.isoformat(), "end": end.isoformat()}, "rows": "r" * (100 * hours)}
+
+
+def _fit_at(cap, build=_doc_of, **kw):
+    saved = debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES
+    debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES = cap, 0
+    try:
+        return debugger.fit_download(_fit_bundle(**kw), build, T0 + timedelta(days=7), T0)
+    finally:
+        debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES = saved
+
+
+def _size(**kw):
+    bundle = _fit_at(10 ** 9, **kw)
+    return debugger.download_bytes(bundle)
+
+
+_full = _size(days=7)
+_cuts = {}
+_huge = lambda since: {**_doc_of(since), "rows": "r" * 10 ** 6}  # noqa: E731
+for _label, _cap, _build in (("all", _full, _doc_of), ("thin", _full - 1, _doc_of),
+                             ("window", _full - 20000, _doc_of), ("trace", _full - 33000, _doc_of),
+                             ("none", _full, _huge), ("over", 1000, _doc_of)):
+    _fitted = _fit_at(_cap, build=_build, days=7)
+    _cuts[_label] = (_fitted["manifest"]["dropped"], len(_fitted["payload_snapshots"]),
+                     len(_fitted["trace"]), (_fitted["replay"] or {}).get("window", {}).get("start"))
+R.check(
+    "at the inline cap the download is cut in the note's order, each cut listed: "
+    "snapshots thinned to the first and newest, then a shorter replay window, then the "
+    "trace's oldest blocks, then the replay half; the cycle rows never",
+    _cuts["all"] == ([], 7, 7, T0.isoformat())
+    and _cuts["thin"][0] == ["payload_snapshots: kept the first and the newest of 7"]
+    and _cuts["thin"][1:] == (2, 7, T0.isoformat())
+    and _cuts["window"][0][0].startswith("payload_snapshots") and len(_cuts["window"][0]) == 2
+    and _cuts["window"][0][1].startswith("replay: window cut to")
+    and _cuts["window"][2] == 7 and _cuts["window"][3] != T0.isoformat()
+    and _cuts["trace"][0][-1].startswith("trace: the oldest") and 0 < _cuts["trace"][2] < 7
+    and _cuts["trace"][3] == (T0 + timedelta(days=6, hours=18)).isoformat()
+    and _cuts["none"][0][-1] == "replay: over the inline cap at every window tried"
+    and _cuts["none"][2:] == (7, None)
+    and _cuts["over"][2] == 0,
+    "\n".join(f"{k}: {v}" for k, v in _cuts.items()),
+)
+_one = _fit_at(_full - 15200 - 1, days=7)
+for _gone_cap in range(_full - 16000, _full - 46000, -200):
+    _one = _fit_at(_gone_cap, days=7)
+    if any(d.startswith("trace") for d in _one["manifest"]["dropped"]):
+        break
+_three = _fit_at(_size(days=0, snaps=3, build=None) - 1, build=None, days=0, snaps=3)
+_two = _fit_at(_size(days=1, snaps=2, build=None) - 1, build=None, days=1, snaps=2)
+R.check(
+    "thinning keeps the first and the newest snapshot, three snapshots are thinned and "
+    "two never are, and the first trace cut drops one block",
+    [x["t"] for x in _fit_at(_full - 1, days=7)["payload_snapshots"]] == ["0", "6"]
+    and [x["t"] for x in _three["payload_snapshots"]] == ["0", "2"]
+    and len(_two["payload_snapshots"]) == 2
+    and not any(d.startswith("payload") for d in _two["manifest"]["dropped"])
+    and _two["manifest"]["dropped"] == ["trace: the oldest 1 of 1 blocks"]
+    and _one["manifest"]["dropped"][-1] == "trace: the oldest 1 of 7 blocks",
+    f"{_three['manifest']} {_two['manifest']} {_one['manifest']['dropped']}",
+)
+_nobuild = _fit_at(_size(days=2, build=None) - 1, build=None, days=2)
+R.check(
+    "with no replay half the snapshots and then the trace are still cut to the cap",
+    _nobuild["manifest"]["dropped"] == ["payload_snapshots: kept the first and the newest of 7"]
+    and _nobuild["replay"] is None,
+    str(_nobuild["manifest"]),
+)
+
+
+# Carry 2: the cap is cut and judged against what the rest of the file measures.
+# The entry's other keys here weigh more than the headroom constant. The cap is
+# one byte under the whole file. So the measured limit must reach the drop order
+# (one trace day goes), or ``capped`` alone sees the overrun and summarises.
+async def _heavy_download(fits=None, days=4):
+    dt_util.freeze(T0)
+    coord = FakeCoordinator()
+    coord.integration_version = "0.0.0"
+    entry = FakeEntry(entry_id="heavy", options={CONF_DEBUG_COLLECT: True})
+    entry.runtime_data = coord
+    hass = _disk_hass(tempfile.gettempdir())
+    collector = debugger.DebugCollector(hass, "heavy", lambda c: c.close())
+    collector.started_at = T0
+    collector.rows = [_row()] * 5
+    collector.trace = _fit_bundle(days)["trace"]
+    snapshot = {"weighs": ["w" * 1000] * 300}
+    saved = (debugger.INLINE_CAP_BYTES, debugger._fits, diagnostics_mod._coordinator_snapshot)
+    diagnostics_mod._coordinator_snapshot = lambda _coord: snapshot
+    try:
+        bare = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+        rest = debugger.rest_bytes(_sections(bare))
+        debugger._COLLECTORS[coord] = collector
+        whole = debugger.download_bytes(await collector.async_bundle(coord, snapshot, entry))
+        debugger.INLINE_CAP_BYTES = whole + rest + debugger.DOWNLOAD_HEADROOM_BYTES - 1
+        if fits is not None:
+            debugger._fits = fits
+        payload = await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+        return payload["debug"], _ha_download(payload), debugger.INLINE_CAP_BYTES, rest
+    finally:
+        debugger.INLINE_CAP_BYTES, debugger._fits, diagnostics_mod._coordinator_snapshot = saved
+        debugger._COLLECTORS.pop(coord, None)
+        dt_util.freeze(None)
+
+
+_heavy, _heavy_file, _heavy_cap, _heavy_rest = asyncio.run(_heavy_download())
+R.check(
+    "with the entry's other sections heavier than the headroom, a download one byte over "
+    "its cap drops the oldest trace day and stays inline, and the file fits the cap (carry 2)",
+    _heavy_rest > debugger.DOWNLOAD_HEADROOM_BYTES and "inline" not in _heavy
+    and _heavy["manifest"]["dropped"] == ["trace: the oldest 1 of 4 blocks"]
+    and len(_heavy["trace"]) == 3 and len(_heavy["cycle_rows"]) == 5
+    and _heavy_file <= _heavy_cap,
+    f"rest={_heavy_rest} file={_heavy_file} cap={_heavy_cap} "
+    f"dropped={_heavy.get('manifest', {}).get('dropped')} inline={_heavy.get('inline')}",
+)
+_real_fits = debugger._fits
+_unmeasured, _un_file, _un_cap, _un_rest = asyncio.run(_heavy_download(
+    fits=lambda bundle, _limit: _real_fits(bundle, debugger.INLINE_CAP_BYTES)))
+R.check(
+    "its null: with the drop order fitting to the constant cap and only the last judge "
+    "measured, the same download drops no trace day and comes back as the summary",
+    _unmeasured.get("inline") is False and "trace" not in _unmeasured
+    and _unmeasured["manifest"]["dropped"] == []
+    and _unmeasured["cap_bytes"] == _un_cap - _un_rest,
+    str({k: v for k, v in _unmeasured.items() if k != "manifest"}),
+)
+
+
+def _boom_doc(*_a, **_k):
+    raise RuntimeError("history broke")
+
+
+_saved_doc = debugger.replay_document
+debugger.replay_document = _boom_doc
+try:
+    _broke = asyncio.run(_replay_download(raw=True))
+finally:
+    debugger.replay_document = _saved_doc
+
+
+async def _no_entry():
+    hass, entry, coord, collector = _replay_install()
+    try:
+        return await collector.async_bundle(coord)
+    finally:
+        debugger._COLLECTORS.pop(coord, None)
+
+
+_bare = asyncio.run(_no_entry())
+R.check(
+    "a replay half that fails to build leaves the manifest saying the recorder could not "
+    "be read and the bundle fitted without it; with no entry the bundle is not fitted "
+    "and has no replay half",
+    _broke["replay"] is None
+    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError('history broke')"
+    and _bare["replay"] is None and _bare["manifest"]["replay"] is None
+    and _bare["manifest"]["dropped"] == [],
+    f"{_broke['manifest'].get('replay')} {_bare['manifest'].get('replay')}",
+)
+
+
+# The planted leak: private values reach the trace through the mapped inputs.
+async def _trace_download(value_pass=True):
+    hass, entry, coord, collector = _replay_install(plant_entry={
+        "name": NAME, "heat_pump_mode_entity": "select.mode",
+        "heat_pump_backup_heater_entity": "switch.backup",
+        "heat_pump_defrost_entity": "binary_sensor.anna_defrost"})
+    collector.columns = debugger.trace_columns({**entry.data, **entry.options})
+    for minute, (mode, indoor) in enumerate((
+            (NAME, EXACT[0]), ("person.anna", "21.0"), (TOKEN, "21.0"), ("heat", "21.0"))):
+        hass.states.set("select.mode", types.SimpleNamespace(state=mode))
+        hass.states.set("sensor.indoor", types.SimpleNamespace(state=indoor))
+        hass.states.set("switch.backup", types.SimpleNamespace(state="on"))
+        collector.sample(T0 + timedelta(minutes=minute), {})
+    dt_util.freeze(T0 + timedelta(days=1))
+    saved = _value_pass(value_pass)
+    try:
+        return await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+    finally:
+        _value_pass_restore(saved)
+        debugger._COLLECTORS.pop(coord, None)
+        dt_util.freeze(None)
+
+
+def _trace_leaks(download):
+    blob = json.dumps((download.get("debug") or {}).get("trace"))
+    return [text for text in (*PRIVATE, "person.anna", "calendar.family", "sensor.indoor",
+                              "select.mode") if text in blob]
+
+
+_leaky = asyncio.run(_trace_download(value_pass=False))
+_clean_tr = asyncio.run(_trace_download())
+_decoded = debug_ingest.decode_trace(_clean_tr["debug"]["trace"])
+# Mapped back to entities through the download's own config, as a D15 seat maps them.
+_by_key = debugger.trace_columns(_clean_tr["config"])
+_traced_states = {_by_key[key]: [[m.isoformat(), v, None, None]
+                                 for m, v in zip(_decoded["minutes"], vals) if v is not None]
+                  for key, vals in _decoded["cols"].items()}
+R.check(
+    "the planted leak's control: with the value pass broken, the entry's name planted as "
+    "a selector's state reaches the download's trace (the probe is not vacuous)",
+    NAME in _trace_leaks(_leaky),
+    str(_trace_leaks(_leaky)),
+)
+R.check(
+    "planted in the trace's inputs, the entry's name, a full-precision coordinate, a "
+    "person id and a token appear nowhere in the download's trace, no entity id is a "
+    "trace key, the name's cell decodes as a flagged gap, and the decoded trace passes "
+    "export.violations",
+    _trace_leaks(_clean_tr) == []
+    and _decoded["redacted"] == {"heat_pump_mode_entity": 1}
+    and _decoded["cols"]["heat_pump_mode_entity"] == [None, None, None, "heat"]
+    and _decoded["cols"]["indoor_temp_entity"][0] == "59.33"
+    and not _decoded["broken"]
+    and export.violations({"states": _traced_states}) == []
+    and _clean_tr["debug"]["schema"] == "hpo-debug/2"
+    and _clean_tr["debug"]["manifest"]["trace"]["minutes"] == 4,
+    f"leaks={_trace_leaks(_clean_tr)} decoded={_decoded['cols']} redacted={_decoded['redacted']} "
+    f"broken={_decoded['broken']} violations={export.violations({'states': _traced_states})} "
+    f"manifest={_clean_tr['debug']['manifest'].get('trace')}",
+)
+R.check(
+    "the manifest names each section's version, and the debug download is version 2",
+    _clean_tr["debug"]["manifest"]["sections"] == debugger.SECTION_VERSIONS
+    and debugger.SECTION_VERSIONS["trace"] == 1 and debugger.SECTION_VERSIONS["cycle_rows"] == 2,
+    str(_clean_tr["debug"]["manifest"].get("sections")),
 )
 sys.exit(R.close("DEBUG COLLECT CHECKS"))

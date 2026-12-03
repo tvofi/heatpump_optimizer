@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Ingest and validate an ``hpo-debug/1`` debugger bundle.
+"""Ingest and validate an ``hpo-debug/1`` or ``hpo-debug/2`` debugger bundle.
 
 Generalises the R9-DBG-0 smoke (``dbg_ingest_smoke.py`` at ``eae236d66``):
 schema and manifest, ``export.violations`` over the replay half with a
 planted-credential null control, every store document through
 ``store._sanitize`` and ``AccuracyTracker.from_dict``, and the accuracy
 monitor re-derived from the store window vs the bundle's own cycle rows.
+Version 2 adds the minute trace and the lifecycle rows (R10-DRAW-MAP-EVIDENCE
+part F): every trace block decodes to its own count, the manifest's minutes and
+missing minutes are re-derived, no trace key is spelled like an entity id, and
+a cell either diagnostics pass redacted is counted as a flagged gap. On a
+version 1 bundle each of those checks is unfinished, never passed. The last
+sweep in the download's draw-range view is read with each level weighed by its
+steady minutes (``sweep_levels``); with no sweep on record it is unfinished.
 
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle B.json
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle B.json --corrupt accuracy
@@ -18,6 +25,7 @@ import importlib.util
 import json
 import os
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -31,7 +39,13 @@ for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components"
     if s not in sys.path:
         sys.path.insert(0, s)
 
-SCHEMA = "hpo-debug/1"
+SCHEMAS = ("hpo-debug/1", "hpo-debug/2")
+SCHEMA = SCHEMAS[-1]
+#: ``homeassistant.components.diagnostics.REDACTED``: what both passes write.
+REDACTED = "**REDACTED**"
+TRACE_GAP = "~"  # ``debugger.TRACE_GAP``
+TRACE_CHECKS = ("trace-present", "trace-decodes", "trace-manifest", "trace-keys",
+                "trace-arbiter", "lifecycle-rows")
 PLANTED_SECRET = "sk-ant-api03-abcdefghijklmnop1234567890"
 
 
@@ -72,18 +86,156 @@ def unwrap_download(doc: dict) -> dict:
 class Results:
     def __init__(self) -> None:
         self.fails: list[str] = []
+        self.passed: list[str] = []
+        self.unfinished: list[str] = []
 
     def check(self, name: str, ok: bool, note: str = "") -> None:
         mark = "ok" if ok else "FAIL"
         print(f"  {mark}: {name}" + (f" -- {note}" if note else ""))
-        if not ok:
-            self.fails.append(name)
+        (self.passed if ok else self.fails).append(name)
+
+    def unfinish(self, name: str, why: str) -> None:
+        """A check the bundle cannot answer: neither passed nor failed."""
+        print(f"  unfinished: {name} -- {why}")
+        self.unfinished.append(name)
+
+
+def decode_trace(blocks: list) -> dict:
+    """The trace as ``minutes`` (each sampled minute) and ``cols`` (key -> the value
+    in force at each, ``None`` for a gap), with what could not be read.
+
+    An empty cell repeats the cell before it; ``TRACE_GAP`` is no reading; a cell
+    holding ``REDACTED`` is a gap counted under ``redacted``. A column whose cell
+    count is not its block's (a redaction that spanned a separator) is a gap
+    for that block, listed under ``broken``.
+    """
+    minutes: list[datetime] = []
+    cols: dict[str, list] = {}
+    redacted: dict[str, int] = {}
+    broken: list[str] = []
+    for index, block in enumerate(blocks):
+        n, gaps = block.get("n"), str(block.get("gap", "")).split(",")
+        if not isinstance(n, int) or len(gaps) != n or not all(c.isdigit() for c in gaps if c):
+            broken.append(f"block {index}: gap")
+            continue
+        at = datetime.fromisoformat(block["start"])
+        offset = len(minutes)
+        for i, cell in enumerate(gaps):
+            at += timedelta(minutes=(1 + int(cell or 0)) if i else 0)
+            minutes.append(at)
+        for series in cols.values():
+            series.extend([None] * n)
+        for key, text in (block.get("cols") or {}).items():
+            series = cols.setdefault(key, [None] * (offset + n))
+            cells = str(text).split(",")
+            if len(cells) != n:
+                broken.append(f"block {index}: {key}")
+                continue
+            value = None
+            for i, cell in enumerate(cells):
+                if REDACTED in cell:
+                    value, redacted[key] = None, redacted.get(key, 0) + 1
+                elif cell:
+                    value = None if cell == TRACE_GAP else cell
+                series[offset + i] = value
+    span = int((minutes[-1] - minutes[0]) / timedelta(minutes=1)) + 1 if minutes else 0
+    return {"minutes": minutes, "cols": cols, "redacted": redacted, "broken": broken,
+            "missing": span - len(minutes)}
+
+
+def trace_stage(bundle: dict, results: Results) -> None:
+    """Stage 5: the trace and the lifecycle rows; unfinished on a version 1 bundle."""
+    print("stage 5: the minute trace and the lifecycle rows")
+    if bundle.get("schema") != "hpo-debug/2":
+        for name in TRACE_CHECKS:
+            results.unfinish(name, f"{bundle.get('schema')!r} carries no trace")
+        return
+    summary = (bundle.get("manifest") or {}).get("trace") or {}
+    decoded = decode_trace(bundle.get("trace") or [])
+    keys = list(decoded["cols"])
+    print(f"RESULT trace_minutes={len(decoded['minutes'])} unit=count")
+    print(f"RESULT trace_missing_minutes={decoded['missing']} unit=count")
+    print(f"RESULT trace_columns={len(keys)} unit=count")
+    print(f"RESULT trace_redacted_cells={sum(decoded['redacted'].values())} unit=count")
+    results.check("trace-present", bool(decoded["minutes"]), f"{len(keys)} columns")
+    results.check("trace-decodes", not decoded["broken"], "; ".join(decoded["broken"]))
+    results.check("trace-manifest", summary.get("minutes") == len(decoded["minutes"])
+                  and summary.get("missing_minutes") == decoded["missing"],
+                  f"manifest={summary.get('minutes')}/{summary.get('missing_minutes')} "
+                  f"decoded={len(decoded['minutes'])}/{decoded['missing']}")
+    results.check("trace-keys", not any("." in key for key in keys),
+                  ",".join(k for k in keys if "." in k))
+    if summary.get("arbiter") == "present":
+        results.check("trace-arbiter", any(k.startswith("arbiter/") for k in keys))
+    else:
+        results.unfinish("trace-arbiter", str(summary.get("arbiter")))
+    rows = bundle.get("lifecycle")
+    results.check("lifecycle-rows", isinstance(rows, list) and all(
+        isinstance(r, dict) and {"t", "event"} <= r.keys() for r in rows),
+        f"{len(rows) if isinstance(rows, list) else rows!r} rows")
+
+
+def sweep_levels(record: object) -> dict | None:
+    """``draw_range.diagnostics_view``'s ``last_sweep`` as a fit may read it.
+
+    A level is weighed by its steady minutes, never by its presence: one under
+    ``draw_range.SEGMENT_STEADY_MIN`` of them, or with no drawn mean, is
+    ``collapsed`` and never a point. ``kept`` rows are ``(level_kw,
+    drawn_mean_kw, steady_minutes)``. ``None`` for a record whose shape is not
+    the sweep's.
+    """
+    from heatpump_optimizer.draw_range import SEGMENT_STEADY_MIN
+    levels = record.get("levels") if isinstance(record, dict) else None
+    if not isinstance(levels, list) or not all(isinstance(level, dict) for level in levels):
+        return None
+    kept, collapsed = [], []
+    for level in levels:
+        cells = [level.get(key) for key in ("level_kw", "drawn_mean_kw", "steady_minutes")]
+        read = all(isinstance(c, (int, float)) and not isinstance(c, bool) for c in cells)
+        if read and cells[2] >= SEGMENT_STEADY_MIN:
+            kept.append(tuple(float(c) for c in cells))
+        else:
+            collapsed.append(level.get("level_kw"))
+    return {"kept": kept, "collapsed": collapsed}
+
+
+def sweep_fit(points: list[tuple[float, float, float]]) -> tuple[float, float] | None:
+    """Drawn mean on level, least squares with each point weighed by its third
+    cell (its steady minutes): ``(gain, offset_kw)``, or ``None`` under two
+    distinct levels."""
+    total = sum(w for _x, _y, w in points)
+    if total <= 0 or len({x for x, _y, _w in points}) < 2:
+        return None
+    mx = sum(x * w for x, _y, w in points) / total
+    my = sum(y * w for _x, y, w in points) / total
+    sxx = sum(w * (x - mx) ** 2 for x, _y, w in points)
+    gain = sum(w * (x - mx) * (y - my) for x, y, w in points) / sxx
+    return gain, my - gain * mx
+
+
+def sweep_stage(bundle: dict, results: Results) -> None:
+    """Stage 6: the last sweep's yield in the download's draw-range view."""
+    print("stage 6: the last sweep, each level weighed by its steady minutes")
+    view = (bundle.get("diagnostics") or {}).get("draw_range")
+    record = view.get("last_sweep") if isinstance(view, dict) else None
+    if record is None:
+        results.unfinish("sweep-levels", "no sweep on record in the draw-range view")
+        return
+    levels = sweep_levels(record)
+    results.check("sweep-levels", levels is not None, f"last_sweep is {type(record).__name__}")
+    if levels is None:
+        return
+    fit = sweep_fit(levels["kept"])
+    print(f"RESULT sweep_levels_kept={len(levels['kept'])} unit=count")
+    print(f"RESULT sweep_levels_collapsed={len(levels['collapsed'])} unit=count")
+    print(f"RESULT sweep_steady_minutes={sum(w for _x, _y, w in levels['kept']):g} unit=minute")
+    print(f"RESULT sweep_draw_on_level_gain={'none' if fit is None else round(fit[0], 3)} unit=ratio")
 
 
 def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     results = Results()
     print("stage 1: schema and manifest")
-    results.check("schema", bundle.get("schema") == SCHEMA,
+    results.check("schema", bundle.get("schema") in SCHEMAS,
                   f"schema={bundle.get('schema')!r}")
     manifest = bundle.get("manifest") or {}
     results.check("manifest-cycles", isinstance(manifest.get("cycles"), int)
@@ -175,6 +327,8 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
                       f"shared={len(shared)}/{len(held)}")
     else:
         results.check("bias-rederived", False, "no accuracy samples to re-derive")
+    trace_stage(bundle, results)
+    sweep_stage(bundle, results)
     return results
 
 
@@ -189,8 +343,12 @@ def _mini_bundle() -> dict:
     }
     return {
         "schema": SCHEMA,
-        "manifest": {"cycles": 1, "integration_version": "gate", "days": 1},
+        "manifest": {"cycles": 1, "integration_version": "gate", "days": 1,
+                     "trace": {"minutes": 3, "missing_minutes": 1, "arbiter": "absent: gate"}},
         "replay": replay,
+        "trace": [{"start": "2026-01-15T12:00:00+00:00", "n": 3, "gap": "0,,1",
+                   "cols": {"indoor_temp_entity": "21.5,,21.75", "heat_pump_mode_entity": "heat,,~"}}],
+        "lifecycle": [{"t": "2026-01-15T12:00:00+00:00", "event": "start", "version": "gate"}],
         "cycle_rows": [{"t": sample["t"], "accuracy_sample": {
             k: sample[k] for k in sample if k != "t"}}],
         "payload_snapshots": [],
@@ -252,6 +410,7 @@ def _via_file(doc: dict, reader=None) -> dict:
 def gate_checks() -> list[tuple[str, bool, str]]:
     """Cheap ingest arms for ``tests/entities.py``; no coordinator tick."""
     import io
+    import tempfile
     from contextlib import redirect_stdout
     bundle = _mini_bundle()
     buf = io.StringIO()
@@ -265,6 +424,46 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     repeat = _quiet_ingest(_tail_repeat_bundle())
     tampered = _quiet_ingest(_tail_repeat_bundle(tamper=True))
     disjoint = _quiet_ingest(_tail_repeat_bundle(disjoint=True))
+    older = _quiet_ingest({**copy.deepcopy(bundle), "schema": "hpo-debug/1"})
+    split = copy.deepcopy(bundle)
+    split["trace"][0]["cols"]["heat_pump_mode_entity"] = REDACTED + ",~"
+    cut = _quiet_ingest(split)
+    hidden = copy.deepcopy(bundle)
+    hidden["trace"][0]["cols"]["heat_pump_mode_entity"] = f"heat,{REDACTED},"
+    decoded = decode_trace(hidden["trace"])
+    good = bundle["trace"][0]
+    gaps = [decode_trace([{**good, "gap": gap}])["broken"] for gap in ("0,", "0,x,1")]
+    dotted = copy.deepcopy(bundle)
+    dotted["trace"][0]["cols"]["sensor.indoor"] = "1,,"
+    keyed = _quiet_ingest(dotted)
+
+    def variant(**change) -> Results:
+        changed = copy.deepcopy(bundle)
+        for key, value in change.items():
+            *path, last = key.split("__")
+            node = changed
+            for part in path:
+                node = node[part]
+            node[last] = value
+        return _quiet_ingest(changed)
+
+    arms = {
+        "schema": variant(schema="hpo-debug/9").fails,
+        "empty": variant(trace=[]).fails,
+        "manifest": variant(manifest__trace={**bundle["manifest"]["trace"], "minutes": 4}).fails,
+        "claimed": variant(manifest__trace={**bundle["manifest"]["trace"], "arbiter": "present"}).fails,
+        "lifecycle": variant(lifecycle=[{"t": "2026-01-15T12:00:00+00:00"}]).fails,
+    }
+    present = copy.deepcopy(bundle)
+    present["manifest"]["trace"]["arbiter"] = "present"
+    present["trace"][0]["cols"]["arbiter/origin"] = "plan,,"
+    arbiter = _quiet_ingest(present)
+    lead = decode_trace([{**good, "cols": {"a": "5,,", "b": ",,7"}}])["cols"]["b"]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "bundle.json"
+        path.write_text(json.dumps(bundle))
+        with redirect_stdout(io.StringIO()):
+            rc = main(["--bundle", str(path)])
     return [
         ("debug ingest: schema, stores, accuracy, bias, planted leak",
          not clean.fails, ",".join(clean.fails)),
@@ -284,6 +483,89 @@ def gate_checks() -> list[tuple[str, bool, str]]:
          "bias-rederived" in tampered.fails, ",".join(tampered.fails)),
         ("debug ingest: rows sharing no sample with the store fail bias-rederived (not vacuous)",
          "bias-rederived" in disjoint.fails, ",".join(disjoint.fails)),
+        ("debug ingest: an hpo-debug/1 bundle leaves every trace check unfinished, none passed",
+         set(TRACE_CHECKS) <= set(older.unfinished)
+         and not set(TRACE_CHECKS) & set(older.passed + older.fails),
+         f"unfinished={older.unfinished} passed={older.passed}"),
+        ("debug ingest: a trace column a redaction shortened fails trace-decodes",
+         "trace-decodes" in cut.fails, ",".join(cut.fails)),
+        ("debug ingest: a redacted cell decodes as a counted gap, and the next empty cell "
+         "repeats the gap, not the value before it",
+         decoded["cols"]["heat_pump_mode_entity"] == ["heat", None, None]
+         and decoded["redacted"] == {"heat_pump_mode_entity": 1}
+         and decoded["cols"]["indoor_temp_entity"] == ["21.5", "21.5", "21.75"]
+         and decoded["missing"] == 1, str(decoded["cols"])),
+        ("debug ingest: a gap column of the wrong count or holding a non-number breaks its block",
+         gaps == [["block 0: gap"], ["block 0: gap"]], str(gaps)),
+        ("debug ingest: a trace key spelled like an entity id fails trace-keys",
+         "trace-keys" in keyed.fails and "trace-keys" not in clean.fails, ",".join(keyed.fails)),
+        ("debug ingest: an unknown schema, an empty trace, a manifest whose minutes disagree, "
+         "a claimed arbiter column that is missing and a lifecycle row without its event "
+         "each fail their own check",
+         arms == {"schema": ["schema"], "empty": ["trace-present", "trace-manifest"],
+                  "manifest": ["trace-manifest"], "claimed": ["trace-arbiter"],
+                  "lifecycle": ["lifecycle-rows"]}, str(arms)),
+        ("debug ingest: a present arbiter column passes trace-arbiter; an absent one leaves it "
+         "unfinished",
+         "trace-arbiter" in arbiter.passed and "trace-arbiter" in clean.unfinished,
+         f"{arbiter.passed} {clean.unfinished}"),
+        ("debug ingest: a column opening on an empty cell decodes a gap until its first value",
+         lead == [None, None, "7"], str(lead)),
+        ("debug ingest: the CLI ingests a clean bundle and exits 0", rc == 0, str(rc)),
+        *_sweep_gate_checks(clean),
+    ]
+
+
+#: A planted sweep: the draw follows the level at ``SWEEP_GAIN``; one level kept two
+#: steady minutes of a warm-up transient, one a single minute, and one none.
+SWEEP_GAIN = 1.0
+
+
+def planted_sweep() -> dict:
+    levels = [{"fraction": None, "level_kw": kw, "held_c": 30.0 + 5.0 * kw,
+               "steady_minutes": 40, "drawn_mean_kw": SWEEP_GAIN * kw, "inlet_mean_c": 30.0}
+              for kw in (1.5, 2.0, 2.5, 3.0)]
+    levels.insert(0, {**levels[0], "level_kw": 1.0, "steady_minutes": 2, "drawn_mean_kw": 2.2})
+    levels.insert(0, {**levels[0], "level_kw": 0.75, "steady_minutes": 1, "drawn_mean_kw": 3.0})
+    levels.insert(0, {**levels[0], "level_kw": 0.5, "steady_minutes": 0, "drawn_mean_kw": None})
+    return {"started_s": 0.0, "metered_kwh": 1.0, "levels": levels}
+
+
+def _sweep_gate_checks(clean: Results) -> list[tuple[str, bool, str]]:
+    levels = sweep_levels(planted_sweep())
+    weighed = sweep_fit(levels["kept"])
+    by_presence = sweep_fit([(kw, drawn, 1.0) for kw, drawn, _minutes in levels["kept"]])
+    base = _mini_bundle()
+
+    def staged(record: object) -> Results:
+        return _quiet_ingest({**copy.deepcopy(base), "diagnostics": {
+            **base["diagnostics"], "draw_range": {"last_sweep": record}}})
+
+    held, bad = staged(planted_sweep()), staged({"levels": [3]})
+    return [
+        ("debug ingest: a sweep level with no steady minutes, or fewer than a steady run's, is "
+         "collapsed, never a point, and the kept levels carry their minutes as weights",
+         levels["collapsed"] == [0.5, 0.75] and [w for _x, _y, w in levels["kept"]] == [2.0] + [40.0] * 4,
+         str(levels)),
+        ("debug ingest: the sweep's fit weighs a level by its steady minutes; weighed by "
+         "presence (the null) the two-minute level moves the gain further from the planted one",
+         weighed is not None and by_presence is not None
+         and abs(weighed[0] - SWEEP_GAIN) < 0.1 < abs(by_presence[0] - SWEEP_GAIN)
+         and sweep_fit(levels["kept"][:1]) is None and sweep_fit([]) is None,
+         f"weighed={weighed} by_presence={by_presence}"),
+        ("debug ingest: levels with no weight between them give no fit, and weights summing "
+         "to one give the line through them",
+         sweep_fit([(1.0, 1.0, 0.0), (2.0, 2.0, 0.0)]) is None
+         and sweep_fit([(1.0, 3.0, 0.5), (2.0, 5.0, 0.5)]) == (2.0, 1.0),
+         str(sweep_fit([(1.0, 3.0, 0.5), (2.0, 5.0, 0.5)]))),
+        ("debug ingest: a lifecycle row holding exactly its instant and its event passes",
+         "lifecycle-rows" in _quiet_ingest({**copy.deepcopy(base), "lifecycle": [
+             {"t": "2026-01-15T12:00:00+00:00", "event": "start"}]}).passed, ""),
+        ("debug ingest: a download with a sweep on record passes sweep-levels, one without "
+         "leaves it unfinished, and a record that is not a sweep's fails it",
+         "sweep-levels" in held.passed and "sweep-levels" in clean.unfinished
+         and "sweep-levels" in bad.fails and sweep_levels("x") is None,
+         f"{held.passed} {clean.unfinished} {bad.fails}"),
     ]
 
 
@@ -294,7 +576,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     results = ingest(load_bundle(args.bundle), corrupt=args.corrupt)
     ok = not results.fails
-    print(f"RESULT stages_ok={12 - len(results.fails)}/12 unit=count")
+    ran = len(results.passed) + len(results.fails)
+    print(f"RESULT stages_ok={len(results.passed)}/{ran} unit=count")
+    print(f"RESULT unfinished={len(results.unfinished)} unit=count")
     print(f"RESULT smoke_verdict={'pass' if ok else 'fail'} unit=verdict")
     return 0 if ok else 1
 

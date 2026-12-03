@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_config CLAMP_DROP 61545c3f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            max_sample_hours=max(1.0, 1.5 * interval_hours),",
+  "reason": "Recorded by hand for R11-D3-PINS-fabric (D3-wave c087dc28): `mutation_table.py --pin-killed` reaches only diff-added sites. CLAMP_DROP (`max_sample_hours=(1.0),`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

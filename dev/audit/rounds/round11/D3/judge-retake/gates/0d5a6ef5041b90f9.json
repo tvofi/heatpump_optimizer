@@ -1,0 +1,25 @@
+{
+ "key": "0d5a6ef5041b90f9",
+ "mutant": {
+  "kind": "GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "line": 1606,
+  "old": "                    if fits(q, bound):",
+  "new": "                    if False:",
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power GUARD_OFF 1dc96d9b"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 2590.3,
+ "child_cpu_s": 4343.0,
+ "load1_start": 0.87,
+ "load1_end": 0.92,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}

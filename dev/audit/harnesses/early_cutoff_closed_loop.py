@@ -59,7 +59,7 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
-from harness import FakeHass, FakeState
+from harness import FakeEntry, FakeHass, FakeState
 from homeassistant.util import dt as dt_util
 from profiles import house, prices, solve_inputs
 
@@ -104,13 +104,13 @@ def wx(n: int, sun: float = 0.0, out: float = OUT) -> WeatherSeries:
                          solar_radiation=np.full(n, sun))
 
 
-def _literal_threshold(inp: object, cfg: OptimizationConfig, now: datetime) -> float:
+def _literal_threshold(inp: object, now: datetime) -> float:
     local = dt_util.as_local(now)
-    return float(cfg.get_comfort_temp(local.hour + local.minute / 60.0, when=local)) + early_cutoff.MARGIN_K
+    return float(inp.opt_config.get_comfort_temp(local.hour + local.minute / 60.0, when=local)) + early_cutoff.MARGIN_K
 
 
-def _middle_threshold(inp: object, cfg: OptimizationConfig, now: datetime) -> float:
-    base = _literal_threshold(inp, cfg, now) - early_cutoff.MARGIN_K
+def _middle_threshold(inp: object, now: datetime) -> float:
+    base = _literal_threshold(inp, now) - early_cutoff.MARGIN_K
     planned = early_cutoff._planned_room(getattr(inp, "plan", None), now)
     return float("inf") if planned and max(planned) > base else base + early_cutoff.MARGIN_K
 
@@ -156,11 +156,11 @@ def run(label: str, plant_kind: str, cutoff: bool) -> None:
                             mode=MODE_AUTO, plan=r, plan_stale=False, entry_released=False,
                             state=st, thermal=ctrl, params=ctrl.params,
                             action={"heat_pump_on": on}, measured_power_kw=None,
-                            disinfecting=False)
+                            disinfecting=False, opt_config=cfg)
         if cutoff:
             dt_util.freeze(t0)
-            asyncio.run(early_cutoff.arm(held, lambda inp=inp: inp, BoostState(), cfg,
-                                         unloads.append, t0))
+            asyncio.run(early_cutoff.arm(held, lambda inp=inp: inp, BoostState(),
+                                         unloads.append, t0, entry=FakeEntry()))
         for m in range(30):
             level = plan[m // 15]
             if plant_kind in ("OWNMIN", "HOT", "LIGHT") and level > MIN_RUNNING_DRAW_KW:

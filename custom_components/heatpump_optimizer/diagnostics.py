@@ -66,6 +66,7 @@ self-tests ran.
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime
 from functools import reduce
@@ -77,7 +78,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import heat_curve
-from . import accuracy, boost, debugger, draw_range, early_cutoff, pump_arbiter, replay_doc, room_record
+from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
+from . import pump_arbiter, replay_doc, room_record
 from .const import CONF_COP_SCALE, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
 from .drift import stored_age_seconds
 from .inputs import OUTRANKS_STALE, describe_problem, health_summary
@@ -89,6 +91,8 @@ from .coordinator import (
     plan_stale_limit_minutes,
 )
 from .payload import LearningView
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Keys whose values never leave the instance, at any depth: the Tibber
 #: credential, the location (``LOCATION_KEYS``), and the entry name, which is
@@ -337,6 +341,7 @@ def _coordinator_snapshot(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]
     try:
         state: CoordinatorDiagnostics | None = coord.diagnostics_state()
     except Exception:  # noqa: BLE001 -- diagnostics never breaks
+        _LOGGER.debug("Diagnostics state unavailable", exc_info=True)
         state = None
     snap: dict[str, Any] = {
         "mode": state.mode if state else None,
@@ -367,6 +372,7 @@ def _never_breaks(view: Callable[[Any], Any], coord: Any) -> Any:
     try:
         return view(coord)
     except Exception:  # noqa: BLE001 -- diagnostics never breaks
+        _LOGGER.debug("Diagnostics view %s unavailable", view, exc_info=True)
         return "unavailable"
 
 
@@ -375,12 +381,17 @@ def _never_breaks(view: Callable[[Any], Any], coord: Any) -> Any:
 _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     ("pump_duty", pump_arbiter.diagnostics_view),
     ("early_cutoff", lambda c: early_cutoff.diagnostics_view(early_cutoff.state_for(c))),
+    ("fault_hold", lambda c: fault_hold.diagnostics_view(c.entry)),
+    ("frost_hold", lambda c: frost_hold.diagnostics_view(pump_arbiter.state_for(c), c.arbiter_inputs())),
+    ("swap_passes", lambda c: flow_anchor.diagnostics_view(pump_arbiter.state_for(c).swaps)),
     ("draw_range", lambda c: draw_range.diagnostics_view(
         c.accuracy.draw, c.thermal_params,
         probe_install(c.arbiter_inputs().config), dt_util.utcnow().timestamp())),
     # Why the observed-COP sensor has nothing yet: it is unavailable then, and
     # Home Assistant hides an unavailable entity's attributes.
     ("cop_learner", lambda c: accuracy.diagnostics_view(c.measured_cop, c.thermal_params, c.accuracy.draw)),
+    # The pump's fault codes, start and end: null with no fault source configured.
+    ("fault_log", lambda c: fault_log.diagnostics_view(c.entry)),
     # #3862: the switch as held, and whether it lifts the block (False with detection off).
     ("external_heat_block_ignore", lambda c: {
         "switch_on": boost.extheat_block_ignored(c),
@@ -403,24 +414,34 @@ async def async_get_config_entry_diagnostics(
     # the debug bundle's payload snapshots and store documents included. The
     # value pass then finds what they removed under any other key.
     private = frozenset(_private_values([dict(entry.data), dict(entry.options)]))
-    redacted: dict[str, Any] = _without_values(async_redact_data(_without_private_ids(
-        {
-            "exported_at": now.isoformat(),
-            "entry": {
-                "version": entry.version,
-                "options_keys": sorted(entry.options.keys()),
-            },
-            **config_view(entry.data, entry.options),
-            "coordinator": snapshot,
-            # The heat-curve entity arm and its off restore.
-            "heat_curve": heat_curve.diagnostics(entry, coord.effective_config) if coord is not None else None,
-            **_published_sections(coord, now),
-            "domain": DOMAIN,
-            # #1940: capped, so a week too large to inline is its summary.
-            "debug": debugger.capped(
-                await collector.async_bundle(coord, snapshot, entry),
-                f"{DOMAIN}_{entry.entry_id}_debug",
-            ) if collector else None,
-        }
-    ), TO_REDACT), private)
-    return redacted
+
+    def redact(payload: dict[str, Any]) -> dict[str, Any]:
+        redacted: dict[str, Any] = _without_values(
+            async_redact_data(_without_private_ids(payload), TO_REDACT), private)
+        return redacted
+
+    # Every key but the debug bundle, redacted first: the passes are idempotent,
+    # so the last one over the whole file cannot grow what is measured here.
+    sections = redact({
+        "exported_at": now.isoformat(),
+        "entry": {
+            "version": entry.version,
+            "options_keys": sorted(entry.options.keys()),
+        },
+        **config_view(entry.data, entry.options),
+        "coordinator": snapshot,
+        # The heat-curve entity arm and its off restore.
+        "heat_curve": heat_curve.diagnostics(entry, coord.effective_config) if coord is not None else None,
+        **_published_sections(coord, now),
+        "domain": DOMAIN,
+    })
+    if collector is None:
+        return {**sections, "debug": None}
+    # #1940: the bundle is cut, and then judged, against the cap less what the
+    # other sections measure; a week still too large to inline is its summary.
+    limit = debugger.INLINE_CAP_BYTES - debugger.rest_bytes(sections)
+    bundle = debugger.capped(
+        await collector.async_bundle(coord, snapshot, entry, limit),
+        f"{DOMAIN}_{entry.entry_id}_debug", limit,
+    )
+    return redact({**sections, "debug": bundle})

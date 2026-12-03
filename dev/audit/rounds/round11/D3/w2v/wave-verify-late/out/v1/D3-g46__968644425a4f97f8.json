@@ -1,0 +1,11 @@
+{
+ "rc": 0,
+ "stdout": "RESULT n_inputs=2205\nRESULT n_differing_null=0\nRESULT n_differing=138\nfirst_difference ((array([10.]), array([30.]), 25.0, array([25.])), ('0.0',), ('nan',))\n",
+ "stderr": "",
+ "key": "968644425a4f97f8",
+ "box": "D3-g46",
+ "probe": "dev/audit/rounds/round11/D3/s1/wave/D3-g46/probes/probe_968644425a4f97f8.py",
+ "wall_s": 0.4,
+ "load1_start": 0.88671875,
+ "load1_end": 0.88671875
+}

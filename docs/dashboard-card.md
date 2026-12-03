@@ -91,6 +91,24 @@ reports. The tiles sit two across at every width, so a narrow dashboard
 column never breaks a unit mid-word, and the same tiles head the enlarged
 view's Plan page.
 
+### The boost row
+
+Under the tiles, and again on the enlarged view's Plan page after the away
+strip, a row per boost switch this card's heat pump has: **Hot water boost**
+and **Heating boost**. While a boost is off the row offers four lengths,
+`2 h`, `4 h`, `6 h` and `8 h`; one tap starts a boost of that length (the
+pressed pill reads *Starting…* until the switch turns on). While it runs the
+row shows the time left and when it ends ("1 h 42 min left · until 16:30"), a
+bar that empties as it runs, **+1 h** and **Stop**. **+1 h** adds an hour to
+the running boost, its start kept, and is disabled within an hour of the
+eight-hour maximum; once the end has passed the row reads *Ending…* until the
+next cycle turns the switch off. A refused call shows its reason in the row.
+The row says so when that duty is blocked (a boost lifts the block) and, on the
+heating row, while Boost mode is selected for the whole plan. Every tap calls
+the `set_boost` service for this card's heat pump only, and never opens the
+enlarged view. With no boost switch the row is not drawn; `show_boost: false`
+hides it.
+
 ### The legend
 
 The legend is a row of compact chips, one per series; on a phone it is a
@@ -521,8 +539,9 @@ and the estimate reads at or near zero, on either side of it. A hot water, quiet
 sent together with a comfort change adds nothing to this figure: it prices
 the heating energy alone.
 
-Any other change (hot water alone, the comfort weight, the lowest allowed
-temperature) is priced as the difference of two plans: the current plan and
+Any other change (hot water alone, its windows included, quiet hours or a wood
+slot alone, the comfort weight, the lowest allowed temperature) is priced as
+the difference of two plans: the current plan and
 the simulated one are each solved again from a house started as if its own
 schedule had been held all along, and the difference in what each spends,
 with the heat each leaves unstored bought back, is scaled to a month.
@@ -535,12 +554,14 @@ with how warm the tank is when you ask and with the hour you ask at, because
 both plans start from the tank as measured and a day's plan ends at a
 different point of the tank's cycle: a few degrees on the hot water setpoint
 can read as a saving at one hour and a cost at another, so read it as an
-indication for the coming day. The two-plan figure for the comfort weight or
-the lowest allowed temperature moves with the hour you ask at too, with or
-without a tank: each plan is one day's, so the figure carries how that day's
-prices fall from that hour, and a lighter weight or a lower floor can read as
-a saving at one hour, a cost at another, and at some hour as many times what
-it reads at the rest. Ask at a few hours before acting on its sign.
+indication for the coming day. The two-plan figure for every other change
+moves with the hour you ask at too: each plan is one day's, so the figure
+carries how that day's prices fall from that hour. A lighter weight or a
+lower floor (with or without a tank) or a quiet-hours row can read as a saving at one
+hour, a cost at another, and at some hour as many times what it reads at the
+rest; a hot water window change can read several times larger at one hour
+than at another; a wood slot's figure keeps its sign but still moves by a
+share of its size. Ask at a few hours before acting on its sign or its size.
 On a two-zone house the schedule estimate
 keeps a few tenths a month of the buffer tank's temperature. The Advisor's price tile for a degree
 prices the same thermostat at each hour's own price, so the two differ by
@@ -837,8 +858,9 @@ figure of its own.* The page shows, top to bottom:
   internal gains) says where it stands: waiting for weather it can learn in,
   the share of the samples it needs with about how many days are left, or
   settling on its value. It says it is paused while something holds it: after
-  a space boost, until a time it names (12 hours after a full two-hour boost
-  ends, less after a shorter one), and while Boost mode is selected, for as
+  a space boost, until a time it names (12 hours after a two-hour boost
+  ends, less after a shorter one, up to about 20 hours after an eight-hour
+  one), and while Boost mode is selected, for as
   long as it runs; held by an open window or an input it cannot use, until
   its inputs are usable again.
 - **Something looks wrong?** **Download diagnostics** saves the integration's
@@ -849,7 +871,7 @@ figure of its own.* The page shows, top to bottom:
   the token, the entry name, every `person.*` and `calendar.*` entity id and
   the location removed.
 - **Debug collection.** Off until a bug report asks for one: **Start**
-  records a week of cycles into the diagnostics file, and the row counts the
+  records a week of cycles and minute readings into the diagnostics file, and the row counts the
   records and the days left. Once it has finished, the first press of
   **Start** only warns that starting again discards the finished collection;
   download the diagnostics first, then press it again.
@@ -1065,6 +1087,7 @@ solar_entity: sensor.heat_pump_optimizer_solar_irradiance    # optional, auto-de
 hours: 24                                # optional, hours forward to plot, default 24
 what_if: true                            # optional, schedule editor in the enlarged view
 show_stats: true                         # optional, headline row under the header
+show_boost: true                         # optional, the boost row under the tiles
 currency: SEK                            # optional, overrides the resolved currency
 series:                                  # optional, initial per-series visibility
   price: true
@@ -1090,6 +1113,7 @@ series:                                  # optional, initial per-series visibili
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
+| `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
 | `series`       | map     | all `true`                     | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`. |
 
 ### Entity discovery

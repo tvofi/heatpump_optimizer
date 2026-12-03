@@ -1,0 +1,25 @@
+{
+ "key": "246043395831f540",
+ "mutant": {
+  "kind": "CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/tariff.py",
+  "line": 128,
+  "old": "        if not self.enabled or self.peaks_averaged <= 0:",
+  "new": "        if not self.enabled or self.peaks_averaged < 0:",
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:CapacityTariff.marginal_price_per_kw CMP_BOUND 9b86f195"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 2674.8,
+ "child_cpu_s": 4527.4,
+ "load1_start": 0.92,
+ "load1_end": 0.93,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}

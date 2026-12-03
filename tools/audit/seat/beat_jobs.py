@@ -171,14 +171,16 @@ ROWS (the job table's `interval_s` in brackets):
                      re-attempted that often (R10-RCA-SWEEP-SETTLE-LOOP countermeasure
                      B: 1089 bot re-attempts on 11-08 were seen about 16 h late); a
                      run below it is silent; `ci-attempt: UNREADABLE gh rc=<n>`.
-  selftest-absorb [1800] selftest_absorb.py `beat --push` over main's push runs, absorbed at
-                     origin/main's tip in its own scratch clone under `state/` and force-pushed
-                     as the one standing ref handoff/selftest-absorb (P-R11-SELFTEST-ABSORB):
+  selftest-absorb [1800] selftest_absorb.py `beat` over main's push runs, absorbed at
+                     origin/main's tip in its own scratch clone under `state/`, pushing nothing:
+                     .github/workflows/selftest-absorb.yml is the one actor that pushes the
+                     standing ref handoff/selftest-absorb and lands it (R11-SELFTEST-SCOPE-P3),
+                     and a second pusher would re-cut its held head on every main merge:
                      `OWED selftest-absorb <n> read(s) <m> step(s) on handoff/selftest-absorb`
                      while main's measured reads wait on that ref (no tip in the line, so a
                      merge that adds none is no new line), `RECORD-OWED: selftest-absorb ...`
-                     when the drift step refuses what absorb cannot repair, `selftest-absorb:
-                     PUSH-REFUSED ...` or `UNREADABLE ...`; nothing when main is clean.
+                     when the drift step refuses what absorb cannot repair, or `selftest-absorb:
+                     UNREADABLE ...`; nothing when main is clean.
 No row runs `git checkout`, `reset`, `pull` or `merge` in the checkout it is handed (selftest-absorb
 moves only its own scratch clone); main is read as
 `git -C <repo> cat-file -e origin/main:<path>`. No row touches a seat's alive
@@ -920,20 +922,18 @@ ABSORB_OWED = re.compile(r"^SELFTEST-ABSORB OWED (\d+) read\(s\), (\d+) step\(s\
 
 
 def selftest_absorb(ctx: Ctx) -> None:
-    """selftest_absorb.py beat --push: main's measured self-test reads, committed to one standing ref."""
+    """selftest_absorb.py beat: main's measured self-test reads owed to the standing ref the workflow lands."""
     got = ctx.need("selftest-absorb", "repo")
     if got is None:
         return
     rc, out, err = ctx.py("tools/audit/seat/selftest_absorb.py", "beat", "--repo-dir", str(ctx.repo), "--repo", got[0],
-                          "--work", str(ctx.digest / "state" / "selftest-absorb"), "--push")
+                          "--work", str(ctx.digest / "state" / "selftest-absorb"))
     m = ABSORB_OWED.search(out)
     if rc == 0:
         return write_job(ctx, "selftest-absorb", [])
     if rc == 1 and m:
-        lines = [f"OWED selftest-absorb {m[1]} read(s) {m[2]} step(s) on handoff/selftest-absorb"]
-        lines += [f"selftest-absorb: {ln.split(' ', 1)[1]}" for ln in out.splitlines()
-                  if ln.startswith("SELFTEST-ABSORB PUSH-REFUSED ")]
-        return write_job(ctx, "selftest-absorb", lines)
+        return write_job(ctx, "selftest-absorb",
+                         [f"OWED selftest-absorb {m[1]} read(s) {m[2]} step(s) on handoff/selftest-absorb"])
     if rc == 4:
         return write_job(ctx, "selftest-absorb", [
             "RECORD-OWED: selftest-absorb main's drift step refuses what absorb cannot repair; re-record the step "

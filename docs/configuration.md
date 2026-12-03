@@ -96,7 +96,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Heat pump operating mode | none | The pump's own mode selector — cooling, heating, hot water, or a combination of two. Read only unless **Pump duty control** is set to Control. Left empty, the optimizer assumes the pump can do everything. |
 | Defrosting | none | On while the pump reverses to melt frost off the outdoor coil. A sample of defrost activity, not a stopwatch — many pumps are only polled every few minutes. |
 | Pump online | none | Strongly recommended for a cloud-connected pump. On while the pump is actually reachable, which a stale cloud republish cannot tell you on its own. |
-| Fault alarm | none | On while the pump is reporting a fault. Only whether there is a fault is used, never the code itself. |
+| Fault alarm | none | On while the pump is reporting a fault. The optimizer pauses its learning while it is on, and discards a duty-switch measurement with a fault in it. Without a Fault text entity (options, Heat pump telemetry), each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With *Fault hold* on (the default), a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). |
 
 The heat-curve settings (the MQTT topics and the entity, for the three ways
 in [heat-curve.md](heat-curve.md)) are not asked during setup. Questions only
@@ -160,6 +160,8 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Return water temperature | read from the device | Suggested only while the slot is empty. |
 | Actual frequency sensor (recommended for control) | read from the device | Suggested only while the slot is empty. |
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
+| Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
+| Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
 | After saving | Menu | The options page's own navigation control, shown on this form too; setup continues to the finish menu whatever it says. |
 
 ### 4 · Temperature Settings
@@ -305,7 +307,7 @@ Saving this page moves to the review screen.
 
 Every route ends here: a read-only picture of what you described, the zones,
 the tanks and every sensor slot with what is assigned to it. Confirming it is
-what creates the entry. All 83 entities appear at once and the first plan is
+what creates the entry. All 84 entities appear at once and the first plan is
 solved within one optimization interval.
 
 ### Reauthenticate Tibber
@@ -580,7 +582,7 @@ What the second form can suggest, and where each value comes from:
 | Heat pump max power (kW) | Unit capacity (1006H) | the unit's thermal capacity divided by the nominal COP in force |
 | What that set-point entity expects | Control mode (100DH) | *flow* when the unit runs on water temperature control |
 | What the control entity expects | Control mode (100DH) | *flow* on water temperature control, and only where the two-zone model the building page requires for it is configured |
-| Outdoor temperature sensor, Hot water tank temperature sensor, Supply (flow) water temperature, Return water temperature, Actual frequency sensor (recommended for control), Capacity limited (night mode) | the package's own sensors | suggested only while that slot is empty |
+| Outdoor temperature sensor, Hot water tank temperature sensor, Supply (flow) water temperature, Return water temperature, Actual frequency sensor (recommended for control), Capacity limited (night mode), Fault alarm (*HP Alarm*) | the package's own sensors | suggested only while that slot is empty |
 
 A register that is missing or unreadable suggests nothing, a value equal to the
 one already in force is not suggested, and a value outside its field's own
@@ -628,6 +630,8 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | What that set-point entity expects | Indoor temperature | Indoor temperature / Flow temperature / Return temperature | A declaration, not a write. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. *Return temperature* is a controller that takes the number as its return-water target (see [Pump duty control](#pump-duty-control)). |
 | Minimum lift above the inlet water (`flow_min_lift_k`) | 5 K | 0.5–15 K, 0.5 steps | Shown when the unit above is *Flow* or *Return temperature*. The heating value at the plan's lowest power is the measured inlet water plus this (see [Pump duty control](#pump-duty-control)). |
 | Heating flow ceiling (`flow_heat_c`) | 55 °C | 30–70 °C, 0.5 steps | Shown when the unit above is *Flow* or *Return temperature*. The heating value at full planned power, and the highest heating value written while the plan is in charge. A space boost or Boost mode writes the set-point entity's own maximum instead (up to 70 °C), capped by a value here other than 55 °C. A stored value at or below the 25 °C gate is read as 55 °C. |
+| Frost hold: keep the pump on when cold or without an outdoor reading (`frost_hold`) | On | on / off | Shown when a heat pump power switch is configured. An idle step below the threshold below, or with the outdoor reading stale or missing, leaves the power switch on instead of switching it off, so the pump can defrost; with *Pump duty control* at Control the space set-point is held at the pump's own minimum. Off keeps switching the pump off on idle steps ([Frost hold](how-it-works.md#frost-hold)). **Warning:** off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze. |
+| Frost hold below (`frost_hold_below_c`) | +2 °C | −15–10 °C | Shown when a heat pump power switch is configured. The hold ends 1 K above it. |
 | Follow the planned power on the measured draw (`space_setpoint_power_feedback`) | On | on / off | Shown when the unit above is *Flow* or *Return temperature*; acts only when a heat-pump power sensor is configured too. Closes the heating value on the measured draw (see [Pump duty control](#pump-duty-control)). Off writes the inlet plus the lift. |
 | Controller's minimum set-point sensor (`space_setpoint_low_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the lowest value the controller accepts for the set-point entity (for example a Luxtronik through ha-luxtronik-shi: “Temperature: return target minimum”, input 10104). *Follow the planned power* then never sends a value below it (see [Pump duty control](#pump-duty-control)). Empty changes nothing. |
 | Controller's maximum set-point sensor (`space_setpoint_high_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the controller accepts (for example a Luxtronik: “Temperature: return limit”, input 10103). No space water set-point above it is written: *Follow the planned power*, a boost and every heating step stay under it. With a maximum set-point typed in the next row as well, the lower of the two applies. Empty changes nothing. |
@@ -660,12 +664,17 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Heat pump operating mode | from setup | the pump's mode entity | Read only unless **Pump duty control** is set to Control. Left empty, the optimizer assumes the pump can do everything. |
+| No cooling circuit (`no_cooling_circuit`) | Off | on / off | Shown once an operating mode entity is set. Turn it on only if the install has no cooling circuit, so a cooling mode is never meant, as when a pump comes back from a power cut in *Cooling*. While the mode entity reads *Cooling* or *Cooling + DHW*, the optimizer writes *Heating* (*Heating + DHW* for *Cooling + DHW*, or the other heating mode where the entity offers only one) to it, under every *Pump duty control* setting, at most once every 5 minutes while the mode stays in cooling. The power switch-on the plan or a boost asks for then lands at once, or within a minute of the pump taking the mode. Nothing is written while the optimizer is off, while the [fault hold](#a-pump-that-reports-a-fault) holds, while the mode entity is unavailable, or to a mode entity that is a `sensor`. If the mode still reads cooling 20 seconds after a write, the repair *The heat pump stays in cooling after the optimizer wrote a heating mode* is raised, and it clears when the mode leaves cooling. Off (the default), a cooling mode is left alone (see [Pump duty control](#pump-duty-control)). |
 | Pump duty control | Off | Off / Observe / Control | Whether the optimizer tells the pump which duty to serve on each plan step. See [Pump duty control](#pump-duty-control) below. |
+| Shortest heating leg between hot-water legs (`mode_leg_heat_min_minutes`) | 10 min | 0–15, 1 steps | With **Pump duty control** at Control, the pump stays in heating at least this long between two hot-water legs; a shorter heating stretch is served as hot water. 0 turns it off. See [Pump duty control](#pump-duty-control) below. |
+| Shortest hot-water leg (`mode_leg_dhw_min_minutes`) | 10 min | 0–15, 1 steps | With **Pump duty control** at Control, a hot-water leg is at least this long; a shorter one is lengthened. 0 turns it off. |
 | Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. |
 | Hot water start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own hot water start hysteresis, a temperature difference; the plan places no charge on a tank at or above the hot water target less this. |
 | Defrosting | from setup | a binary sensor | On while the pump reverses to melt frost off the outdoor coil. |
 | Pump online | from setup | a binary sensor | On while the pump is actually reachable. |
-| Fault alarm | from setup | a binary sensor | On while the pump is reporting a fault. Only whether there is a fault is used. |
+| Fault alarm | from setup | a binary sensor | On while the pump is reporting a fault. The optimizer pauses its learning while it is on, and discards a duty-switch measurement with a fault in it. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). |
+| Fault text | none | 1 to 4 `sensor` / `text` / `input_text` entities | The pump's fault description: `OK`, or a comma list of codes such as `E5, P3`. Each fault's codes, start and end are kept for the last 200 faults, across restarts, and appear under `fault_log` in Download diagnostics; a fault that clears inside a minute is still recorded. A state of `OK`, `normal`, `none`, `no fault`, empty, or an off or idle word is no fault; **any other text is recorded as a code**, whatever the entity is, a status sensor or your own `input_text` included, so pick a fault description. On the Tuya integration this is the *Fault Description* sensor (pre-filled). On the GCHV Modbus package pick its four *HP Alarm bitmap 1–4* sensors: each reads `OK` or the names of its set bits, ending in the code, such as `IPM protection (P6)`. |
+| Fault hold (`fault_hold`) | On | on / off | Once the fault alarm has been on for 10 minutes, the optimizer stops changing the pump's mode, set-points, compressor frequency and heat-curve offset and never switches it off, until the alarm clears. A fault entity that also reports non-blocking warnings holds too: turn this off to keep writing through them. |
 | Space backup heater | none | a flag entity | On while the pump's own electric backup heater runs in the space heating circuit. Those kilowatts are not the compressor, so the optimizer stops reading the meter as an efficiency measurement while it is on — but the heat still counts, because it is real heat into the house. Worth filling in mainly on a pump that publishes no power meter, where there is otherwise no way to notice the element at all. |
 | Hot water tank booster | none | a flag entity | On while the electric heater in the hot water tank runs. Treated like the backup heater above, and each switch-on is also recorded as a hot water rescue: if those recur and you have turned on immersion feedback, the plan starts heating the tank a little earlier. |
 | Capacity limited (night mode) | none | a flag entity | On while the pump runs at a reduced compressor speed — night or silent mode on most units. Efficiency and capacity are not learned from those intervals, because what the machine shows then is the cap's. Cost and heat accounting still use the measured power: a speed-capped compressor draws exactly what the meter says. |
@@ -713,6 +722,16 @@ writes, at every 15-minute plan step:
   bare 35 °C is, if you set the ceiling below it.
   The model's weather curve is a pricing curve, not a set-point: written
   as one, it held the pump at 25 °C and underheated the house.
+  For the first 5 minutes after the pump turns from hot water to heating,
+  the return still holds the tank coil's water, so the lowest level is
+  measured from the space loop's own water instead: the return read on the
+  last running space-heating pass before the swap (up to 90 minutes old), else
+  the buffer, floor return or valve outlet, else 35 °C, and never higher than
+  the usual value. Without this the first minutes of every heating step after
+  hot water wrote the ceiling. Not on a *Return temperature* entity, nor
+  during system identification. The diagnostics download lists the heating
+  passes of each such span, and the first one after it, under
+  `swap_passes`: the write, the level and the temperatures it was set from.
   The lift at the lowest level is 5 K over the inlet (`flow_min_lift_k`)
   and the ceiling 55 °C (`flow_heat_c`); both are on **Sensors and
   entities**, once the unit is *Flow* or *Return temperature* (the two
@@ -856,6 +875,18 @@ writes, at every 15-minute plan step:
   the whole step and the other follows in the next one. On a pump with no single-duty mode, each part is *Heating
   + DHW* with the other duty's set-point lowered to its gate. A boost or a
   disinfection cycle keeps *Heating + DHW* for the whole step.
+- **Legs have a shortest length.** A hot-water leg shorter than *Shortest
+  hot-water leg* is lengthened to it and the step's heating shrinks; a step
+  left with under 5 minutes of heating is served as hot water. A heating leg
+  shorter than *Shortest heating leg between hot-water legs* with hot water on
+  both sides is served as hot water. An idle step keeps the mode before it, so
+  a leg counts the idle steps after it. When a re-plan changes the step being
+  served, the pump leaves neither a hot-water leg nor a heating leg entered
+  from hot water before its shortest length, and enters no duty the plan keeps
+  for less than that duty's shortest leg. A boost, a block, a disinfection
+  cycle and a mode the plan does not command are never held. The plan prices
+  the heating minutes this moves to hot water as heat the house does not get.
+  Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The
   optimizer counts only some of the switches it writes, among the conditions
@@ -896,7 +927,8 @@ writes, at every 15-minute plan step:
   ceiling set to anything but its 55 °C default and by the controller's
   maximum set-point, its sensor or the value typed by hand, the lower where both are set. An entity whose maximum it cannot read, or one above
   70 °C (a generic number helper), keeps the planned level instead. A boost
-  lasts two hours and is not trimmed on the room temperature, so on a
+  lasts the length chosen for it (two hours from the switch, up to eight from
+  the card) and is not trimmed on the room temperature, so on a
   low-temperature floor heating set the heating flow ceiling to bound it.
 - **While Optimizer active is on, the optimizer holds what it wrote.** A
   reading of those three entities that differs from what the optimizer wrote —
@@ -945,11 +977,18 @@ writes, at every 15-minute plan step:
   When the plan or a boost asks for heat while the mode reads cooling, a
   warning repair notice is raised once, and it clears when the mode leaves
   cooling. The power switch is left alone with *Pump duty control* on Observe
-  too.
+  too. The one exception is **No cooling circuit** on the Heat pump telemetry
+  page: with it on, a cooling mode is written back to heating, and the
+  switch-on follows.
 - **A pump switched off is left alone.** While the heat pump power switch
   reads off, nothing is compared or written: switched off, a pump can report
   set-points of its own (a Tuya pump reads 25 °C). Once it is on, a reset that
-  is still there is written back like any other difference.
+  is still there is written back like any other difference. This covers the
+  mode and the set-points, not the power switch: a plan step that runs the
+  pump switches it on, and below the frost hold's threshold an idle step
+  switches it back on too, including a switch a person turned off while the
+  optimizer is active ([Frost hold](how-it-works.md#frost-hold)). Turn the
+  optimizer off to keep the pump off.
 - **A disinfection cycle writes its own temperature.** While the plan's step
   runs the anti-legionella cycle, or the integration holds the pump's
   disinfection switch on, the hot water set-point written is the disinfection
@@ -980,7 +1019,7 @@ writes, at every 15-minute plan step:
 **Observe** writes nothing. In *Observe* and *Control* the optimizer keeps a
 ledger of the last 24 hours: per 15-minute step, the duty the plan wanted
 against what the pump did, and a verdict — *delivered*, *space-instead*,
-*dhw-instead*, *idle-instead*, *not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *unknown* or *baseline* (no plan duty). What the
+*dhw-instead*, *idle-instead*, *not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *device-fault* (a step in which the pump's fault alarm held actuation; the step in which a long fault began keeps its own verdict, because a row is closed when its step ends), *unknown* or *baseline* (no plan duty). What the
 pump did is read from what the integration already reads: the **power
 entity** (running or not), the operating mode (*DHW (Hot Water)*) and the
 **tank temperature** (a rise of 0.5 °C over the step counts as hot water).
@@ -991,6 +1030,29 @@ tank rise. The counts and the steps are in the diagnostics download under
 whether *Control* is worth turning on: the share of *delivered* steps is how
 often the pump already does what the plan wanted. *Off* (the default) does
 neither.
+
+#### A pump that reports a fault
+
+With a **Fault alarm** entity configured and *Fault hold* on (the default),
+an alarm that has been on for 10 minutes suspends actuation until it reads
+off: no mode, set-point, silent-switch or night-schedule write, no compressor
+frequency, no heat-curve offset on either the MQTT topics or the entity, no
+early cut-off, and no switch-off (a switch-on still passes; a switch-off the
+plan wanted is written once the alarm clears). The plan keeps being made. A
+repair, *The heat pump reports a fault; the plan is suspended*, is raised for
+the duration and clears itself. Faults that clear within 10 minutes change
+nothing. The alarm is read at any age, so a fault a source reported once and
+never again still holds; *unavailable*, *unknown* and a word that is not a
+flag neither start a hold nor end one. A stale plan hands nothing back while
+the hold lasts (it does once the alarm clears), and an unload under the hold
+leaves the pump's mode and hot-water set-point as they are, owed to the next
+Off, unload or stale plan. Turning the optimizer Off
+ends the hold and hands everything back at once, and turning it On again holds
+at once on a fault that is still old. The
+diagnostics download shows the latch under `fault_hold`; the heat-curve
+displace the diagnostics report under the hold is the one computed, which was
+not sent. To switch the pump by hand while it is faulted, turn **Optimizer
+active** off first.
 
 ### Room thermometers
 
@@ -1175,8 +1237,8 @@ opt-in learners are on **Advanced learning features**.
 | Ignore sensors that stop updating | on | on/off | A dead battery leaves a normal-looking value in place forever. With this on, an old value is treated as missing and learning pauses instead of learning the flatline. |
 | Allow this much extra age | 1.0 | 0.5–10.0, 0.5 steps | Raise it if sensors that deliberately report rarely are being flagged. |
 | Learn my comfort preference from overrides | off | on/off | Every temperature override says the plan went too far one way. This adjusts the comfort weight from that, shows the result on its own sensor, and has a reset button. |
-| Allow a one-off measurement experiment | off | on/off | Lets the optimizer run a small deliberate heating step on a mild, cheap night to measure your house directly instead of inferring it over weeks. Kept too small to notice, and stopped if the temperature drifts. |
-| Collect a week of debug data | off | on/off | Records one small row per optimization cycle and one full snapshot a day for seven days, then stops by itself. Download diagnostics then carries the week for a bug report. The `debug_collect` service and the Learning Finalize Debug Collection button drive the same collection. |
+| Allow a one-off measurement experiment | off | on/off | Lets the optimizer run deliberate heating experiments on a mild, cheap night, and only after you press one of their buttons: a heating step that measures your house directly instead of inferring it over weeks, a probe that runs the heat pump at its top to measure its real maximum, and a sweep that holds it at up to five levels across its power range. The house step is kept too small to notice. The probe and the sweep drive the heat pump to the ends of its range for up to two and a half hours and pause hot water meanwhile. Each stops if the room temperature drifts. |
+| Collect a week of debug data | off | on/off | Records one small row per optimization cycle, one full snapshot a day, and once a minute the readings of the sensors and switches this entry reads, for seven days, then stops by itself. Download diagnostics then carries the week for a bug report. The `debug_collect` service and the Learning Finalize Debug Collection button drive the same collection. |
 | Estimate prices past the published horizon | on | on/off | Tomorrow's prices arrive around 13:00. Until then this uses your learned daily price shape instead of a flat repeat, and the plan marks which hours are estimated. |
 
 ### Advanced learning features
@@ -1343,16 +1405,24 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 ## Services
 
-15 services are registered under the `heatpump_optimizer` domain. The ten
+16 services are registered under the `heatpump_optimizer` domain. The eleven
 that act on a specific config entry also accept an `entry_id`: optional on
-nine, where omitting it applies the call to every loaded entry, which is what a
-single-heat-pump install wants, and required on `factory_reset`. Of those ten,
+ten, where omitting it applies the call to every loaded entry, which is what a
+single-heat-pump install wants, and required on `factory_reset`. Of those eleven,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect` and
 `factory_reset` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other five act on the running coordinator. `run_optimization`,
+entry — and the other six act on the running coordinator. `run_optimization`,
 `set_away`, `set_mode`, `set_thermal_parameters` and `simulate_plan` always act
 on every loaded entry.
+
+Eight services need an administrator: `set_thermal_parameters`,
+`apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
+`debug_collect` (all three of its actions, `status` included),
+`reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
+logged-in user who is not an administrator fails with *Unauthorized* and
+changes nothing; a call with no user — an automation, a script — runs as
+before. The other eight are open to every user.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
@@ -1376,6 +1446,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `factory_reset` | `entry_id`, `scope` (both required) | optional |
 | `diagnose_interval` | `entry_id` | optional |
 | `debug_collect` | `action` (required), `entry_id` | optional |
+| `set_boost` | `channel` (required), `duration` or `extend`, `active`, `entry_id` | — |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -1394,6 +1465,15 @@ store.
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
 comfort floor to ride out expensive hours, never below 15 °C), `boost` (maximum
 heating power) or `off`.
+
+**`set_boost`** starts, extends or stops one boost; the dashboard card's boost
+row calls it. `channel` (required) is `dhw` for hot water or `space` for space
+heating. `duration` starts a boost of that many minutes, `extend` adds minutes
+to the running one, and a call naming neither starts the switch's two hours;
+the two fields cannot be given together. Both lengths run from 15 minutes to
+8 hours, and an extension never takes a boost past 8 hours from its start.
+`active` set to false stops the boost. A hot-water boost that targets an entry
+with no tank is refused before anything is written.
 
 **`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
 are optional and anything omitted is left alone. Unparseable `dhw_windows`
@@ -1522,8 +1602,21 @@ payloads (a price feed that is failing publishes nothing, so the gap is the
 only record of it) and the outage streak the collection ended in. Turning the
 option off deletes what was collected. Download diagnostics on the entry
 carries the week and those
-results; a week over 8 MiB is carried as its summary and the name of the store
-file under `.storage/` that holds the rows.
+results. While the collection runs it also records, once a minute, the reading
+of every sensor and switch the entry is set up to read. Each reading is stored
+under the entry's own setting name, such as `indoor_temp_entity`, never under
+an entity's name or id. A number is kept to two decimals, and the only text
+kept is an on/off or selector state; anything else is left blank, and so is
+any value the download's own redaction removes. The diagnostics file is kept
+within 8 MiB by dropping, in this order, all but the first and the newest
+daily snapshot, then hours of the recorded-history part, then the oldest days
+of minute readings, then the recorded-history part itself; the file lists what
+it dropped. A week still over 8 MiB is carried as its summary and the name of
+the store file under `.storage/` that holds the rows. The minute readings make
+the stored collection larger, and the whole collection is rewritten once an
+hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
+on its seventh day, against under 2 MB without the minute readings, so leave
+the option off when no bug report needs it.
 
 ---
 

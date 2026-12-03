@@ -1,0 +1,1 @@
+{"kind": "CLAMP_DROP", "file": "custom_components/heatpump_optimizer/sysid.py", "line": 2411, "old": "        gains_kw = float(np.clip(gains_kw, 0.0, 2.0))", "new": "        gains_kw = float((gains_kw))", "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._slab_outcome CLAMP_DROP 016f09c9"}

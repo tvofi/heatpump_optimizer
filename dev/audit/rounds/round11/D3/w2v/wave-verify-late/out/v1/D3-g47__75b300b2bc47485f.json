@@ -1,0 +1,11 @@
+{
+ "rc": 0,
+ "stdout": "INPUT {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': 0.04} base=97.60485573096474 mut=104.87082287240334 DIFF\nINPUT {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': 0.01} base=97.60485573096474 mut=155.96038341283497 DIFF\nINPUT {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': 0.0} base=97.60485573096474 mut='RAISES ZeroDivisionError' DIFF\nINPUT {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': -0.1} base=97.60485573096474 mut=-192.7644233765726 DIFF\nCONTROL {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': 0.05} base=97.60485573096474 mut=97.60485573096474 same\nCONTROL {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': 0.8} base=23.622945605086496 mut=23.622945605086496 same\nCONTROL {'room_temp_c': 21.0, 'indoor_rh_percent': 55.0, 'outdoor_temp_c': -5.0, 'frsi': 0.7, 'surface_rh_limit': 1.0} base=18.72940576766897 mut=18.72940576766897 same\nRESULT null_control_differing=0 count (of 3)\nRESULT inputs_differing=4 count (of 4)\nRESULT baseline_value=97.60485573096474\nRESULT mutant_value=104.87082287240334\n",
+ "stderr": "",
+ "key": "75b300b2bc47485f",
+ "box": "D3-g47",
+ "probe": "dev/audit/rounds/round11/D3/s1/wave/D3-g47/probes/probe_75b300b2bc47485f.py",
+ "wall_s": 0.2,
+ "load1_start": 0.88671875,
+ "load1_end": 0.88671875
+}

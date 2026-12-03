@@ -1,0 +1,41 @@
+R11-SEAM-comments-tests                  OPEN   pending_at_entry=  1 dwell_h= 183.7 ENTER-AT-START
+R11-PRE-SHARED-FILES                     closed pending_at_entry= 16 dwell_h= 165.5 ENTER-AT-START
+R11-PRE-HANDOFF-BOOKKEEPING              closed pending_at_entry=  1 dwell_h= 165.3 ENTER-AT-START
+R11-PRE-SECURITY-PRIVACY                 closed pending_at_entry=  4 dwell_h= 164.9 ENTER-AT-START
+R11-SEAM-comments-production             closed pending_at_entry=  1 dwell_h= 163.6 ENTER-AT-START
+R11-SEAM-cycle-solve                     OPEN   pending_at_entry=  2 dwell_h= 100.7 ENTER
+R11-OUTSIDE-SELF-SETTING-PUMP            closed pending_at_entry=  3 dwell_h=  98.5 ENTER-AT-START
+R11-SEAM-tests                           closed pending_at_entry=  1 dwell_h=  88.5 ENTER
+R11-OWNER-CARD-EXTERNAL-HEAT             closed pending_at_entry=  1 dwell_h=  67.8 ENTER
+R11-OWNER-COOLING-GUARD                  closed pending_at_entry=  0 dwell_h=  63.9 ENTER
+R11-PRE-TOKEN-LEDGER                     closed pending_at_entry=  7 dwell_h=  59.8 ENTER
+R11-D3-PINS-money                        OPEN   pending_at_entry=  0 dwell_h=  53.5 ENTER
+R11-SEAM-entity-service                  closed pending_at_entry=  0 dwell_h=  51.2 ENTER
+R11-SEAM-learners                        closed pending_at_entry= 16 dwell_h=  49.3 ENTER
+R11-OUTSIDE-ROOMS-3B                     closed pending_at_entry=  2 dwell_h=  47.3 ENTER
+R11-PREPR-STEP-TIMING                    closed pending_at_entry=  2 dwell_h=  40.8 ENTER
+R11-CARRY-DRAWMAP                        closed pending_at_entry= 16 dwell_h=  27.5 ENTER
+R11-SEAM-kernel-step                     closed pending_at_entry=  1 dwell_h=  24.9 ENTER
+R11-SEAM-store                           closed pending_at_entry=  0 dwell_h=  23.2 ENTER
+R11-OWNER-STEP-KICK                      OPEN   pending_at_entry=  5 dwell_h=  16.6 ENTER
+R11-WHATIF-PAIR-SCATTER                  closed pending_at_entry=  1 dwell_h=  14.0 ENTER
+R11-CLOSEOUT-CLEANUP                     OPEN   pending_at_entry= 18 dwell_h=  14.0 ENTER
+R11-SEAM-dead-state                      closed pending_at_entry=  0 dwell_h=  12.9 ENTER
+R11-RCA-CLASS-I1                         OPEN   pending_at_entry=  1 dwell_h=  12.1 ENTER
+R11-OWNER-FLOWCAP                        closed pending_at_entry=  0 dwell_h=   9.3 ENTER
+R11-SEAM-card                            closed pending_at_entry=  0 dwell_h=   8.6 ENTER
+R11-SEAM-wallclock-dst                   closed pending_at_entry=  1 dwell_h=   7.6 ENTER
+R11-SELFTEST-SCOPE-P3                    OPEN   pending_at_entry=  4 dwell_h=   6.8 ENTER
+R11-OWNER-FROST-HOLD                     closed pending_at_entry=  6 dwell_h=   6.2 ENTER
+R11-LATE-P2-ZONE-GATE                    closed pending_at_entry=  1 dwell_h=   4.5 ENTER
+R11-PRODUCT-TEXT-PINS                    OPEN   pending_at_entry=  5 dwell_h=   4.5 ENTER
+R11-NO-READ-BUILDERS-C                   closed pending_at_entry=  1 dwell_h=   3.8 ENTER
+R11-SEAM-inputs-guards                   closed pending_at_entry=  0 dwell_h=   2.4 ENTER
+R11-SEAM-actuation-release               closed pending_at_entry=  2 dwell_h=   2.3 ENTER
+R11-OWNER-MODE-LEGS                      OPEN   pending_at_entry=  5 dwell_h=   2.2 ENTER
+R11-RECARRY-HEAD-RULE                    closed pending_at_entry=  1 dwell_h=   1.4 ENTER
+R11-OWNER-FEATURES-SPLIT                 closed pending_at_entry=  1 dwell_h=   0.8 ENTER
+entered with carries: n=23 closed=16 median_closed_h=24.89611111111111 open=7 open_h=[100.7, 16.6, 14.0, 12.1, 6.8, 4.5, 2.2]
+issue-hold only: n=8 closed=7 median_closed_h=12.877777777777778 open=1 open_h=[53.5]
+marks on groups that left carries-open with carries: {'moved': 46, 'implemented': 40, 'dismissed': 12, 'unmarked': 17}
+total carries pending at tip on carries-open groups: 35

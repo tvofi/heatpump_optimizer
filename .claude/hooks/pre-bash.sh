@@ -340,7 +340,7 @@ EOF'                                               "a heredoc body holding pkill
   # drives `decide`, none of them the wrapper that reads the payload and turns a
   # message into an exit status -- where pre-edit.sh was inert once.
   e2e() { # want-rc, payload, label
-    printf '%s' "$2" | bash "$0" >/dev/null 2>&1
+    bash "$0" >/dev/null 2>&1 <<<"$2"
     local got=$?
     if [ "$got" -eq "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$3"
     else fail=$((fail+1)); printf '  FAIL %s (rc %s, wanted %s)\n' "$3" "$got" "$1"; fi

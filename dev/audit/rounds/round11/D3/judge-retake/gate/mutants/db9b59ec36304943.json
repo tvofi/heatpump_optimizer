@@ -1,0 +1,1 @@
+{"kind": "CMP_BOUND", "file": "custom_components/heatpump_optimizer/coordinator.py", "line": 10331, "old": "        if energy <= 0:", "new": "        if energy < 0:", "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._accumulate_energy CMP_BOUND 8a2d264d"}

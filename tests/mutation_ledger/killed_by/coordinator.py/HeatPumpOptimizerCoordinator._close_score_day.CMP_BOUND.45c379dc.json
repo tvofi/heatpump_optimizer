@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._close_score_day CMP_BOUND 45c379dc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if kwh < 0.2 or hours < 1.0:",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CMP_BOUND (`if kwh <= 0.2 or hours < 1.0:`) took it from rc=0 failed=0 to rc=1 failed=1; CMP_BOUND (`if kwh < 0.2 or hours <= 1.0:`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave 134126ee4914191f)."
+}

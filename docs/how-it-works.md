@@ -493,7 +493,32 @@ compressor in those hours; **Off** means the plan schedules no space heating
 and no hot-water slots in the window, with nothing extra written. An Off
 window may not overlap a hot-water demand frame on the same day; a Silent
 window may (the tank just charges slower). Switching the optimizer off
-inside a window undoes nothing.
+inside a window undoes nothing. Below the frost hold's threshold an Off
+window's steps keep the pump's power switch on like any idle step (next
+section).
+
+### Frost hold
+
+On an idle step the plan switches the heat pump's power switch off. Off for
+hours near 0 °C, an air-source unit can run no defrost and cannot protect
+itself. So on every install with a power switch, an idle step keeps the switch
+on, or switches it back on, while the outdoor temperature is below the
+*Frost hold below* option (+2 °C by default), or while the outdoor reading is
+stale or missing; with no outdoor sensor the weather forecast's value for now
+is the reading. The hold ends once the reading is 1 K above the threshold,
+so a reading on the threshold does not switch the pump on and off. The early
+cut-off, which switches the pump off when the room is past its target, is
+held the same way. With **Pump duty control** at Control the space set-point
+is held at the pump's own minimum (the entity's minimum, or the controller's
+lower limit where that sensor is configured), in Heating on a pump that
+offers it; otherwise nothing else is written and the pump runs on its own
+thermostat and curve. That can use energy the plan does not price. The
+learners freeze for an interval in which a held pump ran, and, without a
+power sensor, for every held interval. The diagnostics name the hold, its
+cause (cold, or no reading), the threshold and the reading. With the
+*Frost hold* option off, an idle step switches the pump off whatever the
+outdoor temperature. **Warning:** off, the pump can then stay off for hours in
+freezing weather, and the heat pump and water-filled pipework can freeze.
 
 ### How the schedule is produced
 
@@ -1223,9 +1248,9 @@ Self-learning and diagnostics, and then trigger it with the **Run System
 Identification** button — until the option is on, that button does nothing but
 log that identification is disabled.
 
-**The ceiling probe.** Once the house has converged, or while the fit waits
-for its 30-day gap, the same button arms a second experiment where the install
-can run it: **Pump duty control** set to Control, the space set-point written
+**The ceiling probe.** While the pump's maximum is not learned yet, and after
+that once the house has converged or while the fit waits for its 30-day gap,
+the same button arms a second experiment where the install can run it: **Pump duty control** set to Control, the space set-point written
 as a flow or return temperature, a power meter on the heat pump, and the plan
 not writing compressor power itself (a compressor frequency entity with its
 control set to Control skips the probe, since the plan already sets the draw
@@ -1245,6 +1270,40 @@ at most every 7 days until a maximum is learned and every 30 days after. The
 **Learning Model Status** sensor publishes the maximum in use and where it came
 from (`pump_max_power`, `pump_max_power_source`, `pump_max_power_reason`), and
 the last experiment's kind, phase and result in `system_identification_outcome`.
+When a press arms something, that result says which experiment and why: the
+probe comes first while the maximum is unlearned, because the maximum sets the
+power every plan books and the fit only refines the house.
+
+**The power-response sweep.** A third experiment, armed only by its own button,
+**Learning Measure Power Response**, on an install that can run the probe. It
+measures how much the pump draws at a held water set-point, which the plan
+today takes from a straight line between the *Heating flow ceiling* and the
+inlet temperature plus the minimum lift. On the same kind of night it settles
+for an hour, then commands up to five levels across the configured power
+range, half an hour each, lowest first. The set-points for all levels are
+worked out once, from the inlet temperature when the first level starts, and
+each is then held unchanged with the power feedback off, so the draw read
+beside it is the pump's own answer to that set-point. It needs at least 8 K
+between the ceiling and the floor set-point, and waits with "the water is too
+warm for a sweep" until it has them.
+
+How many levels run is decided before the first one: the room is predicted
+twice, once with every level delivering the pump's full heat and once with
+none delivered, and the most levels that keep both inside the comfort bound
+are used, at least two, taking first the levels with the fewest readings so
+far. A flat price is allowed. Before each further level the hour and the price
+are checked again, and the sweep ends early, keeping what it measured, if the
+night window has closed or the price has risen out of the cheapest 30 %.
+Hot water pauses during the levels, up to two and a half hours, except that a
+tank below the pump's own hot-water start temperature is served first. The
+most a sweep can use is the number of levels times half an hour times **Heat
+pump max power** (10 kWh for five levels at 4 kW); the button's result states
+that figure when it arms, and the energy actually metered is in Download
+diagnostics afterwards, with the minutes each level ran steadily, its held
+set-point and its mean draw. The level held at the top set-point also counts
+towards the learned maximum above. A sweep changes no setting and no learned
+value besides that: its intervals are left out of the efficiency learning, as
+the probe's and the fit's are, and out of the running power range.
 
 The minimum is learned from the meter too, from the runs the plan asked at the
 minimum in force: the configured **Heat pump min power**, or the learned

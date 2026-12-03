@@ -1,0 +1,11 @@
+{
+ "rc": 0,
+ "stdout": "RESULT tie_floor_eq_flow baseline=0.0 mutant=nan\nRESULT floor_above baseline=0.0 mutant=-0.0\nRESULT null_floor_below baseline=0.0 mutant=0.0\n",
+ "stderr": "",
+ "key": "968644425a4f97f8",
+ "box": "D3-g46-h",
+ "probe": "dev/audit/rounds/round11/D3/s1/wave/D3-g46-h/probes/probe_968644425a4f97f8.py",
+ "wall_s": 0.1,
+ "load1_start": 0.88671875,
+ "load1_end": 0.88671875
+}

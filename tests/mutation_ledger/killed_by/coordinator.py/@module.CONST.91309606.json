@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:<module> CONST 91309606",
+  "killed_by": "tests/guard_pins.py",
+  "old": "SOLVE_FAILURE_ISSUE_COUNT = 3",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CONST (`SOLVE_FAILURE_ISSUE_COUNT = 6`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave fafb0d2c15e72efb)."
+}

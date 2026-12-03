@@ -76,6 +76,9 @@
 # round lines), restore, runner seconds and tokens.
 /tools/audit/seat/round_metrics.py        @tvofi
 /tools/audit/seat/scorecard.py            @tvofi
+# and decision 0018 section 3's session reads (R11-NO-READ-BUILDERS-C): rule loads,
+# instrument refusals with their outcome, workflow run lines.
+/tools/audit/seat/session_yield.py        @tvofi
 /dev/audit/harnesses/README.md            @tvofi
 /.github/CODEOWNERS                       @tvofi
 # The ratchet caps (`*_budgets.json`) carry no owner (decision 0013 as amended
@@ -122,6 +125,12 @@
 # programs that decide the one required check `gate`. Inert until P2b gave
 # them callers; codeowners_gap.py then read them uncovered (5 files).
 /tools/ci/                                @tvofi
+# The self-test scope table alone is measured data, not a program, and is
+# outside code ownership (tvofi, 2026-11-29, R11-SELFTEST-SCOPE-P3 D1): a
+# pattern with no owner, after the directory's, owns nothing. The
+# selftest-absorb job's table-only pull request merges on its own guard and
+# review (.github/workflows/selftest-absorb.yml, D2).
+/tools/ci/selftest_closures.json
 # The composite actions those workflows call (R10-CI-LAYOUT PR 1): a step
 # moved into one runs inside the calling job, so it is the same surface.
 /.github/actions/                         @tvofi

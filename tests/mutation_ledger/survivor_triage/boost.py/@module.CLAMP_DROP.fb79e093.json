@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:<module> CLAMP_DROP fb79e093",
+  "old": "_MAX_LEAD = max(BOOST_MAX, _BLOCK_LEAD)",
+  "reason": "Equivalent (CLAMP_DROP, max dropped to its first argument). BOOST_MAX is eight hours (const.BOOST_MAX_HOURS) and _BLOCK_LEAD two (BLOCK_HOURS), so max(BOOST_MAX, _BLOCK_LEAD) is BOOST_MAX and the mutant `_MAX_LEAD = (BOOST_MAX)` is the same eight hours. Re-triaged by hand for R11-OWNER-BOOST-DURATION, replacing 9443f0ad, whose equivalence held because both constants were two hours. tests/block_duty.py asserts _MAX_LEAD == BOOST_MAX == 8 h and _BLOCK_LEAD == 2 h, so a BOOST_MAX below BLOCK_HOURS fails there before this triage can mislead.",
+  "verdict": "equivalent"
+}
