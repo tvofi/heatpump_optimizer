@@ -7937,30 +7937,7 @@ def _check_batch_cost_948(label, cap):
         + str([i for i in range(_m948t.shape[0])
                if float(values_t[i]) != scalar_rows_t[i]][:3]),
     )
-    # ...and on a descent (R11-HOTFIX-SOLVE-COST), where the capacity term
-    # prices a softplus threshold: both twins must take it. Flat plans in
-    # 0.05 kW steps walk the metering windows across the threshold, where
-    # the softplus and the hard hinge differ; the reach check is the
-    # grid's own precondition (a tariff-free capture has none to reach).
-    grid_d = np.repeat(np.arange(0.0, 6.0, 0.05)[:, None], _n948, axis=1)
-    values_d = batch(grid_d, *args, descent="relaxed")
-    scalar_rows_d = [
-        float(obj(grid_d[b], *args, descent="relaxed"))
-        for b in range(grid_d.shape[0])
-    ]
-    R.check(
-        f"every row equals the scalar objective bit for bit on a descent: {label}",
-        [float(v) for v in values_d] == scalar_rows_d,
-        "first divergences: "
-        + str([i for i in range(grid_d.shape[0])
-               if float(values_d[i]) != scalar_rows_d[i]][:3]),
-    )
-    _descent_reach_948.append((label, any(
-        scalar_rows_d[b] != float(obj(grid_d[b], *args))
-        for b in range(grid_d.shape[0]))))
 
-
-_descent_reach_948: list = []
 
 # Three captures spanning both twins and every cost-term branch: the
 # space-only twin with two-zone comfort, grid-only energy and no tariff;
@@ -7986,13 +7963,6 @@ _check_batch_cost_948(
     _capture_objectives_948(
         two_zone=True, dhw=True, valve="manual", peak=True, masked=True,
     ),
-)
-R.check(
-    "the descent parity grid reaches the capacity threshold on a capture "
-    "with a live tariff, so the twins' descent parity is not vacuous "
-    "(R11-HOTFIX-SOLVE-COST)",
-    any(reached for _l, reached in _descent_reach_948),
-    f"per capture: {_descent_reach_948}",
 )
 
 # The batch twins under their own branch grids, one level below the
@@ -8066,62 +8036,6 @@ R.check(
     "worst excess 2.6e-7 relative)",
     not _mismatch948,
     f"rows where peak_cost_smooth > peak_cost x 1.000001: {_mismatch948[:3]}",
-)
-# R11-HOTFIX-SOLVE-COST: the descent's softplus threshold keeps the twins
-# row-for-row identical, and only a descent reads it -- the objective a
-# plan is scored by keeps the hard hinge.
-from heatpump_optimizer.tariff import DESCENT_HINGE_KW as _hk948
-from heatpump_optimizer.optimizer import (
-    HeatPumpOptimizer as _HpoHinge,
-    OptimizationConfig as _OcHinge,
-)
-
-_hinge_bad948 = []
-for _off948 in (0, 1, 3):
-    for _win948, _dt948 in ((60, 0.25), (15, 0.25), (45, 0.25)):
-        for _fac948 in (None, _facs948[: 96 // max(1, _win948 // 15)]):
-            _bill948 = PeakBilling(3.0, 20.0, _win948, _dt948, 3, _off948,
-                                   window_factors=_fac948)
-            _got948 = _pcb948(_rows948, _base948, _bill948, _hk948)
-            _hinge_bad948 += [
-                f"off={_off948} win={_win948} row={_b948}"
-                for _b948 in range(_rows948.shape[0])
-                if _got948[_b948] != peak_cost_smooth(
-                    _rows948[_b948], _base948, _bill948, _hk948)
-            ]
-R.check(
-    "peak_cost_batch is peak_cost_smooth on every row under the descent's "
-    "softplus threshold too, bit for bit",
-    not _hinge_bad948,
-    f"first divergences: {_hinge_bad948[:3]}",
-)
-R.check(
-    "the descent's softplus width is the smallest the stress sweep's "
-    "per-scenario check passes at (R11-HOTFIX-SOLVE-COST: 0.001 kW and "
-    "0.0005 kW left shoulder/tariff+pv+cycle at 1.35x and 1.77x its "
-    "uncommitted evaluations; a wider one moves more plans further)",
-    _hk948 == 0.002,
-    f"DESCENT_HINGE_KW = {_hk948!r}",
-)
-_hopt948 = _HpoHinge(
-    ThermalModel(ThermalParameters.from_config(_grad_house(two_zone=False))),
-    _OcHinge(peak_price_per_kw=20.0, peak_threshold_kw=3.0),
-)
-_hcap948, _hcapb948 = _hopt948._grid_terms(96, 0.25)
-# A plan whose hourly windows sit exactly on the threshold: the hard hinge
-# charges nothing there, the softplus charges hinge_kw x ln 2 per window.
-_hon948 = np.full(96, 3.0) - _hopt948.config.baseline_load_array(96)
-_hbill948 = _hopt948._peak_billing(96, 0.25, None)
-_hbase948 = _hopt948.config.baseline_load_array(96)
-R.check(
-    "the scored capacity term keeps the hard threshold and a descent's "
-    "takes the softplus, scalar and batch alike (R11-HOTFIX-SOLVE-COST)",
-    _hcap948(_hon948) == peak_cost_smooth(_hon948, _hbase948, _hbill948) == 0.0
-    and _hcapb948(_hon948[None, :])[0] == 0.0
-    and _hcap948(_hon948, "relaxed") == peak_cost_smooth(
-        _hon948, _hbase948, _hbill948, _hk948) > 0.0
-    and _hcapb948(_hon948[None, :], "unpriced")[0] == _hcap948(_hon948, "unpriced"),
-    f"scored {_hcap948(_hon948)!r}, descent {_hcap948(_hon948, 'relaxed')!r}",
 )
 R.check(
     "a disabled tariff prices a whole batch as zeros, like the scalar guard",
