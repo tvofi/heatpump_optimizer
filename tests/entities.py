@@ -46009,14 +46009,15 @@ R.check(
     str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
 )
 
-# A class body reads a name by the order it runs (fix review of #4030 at
-# af4d03326d: a read before the class binds the name is the module's, so the
-# alias copy passed). _FFZ_CLASS_ORDER is every way a class-body statement
-# reads a name it also binds, each with what the read is: the module's (a copy
-# aliased and as written), the class's (a copy as written only), or unknown
-# by the source (compared as written, a copy as written only). The unknown
-# rows are a conditional or looped binding, a walrus, and an annotation, which
-# Python 3.14 evaluates lazily in a scope that sees the whole class.
+# A class body reads a name by the order it runs. Fix review of #4030 at
+# af4d03326d: a read before the class binds the name is the module's, and the
+# alias copy passed. _FFZ_CLASS_ORDER lists the ways a class-body statement
+# reads a name it also binds. Each row names whose read it is. The module's is
+# a copy aliased and as written. The class's is a copy as written only. An
+# unknown order is compared as written, so it too is a copy as written only.
+# The unknown rows are a conditional or looped binding, a walrus, and an
+# annotation. Python 3.14 evaluates an annotation lazily, in a scope that sees
+# the whole class.
 _FFZ_CLASS_ORDER = {
     "the `X = X` idiom": ("module", "class g:\n        X = {N}"),
     "a read before the binding": ("module", "class g:\n        Z = {N}\n        X = 1"),
@@ -46045,9 +46046,9 @@ for _ffz_label, (_ffz_is, _ffz_inner) in _FFZ_CLASS_ORDER.items():
         _ffz_order[(_ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
 _ffz_order_want = {(k, c): (["f"] if c == "as written" or (c == "aliased" and _FFZ_CLASS_ORDER[k][0] == "module")
                             else []) for (k, c) in _ffz_order}
-# A read the order leaves unknown may be the module's, so it is a global read
-# whose binding must resolve: with no outer read beside it, a class importing X
-# from another origin is the script's own, and one reading its own def is a copy.
+# A read the order leaves unknown may be the module's. It is a global read
+# whose binding must resolve. With no outer read beside it, a class importing X
+# from another origin is the script's own. One reading its own def is a copy.
 _ffz_order_edge = {
     k: _ffz_copies("from b import X\n\n\nclass C:\n" + body, frozen="from a import X\n\n\nclass C:\n" + body,
                    plants="J = 0\n")
@@ -46064,18 +46065,18 @@ R.check(
     str({k: v for k, v in _ffz_order.items() if v != _ffz_order_want[k]})[:700] + " " + str(_ffz_order_edge),
 )
 
-# The class-body order rule against CPython itself: a generated corpus of class
-# bodies, each a prefix of up to two statements binding or deleting X, one
-# statement reading X at a tagged position (alone, or binding X too), and,
-# after an empty prefix, a suffix binding X. Each body runs with the module's
-# X a sentinel, and the tagged read records whether it saw the sentinel. The
-# guard may leave a read undecided (None); every read it decides must be the
-# one CPython made, and every store of X is the class's (False). Each form also
-# states whether the guard decides: a read after the binding form alone, and
-# the read form before `X = 1`, so a guard that decides less than the rule says
-# is refused too. Each read form runs once more in a class under `nonlocal X`
-# inside a def binding X, where every read is decided and is the def's. The
-# census asserts its preconditions: every binding form ran, and the guard
+# The class-body order rule against CPython itself, over a generated corpus.
+# Each class body is a prefix of up to two statements binding or deleting X,
+# then one statement reading X at a tagged position, alone or binding X too.
+# After an empty prefix a suffix binding X follows. Each body runs with the
+# module's X a sentinel, and the tagged read records whether it saw it. The
+# guard may leave a read undecided (None). Every read it decides must be the
+# one CPython made, and every store of X is the class's (False). Each form
+# also states whether the guard decides it: a read after the binding form
+# alone, and the read form before `X = 1`. A guard deciding less than the rule
+# says is refused too. Each read form runs once more under `nonlocal X`, in a
+# class inside a def binding X. There every read is decided and is the def's.
+# The census asserts its preconditions: every binding form ran, and the guard
 # decided reads both ways.
 _FFZ_BINDS = {  # form: a read right after it is decided
     "X = 1": True, "X, W = 1, 2": True, "[X, *W] = 1, 2, 3": True, "*X, W = 1, 2, 3": True, "X: int = 1": True, "X: int": True,
