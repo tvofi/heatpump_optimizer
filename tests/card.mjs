@@ -3184,12 +3184,14 @@ check("the hand-scheduled reason has a label",
     /Covers spot energy, grid energy fee, capacity charge\. The savings figure compares only the spot price and the per-kWh grid fee\./.test(rcpPage));
   check("UX-6: the saving against a thermostat is the month's own row",
     /Saved 148\.00 SEK \(19 %\) against a plain thermostat/.test(rcpPage));
-  // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04): the reference has no wood, so
-  // on a house with wood configured the receipt's saving states, beside the
-  // figure, that it includes wood's heat and not firewood's cost, in en and sv.
-  // The null control is the page above: no wood configured, no disclaimer.
-  const rcpWood = (lang) => {
+  // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04; amended 2026-12-02): the
+  // reference has no wood, so on a house with wood configured the saving now
+  // subtracts an estimated firewood cost, labelled estimated; the note that the
+  // saving includes wood's heat and not its cost survives only when the cost is
+  // not counted. The null control is the page above: no wood, no note.
+  const rcpWood = (lang, cost) => {
     const st = JSON.parse(JSON.stringify(rcpStates));
+    if (cost !== undefined) st["sensor.heat_pump_optimizer_monthly_savings"].attributes.saving_wood_cost = cost;
     st[DEFAULT_SPACE].attributes.wood_fuel = { ready: true, cheaper: false, show_whatif: true, slots: [] };
     const c = build(st);
     c.hass = { states: st, language: lang };
@@ -3199,11 +3201,18 @@ check("the hand-scheduled reason has a label",
     return collect(c.shadowRoot).join("\n");
   };
   const rcpWoodNote = (page) => (page.match(/receipt-wood-note">([^<]*)/) || [])[1] || "";
-  check("the receipt's saving on a wood house says it includes wood's heat, not firewood's cost (en, sv); none without wood",
-    rcpWoodNote(rcpWood("en")) === "The saving includes heat from wood. Firewood's cost is not counted." &&
-    rcpWoodNote(rcpWood("sv-SE")) === "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte." &&
-    !/receipt-wood-note/.test(rcpPage),
+  const woodNoteEn = "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.";
+  const woodNoteSv = "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.";
+  check("the receipt's saving on a wood house without a cost estimate says it includes wood's heat, not firewood's cost (en, sv)",
+    [undefined, "not_counted"].every((k) =>
+      rcpWoodNote(rcpWood("en", k)) === woodNoteEn && rcpWoodNote(rcpWood("sv-SE", k)) === woodNoteSv),
     `${rcpWoodNote(rcpWood("en"))} | ${rcpWoodNote(rcpWood("sv-SE"))}`);
+  check("the receipt's saving on a wood house with an estimated cost says the cost is subtracted and estimated (en, sv)",
+    rcpWoodNote(rcpWood("en", "estimated")) === "The saving subtracts an estimated firewood cost." &&
+    rcpWoodNote(rcpWood("sv-SE", "estimated")) === "Sparandet drar av en uppskattad vedkostnad.",
+    `${rcpWoodNote(rcpWood("en", "estimated"))} | ${rcpWoodNote(rcpWood("sv-SE", "estimated"))}`);
+  check("no wood note on the receipt without wood",
+    !/receipt-wood-note/.test(rcpPage));
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.

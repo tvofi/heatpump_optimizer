@@ -204,15 +204,16 @@ def coverage_factor(meta: Mapping[str, Any], now: datetime) -> float | None:
     return pro_rata_factor(now)
 
 
-def savings_pct(baseline_sek: float, savings_sek: float) -> float | None:
-    """The saving over the baseline, in percent; None when the baseline is ~0.
+def savings_pct(baseline_sek: float, savings_sek: float | None) -> float | None:
+    """The saving over the baseline, in percent; None when the baseline is ~0
+    or the row states no saving (``savings_sek`` None).
 
     Unclipped: the row publishes both amounts beside it, so -100 beside a saving
     six times its baseline states what the row's own figures refute. The plan's
     clip (``optimizer._savings_percentage``) guards a near-zero baseline, which
     this answers by omitting the figure.
     """
-    if baseline_sek <= 0.01:
+    if savings_sek is None or baseline_sek <= 0.01:
         return None
     return savings_sek / baseline_sek * 100.0
 
@@ -383,11 +384,12 @@ class MonthlyLedger:
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
         fee = pending.get("grid_fee")
         fee_per_kwh = float(fee) if isinstance(fee, (int, float)) and math.isfinite(fee) else 0.0
-        self.add_savings_settlement(
+        if self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
             planned_kw=pending.get("power"), wood_free=pending.get("wood_heated") is False,
-            fuel=pending.get("fuel"), **{key: pending.get(key) for key in SETTLEMENT_KEYS},
-        )
+            **{key: pending.get(key) for key in SETTLEMENT_KEYS},
+        ):
+            self._book_fuel(when, pending.get("fuel") or {}, dt)
 
     def add_savings_settlement(
         self,
@@ -402,8 +404,7 @@ class MonthlyLedger:
         comfort_kw: float | None = None,
         steady_cop: float | None = None,
         wood_free: bool = False,
-        fuel: Mapping[str, Any] | None = None,
-    ) -> None:
+    ) -> bool:
         """Book the savings lines, or none.
 
         ``baseline_kw is None`` means no plan covered the interval — skip.
@@ -414,12 +415,11 @@ class MonthlyLedger:
         would calibrate a share of its thermostat only. The plan step's
         ``stored_kw_th`` (with its ``steady_cop``) and ``comfort_kw`` book theirs.
         ``wood_free`` (wood did not heat it) also books the ``SAVINGS_WOOD_FREE_LINES`` pair.
-        Every line is priced at the interval's ``spot`` but ``fuel``'s: per
-        source, [modelled heat kW, cost per kWh] books its ``FUEL_LINE_PREFIX``
-        line, or, either missing, the interval's hours as unpriced.
+        Every line is priced at the interval's ``spot``. Whether it booked:
+        the interval's fuel (``_book_fuel``) books only where it did.
         """
         if baseline_kw is None or not all(np.isfinite(v) for v in (baseline_kw, actual_kwh, spot, dt)):
-            return
+            return False
         lines = self._month(month_key(when))["lines"]
         calibrated = SAVINGS_PLAN_LINE in lines or "savings_baseline" not in lines
         if "savings_baseline" not in lines:
@@ -440,7 +440,12 @@ class MonthlyLedger:
             self.observe_meta_mean(when, STEADY_COP_META, max(float(steady_cop), 1e-3))
         if comfort_kw is not None:
             book(SAVINGS_COMFORT_LINE, comfort_kw * dt)
-        for source, (kw_th, cost) in (fuel or {}).items():
+        return True
+
+    def _book_fuel(self, when: datetime, fuel: Mapping[str, Any], dt: float) -> None:
+        """Per source, [modelled heat kW, cost per kWh]: its ``FUEL_LINE_PREFIX``
+        line priced at that cost, or, either missing, the interval's unpriced hours."""
+        for source, (kw_th, cost) in fuel.items():
             if _finite(kw_th) and _finite(cost):
                 self.add(when, FUEL_LINE_PREFIX + source, kwh=kw_th * dt, sek=kw_th * dt * cost)
             else:
@@ -574,27 +579,19 @@ class MonthlyLedger:
                 continue
             baseline_sek, actual_sek = round(baseline_sek * factor, 2), round(actual_sek * factor, 2)
             stored_sek, comfort_sek = stored_sek * factor, comfort_sek * factor
-            fuel = {name[len(FUEL_LINE_PREFIX):]: self.line(key, name)["sek"] * factor
-                    for name in sorted(lines) if name.startswith(FUEL_LINE_PREFIX)}
-            saved = round(baseline_sek - actual_sek - sum(fuel.values()), 2)
-            meta = self.months[key].get("meta") or {}
-            unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta)
+            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood_configured)
+            saved = round(baseline_sek - actual_sek - fuel_sek, 2)
             old_basis = self.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
             # The booked lines, never the calibrated column, which cancels the meter.
             below_floor = not old_basis and below_meter_floor(self.line(key, "savings_baseline")["kwh"], actual["kwh"])
-            withheld = old_basis or below_floor or unpriced
-            extra: dict[str, Any] = {}
-            if fuel:
-                extra["fuel_sek"] = {source: round(sek, 2) for source, sek in fuel.items()}
-            if wood_configured:
-                extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
+            stated = None if old_basis or below_floor or unpriced else saved
             rows.append(
                 {
                     "month": key,
                     "baseline_sek": baseline_sek,
                     "actual_sek": actual_sek,
-                    "savings_sek": None if withheld else saved,
-                    "savings_pct": None if withheld else savings_pct(baseline_sek, saved),
+                    "savings_sek": stated,
+                    "savings_pct": savings_pct(baseline_sek, stated),
                     "old_basis": old_basis,
                     "below_meter_floor": below_floor,
                     "estimated": estimated,
@@ -606,6 +603,20 @@ class MonthlyLedger:
                 }
             )
         return rows
+
+    def _fuel_columns(self, key: str, factor: float, wood_configured: bool) -> tuple[float, bool, dict[str, Any]]:
+        """A row's fuel: the SEK its sources' fuel lines subtract (scaled by
+        ``factor``, never by calibration), whether a source heated unpriced
+        (the row then states no saving), and the row's added keys: ``fuel_sek``
+        per source where any was booked, ``saving_wood_cost`` with wood."""
+        month = self.months[key]
+        fuel = {name.removeprefix(FUEL_LINE_PREFIX): self.line(key, name)["sek"] * factor
+                for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
+        unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in month.get("meta") or {})
+        extra: dict[str, Any] = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
+        if wood_configured:
+            extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
+        return sum(fuel.values()), unpriced, extra
 
     # -- persistence --------------------------------------------------------
 

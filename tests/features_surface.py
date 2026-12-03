@@ -2120,6 +2120,7 @@ R.section("firewood's estimated cost against the metered saving (R11-OWNER-WOOD-
 # and its rows carry neither new key.
 from heatpump_optimizer import const as _wc_const  # noqa: E402
 from heatpump_optimizer import ledger as _wc_ledger  # noqa: E402
+from heatpump_optimizer import notifier as _wc_notifier  # noqa: E402
 from heatpump_optimizer import wood_fuel as _wc_wf  # noqa: E402
 
 _WC_WOOD_CFG = {
@@ -2198,6 +2199,28 @@ R.check(
     and _wc_unpriced[0]["saving_wood_cost"] == "not_counted" and "fuel_sek" not in _wc_unpriced[0]
     and _wc_unpriced[0]["baseline_sek"] == _wc_free[0]["baseline_sek"],
     repr(_wc_unpriced[0]),
+)
+
+
+def _wc_receipt(wood: dict) -> dict:
+    """The monthly receipt event's data for January's row and ``wood``'s payload keys."""
+    data = {"insight": {"monthly_report": {"month": "2026-01", "total_sek": 10.0}},
+            "savings_months": _wc_bare, "currency": "SEK", **wood}
+    return _wc_notifier._monthly_receipt(data)["receipt"].data
+
+
+_wc_events = (
+    _wc_receipt({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}).get("saving_wood_cost", "ABSENT"),
+    _wc_receipt({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None}).get("saving_wood_cost", "ABSENT"),
+    _wc_receipt({}).get("saving_wood_cost", "ABSENT"),
+)
+R.check(
+    "the receipt event says estimated or not_counted on a wood house and omits saving_wood_cost without wood, "
+    "an optional key of the fired data",
+    _wc_events == ("estimated", "not_counted", "ABSENT")
+    and "saving_wood_cost" in _wc_notifier.OPTIONAL_EVENT_DATA
+    and "saving_wood_cost" in _wc_notifier.EVENT_DATA[_wc_notifier.EVENT_MONTHLY_RECEIPT],
+    repr(_wc_events),
 )
 R.check(
     "a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost",

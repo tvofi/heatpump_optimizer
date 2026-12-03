@@ -646,6 +646,15 @@ def _attach_night_advice(
         view["night_advice"] = advice
 
 
+def wood_fuel_price(config: Mapping[str, Any]) -> dict[str, float | None]:
+    """The payload's ``WOOD_FUEL_PRICE_KEY`` on a wood house, the price the
+    saving charges (``wood_fuel_sek_per_kwh``); nothing without wood."""
+    out: dict[str, float | None] = {}
+    if wood_furnace_on(config):
+        out["wood_fuel_sek_per_kwh"] = wood_fuel_sek_per_kwh(config)
+    return out
+
+
 def wood_fuel_from_parts(
     config: Mapping[str, Any],
     *,

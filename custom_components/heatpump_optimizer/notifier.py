@@ -27,7 +27,7 @@ holds its clock and writes it through ``issues.set_issue``.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Mapping
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
@@ -70,6 +70,12 @@ EVENT_DATA: dict[str, tuple[str, ...]] = {
 #: Event keys fired only where the occurrence sets them: absent, never null,
 #: on a house the key does not describe (no wood).
 OPTIONAL_EVENT_DATA = frozenset({"saving_wood_cost"})
+
+
+def _event_data(event: str, fields: Mapping[str, Any]) -> dict[str, Any]:
+    """What ``event`` fires: its ``EVENT_DATA`` keys from ``fields``, an
+    ``OPTIONAL_EVENT_DATA`` key only where ``fields`` sets it."""
+    return {k: fields.get(k) for k in EVENT_DATA[event] if k in fields or k not in OPTIONAL_EVENT_DATA}
 
 
 class Occurrence(NamedTuple):
@@ -312,8 +318,7 @@ class Notifier:
                     fields = {"entry_id": self._entry_id, **occurrence.data}
                     self._hass.bus.async_fire(
                         occurrence.event,
-                        {k: fields.get(k) for k in EVENT_DATA[occurrence.event]
-                         if k in fields or k not in OPTIONAL_EVENT_DATA},
+                        _event_data(occurrence.event, fields),
                     )
             for oid in [o for o in self._sent if o.startswith(prefix) and o not in seen]:
                 del self._sent[oid]

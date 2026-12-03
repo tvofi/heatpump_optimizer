@@ -2364,8 +2364,7 @@ import dataclasses as _wc_dc  # noqa: E402
 from profiles import DT as _WC_DT, house as _wc_house, prices as _wc_prices  # noqa: E402
 from profiles import solve_inputs as _wc_inputs, weather as _wc_weather  # noqa: E402
 
-from heatpump_optimizer.thermal_model import ThermalState as _WcState  # noqa: E402
-from heatpump_optimizer.wood_fuel import WOOD_SOURCE as _WC_WOOD  # noqa: E402
+_WcState, _WC_WOOD = _dsp_om.ThermalState, _dsp_om.WOOD_SOURCE
 
 _WC_START = datetime(2026, 1, 15)
 _WC_HOURS = 6
@@ -2375,9 +2374,9 @@ def _wc_solve(dhw: bool, price: float | None, fire: bool = True):
     """One six-hour solve with a two-hour fading burn (``fire``), wood priced
     at ``price`` per kWh or unpriced; (result, the burn's kWh)."""
     cfg = _wc_house(two_zone=False, dhw=dhw)
-    params = _DspTP.from_config(cfg)
+    params = _dsp_om.ThermalParameters.from_config(cfg)
     params.dhw_enabled = dhw
-    opt = _DspOpt(_DspTM(params), _DspCfg(
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(params), _dsp_om.OptimizationConfig(
         horizon_hours=_WC_HOURS, time_step_minutes=15, target_temp=cfg["target_temperature"],
         min_temp=cfg["min_temperature"], max_temp=cfg["max_temperature"]))
     n = int(_WC_HOURS / _WC_DT)
