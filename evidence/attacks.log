@@ -1,36 +1,40 @@
-== head af4d03326d
+== head a530d0e78b
 ok   prior: inner param shadow, aliased: got=['f'] want=['f']
 ok   prior: comprehension shadow, aliased: got=['f'] want=['f']
 ok   control: comprehension shadow, other origin: got=[] want=[]
-DIFF class body read-before-bind (LOAD_NAME), aliased: got=[] want=['C']
+ok   class body read-before-bind (LOAD_NAME), aliased: got=['C'] want=['C']
 ok   method under class binding, aliased: got=['C'] want=['C']
 ok   nested comp in class, aliased: got=['C'] want=['C']
 ok   deep nesting global decl, aliased: got=['f'] want=['f']
 ok   attr chain module-as vs from: got=['f'] want=['f']
 DIFF try/except name at top-level def: got=[] want=['f']
-RESULT attack cases=9 differing=2
+RESULT attack cases=9 differing=1
 runtime: class body read-before-bind reads 'module'
-DIFF class body `X = X` idiom: got=[] want=['C']
+ok   class body `X = X` idiom: got=['C'] want=['C']
 ok   class body `X = X` idiom, other origin (control): got=[] want=[]
-DIFF class body augmented `X += 1`: got=[] want=['C']
-DIFF class body read then def X: got=[] want=['C']
+ok   class body augmented `X += 1`: got=['C'] want=['C']
+ok   class body read then def X: got=['C'] want=['C']
 ok   def in class: annotation scope sees class X (type params): got=['C'] want=['C']
-RESULT attack2 cases=5 differing=3
-== prior head cf04917378
-DIFF prior: inner param shadow, aliased: got=[] want=['f']
-DIFF prior: comprehension shadow, aliased: got=[] want=['f']
-ok   control: comprehension shadow, other origin: got=[] want=[]
-DIFF class body read-before-bind (LOAD_NAME), aliased: got=[] want=['C']
-DIFF method under class binding, aliased: got=[] want=['C']
-DIFF nested comp in class, aliased: got=[] want=['C']
-DIFF deep nesting global decl, aliased: got=[] want=['f']
-ok   attr chain module-as vs from: got=['f'] want=['f']
-ok   try/except name at top-level def: got=['f'] want=['f']
-RESULT attack cases=9 differing=6
-runtime: class body read-before-bind reads 'module'
-DIFF class body `X = X` idiom: got=[] want=['C']
-ok   class body `X = X` idiom, other origin (control): got=[] want=[]
-DIFF class body augmented `X += 1`: got=[] want=['C']
-DIFF class body read then def X: got=[] want=['C']
-ok   def in class: annotation scope sees class X (type params): got=['C'] want=['C']
-RESULT attack2 cases=5 differing=3
+RESULT attack2 cases=5 differing=0
+runtime 'class C:\n    X = 1\n    del X\n    Z = X\n' {'Z': 'module'} 
+runtime 'class C:\n    X, W = X, 1\n' {'X': 'module', 'W': 1} 
+runtime 'class C:\n    X: int = X\n' {'X': 'module'} 
+runtime 'class C:\n    X: int\n    Z = X\n' {'Z': 'module'} 
+runtime 'class C:\n    X = 1\n    f = lambda: X\n' {'X': 1} module
+ok   after bind (false-positive direction): got=[] want=[]
+ok   del then read: module again: got=['C'] want=['C']
+ok   decorator before def binding: got=['C'] want=['C']
+ok   default before def binding: got=['C'] want=['C']
+ok   nested class base before binding: got=['C'] want=['C']
+ok   tuple target value first: got=['C'] want=['C']
+ok   annassign value first: got=['C'] want=['C']
+ok   bare annassign does not bind: got=['C'] want=['C']
+ok   augassign value reads module: got=[] want=[]
+ok   import in class binds: got=[] want=[]
+ok   conditional binding: as written: got=[] want=[]
+ok   conditional, other origin control: got=[] want=[]
+ok   identical text, conditional, other origin: got=[] want=[]
+ok   for-loop iterable (looped binding: as written): got=[] want=[]
+ok   lambda in class after bind reads module: got=['C'] want=['C']
+ok   rebind after read: two classes: got=['C'] want=['C']
+RESULT attack3 cases=16 differing=0
