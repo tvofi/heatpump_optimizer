@@ -7937,6 +7937,19 @@ def _check_batch_cost_948(label, cap):
         + str([i for i in range(_m948t.shape[0])
                if float(values_t[i]) != scalar_rows_t[i]][:3]),
     )
+    # ...and on a descent (R11-HOTFIX-SOLVE-COST), where the capacity term
+    # prices a softplus threshold: both twins must take it.
+    values_d = batch(_m948, *args, descent="relaxed")
+    scalar_rows_d = [
+        float(obj(_m948[b], *args, descent="relaxed")) for b in range(_B948)
+    ]
+    R.check(
+        f"every row equals the scalar objective bit for bit on a descent: {label}",
+        [float(v) for v in values_d] == scalar_rows_d,
+        "first divergences: "
+        + str([i for i in range(_B948)
+               if float(values_d[i]) != scalar_rows_d[i]][:3]),
+    )
 
 
 # Three captures spanning both twins and every cost-term branch: the
