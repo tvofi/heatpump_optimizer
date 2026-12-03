@@ -18,22 +18,38 @@ Per fixture one ``RESULT`` line: ``steps`` (counted), ``distinct_c``
 from that line: linear where it is within the readings' own spread). Fewer
 than three distinct set-points fit no line and its curvature: ``fit=none``.
 
-    PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_cop_gate_band.py [--synthetic] [FIXTURE.json ...]
+    PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_cop_gate_band.py [--synthetic|--self-test] [FIXTURE.json ...]
 
 Each ``FIXTURE.json`` named is read beside the committed ones (an owner's
-recording in the same format, kept out of the tree).
+recording kept out of the tree): a replay document as above, or a
+diagnostics download or bare debug bundle, whose replay half (the bundle's
+``replay``, unwrapped by ``tools/replay/debug_ingest.py``'s
+``unwrap_download``) is what is read. A wrapper with no readable replay half
+(none collected, or the bundle not inline) prints ``steps=0`` and
+``REFUSED=<reason>`` instead of a fit: before #3106's recut it read its own
+top level and printed ``steps=0 fit=none``, indistinguishable from a replay
+half with no in-band step.
 
 Null control: ``--synthetic`` adds a fixture made here, four in-band steps
 drawing exactly ``0.1 kW/K`` above the gate, through the same pairing; it
 must read ``distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0``, so a fixture
-reading ``fit=none`` lacks the data rather than the instrument a fit.
+reading ``fit=none`` lacks the data rather than the instrument a fit. It also
+adds ``synthetic-download`` (that fixture as the replay half of a diagnostics
+download: the same line, the control that the wrapper is read through) and
+``synthetic-wrapper`` (a download whose bundle has no replay half: the null,
+``steps=0 REFUSED=no-replay-half``). ``--self-test`` runs the three and exits
+1 on any other line.
 """
 from __future__ import annotations
 
 import glob
+import importlib.util
 import json
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def steps(data: dict) -> list[tuple[float, float]]:
@@ -66,6 +82,34 @@ def steps(data: dict) -> list[tuple[float, float]]:
     return out
 
 
+def _ingest():
+    spec = importlib.util.spec_from_file_location(
+        "hpo_debug_ingest", ROOT / "tools" / "replay" / "debug_ingest.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def replay_half(doc: dict) -> tuple[dict | None, str | None]:
+    """``(replay document, None)``, or ``(None, why)`` for a wrapper with none to read."""
+    if "entry" in doc and "states" in doc:
+        return doc, None
+    bundle = _ingest().unwrap_download(doc)
+    if "schema" not in bundle:
+        return None, "not-a-bundle"
+    if bundle.get("inline") is False:
+        return None, "bundle-not-inline"
+    replay = bundle.get("replay")
+    if isinstance(replay, dict) and "entry" in replay and "states" in replay:
+        return replay, None
+    return None, "no-replay-half"
+
+
+def line(doc: dict) -> str:
+    replay, why = replay_half(doc)
+    return f"steps=0 REFUSED={why}" if replay is None else fit(steps(replay))
+
+
 def _num(s: object) -> bool:
     try:
         float(s)  # type: ignore[arg-type]
@@ -96,14 +140,35 @@ def synthetic() -> dict:
             "states": {"number.sp": sp, "sensor.p": pw, "select.m": [[t0.isoformat(), "Heating", None, None]]}}
 
 
-def main() -> None:
+def controls() -> dict[str, dict]:
+    bundle = {"schema": "hpo-debug/2", "manifest": {"replay": None}}
+    return {"synthetic-linear": synthetic(),
+            "synthetic-download": {"home_assistant": {}, "data": {"debug": {**bundle, "replay": synthetic()}}},
+            "synthetic-wrapper": {"home_assistant": {}, "data": {"debug": {**bundle, "replay": None}}}}
+
+
+SELF_TEST = {"synthetic-linear": "steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0",
+             "synthetic-download": "steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0",
+             "synthetic-wrapper": "steps=0 REFUSED=no-replay-half"}
+
+
+def main() -> int:
+    if "--self-test" in sys.argv[1:]:
+        bad = 0
+        for name, doc in controls().items():
+            got = line(doc)
+            bad += got != SELF_TEST[name]
+            print(f"{'ok' if got == SELF_TEST[name] else 'FAIL'}: {name} {got}")
+        return 1 if bad else 0
     named = [a for a in sys.argv[1:] if not a.startswith("--")]
-    fixtures = {path: json.load(open(path)) for path in sorted(glob.glob("tests/replay/*.json")) + named}
+    reader = _ingest().read_download
+    fixtures = {path: reader(Path(path)) for path in sorted(glob.glob("tests/replay/*.json")) + named}
     if "--synthetic" in sys.argv[1:]:
-        fixtures["synthetic-linear"] = synthetic()
+        fixtures.update(controls())
     for name, data in fixtures.items():
-        print(f"RESULT {name} {fit(steps(data))}")
+        print(f"RESULT {name} {line(data)}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
