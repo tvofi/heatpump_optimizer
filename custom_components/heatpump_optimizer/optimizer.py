@@ -6776,10 +6776,10 @@ class HeatPumpOptimizer:
         if (dhw_target := result.predictive_info.get("dhw_target_temperature")) is not None:
             action["dhw_target_temperature"] = dhw_target
 
-        if result.predictive_info:
-            for key, unset in (("solar_reduction_factor", 1.0), ("wind_anticipation_factor", 1.0),
-                               ("pre_heat_urgency", 0.0)):
-                action[key] = round(result.predictive_info.get(key, unset), 2)
+        if info := result.predictive_info:
+            action["solar_reduction_factor"] = round(info.get("solar_reduction_factor", 1.0), 2)
+            action["wind_anticipation_factor"] = round(info.get("wind_anticipation_factor", 1.0), 2)
+            action["pre_heat_urgency"] = round(info.get("pre_heat_urgency", 0.0), 2)
 
         return action
 
