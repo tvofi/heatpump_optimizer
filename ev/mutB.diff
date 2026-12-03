@@ -1,0 +1,2 @@
+-    sweep = draw.map.commit_runs(keep=not (frozen or distorted))
++    sweep = draw.map.commit_runs(keep=not (frozen or distorted)) if not (span is not None and span.charged) else draw.map.sweep_seen
