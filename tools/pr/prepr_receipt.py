@@ -377,6 +377,81 @@ def self_test() -> int:
             check("write refuses a lane token holding '-'", "wrote", "refused")
         except ValueError:
             check("write refuses a lane token holding '-'", "refused", "refused")
+        # Second fixture: the legacy trailer, local-ref validation, an unreadable remote, MAX_TREES.
+        o2, c = f"{td}/o2.git", f"{td}/c"
+        throwaway_git_init(o2, "-q", "--bare", "-b", "main")
+        throwaway_git_clone(o2, c, "-q")
+        commit(c, "src/x.py", "x = 1\n", "base")
+        sh(c, "push", "-q", "origin", "HEAD:main")
+        sh(c, "checkout", "-q", "-b", "fix/t2")
+        h2 = commit(c, "src/y.py", "y = 1\n", "the fix")
+        sh(c, "fetch", "-q", "origin")
+        t2 = sh(c, "rev-parse", "HEAD^{tree}")
+        base_t = sh(c, "rev-parse", "main^{tree}")
+
+        def handoff(trailers: list) -> None:
+            body = "handoff\n\n" + "".join(f"Prepr: {x}\n" for x in trailers)
+            sha = sh(c, "-c", "user.name=t", "-c", "user.email=t@invalid", "commit-tree", EMPTY_TREE, "-m", body)
+            sh(c, "push", "-q", "-f", "origin", f"{sha}:refs/heads/handoff-body/t2")
+
+        try:
+            git(c, "rev-parse", "--verify", "no-such-ref")
+            check("git raises on a failing command", "returned", "raised")
+        except RuntimeError:
+            check("git raises on a failing command", "raised", "raised")
+        check("legacy: no handoff-body ref is no source", legacy_receipts(c, "origin", "t2"), {})
+        handoff([f"{h2} {t2}"])
+        check("legacy: a valid trailer covers, source named legacy",
+              cover(c, topic="t2")[1], f"RECEIPT: covered by {t2[:12]} (legacy, code)")
+        check("legacy: fix/<topic> is the default topic", cover(c)[0], 0)
+        check("legacy: no topic reads no handoff ref", cover(c, topic="")[1], "RECEIPT: none: no-receipt")
+        check("legacy: an absent topic ref is no source", legacy_receipts(c, "origin", "nope"), {})
+        handoff([f"{h2} {base_t}"])
+        check("legacy: a trailer whose tree is not its sha's tree is ignored",
+              cover(c, topic="t2")[1], "RECEIPT: none: no-receipt")
+        handoff([h2])
+        check("legacy: a one-field trailer is ignored", legacy_receipts(c, "origin", "t2"), {})
+        handoff([f"{h2} {t2} {t2}"])
+        check("legacy: a three-field trailer is ignored", legacy_receipts(c, "origin", "t2"), {})
+        handoff([f"{'0' * 40} {t2}", f"{h2} {t2}"])
+        check("legacy: two trailers, an unknown sha then a valid one, yield the valid one",
+              legacy_receipts(c, "origin", "t2"), {t2: [(("code",), f"legacy:{h2}")]})
+        # local receipts: a ref's name must match its object, and the object its own Prepr-key.
+        r_other = write(c, base_t, "code", "caller=x", 1)
+        sha_other = r_other.rsplit("-", 1)[1]
+        sh(c, "update-ref", "-d", r_other)
+        for name, obj, why in ((f"{NS}{t2}-code-{sha_other}", sha_other, "a Prepr-key differing from its tree"),
+                               (f"{NS}{base_t}-code-{'1' * 40}", sha_other, "a name whose R is not its object")):
+            sh(c, "update-ref", name, obj)
+            check(f"local: a ref with {why} is no candidate", local_receipts(c), {})
+            sh(c, "update-ref", "-d", name)
+        # an unreadable remote
+        check("remote: an unreadable remote lists None", remote_receipts(c, f"{td}/missing.git"), None)
+        check("remote: a readable one with no receipts lists {}", remote_receipts(c, "origin"), {})
+        rc2 = rec(c)
+        check("publish: an unreadable remote still publishes the local receipt",
+              publish(c, remote=f"{td}/missing.git", main="refs/remotes/origin/main"), f"{rc2}:{rc2}")
+        sh(c, "update-ref", "-d", rc2)
+        write(c, base_t, "code", "caller=y", 1)
+        check("cover: a receipt outside base..H, readable origin: not-ancestor",
+              cover(c, topic="")[1], "RECEIPT: none: not-ancestor")
+        check("cover: ... an unreadable remote cannot say not-ancestor",
+              cover(c, remote=f"{td}/missing.git", main="refs/remotes/origin/main", topic="")[1],
+              "RECEIPT: none: no-receipt")
+        # MAX_TREES: the 64th nearest tree is a candidate, the 65th is not.
+        for x in sh(c, "for-each-ref", "--format=%(refname)", NS).split():
+            sh(c, "update-ref", "-d", x)
+        sh(c, "checkout", "-q", "-B", "long", "main")
+        tr = []
+        for i in range(65):
+            commit(c, "f.txt", f"{i}\n", f"c{i}")
+            tr.append(sh(c, "rev-parse", "HEAD^{tree}"))
+        ct = candidate_trees(c, "HEAD", "main")
+        check("candidate_trees: at most MAX_TREES, head's tree first", (len(ct), ct[0]), (64, tr[-1]))
+        write(c, tr[0], "code", "caller=z", 1)
+        check("MAX_TREES: a receipt at the 65th tree is no candidate", rc_of(c, topic=""), 2)
+        write(c, tr[1], "code", "caller=z", 1)
+        check("MAX_TREES: a receipt at the 64th tree is", rc_of(c, topic=""), 1)
     print(f"prepr_receipt self-test: {n[0]} checks, {len(fails)} failed")
     return 1 if fails else 0
 

@@ -1066,6 +1066,67 @@ def _self_test_receipts(results: list) -> None:
     _check("receipts: an unreadable head refuses the run, judging no receipt",
            _refused(lambda: prune_receipts("origin", "main", {"fix/x": "f" * 40}, {}, now, True,
                                            git=runner), "unreadable"), results)
+    day = 24 * 3600.0
+    _check("receipts: exactly 24 h old is deleted, a second under is kept",
+           classify_receipt(r_dead, live, day) == DELETE_PREPR_RECEIPT
+           and classify_receipt(r_dead, live, day - 1) == KEEP, results)
+    # RECEIPT_WINDOW: of a head 65 commits past main, the 64 nearest trees are live, the oldest is not.
+    g("checkout", "-q", "-b", "fix/long", "main")
+    long_t = [(commit("f", f"{i}\n", f"long{i}"), g("rev-parse", "HEAD^{tree}"))[1] for i in range(65)]
+    long_sha = g("rev-parse", "HEAD")
+    g("checkout", "-q", "main")
+    lt = live_receipt_trees({"fix/long": long_sha}, "main", runner)
+    _check("receipts: a head's live trees are its 64 nearest commits, not a 65th",
+           lt == frozenset(long_t[1:]) and long_t[0] not in lt, results)
+    # a head the checkout lacks is fetched by sha; every call captures its output.
+    other = os.path.join(root, "other")
+    oenv = throwaway_git_init(other, "-q", "-b", "main")
+
+    def og(*a, **extra):
+        return subprocess.run(["git", *a], cwd=other, env=dict(oenv, **extra), capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    og("commit", "-q", "--allow-empty", "-m", "elsewhere")
+    o_sha, o_t = og("rev-parse", "HEAD"), og("rev-parse", "HEAD^{tree}")
+    og("push", "-q", origin, "HEAD:refs/heads/fix/elsewhere")
+    calls: list = []
+
+    def spy(argv, **kw):
+        calls.append((argv, kw))
+        return runner(argv, **kw)
+
+    _check("receipts: a head missing locally is fetched by sha, then read",
+           live_receipt_trees({"fix/elsewhere": o_sha}, "main", spy) == frozenset({o_t})
+           and any(a[:2] == ["git", "fetch"] and a[-2:] == ["origin", o_sha] for a, _k in calls)
+           and all(k.get("capture_output") is True for _a, k in calls), results)
+    # receipt commits the checkout lacks are fetched once, so an old dead one is judged.
+    far_sha = og("commit-tree", "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "-m", "far",
+                 GIT_COMMITTER_DATE=f"@{int(now - 48 * 3600)} +0000")
+    r_far = f"{dead_t}-code-{far_sha}"
+    og("push", "-q", origin, f"{far_sha}:{RECEIPT_PREFIX}{r_far}")
+    calls.clear()
+    far = prune_receipts("origin", "main", heads_now, prs, now, True, git=spy)
+    _check("receipts: an unfetched old receipt commit is fetched, its dead tree listed",
+           [d for _v, d in far] == [RECEIPT_PREFIX + r_far]
+           and any(a[:2] == ["git", "fetch"] and a[-1] == far_sha for a, _k in calls)
+           and all(k.get("capture_output") is True for _a, k in calls), results)
+    # a refused push is reported as delete-FAILED and aborts the later chunks.
+    d1, d2 = receipt(dead_t, 48), receipt(dead_t, 49)
+    pushes: list = []
+
+    def refuse(argv, **kw):
+        if argv[:2] == ["git", "push"]:
+            pushes.append(kw.get("capture_output"))
+            return subprocess.CompletedProcess(argv, 1, "", "refused")
+        return runner(argv, **kw)
+
+    failed = prune_receipts("origin", "main", heads_now, prs, now, False, chunk=1, git=refuse)
+    _check("receipts: a refused chunk is delete-FAILED and the later chunks are not tried",
+           pushes == [True] and [v for v, _d in failed] == ["delete-FAILED"]
+           and "refused" in failed[0][1] and {d1, d2} <= held(), results)
+    _check("receipts: an unreadable remote raises, not an empty listing",
+           _refused(lambda: prune_receipts("nowhere", "main", heads_now, prs, now, True, git=runner),
+                    "", exc=subprocess.CalledProcessError), results)
 
 
 def _refused(fn, needle: str, exc=ValueError) -> bool:
