@@ -11919,7 +11919,7 @@
     "branch": "fix/r11-hotfix-solve-cost",
     "commit": null,
     "last_step": null,
-    "next_step": "designer (L) now; design review; fixer only on approve",
+    "next_step": "blocked-stop 0aa0d977 answered: ruled (i): implement the softplus capacity hinge on the descent at the smallest width passing the per-scenario check, design recommendation tau = 0.002 kW, per design 344738bb section 4.3. Report the per-scenario objective deltas in the body. (ii) is refused by the brief; (iii) refused.",
     "note": "orchestrator 2026-12-03: nightly slow red, solver-work regression from pull requests 3805 and 3960; production regression, freeze-exempt; overlap admitted (R11-OUTSIDE-DHW-SHORT-CHARGE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-cop-ask-band): orchestrator 2026-12-03: production regression (nightly slow red), freeze-exempt",
     "pr": null
    },
