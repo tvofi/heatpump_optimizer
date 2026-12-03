@@ -58,7 +58,8 @@ found a class this rule does not close.
 
 Each mutant is the whole module re-emitted by `ast.unparse`, one top-level statement
 at a time, with that one node changed, written into its own scratch root beside a copy of
-tests/throwaway_git.py (what the self-test imports), and run as
+tests/throwaway_git.py and tools/audit/seat/roster_lib.py with its topic_grammar.py
+(what the module and its self-test import), and run as
 `review_strength.py --self-test`. KILLED means a non-zero exit (or a 120 s
 timeout); SURVIVED means exit 0. A mutant whose emitted module is
 byte-identical to the unmutated emission is not a mutant and is not counted.
@@ -105,7 +106,7 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 TARGET = "tools/audit/seat/review_strength.py"
 COPY = ("tests/throwaway_git.py", "dev/audit/rounds/round10/D13/yield-probe.md", ".claude/workflows/web-fix-wave.js",
-        "dev/governance/roles/fix-review.md")
+        "dev/governance/roles/fix-review.md", "tools/audit/seat/roster_lib.py", "tools/audit/seat/topic_grammar.py")
 SKIP_DEFS = {"self_test", "_self_test_main", "_self_test_seams", "_self_test_vocabulary", "_self_test_guardrail", "_self_test_clause"}
 SKIP_ASSIGN = {"ROOT"}
 TEXT_KW = {"help", "metavar", "description"}
@@ -187,10 +188,6 @@ DISPOSED = {
         'equivalent: `git diff --numstat` quotes any path holding a tab, so a line holds exactly two tabs',
     "pr_facts @ a, d, f = ln.split('\\t', 2): 2 -> 3":
         'equivalent: `git diff --numstat` quotes any path holding a tab, so a line holds exactly two tabs',
-    "GROUP_RE @ GROUP_RE = re.compile('\\\\b(R\\\\d+-[A-Z0-9][A-Z0-9-]*[A-Z0-...: '\\\\b(R\\\\d+-[A-Z0-9][A-Z0-9-]*[A-Z0-9])\\\\b' -> '\\\\b(R\\\\d+-[A-Z0-9[A-Z0-9-]*[A-Z0-9])\\\\b'":
-        "equivalent on the bus's inputs (every roster group and every delivery row's group token holds two or more "
-        "characters after the dash); separated by a one-character group such as R1-X, which the tool reads as no group "
-        "and the mutant as R1-X",
     'pr_facts @ grp = groups.get(g[1]) if g else None: 1 -> 0':
         "equivalent: GROUP_RE's one group is its whole match, so g[0] == g[1]",
     "pr_facts @ base, head, branch = (merges[pr][0] + '^1', merges[pr][1]...: '^1' -> '^'":

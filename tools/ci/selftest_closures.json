@@ -10187,9 +10187,7 @@
     "dev/audit/rounds/round10/D13/yield-probe.md",
     "dev/governance/roles/fix-review.md",
     "tests/throwaway_git.py",
-    "tools/audit/seat/review_strength.py",
-    "tools/audit/seat/roster_lib.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/review_strength.py"
    ],
    "probes": [
     ".",
@@ -10202,8 +10200,7 @@
     "tools/audit/seat"
    ],
    "dirs": [
-    "tests",
-    "tools/audit/seat"
+    "tests"
    ],
    "index": false,
    "objects": false,
