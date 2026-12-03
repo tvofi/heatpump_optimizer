@@ -1157,10 +1157,12 @@ def controls() -> list[tuple[str, bool, str]]:
          frozen_offenders({"sensor.ratio": [0.0, 0.0, 1.55, 1.55, 1.55, 1.55]},
                           {"sensor.power": [0.0, 0.0, 1.55, 2.89, 3.02, 0.0]}))
     # A step record (RECORD_KEYS) that did not turn over keeps its values; one
-    # that turned over onto the input's old value is stuck.
+    # that turned over onto the input's old value is stuck. The bad arm holds
+    # its record at cycle 1 first, so the exemption is per held cycle: one
+    # that spread to the whole entity would pass the stuck cycle 4.
     rows = {"sensor.row.tank_close": [1.0, 3.0, 1.0, 3.0, 3.0]}
     pair("not_frozen:record_held",
-         frozen_offenders(rows, inp, unturned({"sensor.row": ["a", "b", "c", "d", "e"]})),
+         frozen_offenders(rows, inp, unturned({"sensor.row": ["a", "a", "b", "c", "d"]})),
          frozen_offenders(rows, inp, unturned({"sensor.row": ["a", "b", "c", "d", "d"]})))
     from heatpump_optimizer import duty_ledger, sensor as sensor_platform
     row = duty_ledger.step_verdict({"start": datetime(2026, 1, 1, tzinfo=timezone.utc), "planned": None,
