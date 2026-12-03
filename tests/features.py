@@ -76120,7 +76120,7 @@ R.check(
     "UX-4 each event carries exactly the data keys the module declares for it, "
     "and all five were seen firing",
     set(_ux4_fired_keys) == set(tuple(_ux4_mod.EVENT_DATA))
-    and all(keys == {tuple(_ux4_mod.EVENT_DATA[t])} for t, keys in _ux4_fired_keys.items()),
+    and all(keys == {tuple(k for k in _ux4_mod.EVENT_DATA[t] if k not in _ux4_mod.OPTIONAL_EVENT_DATA)} for t, keys in _ux4_fired_keys.items()),
     str(_ux4_fired_keys),
 )
 

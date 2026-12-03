@@ -2113,11 +2113,11 @@ for _ad_label, _ad_shape in _ad_shapes.items():
 
 R.section("firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)")
 # Owner ruling 2026-12-02: the settlement books each heated interval's wood
-# fuel (``wood_fuel.wood_settlement``: the detector's free heat and the price,
-# from one read) as a per-source fuel line, which ``savings_months`` subtracts
-# unscaled; an interval wood heated with no estimate books unpriced hours, and
-# such a month states no saving. Null: a house without wood books no fuel line
-# and its rows carry neither new key.
+# fuel as a per-source fuel line (``wood_fuel.wood_settlement``: the
+# detector's free heat and the price, from one read). ``savings_months``
+# subtracts it unscaled. An interval wood heated with no estimate books
+# unpriced hours, and such a month states no saving. Null: a house without
+# wood books no fuel line and its rows carry neither new key.
 from heatpump_optimizer import const as _wc_const  # noqa: E402
 from heatpump_optimizer import ledger as _wc_ledger  # noqa: E402
 from heatpump_optimizer import notifier as _wc_notifier  # noqa: E402

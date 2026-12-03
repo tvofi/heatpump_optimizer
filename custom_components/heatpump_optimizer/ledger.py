@@ -229,9 +229,9 @@ def applied_calibration(
     ``MIN_CALIBRATION_KWH`` of plan (``wood_free`` None), the month's meter,
     only ever raising the thermostat (``"wood_floor"``). On wood-heated
     intervals the meter reads the pump's power error less the pump energy an
-    unforeseen fire displaced, so a ratio under 1 is a lower bound and the
-    floor is never further from the error than the uncalibrated 1.0; scaling
-    down by it would charge that wood twice, as a lower reference and again
+    unforeseen fire displaced. A ratio under 1 is then a lower bound, and the
+    floor is never further from the error than the uncalibrated 1.0. Scaling
+    down by it would charge that wood twice: as a lower reference, and again
     as the fuel line (``FUEL_LINE_PREFIX``).
     """
     if measured is None:
@@ -364,7 +364,7 @@ class MonthlyLedger:
         self,
         when: datetime,
         spot: float,
-        pending: dict[str, float | None],
+        pending: Mapping[str, Any],
         actual_kwh: float,
         dt: float,
     ) -> None:
@@ -542,9 +542,9 @@ class MonthlyLedger:
         scaled to the pump's recorded power levels by ``applied_calibration``;
         ``savings_sek`` is the one less the other.
         At one flat price the saving is the volume difference alone. The
-        reference has no wood, so a heat source's heat counts in the saving and
-        its booked fuel (``FUEL_LINE_PREFIX``, published per source as
-        ``fuel_sek``) is subtracted from it (owner ruling, 2026-12-02); a month
+        reference has no wood, so a heat source's heat counts in the saving.
+        Its booked fuel (``FUEL_LINE_PREFIX``, published per source as
+        ``fuel_sek``) is subtracted from it (owner ruling, 2026-12-02). A month
         with unpriced hours of a source states no saving. With wood configured
         the row says how firewood's cost is counted, ``saving_wood_cost``.
         The plan's stored-heat change settles into ``baseline_sek``
@@ -604,16 +604,16 @@ class MonthlyLedger:
             )
         return rows
 
-    def _fuel_columns(self, key: str, factor: float, wood_configured: bool) -> tuple[float, bool, dict[str, Any]]:
-        """A row's fuel: the SEK its sources' fuel lines subtract (scaled by
-        ``factor``, never by calibration), whether a source heated unpriced
-        (the row then states no saving), and the row's added keys: ``fuel_sek``
-        per source where any was booked, ``saving_wood_cost`` with wood."""
+    def _fuel_columns(self, key: str, factor: float, wood_configured: bool) -> tuple[float, bool, SavingsMonth]:
+        """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
+        ``factor`` and never by calibration. Also whether a source heated
+        unpriced, where the row states no saving, and the row's added keys:
+        ``fuel_sek`` per source where any was booked, ``saving_wood_cost`` with wood."""
         month = self.months[key]
         fuel = {name.removeprefix(FUEL_LINE_PREFIX): self.line(key, name)["sek"] * factor
                 for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
         unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in month.get("meta") or {})
-        extra: dict[str, Any] = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
+        extra: SavingsMonth = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
         if wood_configured:
             extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
         return sum(fuel.values()), unpriced, extra

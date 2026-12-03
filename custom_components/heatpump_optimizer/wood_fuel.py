@@ -24,7 +24,7 @@ from .const import (
     WOOD_TANK_MAX_TEMP,
 )
 from .const import finite_float
-from .payload import NightAdvice, WoodFuel, WoodSlot, WoodWindow
+from .payload import NightAdvice, Payload, WoodFuel, WoodSlot, WoodWindow
 
 # ``thermal_model.partload_factor``'s signature: (params, draw kW) -> multiplier.
 PartloadAt = Callable[[Any, float], Any]
@@ -123,10 +123,11 @@ def saving_wood_cost(data: Mapping[str, Any]) -> str | None:
 
 
 def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
-    """The firewood price per kWh of useful heat the saving subtracts, or
+    """The firewood price per kWh of useful heat the saving subtracts.
+
     ``None`` where wood's fuel is not estimable: no complete fuel setup
-    (``wood_fuel_ready``), or a missing input of the detector's free heat
-    (the valve outlet and the wood-tank top probes)."""
+    (``wood_fuel_ready``), or a missing input of the detector's free heat,
+    the valve outlet and the wood-tank top probes."""
     if not (wood_fuel_ready(config) and config.get(CONF_VALVE_OUTLET_TEMP_ENTITY)
             and config.get(CONF_WOOD_TANK_TOP_ENTITY)):
         return None
@@ -646,10 +647,10 @@ def _attach_night_advice(
         view["night_advice"] = advice
 
 
-def wood_fuel_price(config: Mapping[str, Any]) -> dict[str, float | None]:
+def wood_fuel_price(config: Mapping[str, Any]) -> Payload:
     """The payload's ``WOOD_FUEL_PRICE_KEY`` on a wood house, the price the
     saving charges (``wood_fuel_sek_per_kwh``); nothing without wood."""
-    out: dict[str, float | None] = {}
+    out: Payload = {}
     if wood_furnace_on(config):
         out["wood_fuel_sek_per_kwh"] = wood_fuel_sek_per_kwh(config)
     return out

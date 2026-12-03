@@ -3064,7 +3064,7 @@ class _Horizon:
     #: booking it as savings. ``None`` means none.
     external_heat_kw: np.ndarray | None = None
     #: Per heat source, its fuel cost per kWh of heat (``ForecastSeries``).
-    fuel_sek_per_kwh: Mapping[str, float] | None = None
+    fuel_sek_per_kwh: Mapping[str, float | None] | None = None
     #: Optional per-step mixing-valve target schedule, fully resolved. Only
     #: the objectives simulate with it — the savings baseline is a thermostat
     #: and a thermostat does not schedule a valve. ``None`` means the static
@@ -3159,7 +3159,7 @@ def _planned_fuel_sek(h: _Horizon) -> dict[str, float]:
     supplier in ``heat_kw``; a supplier registers its planned heat there."""
     heat_kw = {WOOD_SOURCE: h.external_heat_kw}
     return {
-        source: float(cost) * float(np.sum(heat_kw[source])) * h.dt if heat_kw[source] is not None else 0.0
+        source: float(cost) * float(np.sum(heat)) * h.dt if (heat := heat_kw[source]) is not None else 0.0
         for source, cost in (h.fuel_sek_per_kwh or {}).items()
         if cost is not None and source in heat_kw
     }
