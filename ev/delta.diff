@@ -1,0 +1,62 @@
+diff --git a/tests/entities.py b/tests/entities.py
+index 883ff0df99..7a7db39e9b 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -38932,9 +38932,9 @@ R.check(
+ )
+ 
+ # The writer's grant (decision 0011's amendment) is new killed_by rows and,
+-# below, the survivor record modified in place, checked on the tree before
+-# the commit; and the job's verdict
+-# reddens every status that means a measured slice did not reach main.
++# below, the survivor record modified in place. Both are checked on the tree
++# before the commit. The job's verdict reddens every status that means a
++# measured slice did not reach main.
+ _KB_ROW = "tests/mutation_ledger/killed_by/a.py/g.GUARD_OFF.cccc.json"
+ _WS_GOT = [_mut.drain_write_set_problems(f"?? {_KB_ROW}\n"),
+            _mut.drain_write_set_problems(f" M {_KB_ROW}\n D {_KB_ROW}\n"),
+@@ -39233,7 +39233,7 @@ R.check(
+ # `tests/mutation_survivors.json`, so `drain_pool` draws every unmeasured anchor
+ # before an anchor that already survived on the same line text. Null control: an
+ # empty or absent record, or one whose anchors carry other line text, draws
+-# exactly the slice it draws with no record, seed for seed; a recorded anchor is
++# exactly the slice it draws with no record, seed for seed. A recorded anchor is
+ # still drawn once no unmeasured anchor fits, so a record defers and never drops.
+ # The record is no disposition: `record_survivors` keeps only rows whose anchor
+ # and `old` text are still unpinned, so a later kill or triage retires the row.
+@@ -39275,8 +39275,8 @@ R.check(
+ # `survivors.txt`: anchors with a site that LIVES, never one the night pinned,
+ # one the budget cut, nor one whose only miss was a timeout; the shard merge
+ # unions it. The push half then rewrites the record against the inventory it
+-# pushes on: a row whose site was pinned, or whose line text changed, leaves;
+-# a measured survivor whose line moved under the push is not written; a second
++# pushes on: a row whose site was pinned, or whose line text changed, leaves.
++# A measured survivor whose line moved under the push is not written. A second
+ # apply of the same measurement changes nothing.
+ _sv_m = lambda a, v: ({"anchor": a, "file": "p.py", "line": 1, "kind": "CMP_BOUND",  # noqa: E731
+                        "old": f"o-{a}", "new": "n"}, v)
+@@ -39350,7 +39350,7 @@ R.check(
+ )
+ 
+ # Wired: the drain reads the tracked record and hands it to both `drain_pool`
+-# calls (the shard's slice and the whole night's, whose null control it is); the
++# calls (the shard's slice and the whole night's, whose null control it is). The
+ # push job rewrites it from the merged `survived.json` against the inventory
+ # it pushes on, with its run id, and stages it beside the rows.
+ _sv_main_src = _inspect.getsource(_mut.main)
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index 1e22a44d29..7a080ced9e 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -1496,9 +1496,9 @@ def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
+ 
+     `unpinned` is the inventory the push writes onto, after its kills were
+     applied. A row stays only while its anchor is unpinned on the same `old`
+-    text (a pin, a triage or an edit retires it), and a night's survivor is
++    text (a pin, a triage or an edit retires it). A night's survivor is
+     added only on that condition, so one measured on a line main has since
+-    edited is not written; a row already held keeps the run that first
++    edited is not written. A row already held keeps the run that first
+     measured it, so a re-applied or re-drawn survivor rewrites nothing. No
+     `survived.json` -- a night that measured nothing -- changes nothing.
+     """
