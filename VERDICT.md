@@ -1,0 +1,25 @@
+Fix review: blocked 06f9548c8530839aa0bd146a23e80b8b634f0c87 class-open: tools/audit/seat/gh_calls.py:456,459,465 os.chmod 0o600|0o044 undispositioned; axis Path.chmod(0o755) unenumerated (e.g. tools/audit/seat/beatd.py:989)
+
+bus-nonce: 42240f8eaff90daf6d7ad6986eb1c443
+
+Round 1 (first review, full scope), head 06f9548c8530839aa0bd146a23e80b8b634f0c87, base 180261f94a3212996580a1c5b39755ccaf406769.
+
+## Block
+
+- The body names the enumeration rule `git grep -n "os.chmod" -- '*.py'` and states that it returns "5 sites". At this head it returns 21 lines in 8 files (`ev/class-enum.txt`). Most of the extra lines are already owner-only (`0o600`, `0o700`, `0o500`, `0`): `corpus_mirror.py`, `owner_only.py`, `budget_raise_gate.py`, `merge_main_bot.py`, and `gh_calls.py:502,509`. Three lines are not: `tools/audit/seat/gh_calls.py:456,459,465`, `os.chmod(old_log, 0o600 | 0o044)`, which is 0o644 and readable by group and other. The fix leaves them alone and the body does not disposition them. They are probably a legitimate residue: the 0o644 mode is the test's own entry state, checking that the gh shim tightens an old log to 0600. CodeQL's literal-mode query likely does not evaluate the `|` expression. But the body has to say so; the reviewer cannot disposition it on the author's behalf (fix-review.md step 6).
+- The body also brings in a second axis, `Path.chmod(0o755)`, and dispositions only the sites "under `tests/` and `tools/release/stamp.py`". The same shape appears outside those two places and is not enumerated, for example `tools/audit/seat/beatd.py:989`, `tools/audit/seat/mutant_run.py:1060`, `tools/ci/selftest_scope.py:1739`, `tools/audit/seat/remerge_main_selftest.py:73` and `dev/audit/harnesses/*` (`ev/class-enum.txt`, second half). Either widen the stated residue category to cover all of them, for instance "Path.chmod stub sites raise no alert", or name a rule that reads them.
+- Remedy: edit the body only, correcting the count and dispositioning both items above. No code change is owed. The code, the test and the lock edit all verified (see Evidence).
+
+## Findings
+
+- The python leg of CodeQL was not analysed at this head. `tools/pr/codeql_scope.py` `decide()` (lines 124-126) skips a leg unless a changed path is under `custom_components/`, `.github/` or the scope file itself, so `tests/case_select.py` never reached analysis. The job uploaded a stand-in, analysis 2311208872 of the base commit (`ev/codeql-python-job.log`: `codeql_scope: python: stand-in is analysis 2311208872 at the base commit`). That replayed base alert #70 at `tests/case_select.py:1368`, where the base has `0o755`, onto the PR as a new high-severity alert. That alert is the red `CodeQL` check (`ev/codeql-annotations.txt`); upload logged `inconsistent fingerprint` for that line. The stand-in's premise (`codeql_scope.py` lines 51-59: "the diff is inert to that extractor, so the merge ref's alerts ARE the base's") is false whenever a skipped diff edits a file that already carries an alert. The result is a false red on a PR that fixes an alert, and no CodeQL confirmation of the fix until the next push to main. Countermeasure candidate: analyse a leg when a changed file appears in the stand-in SARIF's alert locations. Carry: O17
+
+## Evidence
+
+- RESULT: mutation proof holds. Reverting to `0o755` gives `CASE-SELECT SELF-TEST: 1 FAILED (84 checks)` with exit 1 (`ev/mutant-0755.txt`). Planting `0o750` gives 1 FAILED (`ev/mutant-0750.txt`). Planting `0o600` fails the new row plus three behaviour rows with `Permission denied`, exit 126 (`ev/mutant-0600.txt`). So 0o700 is the least mask that keeps behaviour, as the body claims. At the head the self-test reads `PASSED (84 checks)` (`ev/selftest-head.txt`).
+- RESULT: null control holds. `npm audit` over the base lock reports `1 moderate severity vulnerability` (dompurify); over the head lock, `found 0 vulnerabilities` (`ev/npm-audit-base.txt`, `ev/npm-audit-head.txt`). The registry's `dist.integrity` for dompurify@3.4.18 matches the committed lock line (`ev/npm-view.txt`).
+- RESULT: the merge with origin/main is clean. `git merge-tree --write-tree origin/main 06f9548c8530839aa0bd146a23e80b8b634f0c87` gives tree 636ccd448c9aedc02ec42445be68b5b10a21623f, rc 0.
+- `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched; the diff is two files. No claim file or fixture moves, so step 4 has nothing to compare. `dev/governance/roles/` has not drifted between the merge base and origin/main.
+- The finder's harness: none is named. This is a hotfix for an alert, and CodeQL or dependabot is the finder.
+- CI at stop: `WAIT 06f9548c8530839aa0bd146a23e80b8b634f0c87 pending: gate red: none` (`ev/classify-poll.log`). The poll stopped because the block does not depend on CI. `CodeQL` (red, a stand-in artefact, see Findings) and `tests / nightly-status` (red) are not in the `owed-reds` set (`ev/owed-reds.txt`), so neither is owed an answer.
+- Could not re-derive: the open code-scanning and dependabot alert lists. The API returned HTTP 403 to this seat, so the body's "#70 alone" is not verified here.

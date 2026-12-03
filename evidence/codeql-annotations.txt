@@ -1,0 +1,4 @@
+tests/case_select.py:1368-1368 failure Overly permissive file permissions | Overly permissive mask in chmod sets file to world readable.
+06f9548c8530839aa0bd146a23e80b8b634f0c87
+failure
+2026-12-03T21:27:46Z
