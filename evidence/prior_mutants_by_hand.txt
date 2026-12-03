@@ -1,0 +1,9 @@
+b65ba388 occurrences=1 rc=1 fails=['FAIL R11-D3-mutant-survivors b65ba388 no heat loss earns no solar reduction'] tail=1 of 396 GUARD PIN CHECKS FAILED
+dd84d80c occurrences=2 rc=1 fails=['FAIL R11-D3-mutant-survivors dd84d80c an empty floor-bound set breaches by 0'] tail=1 of 396 GUARD PIN CHECKS FAILED
+03186ecd occurrences=1 rc=1 fails=['FAIL R11-D3-mutant-survivors 03186ecd a 30 C flue probe is not a fire'] tail=1 of 396 GUARD PIN CHECKS FAILED
+e00915fb-a occurrences=1 rc=1 fails=['FAIL R11-D3-PINS-fabric c7054b2e floor touch resets the curve bias', 'FAIL R11-D3-mutant-survivors e00915fb a miss with no bias leaves the comfortable days'] tail=2 of 396 GUARD PIN CHECKS FAILED
+e00915fb-b occurrences=1 rc=1 fails=['FAIL R11-D3-mutant-survivors e00915fb a miss with no bias leaves the comfortable days'] tail=1 of 396 GUARD PIN CHECKS FAILED
+4fdd8846 occurrences=1 rc=1 fails=['FAIL R11-D3-mutant-survivors 4fdd8846 the inverter meter replaces the current PV step'] tail=1 of 396 GUARD PIN CHECKS FAILED
+4f3bbbac occurrences=1 rc=1 fails=['FAIL R11-D3-mutant-survivors 4f3bbbac unbacked tanks deliver nothing'] tail=1 of 396 GUARD PIN CHECKS FAILED
+0486e863 occurrences=5 rc=0 fails=[] tail=ALL 396 GUARD PIN CHECKS PASSED
+6428a6b2 occurrences=1 rc=1 fails=['FAIL R11-D3-mutant-survivors 6428a6b2 an idle valved lane raises no floating-point warning'] tail=1 of 396 GUARD PIN CHECKS FAILED
