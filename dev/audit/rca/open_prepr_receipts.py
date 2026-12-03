@@ -30,10 +30,12 @@ Exit 0; exit 2 on a git failure. --self-test builds a synthetic origin.
   python3 -I dev/audit/rca/open_prepr_receipts.py opens --since ISO --until ISO [--repo DIR]
   python3 -I dev/audit/rca/open_prepr_receipts.py --self-test
 """
-import argparse, datetime, os, statistics, subprocess, sys, tempfile
+import argparse, datetime, os, re, statistics, subprocess, sys, tempfile
 
 ROW_DIR = "dev/programme/delivery/"
 REFS = ("refs/remotes/origin/handoff-body/", "refs/tags/archive/handoff-body/")
+RECEIPT_REFS = "refs/prepr-receipts/"
+RECEIPT_RE = re.compile(r"([0-9a-f]{40})-([a-z]+(?:\+[a-z]+)*)-([0-9a-f]{40})")
 
 
 def git(repo, *a, ok=(0,)):
@@ -81,6 +83,14 @@ def body_refs(repo):
     return refs
 
 
+def receipt_trees(repo):
+    """Trees with a code-lane receipt ref `refs/prepr-receipts/<tree>-<lanes>-<commit>`;
+    a legacy two-part name does not parse and is skipped."""
+    _, out = git(repo, "for-each-ref", "--format=%(refname)", RECEIPT_REFS)
+    ms = (RECEIPT_RE.fullmatch(r[len(RECEIPT_REFS):]) for r in out.splitlines())
+    return {m[1] for m in ms if m and "code" in m[2].split("+")}
+
+
 def has(repo, sha):
     return git(repo, "cat-file", "-e", f"{sha}^{{commit}}", ok=(0, 1, 128))[0] == 0
 
@@ -100,6 +110,7 @@ _CHAIN = None
 
 def tips(repo, since, until, main):
     rows = []
+    covered = receipt_trees(repo)
     for ref in body_refs(repo):
         h = history(repo, ref)
         sha, ct, code, prepr, absent = h[0]
@@ -110,6 +121,8 @@ def tips(repo, since, until, main):
             rows.append((name, sha[:9], "result", "")); continue
         if prepr is not None:
             rows.append((name, sha[:9], "trailer", "")); continue
+        if has(repo, code) and git(repo, "rev-parse", f"{code}^{{tree}}")[1] in covered:
+            rows.append((name, sha[:9], "same", "")); continue   # a receipt ref covers this very tree
         earlier = next((r for r in h[1:] if r[3] is not None), None)
         if earlier is None:
             rows.append((name, sha[:9], "never", absent or "unrecorded")); continue
@@ -248,6 +261,14 @@ def self_test():
         body("nonmerge", [f"b\n\nCode: {code}\n{rc}", f"b\n\nCode: {moved}"])
         body("notanc", [f"b\n\nCode: {code}\n{rc}", f"b\n\nCode: {other}"])
         body("never", [f"b\n\nCode: {other}"])
+        def receipt_body(name, seed, ref):
+            c = commit(name, T + 60, [root], tree=blob_tree(seed))
+            t = run("rev-parse", c + "^{tree}")
+            body(name, [f"b\n\nCode: {c}"])
+            run("update-ref", "refs/prepr-receipts/" + ref.format(t=t, c=c), c)
+        receipt_body("rcpt", "4\n", "{t}-code+closures-{c}")
+        receipt_body("rcptlegacy", "5\n", "{t}-code+closures")
+        receipt_body("rcptnocode", "6\n", "{t}-closures-{c}")
         body("neverwhy", [f"b\n\nCode: {other}\nPrepr-absent: local=not-ancestor:{code[:12]} parent=no-parent"])
         got = {r[0]: (r[2], r[3]) for r in tips(d, T, T + 1000, "refs/remotes/origin/main")}
         for name, want in (("result", "result"), ("trailer", "trailer"), ("same", "same"),
@@ -258,6 +279,11 @@ def self_test():
               got.get("neverwhy") == ("never", "local=not-ancestor parent=no-parent"))
         check(f"null control: a never tip without one is unrecorded (got {got.get('never')})",
               got.get("never") == ("never", "unrecorded"))
+        check(f"a 3-part receipt ref on the code's tree classes it same (got {got.get('rcpt')})",
+              got.get("rcpt", ("",))[0] == "same")
+        check(f"null control: a legacy 2-part ref or a receipt without the code lane covers nothing "
+              f"(got {got.get('rcptlegacy')}, {got.get('rcptnocode')})",
+              got.get("rcptlegacy", ("",))[0] == got.get("rcptnocode", ("",))[0] == "never")
         check("merge-only receipt passes the tree test", got["mergeonly"][1] == "yes")
         check("null control: a non-merge commit past the receipt fails it", got["nonmerge"][1] == "no")
         check("window: no tip outside [since, until) is read",
