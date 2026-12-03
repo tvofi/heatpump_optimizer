@@ -1,65 +1,60 @@
 # Review packet #4036
-head: c97af6895f8da698a441ceb03da5d4c8a272505a
-base: 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+head: efee1520370329f72624ff0ec731b0e610ba4dd9
+base: a403cf39e2eda81bdc15b285abddb2065e9760a0
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=143869255468 success
-arch-score / arch-score id=143872258660 success
-arm id=143847375316 skipped
-budget-raise-gate / budget-raise-gate id=143872258519 success
-cancel-superseded id=143856659287 success
-codeql id=143872261164 skipped
-codeql / Analyze (actions) id=143855531091 success
-codeql / Analyze (javascript-typescript) id=143855531121 success
-codeql / Analyze (python) id=143855531585 success
-gate id=143917014702 success
-governance id=143872260056 skipped
-governance / env-matrix id=143855531039 success
-governance / instrument-self-tests id=143855531092 success
-governance / policy-docs id=143855530884 success
-governance / record id=143855533374 skipped
-governance / wave-script id=143855531104 success
-hassfest id=143872259827 skipped
-hassfest / hassfest id=143855531232 success
-kernel-points id=143872260554 skipped
-pr-contract id=143882475971 skipped
-pr-contract / pr-contract id=143914133021 success
-prelude id=143856659698 success
-sweep-self id=143919983598 skipped
-tests id=143872260211 skipped
-tests / arch-instrument id=143872129805 success
-tests / briefs id=143855531161 success
-tests / browser id=143872129722 success
-tests / ci-ratchet id=143914134800 skipped
-tests / claims-autofix id=143904859641 skipped
-tests / closure-scope id=143855531290 success
-tests / closures id=143872129757 success
-tests / closures-autofix id=143914134024 skipped
-tests / coverage id=143872129614 success
-tests / coverage-ratchet id=143878122817 success
-tests / fast (3.14, 1/4) id=143872129765 success
-tests / fast (3.14, 2/4) id=143872129726 success
-tests / fast (3.14, 3/4) id=143872129974 success
-tests / fast (3.14, 4/4) id=143872129707 success
-tests / graders-head-copy id=143878122837 success
-tests / lane-proofs id=143905017662 success
-tests / mutation id=143855531132 success
-tests / mutation-autofix id=143871787949 skipped
-tests / mutation-pins id=143871787071 skipped
-tests / nightly-ha id=143872132801 skipped
-tests / nightly-status id=143855531179 failure
-tests / replay id=143872133116 skipped
-tests / typing id=143872129713 success
-validate id=143872261302 skipped
-validate / validate-hacs id=143855531062 success
+CodeQL id=144320541198 success
+arch-score / arch-score id=144320362222 success
+budget-raise-gate / budget-raise-gate id=144320362216 success
+cancel-superseded id=144319678444 success
+codeql id=144320364876 skipped
+codeql / Analyze (actions) id=144320355498 success
+codeql / Analyze (javascript-typescript) id=144320355401 success
+codeql / Analyze (python) id=144320355623 success
+gate id=144321657991 failure
+governance id=144320365969 skipped
+governance / env-matrix id=144320355543 in_progress
+governance / instrument-self-tests id=144320355334 in_progress
+governance / policy-docs id=144320355320 in_progress
+governance / record id=144320358136 skipped
+governance / wave-script id=144320355447 success
+hassfest id=144320365425 skipped
+hassfest / hassfest id=144320355408 success
+kernel-points id=144320366532 skipped
+pr-contract id=144321661063 skipped
+prelude id=144319677833 success
+sweep-self id=144322512561 skipped
+tests id=144320365094 skipped
+tests / arch-instrument id=144321181442 in_progress
+tests / briefs id=144320355587 success
+tests / browser id=144321181467 success
+tests / closure-scope id=144320355571 success
+tests / closures id=144321181874 in_progress
+tests / coverage id=144321181863 success
+tests / coverage-ratchet id=144322026309 success
+tests / fast (3.14, 1/4) id=144321182504 success
+tests / fast (3.14, 2/4) id=144321181840 in_progress
+tests / fast (3.14, 3/4) id=144321181724 in_progress
+tests / fast (3.14, 4/4) id=144321181787 in_progress
+tests / graders-head-copy id=144322026233 success
+tests / mutation id=144320355552 success
+tests / mutation-autofix id=144321241077 skipped
+tests / mutation-pins id=144321239841 skipped
+tests / nightly-ha id=144321185327 skipped
+tests / nightly-status id=144320355534 failure
+tests / replay id=144321184881 skipped
+tests / typing id=144321181679 success
+validate id=144320364506 skipped
+validate / validate-hacs id=144320355354 success
 
 ## Refusals
 none
 
 ## Advisories
-none
+required-wait: required context `gate` reads concluded failure at efee1520370329f72624ff0ec731b0e610ba4dd9 in the digest, but merge_train.py classify --pr reads WAIT (pending: gate red: none): classify decides, as bus.sh's dispatch does, and a pending check never refuses
+introduced-red: pending: head governance / instrument-self-tests job 144320355334: in_progress has not concluded: the reviewer's bounded CI wait reads it before a merge verdict, and classify --pr reads WAIT until it concludes
 
 ## carry_audit at the head
 NOTE body item 34ce239a: R11-CARRY-BEAT-RECORD: R11-CARRY-BEAT-RECORD resolved on origin/handoff/audit-r11-roster
@@ -657,10 +652,10 @@ index ff1a31c477..ccfbc0f9ce 100644
                             "plan-beat: a changed PLAN.html is PLAN MOVED once; an unchanged one is no line"),
      "plan_moved_every_pass": ('        ctx.remember("plan-page.json", sha, "")\n', "",
 diff --git a/tools/audit/seat/cloud_dispatch.py b/tools/audit/seat/cloud_dispatch.py
-index fbb772bcf4..9eb6a1a13f 100644
+index f5625a73e4..db8979e45b 100644
 --- a/tools/audit/seat/cloud_dispatch.py
 +++ b/tools/audit/seat/cloud_dispatch.py
-@@ -660,6 +660,38 @@ def design_line(group_id: str, sha: str, part: bool) -> str:
+@@ -679,6 +679,38 @@ def design_line(group_id: str, sha: str, part: bool) -> str:
      return line
  
  
@@ -699,7 +694,7 @@ index fbb772bcf4..9eb6a1a13f 100644
  def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
                     roster_ref: str | None = None, head: str = "", pr: str = "", nonce: str = "",
                     overlay: str | None = None, environ=None, design_exempt: str = "",
-@@ -685,6 +717,9 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
+@@ -704,6 +736,9 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
      group = roster_lib.groups_of(roster).get(group_id)
      if group is None:
          raise Refusal(f"{group_id} is not a group of the roster at {roster_ref}")
@@ -709,7 +704,7 @@ index fbb772bcf4..9eb6a1a13f 100644
      if model:
          why = model_refusal(role, group, model)
          if why:
-@@ -848,7 +883,10 @@ def _group_checks(check) -> None:
+@@ -875,7 +910,10 @@ def _group_checks(check) -> None:
                   "carry": [f"Self {i}." for i in range(8)]}
          # R11-PRE-TOOLCHAIN-PIN carry 10: an L group split into parts, its design approved below.
          dsplit = {"group": "R10-DSPLIT", "size": "L", "brief": "Redesign in parts.\n", "carry": [f"Seam {i}." for i in range(8)]}
@@ -721,7 +716,7 @@ index fbb772bcf4..9eb6a1a13f 100644
          git(work, "remote", "add", "origin", str(origin))
          tip = git(work, "rev-parse", "origin/main").strip()
  
-@@ -866,6 +904,29 @@ def _group_checks(check) -> None:
+@@ -893,6 +931,34 @@ def _group_checks(check) -> None:
                  return str(e) or "refused"
              return ""
  
@@ -734,6 +729,11 @@ index fbb772bcf4..9eb6a1a13f 100644
 +        qenv = {**env, "HPO_STATE_DIR": str(qstate)}
 +        check("dispatch: a fixer for a done group is refused (the re-dispatch of merged work)",
 +              "R10-DONEC is done" in reason("R10-DONEC"))
++        with contextlib.redirect_stderr(io.StringIO()):  # the no-HPO_STATE_DIR note
++            others = [stage_refusal(r, "R10-DONEC", donec, str(work), {}) for r in ROLES if r != "fixer"]
++        check("dispatch null: a finished stage refuses only the fixer; every other role for the done group "
++              "passes the stage check, and a probe for it dispatches",
++              others == [None] * (len(ROLES) - 1) and not refused("R10-DONEC", "probe"))
 +        check("dispatch: a group with a queued, unapplied set-stage is refused PENDING-STAGE, naming the op",
 +              reason("R10-PEND", environ=qenv).startswith("PENDING-STAGE R10-PEND: `set-stage R10-PEND done")
 +              and reason("R10-PEND", role="designer", environ=qenv).startswith("PENDING-STAGE"))
@@ -994,7 +994,7 @@ index 565a622ae6..fa2c0f1215 100644
             'return t[0], t[1], " ".join(rest), []'),
      "Q4": (RQ, "        if files and all(_git(", "        if True or all(_git("),
 diff --git a/tools/audit/seat/roster_edit.py b/tools/audit/seat/roster_edit.py
-index a0105cef96..cd1eff5739 100644
+index a0105cef96..c197857ece 100644
 --- a/tools/audit/seat/roster_edit.py
 +++ b/tools/audit/seat/roster_edit.py
 @@ -379,6 +379,32 @@ def op_unwire_issue(roster, group, issue, field="issues"):
@@ -1277,7 +1277,7 @@ index a0105cef96..cd1eff5739 100644
              return "ok", len(calls), list(napped)
          except Refuse as e:
              return str(e), len(calls), list(napped)
-@@ -3397,6 +3518,51 @@ def _self_test() -> int:
+@@ -3397,6 +3518,54 @@ def _self_test() -> int:
              os.environ.pop(LANE_ENV, None)
          else:
              os.environ[LANE_ENV] = saved_lane
@@ -1304,6 +1304,9 @@ index a0105cef96..cd1eff5739 100644
 +          "holds #9 in neither" in (refused(lambda: op_move_finding(r, "A", "B", "9")) or "") and r == rost())
 +    check("move-finding: refused into a finished group",
 +          "D is done" in (refused(lambda: op_move_finding(r, "A", "D", "3")) or "") and r == rost())
++    check("move-finding: refused when source and destination are one group, the roster unchanged (no note)",
++          "A is both source and destination" in (refused(lambda: op_move_finding(r, "A", "A", "3")) or "")
++          and r == rost())
 +    check("move-finding parses as <group> <dest> <issue> (null: a missing issue is a parse error)",
 +          parse_op(["move-finding", "A", "B", "4", "--worktree", "w"])[1:] == ("B", ["4"])
 +          and _raises_exit(lambda: parse_op(["move-finding", "A", "B", "--worktree", "w"])))
@@ -1330,10 +1333,10 @@ index a0105cef96..cd1eff5739 100644
            f"{len(failed)} failed")
      for f in failed:
 diff --git a/tools/audit/seat/roster_lib.py b/tools/audit/seat/roster_lib.py
-index fe3c7df64b..2409ee66f4 100644
+index 5997af9b14..78128718f9 100644
 --- a/tools/audit/seat/roster_lib.py
 +++ b/tools/audit/seat/roster_lib.py
-@@ -88,6 +88,16 @@ DONE_STAGES = tuple(w for w, k in STAGE_KIND if k == "done")
+@@ -91,6 +91,16 @@ DONE_STAGES = tuple(w for w, k in STAGE_KIND if k == "done")
  #: `refuted` stays open: it names a finding, not a group's work.
  FINISHED_STAGES = DONE_STAGES + ("absorbed",)
  CLOSED_STAGES = FINISHED_STAGES + ("refused", "deferred")
@@ -1350,7 +1353,7 @@ index fe3c7df64b..2409ee66f4 100644
  #: Human dispositions: nothing derives, clears or overwrites one.
  DISPOSITION = tuple(w for w, k in STAGE_KIND if k == "disposition")
  #: The stages in which a group's work is under way, for the planner's live
-@@ -1285,6 +1295,32 @@ def writer_lease(state_dir, wait_s: float, sleep=None, clock=None):
+@@ -1288,6 +1298,32 @@ def writer_lease(state_dir, wait_s: float, sleep=None, clock=None):
              sleep(1)
  
  
@@ -1383,7 +1386,7 @@ index fe3c7df64b..2409ee66f4 100644
  # ------------------------------------------------------------------ self-test
  def _self_test() -> int:
      """Which roster, offline in a throwaway repository: the newest of two
-@@ -1302,6 +1338,20 @@ def _self_test() -> int:
+@@ -1305,6 +1341,20 @@ def _self_test() -> int:
          if not ok:
              fails.append(f"{name} (got: {got})")
  
@@ -1401,11 +1404,11 @@ index fe3c7df64b..2409ee66f4 100644
 +          tree_gate_why("tools/x.py") is None
 +          and all(tree_gate_why(v) for v in ("/abs", "a/../b", "..", "", " a", None)))
 +    check("KINDS holds every kind code reads", {"owner-step", "bug", "hotfix", "doc"} <= set(KINDS))
-     briefs = sorted(p.stem for p in (_ROOT / "dev/governance/dimensions").glob("*.md"))
-     check("every brief of the tree is a finder dimension, DX0 included; a near-miss is none",
-           len(briefs) > 1 and all(_dimension(d, _ROOT) for d in briefs) and not any(_dimension(d, _ROOT) for d in ("DX01", "DXO", "dX0")),
+     bo = [branch_of(g) for g in ({"group": "R11-INSTR-ref-names"}, {"group": "r11-a"},
+                                   {"group": "R11-A", "resume": {"branch": "fix/R11-A"}})]
+     check("branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded",
 diff --git a/tools/audit/seat/roster_queue.py b/tools/audit/seat/roster_queue.py
-index b7488de900..c887078c7e 100644
+index b7488de900..84faf8e925 100644
 --- a/tools/audit/seat/roster_queue.py
 +++ b/tools/audit/seat/roster_queue.py
 @@ -10,8 +10,27 @@
@@ -1923,7 +1926,7 @@ index b7488de900..c887078c7e 100644
          dl = [x for x in (t / "argv").read_text().split("\n") if x.startswith("drop-carry")]
          ck("run: drop-carry --match reaches the editor as a flag, not a value",
             len(dl) == 1 and dl[0].startswith("drop-carry G --match x.py:1-2 --checkout ")
-@@ -1008,10 +1395,308 @@ def _self_test():
+@@ -1008,10 +1395,333 @@ def _self_test():
          loop_queue(run_a, once=True, python=sys.executable)
          ck("loop: a missing lint clone is re-provisioned from origin, then the pass runs",
             (lc / ".git").exists() and (t / "q.txt").read_text().startswith("#done 1 set-stage G done"))
@@ -1988,6 +1991,10 @@ index b7488de900..c887078c7e 100644
 +            {"group": "H", "issues": [], "resume": {"stage": "not-started"}}]}, indent=1))
 +        (repo / roster_lib.DURATIONS).parent.mkdir(parents=True)
 +        (repo / roster_lib.DURATIONS).write_text(json.dumps({"sizes_hours": {"S": 1}}))
++        ruling = "dev/programme/triage/r12-batch1.md"  # (b) the enqueue path's triage gate reads it
++        (repo / ruling).parent.mkdir(parents=True)
++        (repo / ruling).write_text("# r12 batch 1\n\n## P1: an accepted carry\nVerdict: ACCEPT -> G (carry)\n\n"
++                                   "## P2: a rejected watcher\nVerdict: REJECT\n")
 +        _git("add", "-A", cwd=repo, env=env)
 +        _git("commit", "-qm", "r", cwd=repo, env=env)
 +        sha = _git("rev-parse", "HEAD", cwd=repo, env=env).stdout.strip()
@@ -2036,8 +2043,29 @@ index b7488de900..c887078c7e 100644
 +        ck("(b) the editor's own reason: an unknown after-group, and the same group after G passes (null)",
 +           "after names no group: ['NOPE']" in (check(["append-group", "N", f"@{grp}"]) or "")
 +           and check(["append-group", "N", f"@{okg}"]) is None, check(["append-group", "N", f"@{grp}"]))
++        # (b) check_op runs the write path's triage and privacy gates, not only the op:
++        # each refusal reaches enqueue, and its null (an ACCEPT citation, a scrubbed
++        # path) passes the same gate, so deleting either gate turns its refusal None.
++        rejected = f"proposal P2: a watcher. triage: {ruling}#P2"
++        accepted = f"proposal P1: a carry. triage: {ruling}#P1"
++        hostpath = "evidence in /" + "Users/someone/sweep/run.log"  # built, not spelled
++        ck("(b) check_op: a carry citing a REJECT ruling is refused by the triage gate",
++           "is not an ACCEPT ruling (REJECT)" in (check(["append-carry", "G", rejected]) or ""),
++           check(["append-carry", "G", rejected]))
++        ck("(b) check_op null: the same carry citing its ACCEPT ruling passes",
++           check(["append-carry", "G", accepted]) is None, check(["append-carry", "G", accepted]))
++        ck("(b) check_op: a carry naming a host path is refused by the privacy gate",
++           "scrub the path" in (check(["append-carry", "G", hostpath]) or ""),
++           check(["append-carry", "G", hostpath]))
++        ck("(b) check_op: a resume value naming a host path is refused by the privacy gate",
++           "scrub the path" in (check(["set-resume", "G", hostpath, "--field", "note"]) or ""),
++           check(["set-resume", "G", hostpath, "--field", "note"]))
++        ck("(b) check_op null: the same carry scrubbed passes",
++           check(["append-carry", "G", "evidence in the sweep's run.log"]) is None)
 +        before = (st / QUEUE).read_bytes()
-+        bad = [("a malformed line", "set-stage"), ("a mark-carry by index", "mark-carry G 0 dismissed x"),
++        bad = [("a carry citing a REJECT triage ruling", f"append-carry G {shlex.quote(rejected)}"),
++               ("a carry naming a host path", f"append-carry G {shlex.quote(hostpath)}"),
++               ("a malformed line", "set-stage"), ("a mark-carry by index", "mark-carry G 0 dismissed x"),
 +               ("an append-group with an unknown after-group", f"append-group N @{grp}"),
 +               ("a wire to an unknown group", "wire-issue NOPE 7"),
 +               ("a move-finding the source does not hold", "move-finding G H 99")]
@@ -2232,7 +2260,7 @@ index b7488de900..c887078c7e 100644
  def main(argv=None):
      if argv is None:
          argv = sys.argv[1:]
-@@ -1053,11 +1738,37 @@ def main(argv=None):
+@@ -1053,11 +1763,37 @@ def main(argv=None):
      df.add_argument("--edit-checkout", required=True)
      df.add_argument("ref_a")
      df.add_argument("ref_b")
@@ -2324,10 +2352,10 @@ index f779b048b5..b92be08094 100644
              re_._fetch_once = racing(10 ** 6)
              tipfile.unlink(missing_ok=True)
 diff --git a/tools/ci/selftest_closures.json b/tools/ci/selftest_closures.json
-index 8a8874118c..29e31f6ed9 100644
+index b341f62489..ac75dbc7df 100644
 --- a/tools/ci/selftest_closures.json
 +++ b/tools/ci/selftest_closures.json
-@@ -3212,6 +3212,7 @@
+@@ -3213,6 +3213,7 @@
      "tools/audit/seat/ref_privacy.py",
      "tools/audit/seat/review_packet.py",
      "tools/audit/seat/roster_lib.py",
@@ -2335,7 +2363,7 @@ index 8a8874118c..29e31f6ed9 100644
      "tools/audit/seat/token_ledger.py",
      "tools/audit/seat/topic_grammar.py"
     ],
-@@ -7986,22 +7987,26 @@
+@@ -7994,22 +7995,26 @@
      "dev/governance/roles/orchestrator.md",
      "dev/governance/roles/standing-merge.md",
      "tests/layout.py",
@@ -2363,7 +2391,7 @@ index 8a8874118c..29e31f6ed9 100644
      "tools/audit/seat",
      "tools/policy"
     ],
-@@ -10237,6 +10242,7 @@
+@@ -10247,6 +10252,7 @@
    "roster-queue-runner": {
     "run_sha": "d5cd705b4d2a5ded00be29cdd0c36a43a31afc42011bdb9205b6cf665468041f",
     "files": [
