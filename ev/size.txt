@@ -1,0 +1,7 @@
+orchestrator_tick.py at each commit (git show <c>:tools/audit/seat/orchestrator_tick.py | wc -l; line of ^def self_test)
+5b5d86ff38 (part (c)'s base, design 780a64c4a8 sec 0: 6140)  wc -l 6140  def self_test at 3038
+a5ce51741d (this PR's merge base)                          wc -l 6167  def self_test at 3027
+2b14a32de4accfe296e647f0700cbe9eb01a9ab7 (head)             wc -l 6204  def self_test at 3014
+figure: python3 -c "...ledger.discharge_arms()..." at head -> 13 9 11 True
+owed_watch mutants (first-occurrence replace): udseat rc=1, afteropens rc=1, unreadable-after (owed_watch self-test) rc=1
+git merge-tree --write-tree origin/main 2b14a32de4 -> rc 0
