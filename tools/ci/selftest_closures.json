@@ -2817,7 +2817,8 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/roster_edit.py",
     "tools/audit/seat/roster_lib.py",
-    "tools/pr/app_mint.sh"
+    "tools/pr/app_mint.sh",
+    "tools/pr/app_push.sh"
    ],
    "probes": [],
    "dirs": [
@@ -5199,6 +5200,7 @@
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/head_note.py"
    ],
    "probes": [
@@ -5914,10 +5916,15 @@
    ],
    "probes": [
     ".",
+    "<unknown>",
+    "check_fix.py",
+    "check_hash.py",
     "check_loose.py",
+    "check_ne.py",
     "check_norm.py",
     "check_pinned.py",
     "check_stm.py",
+    "check_weak.py",
     "tests",
     "tools",
     "tools/audit",
@@ -6293,6 +6300,7 @@
     "tools/audit/seat/gh_read.py",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/open_driver.py",
     "tools/audit/seat/orchestrator_tick.py",
     "tools/audit/seat/owed_unactioned.py",
     "tools/audit/seat/owed_watch.py",
@@ -10075,6 +10083,7 @@
     "tools/audit/seat/review_packet.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
+    "tools/audit/seat/unread.py",
     "tools/ci/selftest_scope.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/counts.mjs",
@@ -10188,6 +10197,7 @@
     "dev/audit/config/bugclasses.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/ci/shards.py",
     "tools/plan/replan.py",
     "tools/release/stamp.py"
@@ -10575,6 +10585,7 @@
     "tools/policy/fixtures/required-contexts.json",
     "tools/policy/fragments_sync.mjs",
     "tools/policy/friction_issues.mjs",
+    "tools/policy/inherited_reds.json",
     "tools/policy/legacy_control_files.json",
     "tools/policy/policy_lint.mjs",
     "tools/policy/policy_lint_envmatrix.mjs",
@@ -11756,12 +11767,22 @@
   "topic-grammar": {
    "run_sha": "40ac264ceeb40c59d850cd2d025f52a4c92776ec61b0806bd6c52bd159cec58d",
    "files": [
+    "tests/throwaway_git.py",
     "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
-    "."
+    ".",
+    "config",
+    "objects",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat"
    ],
-   "dirs": [],
+   "dirs": [
+    "tests"
+   ],
    "index": false,
    "objects": false,
    "git": []
