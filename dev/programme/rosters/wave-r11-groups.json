@@ -4648,7 +4648,7 @@
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own five carries are part 1; 64, 71, 154, 155 and 180 are part 2, one policy pull request",
-    "pr": 4018
+    "pr": 4017
    },
    "source": "programme"
   },
