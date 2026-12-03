@@ -16,3 +16,7 @@ Decisions routed, open (no fixer dispatches before each ruling it gates is quote
 - decision: orchestrator: section 2 dispatches D-cut first "with its five carries named by the orchestrator" (10 14 15 17 19), while `part_line` at the base would render `--part 1` as carries 0-4. The orchestrator states how that brief is cut before dispatching part 1.
 
 Tokens: not reported by the harness.
+
+## Rulings (orchestrator, 2026-12-03T23:15Z, mandate 6893738184)
+- Part cut: the design's section 2 order binds, not the carry-index cut. Part 1 = D-cut, carries 10 14 15 17 19. Carry 4 (part E) and carry 2's residue (D viii) follow in the next part; carries 0, 1 (part A) wait on the carry-3 ruling.
+- Carry 3 (who may push refs/heads/toolchain/stable; ff-only ruleset): owner decision, asked 2026-12-03T23:15Z, pending owner confirmation. Part A is not built until it is quoted here.
