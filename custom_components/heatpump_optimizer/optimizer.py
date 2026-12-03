@@ -6396,8 +6396,8 @@ class HeatPumpOptimizer:
 
         The reference has no wood: no wood tank, no fire, no refill coil, on
         every house (owner ruling, 2026-11-04). The actual stays metered, so
-        wood's heat counts in the saving, and firewood's cost is not counted;
-        the card says so where wood is configured.
+        wood's heat counts in the saving and firewood's estimated cost is
+        subtracted from it (``_planned_fuel_sek``; owner ruling, 2026-12-02).
 
         ``start`` replaces that held state: ``reference_day``'s second pass
         starts where its first ended. No solve passes it.
