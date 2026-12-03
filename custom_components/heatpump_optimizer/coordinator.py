@@ -1249,11 +1249,8 @@ def _watch_lift(coord: Any, dhw_curve: bool) -> tuple[float, bool | str] | None:
     supply = coord._flow_bias.last_supply_c
     if supply is None:
         return None
-    # #4002: a map normalises by its own ratio, into its own baseline, so no
-    # baseline mixes the two normalisations (the reason "lift" exists).
     return float(coord._thermal_model.lift_factor(
-        float(ctx._current_state.outdoor_temperature), supply)), (
-            "lift" if ctx._thermal_params.cop_map is None else "maplift")
+        float(ctx._current_state.outdoor_temperature), supply)), cop_law.lift_curve(ctx._thermal_params.cop_map)
 
 
 def _freq_fold_blocked(coord: Any) -> bool:
@@ -4548,12 +4545,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if isinstance(raw_baseline, dict):
             for key, entry in raw_baseline.items():
                 try:
-                    # "4" is a pre-v5.3.0 space-curve bucket and is kept as
-                    # one; "4:dhw" is the hot-water curve's own baseline and
-                    # "4:lift" the lift-normalised space baseline (#1067), "4:maplift" a map's (#4002).
-                    text, _, tag = str(key).partition(":")
-                    tags: dict[str, bool | str] = {"": False, "dhw": True, "lift": "lift", "maplift": "maplift"}
-                    self._cop_baseline[(int(text), tags[tag])] = _learned_pair(entry)
+                    self._cop_baseline[cop_law.baseline_bucket(key)] = _learned_pair(entry)
                 except (TypeError, ValueError, OverflowError, IndexError, KeyError):
                     continue
         raw_events = stored.get("immersion_events")
@@ -4589,9 +4581,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_save_thermal_learning()
 
     def _load_scalar_learners(self, stored: Mapping[str, Any]) -> None:
-        """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser.
-
-        A COP scale learned on another law than the one in force is not loaded (``cop_law.scale_key``, #4002)."""
+        """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser
+        (a COP scale learned on another law than the one in force is not loaded: ``cop_law.scale_key``)."""
         n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
             ("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
             ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
@@ -4671,12 +4662,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "measured_cop": self._measured_cop.as_dict(),  # the sensor's value, kept across a restart
             # v4.0.0 T4a — the detectors' memory, all additive keys.
             "vent_cusum": self._vent_cusum.as_dict(),
-            # A space-curve bucket keeps its pre-v5.3.0 key ("4"); a DHW-curve
-            # bucket rides alongside under "4:dhw". Under _COP_BASELINE_KEY, so
-            # a downgrade reads no baseline and starts afresh, never one mixing
-            # measured and inferred samples.
+            # Under _COP_BASELINE_KEY, so a downgrade reads no baseline and
+            # starts afresh, never one mixing measured and inferred samples.
             _COP_BASELINE_KEY: {
-                (f"{k[0]}:{'dhw' if k[1] is True else k[1]}" if k[1] else str(k[0])): [
+                cop_law.baseline_key(k): [
                     round(v[0], 4),
                     int(v[1]),
                 ]

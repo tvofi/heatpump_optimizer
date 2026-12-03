@@ -3424,30 +3424,7 @@ class ThermalModel:
         ref = self.params.cop_flow_reference_temp
         if not flow_temp > ref:
             return 1.0
-        # The ratio of two Carnot COPs falls as outdoor rises. Past the
-        # nameplate reference that drop outruns the 2.5 %/K curve and inverts
-        # COP (#776). Cap the outdoor the ratio sees; colder than the
-        # reference is unchanged. The factor's own 0.3 floor pins it below
-        # ref - (1.0 - 0.3) / 0.025, and a pinned factor cannot outrun the
-        # ratio's fall either -- so the same cap has a floor: inside the
-        # floored band the ratio is frozen at the band's edge (#928), which
-        # leaves the product flat there instead of falling as the weather
-        # warms. Edit this together with the factor line in :meth:`_cop_law`
-        # if the floor or the slope ever changes.
-        t_ratio = min(
-            max(
-                outdoor_temp,
-                self.params.cop_reference_temp - (1.0 - 0.3) / 0.025,
-            ),
-            self.params.cop_reference_temp,
-        )
-        t_out = t_ratio + 273.15
-        # A minimum lift keeps this finite as outdoor approaches flow.
-        carnot_flow = (flow_temp + 273.15) / max(flow_temp + 273.15 - t_out, 1.0)
-        carnot_ref = (ref + 273.15) / max(ref + 273.15 - t_out, 1.0)
-        if carnot_ref <= 1e-9:
-            return 1.0
-        return max(0.25, carnot_flow / carnot_ref)
+        return cast(float, cop_law.carnot_ratio(self.params.cop_reference_temp, outdoor_temp, flow_temp, ref, max))
 
     def marginal_cop(
         self,
@@ -4491,12 +4468,9 @@ class ThermalModel:
         """The batch twins' COP, elementwise over the batch's tanks.
 
         The scalar :meth:`compute_cop` law verbatim -- nameplate factor,
-        learned scale, defrost derate, the Carnot flow ratio with its
-        two-sided outdoor clip (#776 above the reference, #928 inside the
-        factor's own floored band), and the resistive floor -- because the
-        batch/scalar bitwise-parity contract pins this path to the scalar
-        one. Extracted from ``simulate_trajectory_batch`` to pay its LOC
-        and duplication budgets; the expressions moved unchanged.
+        learned scale, defrost derate, the Carnot flow ratio (the scalar's
+        own ``cop_law.carnot_ratio``) and the resistive floor -- because the
+        batch/scalar bitwise-parity contract pins this path to the scalar one.
         ``flow_carnot_eligible`` is whether a valve throttles, the one case
         either scalar step passes the tank as its flow temperature.
         """
@@ -4515,28 +4489,10 @@ class ThermalModel:
             cop = cop * self._derate_factor(out_i, hum_i)
         if flow_carnot_eligible and p.cop_flow_carnot:
             ref = p.cop_flow_reference_temp
-            t_out = min(
-                max(
-                    out_i,
-                    p.cop_reference_temp - (1.0 - 0.3) / 0.025,
-                ),
-                p.cop_reference_temp,
-            ) + 273.15
-            carnot_flow = (T_buf + 273.15) / np.maximum(
-                T_buf + 273.15 - t_out, 1.0
-            )
-            carnot_ref = (ref + 273.15) / max(ref + 273.15 - t_out, 1.0)
-            if carnot_ref > 1e-9:
-                # The scalar applies the lift cost only ABOVE the reference
-                # flow temperature; below it the term is skipped, not
-                # clipped -- a below-ref tank must not earn a COP boost it
-                # never gets.
-                carnot_mult = np.where(
-                    T_buf > ref,
-                    np.maximum(0.25, carnot_flow / carnot_ref),
-                    1.0,
-                )
-                cop = cop * carnot_mult
+            # The scalar applies the lift cost only ABOVE the reference flow
+            # temperature; below it the term is skipped, not clipped -- a
+            # below-ref tank must not earn a COP boost it never gets.
+            cop = cop * np.where(T_buf > ref, cop_law.carnot_ratio(p.cop_reference_temp, out_i, T_buf, ref), 1.0)
         elif p.flow_curve_cop and not p.cop_flow_carnot:
             # #1067: a direct plant's curve flow is one value per step, the
             # same for every row, so the scalar factor is exact here -- the

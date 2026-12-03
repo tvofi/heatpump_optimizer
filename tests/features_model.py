@@ -22,7 +22,6 @@ import numpy as np
 
 from harness import FakeEntry, FakeHass, Results
 
-from heatpump_optimizer import config_flow as _cm_flow
 from heatpump_optimizer import cop_law as _cm_law
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -80,7 +79,7 @@ R.check("outdoor outside the axis holds the edge column",
 _cm_dhw65 = 1.5 * (338.15 / 58.0) / (328.15 / 48.0)
 R.check("a tank above the top row pays the Carnot lift from it",
         abs(_cm1.compute_cop_dhw(-7.0, 65.0) - _cm_dhw65) < 1e-12
-        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_ratio(7.0, 65.0, 55.0)),
+        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_ratio(7.0, 7.0, 65.0, 55.0)),
         f"{_cm1.compute_cop_dhw(-7.0, 65.0)!r} vs {_cm_dhw65!r}")
 _cm_flat = _cm_model("-20 0 20\n35 3 3.5 4\n55 2.5 2.5 2.5\n")
 _cm_rows = [[_cm_flat.compute_cop_dhw(o, s) for o in np.arange(-25.0, 31.0, 1.0)] for s in (65.0, 70.0, 75.0)]
@@ -159,7 +158,7 @@ _cm_refusals = {
     "-7 2\n35 2 3\n55 0.5 2\n": "cop_map_cop_range",
     "-7;2\n35;2,0;3,0\n55;1,5;2,2\n": None,
 }
-_cm_got = {t: _cm_flow._cop_map_errors({"heat_pump_cop_map": t}).get("heat_pump_cop_map") for t in _cm_refusals}
+_cm_got = {t: _cm_law.map_errors(t, "heat_pump_cop_map").get("heat_pump_cop_map") for t in _cm_refusals}
 R.check("the options flow refuses each malformed map with its own key",
         _cm_got == _cm_refusals, f"{_cm_got}")
 R.check("the learning view names the map basis only under a map",
@@ -174,10 +173,10 @@ _CM_DOC_EXAMPLE = """# outdoor:  -15   -7    2    7
 """
 _cm_doc = _cm_law.map_from_config(_CM_DOC_EXAMPLE, True)
 R.check("the guide's example map, its # comment line included, parses as a 4 x 3 map",
-        _cm_flow._cop_map_errors({"heat_pump_cop_map": _CM_DOC_EXAMPLE}) == {} and _cm_doc is not None
+        _cm_law.map_errors(_CM_DOC_EXAMPLE, "heat_pump_cop_map") == {} and _cm_doc is not None
         and _cm_doc.outdoor_c == (-15.0, -7.0, 2.0, 7.0) and _cm_doc.supply_c == (35.0, 45.0, 55.0)
         and _cm_doc.cop[0] == (2.3, 2.8, 3.4, 4.1),
-        f"{_cm_flow._cop_map_errors({'heat_pump_cop_map': _CM_DOC_EXAMPLE})}")
+        f"{_cm_law.map_errors(_CM_DOC_EXAMPLE, 'heat_pump_cop_map')}")
 R.check("an unparseable stored map prices the nameplate, never a guess",
         _CmTP.from_config({"heat_pump_cop_map": "-7 2\n35 2 3 4\n"}).cop_map is None)
 
@@ -277,5 +276,36 @@ R.check("the learning view publishes cop_basis map under a map, nothing on the n
 R.check("the model-status sensor's cop attribute carries basis map only under a map",
         _cm_cop_attr["map"].get("basis") == "map" and "basis" not in _cm_cop_attr["nameplate"],
         f"{_cm_cop_attr}")
+
+# One Carnot kernel serves the scalar law, the batch twin and the map. Its
+# outdoor is capped at the rating (7 degC) and floored at the nameplate factor's
+# pinned band (7 - 28 = -21 degC); the expected values are the Carnot arithmetic
+# written out, at a 55 degC flow against the 35 degC reference.
+_cm_at = {o: (328.15 / (328.15 - (o + 273.15))) / (308.15 / (308.15 - (o + 273.15))) for o in (7.0, 0.0, -21.0)}
+_cm_np_tm = _cm_wnp._thermal_model
+_cm_lift = {o: _cm_np_tm.flow_lift_factor(o, 55.0) for o in (20.0, 7.0, 0.0, -21.0, -40.0)}
+R.check("the nameplate lift is the Carnot ratio, capped at the rating outdoor and floored at the pinned band's edge",
+        _cm_lift == {20.0: _cm_at[7.0], 7.0: _cm_at[7.0], 0.0: _cm_at[0.0], -21.0: _cm_at[-21.0], -40.0: _cm_at[-21.0]}
+        and _cm_at[7.0] < _cm_at[0.0] < _cm_at[-21.0] < 1.0 and _cm_np_tm.flow_lift_factor(0.0, 35.0) == 1.0,
+        f"{_cm_lift} against {_cm_at}")
+_cm_rows = _cm_law.carnot_ratio(7.0, 0.0, np.array([30.0, 55.0, 2000.0]), 35.0)
+R.check("the kernel is elementwise for the batch twin, bitwise the scalar's, and floored at 0.25",
+        _cm_rows[1] == _cm_lift[0.0] and _cm_rows[2] == 0.25 and _cm_rows[0] > 1.0
+        and _cm_law.carnot_ratio(7.0, 0.0, 2000.0, 35.0, max) == 0.25, f"{_cm_rows!r}")
+
+# The COP-health baseline's store key has one codec: its curve by suffix, and back.
+_CM_KEYS = {"4": (4, False), "4:dhw": (4, True), "-3:lift": (-3, "lift"), "4:maplift": (4, "maplift")}
+_cm_unknown = []
+for _cm_bad in ("4:other", "x:lift"):
+    try:
+        _cm_unknown.append(_cm_law.baseline_bucket(_cm_bad))
+    except (KeyError, ValueError) as _cm_err:
+        _cm_unknown.append(type(_cm_err).__name__)
+R.check("a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused",
+        {k: _cm_law.baseline_bucket(k) for k in _CM_KEYS} == _CM_KEYS
+        and {_cm_law.baseline_key(b): b for b in _CM_KEYS.values()} == _CM_KEYS
+        and _cm_unknown == ["KeyError", "ValueError"]
+        and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
+        f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
