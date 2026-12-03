@@ -1,0 +1,74 @@
+  ok   a body with missing-section is refused
+  ok   a body with no-figures is refused
+  ok   a body with empty-section is refused
+  ok   a body with wrong-head is refused
+  ok   a body with dead-carry is refused
+  ok   a body with bad-friction is refused
+  ok   a body with backtick-bad-event is refused
+  ok   a body with bare-na is refused
+  ok   a body with folded-entry is refused
+  ok   a body with bullet-after-entry is refused
+  ok   a body with attribution is refused
+  ok   a body that does not name its red check is refused
+  ok   a healthy body with a well-formed friction line is silent (null control)
+  ok   a healthy body answering every section with a word is silent (null control)
+  ok   a healthy body naming claude.ai in another sense is silent (the attribution arm's null control)
+  ok   a settings file whose hook is missing is refused
+  ok   a settings file whose hook is empty is refused
+  ok   a settings file whose hook is unreadable is refused
+  ok   a settings file whose hook is broken is refused
+  ok   a settings file whose hook is self-test-fails is refused
+  ok   a settings file whose hook is bad-matcher is refused
+  ok   a settings file whose hook is bad-type is refused
+  ok   a settings file whose hook is bash-under-edit-matcher is refused
+  ok   this repository's own wired hooks pass (null control)
+  ok   the session-start self-test passes while git's clock ticks between its reports (null control)
+  ok   a settings file whose PreToolUse matcher is star-matcher passes (null control)
+  ok   a settings file whose PreToolUse matcher is no-matcher passes (null control)
+  ok   a settings file whose PreToolUse matcher is empty-matcher passes (null control)
+  ok   a settings file whose PreToolUse matcher is bash-matcher passes (null control)
+  ok   a detached HEAD has no branch and so nothing to compare -- compared against -
+  ok   a detached HEAD has no branch and so nothing to compare
+  ok   a branch with no remote branch yet reports that it cannot compare -- compared against origin/never-pushed
+  ok   a branch with no remote branch yet reports that it cannot compare
+  ok   a remote branch already at this head is silent (null control) -- compared against origin/own-branch
+  ok   a remote branch already at this head is silent (null control)
+  ok   an unpushed head warns rather than refusing -- compared against origin/own-branch
+  ok   an unpushed head warns rather than refusing
+  ok   a remote branch ahead of this head is refused -- compared against origin/own-branch
+  ok   a remote branch ahead of this head is refused
+  ok   a diverged branch is refused -- compared against origin/own-branch
+  ok   a diverged branch is refused
+  ok   a branch tracking main is compared against its own remote branch, not @{u} -- compared against origin/w5-g3-tail
+  ok   a branch tracking main is compared against its own remote branch, not @{u}
+  ok   a body whose figure command cannot resolve is refused
+  ok   and the step's own output names the flag, so the step runs the figure check
+  ok   a body whose figure command resolves is silent (null control)
+  ok   and it reached a verdict rather than examining nothing (null control)
+  ok   a body with no `## Approval` is refused when the diff touches a policy path
+  ok   and the refusal is the approval gate's own, so the paths reached the check
+  ok   the same body is silent when the diff touches no policy path (null control)
+  ok   a path list that derived nothing is refused, not read as "touches no policy file"
+  ok   a red an earlier pushed commit carried and the body does not name is refused
+  ok   and the refusal is the red gate's own, naming the check
+  ok   the same ancestry with a body that names the red passes (null control)
+  ok   and the ok line names what was answered
+  ok   an answered red with a prose ## Friction line is refused
+  ok   and the refusal prints the error, not only its count
+  ok   an unnamed red AND a prose ## Friction line is refused
+  ok   and the refusal is the red's sentence, not the earlier Friction error, with both counted
+  ok   an ancestry whose only failure is pr-contract's own run passes (the exclusion key)
+  ok   and the ok line says no red stands, so green was measured, not assumed
+  ok   an ancestry no commit of which carries any check run skips, never refuses
+  ok   and the skip line names the boundary
+  ok   a branch nothing of which is pushed past the merge base skips
+  ok   a remote head ref that does not resolve skips
+  ok   no credential gh can use skips the arm (never refuses)
+  ok   and the skip line says why
+  ok   an absent gh skips the arm (never refuses)
+  ok   and the skip line says why
+  ok   an all-green 520-commit branch reads each commit once: 520 calls, the total_count read with it (the merge base made 520 and then one more for the total)
+  ok   a second run in the hour reads nothing: every commit's runs were final and are kept
+  ok   a red on an ancestor commit is named on the cold read
+  ok   and on the warm read, from the kept lines (no answered red lost)
+  ok   a commit with a run still pending is read again each time (never kept), the other 519 are kept

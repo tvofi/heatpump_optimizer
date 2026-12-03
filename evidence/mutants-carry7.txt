@@ -1,0 +1,10 @@
+MUTANT: GROUP_TOK = re.compile(r"\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\Z")
+FAIL a live group named with a lower-case segment is a destination
+FAIL an invented lower-case group is read as one and refused as a bad destination
+carry_audit self-test: 454 checks, 2 failed
+MUTANT: GROUP_TOK = re.compile(rf"\A(?:{roster_lib.GROUP_NAME})\Z")
+FAIL and it lands nothing, as a brief needs no landing
+carry_audit self-test: 454 checks, 1 failed
+MUTANT: GROUP_TOK = re.compile(rf"\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})")
+FAIL grammar: a group token ends at the word
+carry_audit self-test: 454 checks, 1 failed
