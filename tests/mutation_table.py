@@ -1496,9 +1496,9 @@ def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
 
     `unpinned` is the inventory the push writes onto, after its kills were
     applied. A row stays only while its anchor is unpinned on the same `old`
-    text (a pin, a triage or an edit retires it), and a night's survivor is
+    text (a pin, a triage or an edit retires it). A night's survivor is
     added only on that condition, so one measured on a line main has since
-    edited is not written; a row already held keeps the run that first
+    edited is not written. A row already held keeps the run that first
     measured it, so a re-applied or re-drawn survivor rewrites nothing. No
     `survived.json` -- a night that measured nothing -- changes nothing.
     """
