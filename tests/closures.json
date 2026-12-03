@@ -785,6 +785,7 @@
    "custom_components/heatpump_optimizer/battery.py",
    "custom_components/heatpump_optimizer/boost.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -885,6 +886,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
@@ -923,6 +925,7 @@
    "custom_components/heatpump_optimizer/battery.py",
    "custom_components/heatpump_optimizer/boost.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -1022,6 +1025,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
@@ -4633,6 +4637,7 @@
    "custom_components/heatpump_optimizer/battery.py",
    "custom_components/heatpump_optimizer/boost.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -4723,6 +4728,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
@@ -7157,7 +7163,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 67.5
   },
   "tests/entities.py": {
    "rc": 0,
@@ -7177,7 +7183,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 36.7
+   "seconds": 76.3
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7197,7 +7203,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 10.2
+   "seconds": 27.8
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7205,7 +7211,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 181.7
+   "seconds": 443.6
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7225,11 +7231,11 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 145.0
+   "seconds": 387.4
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 1.7
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7241,7 +7247,7 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 23.2
+   "seconds": 66.6
   },
   "tests/typing_ruler.py": {
    "rc": 0,
