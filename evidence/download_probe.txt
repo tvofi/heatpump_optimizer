@@ -1,2 +1,0 @@
-error downloading selftest-closures: Get "https://productionresultssa14.blob.core.windows.net/actions-results/89a9b189-1109-841c-a5ef-a58d855898de/workflow-job-run-6865c7a5-3a2d-5476-af2a-a5d97079bcfd/artifacts/8b28098292cf23d591a0c30313b53ef211740556e2087b1d60f7e3becf2cbaa9.zip?<signed query elided>": Forbidden (agent proxy: no rule or network setting allows this host)
-rc=1
