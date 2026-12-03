@@ -9,6 +9,7 @@ by that harness's module table, is the `inputs` seam.
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -124,6 +125,16 @@ R.check(
     _cr_act.get("combi_dhw_fraction") == _cr_x.combi_dhw_fraction
     and "combi_dhw_fraction" not in _cr_act_0 and "dhw_power" in _cr_act_0,
     f"{_cr_act.get('combi_dhw_fraction')} {sorted(_cr_act_0)[:4]}",
+)
+_cr_bare = _cr_opt.get_current_action(
+    replace(_cr_x, predictive_info={"dhw_target_temperature": 55.0}), _cr_x.timestamps[0])
+R.check(
+    "the current action's predictive factors: absent from the solve's insight they read "
+    "1.0, 1.0 and 0.0, and the exchange day's action carries all three",
+    (_cr_bare.get("solar_reduction_factor"), _cr_bare.get("wind_anticipation_factor"),
+     _cr_bare.get("pre_heat_urgency")) == (1.0, 1.0, 0.0)
+    and {"solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency"} <= set(_cr_act),
+    f"{[_cr_bare.get(k) for k in ('solar_reduction_factor', 'wind_anticipation_factor', 'pre_heat_urgency')]}",
 )
 _, _cr_after = _cr_solve(rounds=0, opt=_cr_opt)
 R.check(
