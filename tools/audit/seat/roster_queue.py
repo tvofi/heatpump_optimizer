@@ -1456,6 +1456,10 @@ def _drain_tests(ck):
             {"group": "H", "issues": [], "resume": {"stage": "not-started"}}]}, indent=1))
         (repo / roster_lib.DURATIONS).parent.mkdir(parents=True)
         (repo / roster_lib.DURATIONS).write_text(json.dumps({"sizes_hours": {"S": 1}}))
+        ruling = "dev/programme/triage/r12-batch1.md"  # (b) the enqueue path's triage gate reads it
+        (repo / ruling).parent.mkdir(parents=True)
+        (repo / ruling).write_text("# r12 batch 1\n\n## P1: an accepted carry\nVerdict: ACCEPT -> G (carry)\n\n"
+                                   "## P2: a rejected watcher\nVerdict: REJECT\n")
         _git("add", "-A", cwd=repo, env=env)
         _git("commit", "-qm", "r", cwd=repo, env=env)
         sha = _git("rev-parse", "HEAD", cwd=repo, env=env).stdout.strip()
@@ -1504,8 +1508,29 @@ def _drain_tests(ck):
         ck("(b) the editor's own reason: an unknown after-group, and the same group after G passes (null)",
            "after names no group: ['NOPE']" in (check(["append-group", "N", f"@{grp}"]) or "")
            and check(["append-group", "N", f"@{okg}"]) is None, check(["append-group", "N", f"@{grp}"]))
+        # (b) check_op runs the write path's triage and privacy gates, not only the op:
+        # each refusal reaches enqueue, and its null (an ACCEPT citation, a scrubbed
+        # path) passes the same gate, so deleting either gate turns its refusal None.
+        rejected = f"proposal P2: a watcher. triage: {ruling}#P2"
+        accepted = f"proposal P1: a carry. triage: {ruling}#P1"
+        hostpath = "evidence in /" + "Users/someone/sweep/run.log"  # built, not spelled
+        ck("(b) check_op: a carry citing a REJECT ruling is refused by the triage gate",
+           "is not an ACCEPT ruling (REJECT)" in (check(["append-carry", "G", rejected]) or ""),
+           check(["append-carry", "G", rejected]))
+        ck("(b) check_op null: the same carry citing its ACCEPT ruling passes",
+           check(["append-carry", "G", accepted]) is None, check(["append-carry", "G", accepted]))
+        ck("(b) check_op: a carry naming a host path is refused by the privacy gate",
+           "scrub the path" in (check(["append-carry", "G", hostpath]) or ""),
+           check(["append-carry", "G", hostpath]))
+        ck("(b) check_op: a resume value naming a host path is refused by the privacy gate",
+           "scrub the path" in (check(["set-resume", "G", hostpath, "--field", "note"]) or ""),
+           check(["set-resume", "G", hostpath, "--field", "note"]))
+        ck("(b) check_op null: the same carry scrubbed passes",
+           check(["append-carry", "G", "evidence in the sweep's run.log"]) is None)
         before = (st / QUEUE).read_bytes()
-        bad = [("a malformed line", "set-stage"), ("a mark-carry by index", "mark-carry G 0 dismissed x"),
+        bad = [("a carry citing a REJECT triage ruling", f"append-carry G {shlex.quote(rejected)}"),
+               ("a carry naming a host path", f"append-carry G {shlex.quote(hostpath)}"),
+               ("a malformed line", "set-stage"), ("a mark-carry by index", "mark-carry G 0 dismissed x"),
                ("an append-group with an unknown after-group", f"append-group N @{grp}"),
                ("a wire to an unknown group", "wire-issue NOPE 7"),
                ("a move-finding the source does not hold", "move-finding G H 99")]

@@ -3541,6 +3541,9 @@ def _self_test() -> int:
           "holds #9 in neither" in (refused(lambda: op_move_finding(r, "A", "B", "9")) or "") and r == rost())
     check("move-finding: refused into a finished group",
           "D is done" in (refused(lambda: op_move_finding(r, "A", "D", "3")) or "") and r == rost())
+    check("move-finding: refused when source and destination are one group, the roster unchanged (no note)",
+          "A is both source and destination" in (refused(lambda: op_move_finding(r, "A", "A", "3")) or "")
+          and r == rost())
     check("move-finding parses as <group> <dest> <issue> (null: a missing issue is a parse error)",
           parse_op(["move-finding", "A", "B", "4", "--worktree", "w"])[1:] == ("B", ["4"])
           and _raises_exit(lambda: parse_op(["move-finding", "A", "B", "--worktree", "w"])))

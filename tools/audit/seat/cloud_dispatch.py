@@ -913,6 +913,11 @@ def _group_checks(check) -> None:
         qenv = {**env, "HPO_STATE_DIR": str(qstate)}
         check("dispatch: a fixer for a done group is refused (the re-dispatch of merged work)",
               "R10-DONEC is done" in reason("R10-DONEC"))
+        with contextlib.redirect_stderr(io.StringIO()):  # the no-HPO_STATE_DIR note
+            others = [stage_refusal(r, "R10-DONEC", donec, str(work), {}) for r in ROLES if r != "fixer"]
+        check("dispatch null: a finished stage refuses only the fixer; every other role for the done group "
+              "passes the stage check, and a probe for it dispatches",
+              others == [None] * (len(ROLES) - 1) and not refused("R10-DONEC", "probe"))
         check("dispatch: a group with a queued, unapplied set-stage is refused PENDING-STAGE, naming the op",
               reason("R10-PEND", environ=qenv).startswith("PENDING-STAGE R10-PEND: `set-stage R10-PEND done")
               and reason("R10-PEND", role="designer", environ=qenv).startswith("PENDING-STAGE"))
