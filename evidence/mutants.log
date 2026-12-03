@@ -1,11 +1,37 @@
-R1 class scope not skipped: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-R2 global decl ignored in is_module: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-R3 walrus binds comprehension: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-R4 first iterable visited inside comp: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-R5 defaults visited inside fn: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-R6 except name not bound: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-R7 seam_imports resolves shortcut removed: RESULT checks=10 fail=4 KILLED ['null control (copy, the resolution rule): a same-text d', "null control (copy, aliases): tests/plants.py's `_t2_co", 'null control (copy, the import forms): over 32 pairs of', 'null control (copy, the scopes): over 34 constructs bin']
-R8 visit_Global re-spell dropped: RESULT checks=10 fail=1 KILLED ['null control (copy, the scopes): over 34 constructs bin']
-RESULT mutants=8 survivors=0 []
-
-[exited with code 0]
+== m1 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m2 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m3 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m4 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m5 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m6 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+RESULT checks=12 fail=1
+== m7 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2
+== m8 
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=1
+== m9 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+RESULT checks=12 fail=1
+== m10 
+FAIL null control (copy, a class body's order): over 17 class-body reads of a name the cla
+FAIL census (a class body's order against CPython): 7918 class-body reads of X over genera
+RESULT checks=12 fail=2

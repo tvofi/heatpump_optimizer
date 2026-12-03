@@ -3,7 +3,7 @@ import sys, json, re
 from pathlib import Path
 wt, guard = Path(sys.argv[1]), sys.argv[2]
 lines = (wt / "tests/entities.py").read_text().splitlines(keepends=True)
-sec = "".join(lines[45666:46013])
+sec = "".join(lines[45666:46165])
 sec = sec.replace('_FFZ_ROOT / "dev" / "audit" / "harnesses" / "features_freeze.py"', repr(guard))
 class _R:
     def __init__(s): s.res = []
