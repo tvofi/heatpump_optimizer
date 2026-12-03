@@ -1,0 +1,3 @@
+  ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and
+
+ALL 2865 ENTITY CHECKS PASSED
