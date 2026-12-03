@@ -1,0 +1,6 @@
+commit 4c38c88eb12ee12d616ff7e78795ad15d89d85ee
+Merge: 7ec536dbe8 7c9ffb609d
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Wed Dec 2 23:23:16 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into fix/r11-carry-predict

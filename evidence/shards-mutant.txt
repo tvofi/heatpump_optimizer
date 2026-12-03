@@ -1,0 +1,4 @@
+  ok   #3902: run.sh with no shard runs every script (the unsharded job; null control)
+  ok   #3902: run.sh refuses a shard its plan does not hold, and runs nothing
+shards self-test: 28 checks, 1 failed
+rc=1
