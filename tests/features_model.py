@@ -24,7 +24,10 @@ from harness import FakeEntry, FakeHass, Results
 
 from heatpump_optimizer import config_flow as _cm_flow
 from heatpump_optimizer import cop_law as _cm_law
+from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
+from homeassistant.helpers import storage as _cm_storage
 from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP
 
 R = Results("Feature modules: the model seam")
@@ -161,6 +164,20 @@ R.check("the options flow refuses each malformed map with its own key",
         _cm_got == _cm_refusals, f"{_cm_got}")
 R.check("the learning view names the map basis only under a map",
         _cm_law.basis_view(None) == {} and _cm_law.basis_view(_cm1.params.cop_map) == {"cop_basis": "map"})
+# The example map docs/configuration.md "Performance map" prints, verbatim,
+# comment line included: the page must accept what the guide tells a user to paste.
+_CM_DOC_EXAMPLE = """# outdoor:  -15   -7    2    7
+-15 -7 2 7
+35  2.3  2.8  3.4  4.1
+45  1.9  2.3  2.8  3.4
+55  1.6  1.9  2.3  2.7
+"""
+_cm_doc = _cm_law.map_from_config(_CM_DOC_EXAMPLE, True)
+R.check("the guide's example map, its # comment line included, parses as a 4 x 3 map",
+        _cm_flow._cop_map_errors({"heat_pump_cop_map": _CM_DOC_EXAMPLE}) == {} and _cm_doc is not None
+        and _cm_doc.outdoor_c == (-15.0, -7.0, 2.0, 7.0) and _cm_doc.supply_c == (35.0, 45.0, 55.0)
+        and _cm_doc.cop[0] == (2.3, 2.8, 3.4, 4.1),
+        f"{_cm_flow._cop_map_errors({'heat_pump_cop_map': _CM_DOC_EXAMPLE})}")
 R.check("an unparseable stored map prices the nameplate, never a guess",
         _CmTP.from_config({"heat_pump_cop_map": "-7 2\n35 2 3 4\n"}).cop_map is None)
 
@@ -193,5 +210,72 @@ R.check("the anchor is written only while a map is in force",
                       "same map's store, map on": _cm_fp, "map store, map off": None}
         and "cop_law_anchor" not in _cm_cases["nameplate store, map off"][0]._thermal_learning_payload(),
         f"{_cm_saved}")
+
+
+
+def _cm_coord(with_map, entry_id, **data):
+    opts = {"heat_pump_cop_map": _CM_TEXT} if with_map else {}
+    return Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
+                                             "outdoor_temp_entity": "sensor.outdoor", **data},
+                                       options=opts, entry_id=entry_id))
+
+
+# The COP health watch on a priced-lift install with a supply sensor, at -7 °C
+# outdoor and a 55 °C supply. Under the map it divides by the map's own ratio
+# (1.5 / 2.0, its 55 and 35 °C rows), not the nameplate Carnot factor. It files
+# the sample under its own "maplift" baseline.
+def _cm_watch(with_map, entry_id):
+    coord = _cm_coord(with_map, entry_id, heat_pump_supply_temp_entity="sensor.supply")
+    _cm_publish(coord, flow_curve_cop=True)
+    coord._flow_bias.last_supply_c = 55.0
+    coord._ctx._current_state.outdoor_temperature = -7.0
+    return coord, _cm_watch_lift(coord, False)
+
+
+_cm_wmap, _cm_wjudged = _cm_watch(True, "cm5")
+_cm_wnp, _cm_wnp_judged = _cm_watch(False, "cm6")
+R.check("a map install's COP watch divides by the map's ratio, into the maplift baseline",
+        _cm_wjudged == (0.75, "maplift"), f"{_cm_wjudged!r}")
+R.check("... and a nameplate install's by the Carnot lift factor, into the lift baseline",
+        _cm_wnp_judged == (_cm_wnp._thermal_model.flow_lift_factor(-7.0, 55.0), "lift")
+        and _cm_wnp_judged[0] != 0.75, f"{_cm_wnp_judged!r}")
+
+# The map's baseline survives a restart beside the nameplate one.
+_cm_wmap._cop_baseline[(4, "maplift")] = (3.1, 12)
+_cm_wmap._cop_baseline[(4, "lift")] = (2.9, 7)
+asyncio.run(_cm_wmap._async_save_thermal_learning())
+_cm_back = _cm_coord(True, "cm5")
+asyncio.run(_cm_back._async_load_thermal_learning())
+R.check("a map's COP baseline survives a store round-trip under its own tag",
+        {k: tuple(v) for k, v in _cm_back._cop_baseline.items()} == {(4, "maplift"): (3.1, 12), (4, "lift"): (2.9, 7)},
+        f"{dict(_cm_back._cop_baseline)}")
+
+# A law change writes the store at load: a complete payload a nameplate install
+# wrote, loaded under a map, is saved again with the map's anchor; the same
+# payload reloaded under the same map writes nothing (the control).
+asyncio.run(_cm_wnp._async_save_thermal_learning())
+_cm_key = _cm_wnp._thermal_learning_store._key
+_cm_moved = _cm_coord(True, "cm6")
+_cm_n0 = _cm_storage.SAVE_COUNTS.get(_cm_key, 0)
+asyncio.run(_cm_moved._async_load_thermal_learning())
+_cm_n1 = _cm_storage.SAVE_COUNTS.get(_cm_key, 0)
+_cm_anchor = asyncio.run(_cm_moved._thermal_learning_store.async_load()).get("cop_law_anchor")
+asyncio.run(_cm_moved._async_load_thermal_learning())
+_cm_n2 = _cm_storage.SAVE_COUNTS.get(_cm_key, 0)
+R.check("a moved COP law writes the store once at load, under the map's anchor",
+        (_cm_n1 - _cm_n0, _cm_anchor, _cm_n2 - _cm_n1) == (1, _cm_fp, 0),
+        f"writes {_cm_n1 - _cm_n0}, anchor {_cm_anchor!r}, reload writes {_cm_n2 - _cm_n1}")
+
+# The published learning view and the model-status sensor name the basis only under a map.
+_cm_wmap.data = _cm_wmap._learning_view()
+_cm_wnp.data = _cm_wnp._learning_view()
+_cm_cop_attr = {k: _cm_sensor.ModelStatusSensor(c, FakeEntry(data={})).extra_state_attributes["cop"]
+                for k, c in (("map", _cm_wmap), ("nameplate", _cm_wnp))}
+R.check("the learning view publishes cop_basis map under a map, nothing on the nameplate",
+        _cm_wmap.data.get("cop_basis") == "map" and "cop_basis" not in _cm_wnp.data,
+        f"{_cm_wmap.data.get('cop_basis')!r} {_cm_wnp.data.get('cop_basis')!r}")
+R.check("the model-status sensor's cop attribute carries basis map only under a map",
+        _cm_cop_attr["map"].get("basis") == "map" and "basis" not in _cm_cop_attr["nameplate"],
+        f"{_cm_cop_attr}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
