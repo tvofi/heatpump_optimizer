@@ -1,0 +1,34 @@
+Fix review: merge 00697b731213d58fee111ccad486de92b88f4a43
+
+bus-nonce: 2ccb9e721fdedb7b955943532ed49029
+pending-ci: gate
+
+Round 1. Reviewed from a detached worktree at 00697b731213d58fee111ccad486de92b88f4a43; merge base e5428f39dc17daf7366fedf150ba8c5c4e227a9c; `git merge-tree --write-tree origin/main 00697b731213d58fee111ccad486de92b88f4a43` exits 0 (tree c0fb8930a8).
+
+## Findings
+
+- README.md "Data and privacy", "Stored locally": the sentence sends the reader to the file list in Removal, which names twelve store files; the package writes nineteen per entry. Not listed: debug, duty_switch, fault_log, notifier, off_restore, pump_duty, room_history (ev/privacy_factcheck.txt). The sentence is true of the learners and ledgers it names; a reader takes the list as the whole of what is stored, and the debug ring and the room history hold readings. The list and its count predate this diff. Carry: R11-OWNER-LEGAL-STRINGS
+- README.md "Diagnostics are yours to share or not": every item named as redacted is redacted over the whole payload (diagnostics.py:418-447). The kept list is not the whole of what is kept: the Home Assistant time zone (replay_doc.py:659) and the entry id inside store names stay, and an entry name shorter than six characters is removed under its key only. The sentence does not say the list is complete and tells the reader to read the file. Carry: R11-OWNER-LEGAL-STRINGS
+- README.md "Tibber, if it is your price source": the token also goes to Tibber when reauthentication checks a new token (config_flow.py:3328) and when the options flow checks a changed one (config_flow.py:3736); the text names setup and the price refresh. The recipient is the same in all four. Carry: dismissed: the recipient and the data sent are as stated, the two unnamed occasions are the same check
+- SECURITY.md: "a report is read when time allows" states that a report is read, and "Fixes ship in a release" (already on main, edited here) states that fixes ship; both sit beside "no support obligation" and read as undertakings. A wording that states neither (a report may be read; a fix, if one is made, ships on the latest tag) removes them. Carry: R11-OWNER-LEGAL-STRINGS
+- NOTICE: "The integration itself imports numpy, scipy and threadpoolctl ... (BSD-3-Clause)" names one licence for three packages whose wheels also carry bundled components under other licences, and "which is compatible with the MIT terms" is a legal conclusion stated as fact. Neither changes an obligation of this repository, which ships no copy. Carry: dismissed: no copy is distributed here, the sentence adds no obligation and removes none
+
+## Notes
+
+Note: body-stale: item 11 says docs/site/fonts/OFL-SourceSans3.txt does not carry the font's copyright statement; the diff adds it to that file. Carry: dismissed: paperwork, the diff is as reviewed
+Note: body-stale: item 7 says DISCLAIMER.md names every third party the documentation names; the documentation also names ESPHome, Stiebel, alpha innotec and Novelan, which the list reaches only through "any heat pump or controller manufacturer" (ESPHome not at all). Carry: dismissed: paperwork, the clause covers manufacturers and ESPHome is an Open Home Foundation project
+
+## Evidence
+
+- Step 1, the one pin the body names: with the "An experimental hobby project" paragraph deleted from DISCLAIMER.md, `python3 tests/doc_claims.py` fails 1 of 449, `every data-src claim is in its section of the reader documents` (ev/doc_claims_mutant.txt); restored, ALL 449 checks PASSED (ev/doc_claims_head.txt). The diff writes no production line, so the mutation lane draws no mutant from it.
+- Step 4: `python3 tests/env_drift.py --all` prints NO UNCLAIMED DRIFT over 56 scenarios and NO STALE FIXTURE (ev/env_drift.txt); both claim files are byte-identical to the merge base.
+- Step 5: VERSION, the manifest, RELEASE_NOTES.md, tests/golden and custom_components are untouched (`git diff --quiet <base>...HEAD` over them exits 0).
+- Step 8, the one moved figure: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` at the head exits 0 and leaves claims.json and claims.md byte-identical, C108 at 103 links (ev/claims_py.txt).
+- Step 14: no budget, closure, ledger, golden or score file moves; the D6 link count moves by the two relative links the README adds.
+- Privacy section against the code (ev/privacy_factcheck.txt): the only outbound HTTP call sites are Tibber (config_flow.py:543, price_model.py:847) and Open-Meteo (open_meteo.py:396); the price fetch takes no session when a price entity is the source (coordinator.py:6723); the Open-Meteo fetch returns before constructing its client unless the source is open_meteo (coordinator.py:6936) and the default source is the weather entity; the request carries latitude and longitude and no other install data; notifier.py only fires bus events; the card file makes no remote request. No telemetry, analytics or update check found.
+- Liability read of the added text: DISCLAIMER.md, the README warning and summary, CONTRIBUTING.md and the site notes state exclusions and conditions; the two promise-shaped sentences are the SECURITY.md finding above. No added sentence states a view of the owner, a contributor or an agent on anything but the code and the product.
+- NOTICE against the tree: the four font files and both OFL texts are under docs/site/fonts/; tools/policy/vendor/markdown-it.LICENSE is MIT, Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin; pages.yml installs Mermaid by npm ci and copies mermaid.min.js, and no Mermaid library file is tracked; the manifest requires numpy, scipy and threadpoolctl.
+- Not re-derived: the Source Sans 3 copyright line "Copyright 2010-2024 Adobe" in NOTICE and OFL-SourceSans3.txt. fontTools is not installed here to read the font's name table and the upstream licence file is outside this seat's repository scope. Carry: dismissed: evidence, not a finding
+- Step 10: the body's three roster carries resolve on origin/handoff/audit-r11-roster (R11-OWNER-LEGAL-PACKAGING and R11-OWNER-LEGAL-STRINGS, both not-started); the packet's carry_audit reads 4 routed, 0 unrouted.
+- Fact reads across files were done by two read-only subagents and the lines this verdict cites were re-read or re-grepped at the head by this seat, except the diagnostics.py, debugger.py and replay_doc.py line numbers, which are the subagent's.
+- CI at the head: `merge_train.py classify 00697b731213d58fee111ccad486de92b88f4a43 --pr 4050` printed `WAIT 00697b731213d58fee111ccad486de92b88f4a43 pending: gate red: none` on every run from 13:56 to 14:26 UTC (exit 3); the live head was still 00697b731213d58fee111ccad486de92b88f4a43 at the last one. `tests / nightly-status` is red and is not in the set `merge_train.py owed-reds` prints, so it is neither answered nor a block.
