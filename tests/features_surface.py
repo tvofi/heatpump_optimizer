@@ -2222,6 +2222,16 @@ R.check(
     and "saving_wood_cost" in _wc_notifier.EVENT_DATA[_wc_notifier.EVENT_MONTHLY_RECEIPT],
     repr(_wc_events),
 )
+_wc_fired = tuple(
+    _wc_notifier._event_data(_wc_notifier.EVENT_MONTHLY_RECEIPT, _wc_receipt(wood))
+    for wood in ({}, {"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}))
+R.check(
+    "the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set",
+    "saving_wood_cost" not in _wc_fired[0] and _wc_fired[1]["saving_wood_cost"] == "estimated"
+    and "entry_id" in _wc_fired[0] and _wc_fired[0]["entry_id"] is None
+    and set(_wc_fired[1]) == set(_wc_notifier.EVENT_DATA[_wc_notifier.EVENT_MONTHLY_RECEIPT]),
+    repr(_wc_fired),
+)
 R.check(
     "a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost",
     _wc_bare == _wc_unheated and "fuel_sek" not in _wc_bare[0] and "saving_wood_cost" not in _wc_bare[0]
