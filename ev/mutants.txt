@@ -1,0 +1,19 @@
+clean rc=0
+solved rc=0
+solve rc=1
+
+== features block clean
+
+ALL 62 FEATURES BLOCK PASSED
+== features block solved
+
+ALL 62 FEATURES BLOCK PASSED
+== features block solve
+    ^
+TypeError: heatpump_optimizer.optimizer.SolveInputs() argument after ** must be a mapping, not NoneType
+== block_duty clean
+ALL 168 BLOCK DUTY CHECKS PASSED
+== block_duty solved
+1 of 168 BLOCK DUTY CHECKS FAILED
+  FAIL a what-if reads the live solve's charge flag and running reading, on a copy of its state  [TypeError: 'NoneType' object is not subscriptable]
+1 of 168 BLOCK DUTY CHECKS FAILED
