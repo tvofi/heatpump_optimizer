@@ -1,0 +1,12 @@
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 9s
+  null control custom_components/heatpump_optimizer/coordinator.py:396 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/coordinator.py:5116 RETURN_DEL
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 8s
+  null control custom_components/heatpump_optimizer/coordinator.py:396 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/guard_pins.py: custom_components/heatpump_optimizer/coordinator.py:5098 CMP_BOUND

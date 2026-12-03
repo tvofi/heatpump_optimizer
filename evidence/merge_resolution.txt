@@ -1,0 +1,7 @@
+git show --remerge-diff 19a51a7e92 -> empty (no hand resolution)
+git show --remerge-diff df31c7d8e3 -> empty (LEDGER-MERGE driver resolved tests/closures.json)
+git merge-tree --write-tree <p1> <p2> for both merges: tree == committed tree (git diff empty)
+guard_pins.py: every def in a7cab08725, 642f237f0e, 69c36b4448 present at head; no duplicate defs
+PR own diff interdiff (mb..old vs mb..new): only the two _external_heat_override ledger rows differ
+git merge-tree --write-tree origin/main(69c36b4448) df31c7d8e3: clean
+guard_pins.py at head: ALL 416 GUARD PIN CHECKS PASSED
