@@ -2955,12 +2955,6 @@
    "size": "M",
    "wave": 9,
    "issues": [
-    3313,
-    3314,
-    3369,
-    3637,
-    3656,
-    3706,
     3744,
     3748,
     3749,
@@ -2986,9 +2980,7 @@
     3794,
     3796,
     3800,
-    3848,
-    3922,
-    3961
+    3848
    ],
    "fixes": [],
    "after": [
@@ -11943,11 +11935,14 @@
    "size": "M",
    "wave": 9,
    "issues": [
+    3313,
     3314,
     3369,
     3637,
     3656,
-    3706
+    3706,
+    3922,
+    3961
    ],
    "fixes": [],
    "after": [],
@@ -11979,6 +11974,51 @@
     "last_step": null,
     "next_step": "dispatch the fixer; re-derive each friction count at the merge base first",
     "note": "created 2026-12-03 by the roster seat on tvofi's order, split from R11-CLOSEOUT-CLEANUP; overlap admitted (R11-CARRY-PREDICT-P2): owner order tvofi 2026-12-03: split the closeout so the 8 policy-friction issues run now; only the bug-class re-run waits for round end",
+    "pr": null
+   },
+   "carry": []
+  },
+  {
+   "group": "R11-OWNER-CONTRIB-LICENCE-CHECK",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "S",
+   "wave": 9,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "tools/policy/policy_lint.mjs",
+    "docs/CONTRIBUTING.md"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": "owner approving review before merge (policy: template and pr-contract)",
+   "rca": [],
+   "architect_note": "",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner order (tvofi, 2026-12-03, answering \"Should I add the contributor-licence checkbox to round 11 as a small group?\" with \"Yes, do that.\"): enforce the contribution-licence statement docs/CONTRIBUTING.md carries since #4050. (1) The pull-request template gains a \"Contribution licence\" heading holding one checkbox certifying the three points of CONTRIBUTING.md's licence section, and a \"Third-party:\" line naming any included third-party work and its licence, or none. (2) The existing pr-contract body check (`checkPrBody` in tools/policy/policy_lint.mjs) refuses a body whose heading is missing, whose box is unticked, or whose Third-party line is absent, naming what is missing. No new required check: it extends pr-contract. (3) For an adopted outside contribution, whose fork pull request is carried by our app-authored pull request, the body must link the contributor's own certification: their ticked box on the fork pull request, or their comment. The check verifies that a link is present. (4) Self-test: shown failing on a body without the box, passing with it, and the same for the outside-link arm. (5) The template and the pr-contract change are policy: owner approving review before merge.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-owner-contrib-licence-check",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; verify the checkPrBody site at the merge base",
+    "note": "created 2026-12-03 by the roster seat on tvofi's order; overlap admitted (R11-SEAM-docs, R11-CARRY-PREDICT-P2, R11-CLOSEOUT-POLICY-FRICTION): owner order tvofi 2026-12-03: contributor-licence checkbox enforced by pr-contract, folded into round 11 as a small group",
     "pr": null
    },
    "carry": []
