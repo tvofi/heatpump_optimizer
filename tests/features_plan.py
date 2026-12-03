@@ -2340,10 +2340,10 @@ from heatpump_optimizer.thermal_model import ThermalState as _HzState  # noqa: E
 from profiles import house as _hz_house, prices as _hz_prices, weather as _hz_weather  # noqa: E402
 
 R.check(
-    "the descent's softplus width is the smallest the stress sweep's "
-    "per-scenario check passes at (0.001 kW and 0.0005 kW left "
-    "shoulder/tariff+pv+cycle at 1.35x and 1.77x its uncommitted "
-    "evaluations; a wider one moves more plans further)",
+    "the descent's softplus width is the design's 0.002 kW: on each of "
+    "four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed "
+    "evaluations to at most 0.76x the hard hinge's, where 0.0005 kW "
+    "leaves 1.10x on one; a wider one moves more plans further",
     _hz_w == 0.002,
     f"DESCENT_HINGE_KW = {_hz_w!r}",
 )
