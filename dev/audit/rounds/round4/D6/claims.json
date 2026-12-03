@@ -380,27 +380,27 @@
  {
   "id": "C43",
   "source": "hacs.json",
-  "claim": "hacs.json requires Home Assistant 2025.2.0",
+  "claim": "hacs.json requires Home Assistant 2025.6.0",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='2025.2.0' measured='2025.2.0'",
+  "result": "documented='2025.6.0' measured='2025.6.0'",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C44",
   "source": "README.md badge",
-  "claim": "Home Assistant 2025.2.0+ badge matches hacs.json",
+  "claim": "Home Assistant 2025.6.0+ badge matches hacs.json",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='2025.2.0' measured='2025.2.0'",
+  "result": "documented='2025.6.0' measured='2025.6.0'",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C45",
   "source": "README.md Requirements",
-  "claim": "Home Assistant 2025.2.0 or newer",
+  "claim": "Home Assistant 2025.6.0 or newer",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='2025.2.0' measured='2025.2.0'",
+  "result": "documented='2025.6.0' measured='2025.6.0'",
   "verdict": "true",
   "truth": ""
  },

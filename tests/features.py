@@ -28865,6 +28865,7 @@ R.check(
 _hpo_wrong = []
 for _hpo_svc, _hpo_fn in _HPO_SERVICE_MAP.items():
     _hpo_obj = _hpo_registered.get(_hpo_svc)
+    if getattr(getattr(_hpo_obj, "func", None), "__name__", "") == "_async_admin_handler": _hpo_obj = _hpo_obj.args[-1]  # noqa: E701 -- the admin gate's partial(handler, hass, binding)
     if (
         getattr(_hpo_obj, "func", _hpo_obj)
         is not getattr(_hpo_services, _hpo_fn, None)
@@ -28881,10 +28882,9 @@ _hpo_services_path = _Path("custom_components/heatpump_optimizer/services.py")
 _hpo_reg_sites = 0
 if _hpo_services_path.exists():
     for _hpo_n in _hpo_ast.walk(_hpo_ast.parse(_hpo_services_path.read_text())):
-        if (
-            isinstance(_hpo_n, _hpo_ast.Call)
-            and isinstance(_hpo_n.func, _hpo_ast.Attribute)
-            and _hpo_n.func.attr == "async_register"
+        if isinstance(_hpo_n, _hpo_ast.Call) and (  # plain, or through the admin gate
+            getattr(_hpo_n.func, "attr", None) == "async_register"
+            or getattr(_hpo_n.func, "id", None) == "async_register_admin_service"
         ):
             _hpo_reg_sites += 1
 R.check(
