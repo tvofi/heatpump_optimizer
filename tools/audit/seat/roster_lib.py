@@ -1393,6 +1393,13 @@ def _self_test() -> int:
     check("the views partition the registry (derivable + disposition)",
           set(DERIVABLE) | set(DISPOSITION) == set(STAGES)
           and not set(DERIVABLE) & set(DISPOSITION), STAGE_KIND)
+    wave = (_ROOT / ".claude/workflows/web-fix-wave.js").read_text(encoding="utf-8")
+    lit = re.search(r"const KNOWN_STAGES = \[([^\]]*)\]", wave)
+    known = re.findall(r"'([a-z-]+)'", lit.group(1)) if lit else []
+    absent = [w for w in STAGES if w not in known]
+    print(f"  scope  {len(STAGES)} registered stage(s), {len(absent)} absent from web-fix-wave.js KNOWN_STAGES")
+    check("every STAGE_KIND word is one .claude/workflows/web-fix-wave.js KNOWN_STAGES knows (the wave routes or holds it)",
+          bool(lit) and bool(known) and not absent, f"absent={absent}")
     check("live claims are derivable (a merge can close them) and live",
           set(LIVE_CLAIM) <= set(DERIVABLE) and set(LIVE_CLAIM) <= set(LIVE),
           (LIVE_CLAIM, LIVE))
