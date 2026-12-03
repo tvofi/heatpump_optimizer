@@ -1,0 +1,5 @@
+M3-finished-any-role KILLED ["cloud_dispatch rc=1 ['FAIL dispatch null: a finished stage refuses only the fixer; every other role for the done group passes the stage check, and a probe for it ']"]
+M11-check_op-triage KILLED ['roster_edit rc=0 []', "roster_queue rc=1 ['FAIL (b) check_op: a carry citing a REJECT ruling is refused by the triage gate (got: None)', 'FAIL (b) enqueue refuses a carry citing a REJECT triage ruling: rc 2, a reason, the queue byte-identical (got: QUEUED key=q-c9253382e1c6 app']"]
+M12-check_op-privacy KILLED ['roster_edit rc=0 []', "roster_queue rc=1 ['FAIL (b) check_op: a carry naming a host path is refused by the privacy gate (got: None)', 'FAIL (b) check_op: a resume value naming a host path is refused by the privacy gate (got: None)']"]
+M6-move-finding-self KILLED ["roster_edit rc=1 ['FAIL move-finding: refused when source and destination are one group, the roster unchanged (no note) (got: )']"]
+done
