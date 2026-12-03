@@ -1,0 +1,17 @@
+2a3
+> +- [#4029](https://github.com/tvofi/heatpump_optimizer/pull/4029) — **merged `146d8b1`**, R11-CARRY-MERGE-TRAIN: carries (R11-CARRY-MERGE-TRAIN).
+3a5
+> +- [#4039](https://github.com/tvofi/heatpump_optimizer/pull/4039) — **merged `180261f`**, R11-INSTR-SURVIVOR-LEDGER: survivor repeats ledger.
+9a12
+> +- [#4053](https://github.com/tvofi/heatpump_optimizer/pull/4053) — **merged `a5ce517`**, machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer (R11-CARRY-MACHINERY-CHECK).
+10a14,16
+> +- [#4056](https://github.com/tvofi/heatpump_optimizer/pull/4056) — **merged `346e83f`**, Admit Markus8510 to the outside-contributor allowlist.
+> +- [#4057](https://github.com/tvofi/heatpump_optimizer/pull/4057) — **merged `3a4380a`**, ci: absorb main's measured self-test reads.
+> +- [#4059](https://github.com/tvofi/heatpump_optimizer/pull/4059) — **merged `9a64ccb`**, ci: absorb main's measured self-test reads.
+12a19
+> -- [#4029](https://github.com/tvofi/heatpump_optimizer/pull/4029) — **open**, R11-CARRY-TICK-OWED: carries (R11-CARRY-TICK-OWED)
+13a21
+> -- [#4039](https://github.com/tvofi/heatpump_optimizer/pull/4039) — **open**, R11-INSTR-SURVIVOR-LEDGER: survivor repeats ledger (R11-INSTR-SURVIVOR-LEDGER)
+17a26,27
+> -- [#4053](https://github.com/tvofi/heatpump_optimizer/pull/4053) — **open**, machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer (R11-CARRY-MACHINERY-CHECK)
+> -- [#4056](https://github.com/tvofi/heatpump_optimizer/pull/4056) — **open**, Admit Markus8510 to the outside-contributor allowlist (r11-owner-allow-markus)
