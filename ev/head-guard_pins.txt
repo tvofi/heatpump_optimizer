@@ -1,0 +1,7 @@
+  ok   R11-RECUT-sysid 6e67f128 outdoor floor admitted (D3-wave-6e67f128730b3ecd)
+  ok   R11-RECUT-sysid 20e001c4 the window's end hour is outside it (D3-wave-20e001c48fb19330)
+  ok   R11-RECUT-sysid 0baef4e8 an idle step records nothing (D3-wave-0baef4e86433b225)
+  ok   R11-RECUT-sysid b3c0e51c settle COP floored at 0.1 (D3-wave-b3c0e51c511b2618)
+  ok   R11-RECUT-sysid 9dd05474 settle plan power floored at 0 (D3-wave-9dd0547496b091b0)
+  ok   R11-RECUT-sysid 8840eb67 a settle abort ends the cycle (D3-wave-8840eb67a646cd97)
+ALL 402 GUARD PIN CHECKS PASSED

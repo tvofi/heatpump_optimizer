@@ -1,0 +1,3 @@
+  ok   the platform adds the sweep button beside the system-identification one, under its own key and translation key
+
+ALL 101 FEATURE CHECKS (ACTUATION SEAM) PASSED

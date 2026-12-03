@@ -1,0 +1,3 @@
+RESULT cells=57 count
+RESULT biased_admitted=3 count
+RESULT biased_admitted_first_order=0 count

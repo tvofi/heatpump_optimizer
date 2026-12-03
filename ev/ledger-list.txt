@@ -1,0 +1,11 @@
+  pinned   custom_components/heatpump_optimizer/sysid.py:1501 CMP_BOUND: return hour > cfg.start_hour or hour < cfg.end_hour
+  pinned   custom_components/heatpump_optimizer/sysid.py:1501 CMP_BOUND: return hour >= cfg.start_hour or hour <= cfg.end_hour
+  pinned   custom_components/heatpump_optimizer/sysid.py:1910 CMP_BOUND: if not (cfg.min_outdoor_temp < outdoor_temp <= cfg.max_outdoor_temp):
+  pinned   custom_components/heatpump_optimizer/sysid.py:1910 CMP_BOUND: if not (cfg.min_outdoor_temp <= outdoor_temp < cfg.max_outdoor_temp):
+  pinned   custom_components/heatpump_optimizer/sysid.py:1910 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/sysid.py:2098 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/sysid.py:2123 CLAMP_DROP: thermal_cop = (cop)
+  pinned   custom_components/heatpump_optimizer/sysid.py:2127 CLAMP_DROP: self.samples[-1].power_kw = (plan_power_kw) * thermal_cop
+  pinned   custom_components/heatpump_optimizer/sysid.py:1501 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/sysid.py:2130 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/sysid.py:1598 BOOLOP: sweep_gated = ok or experiment.kind == KIND_SWEEP

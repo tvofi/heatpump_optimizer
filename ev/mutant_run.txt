@@ -1,0 +1,8 @@
+mutant_run: per-mutant timeout 83s = max(60, 3 x max(tests/guard_pins.py recorded 28s, this host's baseline 7.4s))
+SURVIVED NULL
+KILLED 6e67f128730b3ecd
+KILLED 20e001c48fb19330
+KILLED 0baef4e86433b225
+KILLED b3c0e51c511b2618
+KILLED 9dd0547496b091b0
+KILLED 8840eb67a646cd97
