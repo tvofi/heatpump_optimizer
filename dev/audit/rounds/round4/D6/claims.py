@@ -851,11 +851,11 @@ claim("C41", "docs/architecture.md:module map",
 # --- C42..C46 versions -----------------------------------------------------
 eq("C42", "manifest.json", "manifest version equals VERSION", CMD,
    MANIFEST["version"], VERSION)
-eq("C43", "hacs.json", "hacs.json requires Home Assistant 2025.2.0", CMD,
-   HACS["homeassistant"], "2025.2.0")
-eq("C44", "README.md badge", "Home Assistant 2025.2.0+ badge matches hacs.json", CMD,
+eq("C43", "hacs.json", "hacs.json requires Home Assistant 2025.6.0", CMD,
+   HACS["homeassistant"], "2025.6.0")
+eq("C44", "README.md badge", "Home Assistant 2025.6.0+ badge matches hacs.json", CMD,
    re.search(r"Home%20Assistant-([0-9.]+)%2B", README).group(1), HACS["homeassistant"])
-eq("C45", "README.md Requirements", "Home Assistant 2025.2.0 or newer", CMD,
+eq("C45", "README.md Requirements", "Home Assistant 2025.6.0 or newer", CMD,
    re.search(r"Home Assistant ([0-9.]+) or newer", README).group(1), HACS["homeassistant"])
 _wf = (ROOT / ".github" / "workflows")
 _ci = "\n".join(p.read_text() for p in sorted(_wf.glob("*.yml"))) if _wf.is_dir() else ""
