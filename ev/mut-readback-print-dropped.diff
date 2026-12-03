@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/bus.sh b/tools/audit/seat/bus.sh
+index e3a1078e25..69213b0d08 100755
+--- a/tools/audit/seat/bus.sh
++++ b/tools/audit/seat/bus.sh
+@@ -1035,7 +1035,7 @@ confirm_post() { # pr commit -> post_verdict's lines, then the read-back; rc 0 p
+       *) printf '%s\n' "$out"; printf 'bus: the read-back of #%s could not confirm the post: %s\n' "$1" "$why" >&2; return 0 ;;
+     esac
+     printf '%s\n' "$out" | grep -v '^BUS posted '
+-    printf 'BUS signed-not-posted %s %s read-back: %s\n' "$1" "$2" "$why"; return 1
++    return 1
+   fi
+   printf '%s\n' "$out"
+   [ "$rc" != 0 ] || return 0

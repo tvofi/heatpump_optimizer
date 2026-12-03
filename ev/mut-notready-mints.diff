@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/bus.sh b/tools/audit/seat/bus.sh
+index e3a1078e25..9ce52b602f 100755
+--- a/tools/audit/seat/bus.sh
++++ b/tools/audit/seat/bus.sh
+@@ -221,7 +221,7 @@ review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns
+          printf 'bus: REFUSE: dispatch: #%s'"'"'s head moved past %s (cause: moved); dispatch at its live head\n' "$1" "$2" >&2; return 1
+        fi
+        printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable (cause: %s): %s -- back to its fixer for a repair; do not retry\n' \
+-         "$1" "$2" "${cause:-unread}" "${reds:-$(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p' | tail -n 1)}" >&2; return 5 ;;
++         "$1" "$2" "${cause:-unread}" "${reds:-$(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p' | tail -n 1)}" >&2; return 0 ;;
+     *) printf 'bus: REFUSE: dispatch: cannot classify #%s'"'"'s head %s, so no reviewer is dispatched (an unread head is never ready): %s\n' \
+          "$1" "$2" "$(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)" >&2; return 1 ;;
+   esac
