@@ -14,10 +14,8 @@ cause, and the **process** that let the cause reach a user or an expensive gate.
 - the defect **turned a PR red on a check that a cheaper detector could have
   run.**
 
-The second trigger is a question, not a stopwatch: what separates is whether the
-same failure was reachable earlier and more cheaply than the gate that found it.
-Answer it by naming the cheaper detector and its standing cost, or by recording
-that none exists. One example each:
+The second trigger asks whether the same failure was reachable earlier and more
+cheaply than the gate that found it. One example each:
 
 - **Qualifies.** `closure.py no-copies` refused a test symbol that shared a name
   with a production symbol, after roughly fifteen minutes of CI. The same check
@@ -32,10 +30,11 @@ that none exists. One example each:
 
 1. **Fix the defect** under normal policy (`fixer.md`); nothing here replaces it.
 2. **In parallel, and in a separate seat** (the fixer is invested in the fix),
-   establish the root cause and the **process root cause**.
-3. **Address the root cause.** Countermeasures include worker instructions, the
-   plan, testing procedure, a local check, a hook, a CI change. When the defect
-   was found late in CI, a cheaper and earlier detector is strongly preferred.
+   establish the root cause and the **process root cause**: at once for a
+   product or release defect or an outage; machinery friction is counted by
+   family (`policy_lint.mjs --stats`) and analysed per family at round end (L8).
+3. **Address the root cause.** When the defect was found late in CI, a cheaper
+   and earlier detector is strongly preferred.
 4. **Address the process root cause when it pays for itself** (the cost test).
 5. **A countermeasure is a change like any other**: reproduced, verified,
    mutation-proven, independently reviewed.
@@ -57,8 +56,7 @@ every stale-pin PR while its unit read one of `mutation`'s two directions.
 For **(d)**, the countermeasure is rarely a new rule: it is making the process
 notice its own precondition change.
 
-**Repository rules and policy are changed only with the owner's approval**, and
-the request states which of the four states it addresses.
+A request to change policy states which of the four states it addresses.
 
 ## The cost test
 
@@ -88,6 +86,11 @@ instance of a `barriered` class, owes a class-eliminating barrier (tvofi,
 2026-09-25); the cost test picks its form, and a seat finding none within the
 bound asks the owner. `fold_ledger.py check` lists each with no barrier and no
 RCA document.
+
+**Kill criterion** (L7): after two weeks of `loop_ledger.py` reading k at or
+above 0.8 or `hotfix share` above 15% (an unread week counts for neither), a
+machinery RCA records cause and state and builds nothing, its class barrier
+included, and proposals are LOG, until the next round start.
 
 ## The bound
 
@@ -126,8 +129,7 @@ branch**; the checker is the **fix reviewer**, before returning `merge`.
 
 The fixer whose branch turned a check red names that check in the PR body, and
 answers the trigger's question there: the cheaper detector and its standing
-cost, or the recorded finding that none exists. Both answers are legitimate: the
-worked examples above are one of each.
+cost, or the recorded finding that none exists.
 
 The reviewer reads the PR's checks, not the body's account; an unanswered red is
 the note `root-cause-unanswered: <check>`, resolved at merge (card C5); a head
@@ -142,7 +144,5 @@ grades `main`, where the orchestrator fixes its lane and dispatches Nightly
 An `instrument-self-tests` step red at the head that the diff's scope selects (all if unread)
 is the pull request's finding, a block (`fix-review.md` step 11); others stay unowed.
 
-The first trigger — the defect reached a released version — has no moment
-cheaper than the issue itself, so it is carried by the **Root cause** section
-above and no verdict enforces it, deliberately: a rule claiming an enforcement
-it does not have is worse than one that says where it stops.
+The first trigger, a released defect, has no moment cheaper than its issue:
+the **Root cause** section above carries it, and no verdict enforces it.
