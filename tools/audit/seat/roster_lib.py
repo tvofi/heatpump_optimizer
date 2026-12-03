@@ -985,14 +985,13 @@ def is_outside(group: dict) -> bool:
 
 
 def is_hotfix(group: dict) -> bool:
-    """Whether the group is a hotfix: `hotfix` is True, `kind` "bug" (the
-    user-reported finding) or a `HOTFIX` in its name. A hotfix outranks an
-    outside group (owner ruling tvofi 2026-11-07, triage P420: "unless i call
-    the owner one a hotfix"). `set-field hotfix` admits True only under one of
-    HOTFIX_RULES, with its evidence."""
+    """Whether the group is a hotfix: `hotfix` is True or a `HOTFIX` in its
+    name, never by `kind` alone (a `bug` is a finding, not a hotfix). A hotfix
+    outranks an outside group (owner ruling tvofi 2026-11-07, triage P420:
+    "unless i call the owner one a hotfix"). `set-field hotfix` admits True
+    only under one of HOTFIX_RULES, with its evidence."""
     return isinstance(group, dict) and (
-        group.get("hotfix") is True or group.get("kind") == "bug"
-        or "HOTFIX" in str(group.get("group") or "").upper())
+        group.get("hotfix") is True or "HOTFIX" in str(group.get("group") or "").upper())
 
 
 def touches_production(group: dict) -> bool:
@@ -1542,18 +1541,20 @@ def _self_test() -> int:
         rp = {"groups": [{"group": "R10-F", "resume": {"pr": 7}}, {"group": "R10-G", "resume": {"pr": "8"}},
                          {"group": "R10-H", "resume": {"pr": None}}, {"group": "R10-I"},
                          {"group": "R10-BOOL", "resume": {"pr": True}}, {"group": "R10-ONE", "resume": {"pr": 1}}]}
-        rk = {"groups": [{"group": "H1", "kind": "bug"}, {"group": "R10-HOTFIX-N"},
+        rk = {"groups": [{"group": "H1", "hotfix": True}, {"group": "R10-HOTFIX-N"},
                          {"group": "O1", "source": "outside"}, {"group": "O2", "source": "outside", "kind": "bug"},
                          {"group": "C1"}, {"group": "P1"}]}
         check("dispatch_rank: hotfix, then outside and critical as one rank, then other, unknown "
               "or none; a hotfix beats outside",
               [dispatch_rank(rk, g, {"c1", "o1"}) for g in ("H1", "R10-HOTFIX-N", "O1", "O2", "C1", "P1", "ZZ", None)]
-              == [RANK_HOTFIX, RANK_HOTFIX, RANK_TOP, RANK_HOTFIX, RANK_TOP, RANK_OTHER, RANK_OTHER, RANK_OTHER]
+              == [RANK_HOTFIX, RANK_HOTFIX, RANK_TOP, RANK_TOP, RANK_TOP, RANK_OTHER, RANK_OTHER, RANK_OTHER]
               and RANK_HOTFIX < RANK_TOP < RANK_OTHER
               and dispatch_rank(rk, "C1", set()) == RANK_OTHER
               and dispatch_rank(rk, "O1", set()) == RANK_TOP
               # no group id is RANK_OTHER even where a roster row carries no id and is a hotfix
-              and dispatch_rank({"groups": [{"group": None, "kind": "bug"}]}, None, set()) == RANK_OTHER)
+              and dispatch_rank({"groups": [{"group": None, "hotfix": True}]}, None, set()) == RANK_OTHER
+              # kind bug alone is no hotfix: an outside bug ranks with outside, a plain bug with the rest
+              and dispatch_rank({"groups": [{"group": "B1", "kind": "bug"}]}, "B1", set()) == RANK_OTHER)
         check("P268 readers: hotfix True and an R10-HOTFIX- name are hotfixes; a source-user request touching only dev/ is not",
               is_hotfix({"group": "A", "hotfix": True}) and is_hotfix({"group": "R10-HOTFIX-Q"})
               and not is_hotfix({"group": "B", "source": "user", "files": ["dev/x.md"]}))
@@ -1630,8 +1631,10 @@ def _self_test() -> int:
               recorded({**cg, "found_by": "owner", "owned_by": "none"}, ("found_by", "owned_by"), cn, froot)
               and not recorded({**cg, "found_by": "owner"}, ("found_by", "owned_by"), cn, froot)
               and not recorded({**cg, "found_by": "nobody", "owned_by": "none"}, ("found_by", "owned_by"), cn, froot))
-        check("is_hotfix: kind bug or HOTFIX in the name only",
-              is_hotfix({"group": "X", "kind": "bug"}) and is_hotfix({"group": "r10-hotfix-x"})
+        check("is_hotfix: the flag or HOTFIX in the name only, never kind bug alone",
+              not is_hotfix({"group": "X", "kind": "bug"}) and is_hotfix({"group": "r10-hotfix-x"})
+              and is_hotfix({"group": "X", "kind": "bug", "hotfix": True})
+              and is_hotfix({"group": "R11-HOTFIX-X", "kind": "bug"})
               and not is_hotfix({"group": "X"}) and not is_hotfix(None))
         check("group_for_pr: resume.pr maps int or digit string; unrecorded, bool, junk are None",
               group_for_pr(rp, 7) == "R10-F" and group_for_pr(rp, "7") == "R10-F"
