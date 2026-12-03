@@ -4145,7 +4145,7 @@
     "Items 1, 2 and 6 of R11-INTAKE-R10-RESIDUE carry 30 (0-based at roster f6ff22c373), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P749 at 2e17928032; ratified by tvofi 2026-11-15); items 3, 4 and 5 are deferred and stay on that carry. The carry, verbatim:\n\nMoved from R10-ROUND-PLAYBOOK-FINAL carry 40 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nRound-11 opening list, moved from R10-PREPR-RESIDUE by the orchestrator ruling of 2026-11-12 (self-fed, would move closure): (1) extend prepr.sh body-check so a return is refused for the classes open_pr still refuses; (2) one grammar owner for Forward-carry between policy_lint.mjs and carry_audit.py; (3) ci_predict lacks the instrument-self-tests prediction behind an instrument-self-tests red; (4) a predicting detector for the HEAD-ONLY class, since step 7c reads pushed reds only; (5) ci_predict labels an import of an INERT file as INERT READS and prescribes apply-inert; (6) ci_predict carry arm grades roster-branch-only destinations bad when the roster ref is not fetched; (7) split the never tips of open_prepr_receipts by the Prepr-absent reason. [implemented: 5e11c48f3918f8bcb097b984228eabf06a308f0d]",
     "Proposals PC-1113-04 and PC-1113-20 (red-check items decided at the handoff), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P770 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\n- PC-1113-04 handoff accepted with predicted reds: doc_claims history phrase and unpinned sites reached CI on 3561/3562 after merge verdicts\n\n## PC-1113-20 a red inherited from main must be answered in every open PR body\nObserved 2026-11-14T04:30Z: after the weekend-clock defect (main's, PR 3444, fixed by PR 3578) every branch that had a run during the red window carries a `tests / fast (3.14)` red in its head's history; pr-contract refuses each body until `## Red checks` names it, after the fix is merged in and the lane is green. Cost: one more red cycle and one body patch per open PR (15 gating heads), on top of the remerge. defect-root-cause.md says an inherited instrument-self-tests red stays unowed; the same is not wired for a required test lane red at main's tip in the same window. Fix shape for triage: pr-contract treats a red whose check was red at main's tip at that time, and is green at the head, as answered by the main-side record (or by one registered line naming the RCA). [implemented: 5e11c48f3918f8bcb097b984228eabf06a308f0d]",
     "From r10-draw-map-evidence-b, body item 89be1787: ci-autofix.md: unclear: `ci_predict.py --base <stack head>` reports the stack's own merges as `merge-subject-pr` refusals, because the guard walks to the merge base of HEAD with the ref it is told is main's. Carry: R10-DRAW-MAP-EVIDENCE (items 89be1787) [implemented: 5e11c48f3918f8bcb097b984228eabf06a308f0d]",
-    "Moved from R11-INTAKE-R10-RESIDUE carry 30 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Item 6 is already built: b616193b6a (on main since 2026-11-16) added `refresh_round_rosters` to tools/pr/ci_predict.py, which fetches handoff/audit-r*-roster before the carry check and notes ROSTER UNFETCHED when the fetch fails. It is implemented, not owed; the group builds items 1 to 5 and 7. Text verbatim:\n\nMoved from R10-ROUND-PLAYBOOK-FINAL carry 40 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nRound-11 opening list, moved from R10-PREPR-RESIDUE by the orchestrator ruling of 2026-11-12 (self-fed, would move closure): (1) extend prepr.sh body-check so a return is refused for the classes open_pr still refuses; (2) one grammar owner for Forward-carry between policy_lint.mjs and carry_audit.py; (3) ci_predict lacks the instrument-self-tests prediction behind an instrument-self-tests red; (4) a predicting detector for the HEAD-ONLY class, since step 7c reads pushed reds only; (5) ci_predict labels an import of an INERT file as INERT READS and prescribes apply-inert; (6) ci_predict carry arm grades roster-branch-only destinations bad when the roster ref is not fetched; (7) split the never tips of open_prepr_receipts by the Prepr-absent reason.",
+    "Moved from R11-INTAKE-R10-RESIDUE carry 30 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Item 6 is already built: b616193b6a (on main since 2026-11-16) added `refresh_round_rosters` to tools/pr/ci_predict.py, which fetches handoff/audit-r*-roster before the carry check and notes ROSTER UNFETCHED when the fetch fails. It is implemented, not owed; the group builds items 1 to 5 and 7. Text verbatim:\n\nMoved from R10-ROUND-PLAYBOOK-FINAL carry 40 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nRound-11 opening list, moved from R10-PREPR-RESIDUE by the orchestrator ruling of 2026-11-12 (self-fed, would move closure): (1) extend prepr.sh body-check so a return is refused for the classes open_pr still refuses; (2) one grammar owner for Forward-carry between policy_lint.mjs and carry_audit.py; (3) ci_predict lacks the instrument-self-tests prediction behind an instrument-self-tests red; (4) a predicting detector for the HEAD-ONLY class, since step 7c reads pushed reds only; (5) ci_predict labels an import of an INERT file as INERT READS and prescribes apply-inert; (6) ci_predict carry arm grades roster-branch-only destinations bad when the roster ref is not fetched; (7) split the never tips of open_prepr_receipts by the Prepr-absent reason. [moved: R11-CARRY-PREDICT-P2]",
     "Moved from R11-INTAKE-R10-RESIDUE carry 128 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\ntools/policy/brief_lint.mjs `assertLegacyControl` reads a legacy carry as repaired when its controls lint clean, and a control whose only error is a stale path:line citation lints clean whenever an unrelated line holding the anchor word drifts into the one-line window (this pull request, carry-1412.json, anchor `p_max`). The files left in `LEGACY_CONTROL_FILES` were not surveyed for the same shape. Control to carry: for each member, the carry linted with `legacy: new Set()` and its errors listed by kind; a member whose errors are all of kind `path:line` can turn any later diff's `tests / briefs` red the same way. R10-HOTFIX-LEGACY-CONTROL-DATA, which named this survey as its part 2 and cited this item by its earlier id 00444e5b, is done and not receivable; the live residue group receives it. Carry: R11-INTAKE-R10-RESIDUE [implemented: 5e11c48f3918f8bcb097b984228eabf06a308f0d]",
     "Moved from R11-INTAKE-R10-RESIDUE carry 133 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r10-playbook-round-start, body item cd649fef: brief-citations: unclear: a group id cited in the playbook (R11-PRE-OBJECTIVE-FUNCTION) is resolved by nothing, so a rename of the group strands the pointer unseen. Carry: R11-INTAKE-R10-RESIDUE (items cd649fef) [implemented: 5e11c48f3918f8bcb097b984228eabf06a308f0d]",
     "Moved from R11-INTAKE-R10-RESIDUE carry 166 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r10-gh-read-residue-p3, body item 53471b02: Cold-run bar of item 4: the per-commit reads of a first prepr run still grow with the branch's commits (520 over 520; the bar is met only by repeat runs). A cold bound needs a per-branch runs listing, which cannot say a commit without a run is empty, and `ancestry_reds`'s fail-closed rule (an unread commit stays UNCHECKED) forbids skipping it; it would turn the arm's refusal into a skip. Carry: R11-INTAKE-R10-RESIDUE (items 53471b02)",
@@ -11785,6 +11785,62 @@
     "From r11-owner-legal-risk, body item 5600af67: The installed copy carries no licence text: `.github/workflows/release.yml` step \"Build the integration ZIP\" archives `custom_components/heatpump_optimizer` alone, and `LICENSE` and `NOTICE` are at the root. Copies inside the folder were tried and withdrawn: `tests/closure.py selftest` refuses an `INERT` path under `custom_components/` (three shrink pins red, green at the merge base), so they need a measured closure. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING (items 5600af67)",
     "From r11-owner-legal-risk, body item 657c360e: `.github/workflows/pages.yml` copies Mermaid's minified bundle into the site with no licence file beside it. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING (items 657c360e)"
    ]
+  },
+  {
+   "group": "R11-CARRY-PREDICT-P2",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [
+    3766
+   ],
+   "fixes": [],
+   "after": [
+    "R11-INSTR-prepr-once",
+    "R11-CARRY-PREDICT"
+   ],
+   "files": [
+    "tools/pr/prepr.sh",
+    "tools/pr/ci_predict.py",
+    ".github/workflows/pr-contract.yml",
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/agreement.mjs",
+    "tools/policy/brief_lint.mjs",
+    "tools/audit/carry_audit.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Handoff red-check prediction in tools/pr: prepr.sh body-check parity with pr-contract, one owner of the Forward-carry grammar, ci_predict reading the roster, a handoff that names its predicted reds and answers an inherited main red once, and ci_predict --base on a stacked head no longer flagging stack merges as merge-subject-pr. Null control: each predicted red must be red on the replayed PR and the prediction must go silent on a body that passes pr-contract. Done when each carry is built with a self-test arm or dismissed with a number. prepr.sh is also edited by R11-PREPR-STEP-TIMING: land after it. Sources: R11-PRE-HANDOFF-BOOKKEEPING (PR #3664), R10-DRAW-MAP-EVIDENCE (PR #3659). Every carry below is copied verbatim from its source group; re-measure each carried figure at your own merge base before building, and dismiss with the number any carry that no longer reproduces there. Created by the round-11 carry map (handoff-wip/r11-carry-map, the round-11 carry map).",
+   "carry": [
+    "Moved from R11-CARRY-PREDICT carry 3 (0-based at roster 372c412851) by the orchestrator, 2026-12-03: part 2 of that group, split off because it touches tools/pr/prepr.sh and so lands after R11-INSTR-prepr-once. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 30 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Item 6 is already built: b616193b6a (on main since 2026-11-16) added `refresh_round_rosters` to tools/pr/ci_predict.py, which fetches handoff/audit-r*-roster before the carry check and notes ROSTER UNFETCHED when the fetch fails. It is implemented, not owed; the group builds items 1 to 5 and 7. Text verbatim:\n\nMoved from R10-ROUND-PLAYBOOK-FINAL carry 40 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nRound-11 opening list, moved from R10-PREPR-RESIDUE by the orchestrator ruling of 2026-11-12 (self-fed, would move closure): (1) extend prepr.sh body-check so a return is refused for the classes open_pr still refuses; (2) one grammar owner for Forward-carry between policy_lint.mjs and carry_audit.py; (3) ci_predict lacks the instrument-self-tests prediction behind an instrument-self-tests red; (4) a predicting detector for the HEAD-ONLY class, since step 7c reads pushed reds only; (5) ci_predict labels an import of an INERT file as INERT READS and prescribes apply-inert; (6) ci_predict carry arm grades roster-branch-only destinations bad when the roster ref is not fetched; (7) split the never tips of open_prepr_receipts by the Prepr-absent reason."
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-carry-predict-p2",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer after R11-INSTR-prepr-once and part 1 (R11-CARRY-PREDICT) merge; re-measure the carry first",
+    "note": "part 2 of R11-CARRY-PREDICT, cut 2026-12-03 by the orchestrator: carry 3 only; it touches tools/pr/prepr.sh; overlap admitted (R11-INSTR-prepr-once): orchestrator 2026-12-03: part 2 of R11-CARRY-PREDICT (carry 3, prepr.sh) waits on R11-INSTR-prepr-once",
+    "pr": null
+   },
+   "source": "programme"
   }
  ]
 }
