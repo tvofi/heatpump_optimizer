@@ -1,0 +1,66 @@
+2026-12-03T17:15:24.8902337Z MUTATION TABLE -- scope changed: 8 production file(s) whose code this diff adds or modifies
+2026-12-03T17:15:25.5753727Z   10 mutant(s) over 8 file(s); drivers in play: tests/arch_score_head.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/harness_headers.py, tests/manual_plan.py, tests/plan_view.py, tests/solar_alignment.py, tests/structure.py, tests/typing_ruler.py, tests/wood_advisor.py
+2026-12-03T17:15:25.5758768Z   ref-driven drivers compare against '17c0fdfc7927e2872870825bb03cc9a2f3d098fb' (run.sh's GOLDEN_REF resolution)
+2026-12-03T17:15:29.2627586Z   null control: custom_components/heatpump_optimizer/duty_ledger.py:36 NULL_COMMENT, a comment-only edit every driver in play must let survive
+2026-12-03T17:15:41.3693115Z   tests/harness_headers.py: baseline and null control deferred until a mutant survives every shared driver
+2026-12-03T17:15:41.3694183Z   tests/arch_score_head.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3695085Z   tests/block_duty.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3696234Z   tests/boost_drift_replay.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3697415Z   tests/boost_duration.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3698483Z   tests/config_flow_steps.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3699854Z   tests/cycle_lane.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3701304Z   tests/debug_collect.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3702499Z   tests/deployment_shape.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3703618Z   tests/doc_claims.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3704685Z   tests/entities.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3705729Z   tests/features.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3706838Z   tests/features_actuation.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3707973Z   tests/features_plan.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3709326Z   tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3710478Z   tests/finite_boundary.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3711562Z   tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3712309Z   tests/manual_plan.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3712918Z   tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3713534Z   tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3714126Z   tests/structure.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3714711Z   tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:15:41.3715302Z   tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T17:23:01.7020611Z   baseline tests/env_drift.py: rc=0 failed=0 440s
+2026-12-03T17:23:01.7023211Z   null control custom_components/heatpump_optimizer/duty_ledger.py:36 NULL_COMMENT survived every driver
+2026-12-03T17:23:02.8248483Z   10 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+2026-12-03T17:23:02.8618748Z   REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+2026-12-03T17:23:02.8621168Z   tests/arch_score_head.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8623177Z   tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8625281Z   tests/boost_drift_replay.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8626700Z   tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8627866Z   tests/config_flow_steps.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8629203Z   tests/cycle_lane.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8630368Z   tests/debug_collect.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8631722Z   tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8632829Z   tests/doc_claims.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8633895Z   tests/entities.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8634964Z   tests/features.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8636060Z   tests/features_actuation.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8637184Z   tests/features_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8638288Z   tests/features_surface.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8639606Z   tests/finite_boundary.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8640856Z   tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8642054Z   tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8643323Z   tests/plan_view.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8644581Z   tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8645890Z   tests/structure.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8647385Z   tests/typing_ruler.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8648673Z   tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:02.8650169Z   tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T17:23:07.9136242Z   NOT RUN custom_components/heatpump_optimizer/duty_ledger.py:109 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9137917Z   NOT RUN custom_components/heatpump_optimizer/sensor.py:989 BOOLOP -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9139676Z   NOT RUN custom_components/heatpump_optimizer/sensor.py:998 RETURN_DEL -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9141313Z   NOT RUN custom_components/heatpump_optimizer/pump_arbiter.py:1847 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9142874Z   NOT RUN custom_components/heatpump_optimizer/duty_ledger.py:170 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9144632Z   NOT RUN custom_components/heatpump_optimizer/supply_hold.py:217 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9146185Z   NOT RUN custom_components/heatpump_optimizer/pump_arbiter.py:2025 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9147701Z   NOT RUN custom_components/heatpump_optimizer/duty_ledger.py:172 BOOLOP -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9149401Z   NOT RUN custom_components/heatpump_optimizer/sensor.py:291 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9150879Z   NOT RUN custom_components/heatpump_optimizer/supply_hold.py:211 RETURN_DEL -- not started: it would have overrun --budget-minutes
+2026-12-03T17:23:07.9151746Z 
+2026-12-03T17:23:07.9152280Z MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 10 not started for --budget-minutes
