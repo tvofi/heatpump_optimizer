@@ -4155,9 +4155,9 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 12 (0-based at roster dc7849173d), item (b), D13-s2-02, by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n- Class N-vocabulary-drift (#3766, no round-11 group held a finding of it): a record's writer holds one vocabulary and its reader holds another, so the writer accepts a word no read can close. Item (b) of the class sweep: D13-s2-02 (policy_lint.mjs frictionEntries/checkPrBody: 105 of 174 accepted entries name no --budgets rule file). Harness: `HPO_PLANDATA=$(mktemp -d) node dev/audit/rounds/round11/D13/s2/friction_keys.mjs`, re-run at your merge base. Expected direction: the count falls to 0 once one table owns the vocabulary and the other side derives from it. Issue 3766, which this group already lists."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-predict",
-    "commit": null,
+    "commit": "5e11c48f3918f8bcb097b984228eabf06a308f0d",
     "last_step": null,
     "next_step": "dispatch the fixer after R11-PREPR-STEP-TIMING merges; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built | set-files files ['tools/pr/prepr.sh', 'tools/pr/ci_predict.py', '.github/workflows/pr-contract.yml', 'tools/policy/policy_lint.mjs', 'tools/policy/agreement.mjs'] -> ['tools/pr/prepr.sh', 'tools/pr/ci_predict.py', '.github/workflows/pr-contract.yml', 'tools/policy/policy_lint.mjs', 'tools/policy/agreement.mjs', 'tools/policy/brief_lint.mjs', 'tools/audit/carry_audit.py'] | recut 2026-12-02: part 4 is the three carries R11-CLOSEOUT-CLEANUP held for this seam (carry 6 item 1, carry 7 item 1, carry 12 item b)",
