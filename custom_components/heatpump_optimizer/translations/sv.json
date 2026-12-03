@@ -2416,7 +2416,7 @@
     },
     "set_thermal_parameters": {
       "name": "Ställ in termiska parametrar",
-      "description": "Uppdatera de parametrar för den termiska modellen som optimeringen använder. Användbart för att finjustera modellen så att den stämmer med husets verkliga termiska beteende. Stöder parametrar för en zon, två zoner, varmvatten och väderkänslighet.",
+      "description": "Uppdatera de parametrar för den termiska modellen som optimeringen använder. Användbart för att finjustera modellen så att den stämmer med husets verkliga termiska beteende. Stöder parametrar för en zon, två zoner, varmvatten och väderkänslighet. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "house_thermal_mass": {
           "name": "Husets värmetröghet",
@@ -2628,7 +2628,7 @@
     },
     "assign_entity": {
       "name": "Tilldela entitet",
-      "description": "Tilldela en av integrationens valfria givare, eller rensa den. Det här är vad inkopplingsschemat på instrumentpanelkortet anropar när du klickar på en plats, och det skriver samma konfiguration som inställningssidorna skriver. En ändrad konfiguration laddar om integrationen.",
+      "description": "Tilldela en av integrationens valfria givare, eller rensa den. Det här är vad inkopplingsschemat på instrumentpanelkortet anropar när du klickar på en plats, och det skriver samma konfiguration som inställningssidorna skriver. En ändrad konfiguration laddar om integrationen. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "key": {
           "name": "Inställning",
@@ -2650,7 +2650,7 @@
     },
     "apply_topology": {
       "name": "Tillämpa systemlayout",
-      "description": "Spara den hydrauliska layout som inkopplingsschemats redigerare fäste mot, tillsammans med rutornas kosmetiska placering. Bara layouter ur den katalog som stöds accepteras, och bara när det här systemets konfiguration kan uppfylla dem — en layout med två tankar kräver en givare i vedtanken, en ventilerad layout kräver en ventil. En ändrad konfiguration laddar om integrationen.",
+      "description": "Spara den hydrauliska layout som inkopplingsschemats redigerare fäste mot, tillsammans med rutornas kosmetiska placering. Bara layouter ur den katalog som stöds accepteras, och bara när det här systemets konfiguration kan uppfylla dem — en layout med två tankar kräver en givare i vedtanken, en ventilerad layout kräver en ventil. En ändrad konfiguration laddar om integrationen. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "layout": {
           "name": "Systemlayout",
@@ -2676,7 +2676,7 @@
     },
     "apply_schedule": {
       "name": "Tillämpa schema",
-      "description": "Spara ett schema för värme och varmvatten i integrationens konfiguration, så att optimeringen planerar mot det från och med nu. Det här är den avsiktliga motsvarigheten till simulate_plan, som bara prissätter ett schema utan att spara det. En ändrad konfiguration laddar om integrationen.",
+      "description": "Spara ett schema för värme och varmvatten i integrationens konfiguration, så att optimeringen planerar mot det från och med nu. Det här är den avsiktliga motsvarigheten till simulate_plan, som bara prissätter ett schema utan att spara det. En ändrad konfiguration laddar om integrationen. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "day_start_hour": {
           "name": "Värmedygnet börjar",
@@ -2758,7 +2758,7 @@
     },
     "restore_learned_snapshot": {
       "name": "Återställ inlärd ögonblicksbild",
-      "description": "Rulla tillbaka varje inlärningsmodell till den senaste veckovisa ögonblicksbild som togs medan alla insignaler var friska och prognosträffsäkerheten låg inom sitt band. Använd detta om den inlärda modellen synbart har gått fel — till exempel efter att en givare matat skräp en tid. Driftvakten gör samma sak automatiskt när den kan bevisa att insignalerna var friska hela tiden; den här tjänsten är det manuella ingreppet för när du ser vad den inte kan se. Ingenting går förlorat permanent: inlärningen fortsätter helt enkelt från den återställda punkten. Anropet svarar med ett fel när ingen ögonblicksbild kvalificerar sig, i stället för att svara med en tom återställning. Med källan satt till värmeförlustens omanpassning godtar den i stället driftrådgivarens nyanpassade skala för husets värmeförlust, som erbjuds medan driftlarmet är aktivt och tre lugna dagar med underlag finns. Fram till nästa veckovisa ögonblicksbild efter en fabriksåterställning ångrar den i stället den återställningen: inställningarna och de inlärda värdena kommer tillbaka som de var före den, med givarna och andra entiteter som de är nu.",
+      "description": "Rulla tillbaka varje inlärningsmodell till den senaste veckovisa ögonblicksbild som togs medan alla insignaler var friska och prognosträffsäkerheten låg inom sitt band. Använd detta om den inlärda modellen synbart har gått fel — till exempel efter att en givare matat skräp en tid. Driftvakten gör samma sak automatiskt när den kan bevisa att insignalerna var friska hela tiden; den här tjänsten är det manuella ingreppet för när du ser vad den inte kan se. Ingenting går förlorat permanent: inlärningen fortsätter helt enkelt från den återställda punkten. Anropet svarar med ett fel när ingen ögonblicksbild kvalificerar sig, i stället för att svara med en tom återställning. Med källan satt till värmeförlustens omanpassning godtar den i stället driftrådgivarens nyanpassade skala för husets värmeförlust, som erbjuds medan driftlarmet är aktivt och tre lugna dagar med underlag finns. Fram till nästa veckovisa ögonblicksbild efter en fabriksåterställning ångrar den i stället den återställningen: inställningarna och de inlärda värdena kommer tillbaka som de var före den, med givarna och andra entiteter som de är nu. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
@@ -2772,7 +2772,7 @@
     },
     "reset_heat_loss_learners": {
       "name": "Återställ värmeförlustinlärning",
-      "description": "Återställ den inlärda värmeförlustskalan för huset och det inlärda förlustförhållandet för nedervåningen till 1,0, så att planen använder värmeförlustvärdena i inställningarna som de står, och inlärningen börjar samla underlag igen därifrån. Använd detta när du har rättat de inställningarna, flyttat en temperaturgivare, eller när de inlärda värdena uppenbart har blivit fel. Bara dessa två återställs: komfortvikten och inlärningen för varmvatten, COP och avfrostning lämnas som de är. Planen räknas om direkt.",
+      "description": "Återställ den inlärda värmeförlustskalan för huset och det inlärda förlustförhållandet för nedervåningen till 1,0, så att planen använder värmeförlustvärdena i inställningarna som de står, och inlärningen börjar samla underlag igen därifrån. Använd detta när du har rättat de inställningarna, flyttat en temperaturgivare, eller när de inlärda värdena uppenbart har blivit fel. Bara dessa två återställs: komfortvikten och inlärningen för varmvatten, COP och avfrostning lämnas som de är. Planen räknas om direkt. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
@@ -2796,7 +2796,7 @@
     },
     "debug_collect": {
       "name": "Felsökningsinsamling",
-      "description": "Starta, stoppa eller läs den veckolånga felsökningsinsamling som Hämta diagnostik innehåller. Start slår på insamlingsalternativet (eller rensar en avslutad insamling och börjar om); stopp avslutar den nu; status rapporterar hur många cykler den rymmer och hur stor den är. Statusen returneras som tjänstens svar.",
+      "description": "Starta, stoppa eller läs den veckolånga felsökningsinsamling som Hämta diagnostik innehåller. Start slår på insamlingsalternativet (eller rensar en avslutad insamling och börjar om); stopp avslutar den nu; status rapporterar hur många cykler den rymmer och hur stor den är. Statusen returneras som tjänstens svar. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "action": {
           "name": "Åtgärd",
@@ -2810,7 +2810,7 @@
     },
     "factory_reset": {
       "name": "Återställ till fabriksinställningar",
-      "description": "Återställ en värmepumps inställningar, dess inlärda värden eller båda till samma läge som en nyinstallation. Givare och andra tilldelade entiteter, uppställningen med zoner, värmesystem, tank, ventil och vedpanna, priskällan och huvudsäkringen behålls. En ögonblicksbild tas först, och Återställ inlärd ögonblicksbild ångrar återställningen fram till nästa veckovisa ögonblicksbild. Integrationen laddas om och planerar på nytt direkt.",
+      "description": "Återställ en värmepumps inställningar, dess inlärda värden eller båda till samma läge som en nyinstallation. Givare och andra tilldelade entiteter, uppställningen med zoner, värmesystem, tank, ventil och vedpanna, priskällan och huvudsäkringen behålls. En ögonblicksbild tas först, och Återställ inlärd ögonblicksbild ångrar återställningen fram till nästa veckovisa ögonblicksbild. Integrationen laddas om och planerar på nytt direkt. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
