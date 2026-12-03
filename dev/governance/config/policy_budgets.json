@@ -20,13 +20,12 @@
       "opens": [
         "dev/programme/plan-2026-09-open-issues.md",
         "dev/programme/HANDOVER.md",
-        ".claude/workflows/wave-4-groups.json"
+        "dev/programme/rosters/wave-r11-groups.json"
       ],
       "cap": 7405
     },
     "policy": {
       "opens": [
-        "tools/audit/briefs/fixer.md",
         "dev/governance/roles/fixer.md",
         ".github/workflows/tests.yml"
       ],
