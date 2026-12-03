@@ -1,0 +1,9 @@
+4024 merged=true 7f3fe47 | R11-D3-PINS-inputs: D3 test pins for inputs
+4027 merged=true 17c0fdf | R11-INSTR-head-readiness: head-readiness module (part A)
+4036 merged=true 9b6fd49 | roster_queue: the roster queue instrument (R11-INSTR-roster-queue)
+4042 merged=true 2bccf08 | card: the status pill reads the live action, not the last solve's step 0
+4046 merged=true e5428f3 | ci: absorb main's measured self-test reads
+4047 merged=true b7083dd | COP gate band harness: read diagnostics downloads and debug bundles
+4048 merged=true 69c36b4 | ci: absorb main's measured self-test reads
+4049 merged=true 2cd0fb5 | fixer.md step 2: mutation proof through mutant_run.py LINE_REVERT and --probe
+4050 merged=true fe7c7b1 | docs: legal-risk review: experimental hobby-project notice, liability, privacy, notices
