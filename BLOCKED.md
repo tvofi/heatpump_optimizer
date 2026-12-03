@@ -1,9 +1,8 @@
 # BLOCKED: R11-OUTSIDE-HYBRID-SOURCE part 1 (#4001, Markus8510)
 
-Question: part 1's failing-test block (8 checks, now the last section of tests/features.py) must leave the frozen tests/features.py: tests/entities.py refuses `lines` 107428 against the manifest's 107127. Its home by dev/audit/harnesses/features_freeze.py is the `model` seam, tests/features_model.py, which R11-OUTSIDE-COP-SOURCE creates at handoff-wip 5a66c5a092 together with the +2/+2 MAX-key raise in tests/ci_budgets.json that a new seam script costs. Should this group (a) wait for R11-OUTSIDE-COP-SOURCE to merge, then merge origin/main and move the block into its tests/features_model.py with no raise here, or (b) create tests/features_model.py itself now, a second raise of the same keys that conflicts with COP's file and budget lines?
+Question: none open on this seat's side. The re-fire's dispatch answers the earlier question with option (a): build on origin/main, keep the diff disjoint from PR #4013 (R11-OUTSIDE-COP-SOURCE), and merge origin/main once #4013 lands. Part 1's test block (8 checks, the last section of tests/features.py) moves into #4013's tests/features_model.py at that merge; until then tests/features.py is 106910 lines against the manifest's 106609 and tests/entities.py refuses the freeze. #4013 is open and unmerged at this push, so the seat waits on its merge.
 
-State at the head below this file (code complete for part 1, not handed off):
-- Kernel law, valve_store.py, trajectory track: built; golden drift NO UNCLAIMED DRIFT (56), structure ratchet passed (class_excess_loc 17074 -> 17055, module_excess_loc 21809 -> 21631, recorded down), archscore dS +0.0000 NULL.
-- Mutation proof: 26 of 27 named mutants killed, the survivor triaged equivalent; every predicted unpinned site killed or triaged.
-- Scoped scripts green except: tests/entities.py (the freeze above); tests/stress.py's two CPU-timing checks, measured while other suites shared the machine (its production-call check passes at 1.023x), owed a solo re-run.
-- Draft body kept outside the tree; the block moves verbatim once the question is answered.
+State at the head below this file:
+- origin/main 17c0fdfc79 merged in without conflict (ledger drivers resolved tests/structure_budgets.json and tests/closures.json).
+- Gate run at that merge (GATE_SCOPE=auto, MODE: FULL): every script through tests/features_actuation.py ok, golden and card drift included; the run was cut off by the seat's time limit at tests/entities.py, which refuses on the freeze above.
+- Owed before handoff, after the #4013 merge: move the block into tests/features_model.py, re-run the gate and tests/stress.py solo, then tools/pr/prepr.sh.
