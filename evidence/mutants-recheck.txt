@@ -1,0 +1,11 @@
+head 98d90ba99b4f1fff9a66223ba346a8af9c83b504, detached worktree, PYTHONPATH=tests/hastub
+M1 cop_law.py:117 drop ` and not ln.strip().startswith("#")`
+M1 features_model rc=0 ALL 24 FEATURE CHECKS (MODEL SEAM) PASSED
+M1 config_flow_steps rc=0 ALL 764 checks PASSED
+M1 features_surface rc=0 ALL 192 FEATURE CHECKS (surface) PASSED
+M1 guard_pins rc=0 ALL 387 GUARD PIN CHECKS PASSED
+M2 coordinator.py:1255 `"lift" if ...cop_map is None else "maplift"` -> `"lift"`
+M2 features_model rc=0 ALL 24 FEATURE CHECKS (MODEL SEAM) PASSED
+M2 config_flow_steps rc=0 ALL 764 checks PASSED
+M2 features_surface rc=0 ALL 192 FEATURE CHECKS (surface) PASSED
+M2 guard_pins rc=0 ALL 387 GUARD PIN CHECKS PASSED
