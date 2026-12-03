@@ -391,7 +391,7 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-inputs d943cc9f reply for another entity fabricates nothing
   ok   R11-D3-PINS-inputs f0146f6f Open-Meteo humidity overlays the entity
   ok   R11-D3-PINS-inputs 3d83c32f a 0 kWp array is no PV
-  ok   R11-D3-PINS-inputs 002980a1 metered production replaces step 0
+  FAIL R11-D3-PINS-inputs 002980a1 metered production replaces step 0
   ok   R11-D3-PINS-inputs 1785780a metered production is published
   ok   R11-D3-PINS-inputs 349b2e11 stale wood probe warns once
   ok   R11-D3-PINS-inputs 8ab42c4a two-tank model announced per activation
@@ -414,6 +414,16 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-SEAM-learners D2-s3-10 a flat room series is refused by the gate's interval
   ok   R11-SEAM-learners D2-s3-10 a flat residual reads the quantum's d^2/12 over the room variance
   ok   R11-SEAM-learners D2-s3-10 the term adds to the quadrature sum, it does not join it
+Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
+  ok   R11-D3-mutant-survivors b65ba388 no heat loss earns no solar reduction
+  ok   R11-D3-mutant-survivors dd84d80c an empty floor-bound set breaches by 0
+  ok   R11-D3-mutant-survivors 03186ecd a 30 C flue probe is not a fire
+  ok   R11-D3-mutant-survivors 440ee7e3 a stale probe warns once per outage
+  ok   R11-D3-mutant-survivors e00915fb a miss with no bias leaves the comfortable days
+  FAIL R11-D3-mutant-survivors 4fdd8846 the inverter meter replaces the current PV step
+  ok   R11-D3-mutant-survivors 4f3bbbac unbacked tanks deliver nothing
+  ok   R11-D3-mutant-survivors 0486e863 the buffer UA is memoised on its inputs
+  ok   R11-D3-mutant-survivors 6428a6b2 an idle valved lane raises no floating-point warning
 
-ALL 409 GUARD PIN CHECKS PASSED
-rc=0
+2 of 418 GUARD PIN CHECKS FAILED
+rc=1
