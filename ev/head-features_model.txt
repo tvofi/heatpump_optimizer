@@ -1,0 +1,31 @@
+
+=== Feature modules: the model seam ===
+
+-- a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)
+  ok   a map node prices map x the learned scale: (-7, 35) = 2.0 x 1.1
+  ok   bilinear between nodes: (0 °C, 45 °C) = 43.4/18
+  ok   bilinear in the second outdoor interval: (4.5 °C, 35 °C) = (3.0 + 4.0) / 2
+  ok   the resistive floor holds under a map: 1.5 x a scale of 0.6 prices 1.0
+  ok   the lift ratio above the top row is floored at 0.25
+  ok   outdoor outside the axis holds the edge column
+  ok   a tank above the top row pays the Carnot lift from it
+  ok   a flat top row stays non-decreasing in outdoor for a 65-75 °C tank
+  ok   a throttled tank at 25 °C prices the 35 °C reference row
+  ok   a hot-water tank at 25 °C prices the 35 °C reference row
+  ok   a direct plant whose curve reads 25 °C prices the 25 °C row
+  ok   a map declared with defrost takes no learned derate on top
+  ok   a map declared without defrost takes it, in the band only
+  ok   with no map the nameplate law still takes the learned derate, in the band only
+  ok   the defrost property is part of the fingerprint
+  ok   the batch twin equals the scalar law bitwise on every tank
+  ok   a map sampled from the nameplate law equals it at every node
+  ok   ... and differs between the nodes
+  ok   the health watch's lift factor under a map is the map's own ratio
+  ok   the options flow refuses each malformed map with its own key
+  ok   the learning view names the map basis only under a map
+  ok   an unparseable stored map prices the nameplate, never a guess
+  ok   the COP scale restarts only where the stored law differs
+  ok   the anchor is written only while a map is in force
+
+ALL 24 FEATURE CHECKS (MODEL SEAM) PASSED
+rc=0
