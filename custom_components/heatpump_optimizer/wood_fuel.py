@@ -126,8 +126,8 @@ def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
     """The firewood price per kWh of useful heat the saving subtracts.
 
     ``None`` where wood's fuel is not estimable: no complete fuel setup
-    (``wood_fuel_ready``), a missing input of the detector's free heat, the
-    valve outlet and the wood-tank top probes, or the detector switched off,
+    (``wood_fuel_ready``), or a missing input of the detector's free heat, the
+    valve outlet and the wood-tank top probes. So is a detector switched off,
     whose free heat never leaves 0 (design verdict note w9)."""
     if not (wood_fuel_ready(config) and config.get(CONF_VALVE_OUTLET_TEMP_ENTITY)
             and config.get(CONF_WOOD_TANK_TOP_ENTITY) and _detecting(config)):
