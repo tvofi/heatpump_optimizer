@@ -1,0 +1,42 @@
+01:57:28
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+01:58:46
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:00:03
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:01:21
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:02:39
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:03:56
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:05:14
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:06:31
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:07:49
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:09:07
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:10:24
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:11:42
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:14:21
+WAIT 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: gate red: none
+rc=3
+02:15:38
+GREEN 90939dd0922f6ba5515c8f9c0aa18dfbed133a51 pending: none red: none
+rc=0
