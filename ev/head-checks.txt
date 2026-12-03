@@ -1,0 +1,5 @@
+brief_lint rc=0
+ci_predict self-test: 0 failed
+FIXTURE ok: 93 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+policy_lint rc=0
+127:    "tools/policy/inherited_reds.json": "generic",
