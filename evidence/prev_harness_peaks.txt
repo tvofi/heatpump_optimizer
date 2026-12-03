@@ -3,6 +3,5 @@ RESULT prices peaks outdoor flat: ratio mean-price / realised-price 2.104..3.128
 RESULT prices peaks outdoor flat: ratio mean-price / minimum-price 3.190..3.190; price spread 6.50..6.50
 RESULT prices peaks outdoor flat: the three pricings within 0.2 a month on 0 of 96
 RESULT prices peaks outdoor flat: range: the answer's second figure is the realised pricing within 0.01 on 96 of 96; the two round apart (the card shows a range) on 96
-RESULT prices peaks outdoor flat: reference_day calls 192 (two per what-if, on the event loop), wall each median 2.4 ms max 6.2 ms on this host
+RESULT prices peaks outdoor flat: reference_day calls 192 (two per what-if, on the event loop), wall each median 3.0 ms max 6.1 ms on this host
 ERRORS 0 []
-rc=0
