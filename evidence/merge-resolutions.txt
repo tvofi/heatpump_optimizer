@@ -1,0 +1,25 @@
+auto-merge tree of e69a parents: 58da79103f87
+ dev/governance/decisions/0011-app-authored-identity.md | 4 ----
+ 1 file changed, 4 deletions(-)
+diff --git a/dev/governance/decisions/0011-app-authored-identity.md b/dev/governance/decisions/0011-app-authored-identity.md
+index 1a723e6f0e..e1b1e4b3bf 100644
+--- a/dev/governance/decisions/0011-app-authored-identity.md
++++ b/dev/governance/decisions/0011-app-authored-identity.md
+@@ -164,10 +164,7 @@ remove it). A ruleset read cannot prove the 23698884 bypass admits the push
+ The App is no code owner (above), and a row it writes merges no policy: the
+ ledger rows are dispositions the ratchet reads, not caps
+ (`budget-raise-gate` grades `tests/mutation_budgets.json`, which the write set
+-<<<<<<< 97fa90c9f2cb45a6bf46fdacd80a3f8db5ea4311
+ excludes), and the survivor record is read by `drain_pool` alone.
+-=======
+-excludes).
+ 
+ ## Exemption: a security advisory's private fork (2026-12-02)
+ 
+@@ -177,4 +174,3 @@ this decision's authorship rule and from `pr-contract`'s author check: the
+ owner authors it. GitHub Actions do not run in such a fork, so the local `tools/pr/prepr.sh` run is its gate, and a local
+ reviewer seat working under the owner's account reviews it under
+ `dev/governance/roles/fix-review.md`. Every other pull request is unchanged.
+->>>>>>> 9efc23202f2172208c822244580df78b2944b06b
+== f2e8494 vs e69a (tree diff, empty = identical)
+== 5c455e6 vs automatic merge of f2e8494+e5428f39 (empty = automatic)

@@ -1,0 +1,4 @@
+248a249,251
+>  
+>  ## Exemption: a security advisory's private fork (2026-12-02)
+>  
