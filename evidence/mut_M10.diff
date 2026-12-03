@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 3c3b6e9630..6aac9af6d2 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -4601,7 +4601,7 @@ class HeatPumpOptimizer:
+         throttling, power_caps, caps_extra_arr = self._build_space_power_caps(
+             n_steps, power_caps_extra, space_blocked, off_steps
+         )
+-        repairs_caps = power_caps is not None and throttling
++        repairs_caps = power_caps is not None or throttling
+ 
+         # Per-step valve target schedule, set by the hold-candidate pass below
+         # and read by every solve and re-simulation through the closure.
