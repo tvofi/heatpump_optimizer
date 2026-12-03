@@ -45807,7 +45807,9 @@ R.check(
 # nested construct evaluated in the enclosing scope, and class scope, which no
 # nested function sees; there the seam spells the read Y. Each form is driven
 # aliased to the frozen file's origin (a copy), as written (a copy) and aliased
-# to another origin (the script's own).
+# to another origin (the script's own). A shadow form is driven once more
+# binding the seam's alias name Y inside, on both sides: only the seam imports Y,
+# so a binding the guard missed would re-spell one side alone.
 _FFZ_SHADOWS = {
     "parameter": "def g(X):\n        return X",
     "positional-only parameter": "def g(X, /):\n        return X",
@@ -45873,6 +45875,10 @@ for _ffz_kind, _ffz_forms in (("shadow", _FFZ_SHADOWS), ("outer", _FFZ_OUTER)):
                                             ("another origin", "Y", "b")):
             _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
             _ffz_scope[(_ffz_kind, _ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+        if _ffz_kind == "shadow":
+            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner.replace("X", "Y"), "Y", "a")
+            _ffz_scope[(_ffz_kind, _ffz_label, "alias shadowed")] = _ffz_copies(_ffz_s, frozen=_ffz_fr,
+                                                                                plants="J = 0\n")
 _ffz_scope_want = {k: ([] if k[2] == "another origin" else ["f"]) for k in _ffz_scope}
 # The read set is scope-aware in both directions: a top-level assignment's
 # comprehension shadow, and an outer read of a helper the seam script wrote
@@ -45889,10 +45895,10 @@ _ffz_scope_edge = {
 R.check(
     f"null control (copy, the scopes): over {len(_FFZ_SHADOWS)} constructs binding the import's name in "
     f"a nested scope and {len(_FFZ_OUTER)} nested parts read from the enclosing scope, a def reading the "
-    "import at its own level is a copy aliased to the frozen file's origin and as written, and the "
-    "script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an "
+    "import at its own level is a copy aliased to the frozen file's origin, as written and with the alias "
+    "name shadowed inside, and the script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an "
     "outer read of a helper written differently stays the script's own when an inner scope shadows it",
-    len(_ffz_scope) == 3 * (len(_FFZ_SHADOWS) + len(_FFZ_OUTER)) and _ffz_scope == _ffz_scope_want
+    len(_ffz_scope) == 4 * len(_FFZ_SHADOWS) + 3 * len(_FFZ_OUTER) and _ffz_scope == _ffz_scope_want
     and _ffz_scope_edge == {"a top-level assignment": ["G"], "a helper written differently, shadowed inside": []},
     str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
 )
