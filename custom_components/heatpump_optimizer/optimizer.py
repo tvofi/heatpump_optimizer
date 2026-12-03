@@ -4167,6 +4167,9 @@ class HeatPumpOptimizer:
             self._space_avail = kept_avail
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
+            # The plan returned is the pre-exchange one, so no exchange round's
+            # fraction describes its flux.
+            self._combi_dhw_fraction = None
 
         return space_power, dhw_power, status
 

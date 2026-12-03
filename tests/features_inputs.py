@@ -132,6 +132,53 @@ R.check(
     _cr_after.combi_dhw_fraction is None,
     f"{_cr_after.combi_dhw_fraction}",
 )
+def _cr_traced(fail_at=None):
+    """The exchange's day with every hot-water build's settled space flux captured;
+    ``fail_at``: the build count at which ``_dhw_build`` raises, after ``build``
+    has recorded that round's fraction."""
+    seen = {"nets": [], "draws": None, "dt": None}
+    build, exchange = _cr_om._dhw_build, _cr_om._combi_flux_exchange
+
+    def traced_build(by, h, p_max, **kw):
+        if kw.get("tank_exo_kw") is not None:
+            seen["nets"].append(np.array(kw["tank_exo_kw"], dtype=float))
+            seen["dt"] = h.dt
+            if fail_at is not None and len(seen["nets"]) >= fail_at:
+                raise RuntimeError("injected build failure")
+        return build(by, h, p_max, **kw)
+
+    def traced_exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max):
+        seen["draws"] = np.array(draw_rates, dtype=float)
+        return exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
+
+    _cr_om._dhw_build, _cr_om._combi_flux_exchange = traced_build, traced_exchange
+    try:
+        return _cr_solve()[1], seen
+    finally:
+        _cr_om._dhw_build, _cr_om._combi_flux_exchange = build, exchange
+
+
+_cr_tr, _cr_seen = _cr_traced()
+_cr_settled = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][-1], _cr_seen["dt"])
+_cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][0], _cr_seen["dt"])
+_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_seen["nets"][-1], _cr_seen["dt"])
+R.check(
+    "combi recount (solve): the published fraction is heat_energy's rule over the space flux "
+    "the last hot-water build was handed, the settled one, bitwise -- and that day's first "
+    "round and its sign-flipped flux each give another fraction, so the pin tells them apart",
+    len(_cr_seen["nets"]) >= 2
+    and _cr_tr.combi_dhw_fraction == _cr_settled
+    and _cr_first != _cr_settled and _cr_flipped != _cr_settled,
+    f"builds={len(_cr_seen['nets'])} published={_cr_tr.combi_dhw_fraction} "
+    f"settled={_cr_settled} first={_cr_first} flipped={_cr_flipped}",
+)
+_cr_fail, _cr_fail_seen = _cr_traced(fail_at=2)
+R.check(
+    "combi recount: a co-optimization pass that raises after a build publishes no fraction, "
+    "since the plan it returns is the pre-exchange one",
+    len(_cr_fail_seen["nets"]) >= 2 and _cr_fail.combi_dhw_fraction is None,
+    f"builds={len(_cr_fail_seen['nets'])} fraction={_cr_fail.combi_dhw_fraction}",
+)
 _, _cr_sep_0 = _cr_solve(rounds=0, combi=False)
 _, _cr_sep_x = _cr_solve(combi=False)
 R.check(
