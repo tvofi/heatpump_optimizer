@@ -36,3 +36,9 @@ work; filing one only to clear the warning is what CLAUDE.md's "an issue is
 what you write when you cannot act" refuses. The same warning leaves with
 `R11-DHW-CANDIDATE-STAGE` (`done` in both), and, with section B, with
 `R11-INTAKE-R10-RESIDUE`: hence 35 and 34.
+
+## Deviation (p): R11-OWNER-WOOD-COST-SAVING and R11-OUTSIDE-HYBRID-SOURCE edge flipped (2026-12-03T10:24Z)
+
+| | Plan | Now | Reason |
+|---|---|---|---|
+| `after` edge | `R11-OWNER-WOOD-COST-SAVING` after `R11-OUTSIDE-HYBRID-SOURCE` | none on `R11-OWNER-WOOD-COST-SAVING`; `R11-OUTSIDE-HYBRID-SOURCE` part 4 waits on `R11-OWNER-WOOD-COST-SAVING`, held as a carry of the hybrid group, not as an `after` edge | Orchestrator decision under design.md section 7, third case (design-verdict d066bf9f06): the wood group builds the per-source interface now, with wood as the first supplier. An `after` edge on the hybrid group would make parts 1 to 3 wait on wood; they do not. Roster at c1316c3845. |
