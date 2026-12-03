@@ -60,7 +60,9 @@ and once per fixture:
 ``not_frozen``       a published number that mirrors an input -- equal to it,
                      to 0.05, on at least three cycles and half the cycles
                      both were readable -- moves when that input moves by more
-                     than 0.2;
+                     than 0.2; an entity whose attributes are one closed
+                     step's record (``RECORD_KEYS``) is judged only where
+                     that record turned over;
 ``cycle_cost``       what one cycle costs (#1544: no budgeted script ran the
                      coordinator cycle). CPU is the mean process CPU of a
                      cycle -- the update and the sweep of every entity --
@@ -131,6 +133,14 @@ MARK = "<<<replay-json>>>"
 MIRROR_TOL = 0.05
 MIRROR_MIN_HITS = 3
 INPUT_MOVE = 0.2
+#: Published entities whose attributes are one closed plan step's record, by
+#: the attribute naming the step. ``duty_ledger.close`` writes a row once, so
+#: while the key holds, the values are that row's and cannot move. A reload
+#: drops the open row (R11-OUTSIDE-DUTY-LEDGER-KEPT's design note), and the
+#: row the sensor shows then outlasts a moving tank by a step. ``not_frozen``
+#: judges such an entity only on a cycle where the key turned over, so a new
+#: row closed on a stale reading is still caught.
+RECORD_KEYS = {"sensor.heat_pump_optimizer_duty_step": "start"}
 
 #: Home Assistant's ``DEVICE_CLASS_UNITS`` for the device classes this
 #: integration publishes, copied from upstream's sensor ``const.py``. Used only
@@ -364,13 +374,24 @@ def away_offenders(observations: list[dict], events: list | None = None,
     return out
 
 
+def unturned(keys: dict[str, list[object]]) -> dict[str, set[int]]:
+    """Per entity of ``RECORD_KEYS``, the cycles whose record key is the cycle before's."""
+    return {eid: {k for k in range(1, len(ks)) if ks[k] is not None and ks[k] == ks[k - 1]}
+            for eid, ks in keys.items()}
+
+
 def frozen_offenders(
     published: dict[str, list[float | None]],
     inputs: dict[str, list[float | None]],
+    held: dict[str, set[int]] | None = None,
 ) -> list[str]:
-    """A published number that mirrors an input and stayed put when it moved."""
+    """A published number that mirrors an input and stayed put when it moved.
+
+    ``held`` is :func:`unturned`'s output: a cycle at which the number's
+    entity still showed the same record is not judged."""
     out = []
     for pkey, pvals in published.items():
+        same = next((c for eid, c in (held or {}).items() if pkey.startswith(eid + ".")), set())
         for ikey, ivals in inputs.items():
             both = [(p, i) for p, i in zip(pvals, ivals) if p is not None and i is not None]
             matched = [i for p, i in both if abs(p - i) <= MIRROR_TOL]
@@ -385,7 +406,7 @@ def frozen_offenders(
                 continue
             for k in range(1, len(pvals)):
                 p0, p1, i0, i1 = pvals[k - 1], pvals[k], ivals[k - 1], ivals[k]
-                if None in (p0, p1, i0, i1):
+                if None in (p0, p1, i0, i1) or k in same:
                     continue
                 if abs(i1 - i0) > INPUT_MOVE and abs(p1 - p0) < 1e-9:
                     out.append(f"{pkey} stayed {p1} at cycle {k} while {ikey} "
@@ -1135,6 +1156,19 @@ def controls() -> list[tuple[str, bool, str]]:
                           {"sensor.in": [0.0, 1.0, 1.0, 3.0, 2.0, 0.0]}),
          frozen_offenders({"sensor.ratio": [0.0, 0.0, 1.55, 1.55, 1.55, 1.55]},
                           {"sensor.power": [0.0, 0.0, 1.55, 2.89, 3.02, 0.0]}))
+    # A step record (RECORD_KEYS) that did not turn over keeps its values; one
+    # that turned over onto the input's old value is stuck.
+    rows = {"sensor.row.tank_close": [1.0, 3.0, 1.0, 3.0, 3.0]}
+    pair("not_frozen:record_held",
+         frozen_offenders(rows, inp, unturned({"sensor.row": ["a", "b", "c", "d", "e"]})),
+         frozen_offenders(rows, inp, unturned({"sensor.row": ["a", "b", "c", "d", "d"]})))
+    from heatpump_optimizer import duty_ledger, sensor as sensor_platform
+    row = duty_ledger.step_verdict({"start": datetime(2026, 1, 1, tzinfo=timezone.utc), "planned": None,
+                                    "tank": 40.0, "measured": False, "ran": False, "dhw_mode": False}, 41.0)
+    named = all(e.removeprefix("sensor.heat_pump_optimizer_") == sensor_platform.DutyStepSensor._key
+                and a in row for e, a in RECORD_KEYS.items())
+    res.append(("control:not_frozen:record_keys_name_the_ledger_row", named,
+                f"DutyStepSensor key {sensor_platform.DutyStepSensor._key}; row keys {sorted(row)}"))
     ref, clean = [10.0, 11.0, 9.0], cost_figures([20.0, 22.0], [10.0, 11.0, 9.0], [4096])
     budget = {k: math.sqrt(COST_DETECTION) * v for k, v in clean.items()}
     pair("cycle_cost:cpu", cost_offenders(cost_figures([40.0, 44.0], ref, [4096]), budget),
@@ -2646,6 +2680,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     results: dict[str, list[str]] = {k: [] for k in
                                      ("finite", "unit", "no_default", "agreement", "cycle")}
     pub_series: dict[str, list[float | None]] = {}
+    record_keys: dict[str, list[object]] = {}
     inp_series: dict[str, list[float | None]] = {}
     cycles = 0
     # The cycle clock steps in UTC (round-9 D14-s4-02, G3-V2): a fixture's
@@ -2751,11 +2786,14 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                                  inv_agreement(records, plan_draws(coord, data, t),
                                                plan_draw_kw(data, t))]
         for r in records:
+            if r["entity_id"] in RECORD_KEYS:
+                record_keys.setdefault(r["entity_id"], [None] * cycles).append(
+                    (r["attributes"] or {}).get(RECORD_KEYS[r["entity_id"]]) if r["available"] else None)
             for key, value in [("state", r["state"])] + list((r["attributes"] or {}).items()):
                 label = f"{r['entity_id']}.{key}"
                 pub_series.setdefault(label, [None] * cycles)
                 pub_series[label].append(_num(value) if r["available"] else None)
-        for series in pub_series.values():
+        for series in [*pub_series.values(), *record_keys.values()]:
             if len(series) < cycles + 1:
                 series.append(None)
         cycles += 1
@@ -2763,7 +2801,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     dt_util.freeze(None)
     ref_cpu += [reference_solve()[1] for _ in range(3)]
     loop_ref_cpu += [reference_loop() for _ in range(3)]
-    results["not_frozen"] = frozen_offenders(pub_series, inp_series)
+    results["not_frozen"] = frozen_offenders(pub_series, inp_series, unturned(record_keys))
     results["away"] = away_offenders(
         away_seen, recorded_away, path.name in AWAY_COVERED
     ) + away_coverage_offenders(path.name, recorded_away)
