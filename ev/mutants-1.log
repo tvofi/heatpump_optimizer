@@ -1,0 +1,23 @@
+MUTANT B-filter: rc=1 KILLED ['orchestrator_tick self-test: 398 checks, 1 failed']
+    FAIL carry 9 one_pr: WAIT clears the red: the state line reads RUN:gate (carry 1 (i): RED names only the reds classify keeps)
+MUTANT B-busy: rc=1 KILLED ['orchestrator_tick self-test: 398 checks, 1 failed']
+    FAIL carry 9 one_pr: WAIT clears the red: the state line reads RUN:gate (carry 1 (i): RED names only the reds classify keeps)
+MUTANT D-serialfilter: rc=1 KILLED []
+    FAIL carry 0 bench forced-serial null: the train's serial entries split by parity read retired, the fast batched entries left out: got (20, 'proposal into P750 and P754'), want (20, 'retire the chains')
+    FAILED: merge_throughput.py self-test
+MUTANT D-gain: rc=1 KILLED []
+    FAIL carry 0 bench forced-serial positive control: a planted 30% chain gain over the same entries reads a proposal: got 'retire the chains', want 'proposal into P750 and P754'
+    FAILED: merge_throughput.py self-test
+MUTANT D-parity: rc=1 KILLED []
+    FAIL carry 0 bench forced-serial positive control: a planted 30% chain gain over the same entries reads a proposal: got 'retire the chains', want 'proposal into P750 and P754'
+    FAIL carry 0 bench forced-serial: entries the train batched stay out of the null arm (their odd rows would read a gain): got 'retire the chains', want 'proposal into P750 and P754'
+    FAILED: merge_throughput.py self-test
+MUTANT D-re: rc=0 SURVIVED []
+MUTANT C-false: rc=1 KILLED ['gate self-test: 142 checks, 2 failed']
+    FAIL refresh, carry 2: a gate started after this run's event is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+    FAIL refresh, carry 2: null: a gate started at the event's own second is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+MUTANT C-gt: rc=1 KILLED ['gate self-test: 142 checks, 1 failed']
+    FAIL refresh, carry 2: null: a gate started at the event's own second is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+MUTANT C-noevent: rc=1 KILLED ['gate self-test: 142 checks, 2 failed']
+    FAIL refresh, carry 2: a gate started after this run's event is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
+    FAIL refresh, carry 2: null: a gate started at the event's own second is not re-run: got (0, ['repos/o/r/actions/jobs/9/rerun']), want (0, [])
