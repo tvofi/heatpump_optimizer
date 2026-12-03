@@ -1,0 +1,26 @@
+head 8949256d92da21e6d286cf44377036530081c370
+MUTANT M1-unwrap rc=1
+ok: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+FAIL: synthetic-download steps=0 REFUSED=not-a-bundle
+FAIL: synthetic-wrapper steps=0 REFUSED=not-a-bundle
+MUTANT M2-predicate rc=1
+ok: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+FAIL: synthetic-wrapper steps=0 REFUSED=None
+MUTANT M3-topfast rc=1
+FAIL: synthetic-linear steps=0 REFUSED=not-a-bundle
+ok: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-wrapper steps=0 REFUSED=no-replay-half
+MUTANT M4-notinline rc=0
+ok: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-wrapper steps=0 REFUSED=no-replay-half
+MUTANT M5-notbundle rc=0
+ok: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-wrapper steps=0 REFUSED=no-replay-half
+UNMUTATED
+ok: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-wrapper steps=0 REFUSED=no-replay-half
+rc=0
