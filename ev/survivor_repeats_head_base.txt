@@ -1,0 +1,25 @@
+NIGHT f47250150a: 164 evaluated, 71 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 0 (0.0%); self-pair control 88 >= 71
+NIGHT 50373173d4: 0 evaluated, 0 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 0; self-pair control 0 >= 0
+NIGHT 29b3e5a74c: 116 evaluated, 51 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 10 (8.6%); self-pair control 71 >= 51
+NIGHT e30408f788: 146 evaluated, 62 survivor site(s), 0 unmapped; repeats of the prior night's survivors 4, of any earlier night's 6 (4.1%); self-pair control 80 >= 62
+NIGHT 38bf516bdd: 120 evaluated, 55 survivor site(s), 0 unmapped; repeats of the prior night's survivors 2, of any earlier night's 13 (10.8%); self-pair control 81 >= 55
+NIGHT 7ae657e0e2: 94 evaluated, 55 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 8 (8.5%); self-pair control 55 >= 55
+NIGHT 1723f9fdc9: 73 evaluated, 37 survivor site(s), 0 unmapped; repeats of the prior night's survivors 1, of any earlier night's 10 (13.7%); self-pair control 40 >= 37
+NIGHT 9d65fe80b0: 101 evaluated, 47 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 18 (17.8%); self-pair control 65 >= 47
+NIGHT 053c33bcc6: 60 evaluated, 35 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 16 (26.7%); self-pair control 44 >= 35
+NIGHT e4c929bd1c: 81 evaluated, 34 survivor site(s), 0 unmapped; repeats of the prior night's survivors 1, of any earlier night's 25 (30.9%); self-pair control 54 >= 34
+NIGHT 24e3f37620: 73 evaluated, 37 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 14 (19.2%); self-pair control 51 >= 37
+NIGHT 97026ed8cf: 67 evaluated, 38 survivor site(s), 0 unmapped; repeats of the prior night's survivors 1, of any earlier night's 18 (26.9%); self-pair control 44 >= 38
+NIGHT 3210fcd733: 50 evaluated, 30 survivor site(s), 0 unmapped; repeats of the prior night's survivors 2, of any earlier night's 12 (24.0%); self-pair control 33 >= 30
+NIGHT d9100de781: 46 evaluated, 29 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 13 (28.3%); self-pair control 29 >= 29
+NIGHT 8890fc2bad: 87 evaluated, 43 survivor site(s), 0 unmapped; repeats of the prior night's survivors 2, of any earlier night's 29 (33.3%); self-pair control 60 >= 43
+NIGHT 6050fc1ffa: 0 evaluated, 0 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 0; self-pair control 0 >= 0
+NIGHT da9dee363d: 59 evaluated, 34 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 19 (32.2%); self-pair control 43 >= 34
+NIGHT 19a1d2835f: 29 evaluated, 21 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 11 (37.9%); self-pair control 21 >= 21
+NIGHT 590abfb4ab: 62 evaluated, 40 survivor site(s), 0 unmapped; repeats of the prior night's survivors 0, of any earlier night's 18 (29.0%); self-pair control 49 >= 40
+REPEATS: 240 of 1264 evaluated site(s) after the first night were an earlier night's survivors (19.0%)
+TREE /root/wt: 1115 unpinned, 379 recorded survivor anchor(s) still unpinned there; drawn without a record 320 site(s), 152 of them recorded survivors; with the record 320 site(s), 0 recorded survivors
+  slice without a record, sha1 of its anchors: 2d454179b2b3
+TREE /root/wb: 1115 unpinned, 379 recorded survivor anchor(s) still unpinned there; drawn without a record 320 site(s), 152 of them recorded survivors
+  slice without a record, sha1 of its anchors: 2d454179b2b3
+rc=0

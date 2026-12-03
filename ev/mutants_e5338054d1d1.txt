@@ -1,0 +1,56 @@
+== mut-M1_sortkey_ignores_record.log
+  FAIL --drain draws every unmeasured anchor before a recorded survivor on unchanged line text  [(no/other/changed-text record draws main's slice, recorded slice deferred
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M2_measured_ignores_old.log
+  FAIL --drain draws every unmeasured anchor before a recorded survivor on unchanged line text  [(no/other/changed-text record draws main's slice, recorded slice deferred
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M3_record_keeps_dead_rows.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  FAIL a night's survivors are recorded by anchor and line text, and leave once pinned or edited  [(drained, shard union, changed, record, canonical, re-apply, no measure
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M4_writeset_refuses_record.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  FAIL the ledger writer may also rewrite the survivor record in place, and nothing beside it  [(row + record, add/delete/sibling, commit, commit deleting it) -> [[' M te
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M5_pushset_admits_delete.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  FAIL the ledger writer may also rewrite the survivor record in place, and nothing beside it  [(row + record, add/delete/sibling, commit, commit deleting it) -> [[], ['?
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M6_yml_no_stage.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  FAIL the nightly drain reads the survivor record and the ledger push writes it  [main passes the record; the push step records with its run id before the write-set chec
+DONE
+== mut-M7_survived_counts_timeouts.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  FAIL a night's survivors are recorded by anchor and line text, and leave once pinned or edited  [(drained, shard union, changed, record, canonical, re-apply, no measure
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M8_reapply_rewrites_run.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  FAIL a night's survivors are recorded by anchor and line text, and leave once pinned or edited  [(drained, shard union, changed, record, canonical, re-apply, no measure
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+== mut-M9_record_ignores_live_on_add.log
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  FAIL a night's survivors are recorded by anchor and line text, and leave once pinned or edited  [(drained, shard union, changed, record, canonical, re-apply, no measure
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+DONE
+00:39:34 rc=3 WAIT e5338054d1d129c96a74e6f4cde4f2426ac08207 pending: gate red: none
+head e5338054d1d129c96a74e6f4cde4f2426ac08207
