@@ -12182,6 +12182,7 @@
     "tools/**"
    ],
    "probes": [
+    "-",
     ".",
     ".mailmap",
     "config",
