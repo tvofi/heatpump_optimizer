@@ -27,7 +27,6 @@ sys.path.insert(0, os.path.join(_ROOT, "tests"))
 sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.helpers.typing import UNDEFINED
 
 UTC = timezone.utc
 
@@ -312,8 +311,7 @@ class FakeConfigEntries:
         if options is not None:
             kwargs["options"] = options
         for key, value in kwargs.items():
-            if value is not UNDEFINED:  # upstream: a keyword left UNDEFINED
-                setattr(entry, key, value)
+            setattr(entry, key, value)
         self.updated.append(getattr(entry, "entry_id", None))
 
     def async_entries(self, domain=None):
