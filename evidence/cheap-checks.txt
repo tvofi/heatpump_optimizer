@@ -1,0 +1,3 @@
+tests/doc_claims.py rc=0
+tests/harness_headers.py rc=0
+tests/structure.py rc=0

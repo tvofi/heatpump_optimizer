@@ -1,0 +1,2 @@
+RED   main-release :: the ZIP does not carry the root LICENSE at its root; the ZIP does not carry the root NOTICE at its root; the check step passes a ZIP without LICENSE; the check step passes a ZIP without NOTICE
+RED   main-pages :: with the package's LICENSE: rc=0, the site holds LICENSE=False beside the bundle; a package without a LICENSE is published (rc=0)
