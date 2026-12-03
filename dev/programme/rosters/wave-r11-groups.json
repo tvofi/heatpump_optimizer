@@ -8700,9 +8700,9 @@
    "carry": [],
    "source": "audit",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-d3-pins-inputs",
-    "commit": null,
+    "commit": "7f3fe47808c6f1f4151d5a40e6810c6e828ae2e4",
     "last_step": "plan revision 5 (D3 wave fold) drafted on handoff/plan-r11-d3-amend",
     "next_step": "plan review, then the owner; dispatch per the edges",
     "pr": 4024
