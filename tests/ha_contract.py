@@ -1247,7 +1247,9 @@ def _admin_gate(response=None):
         def __init__(self):
             self.registered = {}
 
-        def async_register(self, domain, service, handler, schema=None, supports_response=None):
+        # Keyword arguments past the two read here are accepted unread: 2026.12
+        # forwards `description_placeholders=`, which 2025.6.0 did not have.
+        def async_register(self, domain, service, handler, schema=None, supports_response=None, **_kw):
             self.registered[(domain, service)] = (handler, schema, supports_response)
 
     class _Hass:
