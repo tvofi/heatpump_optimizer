@@ -188,15 +188,8 @@ await block('group 8', async () => {
     out.results[0].skipped === 'blocked' && !calls.some((c) => c.startsWith('fix ')), J(calls))
 })
 await block('group 8b', async () => {
-  // One stage vocabulary (D13 class N-vocabulary-drift): the writer is roster_lib.STAGE_KIND,
-  // read from its source; every word it registers must be one this script knows.
-  const lib = fs.readFileSync(at('tools/audit/seat/roster_lib.py'), 'utf8')
-  const body = /^STAGE_KIND = \(([\s\S]*?)^\)/m.exec(lib)?.[1] ?? ''
-  const registered = [...body.matchAll(/\("([a-z-]+)",\s*"[a-z-]+"\)/g)].map((m) => m[1])
-  const known = [...src.matchAll(/const KNOWN_STAGES = \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]))
-  const absent = registered.filter((w) => !known.includes(w))
-  console.log(`  scope  ${registered.length} registered stage(s), ${absent.length} absent from KNOWN_STAGES`)
-  t('every stage roster_lib.STAGE_KIND registers is one the wave script knows', registered.length > 0 && absent.length === 0, `absent=[${absent}]`)
+  // One stage vocabulary (D13 class N-vocabulary-drift): the registry comparison
+  // (STAGE_KIND against KNOWN_STAGES) lives in roster_lib.py's self-test; here only behaviour.
   const held = await run({ groups: [G('A', { stage: 'fixing', note: 'a fixer seat holds it' })], groupsFile: 'r.json', reconResult: OK })
   t('a registered stage naming live work (fixing) spends no agent and is held', held.out.results[0].skipped === 'fixing' && !held.calls.some((c) => c.startsWith('fix ')), J(held.calls))
   const fresh = await run({ groups: [G('A', { stage: 'not-started' })], groupsFile: 'r.json', reconResult: OK,
