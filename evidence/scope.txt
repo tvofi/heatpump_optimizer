@@ -1,0 +1,9 @@
+  MODE: SCOPED -- 3 script(s) run, 35 scoped out.
+  changed files (4), measured against the recorded closures in tests/closures.json:
+      .github/workflows/pages.yml
+      .github/workflows/release.yml
+      dev/programme/delivery/4058.md
+      tests/entities.py
+
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
