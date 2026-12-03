@@ -1,0 +1,11 @@
+CLEAN head-release :: 
+CLEAN head-pages :: 
+RED   M1 check predicate if False :: the check step passes a ZIP without LICENSE; the check step passes a ZIP without NOTICE
+RED   M2 zip line deleted :: the ZIP does not carry the root LICENSE at its root; the ZIP does not carry the root NOTICE at its root; the check step refuses a correct ZIP
+RED   M3 pages cp deleted :: with the package's LICENSE: rc=0, the site holds LICENSE=False beside the bundle; a package without a LICENSE is published (rc=0)
+RED   M4 check tuple LICENSE only :: the check step passes a ZIP without NOTICE
+RED   M5 build only LICENSE :: the ZIP does not carry the root NOTICE at its root; the check step refuses a correct ZIP
+RED   M6 NOTICE written from LICENSE :: the ZIP does not carry the root NOTICE at its root
+RED   M7 pages cp || true :: a package without a LICENSE is published (rc=0)
+RED   M8 pages LICENSE wrong dir :: with the package's LICENSE: rc=0, the site holds LICENSE=False beside the bundle
+RED   M9 legal under subdir :: the ZIP does not carry the root LICENSE at its root; the ZIP does not carry the root NOTICE at its root; the check step refuses a correct ZIP
