@@ -8095,6 +8095,14 @@ R.check(
     not _hinge_bad948,
     f"first divergences: {_hinge_bad948[:3]}",
 )
+R.check(
+    "the descent's softplus width is the smallest the stress sweep's "
+    "per-scenario check passes at (R11-HOTFIX-SOLVE-COST: 0.001 kW and "
+    "0.0005 kW left shoulder/tariff+pv+cycle at 1.35x and 1.77x its "
+    "uncommitted evaluations; a wider one moves more plans further)",
+    _hk948 == 0.002,
+    f"DESCENT_HINGE_KW = {_hk948!r}",
+)
 _hopt948 = _HpoHinge(
     ThermalModel(ThermalParameters.from_config(_grad_house(two_zone=False))),
     _OcHinge(peak_price_per_kw=20.0, peak_threshold_kw=3.0),
