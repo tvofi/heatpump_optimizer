@@ -1,0 +1,2 @@
+head diff_files: {'check_b.py'}
+R080	check_a.py	check_b.py
