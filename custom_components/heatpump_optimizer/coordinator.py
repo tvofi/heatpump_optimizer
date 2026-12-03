@@ -48,6 +48,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from .entity import action_heating_channels
 from .payload import (
     AwayFold,
     Battery,
@@ -4764,8 +4765,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(self, result: OptimizationResult) -> PlanViews:
-        """Full-resolution space heating and DHW plans for the plan sensors.
+    def _build_plan_views(self, result: OptimizationResult, action: CurrentAction | None = None) -> PlanViews:
+        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -4881,9 +4882,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "total_cost": round(
                 sum(p * pr for p, pr in zip(raw_space, raw_prices)) * dt_hours, 2
             ),
-            "active_now": bool(
-                raw_space and channel_heating_steps(raw_space[:1], raw_dhw[:1])[0]
-            ),
+            "active_now": action_heating_channels(action)[0],
         }
         # Only when a hold schedule was adopted (smart_write), so every
         # existing capture of the plan view stays byte-for-byte identical.
@@ -4900,9 +4899,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "total_cost": round(
                     sum(p * pr for p, pr in zip(raw_dhw, raw_prices)) * dt_hours, 2
                 ),
-                "active_now": bool(
-                    raw_dhw and channel_heating_steps(raw_dhw[:1], raw_space[:1])[0]
-                ),
+                "active_now": action_heating_channels(action)[1],
             },
         }
 
@@ -6153,9 +6150,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
-            state=pump_signals.with_dhw_under_way(state, self._pump_signals, running := duty_switch.running_now(duty_switch.record_for(self), self._current_action), self._current_action),
+            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
             start_time=solve_now,
-            compressor_running=running,
             forecast=ForecastSeries(
                 prices=horizon.prices,
                 outdoor_temps=horizon.outdoor_temps,
@@ -8050,7 +8046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action, self._build_plan_views(result)
+                data, result, self._current_action, self._build_plan_views(result, self._current_action)
             )
         else:
             _apply_unsolved_payload(data)
@@ -11049,11 +11045,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if wood_err:
             raise whatif.Refused(wood_err)
         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
-            # Shallow deliberately: ``ThermalState`` is scalars only.
-            state=replace(state),
+            **duty_switch.solved_fields(duty_switch.record_for(self), state),
             start_time=solve_at,
             held_start=held_start,
-            compressor_running=duty_switch.record_for(self).solved_running,
             forecast=ForecastSeries(
                 prices=horizon.prices,
                 outdoor_temps=horizon.outdoor_temps,

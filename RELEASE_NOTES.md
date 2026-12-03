@@ -1,3 +1,44 @@
+## v10.1.17
+
+**Patch stamp: 23 merges since v10.1.16 (`git log --first-parent --merges --format=%h v10.1.16..HEAD | wc -l`): the configuration-changing actions now need an administrator and Home Assistant 2025.6.0 is the minimum, a pump with no cooling circuit can be returned to heating automatically, and a stopping hot-water charge is no longer planned as one still running; the rest is test, record and tooling work.**
+
+### Action needed
+
+- **Home Assistant 2025.6.0 or newer is now required.** Update Home Assistant before you update the integration; an installation on an older Home Assistant is not offered this release through HACS.
+- **Eight actions now need an administrator**: `set_thermal_parameters`, `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`, `debug_collect`, `reset_heat_loss_learners` and `restore_learned_snapshot`. A logged-in user who is not an administrator gets an *Unauthorized* error, and the card hides the buttons that call them. Automations and scripts, which run with no user, keep working unchanged. If a dashboard user who is not an administrator used these buttons, make that user an administrator or make the change from an administrator account.
+
+### #4043 Admin-only actions and minimum Home Assistant 2025.6.0
+
+The eight actions above, the ones that change the configuration or what the integration has learned, are registered as administrator-only actions. The other eight (`run_optimization`, `set_mode`, `set_away`, `set_boost`, `apply_manual_plan`, `clear_manual_plan`, `simulate_plan`, `diagnose_interval`) stay open to every user, like the entities they mirror. For a user who is not an administrator, the card hides the what-if Save button, the inbox buttons that end in an admin action (the advice itself still shows), the setup page's tank bar, sensor picker and layout editor, and the health page's debug row. The minimum Home Assistant moves from 2025.2.0 to 2025.6.0, the first release whose administrator-only registration still returns an action's response.
+
+### #4006 Cooling auto-return: an opt-in return to heating (R11-OWNER-COOLING-AUTORETURN)
+
+A new option, **No cooling circuit** on the Heat pump telemetry page, is off by default and offered once a mode select is configured. With it on, when the pump's mode reads Cooling or Cooling + DHW, the optimizer writes the heating counterpart (Heating, or Heating + DHW) back to the mode select, then lands the switch-on the plan or a boost asks for. It retries every 5 minutes, never while the optimizer is Off, released, or holding for a pump fault. A new repair, *The heat pump stays in cooling after the optimizer wrote a heating mode*, appears if the pump still reads cooling after a write. With the option off, nothing changes: a cooling pump is left alone and the existing cooling notice asks you to set a heating mode.
+
+### #4016 Hot water: a stopping charge is no longer planned as one under way (R11-RECUT-dhw-step0)
+
+During a hot-water leg, a compressor stop the pump has reported but not yet settled is now read as a stop, so the next plan no longer keeps a first-step hot-water charge that is not happening. A pump with no running signal keeps the planned charge as before. The what-if simulation now uses the same charge reading the live plan was solved with. Thanks to Bankaifan, whose pull request 3848 found this and built the flag this change finishes.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4040 R11-OWNER-COOLING-AUTORETURN carries: test spans moved into the actuation seam script.
+- #4038 tests: killing tests for the D3 mutation survivors in the optimizer, coordinator, thermal model, hot-water planner and sensors.
+- #4015 R11-SEAM-learners-freeze-walk: a learner carry dismissed on the record in its harness; no production line changes.
+- #4010 advisor harness: the steady bracket priced on a recorded SE4 day-ahead day.
+- #4012 machinery target re-anchored at the current main.
+- #4021 pr-contract reads retried through `gh_read`.
+- #4022 loop ledger: a red cleared by a re-judging run is told from one cleared by a re-run.
+- #4023, #4025, #4026 orchestrator tick, CI predictor and machinery-check carries.
+- #4032 one grammar from a group id to a ref name.
+- #4033 policy budget sample paths recut, and a dead path now refused.
+- #4034 the mutation proof a fixer owes and a reviewer checks.
+- #4035 prepr receipt reuse at pull-request open.
+- #4017, #4018, #4020 policy and role-contract carries.
+- #4031 policy: the security-advisory draft exception.
+- #4028, #4045 record: delivery rows.
+
 ## v10.1.16
 
 **Patch stamp: 6 merges since v10.1.15 (`git log --first-parent --merges --format=%h v10.1.15..HEAD | wc -l`): every boost now has a length you pick, the learners and the store gain the seam work their designs set, and the rest is test, record and ratchet work.**

@@ -1695,9 +1695,13 @@ R.check(
 # release that can guarantee 3.13. It is also well above the 2024.6.0
 # runtime_data needs, so nothing the older rule established is given up.
 _hacs_floor_tuple = tuple(int(part) for part in _hacs_floor.split("."))
+# The admin-only registration (services.py, async_register_admin_service)
+# raised it again: 2025.6.0's helper passes
+# supports_response through and returns the handler's response, which seven of
+# the eight admin actions answer with (R11-OWNER-HACS-ADMIN-SERVICES).
 R.check(
-    "hacs.json's Home Assistant floor is at least 2025.2.0 (the first release whose own requires-python is >=3.13.0)",
-    _hacs_floor_tuple >= (2025, 2, 0),
+    "hacs.json's Home Assistant floor is at least 2025.6.0 (its admin-service helper returns a response; earlier releases unmeasured)",
+    _hacs_floor_tuple >= (2025, 6, 0),
     f"hacs.json says {_hacs_floor}",
 )
 # The Python half of the same declaration. Before #514 CI tested exactly one
@@ -4072,7 +4076,9 @@ def _p2_registry(sources):
                  and any(map(_p2_running_floor, (n.left, n.comparators[0])))),
              owners=["thermal_model.py::planned_draws_run", "thermal_model.py::planned_draw_runs"],
              dispositions={
-                 "climate.py::HeatPumpOptimizerClimate.hvac_action":
+                 # R11-OWNER-STATUS-PILL moved hvac_action's test into the one
+                 # reader it shares with the plan views' active_now.
+                 "entity.py::action_heating":
                      "a fraction of the plan's power range, ORed with the "
                      "action's heat_pump_on, which planned_draws_run set",
                  # R10-START-COUNTER-EDGES moved the over test out of
@@ -11118,7 +11124,8 @@ class _UtRegistry:
         self.schemas: dict = {}
         self.services = self
 
-    def async_register(self, domain, service, handler, schema=None, **_kw) -> None:
+    def async_register(self, domain, service, handler, schema=None, supports_response=None, **_kw) -> None:
+        # supports_response is positional when async_register_admin_service registers.
         self.schemas[service] = schema
 
 
@@ -32328,6 +32335,11 @@ _PT_EXEMPT = {
     # analyses and alerts, none of which graders-head-copy's token holds.
     "tools/ci/codescan_wait.py":
         "needs `actions: read` and `security-events: read`, which graders-head-copy lacks",
+    # pr-contract's read runner (#2731): it runs the argv it is handed and grades no
+    # field, so what the token can see is the argv's, not the runner's.
+    "tools/audit/seat/gh_read_run.py":
+        "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
 _PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
 
@@ -34541,6 +34553,76 @@ R.check(
     "(null control); a file read as text, stamp.py, is no spawn",
     all(v == [k] for k, v in _PCR_NULL.items()) and "tools/release/stamp.py" not in _PCR_FILES,
     f"refused per removed pathspec: {_PCR_NULL}",
+)
+
+# EVERY GITHUB READ IN PR-CONTRACT RUNS UNDER gh_read's RULE (#2731,
+# R11-GH-READ-PRCONTRACT-WIRE). One unretried `gh api` failed #2579's contract
+# on a non-JSON answer; gh_read_run.py retries what gh_read.gh_wait calls
+# transient and refuses the rest after one read. The census is every `gh`
+# command word in the job's run lines, comments stripped and continuations
+# joined. Each must be the runner's argv. The runner must be restored from the
+# base, or the pull request would choose the program grading its reads.
+_GRR_RUNNER = "tools/audit/seat/gh_read_run.py"
+_GRR_GH = re.compile(r"""(?<![\w./-])(["']?)gh\1\s""")
+_GRR_PREFIX = f"python3 -I {_GRR_RUNNER} "
+
+
+def _grr_bare(run: str) -> "tuple[int, list[str]]":
+    """(gh command words in one run block, those not the restored runner's argv)."""
+    run = "\n".join(ln for ln in run.replace("\\\n", " ").splitlines() if not ln.lstrip().startswith("#"))
+    hits = list(_GRR_GH.finditer(run))
+    return len(hits), [run[m.start():m.start() + 60] for m in hits
+                       if not re.search(r"(?<![\w./-])" + re.escape(_GRR_PREFIX.rstrip()) + r"\s+$", run[:m.start()])]
+
+
+def _grr_census(texts: dict) -> "tuple[int, list[str]]":
+    """(gh command words in pr-contract's run lines, those not run by the restored runner)."""
+    sites, bare = 0, []
+    for jid, job in ((_yaml.safe_load(texts["pr-contract.yml"]) or {}).get("jobs") or {}).items():
+        for s in (job or {}).get("steps") or []:
+            n, b = _grr_bare(str(s.get("run") or ""))
+            sites += n
+            bare += [f"{jid}: {x!r}" for x in b]
+    specs = [p for _w, _l, sp, _d, _a in _twp_steps({"pr-contract.yml": texts["pr-contract.yml"]}) for p in sp]
+    if not any(_twp_hit(p, _GRR_RUNNER) for p in specs):
+        bare.append(f"{_GRR_RUNNER} is not restored from the base")
+    return sites, bare
+
+
+_GRR_SITES, _GRR_BARE = _grr_census(_PRW_TEXTS)
+R.check(
+    "every gh command in pr-contract runs through gh_read_run.py, restored from the base (#2731)",
+    _GRR_SITES > 0 and _GRR_BARE == [],
+    f"{_GRR_SITES} gh command(s); not under the restored runner: {_GRR_BARE}",
+)
+_GRR_PC = _PRW_TEXTS["pr-contract.yml"]
+_GRR_NULL = {
+    "one read unwrapped": _grr_census({"pr-contract.yml": _GRR_PC.replace(
+        _GRR_PREFIX + "gh api --paginate \\", "gh api --paginate \\", 1)})[1],
+    "the runner's pathspec removed": _grr_census({"pr-contract.yml": _GRR_PC.replace(
+        f"'{_GRR_RUNNER}' \\\n", "")})[1],
+}
+R.check(
+    "and a pr-contract with one read unwrapped, or the runner unrestored, is refused on it (null control)",
+    len(_GRR_NULL["one read unwrapped"]) == 1
+    and _GRR_NULL["the runner's pathspec removed"] == [f"{_GRR_RUNNER} is not restored from the base"],
+    f"refused per mutation: {_GRR_NULL}",
+)
+# The predicate's input domain: each form a `gh` command word takes on a run line.
+_GRR_DOMAIN = (
+    ("gh api repos/o/r", 1), ("X=$(gh api repos/o/r)", 1), ("a | gh api x", 1), ("a; gh api x", 1),
+    ("a && gh api x", 1), ("'gh' api x", 1), ('"gh" api x', 1), ("env A=1 gh api x", 1),
+    ("gh pr view 1", 1), ("gh\tapi x", 1), ("a \\\ngh api x", 1), ("# gh api x", 0),
+    (f"{_GRR_PREFIX}gh api x", 0), (f"X=$({_GRR_PREFIX}gh api x)", 0),
+    (f"{_GRR_PREFIX}\\\ngh api x", 0), ("echo GH_TOKEN gh_read_run.py ./gh tools/gh x-gh", 0),
+    ("python3 -I tools/other.py gh api x", 1), (f"python3 {_GRR_RUNNER} gh api x", 1),
+)
+_GRR_DOMAIN_WRONG = [line for line, want in _GRR_DOMAIN if len(_grr_bare(line)[1]) != want]
+R.check(
+    f"the census's gh-word predicate over its {len(_GRR_DOMAIN)}-line input domain "
+    "(quoting, substitution, pipes, continuations, comments, lookalike words, another program's argv)",
+    _GRR_DOMAIN_WRONG == [],
+    f"misread: {_GRR_DOMAIN_WRONG}",
 )
 
 
@@ -38409,6 +38491,30 @@ R.check(
                 ["f.py:g CLAMP_DROP k"], 0, [], 1, "tests/x.py"),
     "(kill+lives+skip+mixed twin+both-killed twin+undriven twin: pinned, rc; "
     f"kill alone: pinned, rc; kill with no run: pinned, rc; driver) -> {_PR_GOT}",
+)
+
+_HM_HEAD = _mut._rev(_mut.ROOT, "HEAD")
+_HM_GOT = (_mut.head_moved(_HM_HEAD), _mut.head_moved("0" * 40))
+_HM_PIN = _MUT_BODY.split("    if args.pin_killed:\n        entries, report, pin_rc", 1)[-1]
+R.check(
+    "--pin-killed refuses to write pins when HEAD moved under the run",
+    _HM_GOT == (None, _HM_HEAD) and "pin_head = _rev(ROOT" in _MUT_BODY
+    and 0 <= _HM_PIN.find("head_moved(pin_head)") < _HM_PIN.find("write_budgets(fixed)"),
+    f"head_moved(current, other) -> {_HM_GOT}; main must call head_moved(pin_head) "
+    "before write_budgets in the pin branch",
+)
+
+_SC_PIN = _MUT_BODY.split("    if args.pin_killed:\n        pin_head", 1)[-1]
+_SC_CUT = _SC_PIN.find("drivers_for(site[")
+_SC_SEL = _SC_PIN.find("closure.select(closure.changed_files(args.base)")
+_SC_GOT = _mut.drivers_for("x.py", {"a": ["x.py"], "b": ["x.py"]}, ["a"])
+R.check(
+    "--pin-killed is scoped by default: under --scope changed its drivers are the scoped gate's selection",
+    'if args.scope == "changed":' in _SC_PIN and 0 <= _SC_SEL < _SC_CUT
+    and "allow = [s for s in allow if s in gate]" in _SC_PIN
+    and _SC_GOT == ["a"],
+    "pin branch must intersect allow with closure.select(...)['run'] before "
+    f"drivers_for; select@{_SC_SEL} drivers_for@{_SC_CUT}; drivers_for(allow) -> {_SC_GOT}",
 )
 
 # `mutation-autofix` applies what `mutation` measured on the MERGE ref, so an
