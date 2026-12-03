@@ -1,0 +1,79 @@
+20.5051214Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T19:05:20.5051377Z 
+2026-12-03T19:05:20.5051572Z HEAD is now at 3f7483de3a Merge 401d23b6ddee6cdf4ae0a8e562a29354455e4351 into 69c36b44489d7f647ab64725fc361f0b33a6f4a2
+2026-12-03T19:05:20.5161121Z ##[endgroup]
+2026-12-03T19:05:20.5209196Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T19:05:20.5234490Z 3f7483de3a0bfc98530a895cf02f3bb83021a429
+2026-12-03T19:05:20.5242910Z ##[group]Removing auth
+2026-12-03T19:05:20.5243179Z Removing SSH command configuration
+2026-12-03T19:05:20.5245671Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:05:20.5274037Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:05:20.5507930Z Removing HTTP extra header
+2026-12-03T19:05:20.5510054Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:05:20.5536380Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:05:20.5759326Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:05:20.5762427Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:05:20.5783423Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T19:05:20.5783972Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T19:05:20.5784766Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:05:20.5784965Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:05:20.5791493Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T19:05:20.5812058Z /home/runner/work/_temp/git-credentials-7c688f62-6020-4cfe-bac2-ce4975c6e1b4.config
+2026-12-03T19:05:20.5820327Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-7c688f62\-6020\-4cfe\-bac2\-ce4975c6e1b4\.config
+2026-12-03T19:05:20.5849736Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T19:05:20.5870181Z /home/runner/work/_temp/git-credentials-7c688f62-6020-4cfe-bac2-ce4975c6e1b4.config
+2026-12-03T19:05:20.5877796Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-7c688f62\-6020\-4cfe\-bac2\-ce4975c6e1b4\.config
+2026-12-03T19:05:20.5907578Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:05:20.5928192Z /github/runner_temp/git-credentials-7c688f62-6020-4cfe-bac2-ce4975c6e1b4.config
+2026-12-03T19:05:20.5934989Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7c688f62\-6020\-4cfe\-bac2\-ce4975c6e1b4\.config
+2026-12-03T19:05:20.5970483Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:05:20.5992540Z /github/runner_temp/git-credentials-7c688f62-6020-4cfe-bac2-ce4975c6e1b4.config
+2026-12-03T19:05:20.5996976Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7c688f62\-6020\-4cfe\-bac2\-ce4975c6e1b4\.config
+2026-12-03T19:05:20.6027072Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:05:20.6258164Z Removing credentials config '/home/runner/work/_temp/git-credentials-7c688f62-6020-4cfe-bac2-ce4975c6e1b4.config'
+2026-12-03T19:05:20.6267111Z ##[endgroup]
+2026-12-03T19:05:20.6461570Z ##[group]Run set -euo pipefail
+2026-12-03T19:05:20.6461794Z [36;1mset -euo pipefail[0m
+2026-12-03T19:05:20.6461996Z [36;1mif [ -z "$PINNED" ] && [ -n "${INPUT_BASE:-}" ]; then[0m
+2026-12-03T19:05:20.6462282Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-03T19:05:20.6462573Z [36;1m  PINNED=$(git rev-parse "refs/remotes/origin/$INPUT_BASE")[0m
+2026-12-03T19:05:20.6462772Z [36;1mfi[0m
+2026-12-03T19:05:20.6462909Z [36;1mif [ -n "$PINNED" ]; then[0m
+2026-12-03T19:05:20.6463088Z [36;1m  git checkout "$PINNED" -- 'tools/ci/*.py'[0m
+2026-12-03T19:05:20.6463284Z [36;1m  echo "programs restored from $PINNED"[0m
+2026-12-03T19:05:20.6463446Z [36;1mfi[0m
+2026-12-03T19:05:20.6492785Z shell: /usr/bin/bash -e {0}
+2026-12-03T19:05:20.6492938Z env:
+2026-12-03T19:05:20.6493091Z   PINNED: 69c36b44489d7f647ab64725fc361f0b33a6f4a2
+2026-12-03T19:05:20.6493268Z   INPUT_BASE: 
+2026-12-03T19:05:20.6493388Z ##[endgroup]
+2026-12-03T19:05:20.8322394Z programs restored from 69c36b44489d7f647ab64725fc361f0b33a6f4a2
+2026-12-03T19:05:20.8415871Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-03T19:05:20.8416206Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+2026-12-03T19:05:20.8443232Z shell: /usr/bin/bash -e {0}
+2026-12-03T19:05:20.8443373Z env:
+2026-12-03T19:05:20.8445092Z   GH_TOKEN: ***
+2026-12-03T19:05:20.8445220Z   PR: 4051
+2026-12-03T19:05:20.8445328Z   BASE: main
+2026-12-03T19:05:20.8445571Z   KIND: edit
+2026-12-03T19:05:20.8445720Z   WORKSET: arch-score budget-raise-gate pr-contract
+2026-12-03T19:05:20.8445904Z   FAST_SHARDS: ["1/4","2/4","3/4","4/4"]
+2026-12-03T19:05:20.8446059Z ##[endgroup]
+2026-12-03T19:05:32.1692584Z FAIL tests / mutation: failure (run 47135484752)
+2026-12-03T19:05:32.1813937Z ##[error]Process completed with exit code 1.
+2026-12-03T19:05:32.1907814Z Post job cleanup.
+2026-12-03T19:05:32.2424680Z [command]/usr/bin/git version
+2026-12-03T19:05:32.2454860Z git version 2.56.1
+2026-12-03T19:05:32.2474694Z Temporarily overriding HOME='/home/runner/work/_temp/0b6c4344-f3fb-448c-845e-35997bfd59ea' before making global git config changes
+2026-12-03T19:05:32.2475355Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:05:32.2478283Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-03T19:05:32.2502366Z Removing SSH command configuration
+2026-12-03T19:05:32.2509523Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:05:32.2535046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:05:32.2762358Z Removing HTTP extra header
+2026-12-03T19:05:32.2765605Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:05:32.2791695Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:05:32.3082079Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:05:32.3087002Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:05:32.3114025Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:05:32.3650174Z Cleaning up orphan processes
