@@ -1,0 +1,33 @@
+## aliased os imports
+dev/audit/harnesses/ci3885_sampling.py:140:    import os as _os  # noqa: F401
+dev/audit/rounds/round11/D9/s2/module_registries.py:41:import os as _os
+tests/dst_checks.py:1086:import os as _os  # noqa: E402
+tests/entities.py:17234:import os as _os
+tests/entities.py:17467:    import os as _os
+tests/entities.py:26191:    import os as _os
+tests/entities.py:35668:    import os as _cfr_os
+tests/features.py:2694:import os as _r9f10b_os  # noqa: E402
+tests/features.py:29294:import os as _os
+tests/features.py:73869:import os as _leaf_os  # noqa: E402
+tests/features.py:85785:import os as _k11_os  # noqa: E402
+tests/stress.py:2558:    import os as _os
+tests/wood_advisor.py:288:import os as _os
+tests/worker_deadlines.py:22:import os as _os
+tools/audit/seat/orchestrator_tick.py:5058:        import os as _os
+## bare chmod( calls
+## os.open site modes / prune_refs
+
+def _wide_bits(mode: int) -> int:
+    """The group/other permission bits of `mode` (what CodeQL py/overly-permissive-file reads)."""
+    return stat.S_IMODE(mode) & 0o077
+
+
+def _write_stub(path: str, text: str, mode: int) -> None:
+    """Create a stub file exclusively with `mode`, never widened by a later chmod."""
+    import os
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(text)
+
+tools/audit/seat/prune_refs.py:638:STUB_MODE = 0o700  # owner only; PATH lookup of `gh` needs the owner's execute bit
+tools/audit/seat/prune_refs.py:712:                'exit ${GH_STUB_RC:-1}\n', STUB_MODE)

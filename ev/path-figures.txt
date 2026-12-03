@@ -1,0 +1,6 @@
+path files: 24
+path 0o755: 47
+path       tools/release/stamp.py:1458  0o644
+path       tools/release/stamp.py:1465  0o644
+path       tools/release/stamp.py:1472  0o666
+path       tools/release/stamp.py:1475  0o644

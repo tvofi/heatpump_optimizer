@@ -1,0 +1,9 @@
+mutant: s/elif isinstance(mode, ast.Constant):/elif True:/
+CHMOD-CENSUS SELF-TEST: FAILED ['sink', 'owner_only', 'sink', 'path', 'owner_only', 'unknown', 'sink']
+rc=1
+mutant: s/elif not is_os:/elif False:/
+CHMOD-CENSUS SELF-TEST: FAILED ['sink', 'owner_only', 'computed', 'sink', 'owner_only', 'unknown', 'sink']
+rc=1
+mutant: s/value \& 0o077 == 0/value \& 0o007 == 0/
+CHMOD-CENSUS SELF-TEST: PASSED ['sink', 'owner_only', 'computed', 'path', 'owner_only', 'unknown', 'sink']
+rc=0

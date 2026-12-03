@@ -1,0 +1,64 @@
+path       dev/audit/harnesses/follower_debounce.py:70  0o755
+path       dev/audit/harnesses/lane_reads_delivery.py:169  0o755
+path       dev/audit/harnesses/owner_only_channel.py:188  0o755
+path       dev/audit/harnesses/r10_ci_layout_u5/run_part.py:56  0o755
+path       dev/audit/harnesses/r10_cloud_setup_toolchain.py:102  0o755
+path       dev/audit/harnesses/r10_fly_nightly_hb.py:113  0o755
+path       dev/audit/harnesses/r10_fly_nightly_hb.py:122  0o755
+path       dev/audit/harnesses/r10_fly_nightly_hb.py:155  0o755
+path       dev/audit/harnesses/r10_nightly_pyspy_retry.py:61  0o755
+path       dev/audit/harnesses/r10_tick_owed_level.py:90  0o755
+path       dev/audit/harnesses/r11_relay_3358_skip.py:100  0o755
+sink       dev/audit/rounds/round11/D11/s1/seat_selftest_sweep.py:73  0o755
+sink       dev/audit/rounds/round11/D11/s1/seat_selftest_sweep.py:88  0o755
+path       dev/audit/rounds/round11/D11/s3/ruleset_arms.py:186  0o755
+path       dev/audit/rounds/round7-fix/governance/report_step_driver.py:118  0o755
+sink       dev/audit/rounds/round8/evidence/D11/s2_release_gate.py:69  0o755
+path       tests/closure.py:4611  0o755
+path       tests/closure.py:4832  0o755
+path       tests/closure.py:4965  0o755
+path       tests/entities.py:20269  0o755
+path       tests/entities.py:20494  0o755
+path       tests/entities.py:21918  0o755
+path       tests/entities.py:22320  0o755
+path       tests/entities.py:32160  0o755
+path       tests/entities.py:34715  0o755
+path       tests/entities.py:35210  0o755
+path       tests/entities.py:36621  0o755
+path       tests/entities.py:40034  0o755
+path       tests/entities.py:40117  0o755
+path       tests/entities.py:40369  0o755
+path       tests/entities.py:43988  0o755
+path       tests/entities.py:44179  0o755
+path       tests/typing_ruler.py:734  0o755
+path       tools/audit/seat/beatd.py:989  0o755
+path       tools/audit/seat/beatd.py:1503  0o755
+path       tools/audit/seat/cloud_dispatch.py:1279  0o755
+computed   tools/audit/seat/gh_calls.py:456  0o600 | 0o044
+computed   tools/audit/seat/gh_calls.py:459  0o600 | 0o044
+computed   tools/audit/seat/gh_calls.py:465  0o600 | 0o044
+path       tools/audit/seat/mutant_run.py:1060  0o755
+path       tools/audit/seat/mutant_run.py:1098  0o755
+path       tools/audit/seat/offline_spy.py:171  0o755
+unknown    tools/audit/seat/prune_refs.py:649  mode
+path       tools/audit/seat/remerge_main_selftest.py:73  0o755
+path       tools/audit/seat/remerge_main_selftest.py:144  0o755
+path       tools/audit/seat/remerge_main_selftest.py:156  0o755
+path       tools/audit/seat/roster_edit.py:3293  0o755
+path       tools/audit/seat/roster_sync.py:1586  0o755
+path       tools/audit/seat/state_docs.py:978  0o755
+path       tools/audit/seat/state_docs.py:1163  0o755
+path       tools/ci/selftest_scope.py:1739  0o755
+path       tools/ci/selftest_scope.py:1891  0o755
+path       tools/ci/selftest_scope.py:2228  0o755
+path       tools/release/stamp.py:1192  0o755
+path       tools/release/stamp.py:1458  0o644
+path       tools/release/stamp.py:1465  0o644
+path       tools/release/stamp.py:1472  0o666
+path       tools/release/stamp.py:1475  0o644
+RESULT owner_only=35
+RESULT sink=3
+RESULT computed=3
+RESULT path=51
+RESULT unknown=1
+RESULT sites=93
