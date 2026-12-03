@@ -11,6 +11,8 @@ Departures from the design note, each measured or forced:
 
 ## Head
 
+`566dcf9e570befa1b697aa11561ca25d1c1f0578` is this PR's head: the orchestrator's merge of origin/main 2bccf085c1 into `ff96d1b6d9`, the previous head. Code and budgets are unchanged by it beyond the merge; every figure and proof below was measured at `0e43d481fd`, the last commit of this branch's own work (merge base then 7c9ffb609d, now 9efc23202f). Only the body changes in this repair.
+
 `0e43d481fd9c4c365fb505c2a731863a15bbc6fc`, measured on origin/main 7c9ffb609d (the merge base), 2026-12-03T04:39Z. It adds one commit over `98d90ba99b`, answering the fix review's block (`verdict/4013` b0462621e4, mutation-vacuous): `tests/features_model.py` gains seven behaviour checks, one per mutant the review named, and its `tests/closures.json` entry is re-recorded with `tests/derive_closures.sh --single tests/features_model.py` (partial: adds `sensor.py` and two hastub files, which the new sensor check reads). No production line moves, and no budget row moves.
 
 `98d90ba99b4f1fff9a66223ba346a8af9c83b504` is the orchestrator's recarry of main into the previous head. It is not a clean merge of the live head and main (parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr), so prepr checked this head.
@@ -108,13 +110,13 @@ Architecture score: dS -2.0104 WORSENS
 
 ## Red checks
 
-Read at `98d90ba99b` (runs 46993651726 and 46993654086), each answered:
+Read at `ff96d1b6d9`, the previous head and the nearest ancestor of `566dcf9e57` with a run (runs 47043443926 `CI edit`, 47043441086 `CI code`); `566dcf9e57` is a merge of main into it with no push yet, so no check has run at it. Only `budget-raise-gate / budget-raise-gate` and `tests / mutation` are in `merge_train.py owed-reds`; the other two are answered for completeness and block nothing.
 
-- `budget-raise-gate / budget-raise-gate` (job 143878282320): its only refusal is `REFUSED: no decisive review by tvofi (id 70032254) on this pull request`, the missing approving review for the two budget raises; this commit raises nothing further. It clears with an approving review at the head citing mandate 6893738184, under this body's Raise justification. No cheaper detector exists: the gate is the approval itself, and its offline half, `python3 tools/policy/budget_raise_gate.py --check-body`, is what body_push runs.
-- `tests / mutation` (job 143872890862): `MUTATION TABLE REFUSED -- 1181 unpinned site(s) against 1115 at the ratchet base 7c9ffb609d, 66 of them added by this diff`, the unpinned-site refusal `mutation-autofix` repairs (`ci-autofix.md`); no survivor is named.
-- `tests / nightly-ha (stable)` (job 143879289239): `FAILED: 2 of 66 checks: ['contract:real_provider', 'run:exit_status']` against the live Home Assistant stable release. Not this diff: the same job fails on fix/r11-outside-duty-ledger-kept (run 47019474383) and fix/r11-owner-hacs-admin-services (run 47019142792), whose diffs do not touch the COP law. No cheaper detector exists for this diff: the red follows the live Home Assistant release, not the tree.
-- `tests / nightly-status` (job 143872890755): `NIGHTLY FAILED: slow failed last night`, scheduled run 46784374957 on main at 590abfb; it reports main's nightly, not this head.
-- `gate` (job 143892199964): `FAIL run(s) [46993651726] at this head are still being judged; their gate decides`, a mirror of the reds above with no cause of its own.
+- `budget-raise-gate / budget-raise-gate` (job 144037856347; required, owed): its only refusal is `REFUSED: no decisive review by tvofi (id 70032254) on this pull request`. The branch raises these keys against the merge base 9efc23202f: `tests/structure_budgets.json` `class_excess_loc` 17050 -> 17089, `max_class_loc` 7634 -> 7639, `module_excess_loc` 21800 -> 21856, `duplication_copies` 3 -> 5; and `tests/ci_budgets.json` `script_runs_per_push` 64 -> 66 and `script_runs_full_case_pr` 76 -> 78 (one new measured script, `tests/features_model.py`). The `## Raise justification` below is the payment record and carries `Architecture score: dS -2.0104 WORSENS`; `python3 tools/audit/archscore/score.py --diff 9efc23202f 566dcf9e57` reads the same dS -2.0104 (duplication_copies 11 -> 13, literal_clone_copies 114 -> 116). It clears only with the owner's approving review at the head (CLAUDE.md rule 2; owner mandate 6893738184, scope all). Cheaper detector: none, the gate is the approval itself; its offline half, `python3 tools/policy/budget_raise_gate.py --check-body`, is what body_push runs and passes.
+- `tests / mutation` (job 144037856173; required, owed): `MUTATION TABLE REFUSED -- 1160 unpinned site(s) against 1094 at the ratchet base 50d703a588, 66 of them added by this diff`. The 66 are the lines this diff adds under `custom_components/` that carry no recorded disposition yet; `## Unpinned sites` lists them and `mutation-autofix` pins them after the push (`ci-autofix.md`), the repair the fixer waits for, not duplicates. The other 1094 are main's. Cheaper detector: the same ratchet, `python3 tests/mutation_table.py` on the changed `custom_components/` files, which is what the job runs, a cost of the mutation job's runtime; the bot repair is the standing answer.
+- `tests / nightly-ha (stable)` (job 144038298529; not required, not owed): `FAILED: 2 of 66 checks: ['contract:real_provider', 'run:exit_status']`, the live Home Assistant stable release failing 2 of 63 contracts. Not this diff: it fails the same way on fix/r11-outside-duty-ledger-kept (run 47019474383) and fix/r11-owner-hacs-admin-services (run 47019142792), whose diffs do not touch the COP law, and `nightly-ha (2025.2.0)` passes at this head. The cause is outside this repository (Home Assistant's stable release), with no cheaper detector for this diff.
+- `tests / nightly-status` (job 144037856359; not required, not owed): `NIGHTLY FAILED: nightly-ha (stable), slow failed last night`. It grades main's last nightly, the same nightly-ha red above, not this head.
+- `gate` (job 144038380626): a mirror of the two required reds above, with no cause of its own.
 
 ## Forward-carry
 
@@ -138,7 +140,7 @@ none
 Each site is a line this diff adds under `custom_components/`, which `mutation-autofix` mutates and pins. The ones the Mutation proof names are killed there by `tests/features_model.py` or `tests/config_flow_steps.py`.
 
 - custom_components/heatpump_optimizer/config_flow.py:1007 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:458 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:459 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:34 CONST: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:35 CONST: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:40 CONST: pinned by mutation-autofix
@@ -186,21 +188,21 @@ Each site is a line this diff adds under `custom_components/`, which `mutation-a
 - custom_components/heatpump_optimizer/cop_law.py:258 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:265 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/cop_law.py:268 RETURN_DEL: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3335 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/thermal_model.py:3336 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3337 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3368 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3374 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3403 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3403 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3405 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3407 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3414 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3416 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:3517 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:4505 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3367 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3373 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3402 BOOLOP: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3402 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3404 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3406 RETURN_DEL: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3413 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3415 RETURN_DEL: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3516 RETURN_DEL: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:4504 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:4505 BOOLOP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/thermal_model.py:4506 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:4507 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/thermal_model.py:4515 GUARD_OFF: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:4514 GUARD_OFF: pinned by mutation-autofix
 
 
 
