@@ -93773,9 +93773,8 @@ _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_s
 R.check(
     "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
     "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
-    "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module "
-    "imports none of them, and the running signal it hears imports none of them nor it; the pure half of wear "
-    "stays pure",
+    "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
+    "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "detach",
