@@ -1,0 +1,61 @@
+sweep-self	completed	skipped	2026-12-03T00:53:12Z
+gate	completed	success	2026-12-03T00:53:12Z
+pr-contract / pr-contract	completed	success	2026-12-03T00:49:53Z
+tests / ci-ratchet	completed	skipped	2026-12-03T00:18:56Z
+tests / claims-autofix	completed	skipped	2026-12-03T00:18:56Z
+tests / lane-proofs	completed	success	2026-12-03T00:36:02Z
+tests / closures-autofix	completed	skipped	2026-12-03T00:12:36Z
+tests / graders-head-copy	completed	success	2026-12-03T00:19:35Z
+tests / coverage-ratchet	completed	success	2026-12-03T00:11:57Z
+sweep-self	completed	skipped	2026-12-02T23:31:47Z
+tests / replay	completed	skipped	2026-12-02T23:26:06Z
+tests / nightly-ha	completed	skipped	2026-12-02T23:26:06Z
+tests / fast (3.14, 2/3)	completed	success	2026-12-03T00:03:17Z
+tests / fast (3.14, 1/3)	completed	success	2026-12-03T00:18:56Z
+tests / fast (3.14, 3/3)	completed	success	2026-12-03T00:05:10Z
+tests / arch-instrument	completed	success	2026-12-02T23:45:20Z
+tests / closures	completed	success	2026-12-03T00:12:36Z
+tests / browser	completed	success	2026-12-02T23:50:17Z
+tests / typing	completed	success	2026-12-02T23:48:54Z
+tests / coverage	completed	success	2026-12-02T23:45:41Z
+pr-contract	completed	skipped	2026-12-02T23:19:32Z
+gate	completed	failure	2026-12-02T23:31:47Z
+tests / mutation-autofix	completed	skipped	2026-12-02T23:19:11Z
+tests / mutation-pins	completed	skipped	2026-12-02T23:19:11Z
+CodeQL	completed	success	2026-12-02T23:07:46Z
+codeql	completed	skipped	2026-12-02T22:51:29Z
+kernel-points	completed	skipped	2026-12-02T22:51:29Z
+hassfest	completed	skipped	2026-12-02T22:51:29Z
+tests	completed	skipped	2026-12-02T22:51:29Z
+governance	completed	skipped	2026-12-02T22:51:29Z
+validate	completed	skipped	2026-12-02T22:51:29Z
+arch-score / arch-score	completed	success	2026-12-02T23:17:56Z
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-02T23:19:32Z
+governance / record	completed	skipped	2026-12-02T22:49:16Z
+kernel-points	completed	skipped	2026-12-02T22:49:16Z
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-02T23:15:59Z
+governance / policy-docs	completed	success	2026-12-02T23:25:56Z
+governance / wave-script	completed	success	2026-12-02T23:13:45Z
+codeql / Analyze (javascript-typescript)	completed	success	2026-12-02T23:21:21Z
+governance / instrument-self-tests	completed	success	2026-12-02T23:43:08Z
+codeql / Analyze (python)	completed	success	2026-12-02T23:20:37Z
+tests / briefs	completed	success	2026-12-02T23:28:54Z
+codeql / Analyze (actions)	completed	success	2026-12-02T23:07:51Z
+governance / env-matrix	completed	success	2026-12-02T23:33:18Z
+tests / mutation	completed	success	2026-12-02T23:19:10Z
+hassfest / hassfest	completed	success	2026-12-02T23:03:30Z
+tests / closure-scope	completed	success	2026-12-02T23:26:06Z
+tests / nightly-status	completed	failure	2026-12-02T23:24:50Z
+validate / validate-hacs	completed	success	2026-12-02T23:14:58Z
+arch-score / arch-score	completed	success	2026-12-02T23:06:41Z
+prelude	completed	success	2026-12-02T22:51:29Z
+cancel-superseded	completed	success	2026-12-02T22:49:11Z
+arm	completed	skipped	2026-12-02T22:27:13Z
+prelude	completed	success	2026-12-02T22:49:15Z
+cancel-superseded	completed	success	2026-12-02T22:45:03Z
+
+46985106826	CI edit pr=4031 base=main sha=32d0b3a54d402d876629866770136eb1024040b2	completed	failure
+46985103313	Dependabot auto-merge	completed	skipped
+46985103473	CI code pr=4031 base=main sha=32d0b3a54d402d876629866770136eb1024040b2	completed	failure
+
+gate-sweep runs created >= 00:53:12Z (green gate end): {"queued":27}
