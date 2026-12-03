@@ -9796,7 +9796,7 @@
     "commit": "82fac117063c8ab1c7b12fb4f6d2fd5641f06dea",
     "last_step": "created 2026-11-29 by the orchestrator's decision under mandate 6893738184: #2731 had no live owner once R11-RECARRY-HEAD-RULE closed its own halves",
     "next_step": "the remaining git-transport classifier half (14 merge_train seams plus app_approve) is instrument work, deferred to the round-end instrument triage under the instrument freeze; not dispatched mid-round",
-    "note": "instrument carry for the round-end instrument triage; pr-contract.yml needs the owner's review",
+    "note": "issue 2731 keeps an owner here until the classifier half is built, so the group cannot close as done; deferred to the round-end instrument triage under the instrument freeze",
     "pr": 4021
    }
   },
