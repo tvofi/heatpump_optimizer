@@ -4080,6 +4080,12 @@ function assertAcceptance(derived) {
     const linked = at2('linked.md', `${good}Contributor certification: https://github.com/o/r/pull/7#issuecomment-12\n`)
     const unlinked = at2('unlinked.md', `${good}Contributor certification: their box on the fork\n`)
     const plain = at2('good.md', good)
+    const otherBox = checkPrBody(at2('other-box.md', good.replace(/^- \[x\] .*$/m, '- [x] Ready for review.')), { head: ZERO })
+    if (otherBox.length !== 1 || !otherBox[0].message.includes('holds no checkbox naming the licence')) {
+      fs.rmSync(tmp, { recursive: true, force: true })
+      console.log(`\nFIXTURE VACUOUS: a ticked box that names no licence drew ${otherBox.length} error(s) (${otherBox.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one: any ticked box is not the certification`)
+      return 1
+    }
     const logins = new Set(['bankaifan'])
     const theirs = [{ sha: 'a'.repeat(40), author: 'Bankaifan', committer: 'Bankaifan', verified: true }]
     const ours = [{ sha: 'b'.repeat(40), author: 'tvofi', committer: 'tvofi', verified: true }]
