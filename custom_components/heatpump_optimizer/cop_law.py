@@ -182,8 +182,6 @@ def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, max
     # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
     carnot_flow = (flow_c + 273.15) / maximum(flow_c + 273.15 - t_out, 1.0)
     carnot_ref = (ref_c + 273.15) / max(ref_c + 273.15 - t_out, 1.0)
-    if carnot_ref <= 1e-9:
-        return 1.0
     return maximum(CARNOT_RATIO_FLOOR, carnot_flow / carnot_ref)
 
 

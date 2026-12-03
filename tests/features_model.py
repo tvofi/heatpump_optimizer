@@ -309,6 +309,52 @@ R.check("... a tank below the reference flow prices the reference, a 55 degC one
         and abs(_cm_npl.compute_cop(0.0, flow_temp=55.0) / _cm_npl.compute_cop(0.0, flow_temp=35.0) - _cm_at[0.0]) < 1e-12,
         f"{_cm_npl.compute_cop(0.0, flow_temp=20.0)!r} {_cm_npl.compute_cop(0.0, flow_temp=35.0)!r} {_cm_npl.compute_cop(0.0, flow_temp=55.0)!r}")
 
+# The map's batch dispatch: only a throttled plant (a valve and the Carnot flag)
+# passes the tank, and only a curve plant without that flag passes its curve.
+_cm_unthrottled = _cm_model(cop_flow_carnot=False)
+_cm_flagged = _cm_model(flow_curve_cop=True, cop_flow_carnot=True)
+_cm_flagged.curve_flow_temp = lambda _o: 55.0
+R.check("under a map the batch twin prices the 35 degC reference for a plant that does not throttle",
+        float(_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)) == 2.0
+        and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)) == 2.0
+        and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), True)[0]) == 1.5,
+        f"{_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)!r} {_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)!r}")
+
+
+class _CmHumidity:
+    """A derate that records the humidity each law hands it."""
+
+    def __init__(self):
+        self.seen = []
+
+    def factor(self, _outdoor, humidity):
+        self.seen.append(humidity)
+        return 0.9
+
+
+_cm_hum = _CmHumidity()
+_cm_hum_tm = _cm_model(text="", defrost_derate=_cm_hum, ambient_humidity=61.0)
+_cm_hum_tm.compute_cop(0.0, humidity=float("nan"))
+_cm_hum_tm._batch_cop(0.0, float("nan"), np.array([40.0]), False)
+_cm_hum_tm.compute_cop(0.0, humidity=72.0)
+R.check("an unknown (NaN) forecast humidity reaches the derate as the ambient one, a known one as itself",
+        _cm_hum.seen == [61.0, 61.0, 72.0], f"{_cm_hum.seen}")
+
+# The grid rules' edges: 16 points are a map and 17 are not, a repeated axis
+# value is out of order, and a nan or inf token is not a number.
+_cm_axis16 = " ".join(str(-20 + 2 * i) for i in range(16))
+_cm_edge = {
+    f"{_cm_axis16}\n35 {'3 ' * 16}\n55 {'2 ' * 16}\n": None,
+    f"{_cm_axis16} 12\n35 {'3 ' * 17}\n55 {'2 ' * 17}\n": "cop_map_points",
+    "-7 -7 2\n35 2 2 3\n55 1 1 2\n": "cop_map_axis_order",
+    "-7 2\n35 2 3\n35 1 2\n": "cop_map_axis_order",
+    "-7 nan\n35 2 3\n55 1 2\n": "cop_map_invalid",
+    "-7 2\n35 2 inf\n55 1 2\n": "cop_map_invalid",
+}
+_cm_edge_got = {t: _cm_law.map_errors(t, "f").get("f") for t in _cm_edge}
+R.check("a map's point cap, strict axis order and finite tokens are each refused at their edge",
+        _cm_edge_got == _cm_edge, f"{list(_cm_edge_got.values())}")
+
 # The COP-health baseline's store key has one codec: its curve by suffix, and back.
 _CM_KEYS = {"4": (4, False), "4:dhw": (4, True), "-3:lift": (-3, "lift"), "4:maplift": (4, "maplift")}
 _cm_unknown = []
