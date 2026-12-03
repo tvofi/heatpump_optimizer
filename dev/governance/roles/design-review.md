@@ -38,15 +38,14 @@ hint, a test to add or an edge case goes in the note's "Notes for the fixer"
 section as a carried observation, `Carry: <group> (item <id>)`, or
 `Carry: dismissed: <reason of two or more words> (item <id>)`, colon required
 (`carry_audit.py`'s grammar); the fixer and fix review own it from there.
-`revise` is only for a defect in the design itself: the seam, the shape, the
-sibling sites, the evidence plan or the cost (R10-SCORES: 8 → 4 → approve).
+`revise` is only for a defect steps 1-6 name (R10-SCORES: 8 → 4 → approve).
 
 **Decisions are routed, not revised.** A point only the orchestrator or owner
 can settle (scope, ordering, a product trade-off) is marked
 `decision: orchestrator` or `decision: owner`, goes to them in the first round,
-and is no revise point.
+and is no revise point. One still open at `approve` is named on the verdict,
+and no fixer is dispatched before its ruling is quoted there.
 
-**Three notes at most**, as in `fixer.md`'s "past three rounds, re-cut rather
-than repair". If the third still draws `revise`, the
+**Three notes at most** (`fixer.md`). If the third still draws `revise`, the
 designer re-cuts to the minimal shape the fixer can start from, and the
 remaining points become carries.

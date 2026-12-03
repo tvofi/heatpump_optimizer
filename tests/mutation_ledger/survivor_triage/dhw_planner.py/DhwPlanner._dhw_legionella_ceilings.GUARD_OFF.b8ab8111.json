@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings GUARD_OFF b8ab8111",
+  "old": "                if temp <= everyday:",
+  "reason": "Alive in the 2026-12-02 01:05 UTC nightly's mutation-ledger shards (run 46784374957, every driver whose closure holds the file) and re-driven at 7c9ffb60 by `mutation_table.py --anchor` against tests/guard_pins.py. Without the break, the coast-down loop runs on and writes `lp_max_temp[m] = max(lp_max_temp[m], temp)` with `temp <= everyday`. `lp_max_temp` is `max_temp.copy()`, and every `max_temp` entry is at least `everyday`: it starts at `charge_max_temp` (== everyday) and is only ever raised, to `boost_top` or to `min(boost_top, need)` where `need > everyday`. `temp = decay * temp + gain`, with `_tank_decay` clipping decay to [0, 1] and gain >= 0, so the sequence moves monotonically toward its fixed point and never climbs back above `everyday` once it is at or below it. Every max() after the break would therefore return the stored entry.",
+  "verdict": "equivalent"
+}

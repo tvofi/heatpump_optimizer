@@ -53,7 +53,8 @@ closed `bug` issues, or the programme's frequency for a classified class, cited
 where measured; otherwise your estimate and its basis.
 
 **Recommending nothing is legitimate** — plainly, with the number — except for an
-audit class `defect-root-cause.md` says owes a barrier: there, ask the owner. A
+audit class `defect-root-cause.md` says owes a barrier: there, ask the owner.
+Under its kill criterion, a machinery analysis records cause and state only. A
 countermeasure that fails the test and is built anyway is a defect of its own.
 
 ## 5. If you propose a countermeasure
@@ -77,5 +78,4 @@ countermeasure that fails the test and is built anyway is a defect of its own.
 Write the **Root cause** section `defect-root-cause.md` specifies onto the
 defect's own issue, with the reproduction and the class search added.
 
-Return: the state (a-d), the cost-test verdict, and the countermeasure or the
-recorded refusal. Never assert a number you did not measure.
+Never assert a number you did not measure.

@@ -11,21 +11,22 @@ past the handoff, do not wait. Rotate to a fresh context between stages (rca,
 fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, XL).
 
 1. **Never touch `VERSION`, the manifest version or the `RELEASE_NOTES.md`
-   heading** (`CLAUDE.md` rule 4). The rule is keyed on the manifest's
-   `version` field, not the file; the command is `prepr.sh` step 5's.
+   heading** (`CLAUDE.md` rule 4; `prepr.sh` refuses it).
 2. **Failing test first**, importing the production symbol (a test that
-   re-implements a formula pins nothing; `tests/README.md`). Record the
-   mutation proof in the PR body: delete the fix's production line(s), run
-   the closure, paste the failing check names, restore. **Mutate the predicate,
-   not the tail**: a line past a script's own return changes nothing, nor
-   `exit $?` to `exit 0` under `set -e` (write `|| true; exit 0`; #2709), and a
-   vacuous mutation reads exactly like a passing check.
+   re-implements a formula pins nothing; `tests/README.md`). `## Mutation
+   proof` is the fix's own revert: run `mutant_run.py --probe --diff <base>...HEAD
+   --mutant '<file>:<line> LINE_REVERT' --cmd '<the killing check>'` on a line its
+   `--list` draws as `LINE_REVERT` (a 1:1 edit) and paste the `PROOF` line;
+   `VACUOUS` is no proof. A `HAND-OWED` or added line is mutated by hand, the
+   closure's reds pasted. **Mutate the predicate, not the tail**: a line past a
+   script's own return changes nothing, nor `exit $?` to `exit 0` under `set -e`
+   (write `|| true; exit 0`; #2709), and a vacuous mutation reads like a passing
+   check.
    **The diff's survivors are yours before the handoff; `--pin-killed` is
    `ci-autofix.md`'s.** Set `prepr.sh`'s `MUTANT_CMD` to the group's self-test
    or a `features_block.py` call (`MUTANT_IN_PLACE=1` for a checkout); it draws only
    the first 40 mutants of added `.py` lines outside `tests/` and `dev/`, and
-   one comparison per line: mutate the rest by hand
-   (`mutant_run.py --diff <base>...HEAD --list`). Each
+   one comparison per line: mutate the rest of `--list` by hand. Each
    `SURVIVED` line and step 6d unpinned site gets a killing check or an `## Unpinned
    sites` disposition: pinned by `mutation-autofix` (its lane mutates `custom_components/`
    only; a `tools/` site needs an in-tree mutant harness), a value check, or a triage under
@@ -123,9 +124,8 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    scrub) also has its input domain enumerated, as `fix-review.md` step 6 blocks on
    "a predicate's unguarded domain": a generated corpus run at the head (text: case,
    quoting, glued options, delimiters, wrapping), its size in `## Figures`; a value
-   the reviewer finds joins it. An un-dispositioned seam is an open seam, class not closed. A finder's
-   instrument is keyed to its instance (#592). **Every set the claim quantifies over
-   is a named rule's output, or wholly residue by a category the claim states**;
+   the reviewer finds joins it. An un-dispositioned seam is an open seam, class
+   not closed. **Every set the claim quantifies over is a named rule's output, or wholly residue by a category the claim states**;
    one named by examples (a list, "such as", a census of one) is neither (R11-RCA-3729-OPEN-AXIS).
    For a P2 finding, the rule step 8 names is a registry entry in `tests/entities.py`'s P2
    owners block (fact, shape, owner, dispositions), landed in the same PR, not a one-shot
@@ -238,7 +238,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
       architecture; a production diff also takes sound score gains in code it
       touches, dS in `## Figures`;
     - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
-      one step 14 forces is made, then raised.
+      one step 14 forces is made, then raised. A test or acceptance ordering two
+      solves' scores (priced never above unpriced) holds by construction only on a
+      convex solve: elsewhere measure the order before building.
 
     Cost is no reason to take the worse fix; the preamble's scope still binds,
     and a fix not sound within it stops and asks the orchestrator. An
@@ -267,10 +269,9 @@ reason in the **commit** message: `main`'s history keeps a commit message and
 never a pull-request body — decision 0010, true under either merge method).
 
 **Ask which class the budget you fear is even measured on.** Some rows come from
-the single class named by `COORDINATOR_CLASS_NAME`; the rest from every parsed
-module. A method added outside that **class** moves none of the first group, so
-the payment question does not arise there. *Class*, not file: `coordinator.py`
-holds several; `CoordinatorContext` additions move no row.
+the single class named by `COORDINATOR_CLASS_NAME`, the rest from every parsed
+module: a method added outside that *class*, not file (`coordinator.py` holds
+several; `CoordinatorContext` additions), moves none of the first group.
 
 **An empty payment pool is a halt only where a payment was owed.** Let
 `python3 tests/structure.py` name what moved at your merge base. Outside the
@@ -285,7 +286,7 @@ never a bare assertion; the reviewer judges them (`fix-review.md` step 14).
 
 Put any finding that **changes how a later stage must work** in that
 stage's own brief — `finding-propagation.md` states the test,
-what to write and where it goes, and a comment on this PR discharges none of it.
+what to write and where it goes.
 Name the destination in your PR body — which brief, contract, carry file or
 roster received it — so the reviewer checks the destination rather than takes
 your word.
