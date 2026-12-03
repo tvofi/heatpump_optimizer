@@ -4,10 +4,17 @@ R11-CARRY-TICK-OWED part 1 of 2: carries 0-4, each built in the module the appro
 - Carries 1, 2: `ledger.verdict_levels` now makes every verdict-level decision that `verdict_levels` used to make in the tick. Once the stall condition holds it makes one `ls-remote` of `probe/rev-<N>-<nonce8>`, with the nonce taken from the dispatch record's fourth column. `_dispatched` now keeps that nonce: `{(pr, head): nonce}`, newest row per pair. If the probe ref is present, the line is `REVIEW RETURNED: #N <head8> probe <sha8> <m>m`, unflagged and outside `owed_unactioned.FAMILY`. A merge verdict at an older head that the train's predicate (`app_approve.sh --carry` through `_carries`) carries to the head now prints `MERGE-READY`, `APPROVAL-OWED` or `UNLEVELLED` with the suffix ` carried from <verdict8>`. `owed_unactioned.key_of` keys that form on `(#N, head8)`. `_carries` is memoised per `(verdict, head)` for the pass, so the predicate runs once even when REVIEW OWED and the level both ask.
 - Carries 3, 4: `ledger.discharge_arms` holds a repair-discharges arm for each of the nine former DEBT kinds. Each arm checks that the line prints before the repair and does not print after it. The tick census merges that table, and its `debt` set is empty.
 - Carry 3, dismissed with a number: the acceptance list (the NOISE pattern) is not in the tree. `git grep -c -e wake_filtered -e NOISE 5b5d86ff38 -- tools dev/governance` prints nothing (rc 1), and the prototype `$HPO_STATE_DIR/s14/` does not exist in this container (`ls` rc 2). As design section 2 rules, its acceptance is carry 4's arms.
+- Carry 5 (`f893f64af5`): `owed_watch.undispatched` owns UNDISPATCHED, a not-started group's gate opens at its after groups' merge, and UNBLOCKED reads the pass's one seat listing.
+- Carry 6: a design input for the tick redesign decision the group's design owns, not a build item; no code in this pull request answers it.
+- Carry 7 (`a97f663379`): a probe refusal's reason leads with its class word in `cloud_relay.sh`, and `ledger.refused_order` orders the rows by class, then the tick's critical-path rank.
+- Carry 8 (`c22f5db2c6`): the tick's record search reads `is:issue in:comments`.
+- Carry 9 (`c22f5db2c6`, `ae453f7a34`, `72172ac846`): `roster_lib.is_hotfix` is the flag or the name only, never kind `bug` alone; the hotfix fixtures in gate_priority, prepr, open_driver, plan_page and replan carry the flag, and kind `bug` alone is the null control.
 
 ## Head
 
-c733eabefd2b8135480239dcbd10bb2b8d69a131, measured on base 5b5d86ff383a44e8cb40b7a95c56aad619d40c66 (origin/main at 2026-12-02T16:36Z).
+72172ac846978a0b4783be76b0915fd8d88a5f05 is the handoff head: origin/main merged into c733eabefd2b8135480239dcbd10bb2b8d69a131, with later commits of this branch's own work on top (carries 5 to 9 of this group, listed below and not covered by the figures or the mutation proof; `git log c733eabe..72172ac8` lists them). The figures and the proof below were measured at c733eabefd2b8135480239dcbd10bb2b8d69a131, on base 5b5d86ff383a44e8cb40b7a95c56aad619d40c66 (origin/main at 2026-12-02T16:36Z).
+
+The tick's `wc -l` at the handoff head is 6196 against 6140 at base 5b5d86ff38 (6159 after carries 0-4); carry 5's move of `undispatched` into `owed_watch.py` did not bring it below base, and the producing group keeps that measurement. Carry 7's rank reads the roster through the pass's existing read, adding no third reader.
 
 ## Mutation proof
 
@@ -56,8 +63,7 @@ No check has run on this head yet. `prepr.sh` (scoped, `PREPR_SKIP_CLOSURES=1`) 
 
 ## Forward-carry
 
-- The tick's `wc -l` stands at 6159 against 6140 at base after part 1. Part 2 owes the decrease that design section 0 measures at part (c)'s head, through carry 5's move of `undispatched` into `owed_watch.py`. Carry: R11-CARRY-TICK-OWED
-- `orphans` now reads the roster when a ref is stranded. With the roster unreadable, REPLAN prints that UNREADABLE line and keeps bus order. Part 2's carry 7 rank (`relay_owed`) reads the same roster and should share the pass's read rather than add a third. Carry: R11-CARRY-TICK-OWED
+`none`
 
 ## Friction
 
