@@ -32,7 +32,10 @@ rather than a convention:
    `pkg.mod.X` and `_m.X` under `import pkg.mod as _m`, and a name imported
    from tests/plants.py is its bare name there; a name a file binds both by
    an import and otherwise is compared as written, and one the seam script
-   binds nowhere as the reference files spell it;
+   binds nowhere as the reference files spell it. Which reads are global is
+   Python's scope rule (`_Scopes`): a name an inner scope binds, as a
+   parameter, a comprehension variable or otherwise, is that scope's inside
+   it and the module's outside it;
    each other global it reads that the seam script binds at top level is
    bound there by another copy. A statement
    reading a helper the seam script wrote differently is the script's own
@@ -205,18 +208,174 @@ def _binds(node: ast.stmt) -> set[str]:
     return set()
 
 
+class _Scope:
+    """One scope of a top-level statement: what it binds, what it declares
+    global or nonlocal, and the names it uses."""
+
+    def __init__(self, parent: _Scope | None, kind: str):
+        self.parent, self.kind = parent, kind  # kind: module, function, class, comprehension
+        self.bound: set[str] = set()
+        self.globals: set[str] = set()
+        self.nonlocals: set[str] = set()
+        self.uses: list[ast.Name] = []
+
+    def is_module(self, name: str) -> bool:
+        """Whether `name` used in this scope is the module's, by Python's rule:
+        a global declaration wins, a binding or nonlocal here keeps it local,
+        and an enclosing class scope is skipped by everything nested in it."""
+        scope, first = self, True
+        while scope.kind != "module":
+            if name in scope.globals:
+                return True
+            if (first or scope.kind != "class") and (name in scope.bound or name in scope.nonlocals):
+                return False
+            scope, first = scope.parent, False
+        return True
+
+
+class _Scopes(ast.NodeVisitor):
+    """Builds the scope tree of one top-level statement. A def's decorators,
+    defaults and annotations, a class's bases and keywords, and a
+    comprehension's first iterable are evaluated in the enclosing scope; a
+    type parameter binds in a scope between the two; a walrus binds in the
+    nearest scope that is no comprehension."""
+
+    def __init__(self):
+        self.scope = self.module = _Scope(None, "module")
+        self.all = [self.module]
+
+    def _enter(self, kind: str) -> _Scope:
+        self.scope = _Scope(self.scope, kind)
+        self.all.append(self.scope)
+        return self.scope
+
+    def _visit_in(self, scope: _Scope, nodes) -> None:
+        saved, self.scope = self.scope, scope
+        for n in nodes:
+            if n is not None:
+                self.visit(n)
+        self.scope = saved
+
+    def _type_params(self, node) -> _Scope:
+        params = getattr(node, "type_params", None) or []
+        if not params:
+            return self.scope
+        outer = self.scope
+        tp = self._enter("function")
+        tp.bound.update(p.name for p in params)
+        self.scope = outer
+        self._visit_in(tp, [b for p in params for b in (getattr(p, "bound", None), getattr(p, "default_value", None))])
+        return tp
+
+    def _function(self, node, args: ast.arguments, body) -> None:
+        self._visit_in(self.scope, args.defaults + args.kw_defaults)
+        outer = self.scope
+        inner = self._type_params(node) if not isinstance(node, ast.Lambda) else outer
+        every = args.posonlyargs + args.args + args.kwonlyargs + [a for a in (args.vararg, args.kwarg) if a]
+        self._visit_in(inner, [a.annotation for a in every] + [getattr(node, "returns", None)])
+        self.scope = inner
+        fn = self._enter("function")
+        fn.bound.update(a.arg for a in every)
+        self._visit_in(fn, body if isinstance(body, list) else [body])
+        self.scope = outer
+
+    def visit_FunctionDef(self, node) -> None:
+        self._visit_in(self.scope, node.decorator_list)
+        self.scope.bound.add(node.name)
+        self._function(node, node.args, node.body)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Lambda(self, node) -> None:
+        self._function(node, node.args, node.body)
+
+    def visit_ClassDef(self, node) -> None:
+        self._visit_in(self.scope, node.decorator_list)
+        self.scope.bound.add(node.name)
+        outer = self.scope
+        inner = self._type_params(node)
+        self._visit_in(inner, node.bases + node.keywords)
+        self.scope = inner
+        cls = self._enter("class")
+        self._visit_in(cls, node.body)
+        self.scope = outer
+
+    def _comprehension(self, node, results) -> None:
+        first, *rest = node.generators
+        self.visit(first.iter)
+        outer = self.scope
+        comp = self._enter("comprehension")
+        self._visit_in(comp, [first.target, *first.ifs]
+                       + [n for g in rest for n in (g.target, g.iter, *g.ifs)] + results)
+        self.scope = outer
+
+    def visit_ListComp(self, node) -> None:
+        self._comprehension(node, [node.elt])
+
+    visit_SetComp = visit_GeneratorExp = visit_ListComp
+
+    def visit_DictComp(self, node) -> None:
+        self._comprehension(node, [node.key, node.value])
+
+    def visit_NamedExpr(self, node) -> None:
+        self.visit(node.value)
+        scope = self.scope
+        while scope.kind == "comprehension":
+            scope = scope.parent
+        scope.bound.add(node.target.id)
+        scope.uses.append(node.target)
+
+    def visit_Global(self, node) -> None:
+        self.scope.globals.update(node.names)
+
+    def visit_Nonlocal(self, node) -> None:
+        self.scope.nonlocals.update(node.names)
+
+    def visit_Import(self, node) -> None:
+        self.scope.bound.update((a.asname or a.name).split(".")[0] for a in node.names)
+
+    def visit_ImportFrom(self, node) -> None:
+        self.scope.bound.update(a.asname or a.name for a in node.names if a.name != "*")
+
+    def visit_ExceptHandler(self, node) -> None:
+        if node.name:
+            self.scope.bound.add(node.name)
+        self.generic_visit(node)
+
+    def visit_MatchAs(self, node) -> None:
+        if node.name:
+            self.scope.bound.add(node.name)
+        self.generic_visit(node)
+
+    def visit_MatchStar(self, node) -> None:
+        if node.name:
+            self.scope.bound.add(node.name)
+
+    def visit_MatchMapping(self, node) -> None:
+        if node.rest:
+            self.scope.bound.add(node.rest)
+        self.generic_visit(node)
+
+    def visit_Name(self, node) -> None:
+        if not isinstance(node.ctx, ast.Load):
+            self.scope.bound.add(node.id)
+        self.scope.uses.append(node)
+
+
+def _module_names(node: ast.stmt) -> list[ast.Name]:
+    """Every name node in one top-level statement that Python resolves to the
+    module: a read, a write at its own level, or a write a `global`
+    declaration sends there (any other write binds its own scope)."""
+    scopes = _Scopes()
+    scopes.visit(node)
+    return [n for s in scopes.all for n in s.uses if s.is_module(n.id)]
+
+
 def _global_reads(node: ast.stmt) -> set[str]:
-    """The names a top-level statement reads from its module: every name it
-    loads, less its parameters, the names it stores and its nested defs."""
-    local = set()
-    for n in ast.walk(node):
-        if isinstance(n, ast.arg):
-            local.add(n.arg)
-        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
-            local.add(n.id)
-        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            local.add(n.name)
-    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)} - local
+    """The names a top-level statement reads from its module, by Python's
+    scope rule (`_Scopes`): a name an inner scope binds is that scope's
+    wherever it is read there, and the module's wherever it is read outside."""
+    return {n.id for n in _module_names(node) if isinstance(n.ctx, ast.Load)}
 
 
 def _import_origin(node: ast.Import | ast.ImportFrom, name: str) -> tuple:
@@ -256,16 +415,21 @@ def import_names(tree: ast.Module, plants_names: frozenset[str] = frozenset()) -
 
 
 class _Origins(ast.NodeTransformer):
-    """Spells each read of an import-bound global as its origin, and an
-    attribute read on it as one dotted name, so `X`, `_A.X` and `pkg.mod.X`
-    reading one module attribute dump alike."""
+    """Spells each use of an import-bound global (`names`, the nodes
+    `_module_names` returns) as its origin, and an attribute read on it as one
+    dotted name, so `X`, `_A.X` and `pkg.mod.X` reading one module attribute
+    dump alike. A use an inner scope binds is left as written."""
 
-    def __init__(self, reads: dict[str, str]):
-        self.reads = reads
+    def __init__(self, reads: dict[str, str], names: set[int]):
+        self.reads, self.names = reads, names
 
     def visit_Name(self, n: ast.Name) -> ast.AST:
-        if isinstance(n.ctx, ast.Load) and n.id in self.reads:
+        if id(n) in self.names and n.id in self.reads:
             return ast.Name(id=self.reads[n.id], ctx=n.ctx)
+        return n
+
+    def visit_Global(self, n: ast.Global) -> ast.AST:
+        n.names = [self.reads.get(name, name) for name in n.names]
         return n
 
     def visit_Attribute(self, n: ast.Attribute) -> ast.AST:
@@ -279,10 +443,11 @@ class _Origins(ast.NodeTransformer):
 def canonical(node: ast.stmt, imports: dict[str, str]) -> str:
     """`ast.dump` of one top-level statement with every global it reads
     through an import spelled as that import's origin (`import_names`)."""
-    reads = _global_reads(node) & imports.keys()
-    if not reads:
+    if not any(n.id in imports for n in _module_names(node)):
         return ast.dump(node)
-    return ast.dump(_Origins({k: imports[k] for k in reads}).visit(copy.deepcopy(node)))
+    node = copy.deepcopy(node)
+    names = {id(n) for n in _module_names(node) if n.id in imports}
+    return ast.dump(_Origins(imports, names).visit(node))
 
 
 def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: frozenset[str] = frozenset()
