@@ -11303,9 +11303,9 @@
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the autofix loop (dev/governance/rules/ci-autofix.md): the mutation-autofix job pins killed, unpinned mutants on the pull request's branch; a pin commit moves the head and, with the review-event gate, has re-run review on unchanged code. Owed: a self-test arm that a pin commit by the bot is recognised as not moving the reviewed diff. Survivor triage is never automated; the nightly survivors' receiver (local filing P-R11-RCA-CLASS-I1) waits on the owner and is not built here."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-instr-mutation-proof",
-    "commit": null,
+    "commit": "52a15e7a270317088b117f21a1b84ce9dfdf83d9",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-FIXER-CONTRACT, R11-CARRY-MACHINERY-CHECK): round-11 instrument triage 2026-12-02: the mutation proof seam; mutant_run.py is shared with R11-CARRY-FIXER-CONTRACT, an after-edge; tests.yml with R11-CARRY-MACHINERY-CHECK is a different job of the file, a hot-file order",
