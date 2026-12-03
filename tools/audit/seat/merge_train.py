@@ -279,6 +279,7 @@ import contextlib
 import datetime
 import fcntl
 import functools
+import io
 import json
 import os
 import re
@@ -1485,6 +1486,76 @@ def queue_lock(state: Path):
             yield
         finally:
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+# PC-1113-16 (carry 5 (b); 2026-11-14T00:57Z): with a train live under one state
+# dir, an automatic add started a second in the default state dir, because the
+# pidfile and QUEUE_LOCK are per state dir. One train per repository: a train on
+# main holds REPO_TRAINS/<owner>__<name> under an exclusive flock for its whole
+# life (the kernel drops it with the process, so no stale holder survives a
+# kill) and writes "<pid> <state dir>" into it; a second train on main for the
+# repository is refused whatever its state dir; `add --auto` and `sweep` given
+# no --state-dir read the live train's dir from it (`resolve_state_dir`).
+REPO_TRAINS = "merge_train.repos"
+
+
+def state_root() -> Path:
+    return Path(os.environ.get("HPO_STATE_DIR") or os.path.expanduser("~/.local/state/hpo"))
+
+
+def repo_train_file(repo: str) -> Path:
+    """The repository's train lock, beside the default state dir."""
+    return state_root() / REPO_TRAINS / repo.replace("/", "__")
+
+
+@contextlib.contextmanager
+def repo_train(repo: str, state: "str | Path"):
+    """Hold <repo>'s train lock while the body runs: yields None, or, when another
+    process holds it, the refusal naming that train's pid and state dir."""
+    f = repo_train_file(repo)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.touch(exist_ok=True)
+    with open(f, "r+") as fh:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)  # mut:repolock
+        except OSError:
+            yield f"one train per repository: a live train holds {repo} ({fh.read().strip() or 'unread'})"
+            return
+        fh.truncate(0)
+        fh.write(f"{os.getpid()} {os.path.abspath(state)}\n")
+        fh.flush()
+        try:
+            yield None
+        finally:
+            fh.seek(0)
+            fh.truncate(0)
+            fh.flush()
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+def live_train_dir(repo: str) -> "str | None":
+    """The state dir of <repo>'s live train, None when no train holds its lock."""
+    try:
+        fh = open(repo_train_file(repo))
+    except OSError:
+        return None
+    with fh:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except OSError:
+            held = fh.read().split(" ", 1)
+            return held[1].strip() or None if len(held) == 2 else None
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        return None
+
+
+def resolve_state_dir(a) -> str:
+    """--state-dir as given; else, for `add --auto` and `sweep`, the live train's
+    (`live_train_dir`); else the default under state_root()."""
+    if a.state_dir is not None:
+        return a.state_dir
+    live = live_train_dir(a.repo) if a.cmd == "sweep" or (a.cmd == "add" and a.auto) else None
+    return live or str(state_root() / "merge_train")
 
 
 def read_pid(path: Path) -> "int | None":
@@ -7174,6 +7245,7 @@ def _self_test() -> int:
     _rollup_draft_self_test(check)
     _pending_wait_self_test(check)
     _stuck_attempt_self_test(check)
+    _repo_train_self_test(check)
     _gate_race_self_test(check)
     _gate_reader_barrier_self_test(check)
     _state_self_test(check, go, merged, throwaway_git_init)
@@ -8471,6 +8543,41 @@ def _stuck_attempt_self_test(check) -> None:
     b3, b4 = dict(a3, conclusion="success"), dict(a4, conclusion="failure")
     check("carry 5 (e) null: the attempts' order reversed (the failure newest) reads red",
           run_state(latest_runs([b3, b4])[GATE]) == "red")
+
+
+def _repo_train_self_test(check) -> None:
+    """Carry 5 (b), PC-1113-16: one train on main per repository, whatever its
+    state dir; `add --auto` and `sweep` with no --state-dir join the live one.
+    (main() points HPO_STATE_DIR at a temp dir for the self-test.)"""
+    d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp()
+    with repo_train("o/r", d1) as first:
+        with repo_train("o/r", d2) as second:
+            check("carry 5 (b): a second train for the repository under another state dir is refused, naming "
+                  "the live one's pid and state dir",
+                  first is None and second is not None and f"{os.getpid()} {d1}" in second)
+        with repo_train("o/other", d2) as other:
+            check("carry 5 (b) null: a train for another repository is not refused", other is None)
+        ns = lambda *a: _parser().parse_args(list(a))  # noqa: E731
+        check("carry 5 (b): `sweep` and `add --auto` given no --state-dir read the live train's dir",
+              [resolve_state_dir(ns("sweep", "--repo", "o/r")),
+               resolve_state_dir(ns("add", "7", "v", "--repo", "o/r", "--auto"))] == [d1, d1])
+        default = str(state_root() / "merge_train")
+        q = Path(tempfile.mkdtemp()) / "q.json"
+        q.write_text("[]\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rcs = [main([cmd, str(q), "--repo", "o/r", "--state-dir", d2]) for cmd in ("run", "batch")]
+        check("carry 5 (b): `run` and `batch` on main beside the live train refuse (rc 2) before any train runs",
+              rcs == [2, 2] and out.getvalue().count("REFUSE one train per repository") == 2)
+        check("carry 5 (b) null: an explicit --state-dir stands, and a hand `add` (no --auto) keeps the default",
+              [resolve_state_dir(ns("sweep", "--repo", "o/r", "--state-dir", "x")),
+               resolve_state_dir(ns("add", "7", "v", "--repo", "o/r"))] == ["x", default])
+    with repo_train("o/r", d2) as again:
+        check("carry 5 (b) null: once the live train ends its lock is free: a train after it starts, and an "
+              "auto add reads the default dir",
+              again is None and resolve_state_dir(_parser().parse_args(["sweep", "--repo", "o/s"]))
+              == str(state_root() / "merge_train"))
+    check("carry 5 (b): no train holding the lock reads no live dir", live_train_dir("o/r") is None)
 
 
 def _pre_approve_self_test(check) -> None:
@@ -12222,7 +12329,7 @@ def _parser() -> argparse.ArgumentParser:
                                  "Default: off -- the HOLDER refusal.")
     train_opts.add_argument("--approver-role", default="the orchestrator")
     train_opts.add_argument("--ignore-red", action="append", help="a check whose red does not stop the train (default tests / nightly-status)")
-    train_opts.add_argument("--state-dir", default=os.path.join(os.environ.get("HPO_STATE_DIR") or os.path.expanduser("~/.local/state/hpo"), "merge_train"))
+    train_opts.add_argument("--state-dir", help="default: `resolve_state_dir`")
     r = sub.add_parser("run", parents=[common, train_opts])
     r.add_argument("queue")
     b = sub.add_parser("batch", parents=[common, train_opts])
@@ -12279,7 +12386,7 @@ def _parser() -> argparse.ArgumentParser:
                              "train.sh launch, which runs RECOMMENDED")
     sw.add_argument("--mandate", help="passed to the started train; omit to never approve a code-owned head")
     sw.add_argument("--stamp", action="store_true", help="a stamp's sweep: record pull requests are added too")
-    sw.add_argument("--state-dir", default=train_opts.get_default("state_dir"))
+    sw.add_argument("--state-dir", help="default: the live train's (`resolve_state_dir`)")
     w = sub.add_parser("wait-ci", parents=[common])
     w.add_argument("sha")
     # K15: the classifier for a caller outside the train -- merge_pr.sh's
@@ -12338,6 +12445,8 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["add"] and "--" in argv:  # the train.sh flags a started train gets
         argv, rest = argv[:argv.index("--")], argv[argv.index("--") + 1:]
     a = _parser().parse_args(argv)
+    if hasattr(a, "state_dir"):
+        a.state_dir = resolve_state_dir(a)
     if a.cmd == "add":
         if a.auto and rest:
             print("REFUSE add: --auto is the started train's flags; give it or `-- <train.sh flags>`, not both")
@@ -12418,15 +12527,21 @@ def main(argv: list[str]) -> int:
     if a.cmd == "run" and queue and all(isinstance(b, list) for b in queue):
         print("REFUSE queue: `run` takes one flat queue; several batches are `batch`'s")
         return 2
-    ignore = tuple(a.ignore_red) if a.ignore_red else ("tests / nightly-status",)
-    opts = dict(approval_carry=a.approval_carry, main_moved_tries=a.main_moved_tries,
-                bot_prs=a.bot_prs, pre_flight=a.pre_flight, free_holders=a.free_holders)
-    wire_quiet(a, opts)
-    if a.cmd == "batch":
+    # A batch/ rehearsal merges nothing into main and takes no repository lock.
+    main_train = (a.base if a.cmd == "batch" else "main") == "main"
+    with (repo_train(a.repo, a.state_dir) if main_train else contextlib.nullcontext()) as refused:
+        if refused:
+            print(f"REFUSE {refused}")
+            return 2
+        ignore = tuple(a.ignore_red) if a.ignore_red else ("tests / nightly-status",)
+        opts = dict(approval_carry=a.approval_carry, main_moved_tries=a.main_moved_tries,
+                    bot_prs=a.bot_prs, pre_flight=a.pre_flight, free_holders=a.free_holders)
+        wire_quiet(a, opts)
+        if a.cmd == "batch":
+            return Train(a.repo, Path(a.state_dir), a.mandate, a.approver_role, ignore, a.min_runs,
+                         base=a.base, skip_bad=a.skip_bad, overlap=a.overlap, **opts).batch(queue, a.tag)
         return Train(a.repo, Path(a.state_dir), a.mandate, a.approver_role, ignore, a.min_runs,
-                     base=a.base, skip_bad=a.skip_bad, overlap=a.overlap, **opts).batch(queue, a.tag)
-    return Train(a.repo, Path(a.state_dir), a.mandate, a.approver_role, ignore, a.min_runs,
-                 **opts).train(queue)
+                     **opts).train(queue)
 
 
 #: Self-test only: Train wraps an injected `run` so a stub refuses a paged read
