@@ -41439,10 +41439,10 @@ _MUT_BG_OUT = {
     # Two mutants fit 25; the third would end at 30, so it and the fourth
     # are never started.
     "small": _mut_bg_run(_MUT_BG_A, 25),
-    # Admission charges shared work only; the EXCLUSIVE tail is admitted
-    # when a survivor reaches it (R11-HOTFIX-MUTATION-BUDGET, as the pin
-    # drive's since R9-CI-1): all three shared runs end at 30, mutant 1's
-    # tail ends at 60, and mutant 2's would end at 90 > 65, a tail cut.
+    # Admission charges shared work only (R11-HOTFIX-MUTATION-BUDGET). The
+    # EXCLUSIVE tail is admitted when a survivor reaches it, as the pin
+    # drive's is. All three shared runs end at 30 and mutant 1's tail at 60.
+    # Mutant 2's would end at 90 > 65: a tail cut.
     "exclusive": _mut_bg_run(_MUT_BG_X, 65, kill_line=0),
     # Nothing fits 5.
     "none": _mut_bg_run(_MUT_BG_A, 5),
@@ -41462,11 +41462,11 @@ R.check(
     },
     f"out={_MUT_BG_OUT!r}",
 )
-# R11-HOTFIX-MUTATION-BUDGET (#4034 reddened every production PR's `gate`):
-# the per-PR step runs drive_pool at --jobs 3 under --budget-minutes 120, and
-# a mutant in a file ~25 drivers reach was charged its whole SERIAL sweep, so
-# none was started and the table refused with nothing measured (#4051, run
-# 47135484752). Admission now charges the outstanding work spread over the
+# R11-HOTFIX-MUTATION-BUDGET: #4034's budget reddened every production PR's
+# `gate`. The per-PR step runs drive_pool at --jobs 3 under --budget-minutes
+# 120. A mutant in a file ~25 drivers reach was charged its whole SERIAL
+# sweep. None was started, and the table refused with nothing measured
+# (#4051, run 47135484752). Admission now charges the outstanding work spread over the
 # workers, never under its longest run: 25 drivers at 400 s is 10000 s serial
 # but 3334 s on three trees, inside 7200. The null controls: one 400 s driver
 # against 300 s cannot fit however many trees share it, and no deadline
