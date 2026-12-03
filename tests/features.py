@@ -7938,19 +7938,29 @@ def _check_batch_cost_948(label, cap):
                if float(values_t[i]) != scalar_rows_t[i]][:3]),
     )
     # ...and on a descent (R11-HOTFIX-SOLVE-COST), where the capacity term
-    # prices a softplus threshold: both twins must take it.
-    values_d = batch(_m948, *args, descent="relaxed")
+    # prices a softplus threshold: both twins must take it. Flat plans in
+    # 0.05 kW steps walk the metering windows across the threshold, where
+    # the softplus and the hard hinge differ; the reach check is the
+    # grid's own precondition (a tariff-free capture has none to reach).
+    grid_d = np.repeat(np.arange(0.0, 6.0, 0.05)[:, None], _n948, axis=1)
+    values_d = batch(grid_d, *args, descent="relaxed")
     scalar_rows_d = [
-        float(obj(_m948[b], *args, descent="relaxed")) for b in range(_B948)
+        float(obj(grid_d[b], *args, descent="relaxed"))
+        for b in range(grid_d.shape[0])
     ]
     R.check(
         f"every row equals the scalar objective bit for bit on a descent: {label}",
         [float(v) for v in values_d] == scalar_rows_d,
         "first divergences: "
-        + str([i for i in range(_B948)
+        + str([i for i in range(grid_d.shape[0])
                if float(values_d[i]) != scalar_rows_d[i]][:3]),
     )
+    _descent_reach_948.append((label, any(
+        scalar_rows_d[b] != float(obj(grid_d[b], *args))
+        for b in range(grid_d.shape[0]))))
 
+
+_descent_reach_948: list = []
 
 # Three captures spanning both twins and every cost-term branch: the
 # space-only twin with two-zone comfort, grid-only energy and no tariff;
@@ -7976,6 +7986,13 @@ _check_batch_cost_948(
     _capture_objectives_948(
         two_zone=True, dhw=True, valve="manual", peak=True, masked=True,
     ),
+)
+R.check(
+    "the descent parity grid reaches the capacity threshold on a capture "
+    "with a live tariff, so the twins' descent parity is not vacuous "
+    "(R11-HOTFIX-SOLVE-COST)",
+    any(reached for _l, reached in _descent_reach_948),
+    f"per capture: {_descent_reach_948}",
 )
 
 # The batch twins under their own branch grids, one level below the
