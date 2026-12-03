@@ -1,0 +1,6 @@
+base surface rc=0 ALL 192 FEATURE CHECKS (surface) PASSED
+base actuation rc=0 ALL 26 FEATURE CHECKS (ACTUATION SEAM) PASSED
+base freeze: FEATURES FREEZE: HOLDS (0 refusal(s))
+head surface rc=0 ALL 117 FEATURE CHECKS (surface) PASSED
+head actuation rc=0 ALL 101 FEATURE CHECKS (ACTUATION SEAM) PASSED
+head freeze: FEATURES FREEZE: HOLDS (0 refusal(s))

@@ -1,0 +1,2 @@
+actuation|  pin not re-verified custom_components/heatpump_optimizer/pump_arbiter.py:_held_back BOOLOP ee2f800e: tests/features_surface.py no run of it completed (killed by tests/features_actuation.py)
+actuation|  killed by tests/features_actuation.py: custom_components/heatpump_optimizer/pump_arbiter.py:1748 BOOLOP

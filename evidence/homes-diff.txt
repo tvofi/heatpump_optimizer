@@ -1,0 +1,20 @@
+6c6
+< model	R9 P2: the cycle's own outcome -- covering quarter, fenced steps, failed solves, an honest press (D2-s3-01, D1-s2-51, D1-s2-91, D1-s4-02, D10-s1-02)
+---
+> actuation	R9 P2: the cycle's own outcome -- covering quarter, fenced steps, failed solves, an honest press (D2-s3-01, D1-s2-51, D1-s2-91, D1-s4-02, D10-s1-02)
+232c232
+< plan	°F set-points: one unit rule for every set-point write (D12-s3-01, L1, L2)
+---
+> inputs	°F set-points: one unit rule for every set-point write (D12-s3-01, L1, L2)
+239c239
+< model	duty-switch restart learning, part A (design duty-switch-restart-learning)
+---
+> inputs	duty-switch restart learning, part A (design duty-switch-restart-learning)
+248c248
+< model	R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion
+---
+> inputs	R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion
+261c261
+< surface	R10-DRAW-MAP-EVIDENCE part B: the power-response sweep and the ceiling evidence
+---
+> actuation	R10-DRAW-MAP-EVIDENCE part B: the power-response sweep and the ceiling evidence
