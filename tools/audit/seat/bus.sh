@@ -802,6 +802,12 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   # only budget-raise-gate over a raise whose owner approval follows this review,
   # merge_train.approval_owed; P345) dispatches and prints its line. HPO_BUS_CLASSIFY
   # replaces the command (the self-tests' stub).
+  # R11-CIRED-INHERITED: a WAIT head (after the cheap checks) and a RED one (not
+  # INTRODUCED) are asked whether the unit is main's own red its run merged
+  # (dev/audit/rca/inherited_red.py; rc 0 CLEAR, 1 INHERITED, else UNREAD, never
+  # CLEAR). HPO_BUS_INHERITED replaces the command (the self-tests' stub).
+  inherited_read() { inh=$(${HPO_BUS_INHERITED:-python3 -I "$ROOT/dev/audit/rca/inherited_red.py" "$ROOT"} "$h" 2>&1); inh_rc=$?
+                     inh=$(printf '%s\n' "$inh" | grep -v '^[[:space:]]*$' | tail -n 1); }
   cls=$(${HPO_BUS_CLASSIFY:-python3 "$ROOT/tools/audit/seat/merge_train.py"} classify "$h" --repo "$REPO" --pr "$pr" 2>&1); rc=$?
   case $rc in
     0) ;;
@@ -811,7 +817,16 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
        for name in "${CHEAP_CHECKS[@]}"; do  # never-empty: CHEAP_CHECKS is the literal three-entry array above
          ! grep -qxF -- "$name" <<< "$pend" || cheap+="${cheap:+, }$name"
        done
-       [ -z "$cheap" ] || die "dispatch: #$pr's head $h has cheap checks still running ($cheap) -- the review starts once they conclude (card C8)" ;;
+       [ -z "$cheap" ] || die "dispatch: #$pr's head $h has cheap checks still running ($cheap) -- the review starts once they conclude (card C8)"
+       inherited_read
+       case $inh_rc in
+         0) ;;
+         1) case $inh in
+              *"tip=green"*) printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable: its in-flight run merged a main that is red on %s (%s) and main'"'"'s tip is green -- do not re-run; merge origin/main into the head (tools/audit/seat/remerge_main.sh), then dispatch the new head; do not retry\n' "$pr" "$h" "$(sed -n 's/^INHERITED \(.*\) base=.*/\1/p' <<< "$inh")" "$inh" >&2; exit 5 ;;
+              *) die "dispatch: #$pr's head $h runs a unit main itself is red on ($inh) -- the dispatch holds until it concludes (R11-CIRED-INHERITED): green dispatches, red owes its fixer a repair" ;;
+            esac ;;
+         *) die "dispatch: cannot read whether #$pr's head $h inherits main's red ($inh), so no reviewer is dispatched (an unread head is never CLEAR)" ;;
+       esac ;;
     4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2 ;;
     # CARRY 17 card 3: a required red is a repair owed to the fixer, not a refusal a
     # retry loop re-tries (190 REFUSE tries, 2026-11-07); rc 5 and no `REFUSE:` prefix.
@@ -819,7 +834,17 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
     # carries INTRODUCED lines and names those, not a required context's.
     1) intro=$(printf '%s\n' "$cls" | sed -n 's/^INTRODUCED //p' | awk 'NR > 1 { printf "; " } { printf "%s", $0 }')
        if [ -n "$intro" ]; then why="instrument-self-tests went red here on a step its diff reaches (INTRODUCED: $intro)"
-       else why="a required context's latest run there concluded failure ($(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p'))"; fi
+       else why="a required context's latest run there concluded failure ($(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p'))"
+         inherited_read
+         case $inh_rc in
+           0) ;;
+           1) case $inh in
+                *"tip=green"*) why+="; inherited from main ($inh): do not re-run, merge origin/main into the head (tools/audit/seat/remerge_main.sh) and dispatch the new head" ;;
+                *) why+="; inherited from main ($inh): the head waits for main's fix at the red-at commit" ;;
+              esac ;;
+           *) why+="; inherited read unread ($inh)" ;;
+         esac
+       fi
        printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable: %s -- back to its fixer for a repair; do not retry\n' "$pr" "$h" "$why" >&2; exit 5 ;;
     *) die "dispatch: cannot classify #$pr's head $h, so no reviewer is dispatched (an unread head is never green): $(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)" ;;
   esac
@@ -1309,6 +1334,15 @@ esac
 exit "${BUS_CLASSIFY_RC:-0}"
 P
   export BUS_TEST_CLASSIFIES=$W/classifies
+  # The inherited-red reader stub (HPO_BUS_INHERITED; R11-CIRED-INHERITED): CLEAR unless BUS_INHERITED_RC says otherwise.
+  cat > "$W/inherited" <<'P'
+case ${BUS_INHERITED_RC:-0} in
+  0) echo CLEAR ;;
+  1) echo "INHERITED tests / fast base=bbbbbbbb red-at=cccccccc tip=${BUS_INHERITED_TIP:-red}" ;;
+  *) echo "UNREAD planted" ;;
+esac
+exit "${BUS_INHERITED_RC:-0}"
+P
   # The in-flight check-run reader stub (HPO_BUS_PENDING): the names in $BUS_PENDING, one per line; rc BUS_PENDING_RC.
   printf '%s\n' 'printf "%b" "${BUS_PENDING:-}"' 'exit "${BUS_PENDING_RC:-0}"' > "$W/pending"
   export BUS_TEST_CALLS=$W/calls BUS_TEST_LAST=$W/last
@@ -1325,7 +1359,7 @@ P
   RH=$HOME
   run() { (cd "$W/seat" && HPO_BUS_STATE=$W/state HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r \
            HPO_BUS_LEDGER=$W/ledger/cloud-relay.log HPO_BUS_GH="${BUS_GH:-bash $W/ghstub}" HPO_BUS_PACKER="bash $W/packer" \
-           HPO_BUS_CLASSIFY="bash $W/classifier" HPO_BUS_PENDING="bash $W/pending" HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W \
+           HPO_BUS_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" HPO_BUS_PENDING="bash $W/pending" HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W \
            HPO_IDENTITY_DIR=${BUS_ID:-$W/ap} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
   seat() { BUS_ID=$W/noid run "$@"; }
   calls() { grep -c . "$W/calls"; }
@@ -2460,6 +2494,26 @@ B
   [ $rc != 0 ] && outhas -q "cannot classify .*never green): REFUSE proof" \
     && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 3))" ]
   expect "an unreadable classification refuses the dispatch, never green" $?
+  # R11-CIRED-INHERITED: a WAIT or RED head whose unit main is itself red on is not re-run.
+  n=$(grep -c . "$W/state/dispatched")
+  out=$(BUS_CLASSIFY_RC=3 BUS_INHERITED_RC=1 BUS_INHERITED_TIP=red dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc != 0 ] && outhas -q "holds until it concludes" && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
+  expect "R11: WAIT at a head inheriting main's red (main tip red) refuses until it concludes and records nothing" $?
+  out=$(BUS_CLASSIFY_RC=3 BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -q '^bus: REPAIR-OWED: .*remerge_main.sh' && ! outhas -q "REFUSE" && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
+  expect "R11: WAIT at an inherited red with main's tip green owes a remerge (rc 5, REPAIR-OWED) and records nothing" $?
+  out=$(BUS_CLASSIFY_RC=3 BUS_INHERITED_RC=2 dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc != 0 ] && outhas -q "never CLEAR" && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
+  expect "R11: WAIT with an unread inherited-red answer refuses, never read as CLEAR" $?
+  out=$(BUS_CLASSIFY_RC=3 BUS_INHERITED_RC=0 dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 0 ] && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ]
+  expect "null control (R11): WAIT with the inherited read CLEAR dispatches and records" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -q '^bus: REPAIR-OWED: .*(tests / fast gate).*inherited from main.*remerge_main.sh'
+  expect "R11: RED whose unit is inherited from main (tip green) names the remerge in its REPAIR-OWED line" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_INHERITED_RC=0 dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -q '^bus: REPAIR-OWED: ' && ! outhas -q 'inherited'
+  expect "null control (R11): RED with the inherited read CLEAR says nothing of inheritance" $?
   out=$(dhid 7 "$h1" cmsg_P --harness a --harness-file b); rc=$?
   [ $rc != 0 ] && outhas -q "takes one path, once"; expect "dispatch takes one finder's harness, never two" $?
   out=$(python3 -I "$ROOT/tools/audit/seat/review_packet.py" --self-test 2>&1) \
@@ -2597,7 +2651,7 @@ G
   chmod +x "$A/bin/gh" "$A/bin/lint" "$A/bin/carryaudit"
   adopt_run() { (cd "$A/seat" && AD=$A PATH="$A/bin:$PATH" HPO_BUS_GH="$A/bin/gh" HPO_BUS_GITHUB="$A/gh" HPO_BUS_STATE=$A/state \
                  HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r HPO_BUS_BODYLINT="$A/bin/lint" HPO_BUS_CARRYAUDIT="$A/bin/carryaudit" \
-                 HPO_BUS_CLASSIFY="bash $W/classifier" HOME=$W HPO_IDENTITY_DIR=${BUS_ID:-$W/noid} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
+                 HPO_BUS_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" HOME=$W HPO_IDENTITY_DIR=${BUS_ID:-$W/noid} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
   atip() { git -C "$A/origin.git" rev-parse -q --verify refs/heads/review/7 2>/dev/null || echo none; }
   aset "$AH" "Fix review: merge $AH"
   out=$(adopt_run adopt 7 31); rc=$?
