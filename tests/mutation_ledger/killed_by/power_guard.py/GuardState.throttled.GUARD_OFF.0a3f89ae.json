@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_guard.py:GuardState.throttled GUARD_OFF 0a3f89ae",
+  "killed_by": "tests/features.py",
+  "old": "        if self._last_event is None:",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}
