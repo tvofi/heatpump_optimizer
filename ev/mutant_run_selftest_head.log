@@ -1,0 +1,126 @@
+  ok   procfs: a Linux host has one, so its leg below is not skipped there
+  ok   no-procfs: with no procfs, the premise: the exited child is still a zombie when the table is read
+  ok   no-procfs: with no procfs, a row whose session os.getsid refuses takes no other row's, a line that is no row is passed over, and a `Zs` zombie in the command's group is not counted
+  ok   no-procfs: with no procfs, family() finds a command by its session
+  ok   no-procfs: with no procfs, family() finds the driver's descendants by ppid, zombies excluded
+  ok   no-procfs: with no procfs, a process outside the command's session is found by its token only with procfs (no environ leg without it)
+  ok   no-procfs: with no procfs, _reap() collects a dead child it does not skip
+  ok   no-procfs: with no procfs, a failing `ps` refuses (OSError), never an empty table that turns the cap off
+  ok   no-procfs: through a faked procfs root, the premise: the exited child is still a zombie when the table is read
+  ok   no-procfs: through a faked procfs root, family() finds a command by its session
+  ok   no-procfs: through a faked procfs root, family() finds the driver's descendants by ppid, zombies excluded
+  ok   no-procfs: through a faked procfs root, a process outside the command's session is found by its token (the environ leg), and one carrying a longer token is not
+  ok   no-procfs: through a faked procfs root, _reap() collects a dead child it does not skip
+  ok   no-procfs: through a faked procfs root, a failing `ps` is never read: the table is procfs
+  ok   no-procfs: through the host's procfs (null control), the premise: the exited child is still a zombie when the table is read
+  ok   no-procfs: through the host's procfs (null control), family() finds a command by its session
+  ok   no-procfs: through the host's procfs (null control), family() finds the driver's descendants by ppid, zombies excluded
+  ok   no-procfs: through the host's procfs (null control), a process outside the command's session is found by its token (the environ leg), and one carrying a longer token is not
+  ok   no-procfs: through the host's procfs (null control), _reap() collects a dead child it does not skip
+  ok   no-procfs: through the host's procfs (null control), a failing `ps` is never read: the table is procfs
+  ok   spec: the NULL mutant reports SURVIVED and a pinned mutant KILLED
+  ok   spec: a command that does not pin the line reports the mutant SURVIVED
+  ok   spec: a red NULL is UNMEASURED on this host, never a kill: rc 3, and no mutant ran
+  ok   spec: an old text occurring twice is refused, rc 2, nothing run
+  ok   spec: a name used twice is refused, rc 2
+  ok   spec: a target that differs from HEAD is refused, rc 2
+  ok   spec: --in-place refuses the same dirty target, rc 2
+  ok   spec: the file is restored between mutants (the second, an equivalent edit, SURVIVES)
+  ok   SIGTERM mid-mutant (--copy-tree): rc 143, tree byte-identical, no copy left behind
+  ok   SIGTERM mid-mutant (--copy-tree): the running command was killed with the driver
+  ok   SIGTERM mid-mutant (--in-place): rc 143, tree byte-identical, no copy left behind
+  ok   SIGTERM mid-mutant (--in-place): the running command was killed with the driver
+  ok   spec: a mutant that hangs past --timeout is KILLED, and its command is killed rather than waited out
+  ok   spec: not a list is refused, rc 2, nothing run
+  ok   spec: not JSON is refused, rc 2, nothing run
+  ok   spec: missing keys is refused, rc 2, nothing run
+  ok   spec: empty old is refused, rc 2, nothing run
+  ok   spec: old equals new is refused, rc 2, nothing run
+  ok   spec: absent file is refused, rc 2, nothing run
+  ok   spec: old absent is refused, rc 2, nothing run
+  ok   spec: NULL name is refused, rc 2, nothing run
+  ok   main: both --spec and --diff is refused, rc 2
+  ok   main: neither is refused, rc 2
+  ok   main: no --cmd is refused, rc 2
+  ok   main: --copy-tree with --in-place is refused, rc 2
+  ok   main: --in-place with a diff end that is not HEAD is refused, rc 2
+  ok   main: a two-dot --diff is refused, rc 2
+  ok   main: an unresolvable --diff base is refused, rc 2
+  ok   diff: pure additions yield the six line operators, and no LINE_REVERT (null control: no base line to restore)
+  ok   diff: no mutant inside a multi-line string, and none from a < or # inside a string literal
+  ok   diff: a True constant is flipped
+  ok   diff: a self-test that pins the guard, return, bound, call and constant leaves no survivor, rc 0
+  ok   diff: a self-test that does not pin them leaves survivors, rc 1, one line each
+  ok   diff: --in-place over a pinning command leaves no survivor and the tree clean
+  ok   diff: --max-mutants caps the pass (4 mutants, at most 4 lines)
+  ok   diff: --report-only prints the survivors and exits 0
+  ok   diff: a command failing on the unedited tree is BASELINE FAILS, rc 3
+  ok   diff: an empty diff prints no survivor and exits 0 (null control)
+  ok   diff: the working tree is clean after every run
+  ok   forkcap: an endless-style chain past a cap of 32 is FORKCAP, within seconds, never KILLED
+  ok   forkcap: no process of the capped session is left
+  ok   forkcap: a driver whose MUTANT_RUN_PROCFS names an empty root sees no process, so the chain runs out (the root named is the one read)
+  ok   forkcap: a driver whose MUTANT_RUN_PROCFS names no directory caps the same chain from `ps` (the macOS path, on any host)
+  ok   forkcap: with the cap off the same chain runs out unbounded-by-the-driver and SURVIVES (mutation proof)
+  ok   forkcap: a bounded 10-process command under the same cap is unaffected (null control)
+  ok   forkcap: a command that forks past the cap on the unedited tree is FORKCAP NULL, rc 3, no mutant run
+  ok   forkcap: a diff-mode mutant that forks past the cap is FORKCAP file:line OPERATOR, rc 1, never SURVIVED or KILLED
+  ok   forkcap: under --report-only the same diff-mode FORKCAP lines print and rc is 0
+  ok   subreaper: a Linux host has one, so no case below is skipped there
+  ok   forkcap: a chain that leaves its pgrp at every link is FORKCAP, not waited out
+  ok   forkcap: no pgrp-leaving descendant outlives the run
+  ok   forkcap: a chain that leaves its session at every link is FORKCAP, not waited out
+  ok   forkcap: no session-leaving descendant outlives the run
+  ok   forkcap: a chain that leaves its cleanenv at every link is FORKCAP, not waited out
+  ok   forkcap: no cleanenv-leaving descendant outlives the run
+  ok   forkcap: a daemon that left the session and outlived its command is killed at the command's exit
+  ok   forkcap: a daemon that left the session, cleared its environment and outlived its command is killed at the command's exit
+  ok   STMT_DEL: one mutant per simple statement, a three-line continuation exactly once at its first line, none for an import, a docstring, a print or a compound header
+  ok   STMT_DEL: the unpinned assignments SURVIVE and the pinned one is KILLED
+  ok   STMT_DEL: a comment- and docstring-only diff lists none (null control)
+  ok   STMT_DEL: a statement sharing its line (`a = 1; b = 2`, `if x: y = 1`) is skipped; a statement with a trailing comment is not (the return is RETURN_DEL's)
+  ok   operators: no mutant for a comment, an import or a def, and no CALL_DEL for a log call
+  ok   LINE_REVERT: the 1:1-modified line is drawn as its base text, and it is listed first
+  ok   LINE_REVERT: a revert naming a module attribute the head removed is HAND-OWED, never run, whichever import form binds the module (`from pkg import mod`, `from . import mod as m2`, `import pkg.mod as m3`)
+  ok   LINE_REVERT: a revert naming a function, an assignment and an import the head module still defines is drawn, not HAND-OWED
+  ok   order: every LINE_REVERT, across files, precedes every other operator's mutant
+  ok   diff: each mutant is listed once (a hunk at a file boundary is read once)
+  ok   LINE_REVERT: `from .. import mod as m4` in pkg/sub resolves two levels up to pkg/mod.py
+  ok   unparsable input: _module_names is None and gone_names names nothing
+  ok   LINE_REVERT: the operator set names it, and every drawn operator is in the set
+  ok   LINE_REVERT: exactly one per 1:1-modified line, none for pure additions (the twice() lines)
+  ok   LINE_REVERT: a comment-only change (LIMIT's note) and a revert that does not compile (hh.py's else) draw none
+  ok   order: --max-mutants 1 keeps the fix's revert, not the earlier added line's mutant (cap after the order)
+  ok   LINE_REVERT: a test pinning the fix kills its revert
+  ok   LINE_REVERT: a test that does not tell 10 from 9 leaves the revert SURVIVED (mutation proof of the operator)
+  ok   LINE_REVERT: a run that kills every other pkg/ mutant still exits 1 on the three HAND-OWED lines alone
+  ok   probe: the fix reverted, killed by the test the diff added, is a PROOF, rc 0 (null control)
+  ok   probe: the fix perturbed (9 to 8), killed by the changed test, is a PROOF with no advisory (null control)
+  ok   probe: rule C is advisory: a mutant on an unchanged line is a PROOF and an ADVISORY, rc 0
+  ok   probe: the killing check is the files the command names, so naming the changed test too is a PROOF
+  ok   probe: rule A: a kill by a test the diff neither added nor changed is VACUOUS, rc 1
+  ok   probe: rule B: a changed test that fails on an inert edit kills any change, VACUOUS, rc 1
+  ok   probe: a mutant the changed test does not kill is SURVIVED, no proof, rc 1
+  ok   probe: a mutant the diff does not draw is refused, rc 2, nothing run
+  ok   probe: a HAND-OWED mutant is refused, rc 2, nothing run
+  ok   probe: no mutant is refused, rc 2, nothing run
+  ok   probe: a diff end spelled other than HEAD, even HEAD's own sha is refused, rc 2, nothing run
+  ok   probe: an unresolvable base is refused, rc 2, nothing run
+  ok   probe: no --cmd is refused, rc 2
+  ok   probe: --in-place guards the named mutant's file, proves the same kill and leaves the tree clean
+  ok   probe: no archive copy is left behind
+  ok   probe: rule B: with the fix reverted the changed test is red on the head, so every kill is VACUOUS and nothing more runs (null control)
+  ok   bound: with nothing recorded the per-mutant timeout is the 60 s floor over this host's baseline
+  ok   bound: a script tests/closures.json records 40 s for gets 3 x 40 = 120 s per mutant
+  ok   bound: the unedited run's own bound is 600 s, or 3 x the recorded seconds where that is longer
+  ok   bound: features_block.py reads tests/features.py's recorded seconds
+  ok   bound: an explicit --timeout is used as given
+  ok   pin-only: the bot's pin commit over the ledger alone leaves the reviewed diff where it was, rc 0
+  ok   LINE_REVERT: a diff with no production line yields no revert mutant (null control)
+  ok   pin-only: a pin-subject commit touching production MOVES the diff, rc 1
+  ok   pin-only: the same ledger commit by anyone but the bot MOVES the diff, rc 1
+  ok   pin-only: an unreadable range is MOVED (git log failed), never PIN-ONLY
+  ok   skip: each case this host cannot run is counted, once: four without a child subreaper, one without /proc
+mutant_run self-test: 0 skipped (each printed above as a `skip` line with its reason)
+mutant_run self-test: 123 checks, 0 failed
+rc 0
