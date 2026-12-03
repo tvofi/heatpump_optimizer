@@ -8,10 +8,11 @@ cannot express as a single-duty mode (a mode written while the step is idle).
 RESULT bad_commands; RESULT commands = the denominator.
 
 Count key: the PumpCommand production's ``desired`` returns and the option label
-``pump_arbiter._option_for`` resolves for it (what ``_write`` would send) -- never the
-harness's own config.
+``pump_mode.option_for`` resolves for it (what ``_write`` would send; ``pump_arbiter._option_for``
+on a tree before R11-OWNER-COOLING-AUTORETURN moved it) -- never the harness's own config.
 
-Hooks: heatpump_optimizer.pump_arbiter:desired, pump_arbiter:_option_for, pump_arbiter:_bounded,
+Hooks: heatpump_optimizer.pump_arbiter:desired, pump_mode:option_for (pump_arbiter:_option_for
+before the move), pump_arbiter:_bounded,
 after heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data publishes a plan.
 
 Run (from the export root):
@@ -45,6 +46,9 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 from heatpump_optimizer import const as c  # noqa: E402
 from heatpump_optimizer import pump_arbiter as A  # noqa: E402
 from heatpump_optimizer import pump_mode  # noqa: E402
+
+# The resolver moved to pump_mode (R11-OWNER-COOLING-AUTORETURN); the old name on an older tree.
+_option_for = getattr(pump_mode, "option_for", None) or getattr(A, "_option_for")
 
 VOCABS = {"tuya": S.TUYA_OPTIONS, "modbus": S.MODBUS_OPTIONS, "none": None}
 SPACE = {
@@ -102,7 +106,7 @@ def run(reference, idx_base=0):
                         if cmd is not None:
                             if cmd.mode is not None:
                                 st = hass.states.get("select.hp_mode")
-                                label = A._option_for(st, cmd.mode) if st is not None else None
+                                label = _option_for(st, cmd.mode) if st is not None else None
                                 if label is None:
                                     why.append(f"mode {cmd.mode} not offered by {options}")
                                 if duty == "idle":

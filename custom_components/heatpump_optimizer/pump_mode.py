@@ -6,11 +6,13 @@ in the planner, the comfort floors the plan is allowed to promise, and a
 future path that *writes* the mode — reads its answer from here. So there is
 exactly one place where "DHW means no space heating" is written down.
 
-**Written only by ``pump_arbiter``, per plan step, when opted in.** It uses
-``key`` (the device's enum) and ``options`` (what the ``select`` offers), so
-the vocabulary is encoded once. A mode it wrote is marked owned on the
-signals and blocks nothing (``PumpSignals.mode_owned``); anything else
-writing the mode is a person, and is read exactly as before.
+**Written by ``pump_arbiter``, per plan step, when opted in, and by
+``supply_hold.return_heating``**, which returns a cooling mode to heating on
+an install declared to have no cooling circuit. Both resolve ``key`` (the
+device's enum) to what the ``select`` offers through :func:`option_for`, so
+the vocabulary is encoded once. A mode the arbiter wrote is marked owned on
+the signals and blocks nothing (``PumpSignals.mode_owned``); anything else
+writing the mode, the return included, is read as a person's.
 
 **The state is the label, not the enum.** This matters and is easy to get
 wrong. The reference integration builds its ``select`` from a mapping of
@@ -42,9 +44,12 @@ January is a cold house.
 """
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any
+
+_LOGGER = logging.getLogger(__name__)
 
 #: The device's own enum values (Tuya DP 2 on the reference unit).
 MODE_COOL = "cool"
@@ -104,6 +109,17 @@ FULL_CAPABILITY = ModeCapability(
 #: The duty each single-duty mode serves, the one reading of a landed mode
 #: as a duty (the duty-switch learner's directions, the mode legs).
 SINGLE_DUTY: dict[str, str] = {MODE_HEAT: "space", MODE_DHW: "dhw"}
+
+
+#: The mode slot's writable domains; its third, ``sensor``, is read-only.
+WRITABLE_DOMAINS = frozenset(("select", "input_select"))
+
+#: The heating modes a cooling mode returns to, in order of preference: its
+#: counterpart, else the other heating mode the select offers.
+HEATING_FOR: dict[str, tuple[str, str]] = {
+    MODE_COOL: (MODE_HEAT, MODE_HEAT_DHW),
+    MODE_COOL_DHW: (MODE_HEAT_DHW, MODE_HEAT),
+}
 
 
 #: Every mode the reference unit exposes, keyed by its device enum value.
@@ -314,3 +330,28 @@ def validator_for(state: Any) -> Any:
 
 def _is_known_strict(raw: object) -> bool:
     return is_known(raw, strict=True)
+
+
+def option_for(state: Any, key: str) -> str | None:
+    """The option ``state``'s select offers for the device mode ``key``, or ``None``."""
+    options = (getattr(state, "attributes", None) or {}).get("options") or ()
+    return next((o for o in options if resolve(o) == key), None)
+
+
+def heating_for(state: Any, key: str | None) -> str | None:
+    """The heating mode the cooling mode ``key`` returns to, as ``state``'s select offers it, or ``None``."""
+    return next((h for h in HEATING_FOR.get(key or "", ()) if option_for(state, h)), None)
+
+
+async def write_mode(hass: Any, entity_id: str, key: str) -> bool:
+    """Select the device mode ``key`` on ``entity_id``; False where it is not offered or the call is refused."""
+    option = option_for(hass.states.get(entity_id), key)
+    if option is None:
+        return False
+    try:
+        await hass.services.async_call(entity_id.split(".", 1)[0], "select_option",
+                                       {"entity_id": entity_id, "option": option}, blocking=True)
+    except Exception as err:  # noqa: BLE001 - the caller retries on its own cadence
+        _LOGGER.warning("Writing %s to %s failed: %s", option, entity_id, err)
+        return False
+    return True
