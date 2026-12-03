@@ -6,7 +6,7 @@ import logging
 import math
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from functools import partial
-from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, cast
+from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, TypedDict, cast
 
 import aiohttp
 import voluptuous as vol
@@ -597,6 +597,10 @@ def entry_identity(user_input: Mapping[str, Any]) -> str:
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
 
 
+# Typed per key, so a spread is checked against ``async_update_entry``.
+_IdentityWrite = TypedDict("_IdentityWrite", {"unique_id": str}, total=False)
+
+
 def _in_force(entry: Any) -> dict[str, Any]:
     """An entry's configuration in force: setup data with saved options applied."""
     return {**entry.data, **entry.options}
@@ -608,20 +612,16 @@ def identity_update(
     *,
     data: Mapping[str, Any] | None = None,
     options: Mapping[str, Any] | None = None,
-) -> dict[str, str]:
-    """The ``unique_id=`` keyword for a write of ``data``/``options`` that
-    changes an identity answer, re-derived as the reconfigure step does
-    (D10-s1-01), spread into ``async_update_entry``.
-
-    Empty (no id written) when no identity answer changes, so an entry
-    keeps the id its setup gave it; a token or entity slot edited anywhere
-    else used to leave the old id, and a fresh setup of the same plant was
-    then accepted. Empty too when another entry already holds the new id:
-    the reconfigure step aborts there, and a write here would index two
-    entries under one id. A keyword left out rather than Home Assistant's
-    "not given" sentinel, whose name 2026.12 deprecated (removed in
-    2027.12) and the 2025.6 floor does not have under its new name.
-    """
+) -> _IdentityWrite:
+    """The ``unique_id=`` keyword, spread into ``async_update_entry``, for a
+    write of ``data``/``options`` changing an identity answer, re-derived as
+    the reconfigure step does (D10-s1-01). Empty when no answer changes, so
+    the entry keeps its setup id (a slot edited elsewhere used to keep the
+    old id, and a fresh setup of the same plant was accepted), and when
+    another entry holds the new id: reconfigure aborts there, and a write
+    would index two entries under one id. A keyword left out, not Home
+    Assistant's "not given" sentinel, whose name 2026.12 deprecated (removed
+    in 2027.12) and the 2025.6 floor lacks under its new name."""
     new = {
         **(entry.data if data is None else data),
         **(entry.options if options is None else options),
