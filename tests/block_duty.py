@@ -1584,10 +1584,10 @@ def _ledger_kept() -> None:
         and "device-fault" in _dl_sensor.DutyStepSensor._attr_options,
         f"{_dl_faults=} {_dl_sensor.DutyStepSensor._attr_options=}",
     )
-    # The record's store declares the minor version the kept ledger introduced: Home Assistant
-    # reads a minor-only mismatch as stored (QuarantiningStore._async_migrate_func), so the
-    # release before this one (minor 1, the default) still loads it; the log is the format's
-    # first additive change since version 1, one minor step. Read off the store store_of builds.
+    # The record's store declares the minor version the kept ledger introduced. Home Assistant
+    # reads a minor-only mismatch as stored (QuarantiningStore._async_migrate_func). So the
+    # release before this one (minor 1, the default) still loads it. The log is the format's
+    # first additive change since version 1: one minor step, read off the store store_of builds.
     _dl_built = {}
     _dl_qs = _dl_rec.QuarantiningStore
     _dl_rec.QuarantiningStore = lambda hass, version, key, **kw: _dl_built.update(version=version, **kw)
