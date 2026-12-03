@@ -1,0 +1,28 @@
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 93 items, 0 divergent
+  pair finder-report-form: 2 readers, 280 items, 0 divergent
+  pair entity-names: 2 readers, 146 items, 0 divergent
+  discovery: 792 governance code files, 2828 distinct grammars, 36 shared by two or more files
+  UNREGISTERED  "const KNOWN_STAGES = \\[([^\\]]*)\\]" in .claude/workflows/check-wave-script.mjs, tools/audit/seat/roster_lib.py
+  REFUSED       merge-subject-pr: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       dead-member-liveness: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       governance-workflow-jobs: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       budget-raise: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       attribution: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       raise-justification: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       stored-figure-block: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+RESULT divergent=0 unregistered=1 dead=0 refused=7 seconds=0.3
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+rc=1
+diff --git a/tools/policy/agreement.mjs b/tools/policy/agreement.mjs
+index af7de9e3dc..4029f94ebc 100644
+--- a/tools/policy/agreement.mjs
++++ b/tools/policy/agreement.mjs
+@@ -576,7 +576,6 @@ const SHARED_GRAMMARS = {
+   "const VERDICT_CLASSES = \\[([^\\]]*)\\]": "identical:the wave script's verdict-class list extractor, read in three tools",
+   "const VERDICT_RE = new RegExp\\(\\n([\\s\\S]*?)\\n\\)": "identical:the wave script's verdict-regex extractor, read in two tools",
+   "'([a-z][a-z0-9-]*)'": "identical:the word extractor applied to the VERDICT_CLASSES array text",
+-  "const KNOWN_STAGES = \\[([^\\]]*)\\]": "identical:the wave script's stage-list extractor, read by check-wave-script.mjs (the rosters' stages) and roster_lib.py's self-test (STAGE_KIND's words)",
+   "'([a-z-]+)'": "identical:the word extractor applied to the KNOWN_STAGES array text, in the same two readers",
+   "\\/rules\\/branches\\/main": "not-a-concept:an API path suffix; counts.mjs strips it, field_coverage.mjs matches whole paths",
+   "rulesets": "not-a-concept:the GitHub endpoint word, no grammar of ours",

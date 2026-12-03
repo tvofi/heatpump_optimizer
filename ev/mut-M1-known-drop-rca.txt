@@ -1,0 +1,16 @@
+  scope  18 registered stage(s), 1 absent from web-fix-wave.js KNOWN_STAGES
+roster_lib self-test: 127 checks, 1 failed
+FAIL every STAGE_KIND word is one .claude/workflows/web-fix-wave.js KNOWN_STAGES knows (the wave routes or holds it) (got: absent=['rca-done'])
+diff --git a/.claude/workflows/web-fix-wave.js b/.claude/workflows/web-fix-wave.js
+index e4c093ea3a..a8edb9436c 100644
+--- a/.claude/workflows/web-fix-wave.js
++++ b/.claude/workflows/web-fix-wave.js
+@@ -175,7 +175,7 @@ const STAGE_ALIASES = {
+ }
+ const KNOWN_STAGES = ['done', 'merge', 'review', 'fix', 'blocked', 'in-review', 'pending',
+   'not-started', 'planned', 'queued', 'design', 'design-review', 'in-progress', 'in-flight',
+-  'fixing', 'handoff', 'rca-done', 'deferred', 'refused', 'refuted', 'absorbed', 'carries-open']
++  'fixing', 'handoff', 'deferred', 'refused', 'refuted', 'absorbed', 'carries-open']
+ const normaliseStage = (raw) =>
+   raw == null ? null : raw in STAGE_ALIASES ? STAGE_ALIASES[raw] : raw
+ 

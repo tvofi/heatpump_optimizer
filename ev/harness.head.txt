@@ -1,0 +1,8 @@
+  add-row                gate CARRY        pin-only PIN-ONLY
+  rewrite-reviewed-row   gate FRESH-REVIEW pin-only PIN-ONLY
+  other-email            gate FRESH-REVIEW pin-only PIN-ONLY
+RESULT shapes=3
+RESULT gate_carries=1
+RESULT pin_only_carries=3
+RESULT pin_only_over_gate=2
+rc=0

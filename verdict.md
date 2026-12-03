@@ -1,0 +1,38 @@
+Fix review: merge 5b1b94d84cdbc42ef944cb66a53cb0fbddd94635
+
+bus-nonce: b18a92afce6c8842be483552635e1d4a
+pending-ci: gate
+
+## Round
+
+First round (no previous verdict on `verdict/4053` or `probe/rev-4053-*`; the packet renders scope `full`). Reviewed at head 5b1b94d84cdbc42ef944cb66a53cb0fbddd94635, three-dot against merge base 69c36b44489d7f647ab64725fc361f0b33a6f4a2. `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so this contract is current.
+
+## Notes
+
+- Note: body: the PR body is the body of the group's previous pull request (#4026, merged 30d1fee): the L3 `unread` work in `tests/ci_ratchet.py`, `tools/audit/seat/unread.py` and `review_packet.py`, its mutation proof, its figures (78/140 checks) and its census. None of those paths is in this diff, and `unread.py` is already on origin/main. The diff is carries 5 and 6: one stage vocabulary and one block-class vocabulary in `.claude/workflows/web-fix-wave.js`, `bus.sh`'s and `roster_lib.py`'s self-test checks, the `agreement.mjs` registration, `review_carry.py`'s three pin-commit arms, and the harness `dev/audit/harnesses/pin_only_vs_carry.py`. The diff's account is in commit messages 786f0b428d, f0da82233d and 902b9b2857. The `## Head` section names authored code head 902b9b2857, which does match this diff. This is paperwork (C5), so it is a note and not a block. The body is owed a rewrite before merge, so that the record describes what merges. I built the mutation proof and checked the figures below against the diff itself, not against the body. Carry: dismissed: paperwork (C5); the body is rewritten before merge, and no later stage is owed anything
+
+## Evidence
+
+- RESULT mutants: 8 applied by hand at the head, 8 killed, 0 survivors (ev/mut-*.txt, each holding its diff and output):
+  - M1: drop `'rca-done'` from KNOWN_STAGES. `roster_lib.py --self-test` 127 checks, 1 failed ("every STAGE_KIND word is one ... KNOWN_STAGES knows", absent=['rca-done']).
+  - M2: drop the `fixing: 'blocked'` alias. `check-wave-script.mjs` 2 failed (group 8b "a registered stage naming live work (fixing) spends no agent and is held": calls `fix A`, `fix A (retry)`; and the decided-referent check, unmapped=[fixing]).
+  - M3: drop the `'not-started': null` alias. 1 failed (decided referent, unmapped=[not-started]).
+  - M4: `skipped: g.resume.stage` reverted to the literal `'blocked'`. 1 failed (group 8b held arm).
+  - M5: `fixing: null` (a held stage sent to a fresh fixer). 1 failed (group 8b held arm).
+  - M6: `app_approve.sh`'s `bot_author` email comparison deleted. `review_carry.py --self-test` 35 checks, 1 failed ("the same pin commit under the bot's name and another email answers FRESH-REVIEW: got CARRY").
+  - M7: drop `'ci-red'` from VERDICT_CLASSES. `bus.sh --self-test` FAIL "every MECHANICAL_CLASSES word is a web-fix-wave.js VERDICT_CLASSES word (missing: ci-red)".
+  - M8: delete the `const KNOWN_STAGES` registration in `agreement.mjs`. `agreement.mjs` goes from unregistered=0 to unregistered=1, naming check-wave-script.mjs and roster_lib.py.
+- RESULT self-tests at head, unmutated: `roster_lib.py --self-test` 127 checks, 0 failed (scope line: 18 registered stages, 0 absent); `check-wave-script.mjs` 300 passed, 0 failed; `review_carry.py --self-test` 35 checks, 0 failed; `bus.sh --self-test` 250 checks, 0 failed (ev/*.head.txt).
+- RESULT harness `python3 -I dev/audit/harnesses/pin_only_vs_carry.py` at head: shapes=3 gate_carries=1 pin_only_carries=3 pin_only_over_gate=2, which equals its EXPECTED lines (ev/harness.head.txt). The fixer built this harness; no finder's harness is named.
+- RESULT figures re-derived at merge base 69c36b4448 under the commits' own rule (ev/figures.txt). Of the 18 STAGE_KIND words, 15 were absent from base KNOWN_STAGES, matching "15 of 18". Of the 12 base MECHANICAL_CLASSES words, 9 were missing from base VERDICT_CLASSES, matching "9 of 12" and the nine words added.
+- `agreement.mjs` at both base and head prints `divergent=0 unregistered=0 dead=0 refused=7`, with identical refusal lines (ev/agreement.base.txt, ev/agreement.head.txt). This diff introduces none of them.
+- `git merge-tree --write-tree origin/main 5b1b94d84c`: exit 0, no conflict.
+- Claim files, `VERSION`, the manifest and RELEASE_NOTES are untouched (not in the three-dot stat). No `custom_components/` path is in the diff. No golden, budget or claim number moves. The only movement is in `tests/closures.json` (+1 harness path) and `selftest_closures.json` (+`.claude/workflows/web-fix-wave.js` for verdict-bus and roster-library). Both are earned, because those two self-tests now read that file (M1 and M7 show that they read it).
+- Class (step 6): the claim quantifies over two registries. One is STAGE_KIND, enumerated by roster_lib's own `STAGES`, with 0 absent at head. The other is MECHANICAL_CLASSES, enumerated by bus.sh's own variable; the new check compares the whole set. Each check reads its registry by enumeration, not by a carried list.
+- Forward-carry: the body says `none`. No carry is owed by this diff beyond the item under Findings.
+- CI: `merge_train.py classify 5b1b94d84c --pr 4053` polled 26 times from 14:52 to 15:25 UTC; every run printed `WAIT 5b1b94d84cdbc42ef944cb66a53cb0fbddd94635 pending: gate red: none` (ev/poll.log). The one red at the head is `tests / nightly-status`, which is not in `merge_train.py owed-reds`, so it is neither answered nor a block. A first `gate` run failed with "run(s) [47130088908] at this head are still being judged; their gate decides", which is a timing read and not a defect. The verdict carries `pending-ci: gate` for the relay.
+
+## Findings
+
+- Follow-up: `mutant_run.py --pin-only` reports PIN-ONLY on 2 shapes that the review gate (`app_approve.sh --carry`, via `review_carry.classify`) re-reviews. Those shapes are a pin rewriting a ledger row the reviewed head holds, and a pin under the bot's name with another email. Measured by this PR's harness: pin_only_over_gate=2. A read-only extractor search found that nothing in the tree acts on `--pin-only`'s result: its only callers are the CLI and this harness, and no carry, approval or mutation skip reads it. The gate, the stricter of the two, is the decision point. Carry: dismissed: pin_only has no acting caller in the tree, and the carry decision is app_approve.sh's, which re-reviews both shapes (harness gate_carries=1 of 3)
+- Out of scope: `tools/audit/seat/review_packet.py:293-295` `unread_state()` builds its path from `git("rev-parse", "--path-format=absolute", "--git-common-dir")` without stripping the trailing newline (`git()` at :154-158 returns raw stdout). The `unread.tally` count is therefore written to `<checkout>/.git\n/hpo-unread.json`, an untracked directory in the worktree, not inside the git directory that its docstring promises ("in its git directory: never tracked"). Reproduced: this seat's `review_packet.py render` at 14:51 UTC created `.git\n/hpo-unread.json` holding `{}` (ev/stray-git-newline-dir.txt, ev/unread_state.at-head.txt). A `git add -A` in a seat would commit it. The code is unchanged by this diff: it is on origin/main since #4026 of this group. The owed fix is a `.strip()` on that read, with a self-test asserting that the state path lies under `git rev-parse --git-common-dir`. Carry: dismissed: no live destination (carry_audit --pr-group R11-CARRY-MACHINERY-CHECK: valid targets none live, the group is deferred and #3766 is owned by R11-CLOSEOUT-CLEANUP, which takes no carry). The producing group R11-CARRY-MACHINERY-CHECK keeps the fix; for the orchestrator to place it, a one-line fix not built here because this seat writes no branch

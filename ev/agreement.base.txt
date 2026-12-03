@@ -1,0 +1,15 @@
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 93 items, 0 divergent
+  pair finder-report-form: 2 readers, 280 items, 0 divergent
+  pair entity-names: 2 readers, 146 items, 0 divergent
+  discovery: 791 governance code files, 2828 distinct grammars, 34 shared by two or more files
+  REFUSED       merge-subject-pr: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       dead-member-liveness: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       governance-workflow-jobs: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       budget-raise: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       attribution: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       raise-justification: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+  REFUSED       stored-figure-block: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
+RESULT divergent=0 unregistered=0 dead=0 refused=7 seconds=0.3
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+rc=1
