@@ -612,12 +612,12 @@
    "packing": null,
    "price_sek_m3": null,
    "ready": false,
+   "saving_sek_per_kwh": null,
    "sek_per_kwh": null,
    "show_whatif": true,
    "slots": [],
    "type": null
   },
-  "wood_fuel_sek_per_kwh": null,
   "dhw_legionella_cycle_active": true
  },
  "forecast_outdoor": [

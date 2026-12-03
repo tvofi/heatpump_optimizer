@@ -1,5 +1,5 @@
 {
- "class_excess_loc": 17092,
+ "class_excess_loc": 17091,
  "const_modules_over_50": 4,
  "coordinator_attrs": 133,
  "coordinator_multiassigned_attrs": 100,
@@ -12,13 +12,13 @@
  "import_cycle_modules": 0,
  "in_function_copies": 11,
  "max_cc": 44,
- "max_class_loc": 7631,
+ "max_class_loc": 7630,
  "max_method_loc": 373,
  "methods_over_150": 14,
  "methods_over_200": 6,
- "module_excess_loc": 21836,
+ "module_excess_loc": 21834,
  "name_kept_members": 38,
- "recorded_at": "69c36b44489d7f647ab64725fc361f0b33a6f4a2",
+ "recorded_at": "180261f94a3212996580a1c5b39755ccaf406769",
  "seam_cut_total": 414,
  "unloaded_package_imports": 0
 }

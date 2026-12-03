@@ -13519,7 +13519,7 @@ def _sav_wood(fuel, price=None):
     if fuel is not None:
         data["wood_fuel"] = fuel
     if price is not None:
-        data["wood_fuel_sek_per_kwh"] = price
+        data["wood_fuel"]["saving_sek_per_kwh"] = price
     attrs = sensor.MonthlySavingsSensor(FakeCoordinator(data), ENTRY).extra_state_attributes
     month = data["savings_months"][0]["month"]
     event = _sav_receipt({**data, "insight": {"monthly_report": {"month": month}}})
@@ -43786,8 +43786,6 @@ _egb3_resolve = {
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
-    # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
-    "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 

@@ -350,7 +350,6 @@ from .wood_fuel import (
     simulate_wood_slots,
     wood_furnace_on,
     wood_fuel_from_parts,
-    wood_fuel_price,
     wood_fuel_sek_per_kwh,
     wood_settlement,
 )
@@ -8042,7 +8041,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             local_tz=dt_util.DEFAULT_TIME_ZONE,
             partload_at=partload_factor,
         )
-        data.update(wood_fuel_price(ctx._config))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
