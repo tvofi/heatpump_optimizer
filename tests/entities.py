@@ -36809,9 +36809,9 @@ R.check(
 #     the asset is missing;
 #   * the build and check steps, RUN in a scratch repository, produce a ZIP
 #     with the integration's manifest.json at its root and no
-#     custom_components/ prefix, LICENSE and NOTICE from the repository root
-#     beside it, and the check refuses a `hacs.json` naming another file and
-#     a ZIP built without either licence file (R11-OWNER-LEGAL-PACKAGING);
+#     custom_components/ prefix. LICENSE and NOTICE from the repository root
+#     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
+#     `hacs.json` naming another file, and a ZIP without either licence file;
 #   * the release is created as a draft carrying the asset, and published by
 #     a later step that reads the asset back, so a release without its asset
 #     fails the run and is never published.
@@ -44007,11 +44007,11 @@ R.check(
 )
 
 
-# Mermaid's licence ships beside its bundle (R11-OWNER-LEGAL-PACKAGING): the
+# Mermaid's licence ships beside its bundle (R11-OWNER-LEGAL-PACKAGING). The
 # step named "Render the documentation sub-pages" is RUN in a scratch tree
-# holding the installed package, with `node` stubbed (the generator is
-# pinned elsewhere), and must publish the package's LICENSE next to
-# mermaid.min.js; the same run over a package without a LICENSE must fail.
+# holding the installed package, with `node` stubbed. It must publish the
+# package's LICENSE next to mermaid.min.js. Over a package without a
+# LICENSE, the same run must fail.
 _PG_RENDER = "Render the documentation sub-pages"
 
 
