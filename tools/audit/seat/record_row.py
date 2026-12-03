@@ -627,7 +627,7 @@ RECORD_AUTHOR = "hpo-author[bot]"
 RECORD_AUTHOR_ID = 331381602
 RECORD_BRANCH = "record/autofix"
 #: The roster suffix `row_line` appends; everything before it is re-derived.
-GROUP_TAIL = re.compile(r" \([A-Z][A-Z0-9.-]*\)\.")
+GROUP_TAIL = re.compile(rf" \({roster_lib.GROUP_NAME}\)\.")
 
 
 def added_lines(patch: str) -> list[str] | None:
@@ -1469,6 +1469,12 @@ def self_test() -> int:
        automerge_refusals(_pr(), _good, _facts) == [])
     ok("automerge: a roster-suffixed row passes",
        automerge_refusals(_pr(), _grouped, _facts) == [])
+    # R11-CARRY-PREDICT: the suffix is roster_lib's one group shape, lower-case
+    # segments included; R11-CARRY-PREDICT is the null control
+    for _gid in ("R11-SEAM-store-cells", "R11-CARRY-PREDICT"):
+        ok(f"automerge: a row suffixed ({_gid}) passes",
+           automerge_refusals(_pr(), [_file(1995, row_line(
+               1995, _facts[1995]["title"], _sha, _gid))], _facts) == [])
     # R9-ROW-STALE, the guard half: the beat PLANS a status rewrite of an
     # existing row file, so the guard must pass the generated shape -- the
     # deleted line the generator's own open row, the added line the API's
