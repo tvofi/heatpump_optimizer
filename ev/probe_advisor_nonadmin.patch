@@ -1,0 +1,20 @@
+diff --git a/tests/card.mjs b/root/probeC/tests/card.mjs
+index 24eae62e9f..289b216ff5 100644
+--- a/tests/card.mjs
++++ b/root/probeC/tests/card.mjs
+@@ -4101,6 +4101,7 @@ check("the hand-scheduled reason has a label",
+   // card already owns. The rig's selector engine answers tag, class and
+   // [attr] forms, so the row is found by its data-key and checked to BE
+   // the button.
++  adv.hass = { ...adv.hass, user: { is_admin: false } }; adv._render(); console.log("PROBE: advisor card now non-admin, is_admin=" + adv.hass.user.is_admin);
+   const row = adv.shadowRoot.querySelector(
+     '[data-key="buffer_tank_temp_entity"]');
+   check("each suggestion is its own 24px-floor button",
+@@ -4116,6 +4117,7 @@ check("the hand-scheduled reason has a label",
+   check("and the picker is the setup page's own, filters and all",
+     /sp-filter|sp-select/.test(pickerOpen),
+     "the advisor must reuse the one assign lane, not grow a second");
++  console.log("PROBE: non-admin advisor row click -> page=" + adv.dialog.activePage() + " pickerKey=" + adv.setup.pickerKey + " sp-save drawn=" + /sp-save/.test(pickerOpen));
+ 
+   // Null control: a coordinator that publishes no advisor attribute (every
+   // optional temperature sensor configured) shows the page saying so, not
