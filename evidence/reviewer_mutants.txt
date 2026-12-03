@@ -1,0 +1,17 @@
+KILLED
+  flue threshold 30.0->29.95
+  rc
+  1
+    FAIL R11-D3-PINS-actuation 218ac218 flue probe at exactly 30.0 C is no fire
+  1 of 407 GUARD PIN CHECKS FAILED
+KILLED
+  open-loop horizon 900->899
+  rc
+  1
+    FAIL R11-D3-PINS-actuation 7ffebcb5 plan one step ahead seeds its first value
+  1 of 407 GUARD PIN CHECKS FAILED
+SURVIVED
+  drive_pumps idx floor removed via ceil
+  rc
+  0
+rc=0

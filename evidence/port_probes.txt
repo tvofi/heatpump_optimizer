@@ -1,0 +1,22 @@
+RESULT 20f57d1eea0a5a1d dhw_disabled_noon baseline=[('turn_on', 'switch.vvc')] mutant=[('turn_off', 'switch.vvc')] moved=1
+RESULT 20f57d1eea0a5a1d dhw_enabled_noon (null) baseline=[('turn_off', 'switch.vvc')] mutant=[('turn_off', 'switch.vvc')] moved=0
+RESULT cd1d099ef87f3ab9 on_4_7_at_1.25h baseline=[('turn_on', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=1
+RESULT cd1d099ef87f3ab9 on_4_7_at_1.5h baseline=[('turn_on', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=1
+RESULT cd1d099ef87f3ab9 on_4_7_at_0.1h (null) baseline=[('turn_off', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=0
+RESULT cd1d099ef87f3ab9 off_all_at_1.25h (null) baseline=[('turn_off', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=0
+RESULT 473508040d23cc21 on_4_7_at_1.25h baseline=[('turn_on', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=1
+RESULT 473508040d23cc21 on_4_7_at_1.5h baseline=[('turn_on', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=1
+RESULT 473508040d23cc21 on_4_7_at_0.1h (null) baseline=[('turn_off', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=0
+RESULT 473508040d23cc21 off_all_at_1.25h (null) baseline=[('turn_off', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=0
+RESULT ad8a02e5c07428ab upper_cold_room_warm baseline=[('turn_on', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=1
+RESULT ad8a02e5c07428ab lower_cold_room_warm baseline=[('turn_on', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=1
+RESULT ad8a02e5c07428ab zones_warm (null) baseline=[('turn_off', 'switch.space')] mutant=[('turn_off', 'switch.space')] moved=0
+RESULT ad8a02e5c07428ab room_cold (null) baseline=[('turn_on', 'switch.space')] mutant=[('turn_on', 'switch.space')] moved=0
+RESULT e880fd3537006726 steady_writes_3_ticks baseline=0 mutant=3 moved=1
+RESULT e880fd3537006726 expired_3_ticks baseline=1 mutant=3 moved=1
+RESULT e880fd3537006726 expired_1_tick (null) baseline=1 mutant=1 moved=0
+RESULT 420bcb8597761025 hz_max_50.06_no_entity_max baseline=[50.06] mutant=[50.1] moved=1
+RESULT 420bcb8597761025 hz_max_50.0_no_entity_max (null) baseline=[50.0] mutant=[50.0] moved=0
+RESULT 466c95cb8978ea1d write_entity_None baseline=(0, 0) mutant=(0, 0) moved=0
+RESULT 466c95cb8978ea1d write_entity_empty baseline=(0, 0) mutant=(0, 0) moved=0
+RESULT 466c95cb8978ea1d write_entity_number.valve (null) baseline=(0, 1) mutant=(0, 1) moved=0
