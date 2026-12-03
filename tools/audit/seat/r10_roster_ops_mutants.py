@@ -234,8 +234,8 @@ PLANTS = {
            '        elif isinstance(x, dict) and isinstance(x.get("number"), int):  # R5\n'),
     "H1": ("    if held:\n        g[\"resume\"][\"stage\"] = HOLD_STAGE\n",
            "    if False:  # H1\n        g[\"resume\"][\"stage\"] = HOLD_STAGE\n"),
-    "H2": ('        if closed or a.op == "set-stage" or (a.op == "set-resume" and a.field == "stage"):\n',
-           '        if closed or a.op == "set-stage":  # H2\n'),
+    "H2": ('        if hold and (closed or a.op == "set-stage" or (a.op == "set-resume" and a.field == "stage")):\n',
+           '        if hold and (closed or a.op == "set-stage"):  # H2\n'),
 }
 
 
@@ -301,8 +301,8 @@ PLANTS.update({
             '    if False:\n        raise Refuse(f"set-stage: {group} absorbed needs'),
     "W15": (LIB, "    if phase != tail:  # handoff", "    if False:  # handoff"),
     "Q1": (RQ, "    t = _split(ln)\n", "    t = shlex.split(ln)\n"),
-    "Q2": (RQ, '            mark_line(a.queue, ln, "done" if ok else "refused")\n',
-           '            Path(a.queue).write_text("\\n".join((("#done " if ok else "#refused ") + x) if x == ln else x for x in qlines))\n'),
+    "Q2": (RQ, '        resolve(a, ln, "done" if ok else "refused", (seen or [""])[-1])\n',
+           '        Path(a.queue).write_text("\\n".join((("#done " if ok else "#refused ") + x) if x == ln else x for x in qlines)) if mark else None\n'),
     "Q3": (RQ, 'return t[0], t[1], (rest[0] if rest else ""), rest[1:]',
            'return t[0], t[1], " ".join(rest), []'),
     "Q4": (RQ, "        if files and all(_git(", "        if True or all(_git("),
