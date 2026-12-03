@@ -17,7 +17,9 @@ Roster carries (`dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r
 
 ## Head
 
-9db4021bfde4ea3f6d53dad67f394b6fb73a7e20, on origin/main 7c9ffb609d (`date -u`: 2026-12-03T00:41Z).
+d26c447c572d9cf8e63c64183664d7ac7f2b2970, on origin/main 2bccf085c1 (the merge base), `date -u` 2026-12-03T16:36Z. It merges the PR head `df9c92cdfb` (`ci: merge main`) into the handoff `3ceb90fe5b` (the merge was clean), and adds one commit, `tests/replay.py`'s record rule (see `## Figures`, replay). No production line moves past `3ceb90fe5b`.
+
+9db4021bfde4ea3f6d53dad67f394b6fb73a7e20 was measured on origin/main 7c9ffb609d (`date -u`: 2026-12-03T00:41Z).
 
 ## Mutation proof
 
@@ -64,6 +66,21 @@ Device-fault delta (the commits after merge commit 2ab18e5b6b), three hand mutan
 
 ## Figures
 
+- Replay, `owner-2026-10-30-away.json`. The fixture reloads the entry at 15:44Z, and the design note drops the open row on a reload. So at the 15:45 cycle the duty_step sensor still shows the 15:15 row (`tank_open` 49.88, `tank_close` 49.62) while `sensor.dhw_temp` reads 49.38.
+  - Rule: `tests/replay.py --one` at `165f51aa74`, with `frozen_offenders` wrapped to dump the duty_step series. Over the 16 cycles `tank_close` read `[None, 49.88, 49.62, 49.62, 49.12, ...]` against dhw `[50.0, 49.88, 49.62, 49.38, 49.12, ...]`.
+  - Fix: `tests/replay.py`'s `RECORD_KEYS` judges that entity only on a cycle where its `start` turned over.
+  - At this head, `tests/replay.py --one` on the fixture cut to its first 6 cycles (reload included) reads `not_frozen []`. At `df9c92cdfb`, CI flagged the offender quoted under `## Red checks`.
+  - Controls at the head, both ok: `not_frozen:record_held` flags a record that turned over onto a stuck value and does not flag the same series with the key held; `not_frozen:record_keys_name_the_ledger_row` checks that the entry names `DutyStepSensor`'s key and a key of `duty_ledger.step_verdict`'s row.
+- Mutation arm: at this head, `tools/pr/ci_predict.py --base 2bccf085c1 --only mutation` predicts no red. `tests/mutation_table.py --anchor` re-verified each of `2defe565e2`'s four pins at this head, every one `0 not reproduced`:
+  - `arbiter_record.py:35 CONST`, killed by `tests/block_duty.py`
+  - `duty_ledger.py:129 CMP_BOUND` x2, killed by `tests/block_duty.py`
+  - `supply_hold.py:219 RETURN_DEL`, killed by `tests/typing_ruler.py`
+- Scope of this pass's delta (`tests/replay.py` only), by `python3 tests/closure.py select --diff 165f51aa74`: `MODE: SCOPED -- 4 script(s) run, 34 scoped out`.
+  - `tests/debug_collect.py`: ALL 194 PASSED.
+  - `tests/doc_claims.py`: ALL 449 PASSED, after one comment sentence was split for the comment ratchet.
+  - `tests/entities.py` and `tests/features.py`: left to CI.
+  - `python3 tests/structure.py`: STRUCTURE RATCHET PASSED.
+  - `python3 tests/comment_ratchet.py --base 2bccf085c1`: long units 2280 -> 2280, OK.
 - `module_excess_loc` re-recorded at 21694 (commit "structure: re-record module_excess_loc at the merged tree's 21694"). The merge driver wrote 21667, which is `tools/merge/ledger_merge.py`'s base-plus-both-deltas sum and not a measurement. #3872 and this branch each deleted the same 31 lines from `pump_arbiter.py`, and the sum counted those deletions twice. Rule: `git diff -U0 <merge-base> <side> -- custom_components/heatpump_optimizer/pump_arbiter.py`, minus lines common to both sides' deletions (31) and additions (1). The merged tree measures 21694 at 2ab18e5b6b and again at the head, against 21803 recorded on `origin/main`, so against main the row moves down 109.
 - `python3 tests/structure.py`, before the merge: every budget held; `module_excess_loc` lower than recorded at the base, re-recorded in this branch (the commit names the rows). Mechanism: 57 sensor constructors that only forwarded `(key, translation key)` became class attributes; `pump_arbiter`'s ledger fold moved to `duty_ledger`.
 - `python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)`: see `## Architecture score`.
@@ -77,11 +94,21 @@ Device-fault delta (the commits after merge commit 2ab18e5b6b), three hand mutan
 
 ## Architecture score
 
-- `coord_footprint` 2477 -> 2478: `coordinator._write_supply` now unpacks the gate chain's `(value, reason)` pair; the reason is the ledger field this group adds (#3849 case 5), and the chain is composed in the coordinator because `supply_hold` cannot import `early_cutoff` or `frost_hold`, which import it. The ledger's own logic sits off the coordinator (`pump_arbiter._save_closed_row` takes the record and inputs, the mode note is in `_report_write`).
+- `coord_footprint` 2475 -> 2476: `coordinator._write_supply` now unpacks the gate chain's `(value, reason)` pair. The reason is the ledger field this group adds (#3849 case 5). The chain is composed in the coordinator because `supply_hold` cannot import `early_cutoff` or `frost_hold`, which import it. The ledger's own logic sits off the coordinator: `pump_arbiter._save_closed_row` takes the record and inputs, and the mode note is in `_report_write`. Payment tried: folding `_arbitrate`'s `closed` temporary into the `_save_closed_row` call made the call non-plumbing under the footprint's delegation rule. The base's gate then read 2475 -> 2477, so it was reverted.
+- `dead_members` 0 -> 1: the member is `DutyStepSensor.async_added_to_hass`, the dispatcher subscription Home Assistant's platform awaits on every entity it adds. The gate scores with the base's `tests/structure.py`, whose `HA_ENTITY_METHODS` lacks that root. This diff adds it there, and `python3 tools/audit/archscore/score.py --diff 2bccf085c1 HEAD` with the head's structure.py reads dead_members flat (only `coord_footprint 2475 -> 2476`). The gate run from the base at 2bccf085c1 reads 0 -> 1 on the same trees, which is the null control. The alternative of subscribing from `async_setup_entry` would write state on an entity not yet added or already removed, so the override is kept.
 
 ## Red checks
 
-- `mutation` at 9db4021bfde4: red by construction on the 36 sites under `## Unpinned sites`. `prepr.sh` step 6d predicted them at the seat, and mutation-autofix pins the killed sites after the push (`ci-autofix.md`). The cheaper detector is that step, already run here at no added standing cost. No cheaper detector exists for a site this diff creates.
+Read at `df9c92cdfb` (run 47087304665), each answered:
+
+- `arch-score / arch-score` (job 144188235588): `dS -1.0006 WORSENS (dead_members 0->1; coord_footprint 2475->2476)`. Both rises are explained under `## Architecture score`. The cheaper detector is `tools/audit/archscore/gate.py` run locally from the base checkout; it reproduces the same line offline at no standing cost, and is what this pass ran.
+- `tests / replay` (job 144188946536): `owner-2026-10-30-away.json: not_frozen [sensor.heat_pump_optimizer_duty_step.tank_close stayed 49.62 at cycle 3 while sensor.dhw_temp moved 49.62 -> 49.38]`. Caused by this diff, and repaired at this head in `tests/replay.py` (see `## Figures`, replay). No cheaper detector exists: only the replay lane drives a reload inside a plan step through the real cycle.
+- `tests / mutation` (job 144188235300): `MUTATION TABLE REFUSED -- 1076 unpinned site(s) against 1072 ... 4 of them added by this diff`. `3ceb90fe5b`'s parent `2defe565e2` pins the four (`--pin-killed --base 0cb4942b`). `tests/mutation_table.py --anchor` re-verified each at this head (see `## Figures`), and `tools/pr/ci_predict.py --base 2bccf085c1 --only mutation` predicts no red. The cheaper detector is prepr step 6d, already run.
+- `tests / mutation-autofix` (job 144241404900): its report names the same four kills as unpinned. Answered by the same pins.
+- `tests / nightly-ha (stable)` (job 144188946558): `FAILED: 2 of 66 checks: ['contract:real_provider', 'run:exit_status']`. This is inherited from main: main's scheduled Nightly run 47008881806 at 7c9ffb609d fails the same two checks (job 143921244402, `2 of 63 contracts FAILED`). Here the count is `2 of 71`: the eight contracts this diff adds all pass. `tests/ha_contract.py --contracts-only` against Home Assistant 2026.11.3 locally reads `ALL 71 contracts PASSED` at this head. No cheaper detector exists for this diff: the red follows the live stable release, not the tree.
+- `tests / nightly-status` (job 144188235133): `NIGHTLY FAILED: nightly-ha (stable), slow failed last night`. It reports main's Nightly run 47008881806, not this head.
+- `tests / closures` (job 143967858146, at the ancestor `2d665d770e`): `UNDER-SCOPED: tests/boost_duration.py` and `tests/features_actuation.py` read `tests/hastub/homeassistant/helpers/dispatcher.py`, the stub this diff adds. Both closures list it at this head, and `tests / closures` is green at `df9c92cdfb`. The cheaper detector is `tools/pr/ci_predict.py`'s closures arm, which prints no red at this head.
+- `pr-contract / pr-contract` (job 144242187244) and `gate` (job 144243364456): they mirror the reds above. This body names each of them.
 
 ## Unpinned sites
 
