@@ -1,3 +1,28 @@
+## v10.1.16
+
+**Patch stamp: 6 merges since v10.1.15 (`git log --first-parent --merges --format=%h v10.1.15..HEAD | wc -l`): every boost now has a length you pick, the learners and the store gain the seam work their designs set, and the rest is test, record and ratchet work.**
+
+### Action needed
+
+Nothing asks you to act. A boost started the old way, from the switch's `turn_on` or a service call that names no length, still runs two hours.
+
+### #3998 Boost duration: pick a length for each boost (R11-OWNER-BOOST-DURATION)
+
+In the card, an off boost channel shows the pills `2 h 4 h 6 h 8 h`; a running channel shows a countdown, a depleting bar, `+1 h` and `Stop`. The new `heatpump_optimizer.set_boost` service takes `entry_id`, `channel`, `duration` or `extend` (15 to 480 minutes) and `active`. While a boost switch is on it publishes `started_at`, `finishes_at` and `duration`. A length other than two hours is kept across a restart, and a restored boost is held to two hours before any cycle runs. The strip names a block or the global boost mode on its channel. A refused call clears the card's starting state and shows its reason. The learner's settling tail follows the boost's real length.
+
+### #4009 Learners: reading-noise term and closed-loop harness (R11-SEAM-learners part 1)
+
+The fitted slab UA's adoption interval now includes the errors-in-variables attenuation from the sensor's reading noise, so a quantised or noisy night that missed its own interval is refused; a flat room series is refused. The cycle and dither harnesses gain a closed-loop mode and gate-off arms; no other production change.
+
+### #4011 Store: name the spent cells of the persisted store (R11-SEAM-store-cells part 0)
+
+`store.Domain` gains an order-free marker, and the finite-boundary sweep admits it by declaration and compares a marked list as a multiset. No loader changes and no stored byte moves.
+
+### Evidence, tests and tooling
+
+- #4005 R11-SEAM-inputs-freshness part 2: the `archscore.layer_violations` ratchet row lowered from 22 to 2, the two carriers ADR-002 keeps.
+- #4007 R11-ARBITER-PLANT carries: the frost-hold span moves to `tests/features_surface.py`; no production change.
+- #4008 rca: the record for the `metric-gamed` review-block class (#3872, #3933).
 ## v10.1.15
 
 **Patch stamp: 8 merges since v10.1.14 (`git log --first-parent --merges --format=%h v10.1.14..HEAD | wc -l`): the integration now stops commanding the pump while its fault alarm stays on, and the learners gain a power-response sweep armed by its own button.**
