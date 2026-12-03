@@ -1558,6 +1558,12 @@ export function staleLegacyMembers(labels, files) {
     if (!f) { problems.push(`${label} is in LEGACY_CONTROL_FILES and in no carry directory: remove it`); continue }
     const errs = lintCarryFile(f, { roster: new Map(), legacy: new Set() }).filter((x) => x.severity === 'error' && / control/.test(x.group))
     if (!errs.length) problems.push(`${label}: its controls lint clean without the exemption: remove it from LEGACY_CONTROL_FILES`)
+    // Drift-exposed: a member held only by stale path:line citations lints clean the day an unrelated
+    // line holding the anchor drifts into the window, and the line above then turns an unrelated
+    // diff's `tests / briefs` red (carry-1412.json, anchor `p_max`). Such a member is repaired now.
+    else if (errs.every((x) => x.kind === 'path:line')) {
+      problems.push(`${label}: its only control errors are stale path:line citations, which an unrelated edit can clear: re-cite them without a line number, then remove it from LEGACY_CONTROL_FILES`)
+    }
   }
   return problems
 }
@@ -1601,13 +1607,21 @@ function assertLegacyListedClean() {
   const bad = path.join(tmp, 'carry-990001.json')
   const model = JSON.parse(fs.readFileSync(clean, 'utf8'))
   fs.writeFileSync(bad, JSON.stringify({ ...model, carries: model.carries.map((c) => ({ ...c, control: 'a plain sentence that names no path at all' })) }))
+  // Held only by a stale path:line citation: the drift-exposed shape (carry-1412.json, carry-1644.json).
+  const driftDir = fs.mkdtempSync(path.join(os.tmpdir(), 'legacydrift-'))
+  const drift = path.join(driftDir, 'carry-990001.json')
+  fs.writeFileSync(drift, JSON.stringify({ ...model, carries: model.carries.map((c) => ({ ...c, control: 'Re-measured by tests/doc_claims.py:1 "no such anchor phrase here", which prints the count.' })) }))
   const staleOf = (check, f) => check([path.posix.basename(f)], new Map([[path.posix.basename(f), f]]))
   const mutant = () => []
   const hit = (check) => staleOf(check, clean).length
   if (!hit(staleLegacyMembers)) problems.push('a listed carry whose controls lint clean is not refused')
   try {
     if (staleOf(staleLegacyMembers, bad).length) problems.push('a listed carry that still needs the exemption is refused (null control)')
+    const kinds = lintCarryFile(drift, { roster: new Map(), legacy: new Set() }).filter((x) => x.severity === 'error').map((x) => x.kind)
+    if (!kinds.length || kinds.some((k) => k !== 'path:line')) problems.push(`the drift fixture's errors are not all path:line (${kinds.join(', ') || 'none'}): the arm's precondition`)
+    else if (!staleOf(staleLegacyMembers, drift).some((m) => m.includes('stale path:line'))) problems.push('a listed carry held only by a stale path:line citation is not refused')
   } finally {
+    fs.rmSync(driftDir, { recursive: true, force: true })
     fs.rmSync(tmp, { recursive: true, force: true })
   }
   if (hit(mutant)) problems.push('the vacuous check is not told apart from the real one')
@@ -1616,7 +1630,7 @@ function assertLegacyListedClean() {
     for (const m of problems) console.log(`  ${m}`)
     return 1
   }
-  console.log('\nLEGACY-LISTED-CLEAN ok: a listed carry that lints clean is refused, one that needs the exemption is not, and the vacuous check is told apart')
+  console.log('\nLEGACY-LISTED-CLEAN ok: a listed carry that lints clean is refused, so is one held only by a stale path:line citation, one that needs the exemption otherwise is not, and the vacuous check is told apart')
   return 0
 }
 
