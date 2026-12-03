@@ -1,30 +1,55 @@
 Design review: approve 3466373da4e0465232ab7413748b2c2adc4f78be
 
-Approved as a stop. No fixer is dispatched on this note (design.md section 0). The approval covers the stop and its routing, and the shape held for an unblock (sections 2-6). It does not cover a build.
+Round 2. This verdict is the fresh verdict that the owner's ruling of 2026-12-03 requires. The design is unchanged since round 1: refs/heads/design/r11-recut-cop-ask-band is still at 3466373da4. I judged it against fe7c7b1689 and reran nothing.
 
-Read at base 69c36b44489d7f647ab64725fc361f0b33a6f4a2. Nothing was rerun; the figures are the designer's, and each names its enumerator (`## Figures`, including the spike).
+The ruling, verbatim from carry 3 of R11-RECUT-cop-ask-band (roster commit ff4f9941a1, on origin/handoff/audit-r11-roster):
 
-1. Owning seam (step 1): the citations resolve at the base.
-   - dev/audit/harnesses/cop_duty_floor.py:201-213: `ClosedLoop.ask` passes no limits.
-   - cop_duty_floor.py:464: the `closed_h*_x672` rows.
-   - optimizer.py:557-570: `_run_bounds` re-pins through `_apply_pins_to_bounds`.
-   - optimizer.py:569, :600 and :5640 are the pin sites, and :4597 and :4924 are the caps.
-   - optimizer.py:4607 states that comfort is "soft".
-   - coordinator.py:4935 (`_commanded_power`), :5276 (the fold), :6167 and :11071 (the two `SolveLimits(` sites).
-   - accuracy.py:969 (`ScaleDither.levels`) and :1334 (`MeasuredCop.owed_scale`).
-   accuracy.py keeps one owner, and optimizer.py reads an optional field. The note adds no write path into another module's state.
-2. Shape against the finding (step 2): the stop is sound. Finding c25b53cc is "the re-priced install learns nothing". Its closed twin `closed_h3_true_0.8_x672` reads 624/672 at 0.800, so the scale is learned without A. A built on that row would change plan steps with no reproducing finding behind it, which is `product-tradeoff-regression` by this contract.
-   The probe's pending verdict alone does not reopen the finding. `ScaleProbe.reset` (accuracy.py, reset) clears the probe while the window's evidence governs. Per the note's spike, that evidence reads `follows` on 1059 of 1312 reads, so no fold waits on the probe.
-3. Sibling sites (step 3): E1-E3 cover every reader of the dither, the pin sites and the solve sites. Nothing is missed for the held shape.
-4. Evidence plan (step 4): there is no failing test at the base, and the note names that as the stop. The four nulls each move under their perturbation. Null 1 collapses the band, and null 3 is the self-setting pump.
-5. Consistency (step 5): optimizer.py is touched at the base by open heads #3907, #4014 and #4037. All three are named in section 7, and I found no other open head on optimizer.py.
-   `design/r11-outside-cop-source` and #4013 touch only coordinator.py hunks that this note does not read. No open design ref claims the accuracy seam.
-6. Cost (step 6): the note makes no build at L. The held shape touches three files, which fits L once it is unblocked.
+> Owner ruling 2026-12-03 (tvofi, "Do as you recommend", answering the orchestrator's three options on the design stop at 3466373da4): unblock (1), fixture first. Step 2's failing test is a closed-loop fixture built by the fixer, on which the production plan's asks stay inside FOLLOW_ASK_SPAN and a heat-led install still fails to learn; option A is built only on that row, as its control. The 2026-11-21 ruling (option A after option C) is confirmed on that condition only. Before any build, the design reviewer issues a fresh verdict quoting this ruling; the after-edge R11-OUTSIDE-COP-SOURCE (#4013) still lands first. Control: the closed twin closed_h3_true_0.8_x672 learns 624/672 scale 0.800 at 69c36b44 without A, so a fixture that learns is not a failing test.
 
-Open decisions, each named here, with no fixer dispatched before its ruling is quoted on a later verdict:
-- decision: owner. Choose an unblock. Either (1) a closed fixture whose production-plan asks stay inside `FOLLOW_ASK_SPAN` and stay unlearned at the base, built as the failing test; or (2) a ruling that the probe's verdict itself must leave pending, with an ASK_FOLLOWS latch as the acceptance.
-- decision: owner. The 2026-11-21 ruling that option A rests on is not in dev/programme/RULINGS.md at the base: pending owner confirmation.
+## Whether the fixer may be dispatched
 
-Notes for the fixer:
-- Open head #4044 (fix/r11-outside-duty-ledger-kept) also touches coordinator.py and is not in section 7. Re-read it with #3907 and #4013 when §3 is re-cut. Carry: R11-RECUT-cop-ask-band (item dr-ask-1)
-- An unblock-1 fixture must state why its asks stay inside the span under a production plan on a heat-led install, not only in the harness. Otherwise it reproduces the open-loop drive that §0 shows to be the finding's cause. Carry: R11-RECUT-cop-ask-band (item dr-ask-2)
+Yes, as the ruling now binds the design, once both conditions below hold. Neither is a revise point.
+
+1. decision: orchestrator. #4013 has to merge first. At fe7c7b1689 it is still open and unmerged, at head 051d0440bf. The fixer starts from main after that merge, as the `after:` edge requires.
+2. decision: orchestrator. The group's owner_gate says the fixer is dispatched once the owner's confirmation is recorded in dev/programme/RULINGS.md. At fe7c7b1689 that file holds neither the 2026-11-21 ruling nor the 2026-12-03 ruling. Only the 2026-11-18 ruling at RULINGS.md:105-115 is there. The 2026-12-03 ruling settles the owner's question. Recording it in RULINGS.md is the orchestrator's job and comes before dispatch.
+
+Round 1 left two open decisions. The ruling closes both:
+- The unblock is (1), fixture first.
+- The 2026-11-21 basis for option A is confirmed, on the fixture condition only.
+
+## Scope the ruling sets on this note
+
+- Section 0's stop is lifted only through unblock 1, in fixer.md step 2.
+  - The failing test is a closed row in dev/audit/harnesses/cop_duty_floor.py whose production-plan asks stay inside `FOLLOW_ASK_SPAN` (draw_range.py:68). On that row, a heat-led install learns nothing at the fixer's merge base, without A.
+  - The row has to fail on today's code. A row that learns, as `closed_h3_true_0.8_x672` does (624/672 at 0.800), is not a failing test. In that case the build stops and goes back to the owner; A is not built.
+- Option A is built only as that row's control. It has the shape in sections 2-3, with the four nulls of section 6 at the same merge base.
+- Unblock 2 (the ASK_FOLLOWS latch) was not chosen. It is outside this build.
+- Section 0's acceptance on `closed_h3_true_0.8_x672` ("leaves pending under A") is not this build's acceptance. That row learns without A, so it remains a control (null) only. The brief's acceptance line, "the closed twin of carry 2's re-priced heat-led row leaves pending under A", applies to the new fixture row only.
+
+## Re-check at fe7c7b1689
+
+- Steps 1 and 3: `git diff 69c36b4448 fe7c7b1689` is empty on the files below, so every round-1 citation and E1-E3 still resolves:
+  - accuracy.py
+  - coordinator.py
+  - optimizer.py
+  - cop_duty_floor.py
+  - cop_dither_fabric.py
+  The symbols I confirmed there are:
+  - `ScaleDither.levels` (accuracy.py:969)
+  - `MeasuredCop.owed_scale` (accuracy.py:1334)
+  - `ask_evidence` (draw_range.py:839)
+  - `FOLLOW_ASK_SPAN` (draw_range.py:68)
+- Step 5, open heads on the hot files at fe7c7b1689:
+  - #3907: now 8d25d2c564; the note had 9d313a333f. It touches accuracy, coordinator and optimizer.
+  - #4013: 051d0440bf, coordinator.
+  - #4014: 36ee0cea99, coordinator and optimizer.
+  - #4037: now e79ea026d6; the note had b8d6ae0b31. It touches optimizer.
+  - #4044: df9c92cdfb, coordinator.
+
+  These are the round-1 heads plus #4044, which round 1 already carried. No other open design ref claims the accuracy seam. design/R11-ARCH-fabric-learner names none of accuracy.py, optimizer.py, `MeasuredCop` or `SolveLimits`.
+- Steps 2, 4 and 6: unchanged from round 1. The shape stays at three files, size L.
+
+## Notes for the fixer
+
+- Before any production edit, the step-2 fixture states why its asks stay inside the span under the production plan, and records its unlearned figure at the merge base next to the `closed_h3_true_0.8_x672` control. If it learns, stop and report to the owner; do not build A to make the row fail. Carry: R11-RECUT-cop-ask-band (item dr-ask-3)
+- Re-cut section 3 against the merge base after #4013 lands. Re-run E1-E3, and re-read #3907 at 8d25d2c564 and #4037 at e79ea026d6, since both moved since the note. Then read #4044 together with #4013, as item dr-ask-1 asks. Carry: R11-RECUT-cop-ask-band (item dr-ask-4)
