@@ -2396,6 +2396,15 @@ def _wc_solve(dhw: bool, price: float | None, fire: bool = True):
     return opt.optimize(inputs=inputs), (float(np.sum(ext)) * _WC_DT if fire else 0.0)
 
 
+_wc_h = SimpleNamespace(external_heat_kw=np.full(4, 2.0), dt=0.25)
+_wc_planned = tuple(_dsp_om._planned_fuel_sek(SimpleNamespace(**vars(_wc_h), fuel_sek_per_kwh=costs))
+                    for costs in (None, {_WC_WOOD: None}, {"gas": 1.0}, {_WC_WOOD: 0.5}))
+R.check(
+    "planned fuel lists only a priced, registered supplier: no price, a None price or an unregistered source plan none",
+    _wc_planned == ({}, {}, {}, {_WC_WOOD: 0.5 * 8.0 * 0.25}),
+    repr(_wc_planned),
+)
+
 for _wc_dhw in (False, True):
     _wc_path = "hot-water joint solve" if _wc_dhw else "space-only solve"
     (_wc_base, _wc_kwh), (_wc_p1, _), (_wc_p2, _) = (_wc_solve(_wc_dhw, p) for p in (None, 0.5, 1.0))
