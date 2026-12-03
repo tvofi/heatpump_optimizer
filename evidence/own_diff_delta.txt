@@ -1,0 +1,31 @@
+656,658c656,658
+<  def main() -> int:
+<      R = Results("Guard pins (#805 non-coordinator)")
+<      R.check(
+---
+>  # >>> R11-D3-mutant-survivors
+>  # Killing checks for the unpinned sites the 2026-12-02 nightly mutation-ledger shards reported
+>  # alive in optimizer.py, coordinator.py and thermal_model.py. Each pin names the
+666c666
+<      return R.close("GUARD PIN CHECKS")
+---
+>      for name, ok in _msv_pins().items():
+738,739c738
+< new file mode 100644
+< --- /dev/null
+---
+> --- a/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._pv_forecast.GUARD_OFF.4fdd8846.json
+741,746c740,745
+< +{
+< +  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_forecast GUARD_OFF 4fdd8846",
+< +  "killed_by": "tests/guard_pins.py",
+< +  "old": "        if self._pv_production is not None and len(production):",
+< +  "reason": "Recorded by hand for R11-D3-PINS-inputs (D3-wave 002980a1): `mutation_table.py --pin-killed` reaches only diff-added sites. GUARD_OFF (`if False:`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-inputs/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+< +}
+---
+>    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_forecast GUARD_OFF 4fdd8846",
+>    "killed_by": "tests/guard_pins.py",
+>    "old": "        if self._pv_production is not None and len(production):",
+> -  "reason": "Recorded by `mutation_table.py --anchor`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+> +  "reason": "Recorded by `mutation_table.py --anchor`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Recorded by hand for R11-D3-PINS-inputs (D3-wave 002980a1): `mutation_table.py --pin-killed` reaches only diff-added sites. GUARD_OFF (`if False:`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-inputs/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+>  }
