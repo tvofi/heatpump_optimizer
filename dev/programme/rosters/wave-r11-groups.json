@@ -11680,6 +11680,110 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "group": "R11-OWNER-LEGAL-STRINGS",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "docs",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OWNER-LEGAL-RISK"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "docs/"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "user text",
+   "architect_note": "Owner order of 2026-12-03: fix all legal-risk gaps; cut from the carries of R11-OWNER-LEGAL-RISK.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. In strings.json and the three translations: the config step user description gains a short experimental, no-warranty, hobby-project notice consistent with the first paragraph of DISCLAIMER.md (wording as R11-OWNER-LEGAL-RISK lands it); the dhw_legionella_enabled and dhw_legionella_temperature help texts stop stating health facts in the product's voice and point to local guidance and the installer instead; the dhw step, dhw_schedule_enabled and dhw_min_temperature drop guarantee, guarantees and guaranteed to reach for aims to reach or similar wording that the tests and doc pins accept. Update doc pins, setup captures and product-page quotes in the same pull request.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-owner-legal-strings",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer after R11-OWNER-LEGAL-RISK lands the disclaimer wording; re-measure every string first",
+    "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps; overlap admitted (R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE): owner order tvofi 2026-12-03: fix all legal-risk gaps",
+    "pr": null
+   },
+   "carry": [
+    "From r11-owner-legal-risk, body item 5f79a7bc: The first setup screen (`strings.json`, config step `user`) shows no notice; the legionella help texts state health facts in the product's voice; the hot-water strings say \"guarantees\". Carry: R11-OWNER-LEGAL-STRINGS (items 5f79a7bc)"
+   ]
+  },
+  {
+   "group": "R11-OWNER-LEGAL-PACKAGING",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "docs",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OWNER-LEGAL-RISK"
+   ],
+   "files": [
+    ".github/workflows/release.yml",
+    ".github/workflows/pages.yml",
+    "LICENSE",
+    "NOTICE"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "release workflow",
+   "architect_note": "Owner order of 2026-12-03: fix all legal-risk gaps; cut from the carries of R11-OWNER-LEGAL-RISK.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Owner order 2026-12-03, fix all legal-risk gaps, packaging. The release.yml step Build the integration ZIP includes LICENSE and NOTICE in the ZIP and refuses a ZIP without them, shown failing on a ZIP built without them. pages.yml stages Mermaid's licence file beside the bundle it copies into the site. Copies of the licence files inside custom_components were tried and refused by the closure.py self-test (its shrink pins), so build the workflow route.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-owner-legal-packaging",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure both workflows first",
+    "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps",
+    "pr": null
+   },
+   "carry": [
+    "From r11-owner-legal-risk, body item a81519ee: The installed copy carries no licence text: `.github/workflows/release.yml` step \"Build the integration ZIP\" archives `custom_components/heatpump_optimizer` alone, and `LICENSE` and `NOTICE` are at the root. Copies inside the folder were tried and withdrawn: `tests/closure.py selftest` refuses an `INERT` path under `custom_components/` (three shrink pins red, green at the merge base), so they need a measured closure. Carry: R11-OWNER-LEGAL-PACKAGING (items a81519ee)",
+    "From r11-owner-legal-risk, body item 4e2c1c52: `.github/workflows/pages.yml` copies Mermaid's minified bundle into the site with no licence file beside it. Carry: R11-OWNER-LEGAL-PACKAGING (items 4e2c1c52)"
+   ]
   }
  ]
 }
