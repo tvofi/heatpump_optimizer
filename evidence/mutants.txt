@@ -1,0 +1,27 @@
+M5-seat-suppress: KILLED
+  tools/audit/seat/orchestrator_tick.py rc=1 ['FAIL UNDISPATCHED not-started (carry 5): a seat ref on the group prints neither line']
+M5-owed-suppress: KILLED
+  tools/audit/seat/orchestrator_tick.py rc=1 ['FAIL UNDISPATCHED not-started (carry 5): a not-started group whose after group merged, with no seat, prints UNDISPATCHED and no UNBLOCKED']
+M5-seat-memo: KILLED
+  tools/audit/seat/orchestrator_tick.py rc=1 ['FAIL UNDISPATCHED not-started (carry 5): one seat listing for the pass']
+M5-ow-afteropens: SITE-COUNT 2
+M5-ow-udseat: SITE-COUNT 2
+M5-ow-unreadable-after: SITE-COUNT 2
+M7-tick-noorder: KILLED
+  tools/audit/seat/orchestrator_tick.py rc=1 ["FAIL OWED probe-refused order (carry 7): the critical-path PR's refusal prints first within its class, whatever the level's order"]
+M7-ledger-rank: KILLED
+  tools/audit/seat/ledger.py rc=1 ['FAIL probe-refused rows: a stale verdict first, then the critical-path PR ahead within its class, an unclassed reason last, every other row ahead and in place']
+  tools/audit/seat/orchestrator_tick.py rc=1 ["FAIL OWED probe-refused order (carry 7): the critical-path PR's refusal prints first within its class, whatever the level's order"]
+M7-ledger-class: KILLED
+  tools/audit/seat/ledger.py rc=1 ['FAIL probe-refused rows: a stale verdict first, then the critical-path PR ahead within its class, an unclassed reason last, every other row ahead and in place']
+M7-relay-class: KILLED
+  tools/audit/seat/ledger.py rc=1 ['FAIL every class cloud_relay.sh writes is a REFUSED_CLASSES word, and every word is written']
+  tools/audit/seat/cloud_relay.sh rc=1 ['FAIL and prints REFUSED with the ref and its reason (rc=1, want 0)', 'FAIL the refusal is owed in the level file, once, with its reason (rc=1, want 0)']
+M8-query: KILLED
+  tools/audit/seat/orchestrator_tick.py rc=1 ['FAIL STATE stale: record beat owed named', 'FAIL unrecorded all-clear: the record search reads (is:issue in:comments): no UNREADABLE record search', 'FAIL unrecorded single-parent: a single-parent `(#N)` merge with no #201 comment is named; a recorded merge and a direct push are not']
+M9-isbug: KILLED
+  tools/audit/seat/roster_lib.py rc=1 ['FAIL dispatch_rank: hotfix, then outside and critical as one rank, then other, unknown or none; a hotfix beats outside (got: )', 'FAIL is_hotfix: the flag or HOTFIX in the name only, never kind bug alone (got: )']
+  tools/audit/seat/open_driver.py rc=1 ['FAIL run_pass null: the same group of kind bug and no flag waits behind the outside group']
+  tools/pr/gate_priority.py rc=0 []
+  tools/audit/seat/plan_page.py rc=1 ["FAIL hotfix mark (null): a non-hotfix on the edge, a hotfix only an off-path group waits on, a released, a closed and a discharged predecessor mark no row (got: {'non-hotfix': ['PART'], 'no crit edge': [], 'off-path edge': [], 'released (refuted)': [], 'closed (deferred)': [], 'discharged': []})"]
+  tools/plan/replan.py rc=0 []
