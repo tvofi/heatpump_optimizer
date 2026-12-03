@@ -279,7 +279,7 @@ R.check("the model-status sensor's cop attribute carries basis map only under a 
 
 # One Carnot kernel serves the scalar law, the batch twin and the map. Its
 # outdoor is capped at the rating (7 degC) and floored at the nameplate factor's
-# pinned band (7 - 28 = -21 degC); the expected values are the Carnot arithmetic
+# pinned band (7 - 28 = -21 degC). The expected values are the Carnot arithmetic
 # written out, at a 55 degC flow against the 35 degC reference.
 _cm_at = {o: (328.15 / (328.15 - (o + 273.15))) / (308.15 / (308.15 - (o + 273.15))) for o in (7.0, 0.0, -21.0)}
 _cm_np_tm = _cm_wnp._thermal_model
@@ -296,8 +296,8 @@ R.check("the kernel is elementwise for the batch twin, bitwise the scalar's, and
 R.check("the kernel keeps a 1 K minimum lift on the flow and on the reference",
         _cm_law.carnot_ratio(40.0, 40.0, 40.5, 35.0, max) == 313.65 / 308.15, f"{_cm_law.carnot_ratio(40.0, 40.0, 40.5, 35.0, max)!r}")
 # The nameplate law through the same kernel: a tank at or below the reference
-# flow pays no lift and earns no boost, on the scalar law and on the batch twin,
-# and the twin's rows are the scalar's bitwise at the live outdoor.
+# flow pays no lift and earns no boost, on the scalar law and on the batch twin.
+# The twin's rows are the scalar's bitwise at the live outdoor.
 _cm_npl = _cm_model(text="", defrost_derate=_CmDerate(), cop_flow_carnot=True, cop_scale=0.93)
 _cm_np_bad = [(o, t) for o in (-25.0, -7.0, -3.3, 0.0, 4.4, 7.0, 15.0)
               for t, b in zip(_cm_tanks, _cm_npl._batch_cop(o, None, _cm_tanks, True))

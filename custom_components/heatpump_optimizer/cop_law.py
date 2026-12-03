@@ -143,8 +143,8 @@ def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[f
 
 def map_errors(text: Any, field: str) -> dict[str, str]:
     """The options flow's verdict on a map text (#4002): the refusal's error
-    key on ``field``, so a text the law would refuse is named at save rather
-    than priced as the nameplate unseen; empty for a map that parses or none."""
+    key on ``field``, empty for a map that parses or for none. A text the law
+    would refuse is named at save, not priced as the nameplate unseen."""
     try:
         parse_map(text)
     except CopMapError as err:
@@ -172,7 +172,7 @@ def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, max
     (#776), so the outdoor the ratio sees is capped there; colder is
     unchanged. The nameplate factor's own 0.3 floor pins it below
     ``rating_c - (1.0 - 0.3) / 0.025``, and a pinned factor cannot outrun the
-    ratio's fall either, so the cap has a floor: inside the floored band the
+    ratio's fall either. So the cap has a floor: inside the floored band the
     ratio is frozen at the band's edge (#928), which leaves the product flat
     there. Edit this together with the factor line in
     ``ThermalModel._cop_law`` if the floor or the slope ever changes.
@@ -191,7 +191,7 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
     """The map's COP at ``outdoor_c`` and ``supply_c`` (elementwise in supply).
 
     Bilinear inside the grid; outdoor held at the edge columns; supply held at
-    the bottom row below it; above the top row, the top row's COP times
+    the bottom row below it. Above the top row, the top row's COP times
     :func:`carnot_ratio` of the supply to the top row's supply, taken at the
     rating outdoor ``lift_outdoor_c``, the ratio's own cap.
     """
@@ -285,7 +285,7 @@ def scale_key(stored: Any, cop_map: CopMap | None, key: str) -> str | None:
 
 #: The curve a COP-health baseline bucket was judged on, by its stored key's
 #: suffix. "4" is a pre-v5.3.0 space-curve bucket and is kept as one; "4:dhw"
-#: is the hot-water curve's own baseline; "4:lift" is the space baseline
+#: is the hot-water curve's own baseline. "4:lift" is the space baseline
 #: normalised by the nameplate lift (#1067) and "4:maplift" by a map's own
 #: ratio (#4002), so no baseline mixes two normalisations.
 _BASELINE_CURVES: dict[str, bool | str] = {"": False, "dhw": True, "lift": "lift", "maplift": "maplift"}
