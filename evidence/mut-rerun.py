@@ -4,6 +4,7 @@ muts=[
  ("M3-finished-any-role",CD,'    if role == "fixer" and stage in roster_lib.FINISHED_STAGES:','    if stage in roster_lib.FINISHED_STAGES:',["cloud_dispatch"]),
  ("M11-check_op-triage",RE,"            return (triage_refusal(added_texts(before, roster), ruling_reader(wt, checkout))\n                    or privacy_refusal","            return (None\n                    or privacy_refusal",["roster_edit","roster_queue"]),
  ("M12-check_op-privacy",RE,"                    or privacy_refusal(added_texts(before, roster) + added_resume(before, roster)))","                    or None)",["roster_edit","roster_queue"]),
+ ("M6-move-finding-self",RE,"    if dest == group:\n        raise Refuse(f\"move-finding: {group} is both source and destination\")\n","",["roster_edit"]),
 ]
 for name,f,old,new,tests in muts:
     p=pathlib.Path(f); src=p.read_text()
