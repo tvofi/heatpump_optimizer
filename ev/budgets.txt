@@ -1,0 +1,2 @@
+dev/governance/roles/fixer.md                    313  315     5215  5216   key tools/audit/briefs/fixer.md
+role fixer     ~6269 tokens, cap 5852 +band 500 = 6352

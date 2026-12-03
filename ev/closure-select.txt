@@ -1,0 +1,7 @@
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: tools/ci/selftest_closures.json changes the gate itself, so every closure is suspect
+  MODE: SCOPED -- 1 script(s) run, 37 scoped out.
+      RUN   tests/entities.py
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  gate. Set GATE_SCOPE=full to run everything here and now.
