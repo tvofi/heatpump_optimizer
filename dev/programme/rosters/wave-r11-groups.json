@@ -11714,9 +11714,9 @@
    "source": "user",
    "brief": "Owner-requested liability and legal-risk review of the repository and its user-facing documentation (README, LICENSE, NOTICE, DISCLAIMER, SECURITY, docs, the integration's user-visible text). Find every gap that opens liability or legal risk for the owner and fix it in this group; code-level gaps become their own groups. No license grant or term changes without the owner. No gaps found is an acceptable result.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-owner-legal-risk",
-    "commit": null,
+    "commit": "fe7c7b1689a04af32e960d6a7f3dd0c1ecf8efa8",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every document first",
     "note": "owner item (tvofi, 2026-12-03); topic r11-owner-legal-risk; overlap admitted (R11-SEAM-docs): owner item tvofi 2026-12-03: liability and legal-risk review; folds into round 11",
