@@ -1,0 +1,6 @@
+heat_energy.py:302 GUARD_OFF via tests/features_inputs.py: KILLED rc=1 :: TypeError: 'NoneType' object is not iterable
+heat_energy.py:306 CMP_BOUND via tests/features_inputs.py: KILLED rc=1 :: ZeroDivisionError: division by zero
+heat_energy.py:306 RETURN_DEL via tests/features_inputs.py: KILLED rc=1 :: FAIL combi recount: the fraction is the tap's kWh over the tap's plus the space heat drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25; a half kWh tap alone: 1.0)  [heat_energy.combi_dhw_fraction] | FAIL combi recount (forecast, solve): the exchange's solve carries a fraction in (
+optimizer.py:6771 GUARD_OFF via tests/features_inputs.py: KILLED rc=1 :: FAIL combi recount: the current action carries the solve's fraction to the settlement; with none (zero rounds, a separate tank) the key is absent  [None ['baseline_kw', 'comfort_kw', 'dhw_heating_active', 'dhw_power']] | 1 of 15 FEATURE CHECKS (inputs) FAILED
+optimizer.py:6776 GUARD_OFF via tests/guard_pins.py: KILLED rc=1 :: FAIL R11-D3-PINS-solver 119b25af dhw_target_temperature copied | 1 of 396 GUARD PIN CHECKS FAILED
+tree clean
