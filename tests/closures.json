@@ -6317,6 +6317,7 @@
    "dev/audit/rounds/round11/D3/judge-retake/gate/retake.py",
    "dev/audit/rounds/round11/D3/pins-fabric/run.sh",
    "dev/audit/rounds/round11/D3/pins-plant/run.sh",
+   "dev/audit/rounds/round11/D3/pins-recut-sysid/run.sh",
    "dev/audit/rounds/round11/D3/pins-solver/run.sh",
    "dev/audit/rounds/round11/D3/pins-sysid/run.sh",
    "dev/audit/rounds/round11/D3/s1/box_report.py",
@@ -7143,7 +7144,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 10.6
+   "seconds": 30.4
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7215,7 +7216,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 96.8
+   "seconds": 219.3
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7243,7 +7244,7 @@
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 6.5
+   "seconds": 13.9
   },
   "tests/md_tables.mjs": {
    "rc": 0,
