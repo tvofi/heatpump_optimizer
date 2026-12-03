@@ -6292,6 +6292,7 @@
     "tools/audit/seat/gh_read.py",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/open_driver.py",
     "tools/audit/seat/orchestrator_tick.py",
     "tools/audit/seat/owed_unactioned.py",
     "tools/audit/seat/owed_watch.py",
