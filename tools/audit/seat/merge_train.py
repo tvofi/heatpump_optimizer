@@ -551,6 +551,7 @@ FINAL_READERS = {
     ("tools/audit/seat/merge_train.py", "approval_owed"): "re-reads a head whose approval is owed: a deferral there is the policy gate's, not this read's",
     ("tools/audit/seat/merge_train.py", "Train.classify_at"): "the first read of the two-step: a red GATE is re-read against busy/sweep right after",
     ("tools/audit/seat/merge_train.py", "Train.wait_ci"): "the first read of the poll: a red GATE is re-read against busy right after",
+    ("tools/audit/seat/merge_train.py", "green_instant"): "a replay of a merged head's concluded history: every gate it reads is settled",
     ("tools/audit/seat/merge_train.py", "Train.main_green"): "main's tip: a push to main runs the full code run, no edit-run deferral exists there",
     ("tools/audit/seat/orchestrator_tick.py", "Tick._classify_reading"): "the fallback when classify_at cannot run: a red stays red (fail closed)",
 }
@@ -701,6 +702,51 @@ def green_gate_end(check_runs) -> "str | None":
         return max(ends, key=lambda t: datetime.datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp())
     except (ValueError, AttributeError):
         return None
+
+
+def green_instant(runs, required) -> "str | None":
+    """Carry 9, the recorder carry 0's benchmark reads: the earliest instant at
+    which `classify` reads GREEN over a head's check-run history (every attempt,
+    `filter=all`), replayed at each start and completion stamp -- a run started
+    by then and not completed reads in progress. Path-neutral: the chains and the
+    train landed heads whose history GitHub keeps alike. None: never GREEN."""
+    stamps = sorted({c[k] for c in runs for k in ("started_at", "completed_at") if c.get(k)})
+    for at in stamps:
+        seen = [c if c.get("completed_at") and c["completed_at"] <= at else dict(c, status="in_progress", conclusion=None)
+                for c in runs if c.get("started_at") and c["started_at"] <= at]
+        if classify(latest_runs(seen), required, FINAL)[0] == "green":  # mut:greenat
+            return at
+    return None
+
+
+def green_at_cmd(t: "Train", prs: "list[int]", out: Path) -> int:
+    """`green-at`: per merged pull request, `green_instant` at its merged head,
+    folded into <out> ({pr: iso}, the `merge_throughput.py flow --bench-green`
+    file); rc 1 when any pull request has no instant (left out: the bench reads
+    it unmatched, never a zero wait), 2 on an unreadable ruleset."""
+    try:
+        got = json.loads(out.read_text()) if out.exists() else {}
+        req = t.required(pr_head=True)
+    except (ValueError, OSError, Stop) as e:
+        print(f"REFUSE green-at: {e}")
+        return 2
+    rc = 0
+    for pr in prs:
+        # REST, never `gh pr view` (GraphQL, which a cloud seat's proxy refuses)
+        h = t.out("gh", "api", f"repos/{t.repo}/pulls/{pr}",
+                  "--jq", '(if .merged_at then "MERGED" else .state end) + " " + .head.sha').split()
+        merged = len(h) == 2 and h[0] == "MERGED"
+        code, runs, _ = (t.pages(f"repos/{t.repo}/commits/{h[1]}/check-runs?filter=all", "check_runs") if merged
+                         else (1, None, ""))
+        at = green_instant(runs, req) if code == 0 and runs else None
+        if at is None:
+            rc = 1
+            print(f"NO-GREEN #{pr} {' '.join(h)[:120] or 'unread'}")
+            continue
+        got[str(pr)] = at
+        print(f"GREEN #{pr} {h[1][:12]} {at}")
+    out.write_text(json.dumps(got, indent=1, sort_keys=True) + "\n")
+    return rc
 
 
 def sweep_settling(check_runs, now: float) -> bool:
@@ -7246,6 +7292,7 @@ def _self_test() -> int:
     _pending_wait_self_test(check)
     _stuck_attempt_self_test(check)
     _repo_train_self_test(check)
+    _green_at_self_test(check)
     _gate_race_self_test(check)
     _gate_reader_barrier_self_test(check)
     _state_self_test(check, go, merged, throwaway_git_init)
@@ -8578,6 +8625,43 @@ def _repo_train_self_test(check) -> None:
               again is None and resolve_state_dir(_parser().parse_args(["sweep", "--repo", "o/s"]))
               == str(state_root() / "merge_train"))
     check("carry 5 (b): no train holding the lock reads no live dir", live_train_dir("o/r") is None)
+
+
+def _green_at_self_test(check) -> None:
+    """Carry 9: `green_instant` over a merged head's check-run history, and the
+    `green-at` file merge_throughput.py's --bench-green reads."""
+    def cr(name, start, done=None, conclusion="success", suite=1):
+        return {"name": name, "started_at": start, "check_suite": {"id": suite},
+                **({"status": "completed", "completed_at": done, "conclusion": conclusion} if done else
+                   {"status": "in_progress", "conclusion": None})}
+    T = lambda hm: f"2026-11-20T{hm}:00Z"  # noqa: E731
+    req = [GATE, "fast"]
+    hist = [cr("fast", T("10:00"), T("10:20")), cr(GATE, T("10:00"), T("10:05"), "failure"),
+            cr(GATE, T("10:30"), T("10:50")), cr("slow-extra", T("10:00"), T("11:00"))]
+    check("carry 9: the instant classify first reads GREEN is the re-run gate's completion, not the failed "
+          "attempt's and not a later non-required completion", green_instant(hist, req) == T("10:50"))
+    check("carry 9 null: the re-run gate still in progress never reads GREEN",
+          green_instant(hist[:2] + [cr(GATE, T("10:30"))] + hist[3:], req) is None)
+    check("carry 9 null: a required context with no run never reads GREEN",
+          green_instant([c for c in hist if c["name"] != "fast"], req) is None)
+    check("carry 9 null: a red required context concluded after the gate keeps it RED",
+          green_instant(hist[1:] + [cr("fast", T("10:00"), T("10:55"), "failure")], req) is None)
+    d = Path(tempfile.mkdtemp())
+    f = d / "green.json"
+    f.write_text('{"5": "2026-11-01T00:00:00Z"}\n')
+    t = Train("o/r", d, None, "", (), 1, run=lambda *a, **k: (0, ""), sleep=lambda s: None, log=lambda m: None)
+    t.required = lambda pr_head=False: req
+    heads = {7: "MERGED " + "a" * 40, 8: "MERGED " + "b" * 40, 9: "OPEN " + "c" * 40}
+    t.out = lambda *a: heads[int(a[2].rsplit("/", 1)[1])] if a[:2] == ("gh", "api") else ""
+    seen: list = []
+    t.pages = lambda path, key="": (seen.append(path), (0, hist if "a" * 40 in path else hist[:2], ""))[1]
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = green_at_cmd(t, [7, 8, 9], f)
+    check("carry 9 green-at: a merged head's instant is folded into the file beside the entries already there; "
+          "a head never GREEN and an unmerged one are left out (rc 1), read over every attempt (filter=all)",
+          rc == 1 and json.loads(f.read_text()) == {"5": "2026-11-01T00:00:00Z", "7": T("10:50")}
+          and out.getvalue().count("NO-GREEN") == 2 and all("filter=all" in p for p in seen) and len(seen) == 2)
 
 
 def _pre_approve_self_test(check) -> None:
@@ -12414,6 +12498,12 @@ def _parser() -> argparse.ArgumentParser:
                         help="`VERDICT <head> <comment id>` (rc 0) when the newest posted verdict on <pr> is "
                              "verdict/<pr>'s tip and merge (the add check's read); else why not, rc 1")
     pv.add_argument("pr", type=int)
+    ga = sub.add_parser("green-at", parents=[common],
+                        help="carry 9: per merged pull request, the earliest instant classify reads GREEN over its "
+                             "merged head's check-run history, folded into OUT ({pr: iso}, merge_throughput.py "
+                             "flow --bench-green's file); rc 1 when any has none, 2 unreadable")
+    ga.add_argument("out")
+    ga.add_argument("prs", type=int, nargs="+")
     sub.add_parser("owed-reds", parents=[common],
                    help="the check names whose red a pull-request body owes an answer, one per line: "
                         "judged(gating_names(required(pr_head=True))); an unreadable ruleset is rc 2")
@@ -12482,6 +12572,8 @@ def main(argv: list[str]) -> int:
             got = f"{s.step}: {s.why}"
         print(got if isinstance(got, str) else f"VERDICT {got[0]} {got[1]}")
         return 1 if isinstance(got, str) else 0
+    if a.cmd == "green-at":
+        return green_at_cmd(Train(a.repo, Path("."), None, "", (), a.min_runs), a.prs, Path(a.out))
     if a.cmd == "owed-reds":
         rc, out = owed_reds(Train(a.repo, Path("."), None, "", (), a.min_runs))
         print(out)
