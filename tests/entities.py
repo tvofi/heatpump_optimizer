@@ -45802,10 +45802,10 @@ R.check(
 # The canonicaliser's scopes (fix review of #4030: an inner scope binding the
 # import-bound name hid the outer read from the alias spelling). Python's scope
 # rule decides which reads are the module's. _FFZ_SHADOWS is every construct
-# that binds a name in a scope nested inside a top-level def; each is planted in
+# that binds a name in a scope nested inside a top-level def. Each is planted in
 # `g` beside an outer read of the imported X. _FFZ_OUTER is every part of a
-# nested construct evaluated in the enclosing scope, and class scope, which no
-# nested function sees; there the seam spells the read Y. Each form is driven
+# nested construct evaluated in the enclosing scope, plus class scope, which no
+# nested function sees. There the seam spells the read Y. Each form is driven
 # aliased to the frozen file's origin (a copy), as written (a copy) and aliased
 # to another origin (the script's own). A shadow form is driven once more
 # binding the seam's alias name Y inside, on both sides: only the seam imports Y,
