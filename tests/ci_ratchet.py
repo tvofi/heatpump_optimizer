@@ -787,19 +787,27 @@ def job_price(walls: list[float], reference: "list[float] | None") -> float:
     return statistics.median(kept) if reference else min(kept)
 
 
-def critical_path_minutes(runs_json: Path, stat: str = "grade") -> float:
+def critical_path_minutes(runs_json: Path, stat: str = "grade",
+                          unread: "list[str] | None" = None) -> float:
     """window_work_minutes over runs.json's push runs, newest first. Graded
     over the newest PUSH_WINDOW; recorded (`stat="record"`, over a wider
     `--gather-runs --window N`) at the largest value any PUSH_WINDOW
     consecutive runs of it read -- the budget's headroom is the statistic's
-    own window-to-window spread, never one window's luck."""
+    own window-to-window spread, never one window's luck.
+
+    The grade is a process check (loop-study card L3, the owner's 11-11
+    "advisory on a push to main"). A window run whose jobs cannot be read
+    (_walk's refusal) is left out with an `unread` line appended to <unread>,
+    never red. The completed runs newer than it are the grades that already
+    read it, so its third consecutive grade escalates
+    (tools/audit/seat/unread.py). A record refuses at once."""
     runs = sorted(json.loads(runs_json.read_text())["workflow_runs"],
                   key=lambda r: r.get("created_at") or "", reverse=True)
     if stat == "record":
         spans = [runs[i:i + PUSH_WINDOW]
                  for i in range(max(1, len(runs) - PUSH_WINDOW + 1))]
     else:
-        spans = [runs[:PUSH_WINDOW]]
+        spans = [_unread_left_out(runs[:PUSH_WINDOW], unread)]
     values = [v for v in map(window_work_minutes, spans) if v is not None]
     if not values:
         raise SystemExit("ci-ratchet: no completed push CI or Tests runs in "
@@ -808,8 +816,29 @@ def critical_path_minutes(runs_json: Path, stat: str = "grade") -> float:
     return max(values)
 
 
+def _unread_left_out(window: list, unread: "list[str] | None") -> list:
+    """<window> less each run _walk refuses, its unread line appended to
+    <unread>; the refusal itself, escalated, at its third consecutive grade."""
+    sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat"))
+    import unread as l3  # noqa: E402
+    kept = []
+    for i, r in enumerate(window):
+        try:
+            _walk(r)
+        except SystemExit as exc:
+            grade = 1 + sum(1 for n in window[:i] if n.get("status") == "completed")
+            why = str(exc).removeprefix("ci-ratchet: ").removesuffix(" (fail closed)")
+            if l3.escalated(grade):
+                raise SystemExit(l3.line("ci-ratchet", why, grade))
+            if unread is not None:
+                unread.append(l3.line("ci-ratchet", why, grade))
+            continue
+        kept.append(r)
+    return kept
+
+
 def derive(metrics_dir: Path, runs_json: Path | None,
-           record: bool = False) -> dict[str, float]:
+           record: bool = False, unread: "list[str] | None" = None) -> dict[str, float]:
     derived: dict[str, float] = dict(archscore_metrics())
     events = read_metrics(metrics_dir)
     push_runs = [rows for (event, _), rows in events.items()
@@ -832,7 +861,7 @@ def derive(metrics_dir: Path, runs_json: Path | None,
         derived["script_runs_full_case_pr"] = max(full_pr)
     if runs_json is not None:
         derived["critical_path_minutes"] = critical_path_minutes(
-            runs_json, "record" if record else "grade")
+            runs_json, "record" if record else "grade", unread)
     return derived
 
 
@@ -1189,6 +1218,36 @@ def self_test() -> int:
         cp, msg = safe(lambda: critical_path_minutes(f))
         ck("an all-umbrella window, titled `CI code ...` by run-name, is measured "
            "by workflow path (its fastest run's 31)", cp == 31.0, msg or f"got {cp}")
+        # L3 (R11-CARRY-MACHINERY-CHECK): a run in the push window whose jobs
+        # cannot be read is UNREAD on the grade, never red, until the third
+        # consecutive grade that reads it; the newer completed runs are the
+        # grades that already read it. A record still refuses.
+        good = [ci_run(i, f"2026-10-22T{i:02d}:00:00Z", f"2026-10-22T{i:02d}:{30 + i:02d}:00Z")
+                for i in range(1, 9)]
+        bad = ci_run(50, "2026-10-22T09:00:00Z", "x", jobs=False)
+        for newer, want_red in ((0, False), (1, False), (2, True), (5, True)):
+            later = [ci_run(60 + k, f"2026-10-22T{10 + k:02d}:00:00Z", f"2026-10-22T{10 + k:02d}:31:00Z")
+                     for k in range(newer)]
+            f.write_text(json.dumps({"workflow_runs": good + [bad] + later}))
+            seen: list = []
+            cp, msg = safe(lambda: critical_path_minutes(f, unread=seen))
+            grade = newer + 1
+            if want_red:
+                ck(f"an unreadable run read by its grade {grade} escalates (fail closed)",
+                   cp is None and "escalated (fail closed)" in msg and "push run 50" in msg,
+                   msg or f"got {cp} unread={seen}")
+            else:
+                ck(f"an unreadable run read by its grade {grade} prints unread and grades the rest (31)",
+                   cp == 31.0 and len(seen) == 1 and f"unread ({grade} of 3" in seen[0]
+                   and "push run 50" in seen[0], msg or f"got {cp} unread={seen}")
+        f.write_text(json.dumps({"workflow_runs": good + [bad]}))
+        msg = refused(lambda: critical_path_minutes(f, "record", unread=[]))
+        ck("null: a record over an unreadable run still refuses at once",
+           "fail closed" in msg and "push run 50" in msg, msg or "no refusal")
+        f.write_text(json.dumps({"workflow_runs": [bad]}))
+        msg = refused(lambda: critical_path_minutes(f, unread=[]))
+        ck("null: a window whose every run is unread still refuses (nothing graded)",
+           "fail closed" in msg, msg or "no refusal")
         ck("a ci.yml run is kind CI whatever its title, a ref suffix included",
            run_kind({"name": "anything", "path": ".github/workflows/ci.yml@refs/heads/main"}) == "CI"
            and run_kind({"name": "CI", "path": ".github/workflows/card.yml"}) is None,
@@ -1599,7 +1658,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ci-ratchet: refusing the budget table: {p}",
                   file=sys.stderr)
         return 1
-    derived = derive(metrics_dir, runs_json, record=record_reason is not None)
+    unread: list[str] = []
+    derived = derive(metrics_dir, runs_json, record=record_reason is not None, unread=unread)
+    for u in unread:
+        print(f"::warning::{u}")
     if record_reason is not None:
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
                               capture_output=True, text=True,
