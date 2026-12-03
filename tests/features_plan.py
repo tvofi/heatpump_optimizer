@@ -2388,11 +2388,12 @@ def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
         start_time=datetime(2026, 1, 10, tzinfo=timezone.utc), dhw_pins=pins))
 
 
-def _sco_arm(arm):
+def _sco_arm(arm, caps=None):
     """``arm`` alone, or both: each one descends both and keeps one, never the
     production arm switch, so a mutant of that switch moves one side only.
     Returns the solve, each stage call's (starts, arm, plans, result), and the score
-    of each arm ranked against its incumbent."""
+    of each arm ranked against its incumbent. ``caps`` stands in for
+    ``_build_space_power_caps``."""
     calls, scored = [], []
 
     def plans(*args):
@@ -2405,10 +2406,12 @@ def _sco_arm(arm):
         return _sco_real_better(left, right)
 
     _sco_om._relaxed_plans, _sco_om._better_objective = plans, better
+    _sco_om.HeatPumpOptimizer._build_space_power_caps = caps or _sco_real_caps
     try:
         return _sco_solve(), calls, scored
     finally:
         _sco_om._relaxed_plans, _sco_om._better_objective = _sco_real_plans, _sco_real_better
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_real_caps
 
 
 def _sco_same(a, b):
@@ -2483,10 +2486,15 @@ def _sco_unbranched(self, h, planner):
     return _sco_real_owd(self, _hdr_with(h, branch_descents=False) if hasattr(h, "branch_descents") else h, planner)
 
 
+def _sco_caps(throttling):
+    """``_build_space_power_caps`` as an install whose space power is capped."""
+    return lambda self, n, *a: (throttling, np.full(n, 5.5), None)
+
+
 def _sco_with(owd, throttled=False, **kw):
     _sco_om.HeatPumpOptimizer._optimize_with_dhw = owd
     if throttled:
-        _sco_om.HeatPumpOptimizer._build_space_power_caps = lambda self, n, *a: (True, np.full(n, 5.5), None)
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_caps(True)
     try:
         return _sco_solve(**kw)[1]
     finally:
@@ -2506,6 +2514,26 @@ R.check(
     and _sco_flags[:1] == [True] and not any(_sco_flags[1:]),
     f"{_sco_mod_branched.objective_value} {_sco_mod_today.objective_value} {_sco_flags}",
 )
+# The flag's on side under a cap. ``power_caps`` exists on an install that
+# does not throttle whenever extra caps, a blocked mode or an Off window is
+# set; no cap repair follows there, so its first solve still branches and
+# publishes at most each arm run alone under the same cap.
+_sco_flags.clear()
+_sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_flagged
+try:
+    _sco_capped = {arm: _sco_arm(arm, _sco_caps(False))[0][1] for arm in ("both", "operand", "unpriced")}
+finally:
+    _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_real_owd
+_sco_capped_of = {arm: float(got.objective_value) for arm, got in _sco_capped.items()}
+R.check(
+    "a first solve under a space-power cap that does not throttle still branches over the "
+    "descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, "
+    "pull request 3529)",
+    _sco_flags[:1] == [True]
+    and _sco_capped_of["both"] <= min(_sco_capped_of["operand"], _sco_capped_of["unpriced"]) + 1e-9,
+    f"{_sco_capped_of} {_sco_flags}",
+)
+
 # The flag's off side. A manual pin, a throttled cap, an unpriced stop or an
 # unpriced start leaves every solve on today's path, bit for bit. A smart_write
 # valve on the store throttles, so its first solve, its hold candidate and its
