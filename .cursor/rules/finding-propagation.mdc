@@ -24,17 +24,12 @@ that has not started:
 - **removes an option it was expected to have** — a dependency will not install,
   a budget it was to spend has been spent, an interface is not available.
 
-No "importance" threshold gates this: if it changes what a later stage must
-do, it is carried.
-
 ## A comment is not propagation
 
 **A PR comment, an issue comment, and the record are not propagation.** They
 record the finding; they do not deliver it. The test is **where the seat who
 needs this will be looking**: its own brief, the role contract under
-`dev/governance/roles/`, `CLAUDE.md`. It will not read the comments of a PR that
-merged before it started; a finding left only there is re-derived or, usually,
-not at all.
+`dev/governance/roles/`, `CLAUDE.md`.
 
 ## What to write
 
@@ -47,6 +42,9 @@ not at all.
   was refused, name the refusal and what it turned on.
 - **Give the numbers a re-measurement instruction.** Carried figures are
   snapshots; the stage is judged against its own merge-base.
+- **Ask nothing a gate refuses** (a failing test kept red): such a carry is an
+  instruction against the contract (`CLAUDE.md`); the gate binds, the body
+  reports the ask.
 
 ## Where it goes
 
@@ -54,8 +52,7 @@ not at all.
   places, and both must receive it**: a live group's `brief` string in its
   roster, the round's under `dev/programme/rosters/` or a web-fix-wave
   `groupsFile` under `.claude/workflows/`, which the next session reads; and
-  any out-of-tree brief file a running session hands its seats. Carrying to the
-  scratch copy alone leaves the tree, which survives the session, unchanged.
+  any out-of-tree brief file a running session hands its seats.
 - **Constrains every seat** → the **role contract** it belongs to under
   `dev/governance/roles/` (`fixer.md`, `fix-review.md`, `judge.md`), **once**:
   every seat of that role reads it. Copied into each brief it goes stale
@@ -65,6 +62,9 @@ not at all.
   not `carry_receivable` is none: the seam's live owner is, else the producer (tvofi 2026-11-10).
   `brief_lint.mjs` states the fields and refuses a carry at an issue a live
   group covers, so no stage has two destinations.
+- **Needs what only a handed-off, unmerged predecessor holds** → that
+  predecessor's roster group, never its frozen head; the dependent stage takes
+  it as `after:` and starts from main once the predecessor merges.
 - **A sibling seam in the same stage** — an open seam the enumeration rule returns
   (`fixer.md` step 8) — goes to **a new issue filed by the same pull request**, or a
   carry file under the branch above. This rule's other destinations are stages
@@ -90,9 +90,6 @@ or residual ends `Carry: <GROUP>|#<issue>|O<n>|dismissed: <reason>`. So does
 a finding in the orchestrator's out-of-tree ledger, which only the next session reads.
 `tools/audit/carry_audit.py` refuses a missing marker and a destination gone or
 unreceivable (`pr-contract`; the train's pre-flight).
-
-**Name a destination that exists.** A carry to a file `git grep` cannot find is
-not a carry.
 
 **Verify the write landed.** A scripted edit matching nothing reports success; read the destination back: `brief_lint.mjs` does it for a roster and a
 carry file, and nothing for a role contract.
