@@ -1,0 +1,21 @@
+cancelled	gate	144372520872
+cancelled	sweep-self	144372523853
+cancelled	tests / ci-ratchet	144372519722
+cancelled	tests / closures	144334929129
+cancelled	tests / closures-autofix	144372520349
+cancelled	tests / coverage	144334929058
+cancelled	tests / coverage-ratchet	144372120633
+cancelled	tests / graders-head-copy	144372119256
+cancelled	tests / lane-proofs	144372120648
+failure	gate	144334646011
+failure	tests / mutation	144332755375
+failure	tests / nightly-status	144332755392
+failure	tests / typing	144334928918
+== gate output summary:
+
+
+== mutation summary:
+
+
+== head now:
+73ce3c7d220f89676809ddf7b108ca605c3d7204
