@@ -62,6 +62,9 @@ FIRED_STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z?)")
 GRACE_MIN = {"merge-no-approval": 10, "approved-unmerged": 45, "blocked-no-fire": 15,
              "head-no-dispatch": 25, "UNFIRED": FIRE_GRACE_MIN, "DESIGN-REVIEW-OWED": 10,
              "FIXER-OWED": 10, "SEAT-SILENT": 90}
+#: Roster stages with no seat yet; an UNDISPATCHED group is at one of them (moved from the tick).
+SEATLESS_STAGES = (None, "", "not-started", "carries-open")
+START_AFTER = re.compile(r"start after #(\d+)")
 FIX_VERDICT = re.compile(r"^Fix review: (merge|blocked) ([0-9a-f]{40})(?: |$)")
 DESIGN_VERDICT = re.compile(r"^Design review: ([a-z-]+) ([0-9a-f]{40})(.*)$")
 DESIGN_BLOCKED = "Design blocked:"
@@ -119,6 +122,40 @@ def seat_on(n: int, topics: list, heads: dict, rows: list, now, age_min, blocked
                 if age is not None and age <= SEAT_WINDOW_MIN:
                     return True
     return False
+
+
+def undispatched(groups: dict, open_g, seats: dict, commit_at, merged_at, now) -> dict:
+    """{group: hours since its gate opened} for each open group at a SEATLESS_STAGES stage
+    that no seat ref has touched since then. The gate opens at: a `carries-open` group's own
+    merge (`resume.commit`), a not-started group's newest `after` group `resume.commit` once
+    every `after` group is RELEASING or carries-open, else the merge of the `start after #N`
+    carry's #N. `seats` is {group: [ref]}; `commit_at(ref_or_sha)` and `merged_at(n)` are the
+    caller's reads, None when unreadable. A ref whose time cannot be read is a live seat; an
+    unreadable after-group commit opens no gate."""
+    clear = roster_lib.RELEASING_STAGES + ("carries-open",)
+    out = {}
+    for gid, g in groups.items():
+        res = g.get("resume") or {}
+        if gid not in open_g or res.get("stage") not in SEATLESS_STAGES:
+            continue
+        after = [a for a in g.get("after") or [] if a in groups]
+        opened = None
+        if all((groups[a].get("resume") or {}).get("stage") in clear for a in after):
+            if res.get("stage") == "carries-open":
+                opened = commit_at(res.get("commit"))
+            elif after:
+                at = [commit_at((groups[a].get("resume") or {}).get("commit")) for a in after]
+                opened = max(at) if None not in at else None  # mut:afteropens
+        for c in g.get("carry") or []:
+            m = START_AFTER.search(c) if roster_lib.carry_mark(c) is None else None
+            if m and opened is None:
+                opened = merged_at(m.group(1))
+        if opened is None:
+            continue
+        if any((at := commit_at("origin/" + r)) is None or at >= opened for r in seats.get(gid, [])):  # mut:udseat
+            continue
+        out[gid] = (now - opened).total_seconds() / 3600.0
+    return out
 
 
 def fire_owed(payload_dir, rows: list, now) -> "list[str]":
@@ -400,6 +437,25 @@ def _aged(world):
 
 def cases(mod) -> "dict[str, bool]":
     res = {}
+    # UNDISPATCHED (carry 5): a not-started group's gate opens with its last `after` group's merge
+    t0 = datetime.datetime(2026, 11, 15, 12, 0, tzinfo=datetime.timezone.utc)
+    ug = {"A": {"group": "A", "resume": {"stage": "done", "commit": "a" * 40}},
+          "B": {"group": "B", "resume": {"stage": "in-progress"}},
+          "N": {"group": "N", "after": ["A"], "resume": {"stage": "not-started"}},
+          "H": {"group": "H", "after": ["A", "B"], "resume": {"stage": "not-started"}},
+          "P": {"group": "P", "resume": {"stage": "not-started"}}}
+    at = {"a" * 40: t0 - datetime.timedelta(hours=8), "origin/handoff/r11-n": t0 - datetime.timedelta(hours=1),
+          "origin/handoff/old": t0 - datetime.timedelta(hours=20)}
+    ud = lambda seats, reader=at.get: mod.undispatched(ug, {"B", "N", "H", "P"}, seats, reader, lambda n: None, t0)
+    res["undispatched: a not-started group whose after group merged and no seat ref is owed, aged from that merge"] = (
+        ud({}) == {"N": 8.0})
+    res["undispatched: a seat ref since the gate opened is a seat: nothing owed"] = ud({"N": ["handoff/r11-n"]}) == {}
+    res["undispatched: null control, a seat ref older than the gate opening is no seat"] = (
+        ud({"N": ["handoff/old"]}) == {"N": 8.0})
+    res["undispatched: null control, an open after group or no gate at all owes nothing"] = (
+        "H" not in ud({}) and "P" not in ud({}))
+    res["undispatched: an unreadable after-group merge opens no gate"] = (
+        ud({}, lambda r: None if r == "a" * 40 else at.get(r)) == {})
     run = lambda arm, g0=True: mod.cp_owed(*_world(arm, g0))
     base = run("none")
     res["null: every step answered, nothing is owed (grace 0)"] = base == []
@@ -488,6 +544,10 @@ MUTANTS = {
                       "rank: inside one rank the critical path is ahead of outside"),
     "rank_dropped": ('owed.append(((g["rank"], "CP" not in g["tags"], -age),', 'owed.append((("CP" not in g["tags"], -age),',
                      "rank: a hotfix group ahead of a critical-path one (roster_lib.dispatch_rank)"),
+    "undispatched_seat": ('if any((at := commit_at("origin/" + r)) is None or at >= opened for r in seats.get(gid, [])):  # mut:udseat',
+                          "if False:  # mut:udseat", "undispatched: a seat ref since the gate opened is a seat: nothing owed"),
+    "undispatched_after": ("opened = max(at) if None not in at else None  # mut:afteropens", "opened = None  # mut:afteropens",
+                           "undispatched: a not-started group whose after group merged and no seat ref is owed, aged from that merge"),
 }
 
 
