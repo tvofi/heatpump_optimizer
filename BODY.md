@@ -1,0 +1,132 @@
+R11-OUTSIDE-DUTY-LEDGER-KEPT: the pump duty ledger is kept across a restart, published as a sensor, and a hot-water step whose tank stayed flat reads `no-rise`. Built from the outside report by Bankaifan (comment on #3805, 2026-11-30; #3849 case 5), credited by name. Architect note: design/R11-OUTSIDE-DUTY-LEDGER-KEPT f6fbfb2dc3f3, approved by design-verdict f75f745a (`Design review: approve f6fbfb2d`). Refs #3805.
+
+R11-OWNER-FAULT-HOLD (#3872) has merged, and `origin/main` is merged in (merge commit 2ab18e5b6b): `duty_ledger.observe` takes `faulted` keyword-required, as #3872 made it, and `step_verdict` decides `device-fault` ahead of every other verdict. `supply_hold.gated` is async, because `supply_write` awaits `return_heating` on main, and the fault hold (`fault_hold.gate`) is its last stage. As this pull request merges second, it builds the remainder of the old Forward-carry item 2bd12689 itself: `device-fault` is one of `duty_ledger.VERDICTS`, so a fault-held step's row is restored after a restart and is a state the `duty_step` sensor can show, with its strings and the en, de and sv translations. The item also asked for `fault_hold` in `duty_ledger.WRITE_REASONS`. That part is refused: `fault_hold.gate` only turns an OFF into "leave" (`None`), so no landed write can carry it, and `gated`'s docstring states this. A reason that no write can carry would be a dead value in the vocabulary.
+
+- **Row** (`duty_ledger.observe`, `duty_ledger.close`): tank at the step's open and close, `dhw_min` and `seen_min` time-weighted between passes, and on a row whose verdict is not `delivered`, `frost-hold` or `baseline`, `writes` as `[minute, slot, value, reason]`. A close more than `CLOSE_GRACE` (2 min) past the step's end takes the row's own last reading; a row whose evidence misses either edge by more than that is `incomplete`.
+- **Verdict** (`duty_ledger.step_verdict`): a measured hot-water run read from the mode alone, with a tank reading at both ends and a rise under `TANK_RISE_C`, is `no-rise`; no reading at either end leaves today's mode rule (`delivered`).
+- **Kept** (`arbiter_record.persist_record` / `load_record`, store minor version 2): rows restore only through `duty_ledger.restored_row` (verdict in `VERDICTS`, start on the step grid, start not in the store's `bounded` list). One save per closed step, awaited before `_arbitrate`'s duty-mode return so Observe saves too (`pump_arbiter._save_closed_row`).
+- **Write reasons**: `supply_hold.gated` composes the supply gates and names the first that changed the write, else `supply_hold.supply_source`; `switch_supply` and `_report_write` note each landed supply and mode write (`duty_ledger.note_write`, one DEBUG line each).
+- **Sensor** `duty_step` (ENUM over `VERDICTS`, diagnostic): created while the pump duty option is not off, unavailable until a row closes, written on `DUTY_STEP_SIGNAL` through `homeassistant.helpers.dispatcher` (stub, contracts and floor record added).
+
+Departures from the note, each forced by a pin the note did not read: the README sensor table and the `(62 total)` / `# 62 sensors` counts stay unchanged, because `tests/doc_claims.py`'s `check_entity_prose` and `tests/entities.py` count a default install (pump duty off), as they do for the room-list sensors; `docs/configuration.md` documents the sensor instead. The verdict is listed in `docs/configuration.md` as #3872 described it.
+
+Roster carries (`dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`):
+
+- Carry 0 (from R11-OWNER-FAULT-HOLD, item 2bd12689): the fault stage is added to the supply gate, as `supply_hold.gated`'s last stage (`fault_hold.gate`). It is refused in the set of write reasons, for the reason given above: the fault stage only leaves an OFF, so no write lands under it, and `git grep -n "WRITE_REASONS" -- custom_components` names only `duty_ledger.py`'s tuple, which has no `fault_hold`. The carry's control is a fault-on step that writes nothing. It is `tests/block_duty.py`'s `fault` arm: an OFF the cut-off asks for under a holding fault notes no write (`"fault": []`), and the arm goes red with the stage removed (mutant M2 above). The fault-on step itself still closes a ledger row with the verdict `device-fault`, the behaviour #3872 built and this pull request's brief asks to keep.
+- Carry 1 (from r11-seam-store-cells, item 44ed2818): `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` at the head passes 127 of 127, with `RESULT domain_cell_spent=86`, the same as the table's 86 entries. `_a6_cell_refusals` refuses no `pump_duty` leaf, and it would refuse any spent cell-only field missing from `_A6_CELL_SPENT`. So no leaf this design adds is spent, and none needs sorting. The same run's class sweep prints `UNSEEDED` for `pump_duty:log`, `pump_duty:dropped` and `pump_duty:night_before`: that sweep seeds no payload for the ledger's stored rows. This pull request's restore checks drive that path (`restored_row`'s grid, verdict and bound guards in `tests/block_duty.py`).
+
+## Head
+
+9db4021bfde4ea3f6d53dad67f394b6fb73a7e20, on origin/main 7c9ffb609d (`date -u`: 2026-12-03T00:41Z).
+
+## Mutation proof
+
+Each production line removed or its predicate weakened alone, then `PYTHONPATH=tests/hastub python3 tests/block_duty.py` (section 10 and `_ledger_kept`), restored after. 21 mutants, 21 killed; the first failing check of each:
+
+- `no-rise` branch in `_against_plan` deleted: "Bankaifan's 21:30 step: a measured hot-water run with the tank flat at 45.3 degC is no-rise".
+- both-ends test (`read and not rose` -> `not rose`): "no tank reading at the step's open or at its close: the mode decides, delivered as before".
+- timely bound (`<= grace` dropped): "a step whose passes stop at 10 min and whose next pass is two steps later is incomplete, closed on its own last reading".
+- coverage forced true, and the `incomplete` branch deleted: the same check, and "a step first seen past CLOSE_GRACE after its start reads incomplete".
+- grid guard, verdict-vocabulary guard: "a row off the step grid, one with an unknown verdict and one that is no mapping are not restored".
+- `bounded` guard: "a row stamped one step ahead of the clock (a clock moved back) is clamped by the store's load and then not restored".
+- hot-water minutes credit: "passes at 0, 1, 7 and 14 min with hot water read from 1 to 7 count 6 hot-water minutes".
+- writes window (`0 <= s < 15 min` dropped): "a row departing from its plan carries the writes that landed inside its step".
+- the close's save (`_save_closed_row`): "under Observe the pass that closes a step saves the record with that row".
+- `"log"` in `persist_record`, the `extend` in `load_record`: "the ledger's closed rows survive persist_record -> load_record".
+- the mode-write note, and `release` -> `reason`: "the step's mode write is noted step and the off restore's release".
+- the supply-write note, the gate-reason assignment in `gated`, the `action` return in `supply_source`: "a supply write the early cut-off turned off is noted early_cutoff ...".
+- the sensor's duty-mode condition, its dispatcher connection, its `available` log term: "the duty step sensor exists under observe and not under off; unavailable until a row closes ...".
+
+`prepr.sh`'s diff mutants (`MUTANT_CMD="env PYTHONPATH=tests/hastub python3 tests/block_duty.py"`, the first 40 of the added lines) left 9 survivors at bd66c13c58. Three are now closed. `duty_ledger.py:102`'s `row.get("faulted", True)` is gone, because `observe` now reads `row["faulted"]` and `row["frost"]` directly: every row it opens carries both keys, and an open row is never restored. `duty_ledger.py:139`'s `0.0 < s` and its `1.0 <= s` are both killed by "a write landing on the step's first second rides its row" (run by hand: 1 of 185 failed, restored). At 9db4021bfde4, prepr's run left 6 survivors, and each goes to mutation-autofix's lane:
+
+- `arbiter_record.py:35 CONST_SWAP` (minor version 3): the hastub `Store` tracks only the major version, so no stub run reads the minor. `tests/finite_boundary.py` pins the step's behaviour at the hook.
+- `arbiter_record.py:89 CONST_SWAP` (`writes` maxlen 33): this bounds an in-memory buffer, and no check reads its size.
+- `duty_ledger.py:95 GUARD_OFF`: the plan re-freeze, moved verbatim from `pump_arbiter._observe`. Its checks are `tests/features.py`'s #2492 ones, which this `MUTANT_CMD` does not run.
+- `duty_ledger.py:91 CONST_SWAP`, `duty_ledger.py:109 CONST_SWAP`, `duty_ledger.py:135 CONST_SWAP`: a one-second start, a one-second floor per pass and a 61-second minute. Each moves a step's seconds by less than the whole-minute rounding the row stores within one 15-minute step.
+
+Device-fault delta (the commits after merge commit 2ab18e5b6b), three hand mutants, each run through `PYTHONPATH=tests/hastub python3 tests/block_duty.py` and then restored (driver `mutate.sh` in the seat's scratch):
+
+- `"device-fault"` removed from `VERDICTS`: 1 of 184 checks failed, "a step closed device-fault survives persist_record -> load_record and is one of the duty step sensor's options". This mutant is the tree at d318922580, the failing test's own commit.
+- the `("fault_hold", ...)` stage removed from `gated`: 1 of 184 failed, "a supply write the early cut-off turned off is noted early_cutoff, ... nor an OFF a latched fault hold leaves (fault_hold)".
+- `if row.get("faulted"):` in `step_verdict` changed to `if False:`: 2 of 184 failed, "a step a pass held under a latched fault is device-fault, before every other verdict" and the restore check above.
+
+## Null control
+
+- Device-fault restore: the same step with no fault pass closes `idle-instead` and is restored at both ends. At d318922580 the faulted step's row was dropped on load: `_dl_faults={True: [], False: ['idle-instead']}`, and the sensor's options lacked `device-fault`. At the head the result is `{True: ['device-fault'], False: ['idle-instead']}`.
+- `tests/features.py`'s #3872 check "device-fault is decided before every other verdict" was red at merge commit 2ab18e5b6b with `['device-fault', 'device-fault', 'frost-hold', 'no-rise']`. Its unmarked arm is a `both` row with the mode reading hot water and the tank flat at 50.0 degC at both ends, which this branch's rule scores `no-rise`. The arm now closes on 51.0 degC and reads `delivered`, as it did on main. The three marked arms are unchanged.
+- Fault stage: with the fault hold not holding, the same chain notes the cut-off's OFF as `early_cutoff`, and the `cut` arm's expected value is unchanged.
+
+- At the merge base, `duty_ledger.step_verdict` reads Bankaifan's row (planned `dhw`, measured, ran, `dhw_mode`, tank 45.3 -> 45.3) as `delivered`; at the head `no-rise`. The same row closing at 45.8 reads `delivered` at both ends.
+- `tests/block_duty.py` section 10 of the head run against the merge base's production: its 11 new checks fail (`ArbiterState` has no `writes`; base `step_verdict` reads the row `delivered`); at the head all 180 checks pass.
+- `tests/features.py`'s existing ledger pin (`the ledger: a DHW-only mode is hot water ...`) drives a DHW-mode run on a tank at 45.0 degC at both ends: it read `delivered` at the base and reads `no-rise` at the head, its `actual` still `dhw`; the pin now states that.
+- Every new check carries its own null arm in its name (risen tank, past row restored, passes inside the step save nothing, delivered row carries no writes, duty option off builds no sensor).
+- All 62 sensors the base builds keep their unique id, translation key and entity id after the constructor refactor (`tests/entities.py`, "Naming, translation keys and id stability").
+
+## Figures
+
+- `module_excess_loc` re-recorded at 21694 (commit "structure: re-record module_excess_loc at the merged tree's 21694"). The merge driver wrote 21667, which is `tools/merge/ledger_merge.py`'s base-plus-both-deltas sum and not a measurement. #3872 and this branch each deleted the same 31 lines from `pump_arbiter.py`, and the sum counted those deletions twice. Rule: `git diff -U0 <merge-base> <side> -- custom_components/heatpump_optimizer/pump_arbiter.py`, minus lines common to both sides' deletions (31) and additions (1). The merged tree measures 21694 at 2ab18e5b6b and again at the head, against 21803 recorded on `origin/main`, so against main the row moves down 109.
+- `python3 tests/structure.py`, before the merge: every budget held; `module_excess_loc` lower than recorded at the base, re-recorded in this branch (the commit names the rows). Mechanism: 57 sensor constructors that only forwarded `(key, translation key)` became class attributes; `pump_arbiter`'s ledger fold moved to `duty_ledger`.
+- `python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)`: see `## Architecture score`.
+- `python3 tests/ha_floor.py record`: three answers added (`helpers.dispatcher` and its two names), every other recorded answer re-derived unchanged from 2025.2.0's source.
+- Sibling sites, rule `grep -n "held.log\|step_verdict\|switch_supply(\|write_supply(\|_send_supply(\|\.gated(\|note_write(" custom_components/heatpump_optimizer/*.py`: `arbiter_record` (save, load: this diff), `coordinator._write_supply` (chain: this diff), `duty_ledger` (this diff), `early_cutoff` (`switch_supply` with `early_cutoff`: this diff), `pump_arbiter.switch_supply` / `write_supply` / `_write` (this diff), `diagnostics_view` (reads `held.log`, unchanged by design), `_send_supply` (off_restore's restorer, the release outside control: out of scope per the note).
+- `dev/audit/rounds/round4/D10/qs_rules.py` `entity-event-setup`: corrected to count an entity's subscription outside `async_added_to_hass`; at the head `declared_mismatch=0`; null: a planted `async_dispatcher_connect` in another method reads `todo` and `declared_mismatch=1`.
+- `python3 dev/audit/harnesses/features_freeze.py --check`: holds; the end-to-end checks live in `tests/block_duty.py`, `tests/features.py` at the manifest's line count.
+- Scope, by `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)` after the merge: `MODE: SCOPED -- 31 script(s) run, 7 scoped out`. Run here with `PYTHONPATH=tests/hastub`, all green at the head's code: `tests/block_duty.py` (185 of 185), `tests/features.py` (6461 of 6461, after the fixture commit), `tests/entities.py` (2852), `tests/doc_claims.py` (449), `tests/ha_contract.py`, `tests/structure.py` and `dev/audit/harnesses/features_freeze.py --check` (holds). The rest of the scope is left to CI. Before the merge, the previous seat's run at b2c2d3060f64 was green across 29 scripts.
+- Closures: `tests/derive_closures.sh --scripts-from` over every script whose closure read `custom_components/heatpump_optimizer/pump_arbiter.py`, `custom_components/heatpump_optimizer/sensor.py` or `tests/hastub/homeassistant/helpers/entity.py`, merged `--partial`, so the dispatcher stub is measured.
+- Finder harness: none, an outside report; the failing case is Bankaifan's step as a synthetic row (`tests/block_duty.py` section 10).
+
+## Architecture score
+
+- `coord_footprint` 2477 -> 2478: `coordinator._write_supply` now unpacks the gate chain's `(value, reason)` pair; the reason is the ledger field this group adds (#3849 case 5), and the chain is composed in the coordinator because `supply_hold` cannot import `early_cutoff` or `frost_hold`, which import it. The ledger's own logic sits off the coordinator (`pump_arbiter._save_closed_row` takes the record and inputs, the mode note is in `_report_write`).
+
+## Red checks
+
+- `mutation` at 9db4021bfde4: red by construction on the 36 sites under `## Unpinned sites`. `prepr.sh` step 6d predicted them at the seat, and mutation-autofix pins the killed sites after the push (`ci-autofix.md`). The cheaper detector is that step, already run here at no added standing cost. No cheaper detector exists for a site this diff creates.
+
+## Unpinned sites
+
+- `custom_components/heatpump_optimizer/arbiter_record.py:35 CONST`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:104 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:109 CLAMP_DROP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:111 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:129 CMP_BOUND*2`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:130 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:132 CMP_BOUND`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:133 CMP_BOUND`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:136 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:139 CMP_BOUND*2`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:140 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:156 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:158 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:170 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:172 BOOLOP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:172 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:174 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:176 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:182 BOOLOP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:182 CMP_BOUND`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:190 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:195 BOOLOP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:208 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:211 BOOLOP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:211 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/duty_ledger.py:95 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1839 CMP_BOUND`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1847 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/pump_arbiter.py:2025 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/sensor.py:291 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/sensor.py:989 BOOLOP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/sensor.py:998 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/supply_hold.py:209 BOOLOP`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/supply_hold.py:211 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/supply_hold.py:217 GUARD_OFF`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+- `custom_components/heatpump_optimizer/supply_hold.py:219 RETURN_DEL`: pinned by mutation-autofix (its lane mutates `custom_components/`)
+
+## Forward-carry
+
+- Note items n2 and r3 (a top-of-tank sensor lagging a charge, a 1 degC resolution rounding a sub-1 K rise to `no-rise`) are unmeasured: no tank series from the contributor is in the tree, and `TANK_RISE_C` is unchanged. Landed in `dev/programme/rosters/wave-r11-groups.json` (the group's `carry`) on `handoff/audit-r11-roster` 8fe7e718a2. Carry: R11-OUTSIDE-DHW-SHORT-CHARGE
+- Note item n3: `async_remove_entry` forgets only the off-restore record of the integration's stores, so the ledger's rows stay with the written record they ride on. Carry: dismissed: not this group's seam and not made by it; every store but one shares it
+
+## Friction
+
+- design-note: stale: the note placed the sensor's row in README.md's table and moved its counts, but `tests/doc_claims.py` and `tests/entities.py` count a default install, where the sensor is not built. Carry: dismissed: resolved in this branch, the README unchanged and configuration.md documenting the sensor
