@@ -41507,6 +41507,46 @@ R.check(
     },
     f"out={_MUT_PR_OUT!r}",
 )
+# The owed term: a second mutant is charged what the first, admitted and
+# undecided, still owes. Two 25-driver mutants at 400 s on two trees under
+# 7200: the first alone spreads to 5000 and runs; the second, beside the 24
+# runs the first still owes, spreads to 9800 and is refused. Uncharged, it
+# would spread to 5000 and run, overrunning the budget. A barrier holds each
+# worker's first run until both are in flight, so the second admission is
+# always taken while the first mutant owes its 24 unstarted drivers.
+_MUT_OW_DRIVERS = [f"tests/d{k}.py" for k in range(25)]
+_MUT_OW_LOCK = _mut_threading.Lock()
+
+
+def _mut_ow_run(workers):
+    """drive_pool's verdicts and drive count on two 25-driver mutants."""
+    gate = _mut_threading.Barrier(workers, timeout=10)
+    ran: list = []
+
+    def drive(w, m, s):
+        with _MUT_OW_LOCK:
+            ran.append(s)
+            first = len(ran) <= workers
+        if first:
+            try:
+                gate.wait()
+            except _mut_threading.BrokenBarrierError:
+                pass
+        return False
+    out = _mut_pool([{"file": "x.py", "line": n, "kind": "BOOLOP",
+                      "drivers": _MUT_OW_DRIVERS} for n in range(2)], workers,
+                    {s: 400.0 for s in _MUT_OW_DRIVERS}, drive,
+                    deadline=7200.0, clock=lambda: 0.0)
+    return [v for _, v in out], len(ran)
+
+
+_MUT_OW_OUT = _mut_ow_run(2)
+R.check(
+    "budget admission charges the shared runs an admitted, undecided mutant "
+    "still owes: a second 25-driver mutant is refused beside the first",
+    _MUT_OW_OUT == (["LIVES", "SKIP-BUDGET"], 25),
+    f"out={_MUT_OW_OUT!r}",
+)
 # What main() makes of it: every unstarted mutant named, the cap over the
 # evaluated ones, and a run the budget let evaluate nothing refused -- never
 # PASSED, so a budget cannot read as a measurement of nothing.
@@ -41668,10 +41708,21 @@ _MUT_NA_SPLIT = [(_MUT_NA_POOL[0], "killed by tests/a.py"),
                  (_MUT_NA_POOL[1], "SKIP-BUDGET"),
                  (_MUT_NA_POOL[2], "SKIP-BUDGET")]
 _MUT_NA_SURV = (_mut_drain_surv(_MUT_NA_SPLIT, {}) if _mut_drain_surv else None)
+# A tail cut is held back alike: it survived every shared driver, but its
+# EXCLUSIVE verdict is unmeasured, so its anchor goes back to the stock and a
+# later night drives the tail, rather than a human judging half a sweep.
+_MUT_NA_TAIL = [(_MUT_NA_POOL[0], "LIVES"),
+                (_MUT_NA_POOL[1], "SKIP-BUDGET-TAIL"),
+                (_MUT_NA_POOL[2], "LIVES")]
+_MUT_NA_TSURV = (_mut_drain_surv(_MUT_NA_TAIL, {}) if _mut_drain_surv
+                 else None)
 R.check(
-    "the drain lists no site of an anchor the budget split",
-    _MUT_NA_SURV == [],
-    f"survivors={_MUT_NA_SURV!r}",
+    "the drain lists no site of an anchor the budget split, nor one whose "
+    "EXCLUSIVE tail was cut",
+    _MUT_NA_SURV == []
+    and _MUT_NA_TSURV == [_mut.triage_key(_MUT_NA_POOL[0]),
+                          _mut.triage_key(_MUT_NA_POOL[2])],
+    f"survivors={_MUT_NA_SURV!r} tail={_MUT_NA_TSURV!r}",
 )
 # Round 2 (the review's P10): a mutant that timed out runs nothing further,
 # so its EXCLUSIVE reservation is released as a kill's is. Mutant 0 times out
@@ -41713,20 +41764,23 @@ _mut_pnote = getattr(_mut, "partial_note", None)
 _MUT_TO_NOTE = (_mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a"),
                             ({}, "SKIP-BUDGET"), ({}, "SKIP-MOVED")]),
                 _mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a")]),
-                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")])) \
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")]),
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-BUDGET-TAIL")])) \
     if _mut_pnote else None
 R.check(
     "a run whose mutants all timed out or went unstarted is refused by cause, "
-    "and a partial PASSED counts the timed-out ones",
+    "and a partial PASSED counts the timed-out ones and the tails cut",
     _MUT_TO_OUT == [
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 0 not started for --budget-minutes"]),
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 1 not started for --budget-minutes"])]
     and _MUT_TO_NOTE == (" (partial: 1 evaluated, 1 timed out, 1 not started "
-                         "for the budget)",
+                         "for the budget, 0 exclusive tails cut)",
                          " (partial: 1 evaluated, 1 timed out, 0 not started "
-                         "for the budget)", "")
+                         "for the budget, 0 exclusive tails cut)", "",
+                         " (partial: 1 evaluated, 0 timed out, 0 not started "
+                         "for the budget, 1 exclusive tails cut)")
     and 'PASSED" + partial_note(results)' in _MUT_MAIN_DEFER,
     f"refusals={_MUT_TO_OUT!r} notes={_MUT_TO_NOTE!r}",
 )
