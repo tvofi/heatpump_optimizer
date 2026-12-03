@@ -2277,12 +2277,14 @@ R.check(
 )
 # Design verdict note w9: with the detector off free_heat_kw never leaves 0, so
 # wood with a price is never estimated: every interval books unpriced hours and
-# the row states no saving. Null: the same house with the detector on.
-_WC_NO_DETECT = {**_WC_WOOD_CFG, _wc_const.CONF_EXTERNAL_HEAT_ENABLED: False}
+# the row states no saving. A coil keeps wood_fuel_ready true with detection
+# off, so only the detector term refuses. Null: the same house detecting.
+_WC_NO_DETECT = {**_WC_WOOD_CFG, _wc_const.CONF_EXTERNAL_HEAT_ENABLED: False,
+                 _wc_const.CONF_DHW_WOOD_COIL_ENABLED: True}
 _wc_off = _wc_month(_wc_wf.wood_settlement(_WC_NO_DETECT, False, 0.0), wood=True)
 _wc_on_cold = _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0), wood=True)
 R.check(
-    "wood with a price and the detector off is never estimated: no price in force, every interval unpriced, "
+    "wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, "
     "no saving stated; with the detector on and no fire the saving stands, estimated",
     _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_DETECT) is None
     and _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, **_wc_wf.wood_fuel_price(_WC_NO_DETECT)})
@@ -2301,6 +2303,27 @@ R.check(
     _wc_old_wood[0]["saving_wood_cost"] == "not_counted" and _wc_old_wood[0]["savings_sek"] is None
     and _wc_old_plain[0]["savings_sek"] is not None and "saving_wood_cost" not in _wc_old_plain[0],
     repr((_wc_old_wood[0], _wc_old_plain[0])),
+)
+# The wood floor (design section 5, arm M1): every interval wood-heated, so
+# the calibration takes the floor branch. Over b x u x o it is never further
+# from the pump's power-level error b than the uncalibrated 1.0 where o <= u,
+# nor than the raw meter where the net displacement u - o >= |b - 1| (the
+# design's "u >= |b - 1|" omits o: b=0.8, u=0.2, o=0.2 refutes it).
+def _wc_floor(b, u, o):
+    led = _wc_ledger.MonthlyLedger()
+    for hour in range(24):
+        led.observe_spot_and_settle_savings(datetime(2026, 1, 9, hour, tzinfo=timezone.utc), 1.0,
+                                            {"baseline_kw": 2.0, "power": 1.0, "wood_heated": True}, b - u + o, 1.0)
+    return led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), wood_configured=True)[0]["meter_calibration"]
+
+
+_wc_floor_rows = [(b, u, o, _wc_floor(b, u, o)) for b in (0.8, 1.0, 1.2) for u in (0.0, 0.2) for o in (0.0, 0.2)]
+R.check(
+    "the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter "
+    "where u - o >= |b - 1|",
+    all(abs(c - b) <= abs(1.0 - b) + 1e-12 for b, u, o, c in _wc_floor_rows if o <= u)
+    and all(abs(c - b) <= abs(u - o) + 1e-12 for b, u, o, c in _wc_floor_rows if u - o >= abs(b - 1.0) - 1e-12),
+    repr(_wc_floor_rows),
 )
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
