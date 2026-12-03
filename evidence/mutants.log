@@ -1,0 +1,44 @@
+head b8d6ae0b3179a567ae41866c49a2279086a0f6c7, PYTHONPATH=tests/hastub python3 tests/features_plan.py
+MUTANT nobranch rc=1 4 :: 4 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+  FAIL a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808}]
+  FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)  [scored [] arms {'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} calls [(5, 'both', 2, True), (1, 'both', 2, True)] winner operand]
+  FAIL a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [31.288302680744128 31.288302680744128 [False]]
+  FAIL a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} [False, False, False]]
+4 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT loopempty rc=1 4 :: 4 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+  FAIL a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808}]
+  FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)  [scored [] arms {'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} calls [(5, 'both', 2, True), (1, 'both', 2, True)] winner operand]
+  FAIL each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)  [[('both', 'entry avail', 'entry requirement')] ('avail both', 'requirement both') [('both', 'entry avail', 'entry requirement')]]
+  FAIL a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} [True, True, True]]
+4 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT winnerrestore rc=1 2 :: 2 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+  FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)  [scored [31.41932215906225, 31.480083353859808] arms {'both': 31.41932215906225, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} calls [(5, 'both', 2, True), (1, 'both', 2, True), (1, 'operand', 1, True), (1, 'unpriced', 1, True)] winner operand]
+  FAIL each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)  [[('both', 'entry avail', 'entry requirement'), ('operand', 'entry avail', 'entry requirement'), ('unpriced', 'entry avail', 'entry requirement')] ('avail unpriced', 'requirement unpriced') [('both', 'entry avail', 'entry requirement')]]
+2 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT sliceswap rc=1 3 :: 3 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+  FAIL a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808}]
+  FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)  [scored [31.480083353859808, 31.590201582037373] arms {'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} calls [(5, 'both', 2, True), (1, 'both', 2, True), (1, 'operand', 1, True), (1, 'unpriced', 1, True)] winner operand]
+  FAIL a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} [True, True, True]]
+3 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT entryrestore rc=1 1 :: 1 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+  FAIL each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)  [[('both', 'entry avail', 'entry requirement'), ('operand', 'avail both', 'requirement both'), ('unpriced', 'avail operand', 'requirement operand')] ('avail operand', 'requirement operand') [('both', 'entry avail', 'entry requirement')]]
+1 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+MUTANT nobetter rc=1 5 :: 5 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+  FAIL a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808}]
+  FAIL the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)  [scored [] arms {'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} calls [(5, 'both', 2, True), (1, 'both', 2, True), (1, 'operand', 1, True), (1, 'unpriced', 1, True)] winner operand]
+  FAIL each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)  [[('both', 'entry avail', 'entry requirement'), ('operand', 'entry avail', 'entry requirement'), ('unpriced', 'entry avail', 'entry requirement')] ('avail unpriced', 'requirement unpriced') [('both', 'entry avail', 'entry requirement')]]
+  FAIL a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [31.403535930876235 31.288302680744128 [True]]
+  FAIL a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)  [{'both': 31.480083353859808, 'operand': 31.41932215906225, 'unpriced': 31.480083353859808} [True, True, True]]
+5 of 103 FEATURE CHECKS (PLAN SEAM) FAILED
