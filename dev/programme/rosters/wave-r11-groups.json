@@ -11933,6 +11933,49 @@
    "carry": [
     "Bench scripts of the fixer that bisected this (not on origin; reproduced here). sweep_counts.py ROOT OUT.json runs a tree's own stress sweep and records evaluations, calls, simulate steps and a plan digest per scenario; cmp_counts.py A.json B.json lists the scenarios that differ. Run sweep_counts.py on a checkout of each commit under test, then cmp_counts.py on two outputs.\n\nsweep_counts.py:\n\"\"\"Deterministic solver-work counts of the stress sweep on one tree, plus the\nplan each solve returns (a digest), so two trees can be compared without a\nclock. usage: sweep_counts.py ROOT OUT.json\"\"\"\nimport hashlib\nimport json\nimport os\nimport sys\n\nroot, out = sys.argv[1], sys.argv[2]\nos.chdir(root)\nfor part in (\"custom_components\", os.path.join(\"tests\", \"hastub\"), \"tests\"):\n    sys.path.insert(0, os.path.join(root, part))\nimport stress  # noqa: E402\n\nrows = {}\nfor combo in stress.sweep_combinations():\n    combo = dict(combo)\n    label = combo.pop(\"label\")\n    run = stress.build_case(**combo)\n    res = run[\"result\"]\n    plan = repr([round(float(x), 9) for x in (getattr(res, \"power_schedule\", None) or [])])\n    rows[label] = {\n        \"evals\": run.get(\"solver_evals\"),\n        \"calls\": run.get(\"solver_calls\"),\n        \"sim\": run.get(\"solver_simulate_steps\"),\n        \"plan\": hashlib.sha1(plan.encode()).hexdigest()[:12],\n        \"cost\": round(float(getattr(res, \"total_cost\", float(\"nan\")) or 0.0), 9),\n    }\njson.dump(rows, open(out, \"w\"), indent=1, sort_keys=True)\nprint(root, len(rows), \"scenarios\",\n      \"evals\", sum(r[\"evals\"] or 0 for r in rows.values()),\n      \"sim\", sum(r[\"sim\"] or 0 for r in rows.values()))\n\ncmp_counts.py:\nimport json, sys\na = json.load(open(sys.argv[1])); b = json.load(open(sys.argv[2]))\nd = [k for k in a if a[k] != b.get(k)]\nprint(\"scenarios\", len(a), len(b), \"differing\", len(d))\nfor k in d[:20]:\n    print(k, a[k], b.get(k))\n"
    ]
+  },
+  {
+   "group": "R11-CLOSEOUT-POLICY-FRICTION",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 9,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tools/policy/policy_lint.mjs"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "",
+   "effort": "medium",
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "sonnet",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "programme",
+   "brief": "Policy-friction part of round 11's closeout, split out of R11-CLOSEOUT-CLEANUP on the owner's order (tvofi, 2026-12-03, answering the orchestrator's question \"split the closeout group so the 8 policy-friction issues run now and only the bug-class re-run waits for the end of the round\" with \"Yes\"). It closes the eight governance-cron friction issues that sat in the closeout: #3313 (class-open), #3314 (mutation-vacuous), #3369 (other (untaught) family), #3637 (introduced-red), #3656 (ci-red), #3706 (tools/audit/briefs/fixer.md friction rule id), #3922 (tests-red), #3961 (head-moved rework). Each is a bot-filed measurement of one friction key over its window (`node tools/policy/policy_lint.mjs --stats --since <window start>`, the window and command in the issue body); none depends on another group's result. For each, re-derive the count at your merge base with the command its body names, then dispose it per `.claude/rules/delivery-status-tracking.md`: name whether the fix changes the keying rule in `tools/policy/policy_lint.mjs` or the future pull-request bodies, or refute the count, and where the friction is real build the repair (a rule, a brief or an instrument change) with a failing test first and a null control; a key whose count is 0 or whose cause an earlier merged change already removed closes with that evidence. This group does not run the audit bug-class re-run: the 25 class issues (#3744, #3748, #3749, #3756, #3757, #3758, #3761, #3762, #3764, #3766, #3768, #3770, #3771, #3774, #3777, #3783, #3784, #3785, #3787, #3788, #3789, #3790, #3794, #3796, #3800) stay in R11-CLOSEOUT-CLEANUP, which runs at round end.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-closeout-policy-friction",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-derive each friction count at the merge base first",
+    "note": "created 2026-12-03 by the roster seat on tvofi's order, split from R11-CLOSEOUT-CLEANUP; overlap admitted (R11-CARRY-PREDICT-P2): owner order tvofi 2026-12-03: split the closeout so the 8 policy-friction issues run now; only the bug-class re-run waits for round end",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
