@@ -91,6 +91,16 @@ DONE_STAGES = tuple(w for w, k in STAGE_KIND if k == "done")
 #: `refuted` stays open: it names a finding, not a group's work.
 FINISHED_STAGES = DONE_STAGES + ("absorbed",)
 CLOSED_STAGES = FINISHED_STAGES + ("refused", "deferred")
+#: A group's `kind` vocabulary, beside the stage registry by the same
+#: vocabulary-drift rule: every value the r10 and r11 rosters carry at
+#: handoff/audit-r11-roster 36859d8ea8 (21 words; 3 r10 groups carry
+#: none), which includes each one code
+#: reads (`owner-step` here, `bug` and `hotfix` in scorecard.py, `doc` in
+#: tools/plan/replan.py). `set-field kind` writes no other word.
+KINDS = ("arch", "bug", "chore", "defect", "doc", "docs", "feature", "fix",
+         "hotfix", "improvement", "instrument", "owner", "owner-step", "policy",
+         "product", "production", "rca", "record", "refactor", "study",
+         "tooling")
 #: Human dispositions: nothing derives, clears or overwrites one.
 DISPOSITION = tuple(w for w, k in STAGE_KIND if k == "disposition")
 #: The stages in which a group's work is under way, for the planner's live
@@ -1287,6 +1297,32 @@ def writer_lease(state_dir, wait_s: float, sleep=None, clock=None):
             sleep(1)
 
 
+#: A group's tree gate: a repository path that must exist on origin/main
+#: before any seat of the group is dispatched (asked for 2026-11-15). A sibling
+#: of `owner_gate`, which is free text about a human decision no program can
+#: verify; this one a dispatch checks. `gates` (the after-edge) never reads it,
+#: so a gated group holds back no dependent.
+TREE_GATE = "tree_gate"
+TREE_GATE_RE = re.compile(r"\A(?!/)(?!.*(?:^|/)\.\.(?:/|$))[\w.@+-][\w./@+-]*\Z")
+
+
+def tree_gate_why(value) -> "str | None":
+    """Why `value` is no tree gate (a relative repository path), else None."""
+    if not isinstance(value, str) or not TREE_GATE_RE.match(value):
+        return f"{TREE_GATE} is a relative repository path with no `..`, not {value!r}"
+    return None
+
+
+def tree_gate_unmet(group: dict, exists) -> "str | None":
+    """The `tree_gate` path of `group` that `exists(path)` reports absent, else
+    None (no gate, or a gate met). `exists` reads origin/main; the caller owns
+    the read (cloud_dispatch.py, `git cat-file -e`)."""
+    path = (group or {}).get(TREE_GATE)
+    if not path:
+        return None
+    return None if exists(path) else path
+
+
 # ------------------------------------------------------------------ self-test
 def _self_test() -> int:
     """Which roster, offline in a throwaway repository: the newest of two
@@ -1304,6 +1340,20 @@ def _self_test() -> int:
         if not ok:
             fails.append(f"{name} (got: {got})")
 
+    # the tree gate: a stubbed reader of origin/main
+    present = {"docs/x.md"}
+    gated = {"group": "G", TREE_GATE: "docs/y.md", "resume": {"stage": "not-started"}}
+    check("tree_gate_unmet: an absent path is returned",
+          tree_gate_unmet(gated, present.__contains__) == "docs/y.md")
+    check("tree_gate_unmet null: a present path, and no field, are None",
+          tree_gate_unmet({**gated, TREE_GATE: "docs/x.md"}, present.__contains__) is None
+          and tree_gate_unmet({"group": "G"}, lambda p: False) is None)
+    check("gates is unchanged by a tree_gate: the after-edge reads the stage alone",
+          gates(gated) == gates({k: v for k, v in gated.items() if k != TREE_GATE}))
+    check("tree_gate_why: relative paths pass; absolute, `..` and empty are refused",
+          tree_gate_why("tools/x.py") is None
+          and all(tree_gate_why(v) for v in ("/abs", "a/../b", "..", "", " a", None)))
+    check("KINDS holds every kind code reads", {"owner-step", "bug", "hotfix", "doc"} <= set(KINDS))
     bo = [branch_of(g) for g in ({"group": "R11-INSTR-ref-names"}, {"group": "r11-a"},
                                   {"group": "R11-A", "resume": {"branch": "fix/R11-A"}})]
     check("branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded",
@@ -1342,6 +1392,13 @@ def _self_test() -> int:
     check("the views partition the registry (derivable + disposition)",
           set(DERIVABLE) | set(DISPOSITION) == set(STAGES)
           and not set(DERIVABLE) & set(DISPOSITION), STAGE_KIND)
+    wave = (_ROOT / ".claude/workflows/web-fix-wave.js").read_text(encoding="utf-8")
+    lit = re.search(r"const KNOWN_STAGES = \[([^\]]*)\]", wave)
+    known = re.findall(r"'([a-z-]+)'", lit.group(1)) if lit else []
+    absent = [w for w in STAGES if w not in known]
+    print(f"  scope  {len(STAGES)} registered stage(s), {len(absent)} absent from web-fix-wave.js KNOWN_STAGES")
+    check("every STAGE_KIND word is one .claude/workflows/web-fix-wave.js KNOWN_STAGES knows (the wave routes or holds it)",
+          bool(lit) and bool(known) and not absent, f"absent={absent}")
     check("live claims are derivable (a merge can close them) and live",
           set(LIVE_CLAIM) <= set(DERIVABLE) and set(LIVE_CLAIM) <= set(LIVE),
           (LIVE_CLAIM, LIVE))

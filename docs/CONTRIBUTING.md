@@ -23,6 +23,23 @@ any other account is refused by the `pr-contract` check.
   `manifest.json`, or the `RELEASE_NOTES.md` heading. Versions are assigned
   after the merge.
 
+## The licence of what you contribute
+
+The project is MIT licensed, and a contribution comes in on the same terms.
+By opening a pull request you state that:
+
+- you wrote the change, or otherwise have the right to submit it under the
+  MIT licence in [`LICENSE`](../LICENSE);
+- you license it to the project and to everyone who receives the project
+  under that licence;
+- where it includes someone else's work, that work's licence allows this, and
+  you have named the work and its licence in the pull request body so that
+  `NOTICE` can record it.
+
+Do not submit code, text, images or data that you cannot license this way.
+The project is an experimental hobby project and is under no obligation to
+accept, review or maintain a contribution.
+
 ## What you may change
 
 | Paths | What happens |

@@ -576,6 +576,8 @@ const SHARED_GRAMMARS = {
   "const VERDICT_CLASSES = \\[([^\\]]*)\\]": "identical:the wave script's verdict-class list extractor, read in three tools",
   "const VERDICT_RE = new RegExp\\(\\n([\\s\\S]*?)\\n\\)": "identical:the wave script's verdict-regex extractor, read in two tools",
   "'([a-z][a-z0-9-]*)'": "identical:the word extractor applied to the VERDICT_CLASSES array text",
+  "const KNOWN_STAGES = \\[([^\\]]*)\\]": "identical:the wave script's stage-list extractor, read by check-wave-script.mjs (the rosters' stages) and roster_lib.py's self-test (STAGE_KIND's words)",
+  "'([a-z-]+)'": "identical:the word extractor applied to the KNOWN_STAGES array text, in the same two readers",
   "\\/rules\\/branches\\/main": "not-a-concept:an API path suffix; counts.mjs strips it, field_coverage.mjs matches whole paths",
   "rulesets": "not-a-concept:the GitHub endpoint word, no grammar of ours",
   "(?:\\||-\\[#\\d+\\])": "identical:the Delivery-status row anchor, counts.mjs and policy_lint.mjs",
