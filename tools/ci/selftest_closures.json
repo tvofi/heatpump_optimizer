@@ -2818,6 +2818,7 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/roster_edit.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_mint.sh",
     "tools/pr/app_push.sh"
    ],
@@ -2895,6 +2896,7 @@
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/queue_pre_flight.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py",
     "tools/pr/outside.py"
    ],
@@ -2941,6 +2943,7 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/selftest_wiring.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/ci/gate.py",
     "tools/ci/ghapi.py",
     "tools/ci/prelude.py",
@@ -3049,7 +3052,8 @@
     "dev/audit/config/ci_priority.json",
     "tools/audit/seat/ci_pause.py",
     "tools/audit/seat/ci_priority.py",
-    "tools/audit/seat/roster_lib.py"
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -3412,7 +3416,8 @@
     "tools/audit/seat/fixtures/ci_critpath/**",
     "tools/audit/seat/flow_metrics.py",
     "tools/audit/seat/review_strength.py",
-    "tools/audit/seat/roster_lib.py"
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -4571,7 +4576,8 @@
    "run_sha": "e142fa84a5fb375179e966f5d9a0bf6c3b83fe2ca152c16f90a04bc8c8ee2085",
    "files": [
     "tools/audit/seat/pr_cap.py",
-    "tools/audit/seat/roster_lib.py"
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -4579,7 +4585,9 @@
     "tools/audit",
     "tools/audit/seat"
    ],
-   "dirs": [],
+   "dirs": [
+    "tools/audit/seat"
+   ],
    "index": false,
    "objects": false,
    "git": []
@@ -5231,6 +5239,7 @@
     "tests/layout.py",
     "tools/audit/seat/handover_prompt.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py"
    ],
    "probes": [
@@ -5521,6 +5530,7 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/round_metrics.py",
     "tools/audit/seat/scorecard.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/ci/gate.py",
     "tools/ci/ghapi.py",
     "tools/ci/prelude.py",
@@ -6935,7 +6945,8 @@
    "run_sha": "2d928df151f580316fcbf48a195ec5c1d6b9dd3aefdaa7ba1a8334e19f930565",
    "files": [
     "tools/audit/seat/plan_table.py",
-    "tools/audit/seat/roster_lib.py"
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -7090,6 +7101,7 @@
     "tools/policy/fixtures/required-contexts.json",
     "tools/policy/fragments_sync.mjs",
     "tools/policy/friction_issues.mjs",
+    "tools/policy/inherited_reds.json",
     "tools/policy/legacy_control_files.json",
     "tools/policy/policy_lint.mjs",
     "tools/policy/policy_lint_envmatrix.mjs",
@@ -7917,6 +7929,7 @@
     "docs/img/setup/.gitattributes",
     "docs/site/.gitattributes",
     "docs/site/fonts/.gitattributes",
+    "no-such-inherited-reds.json",
     "package.json",
     "tests",
     "tools",
@@ -8006,6 +8019,7 @@
     "tools/audit/seat/record_beat.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/roster_queue.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py"
    ],
    "probes": [
@@ -8031,6 +8045,7 @@
     "tests/layout.py",
     "tools/audit/seat/record_beat.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py"
    ],
    "probes": [
@@ -8327,6 +8342,7 @@
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/proof_watch.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py",
     "tools/pr/outside.py"
    ],
@@ -9777,6 +9793,7 @@
     "tools/audit/seat/gh_read.py",
     "tools/audit/seat/record_row.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/counts.mjs",
     "tools/policy/dependabot_contract.mjs",
@@ -10023,7 +10040,8 @@
    "run_sha": "78b863f6f1c6616877dd271c57f41953f997c677d1c4c4adfd177ccb35892f75",
    "files": [
     "tools/audit/seat/resume_doc.py",
-    "tools/audit/seat/roster_lib.py"
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -10172,6 +10190,7 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/round_metrics.py",
     "tools/audit/seat/scorecard.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/fixtures/required-contexts.json"
    ],
    "probes": [
@@ -10264,6 +10283,7 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/roster_queue.py",
     "tools/audit/seat/seat_gen.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py"
    ],
    "probes": [
@@ -10366,7 +10386,8 @@
     "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/round_metrics.py",
-    "tools/audit/seat/round_metrics_selftest.py"
+    "tools/audit/seat/round_metrics_selftest.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -10414,7 +10435,8 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/round_metrics.py",
     "tools/audit/seat/scorecard.py",
-    "tools/audit/seat/scorecard_selftest.py"
+    "tools/audit/seat/scorecard_selftest.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -11315,6 +11337,7 @@
     "tools/audit/seat/ci_supersede.sh",
     "tools/audit/seat/fixtures/ci_rerun/**",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/cancel_superseded.py"
    ],
    "probes": [
