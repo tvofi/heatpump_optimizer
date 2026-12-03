@@ -202,6 +202,10 @@ class Domain(NamedTuple):
     ``ahead_h``: for an ``instant``, how far past its store's ``lead`` the
     writer may stamp it -- a promise falls due later -- so the load's bound
     (``_bound_instants``) keeps it in every store that embeds it.
+    ``order_free``: for a flat list (``.../#``), the consumer that reads it as
+    a multiset (a percentile, mean or ranking). A load that drops one bad
+    element then keeps its neighbours, though they move. A list its loader
+    pairs by index with a sibling list names it: zipped with `<sibling>`.
     """
 
     kind: str
@@ -212,6 +216,7 @@ class Domain(NamedTuple):
     whole: str = ""
     unread: str = ""
     ahead_h: float = 0.0
+    order_free: str = ""
 
 
 def _parses(value: Any, parse: Any, size: int) -> bool:

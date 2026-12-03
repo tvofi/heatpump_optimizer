@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/draw_range.py:SweepRun.take_pass GUARD_OFF b9f8383e",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "        if level is not None and all(seen[0] != level[0] for seen in self.levels):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

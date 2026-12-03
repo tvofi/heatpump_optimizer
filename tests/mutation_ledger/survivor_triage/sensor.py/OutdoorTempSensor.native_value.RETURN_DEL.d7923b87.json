@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:OutdoorTempSensor.native_value RETURN_DEL d7923b87",
+  "old": "        return None",
+  "reason": "Alive in the 2026-12-02 01:05 UTC nightly's mutation-ledger shards (run 46784374957, every driver whose closure holds the file) and re-driven at 7c9ffb60 by `mutation_table.py --anchor` against tests/guard_pins.py. The deleted statement is the property's final `return None`. Without it, control falls off the end of the function, which returns None too.",
+  "verdict": "equivalent"
+}

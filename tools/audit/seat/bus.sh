@@ -2353,6 +2353,13 @@ B
         | grep -o '`[a-z][a-z-]*`' | tr -d '`' | sort -u | tr '\n' ' ')
   [ -n "$pol" ] && [ "$pol" = "$(printf '%s\n' $MECHANICAL_CLASSES | sort -u | tr '\n' ' ')" ]
   expect "fixer.md's mechanical-only paragraph names exactly MECHANICAL_CLASSES (carry 11)" $?
+  # One vocabulary (D13-s2-01): a class this routes is one the wave's parseVerdict
+  # keeps, so every MECHANICAL_CLASSES word is in web-fix-wave.js's VERDICT_CLASSES literal.
+  vc=$(awk '/^const VERDICT_CLASSES = \[/ { on = 1 } on; on && /^\]/ { exit }' "$ROOT/.claude/workflows/web-fix-wave.js" \
+       | grep -v '^ *//' | grep -o "'[a-z][a-z0-9-]*'" | tr -d "'" | sort -u)
+  miss=$(printf '%s\n' $MECHANICAL_CLASSES | sort -u | comm -23 - <(printf '%s\n' "$vc"))
+  [ -n "$vc" ] && [ -z "$miss" ]
+  expect "every MECHANICAL_CLASSES word is a web-fix-wave.js VERDICT_CLASSES word (missing: ${miss//$'\n'/ })" $?
   n=41
   for c in $pol root-cause-unanswered preflight-mismatch; do
     blk4 $n "$c"; out=$(run dispatch $n "$h1" cmsg_T); rc=$?

@@ -1305,6 +1305,7 @@
         "description": "Vad värmepumpen rapporterar om sig själv.",
         "data": {
           "heat_pump_mode_entity": "Värmepumpens driftläge",
+          "no_cooling_circuit": "Ingen kylkrets",
           "pump_duty_mode": "Styrning av pumpens uppgift",
           "mode_leg_heat_min_minutes": "Kortaste värmeperiod mellan varmvattenperioder (min)",
           "mode_leg_dhw_min_minutes": "Kortaste varmvattenperiod (min)",
@@ -1324,6 +1325,7 @@
         },
         "data_description": {
           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
+          "no_cooling_circuit": "Av som standard. Slå bara på om installationen saknar kylkrets, så att ett kylläge aldrig är avsett. Medan driftläget ovan visar Kyla eller Kyla + varmvatten skriver optimeraren då Värme (eller Värme + varmvatten) till det, högst en gång var 5:e minut, så att värmen som planen eller en boost begär levereras utan att någon behöver röra pumpen efter ett strömavbrott. Inget skrivs medan Optimeraren aktiv är av eller felpausen håller, eller till en lägesentitet som är en givare. Avstängt lämnas ett kylläge orört och ger en reparation.",
           "pump_duty_mode": "Av (standard) skriver aldrig pumpens driftläge eller börvärden. Observera skriver inte heller något och för en 24-timmarslogg, i diagnostiken, över vilken uppgift varje planerat steg bad om och vad pumpen gjorde (från effektentiteten, driftläget och tanktemperaturen). Med något av de tre styrs strömbrytaren för värmepumpen, om du har ställt in en, ändå av planen. Styrning skriver driftläget ovan (bara varmvatten på steg med bara varmvatten, bara värme på steg med bara rumsvärme, oförändrat på vilande steg; på ett steg som planerar båda bara varmvatten under stegets varmvattendel och sedan värme, där en andel under 5 minuter går till den andra uppgiften; de kortaste perioderna nedan förlänger eller slår ihop perioder, och pumpen lämnar varken en varmvattenperiod, eller en värmeperiod mellan två varmvattenperioder, tidigare eller går in i en som planen håller kortare; Värme + varmvatten medan en boost eller en legionellacykel kräver båda, och närhelst planen inte styr), varmvattnets börvärdesentitet (varmvattnets börvärde från varmvattensidan, eller legionellatemperaturen under en cykel) och rumsvärmens börvärdesentitet (för ett framledningsbörvärde ett mål som följer den planerade effekten — värmeframledningen (55 °C, eller Högsta framledning vid värme) vid full effekt, mot 5 °C (eller Minsta höjning över inkommande vatten) över den första färska avläsningen av värmepumpens retur, ackumulatortanken, golvreturen eller ventilens utlopp (35 °C när ingen är inställd) vid moduleringsgolvet — på steg som värmer huset, 25 °C på steg som inte gör det (20 °C för ett Returtemperatur-börvärde, eller entitetens eget minimum om det är högre), och 35 °C eller värmekurvan, det som är högst, när planen inte styr; för ett inomhusbörvärde den planerade rumstemperaturen). Där driftläget saknar ett läge för bara en uppgift, som i GCHV Modbus-paketet, sänks i stället den andra uppgiftens börvärde: varmvattnets till 30 °C, ett framledningsbörvärde till samma 25 °C (20 °C för Returtemperatur), ett inomhusbörvärde till 5 °C, aldrig under entitetens eget minimum. En sträcka med bara varmvatten begränsas till 90 minuter (30 under -10 °C ute), om inte rummet redan har sin planerade temperatur. Där Begränsad effekt (nattläge) är en brytare och tysta tidsfönster är schemalagda håller Styrning också den brytaren på inom ett tyst fönster och av utanför ett. Medan Optimeraren aktiv är på skrivs varje ändring av entiteterna som optimeraren inte gjorde tillbaka direkt; stäng av Optimeraren aktiv för att ändra pumpen för hand. Ett värde som pumpen inte behåller ger en varning och skickas igen var 5:e minut.",
           "mode_leg_heat_min_minutes": "Pumpen stannar i värmedrift minst så här länge mellan två varmvattenkörningar; en kortare värmeperiod körs som varmvatten i stället. Varje byte till varmvatten kan på vissa installationer lösa ut pumpens eget skydd. 0 stänger av detta.",
           "mode_leg_dhw_min_minutes": "En varmvattenkörning är minst så här lång; en kortare förlängs. 0 stänger av detta.",
@@ -1970,6 +1972,10 @@
       "title": "Värmepumpens läge visar kyla medan planen begär värme",
       "description": "Värmepumpens driftläge visar ”{mode}”, och planen eller en boost begär värme av pumpen. Kyla lämnas åt dig: så länge läget visar kyla slår optimeraren varken på eller av pumpen och ändrar varken dess läge eller börvärden, så pumpen värmer inte huset. Om den ska värma, välj ett värmeläge på pumpen eller i dess app; ett strömavbrott, en återanslutning eller en felåterställning kan lämna pumpen i kylläge. Meddelandet försvinner så snart läget inte längre visar kyla."
     },
+    "pump_mode_cooling_kept": {
+      "title": "Värmepumpen stannar i kylläge efter att optimeraren skrivit ett värmeläge",
+      "description": "Ingen kylkrets är på, så optimeraren skrev ett värmeläge till pumpen, men dess driftläge visar fortfarande ”{mode}”, och så länge det gör det värmer pumpen inte huset. Optimeraren skriver det igen var 5:e minut. Kontrollera att pumpen tar emot lägesändringar från Home Assistant, eller välj ett värmeläge på pumpen eller i dess app. Meddelandet försvinner så snart läget inte längre visar kyla."
+    },
     "pump_write_ignored": {
       "title": "Värmepumpen behåller inte en inställning som optimeraren skrev",
       "description": "Optimeraren skrev ett värde till värmepumpen och skrev det igen, men pumpen visar fortfarande något annat: {detail}. Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. Om ingen ändrade det, kontrollera att pumpens entitet tar emot värdet (dess intervall, molnanslutningen, den lokala nyckeln, skrivbehörigheten)."
@@ -2410,7 +2416,7 @@
     },
     "set_thermal_parameters": {
       "name": "Ställ in termiska parametrar",
-      "description": "Uppdatera de parametrar för den termiska modellen som optimeringen använder. Användbart för att finjustera modellen så att den stämmer med husets verkliga termiska beteende. Stöder parametrar för en zon, två zoner, varmvatten och väderkänslighet.",
+      "description": "Uppdatera de parametrar för den termiska modellen som optimeringen använder. Användbart för att finjustera modellen så att den stämmer med husets verkliga termiska beteende. Stöder parametrar för en zon, två zoner, varmvatten och väderkänslighet. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "house_thermal_mass": {
           "name": "Husets värmetröghet",
@@ -2622,7 +2628,7 @@
     },
     "assign_entity": {
       "name": "Tilldela entitet",
-      "description": "Tilldela en av integrationens valfria givare, eller rensa den. Det här är vad inkopplingsschemat på instrumentpanelkortet anropar när du klickar på en plats, och det skriver samma konfiguration som inställningssidorna skriver. En ändrad konfiguration laddar om integrationen.",
+      "description": "Tilldela en av integrationens valfria givare, eller rensa den. Det här är vad inkopplingsschemat på instrumentpanelkortet anropar när du klickar på en plats, och det skriver samma konfiguration som inställningssidorna skriver. En ändrad konfiguration laddar om integrationen. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "key": {
           "name": "Inställning",
@@ -2644,7 +2650,7 @@
     },
     "apply_topology": {
       "name": "Tillämpa systemlayout",
-      "description": "Spara den hydrauliska layout som inkopplingsschemats redigerare fäste mot, tillsammans med rutornas kosmetiska placering. Bara layouter ur den katalog som stöds accepteras, och bara när det här systemets konfiguration kan uppfylla dem — en layout med två tankar kräver en givare i vedtanken, en ventilerad layout kräver en ventil. En ändrad konfiguration laddar om integrationen.",
+      "description": "Spara den hydrauliska layout som inkopplingsschemats redigerare fäste mot, tillsammans med rutornas kosmetiska placering. Bara layouter ur den katalog som stöds accepteras, och bara när det här systemets konfiguration kan uppfylla dem — en layout med två tankar kräver en givare i vedtanken, en ventilerad layout kräver en ventil. En ändrad konfiguration laddar om integrationen. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "layout": {
           "name": "Systemlayout",
@@ -2670,7 +2676,7 @@
     },
     "apply_schedule": {
       "name": "Tillämpa schema",
-      "description": "Spara ett schema för värme och varmvatten i integrationens konfiguration, så att optimeringen planerar mot det från och med nu. Det här är den avsiktliga motsvarigheten till simulate_plan, som bara prissätter ett schema utan att spara det. En ändrad konfiguration laddar om integrationen.",
+      "description": "Spara ett schema för värme och varmvatten i integrationens konfiguration, så att optimeringen planerar mot det från och med nu. Det här är den avsiktliga motsvarigheten till simulate_plan, som bara prissätter ett schema utan att spara det. En ändrad konfiguration laddar om integrationen. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "day_start_hour": {
           "name": "Värmedygnet börjar",
@@ -2752,7 +2758,7 @@
     },
     "restore_learned_snapshot": {
       "name": "Återställ inlärd ögonblicksbild",
-      "description": "Rulla tillbaka varje inlärningsmodell till den senaste veckovisa ögonblicksbild som togs medan alla insignaler var friska och prognosträffsäkerheten låg inom sitt band. Använd detta om den inlärda modellen synbart har gått fel — till exempel efter att en givare matat skräp en tid. Driftvakten gör samma sak automatiskt när den kan bevisa att insignalerna var friska hela tiden; den här tjänsten är det manuella ingreppet för när du ser vad den inte kan se. Ingenting går förlorat permanent: inlärningen fortsätter helt enkelt från den återställda punkten. Anropet svarar med ett fel när ingen ögonblicksbild kvalificerar sig, i stället för att svara med en tom återställning. Med källan satt till värmeförlustens omanpassning godtar den i stället driftrådgivarens nyanpassade skala för husets värmeförlust, som erbjuds medan driftlarmet är aktivt och tre lugna dagar med underlag finns. Fram till nästa veckovisa ögonblicksbild efter en fabriksåterställning ångrar den i stället den återställningen: inställningarna och de inlärda värdena kommer tillbaka som de var före den, med givarna och andra entiteter som de är nu.",
+      "description": "Rulla tillbaka varje inlärningsmodell till den senaste veckovisa ögonblicksbild som togs medan alla insignaler var friska och prognosträffsäkerheten låg inom sitt band. Använd detta om den inlärda modellen synbart har gått fel — till exempel efter att en givare matat skräp en tid. Driftvakten gör samma sak automatiskt när den kan bevisa att insignalerna var friska hela tiden; den här tjänsten är det manuella ingreppet för när du ser vad den inte kan se. Ingenting går förlorat permanent: inlärningen fortsätter helt enkelt från den återställda punkten. Anropet svarar med ett fel när ingen ögonblicksbild kvalificerar sig, i stället för att svara med en tom återställning. Med källan satt till värmeförlustens omanpassning godtar den i stället driftrådgivarens nyanpassade skala för husets värmeförlust, som erbjuds medan driftlarmet är aktivt och tre lugna dagar med underlag finns. Fram till nästa veckovisa ögonblicksbild efter en fabriksåterställning ångrar den i stället den återställningen: inställningarna och de inlärda värdena kommer tillbaka som de var före den, med givarna och andra entiteter som de är nu. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
@@ -2766,7 +2772,7 @@
     },
     "reset_heat_loss_learners": {
       "name": "Återställ värmeförlustinlärning",
-      "description": "Återställ den inlärda värmeförlustskalan för huset och det inlärda förlustförhållandet för nedervåningen till 1,0, så att planen använder värmeförlustvärdena i inställningarna som de står, och inlärningen börjar samla underlag igen därifrån. Använd detta när du har rättat de inställningarna, flyttat en temperaturgivare, eller när de inlärda värdena uppenbart har blivit fel. Bara dessa två återställs: komfortvikten och inlärningen för varmvatten, COP och avfrostning lämnas som de är. Planen räknas om direkt.",
+      "description": "Återställ den inlärda värmeförlustskalan för huset och det inlärda förlustförhållandet för nedervåningen till 1,0, så att planen använder värmeförlustvärdena i inställningarna som de står, och inlärningen börjar samla underlag igen därifrån. Använd detta när du har rättat de inställningarna, flyttat en temperaturgivare, eller när de inlärda värdena uppenbart har blivit fel. Bara dessa två återställs: komfortvikten och inlärningen för varmvatten, COP och avfrostning lämnas som de är. Planen räknas om direkt. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
@@ -2790,7 +2796,7 @@
     },
     "debug_collect": {
       "name": "Felsökningsinsamling",
-      "description": "Starta, stoppa eller läs den veckolånga felsökningsinsamling som Hämta diagnostik innehåller. Start slår på insamlingsalternativet (eller rensar en avslutad insamling och börjar om); stopp avslutar den nu; status rapporterar hur många cykler den rymmer och hur stor den är. Statusen returneras som tjänstens svar.",
+      "description": "Starta, stoppa eller läs den veckolånga felsökningsinsamling som Hämta diagnostik innehåller. Start slår på insamlingsalternativet (eller rensar en avslutad insamling och börjar om); stopp avslutar den nu; status rapporterar hur många cykler den rymmer och hur stor den är. Statusen returneras som tjänstens svar. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "action": {
           "name": "Åtgärd",
@@ -2804,7 +2810,7 @@
     },
     "factory_reset": {
       "name": "Återställ till fabriksinställningar",
-      "description": "Återställ en värmepumps inställningar, dess inlärda värden eller båda till samma läge som en nyinstallation. Givare och andra tilldelade entiteter, uppställningen med zoner, värmesystem, tank, ventil och vedpanna, priskällan och huvudsäkringen behålls. En ögonblicksbild tas först, och Återställ inlärd ögonblicksbild ångrar återställningen fram till nästa veckovisa ögonblicksbild. Integrationen laddas om och planerar på nytt direkt.",
+      "description": "Återställ en värmepumps inställningar, dess inlärda värden eller båda till samma läge som en nyinstallation. Givare och andra tilldelade entiteter, uppställningen med zoner, värmesystem, tank, ventil och vedpanna, priskällan och huvudsäkringen behålls. En ögonblicksbild tas först, och Återställ inlärd ögonblicksbild ångrar återställningen fram till nästa veckovisa ögonblicksbild. Integrationen laddas om och planerar på nytt direkt. Endast en administratör kan köra den här åtgärden.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
