@@ -1188,6 +1188,7 @@ def _self_test() -> int:
     check("an invented lower-case group is read as one and refused as a bad destination", r["b"] == 1)
     r = run(plant.rstrip() + " Carry: O7-same-sha\n", d=Dlow)
     check("an O-brief token with a name is a brief, never a group", r["u"] == 0 and r["b"] == 0)
+    check("and it lands nothing, as a brief needs no landing", landed(plant.rstrip() + " Carry: O7-same-sha\n", Dlow) == [])
     r = run(plant.rstrip() + " Carry: CI-only\n", d=Dlow)
     check("a prose word with no digit is no destination: unrouted (null control)", r["u"] == 1 and r["b"] == 0)
     r = run(plant.rstrip() + " Carry: #999\n")
