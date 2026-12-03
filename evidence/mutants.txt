@@ -1,0 +1,13 @@
+## mutant: LEASE_WAIT_S 960->600
+ tools/audit/seat/carry_fold.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+FAIL LEASE_WAIT_S outlasts the roster-drain row's timeout_s: a pass holds the lease once, and at most until the beat kills it
+carry_fold self-test: 12 checks, 1 failed
+## mutant: LEASE_WAIT_S 960->900 (equal to timeout_s)
+FAIL LEASE_WAIT_S outlasts the roster-drain row's timeout_s: a pass holds the lease once, and at most until the beat kills it
+carry_fold self-test: 12 checks, 1 failed
+## mutant: beatd.jobs.json roster-drain timeout_s 900->1000
+FAIL LEASE_WAIT_S outlasts the roster-drain row's timeout_s: a pass holds the lease once, and at most until the beat kills it
+carry_fold self-test: 12 checks, 1 failed
+## restored
+carry_fold self-test: 12 checks, 0 failed
