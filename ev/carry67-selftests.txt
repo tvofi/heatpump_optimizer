@@ -1,0 +1,3 @@
+postmerge: postmerge self-test: 42 checks, 0 failed
+orchestrator_tick: orchestrator_tick self-test: 413 checks, 0 failed
+roster_queue: roster_queue self-test: 114 checks, 0 failed
