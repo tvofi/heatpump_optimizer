@@ -16,7 +16,7 @@ Gaps fixed, each with where it was read:
 
 ## Head
 
-b6b67186b2756bd6d097f2be5bb17ae0326c0797, cut from origin/main 2bccf085c1.
+6bcdca5b4b932202f2b6efade0a4fb9ecfa1af3a, cut from origin/main 2bccf085c1.
 
 ## Mutation proof
 
@@ -29,6 +29,8 @@ n/a: no production line and no check changes. The one pin the diff has to satisf
 ## Figures
 
 none
+
+The diff also carries `dev/audit/rounds/round4/D6/claims.json` and `claims.md`, re-emitted by `dev/audit/rounds/round4/D6/claims.py`: `tests/harness_headers.py` refused the head (`the executed harnesses leave their committed output byte-identical`) until its relative-link count over `README.md` and `docs/*.md` was re-recorded.
 
 ## Red checks
 
