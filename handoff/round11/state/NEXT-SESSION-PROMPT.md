@@ -36,7 +36,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-ADVISOR-BRACKET-DAY (stage carries-open, branch `handoff/r11-advisor-bracket-day`): `git fetch origin handoff/r11-advisor-bracket-day && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-dhw-step0 (stage carries-open, branch `fix/r11-recut-dhw-step0`): `git fetch origin fix/r11-recut-dhw-step0 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-prepr-receipt (stage carries-open, branch `fix/r11-recut-prepr-receipt`): `git fetch origin fix/r11-recut-prepr-receipt && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-RECUT-policy-budgets (stage in-progress, branch `fix/r11-recut-policy-budgets`): `git fetch origin fix/r11-recut-policy-budgets && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-RECUT-policy-budgets (stage carries-open, branch `fix/r11-recut-policy-budgets`): `git fetch origin fix/r11-recut-policy-budgets && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-head-readiness (stage in-progress, branch `fix/r11-instr-head-readiness`): `git fetch origin fix/r11-instr-head-readiness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-mutation-proof (stage carries-open, branch `fix/r11-instr-mutation-proof`): `git fetch origin fix/r11-instr-mutation-proof && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-roster-queue (stage in-progress, branch `fix/r11-instr-roster-queue`): `git fetch origin fix/r11-instr-roster-queue && git worktree add --detach $SEAT/wt FETCH_HEAD`
