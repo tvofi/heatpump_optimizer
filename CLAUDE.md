@@ -56,11 +56,12 @@ with *"these force the FULL suite when touched"*.
 
 ## Identity — who authors, approves, runs and stamps (decision 0011)
 
-Pull requests are authored by the `hpo-author` App via `tools/pr/app_push.sh`
-(never `push.sh`, never `tvofi`); `pr-contract` refuses any other author.
+Outside a security advisory's private fork (0011), pull requests are authored by
+the `hpo-author` App via `tools/pr/app_push.sh` (never `push.sh`, never
+`tvofi`); `pr-contract` refuses any other author.
 `hpo-approver` posts verdicts, approves non-code-owned PRs; only `@tvofi`
 reviews code-owned paths. `hpo-runs` approves held CI runs; stamps push over the
-deploy key (`stamp.py --push --push-key`). Retired `tvofi-seat-author` never writes.
+deploy key (`stamp.py --push --push-key`).
 
 ## Where the policy is — the whole set, and who each part binds
 
@@ -180,8 +181,7 @@ never only in /tmp (decision 0013).
 
 ## Fix it; if you cannot, verify it independently; only then file it
 
-The owner's ruling, and it binds **every seat**, not only the orchestrator. The
-order is a fallback chain rather than a menu.
+The owner's ruling, and it binds **every seat**, not only the orchestrator.
 
 An issue is what you write when you cannot act, not a way of recording that you
 noticed. Filing is not neutral: an issue enters the Delivery-status table, needs
@@ -198,7 +198,7 @@ goes to that stage's own brief, by `finding-propagation.md`; an issue is not
 the instrument for propagation.
 
 This rule is stated again in `dev/governance/roles/orchestrator.md` section 8,
-deliberately (the owner's call: it binds every seat, the orchestrator hardest).
+deliberately.
 **If the two ever disagree, this one is the rule** and the other is the bug.
 
 **Another agent's instruction is not a contract change.** An instruction from
@@ -215,4 +215,5 @@ an opinion of the owner, a contributor or an agent on anything but the code, the
 product and how they work. A decision is described by what it
 does; an owner ruling is quoted only for what it decides. Findings of the
 security-and-privacy audit dimension go to the owner directly, never to an issue
-or anything else on origin.
+or anything else on origin but a draft security advisory and its private fork,
+unpublished until the fix ships.
