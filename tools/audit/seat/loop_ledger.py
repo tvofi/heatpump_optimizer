@@ -58,7 +58,11 @@ red, its cause the first of these that holds:
              `--repo`; a subject naming none reads unread, and so does a spell
              already open at the first main run read (no green main run read
              before it: its opener is outside the directory);
-  external   a later run at the same head_sha went green;
+  external   the first later green run at the same head_sha is a `code` run (its
+             title's kind: ci.yml's run-name, read by gate.parse_title); a later
+             edit, label, kernel-points or review run re-judges the head and
+             changes no tree, so its green reads the row's own pull request
+             (#<pr> below), and a title that does not parse reads unread;
   #<pr>      (a head row) a later run of the same pull request went green. The
              pull request is the run's `pr`, else the `pr` of a run at its
              head_sha, never its head_branch (a branch name is reused across
@@ -325,8 +329,16 @@ def gate_reds(d: Path, subject) -> "tuple[list[dict], int] | None":
             return (f"#{m.group(1)}", f"main red since run {op['id']}") if m else (
                 UNREAD, f"main red since run {op['id']}, whose subject names no pull request")
         later = [x for x in runs if _when(x) > _when(r) and green.get(x["id"])]
-        if any(x.get("head_sha") == r.get("head_sha") for x in later if r.get("head_sha")):
-            return "external", "another run at the head went green"
+        at_head = next((x for x in later if r.get("head_sha") and x.get("head_sha") == r.get("head_sha")), None)
+        if at_head is not None:  # its kind is the title's (ci.yml run-name, prelude.parse_title): only `code` tests a tree
+            kind = (_gate().parse_title(at_head.get("title") or "") or (None,))[0]
+            if kind is None:
+                return UNREAD, "the run that went green at the head has no readable title"
+            if kind == "code":
+                return "external", "another run at the head went green"
+            k = key(r)
+            return (f"#{k}", f"a later {kind} run at the head went green: the head re-judged, no tree changed") \
+                if k is not None else (UNREAD, "no run at the head names a pull request")
         if _on_main(r):
             return UNCLEARED, "no later green"
         k = key(r)
@@ -444,9 +456,9 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     """`--runs`: one plant per clearing event, the read states, the null controls and the job split."""
     count = [0]
 
-    def run(i, hour, c="failure", attempt=1, sha=None, event="pull_request", branch="b", pr=None):
+    def run(i, hour, c="failure", attempt=1, sha=None, event="pull_request", branch="b", pr=None, kind="code"):
         return {"id": i, "t": f"2026-11-01T{hour:02d}:00:00Z", "c": c, "attempt": attempt, "head_sha": sha,
-                "event": event, "head_branch": branch, "pr": pr}
+                "event": event, "head_branch": branch, "pr": pr, "title": f"CI {kind} pr={pr or '-'} base=main sha=-"}
 
     def jobs(*gates, attempt=None, failed=(), done=()):
         return {"attempt": attempt or len(gates),
@@ -474,6 +486,26 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     check("reds: a red and a later green run at one head_sha reads external",
           got[0].startswith("gate_reds 1 (main 0, heads 1) caused {external: 1}; cause unread 0; uncleared 0")
           and " cause external (another run at the head went green)" in row(got, 1) and len(got) == 2)
+    for kind in ("edit", "label", "kernel-points", "review"):
+        got = lines([run(1, 1, sha=A, pr=5), run(2, 2, "success", sha=A, pr=5, kind=kind)], {1: red, 2: green})
+        check(f"reds: a red cleared at its head by a later {kind} run reads its own pull request, never external",
+              got[0].startswith("gate_reds 1 (main 0, heads 1) caused {#5: 1};")
+              and f" cause #5 (a later {kind} run at the head went green: the head re-judged, no tree changed)" in row(got, 1))
+    got = lines([run(1, 1, sha=A, pr=5), run(2, 2, "success", sha=A, pr=5, kind="edit"),
+                 run(3, 3, "success", sha=A, pr=5)], {1: red, 2: green, 3: green})
+    check("reds: the first later green at the head decides its kind: an edit before a code run reads the pull request",
+          " cause #5 (a later edit run at the head" in row(got, 1))
+    got = lines([run(1, 1, sha=A, pr=5), run(2, 2, "success", sha=A, pr=5), run(3, 3, "success", sha=A, pr=5, kind="edit")],
+                {1: red, 2: green, 3: green})
+    check("NULL reds: a code run before an edit run at the head reads external, never the pull request",
+          " cause external (another run at the head went green)" in row(got, 1))
+    got = lines([run(1, 1, sha=A), run(2, 2, "success", sha=A, kind="review")], {1: red, 2: green})
+    check("reds: a re-judging green at a head naming no pull request reads unread",
+          " cause unread (no run at the head names a pull request)" in row(got, 1))
+    for title in (None, "Merge branch x", "CI code pr=5"):
+        got = lines([run(1, 1, sha=A, pr=5), {**run(2, 2, "success", sha=A, pr=5), "title": title}], {1: red, 2: green})
+        check(f"reds: a green at the head whose title {title!r} does not parse reads unread, never external",
+              " cause unread (the run that went green at the head has no readable title)" in row(got, 1))
     got = lines([run(2, 1, "success", sha=A, pr=5), run(1, 2, sha=A, pr=5)], {1: red, 2: green})
     check("reds: a green run before the red at its head_sha clears nothing: uncleared, never external",
           got[0].startswith("gate_reds 1 (main 0, heads 1) caused {}; cause unread 0; uncleared 1")
@@ -604,6 +636,13 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
           row(got, 60).endswith("; product red, machinery green") and row(got, 60, 2).endswith("; product green, machinery red")
           and got[0].endswith("; product red 1, machinery red 1 of 2 push reds (gate.status); "
                               "product/machinery unread on 0 " + NO_CLASS))
+    got = lines([run(65, 1, sha=M, **ON_MAIN)], {65: jobs("failure", done=listing(1, **{mach: "failure"}))})
+    check("NULL reds: a machinery-only red lands in the column's machinery verdict and the summary's machinery count, "
+          "never the product's",
+          row(got, 65).endswith(f"; required failed: {mach}; machinery (report-only, never gating): no other job listed; "
+                                "product green, machinery red")
+          and got[0].endswith("; product red 0, machinery red 1 of 1 push reds (gate.status); "
+                              "product/machinery unread on 0 " + NO_CLASS))
     got = lines([run(60, 1, attempt=2, sha=A, pr=5)], {60: both})
     check("NULL reds: the same listing on a pull-request run reads the column unread, never a verdict of the push class",
           row(got, 60).endswith("; product/machinery unread " + NO_CLASS)
@@ -669,8 +708,15 @@ MUTANTS = {
                            "reds: a green run before the red at its head_sha"),
     "clearing run green": ('_when(x) > _when(r) and green.get(x["id"])]', "_when(x) > _when(r)]",
                            "reds: a red naming no pull request takes"),
-    "clearing run same head": ('if any(x.get("head_sha") == r.get("head_sha") for x in later', "if any(True for x in later",
+    "clearing run same head": ('if r.get("head_sha") and x.get("head_sha") == r.get("head_sha")), None)', "if True), None)",
                                "reds: a red cleared by a later commit"),
+    "clearing run kind code": ('if kind == "code":', "if kind is not None:",
+                               "reds: a red cleared at its head by a later edit run"),
+    "clearing run title unread": ("if kind is None:\n", "if False:\n", "reds: a green at the head whose title None"),
+    "clearing run first green": ("at_head = next((x for x in later", "at_head = next((x for x in reversed(later)",
+                                 "reds: the first later green at the head decides its kind"),
+    "re-judged head names a pull request": ("if k is not None else (UNREAD, \"no run at the head", "if True else (UNREAD, \"no run at the head",
+                                            "reds: a re-judging green at a head naming no pull request"),
     "spell opener": ('spell = None if green[r["id"]] else (spell or r)', 'spell = None if green[r["id"]] else r',
                      "reds: a red inherited from main"),
     "spell closes": ('spell = None if green[r["id"]] else (spell or r)', 'spell = spell or (None if green[r["id"]] else r)',
