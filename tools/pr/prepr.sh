@@ -4362,7 +4362,7 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(grep -c 'receipt .*RECEIPT: covered by' <<<"$RC")$(grep -cE '^  [a-zA-Z]+ +(heavy slot|policy_lint|self-test|agreement lane|gate priority) ' <<<"$RC")$(grep -c '^  ok  *code steps  ' <<<"$RC")" 101 "(a, receipt) a receipt ref at HEAD's tree covers the code lane: no heavy slot, the code-keyed steps dropped"
   (cd "$RQ/wt" && git for-each-ref --format='delete %(refname)' refs/prepr-receipts/ | git update-ref --stdin)
   st "$(cd "$RQ/wt" && o=$(PREPR_PATH="$OLDPWD/tools/pr/prepr.sh" receipt_cover /dev/null); echo "$o rc=$?")" "RECEIPT: none: no-receipt rc=2" "(a, receipt) null control: with the ref deleted nothing covers it"
-  st "$(grep -cE '^if \[ "\$RECEIPT_RC" = 1 \]; then cp "\$RECEIPT_U" /tmp/prepr-st' "$PREPR_PATH")" 1 "(a, receipt) an uncovered receipt hands step 3h's trigger the paths it did not measure"
+  st "$(grep -cE '^if \[ "\$RECEIPT_RC" = 1 \]; then cp "\$RECEIPT_U" [^ ]*prepr-st' "$PREPR_PATH")" 1 "(a, receipt) an uncovered receipt hands step 3h's trigger the paths it did not measure"
   # (a, hotfix): the main flow itself on a roster-classed hotfix branch, with the
   # classifier stubbed at the path hotfix_class runs (an excluded fixture file in the
   # throwaway checkout): its code-steps line is the hotfix line, never a receipt claim
