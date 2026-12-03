@@ -1,0 +1,2 @@
+tests/entities.py tokens(excl comments) equal: True | AST(docstrings blanked) equal: True
+tests/mutation_table.py tokens(excl comments) equal: False | AST(docstrings blanked) equal: True
