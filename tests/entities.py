@@ -46009,6 +46009,159 @@ R.check(
     str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
 )
 
+# A class body reads a name by the order it runs (fix review of #4030 at
+# af4d03326d: a read before the class binds the name is the module's, so the
+# alias copy passed). _FFZ_CLASS_ORDER is every way a class-body statement
+# reads a name it also binds, each with what the read is: the module's (a copy
+# aliased and as written), the class's (a copy as written only), or unknown
+# by the source (compared as written, a copy as written only). The unknown
+# rows are a conditional or looped binding, a walrus, and an annotation, which
+# Python 3.14 evaluates lazily in a scope that sees the whole class.
+_FFZ_CLASS_ORDER = {
+    "the `X = X` idiom": ("module", "class g:\n        X = {N}"),
+    "a read before the binding": ("module", "class g:\n        Z = {N}\n        X = 1"),
+    "an augmented assignment after": ("module", "class g:\n        X = {N}\n        X += 1"),
+    "a read before a def binds it": ("module", "class g:\n        Z = {N}\n\n        def X(self):\n            pass"),
+    "a def's default": ("module", "class g:\n        def X(self, a={N}):\n            pass"),
+    "a def's decorator": ("module", "class g:\n        @{N}\n        def X(self):\n            pass"),
+    "a nested class's base": ("module", "class g:\n        class X({N}):\n            pass"),
+    "a compound statement before the binding": ("module", "class g:\n        if J:\n            Z = {N}\n        X = 1"),
+    "a read after a del": ("module", "class g:\n        X = 1\n        del X\n        Z = {N}"),
+    "a bare annotation binds nothing": ("module", "class g:\n        X: int\n        Z = {N}"),
+    "a read after the def binds it": ("class", "class g:\n        def X(self):\n            pass\n\n        Z = {N}"),
+    "a read after an import binds it": ("class", "class g:\n        from b import X\n        Z = {N}"),
+    "a conditional binding before": ("unknown", "class g:\n        if J:\n            X = 1\n        Z = {N}"),
+    "a loop binding": ("unknown", "class g:\n        for X in range(2):\n            Z = {N}"),
+    "a walrus in the reading statement": ("unknown", "class g:\n        Z = [(X := 1), {N}]"),
+    "a method annotation": ("unknown", "class g:\n        def m(self, a: {N}):\n            pass\n\n        X = 1"),
+    "a type parameter's annotation scope": (
+        "unknown", "class g:\n        X = 1\n\n        def m[T](self, a: {N}) -> T:\n            pass"),
+}
+_ffz_order = {}
+for _ffz_label, (_ffz_is, _ffz_inner) in _FFZ_CLASS_ORDER.items():
+    for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
+                                        ("another origin", "Y", "b")):
+        _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
+        _ffz_order[(_ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+_ffz_order_want = {(k, c): (["f"] if c == "as written" or (c == "aliased" and _FFZ_CLASS_ORDER[k][0] == "module")
+                            else []) for (k, c) in _ffz_order}
+# A read the order leaves unknown may be the module's, so it is a global read
+# whose binding must resolve: with no outer read beside it, a class importing X
+# from another origin is the script's own, and one reading its own def is a copy.
+_ffz_order_edge = {
+    k: _ffz_copies("from b import X\n\n\nclass C:\n" + body, frozen="from a import X\n\n\nclass C:\n" + body,
+                   plants="J = 0\n")
+    for k, body in (("unknown, another origin as written", "    if J:\n        X = 1\n    Z = X\n"),
+                    ("the class's, another origin as written", "    def X(self):\n        pass\n\n    Z = X\n"))
+}
+R.check(
+    f"null control (copy, a class body's order): over {len(_FFZ_CLASS_ORDER)} class-body reads of a name the "
+    "class binds, a read the module answers is a copy aliased and as written, one the class or an unknown "
+    "order answers is a copy as written only, and every one aliased to another origin is the script's own; "
+    "an unknown read of an import from another origin must resolve, and a read of the class's own def need not",
+    len(_ffz_order) == 3 * len(_FFZ_CLASS_ORDER) and _ffz_order == _ffz_order_want
+    and _ffz_order_edge == {"unknown, another origin as written": [], "the class's, another origin as written": ["C"]},
+    str({k: v for k, v in _ffz_order.items() if v != _ffz_order_want[k]})[:700] + " " + str(_ffz_order_edge),
+)
+
+# The class-body order rule against CPython itself: a generated corpus of class
+# bodies, each a prefix of up to two statements binding or deleting X, one
+# statement reading X at a tagged position (alone, or binding X too), and,
+# after an empty prefix, a suffix binding X. Each body runs with the module's
+# X a sentinel, and the tagged read records whether it saw the sentinel. The
+# guard may leave a read undecided (None); every read it decides must be the
+# one CPython made, and every store of X is the class's (False). Each form also
+# states whether the guard decides: a read after the binding form alone, and
+# the read form before `X = 1`, so a guard that decides less than the rule says
+# is refused too. Each read form runs once more in a class under `nonlocal X`
+# inside a def binding X, where every read is decided and is the def's. The
+# census asserts its preconditions: every binding form ran, and the guard
+# decided reads both ways.
+_FFZ_BINDS = {  # form: a read right after it is decided
+    "X = 1": True, "X, W = 1, 2": True, "[X, *W] = 1, 2, 3": True, "*X, W = 1, 2, 3": True, "X: int = 1": True, "X: int": True,
+    "X += 'c'": True, "def X(self):\n    pass": True, "async def X(self):\n    pass": True,
+    "class X:\n    pass": True, "import os as X": True, "from os import sep as X": True,
+    "if J:\n    X = 1": False, "if not J:\n    X = 1": False, "for X in [1]:\n    pass": False,
+    "while J:\n    X = 1": False, "with _ffz_nc as X:\n    pass": False,
+    "try:\n    X = 1\nexcept OSError:\n    pass": False, "match 1:\n    case X:\n        pass": False,
+    "(X := 1)": False, "del X": True,
+}
+_FFZ_READS = {  # form: the read is decided before a later `X = 1`
+    "_ffz_cap({t}, X)": True, "Z = _ffz_cap({t}, X)": True, "def m(self, a=_ffz_cap({t}, X)):\n    pass": True,
+    "@_ffz_dec({t}, X)\ndef m(self):\n    pass": True, "class K(_ffz_base({t}, X)):\n    pass": True,
+    "if _ffz_cap({t}, X):\n    pass": True, "for _ in [_ffz_cap({t}, X)]:\n    pass": True,
+    "def m(self, a: _ffz_cap({t}, X)):\n    pass": False,
+    "X = _ffz_cap({t}, X)": True, "X, W = _ffz_cap({t}, X), 2": True, "X += _ffz_cap({t}, X)": True,
+    "X: int = _ffz_cap({t}, X)": True, "def X(self, a=_ffz_cap({t}, X)):\n    pass": True,
+    "@_ffz_dec({t}, X)\ndef X(self):\n    pass": True, "class X(_ffz_base({t}, X)):\n    pass": True,
+    "if _ffz_cap({t}, X):\n    X = 1": False, "for X in [_ffz_cap({t}, X)]:\n    pass": False,
+    "Z = [(X := 1), _ffz_cap({t}, X)]": False,
+}
+
+
+def _ffz_census(guard):
+    """(reads run, decided, wrong, binding forms run, verdicts): the guard's class-body reads against
+    CPython's; a store not resolved to the class, or an undecided read under `nonlocal`, is wrong too."""
+    import contextlib
+    seen, ran, n, decided, wrong, verdicts = {}, set(), 0, {True: 0, False: 0}, [], {}
+
+    def cap(t, v):
+        seen[t] = v == "module"
+        return v
+
+    env = {"_ffz_cap": cap, "_ffz_dec": lambda t, v: (cap(t, v), lambda f: f)[1],
+           "_ffz_base": lambda t, v: (cap(t, v), object)[1], "_ffz_nc": contextlib.nullcontext(1), "J": 0}
+    bodies = [(p, r, s) for p in [()] + [(b,) for b in _FFZ_BINDS] + [(b, d) for b in _FFZ_BINDS for d in _FFZ_BINDS]
+              for r in _FFZ_READS for s in ([()] + [(b,) for b in _FFZ_BINDS] if not p else [()])]
+    for prefix, read, suffix in bodies + [(("nonlocal X",), r, ()) for r in _FFZ_READS]:
+        lines = [*prefix, read.format(t=1), *suffix]
+        src = "class C:\n" + "\n".join("    " + ln for stmt in lines for ln in stmt.split("\n"))
+        enclosed = prefix == ("nonlocal X",)
+        if enclosed:
+            src = "def _h():\n    X = 'fn'\n" + "".join("    " + ln + "\n" for ln in src.split("\n")) + "\n\n_h()\n"
+        seen.clear()
+        try:
+            exec(compile(src, "<ffz-census>", "exec"), {**env, "X": "module"})
+        except Exception:  # a body CPython refuses (del of an unbound X, str += int) reads nothing
+            continue
+        ran.update(() if enclosed else prefix + suffix)
+        for node, verdict in guard._resolved(_ffz_ast.parse(src).body[0]):
+            if node.id != "X":
+                continue
+            if not isinstance(node.ctx, _ffz_ast.Load):
+                if verdict is not False:
+                    wrong.append(f"store {verdict}: {src}")
+                continue
+            n += 1
+            verdicts[(prefix, read, suffix)] = verdict
+            if verdict is None and enclosed:
+                wrong.append(f"undecided under nonlocal: {src}")
+            if verdict is None or 1 not in seen:
+                continue
+            decided[verdict] += 1
+            if verdict != seen[1]:
+                wrong.append(src)
+    return n, decided, wrong, ran, verdicts
+
+
+_ffz_cn, _ffz_cdec, _ffz_cwrong, _ffz_cran, _ffz_cv = _ffz_census(_ffz)
+_ffz_after = "Z = _ffz_cap({t}, X)"
+_ffz_cprec = {
+    **{b: _ffz_cv.get((("X = 1", b) if b == "del X" else (b,), _ffz_after, ())) is not None for b in _FFZ_BINDS},
+    **{r: _ffz_cv.get(((), r, ("X = 1",))) is not None for r in _FFZ_READS},
+}
+_ffz_cprec_want = {**_FFZ_BINDS, **_FFZ_READS}
+R.check(
+    f"census (a class body's order against CPython): {_ffz_cn} class-body reads of X over generated bodies "
+    f"({len(_FFZ_BINDS)} binding forms, {len(_FFZ_READS)} read positions), every read the guard decides is "
+    "the one CPython made, each form is decided as the order rule states, and the guard decides reads both ways",
+    not _ffz_cwrong and _ffz_cdec[True] > 0 and _ffz_cdec[False] > 0 and _ffz_cran == set(_FFZ_BINDS)
+    and _ffz_cprec == _ffz_cprec_want,
+    f"decided {_ffz_cdec}, unrun binds {sorted(set(_FFZ_BINDS) - _ffz_cran)}, precision "
+    f"{ {k: v for k, v in _ffz_cprec.items() if v != _ffz_cprec_want[k]} }, wrong {len(_ffz_cwrong)}: "
+    + " | ".join(_ffz_cwrong[:3]),
+)
+
 # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
 # copies a binding only that file holds is refused with it, and held without it.
 import tempfile as _ffz_tempfile  # noqa: E402

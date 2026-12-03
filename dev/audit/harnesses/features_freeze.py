@@ -35,7 +35,10 @@ rather than a convention:
    binds nowhere as the reference files spell it. Which reads are global is
    Python's scope rule (`_Scopes`): a name an inner scope binds, as a
    parameter, a comprehension variable or otherwise, is that scope's inside
-   it and the module's outside it;
+   it and the module's outside it. A class body reads a name it binds by the
+   order it runs: the module's before the binding, the class's after it. A
+   read the source cannot order (a conditional or looped binding, a walrus,
+   an annotation) is compared as written and must resolve like any other;
    each other global it reads that the seam script binds at top level is
    bound there by another copy. A statement
    reading a helper the seam script wrote differently is the script's own
@@ -209,29 +212,129 @@ def _binds(node: ast.stmt) -> set[str]:
     return set()
 
 
+def _class_sets(node: ast.stmt) -> set[str]:
+    """The names one class-body statement leaves bound in the class once it
+    has run, whichever way it ran (a conditional or looped binding is none)."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)):
+        return _binds(node)
+    if isinstance(node, ast.Assign):
+        out, todo = set(), list(node.targets)
+        while todo:
+            t = todo.pop()
+            if isinstance(t, ast.Name):
+                out.add(t.id)
+            elif isinstance(t, (ast.Tuple, ast.List)):
+                todo.extend(t.elts)
+            elif isinstance(t, ast.Starred):
+                todo.append(t.value)
+        return out
+    if isinstance(node, (ast.AugAssign, ast.AnnAssign)) and isinstance(node.target, ast.Name) and node.value:
+        return {node.target.id}
+    return set()
+
+
+def _before_binding(node: ast.stmt) -> list[ast.AST]:
+    """The parts of a class-body statement that run before it binds anything:
+    an assignment's value, a def's decorators and defaults, a class's
+    decorators, bases and keywords."""
+    if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+        return [node.value] if node.value else []
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return [*node.decorator_list, *node.args.defaults, *(d for d in node.args.kw_defaults if d)]
+    if isinstance(node, ast.ClassDef):
+        return [*node.decorator_list, *node.bases, *node.keywords]
+    return []
+
+
+def _annotations(node: ast.stmt) -> list[ast.AST]:
+    """A class-body statement's annotations: Python 3.14 evaluates them lazily,
+    in a scope that sees the class as it stands when they are read."""
+    if isinstance(node, ast.AnnAssign):
+        return [node.annotation]
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        a = node.args
+        every = a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]
+        return [x.annotation for x in every if x.annotation] + ([node.returns] if node.returns else [])
+    return []
+
+
 class _Scope:
     """One scope of a top-level statement: what it binds, what it declares
-    global, and the names it uses. A `nonlocal` declaration needs no record:
-    it names a binding of an enclosing function, which the search meets."""
+    global, and the names it uses. A function's `nonlocal` declaration needs
+    no record: it names a binding of an enclosing function, which the search
+    meets. A class scope also records its body and, per name, the statements
+    that bind it, because a class body reads a name by the order it runs."""
 
     def __init__(self, parent: _Scope | None, kind: str):
-        self.parent, self.kind = parent, kind  # kind: module, function, class, comprehension
+        # kind: module, function, class, comprehension, annotation (type parameters)
+        self.parent, self.kind = parent, kind
         self.bound: set[str] = set()
         self.globals: set[str] = set()
+        self.nonlocals: set[str] = set()
         self.uses: list[ast.Name] = []
+        self.body: list[ast.stmt] = []
+        self.stmt = -1  # the class-body statement being visited
+        self.binds_at: dict[str, set[int]] = {}
+        self.stmt_of: dict[int, int] = {}
 
-    def is_module(self, name: str) -> bool:
-        """Whether `name` used in this scope is the module's, by Python's rule:
-        a global declaration wins, a binding here keeps it local,
-        and an enclosing class scope is skipped by everything nested in it."""
+    def bind(self, *names: str) -> None:
+        self.bound.update(names)
+        for name in names:
+            self.binds_at.setdefault(name, set()).add(self.stmt)
+
+    def use(self, node: ast.Name) -> None:
+        self.uses.append(node)
+        self.stmt_of[id(node)] = self.stmt
+
+    def is_module(self, node: ast.Name) -> bool | None:
+        """Whether a name used in this scope is the module's, by Python's rule:
+        a global declaration wins, a binding here keeps it local, and an
+        enclosing class scope is skipped by everything nested in it but an
+        annotation scope. A class body's own read of a name the class binds is
+        `_class_read`'s. None is a use the source cannot decide."""
+        name = node.id
         scope, first = self, True
         while scope.kind != "module":
             if name in scope.globals:
                 return True
+            if first and scope.kind == "class" and name in scope.bound and name not in scope.nonlocals:
+                return scope._class_read(node)
+            if (first and scope.kind == "annotation" and name not in scope.bound
+                    and scope.parent.kind == "class" and name in scope.parent.bound):
+                return None  # it reads the class as it stands when evaluated, else the module
             if (first or scope.kind != "class") and name in scope.bound:
                 return False
             scope, first = scope.parent, False
         return True
+
+    def _class_read(self, node: ast.Name) -> bool | None:
+        """A class body reads by LOAD_NAME: the class's binding if one has run,
+        else the module's. Statements run once, in order, so a read is the
+        module's before the class's first binding (that binding's own value,
+        defaults, decorators and bases included) or after an unconditional
+        `del`, and the class's after an unconditional binding; a conditional
+        or looped binding, a walrus and an annotation leave it undecided."""
+        if not isinstance(node.ctx, ast.Load):
+            return False
+        name, i = node.id, self.stmt_of[id(node)]
+        at = self.binds_at.get(name, set())
+        bare = lambda s: isinstance(s, ast.AnnAssign) and s.value is None  # noqa: E731
+        state: bool | None = True
+        for j, s in enumerate(self.body[:i]):
+            if j not in at or bare(s):
+                continue
+            if isinstance(s, ast.Delete) and any(isinstance(t, ast.Name) and t.id == name for t in s.targets):
+                state = True
+            else:
+                state = False if name in _class_sets(s) else None
+        stmt = self.body[i]
+        inside = lambda parts: any(n is node for p in parts for n in ast.walk(p))  # noqa: E731
+        if inside(_annotations(stmt)):
+            return None
+        if i not in at:
+            return state
+        walrus = any(isinstance(n, ast.NamedExpr) and n.target.id == name for n in ast.walk(stmt))
+        return state if inside(_before_binding(stmt)) and not walrus else None
 
 
 class _Scopes(ast.NodeVisitor):
@@ -262,8 +365,8 @@ class _Scopes(ast.NodeVisitor):
         if not params:
             return self.scope
         outer = self.scope
-        tp = self._enter("function")
-        tp.bound.update(p.name for p in params)
+        tp = self._enter("annotation")
+        tp.bind(*(p.name for p in params))
         self.scope = outer
         self._visit_in(tp, [b for p in params for b in (getattr(p, "bound", None), getattr(p, "default_value", None))])
         return tp
@@ -276,13 +379,13 @@ class _Scopes(ast.NodeVisitor):
         self._visit_in(inner, [a.annotation for a in every] + [getattr(node, "returns", None)])
         self.scope = inner
         fn = self._enter("function")
-        fn.bound.update(a.arg for a in every)
+        fn.bind(*(a.arg for a in every))
         self._visit_in(fn, body if isinstance(body, list) else [body])
         self.scope = outer
 
     def visit_FunctionDef(self, node) -> None:
         self._visit_in(self.scope, node.decorator_list)
-        self.scope.bound.add(node.name)
+        self.scope.bind(node.name)
         self._function(node, node.args, node.body)
 
     visit_AsyncFunctionDef = visit_FunctionDef
@@ -292,13 +395,15 @@ class _Scopes(ast.NodeVisitor):
 
     def visit_ClassDef(self, node) -> None:
         self._visit_in(self.scope, node.decorator_list)
-        self.scope.bound.add(node.name)
+        self.scope.bind(node.name)
         outer = self.scope
         inner = self._type_params(node)
         self._visit_in(inner, node.bases + node.keywords)
         self.scope = inner
         cls = self._enter("class")
-        self._visit_in(cls, node.body)
+        cls.body = node.body
+        for cls.stmt, stmt in enumerate(node.body):
+            self._visit_in(cls, [stmt])
         self.scope = outer
 
     def _comprehension(self, node, results) -> None:
@@ -323,57 +428,74 @@ class _Scopes(ast.NodeVisitor):
         scope = self.scope
         while scope.kind == "comprehension":
             scope = scope.parent
-        scope.bound.add(node.target.id)
-        scope.uses.append(node.target)
+        scope.bind(node.target.id)
+        scope.use(node.target)
 
     def visit_Global(self, node) -> None:
         self.scope.globals.update(node.names)
 
+    def visit_Nonlocal(self, node) -> None:
+        self.scope.nonlocals.update(node.names)
+
     def visit_Import(self, node) -> None:
-        self.scope.bound.update((a.asname or a.name).split(".")[0] for a in node.names)
+        self.scope.bind(*((a.asname or a.name).split(".")[0] for a in node.names))
 
     def visit_ImportFrom(self, node) -> None:
-        self.scope.bound.update(a.asname or a.name for a in node.names if a.name != "*")
+        self.scope.bind(*(a.asname or a.name for a in node.names if a.name != "*"))
 
     def visit_ExceptHandler(self, node) -> None:
         if node.name:
-            self.scope.bound.add(node.name)
+            self.scope.bind(node.name)
         self.generic_visit(node)
 
     def visit_MatchAs(self, node) -> None:
         if node.name:
-            self.scope.bound.add(node.name)
+            self.scope.bind(node.name)
         self.generic_visit(node)
 
     def visit_MatchStar(self, node) -> None:
         if node.name:
-            self.scope.bound.add(node.name)
+            self.scope.bind(node.name)
 
     def visit_MatchMapping(self, node) -> None:
         if node.rest:
-            self.scope.bound.add(node.rest)
+            self.scope.bind(node.rest)
         self.generic_visit(node)
 
     def visit_Name(self, node) -> None:
         if not isinstance(node.ctx, ast.Load):
-            self.scope.bound.add(node.id)
-        self.scope.uses.append(node)
+            self.scope.bind(node.id)
+        self.scope.use(node)
+
+
+def _resolved(node: ast.stmt) -> list[tuple[ast.Name, bool | None]]:
+    """Each name node in one top-level statement with `_Scope.is_module`'s answer."""
+    scopes = _Scopes()
+    scopes.visit(node)
+    return [(n, s.is_module(n)) for s in scopes.all for n in s.uses]
 
 
 def _module_names(node: ast.stmt) -> list[ast.Name]:
     """Every name node in one top-level statement that Python resolves to the
     module: a read, a write at its own level, or a write a `global`
-    declaration sends there (any other write binds its own scope)."""
-    scopes = _Scopes()
-    scopes.visit(node)
-    return [n for s in scopes.all for n in s.uses if s.is_module(n.id)]
+    declaration sends there (any other write binds its own scope). A use the
+    source cannot decide is not one, so it is compared as written."""
+    return [n for n, mod in _resolved(node) if mod]
 
 
 def _global_reads(node: ast.stmt) -> set[str]:
-    """The names a top-level statement reads from its module, by Python's
+    """The names a top-level statement may read from its module, by Python's
     scope rule (`_Scopes`): a name an inner scope binds is that scope's
-    wherever it is read there, and the module's wherever it is read outside."""
-    return {n.id for n in _module_names(node) if isinstance(n.ctx, ast.Load)}
+    wherever it is read there, and the module's wherever it is read outside;
+    a read the source cannot decide counts, so its binding must resolve."""
+    return {n.id for n, mod in _resolved(node) if mod is not False and isinstance(n.ctx, ast.Load)}
+
+
+def _undecided_reads(node: ast.stmt) -> set[str]:
+    """The names a top-level statement reads where the source cannot say whose
+    binding answers: `canonical` leaves them as written, so even an import-bound
+    one must resolve to the reference files' origin."""
+    return {n.id for n, mod in _resolved(node) if mod is None and isinstance(n.ctx, ast.Load)}
 
 
 def _import_origin(node: ast.Import | ast.ImportFrom, name: str) -> tuple:
@@ -478,10 +600,10 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
     same = {id(n): n for n in seam_tree.body
             if not is_import(n) and any(canonical(n, spelling) in texts.get(b, ()) for b in _binds(n))}
 
-    def resolves(binding: ast.stmt, name: str) -> bool:
+    def resolves(binding: ast.stmt, name: str, written: bool) -> bool:
         if not is_import(binding):
             return id(binding) in same
-        if name in seam_imports:  # spelled as its origin, so the text comparison compared it
+        if name in seam_imports and not written:  # spelled as its origin, so the text comparison compared it
             return True
         origin = _import_origin(binding, name)
         return origin in origins.get(name, ()) or (origin == (plants_module, 0, name) and name in plants_names)
@@ -490,7 +612,9 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
     while changed:  # dropping one statement can unresolve another's read: to a fixpoint
         changed = False
         for key, node in list(same.items()):
-            if not all(resolves(b, g) for g in _global_reads(node) - _binds(node) for b in top.get(g, ())):
+            written = _undecided_reads(node)
+            if not all(resolves(b, g, g in written)
+                       for g in _global_reads(node) - _binds(node) for b in top.get(g, ())):
                 del same[key]
                 changed = True
     return [n for n in seam_tree.body if id(n) in same]
