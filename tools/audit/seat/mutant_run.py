@@ -759,7 +759,7 @@ PIN_PATHS = ("tests/mutation_budgets.json", "tests/mutation_ledger/")
 
 
 def diff_files(root: Path, rng: str) -> set[str]:
-    r = git(root, "diff", "--name-only", "--no-color", "--diff-filter=AM", rng)
+    r = git(root, "diff", "--no-renames", "--name-only", "--no-color", "--diff-filter=AM", rng)
     if r.returncode:
         raise Refusal("git diff " + rng + " failed: " + r.stderr.strip())
     return set(r.stdout.split())
