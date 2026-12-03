@@ -1,0 +1,17 @@
+head 8949256d92da21e6d286cf44377036530081c370
+RESULT tests/replay/owner-2026-10-30-away.json steps=1 distinct_c=1 fit=none
+RESULT tests/replay/synthetic-dhw-only.json steps=0 distinct_c=0 fit=none
+RESULT synthetic-download.json steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+RESULT synthetic-wrapper.json steps=0 REFUSED=no-replay-half
+RESULT dl.json.gz steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+RESULT overcap.json steps=0 REFUSED=bundle-not-inline
+RESULT bare.json steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+RESULT synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+RESULT synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+RESULT synthetic-wrapper steps=0 REFUSED=no-replay-half
+base 2bccf085c19e7ea56403f848fe6a77a41edd8a39
+RESULT tests/replay/owner-2026-10-30-away.json steps=1 distinct_c=1 fit=none
+RESULT tests/replay/synthetic-dhw-only.json steps=0 distinct_c=0 fit=none
+RESULT synthetic-download.json steps=0 distinct_c=0 fit=none
+RESULT synthetic-wrapper.json steps=0 distinct_c=0 fit=none
+RESULT bare.json steps=0 distinct_c=0 fit=none
