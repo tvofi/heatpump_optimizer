@@ -1,0 +1,12 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  ok   the disinfection write-failed notice is raised once and cleared once
+Stale DSO catalog row stale_row failed parse; not writing
+Stale DSO catalog row stale_row failed parse; not writing
+  ok   R11-SEAM-cycle-reporting-p2 fafb0d2c solve_failures issue at the third failed solve
+mutant [s/-5.0 <= value <= 35.0 else None/-5.0 <= value <= 36.0 else None/] rc=1
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  ok   the disinfection write-failed notice is raised once and cleared once
+Stale DSO catalog row stale_row failed parse; not writing
+Stale DSO catalog row stale_row failed parse; not writing
+  ok   R11-SEAM-cycle-reporting-p2 fafb0d2c solve_failures issue at the third failed solve
+mutant [s/age > timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES)/age > timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES + 1)/] rc=1
