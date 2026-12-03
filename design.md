@@ -1,49 +1,75 @@
-# R11-HOTFIX-SOLVE-COST: design note
+# R11-HOTFIX-SOLVE-COST: design note, revision 2
 
-Status: **incomplete: shape not decided.** Two shapes were spiked and measured, and both lose (see §4). The cost has been located but its cause in the objective has not. §6 names the next measurement. This note hands the group back to the orchestrator; it does not dispatch a fixer.
+Answers `Design review: revise d001a7074e` point by point (§R). Base 17c0fdfc7927e2872870825bb03cc9a2f3d098fb, no predecessor (`After: none`), code read at the base. Figures are snapshots at the base, re-run with the carry-0 scripts; the fixer re-measures at its own merge base (§6).
 
-Base: 69c36b44489d7f647ab64725fc361f0b33a6f4a2 (= origin/main when read). There is no predecessor (`After: none`). Evidence branch handoff/r11-nightly-reds-1203 at 185454bb9f: its three commits carry no notes file and no "Red 2" section. The bisect below was re-run here with the carry-0 scripts (sweep_counts.py, cmp_counts.py) and a caller-attribution wrapper around `HeatPumpOptimizer._solve_space` and `_lbfgsb_run`. Every figure below is a snapshot at this base; re-measure at your own merge base.
+**Status: shape decided (§4). The fixer's dispatch waits on one owner ruling (§4.3), because every measured width of the shape ships a plan the true objective scores higher.** The verdict routed exactly this case to the owner before a third note.
 
-## 1. The red, at its check
+## 1. Cause, measured
 
-Nightly slow job 143921244027 (main 7c9ffb609d) failed 2 of 122 stress checks. The first is the per-scenario CPU check: shoulder/tariff+pv+cycle exceeded its budget (ratio printed in the log). The second is the sweep ratio, over `SWEEP_BUDGET_RATIO`.
+Probe: a seat script (scratch, not committed; reproducible from this description). It captures the first `_relaxed_plans` call of `_optimize_with_dhw`'s first space solve (scope, starts, hot-water plan) and the horizon, rebuilds `_solve_objectives` with one term removed at a time, and along relaxed run 1's evaluated points compares each term's change with its forward-difference gradient (production step `_LBFGSB_FD_EPS`, one-sided at a bound) and with a central difference along the step. Scenario shoulder/tariff+pv+cycle.
 
-## 2. Bisect (solver evaluations, `SolverWork.evaluations`; deterministic)
-
-| pair | scenarios differing | sweep evals | notable |
+| arm | run 1 nit / nfev | 5 starts, nfev/nit | without the capacity term |
 |---|---|---|---|
-| 908956ba3c → 274078eab0 (#3805) | 8, all `*cycle` (engaged) | 40216 → 42072 | shoulder/tariff+pv+cycle 1640 → 3172 (1.93x, not the brief's 2.6x); winter/cycle and winter/pv+cycle 1196 → 1600; three scenarios got cheaper; plans differ on all 8 |
-| 91dff0fd91 → 958c1df78f (#3960) | 9, all `*/2z/space*` | 42072 → 43118 | +6..+53 % evaluations, 2 more L-BFGS-B calls each, plans identical |
-| 958c1df78f → base | 0 | 43118 | — |
+| base, committed charges | 32 / 108 | 3.49 | **1.52** |
+| base, `_charge_runs` patched to None | 66 / 94 | 1.35 | 1.41 |
+| 908956ba3c (null control, pre-#3805) | 66 / 94 | — | — |
 
-#3960 belongs to another seam: `HeatPumpOptimizer._optimize_space_only`'s two-zone continuation, which deliberately adds one L-BFGS-B start (#3881). This group does not own it (designer.md step 2). Carry: dismissed: a priced, plan-neutral cost of #3881's fix in a seam this group does not own; the orchestrator rules whether it needs its own group. With #3805's excess removed, the sweep would sit about 1.5k evaluations under base, which leaves the sweep ratio's margin thin.
+- The base with `_charge_runs` returning None reproduces 908956ba3c bit for bit (scenario evaluations 1640 both; run 1 identical). So the whole regression on this scenario is the commit of hot-water charges, and the null control's tree and the uncommitted arm agree.
+- Removing the **capacity term** (`HeatPumpOptimizer._grid_terms`, i.e. `tariff.peak_cost_smooth` / `tariff.peak_cost_batch`) brings committed backtracking back to the uncommitted ratio; removing it from the uncommitted arm moves almost nothing. Energy, comfort and terminal ablations do not separate the arms; the duty-switch term is absent here (no priced stop).
+- The kink is the **threshold hinge** in the window excess (tariff.py `_peak_excess`, `np.maximum(0.0, windows - bill.threshold_kw)`; batch twin in `peak_cost_batch`), not the top-k switch. Along run 1, pairs 10–30 alternate: metering window 15 (steps 60–63, hot-water step 63) crosses the 3.0 kW threshold and back, the capacity term's step change halves each time (0.148, 0.076, 0.040, 0.028, …) while its central difference at the start point is 0 — a line search backtracking onto a one-sided slope of 20 per kW excess. Window 20 (hot-water steps 80–82) does the same at pair 33. Committed charges run at 4.8 kW (p_max 6.0) on 11 steps instead of 19 lower levels, so the space draw the descent wants in those hours lands the window exactly on the hinge, which is where the optimum lies.
 
-## 3. Where #3805's cost lands (measured, shoulder/tariff+pv+cycle)
+## 2. Owning seam (answers R2)
 
-- All 3172 evaluations are in the **first** `solve_space` of `_optimize_with_dhw`, on the committed DHW plan (11 charging steps instead of 19). `_co_optimize` and `_avoid_priced_switches` add none here. On winter/cycle, `_co_optimize` now runs its re-solve, adding 368 evaluations and 5 calls.
-- The relaxed multi-start (`_relaxed_plans`, its 10 runs) holds the bulk: 1468 → 3054 evaluations. **Its iterations fell, 529 → 421 nit; evaluations per iteration rose, 1.39 → 3.6.** One run in the runs-commit stage (`_resolved_runs`) ends `ABNORMAL` after nit=1 and nfev=46. The extra work is therefore line-search backtracking, not a longer descent. At the end point of each relaxed run, the secant slope along −g at a 1e-2 step is 0.51–0.82 under the committed plan, against 0.06–0.38 before. The landscape is stiffer along descent directions. Which objective term does this under committed full-power charges is **not established** (§6).
-- The true objective does improve: 27.40 → 21.44 on this scenario. #3805's plan is the better one, and a fix may not give it back.
+Owner: optimizer.py, `HeatPumpOptimizer._grid_terms` and the two capacity operands of `_solve_objectives` (optimizer.py:5527 and optimizer.py:5575), chosen per descent exactly as `_descent_pair` already chooses the start term. tariff.py gains one pure function beside `peak_cost_smooth` (the solver-only surrogate it already owns), reusing `_window_means_batch`, `billed_windows`, `_day_peaks_batch` and `_plateau_aware_topk_sum_batch`; it holds no state and no caller but `_grid_terms`. `tests/seam_map.json` has no entry for either module. **No write path into dhw_charges.py or runs.py**: the spikes touched neither, and `commit_charges`' plan reaches the solve unchanged.
 
-## 4. Shapes tried (spikes off-ref, not committed; diffs reproducible from the descriptions)
+## 3. Sibling sites (step 5)
 
-A. **Warm start.** Descend on an uncommitted plan from a second runs-free `DhwPlanner`, as `_combi_flux_exchange` already builds one. Then descend on the committed plan from that result. Sweep 43118 → **46990**, shoulder/tariff+pv+cycle 3172 → 2500, every engaged scenario +5 calls. Lost on call count: the warm solve is still a multi-start (`_solve_space` keeps the extra starts), and it runs on the same stiff landscape.
+`git grep -n "peak_cost_smooth(\|peak_cost_batch(\|capacity(\|capacity_batch(\|_grid_terms(" -- custom_components` at the base: the surrogate's only consumers are `_grid_terms` (optimizer.py:4260-4264) and its two operands above. `_solve_objectives` serves both `_optimize_with_dhw` and `_optimize_space_only`, so an engaged space-only solve's descent (optimizer.py:5652) takes the shape too: covered, and the sweep below includes it (no space-only scenario moved). The billed figure `tariff.peak_cost` is untouched.
 
-B. **Split descent.** `_relaxed_plans` runs on the uncommitted plan's scope, with its plans clipped to the committed headroom. `_commit_runs` runs on the committed plan. Sweep 43118 → **42096**, shoulder/tariff+pv+cycle 3172 → **1552**, simulate steps −3.6 %. **Lost on price optimality.** The shipped true objective is worse on all 8 engaged scenarios: shoulder/tariff+cycle 18.80 → 21.05 (+12 %), winter/tariff+cycle 155.20 → 158.77, shoulder/tariff+pv+cycle 21.44 → 21.66. Seeds from the uncommitted landscape sit in the wrong basin for the committed one. The brief allows a changed plan only with justification, and a dearer plan has none.
+## 4. Shape
 
-Not tried: raising either ratio, `SOLVE_BUDGET_RATIO`, or the replay ref31 class budget. All of these are refused by the brief.
+**4.1 Decided: the descent prices the capacity threshold as a softplus hinge.** On a descent (`descent` truthy, i.e. the relaxed and unpriced multi-starts and nothing else), the capacity operand replaces `max(0, w − threshold)` by `τ·log(1 + exp((w − threshold)/τ))` per metering window, everything downstream unchanged. The true objective (`descent` None) keeps `peak_cost_smooth`, so `_commit_runs`, `_resolved_runs`, candidate scoring and `objective_value` are unchanged in definition. Interfaces: the two capacity closures take the `descent` argument the start and switch operands already take; no payload key, entity attribute or published figure changes. Invariant kept: the scalar and batch twins stay row-for-row bit-identical (tests/features.py `_grad_parity` and the #948 grid extend to the new arm). Flow is unchanged: `_optimize_with_dhw` → `_solve_space` → `_relaxed_plans` (descent: softened) → `_commit_runs` (true objective).
 
-## 5. Owning seam (provisional)
+**4.2 Measured (spike, off-ref).** Sweep evaluations and the true objective of the shipped plan per scenario that moved; nothing else moved.
 
-Optimizer.py owns the order of solves: `_optimize_with_dhw` → `_solve_space` → `_relaxed_plans`/`_commit_runs`. `dhw_charges.commit_charges` and `runs` are callees and stay unchanged under both spiked shapes. `tests/seam_map.json` has no entry for these modules. If §6 puts the cause in an objective term, the owner moves to that term's module, and the note must be re-cut.
+| τ (kW) | shoulder/tariff+pv+cycle evals | sweep evals | true objective, base → spike |
+|---|---|---|---|
+| base | 3172 (pre-#3805 1640) | 43118 | — |
+| 0.05 | 1790 | 42628 | +0.67 % … +0.84 % on all 4 movers |
+| 0.01 | 2112 | (subset) | +0.18 %, +0.26 %, winter/tariff+cycle +1.37 % |
+| 0.002 | 1992 | (subset) | +0.004 %, +0.16 %, winter/tariff+cycle +0.003 %; winter evals 1086 → 1266 |
 
-## 6. Next measurement (owed before any shape)
+A global variant (true objective softened too) cut sweep evaluations to 41846 and moved 8 scenarios (all capacity-tariff), with every plan now scored by the softened term, so its objective is not comparable: lost, it changes what every capacity-tariff plan is scored by.
 
-1. Per objective term, compare the batched gradient with a central difference along the L-BFGS-B search directions of relaxed run 1, under the committed and the uncommitted plan (`_descent_pair`'s pair, `_space_scope`'s bounds). The term whose secant/gradient mismatch or curvature grows with the committed plan is the cause. The null control is the same probe on 908956ba3c. The probe moves nothing there if the term only matters under committed plans.
-2. If the cause is a kink or stiffness the commit introduces, for example a joint-draw term where space + DHW meets a level, the fix shape is to smooth or rescale that term. The plan then stays at or below the base objective, and plan-neutrality is checked per scenario with cmp_counts.py plus the true-objective score.
-3. Acceptance, for the fixer's failing test: shoulder/tariff+pv+cycle evaluations ≤ 1640 (its pre-#3805 count, re-measured); sweep evaluations under base; no engaged scenario's shipped true objective above base. The meter's null control is a solver-tolerance change: the brief reports it moves 36 of 54 scenarios (not re-run here).
+**4.3 Owner ruling owed before dispatch.** The cost is located at a kink the optimum sits on: any surrogate that smooths it moves the relaxed end point, and the true-objective polish does not return it to the hinge. Of seven arms measured over two notes (A, B, global, three widths), none is both cheaper and not dearer. The options are: (i) this shape at the smallest width that passes the per-scenario check, shipping plans dearer by at most the spike's figures (justified in the body as the price of the solve budget); (ii) keep the plan and raise a budget the brief refuses (`SOLVE_BUDGET_RATIO`, `SWEEP_BUDGET_RATIO`, replay `COST_CLASS_BUDGETS` ref31 in tests/replay.py); (iii) accept the red. The note recommends (i) at τ = 0.002; the ruling is the owner's (brief: "plan unchanged or the change justified").
 
-## 7. Process
+## 5. Alternatives (lost, by code)
 
-State (d). #3885 took stress.py off pull requests, so neither regression met its gate at PR time. Carry: round-end triage (brief), not built here.
+- A warm start (revision 1): +5 L-BFGS-B calls per engaged scenario; call count.
+- B split descent (revision 1): seeds from the uncommitted bounds, dearer on all 8 engaged scenarios (+12 % on one); state ownership — the relaxed scope stops matching the plan it commits.
+- Global softening (§4.2): changes the true objective of every capacity-tariff solve, 8 movers; blast radius.
+- Smoothing the top-k selection instead: not the kink (§1: central difference 0 at a single-window crossing).
 
-Seat time: over the 1 h L box (two spikes).
+## 6. Evidence plan, by file (answers R4)
+
+Every threshold is an enumerator the fixer re-runs; no figure above is a threshold.
+1. **Failing test** (tests/stress.py, the sweep's own per-scenario check): `sweep_counts.py` on the merge base with optimizer.py's `_charge_runs` patched to return None gives the per-scenario bound E₀ for shoulder/tariff+pv+cycle; the test fails at the merge base (evaluations ≥ 1.5·E₀) and passes at the fix head (≤ 1.25·E₀). The fixer records E₀ and both counts in the body.
+2. **Finder's harness, both ends**: carry 0's `sweep_counts.py` on merge base and fix head, `cmp_counts.py` between them; every differing scenario must be an engaged tariff scenario, and the sweep total must fall.
+3. **True objective per engaged scenario**: `sweep_counts.py` extended by one field, the shipped `objective_value`, on merge base and fix head; each mover's delta goes in the body against the owner's ruling (§4.3).
+4. **Null control for the meter**: the brief's solver-tolerance change (moves 36 of 54 scenarios, not re-run here) plus this note's: `_charge_runs` → None must leave the fix head's shoulder/tariff+pv+cycle count at E₀ ± the shape's own effect on an uncommitted plan.
+5. **Goldens**: capacity-tariff engaged fixtures will move; claimed in tests/golden/claimed_drift.txt with direction (claim-files.md), never re-recorded.
+6. **Mutation target**: the descent condition on the two capacity operands (optimizer.py:5527, optimizer.py:5575) — forcing it false must fail step 1, forcing it true must fail tests/features.py's true-objective parity.
+
+## 7. Hot files, ordering, carries (answers R3)
+
+Hot file optimizer.py. design/R11-DHW-CANDIDATE-STAGE: merged as #3995 (ab27c2fd85 is an ancestor of the base): not in flight. design/R11-SEAM-solver-coopt: in flight as draft #4037, which changes `_relaxed_plans` (an arm argument) and `_better_objective`; this shape touches `_grid_terms` and `_solve_objectives`' capacity operands, so the functions do not overlap and no `after:` edge is needed. #4037's arms run only where a stop is priced, which no mover here does. Whichever merges second re-runs §6.1–6.3 at its merge base. #3960's +6…+53 % on */2z/space* stays out of scope (orchestrator decision, verdict). Process state (d), #3885: round-end triage. Carries owed: none.
+
+## Notes for the fixer
+
+The spike edited only the two closures in `_grid_terms` and the two operand calls; the helper belongs in tariff.py, not optimizer.py. Keep the batch twin's `above` filter correct: a softplus excess is never exactly zero, so every row is chargeable.
+
+## R. Revise points
+
+R1 shape-undecided: §1 names the term and §4.1 the shape; §4.3 is the owner ruling the verdict routed. R2: §2. R3: §7. R4: §6.
+
+Seat time: over the L box. Seat tokens: not reported by the harness.
