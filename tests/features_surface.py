@@ -2304,6 +2304,14 @@ R.check(
     and _wc_old_plain[0]["savings_sek"] is not None and "saving_wood_cost" not in _wc_old_plain[0],
     repr((_wc_old_wood[0], _wc_old_plain[0])),
 )
+_wc_basis_led = _wc_ledger.MonthlyLedger()
+_wc_basis_led.observe_spot_and_settle_savings(datetime(2026, 1, 9, tzinfo=timezone.utc), 1.0,
+                                              {"baseline_kw": 2.0, "power": 1.0, "wood_heated": False}, 1.0, 1.0)
+R.check(
+    "the fuel basis is one fold on the month's first booking, as the reference basis is",
+    _wc_basis_led.months["2026-01"]["meta"].get(_wc_ledger.FUEL_BASIS_META) == {"sum": 1.0, "count": 1},
+    repr(_wc_basis_led.months["2026-01"]["meta"]),
+)
 # The wood floor (design section 5, arm M1): every interval wood-heated, so
 # the calibration takes the floor branch. Over b x u x o it is never further
 # from the pump's power-level error b than the uncalibrated 1.0 where o <= u,
