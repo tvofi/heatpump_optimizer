@@ -10684,9 +10684,9 @@
     "Moved from R11-INTAKE-R10-RESIDUE carry 29 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nMoved from R10-ROUND-PLAYBOOK-FINAL carry 39 (0-based) by the orchestrator s14 carry triage 2026-11-13 under the owner's 2026-11-12 ruling (self-fed work that moves closure goes to round 11). Text verbatim:\n\nFrom r10-outside-learner-robustness-p2, body item 4b518e5d: Round 11: the scaled settling tail. Measured on `dev/audit/harnesses/boost_press_tail_walk.py` (table above, both slopes, with the heat-free `freeze` twins as the null control): neither formula keeps every press arm within `press_120x1_full`'s |worst| on `tests/boost_drift_replay.py`'s replay. The freeze with no heat walks the scale as far as the press does (-0.0232 vs -0.0237), so the walk is the freeze's sample selection, not the heat. The walk is also not monotone in the tail (press 10x1: +0.0028 at a 1.5 h tail, -0.0237 at 4.55 h). Precondition a future formula must meet: every press arm of the harness within the absolute bound under `slope<new>` at its own merge base, re-measured and not carried from these figures, plus an explanation of the freeze-skip walk (why a heat-free freeze of these hours moves the interval learner, and why the formula's arms are not tuned to this scenario's hours). The data such a formula prices on already ships: `BoostState.space_boosted`, persisted as `space_settle/boosted_h`. Carry: R10-ROUND-PLAYBOOK-FINAL (items 4b518e5d)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-seam-learners-freeze-walk",
-    "commit": null,
+    "commit": "198e3c7399d0ba8734ed85fe3ae2453063b6257e",
     "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
     "next_step": "fixer (M, opus), measurement first, after R11-OWNER-BOOST-DURATION merges; a fix wider than the learner's sample selection is a stop for a design",
     "note": null,
