@@ -1,0 +1,40 @@
+2026-12-03T19:45:35.9765832Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-03T19:45:35.9766118Z ##[endgroup]
+2026-12-03T19:45:36.0657282Z count=1
+2026-12-03T19:45:36.0657675Z shards=[1]
+2026-12-03T19:45:36.0761478Z Post job cleanup.
+2026-12-03T19:45:36.1432980Z [command]/usr/bin/git version
+2026-12-03T19:45:36.1467068Z git version 2.56.1
+2026-12-03T19:45:36.1494030Z Temporarily overriding HOME='/home/runner/work/_temp/a8de7cee-ab07-4d94-a1ed-368b6964e72f' before making global git config changes
+2026-12-03T19:45:36.1495059Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:45:36.1498659Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-03T19:45:36.1525292Z Removing SSH command configuration
+2026-12-03T19:45:36.1530512Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:45:36.1583612Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:45:36.1843155Z Removing HTTP extra header
+2026-12-03T19:45:36.1847765Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:45:36.1879936Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:45:36.2134110Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:45:36.2139681Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:45:36.2162118Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T19:45:36.2162867Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T19:45:36.2163318Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:45:36.2163636Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:45:36.2168955Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T19:45:36.2188051Z /home/runner/work/_temp/git-credentials-a7a154d3-b094-4151-8a66-8c6fb4e42e0e.config
+2026-12-03T19:45:36.2195443Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a7a154d3\-b094\-4151\-8a66\-8c6fb4e42e0e\.config
+2026-12-03T19:45:36.2232186Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T19:45:36.2252475Z /home/runner/work/_temp/git-credentials-a7a154d3-b094-4151-8a66-8c6fb4e42e0e.config
+2026-12-03T19:45:36.2259304Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a7a154d3\-b094\-4151\-8a66\-8c6fb4e42e0e\.config
+2026-12-03T19:45:36.2286785Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:45:36.2305729Z /github/runner_temp/git-credentials-a7a154d3-b094-4151-8a66-8c6fb4e42e0e.config
+2026-12-03T19:45:36.2311536Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a7a154d3\-b094\-4151\-8a66\-8c6fb4e42e0e\.config
+2026-12-03T19:45:36.2340318Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:45:36.2359104Z /github/runner_temp/git-credentials-a7a154d3-b094-4151-8a66-8c6fb4e42e0e.config
+2026-12-03T19:45:36.2364760Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a7a154d3\-b094\-4151\-8a66\-8c6fb4e42e0e\.config
+2026-12-03T19:45:36.2393348Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:45:36.2640995Z Removing credentials config '/home/runner/work/_temp/git-credentials-a7a154d3-b094-4151-8a66-8c6fb4e42e0e.config'
+2026-12-03T19:45:36.2782257Z Evaluate and set job outputs
+2026-12-03T19:45:36.2787324Z Set output 'shards'
+2026-12-03T19:45:36.2788948Z Set output 'count'
+2026-12-03T19:45:36.2801037Z Cleaning up orphan processes

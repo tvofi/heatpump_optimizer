@@ -1,0 +1,6 @@
+== R0-unmutated: if None in (p0, p1, i0, i1) or k in same:
+controls 44 failed 0 []
+== R1-drop: if None in (p0, p1, i0, i1):
+controls 44 failed 1 ['control:not_frozen:record_held']
+== R2-whole-entity: if None in (p0, p1, i0, i1) or same:
+controls 44 failed 1 ['control:not_frozen:record_held']
