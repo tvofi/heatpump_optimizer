@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans CLAMP_DROP 73747d11",
+  "killed_by": "tests/features_plan.py",
+  "old": "        plans.append(np.clip(free_res.x, 0.0, free_room))",
+  "reason": "CLAMP_DROP (`plans.append((free_res.x))`) run by hand on the check 'each descent's relaxed plan is clipped into its own box' of tests/features_plan.py, which stubs the multi-start to return an x outside both boxes: ok at the head, FAIL under the mutant (the unpriced plan read [-0.5, 3.0, 0.75] against the bound [1.0, 2.0, 0.5]). Before that check the mutant survived the whole of tests/features_plan.py (ALL 101 PASSED)."
+}
