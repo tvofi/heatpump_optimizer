@@ -1,0 +1,23 @@
+== unmutated
+rc=0
+== M1 RUN_ENDS without ')'
+1032:RUN_ENDS = ";&|>\n"
+    raise ValueError("No closing quotation")
+ValueError: No closing quotation
+rc=1
+== M2 quote-blind cut (old [^;&|\n]*)
+    raise ValueError("No closing quotation")
+ValueError: No closing quotation
+rc=1
+== M3 grader_runs ignores GRADER_EXEMPT_PROGS
+ tools/pr/ci_predict.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL the arm makes every pinned run but the agreement arm's and the exempt -- {('policy-docs', 'field_coverage.mjs'), ('wave-script', 'check-wave-script.mjs'), ('policy-docs', 'fragments_sync.mjs'), ('pr-contract', 'figure_block.py'), ('policy-docs', 'machinery_ratchet.py', '--check-event'), ('pr-contract', 'policy_lint.mjs', '--pr-body', '--head', '--base', '--title', '--author', '--commits-file', '--paths-file', '--existing-file', '--outside-pull', '--outside-ref'), ('pr-contract', 'gh_read_run.py'), ('policy-docs', 'codeowners_gap.py', '--check'), ('wave-script', 'fold_ledger.py'), ('budget-raise-gate', 'budget_raise_gate.py', '--base', '--head', '--pr'), ('pr-contract', 'preflight.sh'), ('policy-docs', 'policy_lint.mjs'), ('pr-contract', 'gh_read_run.py', '--paginate', '--jq'), ('pr-contract', 'gh_read_run.py', '--jq'), ('policy-docs', 'policy_lint.mjs', '--hooks'), ('wave-script', 'agreement.mjs', '--self-test'), ('env-matrix', 'policy_lint_envmatrix.mjs'), ('briefs', 'brief_lint.mjs'), ('pr-contract', 'figure_block.py', '--base', '--head'), ('wave-script', 'fold_ledger.py', '--self-test'), ('pr-contract', 'figure_lint.mjs', '--pr-body'), ('policy-docs', 'rules_sync.mjs', '--check'), ('pr-contract', 'prepr.sh', '--version-edit'), ('pr-contract', 'carry_audit.py', '--body', '--branch')}
+  FAIL pr-contract's retried gh reads grade no file and owe no token (null control: its preflight run is graded)
+rc=2
+== M4 grader_gaps ignores GRADER_EXEMPT_PROGS
+ tools/pr/ci_predict.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL every pinned run line is runnable as CI runs it (null control: no gap) -- ["pr-contract: tools/audit/seat/gh_read_run.py gh api repos/${GITHUB_REPOSITORY}/pulls/${NUMBER} --jq .head.sha passes 'repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}', which RUN_TOKENS does not map", "pr-contract: tools/audit/seat/gh_read_run.py gh api repos/${GITHUB_REPOSITORY}/pulls/${IN_PR} --jq .base.sha passes 'repos/${GITHUB_REPOSITORY}/pulls/${IN_PR}', which RUN_TOKENS does not map", 'pr-contract: tools/audit/seat/gh_read_run.py gh api repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER} --jq .body // "" passes \'repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}\', which RUN_TOKENS does not map', 'pr-contract: tools/audit/seat/gh_read_run.py gh api repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER} --jq .user.login // "" passes \'repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}\', which RUN_TOKENS does not map', 'pr-contract: tools/audit/seat/gh_read_run.py gh api repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER} --jq .title // "" passes \'repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}\', which RUN_TOKENS does not map', "pr-contract: tools/audit/seat/gh_read_run.py gh api repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER} passes 'repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}', which RUN_TOKENS does not map", 'pr-contract: tools/audit/seat/gh_read_run.py gh api --paginate repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits --jq .[] | [.sha, (.author.login // ""), (.committer.login // ""), (.commit.verification.verified | tostring)] | @tsv passes \'repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits\', which RUN_TOKENS does not map', 'pr-contract: tools/audit/seat/gh_read_run.py gh api --paginate repos/${GITHUB_REPOSITORY}/commits/${PR_HEAD}/check-runs --jq .check_runs[]\n                   | select(.status == "completed" and .conclusion == "failure")\n                   | select(.name != "pr-contract / pr-contract")\n                   | select(.name != "gate")\n                   | .name passes \'repos/${GITHUB_REPOSITORY}/commits/${PR_HEAD}/check-runs\', which RUN_TOKENS does not map']
+  FAIL pr-contract's retried gh reads grade no file and owe no token (null control: its preflight run is graded)
+rc=2
