@@ -1,0 +1,9 @@
+head 00697b731213d58fee111ccad486de92b88f4a43  (worktree at the head; greps over custom_components/heatpump_optimizer)
+outbound HTTP call sites (rg aiohttp|async_get_clientsession|requests|urllib|httpx|socket): config_flow.py:543 (Tibber validation, POST api.tibber.com, Bearer header), price_model.py:847-860 via coordinator.py:6723-6727 (session None when entity_priced), open_meteo.py:343/396 (GET api.open-meteo.com, satellite-api.open-meteo.com; params latitude, longitude, variables, timezone UTC). No other.
+open-meteo gate: coordinator.py:6936 returns unless source is open_meteo; const.py:86 default source is weather; OpenMeteoSolar( constructed only at coordinator.py:6955.
+validate_tibber_token call sites: config_flow.py:2724 (setup, Tibber branch only), :3328 (reauth), :3736 (options, on a changed token, Tibber only).
+notifier.py: only bus.async_fire (line 305); no notify.* or persistent_notification call.
+diagnostics.py: TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS}; PRIVATE_ENTITY_ID = \b(?:person|calendar)\.[a-z0-9_]+ ; redact() at :418-421 runs all three passes over the whole payload, again after the debug bundle is added (:447). Kept and not named by the README: time_zone (replay_doc.py:659), the entry id inside store names (debugger.py:139); the value pass skips a name under 6 characters (replay_doc.py:122).
+store keys written (rg over the package): accuracy away boost debug dhw_draws dhw_legionella dhw_profile duty_switch energy fault_log ledger manual_plan notifier off_restore price_model pump_duty room_history snapshots thermal_learning  (19)
+README.md:390-403 lists twelve: thermal_learning price_model accuracy ledger energy snapshots dhw_profile dhw_draws dhw_legionella manual_plan away boost
+not listed: debug duty_switch fault_log notifier off_restore pump_duty room_history
