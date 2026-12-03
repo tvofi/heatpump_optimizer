@@ -711,7 +711,7 @@ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
   fi
   # Rule B: the one drawn site of a function the body records as equivalent / all-surviving.
   rule=$(while read -r k _; do
-      f=${k%%:*}; l=${k#*:}; l=${l%% *}; case "$f" in *.py) ;; *) continue;; esac
+      f=${k%%:*}; l=${k#*:}; l=${l%% *}; case "$f" in (*.py) ;; (*) continue;; esac
       [ -f "$f" ] || { [ -f "$top/$f" ] && f="$top/$f"; } || continue  # absolute, or relative to toplevel
       printf '%s %s %s\n' "$k" "$f" "$l"
     done < "$2" | awk -v body="$1" '
