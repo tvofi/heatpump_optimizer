@@ -10,7 +10,7 @@ This PR closes no issue: the group's roster `fixes` list is empty. #3921 covers 
 
 ## Head
 
-bac895f5d1 (merge base 2bccf085c19e7ea56403f848fe6a77a41edd8a39 = `origin/main` at measurement).
+bac895f5d15dad0bc92591e0c54f31197afdff78 (merge base 2bccf085c1, `origin/main` at measurement).
 
 ## Mutation proof
 
