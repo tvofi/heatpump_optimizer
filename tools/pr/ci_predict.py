@@ -2094,7 +2094,7 @@ def graders_self_test(root: Path) -> int:
               "      - run: |\n"
               "          test \"$(python3 -I r.py gh api \"a/${N}\" --jq '.h')\" = \"$H\"\n"
               "          python3 -I r.py gh api --paginate \"b\" \\\n"
-              "            --jq '.[] | [.s,\n               .t] | @tsv' > /tmp/o.tsv\n")
+              "            --jq '.[] | [.s,\n               .t] | @tsv' > \"$OUT\"\n")
     try:
         got = [argv for _j, _p, argv in pinned_runs(quoted)]
     except ValueError as e:
