@@ -99,8 +99,8 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
         row["measured"] = True
         row["ran"] = row["ran"] or ran
     row["dhw_mode"] = row["dhw_mode"] or dhw_mode
-    row["faulted"] = row.get("faulted", False) or faulted
-    row["frost"] = row.get("frost", False) or frost
+    row["faulted"] = row["faulted"] or faulted
+    row["frost"] = row["frost"] or frost
     return closed
 
 

@@ -1258,6 +1258,10 @@ def hysteresis_checks() -> None:
     check("a row departing from its plan carries the writes that landed inside its step, with their reasons",
           lambda: ledger(idle, cut)[-1]["verdict"] == "idle-instead"
           and ledger(idle, cut)[-1]["writes"] == [[4, "supply", False, "early_cutoff"]])
+    check("a write landing on the step's first second rides its row; null control: one a second earlier is the last step's",
+          lambda: ledger(idle, [(t0, "supply", False, "early_cutoff"),
+                                (t0 - timedelta(seconds=1), "supply", True, "plan")])[-1]["writes"]
+          == [[0, "supply", False, "early_cutoff"]])
     check("null control: a delivered row carries no writes",
           lambda: "writes" not in bankaifan(46.0) and bankaifan(46.0)["verdict"] == "delivered")
 
