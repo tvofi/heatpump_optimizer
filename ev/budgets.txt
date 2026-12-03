@@ -1,0 +1,10 @@
+file                                           lines cap  ~tokens  cap always
+.claude/rules/defect-root-cause.md               151  151     1865  1865 
+dev/governance/roles/root-cause.md                81   81      985   985   key tools/audit/briefs/root-cause.md
+dev/governance/roles/proposal-triage.md           43   43      616   616 
+always-loaded: ~3616 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72265 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6275 tokens, cap 5852 +band 500 = 6352
+role record    ~7242 tokens, cap 7405 +band 500 = 7905
+role policy    ~10001 tokens, cap 9958 +band 500 = 10458
+RULES-SYNC ok: every generated rule is the generated form of its source
