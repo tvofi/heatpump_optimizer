@@ -266,8 +266,11 @@ MUTANTS = [
     ("P-span-close", '[\\s\\S]*?(?<!`)\\1(?!`)")', '[\\s\\S]*?\\1(?!`)")'),
     ("P-span-post", '(?<!`)\\1(?!`)")', '(?<!`)\\1")'),
     ("P-span-run", '(?<!`)\\1(?!`)")', '(?<!`)`+(?!`)")'),
-    ("P-group-dash", 'GROUP_TOK = re.compile(r"\\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\\Z")', 'GROUP_TOK = re.compile(r"\\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*\\Z")'),
-    ("P-group-end", 'GROUP_TOK = re.compile(r"\\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\\Z")', 'GROUP_TOK = re.compile(r"\\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+")'),
+    # GROUP_TOK reads roster_lib.GROUP_NAME (R11-CARRY-PREDICT carry 7): the shape is that file's;
+    # here, the O-brief exclusion, the old upper-case shape, and the anchors
+    ("P-group-brief", 'GROUP_TOK = re.compile(rf"\\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})\\Z")', 'GROUP_TOK = re.compile(rf"\\A(?:{roster_lib.GROUP_NAME})\\Z")'),
+    ("P-group-upper", 'GROUP_TOK = re.compile(rf"\\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})\\Z")', 'GROUP_TOK = re.compile(rf"\\A(?!{BRIEF_TOK.pattern[2:]})(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)\\Z")'),
+    ("P-group-end", 'GROUP_TOK = re.compile(rf"\\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})\\Z")', 'GROUP_TOK = re.compile(rf"\\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})")'),
     ("P-issue-end", 'ISSUE_TOK = re.compile(r"\\A#(\\d+)\\Z")', 'ISSUE_TOK = re.compile(r"\\A#(\\d+)")'),
     ("P-brief-name", 'BRIEF_TOK = re.compile(r"\\AO(\\d+)(?:-[a-z0-9][a-z0-9-]*)?\\Z")', 'BRIEF_TOK = re.compile(r"\\AO(\\d+)\\Z")'),
     ("P-brief-end", 'BRIEF_TOK = re.compile(r"\\AO(\\d+)(?:-[a-z0-9][a-z0-9-]*)?\\Z")', 'BRIEF_TOK = re.compile(r"\\AO(\\d+)(?:-[a-z0-9][a-z0-9-]*)?")'),

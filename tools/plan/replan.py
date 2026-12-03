@@ -215,7 +215,7 @@ def groups_of(roster: dict) -> dict:
 #: A group in a closed stage (`roster_lib.CLOSED_STAGES`, `absorbed` included:
 #: R10-FLOW-TOOLKIT-MODEL carry 2) is not scheduled as open work; its remaining
 #: work lives in the group its resume note names.
-ABSORBED_RE = re.compile(r"absorbed into ([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)")
+ABSORBED_RE = re.compile(rf"absorbed into ({roster_lib.GROUP_NAME})")
 
 
 def is_done(group: dict) -> bool:

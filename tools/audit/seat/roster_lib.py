@@ -201,6 +201,16 @@ def roster_round(path: str) -> int:
     return int(m.group(1))
 
 
+#: The shape of a group id where prose names one (a `Carry:` destination, an
+#: "absorbed into <G>" note), unanchored for its readers to anchor: a first segment
+#: of letters then a digit, then dash segments of letters and digits, each maybe
+#: dotted (`R9-F1.10`). Every dashed group id of every roster under
+#: dev/programme/rosters/ and dev/archive/rosters/ has it (R11-CARRY-PREDICT
+#: carry 7), `R11-SEAM-store-cells` and `R8-I1a` included, which the upper-case
+#: form routed nowhere; a prose word like `CI-only` has no digit and stays prose.
+GROUP_NAME = r"[A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+"
+
+
 _GROUP_ROUND = re.compile(r"\AR(\d+)-")
 
 
