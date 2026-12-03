@@ -1,0 +1,32 @@
+reviewed-head(prior): 6cb92c0abbad46b3cdaf426a1237eed110c483ff
+head: 2ea267fa292d996213b3bf5875e27f48690584e7
+parents: 6cb92c0abbad46b3cdaf426a1237eed110c483ff 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+own diff prior: git diff 5b5d86ff38 6cb92c0abbad46b3cdaf426a1237eed110c483ff --stat
+ dev/audit/harnesses/probe_verdict_census.py |  84 ++++++++++++++
+ dev/programme/delivery/4026.md              |   1 +
+ tests/ci_ratchet.py                         |  74 ++++++++++++-
+ tests/closures.json                         |   2 +
+ tools/audit/seat/review_packet.py           | 166 ++++++++++++++++++++++------
+ tools/audit/seat/unread.py                  |  58 ++++++++++
+ tools/ci/selftest_closures.json             |   1 +
+ 7 files changed, 345 insertions(+), 41 deletions(-)
+own diff head: git diff 7c9ffb609d 2ea267fa292d996213b3bf5875e27f48690584e7 --stat
+ dev/audit/harnesses/probe_verdict_census.py |  84 ++++++++++++++
+ dev/programme/delivery/4026.md              |   1 +
+ tests/ci_ratchet.py                         |  74 ++++++++++++-
+ tests/closures.json                         |   2 +
+ tools/audit/seat/review_packet.py           | 166 ++++++++++++++++++++++------
+ tools/audit/seat/unread.py                  |  58 ++++++++++
+ tools/ci/selftest_closures.json             |   1 +
+ 7 files changed, 345 insertions(+), 41 deletions(-)
+content diff of the two patches (index lines dropped):
+222c222
+< @@ -5306,6 +5306,7 @@
+---
+> @@ -5426,6 +5426,7 @@
+230c230
+< @@ -5385,6 +5386,7 @@
+---
+> @@ -5505,6 +5506,7 @@
+1b9457b8a694e973a6da6534138a5ab7e3921cbc
+merge-tree rc=0

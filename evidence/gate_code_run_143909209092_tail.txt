@@ -1,0 +1,15 @@
+2026-12-03T00:56:11.9718768Z  * [new tag]               archive/wip-sync/ext-gate2-6a4d7bdb -> archive/wip-sync/ext-gate2-6a4d7bdb
+2026-12-03T00:56:11.9904045Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-cop-gate-2fa5b43e -> archive/wip-sync/ext-upd-fix-r10-cop-gate-2fa5b43e
+2026-12-03T00:56:11.9905192Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-cop-gate-5dcb1d6d -> archive/wip-sync/ext-upd-fix-r10-cop-gate-5dcb1d6d
+2026-12-03T00:56:11.9905963Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-cop-gate-d-e725aebf -> archive/wip-sync/ext-upd-fix-r10-cop-gate-d-e725aebf
+2026-12-03T00:56:11.9958325Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-gate-defer-barrier-affdeb81 -> archive/wip-sync/ext-upd-fix-r10-gate-defer-barrier-affdeb81
+2026-12-03T00:56:11.9959131Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-gate-lease-toctou-f91e0d7c -> archive/wip-sync/ext-upd-fix-r10-gate-lease-toctou-f91e0d7c
+2026-12-03T00:56:11.9970167Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-hotfix-gate-stale-jobs-f3373253 -> archive/wip-sync/ext-upd-fix-r10-hotfix-gate-stale-jobs-f3373253
+2026-12-03T00:56:12.0019137Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23 -> archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23
+2026-12-03T00:56:12.0024107Z  * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4 -> archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4
+2026-12-03T00:56:13.4701623Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T00:56:13.6559695Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-03T00:56:13.8807291Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-03T00:56:13.8807873Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+2026-12-03T00:56:13.8848030Z   WORKSET: arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate
+2026-12-03T00:56:18.0257629Z PASS
