@@ -1,0 +1,18 @@
+SIGNALS = ("carry-audit", "figure-lint", "moved-head", "head-note", "structure", "red-unanswered", "required-red", "host-path", "hot-file",
+           "handoff-not-applied", "carry-landed", "introduced-red")
+
+
+def git(*a: str, cwd: Path | None = None, check: bool = True) -> str:
+    r = subprocess.run(["git", *a], cwd=cwd or repo(), capture_output=True, text=True)
+    if check and r.returncode:
+        raise Unavailable(f"git {' '.join(a)}: {r.stderr.strip()[:200]}")
+    return r.stdout
+
+
+    return facts
+
+
+def unread_state() -> Path:
+    """The clone's unread counts (unread.tally), in its git directory: never tracked."""
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "hpo-unread.json"
+
