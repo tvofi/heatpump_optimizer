@@ -1,0 +1,13 @@
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index ea1f10b6a6..36668ebbe5 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -3043,7 +3043,7 @@ def exclusive_tail(pool: list[dict], verdict: list, timed: list,
+                 # every shared driver and survived them, and only its
+                 # EXCLUSIVE verdict is missing (R9-CI-1 round 2 -- the report
+                 # read "not started" beside a site that had run two hours).
+-                verdict[i] = "SKIP-BUDGET-TAIL"
++                pass
+             if verdict[i] is None and settle and script not in settled:
+                 settled.add(script)
+                 settle(script)

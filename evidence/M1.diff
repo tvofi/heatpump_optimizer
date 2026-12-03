@@ -1,0 +1,13 @@
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index ea1f10b6a6..f17b72843f 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -2954,7 +2954,7 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
+                        if verdict[j] is None for s in todo[j])
+             need = [cost.get(s, 0.0) for j in twins for s in todo[j]]
+             if (i not in granted and deadline is not None
+-                    and overruns(owed, need, workers, deadline - clock())):
++                    and overruns(owed, need, 1, deadline - clock())):
+                 # Closed: every site not granted with an admitted twin.
+                 for j in queue:
+                     if j not in granted:
