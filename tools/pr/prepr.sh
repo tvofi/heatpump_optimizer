@@ -2340,11 +2340,15 @@ EOS
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
   st "$got2" "0::1" "a completed run with no completion time is never kept (no time, no settle)"
+  t=$(( $(date +%s) - 120 ))
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
-    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+    "$(date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
-  PREPR_ANCESTRY_SETTLE_S=0 lreds 3600 >/dev/null; got2=$(PREPR_ANCESTRY_SETTLE_S=0 lreds 3600)
-  st "$got2" "0::0" "null control: with no settle window the same fresh read is kept, so the 1 above is the window's"
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::1" "a run completed 120 s ago is inside the default window: read again"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  PREPR_ANCESTRY_SETTLE_S=60 lreds 3600 >/dev/null; got2=$(PREPR_ANCESTRY_SETTLE_S=60 lreds 3600)
+  st "$got2" "0::0" "null control: past a 60 s window the same read is kept, so the 1 above is the window's"
   : >"$LCALLS"
   GIT_DIR="$RA/.git" REDFIX="$RAFIX/green" CALLS="$LCALLS" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     PREPR_ANCESTRY_TTL_S=0 HPO_STATE_DIR="$(mktemp -d)" ancestry_reds origin/fix >/dev/null
