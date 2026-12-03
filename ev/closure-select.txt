@@ -1,0 +1,106 @@
+########## scoped gate ##########
+  MODE: SCOPED -- 5 script(s) run, 33 scoped out.
+  changed files (58), measured against the recorded closures in tests/closures.json:
+      dev/audit/harnesses/features_freeze.py
+      dev/programme/delivery/4040.md
+      tests/case_closures.json
+      tests/closures.json
+      tests/features_actuation.py
+      tests/features_surface.py
+      tests/mutation_ledger/killed_by/draw_range.py/SweepRun.take_pass.BOOLOP.ba93ae18.json
+      tests/mutation_ledger/killed_by/draw_range.py/SweepRun.take_pass.GUARD_OFF.b9f8383e.json
+      tests/mutation_ledger/killed_by/draw_range.py/_stored_sweep.RETURN_DEL.72ed4f96.json
+      tests/mutation_ledger/killed_by/draw_range.py/_sweep_pass.RETURN_DEL.8e61db01.json
+      tests/mutation_ledger/killed_by/draw_range.py/sweep_rows_at.RETURN_DEL.4fb5ffc5.json
+      tests/mutation_ledger/killed_by/draw_range.py/sweep_yield.BOOLOP.2f037989.json
+      tests/mutation_ledger/killed_by/draw_range.py/sweep_yield.CMP_BOUND.2f037989.json
+      tests/mutation_ledger/killed_by/draw_range.py/sweep_yield.CMP_BOUND.bf684ab6.json
+      tests/mutation_ledger/killed_by/draw_range.py/sweep_yield.RETURN_DEL.ebd3f5b9.json
+      tests/mutation_ledger/killed_by/pump_arbiter.py/_hold_sweep.GUARD_OFF.5d31de34.json
+      tests/mutation_ledger/killed_by/pump_arbiter.py/_sweep_tank_cold.CMP_BOUND.f8c32c29.json
+      tests/mutation_ledger/killed_by/pump_arbiter.py/_sweep_tank_cold.RETURN_DEL.f8c32c29.json
+      tests/mutation_ledger/killed_by/pump_arbiter.py/sweep_band_k.GUARD_OFF.e6db99fb.json
+      tests/mutation_ledger/killed_by/pump_arbiter.py/sweep_band_k.RETURN_DEL.eefc1b5c.json
+      tests/mutation_ledger/killed_by/sysid.py/@module.CONST.15de2e86.json
+      tests/mutation_ledger/killed_by/sysid.py/@module.CONST.916b1749.json
+      tests/mutation_ledger/killed_by/sysid.py/SystemIdentification.arm.BOOLOP.318b0921.json
+      tests/mutation_ledger/killed_by/sysid.py/SystemIdentification.arm.GUARD_OFF.9f7dded8.json
+      tests/mutation_ledger/killed_by/sysid.py/SystemIdentification.step.GUARD_OFF.0c319ee1.json
+      tests/mutation_ledger/killed_by/sysid.py/_begin_bounded.CLAMP_DROP.4596a41d.json
+      tests/mutation_ledger/killed_by/sysid.py/_begin_bounded.CMP_BOUND.b3a13b0c.json
+      tests/mutation_ledger/killed_by/sysid.py/_begin_bounded.GUARD_OFF.14229df5.json
+      tests/mutation_ledger/killed_by/sysid.py/_cheap_cutoff.GUARD_OFF.a688d888.json
+      tests/mutation_ledger/killed_by/sysid.py/_in_night.CMP_BOUND.2b0fb41d.json
+      tests/mutation_ledger/killed_by/sysid.py/_in_night.CMP_BOUND.86be4130.json
+      tests/mutation_ledger/killed_by/sysid.py/_in_night.GUARD_OFF.86be4130.json
+      tests/mutation_ledger/killed_by/sysid.py/_may_start.BOOLOP.2b7deab0.json
+      tests/mutation_ledger/killed_by/sysid.py/_may_start.GUARD_OFF.32f9d0d0.json
+      tests/mutation_ledger/killed_by/sysid.py/_may_start.RETURN_DEL.2b7deab0.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_armable.CMP_BOUND.fe8848eb.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_armable.GUARD_OFF.c3d7afef.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_armable.GUARD_OFF.fe8848eb.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_level.BOOLOP.24d62899.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_level.CLAMP_DROP.4744013a.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_level.GUARD_OFF.24d62899.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_level.RETURN_DEL.80a0007e.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_level.RETURN_DEL.96c9f042.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_start_refusal.CMP_BOUND.8099b3ec.json
+      tests/mutation_ledger/killed_by/sysid.py/_sweep_start_refusal.RETURN_DEL.bea56ae0.json
+      tests/mutation_ledger/killed_by/sysid.py/_whole_bound.RETURN_DEL.8e6f8c90.json
+      tests/mutation_ledger/killed_by/sysid.py/armable.GUARD_OFF.53704051.json
+      tests/mutation_ledger/killed_by/sysid.py/cheap_night_cycles.BOOLOP.2fba3ecb.json
+      tests/mutation_ledger/killed_by/sysid.py/cheap_night_cycles.BOOLOP.ea62796f.json
+      tests/mutation_ledger/killed_by/sysid.py/cheap_night_cycles.CMP_BOUND.2fba3ecb.json
+      tests/mutation_ledger/killed_by/sysid.py/cheap_night_cycles.CMP_BOUND.ea62796f.json
+      tests/mutation_ledger/killed_by/sysid.py/cheap_night_cycles.GUARD_OFF.2fba3ecb.json
+      tests/mutation_ledger/killed_by/sysid.py/cheap_night_cycles.RETURN_DEL.5cb47597.json
+      tests/mutation_ledger/killed_by/sysid.py/override_action.CLAMP_DROP.d626fdc7.json
+      tests/mutation_ledger/killed_by/sysid.py/sweep_hold_reason.CMP_BOUND.34fac458.json
+      tests/mutation_ledger/killed_by/sysid.py/sweep_hold_reason.GUARD_OFF.f3bfae86.json
+      tests/mutation_ledger/killed_by/sysid.py/sweep_level_count.RETURN_DEL.dd983f7f.json
+      tests/mutation_ledger/killed_by/sysid.py/sweep_levels_kw.BOOLOP.2a0a53ed.json
+
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/features_actuation.py (its tests/closures.json entry changed)
+      RUN   tests/features_surface.py
+      RUN   tests/harness_headers.py
+
+      SKIP  tests/arch_score.py  (closure: 166 files, no changed file is in its measured closure)
+      SKIP  tests/arch_score_head.py  (closure: 157 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 46 files, no changed file is in its measured closure)
+      SKIP  tests/block_duty.py  (closure: 141 files, no changed file is in its measured closure)
+      SKIP  tests/boost_drift_replay.py  (closure: 121 files, no changed file is in its measured closure)
+      SKIP  tests/boost_duration.py  (closure: 131 files, no changed file is in its measured closure)
+      SKIP  tests/card.mjs  (closure: 134 files, no changed file is in its measured closure)
+      SKIP  tests/card_drift.mjs  (closure: 135 files, no changed file is in its measured closure)
+      SKIP  tests/config_flow_steps.py  (closure: 160 files, no changed file is in its measured closure)
+      SKIP  tests/cycle_lane.py  (closure: 120 files, no changed file is in its measured closure)
+      SKIP  tests/debug_collect.py  (closure: 133 files, no changed file is in its measured closure)
+      SKIP  tests/deployment_shape.py  (closure: 155 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 44 files, no changed file is in its measured closure)
+      SKIP  tests/env_drift.py  (closure: 225 files, no changed file is in its measured closure)
+      SKIP  tests/features.py  (closure: 177 files, no changed file is in its measured closure)
+      SKIP  tests/features_plan.py  (closure: 130 files, no changed file is in its measured closure)
+      SKIP  tests/finite_boundary.py  (closure: 147 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/golden.py  (closure: 227 files, no changed file is in its measured closure)
+      SKIP  tests/guard_pins.py  (closure: 122 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 36 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/manual_plan.py  (closure: 138 files, no changed file is in its measured closure)
+      SKIP  tests/md_tables.mjs  (closure: 10 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 4 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 46 files, no changed file is in its measured closure)
+      SKIP  tests/plan_view.py  (closure: 123 files, no changed file is in its measured closure)
+      SKIP  tests/solar_alignment.py  (closure: 119 files, no changed file is in its measured closure)
+      SKIP  tests/stress.py  (closure: 51 files, no changed file is in its measured closure)
+      SKIP  tests/structure.py  (closure: 116 files, no changed file is in its measured closure)
+      SKIP  tests/typing_ruler.py  (closure: 116 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 44 files, no changed file is in its measured closure)
+      SKIP  tests/wood_advisor.py  (closure: 125 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.

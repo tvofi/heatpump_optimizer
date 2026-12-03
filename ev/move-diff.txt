@@ -1,0 +1,37 @@
+1,3c1,3
+< from plants import (  # noqa: E402 -- the shared fixture plants, not local copies
+<     _CPD_CAP,
+<     _CP_COORD_DATA,
+---
+> from plants import (  # the shared fixture plants, not local copies
+>     _cp_begin,
+>     _cp_coord,
+7c7
+<     _CP_T0,
+---
+>     _cp_sysid_cycle,
+9a10
+>     _CPD_CAP,
+12,15c13
+<     _FB_LIMITS,
+<     _FB_LIMIT_KEYS,
+<     _FB_RETURN,
+<     _FB_SET,
+---
+>     _fb_sim,
+17a16
+>     _LC_DATA,
+19,26d17
+<     _MR_T0,
+<     _MrParams,
+<     _cp_begin,
+<     _cp_cfg,
+<     _cp_coord,
+<     _cp_sysid_cycle,
+<     _fb_draw_kw,
+<     _fb_sim,
+29a21,22
+>     _MR_T0,
+>     _MrParams,
+31d23
+< 
