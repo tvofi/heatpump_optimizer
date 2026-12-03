@@ -10424,7 +10424,7 @@
     "branch": null,
     "commit": null,
     "last_step": "triaged 2026-12-02 from outside #4001",
-    "next_step": "designer (XL) now; design review; parts cut by the design; fixer only on approve and after R11-OUTSIDE-COP-SOURCE",
+    "next_step": "blocked-stop answered (a): wait for R11-OUTSIDE-COP-SOURCE (#4013) to merge, then merge main and move the block into its tests/features_model.py with no budget raise; do not create a second seam file or a second raise",
     "note": "outside #4001; folds into round 11; a deferral of build parts past closure is the owner's or the contributor's to state; overlap: R11-DHW-CANDIDATE-STAGE (optimizer.py), R11-SEAM-learners (coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-DHW-SHORT-CHARGE, R11-OUTSIDE-COP-SOURCE): outside #4001 triaged 2026-12-02 (Fable triage seat); new feature, design first; retry after source field added",
     "pr": null
    },
