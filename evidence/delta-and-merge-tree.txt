@@ -1,0 +1,19 @@
+diff --git a/tools/audit/seat/body_push.sh b/tools/audit/seat/body_push.sh
+index 34a4d20eff..ba2d2bdd57 100755
+--- a/tools/audit/seat/body_push.sh
++++ b/tools/audit/seat/body_push.sh
+@@ -100,7 +100,10 @@ if [ "${1:-}" = "--self-test" ]; then
+   st "$rc$(grep -c head-stale "$W/out")" 00 "(null) a ## Head naming the code sha passes the head check"
+   # C1 and C2 of R10-RCA-OPEN-PREPR-SLOW section 6: the trailer each receipt writes, read off the
+   # published body commit. K is the receipted code, Mn main's next commit, M the clean merge of
+-  # the two from a second clone (R2) holding no receipt, N a non-merge commit past M.
++  # the two from a second clone (R2) holding no receipt, N a non-merge commit past M. The arms
++  # below write commits from this shell (commit-tree, reuse_verdict's merge), so it takes the
++  # throwaway identity a runner without a git identity lacks.
++  throwaway_git_env
+   G=$(git -C "$W/repo" rev-parse --absolute-git-dir)/hpo-prepr-receipt
+   ptr() { git -C "$W/o.git" log -1 --format="%(trailers:key=$1,valueonly)" refs/heads/handoff-body/t 2>/dev/null | sed '/^[[:space:]]*$/d'; }
+   fresh() { git -C "$W/o.git" update-ref -d refs/heads/handoff-body/t 2>/dev/null; drop; }
+
+a741a51bcf9702557958e229225ed667ee516229
+rc=0
