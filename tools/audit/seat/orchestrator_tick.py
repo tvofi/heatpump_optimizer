@@ -1175,7 +1175,17 @@ class Tick:
         except OSError as e:
             level = []
             self.unreadable(S, "cloud-relay level", str(e)[:100])
-        for row in level:
+        read: list = []  # the roster, read once and only for a line that escalates or refusals to rank
+
+        def roster():
+            if not read:
+                read.append(self._roster(S, announce=False) if hasattr(self, "_roster") else (None, None))
+            return read[0]
+
+        def rank(n):  # ci_priority's order of the PR a probe/rev-<N> refusal names (critical path first)
+            rl, rost = roster()
+            return self._owed_rank(rl, rost, rl.critical_path(rost) if rl else (), rl.group_for_pr(rost, n) if rl else None, None)
+        for row in lg.refused_order(level, rank):
             f = row.split()
             if len(f) > 2 and f[2] in lg.KINDS:
                 self.line(S, f"OWED: {row}", flag=True)
@@ -1186,12 +1196,8 @@ class Tick:
         except lg.Refused as e:
             aging = None
             self.unreadable(S, "handoff aging", str(e))
-        read: list = []  # the roster, read once and only for a line that escalates
-
         def group_of(t):
-            if not read:
-                read.append(self._roster(S, announce=False) if hasattr(self, "_roster") else (None, None))
-            rl, rost = read[0]
+            rl, rost = roster()
             return rl.group_for_branch(rost, f"handoff/{t}") if rl else None
         last_open = self.last_opening(S) if aging and any(" handoff-no-pr " in r for r in level) else None
         for text in lg.escalate(level, getattr(self, "now", None) or datetime.datetime.now(datetime.timezone.utc),
@@ -5457,6 +5463,22 @@ def self_test() -> int:
             return t.sections.get("PRS", []), home
         flagged = lambda ls: [l["text"] for l in ls if l["flag"]]
         o1 = f"OWED 2026-10-18T19:00:00Z 7 {'a' * 40} bus.sh confirm failed; run it by hand"
+        # carry 7: probe-refused rows print in ledger.refused_order, ranked by _owed_rank over the one roster read
+        pref = lambda n: (f"OWED 2026-11-10T00:00:00Z probe-refused refs/heads/probe/rev-{n}-0123abcd {'a' * 40} "
+                          "retries-spent error: RPC failed\n")
+        prg = [{"group": "GA", "resume": {"stage": "not-started"}},
+               {"group": "GB", "after": ["GA"], "resume": {"stage": "in-progress", "pr": 3330}},
+               {"group": "GZ", "resume": {"stage": "in-progress", "pr": 3327}}]
+        pr_two, _ = owed_lines(level=pref(3327) + pref(3330), roster_groups=prg)
+        pr_one, _ = owed_lines(level=pref(3327), roster_groups=prg)
+        pr_order = [x.split()[4] for x in flagged(pr_two) if " probe-refused " in x]
+        a, f = check("OWED probe-refused order (carry 7)", [
+            ("the critical-path PR's refusal prints first within its class, whatever the level's order",
+             pr_order == ["refs/heads/probe/rev-3330-0123abcd", "refs/heads/probe/rev-3327-0123abcd"]),
+            ("null control: one refusal prints as it was", [x.split()[4] for x in flagged(pr_one) if " probe-refused " in x]
+             == ["refs/heads/probe/rev-3327-0123abcd"]),
+        ])
+        total, failed = total + a, failed + f
         o2 = "OWED 2026-10-18T19:05:00Z 8 - push-verdict printed no 40-hex review commit"
         p1 = f"POSTED 2026-10-18T19:10:00Z 7 {'a' * 40}"
         o3 = f"OWED 2026-10-18T19:20:00Z 7 {'b' * 40} confirm failed"
