@@ -1,48 +1,78 @@
-R11-CARRY-MACHINERY-CHECK (loop-study card L3). When a machinery check cannot read its input, it prints `unread` instead of going red, and it escalates to a fail-closed refusal on the third consecutive unread result. Product checks are untouched. The shared counting rule lives in `tools/audit/seat/unread.py`, a library that the two calling programs drive through their self-tests.
+R11-CARRY-MACHINERY-CHECK, second pass. Carries 0 to 4 merged in #4026 (30d1fee7ee). This pass builds carry 5 and dismisses carry 6 with a number.
 
-- `tests/ci_ratchet.py`: the grade leaves out a push-window run that `_walk` cannot read and prints `::warning::ci-ratchet: unread (n of 3 ...)`. This builds the owner's 11-11 ruling that the ratchet is advisory on push. The grade count is the number of newer completed push runs plus one, so the third consecutive grade over the same unreadable run refuses. `--record` still refuses at once.
-- `tools/audit/seat/review_packet.py`: when the head's instrument-self-tests job is still running, the reviewer is dispatched and the packet is marked `introduced-red: pending` (PC-1113-15). The fail-closed read moves to the reviewer's bounded CI wait and to `classify --pr`'s WAIT. A head read that cannot be read is counted per pull request (`unread.tally`, kept in the clone's git directory). It is advisory on the first and second consecutive read and refuses on the third. `previous_verdict` now also finds the previous verdict on the `probe/rev-<pr>-*` refs (`verdict.md`), so a delta re-review is no longer rendered `full` (carry 4).
+- Carry 0 (the push-time ci-ratchet advisory arm and the prelude-cancelled exclusion): built in #4026 (30d1fee7ee, an ancestor of this head). Its self-test arms are in `tests/ci_ratchet.py --self-test`.
+- Carry 1 (L3, a machinery check that cannot read its input prints unread): built in #4026, in `tests/ci_ratchet.py` and `tools/audit/seat/review_packet.py`, with `tools/audit/seat/unread.py`.
+- Carry 2 (PC-1113-15, `introduced-red: pending` on a running self-tests job): built in #4026, `review_packet.py`.
+- Carry 3 (the two sweep candidates): answered in #4026. The first is covered by `merge_train.introduced_at` reading only the head's job; the second is carry 2.
+- Carry 4 (the previous verdict on the probe refs): built in #4026, `review_packet.py` `previous_verdict`.
 
-Carries:
-- Carry 0, prelude-cancelled exclusion: already on main (`tests/ci_ratchet.py` `_cut_at_prelude`, self-test check "a run cancelled at its prelude ... (run 43602217369)"). Its owed "advisory on push" arm is built here as L3's first use.
-- Carry 1 (L3): built, in the two instruments above. The figure block and self-test scope drift are not built here: neither has a process-input read that fails closed on a running or cancelled job in this diff's reach.
-- Carry 2 (PC-1113-15): built (`pending`).
-- Carry 3: both candidates are covered. The first one's failure path no longer exists: `merge_train.introduced_at` reads only the head's self-tests job, and reads no merge-base job (`tools/audit/seat/merge_train.py` docstring at `introduced_at`; `review_packet.py` `introduced_reading` docstring: "no merge-base job is read"). Cancelling a superseded main run therefore no longer holds a PR whose merge base is that commit. `cancel_superseded.py main` stays bounded by `MAIN_ROW_MAX = 3`. The second candidate is carry 2.
-- Carry 4: built (`probe_tips`, `verdict_text`, `previous_verdict`).
+- Carry 5 (D13-s2-01, class N-vocabulary-drift, #3766), item (a): `.claude/workflows/web-fix-wave.js` `VERDICT_CLASSES` now teaches the nine `tools/audit/seat/bus.sh` `MECHANICAL_CLASSES` words it lacked (`ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract carry ungated`). Each gets a `VERDICT_CLAUSES` row of `null`, because fixer.md's mechanical-only paragraph is not a numbered step. `bus.sh`'s self-test now refuses a `MECHANICAL_CLASSES` word that the wave's literal lacks. The wave's list stays the one table, and `bus.sh` keeps only the subset it routes as mechanical.
+- Carry 5, item (c): `KNOWN_STAGES` now knows every word that `tools/audit/seat/roster_lib.py` `STAGE_KIND` registers, and `STAGE_ALIASES` routes each one:
+  - `not-started`, `planned` and `queued` go to the fresh-fixer path.
+  - The words that name work live in another seat (`design`, `design-review`, `in-progress`, `in-flight`, `fixing`, `handoff`) and the settled words (`rca-done` and the five dispositions) are held like `blocked`. The wave starts no fixer over them, and the result's `skipped` names the raw stage.
+  - Holding is the fail-safe choice. A held group's dependents read "dependency not merged", which is the same outcome as a group the wave does not run.
+  - `roster_lib.py`'s self-test, beside the registry, reads `web-fix-wave.js`'s `KNOWN_STAGES` literal and refuses a registered word that the literal lacks. `tools/policy/check-wave-script.mjs` group 8b drives `fixing` (held) and `not-started` (a fixer).
+  - The comparison sits on the Python side because `codeowners_gap.py --check` counts a path literal in `check-wave-script.mjs` as an unpinned load of `roster_lib.py` and of `topic_grammar.py`, which `roster_lib.py` imports, in the `wave-script` job. The first cut put it there, and `uncovered_files` went from 0 to 2.
+  - Alternative rejected: the wave reading `roster_lib.py` at run time. A workflow script has no file read of its own (it reconciles through agents), so the derivation is enforced as a check instead.
+- Carry 6 (r11-instr-mutation-proof item 9491f0e4): dismissed: the review gate already carries a pin-only move, and wiring `--pin-only` in would loosen it. Re-review on a moved head is decided by `review_carry.py` `classify` → `app_approve.sh --carry` (callers `bus.sh dispatch`, `cloud_relay.sh`, `merge_train.py`). That path already carries mutation-autofix's pin commit through `bot_paths`/`bot_author`. No self-test pinned this until now; `review_carry.py`'s self-test now does, in three arms. `mutant_run.pin_only` keys on the author name alone and on paths. On the three shapes in Figures, the gate carries 1 and `--pin-only` carries 3. The two extra are a rewrite of a ledger row the reviewed head holds and the bot's name with another email, and the gate re-reviews both on purpose. So `--pin-only` stays an instrument with no gate caller.
 
 ## Head
 
-26dc8bf513b7815cc67cd9ab824ab1b333257d38, merge base 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc; origin/main at 5b5d86ff383a44e8cb40b7a95c56aad619d40c66 (`git merge-tree --write-tree origin/main HEAD`: no conflict), 2026-12-02.
+902b9b28579df73b289cda3005dbe2c6f266b573, measured. Merge base 2bccf085c19e (origin/main at the cut, 2026-12-03). The brief's base 9efc23202f is an ancestor of it. The step ref `handoff-wip/r11-carry-machinery-check` held the first pass's BLOCKED tip (99dae0cda2). Deleting the ref was refused with HTTP 403, so each step was pushed fast-forward as a `-s ours` merge commit carrying the head's tree.
 
 ## Mutation proof
 
-Each mutant was applied by hand, its self-test was run, and the file was restored:
-- `tests/ci_ratchet.py` `spans = [_unread_left_out(...)]` changed to `spans = [runs[:PUSH_WINDOW]]` (the fix reverted): `python3 -I tests/ci_ratchet.py --self-test` gives 78 checks, 4 failed: "an unreadable run read by its grade 1 prints unread and grades the rest (31)", the same for grade 2, and "an unreadable run read by its grade 3 escalates" and "... grade 6 escalates" (each now refuses with the raw message, not the escalation).
-- `unread.py` `count >= ESCALATE_AFTER` changed to `>`: `review_packet.py --self-test` gives 140 checks, 2 failed: "L3: the third consecutive unread introduced-red read escalates, refusing" and "unread: results 1 and 2 pass, the third escalates".
-- `review_packet.py` `introduced_reading` returning `unreadable:` in place of `pending:` for a running job: 1 failed: "PC-1113-15: a job still running dispatches, the packet marked `introduced-red: pending`, never read clean".
-- `review_packet.py` `verdict_text` without the `verdict.md` fallback: 2 failed: "verdict_text: a verdict ref's VERDICT.md, else a probe ref's verdict.md" and "previous_verdict reads a probe ref's verdict.md naming <rh> ...".
+Each mutant was applied in a `git archive HEAD` copy, then its self-test was run:
+- `tools/pr/app_approve.sh` `bot_paths`: the `ci: pin killed mutants` arm emptied. `review_carry.py --self-test`: 35 checks, 1 failed: "a mutation-autofix pin commit adding a ledger row answers CARRY".
+- `app_approve.sh`: `--diff-filter=A` changed to `AM` and the `git cat-file -e "$v:$p" && continue` line removed, together. 1 failed: "a pin commit rewriting a ledger row the reviewed head holds answers FRESH-REVIEW". Either mutant alone survives, because each guard alone keeps a rewritten reviewed row visible. The arm pins the pair.
+- `app_approve.sh`: the `bot_author` comparison replaced by `true`. 1 failed: "the same pin commit under the bot's name and another email answers FRESH-REVIEW".
+- `web-fix-wave.js`: `'fixing', ` deleted from `KNOWN_STAGES`. `python3 -I tools/audit/seat/roster_lib.py --self-test`: 127 checks, 1 failed: "every STAGE_KIND word is one .claude/workflows/web-fix-wave.js KNOWN_STAGES knows (the wave routes or holds it) (got: absent=['fixing'])". The scope line reads `18 registered stage(s), 1 absent`.
+- `web-fix-wave.js`: `'ungated',` deleted from `VERDICT_CLASSES`. `bash tools/audit/seat/bus.sh --self-test`: 250 checks, 1 failed: "every MECHANICAL_CLASSES word is a web-fix-wave.js VERDICT_CLASSES word (missing: ungated)".
 
 ## Null control
 
-- With the fix reverted, an unreadable input in the push window is red at grade 1 (first mutant above). With the fix in place, it prints unread at grades 1 and 2 and is red from grade 3.
-- `ci_ratchet` self-test: "null: a record over an unreadable run still refuses at once" and "null: a window whose every run is unread still refuses (nothing graded)" both pass.
-- `review_packet` self-test: "fail closed: a job-level cancelled at the head, with no unread count, refuses introduced-red" passes, and a clean read resets the count ("L3: ci_facts counts ... a read resets": counts [1, 2, 1, 0, 1]).
-- Carry 4: the census's `verdict_ref_found` arm (the newest head each `verdict/<pr>` tip names) must be found by both copies; see Figures.
+- The two mutants just above are the null controls for the new checks. Each new check reads its defect when the fix is reverted one word, and passes at the head.
+- `block_classes.mjs` at the merge base (vocabulary not unified) reads `bus_mechanical_not_in_wave=9`, and at the head 0. Its untaught count falls by exactly the 71 verdicts in the bus vocabulary (214 to 143). The other 143 verdicts carry words that neither table teaches, so they are outside this carry.
+- Carry 6: the add-row shape, where the gate and `--pin-only` agree (both carry), is the control for the two shapes where they part.
+
+## Unpinned sites
+
+Instrument: `python3 -I tools/audit/seat/mutant_run.py --diff 2bccf085c1...HEAD --path <file> --cmd '<the file's own --self-test>'` at 902b9b2857, with `--in-place` for `roster_lib.py`, whose self-test fails in an archive copy (`BASELINE FAILS`).
+- `tools/audit/seat/review_carry.py`: 21 mutants, 9 not killed, all in `self_test`:
+  - Equivalent, each arm's answer unchanged:
+    - `:357 CALL_DEL`, `os.makedirs` in `pin`: the directory exists from `:368`.
+    - `:359 CALL_DEL`, the row text not written: an empty file is still an added row, or a rewrite of the reviewed one.
+    - `:370 CALL_DEL`: the same for the reviewed row.
+    - `:364 CONST_SWAP`, `check=True` to `False`: the commit always has content and succeeds.
+    - `:367 CALL_DEL`, `checkout -b fix/pin`: the base commit lands on the current checkout and is still every pin's parent.
+    - `:381 CALL_DEL`, the closing `checkout fix/x`: the next block checks out its own branch.
+  - `:374`, `:376`, `:378 STMT_DEL`: each deletes one of the three new `check(...)` statements, so the self-test stays green by construction. What they pin is proven by the `app_approve.sh` mutants under `## Mutation proof`.
+  - Before this pass, `:377` (the third arm's `answer`) survived because its check re-read the second arm's `v`. Each arm now checks its own answer inline.
+- `tools/audit/seat/roster_lib.py`: 6 mutants, 1 not killed: `:1351 STMT_DEL` deletes the new `check(...)` itself. Its predicate is proven by the `'fixing'` mutant under `## Mutation proof`.
+- `tools/` has no mutation-autofix lane (`fixer.md` step 2), so these are answered here.
 
 ## Figures
 
-- `python3 -I tests/ci_ratchet.py --self-test` at the head: 78 checks, 0 failed.
-- `python3 -I tools/audit/seat/review_packet.py --self-test` at the head: 140 checks, 0 failed.
-- `python3 -I dev/audit/harnesses/probe_verdict_census.py --seat-dir <DIR>/tools/audit/seat --max 20` (harness sha1 78b8a398c720178e7e99bd27ea6db4b72e057b72), run on 2026-12-02 with DIR as a base checkout (95e30c6d40) and then as the head:
-  - Both runs list 501 probe refs, 55 of them probe-only.
-  - Over the first 20 probe-only members: the base finds 0 and misses 20, and the head finds 20 and misses 0.
-  - Null control: the `verdict/<pr>` tip heads score 20 found and 0 missed at both ends.
+- `node dev/audit/rounds/round11/D13/s2/block_classes.mjs`, the finders' harness re-run on the committed window snapshot:
+  - Merge base 2bccf085c1: `bus_mechanical_not_in_wave=9 words`, `untaught_in_bus_vocabulary=71 verdicts`, `untaught_blocked=214`, `class_other_routed=214`, `blocked_verdicts=448`.
+  - Head (`--no-window-read`): `bus_mechanical_not_in_wave=0`, `untaught_in_bus_vocabulary=0`, `untaught_blocked=143`, `class_other_routed=143`.
+  - The carry's "9 of 12" reproduces at the merge base.
+- Stage census. Rule: the `("<word>", "<kind>")` rows of `roster_lib.STAGE_KIND`, less the words in `web-fix-wave.js` `KNOWN_STAGES`.
+  - Merge base: 15 of 18 absent (`not-started planned queued design design-review in-progress in-flight fixing handoff rca-done deferred refused refuted absorbed carries-open`). The carry's "14 of 18" was a snapshot, and `STAGE_KIND` has grown since.
+  - Head: `roster_lib.py --self-test` prints `scope  18 registered stage(s), 0 absent from web-fix-wave.js KNOWN_STAGES`.
+- `python3 -I dev/audit/harnesses/pin_only_vs_carry.py` (new, classified inert by `ci_predict.py --apply-inert`) at the head: `shapes=3`, `gate_carries=1`, `pin_only_carries=3`, `pin_only_over_gate=2`. Neither tool changed in this diff, so the merge base reads the same.
+- Self-tests at the head, each run with `python3 -I`, `node` or `bash` from the tree root:
+  - `roster_lib.py --self-test`: 127 checks, 0 failed.
+  - `check-wave-script.mjs`: 300 passed, 0 failed (its one `FAIL` line is the deliberate `(probe, expected) threw` probe).
+  - `bus.sh --self-test`: 250 checks, 0 failed.
+  - `review_strength.py --self-test`: 141 checks, 0 failed.
+  - `review_carry.py --self-test`: 35 checks, 0 failed.
+  - `policy_lint.mjs --self-test`: 0 errors across 58 policy files.
+- Scoped gate: `tests/closure.py select` printed `MODE: SCOPED -- 2 script(s) run, 36 scoped out`. Its run set is `tests/doc_claims.py` (449 checks passed) and `tests/entities.py` (2856 entity checks passed; its 54 `FAIL` lines are the script's own null-control probes), run at f0da82233d. The later delta touches neither script's closure. `python3 tests/structure.py` passed. `python3 -I dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check` reads `uncovered_files=0`, at the merge base and at the head. `python3 -I tests/throwaway_git.py --check` reads `0 raw git init or clone site(s) refused`. `node tools/policy/agreement.mjs` reads `divergent=0 unregistered=0`, after the two `KNOWN_STAGES` grammars were registered (it printed `unregistered=2` before). `python3 tools/ci/selftest_scope.py record` was run for steps `verdict-bus` and `roster-library`, which now read `web-fix-wave.js`.
 
 ## Red checks
 
-- `tools/pr/prepr.sh` step `machinery ratchet`, target arm (`FAIL target nonproduction_merges 454 <= 430 + band 5`, measured by `python3 -I tools/audit/machinery_ratchet.py --measure --head origin/main` at 95e30c6d40): this refusal comes from main, not from this diff. Every non-production pull request reads it while main's window is over target, and the orchestrator states that PR #4012's re-anchor clears it. This is not a defect of this pull request, and no cheaper detector is owed.
-
-- `tools/pr/prepr.sh` step `ci predict`, `PREDICT tests / closures SELF-TEST READS UNDER-SCOPED tests/entities.py: tools/audit/seat/unread.py`. This was named rather than repaired (fixer.md step 5): a Linux `./tests/derive_closures.sh --single tests/entities.py` exits 0 and leaves `tests/closures.json` byte-identical, because `unread.py` sits on the inert list that `ci_predict.py --apply-inert` wrote. If CI's `tests / closures` reds on it, `closures-autofix` merges CI's own recording (ci-autofix.md). `tests / closures` is not in the `merge_train.py owed-reds` set.
+none
 
 ## Forward-carry
 
