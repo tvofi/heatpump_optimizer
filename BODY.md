@@ -26,7 +26,7 @@ Departures from the probes' inputs, each disclosed in the pin's docstring:
 
 ## Head
 
-`585d3b8ab01ab9172896c1260cb89642872b824c`, on merge base `5b5d86ff383a44e8cb40b7a95c56aad619d40c66` (origin/main when measured, 2026-12-02 UTC). Nothing under `tests/` or the spec changed after `79a93c4d1b`, where the mutation runs below were taken. `585d3b8ab0` adds only `port_probes.py` and its `inert_reads` line.
+`642f237f0ea08745af0e6f6f8ece1f7aebbdaffb` (`handoff/r11-remerge-4041`): a merge of origin/main 9efc23202f2172208c822244580df78b2944b06b into the PR head `a7cab08725760747916a61aaefcc4506c9d02097`, with no change to the PR's own diff. The mutation runs below were taken at `79a93c4d1b`; `585d3b8ab0` adds only `port_probes.py` and its `inert_reads` line.
 
 ## Mutation proof
 
@@ -88,6 +88,7 @@ Failing-first order: every pin was written and run on the unpatched tree, passin
   - Control: the same command on an unpushed trial merge of origin/main `7c9ffb609d` into this head (`git merge-tree --write-tree origin/main HEAD` reports no conflict) prints `ok target nonproduction_merges 452 <= 454 + band 5 (3 merge(s) past anchor 95e30c6d40ec, 48 down per 290)`.
   - This head is not merged with main (`fixer.md` step 6: no conflict, not `DIRTY`). The train's recarry of main clears it.
   - Cheaper detector: none owed by this diff. The refusal is a function of the base's age, and #4012 already landed the repair on main.
+- `tests / nightly-status`: job 144002271664 at a7cab08725 prints `NIGHTLY FAILED: nightly-ha (stable), slow failed in the last verification dispatch` and exits 1; the red it reports is main's own dispatched run 46965669175 (head b622014; failing jobs `nightly-ha (stable)` 143765814637 and `slow` 143765815502), which this diff does not touch. Not owed: `nightly-status` grades main and is outside the set `python3 tools/audit/seat/merge_train.py owed-reds` prints, and the red is one the branch inherits from main's run.
 
 ## Forward-carry
 
