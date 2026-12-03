@@ -89,6 +89,7 @@ Failing-first order: every pin was written and run on the unpatched tree, passin
   - This head is not merged with main (`fixer.md` step 6: no conflict, not `DIRTY`). The train's recarry of main clears it.
   - Cheaper detector: none owed by this diff. The refusal is a function of the base's age, and #4012 already landed the repair on main.
 - `tests / nightly-status`: job 144002271664 at a7cab08725 prints `NIGHTLY FAILED: nightly-ha (stable), slow failed in the last verification dispatch` and exits 1; the red it reports is main's own dispatched run 46965669175 (head b622014; failing jobs `nightly-ha (stable)` 143765814637 and `slow` 143765815502), which this diff does not touch. Not owed: `nightly-status` grades main and is outside the set `python3 tools/audit/seat/merge_train.py owed-reds` prints, and the red is one the branch inherits from main's run.
+- `code-scanning alert 70 (py/overly-permissive-file)`: opened 2026-11-30 on main, at `tests/case_select.py` line 1368 (`os.chmod(q, 0o755)`), and still open on main at `69c36b4448`. This diff does not touch `tests/case_select.py` (`git diff --name-only $(git merge-base origin/main HEAD)...HEAD` lists no such path), so the alert is inherited from main and not reached by this change. Cheaper detector: none owed by this diff; the alert comes from the code-scanning run on main and is the owner's standing known-unrelated red.
 
 ## Forward-carry
 
