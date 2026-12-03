@@ -10070,6 +10070,7 @@
     "tools/audit/seat/review_packet.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
+    "tools/audit/seat/unread.py",
     "tools/ci/selftest_scope.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/counts.mjs",
