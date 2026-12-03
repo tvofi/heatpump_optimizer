@@ -1,0 +1,18 @@
+  tests/cycle_lane.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/cycle_lane.py: rc=0 failed=0 55s
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived tests/cycle_lane.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/cycle_lane.py: custom_components/heatpump_optimizer/coordinator.py:5053 GUARD_OFF
+rc=0
+  tests/features_plan.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_plan.py: rc=0 failed=0 48s
+  null control custom_components/heatpump_optimizer/coordinator.py:395 NULL_COMMENT survived tests/features_plan.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified
+  killed by tests/features_plan.py: custom_components/heatpump_optimizer/coordinator.py:10609 CLAMP_DROP
+rc=0
