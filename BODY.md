@@ -1,57 +1,38 @@
-Part 2 of R11-CARRY-FIXER-CONTRACT (plan revision 7): carries 124 (designer.md, item cf9d2161), 153 (fixer.md, item 6157844a) and 157 (`tools/audit/seat/mutant_run.py`, item 5505fa43). Part 1 merged as pull request 4004 (merge fe561d0597) and is not re-dispatched.
+Part 2 re-dispatch of R11-CARRY-FIXER-CONTRACT: Carry 8 (r11-instr-mutation-proof, item 7da00127), fixer.md step 2's mutation proof through `mutant_run.py`'s `LINE_REVERT` operator and `--probe`.
 
-The brief's carries, 0-based: Carry 0, Carry 1, Carry 2, Carry 3 and Carry 4 are implemented by part 1 (fe561d0597, each marked so in the brief) and are not rebuilt here; Carry 5 is roster carry 124, Carry 6 is roster carry 153 and Carry 7 is roster carry 157, answered below.
+The brief's carries, 0-based: Carry 0, Carry 1, Carry 2, Carry 3 and Carry 4 are implemented by pull request 4004 (merge fe561d0597) and Carry 5, Carry 6 and Carry 7 by pull request 4020 (merge d14f9888a4), each marked so in the brief and an ancestor of this head's merge base; none is rebuilt here.
 
-**Policy.** `dev/governance/roles/fixer.md` and `dev/governance/roles/designer.md` are policy: this merges on the owner's approving review or under a mandate in force scoped to it.
+**Policy.** `dev/governance/roles/fixer.md` is policy: this merges on the owner's approving review or under a mandate in force scoped to it.
 
-**Carry 157, the defect.** `run_cmd` sets `PYTHONDONTWRITEBYTECODE=1`, which a command run as `python3 -I` ignores, so each import of a mutated file is cached in `__pycache__`; a `.pyc` is validated on its source's size and whole-second mtime, so an equal-size mutant (or a restore) written inside that second ran the previous run's code. `Workspace.apply` now deletes the target's `.pyc` after writing the mutant and after restoring it, and the signal handler deletes every target's `.pyc` before the in-place guard restores, the three places a mutated file's bytes change. The alternative of adding `-B` to the command was not taken: it binds every caller to a flag, and the overlay the plan put in fixer briefs is exactly that per-caller patch; a `.pyc` dropped by the driver holds for any interpreter and flag set. The overlay (a `python3 -I` mutation command adds `-B`) is no longer needed once this merges.
+**Carry 8.** Step 2 replaces "delete the fix's production line(s), run the closure, paste the failing check names, restore" with the fix's own revert: `mutant_run.py --probe --diff <base>...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd '<the killing check>'` on a line `--list` draws as `LINE_REVERT`, its `PROOF` line pasted, a `VACUOUS` line no proof. The by-hand route stays for what the probe cannot draw: a `HAND-OWED` revert and an added line (`LINE_REVERT` draws only a 1:1-modified line). The carry's proposed text spelled out rules A and B; they are named by the tool's own docstring (PROBE section) and its `VACUOUS <name> rule A|B: <why>` line, so the contract names the verdict only.
 
-**Carry 124.** designer.md step 5 now has a function the note reuses or calls anew traced to its tail (every state it reads) and the class checks over its seam (`bugclasses.json`) run on that call. Paid inside the cap: the owner-reported example list (motivation only) and step 7's sentence on "Notes for the fixer", whose rule `design-review.md` states in full (its "Notes for the fixer are findings" paragraph), cut to a pointer.
-
-**Carry 153.** fixer.md step 17 now says a test or acceptance ordering two solves' scores holds by construction only on a convex solve, and is measured before building elsewhere. Paid by step 1's sentence on the manifest key, which `prepr.sh`'s stamp-paths step enforces (its comment at `stamp_paths`) and `CLAUDE.md` rule 4 states.
+**Payment, inside the caps (no raise).** The step-2 `--list` command is named once (it was spelled out a second time three lines below); step 8's "A finder's instrument is keyed to its instance (#592)" is motivation for the rule beside it; the "Before you hand off" clause "a comment on this PR discharges none of it" restates `finding-propagation.md`'s "A comment is not propagation"; the budget-class paragraph is compressed with its facts kept (the two row groups, class not file, `coordinator.py` holds several, `CoordinatorContext` moves none of the first group). A shortened citation of `docs/decisions/0011-app-authored-identity.md` was tried and refused by `policy_lint.mjs`'s citation-presence pin, so it is restored.
 
 ## Head
 
-0bc8ad6a82d382f9b61d1b71457f169b6577ea01, merge base 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc (origin/main at 2026-12-02).
+2755d906985828f852171d10b741791f57b56e4a, merge base 2bccf085c19e7ea56403f848fe6a77a41edd8a39 (origin/main at 2026-12-03T11:16Z).
 
 ## Mutation proof
 
-Each `_drop_bytecode` call deleted in turn, `python3 -I tools/audit/seat/mutant_run.py --self-test`:
-
-- the call after writing the mutant: `FAIL spec: under python3 -I each equal-size mutant, and each file it restores, runs its own code, not the last run's cached bytecode` (85 checks, 1 failed);
-- the call after restoring: the same check FAILs (85 checks, 1 failed): its `lib_equiv` mutant runs `twin.py` restored and read `a_off`'s bytecode;
-- the loop in the signal handler: `FAIL SIGTERM mid-mutant (--in-place): the restored file runs as itself, not as the mutant's cached bytecode` (85 checks, 1 failed).
-
-The diff's own mutants: `prepr.sh` with `MUTANT_CMD="python3 -I tools/audit/seat/mutant_run.py --self-test"` over the mutants `mutant_run.py --diff 95e30c6d40...HEAD --list` prints (under the 40 cap; no added production line holds a comparison). Every mutant of an added production line is KILLED; the seven SURVIVED are self-test lines, answered under `## Unpinned sites`. The one of them a check could pin (STMT_DEL of the in-place signal case's `drive` call, which passed on the previous case's `rc`) is now killed: that check also asserts the mutant's flag, and a spec mutant replacing the call with `pass` under `--cmd "python3 -I tools/audit/seat/mutant_run.py --self-test" --copy-tree` prints `KILLED drive_del`.
+No check reads step 2's prose; the instrument the new text names is pinned by its own self-test: `python3 tools/audit/seat/mutant_run.py --self-test` runs the probe arms in `_revert_probe_checks` (`PROOF fix.py:6 LINE_REVERT`, `VACUOUS ten rule A`, `VACUOUS ten rule B` on an inert edit and on a red head, `SURVIVED ... no proof`, a `HAND-OWED` `--mutant` refused rc 2), 125 checks, 0 failed at this head. The payment is pinned by `policy_lint.mjs`'s budget: re-adding the one cut clause "and a comment on this PR discharges none of it" makes `node tools/policy/policy_lint.mjs` exit 1 with `ERROR [budgets] tools/audit/briefs/fixer.md: about 5227 tokens across its lines exceeds its cap of 5216 tokens`; restored, `TOTAL: 0 error(s)`, rc 0.
 
 ## Null control
 
-The head's self-test with every drop call removed (the merge base's behaviour): 85 checks, 2 failed, the two checks above. The finder's harness at the merge base 95e30c6d40, a two-entry spec over `tools/audit/seat/finder_overlap.py` (`TWIN_FROM = 71\n` to `72`; `sys.path.insert(0, ...)` to `insert(1, ...)`) under `--cmd "python3 -I tools/audit/seat/finder_overlap.py --self-test --no-mutants" --copy-tree`: together `KILLED twin ids`, `KILLED path pos`; each alone `KILLED twin ids`, `SURVIVED path pos`. At the head together `KILLED twin ids`, `SURVIVED path pos`, matching the runs alone.
-
-The two contract carries, quoted at the merge base: `git show 95e30c6d40:dev/governance/roles/designer.md | grep -c -i -E 'tail|reuse'` prints 0 (no step asks the designer to trace a reused function), and `git show 95e30c6d40:dev/governance/roles/fixer.md | grep -c -i convex` prints 0; neither carry is dismissed.
+`git show 2bccf085c1:dev/governance/roles/fixer.md | grep -c -E 'LINE_REVERT|--probe'` prints 0 at the merge base (the carry is not already landed, so it is not dismissed); `git grep -c -E 'LINE_REVERT|--probe' HEAD -- dev/governance/roles/fixer.md` prints 3 at the head. The merge base's step 2 reads "Record the mutation proof in the PR body: delete the fix's production line(s), run the closure, paste the failing check names, restore."
 
 ## Figures
 
-- `python3 -I tools/audit/seat/mutant_run.py --self-test`: 85 checks, 0 failed at the head.
-- `node tools/policy/policy_lint.mjs --budgets`: fixer.md 313 of 315 lines, 5215 of 5216 words; designer.md 59 of 60 lines, 871 of 878 words; no cap raised.
-- `python3 tests/closure.py select --diff 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc`: `MODE: SCOPED`, one script, `tests/entities.py`, run green locally.
-
-## Unpinned sites
-
-All in `_self_test`, at a89f6e0026 line numbers; none is production code.
-
-- `mutant_run.py:898` and `:931` STMT_DEL: the deleted statement is the `check(...)` call itself; a self-test cannot pin the removal of its own assertion, and the mutation proof above shows each check failing on the defect.
-- `mutant_run.py:930` CONST_SWAP `capture_output=False`: equivalent; only the return code is read.
-- `mutant_run.py:933` CONST_SWAP `ignore_errors=False`, `:934` CALL_DEL and CONST_SWAP of `flag.unlink`: cleanup of a directory and a flag that exist at that point; equivalent.
-- `mutant_run.py:928` STMT_DEL: killed at the head (above).
+- `node tools/policy/policy_lint.mjs --budgets`: fixer.md 313 of 315 lines, 5215 of 5216 tokens, both unchanged from the merge base; no cap raised.
+- `python3 tests/closure.py select --diff 2bccf085c19e7ea56403f848fe6a77a41edd8a39`: `MODE: SCOPED -- 1 script(s) run, 37 scoped out`, `tests/entities.py`, run locally: `ALL 2856 ENTITY CHECKS PASSED`, rc 0.
+- `python3 tools/audit/seat/mutant_run.py --self-test`: 125 checks, 0 failed.
 
 ## Approval
 
-Awaiting the owner's approving review: `dev/governance/roles/fixer.md` and `dev/governance/roles/designer.md` are policy (merges on that review or under a mandate in force scoped to it).
+Awaiting the owner's approving review: `dev/governance/roles/fixer.md` is policy (merges on that review or under a mandate in force scoped to it).
 
 ## Red checks
 
-`governance / policy-docs` is predicted red: `prepr.sh`'s machinery-ratchet step refuses `FAIL target nonproduction_merges 454 <= 430 + band 5`, and `python3 -I tools/audit/machinery_ratchet.py --check --base origin/main --head origin/main` refuses the same line with this diff absent (rc 1), so the cause is main's merge mix past anchor b3831ff64eca, not this diff (re-measured at origin/main 5b5d86ff38: `453 <= 430 + band 5`, rc 1); pull request 4012's re-anchor clears it, and its owner is the orchestrator (pay by landing production work, an earned exemption, or the owner's raise; `ratchet-budgets.md`). Cheaper detector: this `prepr.sh` step already runs it locally in about 23 s, before any CI.
+none
 
 ## Forward-carry
 
@@ -59,4 +40,4 @@ none
 
 ## Friction
 
-none
+- fixer: stale: the dispatch's step ref `handoff-wip/r11-carry-fixer-contract-p2` held 63639140c5 (a BLOCKED commit of the merged part 2, pull request 4020), not an ancestor of a head cut from origin/main, so no step push could be a fast-forward and none was made; the ref is deleted after the body push as the brief directs. Carry: dismissed: a stale ref of a merged dispatch, removed by this seat's own cleanup step
