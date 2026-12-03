@@ -370,13 +370,14 @@ def self_test():
         fh.write("{\"row\": \"reviewed\"}\n")
     _t(seat, "add", "tests")
     pin_base = _commit(seat, "reviewed: the code and its ledger row")
-    v, why, _, _ = answer(pin_base, pin(pin_base, "tests/mutation_ledger/b.json", "{\"row\": \"pinned\"}\n"))
-    check("a mutation-autofix pin commit adding a ledger row answers CARRY", v, CARRY)
-    v, _, _, _ = answer(pin_base, pin(pin_base, "tests/mutation_ledger/a.json", "{\"row\": \"rewritten\"}\n"))
-    check("a pin commit rewriting a ledger row the reviewed head holds answers FRESH-REVIEW", v, FRESH)
-    v, _, _, _ = answer(pin_base, pin(pin_base, "tests/mutation_ledger/b.json", "{\"row\": \"pinned\"}\n",
-                                      email="someone@example.invalid"))
-    check("the same pin commit under the bot's name and another email answers FRESH-REVIEW", v, FRESH)
+    # Each arm reads its own answer, never a name an earlier arm bound.
+    check("a mutation-autofix pin commit adding a ledger row answers CARRY",
+          answer(pin_base, pin(pin_base, "tests/mutation_ledger/b.json", "{\"row\": \"pinned\"}\n"))[0], CARRY)
+    check("a pin commit rewriting a ledger row the reviewed head holds answers FRESH-REVIEW",
+          answer(pin_base, pin(pin_base, "tests/mutation_ledger/a.json", "{\"row\": \"rewritten\"}\n"))[0], FRESH)
+    check("the same pin commit under the bot's name and another email answers FRESH-REVIEW",
+          answer(pin_base, pin(pin_base, "tests/mutation_ledger/b.json", "{\"row\": \"pinned\"}\n",
+                               email="someone@example.invalid"))[0], FRESH)
     _t(seat, "checkout", "-q", "fix/x")
 
     # L6: a commit of the branch's own that leaves the reviewed patch as it
