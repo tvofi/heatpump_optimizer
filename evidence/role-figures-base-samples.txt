@@ -1,0 +1,3 @@
+role fixer     ~6295 tokens, cap 5852 +band 500 = 6352
+role record    ~7242 tokens, cap 7405 +band 500 = 7905
+role policy    ~10021 tokens, cap 9958 +band 500 = 10458
