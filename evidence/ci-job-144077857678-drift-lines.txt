@@ -1,0 +1,26 @@
+28775:2026-12-03T08:25:37.4385500Z [36;1mgrep -Eq '^selftest_scope check: [1-9][0-9]* gated step\(s\), 0 refusal\(s\)(; ABSORB OWED: [1-9][0-9]* read\(s\), [1-9][0-9]* step\(s\))?$' "$RUNNER_TEMP/selftest-drift.txt"[0m
+28781:2026-12-03T08:33:10.5848362Z   + step beat-job-rows: files tools/audit/seat/unread.py
+28782:2026-12-03T08:33:10.5848813Z   + step cloud-dispatcher: files tools/audit/seat/unread.py
+28783:2026-12-03T08:33:10.5849077Z   + step field-coverage: files tools/audit/seat/unread.py
+28784:2026-12-03T08:33:10.5849323Z   + step hooks-setup: files tools/audit/seat/unread.py
+28785:2026-12-03T08:33:10.5849701Z   + step merge-train: files tools/audit/seat/unread.py
+28786:2026-12-03T08:33:10.5850046Z   + step open-pr: files tools/audit/seat/unread.py
+28787:2026-12-03T08:33:10.5850466Z   + step outside-contract: files tools/audit/seat/unread.py
+28788:2026-12-03T08:33:10.5850823Z   + step owner-only-channel: files tools/audit/seat/unread.py
+28789:2026-12-03T08:33:10.5851058Z   + step pr-args: files tools/audit/seat/unread.py
+28790:2026-12-03T08:33:10.5851279Z   + step prepr: files tools/audit/seat/unread.py
+28791:2026-12-03T08:33:10.5851511Z   + step selftest-wiring: files tools/audit/seat/unread.py
+28792:2026-12-03T08:33:10.5851753Z   + step update-pr: files tools/audit/seat/unread.py
+28793:2026-12-03T08:33:10.5852085Z   absorbed: UNDER-SCOPED step owner-only-channel: files misses ['tools/audit/seat/unread.py']
+28794:2026-12-03T08:33:10.5852462Z   absorbed: UNDER-SCOPED step field-coverage: files misses ['tools/audit/seat/unread.py']
+28795:2026-12-03T08:33:10.5852820Z   absorbed: UNDER-SCOPED step selftest-wiring: files misses ['tools/audit/seat/unread.py']
+28796:2026-12-03T08:33:10.5853191Z   absorbed: UNDER-SCOPED step cloud-dispatcher: files misses ['tools/audit/seat/unread.py']
+28797:2026-12-03T08:33:10.5853565Z   absorbed: UNDER-SCOPED step outside-contract: files misses ['tools/audit/seat/unread.py']
+28798:2026-12-03T08:33:10.5853930Z   absorbed: UNDER-SCOPED step beat-job-rows: files misses ['tools/audit/seat/unread.py']
+28799:2026-12-03T08:33:10.5854279Z   absorbed: UNDER-SCOPED step hooks-setup: files misses ['tools/audit/seat/unread.py']
+28800:2026-12-03T08:33:10.5854619Z   absorbed: UNDER-SCOPED step merge-train: files misses ['tools/audit/seat/unread.py']
+28801:2026-12-03T08:33:10.5855305Z   absorbed: UNDER-SCOPED step prepr: files misses ['tools/audit/seat/unread.py']
+28802:2026-12-03T08:33:10.5855632Z   absorbed: UNDER-SCOPED step open-pr: files misses ['tools/audit/seat/unread.py']
+28803:2026-12-03T08:33:10.5855958Z   absorbed: UNDER-SCOPED step pr-args: files misses ['tools/audit/seat/unread.py']
+28804:2026-12-03T08:33:10.5856295Z   absorbed: UNDER-SCOPED step update-pr: files misses ['tools/audit/seat/unread.py']
+28822:2026-12-03T08:33:10.5861659Z selftest_scope check: 131 gated step(s), 0 refusal(s); ABSORB OWED: 12 read(s), 12 step(s)
