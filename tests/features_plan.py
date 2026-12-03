@@ -2516,7 +2516,7 @@ R.check(
 )
 # The flag's on side under a cap. ``power_caps`` exists on an install that
 # does not throttle whenever extra caps, a blocked mode or an Off window is
-# set; no cap repair follows there, so its first solve still branches and
+# set. No cap repair follows there, so its first solve still branches and
 # publishes at most each arm run alone under the same cap.
 _sco_flags.clear()
 _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_flagged
