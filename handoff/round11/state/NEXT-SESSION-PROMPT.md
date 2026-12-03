@@ -22,7 +22,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-actuation (stage in-progress, branch `handoff/r11-d3-pins-actuation`): `git fetch origin handoff/r11-d3-pins-actuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-inputs (stage in-progress, branch `handoff/r11-d3-pins-inputs`): `git fetch origin handoff/r11-d3-pins-inputs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-GH-READ-PRCONTRACT-WIRE (stage carries-open, branch `handoff/r11-gh-read-prcontract-wire`): `git fetch origin handoff/r11-gh-read-prcontract-wire && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-DUTY-LEDGER-KEPT (stage in-progress, branch `handoff/r11-outside-duty-ledger-kept`): `git fetch origin handoff/r11-outside-duty-ledger-kept && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-SEAM-solver-coopt (stage in-progress, branch `handoff/r11-seam-solver-coopt`): `git fetch origin handoff/r11-seam-solver-coopt && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -32,7 +31,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-INSTR-roster-queue (stage in-progress, branch `fix/r11-instr-roster-queue`): `git fetch origin fix/r11-instr-roster-queue && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LEGAL-RISK (stage in-progress, branch `fix/r11-owner-legal-risk`): `git fetch origin fix/r11-owner-legal-risk && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-GH-READ-PRCONTRACT-WIRE, R11-INSTR-roster-queue, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-START-APPROACH, R11-OWNER-LEGAL-RISK, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-drawmap-band, R11-RECUT-sysid, R11-SEAM-combi-split
+Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-FIXER-CONTRACT, R11-CARRY-LOOP-LEDGER, R11-CARRY-MACHINERY-CHECK, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-CLEANUP, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-INSTR-roster-queue, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-START-APPROACH, R11-OWNER-LEGAL-RISK, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-drawmap-band, R11-RECUT-sysid, R11-SEAM-combi-split
 
 ## Resume steps
 
