@@ -4,8 +4,8 @@
 # The PR worktree and body live under $HPO_STATE_DIR/pr/<topic> (default ~/.local/state/hpo), and the
 # seat venv seat_venv.sh builds there comes first on PATH.
 # Successor of handoff_push.sh's open path: always merges origin/main, names the roster group in the row.
-# The body push (p1) asks app_push.sh for --reuse: the fixer's receipted prepr, carried as the
-# handoff body's `Prepr:` trailer, is not repeated over its clean merge with main (P386).
+# The body push (p1) asks app_push.sh for --reuse: prepr's own receipt cover (tools/pr/prepr_receipt.py)
+# does not repeat the fixer's code lane over what its tree-keyed receipt measured (P386).
 # The row push (p2) asks app_push.sh for --row-only, so an open runs at most one full prepr (P53),
 # and lands seconds after the PR rather than a prepr later, before CI on p1 can report a red the body
 # was never asked to answer (#2625, #2629). Once the PR exists, any exit before its row is pushed (a
@@ -26,7 +26,7 @@
 . "$(dirname -- "$0")/delivery_row.sh"; . "$(dirname -- "$0")/pr_args.sh"
 [ "${1:-}" = --self-test ] && { bash "$(dirname -- "$0")/delivery_row.sh" --self-test; r=$?
   bash "$(dirname -- "$0")/pr_args.sh" --self-test || exit 1; exit $r; }
-PR_NAME=open_pr; pr_trap; unset GIT_AUTHOR_NAME; SEAT=$(cd "$(dirname -- "$0")" && pwd)
+PR_NAME=open_pr; OP_START=$(date +%s); pr_trap; unset GIT_AUTHOR_NAME; SEAT=$(cd "$(dirname -- "$0")" && pwd)
 pr_exit_trap  # every exit, a stop signal's included, ends the tree this run started
 PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
 # The soft cap gates DISPATCH, not opening (pr_cap.py; tvofi, 2026-10-20):
@@ -83,6 +83,7 @@ op_close_unrowed() {
     printf '%s: ROWLESS: #%s is left open at %s and its row is owed: the refusal is the host'"'"'s (prepr'"'"'s self-test, the one step refused, fails the same way on this host on a pristine origin/main tree); update_pr.sh %s - <body> adds the row (delivery_row.sh ensure_row)\n' "$PR_NAME" "$N" "$PR_PUSHED" "$BR" >&2
     return 0
   fi
+  pr_opened_by_run "$N" $R "$BR" "$OP_START" || { PR_ATTEMPT=opened,PR=$N; return 0; }  # mut:opown
   gh pr close "$N" -R $R >/dev/null && closed=1 || :  # mut:rowclose
   if [ "$closed" != 1 ]; then
     printf '%s: ROWLESS: #%s is open at %s without its row, and closing it failed; update_pr.sh %s - <body> adds it (delivery_row.sh ensure_row)\n' "$PR_NAME" "$N" "$PR_PUSHED" "$BR" >&2
@@ -146,9 +147,10 @@ cd $WT
 git fetch -q origin main
 # A conflicted merge is this run's own, not authored work: abort it, so pr_release_wt reads a clean
 # tree and removes the worktree origin never had, rather than keeping it as dirty (carry 8).
-MERGE_OK=; git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com merge -q --no-edit origin/main && MERGE_OK=1
+MERGE_OK=; merge_main_with_drivers . origin/main -q && MERGE_OK=1
 [ -n "$MERGE_OK" ] || git merge --abort  # mut:mergeabort
 [ -n "$MERGE_OK" ] || pr_refuse "merging origin/main into $C conflicts; merge it into handoff/$T, then re-run"
+pr_reopen_ok "$BR" "$(git rev-parse HEAD)" "$C"  # a diverged re-open is refused before any token is minted
 PYTHONPATH="$PRT" python3 - $D/body.md $(git rev-parse HEAD) $C $(git rev-parse --short origin/main) <<'E0'
 import sys; from head_note import prefix
 p,H,C,M=sys.argv[1:5]; s=open(p).read()

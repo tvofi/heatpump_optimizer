@@ -102,7 +102,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # C1 and C2 of R10-RCA-OPEN-PREPR-SLOW section 6: the trailer each receipt writes, read off the
   # published body commit. K is the receipted code, Mn main's next commit, M the clean merge of
   # the two from a second clone (R2) holding no receipt, N a non-merge commit past M. The arms
-  # below write commits from this shell (commit-tree, reuse_verdict's merge), so it takes the
+  # below write commits from this shell (commit-tree, a clean merge of main), so it takes the
   # throwaway identity a runner without a git identity lacks.
   throwaway_git_env
   G=$(git -C "$W/repo" rev-parse --absolute-git-dir)/hpo-prepr-receipt
