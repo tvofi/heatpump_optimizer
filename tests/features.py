@@ -40568,12 +40568,12 @@ def _db_band(coord, solve_time=_DB_T0):
 # D8-s1-01 (R10-ARCH-SHAPES): the plan view said "heating now" on a step the
 # plan's own on schedule calls off -- active_now read the channel's draw
 # against 0.05 kW, the running rule reads the step's whole ask against
-# MIN_RUNNING_DRAW_KW. Both channels now ask thermal_model.channel_heating_steps.
+# MIN_RUNNING_DRAW_KW. The view now reads the action a solve at _DB_T0 cuts.
 # Null control: the rows where the step runs keep their verdicts.
 def _ah_active(space0, dhw0):
     plan = _db_plan(_DB_T0)
     plan.power_schedule[0], plan.dhw_power_schedule[0] = space0, dhw0
-    views = _ah_coord._build_plan_views(plan)
+    views = _ah_coord._build_plan_views(plan, _r9f13_omod.HeatPumpOptimizer(_ah_coord._thermal_model, _ah_coord._opt_config).get_current_action(plan, _DB_T0))
     return views["space_plan"]["active_now"], views["dhw_plan"]["active_now"]
 
 
