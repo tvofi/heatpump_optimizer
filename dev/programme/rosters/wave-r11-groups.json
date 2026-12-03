@@ -11973,7 +11973,7 @@
     "branch": "fix/r11-closeout-policy-friction",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch the fixer; re-derive each friction count at the merge base first",
+    "next_step": "blocked-stop 5731e827 answered: build a repair for every friction key whose friction is measured in the window; for keys with no measurement, record the measurement and leave the issue open. #3313 and #3922 stay open until their window can be measured.",
     "note": "created 2026-12-03 by the roster seat on tvofi's order, split from R11-CLOSEOUT-CLEANUP; overlap admitted (R11-CARRY-PREDICT-P2): owner order tvofi 2026-12-03: split the closeout so the 8 policy-friction issues run now; only the bug-class re-run waits for round end",
     "pr": null
    },
