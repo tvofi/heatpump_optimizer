@@ -48,6 +48,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from .entity import action_heating_channels
 from .payload import (
     AwayFold,
     Battery,
@@ -4764,8 +4765,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(self, result: OptimizationResult) -> PlanViews:
-        """Full-resolution space heating and DHW plans for the plan sensors.
+    def _build_plan_views(self, result: OptimizationResult, action: CurrentAction | None = None) -> PlanViews:
+        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -4881,9 +4882,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "total_cost": round(
                 sum(p * pr for p, pr in zip(raw_space, raw_prices)) * dt_hours, 2
             ),
-            "active_now": bool(
-                raw_space and channel_heating_steps(raw_space[:1], raw_dhw[:1])[0]
-            ),
+            "active_now": action_heating_channels(action)[0],
         }
         # Only when a hold schedule was adopted (smart_write), so every
         # existing capture of the plan view stays byte-for-byte identical.
@@ -4900,9 +4899,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "total_cost": round(
                     sum(p * pr for p, pr in zip(raw_dhw, raw_prices)) * dt_hours, 2
                 ),
-                "active_now": bool(
-                    raw_dhw and channel_heating_steps(raw_dhw[:1], raw_space[:1])[0]
-                ),
+                "active_now": action_heating_channels(action)[1],
             },
         }
 
@@ -6153,9 +6150,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
-            state=pump_signals.with_dhw_under_way(state, self._pump_signals, running := duty_switch.running_now(duty_switch.record_for(self), self._current_action), self._current_action),
+            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
             start_time=solve_now,
-            compressor_running=running,
             forecast=ForecastSeries(
                 prices=horizon.prices,
                 outdoor_temps=horizon.outdoor_temps,
@@ -6612,6 +6608,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if self._pump_mode_last_good_at is not None
             else None
         )
+        await supply_hold.cycle_pass(self.entry, pump_arbiter.state_for(self), self.arbiter_inputs(), self._pump_signals)  # before the read
         # ``previous``: this attribute still holds last cycle's result
         # until the assignment lands, which is all the rising edge needs.
         self._pump_signals = pump_arbiter.own(self, pump_signals.read(
@@ -6625,7 +6622,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pump_mode_last_good_at = _mode_now
         _observe_heat_energy(self, reader, _mode_now)
         self._check_pump_mode_expired()
-        supply_hold.note_cooling(pump_arbiter.state_for(self), self.arbiter_inputs(), self._pump_signals)  # clears once cooling is left
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
         # back into pump_arbiter (#1739).
@@ -7607,10 +7603,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._cut_action, functools.partial(self._async_step_tail, True)), on)
 
     async def _write_supply(self, on: bool) -> None:
-        """The cycle's and the step tick's one supply gate: cut-off, mode, minimums, frost hold."""
+        """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, minimums, frost hold."""
         held = pump_arbiter.state_for(self)
-        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), supply_hold.supply_write(
-            held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
+        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), await supply_hold.supply_write(
+            self.entry, held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value)
@@ -8050,7 +8046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action, self._build_plan_views(result)
+                data, result, self._current_action, self._build_plan_views(result, self._current_action)
             )
         else:
             _apply_unsolved_payload(data)
@@ -11049,11 +11045,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if wood_err:
             raise whatif.Refused(wood_err)
         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
-            # Shallow deliberately: ``ThermalState`` is scalars only.
-            state=replace(state),
+            **duty_switch.solved_fields(duty_switch.record_for(self), state),
             start_time=solve_at,
             held_start=held_start,
-            compressor_running=duty_switch.record_for(self).solved_running,
             forecast=ForecastSeries(
                 prices=horizon.prices,
                 outdoor_temps=horizon.outdoor_temps,

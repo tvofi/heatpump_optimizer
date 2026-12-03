@@ -130,7 +130,7 @@ def default_class(topic: str, group: str | None, critical, outside=frozenset(),
     record, 3 the rest. Owner rulings tvofi 2026-11-07 (triage P420) and
     2026-11-08: hotfix, then the outside requests with the critical path, then
     today's order. A hotfix is a hotfix topic or group name, or a group in
-    `hotfix` (`roster_lib.is_hotfix`, which also counts `kind` "bug")."""
+    `hotfix` (`roster_lib.is_hotfix`: the flag or the name only)."""
     if topic.startswith("r10-hotfix-") or (group or "").startswith("R10-HOTFIX-"):
         return 0
     if group and roster_lib.norm_group(group) in hotfix:

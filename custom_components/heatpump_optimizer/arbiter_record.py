@@ -105,8 +105,13 @@ class ArbiterState:
     supply_held: bool = False
     #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
     held_until: datetime | None = None
-    #: ``supply_hold.ISSUE_COOLING`` is raised for this cooling episode.
+    #: A switch-on was refused in this cooling episode (the step tick retries
+    #: it); ``supply_hold.ISSUE_COOLING`` is raised for it with the return off.
     cooling_asked: bool = False
+    #: When ``supply_hold.return_heating`` last wrote in this cooling episode,
+    #: and whether its ``ISSUE_RETURN`` is raised; never persisted.
+    cooling_returned: datetime | None = None
+    return_unheld: bool = False
     #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
     last_pass: draw_range.PassRecord | None = None
     #: The floor set-point a sweep's levels are mapped on, read at its first

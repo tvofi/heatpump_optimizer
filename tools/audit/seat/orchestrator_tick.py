@@ -2373,7 +2373,7 @@ class Tick:
             # method is stated and the self-test's gh stub asserts it.
             code2, o2 = self.gh(["api", "--method", "GET", "search/issues",
                                  "--jq", ".total_count",
-                                 "-f", f"q={sha} repo:{self.repo} type:comment"])
+                                 "-f", f"q={sha} repo:{self.repo} is:issue in:comments"])
             if code2:
                 self.unreadable(S, f"record search for {sha[:12]}",
                                 o2.strip()[-80:])
@@ -3100,6 +3100,9 @@ def self_test() -> int:
         # NOT carrying --method GET, so an arm fails loudly on the POST form
         gh.on(lambda argv: "search/issues" in argv and "--method" not in argv,
               rc=1, out="HTTP 404: search is GET-only")
+        # and refuses a query naming no `is:issue` with GitHub's 422 (`type:comment` read UNREADABLE every pass)
+        gh.on(lambda argv: "search/issues" in argv and not any(a.startswith("q=") and " is:issue " in a + " " for a in argv),
+              rc=1, out="HTTP 422: Query must include 'is:issue' or 'is:pull-request'")
         for q, total in (search_counts or {}).items():
             gh.on(("--method", "GET", "search/issues", f"q={q}"),
                   out=str(total))
@@ -3942,16 +3945,22 @@ def self_test() -> int:
         total, failed = total + a, failed + f
 
         # ---- unrecorded-merge all-clear (search finds every sha) ----
-        t = tick(handover=old, merges="{'d'*0}".replace("'", '"'),
-                 search_counts={})
-        t = tick(handover=old,
+        t = tick(handover=old, behind_handover=3,
                  merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
                  search_counts={"d" * 40: 1})
         t.state()
+        searched = [c for c in t._gh.calls if "search/issues" in c]
+        legacy = t._gh(["api", "--method", "GET", "search/issues", "--jq", ".total_count",
+                        "-f", f"q={'d' * 40} repo:{t.repo} type:comment"])
         a, f = check("unrecorded all-clear", [
             ("recorded merge not flagged", not any("record beat owed"
                                                    in x["text"]
                                                    for x in t.findings)),
+            ("the record search reads (is:issue in:comments): no UNREADABLE record search",
+             not any("record search" in x["text"] for x in t.findings)
+             and any(f"q={'d' * 40} repo:{t.repo} is:issue in:comments" in " ".join(c) for c in searched)),
+            ("null control: the type:comment form is GitHub's 422 in the stub, which the tick prints UNREADABLE",
+             legacy[0] == 1 and "422" in legacy[1]),
         ])
         total, failed = total + a, failed + f
 
@@ -4712,7 +4721,7 @@ def self_test() -> int:
             {"group": "GB", "resume": {"stage": "not-started"}, "after": ["GA"]},
             {"group": "GZ", "resume": {"stage": "not-started"}},
             {"group": "GO", "source": "outside", "resume": {"stage": "not-started"}},
-            {"group": "GH", "kind": "bug", "resume": {"stage": "not-started"}}]}))
+            {"group": "GH", "hotfix": True, "resume": {"stage": "not-started"}}]}))
         _, o_ro = oboard2([], extra=[gpr(99, "gz"), gpr(100, "gb"), gpr(102, "go"), gpr(103, "gh")],
                           extra_read=(99, 100, 102, 103), roster=str(orf2))
         _, o_rn = oboard2([], extra=[gpr(99, "gz"), gpr(100, "gb")], extra_read=(99, 100), roster=str(orf))

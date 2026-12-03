@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/sysid.py:_sweep_level CLAMP_DROP 4744013a",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "    index = min(max(round(elapsed / CYCLE_HOURS) - 1, 0), len(levels) - 1)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`index = (max(round(elapsed / CYCLE_HOURS) - 1, 0))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

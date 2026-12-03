@@ -9,7 +9,8 @@ tvofi, 2026-11-18). Check rulings against code.
 
 **By instrument** (card L5): one ruling per instrument named; its third change
 in a round is ruled retire, simplify, redesign (`designer.md`) or leave, never a
-patch.
+patch; L8's friction families are an input; under the kill criterion
+(`defect-root-cause.md`) every verdict is LOG.
 
 **Bar:** measured benefit clearly outweighs cost: critical-path wall-clock/seat
 time; tokens (model x effort x runs); API calls; standing CPU (Pi-class, CI
