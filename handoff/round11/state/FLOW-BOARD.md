@@ -1,6 +1,6 @@
 # Flow board
 
-Window ends 2026-12-03T07:58:13+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-03T08:28:49+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
@@ -8,10 +8,10 @@ Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `orig
 |---|---|---|
 | roster groups closed vs takt | 0 / 1.0 | 22 / 24.0 |
 | fly-ins closed | 3 | 7 |
-| main moves: group-carrying / record / roster-edit / fly-in | 6 / 0 / 0 / 3 | 11 / 1 / 0 / 7 |
+| main moves: group-carrying / record / roster-edit / fly-in | 9 / 0 / 0 / 3 | 14 / 1 / 0 / 7 |
 | first-pass fix-review yield | 0/0 (-) | 24/35 (0.69) |
-| blocked-class mix | ci-red:1 | ci-red:2, class-open:2, mutation-survivor:1, mutation-survivors:1, mutation-vacuous:2, red-unanswered:1, tests:1, tests-gap:1, tests-red:1, typing-red:1 |
-| lead time per size (h, n/p50/max) | M n=5 p50=14.21 max=17.13; S n=1 p50=18.05 max=18.05 | L n=3 p50=19.56 max=35.46; M n=7 p50=13.11 max=17.13; S n=1 p50=18.05 max=18.05 |
+| blocked-class mix | none | ci-red:2, class-open:2, mutation-survivor:1, mutation-survivors:1, mutation-vacuous:2, red-unanswered:1, tests:1, tests-gap:1, tests-red:1, typing-red:1 |
+| lead time per size (h, n/p50/max) | L n=1 p50=14.56 max=14.56; M n=6 p50=14.21 max=17.13; S n=2 p50=14.55 max=14.87 | L n=4 p50=19.56 max=35.46; M n=7 p50=14.21 max=17.13; S n=3 p50=14.87 max=18.05 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
