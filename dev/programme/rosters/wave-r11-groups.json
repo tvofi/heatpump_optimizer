@@ -11003,7 +11003,7 @@
     "branch": "fix/r11-recut-drawmap-band",
     "commit": "b7083dd4a9c5c1c8a74534a437b523badc85f360",
     "last_step": null,
-    "next_step": "dispatch the fixer; re-measure every carry first",
+    "next_step": "carry 1 (f2abf2d0, e97e01d8) waits on the owner's debug-week diagnostics download (#3106); carry 0 built by #4047",
     "note": null,
     "pr": 4047
    }
