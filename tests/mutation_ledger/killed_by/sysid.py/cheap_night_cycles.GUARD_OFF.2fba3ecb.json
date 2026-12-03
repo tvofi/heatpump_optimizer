@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/sysid.py:cheap_night_cycles GUARD_OFF 2fba3ecb",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "        if cutoff is not None and (len(span) < steps or float(np.max(span)) > cutoff):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }
