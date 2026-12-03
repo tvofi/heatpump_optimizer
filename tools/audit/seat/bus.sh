@@ -1558,7 +1558,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   git -C "$W/seat" push -q origin "$h2:refs/heads/handoff/ht9" "$h2:refs/heads/handoff-body/ht9"
   out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 BUS_CLASSIFY_RC=3 seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
   [ $rc = 3 ] && outhas -qF "bus: PENDING $h1 waits on: tests / fast gate" && ! outhas -q '^bus-nonce: ' \
-    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && tail -n 1 "$W/classifies" | grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|"
+    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
   expect "part B: dispatch-handoff with a pull request asks the review stage at its live head and mints nothing while it is pending" $?
   out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=nohead seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
   [ $rc != 0 ] && outhas -q "cannot read #58's live head" && ! grep -q "^topic:ht9 " "$W/state/dispatched"
@@ -1811,7 +1811,7 @@ B
   outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
     && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out"
   outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
-    && tail -n 1 "$W/classifies" | grep -q "|--pr|9|--stage|verdict|\$"
+    && grep -q "|--pr|9|--stage|verdict|\$" <<< "$(tail -n 1 "$W/classifies")"
   expect "card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)" $?
   out=$(BUS_CLASSIFY_RC=2 run confirm 9 "$r9")
   outhas -q "^BUS refused 9 .*cannot classify" && ! grep -q "^9 " "$W/state/posted"
@@ -2470,7 +2470,7 @@ B
   n=$(grep -c . "$W/state/dispatched")
   out=$(BUS_CLASSIFY_RC=1 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 5 ] && outhas -qF "is not reviewable (cause: red-introduced): tests / fast gate=introduced" && ! outhas -q "REFUSE" \
-    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && tail -n 1 "$W/classifies" | grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|"
+    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
   expect "null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked" $?
   out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_INTRO=1 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 5 ] && outhas -qF "(cause: red-introduced): governance / instrument-self-tests=introduced" \
