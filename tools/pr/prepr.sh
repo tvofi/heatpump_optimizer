@@ -4369,7 +4369,7 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   ( set -e; throwaway_git_env; cd "$HC"; throwaway_git_init . -q -b main
     export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
     mkdir -p dev/programme/rosters
-    printf '%s\n' '{"groups": [{"group": "R10-HOT", "kind": "bug", "resume": {"branch": "handoff/r10-hot"}},
+    printf '%s\n' '{"groups": [{"group": "R10-HOT", "hotfix": true, "resume": {"branch": "handoff/r10-hot"}},
       {"group": "R10-OUT", "source": "outside", "resume": {"branch": "handoff/r10-out"}},
       {"group": "R10-CRIT", "resume": {"branch": "handoff/r10-crit"}},
       {"group": "R10-OTHER", "resume": {"branch": "handoff/r10-other"}}]}' > dev/programme/rosters/wave-r10-groups.json
