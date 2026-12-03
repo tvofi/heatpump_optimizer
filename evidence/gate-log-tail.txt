@@ -1,0 +1,10 @@
+2026-12-03T01:20:39.5064969Z programs restored from 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+2026-12-03T01:20:39.5136979Z   WORKSET: arch-score budget-raise-gate
+2026-12-03T01:20:43.8550871Z FAIL budget-raise-gate / budget-raise-gate: failure (this run)
+2026-12-03T01:20:43.9942258Z Removing includeIf entries pointing to credentials config files
+---
+2026-12-03T00:05:39.5243938Z programs restored from 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+2026-12-03T00:05:39.5319494Z   WORKSET: arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate
+2026-12-03T00:05:43.7999684Z FAIL budget-raise-gate / budget-raise-gate: failure (run 46983210074)
+2026-12-03T00:05:43.9360350Z Removing includeIf entries pointing to credentials config files
+---

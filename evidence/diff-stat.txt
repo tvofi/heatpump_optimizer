@@ -1,0 +1,11 @@
+ .claude/rules/defect-root-cause.md        | 32 +++++++++++++-------------
+ .cursor/rules/defect-root-cause.mdc       | 32 +++++++++++++-------------
+ dev/governance/config/policy_budgets.json |  8 +++----
+ dev/governance/roles/proposal-triage.md   |  3 ++-
+ dev/governance/roles/root-cause.md        |  6 ++---
+ dev/governance/rules/defect-root-cause.md | 32 +++++++++++++-------------
+ dev/programme/delivery/4017.md            |  1 +
+ tools/audit/seat/loop_ledger.py           | 37 ++++++++++++++++++++++++++-----
+ 8 files changed, 90 insertions(+), 61 deletions(-)
+0
+PR own diff byte-identical
