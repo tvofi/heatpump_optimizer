@@ -1,0 +1,5 @@
+Head df3794d76d14ac077c919dcd0bea96efa5834307. The previous round's block (probe/rev-4014-rev4014- at e12e1da13b, head 8340cf737d) re-tested: same driver as ev/mutants_head.txt.
+MUTANT M6_sign (optimizer.py:2079 combi_dhw_fraction(draw_rates, -space_net, h.dt)) rc=0 SURVIVED :: ALL 12 FEATURE CHECKS (inputs) PASSED
+MUTANT M7_first (optimizer.py:2079 assigned only while still None: first round's series kept) rc=0 SURVIVED :: ALL 12 FEATURE CHECKS (inputs) PASSED
+Commits on the branch since 8340cf737d: f8b84ac7b0 "ci: pin killed mutants" (ledger json only) and df3794d76d (merge of origin/main 7c9ffb609d). review_carry.py 8340cf737d df3794d76d: FRESH-REVIEW.
+_co_optimize's `except Exception as err:  # pragma: no cover - defensive` (optimizer.py:4168) still does not reset self._combi_dhw_fraction.
