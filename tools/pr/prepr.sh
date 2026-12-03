@@ -3572,9 +3572,9 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   sed 's/github.event.pull_request.base.sha/inputs.head/' "$WF/show-pinned.yml" > "$WF/show-foreign.yml"
   [ -n "$(pin_read problems "$WF/show-foreign.yml")" ]
   st $? 0 "and from a PINNED of any other source, it stays unclassified (null control)"
-  sed 's/ > tests\/_m_base.py/ | head -1/' "$WF/show.yml" > "$WF/show-read.yml"
+  sed 's/ > tests\/_m_base.py//' "$WF/show.yml" > "$WF/show-read.yml"
   [ -z "$(pin_read problems "$WF/show-read.yml")" ]
-  st $? 0 "a \`git show\` piped, writing no file, restores nothing (null control)"
+  st $? 0 "a \`git show\` to stdout, writing no file, restores nothing (null control)"
   touch "$WF/empty/none.yml"
   pinned_verdict "$PREPR_PATH" "$WF/empty/none.yml" >/dev/null
   st $? 1 "a reader that finds no pinned grader at all is refused"
