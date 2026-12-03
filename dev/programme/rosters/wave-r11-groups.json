@@ -4206,9 +4206,9 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (4), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(4) PR 3611, item 32047af0: the convergence record undercounts injected by-hand bugs: dev/audit/rca/R10-RCA-SAV-ESTIMATE.md names its causes, which the record's row omits. Re-measure each at your own base; drop what main already answers."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-loop-ledger",
-    "commit": null,
+    "commit": "927836a5be24d076241e572ba0212b2417678444",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own three carries with 173 and 175 | recut 2026-12-02: carry 7 item 4 of R11-CLOSEOUT-CLEANUP (the convergence record's by-hand count) joins its one part",
