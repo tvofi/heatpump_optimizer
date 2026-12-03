@@ -1,0 +1,12 @@
+diff --git a/tools/ci/shards.py b/tools/ci/shards.py
+index 96fc71aed1..82a526528e 100644
+--- a/tools/ci/shards.py
++++ b/tools/ci/shards.py
+@@ -124,6 +124,7 @@ READERS = {
+     "tools/policy/fixtures/red-ancestry/red/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json": "fixture",
+     "tools/policy/fixtures/red-ancestry/red/d01ba036aa210b8c6f2660c8e2985f65c764a779.json": "fixture",
+     "tools/policy/fixtures/required-contexts.json": "fixture",
++    "tools/policy/inherited_reds.json": "generic",
+     "tools/policy/policy_lint.mjs": "generic",
+     "tools/pr/ci_predict.py": "label",
+     "tools/pr/merge_main_bot.py": "fixture",
