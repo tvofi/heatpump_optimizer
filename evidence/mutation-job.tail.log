@@ -1,0 +1,169 @@
+1.4852270Z ##[group]Run git fetch --no-tags origin main
+2026-12-03T15:13:51.4852594Z [36;1mgit fetch --no-tags origin main[0m
+2026-12-03T15:13:51.4852826Z [36;1mset -o pipefail[0m
+2026-12-03T15:13:51.4853103Z [36;1m# --budget-minutes schedules the drive by each driver's measured[0m
+2026-12-03T15:13:51.4853494Z [36;1m# seconds (drive_pool admits no mutant that would end past it), so[0m
+2026-12-03T15:13:51.4853872Z [36;1m# the job reports NOT RUN instead of reaching its 160-minute timeout,[0m
+2026-12-03T15:13:51.4854250Z [36;1m# which cancelled it on 2026-11-28..30 (R11-INSTR-mutation-proof).[0m
+2026-12-03T15:13:51.4854569Z [36;1m# 120 of 160 is the pin step's 260 of 340.[0m
+2026-12-03T15:13:51.4854836Z [36;1mpython3 tests/mutation_table.py \[0m
+2026-12-03T15:13:51.4855125Z [36;1m  --scope changed --base origin/main --max 10 --jobs 3 \[0m
+2026-12-03T15:13:51.4855409Z [36;1m  --budget-minutes 120 \[0m
+2026-12-03T15:13:51.4855708Z [36;1m  | tee "$RUNNER_TEMP/mutation-table.txt"[0m
+2026-12-03T15:13:51.4888590Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T15:13:51.4888883Z env:
+2026-12-03T15:13:51.4889220Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:13:51.4889568Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-03T15:13:51.4889908Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:13:51.4890215Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:13:51.4890529Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:13:51.4890839Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-03T15:13:51.4891098Z ##[endgroup]
+2026-12-03T15:13:52.0424021Z From https://github.com/tvofi/heatpump_optimizer
+2026-12-03T15:13:52.0424482Z  * branch                  main       -> FETCH_HEAD
+2026-12-03T15:13:54.9303737Z   1066 unpinned site(s) of 8742 candidate sites, 1072 at the ratchet base 69c36b44489d7f647ab64725fc361f0b33a6f4a2; the ledger agrees with the deterministic inventory
+2026-12-03T15:13:54.9444673Z MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds or modifies
+2026-12-03T15:13:55.0428233Z   1 mutant(s) over 1 file(s); drivers in play: tests/arch_score_head.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/harness_headers.py, tests/manual_plan.py, tests/plan_view.py, tests/solar_alignment.py, tests/structure.py, tests/typing_ruler.py, tests/wood_advisor.py
+2026-12-03T15:13:55.0431485Z   ref-driven drivers compare against '69c36b44489d7f647ab64725fc361f0b33a6f4a2' (run.sh's GOLDEN_REF resolution)
+2026-12-03T15:13:57.8536259Z   null control: custom_components/heatpump_optimizer/sysid.py:68 NULL_COMMENT, a comment-only edit every driver in play must let survive
+2026-12-03T15:14:07.4469128Z   tests/harness_headers.py: baseline and null control deferred until a mutant survives every shared driver
+2026-12-03T15:14:07.4469764Z   tests/arch_score_head.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4470233Z   tests/block_duty.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4470704Z   tests/boost_drift_replay.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4471178Z   tests/boost_duration.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4471659Z   tests/config_flow_steps.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4472123Z   tests/cycle_lane.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4473032Z   tests/debug_collect.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4473747Z   tests/deployment_shape.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4474391Z   tests/doc_claims.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4474824Z   tests/entities.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4475314Z   tests/features.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4476040Z   tests/features_actuation.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4476769Z   tests/features_plan.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4477528Z   tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4478305Z   tests/finite_boundary.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4479184Z   tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4479911Z   tests/manual_plan.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4480620Z   tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4481334Z   tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4482027Z   tests/structure.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4482700Z   tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:14:07.4483395Z   tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+2026-12-03T15:19:11.6065395Z   baseline tests/env_drift.py: rc=0 failed=0 304s
+2026-12-03T15:19:11.6067193Z   null control custom_components/heatpump_optimizer/sysid.py:68 NULL_COMMENT survived every driver
+2026-12-03T15:19:11.7659601Z   1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+2026-12-03T15:19:11.7790211Z   REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+2026-12-03T15:19:11.7800563Z   tests/arch_score_head.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7801973Z   tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7803327Z   tests/boost_drift_replay.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7804191Z   tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7805063Z   tests/config_flow_steps.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7805881Z   tests/cycle_lane.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7806663Z   tests/debug_collect.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7807784Z   tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7808618Z   tests/doc_claims.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7809569Z   tests/entities.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7810352Z   tests/features.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7811181Z   tests/features_actuation.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7812007Z   tests/features_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7812818Z   tests/features_surface.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7813617Z   tests/finite_boundary.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7814413Z   tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7815180Z   tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7815941Z   tests/plan_view.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7816885Z   tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7817675Z   tests/structure.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7818477Z   tests/typing_ruler.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7819769Z   tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:11.7821080Z   tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-03T15:19:19.5513976Z   NOT RUN custom_components/heatpump_optimizer/sysid.py:1598 BOOLOP -- not started: it would have overrun --budget-minutes
+2026-12-03T15:19:19.5514565Z 
+2026-12-03T15:19:19.5514924Z MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not started for --budget-minutes
+2026-12-03T15:19:19.5762688Z ##[error]Process completed with exit code 1.
+2026-12-03T15:19:19.5849558Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T15:19:19.5849907Z with:
+2026-12-03T15:19:19.5850080Z   name: mutation-table
+2026-12-03T15:19:19.5850337Z   path: /home/runner/work/_temp/mutation-table.txt
+2026-12-03T15:19:19.5850589Z   if-no-files-found: ignore
+2026-12-03T15:19:19.5850787Z   compression-level: 6
+2026-12-03T15:19:19.5850966Z   overwrite: false
+2026-12-03T15:19:19.5851173Z   include-hidden-files: false
+2026-12-03T15:19:19.5851374Z   archive: true
+2026-12-03T15:19:19.5851535Z env:
+2026-12-03T15:19:19.5851742Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:19.5852086Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-03T15:19:19.5852411Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:19.5852710Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:19.5853015Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:19.5853344Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-03T15:19:19.5853614Z ##[endgroup]
+2026-12-03T15:19:19.7046785Z With the provided path, there will be 1 file uploaded
+2026-12-03T15:19:19.7050909Z Artifact name is valid!
+2026-12-03T15:19:19.7051273Z Root directory input is valid!
+2026-12-03T15:19:19.9681278Z Uploading artifact: mutation-table.zip
+2026-12-03T15:19:19.9710864Z Beginning upload of artifact content to blob storage
+2026-12-03T15:19:20.4129413Z Uploaded bytes 1419
+2026-12-03T15:19:20.4797391Z Finished uploading artifact content to blob storage!
+2026-12-03T15:19:20.4798180Z SHA256 digest of uploaded artifact is 630b72501fa1d306de91d236e04b3b9c348dcba5359f8c95e6ce53a545bac2ac
+2026-12-03T15:19:20.4798832Z Finalizing artifact upload
+2026-12-03T15:19:20.9721893Z Artifact mutation-table successfully finalized. Artifact ID 15739298642
+2026-12-03T15:19:20.9722746Z Artifact mutation-table has been successfully uploaded! Final size is 1419 bytes. Artifact ID is 15739298642
+2026-12-03T15:19:20.9725770Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/47135484752/artifacts/15739298642
+2026-12-03T15:19:20.9851467Z ##[group]Run touch "$RUNNER_TEMP/mutation-table.txt"
+2026-12-03T15:19:20.9851825Z [36;1mtouch "$RUNNER_TEMP/mutation-table.txt"[0m
+2026-12-03T15:19:20.9852182Z [36;1mpython3 -I - "$RUNNER_TEMP/mutation-table.txt" <<'PY' >> "$GITHUB_OUTPUT"[0m
+2026-12-03T15:19:20.9852684Z [36;1mimport json, sys[0m
+2026-12-03T15:19:20.9852902Z [36;1msys.path.insert(0, "tests")[0m
+2026-12-03T15:19:20.9853131Z [36;1mimport mutation_table[0m
+2026-12-03T15:19:20.9853421Z [36;1mn = mutation_table.pin_shard_count(open(sys.argv[1]).read())[0m
+2026-12-03T15:19:20.9853717Z [36;1mprint(f"count={n}")[0m
+2026-12-03T15:19:20.9853976Z [36;1mprint(f"shards={json.dumps(list(range(1, n + 1)))}")[0m
+2026-12-03T15:19:20.9854255Z [36;1mPY[0m
+2026-12-03T15:19:20.9854431Z [36;1mcat "$GITHUB_OUTPUT"[0m
+2026-12-03T15:19:20.9883732Z shell: /usr/bin/bash -e {0}
+2026-12-03T15:19:20.9883959Z env:
+2026-12-03T15:19:20.9884194Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:20.9884601Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-03T15:19:20.9884949Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:20.9885262Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:20.9885587Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-03T15:19:20.9885914Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-03T15:19:20.9886185Z ##[endgroup]
+2026-12-03T15:19:21.0810643Z count=1
+2026-12-03T15:19:21.0810935Z shards=[1]
+2026-12-03T15:19:21.0916953Z Post job cleanup.
+2026-12-03T15:19:21.1626090Z [command]/usr/bin/git version
+2026-12-03T15:19:21.1662467Z git version 2.56.1
+2026-12-03T15:19:21.1688114Z Temporarily overriding HOME='/home/runner/work/_temp/bdf7131c-53e2-4b23-9cc4-c9dc9832d450' before making global git config changes
+2026-12-03T15:19:21.1689225Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:19:21.1692036Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-03T15:19:21.1722144Z Removing SSH command configuration
+2026-12-03T15:19:21.1726858Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:19:21.1756532Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:19:21.2023438Z Removing HTTP extra header
+2026-12-03T15:19:21.2028271Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:19:21.2060070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:19:21.2323180Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:19:21.2328875Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:19:21.2353381Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T15:19:21.2354139Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T15:19:21.2354812Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T15:19:21.2355264Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T15:19:21.2361509Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-03T15:19:21.2382238Z /home/runner/work/_temp/git-credentials-6369c2a9-ca8c-4570-8130-8eee05da7787.config
+2026-12-03T15:19:21.2390140Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-6369c2a9\-ca8c\-4570\-8130\-8eee05da7787\.config
+2026-12-03T15:19:21.2427994Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-03T15:19:21.2448634Z /home/runner/work/_temp/git-credentials-6369c2a9-ca8c-4570-8130-8eee05da7787.config
+2026-12-03T15:19:21.2455930Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-6369c2a9\-ca8c\-4570\-8130\-8eee05da7787\.config
+2026-12-03T15:19:21.2484481Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T15:19:21.2503605Z /github/runner_temp/git-credentials-6369c2a9-ca8c-4570-8130-8eee05da7787.config
+2026-12-03T15:19:21.2509494Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6369c2a9\-ca8c\-4570\-8130\-8eee05da7787\.config
+2026-12-03T15:19:21.2537343Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T15:19:21.2557488Z /github/runner_temp/git-credentials-6369c2a9-ca8c-4570-8130-8eee05da7787.config
+2026-12-03T15:19:21.2562606Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6369c2a9\-ca8c\-4570\-8130\-8eee05da7787\.config
+2026-12-03T15:19:21.2591800Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:19:21.2852018Z Removing credentials config '/home/runner/work/_temp/git-credentials-6369c2a9-ca8c-4570-8130-8eee05da7787.config'
+2026-12-03T15:19:21.2991579Z Evaluate and set job outputs
+2026-12-03T15:19:21.2997928Z Set output 'shards'
+2026-12-03T15:19:21.2999473Z Set output 'count'
+2026-12-03T15:19:21.3000250Z Cleaning up orphan processes
