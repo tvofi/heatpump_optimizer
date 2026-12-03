@@ -698,6 +698,10 @@ INERT_EXCEPT = (
     # plan_page.py: tools/audit/seat/ stays INERT, this file joins the recorded
     # closure, so an edit to the grammar selects tests/entities.py.
     "tools/audit/seat/topic_grammar.py",
+    # R11-INSTR-HEAD-READINESS: tests/entities.py reads head_ready.py (merge_train.py
+    # imports it). Same route as topic_grammar.py: the tools/audit/seat/ prefix stays INERT,
+    # this file joins the recorded closure.
+    "tools/audit/seat/head_ready.py",
     # R11-RECARRY-HEAD-RULE: tests/entities.py's `_recarry_head_fixture` runs
     # review_carry.py beside policy_lint.mjs's `carriedHead`. CI's closures job
     # on #3954 was UNDER-SCOPED on it and closures-autofix ended skip-merge-failed
