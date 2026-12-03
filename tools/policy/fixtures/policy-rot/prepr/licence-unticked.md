@@ -16,7 +16,7 @@ The unmodified tree passes.
 
 ## Figures
 
-`37 passed`: `node .claude/workflows/check-wave-script.mjs`
+none
 
 ## Red checks
 
@@ -24,7 +24,7 @@ none
 
 ## Forward-carry
 
-`tools/audit/briefs/D7.md`
+none
 
 ## Friction
 
