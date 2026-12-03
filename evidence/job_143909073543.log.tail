@@ -1,0 +1,225 @@
+6-12-02T23:02:58.8041101Z  * [new tag]               v6.5.0                      -> v6.5.0
+2026-12-02T23:02:58.8041369Z  * [new tag]               v6.5.1                      -> v6.5.1
+2026-12-02T23:02:58.8041643Z  * [new tag]               v6.6.0                      -> v6.6.0
+2026-12-02T23:02:58.8041914Z  * [new tag]               v6.6.1                      -> v6.6.1
+2026-12-02T23:02:58.8042190Z  * [new tag]               v6.6.10                     -> v6.6.10
+2026-12-02T23:02:58.8042460Z  * [new tag]               v6.6.11                     -> v6.6.11
+2026-12-02T23:02:58.8042732Z  * [new tag]               v6.6.12                     -> v6.6.12
+2026-12-02T23:02:58.8043009Z  * [new tag]               v6.6.2                      -> v6.6.2
+2026-12-02T23:02:58.8043279Z  * [new tag]               v6.6.3                      -> v6.6.3
+2026-12-02T23:02:58.8043548Z  * [new tag]               v6.6.4                      -> v6.6.4
+2026-12-02T23:02:58.8043822Z  * [new tag]               v6.6.5                      -> v6.6.5
+2026-12-02T23:02:58.8044265Z  * [new tag]               v6.6.6                      -> v6.6.6
+2026-12-02T23:02:58.8044539Z  * [new tag]               v6.6.7                      -> v6.6.7
+2026-12-02T23:02:58.8044807Z  * [new tag]               v6.6.8                      -> v6.6.8
+2026-12-02T23:02:58.8045265Z  * [new tag]               v6.6.9                      -> v6.6.9
+2026-12-02T23:02:58.8045545Z  * [new tag]               v6.7.0                      -> v6.7.0
+2026-12-02T23:02:58.8045814Z  * [new tag]               v6.7.1                      -> v6.7.1
+2026-12-02T23:02:58.8046082Z  * [new tag]               v6.7.10                     -> v6.7.10
+2026-12-02T23:02:58.8046361Z  * [new tag]               v6.7.11                     -> v6.7.11
+2026-12-02T23:02:58.8046634Z  * [new tag]               v6.7.12                     -> v6.7.12
+2026-12-02T23:02:58.8046747Z  * [new tag]               v6.7.13                     -> v6.7.13
+2026-12-02T23:02:58.8046854Z  * [new tag]               v6.7.14                     -> v6.7.14
+2026-12-02T23:02:58.8046963Z  * [new tag]               v6.7.15                     -> v6.7.15
+2026-12-02T23:02:58.8047065Z  * [new tag]               v6.7.16                     -> v6.7.16
+2026-12-02T23:02:58.8047173Z  * [new tag]               v6.7.17                     -> v6.7.17
+2026-12-02T23:02:58.8047278Z  * [new tag]               v6.7.2                      -> v6.7.2
+2026-12-02T23:02:58.8047398Z  * [new tag]               v6.7.3                      -> v6.7.3
+2026-12-02T23:02:58.8047515Z  * [new tag]               v6.7.4                      -> v6.7.4
+2026-12-02T23:02:58.8047618Z  * [new tag]               v6.7.5                      -> v6.7.5
+2026-12-02T23:02:58.8047727Z  * [new tag]               v6.7.6                      -> v6.7.6
+2026-12-02T23:02:58.8047826Z  * [new tag]               v6.7.7                      -> v6.7.7
+2026-12-02T23:02:58.8047936Z  * [new tag]               v6.7.8                      -> v6.7.8
+2026-12-02T23:02:58.8048144Z  * [new tag]               v6.7.9                      -> v6.7.9
+2026-12-02T23:02:58.8048247Z  * [new tag]               v7.0.0                      -> v7.0.0
+2026-12-02T23:02:58.8048360Z  * [new tag]               v7.0.1                      -> v7.0.1
+2026-12-02T23:02:58.8048465Z  * [new tag]               v7.0.2                      -> v7.0.2
+2026-12-02T23:02:58.8048578Z  * [new tag]               v7.0.3                      -> v7.0.3
+2026-12-02T23:02:58.8048681Z  * [new tag]               v7.0.4                      -> v7.0.4
+2026-12-02T23:02:58.8048788Z  * [new tag]               v7.0.5                      -> v7.0.5
+2026-12-02T23:02:58.8048894Z  * [new tag]               v7.1.0                      -> v7.1.0
+2026-12-02T23:02:58.8048994Z  * [new tag]               v7.1.1                      -> v7.1.1
+2026-12-02T23:02:58.8049103Z  * [new tag]               v7.1.10                     -> v7.1.10
+2026-12-02T23:02:58.8049204Z  * [new tag]               v7.1.11                     -> v7.1.11
+2026-12-02T23:02:58.8049319Z  * [new tag]               v7.1.12                     -> v7.1.12
+2026-12-02T23:02:58.8049427Z  * [new tag]               v7.1.13                     -> v7.1.13
+2026-12-02T23:02:58.8049529Z  * [new tag]               v7.1.14                     -> v7.1.14
+2026-12-02T23:02:58.8049640Z  * [new tag]               v7.1.15                     -> v7.1.15
+2026-12-02T23:02:58.8049741Z  * [new tag]               v7.1.16                     -> v7.1.16
+2026-12-02T23:02:58.8049849Z  * [new tag]               v7.1.17                     -> v7.1.17
+2026-12-02T23:02:58.8049950Z  * [new tag]               v7.1.2                      -> v7.1.2
+2026-12-02T23:02:58.8050059Z  * [new tag]               v7.1.3                      -> v7.1.3
+2026-12-02T23:02:58.8050166Z  * [new tag]               v7.1.4                      -> v7.1.4
+2026-12-02T23:02:58.8050268Z  * [new tag]               v7.1.5                      -> v7.1.5
+2026-12-02T23:02:58.8050372Z  * [new tag]               v7.1.6                      -> v7.1.6
+2026-12-02T23:02:58.8050474Z  * [new tag]               v7.1.7                      -> v7.1.7
+2026-12-02T23:02:58.8050583Z  * [new tag]               v7.1.8                      -> v7.1.8
+2026-12-02T23:02:58.8050683Z  * [new tag]               v7.1.9                      -> v7.1.9
+2026-12-02T23:02:58.8050935Z  * [new ref]               b417fdbb8db5db1dd0acafbb7f41918c50f624e1 -> pull/4033/merge
+2026-12-02T23:02:58.8052272Z ##[endgroup]
+2026-12-02T23:02:58.8052498Z ##[group]Determining the checkout info
+2026-12-02T23:02:58.8052693Z ##[endgroup]
+2026-12-02T23:02:58.8052813Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T23:02:58.8053219Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T23:02:58.8053849Z ##[group]Checking out the ref
+2026-12-02T23:02:58.8054203Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4033/merge
+2026-12-02T23:02:59.4401716Z Updating files:  44% (8475/19200)
+2026-12-02T23:02:59.4468080Z Updating files:  45% (8640/19200)
+2026-12-02T23:02:59.4538023Z Updating files:  46% (8832/19200)
+2026-12-02T23:02:59.4608166Z Updating files:  47% (9024/19200)
+2026-12-02T23:02:59.4678109Z Updating files:  48% (9216/19200)
+2026-12-02T23:02:59.4753112Z Updating files:  49% (9408/19200)
+2026-12-02T23:02:59.4822529Z Updating files:  50% (9600/19200)
+2026-12-02T23:02:59.4888822Z Updating files:  51% (9792/19200)
+2026-12-02T23:02:59.4958080Z Updating files:  52% (9984/19200)
+2026-12-02T23:02:59.5036244Z Updating files:  53% (10176/19200)
+2026-12-02T23:02:59.5114826Z Updating files:  54% (10368/19200)
+2026-12-02T23:02:59.5460127Z Updating files:  55% (10560/19200)
+2026-12-02T23:02:59.5812949Z Updating files:  56% (10752/19200)
+2026-12-02T23:02:59.6380659Z Updating files:  57% (10944/19200)
+2026-12-02T23:02:59.6429989Z Updating files:  58% (11136/19200)
+2026-12-02T23:02:59.6479851Z Updating files:  59% (11328/19200)
+2026-12-02T23:02:59.6529482Z Updating files:  60% (11520/19200)
+2026-12-02T23:02:59.6579282Z Updating files:  61% (11712/19200)
+2026-12-02T23:02:59.6629526Z Updating files:  62% (11904/19200)
+2026-12-02T23:02:59.6679347Z Updating files:  63% (12096/19200)
+2026-12-02T23:02:59.6728090Z Updating files:  64% (12288/19200)
+2026-12-02T23:02:59.6776744Z Updating files:  65% (12480/19200)
+2026-12-02T23:02:59.6826409Z Updating files:  66% (12672/19200)
+2026-12-02T23:02:59.6874462Z Updating files:  67% (12864/19200)
+2026-12-02T23:02:59.6922399Z Updating files:  68% (13056/19200)
+2026-12-02T23:02:59.6972176Z Updating files:  69% (13248/19200)
+2026-12-02T23:02:59.7018731Z Updating files:  70% (13440/19200)
+2026-12-02T23:02:59.7070064Z Updating files:  71% (13632/19200)
+2026-12-02T23:02:59.7116696Z Updating files:  72% (13824/19200)
+2026-12-02T23:02:59.7169473Z Updating files:  73% (14016/19200)
+2026-12-02T23:02:59.7210063Z Updating files:  74% (14208/19200)
+2026-12-02T23:02:59.7257390Z Updating files:  75% (14400/19200)
+2026-12-02T23:02:59.7305662Z Updating files:  76% (14592/19200)
+2026-12-02T23:02:59.7355156Z Updating files:  77% (14784/19200)
+2026-12-02T23:02:59.7404173Z Updating files:  78% (14976/19200)
+2026-12-02T23:02:59.7450265Z Updating files:  79% (15168/19200)
+2026-12-02T23:02:59.7500571Z Updating files:  80% (15360/19200)
+2026-12-02T23:02:59.7550422Z Updating files:  81% (15552/19200)
+2026-12-02T23:02:59.7601774Z Updating files:  82% (15744/19200)
+2026-12-02T23:02:59.7649450Z Updating files:  83% (15936/19200)
+2026-12-02T23:02:59.7702377Z Updating files:  84% (16128/19200)
+2026-12-02T23:02:59.7752461Z Updating files:  85% (16320/19200)
+2026-12-02T23:02:59.7801683Z Updating files:  86% (16512/19200)
+2026-12-02T23:02:59.7848659Z Updating files:  87% (16704/19200)
+2026-12-02T23:02:59.7896979Z Updating files:  88% (16896/19200)
+2026-12-02T23:02:59.7944477Z Updating files:  89% (17088/19200)
+2026-12-02T23:02:59.7993369Z Updating files:  90% (17280/19200)
+2026-12-02T23:02:59.8043648Z Updating files:  91% (17472/19200)
+2026-12-02T23:02:59.8093873Z Updating files:  92% (17664/19200)
+2026-12-02T23:02:59.8144718Z Updating files:  93% (17856/19200)
+2026-12-02T23:02:59.8192652Z Updating files:  94% (18048/19200)
+2026-12-02T23:02:59.8251772Z Updating files:  95% (18240/19200)
+2026-12-02T23:02:59.8399180Z Updating files:  96% (18432/19200)
+2026-12-02T23:02:59.8578459Z Updating files:  97% (18624/19200)
+2026-12-02T23:02:59.8782925Z Updating files:  98% (18816/19200)
+2026-12-02T23:02:59.8985749Z Updating files:  99% (19008/19200)
+2026-12-02T23:02:59.8986035Z Updating files: 100% (19200/19200)
+2026-12-02T23:02:59.8986311Z Updating files: 100% (19200/19200), done.
+2026-12-02T23:02:59.9168420Z Note: switching to 'refs/remotes/pull/4033/merge'.
+2026-12-02T23:02:59.9168746Z 
+2026-12-02T23:02:59.9168984Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T23:02:59.9169519Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T23:02:59.9169908Z state without impacting any branches by switching back to a branch.
+2026-12-02T23:02:59.9170132Z 
+2026-12-02T23:02:59.9170295Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T23:02:59.9170675Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T23:02:59.9170874Z 
+2026-12-02T23:02:59.9170979Z   git switch -c <new-branch-name>
+2026-12-02T23:02:59.9171118Z 
+2026-12-02T23:02:59.9171214Z Or undo this operation with:
+2026-12-02T23:02:59.9171351Z 
+2026-12-02T23:02:59.9171438Z   git switch -
+2026-12-02T23:02:59.9171548Z 
+2026-12-02T23:02:59.9171718Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T23:02:59.9171959Z 
+2026-12-02T23:02:59.9172237Z HEAD is now at b417fdbb8d Merge b8917fd207595ae572317ad88b41b7a043749a87 into 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+2026-12-02T23:02:59.9272934Z ##[endgroup]
+2026-12-02T23:02:59.9311186Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T23:02:59.9334516Z b417fdbb8db5db1dd0acafbb7f41918c50f624e1
+2026-12-02T23:02:59.9567368Z ##[group]Run set -euo pipefail
+2026-12-02T23:02:59.9567689Z [36;1mset -euo pipefail[0m
+2026-12-02T23:02:59.9568263Z [36;1mif test -z "$PINNED"; then PINNED=$(git rev-parse --verify "refs/remotes/origin/$BASE_REF^{commit}"); fi[0m
+2026-12-02T23:02:59.9568805Z [36;1mgit cat-file -e "$PINNED^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PINNED"[0m
+2026-12-02T23:02:59.9569249Z [36;1m# Each program at its path before and after the reorganisation (R9-RO-2):[0m
+2026-12-02T23:02:59.9569672Z [36;1m# the diff lists what PINNED holds of them, skipping the half it lacks,[0m
+2026-12-02T23:02:59.9570076Z [36;1m# which a checkout of a pathspec would refuse. R9-RO-9 drops the old half.[0m
+2026-12-02T23:02:59.9570484Z [36;1mgit diff --name-only -z "$(git hash-object -t tree /dev/null)" "$PINNED" -- \[0m
+2026-12-02T23:02:59.9570808Z [36;1m  '.claude/workflows/*.py' \[0m
+2026-12-02T23:02:59.9571035Z [36;1m  'tools/policy/*.py' \[0m
+2026-12-02T23:02:59.9571285Z [36;1m  'tools/pr/*.py' \[0m
+2026-12-02T23:02:59.9571533Z [36;1m  'tests/layout.py' > "$RUNNER_TEMP/pinned.list"[0m
+2026-12-02T23:02:59.9571812Z [36;1mtest -s "$RUNNER_TEMP/pinned.list"[0m
+2026-12-02T23:02:59.9572191Z [36;1mgit checkout "$PINNED" --pathspec-from-file="$RUNNER_TEMP/pinned.list" --pathspec-file-nul[0m
+2026-12-02T23:02:59.9572799Z [36;1mecho "check source restored from $PINNED: $(git diff --cached --no-renames --name-only | wc -l) file(s) differ from the pull request's copy"[0m
+2026-12-02T23:02:59.9573411Z [36;1mtest -f .claude/workflows/budget_raise_gate.py || test -f tools/policy/budget_raise_gate.py[0m
+2026-12-02T23:02:59.9606539Z shell: /usr/bin/bash -e {0}
+2026-12-02T23:02:59.9606760Z env:
+2026-12-02T23:02:59.9606968Z   PINNED: 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+2026-12-02T23:02:59.9607220Z   BASE_REF: main
+2026-12-02T23:02:59.9607400Z ##[endgroup]
+2026-12-02T23:02:59.9790631Z Updated 0 paths from baaf01883b
+2026-12-02T23:03:00.4925274Z check source restored from 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c: 0 file(s) differ from the pull request's copy
+2026-12-02T23:03:00.4967463Z ##[group]Run set -euo pipefail
+2026-12-02T23:03:00.4967768Z [36;1mset -euo pipefail[0m
+2026-12-02T23:03:00.4968192Z [36;1mtest -n "$PR_NUMBER" && test -n "$PR_HEAD" || { echo "::error title=budget-raise-gate::the caller named no pull request"; exit 1; }[0m
+2026-12-02T23:03:00.4968790Z [36;1mif test -z "$PR_BASE"; then PR_BASE=$(git rev-parse --verify "refs/remotes/origin/$BASE_REF^{commit}"); fi[0m
+2026-12-02T23:03:00.4969221Z [36;1mif test -f .claude/workflows/budget_raise_gate.py; then[0m
+2026-12-02T23:03:00.4969548Z [36;1m  python3 -I .claude/workflows/budget_raise_gate.py \[0m
+2026-12-02T23:03:00.4969866Z [36;1m    --base "$PR_BASE" --head "$PR_HEAD" --pr "$PR_NUMBER"[0m
+2026-12-02T23:03:00.4970153Z [36;1melse[0m
+2026-12-02T23:03:00.4970379Z [36;1m  python3 -I tools/policy/budget_raise_gate.py \[0m
+2026-12-02T23:03:00.4970688Z [36;1m    --base "$PR_BASE" --head "$PR_HEAD" --pr "$PR_NUMBER"[0m
+2026-12-02T23:03:00.4970942Z [36;1mfi[0m
+2026-12-02T23:03:00.5001686Z shell: /usr/bin/bash -e {0}
+2026-12-02T23:03:00.5001917Z env:
+2026-12-02T23:03:00.5004172Z   GH_TOKEN: ***
+2026-12-02T23:03:00.5004453Z   PR_BASE: 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+2026-12-02T23:03:00.5004710Z   BASE_REF: main
+2026-12-02T23:03:00.5004909Z   PR_HEAD: b8917fd207595ae572317ad88b41b7a043749a87
+2026-12-02T23:03:00.5005140Z   PR_NUMBER: 4033
+2026-12-02T23:03:00.5005321Z ##[endgroup]
+2026-12-02T23:03:01.7732839Z # merge base 7c9ffb609dca, head b8917fd20759: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+2026-12-02T23:03:01.7734508Z RAISE .claude/workflows/policy_budgets.json: roles.policy.opens: dropped ['tools/audit/briefs/fixer.md'] (a sample that may only grow)
+2026-12-02T23:03:01.7735225Z RAISE .claude/workflows/policy_budgets.json: roles.record.opens: dropped ['.claude/workflows/wave-4-groups.json'] (a sample that may only grow)
+2026-12-02T23:03:01.7736090Z RESULT budget_raises=2 count
+2026-12-02T23:03:01.7736369Z REFUSED: no decisive review by tvofi (id 70032254) on this pull request
+2026-12-02T23:03:01.7815817Z ##[error]Process completed with exit code 1.
+2026-12-02T23:03:01.7922111Z Post job cleanup.
+2026-12-02T23:03:01.8592827Z [command]/usr/bin/git version
+2026-12-02T23:03:01.8625603Z git version 2.56.1
+2026-12-02T23:03:01.8652306Z Temporarily overriding HOME='/home/runner/work/_temp/9a8f4dbd-30f2-4b7f-a64c-598735d2516c' before making global git config changes
+2026-12-02T23:03:01.8653309Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T23:03:01.8656714Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-02T23:03:01.8682188Z Removing SSH command configuration
+2026-12-02T23:03:01.8687038Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T23:03:01.8715190Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T23:03:01.8970232Z Removing HTTP extra header
+2026-12-02T23:03:01.8974312Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T23:03:01.9002286Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T23:03:01.9246631Z Removing includeIf entries pointing to credentials config files
+2026-12-02T23:03:01.9250886Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T23:03:01.9271864Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-02T23:03:01.9272653Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-02T23:03:01.9273049Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T23:03:01.9273340Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T23:03:01.9278946Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-02T23:03:01.9298144Z /home/runner/work/_temp/git-credentials-0a8e74ec-c4b5-47df-a47c-c0d61c1fbc4b.config
+2026-12-02T23:03:01.9305720Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-0a8e74ec\-c4b5\-47df\-a47c\-c0d61c1fbc4b\.config
+2026-12-02T23:03:01.9337018Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-02T23:03:01.9362649Z /home/runner/work/_temp/git-credentials-0a8e74ec-c4b5-47df-a47c-c0d61c1fbc4b.config
+2026-12-02T23:03:01.9370416Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-0a8e74ec\-c4b5\-47df\-a47c\-c0d61c1fbc4b\.config
+2026-12-02T23:03:01.9398891Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T23:03:01.9417455Z /github/runner_temp/git-credentials-0a8e74ec-c4b5-47df-a47c-c0d61c1fbc4b.config
+2026-12-02T23:03:01.9423586Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0a8e74ec\-c4b5\-47df\-a47c\-c0d61c1fbc4b\.config
+2026-12-02T23:03:01.9451203Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T23:03:01.9470097Z /github/runner_temp/git-credentials-0a8e74ec-c4b5-47df-a47c-c0d61c1fbc4b.config
+2026-12-02T23:03:01.9476233Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0a8e74ec\-c4b5\-47df\-a47c\-c0d61c1fbc4b\.config
+2026-12-02T23:03:01.9504404Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T23:03:01.9749029Z Removing credentials config '/home/runner/work/_temp/git-credentials-0a8e74ec-c4b5-47df-a47c-c0d61c1fbc4b.config'
+2026-12-02T23:03:01.9875753Z Cleaning up orphan processes
