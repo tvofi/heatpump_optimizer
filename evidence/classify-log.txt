@@ -1,0 +1,54 @@
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:00:01
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:01:13
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:02:25
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:03:37
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:04:49
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:06:01
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:07:13
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:08:26
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:09:38
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:10:50
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:12:02
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:13:14
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:14:27
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:15:40
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:16:53
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:18:05
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:19:18
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:20:30
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:21:42
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:22:55
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:24:07
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:25:19
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:26:31
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:27:43
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:28:55
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:30:07
+WAIT 8cdc92a0d5f4669c61e30b48834add0d1a12349e pending: gate red: none
+rc=3 02:30:41
