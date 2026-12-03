@@ -765,6 +765,7 @@
    "tests/hastub/homeassistant/helpers/aiohttp_client.py",
    "tests/hastub/homeassistant/helpers/config_validation.py",
    "tests/hastub/homeassistant/helpers/device_registry.py",
+   "tests/hastub/homeassistant/helpers/dispatcher.py",
    "tests/hastub/homeassistant/helpers/entity.py",
    "tests/hastub/homeassistant/helpers/entity_platform.py",
    "tests/hastub/homeassistant/helpers/entity_registry.py",
@@ -3140,6 +3141,7 @@
    "tests/hastub/homeassistant/helpers/aiohttp_client.py",
    "tests/hastub/homeassistant/helpers/config_validation.py",
    "tests/hastub/homeassistant/helpers/device_registry.py",
+   "tests/hastub/homeassistant/helpers/dispatcher.py",
    "tests/hastub/homeassistant/helpers/entity.py",
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
@@ -7134,7 +7136,7 @@
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 73.8
+   "seconds": 187.0
   },
   "tests/block_duty.py": {
    "rc": 0,
@@ -7154,7 +7156,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 4.4
+   "seconds": 10.8
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -7182,7 +7184,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 64.7
   },
   "tests/entities.py": {
    "rc": 0,
@@ -7222,7 +7224,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 10.2
+   "seconds": 28.2
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7230,7 +7232,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 181.7
+   "seconds": 416.3
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7270,7 +7272,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 43.6
+   "seconds": 0.9
   },
   "tests/validate.py": {
    "rc": 0,
