@@ -10828,10 +10828,7 @@
    "severity": "medium",
    "size": "M",
    "wave": 1,
-   "issues": [
-    3767,
-    3921
-   ],
+   "issues": [],
    "fixes": [],
    "after": [
     "R11-SEAM-learners-freeze-walk"
@@ -10895,7 +10892,8 @@
    "size": "L",
    "wave": 1,
    "issues": [
-    3760
+    3760,
+    3767
    ],
    "fixes": [],
    "after": [
