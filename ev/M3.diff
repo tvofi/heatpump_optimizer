@@ -1,0 +1,14 @@
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index ea1f10b6a6..959ce7e212 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -2950,8 +2950,7 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
+             i = queue[0]
+             twins = [j for j in queue if "anchor" in pool[i]
+                      and pool[j].get("anchor") == pool[i]["anchor"]] or [i]
+-            owed = sum(cost.get(s, 0.0) for j in granted
+-                       if verdict[j] is None for s in todo[j])
++            owed = 0.0
+             need = [cost.get(s, 0.0) for j in twins for s in todo[j]]
+             if (i not in granted and deadline is not None
+                     and overruns(owed, need, workers, deadline - clock())):
