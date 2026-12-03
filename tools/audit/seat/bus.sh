@@ -2526,10 +2526,16 @@ B
   out=$(BUS_GH=false run dispatch 7 "$h1" cmsg_L5 2>&1); rc=$?
   outhas -q 'BUS carry-landing UNREAD #7: the body could not be read'
   expect "an unreadable body is still reported by carry_landed, and the dispatch goes on (CARRY-LANDED-UNREAD)" $?
-  # the `&& echo x` sentinel keeps a body's last character: `R10-LIVEx` names no group, so the gate has
-  # nothing to land and the dispatch goes on; with the sentinel gone `${raw%x}` cuts it to `R10-LIVE`,
-  # which holds no carry (lroster '[]'), and the dispatch is refused CARRY-MISSING
-  printf '## Forward-carry\n\n- The census misses the store seam. Carry: R10-LIVEx\n' > "$W/body31"
+  # the `&& echo x` sentinel keeps a body's last character: `R10-LIVE_x` names no group, so the gate has
+  # nothing to land and the dispatch goes on; with the sentinel gone `${raw%x}` cuts it to `R10-LIVE_`,
+  # read as `R10-LIVE`, which holds no carry (lroster '[]'), and the dispatch is refused CARRY-MISSING.
+  # The token's premise is read from roster_lib.GROUP_NAME itself, so a widened shape cannot make it a
+  # destination unnoticed (R11-CARRY-PREDICT: the shape's widening turned `R10-LIVEx` into a group).
+  python3 -I -c 'import re, sys; sys.path.insert(0, sys.argv[1]); import roster_lib as r
+sys.exit(0 if re.fullmatch(r.GROUP_NAME, sys.argv[2]) is None and re.fullmatch(r.GROUP_NAME, sys.argv[3]) else 1)' \
+    "$ROOT/tools/audit/seat" R10-LIVE_x R10-LIVE
+  expect "the sentinel fixture's token is no group under roster_lib.GROUP_NAME, and its cut form is one (CARRY-LANDED-SENTINEL premise)" $?
+  printf '## Forward-carry\n\n- The census misses the store seam. Carry: R10-LIVE_x\n' > "$W/body31"
   lroster '[]'
   out=$(HEADREF=fix/unrelated-x BUS_GH="bash $W/ghstub2" run dispatch 7 "$h1" cmsg_L6 2>&1); rc=$?
   [ $rc = 0 ] && ! outhas -q 'CARRY-MISSING' && outhas -q '^bus-nonce: '

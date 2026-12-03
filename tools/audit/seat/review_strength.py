@@ -114,6 +114,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import roster_lib  # noqa: E402 -- the one group-id shape
 
 REAL_CATCH = frozenset({
     "harness", "class-open", "test-vacuous", "vacuous-test", "vacuous-check",
@@ -135,7 +138,7 @@ PROBE_RE = re.compile(r"rev-(\d+)-([0-9a-f]{8})$")
 CONFIRMED_RE = re.compile(r"^bus-confirmed:\s*(\S+) \(review/\d+ at ([0-9a-f]{40})\)", re.M)
 MODEL_RE = re.compile(r"^bus-model: (\S+)$", re.M)
 MODEL_N = 20
-GROUP_RE = re.compile(r"\b(R\d+-[A-Z0-9][A-Z0-9-]*[A-Z0-9])\b")
+GROUP_RE = re.compile(rf"\b({roster_lib.GROUP_NAME})\b")
 MERGE_RE = re.compile(r"Merge pull request #(\d+) from \S+?/(\S+)")
 STRATA = ("kind", "class", "route", "clause", "prior-merge", "origin", "size", "product", "fixer")
 WAVE_SCRIPT = ".claude/workflows/web-fix-wave.js"
@@ -733,6 +736,11 @@ def self_test() -> int:
         check("tally: a verdict outside the window keys no row (10-05T03:30..04:30 holds 12's merge alone)",
               set(tally(fv, when("2026-10-05T03:30Z"), when("2026-10-05T04:30Z"),
                         lambda v: stratum("class", v, {}))) == {"(merge)"})
+        # R11-CARRY-PREDICT: a delivery row's group id is read whole, lower-case segments
+        # included; R11-CARRY-PREDICT is the null control
+        for gid in ("R11-SEAM-store-cells", "R11-CARRY-PREDICT"):
+            gm = GROUP_RE.search(f"| #4062 | {gid} | merged |")
+            check(f"a delivery row's group id {gid} is read whole", bool(gm) and gm[1] == gid)
         _self_test_seams(R, g, mk, verdict, lines, m1, RP, r2, check)
         _self_test_vocabulary(R, g, verdict, check)
         _self_test_guardrail(R, verdict, check)
