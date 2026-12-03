@@ -1,0 +1,27 @@
+custom_components/heatpump_optimizer/coordinator.py:4769:        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
+custom_components/heatpump_optimizer/coordinator.py:4885:            "active_now": action_heating_channels(action)[0],
+custom_components/heatpump_optimizer/coordinator.py:4902:                "active_now": action_heating_channels(action)[1],
+custom_components/heatpump_optimizer/diagnostics.py:278:            "active_now": plan.get("active_now"),
+custom_components/heatpump_optimizer/entity.py:81:    views' ``active_now`` reads this, so the card's status pill and the
+custom_components/heatpump_optimizer/payload.py:749:    active_now: bool
+custom_components/heatpump_optimizer/payload.py:758:    active_now: bool
+custom_components/heatpump_optimizer/sensor.py:1513:    """The slot after one opening the plan at its first step: a plan fact, never the action's ``active_now``."""
+custom_components/heatpump_optimizer/sensor.py:1572:        if plan.get("active_now"):
+custom_components/heatpump_optimizer/sensor.py:1659:            "active_now": plan.get("active_now", False),
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:10222:  const active = (st) => !!(st && st.attributes && st.attributes.active_now);
+custom_components/heatpump_optimizer/climate.py:34:from .entity import HeatPumpOptimizerEntity, action_heating, commanded_power_kw, publish_then_refresh
+custom_components/heatpump_optimizer/climate.py:167:    def hvac_action(self) -> HVACAction | None:
+custom_components/heatpump_optimizer/climate.py:174:            # "off" used to report hvac_action=OFF while the pump ran (#1683
+custom_components/heatpump_optimizer/climate.py:180:            if action_heating(action):
+custom_components/heatpump_optimizer/coordinator.py:51:from .entity import action_heating_channels
+custom_components/heatpump_optimizer/coordinator.py:4885:            "active_now": action_heating_channels(action)[0],
+custom_components/heatpump_optimizer/coordinator.py:4902:                "active_now": action_heating_channels(action)[1],
+custom_components/heatpump_optimizer/entity.py:70:def action_heating(action: Mapping[str, Any] | None) -> bool:
+custom_components/heatpump_optimizer/entity.py:76:def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, bool]:
+custom_components/heatpump_optimizer/entity.py:79:    ``action_heating``, the climate's ``hvac_action`` rule, as the pump's
+custom_components/heatpump_optimizer/entity.py:88:    runs = [action_heating(action)]
+custom_components/heatpump_optimizer/inputs.py:1367:    is ``hvac_action == "heating"``; a ``sensor`` reads its state in its own
+custom_components/heatpump_optimizer/inputs.py:1385:        action = attrs.get("hvac_action")
+custom_components/heatpump_optimizer/replay_doc.py:81:    "hvac_action", "current_temperature", "heat_pump_on", "power_kw",
+custom_components/heatpump_optimizer/replay_doc.py:321:    **{k: _snake for k in ("device_class", "state_class", "hvac_action")},
+custom_components/heatpump_optimizer/thermal_model.py:1246:    off. ``runs`` is a running action's own switch (``entity.action_heating``).

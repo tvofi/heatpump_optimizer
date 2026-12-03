@@ -1,0 +1,13 @@
+NULL: 0 plan_view=0 card=0
+R1 _build_data_dict drops action (fix deleted) => 5 plan_view=1 card=1
+R2 active_now space reads step0 rule again => 4 plan_view=1 card=1
+R3 dhw active_now reads space channel => 2 plan_view=1 card=1
+R4 channels ignore runs => 0 plan_view=1 card=0
+R5 split runs always True => 0 plan_view=1 card=0
+R6 action_heating drops power_normalized arm => 0 plan_view=1 card=0
+R7 action_heating drops switch arm => 0 plan_view=1 card=0
+R8 climate keeps own rule w/o switch => 2 plan_view=1 card=1
+R9 next_slot reads active_now => 0 plan_view=1 card=0
+R10 next_slot always slot0 => 0 plan_view=1 card=0
+R11 split reads dhw for space => 0 plan_view=1 card=0
+done
