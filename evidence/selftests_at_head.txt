@@ -1,0 +1,4 @@
+ok    mutant killed: subject of a missing commit (by 'reds: git_subject reads')
+loop_ledger self-test: 0 failed
+ok   mutant killed: plan cache on a gone ref (by 'plan history: a round with no state ref')
+round_metrics self-test: ok (with mutants)

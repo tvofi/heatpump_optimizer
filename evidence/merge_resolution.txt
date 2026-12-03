@@ -1,0 +1,9 @@
+parents: e0b5054c3e13c2df06dcf1cfb57049a1fd9ad440 1f895bc79fb7f4eb09184fea977f5f6563a751cc 7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c
+auto-merge tree of parents: 3c07fa0e85cd3925341b4a29a7c92d4ab15e140e rc=0; head tree: 3c07fa0e85cd3925341b4a29a7c92d4ab15e140e
+PR own three-dot diff identical at both heads
+ dev/programme/delivery/4022.md                 |  1 +
+ tools/audit/seat/instruments/loop_ledger.py.md | 20 +++++----
+ tools/audit/seat/loop_ledger.py                | 58 +++++++++++++++++++++++---
+ tools/audit/seat/round_metrics.py              | 11 ++---
+ tools/audit/seat/round_metrics_selftest.py     | 13 +++---
+ 5 files changed, 78 insertions(+), 25 deletions(-)
