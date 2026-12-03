@@ -474,7 +474,11 @@
   ok   A classify --stage: a pending required context is WAIT rc 3 at review and GREEN rc 0 at verdict; a head with no red reads main's tip not at all
   ok   A classify --stage: a moved head is RED cause moved, DIRTY is cause conflict; a non-required red at UNSTABLE is GREEN at merge, named with its class
   ok   A classify without --stage prints exactly today's line (no stage suffix)
+  ok   A classify --stage: a governance / instrument-self-tests step the head made red is a required red classed introduced, RED rc 1 cause red-introduced, though the job is not a required context; null: the job green is GREEN rc 0
+  ok   A classify --stage: a head whose governance / instrument-self-tests job still runs waits on it, WAIT rc 3 naming it, though every required context is green (null: the job green is GREEN rc 0, above)
+  ok   A classify --stage: main's tip is read from its completed runs alone, so a re-run still in flight after a red does not hide it: the head's red is inherited, cause red-inherited
   ok   P345 row 1: #3045's shape (gate + budget-raise-gate red, one raise in the diff, the owner's approval on an older head) is APPROVAL-OWED, rc 4, naming the raise and the gate's why
+  FAIL A classify --stage: #3045's shape (P345 row 1) answers APPROVAL-OWED rc 4 cause approval at a stage too, never RED
   ok   P345 row 2 (null): the same plus `tests / fast (3.14)` red stays RED, rc 1
   ok   P345 row 3 (null): budget-raise-gate red with no raise in the diff -- no budget file, or one that only gains rows (#2401) -- stays RED, rc 1
   ok   P345 row 4 (null): a raise_hold Stop (an unlistable tree) is not approval owed: RED, rc 1
@@ -857,4 +861,4 @@ REFUSE add: --auto is the started train's flags; give it or `-- <train.sh flags>
   ok   fail closed: the head's job concluded cancelled is a Stop (rc 2), never a clean read
   ok   fail closed: the head's job concluded startup_failure is a Stop (rc 2), never a clean read
   ok   fail closed: a red head job with no red step is a Stop (rc 2), never a clean read
-merge_train self-test: 858 checks, 0 failed
+merge_train self-test: 862 checks, 1 failed

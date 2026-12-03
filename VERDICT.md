@@ -1,27 +1,24 @@
-Fix review: blocked 7dfb514ec0deaeb1b2b960409c385406fa02856f tests-gap: the four Train.readiness mutants the previous review blocked on still survive the merge_train self-test at this head
+Fix review: merge eb678d7f5beab20fe2bc92c38a519d3ffbb28e7f
 
-bus-nonce: 1179c42b65af69b3f46ff8d1dabd56f1
+bus-nonce: 7bd6f053a59e741e29a3b20d20d26e3d
+pending-ci: gate
 
-## Block
+## Summary
 
-This is a re-fire. The scope is the delta from the previously reviewed head 7d77c43a0f71255975218eddec2312ba7fcb8887 (verdict.md on probe/rev-4027-rev4027-, tip 0ad26e1ce4c2) to this head, plus whether that review's findings are resolved. They are not resolved. The delta is one merge of origin/main (e7bae70279) and one commit, 7dfb514ec0, which touches only `tests/closure.py` (INERT_EXCEPT gains `tools/audit/seat/head_ready.py`) and `tests/closures.json` (+1 line). `git diff 7d77c43a0f71 7dfb514ec0 -- tools/ .github/ dev/programme/delivery/4027.md` is empty (ev/delta-tools.txt), so `tools/audit/seat/merge_train.py` and its self-test did not change.
-
-I applied the same four mutants again in a worktree at this head and ran `python3 -I tools/audit/seat/merge_train.py --self-test` on each. Each one still prints `merge_train self-test: 858 checks, 0 failed` (ev/mutants-merge_train.txt, ev/mut-*.log):
-- `selftests-intro-dropped`: :2479 `required_reds[SELFTESTS] = hr.INTRODUCED` -> `pass`.
-- `intro-pending-dropped`: :2494 `((SELFTESTS,) if intro is None else ())` -> `()`.
-- `approval-word-dropped`: :751 `if ans.cause == "approval"` -> `if False`.
-- `main-incomplete`: :2473 the filter `if c.get("status") == "completed"` -> `if True`.
-
-To clear the block, add one `stage_cli` check per survivor in `_state_self_test`, as the previous verdict specified, and show each mutant killed.
-
-## Findings
-
-- Note: paperwork: the PR title is still `R11-CARRY-TICK-OWED: carries`, but the diff is R11-INSTR-head-readiness part A. The previous review already raised this. Carry: dismissed: paperwork on this PR's own next push, which the block already requires; it is not a stage finding
+Round 3 (delta review, tvofi 2026-11-09). The scope is `git diff 46cbc12b eb678d7f` (ev/delta.diff): one commit, eb678d7f5b, touching only `tools/audit/seat/merge_train.py`'s `_state_self_test` (+30/-1). The previous verdict (head 7dfb514ec0) blocked `tests-gap` on four Train.readiness mutants that the self-test did not kill. All four are now killed.
 
 ## Evidence
 
-- RESULT head: reviewed 7dfb514ec0deaeb1b2b960409c385406fa02856f, which is the live PR head (ev/HEAD.txt). The previously reviewed head 7d77c43a0f71 is an ancestor of it. The delta commits are in ev/delta-commits.txt.
-- RESULT delta: 7dfb514ec0 makes the closure classification of the new tracked file deliberate (INERT_EXCEPT plus the recorded closure of tests/entities.py), by the same route as topic_grammar.py. No defect found in it.
-- RESULT merge: `git merge-tree --write-tree origin/main 7dfb514ec0` rc 0, tree 3443ace34a1a916dfb9250980858fb5e27e3d4e5. No conflict. origin/main is 1951a954a9.
-- RESULT baseline: merge_train self-test at the head prints 858 checks, 0 failed (ev/mt-selftest.log).
-- RESULT CI: `merge_train.py classify 7dfb514ec0... --pr 4027` read WAIT rc 3 (`pending: gate red: none`) (ev/classify.log). This verdict blocks on tests, so I did not wait for CI to finish. No owed red was readable at this reading (ev/owed-reds.txt).
+- RESULT mutants: I applied each of the four mutants named by the previous review in a detached worktree at eb678d7f and ran `python3 -I tools/audit/seat/merge_train.py --self-test` on each (ev/mutants-merge_train.txt, ev/mut-*.log). Each one now prints `862 checks, 1 failed`, and the failing check is the new one written for it:
+  - `selftests-intro-dropped` (:2479 `required_reds[SELFTESTS] = hr.INTRODUCED` -> `pass`) is killed by the check that a SELFTESTS step the head made red is a required red, classed introduced.
+  - `intro-pending-dropped` (:2494 `((SELFTESTS,) if intro is None else ())` -> `()`) is killed by the check that a running SELFTESTS job reads WAIT rc 3.
+  - `approval-word-dropped` (:751 `if ans.cause == "approval"` -> `if False`) is killed by the check that #3045's shape at `--stage` reads APPROVAL-OWED rc 4.
+  - `main-incomplete` (:2473 the completed-runs filter -> `if True`) is killed by the check that main's in-flight re-run does not hide a red, so the red reads inherited.
+- RESULT baseline: the unmutated head prints `merge_train self-test: 862 checks, 0 failed` (ev/mt-selftest.log). The worktree was restored after the runs.
+- RESULT null controls: the SELFTESTS checks carry their own null case (the job green reads GREEN rc 0, `stage: verdict ready`). The `main_late` fixture puts a failure at started=1 and an in_progress run at started=2. Only the completed-runs filter turns that into `fast=inherited`, so the check reads the filter itself, not the fixture.
+- RESULT delta code: the test-fake additions are a `steps` hook on `/actions/jobs/` in `stage_cli`, and a `gh pr view headRefOid,mergeStateStatus` responder in `owed_cli`, which comes before the generic body responder. No production line changed, so nothing widens the scope.
+- RESULT prior findings: (1) the four surviving mutants are resolved, as shown above. (2) The paperwork note on the stale PR title is resolved: the title now reads `R11-INSTR-head-readiness: head-readiness module (part A)`.
+- RESULT merge: `git merge-tree --write-tree origin/main eb678d7f` exits rc 0. Its output says `LEDGER-MERGE: resolved tests/closures.json` (the driver resolved that file) and reports no conflict. origin/main is 69c36b4448 (ev/merge-tree.txt).
+- RESULT head: the live PR head is eb678d7f5beab20fe2bc92c38a519d3ffbb28e7f, re-read before writing this verdict (ev/HEAD.txt).
+- RESULT roles: `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract read is current.
+- RESULT CI: `merge_train.py classify eb678d7f... --pr 4027` read WAIT rc 3 (`pending: gate red: none`) on every reading from 14:05 to 14:35 UTC (ev/classify.log). The review is complete, so I am returning the verdict with `pending-ci: gate`. The relay's re-check settles a later red. The digest's `tests / nightly-status` failure is not in the owed-reds set (ev/owed-reds.txt), so it owes no answer.
