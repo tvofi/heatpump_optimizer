@@ -1,0 +1,57 @@
+ok   (g) no receipt: none, the code lane runs
+ok   (f) a receipt without the code lane covers nothing
+ok   (a) a receipt at H's own tree covers it
+ok   (a) ... and names the tree and lanes
+ok   (h) a two-part legacy name does not parse
+ok   (h) a three-part name with two lanes parses
+ok   (e) one byte of code past T is uncovered
+ok   (e) null control: the same head without that byte is covered
+ok   (d) a row past T is uncovered without the row named
+ok   (d) ... and covered with it named
+ok   (b) second clone, no receipt published yet: none
+ok   (p1) publish names A's local receipt while origin lacks it
+RECEIPT: published 4aeedfceca90
+ok   (p1) push carries it
+ok   (p1) ... and origin lists it
+ok   (b) a clean merge of main past T, from a second clone, is covered by origin's copy
+ok   (p3) a listed receipt adds no refspec (mut:listed)
+ok   (p2) a second receipt at one tree, a distinct R, is created beside the first
+ok   (p2) ... both names listed
+ok   (h2) A at a merge past T is covered by its local receipt
+RECEIPT: published 4aeedfceca90
+ok   (h2) and the push publishes the covering receipt
+ok   (h2) clone B at the same head is covered from origin
+RECEIPT: not published: error: failed to push some refs to '/tmp/tmpu29o3i37/o.git'
+ok   (p4) a refused receipt costs the receipt, not the push (mut:bare)
+ok   (p4) ... the branch landed
+ok   (p4) ... and no receipt did
+ok   (guard) a receipt naming this host's home is refused by ref_privacy
+ok   (guard) null control: a plain receipt passes the guard
+To /tmp/tmpu29o3i37/o.git
+ ! [remote rejected] HEAD -> fix/t (pre-receive hook declined)
+error: failed to push some refs to '/tmp/tmpu29o3i37/o.git'
+ok   (p5) a refused branch push is non-zero
+ok   (c) a conflict resolution leaves only the resolved path uncovered
+ok   write refuses a lane token holding '-'
+ok   git raises on a failing command
+ok   legacy: no handoff-body ref is no source
+ok   legacy: a valid trailer covers, source named legacy
+ok   legacy: fix/<topic> is the default topic
+ok   legacy: no topic reads no handoff ref
+ok   legacy: an absent topic ref is no source
+ok   legacy: a trailer whose tree is not its sha's tree is ignored
+ok   legacy: a one-field trailer is ignored
+ok   legacy: a three-field trailer is ignored
+ok   legacy: two trailers, an unknown sha then a valid one, yield the valid one
+ok   local: a ref with a Prepr-key differing from its tree is no candidate
+ok   local: a ref with a name whose R is not its object is no candidate
+ok   remote: an unreadable remote lists None
+ok   remote: a readable one with no receipts lists {}
+ok   publish: an unreadable remote still publishes the local receipt
+ok   cover: a receipt outside base..H, readable origin: not-ancestor
+ok   cover: ... an unreadable remote cannot say not-ancestor
+ok   candidate_trees: at most MAX_TREES, head's tree first
+ok   MAX_TREES: a receipt at the 65th tree is no candidate
+ok   MAX_TREES: a receipt at the 64th tree is
+prepr_receipt self-test: 49 checks, 0 failed
+rc=0
