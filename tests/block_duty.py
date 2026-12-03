@@ -1584,6 +1584,59 @@ def _ledger_kept() -> None:
         and "device-fault" in _dl_sensor.DutyStepSensor._attr_options,
         f"{_dl_faults=} {_dl_sensor.DutyStepSensor._attr_options=}",
     )
+    # The record's store declares the minor version the kept ledger introduced: Home Assistant
+    # reads a minor-only mismatch as stored (QuarantiningStore._async_migrate_func), so the
+    # release before this one (minor 1, the default) still loads it; the log is the format's
+    # first additive change since version 1, one minor step. Read off the store store_of builds.
+    _dl_built = {}
+    _dl_qs = _dl_rec.QuarantiningStore
+    _dl_rec.QuarantiningStore = lambda hass, version, key, **kw: _dl_built.update(version=version, **kw)
+    try:
+        _dl_rec.store_of(FakeHass({}), "dl")
+    finally:
+        _dl_rec.QuarantiningStore = _dl_qs
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: the pump duty record's store is built at version 1, minor 2 -- one "
+        "minor step past the format before the ledger was kept, which carried none",
+        (_dl_built.get("version"), _dl_built.get("minor_version")) == (1, 2),
+        f"{_dl_built=}",
+    )
+    # A close is timely on a pass from the step's end through CLOSE_GRACE past it, both edges
+    # included: the row's tank at close is that pass's reading. Null control: one second past
+    # the grace, or one before the end, the row's tank at close is its last pass's reading.
+    _dl_open = _dl_rec.ArbiterState()
+    for minute in (0, 5, 10, 14):
+        _dl.observe(_dl_open, SimpleNamespace(state=SimpleNamespace(dhw_temperature=45.3), plan=None), "dhw",
+                    _dl_past + timedelta(minutes=minute), ran=None, dhw_mode=False, start_below=None, faulted=False)
+    _dl_end = _dl_past + timedelta(minutes=15)
+    _dl_edges = {off: _dl.close(dict(_dl_open.step), _dl_end + off, 48.0)["tank_close"]
+                 for off in (timedelta(0), _dl.CLOSE_GRACE, _dl.CLOSE_GRACE + timedelta(seconds=1),
+                             timedelta(seconds=-1))}
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a close on the step's end and one exactly CLOSE_GRACE past it read the "
+        "closing pass's tank; null control: one second past the grace, or before the end, keep the last pass's",
+        list(_dl_edges.values()) == [48.0, 48.0, 45.3, 45.3],
+        f"{_dl_edges=}",
+    )
+    # supply_source names the command the cycle's ``on`` is: with the plan's step speaking, a
+    # live boost on either channel is ``boost``, none ``plan``; null control: a silent step is ``action``.
+    _dl_ss = _dl_sh.step_supply
+
+    def _dl_source(speaks, active):
+        _dl_sh.step_supply = lambda inp, boosts, now: True if speaks else None
+        try:
+            return _dl_sh.supply_source(None, SimpleNamespace(active=lambda c, now: c in active), _dl_past)
+        finally:
+            _dl_sh.step_supply = _dl_ss
+
+    _dl_sources = [_dl_source(True, {_dl_sh.CHANNEL_DHW}), _dl_source(True, {_dl_sh.CHANNEL_SPACE}),
+                   _dl_source(True, set()), _dl_source(False, {_dl_sh.CHANNEL_DHW})]
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a supply whose step speaks is boost under a live boost on either "
+        "channel and plan under none; null control: a step that does not speak is action",
+        _dl_sources == ["boost", "boost", "plan", "action"],
+        f"{_dl_sources=}",
+    )
     _dl_old = _dl_reload({"written": {"mode": ["heat", _dl_past.isoformat()]}, "dropped": {}})
     R.check(
         "R11-OUTSIDE-DUTY-LEDGER-KEPT: a record saved before the ledger was kept (no log) loads its written "
