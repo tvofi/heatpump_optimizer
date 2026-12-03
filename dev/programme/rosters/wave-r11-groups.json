@@ -3900,9 +3900,9 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) PR 3682, item 674dc389: tools/audit/seat/merge_train.py's introduced read compares the head's self-test steps against the merge base's run, while CI runs the head merged into current main, so a step main added or broke later is attributed to the pull request; the base should be the main commit CI merged into. Re-measure each at your own base; drop what main already answers."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-carry-merge-train",
-    "commit": null,
+    "commit": "146d8b114f622766ae717790f907771d3750080b",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3 | set-files files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_pause.py'] | recut 2026-12-02: part 4 is the four carries R11-CLOSEOUT-CLEANUP held for this seam (its carries 0, 4 and 17 and carry 7 item 2)",
@@ -11807,13 +11807,13 @@
    "source": "user",
    "brief": "Owner order 2026-12-03, fix all legal-risk gaps, packaging. The release.yml step Build the integration ZIP includes LICENSE and NOTICE in the ZIP and refuses a ZIP without them, shown failing on a ZIP built without them. pages.yml stages Mermaid's licence file beside the bundle it copies into the site. Copies of the licence files inside custom_components were tried and refused by the closure.py self-test (its shrink pins), so build the workflow route.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-owner-legal-packaging",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure both workflows first",
     "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps",
-    "pr": null
+    "pr": 4058
    },
    "carry": [
     "From r11-owner-legal-risk, body item 5600af67: The installed copy carries no licence text: `.github/workflows/release.yml` step \"Build the integration ZIP\" archives `custom_components/heatpump_optimizer` alone, and `LICENSE` and `NOTICE` are at the root. Copies inside the folder were tried and withdrawn: `tests/closure.py selftest` refuses an `INERT` path under `custom_components/` (three shrink pins red, green at the merge base), so they need a measured closure. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING (items 5600af67)",
