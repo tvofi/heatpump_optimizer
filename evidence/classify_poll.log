@@ -1,3 +1,0 @@
-14:59:49 rc=3 WAIT 480e901951b0920d7796a73ccb9d4f22cf4e4fdd pending: gate red: none
-15:00:51 rc=3 WAIT 480e901951b0920d7796a73ccb9d4f22cf4e4fdd pending: gate red: none
-15:01:54 rc=1 RED 480e901951b0920d7796a73ccb9d4f22cf4e4fdd pending: none red: gate

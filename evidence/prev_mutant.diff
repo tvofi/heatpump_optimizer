@@ -1,0 +1,4 @@
+138c138
+<             row["total"] = by_hour[dt_util.parse_datetime(row["starts_at"]).hour]
+---
+>             pass
