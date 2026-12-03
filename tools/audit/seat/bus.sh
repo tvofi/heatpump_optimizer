@@ -1807,8 +1807,8 @@ B
   out=$(seat push-verdict 9 "$W/merge9.md" "$W/ev1")
   r9=$(tip review/9)
   : > "$W/train-argv"
-  out=$(BUS_CLASSIFY_RC=1 run confirm 9 "$r9"); c9=$(calls)
-  outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
+  out=$(BUS_CLASSIFY_RC=1 run confirm 9 "$r9"); rc=$?; c9=$(calls)
+  [ $rc != 0 ] && outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
     && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out"
   outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
     && grep -q "|--pr|9|--stage|verdict|\$" <<< "$(tail -n 1 "$W/classifies")"
@@ -1816,11 +1816,12 @@ B
   out=$(BUS_CLASSIFY_RC=2 run confirm 9 "$r9")
   outhas -q "^BUS refused 9 .*cannot classify" && ! grep -q "^9 " "$W/state/posted"
   expect "card C8: an unreadable classification refuses a merge verdict" $?
-  out=$(BUS_TEST_POSTER_FAIL=1 HPO_BUS_TRAIN_STATE=$W/train HPO_BUS_TRAIN_CMD="bash $W/addstub" run confirm 9 "$r9")
+  out=$(BUS_TEST_POSTER_FAIL=1 HPO_BUS_TRAIN_STATE=$W/train HPO_BUS_TRAIN_CMD="bash $W/addstub" run confirm 9 "$r9"); rc=$?
   outhas -q "^BUS refused 9 .*the poster refused" && ! grep -q "^9 " "$W/state/posted"
   expect "a poster refusal is reported and not recorded as posted" $?
-  outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) the poster refused ($W/poster): stub refusal" && ! outhas -q "^BUS posted"
-  expect "part B: a poster refusal after the signature names the signed tip signed-not-posted, with the poster's line as cause" $?
+  outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) the poster refused ($W/poster): stub refusal" && ! outhas -q "^BUS posted" \
+    && [ $rc != 0 ]
+  expect "part B: a poster refusal after the signature names the signed tip signed-not-posted, with the poster's line as cause, and confirm exits nonzero (cloud_relay reads rc 0 as POSTED)" $?
   ! outhas -q "^BUS train-add" && [ ! -s "$W/train-argv" ]
   expect "a merge verdict the poster refused adds nothing to the train" $?
   out=$(HPO_BUS_TRAIN_CMD="bash $W/addstub" run post 9)
