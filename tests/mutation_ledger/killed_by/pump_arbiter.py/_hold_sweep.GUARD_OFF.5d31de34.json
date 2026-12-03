@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_hold_sweep GUARD_OFF 5d31de34",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "    elif held.sweep_floor_c is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }

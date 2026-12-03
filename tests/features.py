@@ -93773,13 +93773,13 @@ _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_s
 R.check(
     "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
     "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
-    "read, beside the running class a solve starts from; the module imports none of them, and the running "
-    "signal it hears imports none of them nor it; the pure half of wear stays pure",
+    "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
+    "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
-    and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "running_now"]
+    and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "detach",
-                     "note_mode_write", "note_pass", "planner_fields", "record_for", "running_now",
-                     "served_leg", "starts_attributes"]
+                     "note_mode_write", "note_pass", "planner_fields", "record_for",
+                     "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -100961,10 +100961,10 @@ R.check(
 import inspect as _hsr_inspect  # noqa: E402
 
 R.check(
-    "the what-if solve takes the reading the live plan was solved with, not a "
-    "fresh one: the two start counts the card compares share r[-1]",
-    "compressor_running=duty_switch.record_for(self).solved_running" in _hsr_inspect.getsource(Coord._whatif_solve)
-    and "duty_switch.running_now(duty_switch.record_for(self), self._current_action)"
+    "the what-if solve takes the reading and the charge flag the live plan was "
+    "solved with, not fresh ones: the two start counts the card compares share r[-1]",
+    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action)"
     in _hsr_inspect.getsource(Coord._solve_record),
 )
 # The same reading tells the planner whether a hot-water charge runs now
