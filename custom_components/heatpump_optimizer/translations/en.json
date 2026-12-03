@@ -448,6 +448,12 @@
     "away_invalid_return_time": {
       "message": "Invalid return_time \"{return_time}\": not a date and time"
     },
+    "boost_invalid_duration": {
+      "message": "Invalid {field} \"{value}\": a boost lasts {min} to {max} minutes"
+    },
+    "boost_no_hot_water": {
+      "message": "No hot water is configured for {entry_ids}: there is no tank to boost"
+    },
     "manual_plan_invalid_slots": {
       "message": "{error}"
     },
@@ -1299,6 +1305,7 @@
         "description": "What the heat pump reports about itself.",
         "data": {
           "heat_pump_mode_entity": "Heat pump operating mode",
+          "no_cooling_circuit": "No cooling circuit",
           "pump_duty_mode": "Pump duty control",
           "mode_leg_heat_min_minutes": "Shortest heating leg between hot-water legs (min)",
           "mode_leg_dhw_min_minutes": "Shortest hot-water leg (min)",
@@ -1318,6 +1325,7 @@
         },
         "data_description": {
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+          "no_cooling_circuit": "Off by default. Turn on only if this install has no cooling circuit, so a cooling mode is never meant. While the operating mode above reads Cooling or Cooling + DHW, the optimizer then writes Heating (or Heating + DHW) to it, at most once every 5 minutes, so the heat the plan or a boost asks for is delivered without a hand on the pump after a power cut. Nothing is written while Optimizer active is off or the fault hold holds, or to a mode entity that is a sensor. Off, a cooling mode is left alone and raises a repair.",
           "pump_duty_mode": "Off (the default) never writes the pump's operating mode or set-points. Observe writes none either and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps; on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
           "mode_leg_heat_min_minutes": "The pump stays in heating at least this long between two hot-water runs; a shorter heating stretch is served as hot water instead. Each switch into hot water can trip the pump's own protection on some installs. 0 turns this off.",
           "mode_leg_dhw_min_minutes": "A hot-water run is at least this long; a shorter one is lengthened. 0 turns this off.",
@@ -1964,6 +1972,10 @@
       "title": "The heat pump's mode reads cooling while the plan asks for heat",
       "description": "The heat pump's operating mode reads “{mode}”, and the plan or a boost asks the pump for heat. Cooling is left to you: while the mode reads cooling, the optimizer does not switch the pump on or off and does not change its mode or set-points, so the pump makes no heat for the house. If it should heat, set a heating mode on the pump or in its app; a power cut, a reconnect or a fault reset can leave the pump in cooling. This notice clears as soon as the mode no longer reads cooling."
     },
+    "pump_mode_cooling_kept": {
+      "title": "The heat pump stays in cooling after the optimizer wrote a heating mode",
+      "description": "No cooling circuit is on, so the optimizer wrote a heating mode to the pump, but its operating mode still reads “{mode}”, and the pump makes no heat for the house while it does. The optimizer writes it again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump or in its app. This notice clears as soon as the mode no longer reads cooling."
+    },
     "pump_write_ignored": {
       "title": "The heat pump does not hold a setting the optimizer wrote",
       "description": "The optimizer wrote a value to the heat pump and wrote it again, and the pump still reads something else: {detail}. While Optimizer active is on, the optimizer is the pump's only writer: it sends the value again every five minutes, and this notice clears as soon as the pump holds it. To change the pump by hand, turn Optimizer active off first. If nobody changed it, check that the pump's entity accepts the value (its range, the cloud connection, the local key, write permissions)."
@@ -2366,6 +2378,32 @@
         }
       }
     },
+    "set_boost": {
+      "name": "Set Boost",
+      "description": "Start, extend or stop the hot-water or space-heating boost of one heat pump. Give a duration to start a boost of that length, or an extension to add time to the running one; with neither, a boost starts for two hours, as the switch does. A running boost is never longer than eight hours from its start.",
+      "fields": {
+        "channel": {
+          "name": "Channel",
+          "description": "Which boost: dhw (hot water) or space (space heating)."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Restrict the boost to one heat pump. Omit to apply to all of them."
+        },
+        "active": {
+          "name": "Active",
+          "description": "Turn the boost on (default) or off. Off stops the running boost."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Minutes the boost runs from now, 15 to 480. A press on a running boost restarts it. Not with an extension."
+        },
+        "extend": {
+          "name": "Extend by",
+          "description": "Minutes to add to the running boost, 15 to 480, its start kept; on a stopped channel, a boost of this length. Not with a duration."
+        }
+      }
+    },
     "set_mode": {
       "name": "Set Optimizer Mode",
       "description": "Set the operating mode of the heat pump optimizer.",
@@ -2378,7 +2416,7 @@
     },
     "set_thermal_parameters": {
       "name": "Set Thermal Parameters",
-      "description": "Update the thermal model parameters used by the optimizer. Useful for fine-tuning the model to match your house's actual thermal behavior. Supports single-zone, two-zone, DHW, and weather sensitivity parameters.",
+      "description": "Update the thermal model parameters used by the optimizer. Useful for fine-tuning the model to match your house's actual thermal behavior. Supports single-zone, two-zone, DHW, and weather sensitivity parameters. Only an administrator can run this action.",
       "fields": {
         "house_thermal_mass": {
           "name": "House Thermal Mass",
@@ -2590,7 +2628,7 @@
     },
     "assign_entity": {
       "name": "Assign Entity",
-      "description": "Assign one of the integration's optional sensors, or clear it. This is what the setup diagram on the dashboard card calls when you click a slot, and it writes the same configuration the options pages write. Changing the configuration reloads the integration.",
+      "description": "Assign one of the integration's optional sensors, or clear it. This is what the setup diagram on the dashboard card calls when you click a slot, and it writes the same configuration the options pages write. Changing the configuration reloads the integration. Only an administrator can run this action.",
       "fields": {
         "key": {
           "name": "Setting",
@@ -2612,7 +2650,7 @@
     },
     "apply_topology": {
       "name": "Apply Topology Layout",
-      "description": "Store the hydronic layout the setup diagram's editor snapped to, plus the cosmetic box positions. Only layouts from the supported catalog are accepted, and only when this system's configuration can honor them — a two-tank layout needs a wood-tank probe, a valved layout needs a valve. Changing the configuration reloads the integration.",
+      "description": "Store the hydronic layout the setup diagram's editor snapped to, plus the cosmetic box positions. Only layouts from the supported catalog are accepted, and only when this system's configuration can honor them — a two-tank layout needs a wood-tank probe, a valved layout needs a valve. Changing the configuration reloads the integration. Only an administrator can run this action.",
       "fields": {
         "layout": {
           "name": "Layout",
@@ -2638,7 +2676,7 @@
     },
     "apply_schedule": {
       "name": "Apply Schedule",
-      "description": "Save a heating and hot water schedule into the integration's configuration, so the optimizer plans against it from now on. This is the deliberate counterpart to simulate_plan, which only prices a schedule without keeping it. Changing the configuration reloads the integration.",
+      "description": "Save a heating and hot water schedule into the integration's configuration, so the optimizer plans against it from now on. This is the deliberate counterpart to simulate_plan, which only prices a schedule without keeping it. Changing the configuration reloads the integration. Only an administrator can run this action.",
       "fields": {
         "day_start_hour": {
           "name": "Heating day starts",
@@ -2720,7 +2758,7 @@
     },
     "restore_learned_snapshot": {
       "name": "Restore Learned Snapshot",
-      "description": "Roll every learner back to the most recent weekly snapshot that was captured while all inputs were healthy and prediction accuracy was in band. Use this if the learned model has visibly gone wrong — after a sensor fed garbage for a while, for example. The drift watchdog does the same thing automatically when it can prove the inputs were healthy throughout; this service is the manual override for when you can see what it cannot. Nothing is lost permanently: learning simply continues from the restored point. The call fails with an error when no snapshot qualifies, instead of answering with an empty restore. With the source set to the heat-loss refit, it instead accepts the drift advisor's refit of the house heat-loss scale, offered while the drift alarm is raised and three settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that reset instead: the settings and learned values come back as they were before it, with the sensors and other entities as they are now.",
+      "description": "Roll every learner back to the most recent weekly snapshot that was captured while all inputs were healthy and prediction accuracy was in band. Use this if the learned model has visibly gone wrong — after a sensor fed garbage for a while, for example. The drift watchdog does the same thing automatically when it can prove the inputs were healthy throughout; this service is the manual override for when you can see what it cannot. Nothing is lost permanently: learning simply continues from the restored point. The call fails with an error when no snapshot qualifies, instead of answering with an empty restore. With the source set to the heat-loss refit, it instead accepts the drift advisor's refit of the house heat-loss scale, offered while the drift alarm is raised and three settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that reset instead: the settings and learned values come back as they were before it, with the sensors and other entities as they are now. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",
@@ -2734,7 +2772,7 @@
     },
     "reset_heat_loss_learners": {
       "name": "Reset Heat Loss Learning",
-      "description": "Return the learned house heat loss scale and the learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings as they stand, and the learners start collecting evidence again from there. Use this after you have corrected those settings, moved a temperature sensor, or when the learned values have visibly gone wrong. Only these two are reset: the comfort weight, the hot water, COP and defrost learners are left as they are. The plan is recalculated straight away.",
+      "description": "Return the learned house heat loss scale and the learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings as they stand, and the learners start collecting evidence again from there. Use this after you have corrected those settings, moved a temperature sensor, or when the learned values have visibly gone wrong. Only these two are reset: the comfort weight, the hot water, COP and defrost learners are left as they are. The plan is recalculated straight away. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",
@@ -2758,7 +2796,7 @@
     },
     "debug_collect": {
       "name": "Debug Collection",
-      "description": "Start, stop or read the week-long debug collection that Download diagnostics carries. Start turns the collection option on (or clears a finished collection and begins again); stop ends it now; status reports how many cycles it holds and how large it is. The status is returned as the service response.",
+      "description": "Start, stop or read the week-long debug collection that Download diagnostics carries. Start turns the collection option on (or clears a finished collection and begins again); stop ends it now; status reports how many cycles it holds and how large it is. The status is returned as the service response. Only an administrator can run this action.",
       "fields": {
         "action": {
           "name": "Action",
@@ -2772,7 +2810,7 @@
     },
     "factory_reset": {
       "name": "Reset to Factory Defaults",
-      "description": "Return one heat pump's settings, its learned values, or both to the state of a fresh installation. Sensors and other assigned entities, the zone, emitter, tank, valve and furnace layout, the price source and the main fuse are kept. A snapshot is taken first, and Restore learned snapshot undoes the reset until the next weekly snapshot. The integration reloads and plans again straight away.",
+      "description": "Return one heat pump's settings, its learned values, or both to the state of a fresh installation. Sensors and other assigned entities, the zone, emitter, tank, valve and furnace layout, the price source and the main fuse are kept. A snapshot is taken first, and Restore learned snapshot undoes the reset until the next weekly snapshot. The integration reloads and plans again straight away. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",

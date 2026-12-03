@@ -202,6 +202,10 @@ class Domain(NamedTuple):
     ``ahead_h``: for an ``instant``, how far past its store's ``lead`` the
     writer may stamp it -- a promise falls due later -- so the load's bound
     (``_bound_instants``) keeps it in every store that embeds it.
+    ``order_free``: for a flat list (``.../#``), the consumer that reads it as
+    a multiset (a percentile, mean or ranking). A load that drops one bad
+    element then keeps its neighbours, though they move. A list its loader
+    pairs by index with a sibling list names it: zipped with `<sibling>`.
     """
 
     kind: str
@@ -212,6 +216,7 @@ class Domain(NamedTuple):
     whole: str = ""
     unread: str = ""
     ahead_h: float = 0.0
+    order_free: str = ""
 
 
 def _parses(value: Any, parse: Any, size: int) -> bool:
@@ -539,8 +544,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
-        # #1935: the settling tail runs past the overlay's own two hours.
-        "space_settle/until": Domain("instant", ahead_h=c.BOOST_SPACE_SETTLE_TAIL_HOURS),
+        # The boost's length, written only when not the switch's two hours.
+        **{f"{ch}/hours": Domain("real", 0.25, c.BOOST_MAX_HOURS) for ch in ("dhw", "space")},
+        # #1935: the settling tail runs past the overlay's own window.
+        "space_settle/until": Domain("instant", ahead_h=c.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS),
         "space_settle/boosted_h": Domain("real", 0.0, _SPAN_MAX_H, null=True),
     },
     "notifier": {"sent/~": _TEXT, "sent/*": _TEXT},

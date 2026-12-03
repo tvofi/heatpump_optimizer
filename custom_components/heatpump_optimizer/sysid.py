@@ -529,6 +529,8 @@ class SysIdResult:
     #: told (R9-P5): how far one ``SLAB_PAIR_PRIOR_LOG_SD`` of either member
     #: moves the answer. ``None`` on every one-state result. Not serialized.
     ua_told_halfwidth: float | None = None
+    #: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. Not serialized.
+    ua_noise_halfwidth: float | None = None
     reason: str = ""
 
     def as_dict(self) -> SysIdResultView:
@@ -595,6 +597,10 @@ SLAB_INTERCEPT_PRIOR_SD_KW = 0.1
 #: a proxy this bar replaces. A DESIGN constant: it prices the bar, not a
 #: tuning knob.
 UA_ADOPTION_HALFWIDTH_BAR = float(np.log(1.10))
+
+#: Weight of :func:`_reading_noise_attenuation` in the adoption interval: a half
+#: still admitted biased fits on 0.1 degC quantised readings (D2-s3-10).
+READING_NOISE_WEIGHT = 1.0
 
 #: One-sigma width, in log units, of the slab pair (C_s, k_s) the declared
 #: plant hands the fit (R9-P5, #1655). The two-state fit TRUSTS the pair,
@@ -1175,10 +1181,25 @@ def _slab_ua_told_halfwidth(
     return _Z_975 * math.hypot(*shifts)
 
 
+def _reading_noise_attenuation(rooms: np.ndarray, error: np.ndarray) -> float:
+    """The reading noise's attenuation of the fitted UA, a bias in log units (D2-s3-10).
+
+    Reading variance: the residual's, or a quantised sensor's ``d**2 / 12`` (``d``
+    the smallest non-zero room step) where larger, over the room series' variance.
+    """
+    steps = np.abs(np.diff(rooms))
+    steps = steps[steps > 0.0]
+    quantum_var = float(steps.min()) ** 2 / 12.0 if steps.size else 0.0
+    read_var = max(float(np.var(error)), quantum_var)
+    spread = float(np.var(rooms))
+    return READING_NOISE_WEIGHT * read_var / spread if spread > 0.0 else float("inf")
+
+
 def slab_ua_adoption_halfwidth(
     profile_halfwidth: float | None,
     prior_halfwidth: float | None,
     told_halfwidth: float | None = None,
+    noise_halfwidth: float | None = None,
 ) -> float | None:
     """The single interval the #1410 adoption gate bounds (D7-01).
 
@@ -1189,6 +1210,7 @@ def slab_ua_adoption_halfwidth(
     ``UA_ADOPTION_HALFWIDTH_BAR`` and blends by ``1 − hw / bar``, so a fit
     whose UA is partly the prior's is discounted in proportion -- which is
     what the prior-dominated fits the round-7 audit measured never were.
+    The reading noise's attenuation (D2-s3-10) is a bias, so it adds instead.
 
     A ``None`` profile stays ``None`` (a refused fit, or a result whose
     covariance did not invert) and the gate refuses it, as before. A ``None``
@@ -1201,8 +1223,8 @@ def slab_ua_adoption_halfwidth(
         return None
     if prior_halfwidth is None:
         return profile_halfwidth
-    # R9-P5: and the told slab pair's term, in the same quadrature.
-    return float(np.hypot(np.hypot(profile_halfwidth, prior_halfwidth), told_halfwidth or 0.0))
+    spread = float(np.hypot(np.hypot(profile_halfwidth, prior_halfwidth), told_halfwidth or 0.0))
+    return spread + (noise_halfwidth or 0.0)
 
 
 def _declared_night_halfwidth(
@@ -1278,10 +1300,8 @@ def adoption_decision(
 
     if not result.completed:
         return refuse(result.reason)
-    hw = slab_ua_adoption_halfwidth(
-        result.ua_profile_halfwidth, result.ua_prior_halfwidth,
-        result.ua_told_halfwidth,
-    )
+    hw = slab_ua_adoption_halfwidth(result.ua_profile_halfwidth, result.ua_prior_halfwidth,
+                                    result.ua_told_halfwidth, result.ua_noise_halfwidth)
     if hw is None:
         return refuse("the fit placed no interval on the heat-loss coefficient")
     if not hw <= UA_ADOPTION_HALFWIDTH_BAR:
@@ -2723,10 +2743,8 @@ class SystemIdentification:
     ) -> SysIdResult:
         """Guard and package the converged two-state fit (the wave's act 2).
 
-        Two things happen between the solver and the result: the fitted
-        UA's own profile-likelihood interval is computed and published (the
-        #1410 adoption gate, superseding the #942 residual-scatter
-        precondition), and the tau_fast re-derivation.
+        Between the solver and the result, UA's interval terms (profile, prior,
+        told pair, reading noise) are published for the adoption gate, and tau_fast re-derives.
         """
         ua = float(np.exp(best_x[0]))
         room_cap = float(np.exp(best_x[1]))
@@ -2737,27 +2755,9 @@ class SystemIdentification:
         gains_kw = float(np.clip(gains_kw, 0.0, 2.0))
         capacity = room_cap + slab_mass
         error = path_error(np.array([best_x[0], best_x[1], gains_kw]))
-        # The adopted parameter's own uncertainty (#1410): the 95 %
-        # profile-likelihood interval on UA is computed here and published
-        # on the result, and the coordinator refuses adoption on it. A
-        # clean residual is exactly what a prior-dominated, useless fit
-        # looks like, so the interval — not the residual scatter — is the
-        # quantity the gate bounds.
         prior_g, width = self.config.gains_prior_kw, SLAB_INTERCEPT_PRIOR_SD_KW
-        profile_halfwidth = _slab_ua_profile_halfwidth(
-            best_x, path_error, int(rooms.size), prior_g, width
-        )
-        # ... and the interval the intercept prior itself contributes (round-7
-        # D7-01, #1459): the profile term above holds prior_g FIXED, so on the
-        # collinear windows this experiment produces it reports ~1e-4 while
-        # one prior-width moves UA by ~2.3 %, and only the pair of them is
-        # what the adoption gate may read.
-        prior_halfwidth = _slab_ua_prior_halfwidth(
-            best_x, path_error, prior_g, width
-        )
-        # tau_fast re-derives from the fit. The split itself is never
-        # adopted — see SysIdResult.slab_mode_tau_hours and the #996
-        # decision it points at.
+        profile_halfwidth = _slab_ua_profile_halfwidth(best_x, path_error, int(rooms.size), prior_g, width)
+        prior_halfwidth = _slab_ua_prior_halfwidth(best_x, path_error, prior_g, width)
         return SysIdResult(
             completed=True,
             time_constant_hours=capacity / ua,
@@ -2770,9 +2770,8 @@ class SystemIdentification:
             ),
             ua_profile_halfwidth=profile_halfwidth,
             ua_prior_halfwidth=prior_halfwidth,
-            ua_told_halfwidth=_slab_ua_told_halfwidth(
-                best_x, told_error, prior_g, width
-            ),
+            ua_told_halfwidth=_slab_ua_told_halfwidth(best_x, told_error, prior_g, width),
+            ua_noise_halfwidth=_reading_noise_attenuation(rooms, error),
             confidence=_slab_confidence(rooms, error),
             reason="ok",
         )

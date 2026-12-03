@@ -604,11 +604,17 @@ lane_units() {
   # frozen, so a new surface-seam test lands here, the seam
   # dev/audit/harnesses/features_freeze.py names for it.
   run "$PYTHON" tests/features_surface.py
+  # The actuation seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
+  # and the supply gate.
+  run "$PYTHON" tests/features_actuation.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
   # at the start, and never-ran at the accounting.
   run "$PYTHON" tests/block_duty.py
+  # R11-OWNER-BOOST-DURATION: a boost of the chosen length, without a solve.
+  run "$PYTHON" tests/boost_duration.py
   # #1413: derive the claim set from the reader docs and the fact set from
   # code, fail-closed on a contradiction -- the stale-prose class (D5-01/D6-01/
   # D6-03). Own script so the claim shapes are scanned, not enumerated.

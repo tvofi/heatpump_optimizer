@@ -36,6 +36,9 @@ THE READS, per period (rule, then the null control the self-test holds it to):
             whose `parent` is one); the groups per generation (parent hops to
             a group with no parent) and each generation's ratio to the one
             before.
+  hotfix share  machinery hotfixes (roster_lib.is_hotfix, no escape) over
+            the period's merged groups (MERGED), card L7's second arm; a
+            group stands for its pull requests.
   NO-READ: a read whose owing groups are not all recorded prints
   `unread (k of n ... unrecorded: names)`, never a partial value; no roster
   at all prints `loop_ledger unread`.
@@ -58,7 +61,11 @@ red, its cause the first of these that holds:
              `--repo`; a subject naming none reads unread, and so does a spell
              already open at the first main run read (no green main run read
              before it: its opener is outside the directory);
-  external   a later run at the same head_sha went green;
+  external   the first later green run at the same head_sha is a `code` run (its
+             title's kind: ci.yml's run-name, read by gate.parse_title); a later
+             edit, label, kernel-points or review run re-judges the head and
+             changes no tree, so its green reads the row's own pull request
+             (#<pr> below), and a title that does not parse reads unread;
   #<pr>      (a head row) a later run of the same pull request went green. The
              pull request is the run's `pr`, else the `pr` of a run at its
              head_sha, never its head_branch (a branch name is reused across
@@ -102,6 +109,8 @@ ESCAPE_FIELDS = ("found_by", "owned_by", "caused_by")
 HOTFIX_FIELDS = ("found_by", "caused_by")
 CM_FIELDS = ("caused_by", "family", "cm_kind")
 SHOWN = 5  # unrecorded names printed per read
+#: a merged group: a done stage, or carries-open (merged, its carries pending)
+MERGED = roster_lib.DONE_STAGES + ("carries-open",)
 UNREAD, UNCLEARED = "unread", "uncleared"  # a red's read states: printed beside the causes, never cause words
 #: why the column of a red whose run is no push is unread: gate.status's class there is the pull request's diff, not the row
 NO_CLASS = "(gate.status takes an event class, and pr or pr-cc is not derivable from a cached run row)"
@@ -161,7 +170,7 @@ def generation(g: dict, by_name: dict) -> int | None:
 
 
 def reads(groups: list, every: list) -> list[str]:
-    """The four reads over one period's `groups`; `every` is all groups of all rosters (names, parents)."""
+    """The five reads over one period's `groups`; `every` is all groups of all rosters (names, parents)."""
     names = {g["group"] for g in every}
     by_name = {g["group"]: g for g in every}
     esc = [g for g in groups if is_escape(g)]
@@ -188,8 +197,7 @@ def reads(groups: list, every: list) -> list[str]:
     cms = [g for g in groups if g.get("rca")]
     gap = _gap(cms, CM_FIELDS, names)
     if gap:
-        out.append(_unread("loop", gap, len(cms)))
-        return out
+        return out + [_unread("loop", gap, len(cms)), hotfix_share(groups)]
     cm_names = {g["group"] for g in cms}
     kids = sum(1 for g in every if g.get("parent") in cm_names)
     gens = collections.Counter(generation(g, by_name) for g in groups if g.get("parent") or g["group"] in cm_names)
@@ -200,7 +208,15 @@ def reads(groups: list, every: list) -> list[str]:
     out.append(f"loop countermeasures {len(cms)} by family {_counts(collections.Counter(g['family'] for g in cms))} "
                f"by cm_kind {_counts(collections.Counter(g['cm_kind'] for g in cms))}; k {k}; "
                f"generations {ladder or 'none'}" + (f"; {broken} with a broken parent chain" if broken else ""))
-    return out
+    return out + [hotfix_share(groups)]
+
+
+def hotfix_share(groups: list) -> str:
+    """Card L7's second arm: machinery hotfixes (a hotfix that is no escape) over the period's merged groups."""
+    merged = [g for g in groups if (g.get("resume") or {}).get("stage") in MERGED]
+    own = sum(1 for g in merged if roster_lib.is_hotfix(g) and not is_escape(g))
+    return (f"hotfix share {own} of {len(merged)} merged ({100 * own / len(merged):.0f}%)" if merged
+            else "hotfix share none (no merged group)")
 
 
 def week_of(t: int) -> str:
@@ -325,8 +341,16 @@ def gate_reds(d: Path, subject) -> "tuple[list[dict], int] | None":
             return (f"#{m.group(1)}", f"main red since run {op['id']}") if m else (
                 UNREAD, f"main red since run {op['id']}, whose subject names no pull request")
         later = [x for x in runs if _when(x) > _when(r) and green.get(x["id"])]
-        if any(x.get("head_sha") == r.get("head_sha") for x in later if r.get("head_sha")):
-            return "external", "another run at the head went green"
+        at_head = next((x for x in later if r.get("head_sha") and x.get("head_sha") == r.get("head_sha")), None)
+        if at_head is not None:  # its kind is the title's (ci.yml run-name, prelude.parse_title): only `code` tests a tree
+            kind = (_gate().parse_title(at_head.get("title") or "") or (None,))[0]
+            if kind is None:
+                return UNREAD, "the run that went green at the head has no readable title"
+            if kind == "code":
+                return "external", "another run at the head went green"
+            k = key(r)
+            return (f"#{k}", f"a later {kind} run at the head went green: the head re-judged, no tree changed") \
+                if k is not None else (UNREAD, "no run at the head names a pull request")
         if _on_main(r):
             return UNCLEARED, "no later green"
         k = key(r)
@@ -444,9 +468,9 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     """`--runs`: one plant per clearing event, the read states, the null controls and the job split."""
     count = [0]
 
-    def run(i, hour, c="failure", attempt=1, sha=None, event="pull_request", branch="b", pr=None):
+    def run(i, hour, c="failure", attempt=1, sha=None, event="pull_request", branch="b", pr=None, kind="code"):
         return {"id": i, "t": f"2026-11-01T{hour:02d}:00:00Z", "c": c, "attempt": attempt, "head_sha": sha,
-                "event": event, "head_branch": branch, "pr": pr}
+                "event": event, "head_branch": branch, "pr": pr, "title": f"CI {kind} pr={pr or '-'} base=main sha=-"}
 
     def jobs(*gates, attempt=None, failed=(), done=()):
         return {"attempt": attempt or len(gates),
@@ -474,6 +498,26 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     check("reds: a red and a later green run at one head_sha reads external",
           got[0].startswith("gate_reds 1 (main 0, heads 1) caused {external: 1}; cause unread 0; uncleared 0")
           and " cause external (another run at the head went green)" in row(got, 1) and len(got) == 2)
+    for kind in ("edit", "label", "kernel-points", "review"):
+        got = lines([run(1, 1, sha=A, pr=5), run(2, 2, "success", sha=A, pr=5, kind=kind)], {1: red, 2: green})
+        check(f"reds: a red cleared at its head by a later {kind} run reads its own pull request, never external",
+              got[0].startswith("gate_reds 1 (main 0, heads 1) caused {#5: 1};")
+              and f" cause #5 (a later {kind} run at the head went green: the head re-judged, no tree changed)" in row(got, 1))
+    got = lines([run(1, 1, sha=A, pr=5), run(2, 2, "success", sha=A, pr=5, kind="edit"),
+                 run(3, 3, "success", sha=A, pr=5)], {1: red, 2: green, 3: green})
+    check("reds: the first later green at the head decides its kind: an edit before a code run reads the pull request",
+          " cause #5 (a later edit run at the head" in row(got, 1))
+    got = lines([run(1, 1, sha=A, pr=5), run(2, 2, "success", sha=A, pr=5), run(3, 3, "success", sha=A, pr=5, kind="edit")],
+                {1: red, 2: green, 3: green})
+    check("NULL reds: a code run before an edit run at the head reads external, never the pull request",
+          " cause external (another run at the head went green)" in row(got, 1))
+    got = lines([run(1, 1, sha=A), run(2, 2, "success", sha=A, kind="review")], {1: red, 2: green})
+    check("reds: a re-judging green at a head naming no pull request reads unread",
+          " cause unread (no run at the head names a pull request)" in row(got, 1))
+    for title in (None, "Merge branch x", "CI code pr=5"):
+        got = lines([run(1, 1, sha=A, pr=5), {**run(2, 2, "success", sha=A, pr=5), "title": title}], {1: red, 2: green})
+        check(f"reds: a green at the head whose title {title!r} does not parse reads unread, never external",
+              " cause unread (the run that went green at the head has no readable title)" in row(got, 1))
     got = lines([run(2, 1, "success", sha=A, pr=5), run(1, 2, sha=A, pr=5)], {1: red, 2: green})
     check("reds: a green run before the red at its head_sha clears nothing: uncleared, never external",
           got[0].startswith("gate_reds 1 (main 0, heads 1) caused {}; cause unread 0; uncleared 1")
@@ -604,6 +648,13 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
           row(got, 60).endswith("; product red, machinery green") and row(got, 60, 2).endswith("; product green, machinery red")
           and got[0].endswith("; product red 1, machinery red 1 of 2 push reds (gate.status); "
                               "product/machinery unread on 0 " + NO_CLASS))
+    got = lines([run(65, 1, sha=M, **ON_MAIN)], {65: jobs("failure", done=listing(1, **{mach: "failure"}))})
+    check("NULL reds: a machinery-only red lands in the column's machinery verdict and the summary's machinery count, "
+          "never the product's",
+          row(got, 65).endswith(f"; required failed: {mach}; machinery (report-only, never gating): no other job listed; "
+                                "product green, machinery red")
+          and got[0].endswith("; product red 0, machinery red 1 of 1 push reds (gate.status); "
+                              "product/machinery unread on 0 " + NO_CLASS))
     got = lines([run(60, 1, attempt=2, sha=A, pr=5)], {60: both})
     check("NULL reds: the same listing on a pull-request run reads the column unread, never a verdict of the push class",
           row(got, 60).endswith("; product/machinery unread " + NO_CLASS)
@@ -651,6 +702,10 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
 #: The gate-reds read's mutants: name -> (needle, occurring once in this file; its replacement; the check that
 #: must then fail). `--self-test` runs each on a copy of this file and fails on a survivor or a stale needle.
 MUTANTS = {
+    "merged stage": ('if (g.get("resume") or {}).get("stage") in MERGED]', "if True]",
+                     "hotfix share: only a merged group"),
+    "machinery only": ("roster_lib.is_hotfix(g) and not is_escape(g))", "roster_lib.is_hotfix(g))",
+                       "hotfix share: a product hotfix"),
     "later attempt": ('if any(k > attempt and c == "success" for k, c in gates.items()):', "if False:",
                       "reds: a gate red at attempt 1 and green at attempt 2"),
     "attempt order": ("k > attempt and c ==", "k != attempt and c ==", "reds: a green attempt before the red one"),
@@ -669,8 +724,15 @@ MUTANTS = {
                            "reds: a green run before the red at its head_sha"),
     "clearing run green": ('_when(x) > _when(r) and green.get(x["id"])]', "_when(x) > _when(r)]",
                            "reds: a red naming no pull request takes"),
-    "clearing run same head": ('if any(x.get("head_sha") == r.get("head_sha") for x in later', "if any(True for x in later",
+    "clearing run same head": ('if r.get("head_sha") and x.get("head_sha") == r.get("head_sha")), None)', "if True), None)",
                                "reds: a red cleared by a later commit"),
+    "clearing run kind code": ('if kind == "code":', "if kind is not None:",
+                               "reds: a red cleared at its head by a later edit run"),
+    "clearing run title unread": ("if kind is None:\n", "if False:\n", "reds: a green at the head whose title None"),
+    "clearing run first green": ("at_head = next((x for x in later", "at_head = next((x for x in reversed(later)",
+                                 "reds: the first later green at the head decides its kind"),
+    "re-judged head names a pull request": ("if k is not None else (UNREAD, \"no run at the head", "if True else (UNREAD, \"no run at the head",
+                                            "reds: a re-judging green at a head naming no pull request"),
     "spell opener": ('spell = None if green[r["id"]] else (spell or r)', 'spell = None if green[r["id"]] else r',
                      "reds: a red inherited from main"),
     "spell closes": ('spell = None if green[r["id"]] else (spell or r)', 'spell = spell or (None if green[r["id"]] else r)',
@@ -784,6 +846,17 @@ def self_test(mutants: bool = True) -> int:
         g5[2]["family"] = "N-no-such-class"
         check("a countermeasure whose family is no bug class reads loop unread, never the word",
               reads(g5, g5)[3] == "loop unread (1 of 3 owing groups unrecorded: R9-HOTFIX-M)")
+        check("NULL: hotfix share: no merged group reads none, never 0%", got[4] == "hotfix share none (no merged group)")
+        st = [{**g, "resume": {"stage": w}} for g, w in
+              zip(fx, ("in-progress", "done", "done", "carries-open", "rca-done", "refused"))]
+        check("hotfix share: only a merged group counts, a machinery hotfix over them",
+              reads(st, st)[4] == "hotfix share 1 of 4 merged (25%)")
+        st[2] = {**st[2], "files": ["custom_components/y.py"]}
+        check("hotfix share: a product hotfix is an escape, not a machinery one",
+              reads(st, st)[4] == "hotfix share 0 of 4 merged (0%)")
+        g6 = [{**g, "resume": {"stage": "done"}} for g in g5]
+        check("hotfix share is read beside an unread loop line",
+              reads(g6, g6)[3].startswith("loop unread") and reads(g6, g6)[4] == "hotfix share 1 of 6 merged (17%)")
         g4 = [dict(g) for g in fx]
         g4[2]["found_by"] = "ci"
         check("a non-escape hotfix owes found_by: refix reads unread, escapes stay read",
@@ -803,7 +876,7 @@ def self_test(mutants: bool = True) -> int:
         check("a group with no entry time falls in the week unentered",
               "week unentered" in report([(9, "a", {"groups": [x]})], {}))
         check("a group carried into a later roster is counted once in its week",
-              report([(9, "a", {"groups": [x]}), (10, "b", {"groups": [x]})], {"R9-OUT": 0})[-4]
+              report([(9, "a", {"groups": [x]}), (10, "b", {"groups": [x]})], {"R9-OUT": 0})[-5]
               .startswith("  escapes 1 "))
         check("an unrecorded list names its first five groups, and an ellipsis only past five",
               _unread("x", list("ABCDE"), 9) == "x unread (5 of 9 owing groups unrecorded: A, B, C, D, E)"

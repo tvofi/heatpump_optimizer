@@ -205,6 +205,26 @@ const bigStates = () => {
   return st;
 };
 
+// The boost row (R11-OWNER-BOOST-DURATION): the two boost switches and the
+// optimizer switch on the plan sensors' device, at the twin ids. `space` and
+// `dhw` are "off", "on" (running, started an hour before the frozen clock for
+// `hours`), "ended" (on, its end passed) or absent (no switch).
+const boostPlanStates = (plan, now, { space = "off", dhw = "off", hours = 4 } = {}) => {
+  const st = planStates(plan);
+  const sw = (mode) => {
+    if (mode === "off") return { state: "off", attributes: {} };
+    const start = now - (mode === "ended" ? hours * HOUR + 60000 : HOUR);
+    return { state: "on", attributes: {
+      started_at: new Date(start).toISOString(),
+      finishes_at: new Date(start + hours * HOUR).toISOString(),
+      duration: `${hours}:00:00` } };
+  };
+  if (space) st["switch.heat_pump_optimizer_boost_space"] = sw(space);
+  if (dhw) st["switch.heat_pump_optimizer_dhw_boost"] = sw(dhw);
+  st["switch.heat_pump_optimizer_optimizer_active"] = { state: "on", attributes: { mode: "auto" } };
+  return st;
+};
+
 const STATES = [
   { name: "no_plan",
     drive: (s) => buildCard(s.Card, {}) },
@@ -565,6 +585,17 @@ const STATES = [
       c._onCardClick({});
       return c;
     } },
+  { name: "boost_off",
+    drive: (s) => buildCard(s.Card, boostPlanStates(s.plan, s.FROZEN)) },
+  { name: "boost_running",
+    drive: (s) => buildCard(s.Card, boostPlanStates(s.plan, s.FROZEN, { space: "on" })) },
+  { name: "boost_expiring",
+    drive: (s) => buildCard(s.Card, boostPlanStates(s.plan, s.FROZEN, { dhw: "ended", hours: 2 })) },
+  { name: "boost_no_dhw",
+    drive: (s) => buildCard(s.Card, boostPlanStates(s.plan, s.FROZEN, { dhw: null })) },
+  { name: "boost_running_sv",
+    drive: (s) => buildCard(s.Card, boostPlanStates(s.plan, s.FROZEN, { space: "on", dhw: "on" }),
+      {}, { language: "sv-SE" }) },
   { name: "editor_schema",
     drive: (s) => {
       const Editor = s.ctx.customElements.get(EDITOR_TAG);

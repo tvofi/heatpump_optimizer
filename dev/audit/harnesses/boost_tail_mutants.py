@@ -26,11 +26,17 @@ START = "# #1935 follow-up (R10-OUTSIDE-LEARNER-ROBUSTNESS-P2)"
 END = "# A hot-water charge inside a counter span (the dwell saw it)"
 MUTANTS = {
     "M0-null (comment edit)": (
-        "        # Unreadable boosted time reads as a start nobody saw: unknown.\n",
-        "        # Unreadable boosted time reads as a start nobody saw: unknown (null mutant).\n"),
+        "        # A restored boost mode's unknown sum stays unknown, whichever restore ran first.\n",
+        "        # A restored boost mode's unknown sum stays unknown, whichever restore ran first (null mutant).\n"),
     "M1-full-tail (every sum owes the full tail, the scaling dropped; P3)": (
         "        until = utc_shift(end, settle_tail(self.space_boosted))\n",
         "        until = utc_shift(end, SPACE_SETTLE_TAIL)\n"),
+    # R11-OWNER-BOOST-DURATION (remedy A): the tail continued past the window. Its
+    # projection's mutant is boost_duration_mutants.py's M7: no check of this
+    # block projects a live boost past two hours.
+    "D1-tail-capped-at-window (sums past two hours owe only the two-hour tail)": (
+        "    if boosted is None or boosted >= BOOST_MAX:\n",
+        "    if boosted is None or boosted >= _BOOST_WINDOW:\n"),
     "M2-sum-dropped (each boost counted alone)": (
         "        return self.space_boosted + timedelta(seconds=max(0.0, utc_elapsed_seconds(end, since)))\n",
         "        return timedelta(seconds=max(0.0, utc_elapsed_seconds(end, since)))\n"),
@@ -63,8 +69,8 @@ MUTANTS = {
         "        if held is None or utc_elapsed_seconds(until, held) > 0:\n",
         "        if True:\n"),
     "X11-negative-sum-restored": (
-        "not isinstance(hours, bool) and 0.0 <= hours < math.inf else None)",
-        "not isinstance(hours, bool) and hours < math.inf else None)"),
+        "                              and admitted(\"boost\", {\"space_settle\": {\"boosted_h\": hours}})\n",
+        "                              and True\n"),
     "X13-mode-entry-keeps-spent-sum": (
         "        if live:\n            self._clear_spent(now)\n",
         "        if live:\n            pass\n"),

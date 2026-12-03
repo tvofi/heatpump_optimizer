@@ -1281,6 +1281,25 @@ called = null;
 const saveRoot = saver.shadowRoot;
 check("the expanded card offers a save button",
   !!saveRoot.querySelector(".wi-save"));
+{
+  const mk = (user) => {
+    const k = build(slotStates, { what_if: true });
+    k.dialog.open();
+    k._hass = { ...mkHass(k._hass.states, () => ({})), user };
+    k._render();
+    return k;
+  };
+  const adm = mk({ is_admin: true });
+  check("admin gate: admin what-if panel offers Save", !!adm.shadowRoot.querySelector(".wi-save"));
+  const non = mk({ is_admin: false });
+  check("admin gate: non-admin what-if panel omits Save but keeps Apply",
+    !non.shadowRoot.querySelector(".wi-save") && !!non.shadowRoot.querySelector(".wi-apply"));
+  called = null;
+  await non.whatIf.onSaveSchedule({ stopPropagation() {} });
+  await non.whatIf.onSaveSchedule({ stopPropagation() {} });
+  check("admin gate: non-admin double press never calls apply_schedule", called === null, JSON.stringify(called));
+  called = null;
+}
 
 await saver.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the first press does not call the service", called === null);
@@ -4097,6 +4116,29 @@ check("the hand-scheduled reason has a label",
   check("and the picker is the setup page's own, filters and all",
     /sp-filter|sp-select/.test(pickerOpen),
     "the advisor must reuse the one assign lane, not grow a second");
+  {
+    // #4043 review: the ranking row is a third route into the picker, whose
+    // Save is `assign_entity`, an admin action. The gate is the picker's own
+    // opener, so no route -- this one, the inbox's or the Health
+    // checklist's -- opens it for a non-admin.
+    const na = build(advStates);
+    na._onCardClick({});
+    na._hass = { ...na._hass, user: { is_admin: false } };
+    na.dialog.page = "advisor";
+    na._render();
+    const naRow = na.shadowRoot.querySelector('[data-key="buffer_tank_temp_entity"]');
+    if (naRow) await Promise.all((naRow._listeners.click || []).map((f) => f({ stopPropagation() {} })));
+    const naHtml = collect(na.shadowRoot).join("\n");
+    check("admin gate: non-admin advisor ranking row opens no picker and stays on the page",
+      !na.setup.pickerKey && !na.shadowRoot.querySelector(".sp-save") && na.dialog.activePage() === "advisor",
+      `page=${na.dialog.activePage()} picker=${na.setup.pickerKey}`);
+    check("admin gate: non-admin advisor ranking keeps its rows but not as buttons",
+      !!naRow && naRow.tagName !== "BUTTON" && /Buffer tank temperature/.test(naHtml)
+      && !/Choose a sensor to assign it/.test(naHtml));
+    na.setup.openPicker("buffer_tank_temp_entity", false);
+    check("admin gate: SetupPage.openPicker itself refuses a non-admin",
+      na.setup.pickerKey === null, String(na.setup.pickerKey));
+  }
 
   // Null control: a coordinator that publishes no advisor attribute (every
   // optional temperature sensor configured) shows the page saying so, not
@@ -4237,6 +4279,23 @@ const restartStates = (patch = {}) => {
   check("price of a degree: the cooler tile is the saving, the warmer one is in the detail",
     /≈ 90 SEK\/month/.test(page) && /Keeping the house a degree cooler is cheaper/.test(page)
     && /Keeping it a degree warmer costs 95 SEK\/month more \(a 30-day average\)/.test(page));
+  {
+    const asUser = (user) => {
+      const c = new Card();
+      c.setConfig({ type: "custom:heatpump-optimizer-card" });
+      c.hass = { states: inboxStates(), user, callService: async () => {} };
+      c._onCardClick({});
+      c.dialog.page = "advisor";
+      c._render();
+      return collect(c.shadowRoot).join("\n");
+    };
+    const adm = asUser({ is_admin: true }), non = asUser({ is_admin: false });
+    check("admin gate: admin inbox rows carry assign, apply_dhw and try_degree buttons",
+      ['assign', 'apply_dhw', 'try_degree'].every((a) => adm.includes(`data-act="${a}"`)));
+    check("admin gate: non-admin inbox keeps its rows and try_degree but no admin action buttons",
+      /class="fact-inbox-row/.test(non) && non.includes('data-act="try_degree"')
+      && !['assign', 'apply_dhw', 'apply_valve'].some((a) => non.includes(`data-act="${a}"`)));
+  }
 
   // #2257 item 8: the price of a degree is checked before it renders. The
   // owner's screenshot pair (2026-10-14) -- a degree cooler 140 cheaper and a
@@ -4665,6 +4724,23 @@ const restartStates = (patch = {}) => {
       /class="layout-edit-toggle[^"]*"/.test(dump0) &&
       !/class="layout-port"/.test(dump0),
       "and draws no drag handles until it is pressed");
+    check("admin gate: admin setup page has the tank bar and the layout toggle",
+      /data-tank="dhw"/.test(dump0) && /class="layout-edit-toggle[" ]/.test(dump0));
+    {
+      const u = mkEditor();
+      u.hass = { ...u.hass, user: { is_admin: false } };
+      u._render();
+      const d = collect(u.shadowRoot).join("\n");
+      check("admin gate: non-admin setup page still draws the diagram but no tank bar or layout toggle",
+        /setup-svg/.test(d) && !/data-tank=/.test(d) && !/class="layout-edit-toggle/.test(d));
+      const hit0 = u.shadowRoot.querySelector(".setup-hit");
+      if (hit0) (hit0._listeners.click || []).forEach((f) =>
+        f({ stopPropagation() {}, currentTarget: hit0 }));
+      u._render();
+      check("admin gate: non-admin click on a sensor slot opens no picker",
+        !!hit0 && !u.shadowRoot.querySelector(".setup-picker") && !u.shadowRoot.querySelector(".sp-save")
+        && !u.setup.pickerKey);
+    }
     const toggle = c.shadowRoot.querySelector(".layout-edit-toggle");
     clickOn(toggle);
     const dump = pageHtml(c);
@@ -12313,6 +12389,21 @@ check("without an indoor reading the corner now label is absent",
       !!p && p.text === want && p.key === (s || d ? "heating" : "idle") && p.tone === (s || d ? "ok" : "idle"),
       JSON.stringify(p));
   }
+  // R11-OWNER-STATUS-PILL parity. plan_view.py's rows are a real coordinator
+  // republished between solves: a step advance, a boost, a hot-water step and
+  // the fixed comfort mode. Each row carries the climate's hvac_action beside
+  // the two plan sensors' active_now. The card's pill reads heating exactly
+  // where the climate does; its null is the rows where both read idle.
+  const pillRows = plan.status_pill || [];
+  check("OWNER-STATUS-PILL parity: the payload carries heating and idle rows",
+    pillRows.some((r) => r.hvac_action === "heating") && pillRows.some((r) => r.hvac_action === "idle"),
+    JSON.stringify(pillRows));
+  for (const row of pillRows) {
+    const p = pillOf(build(heatOf(row.space, row.dhw)));
+    const want = row.hvac_action === "heating" ? "heating" : "idle";
+    check(`OWNER-STATUS-PILL parity: ${row.case}: the pill reads '${want}' as the climate does`,
+      !!p && p.key === want, JSON.stringify({ row, p }));
+  }
   const EXT_ID = "binary_sensor.heat_pump_optimizer_external_heat_source";
   const withExt = (states, state, attributes = {}) => ({ ...states, [EXT_ID]: { state, attributes } });
   const pExt = pillOf(build(withExt(heatOf(true, false), "on", { suppressing_electric_dhw: true })));
@@ -12625,6 +12716,16 @@ check("without an indoor reading the corner now label is absent",
   // the Health page on screen until something else re-rendered.
   check("Assign redraws the dialog on the Setup page",
     /setup-page/.test(pw.html()) && !/health-page"/.test(pw.html()));
+  {
+    // #4043 review: the checklist's Assign is the same deep link into the
+    // picker, so a non-admin sees the step without its button.
+    const npw = mkHealth(healthStates());
+    npw.c.hass = { ...npw.c.hass, user: { is_admin: false } };
+    npw.c._render();
+    check("admin gate: non-admin health checklist keeps the power step but no Assign",
+      /data-check="power" data-done="false"/.test(npw.html())
+      && !npw.c.shadowRoot.querySelector('[data-check="power"] [data-act="assign"]'));
+  }
 
   const sig1 = c._signature();
   const s2 = healthStates();
@@ -13106,6 +13207,23 @@ check("without an indoor reading the corner now label is absent",
     const act = await debugPage({ response: { debug: { [ENTRY_ID]: { ...FINAL, active: true, final: false } } } });
     check("UX-HEALTH H: an active collection shows no Start",
       act.state() === "active" && !/data-act="debug_start"/.test(act.h.html()));
+    for (const [who, user] of [["non-admin", { is_admin: false }], ["admin", { is_admin: true }]]) {
+      const calls = [];
+      const h = mkHealth(healthStates());
+      h.c.hass = { ...h.c.hass, callWS, user,
+        callService: async (...a) => { calls.push(a); return { response: { debug: { [ENTRY_ID]: FINAL } } }; } };
+      h.c._debugAt = 0;
+      h.c._render();
+      for (let i = 0; i < 4; i++) await tick();
+      const asked = calls.some((a) => a[1] === "debug_collect");
+      const page = pageOf(h.html());
+      check(`admin gate: ${who} health page still renders its inputs`,
+        /health-page"/.test(page) && /Inputs/.test(page));
+      if (who === "admin") check("admin gate: admin health page asks debug_collect and draws the debug row",
+        asked && /data-debug="/.test(h.html()), JSON.stringify(calls));
+      else check("admin gate: non-admin health page never calls debug_collect and draws no debug row",
+        !asked && !/data-debug=/.test(h.html()), JSON.stringify(calls));
+    }
   }
 
   // P08/P41: a place the Setup page names is labelled through placeLabel,
@@ -13711,6 +13829,11 @@ check("without an indoor reading the corner now label is absent",
         s["switch.heat_pump_optimizer_away"] = { state: "on", attributes: {} };
         s["datetime.heat_pump_optimizer_away_return"] = { state: "unknown", attributes: {} };
         s["binary_sensor.heat_pump_optimizer_away_mode"] = { state: "off", attributes: { source: "none" } };
+        // The boost row: pills on one channel, +1 h and Stop on the other.
+        s["switch.heat_pump_optimizer_dhw_boost"] = { state: "off", attributes: {} };
+        s["switch.heat_pump_optimizer_boost_space"] = { state: "on", attributes: {
+          started_at: new Date(Date.now() - 3600000).toISOString(),
+          finishes_at: new Date(Date.now() + 3 * 3600000).toISOString(), duration: "4:00:00" } };
       },
       // Zoomed, so the view-reset hint renders; a wood window added, so its
       // row's controls do.
@@ -14384,6 +14507,170 @@ check("without an indoor reading the corner now label is absent",
         Object.values(hs.log).every((a) => !a.length || a[0].t < cutMs) && hs.actionLog[0].t < cutMs,
       `modes ${JSON.stringify(edgeModes)}; first rows ${Object.values(hs.log).map((a) => a.length && a[0].t - cutMs).join(",")}`);
   } finally { ctx.Date = savedDate; }
+}
+
+// --- The boost row (R11-OWNER-BOOST-DURATION) -------------------------------
+// Pills that start a boost of that length, a countdown with +1 h and Stop,
+// read off this card's own boost switches and written through `set_boost`
+// with this card's entry id. Null control throughout: the same plan with no
+// boost switch draws no row.
+{
+  const DHW_SW = "switch.heat_pump_optimizer_dhw_boost";
+  const SPACE_SW = "switch.heat_pump_optimizer_boost_space";
+  // The card's own clock: the rig's context may freeze its Date.
+  const now = vm.runInContext("Date.now()", ctx);
+  const running = (hours, startedAgoMin) => {
+    const start = now - startedAgoMin * 60000;
+    return { state: "on", attributes: { started_at: new Date(start).toISOString(),
+      finishes_at: new Date(start + hours * 3600000).toISOString(), duration: `${hours}:00:00` } };
+  };
+  const withBoost = (extra) => ({ ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...extra });
+  const dump = (c) => collect(c.shadowRoot).join("\n");
+  const rowsOf = (c) => [...dump(c).matchAll(/data-boost-row="(\w+)" data-boost-state="(\w+)"/g)].map((m) => `${m[1]}:${m[2]}`);
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  const wired = (states, { reject = null, config, ws = async () => ({ config_entry_id: "E1" }) } = {}) => {
+    const c = build(states, config);
+    const calls = [];
+    c._hass.callWS = ws;
+    c._hass.callService = async (domain, service, data) => {
+      calls.push({ domain, service, data });
+      if (reject) throw reject;
+    };
+    return { c, calls };
+  };
+  const click = (c, sel) => {
+    const btn = c.shadowRoot.querySelector(sel);
+    if (btn) btn.dispatchEvent({ type: "click", stopPropagation() {} });
+    return btn;
+  };
+
+  const bare = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+  check("boost: no boost switch, no row (null control)", !/boost-strip|boost-style|data-boost/.test(dump(bare)));
+  const off = build(withBoost({ [DHW_SW]: { state: "off", attributes: {} }, [SPACE_SW]: { state: "off", attributes: {} } }));
+  check("boost: both switches off draw two rows of the four pills 2, 4, 6 and 8 h",
+    JSON.stringify(rowsOf(off)) === JSON.stringify(["dhw:off", "space:off"])
+    && [...dump(off).matchAll(/data-boost-minutes="(\d+)"/g)].map((m) => m[1]).join(",") === "120,240,360,480,120,240,360,480",
+    JSON.stringify(rowsOf(off)));
+  check("boost: the pills are one labelled group, each named for its length",
+    /role="group" aria-labelledby="hpo-boost-dhw"/.test(dump(off)) && /aria-label="Boost hot water for 4 hours"/.test(dump(off)));
+  const hidden = build(withBoost({ [DHW_SW]: { state: "off", attributes: {} } }), { show_boost: false });
+  check("boost: show_boost false hides the row", !/data-boost-row/.test(dump(hidden)));
+  const spaceOnly = build(withBoost({ [SPACE_SW]: { state: "off", attributes: {} } }));
+  check("boost: a row per switch the entry has", JSON.stringify(rowsOf(spaceOnly)) === JSON.stringify(["space:off"]));
+
+  // The device fallback: a boost switch renamed off the twin id is found on
+  // the plan sensor's own device, never on another entry's.
+  const renamed = withBoost({ "switch.tank_rush": { state: "off", attributes: {} },
+    "switch.other_house_boost_space": { state: "off", attributes: {} } });
+  const byDevice = build(renamed);
+  byDevice.hass = { states: renamed, entities: {
+    [DEFAULT_SPACE]: { entity_id: DEFAULT_SPACE, device_id: "dev-1" },
+    "switch.tank_rush": { entity_id: "switch.tank_rush", device_id: "dev-1", translation_key: "dhw_boost" },
+    "switch.other_house_boost_space": { entity_id: "switch.other_house_boost_space", device_id: "dev-2", translation_key: "boost_space" } } };
+  check("boost: a renamed switch is found on the plan sensor's device, another entry's is not",
+    JSON.stringify(rowsOf(byDevice)) === JSON.stringify(["dhw:off"]), JSON.stringify(rowsOf(byDevice)));
+
+  // A pill press: "starting" at once, then set_boost with duration and entry_id.
+  {
+    const { c, calls } = wired(withBoost({ [DHW_SW]: { state: "off", attributes: {} } }));
+    const btn = click(c, '[data-boost-minutes="240"]');
+    check("boost: the pressed pill reads starting before the switch turns on",
+      btn && JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:starting"]) && /aria-busy="true"/.test(dump(c)));
+    await flush();
+    check("boost: a pill sends set_boost with duration 240 and this card's entry_id",
+      calls.length === 1 && calls[0].service === "set_boost"
+      && JSON.stringify(calls[0].data) === JSON.stringify({ channel: "dhw", duration: 240, entry_id: "E1" }),
+      JSON.stringify(calls));
+    check("boost: a tap never opens the dialog", !c.dialog.expanded);
+    c.hass = { ...c._hass, states: withBoost({ [DHW_SW]: running(4, 0) }) };
+    check("boost: the switch reading on ends starting", JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:running"]));
+    c.boostStrip.disconnect();
+  }
+  // A refused call clears starting at once and shows the reason.
+  {
+    const refusal = Object.assign(new Error("No hot water"), { translation_domain: "heatpump_optimizer",
+      translation_key: "boost_no_hot_water", translation_placeholders: { entry_ids: "E1" } });
+    const { c } = wired(withBoost({ [DHW_SW]: { state: "off", attributes: {} } }), { reject: refusal });
+    click(c, '[data-boost-minutes="120"]');
+    await flush();
+    await flush();
+    check("boost: a refused call drops starting at once and shows its reason",
+      JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:off"]) && /class="boost-line">No hot water</.test(dump(c)),
+      JSON.stringify(rowsOf(c)));
+    check("boost: the refusal leaves no pending timer", Object.keys(c.boostStrip.pending).length === 0);
+  }
+  // No entry id, no call: `set_boost` without `entry_id` acts on every loaded
+  // entry, so a registry that rejects, or answers with no config entry, refuses
+  // the tap on the row instead. Driven for a pill, +1 h and Stop; the null
+  // control is the wired registry above, whose pill does send.
+  for (const [why, ws] of [
+    ["a rejecting registry", async () => { throw new Error("registry down"); }],
+    ["a registry entry with no config entry", async (m) => ({ entity_id: m.entity_id, config_entry_id: null })],
+  ]) {
+    const { c, calls } = wired(withBoost({ [DHW_SW]: { state: "off", attributes: {} } }), { ws });
+    click(c, '[data-boost-minutes="480"]');
+    await flush();
+    await flush();
+    check(`boost: with ${why}, a pill sends no set_boost, drops starting and says why`,
+      calls.length === 0 && JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:off"])
+      && /class="boost-line">This card cannot tell which heat pump it belongs to/.test(dump(c))
+      && Object.keys(c.boostStrip.pending).length === 0,
+      JSON.stringify({ calls, rows: rowsOf(c) }));
+    const run = wired(withBoost({ [SPACE_SW]: running(4, 60) }), { ws });
+    click(run.c, '[data-boost-extend="space"]');
+    await flush();
+    click(run.c, '[data-boost-stop="space"]');
+    await flush();
+    await flush();
+    check(`boost: with ${why}, +1 h and Stop send no set_boost`,
+      run.calls.length === 0 && /class="boost-line">This card cannot tell/.test(dump(run.c)),
+      JSON.stringify(run.calls));
+    run.c.boostStrip.disconnect();
+  }
+  // Running: countdown, bar, +1 h sends extend 60, Stop sends active false.
+  {
+    const { c, calls } = wired(withBoost({ [SPACE_SW]: running(4, 60) }));
+    const d = dump(c);
+    check("boost: a running boost shows the time left and its end, as a timer",
+      /role="timer" data-boost-left="space">3 h left · until /.test(d), d.match(/data-boost-left[^<]*/)?.[0]);
+    check("boost: the bar starts at the share left", /data-boost-bar="space" style="width:75\.0%"/.test(d));
+    click(c, '[data-boost-extend="space"]');
+    await flush();
+    click(c, '[data-boost-stop="space"]');
+    await flush();
+    check("boost: +1 h sends extend 60 and Stop sends active false, both scoped to the entry",
+      JSON.stringify(calls.map((x) => x.data)) === JSON.stringify([
+        { channel: "space", extend: 60, entry_id: "E1" }, { channel: "space", active: false, entry_id: "E1" }]),
+      JSON.stringify(calls));
+    check("boost: a running boost ticks every 30 s and the tick stops at disconnect",
+      [...intervals.values()].length > 0 && (c.boostStrip.disconnect(), c.boostStrip._tick === null));
+  }
+  const capped = build(withBoost({ [SPACE_SW]: running(7.5, 10) }));
+  check("boost: +1 h is disabled within an hour of the eight-hour maximum",
+    /data-boost-extend="space" disabled/.test(dump(capped)));
+  capped.boostStrip.disconnect();
+  const ended = build(withBoost({ [DHW_SW]: { state: "on", attributes: {
+    started_at: new Date(now - 3 * 3600000).toISOString(), finishes_at: new Date(now - 60000).toISOString(), duration: "2:00:00" } } }));
+  check("boost: past its end, still on, the row reads Ending with Stop and no +1 h",
+    JSON.stringify(rowsOf(ended)) === JSON.stringify(["dhw:expiring"]) && /Ending…/.test(dump(ended))
+    && /data-boost-stop="dhw"/.test(dump(ended)) && !/data-boost-extend/.test(dump(ended)));
+  const blocked = build(withBoost({ [DHW_SW]: { state: "off", attributes: {} },
+    "switch.heat_pump_optimizer_block_dhw": { state: "on", attributes: {} },
+    [SPACE_SW]: { state: "off", attributes: {} },
+    "switch.heat_pump_optimizer_optimizer_active": { state: "on", attributes: { mode: "boost" } } }));
+  check("boost: a live block and the global boost mode each show a line on their row",
+    /Hot water is blocked; a boost lifts the block/.test(dump(blocked))
+    && /Boost mode is on for the whole plan/.test(dump(blocked)));
+  const sv = build(withBoost({ [SPACE_SW]: running(4, 60) }));
+  sv.hass = { states: withBoost({ [SPACE_SW]: running(4, 60) }), language: "sv-SE" };
+  check("boost: the row speaks the frontend's language", /Värmeboost/.test(dump(sv)) && /kvar · till/.test(dump(sv)));
+  sv.boostStrip.disconnect();
+  sv.hass = { states: withBoost({ [SPACE_SW]: running(4, 60) }), language: "en" };
+  const tables = vm.runInContext("STRINGS", ctx);
+  const boostKeys = Object.keys(tables.en).filter((k) => k.startsWith("boost.") || k === "editor.show_boost");
+  check("boost: every boost key is in en, sv and de",
+    boostKeys.length >= 14 && ["sv", "de"].every((l) => boostKeys.every((k) => typeof tables[l][k] === "string")),
+    boostKeys.join(","));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

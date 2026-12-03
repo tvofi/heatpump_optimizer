@@ -112,7 +112,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 15 services, entry migrations
+├── __init__.py           # Setup and unload, the 16 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -267,7 +267,7 @@ custom_components/heatpump_optimizer/
 │
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
-├── boost.py              # Two-hour maximum-heat overlays, hot water or space
+├── boost.py              # Timed maximum-heat overlays, hot water or space
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
 ├── freq_control.py       # Inverter frequency: observe first, actuate only on opt-in
@@ -293,7 +293,7 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 15 services: schemas, handlers and registration
+├── services.py           # The domain's 16 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -306,7 +306,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 15 service definitions
+├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── de.json           # German
@@ -390,19 +390,27 @@ That rule left the *Python* range undeclared and untested: 2024.6.0 implied
 Python 3.12, CI ran only 3.13, and reported installations run 3.14, so neither
 end of the implied range was exercised.
 
-The floor is chosen by the Python range instead, which reverses the inference.
+The floor was then chosen by the Python range, which reverses the inference.
 **2025.2.0 is the first Home Assistant release whose own `pyproject.toml` says
 `requires-python = ">=3.13.0"`** — 2024.12.0 and 2025.1.0 both still say
-`>=3.12.0`, and 2025.8.0 says `>=3.13.2`. So 2025.2.0 is the lowest Home
-Assistant that can guarantee the declared Python 3.13, and it is comfortably
-above the 2024.6.0 that `runtime_data` needs.
+`>=3.12.0`. So 2025.2.0 is the lowest Home Assistant that can guarantee the
+declared Python 3.13, and it is comfortably above the 2024.6.0 that
+`runtime_data` needs.
+
+**The floor is now 2025.6.0, set by an API again.** The actions that change an
+installation's configuration or learned state are registered admin-only, through
+Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
+`supports_response` and drops the handler's return value, so seven of those
+eight actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` through and returns the response. 2025.6.0's own metadata
+says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 
 `tests/entities.py` pins the README's requirement line, its badge and the
 `hacs.json` floor to the interpreters CI actually runs, so none of this can rot
 away from the measurement.
 
 One consequence: config-flow `section()` grouping was rejected in part because
-the floor predated it. At 2025.2.0 that objection is gone. The compatibility
+the floor predated it. Since the 2025.2.0 floor that objection is gone. The compatibility
 shims written for older releases are left in place — removing them is a
 separate change.
 

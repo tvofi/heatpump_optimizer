@@ -1,4 +1,4 @@
-"""The domain's fifteen services: schemas, handlers and registration.
+"""The domain's sixteen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -25,9 +25,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
+from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
@@ -75,6 +77,7 @@ from .const import (
     SERVICE_RESTORE_SNAPSHOT,
     SERVICE_RUN_OPTIMIZATION,
     SERVICE_SET_AWAY,
+    SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
@@ -85,6 +88,7 @@ from .const import (
     topology_layout_valid,
 )
 from .config_flow import identity_update, option_range
+from .entity import has_hot_water
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
@@ -190,6 +194,20 @@ SERVICE_SCHEMA_SET_AWAY = vol.All(
         }
     ),
     _set_away_requires_a_field,
+)
+
+# The card's boost row: one channel of one entry, started for ``duration``
+# minutes, extended by ``extend`` minutes, or cancelled with ``active: false``.
+# Neither length given starts the switch's two hours; both is refused here.
+# The range is judged in the handler, so its refusal is translated.
+SERVICE_SCHEMA_SET_BOOST = vol.Schema(
+    {
+        vol.Required("channel"): vol.In(boost.CHANNELS),
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("active", default=True): cv.boolean,
+        vol.Exclusive("duration", "length"): vol.Coerce(float),
+        vol.Exclusive("extend", "length"): vol.Coerce(float),
+    }
 )
 
 # Assign one optional sensor from the card's setup diagram (item 32).
@@ -649,6 +667,53 @@ async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
         kwargs["return_time"] = raw
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_away(**kwargs)
+
+
+def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
+    """``call``'s ``key`` in minutes as a length; refused outside the boost's bounds."""
+    minutes = call.data.get(key)
+    if minutes is None:
+        return None
+    try:
+        length: timedelta | None = timedelta(minutes=minutes)
+    except (ValueError, OverflowError):  # "nan", "inf", 1e300: ``vol.Coerce(float)`` admits them
+        length = None
+    if length is None or boost.length_refused(length):
+        low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
+        raise ServiceValidationError(
+            f'Invalid {key} "{minutes:g}": a boost lasts {low} to {high} minutes',
+            translation_domain=DOMAIN,
+            translation_key="boost_invalid_duration",
+            translation_placeholders={
+                "field": key, "value": f"{minutes:g}", "min": str(low), "max": str(high)},
+        )
+    return length
+
+
+async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
+    """Start, extend or cancel one boost channel of each targeted entry (``boost.press``)."""
+    channel, active = call.data["channel"], call.data["active"]
+    duration = _boost_minutes(call, "duration")
+    extend = _boost_minutes(call, "extend")
+    targets = _loaded_entries(hass, call.data.get("entry_id"))
+    tankless = [e.entry_id for e in targets if not has_hot_water(e.runtime_data)]
+    if active and channel == boost.CHANNEL_DHW and tankless:
+        entry_ids = ", ".join(tankless)
+        raise ServiceValidationError(
+            f"No hot water is configured for {entry_ids}: there is no tank to boost",
+            translation_domain=DOMAIN,
+            translation_key="boost_no_hot_water",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    for entry in targets:
+        coord = entry.runtime_data
+        write = boost.set_channel(
+            coord, channel, active, refresh=False,
+            duration=duration or timedelta(hours=boost.BOOST_HOURS), extend=extend)
+        await boost.press(
+            coord, write, publish=coord.async_update_listeners,
+            spawn=partial(entry.async_create_background_task, hass,
+                          name="heatpump_optimizer_action_refresh"))
 
 
 async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -1370,6 +1435,16 @@ def async_register_services(hass: HomeAssistant) -> None:
     entries a call acts on is decided when the call arrives, from the
     entries Home Assistant holds and their state, never from anything
     captured at setup.
+
+    The eight that write an entry's configuration (its options or entity
+    assignment) or its learned and stored state are registered through
+    ``async_register_admin_service``. A logged-in user who is not an
+    administrator is refused with ``Unauthorized`` before the handler runs; a
+    call with no user (an automation, a script) runs.
+    The helper passes ``supports_response`` through and returns the handler's
+    response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
+    Operational controls (mode, away, boost, a manual plan) and the read-only
+    actions stay open to every user, as the entities they mirror are.
     """
     hass.services.async_register(
         DOMAIN,
@@ -1391,6 +1466,13 @@ def async_register_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN,
+        SERVICE_SET_BOOST,
+        partial(handle_set_boost, hass),
+        schema=SERVICE_SCHEMA_SET_BOOST,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
         SERVICE_SET_THERMAL_PARAMS,
         partial(handle_set_thermal_params, hass),
         schema=SERVICE_SCHEMA_SET_THERMAL_PARAMS,
@@ -1402,21 +1484,24 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_SIMULATE_PLAN,
         supports_response=SupportsResponse.ONLY,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_APPLY_SCHEDULE,
         partial(handle_apply_schedule, hass),
         schema=SERVICE_SCHEMA_APPLY_SCHEDULE,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_ASSIGN_ENTITY,
         partial(handle_assign_entity, hass),
         schema=SERVICE_SCHEMA_ASSIGN_ENTITY,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_APPLY_TOPOLOGY,
         partial(handle_apply_topology, hass),
@@ -1437,21 +1522,24 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_CLEAR_MANUAL_PLAN,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_RESTORE_SNAPSHOT,
         partial(handle_restore_snapshot, hass),
         schema=SERVICE_SCHEMA_RESTORE_SNAPSHOT,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_RESET_HEAT_LOSS,
         partial(handle_reset_heat_loss, hass),
         schema=SERVICE_SCHEMA_RESET_HEAT_LOSS,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_FACTORY_RESET,
         partial(handle_factory_reset, hass),
@@ -1465,7 +1553,8 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_DIAGNOSE_INTERVAL,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_DEBUG_COLLECT,
         partial(handle_debug_collect, hass),

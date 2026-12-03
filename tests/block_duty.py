@@ -96,8 +96,8 @@ def _snap(**kw):
 def main() -> int:
     check("BLOCK_HOURS is 2", lambda: boost_mod.BLOCK_HOURS == 2)
     check(
-        "the boost lead stays two hours while both constants are 2",
-        lambda: boost_mod._MAX_LEAD == timedelta(hours=2)
+        "the store's lead is the longest boost; a block's own lead stays two hours",
+        lambda: boost_mod._MAX_LEAD == boost_mod.BOOST_MAX == timedelta(hours=8)
         and boost_mod._BLOCK_LEAD == timedelta(hours=2),
     )
 
@@ -1021,6 +1021,37 @@ def hysteresis_checks() -> None:
           lambda: [under_way(False, "DHW", 2.0), under_way(True, "Heating"), under_way(True, "DHW"),
                    under_way(True, "Heating + DHW", 2.0), under_way(True, "Heating + DHW"),
                    under_way(True, None)] == [False, False, True, True, False, True])
+
+    from heatpump_optimizer import duty_switch
+
+    def solve_flag(settled, pending, mode="DHW", action=None):
+        """The scheduled solve's charge flag, running reading and recorded flag (``duty_switch.solve_fields``)."""
+        rec = duty_switch._Record(None, None)
+        rec.signal.tracker.settled = settled
+        rec.signal.tracker.pending = None if pending is ... else (pending, datetime(2026, 11, 22, 6, 5, tzinfo=UTC))
+        signals = pump_signals.PumpSignals(mode=pump_mode.capability(mode), mode_observed=True)
+        fields = duty_switch.solve_fields(rec, ThermalState(), signals, action or {"power": 0.0, "dhw_power": 2.0})
+        return fields["state"].dhw_charge_under_way, fields["compressor_running"], rec.solved_charge
+
+    # A hot-water leg (2026-11-22 in pull request 3848's body): the executing step plans hot
+    # water, so the planned draw reads running whatever the compressor does.
+    check("a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw",
+          lambda: solve_flag(True, False) == (False, True, False))
+    check("a settled stop in a hot-water leg is no charge under way (the control)",
+          lambda: solve_flag(False, ...) == (False, False, False))
+    check("a start pending in a hot-water leg is a charge under way",
+          lambda: solve_flag(False, True) == (True, True, True))
+    check("with no running signal a hot-water leg keeps the planned draw's charge under way",
+          lambda: solve_flag(None, ...) == (True, True, True) and solve_flag(True, None) == (True, True, True))
+    check("with no running signal a heating step has no charge under way",
+          lambda: solve_flag(None, ..., "Heating", {"power": 3.0, "dhw_power": 0.0}) == (False, True, False))
+    warm_rec = duty_switch._Record(None, None)
+    warm_rec.solved_charge, warm_rec.solved_running = False, True
+    what_if = duty_switch.solved_fields(warm_rec, ThermalState(dhw_temperature=48.8))
+    check("a what-if reads the live solve's charge flag and running reading, on a copy of its state",
+          lambda: (what_if["state"].dhw_charge_under_way, what_if["compressor_running"], what_if["state"].dhw_temperature)
+          == (False, True, 48.8)
+          and duty_switch.solved_fields(duty_switch._Record(None, None), ThermalState())["state"].dhw_charge_under_way is True)
 
     # 8. The repair loop.
     def raises(_plan):

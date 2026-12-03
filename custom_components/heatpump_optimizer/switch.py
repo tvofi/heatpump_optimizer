@@ -11,10 +11,11 @@ front of the user (v6.6.12).
   the heat pump is left in its default state; when on, the optimizer actively
   controls the heat pump.
 * "Away" — the plan page's away override.
-* "DHW Boost" and "Boost Space Heating" — two-hour maximum boosts of the hot
-  water and the space heating, released when their window ends.
-* "Block DHW" and "Block Space Heating" — the opposite, for the same two
-  hours. A safety floor releases a block and the switch says why.
+* "DHW Boost" and "Boost Space Heating" — maximum boosts of the hot water
+  and the space heating, released when their window ends: two hours from the
+  switch, the length chosen on the card through ``set_boost``.
+* "Block DHW" and "Block Space Heating" — the opposite, for two hours. A
+  safety floor releases a block and the switch says why.
 * "External heat block override" — while on, a detected fire (inferred or
   from the stove entity) no longer holds the plan back; detection and the
   learning freeze are unchanged. Persisted, no timeout, inert with detection
@@ -22,6 +23,7 @@ front of the user (v6.6.12).
 """
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
@@ -151,7 +153,7 @@ class AwaySwitch(_KeyedSwitch):
 
 
 class TimedDutySwitch(_KeyedSwitch):
-    """A two-hour boost or block of one duty. The four switches share this.
+    """A boost or a two-hour block of one duty. The four switches share this.
 
     Subclasses set the channel, the polarity and the registry key. Hot-water
     switches also mix in ``DHWEntityMixin``. State stays in ``boost``'s weak
@@ -172,23 +174,18 @@ class TimedDutySwitch(_KeyedSwitch):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if not self._block:
-            return None
+            return _boost_window(boost.held_for(self.coordinator), self._channel)
         why = boost.block_release_reason(self.coordinator, self._channel)
         if why is None:
             return None
         return {"block_release": why}
 
     async def _press(self, active: bool) -> None:
-        if self._block:
-            await boost.set_block(
-                self.coordinator, self._channel, active, refresh=False
-            )
-        else:
-            await boost.set_channel(
-                self.coordinator, self._channel, active, refresh=False
-            )
-        self.async_write_ha_state()
-        off_the_action(self, self.coordinator.async_apply_held())
+        setter = boost.set_block if self._block else boost.set_channel
+        await boost.press(
+            self.coordinator, setter(self.coordinator, self._channel, active, refresh=False),
+            publish=self.async_write_ha_state, spawn=partial(off_the_action, self),
+        )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._press(True)
@@ -197,8 +194,20 @@ class TimedDutySwitch(_KeyedSwitch):
         await self._press(False)
 
 
+def _boost_window(held: boost.BoostState, channel: str) -> dict[str, Any] | None:
+    """The running boost's window for the card's countdown; ``None`` while off."""
+    start = held.started(channel)
+    if start is None or not held.active(channel, dt_util.now()):
+        return None
+    return {
+        "started_at": dt_util.as_utc(start).isoformat(),
+        "finishes_at": dt_util.as_utc(held.until[channel]).isoformat(),
+        "duration": str(held.length_of(channel)),
+    }
+
+
 class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):
-    """Two-hour maximum hot-water heat; gated like every hot-water entity (#1527).
+    """Maximum hot-water heat; gated like every hot-water entity (#1527).
 
     The unique id keeps the pre-#1334 key: an existing install's registry
     entry (and its history) is identified by this string, so the rename
@@ -212,7 +221,7 @@ class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):
 
 
 class BoostSpaceSwitch(TimedDutySwitch):
-    """Two-hour maximum space heat."""
+    """Maximum space heat."""
 
     _attr_translation_key = "boost_space"
     _channel = "space"
