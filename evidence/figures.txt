@@ -1,0 +1,2 @@
+FIGURE stage_kind_words=18 absent_from_base_KNOWN_STAGES=15 ['not-started', 'planned', 'queued', 'design', 'design-review', 'in-progress', 'in-flight', 'fixing', 'handoff', 'rca-done', 'deferred', 'refused', 'refuted', 'absorbed', 'carries-open']
+FIGURE base MECHANICAL_CLASSES=12 missing_from_base_VERDICT_CLASSES=9 ['ci-red', 'ci-wait', 'ci-pending', 'ci-cancelled', 'red-unanswered', 'body', 'contract', 'carry', 'ungated']
