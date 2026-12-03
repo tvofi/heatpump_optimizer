@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/draw_range.py:sweep_yield CMP_BOUND 2f037989",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_actuation.py",
   "old": "        rows = [r for r in draw.map.rows if _sweep_row_at(r, level_kw) and r[0] >= run.start_s // 60]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`rows = [r for r in draw.map.rows if _sweep_row_at(r, level_kw) and r[0] > run.start_s // 60]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  "reason": "Re-pinned from tests/features_surface.py when R10-DRAW-MAP-EVIDENCE part B moved to tests/features_actuation.py: `mutation_table.py --anchor` reads it killed by tests/features_actuation.py and living under tests/features_surface.py."
 }
