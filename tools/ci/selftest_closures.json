@@ -2809,6 +2809,7 @@
     "tests/layout.py",
     "tests/throwaway_git.sh",
     "tools/audit/carry_audit.py",
+    "tools/audit/seat/beatd.jobs.json",
     "tools/audit/seat/body_patch.sh",
     "tools/audit/seat/body_push.sh",
     "tools/audit/seat/carry_fold.py",
