@@ -1,0 +1,4 @@
+  out=$(BUS_CLASSIFY_RC=1 run confirm 9 "$r9"); c9=$(calls)
+  outhas -q "^BUS refused 9 .*: a merge verdict at $h1 whose head has a concluded red (tests / fast gate) (card C8)" \
+    && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out"
+  expect "card C8: a merge verdict at a head classify calls RED is refused, recorded nowhere and posts nothing (the arm below is its GREEN null control)" $?

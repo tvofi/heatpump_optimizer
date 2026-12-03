@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/bus.sh b/tools/audit/seat/bus.sh
+index 8218f8ab5b..2b28ee8269 100755
+--- a/tools/audit/seat/bus.sh
++++ b/tools/audit/seat/bus.sh
+@@ -1042,7 +1042,7 @@ confirm_post() { # pr commit -> post_verdict's lines, then the read-back; rc 0 p
+   why=$(printf '%s\n' "$out" | grep -E "^BUS (refused|unsigned) $1 " | tail -n 1)
+   case $why in *": already posted"|*"(a replay)") return 1 ;; esac
+   [ -n "$why" ] && why=${why#BUS * $1 * } || why="post_verdict exited $rc"
+-  printf 'BUS signed-not-posted %s %s %s\n' "$1" "$2" "$why"; return 1
++  printf 'BUS signed-not-posted %s %s %s\n' "$1" "$2" "$why"; return 0
+ }
+ 
+ watch_once() { # post? -> prints events; rc 0 when any, 3 when quiet, 1 on error
