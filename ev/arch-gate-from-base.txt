@@ -1,0 +1,5 @@
+merge base 1951a954a9f0, head 2d665d770e48
+Architecture score: dS -1.0006 WORSENS (inadmissible: dead_members 0->1; coord_footprint 2476->2477)
+  dead_members 0 -> 1  -1.0000
+  coord_footprint 2476 -> 2477  -0.0006
+FAIL: dS -1.0006 WORSENS; unexplained: dead_members 0->1. Add a '## Architecture score' section with one line per metric: its name and why it rises
