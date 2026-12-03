@@ -1,0 +1,3 @@
+PR own diff, old: git diff 5b5d86ff38...0e98c4d7de -> 7 files, 311+/90-
+PR own diff, new: git diff 7c9ffb609d...ea3812dffb3b85571ed2e25db5e637a0a81c417b -> 7 files, 311+/90-; byte-identical (diff of the two patches empty; range-diff all '=')
+auto merge-tree of 0e98c4d7 and 7c9ffb609d = e738f2c107; head tree = e738f2c107
