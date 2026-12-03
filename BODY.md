@@ -1,6 +1,8 @@
 R11-ARBITER-PLANT phase 2, by the approved design `45d7bfe4cc` (design/R11-ARBITER-PLANT). The freeze's copy guard (`dev/audit/harnesses/features_freeze.py`, condition 4) compared a seam statement to tests/features.py and tests/plants.py by `ast.dump` text, so a copy reading an import-bound name through another alias passed. `canonical` now spells every global a statement reads through an import as that import's origin, in each file by its own imports. An attribute read on such a name is joined to one dotted name. A name imported from tests/plants.py is its bare name. A name the seam script binds nowhere reads as the reference files spell it, which keeps the existing unbound-copy rule. Under that rule the base refuses `_dhw_ctx` and `_hsr_opt` in tests/features_plan.py, and both move to tests/plants.py. The release-span plant that R11-OWNER-FAULT-HOLD and R11-OUTSIDE-SELF-SETTING-PUMP read across spans moves too: 16 seeds plus their closure, `_r11ar_cycle`, so no later move of those spans has to copy it.
 
-Which reads are the module's is Python's scope rule, from fix review of `cf04917378` (verdict/4030: `class-open`). The earlier read set counted a name bound anywhere in a top-level statement as local to all of it. A copied def that bound the import's name in an inner scope, as a parameter or a comprehension variable, therefore kept its outer read as written while the seam's alias was re-spelled, and the copy passed. `_Scopes` now builds the statement's scope tree, and `_Scope.is_module` resolves each use the way CPython does. `canonical` re-spells only those uses, together with a `global` statement's names.
+Which reads are the module's is Python's scope rule, from fix review of `cf04917378` (verdict/4030: `class-open`). The earlier read set counted a name bound anywhere in a top-level statement as local to all of it. A copied def that bound the import's name in an inner scope, as a parameter or a comprehension variable, therefore kept its outer read as written while the seam's alias was re-spelled, and the copy passed. `_Scopes` now builds the statement's scope tree, and `_Scope.is_module` resolves each use by CPython's scope rule. `canonical` re-spells only those uses, together with a `global` statement's names.
+
+A class body reads by order, from fix review of `af4d03326d` (verdict/4030: `class-open`). A class body reads a name by LOAD_NAME: the class's binding if one has run, else the module's. `is_module` had called every class-body read of a class-bound name the class's. So `class C: X = X` kept the frozen side's `X` as written while the seam's alias was re-spelled, and the copy passed. `_Scope._class_read` now walks the class body in statement order. A read is the module's before the class's first unconditional binding, including that binding's own value, defaults, decorators and bases. It is also the module's after an unconditional `del`. It is the class's after an unconditional binding. Some reads the source cannot order: a conditional or looped binding, a walrus in the reading statement, and an annotation. Python 3.14 reads an annotation lazily, in a scope that sees the whole class, and the same holds for a type parameter's annotation scope directly in a class. Such a read is `None`. `canonical` leaves it as written, and `copies` counts it as a global read whose binding must resolve. Building the rows exposed a second seam in `copies`. `resolves` passed any import-bound name of the seam script as "spelled as its origin", which a read left as written is not. That shortcut now excludes such reads (`_undecided_reads`).
 
 Process state of the guard defect (defect-root-cause.md): (c), the guard ran and passed on the copies it was written to refuse. The countermeasure is this diff's rule plus its generated import-form corpus in tests/entities.py.
 
@@ -13,6 +15,10 @@ The brief's carries, dispositioned by the design's section 0 at 5b5d86ff:
 Alternatives (design section 4): a lint refusing aliases (two rules for one class; the alias is legal and only the copy is wrong); comparing by import-time identity (it would run the test scripts inside the freeze check, which reads ASTs only); leaving the regrown reads until a span moves (the copy then lands in the mover's PR, one CI round late).
 
 ## Head
+
+`f3ef3ea4cfc0fbb990c9ef1c66aab7844c65c28a`, on the reviewed head af4d03326d9115b4f0a7b128f173f806c97baac7, adds two commits. 9ce387db1c is the class-order fix and its tests/entities.py rows and census. f3ef3ea4cf shortens three of those comments under the doc_claims comment ratchet. The merge base is e5428f39dc17daf7366fedf150ba8c5c4e227a9c. `git merge-tree --write-tree origin/main HEAD` exits 0 against origin/main 69c36b44489d7f647ab64725fc361f0b33a6f4a2, read 2026-12-03T14:40Z. The figures under "the class order" below are measured at this head. Earlier figures name the SHAs they ran at.
+
+`af4d03326d9115b4f0a7b128f173f806c97baac7` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
 
 `239ca5222f3526ac038002af6cf9cdee22eac8a7`, merge base `7c9ffb609dca0d08ff50bc2afd0d00a5429cce8c`; origin/main at `82fac117063c8ab1c7b12fb4f6d2fd5641f06dea` at 2026-12-03T07:23Z, and `git merge-tree --write-tree origin/main 239ca5222f` exits 0. The figures under the scope fix below are measured at this head. The earlier figures name the SHAs they were run at.
 
@@ -31,11 +37,39 @@ The scope fix: 29 mutants of the new branches, each applied to a scratch copy of
 
 The guard mutants ran through the freeze section of tests/entities.py (`_FFZ_PLANTS` through the `tree_refusals` probe), loaded over the mutated guard. The plant mutants ran through `tools/audit/seat/features_block.py` with its `--emit-prelude` prelude.
 
+The class order: 22 mutants of the new lines, each applied to a scratch copy of the guard inside the worktree. The rows `null control (copy, the scopes)`, `null control (copy, a class body's order)` and `census (a class body's order against CPython)` ran over each copy, sliced from tests/entities.py with the module bound to the mutated guard. `RESULT mutants=22 survivors=0`. The mutants:
+- M1: the class read not ordered (the af4d03326d rule).
+- M2: the annotation-scope `None` dropped.
+- M3: `del` not restoring the module.
+- M4: any binding statement deciding the class's.
+- M5: annotations decided like values.
+- M7: a bare annotation before the read counted as a binding.
+- M8: the walrus ignored.
+- M9: every part of the reading statement run first.
+- M10, M11, M12: nothing run before the binding, for assignments, defs and classes respectively.
+- M13, M14, M15, M16: starred, tuple, augmented or annotated, and def, class or import targets not binding.
+- M17: an undecided read re-spelled as the module's.
+- M18: an undecided read not counted as a global read.
+- M19: `nonlocal` in a class ignored.
+- M20: the class statement index not recorded.
+- M21: the type-parameter scope a plain function scope.
+- M22: a class-body store read as ordered.
+- M23: the seam-import shortcut taking an undecided read.
+A first pass of 22 left five survivors. M6, a bare annotation in the reading statement, was dead code: a bare annotation's only load is its annotation, which returns first. The check was deleted. M13, M18, M19 and M22 took new arms: a starred binding form, two rows with no outer read (an unknown read of an import from another origin is the script's own, and a read of the class's own def is a copy), the census's `nonlocal` arm, and the census's store contract. The runner is a scratch `mutate.py` that replaces one exact text per mutant.
+
 ## Null control
 
 The merged guard (5b5d86ff) refuses nothing on any tree measured: the merge base, this head, #3907's head `7144d7884c`, and control A planted at this head (`r11_arbiter_plant_alias.py`, rows below). The canonical guard refuses exactly the alias copies there: two at the base, three at `7144d7884c`, one for control A, none at this head. Control B, the same def reading a name the seam binds by assignment, is not refused.
 
+- The class order at af4d03326d's guard, the same rows: `null control (copy, a class body's order)` is wrong on 11 rows. Those are 10 module-read rows aliased (`[]`, want `['f']`) and the type-parameter annotation row aliased (`['f']`, want `[]`). The edge row `unknown, another origin as written` reads `['C']`, want `[]`. The census reads `wrong 798` of 7918 reads, deciding True 7 and False 7466, and 12 forms are decided that the order rule leaves undecided. The reviewer's `ev/attack2.py` at this head reads `cases=5 differing=0`; at af4d03326d it read 3 differing. `ev/attack.py` reads `cases=9 differing=1`, the try/except row the review itself records as its own wrong expectation.
+
 ## Figures
+
+- The class order's enumeration (`fixer.md` step 8): tests/entities.py `census (a class body's order against CPython)`. It generates class bodies from 21 binding forms and 18 read positions. Each body is a prefix of zero, one or two binding forms, the read form, and (after an empty prefix) one binding suffix. A `nonlocal X` arm repeats each read form inside a def binding X. CPython runs every body, with the module's X a sentinel and the read's value captured. Bodies CPython refuses are skipped; every binding form ran. At this head: 7918 class-body reads of X, of which the guard decides 564 as the module's and 3120 as the class's. 0 are wrong against CPython, and every store of X resolves to the class's. Each binding form and read position is decided exactly where the order rule says. The seams the census enumerates, with dispositions: every binding form (Assign incl. tuple, list and starred targets, AnnAssign with and without value, AugAssign, def, async def, class, import, from-import, if, while, for, with, try, match, a walrus expression, del) and every read position (expression, assignment value, def default, decorator, class base, if test, for iterable, method annotation, and the same-statement forms) is closed in this diff. Two are ordered undecided: conditional or looped bindings, and annotations. A read the guard leaves undecided compares as written, a sound miss rather than a false copy.
+- The class order's rows: tests/entities.py `null control (copy, a class body's order)`, 17 forms driven aliased, as written and to another origin (10 the module's, 2 the class's, 5 unknown), plus the two no-outer-read edge rows. At this head all are as wanted.
+- Live tree at this head: `python3 dev/audit/harnesses/features_freeze.py --check` prints `FEATURES FREEZE: HOLDS (0 refusal(s))`.
+- Scoped gate for this round's delta (dev/audit/harnesses/features_freeze.py and tests/entities.py; `tests/closure.py select` prints `MODE: SCOPED -- 7 script(s) run` for the PR's whole diff): tests/entities.py `1 of 2860 ENTITY CHECKS FAILED`; the one red is `a measured script's late-writing descendant is waited for, not recorded as nodata`, the tools/coverage/coverage_tree.sh drive on this macOS host that the Red checks below show failing over a `cf04917378` export without this diff. The three freeze rows this round adds or extends are ok; tests/doc_claims.py `ALL 449 checks PASSED`; tests/harness_headers.py `ALL 112 HARNESS HEADER CHECKS PASSED`; `python3 tests/structure.py` `STRUCTURE RATCHET PASSED`. features*.py read no file this round moved. Prepr ran scoped (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`, owner 12-03).
+- The finder's harness at this head's guard: `r11_arbiter_plant_alias.py --guard f3ef3ea4cf` prints copies=2 (`_dhw_ctx`, `_hsr_opt`) at 5b5d86ff38, copies=3 (with `_t2_coord`) at 7144d7884c, copies=0 at this head, and copies=1 (`_t2_coord`) with control A planted (`--plant-alias`), the same as at the previous guard.
 
 - copy refusals by tree and guard: `python3 dev/audit/harnesses/r11_arbiter_plant_alias.py --at <tree> --guard <guard> [--plant-alias]`, run at 57272cf769 (the guard and the scripts it reads are unchanged since: `git diff 57272cf769 89f06c576cfb384bf482a24bbb0789ca1f9d221c --stat` names tests/entities.py, a comment, and tests/features_frozen_budgets.json):
   - tree 5b5d86ff38, guard 5b5d86ff38: copies=0
@@ -62,6 +96,9 @@ The merged guard (5b5d86ff) refuses nothing on any tree measured: the merge base
 
 ## Red checks
 
+- At af4d03326d only `tests / nightly-status` (job 144262580682) is red. It is outside the owed set, and its owner is main's slow lane. Code-scanning alert 70 is inherited from main, as below.
+- Local, not on CI: tests/doc_claims.py's comment ratchet refused 9ce387db1c's three new comments (`long units 405 -> 408`). f3ef3ea4cf split them, and the ratchet then printed `ALL 449 checks PASSED`. The cheaper detector is the scoped gate itself, and it caught them before any push.
+
 - `tests / closures` (job 143866393072 at `fda3323255`, the main merge): `1 closure(s) are stale`, the main merge's new read of tests/features_surface.py's closure. The closure-repair bot's `cf04917378 ci: re-record closures` re-recorded it (ci-autofix.md), and that is the head this PR builds on. The cheaper detector exists: `tools/pr/ci_predict.py` predicts UNDER-SCOPED before a push, at the cost of one local run per handoff. It was not re-run after the main merge, which the bot answers by design.
 - `tests / nightly-status` (jobs 143848078603 and 143983272780): `NIGHTLY FAILED: slow failed last night`. That was scheduled run 46784374957 on main at `590abfb`, which is outside this diff. The nightly has since concluded success on main: runs 47061288150 and 47062148117 (2026-12-03T07:50Z and 07:56Z). The check is unrequired; its owner is main's slow lane.
 - `code-scanning alert 70 (py/overly-permissive-file)`, open since 2026-11-30: it is at tests/case_select.py:1368, a file this diff does not touch (`git diff --name-only 7c9ffb609d...HEAD` does not list it). It is inherited from main, so no detector in this diff could have caught it; the finding is that none exists here.
@@ -77,3 +114,4 @@ The merged guard (5b5d86ff) refuses nothing on any tree measured: the merge base
 ## Friction
 
 none
+
