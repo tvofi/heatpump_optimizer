@@ -8549,7 +8549,13 @@ def _pending_wait_self_test(check) -> None:
 
         def out(*argv):
             return ("MERGED abc" if n[0] > refusals else "OPEN None") if "state,mergeCommit" in " ".join(argv) else ""
-        t = Train("o/r", Path("."), None, "", (), 1, run=run, sleep=lambda s: None, log=lines.append,
+        slept = [0]
+
+        def sleep(sec):  # a bound that never ends fails here, never hangs the self-test
+            slept[0] += 1
+            if slept[0] > 50:
+                raise Stop("probe", "the wait did not end within 50 sleeps")
+        t = Train("o/r", Path("."), None, "", (), 1, run=run, sleep=sleep, log=lines.append,
                   polls=polls, merge_tries=2, base="batch/x")
         t.out, t.head, t.review_settle, t.unstale = out, (lambda pr: H), (lambda pr, h: None), (lambda h: None)
         t.policy_refusal = lambda pr, h: (("required context(s) not yet green at bbbbbbbb: gate (x)", True, False)
