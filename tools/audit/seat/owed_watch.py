@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import fnmatch
 import json
 import os
 import re
@@ -65,6 +66,9 @@ GRACE_MIN = {"merge-no-approval": 10, "approved-unmerged": 45, "blocked-no-fire"
 #: Roster stages with no seat yet; an UNDISPATCHED group is at one of them (moved from the tick).
 SEATLESS_STAGES = (None, "", "not-started", "carries-open")
 START_AFTER = re.compile(r"start after #(\d+)")
+#: The ref families that are a seat on a group, one ls-remote over them a pass (moved from the tick).
+SEAT_REFS = ("refs/heads/dispatch/fixer-*", "refs/heads/handoff/*", "refs/heads/handoff-wip/*",
+             "refs/heads/handoff-body/*", "refs/heads/fix/*")
 FIX_VERDICT = re.compile(r"^Fix review: (merge|blocked) ([0-9a-f]{40})(?: |$)")
 DESIGN_VERDICT = re.compile(r"^Design review: ([a-z-]+) ([0-9a-f]{40})(.*)$")
 DESIGN_BLOCKED = "Design blocked:"
@@ -122,6 +126,19 @@ def seat_on(n: int, topics: list, heads: dict, rows: list, now, age_min, blocked
                 if age is not None and age <= SEAT_WINDOW_MIN:
                     return True
     return False
+
+
+def seats_of(ls_remote: str, group_for_branch) -> dict:
+    """{group: [ref less refs/heads/]} from `git ls-remote origin *SEAT_REFS` output: a ref's topic
+    is its name past the family (a fixer dispatch's less `fixer-`), owned by `group_for_branch("x/<topic>")`;
+    a topic no group owns is no seat."""
+    seats: dict = {}
+    for l in ls_remote.splitlines():
+        ref = l.split()[1] if len(l.split()) >= 2 else ""
+        t = ref.removeprefix("refs/heads/").split("/", 1)[-1].removeprefix("fixer-") if "/" in ref else ""
+        if t and (gid := group_for_branch("x/" + t)):
+            seats.setdefault(gid, []).append(ref.removeprefix("refs/heads/"))
+    return seats
 
 
 def undispatched(groups: dict, open_g, seats: dict, commit_at, merged_at, now) -> dict:
@@ -456,6 +473,22 @@ def cases(mod) -> "dict[str, bool]":
         "H" not in ud({}) and "P" not in ud({}))
     res["undispatched: an unreadable after-group merge opens no gate"] = (
         ud({}, lambda r: None if r == "a" * 40 else at.get(r)) == {})
+    # moved from the tick's UNDISPATCHED arm: the other two gates, and held/in-progress groups owe nothing
+    ug2 = {"O": {"group": "O", "after": ["A"], "resume": {"stage": "carries-open", "commit": "c" * 40}},
+           "L": {"group": "L", "carry": ["start after #3262, the second part"], "resume": {"stage": "not-started"}},
+           "D": {"group": "D", "carry": ["start after #3262 (done)"], "resume": {"stage": "in-progress"}}, **ug}
+    got = mod.undispatched(ug2, {"O", "L", "D", "H"}, {}, {"c" * 40: t0 - datetime.timedelta(hours=3), **at}.get,
+                           lambda n: t0 - datetime.timedelta(hours=5) if n == "3262" else None, t0)
+    res["undispatched: a carries-open group opens at its own merge, a `start after #N` carry at #N's; "
+        "null control: an in-progress or held group owes nothing"] = got == {"O": 3.0, "L": 5.0}
+    # SEAT_REFS and seats_of (moved from the tick): origin lists a ref only if a SEAT_REFS pattern matches it
+    listed = lambda ref: f"{'a' * 40}\t{ref}\n" if any(fnmatch.fnmatch(ref, p) for p in mod.SEAT_REFS) else ""
+    gfb = lambda b: "G" if b == "x/r10-oi" else None
+    res["seats_of: a ref of every seat family is a seat of its topic's group"] = all(
+        mod.seats_of(listed(f"refs/heads/{fam}r10-oi"), gfb) == {"G": [fam + "r10-oi"]}
+        for fam in ("dispatch/fixer-", "handoff/", "handoff-wip/", "handoff-body/", "fix/"))
+    res["seats_of: null control, a probe ref is no seat ref, and a topic no group owns is no seat"] = (
+        mod.seats_of(listed("refs/heads/probe/r10-oi"), gfb) == {} == mod.seats_of(listed("refs/heads/handoff/zz"), gfb))
     run = lambda arm, g0=True: mod.cp_owed(*_world(arm, g0))
     base = run("none")
     res["null: every step answered, nothing is owed (grace 0)"] = base == []
