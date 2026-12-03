@@ -1,0 +1,8 @@
+== M1-delete-push
+FIXTURE VACUOUS: a role sample naming a path absent from the tree produced no finding naming that path alone, so a moved file leaves its role cap measuring a surface no seat opens.
+== M2-no-exists
+FIXTURE VACUOUS: a role sample naming a path absent from the tree produced no finding naming that path alone, so a moved file leaves its role cap measuring a surface no seat opens.
+== M3-no-locate
+FIXTURE ok: 93 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+== head-default
+FIXTURE ok: 93 error(s) hold 280 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/

@@ -1,0 +1,8 @@
+present fixer tests/entities.py
+present fixer custom_components/heatpump_optimizer/coordinator.py
+present record dev/programme/plan-2026-09-open-issues.md
+present record dev/programme/HANDOVER.md
+ABSENT record .claude/workflows/wave-4-groups.json
+ABSENT policy tools/audit/briefs/fixer.md
+present policy dev/governance/roles/fixer.md
+present policy .github/workflows/tests.yml
