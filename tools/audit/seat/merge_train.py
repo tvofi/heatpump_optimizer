@@ -7173,6 +7173,7 @@ def _self_test() -> int:
     _pre_approve_self_test(check)
     _rollup_draft_self_test(check)
     _pending_wait_self_test(check)
+    _stuck_attempt_self_test(check)
     _gate_race_self_test(check)
     _gate_reader_barrier_self_test(check)
     _state_self_test(check, go, merged, throwaway_git_init)
@@ -8452,6 +8453,24 @@ def _pending_wait_self_test(check) -> None:
           "refusal past it, naming the last reading, under the not-merged prefix the serial recarry reads",
           s is not None and merges == 4 and s.why.startswith("not merged after")
           and "not yet green at bbbbbbbb: gate" in s.why and getattr(s, "cls", None) == BRANCH_POLICY)
+
+
+def _stuck_attempt_self_test(check) -> None:
+    """Carry 5 (e), #3492's deadlock (2026-11-13, ci.yml run 43167378212): a
+    failed gate of attempt 3 beside attempt 4's green in ONE check suite.
+    `latest_runs` keeps the newest-started gate per suite, so the suite reads
+    green; the attempts reversed read red, so the fixture is not vacuous.
+    (`classify` reads `latest_runs`' entry through the same `run_state`.)"""
+    def gate(conclusion, started, rid):
+        return {"id": rid, "name": GATE, "status": "completed", "conclusion": conclusion,
+                "started_at": started, "check_suite": {"id": 43167378212}}
+    a3, a4 = gate("failure", "2026-11-13T06:00:00Z", 3), gate("success", "2026-11-13T06:40:00Z", 4)
+    for label, runs in (("in listing order", [a3, a4]), ("reversed", [a4, a3])):
+        check(f"carry 5 (e) #3492: a failed attempt 3 beside attempt 4's green in one suite reads green ({label})",
+              run_state(latest_runs(runs)[GATE]) == "green")
+    b3, b4 = dict(a3, conclusion="success"), dict(a4, conclusion="failure")
+    check("carry 5 (e) null: the attempts' order reversed (the failure newest) reads red",
+          run_state(latest_runs([b3, b4])[GATE]) == "red")
 
 
 def _pre_approve_self_test(check) -> None:
