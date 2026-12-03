@@ -1,0 +1,64 @@
+2026-12-03T20:40:27.3891848Z ##[group]Run bash tools/audit/seat/bus.sh --self-test
+2026-12-03T20:40:27.3892215Z [36;1mbash tools/audit/seat/bus.sh --self-test[0m
+2026-12-03T20:40:27.3928096Z shell: /usr/bin/bash --noprofile --norc tools/ci/selftest_step.sh {0}
+2026-12-03T20:40:27.3928455Z env:
+2026-12-03T20:40:27.3928803Z   HPO_JOB_GRADES: nothing
+2026-12-03T20:40:27.3929021Z   SELFTEST_TRACE: 
+2026-12-03T20:40:27.3929214Z ##[endgroup]
+2026-12-03T20:40:27.7579968Z   ok   a verdict posts as a comment through app_comment.sh, never as an approving review
+2026-12-03T20:40:27.7857503Z   ok   push-verdict refuses a first line outside the grammar
+2026-12-03T20:40:27.8319943Z   ok   push-verdict refuses a verdict with no nonce line
+2026-12-03T20:40:27.8849821Z   ok   push-verdict refuses evidence that names no head
+2026-12-03T20:40:27.9299786Z   ok   push-verdict refuses a verdict with no evidence directory
+2026-12-03T20:40:27.9818156Z   ok   push-verdict refuses evidence names that differ only by case, naming both
+2026-12-03T20:40:28.0482257Z   ok   push-verdict lets distinct evidence names past the case check (null control)
+2026-12-03T20:41:37.5978111Z   ok   the packet renderer passes its self-test (each refusal signal, independence, byte identity)
+2026-12-03T20:41:37.7139095Z   ok   push-design lands the note as design.md on design/<topic>
+2026-12-03T20:41:37.7259940Z   ok   push-design refuses a topic outside the ref grammar
+2026-12-03T20:41:37.8421889Z   ok   push-design-verdict lands verdict.md on design-verdict/<topic>
+2026-12-03T20:41:37.8656728Z   ok   a verdict naming a sha other than the design tip is refused
+2026-12-03T20:41:37.8807712Z   ok   a verdict first line outside the grammar is refused
+2026-12-03T20:41:37.9022711Z   ok   a verdict for a topic with no design ref is refused
+2026-12-03T20:41:38.1348872Z error: src refspec verdict/7 does not match any
+2026-12-03T20:41:38.1349657Z error: failed to push some refs to '/tmp/tmp.IOrXl22WSA/origin.git'
+2026-12-03T20:41:38.1411967Z   ok   dispatch refuses a body carry its group does not hold, printing the roster op, recording nothing (CARRY 0)
+2026-12-03T20:41:38.5769113Z error: src refspec verdict/7 does not match any
+2026-12-03T20:41:38.5769787Z error: failed to push some refs to '/tmp/tmp.IOrXl22WSA/origin.git'
+2026-12-03T20:41:38.5793365Z   ok   and dispatches once the group's carries name the pull request (P310, the null control)
+2026-12-03T20:41:39.0121913Z   ok   a body's own-group status line passes when the head ref is the group's branch (CARRY-LANDED-OWN-TOPIC)
+2026-12-03T20:41:39.1889673Z   ok   null control: the same line under another group's head ref is still refused
+2026-12-03T20:41:39.4702441Z   ok   an unreadable body is still reported by carry_landed, and the dispatch goes on (CARRY-LANDED-UNREAD)
+2026-12-03T20:41:39.6858787Z   FAIL a body ending in a literal x is read whole, not cut by the sentinel strip (CARRY-LANDED-SENTINEL)
+2026-12-03T20:41:39.7380063Z   ok   watch --once under a live watcher's lock refuses and names its pid (P102)
+2026-12-03T20:41:39.8055785Z   ok   null control: a dead watcher's lock is taken over, the pass runs, and its exit releases the lock
+2026-12-03T20:41:41.9590238Z   ok   adopt: an allowlisted contributor's merge verdict on a class-F head is proposed on review/7
+2026-12-03T20:41:41.9719309Z   ok   ... its first line the contributor's, with the provenance line and the fork's evidence
+2026-12-03T20:41:41.9776374Z   ok   ... under a dispatch record whose reviewer is outside:<login>
+2026-12-03T20:41:41.9801125Z   ok   ... after main's policy_lint --pr-body and carry_audit.py ran over the live body
+2026-12-03T20:41:41.9825830Z   ok   ... and the throwaway worktree of main is gone
+2026-12-03T20:41:42.2273697Z   ok   ... and bus.sh confirm signs and posts it as any reviewer's proposal
+2026-12-03T20:41:42.5672065Z   ok   adopt refuses a head touching the class-R path tools/pr/x.py, moving nothing
+2026-12-03T20:41:42.9058111Z   ok   adopt refuses a head touching the class-R path .github/workflows/x.yml, moving nothing
+2026-12-03T20:41:43.2726093Z   ok   adopt refuses a head touching the class-R path tests/closures.json, moving nothing
+2026-12-03T20:41:43.6209332Z   ok   adopt refuses a head touching the class-R path tests/golden/x.json, moving nothing
+2026-12-03T20:41:43.9501562Z   ok   adopt refuses a head touching the class-R path tests/structure_budgets.json, moving nothing
+2026-12-03T20:41:44.2817685Z   ok   adopt refuses a head touching the class-R path dev/governance/config/outside_contributors.json, moving nothing
+2026-12-03T20:41:44.6094249Z   ok   adopt refuses a head touching the class-R path newroot.txt, moving nothing
+2026-12-03T20:41:44.9493375Z   ok   adopt refuses a head touching the class-R path scripts/x.sh, moving nothing
+2026-12-03T20:41:45.2814911Z   ok   adopt refuses a head touching a class-O path with no owner read, moving nothing
+2026-12-03T20:41:46.0526595Z   ok   adopt refuses a verdict naming a commit that is not the live head, moving nothing
+2026-12-03T20:41:46.4720608Z   ok   adopt refuses a blocked verdict, moving nothing
+2026-12-03T20:41:46.8867047Z   ok   adopt refuses a comment whose first line is outside the grammar, moving nothing
+2026-12-03T20:41:47.3215200Z   ok   adopt refuses a VERDICT.md whose first line is not the comment's, moving nothing
+2026-12-03T20:41:47.7849103Z   ok   adopt refuses a review commit holding a file beside VERDICT.md and ev/, moving nothing
+2026-12-03T20:41:48.2404529Z   ok   adopt refuses an evidence path with a space, moving nothing
+2026-12-03T20:41:48.7091419Z   ok   adopt refuses a body main's policy_lint refuses, moving nothing
+2026-12-03T20:41:49.1365782Z   ok   adopt refuses a body main's carry_audit refuses, moving nothing
+2026-12-03T20:41:49.3690978Z   ok   adopt refuses a comment by an account that is not the allowlist entry, moving nothing
+2026-12-03T20:41:49.6326274Z   ok   adopt refuses a head branch name a shell would expand, moving nothing
+2026-12-03T20:41:49.8450109Z   ok   adopt refuses by MAIN's copy of outside.py, not this checkout's (which admits), moving nothing
+2026-12-03T20:41:49.8583629Z   ok   adopt-from-main refuses to run from a tree that is not the main it was handed
+2026-12-03T20:41:50.0095551Z   ok   adopt refuses when main holds no outside contract, moving nothing
+2026-12-03T20:41:50.0115881Z   ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989)
+2026-12-03T20:41:50.2809029Z bus self-test: 250 checks, 1 failed
+2026-12-03T20:41:50.2886410Z ##[error]Process completed with exit code 1.
