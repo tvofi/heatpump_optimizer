@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/rev/msvc/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
-  File "/root/wt/tests/features_surface.py", line 529, in async_save
+  File "/root/rev/msvc/tests/features_surface.py", line 529, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/root/wt/tests/harness.py:651: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/root/rev/msvc/tests/harness.py:651: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -246,34 +246,46 @@ Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples)
   ok   frost hold options: a label and a description in strings.json and the en, sv and de translations
 
 -- Admin-only actions (R11-OWNER-HACS-ADMIN-SERVICES)
-  ok   the admin gate wraps exactly the eight actions that write configuration or learned state
-  ok   every other registered action is plain (registered: sixteen)
-  ok   each admin action keeps its response mode through the helper
+  FAIL the admin gate wraps exactly the eight actions that write configuration or learned state  [gated []]
+  FAIL every other registered action is plain (registered: sixteen)  [plain ['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan']]
+  FAIL each admin action keeps its response mode through the helper  [{'apply_schedule': 'optional', 'apply_topology': 'optional', 'assign_entity': 'optional', 'debug_collect': 'optional', 'factory_reset': 'optional', 'reset_heat_loss_learners': 'optional', 'restore_learned_snapshot': 'optional', 'set_thermal_parameters': None}]
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space heating only, without optional sensors] the entry sets up
   ok   [space heating only, without optional sensors] a payload is driven for every admin action
-  ok   [space heating only, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [space heating only, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [space heating only, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space heating only, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space heating only, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space heating only, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space heating only, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space heating only, without optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space heating only, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space heating only, without optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space heating only, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [space heating only, without optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space heating only, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space heating only, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space heating only, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space heating only, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space heating only, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space heating only, without optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [space heating only, without optional sensors] simulate_plan (read-only) runs for user-id
   ok   [space heating only, without optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [space heating only, without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space heating only, without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space heating only, without optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space heating only, without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space heating only, without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space heating only, without optional sensors] apply_topology: an administrator reaches the handler
@@ -283,7 +295,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space heating only, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space heating only, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space heating only, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -292,28 +303,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space heating only, with optional sensors] the entry sets up
   ok   [space heating only, with optional sensors] a payload is driven for every admin action
-  ok   [space heating only, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [space heating only, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [space heating only, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [space heating only, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space heating only, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space heating only, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space heating only, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space heating only, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space heating only, with optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space heating only, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space heating only, with optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space heating only, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [space heating only, with optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space heating only, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space heating only, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space heating only, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space heating only, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space heating only, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space heating only, with optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [space heating only, with optional sensors] simulate_plan (read-only) runs for user-id
   ok   [space heating only, with optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [space heating only, with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space heating only, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space heating only, with optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space heating only, with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space heating only, with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space heating only, with optional sensors] apply_topology: an administrator reaches the handler
@@ -323,7 +346,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space heating only, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space heating only, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space heating only, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -332,28 +354,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space and hot water, without optional sensors] the entry sets up
   ok   [space and hot water, without optional sensors] a payload is driven for every admin action
-  ok   [space and hot water, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [space and hot water, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [space and hot water, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space and hot water, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space and hot water, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space and hot water, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space and hot water, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space and hot water, without optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space and hot water, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space and hot water, without optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space and hot water, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [space and hot water, without optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space and hot water, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space and hot water, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space and hot water, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space and hot water, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space and hot water, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space and hot water, without optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [space and hot water, without optional sensors] simulate_plan (read-only) runs for user-id
   ok   [space and hot water, without optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [space and hot water, without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space and hot water, without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space and hot water, without optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space and hot water, without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] apply_topology: an administrator reaches the handler
@@ -363,7 +397,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space and hot water, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space and hot water, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -372,28 +405,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space and hot water, with optional sensors] the entry sets up
   ok   [space and hot water, with optional sensors] a payload is driven for every admin action
-  ok   [space and hot water, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [space and hot water, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [space and hot water, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [space and hot water, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space and hot water, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [space and hot water, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space and hot water, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [space and hot water, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space and hot water, with optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [space and hot water, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space and hot water, with optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [space and hot water, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [space and hot water, with optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space and hot water, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [space and hot water, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space and hot water, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [space and hot water, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space and hot water, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [space and hot water, with optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [space and hot water, with optional sensors] simulate_plan (read-only) runs for user-id
   ok   [space and hot water, with optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space and hot water, with optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space and hot water, with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] apply_topology: an administrator reaches the handler
@@ -403,7 +448,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space and hot water, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space and hot water, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -412,28 +456,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [combi tank, without optional sensors] the entry sets up
   ok   [combi tank, without optional sensors] a payload is driven for every admin action
-  ok   [combi tank, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [combi tank, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [combi tank, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [combi tank, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [combi tank, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [combi tank, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [combi tank, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [raised ServiceValidationError('This system cannot use the No mixing valve layout: it needs no throttling mixing valve configured'), entered ['apply_topology']]
+  FAIL [combi tank, without optional sensors] apply_topology: an unknown user is refused with UnknownUser  [raised ServiceValidationError('This system cannot use the No mixing valve layout: it needs no throttling mixing valve configured'), entered ['apply_topology']]
+  FAIL [combi tank, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [combi tank, without optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [combi tank, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [combi tank, without optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [combi tank, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [combi tank, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [combi tank, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [combi tank, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [combi tank, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [combi tank, without optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [combi tank, without optional sensors] simulate_plan (read-only) runs for user-id
   ok   [combi tank, without optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [combi tank, without optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [combi tank, without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [combi tank, without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [combi tank, without optional sensors] apply_topology: an administrator reaches the handler
@@ -443,7 +499,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [combi tank, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [combi tank, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [combi tank, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -452,28 +507,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [combi tank, with optional sensors] the entry sets up
   ok   [combi tank, with optional sensors] a payload is driven for every admin action
-  ok   [combi tank, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [combi tank, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [combi tank, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [combi tank, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [combi tank, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [combi tank, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [combi tank, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [combi tank, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [raised ServiceValidationError('This system cannot use the No mixing valve layout: it needs no throttling mixing valve configured'), entered ['apply_topology']]
+  FAIL [combi tank, with optional sensors] apply_topology: an unknown user is refused with UnknownUser  [raised ServiceValidationError('This system cannot use the No mixing valve layout: it needs no throttling mixing valve configured'), entered ['apply_topology']]
+  FAIL [combi tank, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [combi tank, with optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [combi tank, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [combi tank, with optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [combi tank, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [combi tank, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [combi tank, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [combi tank, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [combi tank, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [combi tank, with optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [combi tank, with optional sensors] simulate_plan (read-only) runs for user-id
   ok   [combi tank, with optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [combi tank, with optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [combi tank, with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [combi tank, with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [combi tank, with optional sensors] apply_topology: an administrator reaches the handler
@@ -483,7 +550,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [combi tank, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [combi tank, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [combi tank, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -492,22 +558,35 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [two zones, without optional sensors] the entry sets up
   ok   [two zones, without optional sensors] a payload is driven for every admin action
-  ok   [two zones, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [two zones, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  FAIL [two zones, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [raised ServiceValidationError("house_thermal_mass applies to a one-zone model only; this install runs two zones. Set upper_floor_thermal_mass and lower_floor_thermal_mass on this action, and each zone's heat loss on the options' Two-zone model page."), entered ['set_thermal_parameters']]
+  FAIL [two zones, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [raised ServiceValidationError("house_thermal_mass applies to a one-zone model only; this install runs two zones. Set upper_floor_thermal_mass and lower_floor_thermal_mass on this action, and each zone's heat loss on the options' Two-zone model page."), entered ['set_thermal_parameters']]
+  FAIL [two zones, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [two zones, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [two zones, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [two zones, without optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [two zones, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [two zones, without optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [two zones, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [two zones, without optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [two zones, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [two zones, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [two zones, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [two zones, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [two zones, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [two zones, without optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [two zones, without optional sensors] simulate_plan (read-only) runs for user-id
   ok   [two zones, without optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [two zones, without optional sensors] diagnose_interval (read-only) runs for user-id
@@ -520,10 +599,8 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   [two zones, without optional sensors] debug_collect: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [two zones, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [two zones, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [two zones, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -532,22 +609,35 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [two zones, with optional sensors] the entry sets up
   ok   [two zones, with optional sensors] a payload is driven for every admin action
-  ok   [two zones, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [two zones, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [two zones, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  FAIL [two zones, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [raised ServiceValidationError("house_thermal_mass applies to a one-zone model only; this install runs two zones. Set upper_floor_thermal_mass and lower_floor_thermal_mass on this action, and each zone's heat loss on the options' Two-zone model page."), entered ['set_thermal_parameters']]
+  FAIL [two zones, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [raised ServiceValidationError("house_thermal_mass applies to a one-zone model only; this install runs two zones. Set upper_floor_thermal_mass and lower_floor_thermal_mass on this action, and each zone's heat loss on the options' Two-zone model page."), entered ['set_thermal_parameters']]
+  FAIL [two zones, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [two zones, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [two zones, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [two zones, with optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [two zones, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [two zones, with optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [two zones, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [two zones, with optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [two zones, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [two zones, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [two zones, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [two zones, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [two zones, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [two zones, with optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [two zones, with optional sensors] simulate_plan (read-only) runs for user-id
   ok   [two zones, with optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [two zones, with optional sensors] diagnose_interval (read-only) runs for user-id
@@ -560,10 +650,8 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   [two zones, with optional sensors] debug_collect: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [two zones, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [two zones, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [two zones, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -572,28 +660,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [hybrid (backup heater), without optional sensors] the entry sets up
   ok   [hybrid (backup heater), without optional sensors] a payload is driven for every admin action
-  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [hybrid (backup heater), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [hybrid (backup heater), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [hybrid (backup heater), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [hybrid (backup heater), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [hybrid (backup heater), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [hybrid (backup heater), without optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [hybrid (backup heater), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [hybrid (backup heater), without optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [hybrid (backup heater), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [hybrid (backup heater), without optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [hybrid (backup heater), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [hybrid (backup heater), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [hybrid (backup heater), without optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [hybrid (backup heater), without optional sensors] simulate_plan (read-only) runs for user-id
   ok   [hybrid (backup heater), without optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [hybrid (backup heater), without optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] apply_topology: an administrator reaches the handler
@@ -603,7 +703,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -612,28 +711,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [hybrid (backup heater), with optional sensors] the entry sets up
   ok   [hybrid (backup heater), with optional sensors] a payload is driven for every admin action
-  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [hybrid (backup heater), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [hybrid (backup heater), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [hybrid (backup heater), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [hybrid (backup heater), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [hybrid (backup heater), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [hybrid (backup heater), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [hybrid (backup heater), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [hybrid (backup heater), with optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [hybrid (backup heater), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [hybrid (backup heater), with optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [hybrid (backup heater), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [hybrid (backup heater), with optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [hybrid (backup heater), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [hybrid (backup heater), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [hybrid (backup heater), with optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [hybrid (backup heater), with optional sensors] simulate_plan (read-only) runs for user-id
   ok   [hybrid (backup heater), with optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [hybrid (backup heater), with optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] apply_topology: an administrator reaches the handler
@@ -643,7 +754,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -652,28 +762,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [outside source (wood furnace), without optional sensors] the entry sets up
   ok   [outside source (wood furnace), without optional sensors] a payload is driven for every admin action
-  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [outside source (wood furnace), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [outside source (wood furnace), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [outside source (wood furnace), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [outside source (wood furnace), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [outside source (wood furnace), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [outside source (wood furnace), without optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [outside source (wood furnace), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [outside source (wood furnace), without optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [outside source (wood furnace), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [outside source (wood furnace), without optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [outside source (wood furnace), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [outside source (wood furnace), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [outside source (wood furnace), without optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [outside source (wood furnace), without optional sensors] simulate_plan (read-only) runs for user-id
   ok   [outside source (wood furnace), without optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [outside source (wood furnace), without optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] apply_topology: an administrator reaches the handler
@@ -683,7 +805,6 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
@@ -692,28 +813,40 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [outside source (wood furnace), with optional sensors] the entry sets up
   ok   [outside source (wood furnace), with optional sensors] a payload is driven for every admin action
-  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] apply_topology: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] assign_entity: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] debug_collect: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
-  ok   [outside source (wood furnace), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
-  ok   [outside source (wood furnace), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  FAIL [outside source (wood furnace), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written  [returned None, entered ['set_thermal_parameters']]
+  FAIL [outside source (wood furnace), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser  [returned None, entered ['set_thermal_parameters']]
+  FAIL [outside source (wood furnace), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [outside source (wood furnace), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser  [returned {'updated': {}, 'reason': 'nothing to apply'}, entered ['apply_schedule']]
+  FAIL [outside source (wood furnace), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [outside source (wood furnace), with optional sensors] apply_topology: an unknown user is refused with UnknownUser  [returned {'layout': 'no_valve'}, entered ['apply_topology']]
+  FAIL [outside source (wood furnace), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [outside source (wood furnace), with optional sensors] assign_entity: an unknown user is refused with UnknownUser  [returned {'key': 'buffer_tank_temp_entity', 'entity_id': 'sensor.buffer2'}, entered ['assign_entity']]
+  FAIL [outside source (wood furnace), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+  FAIL [outside source (wood furnace), with optional sensors] debug_collect: an unknown user is refused with UnknownUser  [returned {'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, entered ['debug_collect']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  FAIL [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser  [returned {'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, entered ['reset_heat_loss_learners']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [outside source (wood furnace), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  FAIL [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser  [raised HomeAssistantError('No learner snapshot qualifies for restore for e1: a snapshot needs healthy inputs and in-band accuracy at its capture time'), entered ['restore_learned_snapshot']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [outside source (wood furnace), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  FAIL [outside source (wood furnace), with optional sensors] factory_reset: an unknown user is refused with UnknownUser  [returned {'reset': 'e1', 'scope': 'learners'}, entered ['factory_reset']]
   ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for user-id
   ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for admin-id
   ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [outside source (wood furnace), with optional sensors] debug_collect with no user (an automation) runs and answers
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] apply_topology: an administrator reaches the handler
@@ -723,12 +856,11 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
-No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
 Learned house_heat_loss_scale reset to the configuration: reset on request
 Learned lower_floor_loss_ratio reset to the configuration: reset on request
 Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
-ALL 579 FEATURE CHECKS (surface) PASSED
-rc=0
+195 of 579 FEATURE CHECKS (surface) FAILED
+rc=1

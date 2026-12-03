@@ -424,11 +424,12 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    every quantified row carries the estimate label
   ok    the page names what drove the replay
   ok    unpriced rows render after every priced one, with their reason
-PROBE: advisor card now non-admin, is_admin=false
   ok    each suggestion is its own 24px-floor button
   ok    acting on a suggestion opens the assign picker for that slot
   ok    and the picker is the setup page's own, filters and all
-PROBE: non-admin advisor row click -> page=setup pickerKey=buffer_tank_temp_entity sp-save drawn=true
+  ok    admin gate: non-admin advisor ranking row opens no picker and stays on the page
+  ok    admin gate: non-admin advisor ranking keeps its rows but not as buttons
+  ok    admin gate: SetupPage.openPicker itself refuses a non-admin
   ok    with no candidates the advisor page says so in as many words
   ok    the advisor page speaks Swedish
   ok    the advisor rows sit in the html target floor's selector list
@@ -1340,6 +1341,7 @@ PROBE: non-admin advisor row click -> page=setup pickerKey=buffer_tank_temp_enti
   ok    pressing it with no entry to fetch for opens /config/integrations/integration/heatpump_optimizer
   ok    Assign on the power meter opens the Setup picker for that slot
   ok    Assign redraws the dialog on the Setup page
+  ok    admin gate: non-admin health checklist keeps the power step but no Assign
   ok    the render signature follows the Input Problem sensor
   ok    and the waiting sensors
   ok    UX-7: the Health page has a 'What the model has learned' block from the model status sensor

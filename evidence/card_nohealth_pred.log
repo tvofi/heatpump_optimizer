@@ -130,9 +130,8 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    a failed simulation is reported, not swallowed
   ok    the expanded card offers a save button
   ok    admin gate: admin what-if panel offers Save
-  FAIL  admin gate: non-admin what-if panel omits Save but keeps Apply
-  FAIL  admin gate: non-admin double press never calls apply_schedule
-        {"domain":"heatpump_optimizer","service":"apply_schedule","data":{"day_start_hour":7,"day_end_hour":22,"dhw_windows":"06:00-08:30, 17:00-22:00","quiet_silent_windows":"","quiet_off_windows":"","silent_mode_power_fraction":1,"comfort_temp_day":21,"target_temperature":21,"dhw_min_temperature":45}}
+  ok    admin gate: non-admin what-if panel omits Save but keeps Apply
+  ok    admin gate: non-admin double press never calls apply_schedule
   ok    the first press does not call the service
   ok    the first press asks for confirmation
   ok    the first press says what saving will do
@@ -428,6 +427,9 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    each suggestion is its own 24px-floor button
   ok    acting on a suggestion opens the assign picker for that slot
   ok    and the picker is the setup page's own, filters and all
+  ok    admin gate: non-admin advisor ranking row opens no picker and stays on the page
+  ok    admin gate: non-admin advisor ranking keeps its rows but not as buttons
+  ok    admin gate: SetupPage.openPicker itself refuses a non-admin
   ok    with no candidates the advisor page says so in as many words
   ok    the advisor page speaks Swedish
   ok    the advisor rows sit in the html target floor's selector list
@@ -491,8 +493,8 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    the restart rows speak Swedish
   ok    the setup page offers an Edit layout toggle
   ok    admin gate: admin setup page has the tank bar and the layout toggle
-  FAIL  admin gate: non-admin setup page still draws the diagram but no tank bar or layout toggle
-  FAIL  admin gate: non-admin click on a sensor slot opens no picker
+  ok    admin gate: non-admin setup page still draws the diagram but no tank bar or layout toggle
+  ok    admin gate: non-admin click on a sensor slot opens no picker
   ok    the editor draws a port on every box edge
   ok    pipe ornament is suppressed while the layout is being edited
   ok    Save is offered but disabled until something is drawn
@@ -1339,6 +1341,7 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    pressing it with no entry to fetch for opens /config/integrations/integration/heatpump_optimizer
   ok    Assign on the power meter opens the Setup picker for that slot
   ok    Assign redraws the dialog on the Setup page
+  ok    admin gate: non-admin health checklist keeps the power step but no Assign
   ok    the render signature follows the Input Problem sensor
   ok    and the waiting sensors
   ok    UX-7: the Health page has a 'What the model has learned' block from the model status sensor
@@ -1428,8 +1431,7 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    UX-HEALTH H: a status keyed by another entry reads off, never finished
   ok    UX-HEALTH H: an active collection shows no Start
   ok    admin gate: non-admin health page still renders its inputs
-  FAIL  admin gate: non-admin health page never calls debug_collect and draws no debug row
-        [["heatpump_optimizer","debug_collect",{"action":"status","entry_id":"01HEALTHENTRY"},null,false,true]]
+  ok    admin gate: non-admin health page never calls debug_collect and draws no debug row
   ok    admin gate: admin health page still renders its inputs
   ok    admin gate: admin health page asks debug_collect and draws the debug row
   ok    placeLabel names a known place and keeps an unknown id as itself
@@ -1524,5 +1526,5 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    boost: the row speaks the frontend's language
   ok    boost: every boost key is in en, sv and de
 
-6 CARD CHECK(S) FAILED
+1 CARD CHECK(S) FAILED
 rc=1
