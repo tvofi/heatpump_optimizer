@@ -1,0 +1,16 @@
+Fix review: merge 5473f252404b6923b84c103d960ffbd43b03e605
+
+bus-nonce: f4d8aab7484a8d772446c9cea8895da4
+
+## Evidence
+
+- RESULT: round 1, full scope (no prior reviewed head). Head 5473f252404b6923b84c103d960ffbd43b03e605; its own commit adds only `dev/programme/delivery/4049.md`; three-dot diff against origin/main e5428f39dc touches `dev/governance/roles/fixer.md` and that row only.
+- RESULT: `git merge-tree --write-tree origin/main <head>` exit 0, no conflict (ev/merge-tree.txt). `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract read is current.
+- RESULT: VERSION, the manifest version and the RELEASE_NOTES.md heading are untouched (three-dot stat).
+- RESULT: mutation proof re-run. Mutant 1, re-adding the cut clause "and a comment on this PR discharges none of it": `node tools/policy/policy_lint.mjs` rc 1, `ERROR [budgets] tools/audit/briefs/fixer.md: about 5227 tokens ... cap of 5216 tokens`, matching the body (ev/mutant1-policy_lint.txt); restored, rc 0, `TOTAL: 0 error(s)` (ev/policy_lint.txt).
+- RESULT: mutant 2, step 2 reverted wholly to its merge-base text: policy_lint rc 0. It survives, as the body says ("No check reads step 2's prose"). Policy prose is graded by the owner's approving review, not by a check, so this is no block (ev/mutant2-policy_lint.txt). `tests/entities.py` could not run in this seat (`ModuleNotFoundError: homeassistant`), so CI's run is cited for it.
+- RESULT: the vocabulary the new text names exists in `tools/audit/seat/mutant_run.py` at the head: `--probe`, `--mutant 'file:line OPERATOR'`, `--cmd`, `--list`, `LINE_REVERT` drawn only on a 1:1-modified line (docstring line 61), `PROOF`, `VACUOUS <name> rule A|B`, a `HAND-OWED` `--mutant` refused with rc 2 (lines 101 and 809). `--self-test`: 125 checks, 0 failed (ev/mutant-selftest.txt).
+- RESULT: figures re-derived. `policy_lint.mjs --budgets` gives fixer.md 313/315 lines and 5215/5216 tokens (ev/budgets.txt). The null control gives `LINE_REVERT|--probe` count 0 at 2bccf085c1 and 3 at the head. `closure.py select --diff e5428f39dc` gives `MODE: SCOPED -- 1 script(s) run, 37 scoped out` (tests/entities.py). The body states this against 2bccf085c1 for the code head. Run from the merged head against 2bccf085c1 it reads `MODE: FULL`, because main's #4046 `selftest_closures.json` is in that range (ev/closure-select.txt).
+- RESULT: class (step 6): this is a one-seam contract edit with no quantified claim. The payment cuts were read: the #592 sentence, the duplicate `--list` naming, the comment clause restated by finding-propagation.md's "A comment is not propagation", and the compressed budget-class paragraph that keeps its facts. None removes an obligation that is not stated elsewhere. `fixer.md` is policy and merges on the owner's approving review (or a mandate in force), which the body states.
+- RESULT: carry_audit's one body item (the Friction line) is routed `dismissed:`. Red checks: none answered owed; see the CI line.
+- RESULT: CI at this head: `merge_train.py classify 5473f252404b6923b84c103d960ffbd43b03e605 --pr 4049` exit 0, `GREEN 5473f252404b6923b84c103d960ffbd43b03e605 pending: none red: none` (ev/classify.log); the digest's early `gate` failure was superseded once the pending lanes concluded; no owed red at this head.
