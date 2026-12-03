@@ -9,7 +9,8 @@ name: Pages
 #   and it is not a required check.
 # * It publishes docs/index.html, docs/site/**, every tracked *.png and *.svg
 #   under docs/ at its own path, the sub-pages tools/site/build_docs.mjs renders
-#   from the tag's markdown, and mermaid's one UMD file. It never publishes a
+#   from the tag's markdown, and mermaid's one UMD file with its LICENSE
+#   beside it. It never publishes a
 #   markdown file: the development record is not a web page, and the step
 #   before the upload refuses one.
 # * The probe asks the API whether Pages is on and built by GitHub Actions
@@ -153,6 +154,9 @@ jobs:
           rm -f _site/docs-manifest.json
           mkdir -p _site/site/mermaid
           cp tools/site/node_modules/mermaid/dist/mermaid.min.js _site/site/mermaid/mermaid.min.js
+          # Mermaid's MIT licence is published beside the bundle it covers;
+          # a package without one fails the copy, and so the run.
+          cp tools/site/node_modules/mermaid/LICENSE _site/site/mermaid/LICENSE
 
       - name: Add the round's plan page
         run: |
