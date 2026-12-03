@@ -30,12 +30,14 @@ Exit 0; exit 2 on a git failure. --self-test builds a synthetic origin.
   python3 -I dev/audit/rca/open_prepr_receipts.py opens --since ISO --until ISO [--repo DIR]
   python3 -I dev/audit/rca/open_prepr_receipts.py --self-test
 """
+from pathlib import Path
 import argparse, datetime, os, re, statistics, subprocess, sys, tempfile
 
 ROW_DIR = "dev/programme/delivery/"
 REFS = ("refs/remotes/origin/handoff-body/", "refs/tags/archive/handoff-body/")
 RECEIPT_REFS = "refs/prepr-receipts/"
-RECEIPT_RE = re.compile(r"([0-9a-f]{40})-([a-z]+(?:\+[a-z]+)*)-([0-9a-f]{40})")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "pr"))
+from prepr_receipt import NAME_RE as RECEIPT_RE  # noqa: E402  the receipt name has one owner
 
 
 def git(repo, *a, ok=(0,)):
@@ -88,7 +90,7 @@ def receipt_trees(repo):
     a legacy two-part name does not parse and is skipped."""
     _, out = git(repo, "for-each-ref", "--format=%(refname)", RECEIPT_REFS)
     ms = (RECEIPT_RE.fullmatch(r[len(RECEIPT_REFS):]) for r in out.splitlines())
-    return {m[1] for m in ms if m and "code" in m[2].split("+")}
+    return {m[1] for m in ms if m and "code" in m[2].split(".")}
 
 
 def has(repo, sha):
@@ -266,7 +268,7 @@ def self_test():
             t = run("rev-parse", c + "^{tree}")
             body(name, [f"b\n\nCode: {c}"])
             run("update-ref", "refs/prepr-receipts/" + ref.format(t=t, c=c), c)
-        receipt_body("rcpt", "4\n", "{t}-code+closures-{c}")
+        receipt_body("rcpt", "4\n", "{t}-code.closures-{c}")
         receipt_body("rcptlegacy", "5\n", "{t}-code+closures")
         receipt_body("rcptnocode", "6\n", "{t}-closures-{c}")
         body("neverwhy", [f"b\n\nCode: {other}\nPrepr-absent: local=not-ancestor:{code[:12]} parent=no-parent"])

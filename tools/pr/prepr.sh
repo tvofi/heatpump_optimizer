@@ -4881,7 +4881,7 @@ else
   closures_step "$BASE"
   case $? in
     3) say skip "closures" "$CLOSURES_LINE" ;;
-    0) step "closures" 0 "$CLOSURES_LINE"; CLOSURES_RAN=+closures ;;
+    0) step "closures" 0 "$CLOSURES_LINE"; CLOSURES_RAN=.closures ;;
     *) step "closures" 1 "$CLOSURES_LINE" ;;
   esac
 fi

@@ -12,7 +12,7 @@ A receipt is a parentless commit R over the empty tree whose trailers say what r
 `Prepr-key` (HEAD^{tree} at the run's start), `Prepr-lanes`, `Prepr-run` and `Prepr-wall-s`.
 Its ref is `refs/prepr-receipts/<T>-<lanes>-<R>`: in the clone's shared ref store, so every
 worktree sees it and gc keeps R; unique per receipt, so a publish only ever creates a ref.
-The lane token's alphabet has no `-`, and a name parses only anchored on both 40-hex ends, so
+The lane token's alphabet ([a-z] words joined by `.`; ref_privacy refuses a `+`) has no `-`, and a name parses only anchored on both 40-hex ends, so
 the prototype's two-part `<sha>-code+closures` names are never candidates.
 
   write    prepr.sh, on a passing run over a clean, unmoved tree: the receipt and its local ref
@@ -36,7 +36,7 @@ import tempfile
 from pathlib import Path
 
 NS = "refs/prepr-receipts/"
-NAME_RE = re.compile(r"^([0-9a-f]{40})-([a-z]+(?:\+[a-z]+)*)-([0-9a-f]{40})$")
+NAME_RE = re.compile(r"^([0-9a-f]{40})-([a-z]+(?:\.[a-z]+)*)-([0-9a-f]{40})$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 CODE_LANE = "code"
 MAX_TREES = 64  # the trees of BASE..H a receipt may sit at, nearest first
@@ -54,7 +54,7 @@ def git(cwd: str, *args: str, check: bool = True) -> str:
 def parse(name: str):
     """A ref name (with or without the namespace) -> (tree, lanes, receipt) or None."""
     m = NAME_RE.match(name[len(NS):] if name.startswith(NS) else name)
-    return (m.group(1), tuple(m.group(2).split("+")), m.group(3)) if m else None
+    return (m.group(1), tuple(m.group(2).split(".")), m.group(3)) if m else None
 
 
 def local_receipts(cwd: str) -> dict:
@@ -154,7 +154,7 @@ def cover(cwd: str, head: str = "HEAD", remote: str = "origin", main: str = "", 
     u = sorted((from_t & from_m) - ({row} if row else set()))
     caller = src if src != "local" else "local"
     if not u:
-        return 0, f"RECEIPT: covered by {t[:12]} ({caller}, {'+'.join(lanes)})", []
+        return 0, f"RECEIPT: covered by {t[:12]} ({caller}, {'.'.join(lanes)})", []
     return 1, f"RECEIPT: uncovered {len(u)} path(s): {' '.join(u[:3])}", u
 
 
@@ -179,7 +179,7 @@ def publish(cwd: str, head: str = "HEAD", remote: str = "origin", main: str = ""
 
 def write(cwd: str, tree: str, lanes: str, run: str, wall_s: int) -> str:
     """The receipt commit and its local ref -> the ref name."""
-    if not SHA_RE.match(tree) or not re.fullmatch(r"[a-z]+(?:\+[a-z]+)*", lanes):
+    if not SHA_RE.match(tree) or not re.fullmatch(r"[a-z]+(?:\.[a-z]+)*", lanes):
         raise ValueError(f"not a receipt: tree {tree!r}, lanes {lanes!r}")
     msg = (f"prepr receipt\n\nPrepr-key: {tree}\nPrepr-lanes: {lanes}\nPrepr-run: {run}\n"
            f"Prepr-wall-s: {int(wall_s)}\n")
@@ -191,6 +191,14 @@ def write(cwd: str, tree: str, lanes: str, run: str, wall_s: int) -> str:
     return ref
 
 
+def guard_refusal(cwd: str, ref: str):
+    """ref_privacy's verdict on publishing this receipt ref and its commit message, or None."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit" / "seat"))
+    import ref_privacy  # noqa: E402  the push guard every publishing pusher calls
+    msg = git(cwd, "log", "-1", "--format=%B", ref, check=False)
+    return ref_privacy.refusal(ref[len("refs/"):], messages=[(f"the receipt {ref[len(NS):][:12]}", msg)])
+
+
 def push(cwd: str, cmd: list, head: str = "HEAD", remote: str = "origin") -> int:
     """Run a `... git ... push ...` command carrying the receipt refspec, --atomic; on a refusal,
     re-push without it. Returns the branch push's rc; prints `RECEIPT: ...` on stderr."""
@@ -199,6 +207,11 @@ def push(cwd: str, cmd: list, head: str = "HEAD", remote: str = "origin") -> int
     except RuntimeError as e:
         spec = ""
         print(f"RECEIPT: not published: {e}", file=sys.stderr)
+    if spec:  # the receipt's name and message, judged as any published commit is (#2310)
+        why = guard_refusal(cwd, spec.split(":")[0])
+        if why:
+            print(f"RECEIPT: not published: {why}", file=sys.stderr)
+            spec = ""
     if not spec:
         return subprocess.run(cmd).returncode
     i = cmd.index("push")
@@ -266,7 +279,7 @@ def self_test() -> int:
         check("(a) ... and names the tree and lanes", cover(a)[1], f"RECEIPT: covered by {sh(a, 'rev-parse', 'HEAD^{tree}')[:12]} (local, code)")
         # (h) the prototype's two-part name is never a candidate; a lane list of two parses.
         check("(h) a two-part legacy name does not parse", parse(NS + k + "-code+closures"), None)
-        check("(h) a three-part name with two lanes parses", parse(NS + k + "-code+closures-" + k), (k, ("code", "closures"), k))
+        check("(h) a three-part name with two lanes parses", parse(NS + k + "-code.closures-" + k), (k, ("code", "closures"), k))
         # (e) one byte of production code past T: uncovered, that path alone (the brief's null control).
         commit(a, "src/y.py", "y = 2\n", "one byte")
         r = cover(a)
@@ -297,11 +310,12 @@ def self_test() -> int:
         check("(p3) a listed receipt adds no refspec (mut:listed)", publish(a), "")
         # (p2) a second receipt at the same tree, a distinct R, publishes too.
         sh(a, "commit", "-q", "--allow-empty", "-m", "noop")  # the same tree, another commit
-        ref2 = write(a, sh(a, "rev-parse", "HEAD^{tree}"), "code+closures", "caller=again", 2)
+        ref2 = write(a, sh(a, "rev-parse", "HEAD^{tree}"), "code.closures", "caller=again", 2)
+        r2 = subprocess.run(["git", "-C", a, "push", "-q", "--atomic", "origin", "HEAD:refs/heads/fix/t", f"{ref2}:{ref2}"],
+                            capture_output=True).returncode
+        check("(p2) a second receipt at one tree, a distinct R, is created beside the first", r2, 0)
+        check("(p2) ... both names listed", bool(sh(o, "for-each-ref", ref)) and bool(sh(o, "for-each-ref", ref2)), True)
         sh(o, "update-ref", "-d", ref)
-        check("(p2) a second receipt at one tree, a distinct R, pushes",
-              push(a, ["git", "-C", a, "push", "-q", "origin", "HEAD:refs/heads/fix/t"]), 0)
-        check("(p2) ... both names distinct", ref2 != ref and bool(sh(o, "for-each-ref", ref2)), True)
         sh(o, "update-ref", "-d", ref2)
         # (h2) a covered run publishes the covering receipt (not only a new one): A's HEAD is a merge
         # of main past T, with no receipt of its own, and origin lacks T's.
@@ -324,6 +338,15 @@ def self_test() -> int:
               push(a, ["git", "-C", a, "push", "-q", "origin", "HEAD:refs/heads/fix/t"]), 0)
         check("(p4) ... the branch landed", sh(o, "rev-parse", "refs/heads/fix/t"), sh(a, "rev-parse", "HEAD"))
         check("(p4) ... and no receipt did", sh(o, "for-each-ref", NS), "")
+        # The guard: a receipt whose message would publish this host is never pushed; the branch is.
+        commit(a, "src/z.py", "z = 9\n", "guarded")
+        bad = write(a, sh(a, "rev-parse", "HEAD^{tree}"), "code", "caller=/home/alice/x", 3)
+        check("(guard) a receipt naming this host's home is refused by ref_privacy",
+              guard_refusal(a, bad) is not None, True)
+        check("(guard) null control: a plain receipt passes the guard",
+              guard_refusal(a, write(a, sh(a, "rev-parse", "HEAD^{tree}"), "code", "caller=fixer", 3)), None)
+        for x in (bad,):
+            git(a, "update-ref", "-d", x, check=False)
         # (p5) a hook refusing the branch: the push fails.
         hook.write_text("#!/bin/sh\nexit 1\n")
         commit(a, "src/z.py", "z = 2\n", "more2")

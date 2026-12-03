@@ -135,7 +135,8 @@ RECEIPT_AGE_S = 24 * 3600
 RECEIPT_WINDOW = 64            # commits of `main..<head>` whose trees keep a receipt
 RECEIPT_HEAD_PREFIXES = ("fix/", "handoff/", "handoff-wip/")
 # `<tree>-<lanes>-<receipt commit>`, anchored on both 40-hex ends.
-RECEIPT_RE = re.compile(r"([0-9a-f]{40})-([a-z]+(?:\+[a-z]+)*)-([0-9a-f]{40})")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1].parent / "pr"))
+from prepr_receipt import NAME_RE as RECEIPT_RE  # noqa: E402  the receipt name has one owner
 
 # Every rule label the classifier can return, and the action each maps to.
 KEEP = "keep"
@@ -1020,7 +1021,7 @@ def _self_test_receipts(results: list) -> None:
         return name
 
     r_live = receipt(live_t, 48)
-    r_pr = receipt(pr_t, 48, "code+closures")
+    r_pr = receipt(pr_t, 48, "code.closures")
     r_dead = receipt(dead_t, 48)
     r_young = receipt(dead_t, 1)
     l_old = receipt(dead_t, 48, "")
