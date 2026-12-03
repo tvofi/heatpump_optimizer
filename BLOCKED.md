@@ -1,14 +1,20 @@
-# BLOCKED: R11-CARRY-LOOP-LEDGER (fixer-r11-carry-loop-ledger)
+# R11-CARRY-LOOP-LEDGER: nothing left to build at main 2bccf085c1
 
-Question: `tools/pr/prepr.sh` refuses only on step `machinery ratchet`'s target (`python3 -I tools/audit/machinery_ratchet.py --check --base origin/main --head HEAD`: `FAIL target nonproduction_merges 454 <= 430 + band 5 (295 merge(s) past anchor b3831ff64eca, 48 down per 290)`), a schedule over main's first-parent merges since the anchor in `dev/governance/config/machinery_target_budgets.json` that binds every non-production candidate and that no change to this diff can pay; the same check runs in CI as `governance / policy-docs` (`--check-event`), which `merge_train.py owed-reds` lists. Does the orchestrator or owner clear it (an exemption, a later anchor or a slower step, each an owner-confirmed raise per `dev/governance/rules/ratchet-budgets.md`), or hold this group until production merges bring `nonproduction_merges` under 435, so the head can hand off?
+Question: every carry of this group is discharged at origin/main 2bccf085c1 (measured 2026-12-03 UTC), so the seat has no diff to hand off and opens no pull request; does the orchestrator mark the group's roster row `done` on #4022 (merged 927836a5be) with carry 5 dismissed as below, or name what it still wants built?
 
-Code head: b20a7ac021a1fa6dc49641cb48f519a2c79af46e (merge base and origin/main 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc; `git merge-tree --write-tree origin/main HEAD` clean at the time of the run, 2026-12-02 UTC).
+## Carries 0-4 (items 6889317b, 4b4efd12, b812bd42, a2d06372, 5fb56126)
 
-prepr at that head, run with `PREPR_SKIP_CLOSURES=1 MUTANT_IN_PLACE=1 MUTANT_CMD="bash -c 'python3 -I tools/audit/seat/loop_ledger.py --self-test --no-mutants && python3 -I tools/audit/seat/round_metrics.py --self-test'"`:
+Built or discharged by PR #4022, merged as 927836a5be24d076241e572ba0212b2417678444: `git merge-base --is-ancestor 927836a5be origin/main` exits 0 at 2bccf085c1. The superseded BLOCKED.md below this commit (machinery ratchet target) predates that merge and no longer applies.
 
-    REFUSE   machinery ratchet      ok nonproduction_merges 454 <= 478 + band 5; ok churn_per_kilo_product_lines 27947 <= 34898 + band 3636; FAIL target nonproduction_merges 454 <= 430 + band 5 (295 merge(s) past anchor b3831ff64eca, 48 down per 290);
-    PRE-PR: b20a7ac021a1fa6dc49641cb48f519a2c79af46e 000000001000000000000000000 rc=1
+## Carry 5 (PR 3611, item 32047af0): dismissed, no longer reproduces
 
-Every other step passed, the body check and diff mutants included. The same command against origin/main in push mode (`--check --head origin/main`) prints the target as `info`, exit 0: main itself is not refused; a non-production pull request is.
+Rule re-run at 2bccf085c1, the record's own count command (`dev/audit/yardstick/round10/OBJECTIVE.json`, `terms.injected.by_hand.count_command`):
 
-State: the carries are built or discharged (see the draft body on refs/heads/handoff-wip/r11-carry-loop-ledger-body); nothing else is pending. On a ruling that clears or exempts the target, the next seat re-runs prepr at this head and hands off unchanged.
+    awk -F'\t' '!/^#/ && $1 != "group" && $9 != "-"' dev/audit/rounds/round10/objective/escapes_hand.tsv | wc -l   -> 4
+    null control, same awk without the cause filter                                                               -> 98 rows
+
+The R10-HOTFIX-SAV-ESTIMATE row's cause column reads `2411 2887`, and `by_hand.bugs` names it ("2411 and 2887 (dev/audit/rca/R10-RCA-SAV-ESTIMATE.md; both merged in the window)"), `bugs_with_a_named_cause` 4, `per_100` 2.58. Control: at 7f0a55487c (the record before 119b5cb851, both in PR 3611) `by_hand` read `named_causes` 3, `per_100` 1.94, with no SAV-ESTIMATE entry: that is the undercount the item reported, and 119b5cb851 ("count four injected bugs") closed it before #3611 merged.
+
+The RCA's third named cause, 8420922dc2 (v3.15.0, 2026-08-25, the wood branch), is outside the record's window v7.0.0..v10.0.0: `git merge-base --is-ancestor 9cb735dfc6 8420922dc2` exits 1 (BEFORE_WINDOW), against exit 0 for 55f48c0a4 (#2411) and a0cfb763e (#2887). The window rule (decision 0018 section 2) excludes it, so its absence is not an undercount.
+
+Carry: dismissed: the record at main names R10-RCA-SAV-ESTIMATE.md's in-window causes (count 4, control 3 at 7f0a55487c); its pre-window cause is excluded by the window rule.
