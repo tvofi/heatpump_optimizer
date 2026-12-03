@@ -1,0 +1,40 @@
+diff --git a/tests/closures.json b/tests/closures.json
+index 7663963ccd..ac08ebd2ce 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -3114,6 +3114,7 @@
+    "custom_components/heatpump_optimizer/whatif.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "tests/features_actuation.py",
++   "tests/golden.py",
+    "tests/harness.py",
+    "tests/hastub/homeassistant/__init__.py",
+    "tests/hastub/homeassistant/components/__init__.py",
+@@ -3136,7 +3137,8 @@
+    "tests/hastub/homeassistant/loader.py",
+    "tests/hastub/homeassistant/util/__init__.py",
+    "tests/hastub/homeassistant/util/dt.py",
+-   "tests/plants.py"
++   "tests/plants.py",
++   "tests/profiles.py"
+   ],
+   "tests/features_plan.py": [
+    "custom_components/heatpump_optimizer/__init__.py",
+@@ -7151,7 +7153,7 @@
+   },
+   "tests/doc_claims.py": {
+    "rc": 0,
+-   "seconds": 59.9
++   "seconds": 22.9
+   },
+   "tests/dst_checks.py": {
+    "rc": 0,
+@@ -7239,7 +7241,7 @@
+   },
+   "tests/stress.py": {
+    "rc": 0,
+-   "seconds": 1579.2
++   "seconds": 764.4
+   },
+   "tests/structure.py": {
+    "rc": 0,

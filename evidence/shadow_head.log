@@ -1,0 +1,4 @@
+inner-param shadow, alias (copy expected): []
+inner-param shadow, no alias (control):    ['f']
+comprehension shadow, alias (copy expected): []
+comprehension shadow, no alias (control):    ['f']
