@@ -19,10 +19,11 @@ in LICENSE.
   (https://github.com/Outfitio/Outfit-Fonts), SIL Open Font License 1.1.
   Used by the documentation site: docs/site/fonts/outfit-*.woff2, licence
   text in docs/site/fonts/OFL-Outfit.txt.
-- Source Sans 3, Copyright Adobe (http://www.adobe.com/), with
-  Reserved Font Name 'Source'. SIL Open Font License 1.1. Used by the
-  documentation site: docs/site/fonts/source-sans-3-*.woff2, licence text in
-  docs/site/fonts/OFL-SourceSans3.txt.
+- Source Sans 3, SIL Open Font License 1.1.
+  Copyright 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved.
+  Source is a trademark of Adobe in the United States and/or other countries.
+  Used by the documentation site: docs/site/fonts/source-sans-3-*.woff2,
+  licence text in docs/site/fonts/OFL-SourceSans3.txt.
 - markdown-it, Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin, MIT License.
   Used by the repository's own tooling: tools/policy/vendor/markdown-it.min.js,
   licence text in tools/policy/vendor/markdown-it.LICENSE.
