@@ -203,16 +203,10 @@ dispatch_binding() { # verdict-file pr head -> 0 when the nonce binds to (pr, he
   [ "$rh" = "$3" ] || { printf 'nonce %s was dispatched at head %s, not the head %s this verdict names; mint a fresh dispatch at this head with bus.sh dispatch %s %s <reviewer>' "$n" "$rh" "$3" "$2" "$3"; return 1; }
   return 0
 }
-# THE REVIEW GATE (R11-INSTR-head-readiness part B; design section 2 B): every path that mints a
-# reviewer's nonce asks head_ready's review column first, so none is minted on an unready head.
-#   ready (GREEN 0)          dispatches; APPROVAL-OWED (4: a raise's owed approval) dispatches and
-#                            prints its line;
-#   pending (WAIT 3)         prints `bus: PENDING <head> waits on: <names>`, mints nothing, rc 3, a
-#                            wait the dispatch loop retries (the autofix HOLD's code);
-#   not ready (RED 1)        a repair owed to the fixer: `bus: REPAIR-OWED ... (cause: <cause>)`,
-#                            rc 5, never a `REFUSE:` a retry loop re-tries (CARRY 17 card 3); a
-#                            moved head (cause moved) refuses instead: dispatch at the live head;
-#   unreadable (2, other)    refuses, never read as ready.
+# THE REVIEW GATE (R11-INSTR-head-readiness part B): head_ready's review column, asked before every
+# mint. Ready (0) and APPROVAL-OWED (4, its line printed) mint; pending (3) prints `bus: PENDING`
+# and returns 3, the autofix HOLD's retry code; not ready (1) owes REPAIR-OWED rc 5, never a
+# `REFUSE:` a retry loop re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
 review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns 3, 5 or 1
   local cls rc cause reds
   cls=$(${HPO_BUS_CLASSIFY:-python3 "$ROOT/tools/audit/seat/merge_train.py"} classify "$2" --repo "$REPO" --pr "$1" --stage review 2>&1); rc=$?
@@ -936,9 +930,8 @@ dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic
   fi
   # The PR is known from --pr or a `<topic> <sha> <pr>` line in rekeyed (a local read, no API call).
   [ -n "$pr" ] || pr=$(awk -v t="$t" '$1 == t && $3 ~ /^[0-9]+$/ { p = $3 } END { print p }' "$S/rekeyed" 2>/dev/null)  # mut:rekeyknown
-  # THE REVIEW GATE once a pull request exists (part B): its head is never the handoff tip (open_pr.sh
-  # merges main and commits the row over it), so the review column is asked at the PR's live head,
-  # the head the relay carries this verdict to. Before it exists there is no CI to read.
+  # THE REVIEW GATE once a pull request exists (part B), at its live head: open_pr.sh merges main and
+  # a row over the handoff tip, and the relay carries this verdict there.
   if [ -n "$pr" ]; then
     live=$(${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr" --jq .head.sha 2>/dev/null) || live=
     [[ $live =~ ^[0-9a-f]{40}$ ]] || die "dispatch-handoff: cannot read #$pr's live head, so no reviewer is dispatched (an unread head is never ready)"
@@ -1025,15 +1018,10 @@ confirm_locked() { # pr review-commit -> confirm's body, run under its per-pull-
   confirm_post "$pr" "$v"
 }
 
-# THE READ-BACK (R11-INSTR-head-readiness part B, carry 2): confirm has signed <commit> onto
-# verdict/<pr>, so a post that did not land leaves a signed tip and no comment. A refused post
-# (red head, unsigned, the poster's refusal) prints `BUS signed-not-posted <pr> <commit> <cause>`
-# after its refusing line; a post reported landed is read back through `merge_train.py
-# posted-verdict` (the train add's own read; a merge verdict only, it reads no blocked one), and a
-# read-back that finds no posting of the tip prints signed-not-posted in place of `BUS posted`.
-# "already posted" and a replay name a tree that did post, so they print no such line. A read-back
-# that cannot read (no gh, a stale-verdict reading) keeps the post and says so on stderr.
-# HPO_BUS_POSTED replaces the command (the self-test's stub).
+# THE READ-BACK (part B, carry 2): a signed verdict whose post was refused, or a merge verdict
+# `merge_train.py posted-verdict` (HPO_BUS_POSTED in self-tests) does not find, prints `BUS
+# signed-not-posted <pr> <commit> <cause>`, never `BUS posted`. "already posted" and a replay name
+# a tree that did post; a read-back that cannot read keeps the post and says so on stderr.
 confirm_post() { # pr commit -> post_verdict's lines, then the read-back; rc 0 posted
   local out rc why
   out=$(post_verdict "$1" "$2"); rc=$?
