@@ -1,0 +1,24 @@
+MUTANT A-raise: rc=1 KILLED ['merge_train self-test: 859 checks, 1 failed']
+    ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+    ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+    ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
+    FAIL structure-budget batching null: the same file with a cap up stays serial: budget (raise_hold reads the raise)
+MUTANT A-measured: rc=1 KILLED ['merge_train self-test: 859 checks, 2 failed']
+    ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+    ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+    ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
+    FAIL structure-budget batching: a head whose only budget change lowers a structure cap joins the batch (no raise, the proof's selection runs structure.py) and both merge proved
+    FAIL structure-budget batching planted pair: a lowered cap beside another entry's growth past it reddens the combined proof (both admitted to it) and drops the later entry to serial; only the first merges
+MUTANT A-selection: rc=1 KILLED ['merge_train self-test: 859 checks, 1 failed']
+    ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+    ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+    ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
+    FAIL structure-budget batching null: where the gate's selection would not run structure.py over the merge, a lowered structure cap stays serial: budget
+MUTANT A-conflict: rc=0 SURVIVED ['merge_train self-test: 859 checks, 0 failed']
+    ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+    ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+    ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
+MUTANT A-sbfile: rc=0 SURVIVED ['merge_train self-test: 859 checks, 0 failed']
+    ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+    ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+    ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
