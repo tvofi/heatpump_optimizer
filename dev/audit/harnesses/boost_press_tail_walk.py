@@ -67,9 +67,45 @@ differ only by the boost heat and the freeze. A tail policy's walk measured
 against ``full`` under flat prices is the walk with no price-shaped plan
 behind the freeze's sample selection.
 
+``--shift H``: every boost window starts ``H`` hours later than
+``boost_drift_replay.BOOST_STARTS``. This is the control owed to a formula's
+arms, to show they are not tuned to the scenario's hours.
+
 Default policies ``production basecap full none``. Every arm replays the cycles past
 the shared prefix with a production solve each; it is a harness, not a gate
 script.
+
+Outcome, R11-SEAM-learners-freeze-walk (measured at 6aee1e5b, after
+R11-OWNER-BOOST-DURATION): outcome (3). There is no learner defect, and no
+formula meets the precondition. The round-10 carry is dismissed on this record.
+
+- The explanation (``dev/audit/harnesses/boost_freeze_fold_walk.py``): a frozen
+  house heat-loss learner only skips. Every freeze arm folds a subset of
+  ``null_no_boost``'s folds and none of its own. The 03:00 row still moves
+  because the null's scale is not stationary within a day. The replay leaves an
+  hour-structured residual (null, from ``BOOST_DAYS[0] - 1`` on: +0.04 K at
+  01:00, -0.02 K at 08:00, overall -0.0005 K). Folded at ``HOUSE_LOSS_ALPHA``
+  per half-hour sample, it swings the scale 3.0 to 3.5 % within each day
+  (2.1 to 3.0 % at flat prices). A freeze removes a contiguous block of that
+  oscillation, and the row reads where the partial sum of the skipped steps
+  leaves it. So the walk is not monotone in the tail: a longer tail moves the
+  block's end across hours whose steps change sign. At each later 03:00 row,
+  the freeze-minus-null has the sign of minus the null's skipped steps and
+  0.14 to 0.91 of their size. The rest is the steps the kept folds take from
+  a different scale.
+- The precondition, on this file's own C metric: no formula meets it.
+  ``production`` leaves the arms the floor prices (10x1, 30x1) above the bound
+  (priced 30x1 +0.0079 vs 0.0052; flat 10x1 +0.0085 vs 0.0062). ``slope3h``
+  holds every press arm at the scenario's hours (priced max |C| 0.0037 vs
+  0.0052; flat 0.0046 vs 0.0062). With ``--shift 1`` it fails (priced 120x1
+  0.0037 vs 0.0034; flat, five arms over a bound of 0.0002). The bound itself,
+  |C(press_120x1_full)|, ranges 0.0002 to 0.0062 over those four runs, and
+  ``full``'s own 30x1 arm reaches 0.0104 at ``--flat --shift 1``. A bound of
+  that size sits inside the selection's scatter, so a formula judged against
+  it is judged against the hours.
+- Removing the walk lies outside the freeze's sample selection. It needs either
+  a learner that folds a day's hours in balance, or a replay with no
+  hour-structured residual. Either one is a design, not a build.
 """
 from __future__ import annotations
 
@@ -179,6 +215,12 @@ def main() -> int:
         argv.remove("--flat")
         _flat_prices()
         print("PRICES: flat")
+    if "--shift" in argv:
+        at = argv.index("--shift")
+        hours = float(argv[at + 1])
+        del argv[at:at + 2]
+        bdr.BOOST_STARTS = tuple(s + hours for s in bdr.BOOST_STARTS)
+        print(f"BOOST_STARTS: {bdr.BOOST_STARTS}")
     policies = argv or ["production", "basecap", "full", "none"]
     outs = bdr.replay({"null_no_boost": "none"})
     for policy in policies:
