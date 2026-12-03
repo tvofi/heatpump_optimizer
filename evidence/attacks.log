@@ -1,0 +1,36 @@
+== head af4d03326d
+ok   prior: inner param shadow, aliased: got=['f'] want=['f']
+ok   prior: comprehension shadow, aliased: got=['f'] want=['f']
+ok   control: comprehension shadow, other origin: got=[] want=[]
+DIFF class body read-before-bind (LOAD_NAME), aliased: got=[] want=['C']
+ok   method under class binding, aliased: got=['C'] want=['C']
+ok   nested comp in class, aliased: got=['C'] want=['C']
+ok   deep nesting global decl, aliased: got=['f'] want=['f']
+ok   attr chain module-as vs from: got=['f'] want=['f']
+DIFF try/except name at top-level def: got=[] want=['f']
+RESULT attack cases=9 differing=2
+runtime: class body read-before-bind reads 'module'
+DIFF class body `X = X` idiom: got=[] want=['C']
+ok   class body `X = X` idiom, other origin (control): got=[] want=[]
+DIFF class body augmented `X += 1`: got=[] want=['C']
+DIFF class body read then def X: got=[] want=['C']
+ok   def in class: annotation scope sees class X (type params): got=['C'] want=['C']
+RESULT attack2 cases=5 differing=3
+== prior head cf04917378
+DIFF prior: inner param shadow, aliased: got=[] want=['f']
+DIFF prior: comprehension shadow, aliased: got=[] want=['f']
+ok   control: comprehension shadow, other origin: got=[] want=[]
+DIFF class body read-before-bind (LOAD_NAME), aliased: got=[] want=['C']
+DIFF method under class binding, aliased: got=[] want=['C']
+DIFF nested comp in class, aliased: got=[] want=['C']
+DIFF deep nesting global decl, aliased: got=[] want=['f']
+ok   attr chain module-as vs from: got=['f'] want=['f']
+ok   try/except name at top-level def: got=['f'] want=['f']
+RESULT attack cases=9 differing=6
+runtime: class body read-before-bind reads 'module'
+DIFF class body `X = X` idiom: got=[] want=['C']
+ok   class body `X = X` idiom, other origin (control): got=[] want=[]
+DIFF class body augmented `X += 1`: got=[] want=['C']
+DIFF class body read then def X: got=[] want=['C']
+ok   def in class: annotation scope sees class X (type params): got=['C'] want=['C']
+RESULT attack2 cases=5 differing=3
