@@ -61,7 +61,7 @@ runs:
     # red within a night. After the lane, and whatever it concluded, so
     # neither hides the other.
     - name: Verify the floor-names snapshot in Home Assistant itself
-      if: ${{ !cancelled() && inputs.image == '2025.2.0' }}
+      if: ${{ !cancelled() && inputs.image == '2025.6.0' }}
       shell: bash
       run: >-
         python tests/ha_floor.py verify

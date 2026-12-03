@@ -769,6 +769,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -787,6 +788,7 @@
    "custom_components/heatpump_optimizer/battery.py",
    "custom_components/heatpump_optimizer/boost.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -887,6 +889,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
@@ -925,6 +928,7 @@
    "custom_components/heatpump_optimizer/battery.py",
    "custom_components/heatpump_optimizer/boost.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -1024,6 +1028,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
@@ -1201,6 +1206,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -1878,6 +1884,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -2332,6 +2339,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -2542,6 +2550,7 @@
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/cloud_dispatch.py",
    "tools/audit/seat/gh_read.py",
+   "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/handover_prompt.py",
    "tools/audit/seat/ledger.py",
    "tools/audit/seat/merge_train.py",
@@ -2839,6 +2848,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -3007,6 +3017,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -3546,6 +3557,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -3934,6 +3946,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -4097,6 +4110,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -4529,6 +4543,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -4681,6 +4696,7 @@
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
    "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/service.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/translation.py",
    "tests/hastub/homeassistant/helpers/typing.py",
@@ -4768,6 +4784,7 @@
    "custom_components/heatpump_optimizer/battery.py",
    "custom_components/heatpump_optimizer/boost.py",
    "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/climate.py",
    "custom_components/heatpump_optimizer/comfort_band.py",
    "custom_components/heatpump_optimizer/comfort_floor.py",
    "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -4858,6 +4875,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
@@ -5501,7 +5519,6 @@
    "tools/audit/seat/flow_metrics.py",
    "tools/audit/seat/gantt_drift.py",
    "tools/audit/seat/gh_calls.py",
-   "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/hooks_setup.py",
    "tools/audit/seat/ledger.py",
    "tools/audit/seat/loop_ledger.py",
@@ -5640,6 +5657,7 @@
    "dev/audit/harnesses/mode_legs.py",
    "dev/audit/harnesses/mutant_guard.py",
    "dev/audit/harnesses/mutant_run_diff_shards.py",
+   "dev/audit/harnesses/mutation_block_share.py",
    "dev/audit/harnesses/mutation_draw_cost.py",
    "dev/audit/harnesses/nightly_drain_breakdown.py",
    "dev/audit/harnesses/owner_only_channel.py",
@@ -7300,7 +7318,7 @@
   },
   "tests/edge.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 67.5
   },
   "tests/entities.py": {
    "rc": 0,
@@ -7320,11 +7338,11 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 36.7
+   "seconds": 76.3
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 6.0
+   "seconds": 36.2
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -7340,7 +7358,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 10.2
+   "seconds": 27.8
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7348,7 +7366,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 181.7
+   "seconds": 443.6
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7368,11 +7386,11 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 145.0
+   "seconds": 387.4
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 1.7
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7384,7 +7402,7 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 23.2
+   "seconds": 66.6
   },
   "tests/typing_ruler.py": {
    "rc": 0,
