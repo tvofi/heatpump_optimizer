@@ -4232,7 +4232,7 @@ class HeatPumpOptimizer:
 
     def _grid_terms(
         self, n_steps: int, dt: float, start_time: datetime | None = None
-    ) -> tuple[Callable[[np.ndarray], float], Callable[[np.ndarray], np.ndarray]]:
+    ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
         """The capacity-tariff penalty and its batch twin.
 
         Shared between the space-only and DHW paths. Keeping it in one place

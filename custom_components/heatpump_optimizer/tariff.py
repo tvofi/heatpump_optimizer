@@ -925,12 +925,12 @@ def threshold_excess(
     """Each window's excess over the threshold: the hard hinge, or its softplus.
 
     ``hinge_kw`` None is the billed ``max(0, w - threshold)``. A width
-    prices ``hinge_kw * log(1 + exp((w - threshold) / hinge_kw))`` instead,
-    which is above the hard hinge everywhere by at most ``hinge_kw * ln 2``
-    (at the threshold) and differentiable there: a descent whose optimum
-    sits on the threshold otherwise backtracks onto the hinge's one-sided
-    slope (R11-HOTFIX-SOLVE-COST). Elementwise, so a [B, W] batch and each
-    row's scalar call agree to the bit.
+    prices ``hinge_kw * log(1 + exp((w - threshold) / hinge_kw))`` instead.
+    That is above the hard hinge by at most ``hinge_kw * ln 2``, at the
+    threshold, and differentiable there: a descent whose optimum sits on the
+    threshold otherwise backtracks onto the hinge's one-sided slope
+    (R11-HOTFIX-SOLVE-COST). Elementwise, so a [B, W] batch and each row's
+    scalar call agree to the bit.
     """
     over = windows - threshold_kw
     if hinge_kw is None:
