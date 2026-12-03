@@ -1732,6 +1732,14 @@ function checkBudgets(files, budget) {
   }
   for (const [role, spec] of Object.entries(b.roles || {})) {
     if (refused(`(role ${role})`, `roles.${role}.cap`, spec && spec.cap)) continue
+    // `roleTokens` matches globs against the spelling, not where `locate`
+    // resolves it, so a sample path the tree no longer has keeps charging the
+    // rules of its old home and none of the file that replaced it; a move must
+    // re-point the sample, and `read` would follow the move and pass it.
+    const gone = (spec.opens || []).filter((o) => locate(o) !== o || !fs.existsSync(path.join(ROOT, o)))
+    if (gone.length) {
+      out.push({ severity: 'error', check: 'budgets', where: `(role ${role})`, message: `opens ${gone.map((o) => (locate(o) !== o ? `${o} (moved to ${locate(o)})` : o)).join(', ')}, absent from the tree: re-point each to the file that now serves that surface, or drop it.` })
+    }
     const t = roleTokens(rows, spec.opens)
     if (t > ceiling(spec.cap)) {
       out.push({
@@ -4544,6 +4552,35 @@ function assertAcceptance(derived) {
     console.log('\nFIXTURE VACUOUS: beside a deferred gate, a unit red at the same head is not on the red history, so the exclusion swallowed a name it does not own')
     rc = 1
   }
+  // AN INHERITED RED (PC-1113-20): main's fix F, a branch commit b1 before it red
+  // on the registered check, a merge m of F, a green head h. Answered there; owed
+  // when the red sits on a commit carrying F, at the head, on an unregistered
+  // check, or on a head without F (each the null of one clause); the registry
+  // file itself reads, and an unreadable one answers nothing.
+  pins += 1
+  const INH = { check: 'tests / fast (3.14)', fixed_by: 'f'.repeat(40), rca: 'dev/audit/rca/X.md' }
+  const anc = { b1: [], m: ['f'.repeat(40), 'b1'], h: ['f'.repeat(40), 'b1', 'm'], h0: ['b1'] }
+  const isAnc = (a, b) => a === b || (anc[b] ?? []).includes(a)
+  const red1 = (at) => new Map(Object.entries({ b1: [], m: [], h: [], ...at }))
+  const inh = (at, head = 'h', entries = [INH]) => [...inheritedReds(red1(at), head, entries, isAnc).keys()].join(',')
+  const inhProblems = []
+  if (inh({ b1: [INH.check] }) !== INH.check) inhProblems.push('a red only before the fix, on a head carrying it, is not answered')
+  if (inh({ b1: [INH.check], m: [INH.check] })) inhProblems.push('a red on a commit carrying the fix is answered (it is the branch\'s own)')
+  if (inh({ b1: [INH.check], h: [INH.check] })) inhProblems.push('a red at the head is answered')
+  if (inh({ b1: ['typing'] })) inhProblems.push('an unregistered check is answered')
+  if (inh({ b1: [INH.check], h0: [] }, 'h0')) inhProblems.push('a head without the fix is answered')
+  if (!readInheritedReds().some((e) => e.check && e.rca)) inhProblems.push('inherited_reds.json reads no entry, so the arm drives nothing the lane reads')
+  if (readInheritedReds(path.join(ROOT, 'no-such-inherited-reds.json')).length) inhProblems.push('an unreadable registry answers a red (it must fail closed)')
+  const inhSrc = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => !l.includes('inhSrc'))
+  if (inhSrc.filter((l) => l.includes('inheritedReds(hist.byCommit, head') && l.includes('// mut:inherited')).length !== 1 ||
+      inhSrc.filter((l) => l.includes('redAll = redAll.filter((name) => !inherited.has(name))')).length !== 1) {
+    inhProblems.push('cmdPrBody does not hand the red history to inheritedReds (`// mut:inherited`) and drop what it answers from the reds')
+  }
+  if (inhProblems.length) {
+    console.log('\nFIXTURE VACUOUS: inherited reds:')
+    for (const m of inhProblems) console.log(`  ${m}`)
+    rc = 1
+  }
   // The enforcement, driven on the DERIVED names rather than on a hand-written
   // list: `unnamed-red.md`'s `## Red checks` says `none`, so the red a later
   // commit cleared has to reach the same refusal the head's own red does.
@@ -5297,6 +5334,12 @@ function assertAcceptance(derived) {
   for (const cls of capClasses) {
     if (tinyHits.has(cls)) continue
     console.log(`\nFIXTURE VACUOUS: the '${cls}' budget comparison produced nothing against a zero budget, so deleting it would change no output. Every cap is false on a healthy corpus and therefore has no witness unless one is driven.`)
+    return 1
+  }
+  pins += 1
+  const goneHits = checkBudgets(policyFiles(), { ...hugeBudget, roles: { probe: { opens: ['CLAUDE.md', 'dev/no-such-dir/moved.md'], cap: 1e9 } } })
+  if (!goneHits.some((f) => f.where === '(role probe)' && f.message.includes('dev/no-such-dir/moved.md') && !f.message.includes('CLAUDE.md'))) {
+    console.log(`\nFIXTURE VACUOUS: a role sample naming a path absent from the tree produced no finding naming that path alone, so a moved file leaves its role cap measuring a surface no seat opens.`)
     return 1
   }
   const hugeHits = checkBudgets(policyFiles(), hugeBudget)
@@ -7046,12 +7089,50 @@ function failingCheckNames(runs) {
 // would report a clean history it did not establish.
 function redsOverCommits(commits, fetchRuns) {
   const reds = new Set()
+  const byCommit = new Map()
   for (const sha of commits) {
     const got = fetchRuns(sha)
     if (!got.ok) return { ok: false, why: `check-runs at ${String(sha).slice(0, 7)}: ${got.why}` }
-    for (const name of failingCheckNames(got.runs)) reds.add(name)
+    const names = failingCheckNames(got.runs)
+    byCommit.set(sha, names)
+    for (const name of names) reds.add(name)
   }
-  return { ok: true, reds: [...reds].sort(), commits: commits.length }
+  return { ok: true, reds: [...reds].sort(), commits: commits.length, byCommit }
+}
+
+// A RED MAIN GAVE THE BRANCH (PC-1113-20). A main-side defect (the weekend clock,
+// PR 3444, fixed by PR 3578) turns a required lane red on every branch commit
+// that ran in its window, and the history walk above keeps that red owed on each
+// open head after the fix is merged in and the lane is green. A check registered
+// in inherited_reds.json is answered by its RCA instead, and only when this
+// head's own history shows it: not red at `head`, red only on commits that do
+// not contain `fixed_by`, and `head` contains it. Anything else stays owed: a
+// red on a commit carrying the fix is the branch's own. Pure: `isAncestor(a, b)`
+// is handed in, so the acceptance drives it without a clone.
+function inheritedReds(byCommit, head, entries, isAncestor) {
+  const out = new Map()
+  for (const e of entries) {
+    if (out.has(e.check) || (byCommit.get(head) ?? []).includes(e.check) || !isAncestor(e.fixed_by, head)) continue
+    const on = [...byCommit].filter(([, names]) => names.includes(e.check)).map(([sha]) => sha)
+    if (on.length && on.every((sha) => !isAncestor(e.fixed_by, sha))) out.set(e.check, { ...e, commits: on.length })
+  }
+  return out
+}
+
+const INHERITED_REDS_DATA = path.join(HERE, 'inherited_reds.json')
+// Fail-closed: an unreadable or malformed registry answers nothing, so every red stays owed.
+function readInheritedReds(file = INHERITED_REDS_DATA) {
+  try {
+    const d = JSON.parse(fs.readFileSync(file, 'utf8'))
+    return (Array.isArray(d.entries) ? d.entries : []).filter((e) =>
+      typeof e?.check === 'string' && /^[0-9a-f]{40}$/.test(e?.fixed_by ?? '') && typeof e?.rca === 'string')
+  } catch {
+    return []
+  }
+}
+
+function inheritedRedLine(name, e) {
+  return `  answered inherited-red         \`${name}\` is red on ${e.commits} commit(s) before ${e.fixed_by.slice(0, 10)}, main's fix this head contains, and not at this head: answered by ${e.rca}`
 }
 
 // The credential. `ghGet` reads `GITHUB_TOKEN` by default, and a seat's own runs
@@ -7111,7 +7192,7 @@ function redHistoryForHead(head, slug) {
     return { ok: false, why: got.why }
   })
   if (!union.ok) return { ok: false, why: union.why }
-  return { ok: true, commits: union.commits, reds: union.reds }
+  return { ok: true, commits: union.commits, reds: union.reds, byCommit: union.byCommit }
 }
 
 // The two lines this derivation prints, pinned on SHAPE in the acceptance for
@@ -7452,6 +7533,10 @@ function cmdPrBody(args) {
     else {
       notes.push(redHistoryRecordLine(hist.commits, hist.reds))
       redAll = [...new Set([...red, ...hist.reds])]
+      const isAncestor = (a, b) => git(['merge-base', a, b], { allowFail: true }).trim() === a
+      const inherited = inheritedReds(hist.byCommit, head.toLowerCase(), readInheritedReds(), isAncestor)  // mut:inherited
+      for (const [name, e] of inherited) notes.push(inheritedRedLine(name, e))
+      redAll = redAll.filter((name) => !inherited.has(name))
     }
   }
   // `pulls/{n}/commits` as `sha<TAB>author<TAB>committer<TAB>verified` lines,

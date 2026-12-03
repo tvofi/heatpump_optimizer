@@ -1,0 +1,10 @@
+{
+  "_comment": "A check main itself turned red, read by tools/policy/policy_lint.mjs (inheritedReds): a red on a branch commit that predates `fixed_by` (main's fixing merge), on a head that contains it and is not red on that check, is answered by `rca` and owed no `## Red checks` line. One entry per main-side defect, added with its fix.",
+  "entries": [
+    {
+      "check": "tests / fast (3.14)",
+      "fixed_by": "c987209cc7a891e0e4066d4ad8dc5cf55357c5ae",
+      "rca": "dev/audit/rca/R10-RCA-FEATURES-WEEKEND-CLOCK.md"
+    }
+  ]
+}
