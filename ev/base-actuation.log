@@ -1,0 +1,52 @@
+
+=== Feature modules: the actuation seam ===
+
+-- R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+  ok   cooling return: null control: the option off writes no mode and no switch-on, and raises the cooling repair
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: the supply gate alone writes Heating, then the switch-on
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+  ok   cooling return: null control: the gate alone with the option off writes nothing
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the ON lands
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: an unavailable select after a write raises no kept-cooling repair
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: null control: the select still Cooling raises it
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+  ok   cooling return: Cooling + DHW returns to Heating + DHW
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing heat
+  ok   cooling return: Cooling + DHW returns to Heating where the select offers no Heating + DHW
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing HEATDHW
+  ok   cooling return: Cooling returns to Heating + DHW where the select offers no Heating
+  ok   cooling return: a select offering no heating mode is written nothing and starts no cadence
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: null control: a live Cooling select is written Heating
+  ok   cooling return guard: optimizer Off: no write
+  ok   cooling return guard: the select unavailable over the cycle's last good Cooling: no write
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: null control: the same last good Cooling with the select readable: the write
+  ok   cooling return guard: a sensor mode slot reading Cooling + DHW: no write
+  ok   cooling return guard: a select reading Heating: no write
+  ok   cooling return guard: the entry released: no write
+binary_sensor.pump_fault has reported a fault since 2026-01-10T05:49:00+00:00: the optimizer stops actuating the pump until it clears
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: the fault on for 11 minutes: no mode and no switch-on at the cycle or the tick, only pump_fault_hold raised
+  ok   cooling return guard: the fault cleared: the next tick writes Heating, then the switch-on
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: null control: the alarm reading off: Heating, then the switch-on, at the cycle
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once
+Writing Heating to select.hp_mode failed: refused
+  ok   pump_mode.write_mode: a refused select call answers False
+  ok   pump_mode.write_mode: a mode the select does not offer answers False and calls nothing
+  ok   pump_mode.write_mode: null control: a call the select takes answers True
+
+ALL 26 FEATURE CHECKS (ACTUATION SEAM) PASSED
