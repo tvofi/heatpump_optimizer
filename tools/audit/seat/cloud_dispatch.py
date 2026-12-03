@@ -741,8 +741,8 @@ def design_line(group_id: str, sha: str, part: bool, block: bool = False) -> str
 DEPARTURE = re.compile(r"^[ \t]*Design departure: *\S", re.M)
 
 
-def design_requested(repo_dir: str, ref: str) -> str:
-    """The tip of `ref` on origin when its BLOCKED.md raises a design departure, else a refusal."""
+def design_requested(repo_dir: str, ref: str) -> None:
+    """Refuses unless the BLOCKED.md at `ref`'s tip on origin raises a design departure."""
     name = ref.removeprefix("refs/heads/")
     _git(repo_dir, "fetch", "-q", "origin", f"refs/heads/{name}")
     tip = _git(repo_dir, "rev-parse", "FETCH_HEAD").strip()
@@ -750,7 +750,6 @@ def design_requested(repo_dir: str, ref: str) -> str:
     if r.returncode or not DEPARTURE.search(r.stdout):
         raise Refusal(f"--design-requested {name}: its tip {tip[:10]} holds no BLOCKED.md line "
                       "`Design departure: <what>`, so no design departure is on record")
-    return tip
 
 
 def stage_refusal(role: str, group_id: str, group: dict, repo_dir: str, environ) -> "str | None":
@@ -1258,21 +1257,18 @@ def _group_checks(check) -> None:
                                                       "carry index: the part line is what you build, in the shape the design gives it.")
                   and stext[-1].startswith("Part 2 of 2: build carries 5-7;") and stext[-3] == cuts[0])
             # R11-CARRY-TOOLCHAIN D-cut (carries 10, 14, 19): an approved design's parts block cuts the parts.
-            def approve_note(text: str) -> str:
-                git(work, "checkout", "-q", "--orphan", "note")
-                git(work, "rm", "-rqf", "--cached", ".")
-                (work / "design.md").write_text(text)
-                git(work, "add", "design.md")
-                git(work, "commit", "-q", "-m", "design")
-                sha = git(work, "rev-parse", "HEAD").strip()
-                git(work, "push", "-q", "-f", "origin", f"{sha}:refs/heads/design/r10-dsplit")
-                git(work, "checkout", "-q", "-f", "main")
-                git(work, "branch", "-q", "-D", "note")
-                (work / "design.md").unlink(missing_ok=True)
+            def approve_note(text: str) -> str:  # committed in the designer's own clone: work must fetch it
+                seat = Path(tempfile.mkdtemp(dir=td))
+                throwaway_git_init(seat, "-q")
+                (seat / "design.md").write_text(text)
+                git(seat, "add", "design.md")
+                git(seat, "commit", "-q", "-m", "design")
+                sha = git(seat, "rev-parse", "HEAD").strip()
+                git(seat, "push", "-q", "-f", str(origin), f"{sha}:refs/heads/design/r10-dsplit")
                 _publish(str(work), "design-verdict/r10-dsplit", {"verdict.md": f"Design review: approve {sha}\n"})
                 return sha
             fence = "```"
-            note8 = f"# Design\n\n{fence}parts\np1 D-cut: 1 2\np2 A: 0 3 4\ndismissed: 5\nowner: 6 7\n{fence}\n"
+            note8 = f"# Design\n\n{fence}parts\np1 D-cut: 1 2\n\np2 A: 0 3 4\ndismissed: 5\nowner: 6 7\n{fence}\n"
             nsha = approve_note(note8)
             btext = fetched(dispatch("R10-DSPLIT", part=2), "PROMPT.md").splitlines()
             bline = "Part 2 of 2 (A): build carries 0 3 4; on main or dismissed, answer none: 5; owner-held: 6 7"
