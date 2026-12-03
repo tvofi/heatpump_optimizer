@@ -666,19 +666,20 @@ def prompt_carries(prompt: str | None) -> list[int] | None:
 
 def part_carries(prompt: str | None) -> list[int] | None:
     """The indexes a split part is assigned, or None when the prompt has no part
-    line. Two spellings: the hand line `This part: Carries 25, 24, 10 (0-based
-    roster indexes` and the generated `Part k of N: build carries 15-17+19-20`
-    (`cloud_dispatch.part_split`'s runs). The prompt holds every roster carry
+    line. Three spellings: the hand line `This part: Carries 25, 24, 10 (0-based
+    roster indexes`, the generated `Part k of N: build carries 15-17+19-20`
+    (`cloud_dispatch.part_split`'s runs) and `Part k of N (<label>): build carries
+    10 14 15` (`cloud_dispatch.block_part_line`, a design's parts block). The prompt holds every roster carry
     under the generated line, so the part line, not the `Carry N:` count, scopes it."""
     text = prompt or ""
     hand = re.search(r"^This part: Carries ([0-9, ]+?) \(0-based roster indexes", text, re.M)
     if hand:
         return sorted({int(n) for n in re.findall(r"\d+", hand.group(1))}) or None
-    gen = re.search(r"^Part \d+ of \d+: build carries ([0-9+-]+);", text, re.M)
+    gen = re.search(r"^Part \d+ of \d+(?: \([^()\n]*\))?: build carries ([0-9]+(?:[+ -][0-9]+)*);", text, re.M)
     if not gen:
         return None
     out: set[int] = set()
-    for run in gen.group(1).split("+"):
+    for run in re.split(r"[+ ]", gen.group(1)):
         lo, _, hi = run.partition("-")
         out.update(range(int(lo), int(hi or lo) + 1))
     return sorted(out) or None
