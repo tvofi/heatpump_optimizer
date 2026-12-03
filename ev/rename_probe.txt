@@ -1,0 +1,5 @@
+# rename probe: base check_a.py (40 lines), head: git mv to check_b.py + 1 line appended
+$ mutant_run.diff_files(repo, 'HEAD~1...HEAD')
+set()
+$ git diff --no-renames --name-only --diff-filter=AM HEAD~1...HEAD
+check_b.py

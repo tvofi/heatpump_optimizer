@@ -1,6 +1,0 @@
-window 2026-11-15T05:22:47+00:00 .. 2026-12-02T16:49:00+00:00: 666 verdicts, 228 blocks, 60 mutation-class (26.3% of blocks)
-mutation block -> next verdict at another head: n=59, median 243.21666666666667 min, 1 with none yet
-window 2026-11-29T16:49:00+00:00 .. 2026-12-02T16:49:00+00:00: 120 verdicts, 34 blocks, 4 mutation-class (11.8% of blocks)
-mutation block -> next verdict at another head: n=4, median 201.61666666666667 min, 0 with none yet
-no verdict under refs/nothing/: fetch the refs first (see the docstring)
-rc=2

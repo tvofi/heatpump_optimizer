@@ -1,0 +1,1 @@
+exit=1 (1 = none of VERSION/manifest/RELEASE_NOTES touched)

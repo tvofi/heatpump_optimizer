@@ -1,2 +1,0 @@
-mutant_run self-test: 0 skipped (each printed above as a `skip` line with its reason)
-mutant_run self-test: 123 checks, 0 failed
