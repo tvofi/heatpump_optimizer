@@ -26,8 +26,12 @@
   ancestor of `origin/handoff/<topic>` (the topic `HANDOFF_TOPIC`, else the
   branch less `fix/`, then less `-pr`), naming a `handoff-body/<topic>` tip as
   the BODY sha; a missing `handoff/<topic>`; no body file. The body is a file
-  here, so a missing body ref is no refusal. It detaches another instrument's
-  clean worktree on the branch only when origin has that worktree's HEAD; one
+  here, so a missing body ref is no refusal. It detaches another clean worktree
+  on the branch anywhere under the state dir (an instrument's under `pr/`, a
+  retired seat's `<session>/seat/<role>/<seat>/wt<pr>`, the merge train's
+  `train/wt/<pr>`) only when origin has that worktree's HEAD and, outside `pr/`,
+  no live process holds it (`worktree_gc.sh --held`: cwd, argv, open file, live
+  pidfile); a held or unreadable one stays and the run is BUSY (75). One
   holding commits origin lacks (a PR's unpushed row) is refused, naming it.
   Any later stop prints `update_pr: STOPPED: ...`, and a refused push names its log.
   Its lock's holder leaves its own worktree detached once its push has

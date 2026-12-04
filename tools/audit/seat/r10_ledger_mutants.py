@@ -88,7 +88,7 @@ PLANTS = {
     "O1_no_attempt_on_exit": (OPENER, "pr_exit_trap 'python3 -I \"$SEAT/ledger.py\" attempt", "pr_exit_trap ': python3 -I \"$SEAT/ledger.py\" attempt"),
     # the relay writes through the ledger
     "R1_verdict_not_owed": (RELAY, '  ledger_open verdict-unposted "$pr" "$head" "$first"\n', ""),
-    "R2_reviewer_not_owed": (RELAY, '      ledger_open reviewer-fire "$pr" "$nh" "nonce=$nonce"', "      :"),
+    "R2_reviewer_not_owed": (RELAY, '    ledger_open reviewer-fire "$pr" "$nh" "nonce=$nonce"', "    :"),  # job_tail's, R11-CARRY-RELAY-P12
     "R3_update_level_unset": (RELAY, '  level_set handoff-update "$state/cloud-level-update.$$"\n', ""),
     "R4_unreadable_clears": (RELAY, "  case $? in 0|1) level_set handoff-no-pr", "  case $? in *) level_set handoff-no-pr"),
     "R5_disposition_unread": (RELAY, 'disposed() { ledger disposed "$1" "$2"; }', "disposed() { false; }"),

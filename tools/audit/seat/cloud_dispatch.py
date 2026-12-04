@@ -134,6 +134,11 @@ SETUP_CHECK = "bash tools/audit/seat/cloud-setup.sh --check"
 #: the next turn (R10-FLY-CACHE-PROMPTS). 240 s stays under it; GitHub's 60 s poll
 #: floor stays the lower bound.
 WAIT_LINE = "Never wait in one tool call longer than 240 s; poll again instead."
+#: The fixer and the reviewer only: the seat pins one OpenBLAS kernel (cloud-setup.sh CORETYPE) where CI
+#: draws several, so a production check read once reproduces CI on one kernel (R11-CARRY-TOOLCHAIN carry 2).
+KERNELS_LINE = ("A diff under `custom_components/` is checked under every kernel CI draws, not only the "
+                "pinned one: run its killing checks with `bash tools/audit/seat/cloud-setup.sh --kernels "
+                "<command>` and read its `red on` list.")
 
 
 #: The owner's frugal-routing directive (tvofi 2026-11-06, triage s6-batch127 P398), stated
@@ -284,7 +289,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
              "at non-obvious risk that CI would not detect, the verdict naming path and risk; an "
              "instrument, test, policy or body delta never widens it (fix-review.md step 12). " if reviewed_head else "") +
             "Verify each claim adversarially: mutate the fix and check the tests fail, and check "
-            "every figure in the body at this head. Check that it merges with origin/main "
+            "every figure in the body at this head. " + KERNELS_LINE + " Check that it merges with origin/main "
             "(`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a "
             "conflict, never on a head that is behind main but merges cleanly (the train re-proves it on "
             "the current main). " + wait_ci +
@@ -342,7 +347,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"you may not write: push a BLOCKED.md holding that output to refs/heads/{WIP_NS}/{topic} and stop; "
             "the relay folds the carries and re-runs body_push.sh. Push nothing "
             "else, open no pull request and write no delivery row. A return push carries only your own "
-            "result: no system-file dumps, no environment output.")
+            "result: no system-file dumps, no environment output. " + KERNELS_LINE)
     elif role == "designer":
         body = (
             "Role: read dev/governance/roles/designer.md from main, and follow it exactly. The base "
@@ -1795,6 +1800,10 @@ def self_test() -> int:
               for r, t in prompts.items() if r != "reviewer"))
     check("no other role is told to wait on merge_train.py classify (null control)",
           all("merge_train.py classify" not in t and "pgrep" not in t for r, t in prompts.items() if r != "reviewer"))
+    check("the fixer and the reviewer run a production diff's checks under every kernel; no other role is told (null control)",
+          all("cloud-setup.sh --kernels <command>" in prompts[r] for r in ("fixer", "reviewer"))
+          and "cloud-setup.sh --kernels <command>" in hv
+          and all("--kernels" not in t for r, t in prompts.items() if r not in ("fixer", "reviewer")))
     wip, fx = f"refs/heads/{WIP_NS}/t-1", prompts["fixer"]
     check("the fixer step-pushes fast-forward to handoff-wip/<topic>, never to handoff/, and the tail allows it",
           f"push each verified step, fast-forward only, to {wip} before any wait" in fx

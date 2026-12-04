@@ -7,7 +7,10 @@
   seen with a verdict, or one holding a `Fix review: merge` comment), record it
   in `paused.json` beside the train's state, and re-run its failed jobs when the
   head and main have nothing queued, on every train exit and at every train
-  start; a moved head drops the record. Called from `merge_train.py`'s
+  start; a moved head drops the record, and a head whose red
+  `dev/audit/rca/inherited_red.py` reads `INHERITED` re-runs nothing
+  (R11-CIRED-INHERITED): `tip=green` drops the record and logs the remerge
+  (`remerge_main.sh`), `tip=red` or `UNREAD` keeps it, logged `held`. Called from `merge_train.py`'s
   `wait_ci` (`pause_poll`), `unwind` and the train starts (`pause_resume`).
   Not switched by `priority_cancel`, which governs only the sweep's cancels of
   queued runs. `hold(<sha>)` names a queued priority run while the pull request
