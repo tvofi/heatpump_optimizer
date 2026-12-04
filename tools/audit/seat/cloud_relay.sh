@@ -671,9 +671,9 @@ job_tail() { # <job dir> <rc>: one ended update's tail -- BUSY skip, content/ret
     -q '.[] | [.number, .headRefName, .headRefOid] | @tsv'; fi; } | awk -F'\t' -v p="$pr" '$1 == p { print $3; exit }')
   if [ -n "${HPO_RELAY_APPROVE:-}" ]; then "$HPO_RELAY_APPROVE" "$br"; else bash "$HERE/../../pr/approve_held_runs.sh" "$repo" "$br"; fi >&2 \
     || ledger_open approve-held-runs "$pr" "$(printf '%s' "$nh" | grep -E '^[0-9a-f]{40}$' || echo -)" "$br"
-  printf '%s' "$nh" | grep -Eq '^[0-9a-f]{40}$' || { ledger_open dispatch "$pr" - "no new head read after the update"; return 0; }
-  if nonce=$( { if [ -n "${HPO_RELAY_DISPATCH:-}" ]; then "$HPO_RELAY_DISPATCH" "$pr" "$nh" cloud; else bash "$HERE/bus.sh" dispatch "$pr" "$nh" cloud; fi; } | sed -n 's/^bus-nonce: //p' | head -n 1) \
-     && printf '%s' "$nonce" | grep -Eq '^[0-9a-f]{32}$'; then
+  grep -Eq '^[0-9a-f]{40}$' <<< "$nh" || { ledger_open dispatch "$pr" - "no new head read after the update"; return 0; }
+  if nonce=$( { if [ -n "${HPO_RELAY_DISPATCH:-}" ]; then "$HPO_RELAY_DISPATCH" "$pr" "$nh" cloud; else bash "$HERE/bus.sh" dispatch "$pr" "$nh" cloud; fi; } | awk '!n && sub(/^bus-nonce: /, "") { print; n = 1 }') \
+     && grep -Eq '^[0-9a-f]{32}$' <<< "$nonce"; then
     ledger_open reviewer-fire "$pr" "$nh" "nonce=$nonce"
   else ledger_open dispatch "$pr" "$nh" "bus.sh dispatch failed; run it by hand"; fi
 }
