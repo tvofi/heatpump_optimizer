@@ -28187,11 +28187,10 @@ _SVC_KEYS = {
     "run_optimization_solve_failed": ({"entry_ids"}, "hae"),
     "simulate_plan_no_plan": ({"entry_ids"}, "hae"),
     "simulate_plan_no_prices": ({"entry_ids"}, "hae"),
-    "simulate_plan_invalid_windows": ({"windows", "error"}, "sve"),
-    "simulate_plan_failed": ({"entry_ids", "error"}, "hae"),
+    "windows_invalid_hour": ({"token"}, "sve"),
+    "simulate_plan_failed": ({"entry_ids"}, "hae"),
     "restore_learned_snapshot_no_snapshot": ({"entry_ids"}, "hae"),
     "restore_learned_snapshot_no_refit": ({"entry_ids"}, "hae"),
-    "set_thermal_params_invalid_dhw_windows": ({"windows", "error"}, "sve"),
     "set_thermal_params_house_field_two_zone": ({"field"}, "sve"),
     "set_thermal_params_zone_field_one_zone": ({"field"}, "sve"),
     "factory_reset_not_applied": ({"entry_id"}, "hae"),
@@ -28398,7 +28397,7 @@ _svc_check(
     _svc_call(
         _svc_hass, "set_thermal_parameters", {"dhw_windows": "25-99"}
     ),
-    "set_thermal_params_invalid_dhw_windows",
+    "windows_invalid_hour",
 )
 
 # #321 (the PR #319 review's window-spec battery), now closed at the grammar
@@ -28446,7 +28445,7 @@ _svc_check(
         "set_thermal_parameters",
         {"dhw_windows": "Sa,Su 25:00-99:00"},
     ),
-    "set_thermal_params_invalid_dhw_windows",
+    "windows_invalid_hour",
 )
 R.check(
     "and that refusal left Saturday and Sunday as the accepted call set them",
@@ -28621,7 +28620,7 @@ _svc_sim_coord._prices = [
 _svc_check(
     "simulate_plan with unparseable windows refuses the call",
     _svc_call(_svc_sim_hass, "simulate_plan", {"dhw_windows": "25-99"}),
-    "simulate_plan_invalid_windows",
+    "windows_invalid_hour",
 )
 
 # Controls: a handler that did its job still returns. The coordinators are
@@ -31115,7 +31114,7 @@ R.check(
     all(
         type(e).__name__ == "UpdateFailed"
         and (e.translation_domain, e.translation_key) == ("heatpump_optimizer", "update_failed")
-        and e.translation_placeholders == {"error": "boom"}
+        and not e.translation_placeholders
         and str(e) == "Error updating data: boom"
         for e in _fr_wrapped
     ),
@@ -31154,7 +31153,7 @@ R.check(
     "the outage latch's UpdateFailed carries its translation (#1546)",
     getattr(_tib_raised, "translation_key", None) == "tibber_fetch_failed"
     and getattr(_tib_raised, "translation_domain", None) == "heatpump_optimizer"
-    and getattr(_tib_raised, "translation_placeholders", None) == {"error": str(_tib_raised)},
+    and not getattr(_tib_raised, "translation_placeholders", None),
     f"{getattr(_tib_raised, 'translation_key', None)!r}",
 )
 
@@ -36895,7 +36894,7 @@ R.check(
     "an off window overlapping a hot-water window is refused with the overlap named",
     _qw.overlap_problem("", "05:00-07:00", "06:00-08:30")
     is not None
-    and "05:00" in _qw.overlap_problem("", "05:00-07:00", "06:00-08:30"),
+    and "05:00" in str(_qw.overlap_problem("", "05:00-07:00", "06:00-08:30")),
     f"{_qw.overlap_problem('', '05:00-07:00', '06:00-08:30')!r}",
 )
 R.check(
@@ -42753,18 +42752,30 @@ _ET_KEYS = {
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"},
-    "apply_schedule_invalid_dhw_windows": {"windows", "error"},
-    # #1910 (SW-1): the quiet-window refusals, one per accepting service
-    # plus the shared overlap key.
-    "apply_schedule_invalid_quiet_windows": {"error"},
-    "set_thermal_params_invalid_quiet_windows": {"error"},
-    "simulate_plan_invalid_quiet_windows": {"error"},
-    "quiet_windows_overlap": {"overlap"},
+    # #3798: a window spec's refusal, one key per rule the text broke, for
+    # every service that takes a spec, filled with the part that broke it.
+    "windows_invalid_time": {"token"},
+    "windows_invalid_minute": {"token"},
+    "windows_invalid_hour": {"token"},
+    "windows_selector_without_range": {"token"},
+    "windows_invalid_range": {"token"},
+    "windows_empty_range": {"token"},
+    # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
+    "quiet_windows_overlap_hot_water": {"window", "other", "day"},
+    "quiet_windows_overlap_silent": {"window", "other", "day"},
     "apply_schedule_comfort_band_violation": {"violations"},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
+    # #3798: ManualPlanError's reasons, filled from the caller's own values.
+    "manual_plan_slots_not_a_list": set(),
+    "manual_plan_invalid_slot": {"slot"},
+    "manual_plan_invalid_datetime": {"value"},
+    "manual_plan_end_not_after_start": {"start", "end"},
+    "manual_plan_slots_overlap": {"start", "end", "next_start"},
+    "manual_plan_expiry_not_future": {"expires_at"},
+    "manual_plan_slot_beyond_window": {"start", "hours"},
     "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
-    "manual_plan_invalid_slots": {"error"}, "boost_invalid_duration": {"field", "value", "min", "max"},
+    "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
     # D10-s1-02: the system-identification press's two refusals.
     "system_identification_disabled": {"entry_ids"},
@@ -42772,21 +42783,21 @@ _ET_KEYS = {
     "run_optimization_solve_failed": {"entry_ids"},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
-    "simulate_plan_invalid_windows": {"error", "windows"},
-    "simulate_plan_failed": {"error", "entry_ids"},
-    "diagnose_interval_failed": {"error", "entry_ids"},
+    "simulate_plan_invalid_wood_slots": {"entry_ids"},
+    "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
+    "simulate_plan_failed": {"entry_ids"},
+    "diagnose_interval_failed": {"entry_ids"},
     "restore_learned_snapshot_no_snapshot": {"entry_ids"},
     "restore_learned_snapshot_no_refit": {"entry_ids"},
-    "set_thermal_params_invalid_dhw_windows": {"error", "windows"},
     "set_temperature_comfort_band_violation": {"violations"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
     "process_worker_timeout": {"minutes"},
-    "update_failed": {"error"},
-    "tibber_fetch_failed": {"error"},
+    "update_failed": set(),
+    "tibber_fetch_failed": set(),
     # D10-s1-03: the refused token, through _raise_auth_failed.
-    "tibber_auth_failed": {"error"},
+    "tibber_auth_failed": set(),
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},
@@ -42964,7 +42975,7 @@ _et_check(
 _et_check(
     "apply_schedule with unparseable hot water windows raises a translatable error",
     _et_call(_et_hass, "apply_schedule", {"dhw_windows": "25-99"}),
-    "apply_schedule_invalid_dhw_windows",
+    "windows_invalid_hour",
 )
 _et_check(
     "apply_schedule that introduces a comfort-band violation raises a translatable error",
@@ -42984,17 +42995,17 @@ _et_check(
 _et_check(
     "apply_schedule with unparseable quiet windows raises a translatable error",
     _et_call(_et_hass, "apply_schedule", {"quiet_silent_windows": "25-99"}),
-    "apply_schedule_invalid_quiet_windows",
+    "windows_invalid_hour",
 )
 _et_check(
     "set_thermal_parameters with unparseable quiet windows raises a translatable error",
     _et_call(_et_hass, "set_thermal_parameters", {"quiet_off_windows": "25-99"}),
-    "set_thermal_params_invalid_quiet_windows",
+    "windows_invalid_hour",
 )
 _et_check(
     "simulate_plan with unparseable quiet windows raises a translatable error",
     _et_call(_et_hass, "simulate_plan", {"quiet_silent_windows": "25-99"}),
-    "simulate_plan_invalid_quiet_windows",
+    "windows_invalid_hour",
 )
 _et_quiet_hass = FakeHass()
 _seed_prices(_et_quiet_hass)
@@ -43007,7 +43018,7 @@ _et_check(
         "apply_schedule",
         {"dhw_windows": "06:00-08:30", "quiet_off_windows": "05:00-07:00"},
     ),
-    "quiet_windows_overlap",
+    "quiet_windows_overlap_hot_water",
 )
 
 
@@ -43142,7 +43153,7 @@ R.check(
     "simulate_plan with valid quiet rows runs past quiet validation and refuses on the missing plan, its own next lane",
     getattr(_et_quiet_sim, "translation_key", None) == "simulate_plan_no_plan",
     f"{_et_quiet_sim!r} -- a quiet-validation refusal here would name "
-    "quiet_windows_overlap or simulate_plan_invalid_quiet_windows instead",
+    "a quiet_windows_overlap_* or windows_* key instead",
 )
 _et_check(
     "apply_manual_plan with an unparseable expires_at raises a translatable error",
@@ -43169,7 +43180,7 @@ _et_check(
             ],
         },
     ),
-    "manual_plan_invalid_slots",
+    "manual_plan_end_not_after_start",
 )
 
 # #1533 (R8-D3-s2-02): a minimum exactly AT the ceiling (setpoint less
