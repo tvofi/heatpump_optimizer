@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refuse two bash-3.2-only failures in a tracked tools/ shell script.
+"""Refuse three bash-3.2-only failures in a tracked tools/ shell script.
 
     python3 -I tools/audit/seat/bare_array.py --check [--ref <commit>]
     python3 -I tools/audit/seat/bare_array.py --self-test
@@ -34,9 +34,21 @@ double quotes `bash -n` passes and the substitution dies at run time. Bash 4+
 parses both. The way out is the pattern's own `(`: `(func) ...;;`. A case in a
 plain `( ... )` subshell, in backquotes, or at top level is not refused, since
 3.2 parses those; there is no opt-out marker, because a refused site never
-parses on 3.2. Comments, quotes and here-document bodies are skipped (an
-unbalanced `)` in a here-document inside a substitution is a 3.2 hazard of its
-own, which this rule does not judge).
+parses on 3.2. Comments, quotes and here-document bodies are skipped.
+
+THE THIRD RULE: a here-document opened inside a `$( ... )` (the innermost
+substitution or backquote around its `<<` being the `$(`) whose body is not
+neutral to bash 3.2's substitution scan. That scan (`parse_matched_pair`) reads
+the body as plain text: it knows quotes, backquotes, the backslash, nested `$( )`/`${ }`
+and parentheses, but neither comments nor here-documents. So an apostrophe in
+an awk or Python comment opens a quote that the next one closes, and a `)` left
+outside it ends the substitution inside the body (`prepr.sh`'s `PIN_AWK`, PR
+4062: two apostrophes in a comment left `read)` closing the `$(`, and macOS
+`bash -n` failed far below it). A body is neutral when that scan, started inside
+the substitution, reaches the body's end at the same depth and outside any
+quote; the line of its `<<` is refused otherwise. The way out is to take the
+here-document out of the substitution (`read -r -d '' VAR <<'EOF' || :`) or to
+balance the body.
 """
 from __future__ import annotations
 
@@ -83,8 +95,45 @@ SQUOTE = re.compile(r"'[^']*'?")
 PATTERN = re.compile(r"""(?:\\.|'[^']*'?|"(?:\\.|[^"\\])*"?|[^)'"\\])*\)?""", re.S)  # through its `)`
 
 
-def case_sites(text: str) -> list[tuple[int, str]]:
-    """(line number, line) of each case pattern lacking `(` inside a substitution."""
+def scan32(t: str, i: int, close: str, open_: str) -> int | None:
+    """Where bash 3.2's parse_matched_pair ends a construct opened just before t[i], or None."""
+    count, dollar, n = 1, False, len(t)
+    while i < n:
+        ch = t[i]
+        if ch == "\\" and close != "'":
+            i, dollar = i + 2, False
+            continue
+        if ch == close or (open_ != close and ch == open_):
+            count += 1 if ch == open_ and open_ != close else -1
+            i, dollar = i + 1, False
+            if count == 0:
+                return i
+            continue
+        inner = None
+        if open_ != close and ch in "'\"`":
+            inner = (ch, ch)
+        elif dollar and ch in "({" and close != "`" and close != "'":
+            inner = ({"(": ")", "{": "}"}[ch], ch)
+        elif open_ == '"' and ch == "`":
+            inner = ("`", "`")
+        if inner:
+            j = scan32(t, i + 1, *inner)
+            if j is None:
+                return None
+            i, dollar = j, False
+            continue
+        dollar, i = ch == "$", i + 1
+    return None
+
+
+def neutral32(body: str) -> bool:
+    """The body leaves bash 3.2's `$(` scan at its own depth, outside any quote."""
+    return scan32(body + ")", 0, ")", "(") == len(body) + 1
+
+
+def case_sites(text: str, docs_out: set | None = None) -> list[tuple[int, str]]:
+    """(line number, line) of each case pattern lacking `(` inside a substitution;
+    each here-document's `<<` line the third rule refuses is added to docs_out."""
     stack: list = []  # "sub", "paren", "dq", "bt", "param", or a case: [case, head|pat|body]
     hits, docs, i, n = set(), [], 0, len(text)
     lines = text.splitlines()
@@ -134,10 +183,14 @@ def case_sites(text: str) -> list[tuple[int, str]]:
             stack.pop()
         elif HEREDOC.match(text, i) and not text.startswith("<<<", i):
             h = HEREDOC.match(text, i)
-            docs.append(re.compile("^" + "\t*" * len(h.group(1)) + h.group(3) + "$", re.M))
+            insub = [e for e in stack if e in ("sub", "bt")][-1:] == ["sub"]
+            docs.append((re.compile("^" + "\t*" * len(h.group(1)) + h.group(3) + "$", re.M),
+                         text.count("\n", 0, i) + 1 if insub else 0))
         elif c == "\n" and docs:
-            for d in docs:  # each body in turn, to its delimiter line or the end
+            for d, at in docs:  # each body in turn, to its delimiter line or the end
                 e = d.search(text, i + 1)
+                if at and docs_out is not None and not neutral32(text[i + 1:e.start() if e else n]):
+                    docs_out.add(at)
                 i = e.end() if e else n
             docs = []
             continue
@@ -156,6 +209,14 @@ def case_sites(text: str) -> list[tuple[int, str]]:
     return [(k, lines[k - 1].strip()) for k in sorted(hits)]
 
 
+def doc_sites(text: str) -> list[tuple[int, str]]:
+    """(line number, line) of each here-document the third rule refuses."""
+    at: set = set()
+    case_sites(text, at)
+    lines = text.splitlines()
+    return [(k, lines[k - 1].strip()) for k in sorted(at)]
+
+
 def scan(ref: str | None = None) -> list[str]:
     """`path:line: text` per refused site across tracked tools/**/*.sh."""
     root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
@@ -171,7 +232,7 @@ def scan(ref: str | None = None) -> list[str]:
             text = subprocess.check_output(["git", "show", f"{ref}:{p}"], text=True, cwd=root)
         else:
             text = (Path(root) / p).read_text()
-        out += [f"{p}:{n}: {t}" for n, t in sorted(set(sites(text) + case_sites(text)))]
+        out += [f"{p}:{n}: {t}" for n, t in sorted(set(sites(text) + case_sites(text) + doc_sites(text)))]
     return out
 
 
@@ -272,6 +333,25 @@ def self_test() -> int:
        "<<- strips tabs before its delimiter, << does not")
     cs("x=`echo $(case a in a) :;; esac)`; y=$(z=`case a in a) :;; esac`)\n", [1],
        "case right after a backquote is a keyword; a $( ) inside backquotes counts")
+    # The third rule: the `<<` lines refused. The first planted body is prepr.sh's PIN_AWK shape at
+    # PR 4062's head (65d1d1d3), the comment whose apostrophes leave `read)` closing the `$(`.
+    def ds(text, want, name):
+        st([k for k, _ in doc_sites(text)], want, name)
+
+    pin = ("P=$(cat <<'AWK'\n  # A ref's blob written out by `git show <ref>:<path> >` restores\n"
+           "  # (carry 8: ran the event base's table\n  # from a copy the census did not read); only\n"
+           "  if (x) y\nAWK\n)\n")
+    ds(pin, [1], "planted: PIN_AWK's shape at PR 4062, apostrophes in a comment unbalance the $( )")
+    ds(pin.replace("ref's", "ref").replace("base's", "base"), [], "the same body without them passes (null)")
+    ds(pin.replace("P=$(cat <<'AWK'", "IFS= read -r -d '' P <<'AWK' || :").replace("AWK\n)\n", "AWK\n"), [],
+       "the same body outside any $( ) passes: only a substitution's scan reads it")
+    ds("x=$(cat <<E\na ) b\nE\n)\ny=$(cat <<E\n( a\nE\n)\n", [1, 5], "a bare ) or ( in a body is refused")
+    ds("x=$(cat <<E\nf(a) \"b)\" 'c(' $(d) ${e} `f)` \\) it\\'s\nE\n)\n", [],
+       "balanced parens, quoted or escaped text and nested $( ) ${ } pass")
+    ds("x=$(cat <<E\n\"open\nE\n)\n", [1], "a quote left open in a body is refused")
+    ds("x=`cat <<E\na ) b\nE\n`\ncat <<E\na ) b\nE\n( cat <<E\na ) b\nE\n)\n", [],
+       "a body in backquotes, at top level or in a subshell is not judged")
+    ds("x=$(cat <<E <<-F\n)\nE\n\t(\n\tF\n)\n", [1], "each of two bodies on one line is read")
     # The CLI over a scratch repository: both rules, `--check` on the tree and at a ref.
     import tempfile
     sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
