@@ -284,6 +284,16 @@ def self_test() -> int:
         with contextlib.redirect_stdout(buf):
             run(pr["number"], REPO, api, False, start=start, inherited=lambda s, g=got: g)
         chk(label, (posts, "HOLD" in buf.getvalue()), ([], True))
+
+    def raises(argv):
+        raise TimeoutError("inherited_red.py timed out")
+    rc, line = inherited_read("c" * 40, run=raises)
+    chk("R11: a runner that raises reads UNREAD (rc 2), never CLEAR", (rc, line.startswith("UNREAD ")), (2, True))
+    api, start, posts, _ = stub(runs)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        run(pr["number"], REPO, api, False, start=start, inherited=lambda s: inherited_read(s, run=raises))
+    chk("R11: a raising inherited read re-runs nothing", (posts, "HOLD UNREAD" in buf.getvalue()), ([], True))
     api, start, posts, started = stub([])
     with contextlib.redirect_stdout(io.StringIO()):
         run(pr["number"], REPO, api, False, dispatch=True, start=start)
