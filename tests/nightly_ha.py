@@ -401,6 +401,7 @@ OUTSIDE_CHECKS = (
     "log:blocking_pin_not_stale",
     "log:blocking_positive_control",
     "log:no_deprecated_member",
+    "log:no_deprecated_use",
 )
 
 FORBIDDEN = {
@@ -412,6 +413,11 @@ TRACEBACK_HEAD = "Traceback (most recent call last):"
 
 #: Home Assistant's ``migrate_deprecated_entity_members`` report.
 DEPRECATED_MEMBER = "provides the deprecated"
+
+#: ``helpers.deprecation``'s report on a deprecated alias, constant, class or
+#: function reached from an integration's frame: "The deprecated alias
+#: UNDEFINED was used from heatpump_optimizer." (2026.12's helpers.typing).
+DEPRECATED_USE = re.compile(rf"The deprecated .+ was \w+ from {PACKAGE_NAME}\b")
 
 # The repairs that mean the solve route itself is in trouble. Named rather than
 # "the integration raised nothing", because a defaults-only entry with no
@@ -3527,6 +3533,15 @@ def _scan_pin(checks: Checks, text: str) -> None:
     ]
     checks.check(
         "log:no_deprecated_member",
+        not hits,
+        f"{len(hits)} line(s)" + (f", first: {hits[0][:200]}" if hits else ""),
+    )
+    # The same core's other deprecation report: a name this package imports or
+    # calls that upstream has renamed, logged with no traceback and gone at the
+    # stated release.
+    hits = [line for line in text.splitlines() if DEPRECATED_USE.search(line)]
+    checks.check(
+        "log:no_deprecated_use",
         not hits,
         f"{len(hits)} line(s)" + (f", first: {hits[0][:200]}" if hits else ""),
     )

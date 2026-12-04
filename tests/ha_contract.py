@@ -115,6 +115,19 @@ UPSTREAM_DRIFT = {
        "(coordinator.py), and the arm fires only for a coordinator that does "
        "not. Found by the 09-14 nightly after #1002 made the contract "
        "runnable past the floor again (#1009)",
+    (
+        "homeassistant.helpers.typing.UndefinedType",
+        "a one-member Enum whose member is _singleton",
+    ): "2026.12 made the sentinel a typing_extensions Sentinel named "
+       "`Undefined`; UndefinedType is now a DeprecatedAlias of a plain class "
+       "whose metaclass answers isinstance for that sentinel alone (removal "
+       "2027.12). What production reads holds on both sides of the change: "
+       "the contract below on the not-given sentinel",
+    (
+        "homeassistant.helpers.typing.UNDEFINED",
+        "the sentinel is UndefinedType's one member",
+    ): "same change: UNDEFINED is a DeprecatedAlias of `Undefined`, and the "
+       "class behind UndefinedType has no _singleton",
 }
 
 
@@ -719,10 +732,12 @@ INVENTORY: dict[str, Entry] = {
     ),
     # -- helpers.typing -----------------------------------------------------
     "homeassistant.helpers.typing.UNDEFINED": F(
-        "upstream's singleton, UndefinedType._singleton (2025.2.0 and 2026.9.3)"
+        "upstream's singleton, UndefinedType._singleton (2025.2.0 and 2026.9.3; "
+        "2026.12 made it a deprecated alias of `Undefined`, UPSTREAM_DRIFT)"
     ),
     "homeassistant.helpers.typing.UndefinedType": F(
-        "upstream's one-member Enum, copied as it is (2025.2.0 and 2026.9.3)"
+        "upstream's one-member Enum, copied as it is (2025.2.0 and 2026.9.3; "
+        "2026.12 made it a deprecated alias, UPSTREAM_DRIFT)"
     ),
     # -- helpers.update_coordinator -----------------------------------------
     "homeassistant.helpers.update_coordinator.DataUpdateCoordinator": S(
@@ -1005,6 +1020,27 @@ def _undefined_sentinel():
     from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 
     assert UNDEFINED is UndefinedType._singleton
+
+
+@contract(
+    "homeassistant.helpers.typing.UNDEFINED",
+    "the not-given sentinel, Undefined where the module names it and UNDEFINED "
+    "where it does not, is UNDEFINED and the one value UndefinedType matches",
+    cite="helpers/typing.py -- floor: `UNDEFINED = UndefinedType._singleton`; "
+    "2026.12: `Undefined = sentinel(\"Undefined\")`, UNDEFINED and "
+    "UndefinedType DeprecatedAlias of it",
+)
+def _undefined_not_given():
+    # config_flow._KEEP_ID resolves the sentinel by this rule, so a start on
+    # 2026.12 does not pass through the deprecated aliases; async_update_entry
+    # skips a keyword left at it on both sides of the rename.
+    from homeassistant.helpers import typing as ha_typing
+
+    names = vars(ha_typing)
+    keep = names["Undefined"] if "Undefined" in names else ha_typing.UNDEFINED
+    assert keep is ha_typing.UNDEFINED
+    assert isinstance(keep, ha_typing.UndefinedType)
+    assert not [v for v in (None, 0, "", False, object()) if isinstance(v, ha_typing.UndefinedType)]
 
 
 @contract(

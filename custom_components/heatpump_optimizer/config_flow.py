@@ -15,13 +15,13 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers import entity_registry as er, selector
+from homeassistant.helpers import entity_registry as er, selector, typing as ha_typing
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.translation import async_get_translations
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
+    from homeassistant.helpers.typing import UndefinedType
 
     from .coordinator import HeatPumpOptimizerConfigEntry
 
@@ -598,8 +598,14 @@ def entry_identity(user_input: Mapping[str, Any]) -> str:
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
 
 
-# The stubs type UNDEFINED as Incomplete; this is the same sentinel, typed.
-_KEEP_ID: UndefinedType = UNDEFINED
+# Home Assistant's "keyword not given" sentinel, which ``async_update_entry``
+# skips. 2026.12 named it ``Undefined``; ``UNDEFINED``, the only name before,
+# is from then a deprecated alias that logs a warning naming this integration
+# on every start and goes in 2027.12. Looked up in the module's namespace, so
+# a core carrying the new name never reaches the module's alias hook.
+_KEEP_ID: UndefinedType = (
+    vars(ha_typing)["Undefined"] if "Undefined" in vars(ha_typing) else ha_typing.UNDEFINED
+)
 
 
 def _in_force(entry: Any) -> dict[str, Any]:
@@ -617,10 +623,10 @@ def identity_update(
     """``unique_id=`` for a write of ``data``/``options`` that changes an
     identity answer, re-derived as the reconfigure step does (D10-s1-01).
 
-    ``UNDEFINED`` (no write) when no identity answer changes, so an entry
+    ``_KEEP_ID`` (no write) when no identity answer changes, so an entry
     keeps the id its setup gave it; a token or entity slot edited anywhere
     else used to leave the old id, and a fresh setup of the same plant was
-    then accepted. ``UNDEFINED`` too when another entry already holds the
+    then accepted. ``_KEEP_ID`` too when another entry already holds the
     new id: the reconfigure step aborts there, and a write here would index
     two entries under one id.
     """
@@ -3431,7 +3437,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         # The identity half of ``_save_or_menu``'s write (D10-s1-01); the
         # options themselves are written by the flow manager, as always.
         uid = identity_update(self.hass, self._entry, options=options)
-        if uid is not UNDEFINED:
+        if uid is not _KEEP_ID:
             self.hass.config_entries.async_update_entry(self._entry, unique_id=uid)
         return self.async_create_entry(title="", data=options)
 
