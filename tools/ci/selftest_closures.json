@@ -415,6 +415,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -3859,6 +3860,7 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
+    "dev/audit/rounds/round11/D3/pins-actuation",
     "dev/audit/rounds/round11/D3/pins-fabric",
     "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
@@ -4866,6 +4868,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/site/build_docs.mjs",
@@ -5861,6 +5864,7 @@
     "tools/pr/local_alerts.py",
     "tools/pr/merge_main_bot.py",
     "tools/pr/outside.py",
+    "tools/pr/prepr_receipt.py",
     "tools/release/stamp.py",
     "tools/replay/**"
    ],
@@ -7491,6 +7495,7 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/sysid/.gitattributes",
+    "dev/audit/rounds/round11/D3/pins-actuation/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-fabric/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-inputs/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-plant/.gitattributes",
@@ -8861,6 +8866,7 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
+    "dev/audit/rounds/round11/D3/pins-actuation",
     "dev/audit/rounds/round11/D3/pins-fabric",
     "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
@@ -10402,7 +10408,8 @@
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/state_docs.py",
     "tools/audit/seat/toolchain.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -10412,12 +10419,14 @@
     "refs",
     "tests",
     "tools",
-    "tools/audit"
+    "tools/audit",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -11215,6 +11224,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
