@@ -14,8 +14,10 @@ front of the user (v6.6.12).
 * "DHW Boost" and "Boost Space Heating" — maximum boosts of the hot water
   and the space heating, released when their window ends: two hours from the
   switch, the length chosen on the card through ``set_boost``.
-* "Block DHW" and "Block Space Heating" — the opposite, for two hours. A
-  safety floor releases a block and the switch says why.
+* "Block DHW" and "Block Space Heating" — the opposite, for two hours from
+  the switch, the length chosen on the card's block panel through
+  ``set_boost`` (``block: true``). A safety floor holds a block off while it
+  acts and the switch says why; the block then resumes.
 * "External heat block override" — while on, a detected fire (inferred or
   from the stove entity) no longer holds the plan back; detection and the
   learning freeze are unchanged. Persisted, no timeout, inert with detection
@@ -31,7 +33,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import boost
+from . import boost, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
@@ -153,7 +155,7 @@ class AwaySwitch(_KeyedSwitch):
 
 
 class TimedDutySwitch(_KeyedSwitch):
-    """A boost or a two-hour block of one duty. The four switches share this.
+    """A boost or a block of one duty. The four switches share this.
 
     Subclasses set the channel, the polarity and the registry key. Hot-water
     switches also mix in ``DHWEntityMixin``. State stays in ``boost``'s weak
@@ -173,12 +175,20 @@ class TimedDutySwitch(_KeyedSwitch):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
+        held = boost.held_for(self.coordinator)
         if not self._block:
-            return _boost_window(boost.held_for(self.coordinator), self._channel)
-        why = boost.block_release_reason(self.coordinator, self._channel)
-        if why is None:
-            return None
-        return {"block_release": why}
+            return _boost_window(held, self._channel)
+        window = _boost_window(held, self._channel, block=True)
+        if window is None:
+            # Off: why a press would be held off now, as before the panel.
+            why = boost.block_release_reason(self.coordinator, self._channel)
+            return None if why is None else {"block_release": why}
+        held_off = held.held_off.get(self._channel)
+        if held_off is not None:
+            window["block_release"] = held_off[0]
+        if self._channel == boost.CHANNEL_SPACE and _cooling_unswitched(self.coordinator):
+            window["cooling_not_blocked"] = True
+        return window
 
     async def _press(self, active: bool) -> None:
         setter = boost.set_block if self._block else boost.set_channel
@@ -194,16 +204,28 @@ class TimedDutySwitch(_KeyedSwitch):
         await self._press(False)
 
 
-def _boost_window(held: boost.BoostState, channel: str) -> dict[str, Any] | None:
-    """The running boost's window for the card's countdown; ``None`` while off."""
-    start = held.started(channel)
-    if start is None or not held.active(channel, dt_util.now()):
+def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) -> dict[str, Any] | None:
+    """The running boost's (or block's) window for the card's countdown; ``None`` while off."""
+    start = held.started(channel, block=block)
+    now = dt_util.now()
+    if start is None or not (held.block_active(channel, now) if block else held.active(channel, now)):
         return None
+    end = (held.blocked if block else held.until)[channel]
     return {
         "started_at": dt_util.as_utc(start).isoformat(),
-        "finishes_at": dt_util.as_utc(held.until[channel]).isoformat(),
-        "duration": str(held.length_of(channel)),
+        "finishes_at": dt_util.as_utc(end).isoformat(),
+        "duration": str(held.length_of(channel, block=block)),
     }
+
+
+def _cooling_unswitched(coord: Any) -> bool:
+    """The pump reads cooling and no supply switch is readable: no write of
+    this integration's stops cooling, so a block cannot (``boost.supply_link``)."""
+    inputs = getattr(coord, "arbiter_inputs", None)
+    if not callable(inputs):
+        return False
+    inp = inputs()
+    return inp is not None and pump_arbiter.cooling_mode(inp) is not None and pump_arbiter.supply_switch(inp) is None
 
 
 class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):

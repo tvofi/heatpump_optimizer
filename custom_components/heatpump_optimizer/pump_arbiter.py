@@ -1421,10 +1421,10 @@ def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
 
 
 def _without_block(coord: Any, duty: str | None, now: datetime) -> str | None:
-    """Drop a blocked duty. No block leaves ``duty`` unchanged, including None."""
+    """Drop a blocked duty in force. No block leaves ``duty`` unchanged, including None."""
     held = boost.held_for(coord)
-    space_off = held.block_active(boost.CHANNEL_SPACE, now)
-    dhw_off = held.block_active(boost.CHANNEL_DHW, now)
+    space_off = held.block_in_force(boost.CHANNEL_SPACE, now)
+    dhw_off = held.block_in_force(boost.CHANNEL_DHW, now)
     if not space_off and not dhw_off:
         return duty
     if duty == "idle":
@@ -1444,22 +1444,24 @@ def _without_block(coord: Any, duty: str | None, now: datetime) -> str | None:
     return "idle"
 
 
-def block_cold_lease(inp: ArbiterInputs, now: datetime) -> bool:
+def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, outdoor_k: float = 0.0) -> bool:
     """Whether the cold rail would hand space heat back.
 
     Outdoor below :data:`COLD_RAIL_C` and the room below the plan's
     temperature for this step — the pair :func:`_leased` consults, without
     the lease timer. An unknown room or plan while it is that cold counts,
-    so a block cannot keep space heat off on a missing reading.
+    so a block cannot keep space heat off on a missing reading. ``room_k``
+    and ``outdoor_k`` raise both thresholds: the test a held-off block must
+    fail to resume (``boost.hold_off``).
     """
     outdoor = getattr(inp.state, "outdoor_temperature", None)
-    if outdoor is None or float(outdoor) >= COLD_RAIL_C:
+    if outdoor is None or float(outdoor) >= COLD_RAIL_C + outdoor_k:
         return False
     room = getattr(inp.state, "room_temperature", None)
     planned = _planned_room(None if inp.plan_stale else inp.plan, now)
     if room is None or planned is None:
         return True
-    return float(room) < float(planned)
+    return float(room) < float(planned) + room_k
 
 
 def ran_kw(inp: ArbiterInputs) -> float:
@@ -1884,8 +1886,6 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
-    if boost.release_blocked(coord, inp, now):
-        await boost.persist(coord)
     duty = _step_duty(coord, held, inp, now)
     _observe(held, inp, duty, now, faulted)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
@@ -1969,7 +1969,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
     held = boost.held_for(coord)
     i = plan_step_index(inp.plan, now)
     if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
-            or any(held.active(c, now) or held.block_active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
+            or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
         duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
@@ -2033,12 +2033,14 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
 
     ``None`` wherever the cycle's own write does not come from the plan's
     step: a non-plan mode, an experiment's override, a stale or missing plan,
-    or an instant outside it. A live boost on either channel (``boosts``, the
-    coordinator's ``boost.BoostState``) is on, as ``boost.overlay`` makes the
-    action the cycle writes.
+    or an instant outside it. A full block (``boosts``, the coordinator's
+    ``boost.BoostState``) is off, and a live boost on either channel is on,
+    as ``boost.overlay`` makes the action the cycle writes.
     """
     if not _plan_speaks(inp):
         return None
+    if boosts.full_block(now):
+        return False
     if boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):
         return True
     i = _covering_step(inp, now)

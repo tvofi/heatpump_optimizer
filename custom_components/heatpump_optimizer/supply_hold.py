@@ -153,6 +153,12 @@ def _held_for(inp: ArbiterInputs, value: bool, now: datetime) -> timedelta | Non
     return switch_age(switch, now)
 
 
+def switch_reads_on(inp: ArbiterInputs) -> bool | None:
+    """The supply switch's reading: on, off, or ``None`` unreadable or unconfigured."""
+    state = getattr(supply_switch(inp), "state", None)
+    return None if state is None or state in _UNREADABLE else state == "on"
+
+
 def switch_age(switch: Any, now: datetime) -> timedelta | None:
     """How long the switch has held its value, by its ``last_changed``, or ``None``.
 
