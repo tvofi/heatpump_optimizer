@@ -90,7 +90,7 @@ what creates the entry.
 
 ## Screen 1 · Price source and weather
 
-![The first screen: a name, the electricity price source, a Tibber token field, a price-sensor picker and the required weather forecast picker](img/setup/01-first-screen.png)
+![The first screen: the experimental, no-warranty notice, a name, the electricity price source, a Tibber token field, a price-sensor picker and the required weather forecast picker](img/setup/01-first-screen.png)
 
 *A name, where prices come from, and the weather forecast — the two required
 answers of the whole flow.*

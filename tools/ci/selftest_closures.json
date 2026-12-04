@@ -415,6 +415,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -3859,9 +3860,11 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
+    "dev/audit/rounds/round11/D3/pins-actuation",
     "dev/audit/rounds/round11/D3/pins-fabric",
     "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
+    "dev/audit/rounds/round11/D3/pins-recut-sysid",
     "dev/audit/rounds/round11/D3/pins-solver",
     "dev/audit/rounds/round11/D3/pins-sysid",
     "dev/audit/rounds/round11/D3/s1",
@@ -4771,6 +4774,7 @@
     "tools/audit/seat/record_row.py",
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/remerge_main.sh",
+    "tools/audit/seat/replay_draws.py",
     "tools/audit/seat/resume_doc.py",
     "tools/audit/seat/review_carry.py",
     "tools/audit/seat/review_packet.py",
@@ -4865,6 +4869,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/site/build_docs.mjs",
@@ -5860,6 +5865,7 @@
     "tools/pr/local_alerts.py",
     "tools/pr/merge_main_bot.py",
     "tools/pr/outside.py",
+    "tools/pr/prepr_receipt.py",
     "tools/release/stamp.py",
     "tools/replay/**"
    ],
@@ -7114,6 +7120,9 @@
     "tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md",
     "tools/policy/fixtures/policy-rot/prepr/good-none.md",
     "tools/policy/fixtures/policy-rot/prepr/good.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-missing.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-unticked.md",
     "tools/policy/fixtures/policy-rot/prepr/missing-section.md",
     "tools/policy/fixtures/policy-rot/prepr/mutation-answered.md",
     "tools/policy/fixtures/policy-rot/prepr/needs-approval.md",
@@ -7490,9 +7499,11 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/sysid/.gitattributes",
+    "dev/audit/rounds/round11/D3/pins-actuation/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-fabric/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-inputs/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-plant/.gitattributes",
+    "dev/audit/rounds/round11/D3/pins-recut-sysid/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-solver/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-sysid/.gitattributes",
     "dev/audit/rounds/round11/D3/s1/.gitattributes",
@@ -8859,9 +8870,11 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
+    "dev/audit/rounds/round11/D3/pins-actuation",
     "dev/audit/rounds/round11/D3/pins-fabric",
     "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
+    "dev/audit/rounds/round11/D3/pins-recut-sysid",
     "dev/audit/rounds/round11/D3/pins-solver",
     "dev/audit/rounds/round11/D3/pins-sysid",
     "dev/audit/rounds/round11/D3/s1",
@@ -10039,7 +10052,6 @@
     "tests/hastub/homeassistant/helpers/event.py",
     "tests/hastub/homeassistant/helpers/issue_registry.py",
     "tests/hastub/homeassistant/helpers/storage.py",
-    "tests/hastub/homeassistant/helpers/typing.py",
     "tests/hastub/homeassistant/helpers/update_coordinator.py",
     "tests/hastub/homeassistant/loader.py",
     "tests/hastub/homeassistant/util/**",
@@ -10072,6 +10084,19 @@
     "tools/audit",
     "tools/replay"
    ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
+  "replay_draws": {
+   "run_sha": "1a070faea807cb4aba686ad8b5d99088a0918b43f11754f1609d7d059b490dfc",
+   "files": [
+    "tools/audit/seat/replay_draws.py"
+   ],
+   "probes": [
+    "."
+   ],
+   "dirs": [],
    "index": false,
    "objects": false,
    "git": []
@@ -10197,7 +10222,9 @@
     "dev/audit/rounds/round10/D13/yield-probe.md",
     "dev/governance/roles/fix-review.md",
     "tests/throwaway_git.py",
-    "tools/audit/seat/review_strength.py"
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -10210,7 +10237,8 @@
     "tools/audit/seat"
    ],
    "dirs": [
-    "tests"
+    "tests",
+    "tools/audit/seat"
    ],
    "index": false,
    "objects": false,
@@ -10399,7 +10427,8 @@
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/state_docs.py",
     "tools/audit/seat/toolchain.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -10409,12 +10438,14 @@
     "refs",
     "tests",
     "tools",
-    "tools/audit"
+    "tools/audit",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -10638,6 +10669,9 @@
     "tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md",
     "tools/policy/fixtures/policy-rot/prepr/good-none.md",
     "tools/policy/fixtures/policy-rot/prepr/good.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-missing.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-unticked.md",
     "tools/policy/fixtures/policy-rot/prepr/missing-section.md",
     "tools/policy/fixtures/policy-rot/prepr/mutation-answered.md",
     "tools/policy/fixtures/policy-rot/prepr/needs-approval.md",
@@ -11212,6 +11246,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",

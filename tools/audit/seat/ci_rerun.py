@@ -21,6 +21,13 @@ cached ten minutes in $HPO_STATE_DIR (unset: no cache). `--dry-run` (or DRY=1)
 prints what it would POST. An unreadable pull request, ruleset or run listing
 does nothing and says so. `--record` writes the PR's live reads as a fixture
 directory for the self-test.
+
+R11-CIRED-INHERITED: before a RERUN is POSTed (or printed under --dry-run) the head
+is asked once whether its red is main's own that its run merged
+(dev/audit/rca/inherited_red.py, `inherited_read`). INHERITED with main's tip green,
+INHERITED with the tip red, and UNREAD each print `HOLD ...` and POST nothing: a
+re-run re-tests the old merge, so the head takes a merge of origin/main
+(tools/audit/seat/remerge_main.sh) instead. CLEAR re-runs as before.
 """
 from __future__ import annotations
 
@@ -113,8 +120,38 @@ def plan(sha: str, runs: list, jobs_of, ctx) -> "list[tuple[str, int, str]]":
     return out
 
 
+def inherited_read(sha: str, run=None) -> "tuple[int, str]":
+    """(rc, last non-empty line) of inherited_red.py at <sha>; an exception is UNREAD (2).
+    `run(argv) -> (rc, out)` is a caller's runner (a train's, so its fakes answer offline);
+    None runs the script here, five minutes at most."""
+    root = Path(__file__).resolve().parents[3]
+    argv = [sys.executable, "-I", str(root / "dev/audit/rca/inherited_red.py"), str(root), sha]
+    try:
+        if run is None:
+            p = subprocess.run(argv, capture_output=True, text=True, timeout=300)
+            rc, out = p.returncode, p.stdout
+        else:
+            rc, out = run(argv)
+        lines = [x for x in out.splitlines() if x.strip()]
+        return rc, lines[-1] if lines else ""
+    except Exception as e:  # noqa: BLE001 - an unreadable head is never CLEAR
+        return 2, f"UNREAD {e}"
+
+
+def hold_line(rc: int, line: str) -> "str | None":
+    """The HOLD text for an inherited read that forbids a re-run, or None when CLEAR."""
+    if rc == 0:
+        return None
+    if rc == 1 and "tip=green" in line:
+        return (f"HOLD {line}: tip green -- a re-run re-tests the old merge; "
+                "merge origin/main into the head (tools/audit/seat/remerge_main.sh)")
+    if rc == 1:
+        return f"HOLD {line}: main is red on that unit -- no re-run until main's fix lands"
+    return f"HOLD UNREAD {line}: an unread head is never CLEAR, no re-run"
+
+
 def run(pr: int, repo: str, api, dry: bool, dispatch: bool = False, start=subprocess.run,
-        cache: "Path | None" = None) -> int:
+        cache: "Path | None" = None, inherited=None) -> int:
     p = api(f"repos/{repo}/pulls/{pr}")
     if not isinstance(p, dict) or p.get("state") != "open":
         print(f"ci_rerun: #{pr} unreadable or not open; nothing done")
@@ -129,9 +166,13 @@ def run(pr: int, repo: str, api, dry: bool, dispatch: bool = False, start=subpro
     def jobs_of(rid):
         return (api(f"repos/{repo}/actions/runs/{rid}/jobs?per_page=100") or {}).get("jobs", [])
     print(f"ci_rerun: #{pr} head {sha[:8]} required={sorted(ctx)}{' DRY' if dry else ''}")
-    for act, rid, text in plan(sha, ls.get("workflow_runs", []), jobs_of, ctx):
+    acts = plan(sha, ls.get("workflow_runs", []), jobs_of, ctx)
+    hold = hold_line(*(inherited or inherited_read)(sha)) if any(a == "RERUN" for a, _, _ in acts) else None
+    for act, rid, text in acts:
         if act == "SKIP":
             print(f"SKIP {text} (run {rid})")
+        elif act == "RERUN" and hold:
+            print(f"{hold} :: {text}")
         elif act == "RERUN" and dry:
             print(f"RERUN would: POST runs/{rid}/rerun-failed-jobs :: {text}")
         elif act == "RERUN":
@@ -233,8 +274,26 @@ def self_test() -> int:
                              ("null: --dry-run POSTs nothing", True, [])):
         api, start, posts, _ = stub(runs)
         with contextlib.redirect_stdout(io.StringIO()):
-            run(pr["number"], REPO, api, dry, start=start)
+            run(pr["number"], REPO, api, dry, start=start, inherited=lambda s: (0, "CLEAR"))
         chk(label, posts, want)
+    for label, got in (("R11: an inherited red with main's tip green re-runs nothing", (1, "INHERITED tests / fast base=b red-at=c tip=green")),
+                       ("R11: an inherited red with main's tip red re-runs nothing", (1, "INHERITED tests / fast base=b red-at=c tip=red")),
+                       ("R11: an unread inherited-red answer re-runs nothing", (2, "UNREAD x"))):
+        api, start, posts, _ = stub(runs)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            run(pr["number"], REPO, api, False, start=start, inherited=lambda s, g=got: g)
+        chk(label, (posts, "HOLD" in buf.getvalue()), ([], True))
+
+    def raises(argv):
+        raise TimeoutError("inherited_red.py timed out")
+    rc, line = inherited_read("c" * 40, run=raises)
+    chk("R11: a runner that raises reads UNREAD (rc 2), never CLEAR", (rc, line.startswith("UNREAD ")), (2, True))
+    api, start, posts, _ = stub(runs)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        run(pr["number"], REPO, api, False, start=start, inherited=lambda s: inherited_read(s, run=raises))
+    chk("R11: a raising inherited read re-runs nothing", (posts, "HOLD UNREAD" in buf.getvalue()), ([], True))
     api, start, posts, started = stub([])
     with contextlib.redirect_stdout(io.StringIO()):
         run(pr["number"], REPO, api, False, dispatch=True, start=start)

@@ -329,15 +329,20 @@ R.check(
                 ["dhw:15", "dhw:15", "dhw:15"]),
     str(_ml_t6b),
 )
-# T6c: idle steps continue the leg the pump is in. The pump in hot water, two idle steps, then a
-# DHW-first both step with a 6-min hot-water leg at M = 10. The leg joins the pump's, of unknown
-# length, so it is not lengthened. Null control: the pump in heating lengthens it.
+# T6c: an idle step stops the compressor, so a hot-water leg after it is entered from a stop
+# (#3805, Bankaifan; R11-OUTSIDE-DHW-SHORT-CHARGE). The pump in hot water or heating, two idle
+# steps, then a DHW-first both step with a 6-min hot-water leg at M = 10: lengthened either way,
+# where before this group the pump's hot-water leg joined it. Null control: hot water in step 1
+# continues into step 2's leg, which keeps 6.
 _ml_t6c = (_ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.DHW),
-           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE))
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE),
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 1.0, 1.0], dhw=10, before=_ds_legs.DHW))
 R.check(
-    "T6c, idle steps between the pump's hot-water leg and step 2's 6-min hot-water leg join the two, so M = 10 "
-    "does not lengthen it; null control, the pump in heating lengthens it to 10",
-    _ml_t6c == (["idle:15", "idle:15", "dhw:6 space:9"], ["idle:15", "idle:15", "dhw:10 space:5"]),
+    "T6c, idle steps between the pump's leg and step 2's 6-min hot-water leg are a stop, so M = 10 lengthens it "
+    "whether the pump is in hot water or heating; null control, hot water in step 1 continues into it and it "
+    "keeps 6",
+    _ml_t6c == (["idle:15", "idle:15", "dhw:10 space:5"], ["idle:15", "idle:15", "dhw:10 space:5"],
+                ["idle:15", "dhw:15", "dhw:6 space:9"]),
     str(_ml_t6c),
 )
 
@@ -543,6 +548,82 @@ R.check(
     "null control, a pump in heating lengthens it to 10",
     _ml_solve_legs == {_ds_legs.DHW: "dhw:6 space:9", _ds_legs.SPACE: "dhw:10 space:5"},
     str(_ml_solve_legs),
+)
+
+
+# --- R11-OUTSIDE-DHW-SHORT-CHARGE: a hot-water leg entered from a stop -------
+# Outside report on #3805 by Bankaifan: a 10-min hot-water release from a
+# stopped compressor left the tank flat, and R1 read the release as part of a
+# run an idle step continued. Design: design/R11-OUTSIDE-DHW-SHORT-CHARGE
+# 4e70edba68. R1 cuts a hot-water run at its entry from a stop (after an idle
+# step, or step 0 of a stopped plan); its exit side and R2 read today's run.
+# Every number is invented.
+def _sc_leg(space_kw, dhw_kw, step, first="dhw", before=_ds_legs.IDLE, stopped=False):
+    rule = _ds_legs.LegRule(first, None, 0.0, 10.0, before, stopped)
+    return " ".join(f"{d}:{m:g}" for d, m in _ds_legs.plan_legs(space_kw, dhw_kw, 0.5, rule)[step])
+
+
+_sc_cases = {
+    "after an idle step": _sc_leg([0, 0, 0, 1], [0, 1.5, 0, 0.5], 3),
+    "control, no hot water before": _sc_leg([0, 0, 0, 1], [0, 0, 0, 0.5], 3),
+    "null, a continuing charge": _sc_leg([0, 0, 0, 1], [0, 1.5, 1.5, 0.5], 3),
+    "space first, idle after": _sc_leg([0, 1, 0, 0], [0, 0.5, 0, 0], 1, first="space"),
+}
+R.check(
+    "#3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the "
+    "5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no "
+    "earlier hot water lengthens it either way; a hot-water share after heating in its own step, an idle step "
+    "right of it, keeps today's 5 (the exit side is not cut)",
+    _sc_cases == {"after an idle step": "dhw:10 space:5", "control, no hot water before": "dhw:10 space:5",
+                  "null, a continuing charge": "dhw:5 space:10", "space first, idle after": "space:10 dhw:5"},
+    str(_sc_cases),
+)
+# R2 reads the whole heating run, not one cut at its entry: a space-first leg after an idle step
+# continues the heating run before it (15 + 15 + 9 min), so N = 10 keeps it between hot water.
+_sc_r2 = " | ".join(" ".join(f"{d}:{m:g}" for d, m in step) for step in _ds_legs.plan_legs(
+    [0, 1, 0, 1.5], [1, 0, 0, 1], 0.5, _ds_legs.LegRule("space", None, 10.0, 0.0, _ds_legs.IDLE, True)))
+R.check(
+    "#3805 (Bankaifan): R2 still reads a heating run an idle step continues: a 9-min space-first leg after "
+    "heating and an idle step, hot water on both sides, is kept at N = 10",
+    _sc_r2 == "dhw:15 | space:15 | idle:15 | space:9 dhw:6",
+    _sc_r2,
+)
+_sc_step0 = {stopped: _sc_leg([1, 0, 0, 0], [0.5, 0, 0, 0], 0, before=_ds_legs.DHW, stopped=stopped)
+             for stopped in (True, False)}
+R.check(
+    "#3805 (Bankaifan): step 0's hot-water leg of a plan starting stopped in hot water is lengthened to 10; "
+    "null control, a running hot-water leg joins it and keeps 5",
+    _sc_step0 == {True: "dhw:10 space:5", False: "dhw:5 space:10"},
+    str(_sc_step0),
+)
+
+
+def _sc_parity(settled, pending=None):
+    """The solve's rule and the arbiter's from one planner_fields call, and the duty served at 00:06."""
+    c = _DsArb(_ML_ON)
+    rec = _ds_mod.record_for(c)
+    rec.leg = (_ML_D, _DS_T0 - timedelta(hours=1), _ML_H)
+    rec.signal.tracker.settled = settled
+    rec.signal.tracker.pending = None if pending is None else (pending, _DS_T0)
+    cfg = _DsConfig.from_mapping(c._config)
+    solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
+    arbiter = _ds_mod.leg_rule(rec, cfg)
+    plan = _ds_plan((0, 1.0, 0.5), (900, 0.0, 0.0), (1800, 0.0, 0.0))
+    served = _ds_mod.served_leg(rec, plan, 0, "both", _DS_T0 + timedelta(minutes=6), cfg, 15.0)
+    planned = _ds_legs.plan_legs(plan.power_schedule, plan.dhw_power_schedule, rule=solve)[0][0]
+    return solve == arbiter, solve.stopped, served, planned
+
+
+_sc_par = {"stopped": _sc_parity(False), "running": _sc_parity(True), "unknown": _sc_parity(None),
+           "stop pending": _sc_parity(True, pending=False)}
+R.check(
+    "#3805 (Bankaifan): a pump in hot water whose compressor reads settled stopped as the solve starts prices and "
+    "serves one rule (optimizer._leg_rule == duty_switch.leg_rule, both from one planner_fields write), so the "
+    "arbiter serves step 0's lengthened 10-min hot-water leg at 00:06; null control, a running, unknown or "
+    "pending class reads not stopped and serves heating at 00:06 after today's 5-min leg",
+    _sc_par == {"stopped": (True, True, "dhw", ("dhw", 10.0)), "running": (True, False, "space", ("dhw", 5.0)),
+                "unknown": (True, False, "space", ("dhw", 5.0)), "stop pending": (True, False, "space", ("dhw", 5.0))},
+    str(_sc_par),
 )
 # The leg record: heard from every landed mode write, before the store is loaded.
 _ml_rc = _ds_mod._Record(None, None)
@@ -2322,6 +2403,442 @@ R.check(
     and _RET_WINDOW == _RET_PREVIOUS_RELEASE_DAYS,
     f"days {len(_ret_previous.days_seen)} qdays "
     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
+)
+
+R.section("The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)")
+# A descent (optimizer._descent_pair) prices the capacity threshold as a
+# softplus DESCENT_HINGE_KW wide (tariff.threshold_excess); the objective a
+# plan is scored by keeps the hard hinge. The twins stay row-for-row
+# identical on both arms, which is what keeps the solver's iterate path.
+from heatpump_optimizer.tariff import (  # noqa: E402
+    DESCENT_HINGE_KW as _hz_w,
+    PeakBilling as _HzBill,
+    peak_cost as _hz_exact,
+    peak_cost_batch as _hz_batch,
+    peak_cost_smooth as _hz_smooth,
+    threshold_excess as _hz_excess,
+)
+from heatpump_optimizer.thermal_model import ThermalState as _HzState  # noqa: E402
+from profiles import house as _hz_house, prices as _hz_prices, weather as _hz_weather  # noqa: E402
+
+R.check(
+    "the descent's softplus width is the design's 0.002 kW: on each of "
+    "four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed "
+    "evaluations to at most 0.76x the hard hinge's, where 0.0005 kW "
+    "leaves 1.10x on one; a wider one moves more plans further",
+    _hz_w == 0.002,
+    f"DESCENT_HINGE_KW = {_hz_w!r}",
+)
+# Rule: the softplus sits hinge_kw * ln 2 above the hard hinge at the
+# threshold and meets it a kilowatt either side (threshold_excess's bound).
+_hz_soft = _hz_excess(np.array([2.0, 3.0, 4.0]), 3.0, _hz_w)
+R.check(
+    "the descent's threshold excess is the hard hinge but for at most "
+    "hinge_kw * ln 2, reached at the threshold",
+    abs(_hz_soft[1] - _hz_w * np.log(2.0)) < 1e-12
+    and abs(_hz_soft[0]) < 1e-12 and abs(_hz_soft[2] - 1.0) < 1e-12,
+    f"excess at 2, 3, 4 kW over 3 kW: {_hz_soft.tolist()}",
+)
+
+# Rule: per (offset, window, factors) arm, row b of the batch equals the
+# scalar on row b's plan, under the softplus width; rows span separated
+# peaks, a plateau, windows on and just off the threshold, and none above.
+_hz_rng = np.random.default_rng(43)
+_hz_rows = np.vstack([
+    _hz_rng.uniform(0.0, 9.0, size=96),
+    np.full(96, 7.0),
+    np.full(96, 1.5),
+    np.full(96, 1.499),
+    _hz_rng.uniform(0.0, 2.5, size=96),
+])
+_hz_base = np.full(96, 1.5)
+_hz_facs = np.tile(np.array([1.0, 0.0, 0.5, 1.0]), 24)
+_hz_bad = []
+for _hz_off in (0, 1, 3):
+    for _hz_win in (60, 15, 45):
+        for _hz_fac in (None, _hz_facs[: 96 // max(1, _hz_win // 15)]):
+            _hz_bill = _HzBill(3.0, 20.0, _hz_win, 0.25, 3, _hz_off, window_factors=_hz_fac)
+            _hz_got = _hz_batch(_hz_rows, _hz_base, _hz_bill, _hz_w)
+            _hz_bad += [
+                f"off={_hz_off} win={_hz_win} row={b}" for b in range(_hz_rows.shape[0])
+                if _hz_got[b] != _hz_smooth(_hz_rows[b], _hz_base, _hz_bill, _hz_w)]
+R.check(
+    "peak_cost_batch is peak_cost_smooth on every row under the descent's "
+    "softplus threshold, bit for bit",
+    not _hz_bad,
+    f"first divergences: {_hz_bad[:3]}",
+)
+
+_hz_opt = _DspOpt(
+    _DspTM(_DspTP.from_config(_hz_house(two_zone=False))),
+    _DspCfg(peak_price_per_kw=20.0, peak_threshold_kw=3.0),
+)
+_hz_cap, _hz_capb = _hz_opt._grid_terms(96, 0.25)
+_hz_load = _hz_opt.config.baseline_load_array(96)
+_hz_on = np.full(96, 3.0) - _hz_load  # every hourly window exactly on the threshold
+_hz_pb = _hz_opt._peak_billing(96, 0.25, None)
+R.check(
+    "the scored capacity term keeps the hard threshold, and a descent's "
+    "takes the softplus, scalar and batch alike",
+    _hz_cap(_hz_on) == _hz_smooth(_hz_on, _hz_load, _hz_pb) == _hz_exact(_hz_on, _hz_load, _hz_pb) == 0.0
+    and _hz_capb(_hz_on[None, :])[0] == 0.0
+    and _hz_cap(_hz_on, "relaxed") == _hz_smooth(_hz_on, _hz_load, _hz_pb, _hz_w) > 0.0
+    and _hz_capb(_hz_on[None, :], "unpriced")[0] == _hz_cap(_hz_on, "unpriced"),
+    f"scored {_hz_cap(_hz_on)!r}, descent {_hz_cap(_hz_on, 'relaxed')!r}",
+)
+
+
+class _HzCaptured(Exception):
+    """Ends optimize() at the multi-start, once its objective pair is held."""
+
+
+def _hz_capture():
+    """The production with-DHW objective twins from one real capacity-tariff solve."""
+    params = _DspTP.from_config(_hz_house(two_zone=False))
+    params.dhw_enabled = True
+    opt = _DspOpt(_DspTM(params), _DspCfg(
+        horizon_hours=24, time_step_minutes=15,
+        peak_price_per_kw=60.0, peak_threshold_kw=0.5))
+    start = datetime(2026, 1, 15, 0, 45)
+    pr = _hz_prices("winter_typical", start)[:96]
+    ot, wi, ra, so = (np.asarray(a, dtype=float)[:96] for a in _hz_weather("winter_cold", start))
+    held = {}
+
+    def _msm(objective, candidates, bounds, *a, **kw):
+        held.update(objective=objective, batch=kw.get("batch_objective"), args=kw.get("args", a))
+        raise _HzCaptured
+
+    orig = _dsp_om._multi_start_minimize
+    _dsp_om._multi_start_minimize = _msm
+    try:
+        opt.optimize(inputs=solve_inputs(
+            initial_state=_HzState(
+                room_temperature=21.0, slab_temperature=22.0,
+                outdoor_temperature=float(ot[0]), upper_floor_temperature=21.0,
+                lower_floor_temperature=21.0, dhw_temperature=50.0,
+                dhw_hours_since_legionella=20.0, buffer_tank_temperature=40.0),
+            prices=pr, outdoor_temps=ot, wind_speeds=wi, precipitation=ra,
+            solar_radiation=so, start_time=start))
+    except _HzCaptured:
+        pass
+    finally:
+        _dsp_om._multi_start_minimize = orig
+    return held
+
+
+# Flat plans in 0.05 kW steps walk the metering windows across the
+# threshold, where the softplus and the hard hinge differ; the reach check
+# is the walk's own precondition.
+_hz_held = _hz_capture()
+_hz_grid = np.repeat(np.arange(0.0, 6.0, 0.05)[:, None], 96, axis=1)
+_hz_obj, _hz_args = _hz_held["objective"], _hz_held["args"]
+_hz_vals = _hz_held["batch"](_hz_grid, *_hz_args, descent="relaxed")
+_hz_rows_d = [float(_hz_obj(row, *_hz_args, descent="relaxed")) for row in _hz_grid]
+R.check(
+    "the objective twins agree row for row, bit for bit, on a descent",
+    [float(v) for v in _hz_vals] == _hz_rows_d,
+    f"first divergences: {[i for i, v in enumerate(_hz_vals) if float(v) != _hz_rows_d[i]][:3]}",
+)
+R.check(
+    "and that walk reaches the threshold, where a descent prices "
+    "differently from the scored objective",
+    any(_hz_rows_d[i] != float(_hz_obj(row, *_hz_args)) for i, row in enumerate(_hz_grid)),
+    "no row's descent objective differs from its scored one",
+)
+
+R.section("R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone")
+# Rests on outside pull request 3529 (Bankaifan's two descents). The stage
+# shipped the lower plan per stage call, and the hot-water re-plans after it
+# were handed that plan. So a solve could publish above one descent arm run
+# alone through every stage call. Where a stop is priced and no pin or
+# throttled cap can re-solve after it, the first solve runs each arm through
+# every call and ships the lowest. The house is the finder's
+# (dev/audit/harnesses/r11_honest_starts_runs.py, scan mode, price phase 30).
+# At -2 degC the duty-cycle install published 0.06 above its operand arm on
+# all four kernel classes the design measured.
+import heatpump_optimizer.optimizer as _sco_om  # noqa: E402
+
+_SCO_PAIR, _SCO_OFF, _SCO_STEPS = (1.0, 0.0), (501.0, 0.0), np.arange(96)
+_sco_real_plans, _sco_real_better = _sco_om._relaxed_plans, _sco_om._better_objective
+_sco_real_owd = _sco_om.HeatPumpOptimizer._optimize_with_dhw
+_sco_real_caps = _sco_om.HeatPumpOptimizer._build_space_power_caps
+
+
+def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
+    """The scan's house at -2 degC: the optimizer and its published result."""
+    params = _sco_om.ThermalParameters()
+    params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
+    params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.5, 5.5, True
+    cfg = _sco_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
+    cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, _SCO_OFF
+    opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(params), cfg)
+    outdoor = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
+    return opt, opt.optimize(inputs=solve_inputs(
+        initial_state=_sco_om.ThermalState(
+            room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+            slab_temperature=21.0, outdoor_temperature=float(outdoor[0]), buffer_tank_temperature=30.0,
+            dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
+        prices=1.3 + 0.9 * np.sin(2 * np.pi * (_SCO_STEPS - 30) / 96.0), outdoor_temps=outdoor,
+        start_time=datetime(2026, 1, 10, tzinfo=timezone.utc), dhw_pins=pins))
+
+
+def _sco_arm(arm, caps=None):
+    """``arm`` alone, or both: each one descends both and keeps one, never the
+    production arm switch, so a mutant of that switch moves one side only.
+    Returns the solve, each stage call's (starts, arm, plans, result), and the score
+    of each arm ranked against its incumbent. ``caps`` stands in for
+    ``_build_space_power_caps``."""
+    calls, scored = [], []
+
+    def plans(*args):
+        res, relaxed = _sco_real_plans(*(args if arm == "both" else args[:6]))
+        calls.append((len(args[4]), args[6] if len(args) > 6 else "both", len(relaxed), res is not None))
+        return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
+
+    def better(left, right):
+        scored.append(float(right.objective_value))
+        return _sco_real_better(left, right)
+
+    _sco_om._relaxed_plans, _sco_om._better_objective = plans, better
+    _sco_om.HeatPumpOptimizer._build_space_power_caps = caps or _sco_real_caps
+    try:
+        return _sco_solve(), calls, scored
+    finally:
+        _sco_om._relaxed_plans, _sco_om._better_objective = _sco_real_plans, _sco_real_better
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_real_caps
+
+
+def _sco_same(a, b):
+    return (a is None and b is None) or (a is not None and b is not None and np.array_equal(a, b))
+
+
+_sco = {arm: _sco_arm(arm) for arm in ("both", "operand", "unpriced")}
+_sco_of = {arm: float(got[0][1].objective_value) for arm, got in _sco.items()}
+_sco_win = min(("operand", "unpriced"), key=_sco_of.get)
+R.check(
+    "a first solve with a stop priced publishes at most each descent arm run alone "
+    "through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
+    _sco_of["both"] <= min(_sco_of["operand"], _sco_of["unpriced"]) + 1e-9,
+    f"{_sco_of}",
+)
+_sco_both_opt, _sco_calls, _sco_scored = _sco["both"][0][0], _sco["both"][1], _sco["both"][2]
+R.check(
+    "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
+    "descends once from the first call's starts, one descent and its result per single-arm stage call, "
+    "and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)",
+    _sco_scored == [_sco_of["operand"], _sco_of["unpriced"]]
+    and sum(n > 2 for n, *_ in _sco_calls) == 1
+    and all(plans == (2 if arm == "both" else 1) and res for _, arm, plans, res in _sco_calls)
+    and {arm for _, arm, *_ in _sco_calls} == {"both", "operand", "unpriced"}
+    and _sco_same(_sco_both_opt._space_avail, _sco[_sco_win][0][0]._space_avail)
+    and _sco_same(_sco_both_opt._dhw_requirement, _sco[_sco_win][0][0]._dhw_requirement),
+    f"scored {_sco_scored} arms {_sco_of} calls {_sco_calls} winner {_sco_win}",
+)
+
+# ``_lowest_arm`` alone, with a ``through`` that records the state each arm
+# starts from and leaves its own, the combi store's hot-water fraction among it,
+# and keeps what the production arm keeps (``_arm_state``; before it, the
+# availability and the requirement alone).
+_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement",
+                              _combi_dhw_fraction="entry fraction")
+_sco_lo_seen = []
+
+
+def _sco_lo_through(arm, first):
+    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement,
+                         _sco_lo_opt._combi_dhw_fraction))
+    if first is not None and not first:
+        first.append("the both arm's first stage call")
+    _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
+    _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
+    kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
+    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm, kept=kept)
+
+
+_sco_lo = getattr(_sco_om, "_lowest_arm", None)
+_sco_lo_branched = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, True)
+_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement, _sco_lo_opt._combi_dhw_fraction)
+_sco_lo_entries = list(_sco_lo_seen)
+_sco_lo_seen.clear()
+_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
+_sco_lo_opt._combi_dhw_fraction = "entry fraction"
+_sco_lo_plain = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, False)
+R.check(
+    "each descent arm starts from the solve's entry availability, requirement and combi hot-water "
+    "fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone "
+    "(R11-SEAM-solver-coopt, R11-SEAM-combi-split)",
+    _sco_lo is not None
+    and [a for a, *_ in _sco_lo_entries] == ["both", "operand", "unpriced"]
+    and all(entry[1:] == ("entry avail", "entry requirement", "entry fraction") for entry in _sco_lo_entries)
+    and _sco_lo_branched.arm == "operand"
+    and _sco_lo_state == ("avail operand", "requirement operand", "fraction operand")
+    and [a for a, *_ in _sco_lo_seen] == ["both"] and _sco_lo_plain.arm == "both",
+    f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
+)
+# The same on a combi store's solve. The flux exchange inside ``_co_optimize``
+# sets the fraction, so each arm leaves its own; the published fraction and the
+# baseline it prices must be the shipped arm's. No combi store branches in
+# production (its store needs a throttling valve, whose cap repair keeps the first
+# solve unbranched), so the branch is forced at ``_optimize_with_dhw``. On the
+# scan's house at price phase 30 the both arm ships on a tie with the operand
+# and the unpriced arm runs last, with another fraction.
+_sco_cb_real_lo, _sco_cb_seen = _sco_om._lowest_arm, []
+
+
+def _sco_cb_lo(opt, through, branch):
+    arms = []
+
+    def spy(arm, first):
+        got = through(arm, first)
+        arms.append((got, opt._combi_dhw_fraction))
+        return got
+
+    shipped = _sco_cb_real_lo(opt, spy, branch)
+    _sco_cb_seen.append((branch, [f for got, f in arms if got is shipped], opt._combi_dhw_fraction,
+                         [f for _, f in arms]))
+    return shipped
+
+
+def _sco_cb_branched(self, h, planner):
+    return _sco_real_owd(self, _hdr_with(h, branch_descents=True), planner)
+
+
+_sco_cb_params = _sco_om.ThermalParameters(
+    dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0,
+    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0,
+    min_electrical_power=1.5, max_electrical_power=5.5)
+_sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
+_sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
+_sco_cb_out = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
+_sco_om._lowest_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_lo, _sco_cb_branched
+try:
+    _sco_cb = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_cb_params), _sco_cb_cfg).optimize(
+        inputs=solve_inputs(
+            initial_state=_sco_om.ThermalState(
+                room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+                slab_temperature=21.0, outdoor_temperature=float(_sco_cb_out[0]), buffer_tank_temperature=45.0,
+                dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
+            prices=1.3 + 0.9 * np.sin(2 * np.pi * (_SCO_STEPS - 30) / 96.0), outdoor_temps=_sco_cb_out,
+            start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+finally:
+    _sco_om._lowest_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_real_lo, _sco_real_owd
+R.check(
+    "a branched combi solve keeps the shipped arm's hot-water fraction, not the last arm's, "
+    "and publishes the last solve's (R11-SEAM-combi-split)",
+    bool(_sco_cb_seen) and all(branch and kept[:1] == [left] for branch, kept, left, _ in _sco_cb_seen)
+    and any(len(set(fractions)) > 1 and fractions[-1] != kept[0] for _, kept, _, fractions in _sco_cb_seen)
+    and _sco_cb.combi_dhw_fraction == _sco_cb_seen[-1][2],
+    f"{_sco_cb_seen} published {_sco_cb.combi_dhw_fraction}",
+)
+_sco_flags = []
+
+
+def _sco_flagged(self, h, planner):
+    _sco_flags.append(getattr(h, "branch_descents", None))
+    return _sco_real_owd(self, h, planner)
+
+
+def _sco_unbranched(self, h, planner):
+    """``_optimize_with_dhw`` as a solve that never branches over the arms."""
+    return _sco_real_owd(self, _hdr_with(h, branch_descents=False) if hasattr(h, "branch_descents") else h, planner)
+
+
+def _sco_caps(throttling):
+    """``_build_space_power_caps`` as an install whose space power is capped."""
+    return lambda self, n, *a: (throttling, np.full(n, 5.5), None)
+
+
+def _sco_with(owd, throttled=False, **kw):
+    _sco_om.HeatPumpOptimizer._optimize_with_dhw = owd
+    if throttled:
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_caps(True)
+    try:
+        return _sco_solve(**kw)[1]
+    finally:
+        _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_real_owd
+        _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_real_caps
+
+
+# Running every arm from the same first stage call must not publish above the
+# solve that never branches. An arm set without the both arm did, by 0.1152 on
+# the modulating clamped install at -2 degC (the design's fix2).
+_sco_mod_branched = _sco_with(_sco_flagged, clamp=True)
+_sco_mod_today = _sco_with(_sco_unbranched, clamp=True)
+R.check(
+    "a branched first solve publishes at most the same solve unbranched, and only the first "
+    "solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)",
+    float(_sco_mod_branched.objective_value) <= float(_sco_mod_today.objective_value) + 1e-9
+    and _sco_flags[:1] == [True] and not any(_sco_flags[1:]),
+    f"{_sco_mod_branched.objective_value} {_sco_mod_today.objective_value} {_sco_flags}",
+)
+# The flag's on side under a cap. ``power_caps`` exists on an install that
+# does not throttle whenever extra caps, a blocked mode or an Off window is
+# set. No cap repair follows there, so its first solve still branches and
+# publishes at most each arm run alone under the same cap.
+_sco_flags.clear()
+_sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_flagged
+try:
+    _sco_capped = {arm: _sco_arm(arm, _sco_caps(False))[0][1] for arm in ("both", "operand", "unpriced")}
+finally:
+    _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_real_owd
+_sco_capped_of = {arm: float(got.objective_value) for arm, got in _sco_capped.items()}
+R.check(
+    "a first solve under a space-power cap that does not throttle still branches over the "
+    "descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, "
+    "pull request 3529)",
+    _sco_flags[:1] == [True]
+    and _sco_capped_of["both"] <= min(_sco_capped_of["operand"], _sco_capped_of["unpriced"]) + 1e-9,
+    f"{_sco_capped_of} {_sco_flags}",
+)
+
+# The flag's off side. A manual pin, a throttled cap, an unpriced stop or an
+# unpriced start leaves every solve on today's path, bit for bit. A smart_write
+# valve on the store throttles, so its first solve, its hold candidate and its
+# cap repair all stay there.
+_sco_off = {}
+for _sco_cell, _sco_kw in (
+    ("pinned", {"pins": np.r_[np.zeros(4), np.full(92, np.nan)]}),
+    ("throttled", {"throttled": True}),
+    ("no stop", {"pair": (0.0, 0.0)}),
+    ("no start", {"cost": 0.0}),
+    ("store", {"valve": "smart_write"}),
+):
+    _sco_flags.clear()
+    _sco_on = _sco_with(_sco_flagged, **_sco_kw)
+    _sco_plain = _sco_with(_sco_unbranched, **_sco_kw)
+    _sco_off[_sco_cell] = (list(_sco_flags), _sco_on.power_schedule == _sco_plain.power_schedule
+                           and _sco_on.dhw_power_schedule == _sco_plain.dhw_power_schedule
+                           and _sco_on.objective_value == _sco_plain.objective_value
+                           and _sco_on.status == _sco_plain.status)
+R.check(
+    "no solve branches over the descent arms under a manual pin, a throttled cap, no priced "
+    "stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)",
+    all(flags and not any(flags) and same for flags, same in _sco_off.values())
+    and len(_sco_off["store"][0]) >= 2,
+    f"{_sco_off}",
+)
+# Each descent's relaxed plan is held in its own box, whatever x its
+# multi-start returns: the operand's in the headroom, the unpriced one's in
+# the bound no stop cuts, each arm alone as in both. The multi-start is
+# stubbed to return an x below zero and past both boxes.
+_sco_box_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
+_sco_box_cfg.duty_switch_stop_probability, _sco_box_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
+_sco_box_opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_om.ThermalParameters()), _sco_box_cfg)
+_sco_box_scope = ([(0.0, 9.0)] * 3, lambda *a, **k: 0.0, lambda *a, **k: np.zeros(1), None)
+_sco_real_ms = _sco_om._multi_start_minimize
+_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.array([-0.5, 3.0, 0.75]))
+try:
+    _sco_box = {arm: [p.tolist() for p in _sco_om._relaxed_plans(
+        _sco_box_opt, lambda start: (np.array([1.0, 2.0, 0.5]), _sco_box_scope), _sco_box_scope,
+        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1]] for arm in ("both", "operand", "unpriced")}
+finally:
+    _sco_om._multi_start_minimize = _sco_real_ms
+R.check(
+    "each descent's relaxed plan is clipped into its own box, the operand's to the headroom and "
+    "the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)",
+    _sco_box == {"both": [[0.0, 2.5, 0.75], [0.0, 2.0, 0.5]], "operand": [[0.0, 2.5, 0.75]],
+                 "unpriced": [[0.0, 2.0, 0.5]]},
+    f"{_sco_box}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

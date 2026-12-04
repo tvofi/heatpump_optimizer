@@ -781,6 +781,10 @@ meter. The **Compressor Frequency Advisor** sensor then shows what frequency the
 current plan's power would ask for. That is the whole observe stage: no actuation
 of any kind, just evidence for your go/no-go.
 
+For an example of a heat pump read over Modbus through ESPHome, see the experimental,
+AI-assisted [esphome-heating-monitor](https://github.com/tvofi/esphome-heating-monitor)
+(a Rotenso Windmi; not an official or supported part of this project).
+
 Switching the frequency mode to **control** is a deliberate, separate step. The
 optimizer then writes the recommendation via `number.set_value` — at most one
 write per five minutes, clamped to the entity's own limits, with a watchdog: a

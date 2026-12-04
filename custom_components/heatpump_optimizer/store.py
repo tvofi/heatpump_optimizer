@@ -49,6 +49,9 @@ from .draw_range import ASK_FOLLOWS, ASK_IGNORED, ASK_PENDING, MAP_COLUMNS, RUNN
 from .price_tiles import TILE_NAMES
 from .const import HISTORY_LENGTH
 from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
+from .duty_ledger import VERDICTS, WRITE_REASONS
+from .plan_step import PLAN_STEP_MINUTES
+from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
 from .ledger import BILLED_LINES, migrate_ledger_v1
@@ -382,6 +385,7 @@ _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loa
 #: cell leaves a row no single cycle wrote.
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
 #: ``off_restore._entry_of``: a baseline is the entity beside its value.
+_COMMAND = "a manual plan is one user command: one unreadable field discards it whole"
 _ARMED = "an entity without its baseline value, or a value without its entity, reads as no baseline"
 #: The longest span two datetimes bound, in hours: a duration summed from runs
 #: between stored instants is no longer, and a timedelta holds it with room
@@ -577,6 +581,17 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # restore's baseline for it (D16-s3-01).
         **{f"night_before/night_{e}_hour": Domain("int", 0, 23) for e in ("start", "end")},
         **{f"night_before/night_{e}_minute": Domain("int", 0, 59) for e in ("start", "end")},
+        # The duty ledger's closed rows (``duty_ledger.close``), each checked
+        # again by ``duty_ledger.restored_row``.
+        "log/#/start": _AT, "log/#/verdict": Domain("choice", choices=VERDICTS),
+        "log/#/planned": Domain("choice", null=True, choices=("dhw", "space", "both")),
+        "log/#/actual": Domain("choice", null=True, choices=("dhw", "space", "idle")),
+        "log/#/tank_open": Domain("real", null=True), "log/#/tank_close": Domain("real", null=True),
+        "log/#/dhw_min": Domain("int", 0, PLAN_STEP_MINUTES), "log/#/seen_min": Domain("int", 0, PLAN_STEP_MINUTES),
+        "log/#/writes/#/0": Domain("int", 0, PLAN_STEP_MINUTES - 1),
+        "log/#/writes/#/1": Domain("choice", choices=("supply", "mode")),
+        "log/#/writes/#/2": Domain("choice", choices=(True, False, MODE_HEAT, MODE_DHW, MODE_HEAT_DHW)),
+        "log/#/writes/#/3": Domain("choice", choices=WRITE_REASONS),
     },
     # duty_switch.py: per direction the decayed counts, latch, off times and tallies.
     "duty_switch": {
@@ -612,10 +627,12 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "codes/~": _TEXT, **{f"codes/*/{i}": _COUNT for i in range(3)},
         }.items()
     },
+    # A user command, executed as given or not at all: ``ManualOverride.from_dict``
+    # raises on a bad expiry or slot and the loader discards the plan whole.
     "manual_plan": {
-        **{f"{k}_slots": _ABSENT for k in ("space", "dhw")},
-        **{f"{k}_slots/#/{e}": _AT for k in ("space", "dhw") for e in ("start", "end")},
-        "expires_at": _AT, "created_at": _AT0,
+        **{f"{k}_slots": _ABSENT._replace(whole=_COMMAND) for k in ("space", "dhw")},
+        **{f"{k}_slots/#/{e}": _AT._replace(whole=_COMMAND) for k in ("space", "dhw") for e in ("start", "end")},
+        "expires_at": _AT._replace(whole=_COMMAND), "created_at": _AT0,
     },
     "snapshots": {
         "snapshots/#/taken_at": _AT, "snapshots/#/healthy": _FLAG, "snapshots/#/accuracy": _ABSENT,

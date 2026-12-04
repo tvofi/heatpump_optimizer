@@ -237,6 +237,8 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
       regressed, or the raise path below where only it lands the better
       architecture; a production diff also takes sound score gains in code it
       touches, dS in `## Figures`;
+    - a feature with no design note covers `designer.md` step 5's setup matrix in its
+      body, a design trace `fix-review.md` step 9 blocks on (tvofi 2026-12-04);
     - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
       one step 14 forces is made, then raised. A test or acceptance ordering two
       solves' scores (priced never above unpriced) holds by construction only on a
@@ -287,9 +289,6 @@ never a bare assertion; the reviewer judges them (`fix-review.md` step 14).
 Put any finding that **changes how a later stage must work** in that
 stage's own brief — `finding-propagation.md` states the test,
 what to write and where it goes.
-Name the destination in your PR body — which brief, contract, carry file or
-roster received it — so the reviewer checks the destination rather than takes
-your word.
 
 **A finding in your own group's seam is built in this PR, not carried.**
 `Carry: <own group>` only names a pending owner or orchestrator ruling, or a

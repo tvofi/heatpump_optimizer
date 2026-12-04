@@ -410,8 +410,14 @@ FORBIDDEN = {
 
 TRACEBACK_HEAD = "Traceback (most recent call last):"
 
-#: Home Assistant's ``migrate_deprecated_entity_members`` report.
+#: Home Assistant's two deprecation reports that name an integration: the
+#: entity-member one (``migrate_deprecated_entity_members``) and the one
+#: ``helpers.deprecation`` logs for a deprecated constant, alias, function or
+#: class a custom integration reached ("The deprecated alias UNDEFINED was used
+#: from heatpump_optimizer", 2026.12.0). Only the first was read until that
+#: report stood in the stable lane's log under a passing check.
 DEPRECATED_MEMBER = "provides the deprecated"
+DEPRECATED_USE = re.compile(r"The deprecated \w+ \S+ was \w+ from (\w+)\.")
 
 # The repairs that mean the solve route itself is in trouble. Named rather than
 # "the integration raised nothing", because a defaults-only entry with no
@@ -3508,6 +3514,16 @@ def _a4_update_failed_traceback(block: str) -> bool:
     )
 
 
+def deprecation_reports(text: str) -> list[str]:
+    """The log lines in which Home Assistant reports a deprecation on this package."""
+    return [
+        line
+        for line in text.splitlines()
+        if (DEPRECATED_MEMBER in line and PACKAGE_NAME in line)
+        or any(m.group(1) == PACKAGE_NAME for m in DEPRECATED_USE.finditer(line))
+    ]
+
+
 def _scan_pin(checks: Checks, text: str) -> None:
     for name, needle in FORBIDDEN.items():
         hits = [line for line in text.splitlines() if needle in line]
@@ -3519,12 +3535,10 @@ def _scan_pin(checks: Checks, text: str) -> None:
     # A core that moved an entity API to new names logs, once per class,
     # every class of this package still defining the old one, then stops
     # reading it at the stated removal (the climate temperatures, 2026.11).
-    # The line is a WARNING with no traceback, so nothing above sees it.
-    hits = [
-        line
-        for line in text.splitlines()
-        if DEPRECATED_MEMBER in line and PACKAGE_NAME in line
-    ]
+    # A deprecated module name this package imports is logged once per use
+    # site, and is gone at its stated removal too. Each line is a WARNING
+    # with no traceback, so nothing above sees it.
+    hits = deprecation_reports(text)
     checks.check(
         "log:no_deprecated_member",
         not hits,
