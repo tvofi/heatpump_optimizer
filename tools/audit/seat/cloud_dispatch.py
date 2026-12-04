@@ -466,7 +466,8 @@ def _git(repo_dir: str, *argv: str, stdin: str | None = None) -> str:
 
 def _topic_of(group: dict) -> str:
     """The topic a group's seat returns under: its branch, less the `handoff/` prefix."""
-    return roster_lib.branch_of(group).removeprefix("handoff/")
+    b = roster_lib.branch_of(group)  # P-R11-DISPATCH-PART: a roster branch may be handoff/<t> or fix/<t>
+    return b.removeprefix("handoff/").removeprefix("fix/")
 
 
 def _tip(repo_dir: str, ref: str) -> str:
@@ -560,8 +561,9 @@ def part_line(group_id: str, pending: list[int], part: int) -> str:
     if not part:
         if len(pending) <= PART_CARRIES:
             return ""
+        nums = ", ".join(f"part {i + 1} = {r}" for i, r in enumerate(split.split(", ")))
         raise Refusal(f"{group_id} holds {len(pending)} pending carries, over the fixer's five (fixer.md): "
-                      f"dispatch serial parts, each at the previous part's handoff, with --part <k>: {split}")
+                      f"dispatch serial parts, each at the previous part's handoff, with --part <k> (1-based, k is the part number; {nums}): {split}")
     if len(pending) <= PART_CARRIES:
         raise Refusal(f"--part {part}: {group_id} holds five or fewer pending carries ({len(pending)}), no split")
     parts = split.split(", ")
