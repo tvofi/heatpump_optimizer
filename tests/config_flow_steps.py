@@ -2737,6 +2737,16 @@ async def options_advanced_pages():
         and saved_map == good_map,
         f"errors={ragged.get('errors')!r} type={saved.get('type')!r} saved={saved_map!r}",
     )
+    text_fields = {f.key: f.widget.config for f in config_flow._OPTION_FIELDS
+                   if f.key in (const.CONF_COP_MAP, const.CONF_GRID_FEE_RULES)}
+    check(
+        "opt_thermal_model",
+        "happy",
+        "the performance map and the grid-fee rules are multiline text fields",
+        text_fields == {const.CONF_COP_MAP: {"type": "text", "multiline": True},
+                        const.CONF_GRID_FEE_RULES: {"type": "text", "multiline": True}},
+        f"{text_fields!r}",
+    )
 
     # building_preset: the questionnaire, options-side. Enabling it derives
     # physics from the answers; disabling it leaves the numbers alone.

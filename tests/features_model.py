@@ -22,7 +22,6 @@ import numpy as np
 
 from harness import FakeEntry, FakeHass, Results
 
-from heatpump_optimizer import config_flow as _cm_flow
 from heatpump_optimizer import cop_law as _cm_law
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -80,7 +79,7 @@ R.check("outdoor outside the axis holds the edge column",
 _cm_dhw65 = 1.5 * (338.15 / 58.0) / (328.15 / 48.0)
 R.check("a tank above the top row pays the Carnot lift from it",
         abs(_cm1.compute_cop_dhw(-7.0, 65.0) - _cm_dhw65) < 1e-12
-        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_ratio(7.0, 65.0, 55.0)),
+        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_ratio(7.0, 7.0, 65.0, 55.0)),
         f"{_cm1.compute_cop_dhw(-7.0, 65.0)!r} vs {_cm_dhw65!r}")
 _cm_flat = _cm_model("-20 0 20\n35 3 3.5 4\n55 2.5 2.5 2.5\n")
 _cm_rows = [[_cm_flat.compute_cop_dhw(o, s) for o in np.arange(-25.0, 31.0, 1.0)] for s in (65.0, 70.0, 75.0)]
@@ -159,7 +158,7 @@ _cm_refusals = {
     "-7 2\n35 2 3\n55 0.5 2\n": "cop_map_cop_range",
     "-7;2\n35;2,0;3,0\n55;1,5;2,2\n": None,
 }
-_cm_got = {t: _cm_flow._cop_map_errors({"heat_pump_cop_map": t}).get("heat_pump_cop_map") for t in _cm_refusals}
+_cm_got = {t: _cm_law.map_errors(t, "heat_pump_cop_map").get("heat_pump_cop_map") for t in _cm_refusals}
 R.check("the options flow refuses each malformed map with its own key",
         _cm_got == _cm_refusals, f"{_cm_got}")
 R.check("the learning view names the map basis only under a map",
@@ -174,10 +173,10 @@ _CM_DOC_EXAMPLE = """# outdoor:  -15   -7    2    7
 """
 _cm_doc = _cm_law.map_from_config(_CM_DOC_EXAMPLE, True)
 R.check("the guide's example map, its # comment line included, parses as a 4 x 3 map",
-        _cm_flow._cop_map_errors({"heat_pump_cop_map": _CM_DOC_EXAMPLE}) == {} and _cm_doc is not None
+        _cm_law.map_errors(_CM_DOC_EXAMPLE, "heat_pump_cop_map") == {} and _cm_doc is not None
         and _cm_doc.outdoor_c == (-15.0, -7.0, 2.0, 7.0) and _cm_doc.supply_c == (35.0, 45.0, 55.0)
         and _cm_doc.cop[0] == (2.3, 2.8, 3.4, 4.1),
-        f"{_cm_flow._cop_map_errors({'heat_pump_cop_map': _CM_DOC_EXAMPLE})}")
+        f"{_cm_law.map_errors(_CM_DOC_EXAMPLE, 'heat_pump_cop_map')}")
 R.check("an unparseable stored map prices the nameplate, never a guess",
         _CmTP.from_config({"heat_pump_cop_map": "-7 2\n35 2 3 4\n"}).cop_map is None)
 
@@ -277,5 +276,104 @@ R.check("the learning view publishes cop_basis map under a map, nothing on the n
 R.check("the model-status sensor's cop attribute carries basis map only under a map",
         _cm_cop_attr["map"].get("basis") == "map" and "basis" not in _cm_cop_attr["nameplate"],
         f"{_cm_cop_attr}")
+
+# One Carnot kernel serves the scalar law, the batch twin and the map. Its
+# outdoor is capped at the rating (7 degC) and floored at the nameplate factor's
+# pinned band (7 - 28 = -21 degC). The expected values are the Carnot arithmetic
+# written out, at a 55 degC flow against the 35 degC reference.
+_cm_at = {o: (328.15 / (328.15 - (o + 273.15))) / (308.15 / (308.15 - (o + 273.15))) for o in (7.0, 0.0, -21.0)}
+_cm_np_tm = _cm_wnp._thermal_model
+_cm_lift = {o: _cm_np_tm.flow_lift_factor(o, 55.0) for o in (20.0, 7.0, 0.0, -21.0, -40.0)}
+R.check("the nameplate lift is the Carnot ratio, capped at the rating outdoor and floored at the pinned band's edge",
+        _cm_lift == {20.0: _cm_at[7.0], 7.0: _cm_at[7.0], 0.0: _cm_at[0.0], -21.0: _cm_at[-21.0], -40.0: _cm_at[-21.0]}
+        and _cm_at[7.0] < _cm_at[0.0] < _cm_at[-21.0] < 1.0 and _cm_np_tm.flow_lift_factor(0.0, 35.0) == 1.0,
+        f"{_cm_lift} against {_cm_at}")
+_cm_rows = _cm_law.carnot_ratio(7.0, 0.0, np.array([30.0, 55.0, 2000.0]), 35.0)
+R.check("the kernel is elementwise for the batch twin, bitwise the scalar's, and floored at 0.25",
+        _cm_rows[1] == _cm_lift[0.0] and _cm_rows[2] == 0.25 and _cm_rows[0] > 1.0
+        and _cm_law.carnot_ratio(7.0, 0.0, 2000.0, 35.0, max) == 0.25, f"{_cm_rows!r}")
+
+R.check("the kernel keeps a 1 K minimum lift on the flow and on the reference",
+        _cm_law.carnot_ratio(40.0, 40.0, 40.5, 35.0, max) == 313.65 / 308.15, f"{_cm_law.carnot_ratio(40.0, 40.0, 40.5, 35.0, max)!r}")
+# The nameplate law through the same kernel: a tank at or below the reference
+# flow pays no lift and earns no boost, on the scalar law and on the batch twin.
+# The twin's rows are the scalar's bitwise at the live outdoor.
+_cm_npl = _cm_model(text="", defrost_derate=_CmDerate(), cop_flow_carnot=True, cop_scale=0.93)
+_cm_np_bad = [(o, t) for o in (-25.0, -7.0, -3.3, 0.0, 4.4, 7.0, 15.0)
+              for t, b in zip(_cm_tanks, _cm_npl._batch_cop(o, None, _cm_tanks, True))
+              if b != _cm_npl.compute_cop(o, flow_temp=float(t))]
+R.check("on the nameplate law the batch twin equals the scalar law bitwise on every tank", not _cm_np_bad, f"{_cm_np_bad[:4]}")
+R.check("... a tank below the reference flow prices the reference, a 55 degC one the Carnot ratio below it",
+        _cm_npl.compute_cop(0.0, flow_temp=20.0) == _cm_npl.compute_cop(0.0, flow_temp=35.0)
+        and _cm_npl._batch_cop(0.0, None, np.array([20.0]), True)[0] == _cm_npl.compute_cop(0.0, flow_temp=35.0)
+        and abs(_cm_npl.compute_cop(0.0, flow_temp=55.0) / _cm_npl.compute_cop(0.0, flow_temp=35.0) - _cm_at[0.0]) < 1e-12,
+        f"{_cm_npl.compute_cop(0.0, flow_temp=20.0)!r} {_cm_npl.compute_cop(0.0, flow_temp=35.0)!r} {_cm_npl.compute_cop(0.0, flow_temp=55.0)!r}")
+
+# The map's batch dispatch: only a throttled plant (a valve and the Carnot flag)
+# passes the tank, and only a curve plant without that flag passes its curve.
+_cm_unthrottled = _cm_model(cop_flow_carnot=False)
+_cm_flagged = _cm_model(flow_curve_cop=True, cop_flow_carnot=True)
+_cm_flagged.curve_flow_temp = lambda _o: 55.0
+R.check("under a map the batch twin prices the 35 degC reference for a plant that does not throttle",
+        float(_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)) == 2.0
+        and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)) == 2.0
+        and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), True)[0]) == 1.5,
+        f"{_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)!r} {_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)!r}")
+
+
+class _CmHumidity:
+    """A derate that records the humidity each law hands it."""
+
+    def __init__(self):
+        self.seen = []
+
+    def factor(self, _outdoor, humidity):
+        self.seen.append(humidity)
+        return 0.9
+
+
+_cm_hum = _CmHumidity()
+_cm_hum_tm = _cm_model(text="", defrost_derate=_cm_hum, ambient_humidity=61.0)
+_cm_hum_tm.compute_cop(0.0, humidity=float("nan"))
+_cm_hum_tm._batch_cop(0.0, float("nan"), np.array([40.0]), False)
+_cm_hum_tm.compute_cop(0.0, humidity=72.0)
+R.check("an unknown (NaN) forecast humidity reaches the derate as the ambient one, a known one as itself",
+        _cm_hum.seen == [61.0, 61.0, 72.0], f"{_cm_hum.seen}")
+
+# The grid rules' edges: 16 points are a map and 17 are not, a repeated axis
+# value is out of order, and a nan or inf token is not a number.
+_cm_axis16 = " ".join(str(-20 + 2 * i) for i in range(16))
+_cm_edge = {
+    f"{_cm_axis16}\n35 {'3 ' * 16}\n55 {'2 ' * 16}\n": None,
+    f"{_cm_axis16} 12\n35 {'3 ' * 17}\n55 {'2 ' * 17}\n": "cop_map_points",
+    "-7 -7 2\n35 2 2 3\n55 1 1 2\n": "cop_map_axis_order",
+    "-7 2\n35 2 3\n35 1 2\n": "cop_map_axis_order",
+    "-7 nan\n35 2 3\n55 1 2\n": "cop_map_invalid",
+    "-7 2\n35 2 inf\n55 1 2\n": "cop_map_invalid",
+}
+_cm_edge_got = {t: _cm_law.map_errors(t, "f").get("f") for t in _cm_edge}
+R.check("a map's point cap, strict axis order and finite tokens are each refused at their edge",
+        _cm_edge_got == _cm_edge, f"{list(_cm_edge_got.values())}")
+
+_cm_bare = _cm_law.CopMap((0.0, 1.0), (35.0, 55.0), ((2.0, 2.0), (1.0, 1.0)))
+R.check("a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key",
+        _cm_bare.includes_defrost is True and len(_cm_bare.fingerprint) == 12
+        and str(_cm_law.CopMapError("cop_map_ragged")) == "cop_map_ragged",
+        f"{_cm_bare.includes_defrost!r} {_cm_bare.fingerprint!r} {str(_cm_law.CopMapError('cop_map_ragged'))!r}")
+
+# The COP-health baseline's store key has one codec: its curve by suffix, and back.
+_CM_KEYS = {"4": (4, False), "4:dhw": (4, True), "-3:lift": (-3, "lift"), "4:maplift": (4, "maplift")}
+_cm_unknown = []
+for _cm_bad in ("4:other", "x:lift"):
+    try:
+        _cm_unknown.append(_cm_law.baseline_bucket(_cm_bad))
+    except (KeyError, ValueError) as _cm_err:
+        _cm_unknown.append(type(_cm_err).__name__)
+R.check("a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused",
+        {k: _cm_law.baseline_bucket(k) for k in _CM_KEYS} == _CM_KEYS
+        and {_cm_law.baseline_key(b): b for b in _CM_KEYS.values()} == _CM_KEYS
+        and _cm_unknown == ["KeyError", "ValueError"]
+        and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
+        f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

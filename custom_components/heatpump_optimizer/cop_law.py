@@ -141,13 +141,15 @@ def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[f
     return None
 
 
-def map_problem(text: str) -> str | None:
-    """The options flow's verdict on a map text: an error key, or ``None``."""
+def map_errors(text: Any, field: str) -> dict[str, str]:
+    """The options flow's verdict on a map text (#4002): the refusal's error
+    key on ``field``, empty for a map that parses or for none. A text the law
+    would refuse is named at save, not priced as the nameplate unseen."""
     try:
         parse_map(text)
     except CopMapError as err:
-        return err.key
-    return None
+        return {field: err.key}
+    return {}
 
 
 def map_from_config(text: Any, includes_defrost: Any) -> CopMap | None:
@@ -158,27 +160,38 @@ def map_from_config(text: Any, includes_defrost: Any) -> CopMap | None:
         return None
 
 
-def carnot_ratio(t_out_c: Any, flow_c: Any, ref_c: float) -> Any:
-    """The Carnot COP at ``flow_c`` over the one at ``ref_c``, both from
-    ``t_out_c``, floored at :data:`CARNOT_RATIO_FLOOR`; elementwise in
-    ``flow_c``. A minimum lift of 1 K keeps it finite as outdoor approaches
-    the flow. The callers apply their own outdoor clip and their own rule for
-    a flow at or below ``ref_c``."""
-    t_out = t_out_c + 273.15
-    carnot_flow = (flow_c + 273.15) / np.maximum(flow_c + 273.15 - t_out, 1.0)
+def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, maximum: Callable[..., Any] = np.maximum) -> Any:
+    """The Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
+    :data:`CARNOT_RATIO_FLOOR`: the one lift ratio of the scalar law
+    (``maximum=max``), the batch twin and the map's above-range rule, which
+    are elementwise in ``flow_c``. The callers apply their own rule for a
+    flow at or below ``ref_c``.
+
+    The ratio of two Carnot COPs falls as outdoor rises. Past the nameplate
+    rating ``rating_c`` that drop outruns the 2.5 %/K curve and inverts COP
+    (#776), so the outdoor the ratio sees is capped there; colder is
+    unchanged. The nameplate factor's own 0.3 floor pins it below
+    ``rating_c - (1.0 - 0.3) / 0.025``, and a pinned factor cannot outrun the
+    ratio's fall either. So the cap has a floor: inside the floored band the
+    ratio is frozen at the band's edge (#928), which leaves the product flat
+    there. Edit this together with the factor line in
+    ``ThermalModel._cop_law`` if the floor or the slope ever changes.
+    """
+    low = rating_c - (1.0 - 0.3) / 0.025
+    t_out = (low if t_out_c < low else rating_c if t_out_c > rating_c else t_out_c) + 273.15
+    # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
+    carnot_flow = (flow_c + 273.15) / maximum(flow_c + 273.15 - t_out, 1.0)
     carnot_ref = (ref_c + 273.15) / max(ref_c + 273.15 - t_out, 1.0)
-    if carnot_ref <= 1e-9:
-        return 1.0
-    return np.maximum(CARNOT_RATIO_FLOOR, carnot_flow / carnot_ref)
+    return maximum(CARNOT_RATIO_FLOOR, carnot_flow / carnot_ref)
 
 
 def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: float) -> Any:
     """The map's COP at ``outdoor_c`` and ``supply_c`` (elementwise in supply).
 
     Bilinear inside the grid; outdoor held at the edge columns; supply held at
-    the bottom row below it; above the top row, the top row's COP times
-    :func:`carnot_ratio` of the supply to the top row's supply, taken at
-    ``lift_outdoor_c``.
+    the bottom row below it. Above the top row, the top row's COP times
+    :func:`carnot_ratio` of the supply to the top row's supply, taken at the
+    rating outdoor ``lift_outdoor_c``, the ratio's own cap.
     """
     xo, ys, z = cop_map.grid
     o = np.clip(outdoor_c, xo[0], xo[-1])
@@ -193,7 +206,7 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
     value = low * (1.0 - ws) + high * ws
     above = s > ys[-1]
     if np.any(above):
-        value = np.where(above, value * carnot_ratio(lift_outdoor_c, s, float(ys[-1])), value)
+        value = np.where(above, value * carnot_ratio(lift_outdoor_c, lift_outdoor_c, s, float(ys[-1])), value)
     return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
 
 
@@ -266,3 +279,28 @@ def scale_key(stored: Any, cop_map: CopMap | None, key: str) -> str | None:
         return key
     _LOGGER.info("The COP law changed (performance map); the learned COP scale starts again")
     return None
+
+
+#: The curve a COP-health baseline bucket was judged on, by its stored key's
+#: suffix. "4" is a pre-v5.3.0 space-curve bucket and is kept as one; "4:dhw"
+#: is the hot-water curve's own baseline. "4:lift" is the space baseline
+#: normalised by the nameplate lift (#1067) and "4:maplift" by a map's own
+#: ratio (#4002), so no baseline mixes two normalisations.
+_BASELINE_CURVES: dict[str, bool | str] = {"": False, "dhw": True, "lift": "lift", "maplift": "maplift"}
+
+
+def lift_curve(cop_map: CopMap | None) -> str:
+    """The baseline curve of a lift-normalised watch under the law in force."""
+    return "lift" if cop_map is None else "maplift"
+
+
+def baseline_bucket(key: Any) -> tuple[int, bool | str]:
+    """A stored baseline key as its ``(outdoor bucket, curve)``; raises
+    ``ValueError`` or ``KeyError`` on a key no save wrote."""
+    text, _, tag = str(key).partition(":")
+    return int(text), _BASELINE_CURVES[tag]
+
+
+def baseline_key(bucket: tuple[int, bool | str]) -> str:
+    """:func:`baseline_bucket`'s inverse: the key the store keeps a bucket under."""
+    return f"{bucket[0]}:{'dhw' if bucket[1] is True else bucket[1]}" if bucket[1] else str(bucket[0])
