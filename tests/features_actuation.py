@@ -813,14 +813,35 @@ _sw_stale_probe = _sw_sid.SystemIdentification(_sw_cfg())
 _sw_stale_probe.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
 _sw_stale_probe.stand_down("an open window")
 _sw_stale_probe.step(_SW_T0.replace(hour=12), 21.0, 2.0, 0.5, _SW_FLAT, 482, 4.0, house=_SW_HEAVY)
+_sw_stale_probe_noon = (_sw_stale_probe.phase, _sw_stale_probe.held)
+_sw_stale_probe.stand_down("a defrost")
+_sw_stale_fit = _sw_sid.SystemIdentification(_sw_cfg())
+_sw_stale_fit.probe_missed = True
+_sw_stale_fit.arm(_SW_T0, learner_samples=150, probe=_mr_dr.DrawRange())
+_sw_stale_fit.stand_down("an open window")
+_sw_stale_fit.step(_SW_T0.replace(hour=12), 21.0, 2.0, 0.5, _SW_FLAT, 150, 4.0, house=_SW_HEAVY)
+_sw_short_probe = _sw_sid.SystemIdentification(_sw_cfg())
+_sw_short_probe.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
+_sw_short_at = _SW_T0.replace(hour=3) + timedelta(days=1)
+_sw_short_probe.step(_sw_short_at, 21.0, 2.0, 0.5, _SW_SPREAD, 482, 4.0, cop=3.0, plan_power_kw=2.0, house=_SW_HEAVY)
 R.check(
     "an armed sweep's hold is the cycle's own: a cycle nothing stood down clears an "
-    "earlier hold while the hour is wrong, and at 03:00 names the short night; a "
-    "probe's hold is untouched by this (as before)",
+    "earlier hold while the hour is wrong, and at 03:00 names the short night; so does "
+    "an armed probe's and fit's (R11-RECUT-sysid); null, a cycle that stands the probe "
+    "down again holds it with that cycle's reason; the sweep's start gate is its own: "
+    "a probe starts at 03:00 on a night too short for a sweep",
     _sw_stale_noon == (_sw_sid.PHASE_ARMED, None)
     and (_sw_stale.phase, _sw_stale.held) == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a sweep")
-    and _sw_stale_probe.held == "an open window",
-    f"{_sw_stale_noon} {_sw_stale.held!r} {_sw_stale_probe.held!r}",
+    and _sw_stale_probe.kind == _sw_sid.KIND_PROBE and _sw_stale_probe_noon == (_sw_sid.PHASE_ARMED, None)
+    and (_sw_stale_probe.phase, _sw_stale_probe.held) == (_sw_sid.PHASE_ARMED, "a defrost")
+    and _sw_stale_fit.kind == _sw_sid.KIND_FIT
+    and (_sw_stale_fit.phase, _sw_stale_fit.held) == (_sw_sid.PHASE_ARMED, None)
+    and _sw_sid._sweep_start_refusal(_sw_cfg(), _sw_short_at, _SW_SPREAD) is not None
+    and (_sw_short_probe.kind, _sw_short_probe.phase, _sw_short_probe.held)
+    == (_sw_sid.KIND_PROBE, _sw_sid.PHASE_SETTLING, None),
+    f"{_sw_stale_noon} {_sw_stale.held!r} {_sw_stale_probe_noon} {_sw_stale_probe.held!r} "
+    f"{_sw_stale_fit.kind} {_sw_stale_fit.phase} {_sw_stale_fit.held!r} "
+    f"{_sw_short_probe.phase} {_sw_short_probe.held!r}",
 )
 _sw_r15, _sw_r15_out = _sw_run(band=lambda k: 20.0 if k < 2 else 7.0)
 _sw_running, _sw_running_out = _sw_run(band=lambda k: 20.0 if k < 3 else 2.0)

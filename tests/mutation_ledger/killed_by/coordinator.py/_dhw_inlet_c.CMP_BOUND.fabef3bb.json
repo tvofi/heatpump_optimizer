@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_dhw_inlet_c CMP_BOUND fabef3bb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if state is None or age is None or age > timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES):",
+  "reason": "Recorded by hand for R11-D3-PINS-inputs (D3-wave 4fd094e9): `mutation_table.py --pin-killed` reaches only diff-added sites. CMP_BOUND (`if state is None or age is None or age >= timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES):`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-inputs/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}
