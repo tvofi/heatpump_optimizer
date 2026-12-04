@@ -1,0 +1,16 @@
+ok: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0 bound_kw=0.45 verdict=linear
+ok: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0 bound_kw=0.45 verdict=linear
+ok: synthetic-wrapper steps=0 REFUSED=no-replay-half
+ok: synthetic-bowed steps=4 distinct_c=4 gain_kw_per_k=0.0 max_resid_kw=0.75 bound_kw=0.1875 verdict=non-linear
+ok: synthetic-flat steps=4 distinct_c=1 fit=none
+rc=0
+RESULT tests/replay/owner-2026-10-30-away.json steps=1 distinct_c=1 fit=none
+RESULT tests/replay/synthetic-dhw-only.json steps=0 distinct_c=0 fit=none
+RESULT synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0 bound_kw=0.45 verdict=linear
+RESULT synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0 bound_kw=0.45 verdict=linear
+RESULT synthetic-wrapper steps=0 REFUSED=no-replay-half
+RESULT synthetic-bowed steps=4 distinct_c=4 gain_kw_per_k=0.0 max_resid_kw=0.75 bound_kw=0.1875 verdict=non-linear
+RESULT synthetic-flat steps=4 distinct_c=1 fit=none
+rc=0
+f0b018988c177edb51e020fee38e42fc84bba247  dev/audit/harnesses/r10_cop_gate_band.py
+aee09f9832767b7830bbb2b39b7ce05f33a4f9a1  -
