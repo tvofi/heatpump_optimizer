@@ -1785,6 +1785,19 @@ def _self_test() -> int:
           and hot_reading(lines, set()) == (lines, []) and len(lines) == 1
           and hot_reading(lines + ["own-pr: ambiguous, #1 and #2 both qualify"], None)[0] == ["own-pr: ambiguous, #1 and #2 both qualify"])
 
+    import inspect
+    saved_ts = os.environ.pop("HPO_BUS_TRAIN_STATE", None)
+    try:
+        unset_boarded = train_boarded()
+    finally:
+        if saved_ts is not None:
+            os.environ["HPO_BUS_TRAIN_STATE"] = saved_ts
+    g_src, h_src = inspect.getsource(gather), inspect.getsource(handoff)
+    check("C wiring: gather and handoff read the landed carries and the hot files through landed_reading and "
+          "hot_reading, and an unset train state is an unread boarded fact (None), not an empty train",
+          unset_boarded is None and "landed_reading(cites, carries_at, on_roster)" in g_src
+          and "hot_reading(hot_file_refusals(" in g_src and "landed_reading(landed_cites(body)" in h_src
+          and "hot_reading(handoff_hot(" in h_src)
     print(f"review_packet self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

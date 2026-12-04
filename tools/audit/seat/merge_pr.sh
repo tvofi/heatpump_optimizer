@@ -390,7 +390,7 @@ G
   chmod +x "$T/bin2/gh"
   # The merge stage's stand-in (HPO_CLASSIFY, read in merge_train.py): records its argv, answers
   # WAIT (rc 3) for the first FAKE_CLS_WAITS polls, then by FAKE_CLS_END: 0 ready, 3 pending, 1 not ready.
-  printf '#!/bin/bash\necho "$*" > "$T_CLS.argv"; n=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\nr="stage: merge"\n[ "$n" -lt "${FAKE_CLS_WAITS:-0}" ] && { echo "WAIT x $r pending cause: checks reds: none"; exit 3; }\ncase "${FAKE_CLS_END:-0}" in 0) echo "GREEN x $r ready cause: none reds: ${FAKE_CLS_REDS:-none}"; exit 0 ;; 3) echo "WAIT x $r pending cause: checks reds: none"; exit 3 ;; esac\necho "RED x $r not-ready cause: red-introduced reds: ${FAKE_CLS_REDS:-gate=introduced}"; exit 1\n' > "$T/cls.sh"
+  printf '#!/bin/bash\necho "$*" > "$T_CLS.argv"; n=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\nr="stage: merge"\n[ "$n" -lt "${FAKE_CLS_WAITS:-0}" ] && { echo "WAIT x $r pending cause: checks reds: none"; exit 3; }\ncase "${FAKE_CLS_END:-0}" in 0) echo "GREEN x $r ready cause: none reds: ${FAKE_CLS_REDS:-none}"; exit 0 ;; 3) echo "WAIT x $r pending cause: checks reds: none"; exit 3 ;; 2) echo "REFUSE ci: the check runs could not be read"; exit 2 ;; 4) echo "APPROVAL-OWED x $r pending cause: approval reds: none"; exit 4 ;; esac\necho "RED x $r not-ready cause: red-introduced reds: ${FAKE_CLS_REDS:-gate=introduced}"; exit 1\n' > "$T/cls.sh"
   flow() { # <merge fails 0|1> [verdict sha]: the whole script, offline
     : > "$T/gh2.log"; rm -f "$T/state2/posted" "$T/state2/postmerge.argv"
     if [ -n "${2:-}" ]; then printf '# Fix review: merge %s\n' "$2" > "$T/ev/VERDICT.md"
@@ -490,6 +490,11 @@ G
   [ "$(cat "$T/flow.rc")" = 1 ] && grep -q '^NOT READY' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
   if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: UNSTABLE with a required introduced red exits 1 and does not merge"
   else fail=$((fail + 1)); echo "  FAIL null control: UNSTABLE with a required introduced red exits 1 and does not merge"; fi
+  clsflow 2 0; r2=$(cat "$T/flow.rc"); m2=$(grep -c '^pr merge' "$T/gh2.log")
+  clsflow 4 0
+  [ "$r2" = 1 ] && [ "$m2" = 0 ] && [ "$(cat "$T/flow.rc")" = 1 ] && grep -q '^NOT READY: APPROVAL-OWED' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   an unreadable stage (REFUSE rc 2) and an owed approval (rc 4) refuse NOT READY, never merge"
+  else fail=$((fail + 1)); echo "  FAIL an unreadable stage (REFUSE rc 2) and an owed approval (rc 4) refuse NOT READY, never merge"; fi
   FAKE_MSS=BLOCKED clsflow 0 0
   [ "$(cat "$T/flow.rc")" = 1 ] && grep -qxF "not clean" "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
   if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a ready stage beside GitHub's BLOCKED still exits 1 not clean"
