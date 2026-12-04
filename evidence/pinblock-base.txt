@@ -1,0 +1,51 @@
+  ok   the pin reader finds codeowners_gap.py in a pinned job that grades main
+  FAIL this script and these workflows pass the verdict (null control) (got 1, wanted 0)
+  ok   a pin that never grades main is not counted, and is not a problem (null control)
+  ok   a callee pin falling back to the dispatched PR's base is the PR-only class, not counted and not a problem
+  ok   and led by the restore source ci.yml's prelude resolves, it is still that class (R10-HOTFIX-RESTORE-BASE-SKEW)
+  ok   and led by any other input, it stays unclassified (null control)
+  ok   and a bare `inputs.base` fallback, a branch name no checkout resolves, stays unclassified (null control)
+  ok   a job writing the event base's blob into the checkout under another name than PINNED is unclassified
+  ok   the same restore from a classified PINNED is the PR-only class, not a problem (null control)
+  ok   and from a PINNED of any other source, it stays unclassified (null control)
+  ok   a `git show` to stdout, writing no file, restores nothing (null control)
+  ok   a reader that finds no pinned grader at all is refused
+  ok   a pinned grader with its local run deleted is named
+  ok   a pinned grader whose local run is commented out is named
+  ok   a pinned grader called only above rc=0 is named
+  ok   governance.yml perturbed (unquoted), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (braced), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (no-pinned-line), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (env-indirect), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (x-flag), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (x-flag), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (bare-python), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (bare-python), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (uv-run), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (uv-run), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (continuation), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (continuation), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (indent4), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (indent4), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (renamed), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (queue-base), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (queue-base), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (restore-input), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (restore-input), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (restore-prelude), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (restore-prelude), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (restore-gate), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (restore-gate), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (restore-step), with step 3e's run deleted, is refused
+  FAIL governance.yml perturbed (restore-step), with step 3e's run present, passes (null control) (got 1, wanted 0)
+  ok   governance.yml perturbed (foreign-source), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (foreign-source), with step 3e's run present, is still refused
+  ok   a problem names the file its job is in, not the file read next
+  ok   a pin named outside every job is refused
+  ok   a change to a pinned .mjs touches a pin
+  ok   a change under a pinned directory touches a pin
+  ok   a change to no pinned path touches none (null control)
+  ok   a diff touching one role contract runs step 4's wave-script (P75)
+  ok   and one touching a dimension brief
+  ok   a diff touching only README.md still skips it (null control)
+pass=39 fail=11
