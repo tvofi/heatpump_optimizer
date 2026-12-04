@@ -11,6 +11,8 @@ Departures from the design note, each measured or forced:
 
 ## Head
 
+`359f82d96bb51ef3faa80c2a5c01dc9ded73de5f` is this PR's head, measured on the merge base ea62d58ade (origin/main was 72ffe93da1 at 2026-12-04T16:28Z; `git merge-tree --write-tree origin/main HEAD` is clean). Over `40ba1497c8` it adds one commit, no production line: `tests/structure_budgets.json` records `module_excess_loc` 21795 -> 21793, this branch's own LOC reduction (`python3 tests/structure.py --record`; no other key moves, `recorded_at` follows the merge base). `python3 tests/structure.py` exits 0 at the head; at `40ba1497c8` it exits 2 with `1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED`, and the merged tree (`git merge-tree --write-tree origin/main HEAD` before the commit, archived and measured) read the same single row, so the record holds on main. The body adds the contribution-licence section. The reviewed code and every other figure are those of `57207e9994`, whose production code `40ba1497c8` carries unchanged.
+
 `57207e9994208f7a1ef279e0cf7142af1296a8c9` is this PR's code head, measured on the merge base 23aeef5350 (origin/main was 2747609a02 when prepr ran; `git merge-tree --write-tree origin/main HEAD` is clean), 2026-12-04T01:39Z. It answers the orchestrator's refusal of the six budget raises at `e8a768e2b0` (dS -2.0104, payments open) and re-proves the fix review's seven mutants. Over `e8a768e2b0`: c665004410 takes the payments; 5d19b3ae2b adds seven checks; 97e548752b deletes eight stale mutation pins; 535db38138 splits six comment sentences; 8397b20bb0 removes the kernel's unreachable guard, pins twelve sites and adds three checks; 8100289cd7 pins eight more and triages five; then the merge of `80b3244bfb`, the merge-main bot's move of the pull request's head (main 23aeef5350), 9dbc9fa06e, the structure budgets re-recorded on the merged tree; and `57207e9994`, one more check in `tests/features_model.py`, no production line. The 33-script run is of 97e548752b, before that merge, and says so; the other figures were re-taken at 9dbc9fa06e, whose production code is `57207e9994`'s, and the model-seam checks, the pin predictor and prepr at `57207e9994`.
 
 ## Mutation proof
@@ -115,15 +117,21 @@ Architecture score: dS +0.0023 IMPROVES
 
 ## Red checks
 
-Read at `e8a768e2b0`, the previous head and the nearest ancestor of `9dbc9fa06e` with a run; `9dbc9fa06e` is not pushed to the pull request yet, so no check has run at it. `budget-raise-gate / budget-raise-gate`, `tests / mutation` and `gate` are in `merge_train.py owed-reds`; the two nightly reds are not, and are answered for completeness.
+Read at `40ba1497c8` (run 47334506147, attempt 3; review run 47351817401), the previous head; no check has run at this head yet. `merge_train.py owed-reds` names `tests / fast (3.14)`, `pr-contract / pr-contract`, `budget-raise-gate / budget-raise-gate` and `gate`; the nightly reds are not in it.
 
-- `budget-raise-gate / budget-raise-gate` (job 144439764903; owed): `REFUSED: no decisive review by tvofi (id 70032254) on this pull request`. At `e8a768e2b0` the diff raised six caps and its justification read dS -2.0104 WORSENS. At `9dbc9fa06e` two remain (`script_runs_per_push`, `script_runs_full_case_pr`), and `## Raise justification` carries the payments and `Architecture score: dS +0.0023 IMPROVES`. It clears on an approving review at the head under mandate 6893738184 or by the owner. Cheaper detector: `python3 -I tools/policy/budget_raise_gate.py --check-body`, the gate's offline half, which body_push runs; the review itself has none.
+- `tests / fast (3.14, 4/4)` (job 145110809230; owed): `tests/structure.py` exited 2 with `1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED`, `module_excess_loc 21795 -> 21793 (-2, BETTER)`. Introduced by this branch: its diff lowers module LOC, and its own budget edit recorded `class_excess_loc` and `max_class_loc` but not this row. Repaired at this head by the record (## Head). Cheaper detector: `python3 tests/structure.py`, under a second, which `fixer.md` step 5 runs before every push; it was not run after the last merge of main.
+- `pr-contract / pr-contract` (job 145110812035; owed): the only error is [pr-body] no `## Contribution licence` section, a rule #4071 added to `tools/policy/policy_lint.mjs` (merged 2026-12-04T10:22Z), after this body was written. Repaired: the body carries the section. Cheaper detector: `policy_lint.mjs --pr-body`, which `body_push.sh` runs; the rule postdated the last body push, so none earlier existed.
+- `budget-raise-gate / budget-raise-gate` (job 145110806785; owed): `REFUSED: tvofi's approval is on 60b3ea44a93c, not this head`. The raise is unchanged and `## Raise justification` still reads `Architecture score: dS +0.0023 IMPROVES`; it clears on an approving review at this head under mandate 6893738184. Cheaper detector: none; the gate's offline half (`budget_raise_gate.py --check-body`) passes, and the review is per head.
+- `gate` (jobs 145110809562, 145109437977; owed): a mirror of `tests / fast (3.14, 4/4)` and `pr-contract / pr-contract`, with no cause of its own.
+- `governance / instrument-self-tests` (job 145110805908; not owed): prepr.sh's self-test `576 passed, 4 failed` (the handoff-body/zz-lint fixture). Not introduced by this branch: the diff reaches no instrument, and the job is green on main at 9425e7af and fa702d95.
+- `tests / nightly-ha (stable)` (job 145110809541; not owed): Home Assistant's stable release against the contracts; the cause is outside this repository and this diff touches no contract.
+- `tests / nightly-status` (job 145110805522; not owed): it grades main's last nightly, not this head.
+
+At earlier heads of this branch, each repaired before `40ba1497c8`:
+
 - `tests / mutation` (job 144439596382; owed): `MUTATION TABLE REFUSED -- 1070 unpinned site(s) against 1050 at the ratchet base 17c0fdfc7927, 20 of them added by this diff`. Repaired in this branch: the diff's sites are pinned or triaged and the predictor lists none at the head (## Unpinned sites). Cheaper detector: `tools/pr/ci_predict.py`'s ledger arm, which prepr step 6d runs, about 40 s.
 - `tests / mutation-autofix` (jobs 144613226715 at `e8a768e2b0`, 144265263383 at `ff96d1b6d9`): `mutation-autofix: skip-measure-failed -- THE REPAIR DID NOT HAPPEN`, with survivors among the new sites, which no bot pins. Answered by the pin drive and the triage above. Cheaper detector: the same `mutation_table.py --pin-killed` run locally with the diff's own drivers, about 3 minutes here.
 - `governance / env-matrix` (job 144268325228), `governance / policy-docs` (job 144268325127), `governance / wave-script` (job 144268325265) and `tests / briefs` (job 144268325089), all at `051d0440bf`, the bot's `ci: pin killed mutants` commit: env-matrix printed `FIXTURE VACUOUS: inherited reds`, policy-docs `[budgets] (role policy): opens tools/audit/briefs/fixer.md (moved to dev/governance/roles/fixer.md), absent from the tree`, wave-script exited 1 after its probe lines, briefs exited 1 with `0 error(s), 0 warning(s)` on every listed file. The four names are `success` at `e8a768e2b0` (jobs 144439596967, 144439596325, 144439596343, 144439596311), the descendant that merged origin/main over that commit, so the reds were of the pre-merge tree against a main that had moved its policy files, not of a line this group wrote. Cheaper detector: none in this branch; the merge of main is what cleared them.
-- `gate` (job 144441060868; owed): a mirror of the two reds above, with no cause of its own.
-- `tests / nightly-ha (stable)` (job 144440241044; not owed): `FAILED: 2 of 66 checks: ['contract:real_provider', 'run:exit_status']`, Home Assistant's stable release against the contracts; the cause is outside this repository and this diff touches no contract.
-- `tests / nightly-status` (job 144439596225; not owed): `NIGHTLY FAILED: nightly-ha (stable), slow failed last night`. It grades main's last nightly, not this head.
 
 ## Forward-carry
 
@@ -155,3 +163,7 @@ prepr's diff-mutant survivors with no killing check, each equivalent:
 - custom_components/heatpump_optimizer/coordinator.py:4668 LINE_REVERT: equivalent; the reverted line is the format string `cop_law.baseline_key` holds, the same key
 - custom_components/heatpump_optimizer/cop_law.py:62 CALL_DEL: equivalent; without `super().__init__(key)`, `BaseException.__new__` has already stored the argument, so `str(err)` and `err.args` read the same (run by hand: `tests/features_model.py` rc 0 with the check on `str(CopMapError(...))` in place)
 
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
