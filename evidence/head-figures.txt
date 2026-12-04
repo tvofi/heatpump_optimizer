@@ -1,0 +1,8 @@
+replay_draws self-test: 0 failed
+cloud_dispatch self-test: 201 checks, 0 failed
+toolchain self-test: 42 checks, 0 failed
+selftest_wiring: 0 index gap(s)
+selftest_scope static: 133 gated step(s), 0 problem(s)
+STRUCTURE RATCHET PASSED
+[{"ruleset_id":28726572,"type":"non_fast_forward"},{"ruleset_id":28726572,"type":"deletion"},{"ruleset_id":28726563,"type":"update"}]
+gh version 2.89.0 (2026-03-26)
