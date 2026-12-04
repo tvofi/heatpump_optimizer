@@ -1,4 +1,0 @@
-2026-12-03T15:39:05.3264597Z [36;1mecho "Home Assistant image for the $IMAGE arm: $tag"[0m
-2026-12-03T15:39:05.3474700Z Home Assistant image for the floor arm: 2025.6.0
-2026-12-03T15:40:37.4158790Z   ok   log:no_deprecated_member  [0 line(s)]
-2026-12-03T15:40:37.4164381Z ALL 66 checks PASSED
