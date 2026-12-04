@@ -194,6 +194,14 @@ jobs:
           # so no __pycache__ or local file of the runner reaches it.
           git archive --format=zip -o "${RUNNER_TEMP}/${ASSET}" \
             "${GITHUB_SHA}:custom_components/heatpump_optimizer"
+          # The licence travels with the installed copy: LICENSE and NOTICE
+          # from the same commit, added at the archive root beside
+          # manifest.json. The step after this one refuses a ZIP without them.
+          mkdir "${RUNNER_TEMP}/legal"
+          for f in LICENSE NOTICE; do
+            git show "${GITHUB_SHA}:${f}" > "${RUNNER_TEMP}/legal/${f}"
+          done
+          (cd "${RUNNER_TEMP}/legal" && zip -q -X "${RUNNER_TEMP}/${ASSET}" LICENSE NOTICE)
 
       - name: Check the integration ZIP
         run: |
@@ -214,6 +222,9 @@ jobs:
               unpacked = sum(i.file_size for i in infos)
               manifest = (json.loads(z.read("manifest.json"))
                           if "manifest.json" in names else {})
+          for legal in ("LICENSE", "NOTICE"):
+              if legal not in names:
+                  problems.append(f"{legal} is not at the archive root")
           if manifest.get("domain") != "heatpump_optimizer":
               problems.append("manifest.json of this integration is not at "
                               "the archive root")
