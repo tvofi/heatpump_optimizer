@@ -1,0 +1,3 @@
+  ok   each descent's relaxed plan is clipped into its own box, the operand's to the headroom and the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)
+
+ALL 103 FEATURE CHECKS (PLAN SEAM) PASSED

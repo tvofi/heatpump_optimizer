@@ -1,0 +1,2 @@
+  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/features_plan.py: long units 0 -> 1; new: "``power_caps`` exists on an install that does not throttle whenever extra caps, ..."]
+1 of 449 checks FAILED
