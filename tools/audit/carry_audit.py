@@ -2257,6 +2257,17 @@ def _self_test() -> int:
           run(fr + "  - body_push.sh: stale: wrong help text\n")["u"] == 1)
     check("evidence wrapped onto an indented line stays its entry's, routed by its one Carry (null control)",
           run("## Friction\n\n- prepr.sh: cost: slow step that\n  wraps here. Carry: dismissed: measured once only\n")["u"] == 0)
+    # the parser's mutant census (r10_carry_parser_mutants.py) read these four survive
+    r = run(head + "## Friction\n\nthe census misses the store seam.\n\n   \n  Carry: R10-LIVE\n")
+    check("an indented Carry: line after a blank and a whitespace-only line still routes the paragraph",
+          r["u"] == 0 and r["b"] == 0 and len(r["rows"]) == 1)
+    check("unshaped, every `Carry:` segment is kept, a prose one too (shaped keeps only a destination's)",
+          carry_segments("x. Carry: see the notes") == ["Carry: see the notes"]
+          and carry_segments("x. Carry: see the notes", shaped=True) == [])
+    check("a pointer form needs a group before the bar: `#N | dismissed:` routes to #N",
+          seg_dests("Carry: #12 | dismissed: two words") == ["#12"])
+    check("a pointer's group is read with its backticks stripped",
+          seg_dests("Carry: `R10-LIVE` | dismissed: two words") == ["dismissed(R10-LIVE):two words"])
 
     print(f"carry_audit self-test: {passed + failed} checks, {failed} failed")
     tmp.cleanup()

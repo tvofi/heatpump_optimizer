@@ -224,6 +224,7 @@ MUTANTS = [
     ("S-marker", '        if not shaped or marker_shaped(seg):', '        if not shaped:'),
     ("D-pm-off", 'pm = re.match(r"([^\\s|,;]+)\\s*\\|\\s*[`*_]*dismissed\\s*:\\s*(.*)", rest, re.I)', 'pm = None'),
     ("D-pm-group", 'if pm and GROUP_TOK.match(pm.group(1).strip("`*_().:")):', 'if pm:'),
+    ("D-pm-none", "if pm and GROUP_TOK", "if pm is not None and GROUP_TOK"),
     ("D-pm-strip", 'GROUP_TOK.match(pm.group(1).strip("`*_().:"))', 'GROUP_TOK.match(pm.group(1))'),
     ("D-maxsplit", 'segment (`Carry: ...`)."""\n    rest = MD_LINK.sub(r"\\1", seg.split(":", 1)[1])', 'segment (`Carry: ...`)."""\n    rest = MD_LINK.sub(r"\\1", seg.split(":")[1])'),
     ("D-after", 'segment (`Carry: ...`)."""\n    rest = MD_LINK.sub(r"\\1", seg.split(":", 1)[1])', 'segment (`Carry: ...`)."""\n    rest = MD_LINK.sub(r"\\1", seg.split(":", 1)[0])'),
@@ -359,6 +360,8 @@ def alternatives(src: str) -> list[tuple[str, str, str]]:
 
 EQUIVALENT = {
     "S-span-lo": "a span opens on a backtick, so no `Carry:` starts at a span's first offset",
+    "I-nxt-slice": "lines[i] is the blank line being read, which the `x.strip()` filter drops",
+    "D-pm-none": "re.match returns a Match or None, so `pm` and `pm is not None` agree on every input",
 }
 
 
