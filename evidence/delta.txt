@@ -1,0 +1,18 @@
+diff --git a/tools/audit/seat/bus.sh b/tools/audit/seat/bus.sh
+index 8218f8ab5b..e2d55dae2f 100755
+--- a/tools/audit/seat/bus.sh
++++ b/tools/audit/seat/bus.sh
+@@ -1809,8 +1809,8 @@ B
+   : > "$W/train-argv"
+   out=$(BUS_CLASSIFY_RC=1 run confirm 9 "$r9"); rc=$?; c9=$(calls)
+   [ $rc != 0 ] && outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
+-    && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out"
+-  outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
++    && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out" \
++    && outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
+     && grep -q "|--pr|9|--stage|verdict|\$" <<< "$(tail -n 1 "$W/classifies")"
+   expect "card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)" $?
+   out=$(BUS_CLASSIFY_RC=2 run confirm 9 "$r9")
+
+tree 27cbaf896a: f6c9f50666ccfe8f15aa0ae6b76186b7f80feb04
+tree head: f6c9f50666ccfe8f15aa0ae6b76186b7f80feb04
