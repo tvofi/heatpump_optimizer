@@ -1729,28 +1729,28 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   a live agent between commands keeps the lock
   ok   a crashed hold lets take('successor') steal
   ok   a lease whose named owner process is gone is stolen (#1143)
-gate_lock: waiting for the lease held by other until 2026-12-03 22:40:32.745068+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by other until 2026-12-04 02:19:56.006446+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   run.sh leases a FULL or stress run itself, for the scripts that measure alone, and a second one waits
   ok   the heavy-slot capacity is the cap unless the owner raises it (#2267)
 lease class: dispatched=41 (floor 30) lease=['tests/stress.py', 'tests/harness_headers.py'] slot=14 none=25 unleased_but_heavy=[]
   ok   every script run.sh dispatches through `leased` is classified, and none heavy is left unleased (#2341)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:33.442338+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:33.442338+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:33.442338+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:35.150829+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:56.689848+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:56.689848+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:56.689848+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:58.401022+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:35.855166+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:59.106125+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   gate lease queue: FIFO: three waiters take in arrival order, no one jumps
   ok   gate lease queue: renew is refused while a ticket waits; the holder re-queues behind
   ok   gate lease queue: a dead or expired ticket is skipped, a live one behind it is not
   ok   gate lease queue: null control: with no live waiter renew extends and a take succeeds
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:36.363167+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:36.363167+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:40:36.970416+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for a heavy slot (0:h until 2026-12-03 22:40:37.173198+00:00)
-gate_lock: waiting for a heavy slot (0:h until 2026-12-03 22:40:37.173198+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:40:37.577937+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:40:37.577937+00:00)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:59.614023+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:19:59.614023+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 02:20:00.221982+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-04 02:20:00.424590+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-04 02:20:00.424590+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-04 02:20:00.829340+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-04 02:20:00.829340+00:00)
   ok   gate lease priority: priority: an urgent waiter takes before an older normal one, after its ticket rewrite
   ok   gate lease priority: priority: a ticket rewrite keeps its priority and its arrival stamp
   ok   gate lease priority: priority: aging promotes a normal waiter past a later urgent one, and only past the window
@@ -1765,7 +1765,7 @@ gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:40:37.577937+0
   ok   gate lease priority: concurrency control: a valid owner landing after the broken read survives the reap
   ok   gate lease priority: concurrency control: a rival in the reap's rename gap leaves one owner and no grave
   ok   gate lease priority: concurrency control: a directory at the slot path is reclaimed, not raised
-gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:38:42.439190+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-04 02:18:03.540514+00:00)
   ok   heavy-slot hold: a live holder keeps its slot past its lease, and a fifth taker is blocked
   ok   heavy-slot hold: a slot whose named process is gone is stolen at once (null control)
   ok   heavy-slot hold: a legacy slot with no pid is freed on expiry; a fresh one is respected
@@ -1781,7 +1781,7 @@ gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:38:42.439190+0
   ok   run.sh records a wait past its bound as #skip, named unrun, and a run within it by its rc (P206)
   ok   run.sh's lane console prints SKIP, not ok, for a script that waited past its bound
   ok   run.sh names a script ended before its summary apart from a failed check (R10 carry)
-gate_lock: waiting for the lease held by seat until 2026-12-03 22:41:07.281337+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by seat until 2026-12-04 02:20:25.887662+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   a seat label never taken fails at once; a held one re-queues behind a waiter
@@ -1795,8 +1795,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ok   the widening rule itself leaves the card out
   ok   while still widening to the rest of the integration
   ok   the widening rule leaves the quality-scale register out too
-  baseline worktree add failed on baseline-15623-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
-  baseline worktree add failed on baseline-15623-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-991-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-991-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
   ok   a refused baseline worktree add reports git's own reason, not a bare exit 128 (#2119)
   ok   a resolvable ref builds the baseline worktree and unregisters cleanly (null control)
   ok   concurrent gate instances name distinct baseline worktrees (#2119)
@@ -1927,7 +1927,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.01 for dictionary value @ data['house_thermal_mass']"]]
   ok   a5:service_bounds fails an out-of-range bound and passes the yaml edges
   ok   a8:register_once  [16 registered after two entries; catalog 16; extra=[]; missing=[]]
-  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['apply_topology__dup', 'reset_heat_loss_learners__dup', 'restore_learned_snapshot__dup']; missing=[]]
+  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['reset_heat_loss_learners__dup', 'set_boost__dup', 'set_thermal_parameters__dup']; missing=[]]
   ok   a8:register_once fails a doubled catalog and passes the yaml set
   ok   a8:deregister  [16 registered after unload; catalog 16; extra=[]; missing=[]]
   FAIL a8:deregister  [0 registered after unload; catalog 16; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan']]
@@ -1987,7 +1987,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
   ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
-  ..   hb:positive_control| stall >= 210 ms; loop thread:
+  ..   hb:positive_control| stall >= 209 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20281, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -1997,8 +1997,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp3n40d4nu/py-spy', '15623']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmplw9t8tki/py-spy', '991']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20281, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2011,8 +2011,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 217 ms; loop thread:
+  ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20283, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2024,7 +2024,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 225 ms; loop thread:
+  ..   hb:positive_control| stall >= 206 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20283, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2037,8 +2037,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 601.1 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 207 ms; loop thread:
+  ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 205 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20284, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2048,7 +2048,18 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmprmvryu3m/py-spy', '15623']' timed out after 0.5 seconds
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp8u6wlppl/py-spy', '991']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 208 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20284, in <module>
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp8u6wlppl/py-spy', '991']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20284, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
@@ -2059,34 +2070,11 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmprmvryu3m/py-spy', '15623']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 222 ms; loop thread:
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20284, in <module>
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 602.1 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 208 ms; loop thread:
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20285, in <module>
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler rc=1:
-  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ..   hb:positive_control| stall >= 215 ms; loop thread:
+  ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20285, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2096,11 +2084,23 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control| sampler rc=1:
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20285, in <module>
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 207 ms; loop thread:
+  ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20286, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2110,8 +2110,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpbhn4qtej/py-spy', '15623']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 201 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpw8uq4zy2/py-spy', '991']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 209 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20286, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2121,9 +2121,21 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpbhn4qtej/py-spy', '15623']' timed out after 0.5 seconds
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpw8uq4zy2/py-spy', '991']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20286, in <module>
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpw8uq4zy2/py-spy', '991']' timed out after 0.5 seconds
+  FAIL hb:positive_control  [a 600 ms spin read as 747.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
   ..   hb:positive_control| stall >= 208 ms; loop thread:
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20286, in <module>
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20287, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
@@ -2132,8 +2144,20 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpbhn4qtej/py-spy', '15623']' timed out after 0.5 seconds
-  FAIL hb:positive_control  [a 600 ms spin read as 749.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 206 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20287, in <module>
+  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
   ..   hb:positive_control| stall >= 205 ms; loop thread:
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20287, in <module>
   ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
@@ -2146,31 +2170,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 221 ms; loop thread:
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20287, in <module>
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 225 ms; loop thread:
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20287, in <module>
-  ..   hb:positive_control|   File "/root/wtM3/tests/entities.py", line 20272, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/root/wtM3/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (idle)
-  FAIL hb:positive_control  [a 600 ms spin read as 605.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
   ok   hb:positive_control survives one hung py-spy sample: a fresh spin answers on try 2, the hang cut at the sample's timeout with the spin held across it
   ok   and a try whose sample misses the spin, or names it at rc!=0, is retried, not accepted
   ok   the control rests between tries: two tries with a 1 s rest take at least the rest plus both spins
@@ -2258,7 +2258,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ok   changing the portable node recorder invalidates every closure
   ok   node recording works without strace
   ok   the portable node recorder sees repo files the script opened
-closure: updated 1 closure(s) in /tmp/tmpd7evr8bw/closures.json
+closure: updated 1 closure(s) in /tmp/tmpc9wuxpve/closures.json
   tests/card.mjs                4 files
   ok   a Darwin node re-record unions instead of replacing
   ok   the gate's own workflow is a gate file
@@ -2286,7 +2286,7 @@ closure: updated 1 closure(s) in /tmp/tmpd7evr8bw/closures.json
   ok   marketplace.yml runs CI's own hassfest and validate units weekly and on dispatch, read-only, a red never hidden (#2965 C5)
   ok   the closure recorder unions a traced child's repo reads into the record (R9 D14-s5-01)
   ok   the recorder files a traced Python child's INERT reads apart from the closure (R9-F10.9d): LICENSE is in inert_reads and in no file list
-closure: updated 1 closure(s) in /tmp/closure-inert-o61tmdwq/closures.json
+closure: updated 1 closure(s) in /tmp/closure-inert-4koiy4lz/closures.json
   tests/layout.py               3 files
   ok   inert_reads: the audit-hook record files LICENSE, the fold writes and clears per script, a --partial merge writes it, and check refuses a table missing it (R9-F10.9d)
   ok   a docs-only change still costs the closures check nothing
@@ -2511,7 +2511,7 @@ closures-autofix: dropped 1 recorded path(s) this tree does not have: tests/repl
   ok   an untouched claim file is not an inherited-claims rewrite
   ok   lines a branch inherited excuse no drift and go stale for nobody
   ok   a claim line written beside an inherited one is the branch's own
-  DRIFT wood_coil: 1 leaves moved vs 65a308054918bf3687de96fa7b81d14e456c3a92
+  DRIFT wood_coil: 1 leaves moved vs 2738801554b72be183d185b127f8ae1925297780
          wood_coil.v: 1 vs 2
   ok   a carried claim line does not excuse a moved fixture
   ok   main() judges drift and staleness with excusing_claims, not the raw file
@@ -3196,6 +3196,7 @@ ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has
   ok   RCA-1565 wired in the workflow: both nightly lanes pass --pool-seconds, and mutation-ledger persists on an if: always() cache save in the measuring job, never in the success-gated push job
   ok   a budget too small for its pool starts mutants only while they fit, names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer fits as SKIP-BUDGET-TAIL
   ok   budget admission spreads the outstanding work over the workers: a 25-driver mutant a serial sweep would overrun runs at --jobs 3 under 120 minutes, and a driver longer than the budget still refuses
+  FAIL budget admission charges the shared runs an admitted, undecided mutant still owes: a second 25-driver mutant is refused beside the first  [out=(['LIVES', 'LIVES'], 50)]
   NOT RUN x.py:1 CONST -- not started: it would have overrun --budget-minutes
 
 MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not started for --budget-minutes
@@ -3206,9 +3207,9 @@ MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not sta
   ok   a budget cut falls on an anchor boundary, so no anchor is split and no killed twin is listed for a human verdict
   ok   a mutant whose driver timed out runs no further driver
   ok   a twin granted with its anchor is started even after a dearer site between them closes the pool
-  ok   the drain lists no site of an anchor the budget split
+  ok   the drain lists no site of an anchor the budget split, nor one whose EXCLUSIVE tail was cut
   ok   a timed-out mutant releases the EXCLUSIVE run it reserved
-  ok   a run whose mutants all timed out or went unstarted is refused by cause, and a partial PASSED counts the timed-out ones
+  ok   a run whose mutants all timed out or went unstarted is refused by cause, and a partial PASSED counts the timed-out ones and the tails cut
   ok   the pin drive holds four (mutant, driver) runs in flight at once -- the split exists, and is not drive_pool's one-mutant-at-a-time schedule
   ok   the split's verdicts and pins are byte-identical to the serial schedule's, the named killer included
   ok   under the split a timed-out driver is never a kill: the mutant runs nothing further, reads SKIP-TIMED-OUT, and pins nothing
@@ -3260,33 +3261,33 @@ MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not sta
 -- The replay lane: controls, sanitiser, fixture, wiring
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
-reading the recorder: SQLite database /tmp/tmp3itx1od2/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpvkdf8b0k/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpr7rsmh5w/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp6l38r4uk/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpzt4iiaao/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmppstfhu5z/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp3q8x8e6o/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp69fu03ze/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpr33icpkf/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpzu_cj6sg/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmplgpnmxzh/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpskqzpqed/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpoay_s5hz/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp6fw48kaa/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp5w6iz66s/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmptmrprsy5/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp2d6t6x05/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpg88se70m/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpl_azhlnu/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp77n6xjtd/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpa0h9uy7u/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp6s8j89_2/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpektuo8n2/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp2bynql6_/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpnupu3dht/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpucda13hx/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpglyjokz2/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp3wd5nm_d/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpv2p7d4k0/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpgugzmimb/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp3c57g9wc/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmph55dubab/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp9nvz7a4z/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp972ovn9q/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp66vic2_y/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp_p0nrc15/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpiuodvfma/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp4iop9_2b/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpe2670hed/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpi0yajrbg/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmprad0wqwo/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpip2g0_4x/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpuaqm42xz/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp3rfjutaa/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpypvkvmty/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpb5dvy8w8/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp4c2__mtm/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp7vq1z5hk/home-assistant_v2.db
 left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
-reading the recorder: SQLite database /tmp/tmp0z7okb5h/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmptons1axd/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp1gt_gj8n/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpjd2ss9i4/home-assistant_v2.db
   ok   replay control:finite
   ok   replay control:unit
   ok   replay control:no_default
@@ -3596,5 +3597,5 @@ Accuracy store: ignoring non-list 'samples' field (str); the other learned field
   ok   null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is refused once that file is in the tree, and not before
   ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none
 
-ALL 2866 ENTITY CHECKS PASSED
-rc=0
+1 of 2867 ENTITY CHECKS FAILED
+rc=1
