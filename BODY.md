@@ -31,7 +31,14 @@ Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its s
 
 ## Head
 
-`c85da324f88b3daeeff27c9198bd8645625c8b72`, a merge of `origin/main` `d81251b24362c0fb2249a48e90a6e35e839915de` into `050dd5b31e` (measured `2026-12-04T05:28Z`; `git merge-tree --write-tree origin/main HEAD` reports no conflict). The friction counts under `## Figures` stay as measured at `e648b60aae`; the self-tests marked `050dd5b31e` were not re-run at this head except where a figure names it.
+`357d44970b122e75e1c3ca504c03c2cd4c54c67b`: one commit on `5cb09890a7`, measured `2026-12-04T08:38Z` against `origin/main` `db1bf0b2f5` (`git merge-tree --write-tree origin/main HEAD` reports no conflict, so no merge).
+
+Repair (r5): `governance / instrument-self-tests` was red at `5cb09890a7` (run 47274894560): `merge_train self-test: 867 checks, 1 failed`, the arm `wait_ci feeds its poll to the pause: … unwind re-runs its failed jobs …`. Cause: `CiPause` defaulted its inherited read to `ci_rerun.inherited_read`, which spawned `inherited_red.py` itself, outside the `train.run` that `CiPause`'s docstring names as the only way it reaches outside. merge_train's arm builds `CiPause` without `inherited=`, so the real reader ran inside the self-test, answered non-zero, and `resume_all` held the record with no `rerun-failed-jobs`. Fix at the seam: `inherited_read(sha, run=None)` takes a caller's runner, and `CiPause`'s default passes `train.run`. Every fake train now answers the read, as it answers every other read of the pause, and the production train runs the same argv through `Train._run`.
+- Alternative not taken: inject `inherited=` in merge_train's arm. It greens one arm, leaves the default read outside the train's runner, and the next `CiPause(` built with a fake train reaches the real script again.
+- Trade-off: `Train._run` has no timeout (the direct call kept `timeout=300`), the same as every other subprocess the train runs. It returns stdout and stderr merged. The verdict is the rc, so a stray stderr line can only make the `tip=green` match miss, and a miss keeps the record (the hold direction).
+- `CiPause(` constructions, rule `grep -rn "CiPause(" tools tests dev/audit/harnesses --include=*.py`, 5 sites: `merge_train.py` `ci_pause()` (production, now through `self.run`); merge_train's pause arm (its `pause_run` answers `0, ""`, so CLEAR); `ci_pause.py`'s `mk()` and leftover-record arm (inject `inherited=`); `ci_pause.py`'s `sub = CiPause(Fake(...))` (only `write`/`read`, never the read; its `Fake.run` would now answer anyway). None under `tests/` or `dev/audit/harnesses/`.
+
+The rest of this body describes `c85da324f8`. It is a merge of `origin/main` `d81251b243` into `050dd5b31e`. The friction counts under `## Figures` are as measured at `e648b60aae`.
 
 ## Mutation proof
 
@@ -43,6 +50,8 @@ Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its s
 - `bus.sh` (the fix's revert, failing test first): with the six R11 cases added and the dispatch block unedited, `bash tools/audit/seat/bus.sh --self-test` printed `256 checks, 5 failed` (cases a to e). The sixth, the RED-plus-CLEAR null control, passed as it should.
 - `bus.sh` at this head, a hand mutant of the merged overlay's predicate: `review_gate`'s `*"tip=green"*) true` changed to `*"tip=NOPE"*) true`, then `bash tools/audit/seat/bus.sh --self-test` printed `260 checks, 1 failed` (`R11: a pending head at an inherited red with main's tip green owes a remerge`); restored, `260 checks, 0 failed`.
 - `prepr.sh` 7d (the fix's revert, failing test first): with the A and B cases added and `unpinned_line` unedited, `bash tools/pr/prepr.sh --self-test` printed `579 passed, 4 failed` (at the pre-merge base `e648b60aae`), the four refusal assertions of A1 and B1. A hand mutant restored the pre-fix rule-A slice, which reads `$0` at offsets taken from the already-shortened lower-cased copy. Against the line "The check in `Long.Name.Here` and the guard in `m.py` were deleted." it returned rc 0 (`disposes of all 1 site(s)`). The head returns rc 1 naming `` site in `m.py` ``. This case is now in the self-test.
+
+- r5, the routing (hand mutant, `ci_pause.py` `CiPause.__init__`'s default reverted to `inherited or ci_rerun.inherited_read`): `python3 -I tools/audit/seat/merge_train.py --self-test` prints `867 checks, 1 failed` (the `wait_ci feeds its poll to the pause` arm) and `python3 -I tools/audit/seat/ci_pause.py --self-test` prints `29 checks, 1 failed` (`the default inherited read goes through train.run (its fakes answer offline): argv and answer`); restored, `867 checks, 0 failed` and `29 checks, 0 failed`. The failing test first: at `5cb09890a7` the merge_train arm fails (`867 checks, 1 failed`), at this head it passes.
 
 ## Null control
 
@@ -56,7 +65,16 @@ Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its s
   - All existing 7d cases pass (`588 passed, 0 failed` at `050dd5b31e`).
 - Carries 0 to 2 at the base: `node tools/policy/policy_lint.mjs` prints `TOTAL: 0 error(s) across 58 policy file(s)` and no orphan or named-docs row, so the null control the carry asks for has nothing to show before or after.
 
+- r5: at `357d44970b`, `ci_pause.py`'s three R11 inherited arms pass, with `inherited` set on the instance, and so do the CLEAR arms above (`29 checks, 0 failed`).
+
 ## Figures
+
+r5, at `357d44970b`:
+- `python3 -I tools/audit/seat/merge_train.py --self-test`: `867 checks, 0 failed` (at `5cb09890a7`: `867 checks, 1 failed`)
+- `python3 -I tools/audit/seat/ci_pause.py --self-test`: `29 checks, 0 failed` (28 plus the routing arm)
+- `python3 -I tools/audit/seat/ci_rerun.py --self-test`: `19 checks, 0 failed`
+- `python3 -I tools/audit/seat/offline_spy.py tools/audit/seat/merge_train.py tools/audit/seat/ci_pause.py tools/audit/seat/ci_rerun.py`: `3 files, 0 refused`. Each reads `network=0 remote_git=0`.
+
 
 Friction counts, PRs / entries per key, each from the issue's own command at `e648b60aae`, rule `policy_lint.mjs --stats` (rows marked `<- at or over threshold`; a key under threshold carries no marker):
 - #3656 ci-red, `node tools/policy/policy_lint.mjs --stats --since v10.1.12`: `5 / 6` (73 merged, 64 parsable)
@@ -103,3 +121,4 @@ none
 ## Friction
 
 none
+
