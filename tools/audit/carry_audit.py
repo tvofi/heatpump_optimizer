@@ -182,9 +182,10 @@ SUPERSEDES = re.compile(r"\(item\s+([0-9a-f]{8}),\s*supersedes\s+([^\s),]+)\)")
 # a code span as CommonMark closes one: a backtick run closes only on a run of
 # exactly its own length, on its line or a later one of the same item
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)")
-GROUP_TOK = re.compile(r"\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\Z")
 ISSUE_TOK = re.compile(r"\A#(\d+)\Z")
 BRIEF_TOK = re.compile(r"\AO(\d+)(?:-[a-z0-9][a-z0-9-]*)?\Z")
+# roster_lib owns the group-id shape; an O-brief token (`O7-same-sha`) has it too and is a brief
+GROUP_TOK = re.compile(rf"\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})\Z")
 
 
 # ------------------------------------------------------------------ parsing
@@ -1188,6 +1189,18 @@ def _self_test() -> int:
     check("an issue with a carry file is a destination", r["u"] == 0 and r["b"] == 0)
     r = run(plant.rstrip() + " Carry: #200\n")
     check("an issue only a done group lists has no owner", r["b"] == 1)
+    # R11-CARRY-PREDICT carry 7: a group id with a lower-case segment (44+ of round 11's)
+    Dlow = Dests({"groups": [{"group": "R10-SEAM-low-case", "issues": [], "fixes": [],
+                              "resume": {"stage": "not-started"}}]}, set(), tmp.name)
+    r = run(plant.rstrip() + " Carry: R10-SEAM-low-case\n", d=Dlow)
+    check("a live group named with a lower-case segment is a destination", r["u"] == 0 and r["b"] == 0)
+    r = run(plant.rstrip() + " Carry: R10-SEAM-low-other\n", d=Dlow)
+    check("an invented lower-case group is read as one and refused as a bad destination", r["b"] == 1)
+    r = run(plant.rstrip() + " Carry: O7-same-sha\n", d=Dlow)
+    check("an O-brief token with a name is a brief, never a group", r["u"] == 0 and r["b"] == 0)
+    check("and it lands nothing, as a brief needs no landing", landed(plant.rstrip() + " Carry: O7-same-sha\n", Dlow) == [])
+    r = run(plant.rstrip() + " Carry: CI-only\n", d=Dlow)
+    check("a prose word with no digit is no destination: unrouted (null control)", r["u"] == 1 and r["b"] == 0)
     r = run(plant.rstrip() + " Carry: #999\n")
     check("an issue no group lists has no owner (the L20 shape)", r["b"] == 1)
     Dst = Dests(roster, {300}, tmp.name, lambda n: "closed")

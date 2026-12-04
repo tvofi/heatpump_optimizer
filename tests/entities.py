@@ -38985,8 +38985,8 @@ _ma_fix = _workflow_job(_TESTS_YML, _MA)
 _ma_meas = [s for s in _ma_pins.split("\n      - ") if "mutation-pins" in s
             and "measurement(" in s]
 _MA_WIRING = [w for w in (
-    'git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py',
-    "PR_BASE: ${{ github.event.pull_request.base.sha }}",
+    'git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py',
+    "PINNED: ${{ github.event.pull_request.base.sha }}",
     '|| echo "pin run exited non-zero; measurement() grades it"',
     "tests/_mutation_table_base.py --pin-killed",
     "_mutation_table_base.py >> .git/info/exclude",
