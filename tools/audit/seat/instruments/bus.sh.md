@@ -30,18 +30,29 @@
   nothing; a packet this seat cannot RENDER (rc 3, `UNAVAILABLE`: no checkout,
   no `gh`, no token, an unwritable path) dispatches anyway, names no packet,
   and says why in `review-packet: unavailable -- <reason>`. A head is
-  dispatched only when `merge_train.py classify` reads it reviewable: RED (a
-  required context's latest run concluded failure) prints `REPAIR-OWED` (a repair
-  owed to the fixer, rc 5, never a `REFUSE:` a retry loop re-tries) and records
-  nothing; an unreadable answer refuses and records nothing; GREEN and WAIT dispatch, and so does
-  APPROVAL-OWED (`classify --pr`, rc 4: the red is only a budget raise's
-  approval, which follows the review; its line is printed) (`$HPO_BUS_CLASSIFY`
-  replaces the command in self-tests). A WAIT head, and a RED one not INTRODUCED,
-  is also read by `dev/audit/rca/inherited_red.py` (R11-CIRED-INHERITED;
-  `$HPO_BUS_INHERITED` in self-tests): WAIT on `INHERITED ... tip=red` holds
-  until the unit concludes, on `tip=green` prints `REPAIR-OWED` naming a merge of
-  `origin/main` (`remerge_main.sh`), on an unread answer refuses; a RED head's
-  `REPAIR-OWED` line names the inheritance. With `--reviewed-head <rh>`, a range
+  dispatched only when head_ready's review column, asked through
+  `merge_train.py classify --stage review`, reads it ready (`review_gate`, the
+  one guard before every mint, `dispatch-handoff` with a pull request included,
+  asked there at the pull request's live head): not ready prints `REPAIR-OWED
+  ... (cause: <cause>): <reds>` (a repair owed to the fixer, rc 5, never a
+  `REFUSE:` a retry loop re-tries), a moved head refuses, and pending prints
+  `bus: PENDING <head> waits on: <names>` and exits 3; none of them mints or
+  records. An unreadable answer refuses and records nothing; APPROVAL-OWED (rc 4:
+  the red is only a budget raise's approval, which follows the review) dispatches
+  and prints its line (`$HPO_BUS_CLASSIFY` replaces the command in self-tests).
+  Pending and not-ready heads are also read by `dev/audit/rca/inherited_red.py`
+  (R11-CIRED-INHERITED, against the main the head's run merged, which the
+  classifier's red-at-main's-tip class does not read; `$HPO_BUS_INHERITED` in
+  self-tests): pending on `INHERITED ... tip=green` prints `REPAIR-OWED` naming a
+  merge of `origin/main` (`remerge_main.sh`, never a re-run) and exits 5; on
+  `tip=red` or an unread answer it stays pending and the line says so; a
+  not-ready head's `REPAIR-OWED` line names the inheritance; a moved head refuses
+  before the read.
+  `confirm` reads its post back through `merge_train.py posted-verdict`
+  (`$HPO_BUS_POSTED` in self-tests): a signed verdict whose post was refused, or
+  a merge verdict the read-back does not find, prints `BUS signed-not-posted <pr>
+  <commit> <cause>`, never `BUS posted`. The merge verdict's head is graded by
+  `classify --stage verdict`. With `--reviewed-head <rh>`, a range
   `review_carry.py` answers CARRY refuses only when the latest verdict naming
   `rh` on `verdict/<pr>` is merge; a blocked one, or none, dispatches and prints
   `review-carry: <rh> was blocked|has no verdict, so a fresh review is owed`,
