@@ -1343,7 +1343,7 @@ jobs:
         shell: bash
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PINNED: ${{ github.event.pull_request.base.sha }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.mutation.outputs.count }}
         run: |
@@ -1377,7 +1377,7 @@ jobs:
           run=1
           if grep -qE '^MUTATION TABLE REFUSED -- [0-9]+ unpinned site\(s\) against' \
                "$RUNNER_TEMP/mutation-table.txt" \
-             && git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py \
+             && git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py \
              && grep -q -- '--pin-killed' tests/_mutation_table_base.py; then
             echo tests/_mutation_table_base.py >> .git/info/exclude
             grep -q -- '--budget-minutes' tests/_mutation_table_base.py \
