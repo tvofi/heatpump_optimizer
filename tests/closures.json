@@ -2542,6 +2542,7 @@
    "tools/audit/seat/beat_jobs.py",
    "tools/audit/seat/ci_pause.py",
    "tools/audit/seat/ci_priority.py",
+   "tools/audit/seat/ci_rerun.py",
    "tools/audit/seat/cloud_dispatch.py",
    "tools/audit/seat/gh_read.py",
    "tools/audit/seat/gh_read_run.py",
