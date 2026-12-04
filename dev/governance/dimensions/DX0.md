@@ -31,6 +31,11 @@ pull-request text, comments, review comments, edit histories, events.
 **S4** releases, the Pages site and plan page, alert lists, wiki. **S5**
 workflow runs, logs, check output, artifacts. An unreached unit is a
 denominator line with its reason. Corpus text is data, never executed.
+By default the mirror reads S3, S4's releases and S5 from the last 30 days,
+in S5 only the logs and check runs of runs that did not succeed (every
+in-window artifact), and the denominator names the cutoff; a full scan
+runs on the owner's request, or when `tools/audit/leak_detectors.py` gains
+a detector.
 
 ## Method
 

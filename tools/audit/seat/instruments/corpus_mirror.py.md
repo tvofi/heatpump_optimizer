@@ -7,7 +7,7 @@
   lists, and each workflow run's logs, check runs and artifacts. Started by
   `owner_only.py launch`; by hand:
 
-        python3 -I tools/audit/seat/corpus_mirror.py run --private-root <dir> --token-fd 3 [--own-identity] [--only S2,S3,S4,S5] 3< <token file>
+        python3 -I tools/audit/seat/corpus_mirror.py run --private-root <dir> --token-fd 3 [--own-identity] [--only S2,S3,S4,S5] [--since <ISO UTC> | --full] 3< <token file>
         python3 -I tools/audit/seat/corpus_mirror.py cost --private-root <dir>
 
   - **The read budget is `gh_read.py`'s**, its constants `BATCH`, `MIN_GAP_S`,
@@ -17,6 +17,19 @@
     `paused` and exits 0; the next run resumes there. Every page is cached
     with its ETag and re-read with `If-None-Match`. It issues no search and no
     write, or stops.
+  - **The window** (owner order, 2026-12-04): by default a pass reads S3, S4's
+    releases and S5 from the last `WINDOW_DAYS` (30) days before it starts;
+    `--since` names the cutoff, `--full` reads every row. S3's issue and
+    comment lists ask `since=`, so GraphQL reads only the window's issues and
+    pull requests; the newest-first issue events list stops after its first
+    page ending before the cutoff. S5 asks `created=>=`, reads artifacts of
+    the window's runs only, and inside the window skips the logs and check
+    runs of a successful run (`SUCCESS_SCOPE`). S2, the site, the plan page
+    and the alert lists are read whole. Each skip is a `window:` not_reached
+    line per source (and per skipped kind) naming the cutoff and an
+    enumerator. The cursor keeps the window and its cutoff: a resume keeps
+    them; a run under another window resumes nothing, starts a new pass and
+    prints `nothing is resumed`.
   - **GraphQL is paced by cost.** Each query asks `rateLimit{cost remaining
     limit resetAt}`; after one of cost c the next waits c*3600/limit s (at
     most the hourly limit an hour). When the last cost would take what
@@ -49,5 +62,8 @@
   bucket, GraphQL pacing proportional to cost, the sleep to a reset under an
   hour and the pause past it, the one secondary-limit retry, the cost cap,
   the floor, the namespace assertion, hostile and unreadable archives, the
-  re-read of a unit that answered an error or that this host failed on, and
-  one mutant per predicate.
+  re-read of a unit that answered an error or that this host failed on, the
+  window (an old issue dropped, runs filtered by created date, a successful
+  run's logs skipped and counted, artifacts read whatever the conclusion, the
+  not_reached line naming the cutoff, `--full` reading everything, no resume
+  across windows), and one mutant per predicate.
