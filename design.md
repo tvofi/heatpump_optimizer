@@ -1,87 +1,190 @@
-# R11-OWNER-FLOW-METER-HEAT: flow-derived heat as measured heat, its placement and guard, and a house-circuit meter
+# R11-OWNER-FLOW-METER-HEAT: flow-derived heat as measured heat, its placement and guard, and a house-circuit meter (round 2)
 
-Architect note (decision 0014). Base: origin/main f213fba0a2. Predecessor R11-OUTSIDE-COP-SOURCE: PR #4013 code head 57207e9994 is its part 1 (the performance map) and does not touch `custom_components/heatpump_optimizer/flow_meter.py`; its part 2 (the observed-COP sensor), approved at `design/r11-outside-cop-source` 37fdcb7a13 and not yet built, owns `cop_evidence`, `InstallCapability`'s COP-sensor fields and a span accumulator on `flow_lift.FlowCurveBias`. This note composes with that approved shape; re-read both merged diffs before the fixer dispatches (designer.md step 9). Paths are under `custom_components/heatpump_optimizer/` unless they start with `tests/`, `dev/` or `docs/`. No finder harness: owner report (tvofi, 2026-12-04: heat pump to buffer tank, wood tank, 4-way mixing valve, circulation pump to the house; "investigate whether adding an optional sensor after the mixing valve will help the model, and design that implementation as well if it would be a significant improvement"; "account for al possible combination of setups"). Evidence: the synthetic fixtures and the measurement under (d).
+Architect note (decision 0014), revising 17a62c1444 against design-verdict 1ad1a65404 (`Design review: revise 17a62c1444 class-open`). Base: origin/main 9425e7af4f. Predecessor R11-OUTSIDE-COP-SOURCE: PR #4013, open at 40ba1497c8; its diff against the base leaves `custom_components/heatpump_optimizer/flow_meter.py` untouched and changes `thermal_model.py` in the COP law only. Its part 2, `design/r11-outside-cop-source` 37fdcb7a13, owns `cop_evidence` and `InstallCapability`'s COP-sensor fields. Sibling: `design/r11-outside-hybrid-source` 4f7c96badd, approved, which re-cuts the emitter node behind a valve. Paths are under `custom_components/heatpump_optimizer/` unless they start with `tests/`, `dev/` or `docs/`. No finder harness: owner report, tvofi 2026-12-04, items (a) to (f). Evidence for (d): the replay harness committed on this ref at acd3d9156f, `dev/audit/harnesses/r11_owner_flow_meter_house.py`.
 
-## Owning seams, and the cut: two pull requests
+## Owning seams; two pull requests, serial
 
-- **P1, items (a)-(c).** Owner `flow_meter.py` (where an interval's heat evidence comes from), plus `probe_install` in `thermal_model.py` for the capability bit. `coordinator.py` (`_update_current_state`'s `observe_water` call) and `config_flow.py` only call.
-- **P2, item (d).** Owner `thermal_model.py` (`ThermalModel.simulate_step` gains the house-side heat input). `flow_meter.py` reads the meter; `coordinator.py` `_interval_measured_heat_kw` passes it and computes nothing.
+- **P1, items (a) to (c).** Owner `flow_meter.py`, where an interval's heat evidence comes from, plus `probe_install` for the capability bit. Callers only: `coordinator.py` (the `observe_water` call) and `config_flow.py`.
+- **P2, items (d) and (f).** Owner `thermal_model.py`: `simulate_step` gains the emitter-node input. `flow_meter.py` reads the house meter. `coordinator.py`'s `_replay_step` and `_interval_measured_heat_kw` pass the value and compute nothing.
 
-P2 is after P1; they share `const.py` and the strings only.
+Serial order: R11-OUTSIDE-COP-SOURCE (both parts), then P1, then R11-OUTSIDE-HYBRID-SOURCE part 1, then P2. P2 lands after hybrid part 1 because that part owns the emitter-node law at the three valve sites (revise point 3).
 
-## Shape, P1
+## P1
 
-**(a) Rank.** `read_heat_output_kw` becomes: heat counter (alone, per span, `None` per cycle, unchanged) > thermal power entity (alone, unchanged) > **flow meter with both water probes** (alone) > nothing (`None`: the caller's commanded inference, unchanged). The `cap.measured_power or cap.frequency` exclusion is deleted: a power or frequency signal is the electrical side of the ratio, not a heat source, so it never outranks a heat measurement. `InstallCapability` gains `flow_heat: bool` = flow key and `CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY` and `CONF_HEAT_PUMP_RETURN_TEMP_ENTITY` all set, no counter, no thermal entity. `measured_heat` becomes `counter or thermal entity or flow_heat`; `heat_estimated` stays `False` for `flow_heat` (computed from a meter); `heat_sees_dhw` keeps its one option (`CONF_HEAT_METER_SEES_DHW`), whose label widens to "the heat reading (meter or flow sensor) sees the hot-water circuit". So `cop_measured`, `cop_sample`, `replay_freeze`'s lift, `_async_earn_heat_basis` and `MeasuredCop`'s admission all read the flow heat through the existing bit, with no new branch. One learner span never mixes two sources, because each install has exactly one ranked source by configuration, never by reading: a `flow_heat` cycle whose flow reads `None` is `None` (refused, `cop_sample` returns `None`), never the inference. Composition with the predecessor's part 2: a COP sensor still answers alone for COP evidence; the flow heat then feeds `heat_kw`'s other uses (replay, basis, flow bias), as a thermal entity does there.
+**(a) Rank.** `read_heat_output_kw` ranks its sources in this order:
+1. the heat counter (alone, per span, unchanged);
+2. the thermal power entity (alone, unchanged);
+3. the flow meter with both water probes (alone);
+4. nothing.
 
-**(b) Placement.** The flow meter sits in the heat-pump-to-buffer loop (direct plant: the heat-pump-to-emitter loop), on the same water as the heat pump's supply and return probes, upstream of any mixing valve and of any secondary source. Stated in the `CONF_FLOW_METER_ENTITY` comment (`const.py:1330`), `strings.json` and `translations/en.json` (`flow_meter_entity` label and description; `de.json`/`sv.json` by claims.py C112), and the `docs/configuration.md` rows for the water flow sensor, the thermal power meter and the heat energy meter (the rank above replaces "used only while there is no power or frequency signal"). The options flow refuses a flow key without both probes (error key `flow_meter_needs_probes`): today such a key is a silent no-op.
+The `cap.measured_power or cap.frequency` exclusion at `flow_meter.py:70-74` is deleted. `InstallCapability` gains a flow-heat bit, true when the flow key and both `CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY` and `CONF_HEAT_PUMP_RETURN_TEMP_ENTITY` are set and neither a counter nor a thermal entity is. `measured_heat` becomes counter or thermal entity or flow heat. The branch at `flow_meter.py:66` keys on `CONF_THERMAL_POWER_ENTITY` itself, not on `cap.measured_heat`; otherwise a flow-only install reads an unset entity (n1).
 
-**(c) Zero and low flow.** `thermal_output_kw(flow, supply, return, running)` gains `running: bool | None`, the caller's `running_signal.running_now` (passed in: `flow_meter` stays free of Home Assistant imports). Below `FLOW_MIN_KG_S` (new, `const.py`, 0.02 kg/s = 1.2 L/min, under the smallest heat-pump nominal flow by an order of magnitude): `running is False` reads **0.0 kW** (pump off: a true zero); `running is True` reads `None` with the input problem `flow_absent_while_running` (pump fault, air lock or dead meter: a configured source refused, never a zero folded into COP or the replay); `running is None` (no signal) reads `None`. At or above the bound, the drop rule is unchanged. `observe_water` takes `running` and passes it through; `coordinator.py:6595` passes this pump's `running_now`.
+One learner span never mixes two sources: the configuration fixes the source, never a reading. A flow-heat cycle that reads `None` stays `None`; the caller never falls back to inference. A COP sensor (predecessor part 2) still answers COP evidence alone; flow heat then feeds `heat_kw`'s other readers.
 
-## Shape, P2 (item d): the house-circuit meter
+**Installs whose behaviour moves (n2).** Every install with the flow key and both probes and no counter or thermal entity. Today that is only the subset without power or frequency, and it already reads flow heat. Through the widened `measured_heat`, all of them now get three changes:
+- `replay_freeze` lifts `UNMETERED_POWER_FREEZE` (the sentence at `flow_meter.py:95` is rewritten);
+- `_async_earn_heat_basis` re-anchors once;
+- `cop_sample(None)` returns `None` (refused) instead of `False`.
 
-`CONF_HOUSE_FLOW_METER_ENTITY`, `CONF_HOUSE_SUPPLY_TEMP_ENTITY`, `CONF_HOUSE_RETURN_TEMP_ENTITY` (new, optional, all three or none, refused at save otherwise; `meters` group): the circuit feeding the emitters, after any mixing valve and secondary source, before no DHW branch. `flow_meter.read_house_heat_kw(reader, config, running)` reuses `thermal_output_kw` with the circulation pump's switch (`CONF_SPACE_PUMP_ENTITY`) as `running` where set, else `None`. `simulate_step` gains a house-side measured heat keyword: when given, it is the heat the emitters deliver to the zones, replacing the valve law, `wood_share` and the buffer's emitter draw for that one step; the buffer and wood stores are stepped with that draw, so energy stays conserved. Default `None`: byte-identical. `_interval_measured_heat_kw` passes it to the two interval learners (house heat-loss scale, lower-floor ratio) only; the COP learner never reads it (it is not the heat pump's heat), and no plan call passes it.
+The release-note line names this whole set. The null set is every install without that key triple.
 
-**Why: the measurement.** Harness: a replay of the production fold (`fabric_learning.fold_house_heat_loss` on `ThermalModel.simulate_step`), 192 steps of 15 min at 0 °C, 2 kW on/off every hour, 10 passes, the learner carrying its own slab estimate as the coordinator does; rows R1 direct (`tests/profiles.py` `house`, no buffer), R2 buffer 200 L, R3 buffer + wood tank 500 L + manual valve. Converged `house_heat_loss_scale` bias, heat-pump-loop meter → house meter:
+**(b) Placement.** The flow meter sits in the heat-pump loop, on the same water as the heat pump's supply and return probes, upstream of any mixing valve and secondary source. On a plant with a DHW diverting valve there are two valid places, stated in the `const.py:1330` comment, `strings.json`, `translations/en.json` (`de.json`/`sv.json` by claims.py C112) and `docs/configuration.md`:
+- **space side, after the diverter** (the heat-pump-to-buffer leg; recommended): it never sees hot water, and the heat-reading-sees-hot-water option is left off;
+- **common leg, before the diverter**: it sees DHW cycles, and the option must be on. That option is `CONF_HEAT_METER_SEES_DHW`; its label widens to "the heat reading (meter or flow sensor) sees the hot-water circuit".
 
-| perturbation | R1 | R2 | R3 |
+The options flow refuses a flow key without both probes (new error key). Today such a key is a silent no-op. `tests/golden/config_flow.json:1071` seeds the flow key together with both probes at `:1088-1089`, so the seed passes the rule; that fixture moves only by schema (n4).
+
+**(c) Zero flow, low flow, and the diverter (revise point 1).** `thermal_output_kw` gains a metered-run argument, `True | False | None`. A pure helper in `flow_meter.py` resolves it from three inputs:
+- the compressor's settled class, `running_signal.running_now(running_signal.signal_for(coord))`, already refreshed at `coordinator.py:6530` that cycle;
+- this cycle's duty, `heat_energy.observed_duty(signals.mode.key, signals.mode_live)`: space, DHW, or `None` for a combined or unobserved mode;
+- `heat_sees_dhw`.
+
+The helper's rule: compressor stopped gives `False`. An unknown compressor gives `None`. A running compressor gives `True` when the meter sees DHW or the duty is space, and `None` for a DHW or unknown duty on a space-side meter.
+
+`thermal_output_kw` then reads:
+
+| metered run | flow below the new minimum (0.02 kg/s = 1.2 L/min) | flow at or above it |
+|---|---|---|
+| `True` | `None`, and the input problem flow-absent-while-running (pump fault, air lock, dead meter) | today's drop rule (drop ≤ 0 is `None`: defrost) |
+| `False` | 0.0 | 0.0 |
+| `None` | today's rule, unchanged | today's rule, unchanged |
+
+A DHW run on a space-side meter therefore reads `None` with **no** input problem. The space leg carries none of the pump's heat then, so a 0.0 would enter the COP ratio as COP 0. It is a missing figure, not a fault.
+
+A stopped compressor reads 0.0 at any circulation flow, so the idle reading no longer depends on the house pump (n3). Electric-element heat with the compressor off is excluded, by the same rule that keeps the element's draw out of the running signal (`running_signal.py` module docstring).
+
+The `None` row keeps every install without a running signal byte-identical. That covers today's flow-only installs, which have no power and no frequency source and therefore no signal.
+
+**Call site.** The `observe_water` call moves from `coordinator.py:6595` to just after `_observe_heat_energy` (`:6623`), so it reads this cycle's signals, not the previous cycle's. Nothing between the two lines reads `_flow_bias` or anything `observe_water` writes:
+- `rooms.record` stores readings;
+- `supply_hold.cycle_pass` reads `fault_hold`;
+- `pump_arbiter.own` reads `signals.mode.key`.
+
+## P2: the house-circuit meter (item d), measured
+
+**Harness.** acd3d9156f: `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_flow_meter_house.py`. It replays the house fold (`fold_house_heat_loss` on `simulate_step`, residual on `learned_zone_temperature`) from the observed state, with the learner carrying its own slab as `_propagated_slab` does. The plant runs at 0 °C, 6 kW on/off hourly, 10 passes of 192 steps. Rows:
+- **R2**: single-zone, 200 L buffer behind a manual valve.
+- **R3**: the owner's topology, two-zone, 200 L buffer plus a 500 L wood tank behind a 4-way valve.
+
+R1 (direct plant) is dropped: no heat enters between the two meters there. The emitter-node input is prototyped in the harness, not in production code. The replay runs once unforced to read the model's per-sub-step emitter heat. It runs again with each sub-step scaled by the metered mean over the modelled mean, split across circuits and both tanks in the model's proportions, with the store stepped by that draw.
+
+Arms:
+- `hp`: the heat-pump meter only, entering at the store;
+- `house`: both meters;
+- `house_only`: the house meter with the pump's heat inferred;
+- `house_flat`: the metered mean applied flat to every sub-step (the alternative that lost).
+
+Each figure is the converged `house_heat_loss_scale` bias, in %:
+
+| perturbation | R2 hp → house | R3 hp → house | R3 house_only |
 |---|---|---|---|
-| P0 none (null control) | 0.00 → 0.00 | 0.00 → 0.00 | 0.00 → 0.00 |
-| PC truth scale 1.3 (positive control) | +30.00 → +30.00 | +30.00 → +30.00 | +30.00 → +30.00 |
-| 0.2 kW water-borne heat the model does not see | -6.25 → 0.00 | -6.25 → 0.00 | -0.50 → 0.00 |
-| 1.0 kW of the same | -29.23 → 0.00 | -29.23 → 0.00 | 0.00 → 0.00 |
-| slab transfer +20 % | -0.40 | -0.40 | **-8.71** |
-| emitter design ΔT ×1.3 | 0.00 | 0.00 | **+10.72** |
+| P0 none (null) | 0.00 → 0.00 | 0.00 → 0.00 | +0.27 |
+| PC true scale 1.3 (positive) | 0.00 → 0.00 | 0.00 → 0.00 | +0.27 |
+| 0.2 kW unseen water-borne heat into the store | -0.65 → 0.00 | -1.76 → +0.37 | +0.64 |
+| 1.0 kW of the same (R3: the wood fire) | -1.34 → 0.00 | **-9.08 → +0.57** | +0.63 |
+| slab transfer ×1.2 | **-6.17 → 0.00** | +0.71 → **+3.28** | +3.57 |
+| emitter design ΔT ×1.3 | **+12.03 → 0.00** | **+20.00 → 0.00** | +0.19 |
 
-(The house-meter arm on R1/R2 feeds the existing measured-heat input; on R3 that input enters at the buffer, so the last two rows on R3 are what the new emitter-node input exists to remove, and P2's own harness must show it.) **Significant** = a realistic perturbation moves the converged scale by at least 5 % with every heat-pump-side source in place, and the house meter returns it within 1 %. Met: unseen water-borne heat on R1/R2 (6.25 % at 0.2 kW) and the emitter law on the valve row (8.71 %, 10.72 %); the heat-pump-loop meter moves none of them. Wood-versus-buffer separation and buffer state of charge: refused as unmeasured; the buffer probe already carries the store (R3's 0.2 kW row reads -0.50), and no learner consumes a separated wood figure today.
+**Significance.** The threshold was stated in round 1: a realistic perturbation that moves the `hp` arm's scale by at least 5 %, which the house meter returns to within 1 %. It is met on R3 (wood fire -9.08, emitter ΔT +20.00) and on R2 (slab -6.17, emitter ΔT +12.03).
 
-## Combination matrix (heat source read; learners; null)
+A second condition was added after the measurement. It is the stricter reading and is stated as post hoc: the house arm moves no row past 5 %. It is also met. R3's slab row worsens from +0.71 to +3.28. That model error sits downstream of the emitter node (slab to room), and fixing the emitter heat moves it into the loss scale. It is a recorded cost, under 5 %.
 
-| install | P1 heat source | COP learner | house learners | P2 |
+**Verdict: significant; P2 is designed.** Buffer state of charge and a separated wood-versus-buffer figure are refused as unmeasured: no learner consumes either today, and the buffer and wood probes already carry the stores.
+
+**Shape.** `simulate_step` gains one keyword, the house circuit's measured heat in kW (default `None`: byte-identical). When given on a valved step, the step function runs its sub-step loop once to read its own emitter heat, through a per-step ledger attribute beside `_step_buffer_refused`. It runs again with every sub-step's emitter delivery scaled so the interval mean equals the metered kW. The stores are stepped with the scaled draw, which conserves energy.
+
+On unvalved layouts the model has no node between store and emitters: the tank is a pass-through and the existing `measured_heat_kw` is already the emitter input. There the house meter is accepted and not read.
+
+The options flow refuses the house meter on `TOPOLOGY_VALVE_UPPER_DIRECT_SLAB`, with its own error key: the meter after the valve sees one of two circuits. `TOPOLOGY_SLAB_SHUNT` is never selectable, so nothing refuses it. Only the scalar step takes the keyword. No plan or batch caller passes it, so batch parity holds at `None`.
+
+`_interval_measured_heat_kw`'s sibling passes the value through `_replay_step` to the two interval learners (house scale, lower-floor ratio) and to `_propagated_slab`. The COP learner never reads it.
+
+**Composition with R11-OUTSIDE-HYBRID-SOURCE (revise point 3).** The one owner of the emitter-node law is hybrid part 1, in `_single_valve_rates`, `_valve_two_zone_delivery` and the inlined batch branch. P2 adds no law. Where hybrid's D2 computes emitter heat q, P2 multiplies q by the metered-over-modelled factor at the point those functions return it.
+
+At a step where both keywords are set, measured heat wins for q, and hybrid's store share f divides it: the store gives f times the metered q, and the source gives the rest.
+
+A house meter after the valve sits downstream of both the store and the source, so its place is known. Hybrid D8's refusal of `Sample.METERED_SPACE_HEAT` ("the meter's place relative to the source is not known") does not hold for it. Admitting that sample is hybrid part 3's decision, carried below.
+
+**(f) Probes: only the flow sensor is new.** The house supply and return slots are two new optional keys. The options flow pre-fills them through `suggested_value`, from entities already configured on the same water:
+
+| plant | house supply pre-fill | house return pre-fill |
+|---|---|---|
+| valve | `CONF_VALVE_OUTLET_TEMP_ENTITY` | `CONF_FLOOR_RETURN_TEMP_ENTITY`, single-zone only (on two-zone it is the lower floor's slab return alone) |
+| no valve, buffer | `CONF_BUFFER_TANK_TEMP_ENTITY` | none |
+| direct | heat-pump supply probe | heat-pump return probe |
+
+The user may override any pre-fill. No rule refuses one entity id in two slots today (`config_flow.py` has none), and P2 adds none.
+
+The house flow key requires both house probe slots to be resolved (refused at save otherwise). The options flow warns only on a physically wrong pairing, with the non-blocking form `_dhw_legionella_warning` uses: a heat-pump-loop probe in a house slot while a valve or buffer separates the loops.
+
+## Combination matrix
+
+Null for every row: with the flow key and the house flow key unset, every install reads exactly today's figures, and the pre-filled house slots are suggestions, never stored.
+
+| install | heat source read (P1) | COP learner | house learners | P2 |
 |---|---|---|---|---|
-| no flow, no thermal, no counter (any power/frequency) | none | inference | commanded | absent |
-| counter (any others) | counter span | counter span | counter span | house meter outranks for house learners |
-| thermal entity (any flow) | thermal entity | measured | measured | as above |
-| flow + both probes, power or frequency | **flow (new)** | measured | measured | as above |
-| flow + both probes, no electrical signal | flow (today) | no power: refused as today | measured | as above |
-| flow, one or no probe | none; refused at save | inference | commanded | - |
-| flow sees DHW (meter ahead of diverter) | flow, `heat_sees_dhw` declares it; `heat_energy.space_heat_kw` splits | DHW only if declared | space share | house meter never sees DHW |
-| direct (no buffer), valve absent | flow = house circuit | measured | measured | redundant; allowed |
-| buffer and/or wood and/or valve | flow (heat-pump loop) | measured | measured | house meter at emitter node |
-| combi tank | flow, DHW share by attribution | as declared | space share | house meter after the tank |
-| house meter alone (no heat-pump flow) | none | inference | house meter | yes |
+| no flow, no thermal entity, no counter; any power or frequency | inference | inference | commanded | - |
+| counter (any others) | counter span | counter span | counter span | house meter at the emitter node, store input unchanged |
+| thermal entity (any flow) | entity | measured | measured | as above |
+| flow, both probes, power or frequency | **flow (new)** | measured | measured | as above |
+| flow, both probes, no electrical signal | flow (today) | refused, no power | measured; freeze lift, basis, `cop_sample` per n2 | as above |
+| flow with one or no probe; or probes without flow | none; refused at save, a stored one reads `None` as today | inference | commanded | - |
+| flow on the space side of a diverter | flow; DHW run reads `None`, no problem | space runs only | space | house meter never sees DHW |
+| flow before the diverter (sees DHW) | flow; option on; `heat_energy.space_heat_kw` splits | DHW only if declared | space share | as above |
+| no DHW tank | flow | measured | measured | as above |
+| combi tank | flow, option on, DHW share by attribution | as declared | space share | house meter after the tank |
+| direct, no buffer, no valve | flow equals emitter heat | measured | measured | redundant; accepted, not read |
+| buffer, no valve | flow | measured | measured | accepted, not read (pass-through) |
+| buffer and/or wood behind a valve (R2, R3) | flow, heat-pump loop | measured | measured, store input | emitter node, measured |
+| valve upper, direct slab | as above | measured | measured | refused at save |
+| hybrid source on | as above | measured | per hybrid D8 | measured q, divided by f |
+| house meter alone (no heat-pump flow) | inference | inference | emitter node (R3 house_only, under 1 % except slab +3.57) | yes |
+| house probes shared (valve outlet plus floor return) | as row | as row | identical to separate probes: same water | pre-filled |
+| partly shared (one pre-fill kept, one new probe) | as row | as row | as above | pre-fill kept for one slot |
+| separate (two new probes) | as row | as row | as above | user-entered |
 
-Null control for every row: an install with none of the new or newly-read keys (`CONF_FLOW_METER_ENTITY` unset, the three house keys unset) reads exactly what it reads today. Cross-checked against `dev/governance/dimensions/D12.md` methods 4-6: no row invents a store, valve or sensor; an omitted optional entity leaves its dependents unused.
+Cross-checked against `dev/governance/dimensions/D12.md` methods 4 to 6. No row invents a store, valve or probe. An omitted optional entity leaves its dependents unused. The power, frequency and electrical-counter columns move only the COP learner's admission, never the heat source.
 
-## Alternatives, and why each lost
+## Alternatives that lost
 
-- **Flow heat as a fourth source mixed per cycle with the inference** (fill gaps): lost; breaks `flow_meter.py`'s one-source invariant and the `cop_sample` refusal contract.
-- **A new capability flag beside `measured_heat` read at each site**: lost; six call sites gain a branch where `measured_heat` already carries the meaning.
-- **Reading compressor state inside `flow_meter`**: lost; `running_signal.py` imports Home Assistant, and the module is unit-tested free of it.
-- **House meter as `measured_heat_kw`**: lost on every valve or buffer install (the table's R3 rows): that input enters at the buffer.
-- **Reusing `CONF_VALVE_OUTLET_TEMP_ENTITY` and `CONF_FLOOR_RETURN_TEMP_ENTITY` as house probes**: lost; the first is the wood displacement estimator's, absent on a valve-less plant, the second is the lower floor's slab return in two-zone.
+- **Metered mean applied flat to every sub-step** (`house_flat`). It fails its own null on R3 (+2.06 at P0): the error in the sub-step shape integrates in the unsensed slab.
+- **House meter as `measured_heat_kw`.** That input enters at the store on valved layouts. It is kept only where the model has no node (unvalved).
+- **Mode from the previous cycle's signals.** It reads a DHW-to-space edge one cycle late and raises the false fault on that cycle; moving the call costs nothing.
+- **Gate on the compressor alone, ignoring duty.** It raises the false fault on every DHW run (revise point 1).
+- **A new capability flag read at each site.** Six sites would gain a branch that `measured_heat` already carries.
+- **House probes as three new entities.** Overruled by owner item (f).
 
-## Sibling sites (enumerated)
+## Sibling sites
 
-`grep -rn "read_heat_output_kw\|heat_output_kw\|thermal_output_kw\|observe_water\|CONF_FLOW_METER_ENTITY" custom_components --include=*.py`: `flow_meter.py` (all), `coordinator.py:1014`, `:5232`, `:5263`, `:6595`, `:7837`, `payload.py:898`, `sensor.py:686`, `thermal_model.py:4115` (docstring: rank sentence updated), `config_flow.py:1700`, `const.py:120`, `:1330-1338`: covered. `grep -rn "measured_heat\b" custom_components --include=*.py`: each reads the widened bit; `_async_earn_heat_basis` re-anchors once on the first flow replay of a power-metered install (the documented basis change; release note).
+- `git grep -n -e "read_heat_output_kw" -e "thermal_output_kw" -e "observe_water(" -e "CONF_FLOW_METER_ENTITY" -- custom_components`. All in: `flow_meter.py`, `coordinator.py:1006`, `:6595`, `config_flow.py:1700`, `const.py:120`, `:1332-1338`, `:1897`, `:1925`, `thermal_model.py:1539` and `:4115` (rank sentence).
+- `git grep -n "measured_heat\b" -- custom_components`. Each reads the widened bit, and `accuracy.py`'s `cop_observability` now reads flow as observable. The changed set is n2.
+- `git grep -n "simulate_step(" -- custom_components`. P2 is in `coordinator.py:1029` only. Out: `optimizer.py`, `away.py`, `sysid.py`, `diagnosis.py`, `topology.py` and the trajectory loops; none holds a measured interval.
 
 ## Evidence plan
 
-- **Failing tests, `tests/features.py`** beside the `read_heat_output_kw` checks at `tests/features.py:83790`: (a) a stub reader with power, flow 0.2 kg/s, supply 40, return 35 reads `thermal_output_kw(0.2, 40, 35, True)` (production call), `None` at base; (c) flow 0.0: running `True` → `None` and the `flow_absent_while_running` problem, running `False` → 0.0, `None` → `None`; base reads 0.0 for all three; `probe_install` on the same config has `measured_heat` true. P2: a single replay step with the house keyword equals the step with the valve law replaced, and the house scale fold on the R3 rows above returns within 1 %.
-- **Harness**: the replay above, committed under `dev/audit/harnesses/` as P2's, run at both ends; prints `RESULT` per row and perturbation; the null (P0) and positive (PC) controls must read 0.00 and +30.00 or the run is void.
-- **Null control**: `tests/env_drift.py --all` byte-identical on every value-bearing fixture (`coord_*` list the flow key as an input slot, unconfigured); only `tests/golden/config_flow.json` moves (new keys, an error key), re-recorded and claimed in `tests/golden/claimed_drift.txt`.
-- **Mutation targets**: the deleted exclusion (restoring it must fail (a)), `flow_heat`'s three-key conjunction, `FLOW_MIN_KG_S`'s bound, each `running` branch, the three-key save rule, and P2's `None` default branch in `simulate_step`.
+- **Failing tests**, in `tests/features.py`, beside the `read_heat_output_kw` checks.
+  - (a): a stub reader with power, flow 0.2 kg/s, supply 40 and return 35 reads the production `thermal_output_kw` value, where the base reads `None`. `probe_install` on that config has `measured_heat`.
+  - (c): every cell of the guard table; a DHW duty on a space-side meter with flow 0 reads `None` and no problem, and with the option on it reads the problem; the observe call sits after the mode read.
+  - n3: idle with flow 0.3 reads 0.0.
+  - P2: one valved step with the keyword gives interval emitter heat equal to the metered kW, and the house fold on the harness's R3 emitter ΔT row converges within 1 %.
+- **Harness**: acd3d9156f, run at both ends. The run is void unless the `house` arm reads P0 0.00 and PC 0.00 on every row (exit 2).
+- **Null control**: `tests/env_drift.py --all` byte-identical on every value-bearing fixture. Only `tests/golden/config_flow.json` moves (new keys and error keys); it is claimed in `tests/golden/claimed_drift.txt`.
+- **Mutation targets**: the deleted exclusion, the flow-heat conjunction, the `:66` key, the minimum-flow bound, each cell of the metered-run rule, the three-key save rule, P2's `None` branch, and the scale factor.
 
 ## Hot files, serial position, carries
 
-Hot: `flow_meter.py`, `thermal_model.py`, `coordinator.py`, `const.py`, `config_flow.py`, `strings.json`, `translations/en.json`. Serial: after both pull requests of R11-OUTSIDE-COP-SOURCE (its part 2 edits `InstallCapability` and `flow_meter.py`). Owed carries: none received; none owed.
+Hot: `flow_meter.py`, `thermal_model.py` (`_single_valve_rates`, `_valve_two_zone_delivery`, the inlined batch branch, `simulate_step`), `coordinator.py`, `const.py`, `config_flow.py`, `strings.json`, `translations/en.json`, `docs/configuration.md`. Serial position as stated under the owning seams. Owed carry: hybrid D8's metered-space-heat refusal, below. Received: none.
 
 ## Notes for the fixer
 
-- Pin `FLOW_MIN_KG_S` and the probe rule in `docs/configuration.md`, with the placement sentence of (b). Carry: R11-OWNER-FLOW-METER-HEAT
-- `_async_earn_heat_basis` voids the commanded-basis evidence on the first flow replay: state it in the release notes as a one-time re-learning on installs with power and flow. Carry: R11-OWNER-FLOW-METER-HEAT
-- The house-meter step keyword must be exercised in both zone steps and the batch twin, or batch/scalar parity breaks. Carry: R11-OWNER-FLOW-METER-HEAT
+- Pin the minimum-flow bound, both placements and the probe rule in `docs/configuration.md`. Carry: R11-OWNER-FLOW-METER-HEAT
+- Release notes: a one-time re-learning on every install in n2's set. Carry: R11-OWNER-FLOW-METER-HEAT
+- Re-measure every figure above at P2's own merge base, after hybrid part 1, with the harness rebased onto the production keyword. The scaled-shape construction is the claim; the numbers are snapshots. Carry: R11-OWNER-FLOW-METER-HEAT
+- R11-OUTSIDE-HYBRID-SOURCE part 3: with a house meter configured after the valve, `Sample.METERED_SPACE_HEAT` has a known place downstream of the source. Re-decide D8's refusal for that case, measured. Carry: R11-OUTSIDE-HYBRID-SOURCE
 
 ## Decisions routed
 
-- decision: owner. Flow-derived heat ranks below a thermal power entity. Default taken: the entity first (it already answers alone today; reversing it would move a configured install).
-- decision: owner. P2's harness on the valve row is a prediction until P2's emitter input exists; if it does not return the scale within 1 % there, P2 stops and reports.
+- decision: owner. The thermal power entity ranks above flow heat (default kept; it answers alone today).
+- decision: owner. P2 trades R3's slab-transfer row (+0.71 → +3.28) for the emitter and wood rows (+20.00 and -9.08 → under 1 %). The default taken is to build.
+
+Seat tokens: the harness reports none for this seat.
