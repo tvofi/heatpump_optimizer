@@ -4064,7 +4064,8 @@ function assertAcceptance(derived) {
   // the App with a commit by an allowlisted login: refused without the link,
   // silent with it, and silent on our own commits, on the fork pull request's
   // own author, and with no commit list; a link that is not a GitHub pull or
-  // comment URL is refused, and an unreadable allowlist refuses, never passes.
+  // comment URL (prose, a numberless pull path, another host) is refused, a
+  // present but empty `Third-party:` line is refused as a missing one, and an unreadable allowlist refuses, never passes.
   {
     const want = { 'licence-missing.md': 'no `## Contribution licence` section', 'licence-unticked.md': 'box is unticked', 'licence-no-third-party.md': 'no `Third-party:` line' }
     for (const [f, needle] of Object.entries(want)) {
@@ -4079,11 +4080,19 @@ function assertAcceptance(derived) {
     const at2 = (name, text) => { const f = path.join(tmp, name); fs.writeFileSync(f, text); return f }
     const linked = at2('linked.md', `${good}Contributor certification: https://github.com/o/r/pull/7#issuecomment-12\n`)
     const unlinked = at2('unlinked.md', `${good}Contributor certification: their box on the fork\n`)
+    const numberless = at2('numberless.md', `${good}Contributor certification: https://github.com/o/r/pull/new\n`)
+    const offHost = at2('off-host.md', `${good}Contributor certification: https://example.com/o/r/pull/7\n`)
     const plain = at2('good.md', good)
     const otherBox = checkPrBody(at2('other-box.md', good.replace(/^- \[x\] .*$/m, '- [x] Ready for review.')), { head: ZERO })
     if (otherBox.length !== 1 || !otherBox[0].message.includes('holds no checkbox naming the licence')) {
       fs.rmSync(tmp, { recursive: true, force: true })
       console.log(`\nFIXTURE VACUOUS: a ticked box that names no licence drew ${otherBox.length} error(s) (${otherBox.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one: any ticked box is not the certification`)
+      return 1
+    }
+    const emptyTp = checkPrBody(at2('empty-third-party.md', good.replace(/^Third-party: none$/m, 'Third-party:')), { head: ZERO })
+    if (emptyTp.length !== 1 || !emptyTp[0].message.includes('no `Third-party:` line')) {
+      fs.rmSync(tmp, { recursive: true, force: true })
+      console.log(`\nFIXTURE VACUOUS: a present but empty \`Third-party:\` line drew ${emptyTp.length} error(s) (${emptyTp.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one, naming \`no \`Third-party:\` line\``)
       return 1
     }
     const logins = new Set(['bankaifan'])
@@ -4094,6 +4103,8 @@ function assertAcceptance(derived) {
     const got = {
       'no link': run(plain, { commits: [...ours, ...theirs] }),
       'a link that is not a URL': run(unlinked, { commits: theirs }),
+      'a pull URL with no number': run(numberless, { commits: theirs }),
+      'a URL off github.com': run(offHost, { commits: theirs }),
       'an unreadable allowlist': checkPrBody(plain, { head: ZERO, author: 'app/hpo-author', commits: theirs, base: 'no-such-ref' }),
     }
     const silent = {
@@ -4103,7 +4114,7 @@ function assertAcceptance(derived) {
       'the fork pull request itself': checkPrBody(plain, { head: ZERO, author: 'Bankaifan', outsideAuthor: 'Bankaifan', commits: theirs, outsideLogins: logins }),
     }
     fs.rmSync(tmp, { recursive: true, force: true })
-    const needles = { 'no link': '`Bankaifan`', 'a link that is not a URL': 'links no certification', 'an unreadable allowlist': 'unreadable at the base' }
+    const needles = { 'no link': '`Bankaifan`', 'a link that is not a URL': 'links no certification', 'a pull URL with no number': 'links no certification', 'a URL off github.com': 'links no certification', 'an unreadable allowlist': 'unreadable at the base' }
     for (const [label, errs] of Object.entries(got)) {
       if (errs.length !== 1 || !errs[0].message.includes(needles[label])) {
         console.log(`\nFIXTURE VACUOUS: the outside-certification arm on ${label} drew ${errs.length} error(s) (${errs.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one, naming ${needles[label]}`)
