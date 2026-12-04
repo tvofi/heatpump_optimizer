@@ -1,0 +1,2 @@
+-        if identity := identity_update(self.hass, self._entry, options=options):
++        if False:

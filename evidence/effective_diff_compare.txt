@@ -1,0 +1,23 @@
+effective PR diff: mb(origin/main,73ce3c7d220f89676809ddf7b108ca605c3d7204)=69c36b4448..73ce3c7d220f89676809ddf7b108ca605c3d7204 vs 6c57eb2ee6..6cb6bf072342849591bd0706a22b87370efc95c8
+-- custom_components
+rc=0
+-- tests
+201,206c201,206
+< - "class_excess_loc": 17046,
+< + "class_excess_loc": 17045,
+< - "module_excess_loc": 21798,
+< + "module_excess_loc": 21795,
+< - "recorded_at": "b622014654b3fb6772feae63a7d012666e6b9af1",
+< + "recorded_at": "e5428f39dc17daf7366fedf150ba8c5c4e227a9c",
+---
+> - "class_excess_loc": 17045,
+> + "class_excess_loc": 17044,
+> - "module_excess_loc": 21797,
+> + "module_excess_loc": 21794,
+> - "recorded_at": "2bccf085c19e7ea56403f848fe6a77a41edd8a39",
+> + "recorded_at": "6c57eb2ee620db3000a8732ba3af5a8645a89745",
+rc=1
+-- .github
+rc=0
+-- tools
+rc=0

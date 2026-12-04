@@ -152,7 +152,7 @@
   ok   after its entities error the same flow finishes
   ok   an unchanged token skips the probe and cleared slots stick as None
   ok   an identity slot edited here re-derives the unique id (D10-s1-01)
-  ok   and so does the same edit saved with close (D10-s1-01)
+  FAIL and so does the same edit saved with close (D10-s1-01)  [unique_id=None]
   ok   other pages' entities survive an entities-page save
   ok   the space set-point entity and unit round-trip on the entities page
   ok   clearing the space set-point entity writes None
@@ -598,7 +598,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   every listed fallback is the value the form shows while the key is absent
 
 -- options: an untouched page does not reload
-/root/wt3/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/tmp.q7AAFGOaYI/mut/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   never saved page by page: only the pages posting a behaviour-changing default reload
@@ -691,7 +691,7 @@ RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   a bare close post -- no question keys at all -- writes nothing (nightly-ha a5's untouched walk)
   ok   submitting writes quick_setup.derive's keys onto the entry's options and returns to the menu
   ok   the Configure path derives what the initial path derives from the same answers
-  FAIL the after-save close choice creates the entry result with the same keys  [create_entry data=['buffer_tank_volume', 'building_era', 'building_foundation', 'building_preset_enabled', 'building_structure', 'dhw_enabled', 'heated_area_m2', 'house_heat_loss_coefficient', 'house_thermal_mass', 'lower_floor_emitter', 'lower_floor_heat_loss', 'lower_floor_thermal_mass', 'radiator_power_fraction', 'slab_heat_transfer', 'slab_thermal_mass', 'two_zone_mode', 'upper_floor_area_ratio', 'upper_floor_emitter', 'upper_floor_heat_loss', 'upper_floor_thermal_mass', 'wood_tank_bottom_entity', 'wood_tank_top_entity']]
+  ok   the after-save close choice creates the entry result with the same keys
   ok   the Configure quick path ends at the menu, with no device pre-fill page
 
 -- config: the pre-fill offered when a heat-pump device is added (#1067 POST1)
@@ -909,7 +909,7 @@ RESULT step_reauth_confirm happy=3/3 error_branches=2/2
 RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
-RESULT step_opt_entities happy=53/53 error_branches=7/7
+RESULT step_opt_entities happy=52/53 error_branches=7/7
 RESULT step_opt_entities_metering happy=39/39 error_branches=2/2
 RESULT step_opt_entities_pump happy=37/37 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
@@ -930,7 +930,7 @@ RESULT step_opt_away happy=11/11 error_branches=0/0
 RESULT step_opt_learning happy=3/3 error_branches=0/0
 RESULT step_opt_learning_features happy=1/1 error_branches=0/0
 RESULT step_opt_modbus_prefill happy=24/24 error_branches=5/5
-RESULT step_opt_quick_setup happy=13/14 error_branches=0/0
+RESULT step_opt_quick_setup happy=14/14 error_branches=0/0
 RESULT options_steps_covered=25/25 pages
 RESULT step_reconfigure happy=7/7 error_branches=3/3
 RESULT reauth_round_trips=1
