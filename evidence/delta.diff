@@ -1,0 +1,108 @@
+diff --git a/tools/audit/seat/ci_rerun.py b/tools/audit/seat/ci_rerun.py
+index b8e488a6b1..ec40c71737 100644
+--- a/tools/audit/seat/ci_rerun.py
++++ b/tools/audit/seat/ci_rerun.py
+@@ -284,6 +284,16 @@ def self_test() -> int:
+         with contextlib.redirect_stdout(buf):
+             run(pr["number"], REPO, api, False, start=start, inherited=lambda s, g=got: g)
+         chk(label, (posts, "HOLD" in buf.getvalue()), ([], True))
++
++    def raises(argv):
++        raise TimeoutError("inherited_red.py timed out")
++    rc, line = inherited_read("c" * 40, run=raises)
++    chk("R11: a runner that raises reads UNREAD (rc 2), never CLEAR", (rc, line.startswith("UNREAD ")), (2, True))
++    api, start, posts, _ = stub(runs)
++    buf = io.StringIO()
++    with contextlib.redirect_stdout(buf):
++        run(pr["number"], REPO, api, False, start=start, inherited=lambda s: inherited_read(s, run=raises))
++    chk("R11: a raising inherited read re-runs nothing", (posts, "HOLD UNREAD" in buf.getvalue()), ([], True))
+     api, start, posts, started = stub([])
+     with contextlib.redirect_stdout(io.StringIO()):
+         run(pr["number"], REPO, api, False, dispatch=True, start=start)
+diff --git a/tools/pr/prepr.sh b/tools/pr/prepr.sh
+index ea64aebc73..83a1072ac9 100755
+--- a/tools/pr/prepr.sh
++++ b/tools/pr/prepr.sh
+@@ -676,7 +676,7 @@ predict_line() { # base ref, [file the unpinned site keys are written to], [body
+ # mutation-autofix" for the one drawn site of a function the body records as
+ # equivalent or all-surviving. Each prints its repair.
+ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
+-  local sec missing n near whole why='' top rule
++  local sec missing n near whole why='' top rule sites
+   # One function, so a harness that extracts it whole still runs it.
+   whole='{ s = $0; while ((i = index(s, k)) > 0) {
+       b = (i == 1) ? "" : substr(s, i - 1, 1); a = substr(s, i + length(k), 1)
+@@ -693,8 +693,21 @@ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
+   missing=$(while read -r k; do awk -v k="$k" "$whole" <<<"$sec" || printf '%s; ' "$k"; done < "$2")
+   [ -n "$missing" ] && why="\`## Unpinned sites\` omits: ${missing%; }"
+   top=$(git rev-parse --show-toplevel 2>/dev/null)
+-  # Rule A: body line (outside fences) "in|from|inside `f`" + deleted/removed/no longer exists.
+-  rule=$(awk -v keys="$(cat "$2")" 'BEGIN { nk = split(keys, K, "\n") }
++  # Each drawn site with its enclosing `def` (empty off a readable .py file): key, file, function.
++  sites=$(while IFS= read -r k; do
++      [ -n "$k" ] || continue
++      f=${k%%:*}; l=${k#*:}; l=${l%% *}; case "$f" in (*.py) ;; (*) f='';; esac
++      [ -z "$f" ] || [ -f "$f" ] || { [ -f "$top/$f" ] && f="$top/$f"; } || f=''  # absolute, or relative to toplevel
++      printf '%s\t%s\t%s\n' "$k" "$f" "$l"
++    done < "$2" | awk -F'\t' '
++      function encl(f, l,   n, ln, name) { name = ""; n = 0
++        while ((getline ln < f) > 0) { if (++n > l) break
++          if (match(ln, /^[ \t]*(async[ \t]+)?def[ \t]+[A-Za-z_][A-Za-z0-9_]*/)) { name = substr(ln, RSTART, RLENGTH); sub(/^.*def[ \t]+/, "", name) } }
++        close(f); return name }
++      { print $1 "\t" $2 "\t" (($2 != "" && $3 ~ /^[0-9]+$/) ? encl($2, $3) : "") }')
++  # Rule A: body line (outside fences) "in|from|inside `f`" + deleted/removed/no longer exists, where
++  # `f` is a drawn site's file (whole, or a trailing path) or the function enclosing it (RCA 6.1).
++  rule=$(awk -v sites="$sites" 'BEGIN { nk = split(sites, S, "\n"); for (i = 1; i <= nk; i++) { split(S[i], x, "\t"); K[i] = x[1]; F[i] = x[3] } }
+     /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
+     fence { next }
+     tolower($0) !~ /deleted|removed|no longer exists/ { next }
+@@ -703,24 +716,15 @@ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
+         t = substr(o, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); o = substr(o, RSTART + RLENGTH)
+         sub(/^[^`]*`/, "", t); sub(/`$/, "", t); sub(/:[0-9]+$/, "", t)
+         for (i = 1; i <= nk; i++) { p = K[i]; sub(/ .*/, "", p); sub(/:[0-9]+$/, "", p)
+-          if (t != "" && (p == t || (length(p) > length(t) && substr(p, length(p) - length(t)) == "/" t)))
++          if (t != "" && (p == t || F[i] == t || (length(p) > length(t) && substr(p, length(p) - length(t)) == "/" t)))
+             out = out (out ? ", " : "") K[i] }
+         if (out) { printf "rule A: %s\n", out " -- body says a site in `" t "` was deleted: " $0; out = "" } } }' "$1")
+   if [ -n "$rule" ]; then
+     while IFS= read -r k; do why="${why:+$why; }${k} -- repair: delete the site, or give it a killing check or a \`survivor_triage\`"; done <<<"$rule"
+   fi
+   # Rule B: the one drawn site of a function the body records as equivalent / all-surviving.
+-  rule=$(while read -r k _; do
+-      f=${k%%:*}; l=${k#*:}; l=${l%% *}; case "$f" in (*.py) ;; (*) continue;; esac
+-      [ -f "$f" ] || { [ -f "$top/$f" ] && f="$top/$f"; } || continue  # absolute, or relative to toplevel
+-      printf '%s %s %s\n' "$k" "$f" "$l"
+-    done < "$2" | awk -v body="$1" '
+-      function encl(f, l,   n, name) { name = ""; n = 0
+-        while ((getline ln < f) > 0) { if (++n > l) break
+-          if (match(ln, /^[ \t]*(async[ \t]+)?def[ \t]+[A-Za-z_][A-Za-z0-9_]*/)) { name = substr(ln, RSTART, RLENGTH); sub(/^.*def[ \t]+/, "", name) } }
+-        close(f); return name }
+-      { fn[NR] = encl($2, $3); cnt[$2 SUBSEP fn[NR]]++; file[NR] = $2; kk[NR] = $1; n = NR }
+-      END { for (i = 1; i <= n; i++) if (fn[i] != "" && cnt[file[i] SUBSEP fn[i]] == 1) print kk[i] "\t" fn[i] }' )
++  rule=$(awk -F'\t' '$3 != "" { k = $1; sub(/ .*/, "", k); cnt[$2 SUBSEP $3]++; fn[++n] = $3; file[n] = $2; kk[n] = k }
++      END { for (i = 1; i <= n; i++) if (cnt[file[i] SUBSEP fn[i]] == 1) print kk[i] "\t" fn[i] }' <<<"$sites")
+   while IFS=$'\t' read -r k name; do
+     [ -n "$k" ] || continue
+     awk -v k="$k" "$whole" <<<"$(grep -F -- "$k" <<<"$sec" | grep -i 'pinned by `\?mutation-autofix')" || continue
+@@ -3479,7 +3483,7 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
+   { cat "$PDX/b0.md"; printf '\n## Unpinned sites\n\n- p/a.py:12 CONST: pinned\n'; } > "$PDX/b7.md"
+   unpinned_line "$PDX/b7.md" "$PDX/k12" >/dev/null; st $? 0 "and passes the same key named whole (null control)"
+   # P-R11-MUTATION-VACUOUS rules A (a "deleted" sentence for a file still drawn) and B (the one site of a function the body calls equivalent).
+-  printf 'def _boost_ceiling_c(x):\n    y = x\n    return y\n' > "$PDX/m.py"
++  printf 'def _boost_ceiling_c(x):\n    y = x\n    return y\ndef other(z):\n    return z\n' > "$PDX/m.py"
+   printf '%s/m.py:2 GUARD_OFF\n' "$PDX" > "$PDX/ka"
+   printf '%s/m.py:2 GUARD_OFF\n%s/m.py:3 GUARD_OFF\n' "$PDX" "$PDX" > "$PDX/kb"
+   { printf 'Why.\n\nThe guard in `m.py` was deleted.\n\n## Unpinned sites\n\n- %s/m.py:2 GUARD_OFF: pinned by mutation-autofix\n' "$PDX"; } > "$PDX/ba1.md"
+@@ -3490,6 +3494,12 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
+   got=$(unpinned_line "$PDX/ba2.md" "$PDX/ka"); grep -qF 'site in `m.py`' <<<"$got"; st $? 0 "7d rule A reads the second backticked file on a line at its own offset"
+   sed 's/`m.py`/`other.py`/' "$PDX/ba1.md" > "$PDX/ba0.md"
+   unpinned_line "$PDX/ba0.md" "$PDX/ka" >/dev/null; st $? 0 "7d rule A passes a 'deleted' sentence for a file with no drawn site (null control)"
++  sed 's/The guard in `m.py` was deleted./The cap guard in `_boost_ceiling_c` was deleted; the mutant site no longer exists./' "$PDX/ba1.md" > "$PDX/ba3.md"
++  got=$(unpinned_line "$PDX/ba3.md" "$PDX/ka"); r=$?
++  st "$r" 1 "7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1)"
++  grep -qF 'site in `_boost_ceiling_c`' <<<"$got" && grep -qF "$PDX/m.py:2 GUARD_OFF" <<<"$got"; st $? 0 "and names the function and the key"
++  sed 's/`_boost_ceiling_c`/`other`/' "$PDX/ba3.md" > "$PDX/ba4.md"
++  unpinned_line "$PDX/ba4.md" "$PDX/ka" >/dev/null; st $? 0 "7d rule A passes a 'deleted' sentence naming a function that holds no drawn site (null control)"
+   { printf 'Why.\n\n## Unpinned sites\n\n- %s/m.py:2 GUARD_OFF: pinned by mutation-autofix\n\n## Figures\n\n`_boost_ceiling_c` holds an equivalent mutant\n' "$PDX"; } > "$PDX/bb1.md"
+   got=$(unpinned_line "$PDX/bb1.md" "$PDX/ka"); r=$?
+   st "$r" 1 "7d rule B refuses 'pinned by mutation-autofix' for the one site of an equivalent-mutant function"
