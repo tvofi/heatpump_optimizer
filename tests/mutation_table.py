@@ -3400,21 +3400,27 @@ def budget_refusal(results: list[tuple[dict, str]]) -> int | None:
 
 def partial_note(results: list[tuple[dict, str]]) -> str:
     """The PASSED line's suffix when a timeout or the budget left mutants
-    unscored, so a night with hangs never reads as a whole measurement."""
+    unscored, so a night with hangs never reads as a whole measurement. A
+    tail cut counts too: drive_pool returns it since its EXCLUSIVE tail
+    stopped being reserved (R11-HOTFIX-MUTATION-BUDGET)."""
     timed = sum(1 for _, v in results if v.startswith("SKIP-TIMED-OUT"))
     unrun = sum(1 for _, v in results if v == "SKIP-BUDGET")
-    if not (timed or unrun):
+    tail = sum(1 for _, v in results if v == "SKIP-BUDGET-TAIL")
+    if not (timed or unrun or tail):
         return ""
     evaluated = sum(1 for _, v in results if not v.startswith("SKIP"))
     return (f" (partial: {evaluated} evaluated, {timed} timed out, {unrun} "
-            f"not started for the budget)")
+            f"not started for the budget, {tail} exclusive tails cut)")
 
 
 def _drained(results: list[tuple[dict, str]], entries: dict):
     """The driven results no pin covers. Never a site the budget left
-    unstarted, nor any site of an anchor holding one -- that anchor goes back
-    to the stock untouched for a later night."""
-    cut = {m["anchor"] for m, v in results if v == "SKIP-BUDGET"}
+    unstarted or whose EXCLUSIVE tail it cut, nor any site of an anchor
+    holding one -- that anchor goes back to the stock untouched for a later
+    night. A tail cut has no verdict (`pin_summary` counts it apart from a
+    survivor), so it owes a human nothing yet."""
+    cut = {m["anchor"] for m, v in results
+           if v in ("SKIP-BUDGET", "SKIP-BUDGET-TAIL")}
     return [(m, v) for m, v in results
             if m["anchor"] not in entries and m["anchor"] not in cut]
 
