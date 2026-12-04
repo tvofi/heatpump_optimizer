@@ -433,8 +433,23 @@
     "apply_topology_unsupported": {
       "message": "Dieses System kann das Layout {layout} nicht verwenden: Es benötigt {requirement}"
     },
-    "apply_schedule_invalid_dhw_windows": {
-      "message": "Ungültige Warmwasser-Zeitfenster „{windows}“: {error}"
+    "windows_invalid_time": {
+      "message": "Ungültiges Zeitfenster: „{token}“ ist keine Uhrzeit (schreibe HH:MM)"
+    },
+    "windows_invalid_minute": {
+      "message": "Ungültiges Zeitfenster: Die Minuten in „{token}“ sind 60 oder mehr"
+    },
+    "windows_invalid_hour": {
+      "message": "Ungültiges Zeitfenster: „{token}“ liegt nach 24:00"
+    },
+    "windows_selector_without_range": {
+      "message": "Ungültiges Zeitfenster: Auf die Tage „{token}“ folgt kein Zeitbereich (zum Beispiel weekdays 06:00-08:30)"
+    },
+    "windows_invalid_range": {
+      "message": "Ungültiges Zeitfenster: „{token}“ ist kein Bereich (schreibe HH:MM-HH:MM)"
+    },
+    "windows_empty_range": {
+      "message": "Ungültiges Zeitfenster: „{token}“ beginnt und endet zur selben Zeit"
     },
     "apply_schedule_comfort_band_violation": {
       "message": "{violations}"
@@ -454,8 +469,26 @@
     "boost_no_hot_water": {
       "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: es gibt keinen Speicher zum Boosten"
     },
-    "manual_plan_invalid_slots": {
-      "message": "{error}"
+    "manual_plan_slots_not_a_list": {
+      "message": "Die Zeitfenster eines Kanals müssen eine Liste von Zeitfenstern mit je einem Start und einem Ende sein oder weggelassen werden"
+    },
+    "manual_plan_invalid_slot": {
+      "message": "Jedes Zeitfenster braucht einen Start und ein Ende; erhalten: {slot}"
+    },
+    "manual_plan_invalid_datetime": {
+      "message": "„{value}“ ist kein ISO-8601-Datum mit Uhrzeit"
+    },
+    "manual_plan_end_not_after_start": {
+      "message": "Ein Zeitfenster endet um {end}, also nicht nach seinem Start um {start}"
+    },
+    "manual_plan_slots_overlap": {
+      "message": "Zwei Zeitfenster überlappen sich: {start} bis {end} und das ab {next_start}"
+    },
+    "manual_plan_expiry_not_future": {
+      "message": "Der Ablaufzeitpunkt {expires_at} liegt nicht in der Zukunft"
+    },
+    "manual_plan_slot_beyond_window": {
+      "message": "Ein Zeitfenster beginnt um {start}, jenseits des Fensters des manuellen Plans ({hours} Stunden ab jetzt)"
     },
     "set_temperature_comfort_band_violation": {
       "message": "{violations}"
@@ -475,11 +508,14 @@
     "simulate_plan_no_prices": {
       "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: Es waren weniger als vier Strompreisintervalle verfügbar"
     },
-    "simulate_plan_invalid_windows": {
-      "message": "Ungültige Warmwasser-Zeitfenster „{windows}“: {error}"
+    "simulate_plan_invalid_wood_slots": {
+      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: Die Holz-Zeitfenster müssen eine Liste von Feuern sein, jedes mit einem Start, einem späteren Ende und einer Holzmenge in Litern"
+    },
+    "simulate_plan_wood_fuel_not_ready": {
+      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: Die Holzeinstellungen (Sorte, Schichtung, ein Preis und ein Wirkungsgrad von 10 bis 95 %) sind nicht vollständig"
     },
     "diagnose_interval_failed": {
-      "message": "Die Intervalldiagnose konnte für {entry_ids} nicht ausgeführt werden: {error}"
+      "message": "Die Intervalldiagnose konnte für {entry_ids} nicht ausgeführt werden"
     },
     "system_identification_disabled": {
       "message": "Die Systemidentifikation ist für {entry_ids} ausgeschaltet: „Einmaliges Messexperiment zulassen“ in den Optionen einschalten, um sie vorzubereiten"
@@ -488,16 +524,13 @@
       "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: {reason}"
     },
     "simulate_plan_failed": {
-      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: {error}"
+      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden"
     },
     "restore_learned_snapshot_no_snapshot": {
       "message": "Für {entry_ids} kommt kein Lernmodell-Snapshot für eine Wiederherstellung infrage: Ein Snapshot setzt einwandfreie Eingaben und eine Genauigkeit im Sollbereich zum Zeitpunkt der Erfassung voraus"
     },
     "restore_learned_snapshot_no_refit": {
       "message": "Für {entry_ids} wird keine Neuanpassung des Wärmeverlusts angeboten: Eine Neuanpassung setzt einen aktiven Drift-Alarm und drei eingeschwungene Tage an Daten voraus"
-    },
-    "set_thermal_params_invalid_dhw_windows": {
-      "message": "Ungültige Warmwasser-Zeitfenster „{windows}“: {error}"
     },
     "process_worker_timeout": {
       "message": "Der Optimierungs-Worker hat innerhalb von {minutes} Minuten nicht geantwortet und wurde neu gestartet; der letzte Plan bleibt in Kraft"
@@ -506,28 +539,22 @@
       "message": "Der Optimierungs-Worker ist in {cycles} aufeinanderfolgenden Zyklen fehlgeschlagen; der letzte Plan bleibt in Kraft"
     },
     "update_failed": {
-      "message": "Fehler beim Aktualisieren der Daten: {error}"
+      "message": "Fehler beim Aktualisieren der Daten"
     },
     "tibber_auth_failed": {
-      "message": "Tibber hat das konfigurierte Token abgelehnt; authentifiziere die Integration erneut: {error}"
+      "message": "Tibber hat das konfigurierte Token abgelehnt; authentifiziere die Integration erneut"
     },
     "tibber_fetch_failed": {
-      "message": "Die Strompreise konnten nicht abgerufen werden: {error}"
+      "message": "Die Strompreise konnten nicht abgerufen werden"
     },
     "debug_collect_inactive": {
       "message": "Für den Konfigurationseintrag „{entry_id}“ von Heat Pump Optimizer läuft keine Debug-Erfassung"
     },
-    "apply_schedule_invalid_quiet_windows": {
-      "message": "Ungültige Ruhezeiten: {error}"
+    "quiet_windows_overlap_hot_water": {
+      "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt das Warmwasser-Zeitfenster {other} am {day}"
     },
-    "set_thermal_params_invalid_quiet_windows": {
-      "message": "Ungültige Ruhezeiten: {error}"
-    },
-    "simulate_plan_invalid_quiet_windows": {
-      "message": "Ungültige Ruhezeiten: {error}"
-    },
-    "quiet_windows_overlap": {
-      "message": "Überlappende Ruhezeiten: {overlap}"
+    "quiet_windows_overlap_silent": {
+      "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt die Ruhezeit {other} am {day}"
     }
   },
   "options": {
@@ -1838,8 +1865,8 @@
         "tank_in_tank": "Tank-in-Tank",
         "external_station": "Frischwasserstation am Pufferspeicher",
         "custom": "Eigene"
-        }
-      },
+      }
+    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Offset (0 ist neutral, flüchtig)",

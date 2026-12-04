@@ -433,8 +433,23 @@
     "apply_topology_unsupported": {
       "message": "Det här systemet kan inte använda layouten \"{layout}\": den kräver {requirement}"
     },
-    "apply_schedule_invalid_dhw_windows": {
-      "message": "Ogiltiga varmvattentider \"{windows}\": {error}"
+    "windows_invalid_time": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" är inte en tid (skriv HH:MM)"
+    },
+    "windows_invalid_minute": {
+      "message": "Ogiltigt tidsfönster: minuterna i \"{token}\" är 60 eller fler"
+    },
+    "windows_invalid_hour": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" är senare än 24:00"
+    },
+    "windows_selector_without_range": {
+      "message": "Ogiltigt tidsfönster: dagarna \"{token}\" följs inte av något tidsintervall (till exempel weekdays 06:00-08:30)"
+    },
+    "windows_invalid_range": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" är inte ett intervall (skriv HH:MM-HH:MM)"
+    },
+    "windows_empty_range": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" börjar och slutar på samma tid"
     },
     "apply_schedule_comfort_band_violation": {
       "message": "{violations}"
@@ -454,8 +469,26 @@
     "boost_no_hot_water": {
       "message": "Inget varmvatten är konfigurerat för {entry_ids}: det finns ingen tank att boosta"
     },
-    "manual_plan_invalid_slots": {
-      "message": "{error}"
+    "manual_plan_slots_not_a_list": {
+      "message": "En kanals pass måste vara en lista med pass, vart och ett med start och slut, eller utelämnas"
+    },
+    "manual_plan_invalid_slot": {
+      "message": "Varje pass behöver en start och ett slut; fick {slot}"
+    },
+    "manual_plan_invalid_datetime": {
+      "message": "\"{value}\" är inte en datumtid i ISO 8601-format"
+    },
+    "manual_plan_end_not_after_start": {
+      "message": "Ett pass slutar {end}, vilket inte är efter dess start {start}"
+    },
+    "manual_plan_slots_overlap": {
+      "message": "Två pass överlappar: {start} till {end}, och det som börjar {next_start}"
+    },
+    "manual_plan_expiry_not_future": {
+      "message": "Utgångstiden {expires_at} ligger inte i framtiden"
+    },
+    "manual_plan_slot_beyond_window": {
+      "message": "Ett pass börjar {start}, bortom den manuella planens fönster ({hours} timmar från nu)"
     },
     "set_temperature_comfort_band_violation": {
       "message": "{violations}"
@@ -475,11 +508,14 @@
     "simulate_plan_no_prices": {
       "message": "Simuleringen kunde inte köras för {entry_ids}: det fanns färre än fyra elprissteg tillgängliga"
     },
-    "simulate_plan_invalid_windows": {
-      "message": "Ogiltiga varmvattentider \"{windows}\": {error}"
+    "simulate_plan_invalid_wood_slots": {
+      "message": "Simuleringen kunde inte köras för {entry_ids}: vedpassen måste vara en lista med eldningar, var och en med start, ett senare slut och en mängd ved i liter"
+    },
+    "simulate_plan_wood_fuel_not_ready": {
+      "message": "Simuleringen kunde inte köras för {entry_ids}: vedinställningarna (sort, stapling, ett pris och en verkningsgrad på 10 till 95 %) är inte kompletta"
     },
     "diagnose_interval_failed": {
-      "message": "Intervalldiagnosen kunde inte köras för {entry_ids}: {error}"
+      "message": "Intervalldiagnosen kunde inte köras för {entry_ids}"
     },
     "system_identification_disabled": {
       "message": "Systemidentifiering är avstängd för {entry_ids}: slå på \"Tillåt ett engångsförsök för att mäta huset\" i alternativen för att aktivera den"
@@ -488,16 +524,13 @@
       "message": "Systemidentifiering aktiverades inte för {entry_ids}: {reason}"
     },
     "simulate_plan_failed": {
-      "message": "Simuleringen kunde inte köras för {entry_ids}: {error}"
+      "message": "Simuleringen kunde inte köras för {entry_ids}"
     },
     "restore_learned_snapshot_no_snapshot": {
       "message": "Ingen inlärd ögonblicksbild uppfyller kraven för återställning för {entry_ids}: en ögonblicksbild kräver friska indata och noggrannhet inom bandet när den togs"
     },
     "restore_learned_snapshot_no_refit": {
       "message": "Ingen omanpassning av värmeförlusten finns att godta för {entry_ids}: den kräver ett aktivt driftlarm och tre lugna dagar med underlag"
-    },
-    "set_thermal_params_invalid_dhw_windows": {
-      "message": "Ogiltiga varmvattentider \"{windows}\": {error}"
     },
     "process_worker_timeout": {
       "message": "Optimeringsprocessen svarade inte inom {minutes} minuter och startades om; den senaste planen gäller fortfarande"
@@ -506,28 +539,22 @@
       "message": "Optimeringsprocessen misslyckades {cycles} cykler i rad; den senaste planen gäller fortfarande"
     },
     "update_failed": {
-      "message": "Fel vid uppdatering av data: {error}"
+      "message": "Fel vid uppdatering av data"
     },
     "tibber_auth_failed": {
-      "message": "Tibber avvisade den konfigurerade token; autentisera integrationen igen: {error}"
+      "message": "Tibber avvisade den konfigurerade token; autentisera integrationen igen"
     },
     "tibber_fetch_failed": {
-      "message": "Elpriserna kunde inte hämtas: {error}"
+      "message": "Elpriserna kunde inte hämtas"
     },
     "debug_collect_inactive": {
       "message": "Ingen felsökningsinsamling pågår för konfigurationsposten \"{entry_id}\" för Heat Pump Optimizer"
     },
-    "apply_schedule_invalid_quiet_windows": {
-      "message": "Ogiltiga tysta fönster: {error}"
+    "quiet_windows_overlap_hot_water": {
+      "message": "Överlappande tysta fönster: av-fönstret {window} överlappar varmvattenfönstret {other} på {day}"
     },
-    "set_thermal_params_invalid_quiet_windows": {
-      "message": "Ogiltiga tysta fönster: {error}"
-    },
-    "simulate_plan_invalid_quiet_windows": {
-      "message": "Ogiltiga tysta fönster: {error}"
-    },
-    "quiet_windows_overlap": {
-      "message": "Överlappande tysta fönster: {overlap}"
+    "quiet_windows_overlap_silent": {
+      "message": "Överlappande tysta fönster: av-fönstret {window} överlappar det tysta fönstret {other} på {day}"
     }
   },
   "options": {
@@ -1838,8 +1865,8 @@
         "tank_in_tank": "Tank-i-tank",
         "external_station": "Färskvattenmodul på ackumulatortanken",
         "custom": "Egen"
-        }
-      },
+      }
+    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Förskjutning (0 är neutral, flyktig)",
