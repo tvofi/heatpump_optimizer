@@ -531,6 +531,13 @@ jobs:
         if: steps.scope.outputs.toolchain == 'true'
         run: python3 -I tools/audit/seat/toolchain.py --self-test
 
+      # The replay draws harvester's gh read (R11-CARRY-TOOLCHAIN carry 4): a gh
+      # listing --allow-escape-sequences gets the flag, one predating it does not.
+      - name: Show replay_draws passing gh's escape flag only where this gh has it
+        id: replay_draws
+        if: steps.scope.outputs.replay_draws == 'true'
+        run: python3 -I tools/audit/seat/replay_draws.py --self-test
+
       # Decision 0018's flow reads per round and week (R11-PRE-ROUND-METRICS):
       # lead_time from the roster-entry commit, product_green with the gate's
       # check count, restore, runner seconds and tokens; an empty input reads

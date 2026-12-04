@@ -112,7 +112,12 @@ REPO = "tvofi/heatpump_optimizer"
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 BULLET = re.compile(r"^( {0,1})(?:[-*+]|\d+[.)])\s+")
 TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{3,}")
-FRICTION_ENTRY = re.compile(r"^\s*(?:[-*+]\s+)?`?[A-Za-z0-9_./#-]+`?\s*:\s*`?[a-z-]+`?\s*:")
+# A `## Friction` line that opens an item, read on the stripped line: a list marker or
+# an `<id>:` shape. Every line policy_lint.mjs `frictionEntries` (the grammar's owner)
+# opens an entry on opens an item here too, whatever its indent; else an entry
+# indented under a routed one folded into it and owed no `Carry:` of its own. A line
+# that opens on `Carry:` is the marker of the item above, never an entry.
+FRICTION_OPENS = re.compile(r"^(?!Carry:)(?:[-*+]\s|`?[A-Za-z0-9_./#-]+`?\s*:)")
 VERDICT = re.compile(r"^Fix review:\s+\w+\s+[0-9a-f]{7,40}\b")
 
 CARRY_SECTIONS = ("forward-carry", "friction")
@@ -251,7 +256,7 @@ def items(text: str, verdict: bool) -> list[dict]:
             flush()
             continue
         starts = bool(BULLET.match(ln)) or (
-            section.lower() == "friction" and FRICTION_ENTRY.match(ln) and not ln.startswith("  "))
+            section.lower() == "friction" and FRICTION_OPENS.match(ln.strip()))
         if starts:
             flush()
             kind, cur = "bullet", [ln]
@@ -1158,6 +1163,11 @@ def _self_test() -> int:
         res["b"] = sum(r["status"] == "bad" for r in res["rows"])
         return res
 
+    # an arm reads the bad row by its status, never `rows[0]`: an index that raises
+    # names no check, so a mutant it kills reads CRASHED in the parser's mutant census
+    def bad_msg(r):
+        return next((x["bad"][0] for x in r["rows"] if x["status"] == "bad" and x["bad"]), "") if r["b"] == 1 else ""
+
     def first_id(res: dict) -> str:  # a mutant that reads no row fails checks, never crashes them
         return res["rows"][0]["id"] if res["rows"] else "-"
 
@@ -1284,17 +1294,17 @@ def _self_test() -> int:
                 set(), None, pr_group="R10-PR")
     for g in ("R10-GONE", "R10-ABS"):
         r = run(plant.rstrip() + f" Carry: {g}\n", d=Dcl)
-        msg = r["rows"][0]["bad"][0] if r["b"] == 1 else ""
+        msg = bad_msg(r)
         check(f"a closed group ({g}) is refused naming it and listing the live after-edged consumers",
               g in msg and "R10-CONS" in msg and "R10-OTHER" not in msg and "R10-DEAD" not in msg
               and "R10-NS" not in msg)
     r = run(plant.rstrip() + " Carry: R10-ABS\n", d=Dcl)
     check("an absorbed destination is refused naming absorbed_into",
-          "R10-ABS is absorbed into R10-CONS" in (r["rows"][0]["bad"][0] if r["b"] == 1 else ""))
+          "R10-ABS is absorbed into R10-CONS" in bad_msg(r))
     for g in ("R10-CONS", "R10-NS"):
         r = run(plant.rstrip() + f" Carry: {g}\n", d=Dcl)
         check(f"a live group ({g}) is accepted with no note (null control)",
-              r["u"] == 0 and r["b"] == 0 and r["rows"][0]["notes"] == [g])
+              r["u"] == 0 and r["b"] == 0 and [x["notes"] for x in r["rows"]] == [[g]])
     # THE SINK BARRIER (R10-CARRY-SINK-BARRIER, tvofi 2026-11-10): a carry goes to the
     # live group owning the seam, else the producing group keeps the fix. A group whose
     # PR merged (carries-open), a ruled one (refused, refuted) and a receiver-only group
@@ -1312,7 +1322,7 @@ def _self_test() -> int:
                 set(), None, pr_group="R10-PR")
     for g in ("R10-CO", "R10-RFS", "R10-RFT", "R10-SINK"):
         r = run(plant.rstrip() + f" Carry: {g}\n", d=Dsk)
-        msg = r["rows"][0]["bad"][0] if r["b"] == 1 else ""
+        msg = bad_msg(r)
         check(f"sink barrier: a carry to {g} is refused, naming the rule and the live targets",
               msg.startswith(f"{g}: {g} is ") and "live group owning the seam" in msg
               and "producing group keeps the fix" in msg and "R10-WORK" in msg and "R10-CO," not in msg)
@@ -1330,7 +1340,7 @@ def _self_test() -> int:
                 {905}, tmp.name, pr_group="R10-PR")
     for n, g in ((900, "R10-CO"), (901, "R10-RFT")):
         r = run(plant.rstrip() + f" Carry: #{n}\n", d=Dis)
-        msg = r["rows"][0]["bad"][0] if r["b"] == 1 else ""
+        msg = bad_msg(r)
         check(f"sink barrier: a carry to #{n}, owned only by {g}, is refused naming the owner and the rule",
               g in msg and "live group owning the seam" in msg and Dis.owns(n))
     for n, why in ((902, "a live group lists it"), (903, "a live group also lists it"),
@@ -1400,10 +1410,10 @@ def _self_test() -> int:
     check("check without --branch cannot name the valid targets (null control)", rc == 1 and "valid targets: unknown" in out)
     r = run(plant.rstrip() + " Carry: R10-OVER\n")
     check("a closed group with no PR group known is still refused, saying so",
-          r["b"] == 1 and "R10-OVER is done (resume.stage done)" in r["rows"][0]["bad"][0])
+          "R10-OVER is done (resume.stage done)" in bad_msg(r))
     r = run(plant.rstrip() + " Carry: R10-INVENTED | dismissed: two words\n")
     check("a dismissal pointer that is no group names it as not a group",
-          r["b"] == 1 and "R10-INVENTED is not a group" in r["rows"][0]["bad"][0])
+          "R10-INVENTED is not a group" in bad_msg(r))
     # THE DONE TRANSITION (R10-RCA-ROSTER-SYNC-ORPHANS): `orphaned` is the
     # `--issues` test asked of a closing group, on the roster the write leaves.
     def closed(gid: str, extra=()) -> dict:
@@ -1748,8 +1758,8 @@ def _self_test() -> int:
          [("section", R_), ("section", U)]),
         ("under Friction an unshaped unindented line continues the item",
          head + "## Friction\n\n- a: unclear: x\ncontinued. Carry: R10-LIVE\n", (), [("section", R_)]),
-        ("an indented Friction-shaped line continues the item",
-         head + "## Friction\n\n- a: unclear: x\n  b.md: cost: y. Carry: R10-LIVE\n", (), [("section", R_)]),
+        ("an indented Friction-shaped line opens its own item, as policy_lint reads it",
+         head + "## Friction\n\n- a: unclear: x\n  b.md: cost: y. Carry: R10-LIVE\n", (), [("section", U), ("section", R_)]),
         ("an indented `#` line is not a heading",
          head + "## Friction\n\n- a: unclear: x\n  # a quoted shell comment. Carry: R10-LIVE\n", (),
          [("section", R_)]),
@@ -1808,14 +1818,16 @@ def _self_test() -> int:
         ("a finding line `Round: 3 of the audit missed a ref` is a finding, so unrouted",
          head + "## Friction\n\n- Round: 3 of the audit missed a ref.\n", (), [("section", U)]),
         ("`Round:` with no number is not a trailer (null control)",
-         head + "## Friction\n\nRound: the guard misses a ref.\n", (), [("section", U)])]
+         head + "## Friction\n\nRound: the guard misses a ref.\n", (), [("section", U)]),
+        ("a blocked verdict's Evidence is read by its structure: a non-blocking word there is no finding",
+         head, verdict_of("blocked", "## Evidence\n\n- the census reads 4 of 4, non-blocking.\n"), [])]
     item_grammar += [
         ("`#2404` opening a line is no heading",
          head + "## Friction\n\n- a: unclear: x\n#2404's review found it. Carry: R10-LIVE\n", (), [("section", R_)]),
         ("a heading's closing hashes are not its name", head + "## Friction ##\n\n- a: unclear: x.\n", (),
          [("section", U)]),
-        ("under Friction a `word:` line without the kind's colon continues the item",
-         head + "## Friction\n\n- a: unclear: x\nNote: this continues it. Carry: R10-LIVE\n", (), [("section", R_)]),
+        ("under Friction a `word:` line without the kind's colon opens an item, as policy_lint reads it",
+         head + "## Friction\n\n- a: unclear: x\nNote: this opens one. Carry: R10-LIVE\n", (), [("section", U), ("section", R_)]),
         ("a verdict naming a short SHA is read", head,
          [{"id": 50, "body": "Fix review: merge abc1234\n\n## Findings\n\n- a minor note.\n"}], [("non-blocking", U)]),
     ]
@@ -2236,6 +2248,27 @@ def _self_test() -> int:
            main(["land-ops", "--body", os.devnull, "--pr", "pr#3425"])] == [2, 2])
     check("carry 2: land_ops writes 'From #3425' for a bare number",
           all("From #3425" in o for o in land_ops([{"group": "R10-TICK", "id": "aaaaaaaa", "text": "x", "why": "not in its brief or carries"}], "3425")))
+    # FRICTION ENTRY BOUNDARIES (R11-CARRY-PREDICT-P2): an entry policy_lint.mjs
+    # `frictionEntries` opens is an item, whatever its indent, so it owes its own marker
+    fr = "## Friction\n\n- prepr.sh: cost: slow step. Carry: dismissed: measured once only\n"
+    check("an indented second friction entry is its own item and owes its own Carry",
+          run(fr + "  body_push.sh: stale: wrong help text\n")["u"] == 1)
+    check("an indented second friction bullet is its own item and owes its own Carry",
+          run(fr + "  - body_push.sh: stale: wrong help text\n")["u"] == 1)
+    check("evidence wrapped onto an indented line stays its entry's, routed by its one Carry (null control)",
+          run("## Friction\n\n- prepr.sh: cost: slow step that\n  wraps here. Carry: dismissed: measured once only\n")["u"] == 0)
+    # the parser's mutant census (r10_carry_parser_mutants.py) read these four survive
+    r = run(head + "## Friction\n\nthe census misses the store seam.\n\n   \n  Carry: R10-LIVE\n")
+    check("an indented Carry: line after a blank and a whitespace-only line still routes the paragraph",
+          r["u"] == 0 and r["b"] == 0 and len(r["rows"]) == 1)
+    check("unshaped, every `Carry:` segment is kept, a prose one too (shaped keeps only a destination's)",
+          carry_segments("x. Carry: see the notes") == ["Carry: see the notes"]
+          and carry_segments("x. Carry: see the notes", shaped=True) == [])
+    check("a pointer form needs a group before the bar: `#N | dismissed:` routes to #N",
+          seg_dests("Carry: #12 | dismissed: two words") == ["#12"])
+    check("a pointer's group is read with its backticks stripped",
+          seg_dests("Carry: `R10-LIVE` | dismissed: two words") == ["dismissed(R10-LIVE):two words"])
+
     print(f"carry_audit self-test: {passed + failed} checks, {failed} failed")
     tmp.cleanup()
     return 1 if failed else 0

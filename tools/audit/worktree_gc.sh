@@ -5,6 +5,7 @@
 #     --keep-dir is the EVIDENCE DESTINATION, not a keep list: nothing is protected by naming it.
 #     A worktree a live process reads is kept by itself (cwd, argv, open file, live pidfile).
 #   tools/audit/worktree_gc.sh --self-test
+#   WORKTREE_GC_HELD=<real path> tools/audit/worktree_gc.sh --held   (0 free, 1 held: prints the way, 2 unreadable)
 #
 # WHY THIS EXISTS. Seats work in /tmp/hpo-orch/<seat>/wt/ and nothing removed
 # them: #716 collected detached review worktrees only, and a branch worktree --
@@ -100,6 +101,43 @@ MIN_AGE_DETACHED="${WORKTREE_GC_MIN_AGE:-3600}"
 ORPHAN_AGE="${WORKTREE_GC_ORPHAN_AGE:-7200}"
 VENV_AGE="${WORKTREE_GC_VENV_AGE:-86400}"
 KEEP_DIR_DEFAULT=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/ev
+
+# What holds a worktree besides a cwd: 0 nothing, 1 a live process holds it
+# (names the way in HELD_WAY: cwd-inside, argv-inside, open-file or pidfile-live),
+# 2 lsof or ps is unreadable. A run reaching a checkout by `git -C`, `--checkout`
+# or a script path has its cwd elsewhere, so argv and open files count as well.
+HELD_WAY=""
+cwd_inside() { # real path of a worktree
+  local out p="$1" f pid
+  command -v lsof >/dev/null 2>&1 || return 2
+  out=$(lsof -a -d cwd -Fn 2>/dev/null) || return 2
+  [ -n "$out" ] || return 2
+  if printf '%s\n' "$out" | awk -v p="$p" 'substr($0,1,1)=="n" { d=substr($0,2); if (d==p || index(d, p "/")==1) f=1 } END { exit f ? 0 : 1 }'; then
+    HELD_WAY=cwd-inside; return 1
+  fi
+  out=$(ps -eo args= 2>/dev/null) || return 2
+  if printf '%s\n' "$out" | awk -v p="$p" '{ for (i=1;i<=NF;i++) { a=$i; k=index(a, p); if (k>0) { t=substr(a, k+length(p), 1); if (t=="" || t=="/" || t=="\"" || t=="\x27" || t==":" || t==",") f=1 } } } END { exit f ? 0 : 1 }'; then
+    HELD_WAY=argv-inside; return 1
+  fi
+  out=$(lsof -Fn 2>/dev/null) || return 2
+  if printf '%s\n' "$out" | awk -v p="$p" 'substr($0,1,1)=="n" { d=substr($0,2); if (d==p || index(d, p "/")==1) f=1 } END { exit f ? 0 : 1 }'; then
+    HELD_WAY=open-file; return 1
+  fi
+  for f in "$p/train.pid" "$p"/*.lock "$p"/.*.lock; do
+    [ -f "$f" ] || continue
+    pid=$(head -c 32 "$f" 2>/dev/null | tr -dc '0-9')
+    kill -0 "$pid" 2>/dev/null && { HELD_WAY=pidfile-live; return 1; }
+  done
+  return 0
+}
+
+# --held: the one holder read for a caller outside this tool (update_pr.sh's third guard, R11-CARRY-RELAY-P12):
+# the path comes in WORKTREE_GC_HELD, never argv, so this process's own argv does not read as a holder.
+# Exits as cwd_inside returns (0 free, 1 held, 2 unreadable) and prints HELD_WAY when held.
+if [ "${1:-}" = "--held" ]; then
+  [ -n "${WORKTREE_GC_HELD:-}" ] || { echo "worktree_gc: --held reads the path from WORKTREE_GC_HELD" >&2; exit 2; }
+  cwd_inside "$WORKTREE_GC_HELD"; r=$?; [ -z "$HELD_WAY" ] || echo "$HELD_WAY"; exit $r
+fi
 
 # --- self-test ---------------------------------------------------------------
 # approve_held_runs.sh's stub style: `git` and `gh` are stubs on PATH, no
@@ -709,35 +747,6 @@ head_on_remote() {
   [ "$FETCH_OK" -eq 1 ] || return 1
   [ -n "$ORIGIN_MAIN_SHA" ] && [ "$1" = "$ORIGIN_MAIN_SHA" ] && return 1   # a seat reading live main
   [ -n "$(git for-each-ref --count=1 --contains "$1" --format='%(refname)' refs/remotes refs/tags 2>/dev/null)" ]
-}
-
-# What holds a worktree besides a cwd: 0 nothing, 1 a live process holds it
-# (names the way in HELD_WAY: cwd-inside, argv-inside, open-file or pidfile-live),
-# 2 lsof or ps is unreadable. A run reaching a checkout by `git -C`, `--checkout`
-# or a script path has its cwd elsewhere, so argv and open files count as well.
-HELD_WAY=""
-cwd_inside() { # real path of a worktree
-  local out p="$1" f pid
-  command -v lsof >/dev/null 2>&1 || return 2
-  out=$(lsof -a -d cwd -Fn 2>/dev/null) || return 2
-  [ -n "$out" ] || return 2
-  if printf '%s\n' "$out" | awk -v p="$p" 'substr($0,1,1)=="n" { d=substr($0,2); if (d==p || index(d, p "/")==1) f=1 } END { exit f ? 0 : 1 }'; then
-    HELD_WAY=cwd-inside; return 1
-  fi
-  out=$(ps -eo args= 2>/dev/null) || return 2
-  if printf '%s\n' "$out" | awk -v p="$p" '{ for (i=1;i<=NF;i++) { a=$i; k=index(a, p); if (k>0) { t=substr(a, k+length(p), 1); if (t=="" || t=="/" || t=="\"" || t=="\x27" || t==":" || t==",") f=1 } } } END { exit f ? 0 : 1 }'; then
-    HELD_WAY=argv-inside; return 1
-  fi
-  out=$(lsof -Fn 2>/dev/null) || return 2
-  if printf '%s\n' "$out" | awk -v p="$p" 'substr($0,1,1)=="n" { d=substr($0,2); if (d==p || index(d, p "/")==1) f=1 } END { exit f ? 0 : 1 }'; then
-    HELD_WAY=open-file; return 1
-  fi
-  for f in "$p/train.pid" "$p"/*.lock "$p"/.*.lock; do
-    [ -f "$f" ] || continue
-    pid=$(head -c 32 "$f" 2>/dev/null | tr -dc '0-9')
-    kill -0 "$pid" 2>/dev/null && { HELD_WAY=pidfile-live; return 1; }
-  done
-  return 0
 }
 
 # 0 when no live process holds the worktree and it may go; otherwise prints the

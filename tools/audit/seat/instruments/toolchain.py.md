@@ -21,6 +21,12 @@
   - `promote --init` creates the ref, and only while it is absent. Until it
     exists every verb refuses naming this command; an absent ref is never
     read as main.
+  - Who may push it (carry 3, decided 2026-12-04 under the owner's
+    delegation): ruleset 28726572 `toolchain-stable-ff-only` refuses a
+    non-fast-forward move and a deletion, no bypass; ruleset 28726563
+    `toolchain-stable-push-restrict` lets only the hpo-author App (5003531)
+    or a deploy key update it. `promote` therefore runs under one of those
+    credentials; any other is `origin refused the push`, naming both.
 
   Exit 0 a count, a promotion or nothing newer; 1 a refusal; 2 a failed read
   (git or GitHub), which concludes nothing; 3 held. When: the beat's
