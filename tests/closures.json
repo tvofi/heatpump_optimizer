@@ -3129,6 +3129,7 @@
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/features_actuation.py",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
@@ -3410,6 +3411,7 @@
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/features_surface.py",
    "tests/fixtures/tuya_heat_pump_000004k4z6.json",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
@@ -5780,6 +5782,7 @@
    "dev/audit/harnesses/r11_actuation_lost_writes.py",
    "dev/audit/harnesses/r11_actuation_ported.py",
    "dev/audit/harnesses/r11_advisor_measures.py",
+   "dev/audit/harnesses/r11_arbiter_plant_alias.py",
    "dev/audit/harnesses/r11_card_pipe_hit.mjs",
    "dev/audit/harnesses/r11_carry_d0_continuation_sweep.py",
    "dev/audit/harnesses/r11_comments_production_reconcile.py",
@@ -7187,7 +7190,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 59.9
+   "seconds": 22.9
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -7275,7 +7278,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1579.2
+   "seconds": 764.4
   },
   "tests/structure.py": {
    "rc": 0,
