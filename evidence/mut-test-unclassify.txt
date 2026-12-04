@@ -1,0 +1,35 @@
+mutant=test-unclassify head=f57fc854bb8d61f627fb82d4213da953c70ef446 entities.py rc=1
+diff --git a/tests/entities.py b/tests/entities.py
+index 45320c0232..96ac4c6cc5 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -10818,7 +10818,6 @@ _LEGIONELLA_DEFER_MARKERS = {
+ # already decided on. A new legionella key fails here until it is classified.
+ _LEGIONELLA_DECIDING_KEYS = frozenset((
+     "dhw_legionella_enabled", "dhw_legionella_temperature",
+-    "dhw_combi_legionella_force",
+ ))
+ _LEGIONELLA_TIMING_KEYS = frozenset((
+     "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+--- non-ok lines:
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+-- A failed refresh reaches every entity
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 52 °C charge limit, so the tank is taken above that limit every 7 days
+  FAIL strings.json: every legionella help key is classified as deciding or timing  [dhw_combi_legionella_force]
+  FAIL strings.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)  [4: config.step.dhw.dhw_legionella_enabled, config.step.dhw.dhw_legionella_temperature, options.step.hot_water.sections.legionella.dhw_legionella_enabled, options.step.hot_water.sections.legionella.dhw_legionella_temperature]
+  FAIL de.json: every legionella help key is classified as deciding or timing  [dhw_combi_legionella_force]
+  FAIL de.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)  [4: config.step.dhw.dhw_legionella_enabled, config.step.dhw.dhw_legionella_temperature, options.step.hot_water.sections.legionella.dhw_legionella_enabled, options.step.hot_water.sections.legionella.dhw_legionella_temperature]
+  FAIL en.json: every legionella help key is classified as deciding or timing  [dhw_combi_legionella_force]
+  FAIL en.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)  [4: config.step.dhw.dhw_legionella_enabled, config.step.dhw.dhw_legionella_temperature, options.step.hot_water.sections.legionella.dhw_legionella_enabled, options.step.hot_water.sections.legionella.dhw_legionella_temperature]
+  FAIL sv.json: every legionella help key is classified as deciding or timing  [dhw_combi_legionella_force]
+  FAIL sv.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)  [4: config.step.dhw.dhw_legionella_enabled, config.step.dhw.dhw_legionella_temperature, options.step.hot_water.sections.legionella.dhw_legionella_enabled, options.step.hot_water.sections.legionella.dhw_legionella_temperature]
+Failed to publish ECL110 displace command: mqtt unreachable
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+DONE
