@@ -27,14 +27,16 @@ the merge is confirmed. It runs, in order, and a failure in any is printed as
            from 0. KEY must be contained in exactly one carry of the group; a
            line naming no key, or one hitting zero or two carries, prints
            `OWED mark: ...` and queues nothing. A carry already marked is
-           skipped. Marks queue before the stage op, so `done` reads them.
+           skipped. The drain applies gating ops first, so the stage op lands
+           first, written `carries-open` over the pending marks, and the last
+           mark closes it to `done` (roster_edit.close_discharged).
 
 THE QUEUE is `<state dir>/roster-drain.queue`, the file beat_jobs.py's
-roster-drain row runs. Every line postmerge appends ends `# postmerge <merge
-sha>` (roster_queue's grammar drops a `#` word and what follows); a line
-already in the queue, marked or not, is not appended again, so a rerun for one
-merge queues nothing. The new lines go in one `O_APPEND` write, each
-newline-terminated: the drain runs only terminated lines.
+roster-drain row drains. Each line goes through roster_queue.py's `enqueue`:
+the editor's own refusal at the roster tip refuses it now (owed, with the
+reason), and its key is `postmerge_key(<merge sha>, <op>)`, so a line already
+queued for the merge -- keyed, marked, or the older `# postmerge <sha>` form --
+is not appended again. Each line is one newline-terminated `O_APPEND` write.
   main     `merge_train.py classify <merge sha> --main`: main's own suite
            state, the one rule the train and the sweep read (no third). RED or
            unreadable is owed; WAIT (the push's checks still running) is not.
@@ -116,27 +118,36 @@ def derive_marks(body: str, roster: "dict | None", group: str, sha: str) -> "tup
     return ops, owed
 
 
-def enqueue(state_dir: Path, ops: "list[str]", sha: str) -> "list[str]":
-    """Append each op not already queued for this merge; return the appended lines."""
-    path = state_dir / QUEUE
-    have = set()
-    for raw in (path.read_text().splitlines() if path.exists() else ()):
-        text = raw.strip()
-        for pre in ("#done ", "#refused ", "#held "):
-            text = text[len(pre):] if text.startswith(pre) else text
-        have.add(text)
-    new = [line for line in (f"{op}  # postmerge {sha}" for op in ops) if line not in have]
-    if new:
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
-        try:
-            os.write(fd, "".join(line + "\n" for line in new).encode())
-        finally:
-            os.close(fd)
-    return new
+def enqueue(state_dir: Path, ops: "list[str]", sha: str, check) -> "tuple[list[str], list[str]]":
+    """(appended lines, refusals): each op through roster_queue's validated
+    enqueue, keyed per merge and op (`postmerge_key`), so an op already queued
+    for this merge -- keyed, or the legacy `# postmerge <sha>` form -- appends
+    nothing, and an op the editor refuses at the roster tip is refused now
+    with its reason. Raises OSError when the queue cannot be written."""
+    import roster_queue
+    new, refused = [], []
+    for op in ops:
+        rc, msg = roster_queue.enqueue(state_dir, op, "postmerge", check,
+                                       key=roster_queue.postmerge_key(sha, op))
+        if rc:
+            refused.append(f"{op}: {msg}")
+        elif msg.startswith("QUEUED "):
+            new.append(msg.split(" ", 2)[2])
+    return new, refused
+
+
+def roster_check(checkout="."):
+    """The editor's refusal at the roster tip (roster_queue.editor_check),
+    built once per run; a tip that cannot be read refuses every op."""
+    import roster_queue
+    try:
+        return roster_queue.editor_check(argparse.Namespace(editor=None, edit_checkout=checkout, branch=None))
+    except Exception as e:  # noqa: BLE001 - said in each refusal, never a silent pass
+        return lambda argv, why=f"the roster tip is unreadable: {e}"[:300]: why
 
 
 def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = False,
-              run=rb.sh, out=print, roster=None) -> int:
+              run=rb.sh, out=print, roster=None, check=None) -> int:
     owed: "list[tuple[str, str]]" = []
     try:
         f = rb.facts(pr, repo, run)
@@ -169,7 +180,7 @@ def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = Fals
             try:
                 if group == rb.NO_GROUP:
                     raise OSError("no group to queue")
-                new = enqueue(state_dir, queued, sha)
+                new, refused = enqueue(state_dir, queued, sha, check or roster_check())
             except OSError as e:
                 if code == 0:
                     owed.append(("mark", f"queue: {e}"))
@@ -181,6 +192,8 @@ def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = Fals
                 out(f"stage refused rc {code}: {last}")
             for line in new:
                 out(f"{'stage' if line.startswith('set-stage ') else 'mark'} QUEUED {line}")
+            owed += [("stage" if why.startswith("set-stage ") else "mark", f"queue refused {why}"[:300])
+                     for why in refused]
             continue
         if code != 0:
             owed.append((name, f"rc {code}: {last}"))
@@ -220,15 +233,12 @@ def main(argv=None) -> int:
 #: (site, replacement, the case it must turn red), each run on a temp copy.
 MUTANTS = {
     "null": ("", "", ""),  # no edit: the copy must pass whole, or a crash would read as every kill
-    "no_newline": ('os.write(fd, "".join(line + "\\n" for line in new).encode())',
-                   'os.write(fd, "".join(line for line in new).encode())',
-                   "(i) a refused or raced stage queues exactly one terminated line for the merge, owing nothing"),
-    "no_idempotence_key": ('    new = [line for line in (f"{op}  # postmerge {sha}" for op in ops) if line not in have]',
-                           '    new = [line for line in (f"{op}  # postmerge {sha}" for op in ops)]',
+    "queue_unvalidated": ("                new, refused = enqueue(state_dir, queued, sha, check or roster_check())",
+                          "                new, refused = enqueue(state_dir, queued, sha, lambda argv: None)",
+                          "a queued op the editor refuses at the roster tip is owed with its reason, never queued"),
+    "no_idempotence_key": ("                                       key=roster_queue.postmerge_key(sha, op))",
+                           "                                       key=None)",
                            "(ii) a second postmerge run for that merge queues nothing, the first line marked or not"),
-    "queue_world_readable": ("os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)",
-                             "os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)",
-                             "the queue enqueue creates is owner-only under umask 022"),
     "marks_by_index": ('        hits = [c for c in g.get("carry", []) if key and key in c]',
                        '        hits = [c for c in g.get("carry", [])[int(n):int(n) + 1]]\n        key = hits[0][:20] if hits else key',
                        "(i) #3470's body yields exactly the two marks batch 236 queued by hand, keyed on text"),
@@ -280,7 +290,7 @@ def self_test(mutants: bool = True) -> int:
             return 0, ""
         return run, log
 
-    def go(rc=None, dry=False, retry=False, said=None, state=None, body="", ros=None):
+    def go(rc=None, dry=False, retry=False, said=None, state=None, body="", ros=None, chk=lambda argv: None):
         run, log = fake(rc, said)
         lines = []
         real = rb.facts
@@ -288,7 +298,7 @@ def self_test(mutants: bool = True) -> int:
         try:
             with tempfile.TemporaryDirectory() as td:
                 code = postmerge(7, rb.DEFAULT_REPO, Path(state or td), dry, retry, run, lines.append,
-                                 roster if ros is None else ros)
+                                 roster if ros is None else ros, chk)
         finally:
             rb.facts = real
         return code, lines, [" ".join(map(str, a)) for a in log]
@@ -315,22 +325,33 @@ def self_test(mutants: bool = True) -> int:
         check(f"... and opens postmerge-owed for the pull request and the full merge sha ({step})",
               any(f"ledger.py open postmerge-owed 7 {full} " in c for c in log), log)
     import roster_queue as rq
-    stage_line = f"set-stage R10-X done --at-sha {full}  # postmerge {full}"
+    stage_op = f"set-stage R10-X done --at-sha {full}"
+    stage_key = rq.postmerge_key(full, stage_op)
     with tempfile.TemporaryDirectory() as st:
         q = Path(st) / QUEUE
         code, lines, _ = go({"roster_sync.py": 1}, state=st)
         first = q.read_text() if q.exists() else ""
         check("(i) a refused or raced stage queues exactly one terminated line for the merge, owing nothing",
-              code == 0 and first == stage_line + "\n" and f"stage QUEUED {stage_line}" in lines
+              code == 0 and first.count("\n") == 1 and first.endswith("\n")
+              and first.startswith(f"{stage_op}  # key={stage_key} class=gating by=postmerge at=")
+              and f"stage QUEUED {first.strip()}" in lines
               and not any(l.startswith("OWED") for l in lines), (first, lines))
         check("... and that line parses as the set-stage op it names, replay-safe",
               rq.parse_line(first) == ("set-stage", "R10-X", "done", ["--at-sha", full])
               and rq.replay_unsafe("set-stage", ["--at-sha", full]) is None, rq.parse_line(first))
-        q.write_text(f"#done {first}" + "set-stage R10-Y done\n")
+        code, lines, _ = go({"roster_sync.py": 1}, state=st)
+        unmarked = q.read_text() == first and not any("QUEUED" in l for l in lines)
+        q.write_text(f"#done {stage_op}  # postmerge {full}\n" + "set-stage R10-Y done\n")
         code, lines, _ = go({"roster_sync.py": 1}, state=st)
         check("(ii) a second postmerge run for that merge queues nothing, the first line marked or not",
-              q.read_text() == f"#done {stage_line}\nset-stage R10-Y done\n"
+              unmarked and q.read_text() == f"#done {stage_op}  # postmerge {full}\nset-stage R10-Y done\n"
               and not any("QUEUED" in l for l in lines), lines)
+    with tempfile.TemporaryDirectory() as st:
+        code, lines, _ = go({"roster_sync.py": 1}, state=st, chk=lambda argv: "no roster group 'R10-X'")
+        check("a queued op the editor refuses at the roster tip is owed with its reason, never queued",
+              code == 1 and not (Path(st) / QUEUE).exists()
+              and any(l.startswith("OWED stage: queue refused set-stage R10-X") and "no roster group" in l
+                      for l in lines), lines)
     with tempfile.TemporaryDirectory() as st:
         code, lines, _ = go(state=st)
         check("(iii) null control: a sync that landed queues nothing and creates no queue",
@@ -361,7 +382,8 @@ def self_test(mutants: bool = True) -> int:
     with tempfile.TemporaryDirectory() as st:
         old_umask = os.umask(0o022)
         try:
-            enqueue(Path(st), [f"set-stage R10-OUTSIDE-DIAG-REDACT-LOCATION done --at-sha {merged}"], merged)
+            enqueue(Path(st), [f"set-stage R10-OUTSIDE-DIAG-REDACT-LOCATION done --at-sha {merged}"], merged,
+                    lambda argv: None)
         finally:
             os.umask(old_umask)
         got = (Path(st) / QUEUE).read_text()
@@ -408,9 +430,9 @@ def self_test(mutants: bool = True) -> int:
         code, lines, _ = go({"roster_sync.py": 1}, state=st, body=body3470,
                             ros={"groups": [{**r3470["groups"][0], "group": "R10-X", "resume": {"branch": "fix/r10-x"}}]})
         got = (Path(st) / QUEUE).read_text().splitlines()
-        check("the marks queue before the stage op, all in one append, each ending the merge's tag",
+        check("the marks and the stage op queue one terminated line each, each keyed on the merge",
               [g.split()[0] for g in got] == ["mark-carry", "mark-carry", "set-stage"]
-              and all(g.endswith(f"  # postmerge {full}") for g in got)
+              and all(f"  # key=pm-{full[:12]}-" in g for g in got)
               and sum(l.startswith("mark QUEUED ") for l in lines) == 2, (got, lines))
     code, lines, _ = go(body="- Carry 1: built here (NOPE)\n")
     check("an unkeyed body line is owed as `OWED mark:` and the run exits non-zero",
