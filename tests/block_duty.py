@@ -230,8 +230,20 @@ def _heat_block_panel() -> None:
         return out
 
     flaps, damped = resumes(False), resumes(True)
-    check("hysteresis: at most one resume per 60 min over 4 h; null control (margins and minimum zeroed) flaps",
-          lambda: all(b - a >= 4 for a, b in zip(damped, damped[1:])) and len(flaps) >= 6)
+
+    def flaps_min() -> list[int]:
+        # Margins zeroed, the 60 min minimum kept: the minimum alone bounds the rate.
+        saved = boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K
+        boost_mod.RESUME_ROOM_K = boost_mod.RESUME_OUTDOOR_K = 0.0
+        try:
+            return resumes(True)
+        finally:
+            boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K = saved
+    check("hysteresis: a room +-0.1 K at the plan line never clears the +0.5 K resume margin in 4 h; "
+          "null control (margins and minimum zeroed) flaps",
+          lambda: damped == [] and len(flaps) >= 6)
+    check("a block held off resumes at most once per 60 min (the minimum), whatever the reading",
+          lambda: len(flaps_min()) >= 2 and all(b - a >= 4 for a, b in zip(flaps_min(), flaps_min()[1:])))
 
     # Evidence 4: the cooling arm.
     cfg = {"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": "switch.hp"}
