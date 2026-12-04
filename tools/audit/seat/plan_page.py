@@ -93,8 +93,9 @@ from budget_raise_gate import RECORD_ISSUES  # noqa: E402 -- the one record-issu
 TRACKING_ISSUES = frozenset(RECORD_ISSUES)
 TRACKING_ISSUE = RECORD_ISSUES[-1]
 _ROUND_PREFIX = re.compile(r"\AR\d+-")
-_GROUP_ID = re.compile(r"\bR\d+(?:-[A-Z0-9]+)+\b")
-_DELIVERY_TITLE = re.compile(r"\A(R\d+-[A-Z0-9-]+):")
+# roster_lib owns the group-id shape (a lower-case segment included: `R11-SEAM-store-cells`)
+_GROUP_ID = re.compile(rf"\b(?:{roster_lib.GROUP_NAME})\b")
+_DELIVERY_TITLE = re.compile(rf"\A({roster_lib.GROUP_NAME}):")
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 
@@ -957,6 +958,22 @@ def _self_test() -> int:
         return {"group": gid, "lane": lane, "kind": "defect", "size": "S",
                 "after": list(after), "issues": list(issues), "fixes": list(fixes),
                 "brief": f"tvofi, 2026-01-01: Does {gid}. More.", "resume": resume, **kw}
+
+    # the group-id readers take roster_lib.GROUP_NAME's shape: a lower-case segment is part of
+    # the id, never its end (R11-CARRY-PREDICT verdict); the upper-case id is the null control
+    gr = {"groups": [grp("R11-SEAM", "a"), grp("R11-SEAM-store-cells", "a"),
+                     grp("R11-CARRY-PREDICT", "a")]}
+    check("a title naming a group with a lower-case segment answers for that group",
+          group_of_pr(gr, "", "R11-SEAM-store-cells: carries") == "R11-SEAM-store-cells",
+          group_of_pr(gr, "", "R11-SEAM-store-cells: carries"))
+    check("an upper-case group id in a title still answers (null control)",
+          group_of_pr(gr, "", "R11-CARRY-PREDICT: carries") == "R11-CARRY-PREDICT")
+    dm = _DELIVERY_TITLE.match("R11-SEAM-store-cells: carries")
+    check("a delivery title naming a lower-case-segment group is read whole",
+          bool(dm) and dm.group(1) == "R11-SEAM-store-cells", dm and dm.group(1))
+    dm = _DELIVERY_TITLE.match("R11-CARRY-PREDICT: carries")
+    check("an upper-case delivery title is read as before (null control)",
+          bool(dm) and dm.group(1) == "R11-CARRY-PREDICT")
 
     roster = {"groups": [
         grp("R9-DONE-SHA", "CO", stage="done", commit="aaaaaaa1", issues=(11,), fixes=(11,)),

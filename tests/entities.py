@@ -582,6 +582,20 @@ R.check(
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
     f"{[(e._attr_translation_key, e.native_value) for e in room_sensors]}",
 )
+# R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists only while the pump duty option is
+# not off, so the default roster above (off) is its null control, as for the room list.
+_duty_coord = FakeCoordinator(DATA)
+_duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
+_duty_all = collect(sensor, coordinator=_duty_coord)
+duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
+R.check(
+    "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
+    "step closes; null control, the default roster with the option off holds none",
+    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
+    and not any(e._attr_translation_key == "duty_step" for e in sensors),
+    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -10781,6 +10795,144 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{len(_history)}: " + ", ".join(_history[:6]),
     )
 
+# R11-OWNER-LEGAL-STRINGS (owner order 2026-12-03): the UI speaks in the
+# product's voice, so three legal-risk shapes are pinned per shipped language.
+# (1) The first setup screen carries the experimental, no-warranty, hobby
+# notice of DISCLAIMER.md's opening paragraphs. (2) No UI text promises an
+# outcome: the plan aims for hot water, it does not guarantee it; the Swedish
+# marker is the verb stem, so the notice's noun "garanti" (warranty) stays
+# legal. (3) The anti-legionella help texts state no health fact and name no
+# recommended value; they defer to local guidance and the installer. Each
+# marker set is a design choice: a reworded notice that drops a marker fails
+# here on purpose, and the owner's wording moves the markers with it.
+_LEGAL_NOTICE_MARKERS = {
+    "en": ("experimental", "hobby project", "no warranty", "own risk"),
+    "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
+    "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+}
+_PROMISE_MARKERS = {
+    "en": re.compile(r"\bguarant", re.I),
+    "de": re.compile(r"garantier", re.I),
+    "sv": re.compile(r"\bgaranter", re.I),
+}
+_LEGIONELLA_HEALTH_MARKERS = {
+    "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
+    "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
+    "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+}
+_LEGIONELLA_DEFER_MARKERS = {
+    "en": ("local guidance", "installer"),
+    "de": ("örtlichen Vorgaben", "Installateur"),
+    "sv": ("lokala riktlinjer", "installatör"),
+}
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
+_LEGIONELLA_DECIDING_KEYS = frozenset((
+    "dhw_legionella_enabled", "dhw_legionella_temperature",
+    "dhw_combi_legionella_force",
+))
+_LEGIONELLA_TIMING_KEYS = frozenset((
+    "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+    "dhw_legionella_min_interval_days",
+))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
+R.check(
+    "every shipped language names its legal-string markers",
+    all(set(table) == set(SHIPPED_LANGS) for table in (
+        _LEGAL_NOTICE_MARKERS, _PROMISE_MARKERS,
+        _LEGIONELLA_HEALTH_MARKERS, _LEGIONELLA_DEFER_MARKERS)),
+    f"against {SHIPPED_LANGS}",
+)
+
+
+def _legionella_help(texts):
+    """Every config/options help text whose key names legionella.
+
+    The prefill steps are left out: their help describes a register read,
+    not the cycle.
+    """
+    found = []
+    for flow in ("config", "options"):
+        for step, body in texts.get(flow, {}).get("step", {}).items():
+            if "prefill" in step:
+                continue
+            nodes = [("", body)] + [
+                (f"sections.{name}.", sec)
+                for name, sec in (body.get("sections") or {}).items()
+            ]
+            for where, node in nodes:
+                for key, text in (node.get("data_description") or {}).items():
+                    if "legionella" in key:
+                        found.append((key, f"{flow}.step.{step}.{where}{key}", text))
+    return found
+
+
+for _lang, _code, _texts in (("strings.json", "en", strings), *(
+    (f"{name}.json", name, data) for name, data in files.items()
+)):
+    _notice = _texts["config"]["step"]["user"]["description"].lower()
+    _missing = [m for m in _LEGAL_NOTICE_MARKERS[_code] if m.lower() not in _notice]
+    R.check(
+        f"{_lang}: the first setup screen carries the experimental, no-warranty notice",
+        not _missing,
+        f"missing {_missing}",
+    )
+    _promises = _history_leaves(_texts, _PROMISE_MARKERS[_code])
+    R.check(
+        f"{_lang}: no UI text guarantees an outcome",
+        not _promises,
+        f"{len(_promises)}: " + ", ".join(_promises[:6]),
+    )
+    _legionella = _legionella_help(_texts)
+    _unclassified = sorted({key for key, _, _ in _legionella}
+                           - _LEGIONELLA_DECIDING_KEYS - _LEGIONELLA_TIMING_KEYS)
+    R.check(
+        f"{_lang}: every legionella help key is classified as deciding or timing",
+        not _unclassified,
+        ", ".join(_unclassified),
+    )
+    _deciding = [(path, text) for key, path, text in _legionella
+                 if key in _LEGIONELLA_DECIDING_KEYS]
+    R.check(
+        f"{_lang}: five deciding legionella help texts are found (two fields in setup and options, the combi force)",
+        len(_deciding) == 5,
+        f"{len(_deciding)}: " + ", ".join(path for path, _ in _deciding),
+    )
+    _health = [path for _, path, text in _legionella
+               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)]
+    _health += [path for path, text in _deciding
+                if path not in _health
+                and not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    R.check(
+        f"{_lang}: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer",
+        not _health,
+        ", ".join(_health),
+    )
+
 # #828: the key-identity check only compares the three files to each
 # other, so a field missing a data_description from all three — which
 # renders with a label and no pointer — passed. reauth_confirm.tibber_token
@@ -14056,7 +14208,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in switches]
@@ -16814,7 +16966,6 @@ R.check(
 # real Home Assistant logs as an integration error.
 from heatpump_optimizer.config_flow import identity_update as _svc_idupd  # noqa: E402
 import types as _svc_types  # noqa: E402
-from homeassistant.helpers.typing import UNDEFINED as _svc_undef  # noqa: E402
 
 _svc_next = {**_svc_entry.options, const.CONF_DHW_TEMP_ENTITY: "sensor.dhw_probe2"}
 _svc_free = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
@@ -16828,7 +16979,7 @@ _svc_hass.config_entries.entries.remove(_svc_holder)
 R.check(
     "an identity edit whose id another entry holds leaves the id alone; a "
     "free id is still written (#1799 B1)",
-    _svc_held is _svc_undef and _svc_free == _svc_holder.unique_id,
+    _svc_held == {} and _svc_free == {"unique_id": _svc_holder.unique_id},
     f"held={_svc_held!r} free={_svc_free!r}",
 )
 
@@ -18876,6 +19027,34 @@ R.check(
     all(v[1] for n, v in _nightly_clean_results.items() if "blocking" in n),
     "a passing blocking check reported an empty detail, so a green nightly "
     "cannot be read for what it actually saw (#533)",
+)
+
+# Home Assistant's deprecated-name report, as the stable lane's own log carried
+# it -- Nightly run 47008881806, job 143921244402, Home Assistant 2026.12.0 --
+# verbatim but for the runner's prefix. That run's `log:no_deprecated_member`
+# read "0 line(s)" beside it, because the check knew only the entity-member
+# report's wording. The foreign line is the same report naming another
+# integration: the lane judges this package, not the install.
+_NIGHTLY_DEPRECATED_USE = (
+    "2026-12-03 02:22:58.188+01:00 WARNING (ImportExecutor_0) "
+    "[homeassistant.helpers.typing] The deprecated alias UNDEFINED was used "
+    "from heatpump_optimizer. It will be removed in HA Core 2027.12. Use "
+    "homeassistant.helpers.typing.Undefined instead, please report it to the "
+    "author of the 'heatpump_optimizer' custom integration"
+)
+_NIGHTLY_DEPRECATED_FOREIGN = _NIGHTLY_DEPRECATED_USE.replace(
+    "heatpump_optimizer", "other_integration")
+R.check(
+    "a deprecated name this package uses, as Home Assistant 2026.12 reports it, "
+    "fails the nightly's deprecation check; the same report on another "
+    "integration and a clean log do not",
+    "log:no_deprecated_member" in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_USE)[0]
+    and "log:no_deprecated_member" not in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_FOREIGN)[0]
+    and "log:no_deprecated_member" not in _nightly_clean_failures,
+    "tests/nightly_ha.py deprecation_reports: a report on this package must "
+    "name it, one on another must not",
 )
 
 # Both rosters are demanded by name. `INSIDE_CHECKS` always was; `OUTSIDE_CHECKS`
@@ -23902,17 +24081,38 @@ R.check(
 )
 # The P11 floor arm's snapshot is true only while the floor container keeps
 # re-asking it (tests/ha_floor.py). This pins that step's wiring: it exists,
-# runs on the matrix arm whose image is the floor hacs.json declares, and does
-# not skip when the lane before it went red.
+# runs on the floor arm, and does not skip when the lane before it went red.
+#
+# The lane runs exactly two Home Assistant releases, the floor and the latest
+# stable (tvofi, 2026-12-03). The floor arm's tag is resolved by the action
+# from hacs.json: the matrices carried the floor as literals and ran 2025.2.0
+# for the nights hacs.json already declared 2025.6.0. So each matrix is read
+# as exactly ["floor", "stable"], and every image the action pulls or runs is
+# the resolved tag, never the raw input.
 _NHA_FLOOR = [s for s in _NHA_STEPS if "tests/ha_floor.py verify" in s]
+_NHA_RESOLVE = [s for s in _NHA_STEPS if "id: tag\n" in s]
+_NHA_MATRICES = [
+    _j.split("image: [", 1)[-1].split("]", 1)[0]
+    for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))
+]
 R.check(
     "nightly-ha re-asks the floor-names snapshot in the floor's own image",
     len(_NHA_FLOOR) == 1
-    and f"inputs.image == '{_hacs_floor}'" in _NHA_FLOOR[0]
-    and "!cancelled()" in _NHA_FLOOR[0]
-    and all(f'"{_hacs_floor}"' in _j.split("image: [", 1)[-1].split("]", 1)[0]
-            for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))),
-    f"{len(_NHA_FLOOR)} verify step(s); floor {_hacs_floor}",
+    and "inputs.image == 'floor'" in _NHA_FLOOR[0]
+    and "!cancelled()" in _NHA_FLOOR[0],
+    f"{len(_NHA_FLOOR)} verify step(s)",
+)
+R.check(
+    "both nightly-ha matrices run exactly the floor and the latest stable, and "
+    "the floor arm's tag is the one hacs.json declares, read by the action",
+    _NHA_MATRICES == ['"floor", "stable"', '"floor", "stable"']
+    and len(_NHA_RESOLVE) == 1
+    and 'json.load(open("hacs.json"))["homeassistant"]' in _NHA_RESOLVE[0]
+    and '"$IMAGE" = floor' in _NHA_RESOLVE[0]
+    and "home-assistant:${{ inputs.image }}" not in _NHA_ACTION
+    and _NHA_ACTION.count("home-assistant:${{ steps.tag.outputs.tag }}") == 3,
+    f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
+    f"hacs.json floor {_hacs_floor}",
 )
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the
@@ -29545,7 +29745,7 @@ def _ns_job(name: str, conclusion: str | None) -> dict:
 # `mutation-nightly` to the reporter announced itself, four checks at once.
 # `fast` is skipped on a schedule by design and is in the fixture for that.
 _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
-            _ns_job("nightly-ha (2025.2.0)", "success"),
+            _ns_job("nightly-ha (floor)", "success"),
             _ns_job("slow", "success"),
             _ns_job("mutation-nightly", "success"),
             _ns_job("mutation-ledger", "success"),
@@ -32638,6 +32838,12 @@ R.check(
 # histogram, and a malformed one was accepted by the contract instead of
 # refused (#1139). Driven end to end through the contract AND against the
 # exported parser, because the issue names both callers.
+_LICENCE_SECTION = (
+    "## Contribution licence\n\n"
+    "- [x] I certify the three points of the contributing guide's licence section.\n"
+    "Third-party: none\n\n")
+
+
 def _friction_none_fixture():
     import tempfile
 
@@ -32648,7 +32854,7 @@ def _friction_none_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32800,7 +33006,7 @@ def _friction_trailer_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32975,7 +33181,7 @@ def _autofix_head_fixture():
         return "".join(
             f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
             for h in ("Head", "Mutation proof", "Null control", "Figures",
-                      "Red checks", "Forward-carry", "Friction"))
+                      "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, names):
         (d / "body.md").write_text(body(f"`{names}`"))
@@ -33167,7 +33373,7 @@ def _recarry_head_fixture():
     def body(names):
         return "".join(f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
                        for h in ("Head", "Mutation proof", "Null control", "Figures",
-                                 "Red checks", "Forward-carry", "Friction"))
+                                 "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, named):
         (w / "body.md").write_text(body(f"`{named}`"))
@@ -36809,8 +37015,9 @@ R.check(
 #     the asset is missing;
 #   * the build and check steps, RUN in a scratch repository, produce a ZIP
 #     with the integration's manifest.json at its root and no
-#     custom_components/ prefix, and the check refuses a `hacs.json` naming
-#     another file;
+#     custom_components/ prefix. LICENSE and NOTICE from the repository root
+#     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
+#     `hacs.json` naming another file, and a ZIP without either licence file;
 #   * the release is created as a draft carrying the asset, and published by
 #     a later step that reads the asset back, so a release without its asset
 #     fails the run and is never published.
@@ -36845,6 +37052,7 @@ def _rel_hacs_defects(hacs: dict, asset: "str | None") -> "list[str]":
 
 def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
     """Run the build and check steps in a scratch repository."""
+    import io
     import zipfile
     out: "list[str]" = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -36854,6 +37062,7 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                  "custom_components/heatpump_optimizer/manifest.json":
                      json.dumps({"domain": "heatpump_optimizer"}),
                  "custom_components/heatpump_optimizer/sub/a.py": "x = 1\n",
+                 "LICENSE": "licence text\n", "NOTICE": "notice text\n",
                  "dev/big.txt": "outside the integration\n"}
         for rel, body in files.items():
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -36880,8 +37089,23 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                 or any(n.startswith(("custom_components/", "dev/")) for n in names):
             out.append(f"the ZIP holds {sorted(names)}, not the integration "
                        "folder's files at its root")
+        for legal in ("LICENSE", "NOTICE"):
+            if legal not in names or zipfile.ZipFile(zpath).read(legal) \
+                    != files[legal].encode():
+                out.append(f"the ZIP does not carry the root {legal} at its root")
         if run(check) != 0:
             out.append("the check step refuses a correct ZIP")
+        good = zpath.read_bytes()
+        # Null controls: the same ZIP rebuilt without one licence file each.
+        for legal in ("LICENSE", "NOTICE"):
+            with zipfile.ZipFile(io.BytesIO(good)) as src, \
+                    zipfile.ZipFile(zpath, "w") as dst:
+                for info in src.infolist():
+                    if info.filename != legal:
+                        dst.writestr(info, src.read(info))
+            if run(check) == 0:
+                out.append(f"the check step passes a ZIP without {legal}")
+        zpath.write_bytes(good)
         (repo / "hacs.json").write_text(json.dumps(
             {"zip_release": True, "filename": "wrong.zip"}))
         if run(check) == 0:
@@ -38775,8 +38999,8 @@ _ma_fix = _workflow_job(_TESTS_YML, _MA)
 _ma_meas = [s for s in _ma_pins.split("\n      - ") if "mutation-pins" in s
             and "measurement(" in s]
 _MA_WIRING = [w for w in (
-    'git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py',
-    "PR_BASE: ${{ github.event.pull_request.base.sha }}",
+    'git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py',
+    "PINNED: ${{ github.event.pull_request.base.sha }}",
     '|| echo "pin run exited non-zero; measurement() grades it"',
     "tests/_mutation_table_base.py --pin-killed",
     "_mutation_table_base.py >> .git/info/exclude",
@@ -44222,6 +44446,68 @@ R.check(
     any("extra=" in d and ".md" in d for d in _PG_NULL_STAGE)
     and any("holding note.Md" in d for d in _PG_NULL_GUARD),
     f"copy-all: {_PG_NULL_STAGE}; no-op guard: {_PG_NULL_GUARD}",
+)
+
+
+# Mermaid's licence ships beside its bundle (R11-OWNER-LEGAL-PACKAGING). The
+# step named "Render the documentation sub-pages" is RUN in a scratch tree
+# holding the installed package, with `node` stubbed. It must publish the
+# package's LICENSE next to mermaid.min.js. Over a package without a
+# LICENSE, the same run must fail.
+_PG_RENDER = "Render the documentation sub-pages"
+
+
+def _pg_render_defects(script: str) -> "list[str]":
+    out: "list[str]" = []
+    for with_licence in (True, False):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, stub = Path(tmp) / "repo", Path(tmp) / "bin"
+            pkg = repo / "tools/site/node_modules/mermaid"
+            (pkg / "dist").mkdir(parents=True)
+            stub.mkdir()
+            (pkg / "dist/mermaid.min.js").write_text("bundle")
+            if with_licence:
+                (pkg / "LICENSE").write_text("MIT licence text")
+            (stub / "node").write_text("#!/bin/sh\nexit 0\n")
+            (stub / "node").chmod(0o755)
+            env = dict(throwaway_git_init(repo, "-q"), RUNNER_TEMP=tmp,
+                       GITHUB_OUTPUT=os.devnull,
+                       GITHUB_STEP_SUMMARY=os.devnull,
+                       PATH=f"{stub}{os.pathsep}{os.environ.get('PATH', '')}")
+            rc = subprocess.run(["bash", "--noprofile", "--norc", "-eo",
+                                 "pipefail", "-c", script], cwd=repo, env=env,
+                                capture_output=True, text=True).returncode
+            lic = repo / "_site/site/mermaid/LICENSE"
+            if with_licence and (rc != 0 or not lic.is_file()
+                                 or lic.read_text() != "MIT licence text"
+                                 or not (lic.parent / "mermaid.min.js").is_file()):
+                out.append(f"with the package's LICENSE: rc={rc}, the site "
+                           f"holds LICENSE={lic.is_file()} beside the bundle")
+            if not with_licence and rc == 0:
+                out.append("a package without a LICENSE is published (rc=0)")
+    return out
+
+
+_PG_RENDER_STEP = next((str((s or {}).get("run", "")) for j in (
+    (_yaml.safe_load(_PG_WF.read_text()) or {}).get("jobs") or {}).values()
+    for s in (j or {}).get("steps") or [] if (s or {}).get("name") == _PG_RENDER),
+    "") if _PG_WF.is_file() else ""
+_PG_RENDER_GOT = _pg_render_defects(_PG_RENDER_STEP) if _PG_RENDER_STEP \
+    else [f"no step named {_PG_RENDER!r}"]
+R.check(
+    "the Pages site publishes mermaid's LICENSE beside its bundle, and a "
+    "package without one fails the run",
+    not _PG_RENDER_GOT,
+    "; ".join(_PG_RENDER_GOT),
+)
+# Null control: the step without its licence copy must be refused.
+_PG_RENDER_NULL = _pg_render_defects("\n".join(
+    ln for ln in _PG_RENDER_STEP.splitlines() if "mermaid/LICENSE" not in ln))
+R.check(
+    "and a render step that copies no licence is refused (null control)",
+    any("with the package's LICENSE" in d for d in _PG_RENDER_NULL)
+    and any("without a LICENSE" in d for d in _PG_RENDER_NULL),
+    f"no licence copy: {_PG_RENDER_NULL}",
 )
 
 # The round's plan page (R10-OUTSIDE-INTAKE): three steps, pinned by RUNNING
