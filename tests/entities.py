@@ -10781,6 +10781,144 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{len(_history)}: " + ", ".join(_history[:6]),
     )
 
+# R11-OWNER-LEGAL-STRINGS (owner order 2026-12-03): the UI speaks in the
+# product's voice, so three legal-risk shapes are pinned per shipped language.
+# (1) The first setup screen carries the experimental, no-warranty, hobby
+# notice of DISCLAIMER.md's opening paragraphs. (2) No UI text promises an
+# outcome: the plan aims for hot water, it does not guarantee it; the Swedish
+# marker is the verb stem, so the notice's noun "garanti" (warranty) stays
+# legal. (3) The anti-legionella help texts state no health fact and name no
+# recommended value; they defer to local guidance and the installer. Each
+# marker set is a design choice: a reworded notice that drops a marker fails
+# here on purpose, and the owner's wording moves the markers with it.
+_LEGAL_NOTICE_MARKERS = {
+    "en": ("experimental", "hobby project", "no warranty", "own risk"),
+    "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
+    "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+}
+_PROMISE_MARKERS = {
+    "en": re.compile(r"\bguarant", re.I),
+    "de": re.compile(r"garantier", re.I),
+    "sv": re.compile(r"\bgaranter", re.I),
+}
+_LEGIONELLA_HEALTH_MARKERS = {
+    "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
+    "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
+    "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+}
+_LEGIONELLA_DEFER_MARKERS = {
+    "en": ("local guidance", "installer"),
+    "de": ("örtlichen Vorgaben", "Installateur"),
+    "sv": ("lokala riktlinjer", "installatör"),
+}
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
+_LEGIONELLA_DECIDING_KEYS = frozenset((
+    "dhw_legionella_enabled", "dhw_legionella_temperature",
+    "dhw_combi_legionella_force",
+))
+_LEGIONELLA_TIMING_KEYS = frozenset((
+    "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+    "dhw_legionella_min_interval_days",
+))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
+R.check(
+    "every shipped language names its legal-string markers",
+    all(set(table) == set(SHIPPED_LANGS) for table in (
+        _LEGAL_NOTICE_MARKERS, _PROMISE_MARKERS,
+        _LEGIONELLA_HEALTH_MARKERS, _LEGIONELLA_DEFER_MARKERS)),
+    f"against {SHIPPED_LANGS}",
+)
+
+
+def _legionella_help(texts):
+    """Every config/options help text whose key names legionella.
+
+    The prefill steps are left out: their help describes a register read,
+    not the cycle.
+    """
+    found = []
+    for flow in ("config", "options"):
+        for step, body in texts.get(flow, {}).get("step", {}).items():
+            if "prefill" in step:
+                continue
+            nodes = [("", body)] + [
+                (f"sections.{name}.", sec)
+                for name, sec in (body.get("sections") or {}).items()
+            ]
+            for where, node in nodes:
+                for key, text in (node.get("data_description") or {}).items():
+                    if "legionella" in key:
+                        found.append((key, f"{flow}.step.{step}.{where}{key}", text))
+    return found
+
+
+for _lang, _code, _texts in (("strings.json", "en", strings), *(
+    (f"{name}.json", name, data) for name, data in files.items()
+)):
+    _notice = _texts["config"]["step"]["user"]["description"].lower()
+    _missing = [m for m in _LEGAL_NOTICE_MARKERS[_code] if m.lower() not in _notice]
+    R.check(
+        f"{_lang}: the first setup screen carries the experimental, no-warranty notice",
+        not _missing,
+        f"missing {_missing}",
+    )
+    _promises = _history_leaves(_texts, _PROMISE_MARKERS[_code])
+    R.check(
+        f"{_lang}: no UI text guarantees an outcome",
+        not _promises,
+        f"{len(_promises)}: " + ", ".join(_promises[:6]),
+    )
+    _legionella = _legionella_help(_texts)
+    _unclassified = sorted({key for key, _, _ in _legionella}
+                           - _LEGIONELLA_DECIDING_KEYS - _LEGIONELLA_TIMING_KEYS)
+    R.check(
+        f"{_lang}: every legionella help key is classified as deciding or timing",
+        not _unclassified,
+        ", ".join(_unclassified),
+    )
+    _deciding = [(path, text) for key, path, text in _legionella
+                 if key in _LEGIONELLA_DECIDING_KEYS]
+    R.check(
+        f"{_lang}: five deciding legionella help texts are found (two fields in setup and options, the combi force)",
+        len(_deciding) == 5,
+        f"{len(_deciding)}: " + ", ".join(path for path, _ in _deciding),
+    )
+    _health = [path for _, path, text in _legionella
+               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)]
+    _health += [path for path, text in _deciding
+                if path not in _health
+                and not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    R.check(
+        f"{_lang}: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer",
+        not _health,
+        ", ".join(_health),
+    )
+
 # #828: the key-identity check only compares the three files to each
 # other, so a field missing a data_description from all three — which
 # renders with a label and no pointer — passed. reauth_confirm.tibber_token
@@ -32638,6 +32776,12 @@ R.check(
 # histogram, and a malformed one was accepted by the contract instead of
 # refused (#1139). Driven end to end through the contract AND against the
 # exported parser, because the issue names both callers.
+_LICENCE_SECTION = (
+    "## Contribution licence\n\n"
+    "- [x] I certify the three points of the contributing guide's licence section.\n"
+    "Third-party: none\n\n")
+
+
 def _friction_none_fixture():
     import tempfile
 
@@ -32648,7 +32792,7 @@ def _friction_none_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32800,7 +32944,7 @@ def _friction_trailer_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32975,7 +33119,7 @@ def _autofix_head_fixture():
         return "".join(
             f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
             for h in ("Head", "Mutation proof", "Null control", "Figures",
-                      "Red checks", "Forward-carry", "Friction"))
+                      "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, names):
         (d / "body.md").write_text(body(f"`{names}`"))
@@ -33167,7 +33311,7 @@ def _recarry_head_fixture():
     def body(names):
         return "".join(f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
                        for h in ("Head", "Mutation proof", "Null control", "Figures",
-                                 "Red checks", "Forward-carry", "Friction"))
+                                 "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, named):
         (w / "body.md").write_text(body(f"`{named}`"))
@@ -36809,8 +36953,9 @@ R.check(
 #     the asset is missing;
 #   * the build and check steps, RUN in a scratch repository, produce a ZIP
 #     with the integration's manifest.json at its root and no
-#     custom_components/ prefix, and the check refuses a `hacs.json` naming
-#     another file;
+#     custom_components/ prefix. LICENSE and NOTICE from the repository root
+#     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
+#     `hacs.json` naming another file, and a ZIP without either licence file;
 #   * the release is created as a draft carrying the asset, and published by
 #     a later step that reads the asset back, so a release without its asset
 #     fails the run and is never published.
@@ -36845,6 +36990,7 @@ def _rel_hacs_defects(hacs: dict, asset: "str | None") -> "list[str]":
 
 def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
     """Run the build and check steps in a scratch repository."""
+    import io
     import zipfile
     out: "list[str]" = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -36854,6 +37000,7 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                  "custom_components/heatpump_optimizer/manifest.json":
                      json.dumps({"domain": "heatpump_optimizer"}),
                  "custom_components/heatpump_optimizer/sub/a.py": "x = 1\n",
+                 "LICENSE": "licence text\n", "NOTICE": "notice text\n",
                  "dev/big.txt": "outside the integration\n"}
         for rel, body in files.items():
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -36880,8 +37027,23 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                 or any(n.startswith(("custom_components/", "dev/")) for n in names):
             out.append(f"the ZIP holds {sorted(names)}, not the integration "
                        "folder's files at its root")
+        for legal in ("LICENSE", "NOTICE"):
+            if legal not in names or zipfile.ZipFile(zpath).read(legal) \
+                    != files[legal].encode():
+                out.append(f"the ZIP does not carry the root {legal} at its root")
         if run(check) != 0:
             out.append("the check step refuses a correct ZIP")
+        good = zpath.read_bytes()
+        # Null controls: the same ZIP rebuilt without one licence file each.
+        for legal in ("LICENSE", "NOTICE"):
+            with zipfile.ZipFile(io.BytesIO(good)) as src, \
+                    zipfile.ZipFile(zpath, "w") as dst:
+                for info in src.infolist():
+                    if info.filename != legal:
+                        dst.writestr(info, src.read(info))
+            if run(check) == 0:
+                out.append(f"the check step passes a ZIP without {legal}")
+        zpath.write_bytes(good)
         (repo / "hacs.json").write_text(json.dumps(
             {"zip_release": True, "filename": "wrong.zip"}))
         if run(check) == 0:
@@ -41439,9 +41601,10 @@ _MUT_BG_OUT = {
     # Two mutants fit 25; the third would end at 30, so it and the fourth
     # are never started.
     "small": _mut_bg_run(_MUT_BG_A, 25),
-    # Admission reserves each undecided mutant's EXCLUSIVE run and releases
-    # it on a kill: mutant 0 is killed by tests/a.py, so mutant 1 fits 65
-    # (20 + 30 at 10); mutant 2 would need 20 + 40 + 30 reserved = 90.
+    # Admission charges shared work only (R11-HOTFIX-MUTATION-BUDGET). The
+    # EXCLUSIVE tail is admitted when a survivor reaches it, as the pin
+    # drive's is. All three shared runs end at 30 and mutant 1's tail at 60.
+    # Mutant 2's would end at 90 > 65: a tail cut.
     "exclusive": _mut_bg_run(_MUT_BG_X, 65, kill_line=0),
     # Nothing fits 5.
     "none": _mut_bg_run(_MUT_BG_A, 5),
@@ -41450,15 +41613,101 @@ _MUT_BG_OUT = {
 }
 R.check(
     "a budget too small for its pool starts mutants only while they fit, "
-    "names the rest SKIP-BUDGET, and reserves the EXCLUSIVE runs it owes",
+    "names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer "
+    "fits as SKIP-BUDGET-TAIL",
     _MUT_BG_OUT == {
         "small": (["LIVES", "LIVES", "SKIP-BUDGET", "SKIP-BUDGET"], [0, 1], 20),
-        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET"],
-                      [0, 1], 50),
+        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET-TAIL"],
+                      [0, 1, 2], 60),
         "none": (["SKIP-BUDGET"] * 4, [], 0),
         "unbounded": (["LIVES"] * 4, [0, 1, 2, 3], 40),
     },
     f"out={_MUT_BG_OUT!r}",
+)
+# R11-HOTFIX-MUTATION-BUDGET: #4034's budget reddened every production PR's
+# `gate`. The per-PR step runs drive_pool at --jobs 3 under --budget-minutes
+# 120. A mutant in a file ~25 drivers reach was charged its whole SERIAL
+# sweep. None was started, and the table refused with nothing measured
+# (#4051, run 47135484752). Admission now charges the outstanding work spread over the
+# workers, never under its longest run: 25 drivers at 400 s is 10000 s serial
+# but 3334 s on three trees, inside 7200. The null controls: one 400 s driver
+# against 300 s cannot fit however many trees share it, and no deadline
+# drives everything.
+_MUT_PR_T = [0.0]
+
+
+def _mut_pr_run(n, each, workers, deadline):
+    """drive_pool's verdicts and drive count on n drivers of `each` seconds."""
+    _MUT_PR_T[0] = 0.0
+    ran: list = []
+    drivers = [f"tests/d{k}.py" for k in range(n)]
+
+    def drive(w, m, s):
+        ran.append(s)
+        _MUT_PR_T[0] += each / workers
+        return False
+    out = _mut_pool([{"file": "x.py", "line": 1, "kind": "BOOLOP",
+                      "drivers": drivers}], workers,
+                    {s: each for s in drivers}, drive, deadline=deadline,
+                    clock=lambda: _MUT_PR_T[0])
+    return [v for _, v in out], len(ran)
+
+
+_MUT_PR_OUT = {
+    "pr-lane": _mut_pr_run(25, 400.0, 3, 7200.0),
+    "one-run-too-long": _mut_pr_run(1, 400.0, 3, 300.0),
+    "unbounded": _mut_pr_run(25, 400.0, 3, None),
+}
+R.check(
+    "budget admission spreads the outstanding work over the workers: a "
+    "25-driver mutant a serial sweep would overrun runs at --jobs 3 under "
+    "120 minutes, and a driver longer than the budget still refuses",
+    _MUT_PR_OUT == {
+        "pr-lane": (["LIVES"], 25),
+        "one-run-too-long": (["SKIP-BUDGET"], 0),
+        "unbounded": (["LIVES"], 25),
+    },
+    f"out={_MUT_PR_OUT!r}",
+)
+# The owed term: a second mutant is charged what the first, admitted and
+# undecided, still owes. Two 25-driver mutants at 400 s on two trees under
+# 7200: the first alone spreads to 5000 and runs; the second, beside the 24
+# runs the first still owes, spreads to 9800 and is refused. Uncharged, it
+# would spread to 5000 and run, overrunning the budget. A barrier holds each
+# worker's first run until both are in flight, so the second admission is
+# always taken while the first mutant owes its 24 unstarted drivers.
+_MUT_OW_DRIVERS = [f"tests/d{k}.py" for k in range(25)]
+_MUT_OW_LOCK = _mut_threading.Lock()
+
+
+def _mut_ow_run(workers):
+    """drive_pool's verdicts and drive count on two 25-driver mutants."""
+    gate = _mut_threading.Barrier(workers, timeout=10)
+    ran: list = []
+
+    def drive(w, m, s):
+        with _MUT_OW_LOCK:
+            ran.append(s)
+            first = len(ran) <= workers
+        if first:
+            try:
+                gate.wait()
+            except _mut_threading.BrokenBarrierError:
+                pass
+        return False
+    out = _mut_pool([{"file": "x.py", "line": n, "kind": "BOOLOP",
+                      "drivers": _MUT_OW_DRIVERS} for n in range(2)], workers,
+                    {s: 400.0 for s in _MUT_OW_DRIVERS}, drive,
+                    deadline=7200.0, clock=lambda: 0.0)
+    return [v for _, v in out], len(ran)
+
+
+_MUT_OW_OUT = _mut_ow_run(2)
+R.check(
+    "budget admission charges the shared runs an admitted, undecided mutant "
+    "still owes: a second 25-driver mutant is refused beside the first",
+    _MUT_OW_OUT == (["LIVES", "SKIP-BUDGET"], 25),
+    f"out={_MUT_OW_OUT!r}",
 )
 # What main() makes of it: every unstarted mutant named, the cap over the
 # evaluated ones, and a run the budget let evaluate nothing refused -- never
@@ -41621,10 +41870,21 @@ _MUT_NA_SPLIT = [(_MUT_NA_POOL[0], "killed by tests/a.py"),
                  (_MUT_NA_POOL[1], "SKIP-BUDGET"),
                  (_MUT_NA_POOL[2], "SKIP-BUDGET")]
 _MUT_NA_SURV = (_mut_drain_surv(_MUT_NA_SPLIT, {}) if _mut_drain_surv else None)
+# A tail cut is held back alike: it survived every shared driver, but its
+# EXCLUSIVE verdict is unmeasured, so its anchor goes back to the stock and a
+# later night drives the tail, rather than a human judging half a sweep.
+_MUT_NA_TAIL = [(_MUT_NA_POOL[0], "LIVES"),
+                (_MUT_NA_POOL[1], "SKIP-BUDGET-TAIL"),
+                (_MUT_NA_POOL[2], "LIVES")]
+_MUT_NA_TSURV = (_mut_drain_surv(_MUT_NA_TAIL, {}) if _mut_drain_surv
+                 else None)
 R.check(
-    "the drain lists no site of an anchor the budget split",
-    _MUT_NA_SURV == [],
-    f"survivors={_MUT_NA_SURV!r}",
+    "the drain lists no site of an anchor the budget split, nor one whose "
+    "EXCLUSIVE tail was cut",
+    _MUT_NA_SURV == []
+    and _MUT_NA_TSURV == [_mut.triage_key(_MUT_NA_POOL[0]),
+                          _mut.triage_key(_MUT_NA_POOL[2])],
+    f"survivors={_MUT_NA_SURV!r} tail={_MUT_NA_TSURV!r}",
 )
 # Round 2 (the review's P10): a mutant that timed out runs nothing further,
 # so its EXCLUSIVE reservation is released as a kill's is. Mutant 0 times out
@@ -41666,20 +41926,23 @@ _mut_pnote = getattr(_mut, "partial_note", None)
 _MUT_TO_NOTE = (_mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a"),
                             ({}, "SKIP-BUDGET"), ({}, "SKIP-MOVED")]),
                 _mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a")]),
-                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")])) \
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")]),
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-BUDGET-TAIL")])) \
     if _mut_pnote else None
 R.check(
     "a run whose mutants all timed out or went unstarted is refused by cause, "
-    "and a partial PASSED counts the timed-out ones",
+    "and a partial PASSED counts the timed-out ones and the tails cut",
     _MUT_TO_OUT == [
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 0 not started for --budget-minutes"]),
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 1 not started for --budget-minutes"])]
     and _MUT_TO_NOTE == (" (partial: 1 evaluated, 1 timed out, 1 not started "
-                         "for the budget)",
+                         "for the budget, 0 exclusive tails cut)",
                          " (partial: 1 evaluated, 1 timed out, 0 not started "
-                         "for the budget)", "")
+                         "for the budget, 0 exclusive tails cut)", "",
+                         " (partial: 1 evaluated, 0 timed out, 0 not started "
+                         "for the budget, 1 exclusive tails cut)")
     and 'PASSED" + partial_note(results)' in _MUT_MAIN_DEFER,
     f"refusals={_MUT_TO_OUT!r} notes={_MUT_TO_NOTE!r}",
 )
@@ -41688,10 +41951,10 @@ R.check(
 # R9-FR-7 (#1945): the pin-measurement drive, split. `--pin-killed` is the
 # autofix lane's measuring half: every site a diff adds unpinned is driven by
 # every driver whose recorded closure reaches its file, and a kill is the
-# site's `killed_by` pin. drive_pool admits a mutant only if its WHOLE serial
-# sweep -- the sum of every driver's cost, what a survivor costs -- ends by
-# --budget-minutes, so a 13-driver anchor can be refused by an estimate
-# bigger than the whole budget before any run starts (#1887: "34 not started
+# site's `killed_by` pin. drive_pool then admitted a mutant only if its WHOLE
+# serial sweep -- the sum of every driver's cost, what a survivor costs --
+# ended by --budget-minutes, so a 13-driver anchor was refused by an estimate
+# bigger than the whole budget before any run started (#1887: "34 not started
 # for --budget-minutes", nothing measured), and the workers it does start
 # grind one mutant's drivers back to back (#1779: 8 sites overran the pin
 # step's 60 minutes with no table). The drives are independent -- mutant x
@@ -41804,9 +42067,9 @@ R.check(
 )
 
 # The budget under the split: admission compares the outstanding work against
-# the workers left to run it, so the split measures what the serial estimate
+# the workers left to run it, so the split measures what one worker's estimate
 # refuses. Four mutants of one 40 s driver each under a deadline of 100: the
-# serial schedule starts a mutant only if its whole sweep ends by it, so its
+# serial schedule (one worker) starts a mutant only if its sweep ends by it, so its
 # third mutant needs 80 + 40 and closes the pool; the split's fourth mutant
 # needs 40/4 = 10 of outstanding work, which fits at any interleaving.
 _MUT_BG2_T = [0.0]
@@ -44121,6 +44384,68 @@ R.check(
     any("extra=" in d and ".md" in d for d in _PG_NULL_STAGE)
     and any("holding note.Md" in d for d in _PG_NULL_GUARD),
     f"copy-all: {_PG_NULL_STAGE}; no-op guard: {_PG_NULL_GUARD}",
+)
+
+
+# Mermaid's licence ships beside its bundle (R11-OWNER-LEGAL-PACKAGING). The
+# step named "Render the documentation sub-pages" is RUN in a scratch tree
+# holding the installed package, with `node` stubbed. It must publish the
+# package's LICENSE next to mermaid.min.js. Over a package without a
+# LICENSE, the same run must fail.
+_PG_RENDER = "Render the documentation sub-pages"
+
+
+def _pg_render_defects(script: str) -> "list[str]":
+    out: "list[str]" = []
+    for with_licence in (True, False):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, stub = Path(tmp) / "repo", Path(tmp) / "bin"
+            pkg = repo / "tools/site/node_modules/mermaid"
+            (pkg / "dist").mkdir(parents=True)
+            stub.mkdir()
+            (pkg / "dist/mermaid.min.js").write_text("bundle")
+            if with_licence:
+                (pkg / "LICENSE").write_text("MIT licence text")
+            (stub / "node").write_text("#!/bin/sh\nexit 0\n")
+            (stub / "node").chmod(0o755)
+            env = dict(throwaway_git_init(repo, "-q"), RUNNER_TEMP=tmp,
+                       GITHUB_OUTPUT=os.devnull,
+                       GITHUB_STEP_SUMMARY=os.devnull,
+                       PATH=f"{stub}{os.pathsep}{os.environ.get('PATH', '')}")
+            rc = subprocess.run(["bash", "--noprofile", "--norc", "-eo",
+                                 "pipefail", "-c", script], cwd=repo, env=env,
+                                capture_output=True, text=True).returncode
+            lic = repo / "_site/site/mermaid/LICENSE"
+            if with_licence and (rc != 0 or not lic.is_file()
+                                 or lic.read_text() != "MIT licence text"
+                                 or not (lic.parent / "mermaid.min.js").is_file()):
+                out.append(f"with the package's LICENSE: rc={rc}, the site "
+                           f"holds LICENSE={lic.is_file()} beside the bundle")
+            if not with_licence and rc == 0:
+                out.append("a package without a LICENSE is published (rc=0)")
+    return out
+
+
+_PG_RENDER_STEP = next((str((s or {}).get("run", "")) for j in (
+    (_yaml.safe_load(_PG_WF.read_text()) or {}).get("jobs") or {}).values()
+    for s in (j or {}).get("steps") or [] if (s or {}).get("name") == _PG_RENDER),
+    "") if _PG_WF.is_file() else ""
+_PG_RENDER_GOT = _pg_render_defects(_PG_RENDER_STEP) if _PG_RENDER_STEP \
+    else [f"no step named {_PG_RENDER!r}"]
+R.check(
+    "the Pages site publishes mermaid's LICENSE beside its bundle, and a "
+    "package without one fails the run",
+    not _PG_RENDER_GOT,
+    "; ".join(_PG_RENDER_GOT),
+)
+# Null control: the step without its licence copy must be refused.
+_PG_RENDER_NULL = _pg_render_defects("\n".join(
+    ln for ln in _PG_RENDER_STEP.splitlines() if "mermaid/LICENSE" not in ln))
+R.check(
+    "and a render step that copies no licence is refused (null control)",
+    any("with the package's LICENSE" in d for d in _PG_RENDER_NULL)
+    and any("without a LICENSE" in d for d in _PG_RENDER_NULL),
+    f"no licence copy: {_PG_RENDER_NULL}",
 )
 
 # The round's plan page (R10-OUTSIDE-INTAKE): three steps, pinned by RUNNING

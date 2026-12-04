@@ -225,12 +225,6 @@ ANSI_ESC = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 ERR_LINE = re.compile(r"error|FAILED|refused|fail", re.I)
 DEFERRED_STAGES = ("deferred", "refused")
 UNBLOCKABLE_STAGES = (None, "", "not-started")
-#: UNDISPATCHED reads these too: a `carries-open` group's own part merged and
-#: its carries still owe a seat, which UNBLOCKABLE_STAGES (not-started) never named.
-SEATLESS_STAGES = UNBLOCKABLE_STAGES + ("carries-open",)
-START_AFTER = re.compile(r"start after #(\d+)")
-SEAT_REFS = ("refs/heads/dispatch/fixer-*", "refs/heads/handoff/*", "refs/heads/handoff-wip/*",
-             "refs/heads/handoff-body/*", "refs/heads/fix/*")
 #: The shared actions whose pin the whole lane rides; a pin drift on one of
 #: these is the class that reddened a composed proof on a twin SHA.
 STATE_ACTIONS = ("actions/checkout", "actions/setup-node", "actions/cache",
@@ -1179,7 +1173,17 @@ class Tick:
         except OSError as e:
             level = []
             self.unreadable(S, "cloud-relay level", str(e)[:100])
-        for row in level:
+        read: list = []  # the roster, read once and only for a line that escalates or refusals to rank
+
+        def roster():
+            if not read:
+                read.append(self._roster(S, announce=False) if hasattr(self, "_roster") else (None, None))
+            return read[0]
+
+        def rank(n):  # ci_priority's order of the PR a probe/rev-<N> refusal names (critical path first)
+            rl, rost = roster()
+            return self._owed_rank(rl, rost, rl.critical_path(rost) if rl else (), rl.group_for_pr(rost, n) if rl else None, None)
+        for row in lg.refused_order(level, rank):
             f = row.split()
             if len(f) > 2 and f[2] in lg.KINDS:
                 self.line(S, f"OWED: {row}", flag=True)
@@ -1190,12 +1194,8 @@ class Tick:
         except lg.Refused as e:
             aging = None
             self.unreadable(S, "handoff aging", str(e))
-        read: list = []  # the roster, read once and only for a line that escalates
-
         def group_of(t):
-            if not read:
-                read.append(self._roster(S, announce=False) if hasattr(self, "_roster") else (None, None))
-            rl, rost = read[0]
+            rl, rost = roster()
             return rl.group_for_branch(rost, f"handoff/{t}") if rl else None
         last_open = self.last_opening(S) if aging and any(" handoff-no-pr " in r for r in level) else None
         for text in lg.escalate(level, getattr(self, "now", None) or datetime.datetime.now(datetime.timezone.utc),
@@ -1662,6 +1662,8 @@ class Tick:
         open_g = rl.open_groups(roster)
         self.line(S, f"{len(open_g)} open group(s) of {len(groups)}")
         self.outside_chain_idle(S, rl, roster)
+        owed = self.undispatched(S, rl, roster)
+        seats = self._seats(S, rl, roster, "undispatched groups") if owed is not None else {}
         for gid, g in groups.items():
             stage = (g.get("resume") or {}).get("stage")
             # roster_lib closes refused and deferred groups (is_open is
@@ -1676,47 +1678,28 @@ class Tick:
                 self.line(S, f"{gid}: blocked by {', '.join(blockers)} "
                              f"(stage {stage})")
             elif stage in UNBLOCKABLE_STAGES:
-                self.line(S, f"{gid}: UNBLOCKED, not started -- start a fixer "
-                             f"on {rl.branch_of(g)}", flag=True)
+                if gid not in (owed or ()) and gid not in seats:  # UNDISPATCHED names it, or a seat is on it
+                    self.line(S, f"{gid}: UNBLOCKED, not started -- start a fixer "
+                                 f"on {rl.branch_of(g)}", flag=True)
             else:
                 self.line(S, f"{gid}: in progress (stage {stage})")
         self.design_builds(S, rl, roster)
         self.designs_owed(S, rl, roster)
-        self.undispatched(S, rl, roster)
 
-    def undispatched(self, S: str, rl, roster: dict) -> None:
-        """`UNDISPATCHED:[ CP] <group> <age>`: an open group in SEATLESS_STAGES
-        whose `after` groups are all done or carries-open (a) or whose pending
-        carry reads `start after #N` with #N merged (b), and that no seat ref
-        (dispatch/fixer-<topic>, handoff/<topic>, handoff-wip/<topic>) has
-        touched since its gate opened: its own merge (`resume.commit`) or #N's.
-        A ref whose time cannot be read counts as a live seat; a failed ref
-        listing is UNREADABLE, never an empty list."""
+    def undispatched(self, S: str, rl, roster: dict):
+        """`UNDISPATCHED:[ CP] <group> <age>`, decided by owed_watch.undispatched over this
+        pass's one seat listing (dispatch/fixer-<topic>, handoff/<topic>, handoff-wip/<topic>).
+        Returns those groups, or None when the listing failed (UNREADABLE, never an empty list)."""
         seats = self._seats(S, rl, roster, "undispatched groups")
         if seats is None:
-            return
-        groups, open_g = rl.groups_of(roster), rl.open_groups(roster)
+            return None
         critical = set(rl.critical_path(roster))
-        clear = rl.RELEASING_STAGES + ("carries-open",)
-        for gid, g in groups.items():
-            res = g.get("resume") or {}
-            if gid not in open_g or res.get("stage") not in SEATLESS_STAGES:
-                continue
-            opened = None
-            if res.get("stage") == "carries-open" and all(
-                    (groups[a].get("resume") or {}).get("stage") in clear for a in g.get("after") or [] if a in groups):
-                opened = self._commit_at(res.get("commit"))
-            for c in g.get("carry") or []:
-                m = START_AFTER.search(c) if rl.carry_mark(c) is None else None
-                if m and opened is None:
-                    opened = self._merged_at(m.group(1))
-            if opened is None:
-                continue
-            if any((at := self._commit_at("origin/" + r)) is None or at >= opened for r in seats.get(gid, [])):
-                continue
-            hours = (self.now - opened).total_seconds() / 3600.0
+        owed = owatch.undispatched(rl.groups_of(roster), rl.open_groups(roster), seats,
+                                   self._commit_at, self._merged_at, self.now)
+        for gid, hours in owed.items():
             self.line(S, f"UNDISPATCHED:{' CP' if gid in critical else ''} {gid} {hours:.1f}h -- no dispatch, "
                          "handoff or handoff-wip ref since its gate opened; dispatch the next part", flag=True)
+        return owed
 
     def _opener_last(self, od: Path, topic: str) -> str:
         """` -- opener last: <log line>` (open_driver's own open-driver.log, its newest
@@ -1737,24 +1720,20 @@ class Tick:
         return (f" -- opener last: {last[-1]}" if last else "") + stuck
 
     def _seats(self, S: str, rl, roster: dict, what: str):
-        """{group: [seat refs]} over SEAT_REFS, one ls-remote; None (after the
+        """owed_watch.seats_of over owed_watch.SEAT_REFS, one ls-remote a pass; None (after the
         UNREADABLE line) when it fails, never an empty map."""
-        code, o = self.git(["ls-remote", "origin", *SEAT_REFS])
+        if getattr(self, "_seat_ls", None) is None:  # one listing per pass, however many levels ask
+            self._seat_ls = self.git(["ls-remote", "origin", *owatch.SEAT_REFS])
+        code, o = self._seat_ls
         if code:
             return self.unreadable(S, what, o.strip()[-100:])
-        seats: dict = {}
-        for l in o.splitlines():
-            ref = l.split()[1] if len(l.split()) >= 2 else ""
-            t = ref.removeprefix("refs/heads/").split("/", 1)[-1].removeprefix("fixer-") if "/" in ref else ""
-            if t and (gid := rl.group_for_branch(roster, "x/" + t)):
-                seats.setdefault(gid, []).append(ref.removeprefix("refs/heads/"))
-        return seats
+        return owatch.seats_of(o, lambda b: rl.group_for_branch(roster, b))
 
     def outside_chain_idle(self, S: str, rl, roster: dict) -> None:
         """`OUTSIDE-CHAIN-IDLE <G> (#issue): <path> idle <h>h`, flagged: an open
         `source: outside` group G, each `after` edge walked transitively over
         the groups that still gate (roster_lib.gates), prints one line per
-        deepest group of a blocking path that no seat ref (SEAT_REFS) has
+        deepest group of a blocking path that no seat ref (owed_watch.SEAT_REFS) has
         moved inside owed_watch.SEAT_WINDOW_MIN. A path ending in a live seat prints
         nothing; an unreadable ref listing is UNREADABLE, never a clean chain."""
         groups, open_g = rl.groups_of(roster), rl.open_groups(roster)
@@ -2377,7 +2356,7 @@ class Tick:
             # method is stated and the self-test's gh stub asserts it.
             code2, o2 = self.gh(["api", "--method", "GET", "search/issues",
                                  "--jq", ".total_count",
-                                 "-f", f"q={sha} repo:{self.repo} type:comment"])
+                                 "-f", f"q={sha} repo:{self.repo} is:issue in:comments"])
             if code2:
                 self.unreadable(S, f"record search for {sha[:12]}",
                                 o2.strip()[-80:])
@@ -3104,6 +3083,9 @@ def self_test() -> int:
         # NOT carrying --method GET, so an arm fails loudly on the POST form
         gh.on(lambda argv: "search/issues" in argv and "--method" not in argv,
               rc=1, out="HTTP 404: search is GET-only")
+        # and refuses a query naming no `is:issue` with GitHub's 422 (`type:comment` read UNREADABLE every pass)
+        gh.on(lambda argv: "search/issues" in argv and not any(a.startswith("q=") and " is:issue " in a + " " for a in argv),
+              rc=1, out="HTTP 422: Query must include 'is:issue' or 'is:pull-request'")
         for q, total in (search_counts or {}).items():
             gh.on(("--method", "GET", "search/issues", f"q={q}"),
                   out=str(total))
@@ -3946,16 +3928,20 @@ def self_test() -> int:
         total, failed = total + a, failed + f
 
         # ---- unrecorded-merge all-clear (search finds every sha) ----
-        t = tick(handover=old, merges="{'d'*0}".replace("'", '"'),
-                 search_counts={})
-        t = tick(handover=old,
+        t = tick(handover=old, behind_handover=3,
                  merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
                  search_counts={"d" * 40: 1})
         t.state()
+        legacy = t._gh(["api", "--method", "GET", "search/issues", "--jq", ".total_count", "-f", "q=d type:comment"])
         a, f = check("unrecorded all-clear", [
             ("recorded merge not flagged", not any("record beat owed"
                                                    in x["text"]
                                                    for x in t.findings)),
+            ("the record search reads (is:issue in:comments): no UNREADABLE record search",
+             not any("record search" in x["text"] for x in t.findings)
+             and any(f"q={'d' * 40} repo:{t.repo} is:issue in:comments" in c for c in t._gh.calls)),
+            ("null control: the type:comment form is GitHub's 422 in the stub, which the tick prints UNREADABLE",
+             legacy[0] == 1 and "422" in legacy[1]),
         ])
         total, failed = total + a, failed + f
 
@@ -4720,7 +4706,7 @@ def self_test() -> int:
             {"group": "GB", "resume": {"stage": "not-started"}, "after": ["GA"]},
             {"group": "GZ", "resume": {"stage": "not-started"}},
             {"group": "GO", "source": "outside", "resume": {"stage": "not-started"}},
-            {"group": "GH", "kind": "bug", "resume": {"stage": "not-started"}}]}))
+            {"group": "GH", "hotfix": True, "resume": {"stage": "not-started"}}]}))
         _, o_ro = oboard2([], extra=[gpr(99, "gz"), gpr(100, "gb"), gpr(102, "go"), gpr(103, "gh")],
                           extra_read=(99, 100, 102, 103), roster=str(orf2))
         _, o_rn = oboard2([], extra=[gpr(99, "gz"), gpr(100, "gb")], extra_read=(99, 100), roster=str(orf))
@@ -5475,6 +5461,18 @@ def self_test() -> int:
             return t.sections.get("PRS", []), home
         flagged = lambda ls: [l["text"] for l in ls if l["flag"]]
         o1 = f"OWED 2026-10-18T19:00:00Z 7 {'a' * 40} bus.sh confirm failed; run it by hand"
+        # carry 7: probe-refused rows print in ledger.refused_order, ranked by _owed_rank (critical path first)
+        prg = [{"group": "GA", "resume": {"stage": "not-started"}},
+               {"group": "GB", "after": ["GA"], "resume": {"stage": "in-progress", "pr": 3330}},
+               {"group": "GZ", "resume": {"stage": "in-progress", "pr": 3327}}]
+        po = lambda *ns: [x.split()[4].split("-")[1] for x in flagged(owed_lines(level="".join(
+            f"OWED 2026-11-10T00:00:00Z probe-refused refs/heads/probe/rev-{n}-0123abcd {'a' * 40} retries-spent x\n"
+            for n in ns), roster_groups=prg)[0]) if " probe-refused " in x]
+        a, f = check("OWED probe-refused order (carry 7)", [
+            ("the critical-path PR's refusal prints first within its class, whatever the level's order",
+             po(3327, 3330) == ["3330", "3327"]),
+            ("null control: one refusal prints as it was", po(3327) == ["3327"])])
+        total, failed = total + a, failed + f
         o2 = "OWED 2026-10-18T19:05:00Z 8 - push-verdict printed no 40-hex review commit"
         p1 = f"POSTED 2026-10-18T19:10:00Z 7 {'a' * 40}"
         o3 = f"OWED 2026-10-18T19:20:00Z 7 {'b' * 40} confirm failed"
@@ -5829,78 +5827,47 @@ def self_test() -> int:
         ])
         total, failed = total + a, failed + f
 
-        # ---- UNDISPATCHED: a group whose gate is open and that no seat touched ----
+        # ---- UNDISPATCHED: a group whose gate is open and that no seat touched; PLAN's UNBLOCKED defers to it ----
+        # (the gates, ref ages and seat families are owed_watch's cases: undispatched, seats_of)
         ud_at = NOW - datetime.timedelta(hours=8)
-        udr = {"groups": [
-            {"group": "R10-DONE", "resume": {"stage": "done"}},
+        udf = tmp / "undispatched-roster.json"
+        udf.write_text(json.dumps({"groups": [
+            {"group": "R10-DONE", "resume": {"stage": "done", "commit": "e" * 40}},
             {"group": "R10-OI", "after": ["R10-DONE"], "carry": ["part 2 builds the intake"],
              "resume": {"stage": "carries-open", "commit": "e" * 40}},
             {"group": "R10-LATE", "carry": ["start after #3262, the second part"],
              "resume": {"stage": "not-started"}},
-            {"group": "R10-HELD", "after": ["R10-OI", "R10-NEW"], "resume": {"stage": "carries-open", "commit": "e" * 40}},
-            {"group": "R10-NEW", "resume": {"stage": "in-progress"}}]}
+            {"group": "R10-N", "after": ["R10-DONE"], "resume": {"stage": "not-started"}},
+            {"group": "R10-Q", "resume": {"stage": "not-started"}}]}))
 
-        def uboard(refs="", stage_of_oi="carries-open", ref_at=None, ls_rc=0):
-            t = tick()
+        def uboard(refs="", ls_rc=0):  # PLAN over that roster; every seat ref is an hour old
+            t = tick(roster=str(udf))
             t._git.h.insert(0, (("ls-remote", "refs/heads/dispatch/fixer-*"), ls_rc, refs))
             t._git.h.insert(0, (("log", "-1", "--format=%cI", "e" * 40), 0, iso(ud_at) + "\n"))
-            if ref_at:
-                t._git.h.insert(0, (("log", "-1", "--format=%cI", "origin/"), 0, iso(ref_at) + "\n"))
-            t._gh.h.insert(0, (("pulls/3262", ".merged_at"), 0, iso(ud_at) + "\n"))
-            ro = json.loads(json.dumps(udr))
-            ro["groups"][1]["resume"]["stage"] = stage_of_oi
-            t.undispatched("PLAN", rlm, ro)
-            return [x for x in flagged(t.sections.get("PLAN", [])) if x.startswith(("UNDISPATCHED", "UNREADABLE"))]
-        u_none = uboard()
-        u_live = uboard(f"{A40}\trefs/heads/dispatch/fixer-r10-oi\n", ref_at=NOW - datetime.timedelta(hours=1))
-        u_old = uboard(f"{A40}\trefs/heads/dispatch/fixer-r10-oi\n", ref_at=NOW - datetime.timedelta(hours=20))
-        u_un = uboard(ls_rc=1)
-
-        class SeatStub(Stub):  # ls-remote answers only the planted refs the argv's patterns match, as origin does
-            planted = ""
-
-            def __call__(self, argv):
-                if argv[:2] == ["ls-remote", "origin"] and any("fixer-" in a for a in argv):
-                    self.calls.append(list(argv))
-                    rows = [l for l in self.planted.splitlines()
-                            if any(fnmatch.fnmatch(l.split()[1], pat) for pat in argv[2:])]
-                    return 0, "".join(r + "\n" for r in rows)
-                return super().__call__(argv)
-
-        def sboard(ref):  # one planted ref, a minute old, for R10-OI's topic
-            t = tick()
-            st = SeatStub()
-            st.h, st.planted = t._git.h, f"{A40}\t{ref}\n"
-            t._git = st
-            t._git.h.insert(0, (("log", "-1", "--format=%cI", "e" * 40), 0, iso(ud_at) + "\n"))
             t._git.h.insert(0, (("log", "-1", "--format=%cI", "origin/"), 0, iso(NOW - datetime.timedelta(hours=1)) + "\n"))
-            ro = json.loads(json.dumps(udr))
-            t.undispatched("PLAN", rlm, ro)
-            return [x for x in flagged(t.sections.get("PLAN", [])) if x.startswith(("UNDISPATCHED", "UNREADABLE"))]
-        seat_fams = ("dispatch/fixer-", "handoff/", "handoff-wip/", "handoff-body/", "fix/")
-        seat_lines = {fam: sboard(f"refs/heads/{fam}r10-oi") for fam in seat_fams}
-        u_probe = sboard("refs/heads/probe/r10-oi")
+            t._gh.h.insert(0, (("pulls/3262", ".merged_at"), 0, iso(ud_at) + "\n"))
+            t.plan()
+            listings = sum(c[:1] == ["ls-remote"] and "refs/heads/dispatch/fixer-*" in c for c in t._git.calls)
+            return [x for x in flagged(t.sections.get("PLAN", [])) if x.startswith(("UNDISPATCHED", "UNREADABLE"))
+                    or ": UNBLOCKED" in x], listings
+        u_none, u_ls = uboard()
+        u_live, _ = uboard(f"{A40}\trefs/heads/dispatch/fixer-r10-oi\n{A40}\trefs/heads/handoff/r10-n\n")
+        u_un, _ = uboard(ls_rc=1)
         a, f = check("UNDISPATCHED", [
             ("a carries-open group whose gate is open and that has no seat ref prints the line with its age",
              any(x.startswith("UNDISPATCHED: CP R10-OI 8.0h") for x in u_none)),
-            ("null control: a group off the critical path prints no CP mark",
+            ("null control: a group off the critical path prints no CP mark; a `start after #N` carry whose #N merged prints",
              any(x.startswith("UNDISPATCHED: R10-LATE 8.0h") for x in u_none)),
-            ("a `start after #N` carry whose #N merged prints it too", any(" R10-LATE 8.0h" in x for x in u_none)),
-            ("null control: a group held behind an unfinished after-group prints nothing",
-             not any("R10-HELD" in x for x in u_none)),
-            ("null control: a dispatch ref newer than the gate opening prints nothing for that group",
-             not any("R10-OI" in x for x in u_live) and any("R10-LATE" in x for x in u_live)),
-            ("a dispatch ref older than the gate opening is no seat", any("R10-OI" in x for x in u_old)),
-            ("every SEAT_REFS family is a seat: a fresh ref of each alone silences its group",
-             all(not any("R10-OI" in x for x in ls_) for ls_ in seat_lines.values())),
-            ("null control: a fresh ref of a family that is no seat leaves the group listed",
-             any("R10-OI" in x for x in u_probe)),
-            ("a group at stage `in-progress` with no start-after carry prints nothing",
-             not any("R10-NEW" in x for x in u_none) and not any("R10-DONE" in x for x in u_none)),
+            ("a not-started group whose after group merged, with no seat, prints UNDISPATCHED and no UNBLOCKED (carry 5)",
+             any(" R10-N 8.0h" in x for x in u_none) and not any("R10-N: UNBLOCKED" in x for x in u_none)),
+            ("null control: a not-started group with no gate still prints UNBLOCKED", any("R10-Q: UNBLOCKED" in x for x in u_none)),
+            ("a seat ref newer than the gate opening prints neither line for its group",
+             not any("R10-OI" in x or "R10-N" in x for x in u_live) and any("R10-LATE" in x for x in u_live)),
+            ("one seat listing for the pass, though PLAN and UNDISPATCHED both ask", u_ls == 1),
             ("an unreadable ref listing is UNREADABLE", any("UNREADABLE: undispatched groups" in x for x in u_un)
              and not any(x.startswith("UNDISPATCHED") for x in u_un)),
             ("the emitted line keys in owed_unactioned on its group",
-             ou.key_of("-> " + u_none[0])[0] in ("R10-OI", "R10-LATE") and bool(ou.FAMILY.match("-> " + u_none[0]))),
+             ou.key_of("-> " + u_none[0])[0] in ("R10-OI", "R10-LATE", "R10-N") and bool(ou.FAMILY.match("-> " + u_none[0]))),
         ])
         total, failed = total + a, failed + f
 

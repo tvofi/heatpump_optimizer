@@ -57,7 +57,8 @@
     "tools/policy/**",
     "tools/pr/app_mint.sh",
     "tools/pr/app_push.sh",
-    "tools/pr/head_note.py"
+    "tools/pr/head_note.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -414,6 +415,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -2822,7 +2824,8 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_mint.sh",
-    "tools/pr/app_push.sh"
+    "tools/pr/app_push.sh",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -3857,9 +3860,11 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
+    "dev/audit/rounds/round11/D3/pins-actuation",
     "dev/audit/rounds/round11/D3/pins-fabric",
     "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
+    "dev/audit/rounds/round11/D3/pins-recut-sysid",
     "dev/audit/rounds/round11/D3/pins-solver",
     "dev/audit/rounds/round11/D3/pins-sysid",
     "dev/audit/rounds/round11/D3/s1",
@@ -4863,6 +4868,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/site/build_docs.mjs",
@@ -5229,6 +5235,7 @@
     "tools",
     "tools/audit",
     "tools/audit/seat",
+    "tools/merge/ledger_merge.py",
     "tools/pr"
    ],
    "dirs": [
@@ -5857,6 +5864,7 @@
     "tools/pr/local_alerts.py",
     "tools/pr/merge_main_bot.py",
     "tools/pr/outside.py",
+    "tools/pr/prepr_receipt.py",
     "tools/release/stamp.py",
     "tools/replay/**"
    ],
@@ -6273,6 +6281,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -7110,6 +7119,9 @@
     "tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md",
     "tools/policy/fixtures/policy-rot/prepr/good-none.md",
     "tools/policy/fixtures/policy-rot/prepr/good.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-missing.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-unticked.md",
     "tools/policy/fixtures/policy-rot/prepr/missing-section.md",
     "tools/policy/fixtures/policy-rot/prepr/mutation-answered.md",
     "tools/policy/fixtures/policy-rot/prepr/needs-approval.md",
@@ -7486,9 +7498,11 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/sysid/.gitattributes",
+    "dev/audit/rounds/round11/D3/pins-actuation/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-fabric/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-inputs/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-plant/.gitattributes",
+    "dev/audit/rounds/round11/D3/pins-recut-sysid/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-solver/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-sysid/.gitattributes",
     "dev/audit/rounds/round11/D3/s1/.gitattributes",
@@ -8310,6 +8324,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -8505,6 +8520,7 @@
     "tools/pr/gate_priority.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh"
    ],
    "probes": [],
@@ -8853,9 +8869,11 @@
     "dev/audit/rounds/round11/D3/judge-retake/gates",
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
+    "dev/audit/rounds/round11/D3/pins-actuation",
     "dev/audit/rounds/round11/D3/pins-fabric",
     "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
+    "dev/audit/rounds/round11/D3/pins-recut-sysid",
     "dev/audit/rounds/round11/D3/pins-solver",
     "dev/audit/rounds/round11/D3/pins-sysid",
     "dev/audit/rounds/round11/D3/s1",
@@ -9873,7 +9891,8 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/prune_refs.py",
     "tools/audit/seat/ref_privacy.py",
-    "tools/audit/seat/toolchain.py"
+    "tools/audit/seat/toolchain.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -9884,11 +9903,13 @@
     "tests",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -10390,7 +10411,8 @@
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/state_docs.py",
     "tools/audit/seat/toolchain.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -10400,12 +10422,14 @@
     "refs",
     "tests",
     "tools",
-    "tools/audit"
+    "tools/audit",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -10523,7 +10547,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "0af52bb7d0336f03692260f2f6fd8c960b92cb8aac412ac1dcfe8782e2def06d",
+   "run_sha": "62e1388a4dfcf2988d1468e21d4fe02aa9bcb38b2ad0eef5962ed7f0462bc153",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",
@@ -10629,6 +10653,9 @@
     "tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md",
     "tools/policy/fixtures/policy-rot/prepr/good-none.md",
     "tools/policy/fixtures/policy-rot/prepr/good.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-missing.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md",
+    "tools/policy/fixtures/policy-rot/prepr/licence-unticked.md",
     "tools/policy/fixtures/policy-rot/prepr/missing-section.md",
     "tools/policy/fixtures/policy-rot/prepr/mutation-answered.md",
     "tools/policy/fixtures/policy-rot/prepr/needs-approval.md",
@@ -11203,6 +11230,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -12107,6 +12135,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -12183,6 +12212,7 @@
     "tools/**"
    ],
    "probes": [
+    "-",
     ".",
     ".mailmap",
     "config",
