@@ -2306,7 +2306,10 @@ _HDR_DSP_PRICES = 1.3 + 0.9 * np.sin(2 * np.pi * (_HDR_DSP_STEPS - 30) / 96.0)
 
 
 def _hdr_dsp_solve(out_mean=2.0):
-    """One full priced duty-cycle ``optimize`` with both descents."""
+    """One full priced duty-cycle ``optimize`` with both descents, its hot-water
+    horizon unbranched (``branch_descents=False``, as ``tests/features.py``'s
+    ``_dsp_solve``): a branched horizon adds a commit call per arm, each
+    handed one relaxed plan, which the commit-stage checks below do not read."""
     params = ThermalParameters()
     params.mixing_valve_mode = "none"
     params.buffer_tank_volume = 750.0
@@ -2316,7 +2319,10 @@ def _hdr_dsp_solve(out_mean=2.0):
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = (1.0, 0.0), (501.0, 0.0)
     cfg.duty_switch_unlatched = (False, False)
     outdoor = out_mean + 3.0 * np.sin(2 * np.pi * (_HDR_DSP_STEPS - 50) / 96.0)
-    return _StoreOpt(ThermalModel(params), cfg).optimize(inputs=solve_inputs(
+    opt = _StoreOpt(ThermalModel(params), cfg)
+    opt._optimize_with_dhw = lambda h, planner, run=opt._optimize_with_dhw: run(
+        _hdr_with(h, branch_descents=False), planner)
+    return opt.optimize(inputs=solve_inputs(
         initial_state=ThermalState(
             room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
             slab_temperature=21.0, outdoor_temperature=float(outdoor[0]), buffer_tank_temperature=30.0,
