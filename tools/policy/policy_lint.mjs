@@ -4058,6 +4058,77 @@ function assertAcceptance(derived) {
     }
   }
 
+  // The contribution licence (owner order, 2026-12-03): each fixture lacking
+  // one part draws exactly the refusal naming that part, and good.md, which
+  // carries all three, none. The outside-link arm is driven on good.md under
+  // the App with a commit by an allowlisted login: refused without the link,
+  // silent with it, and silent on our own commits, on the fork pull request's
+  // own author, and with no commit list; a link that is not a GitHub pull or
+  // comment URL (prose, a numberless pull path, another host) is refused, a
+  // present but empty `Third-party:` line is refused as a missing one, and an unreadable allowlist refuses, never passes.
+  {
+    const want = { 'licence-missing.md': 'no `## Contribution licence` section', 'licence-unticked.md': 'box is unticked', 'licence-no-third-party.md': 'no `Third-party:` line' }
+    for (const [f, needle] of Object.entries(want)) {
+      const errs = checkPrBody(path.relative(ROOT, path.join(prepr, f)), { head: ZERO })
+      if (errs.length !== 1 || !errs[0].message.includes(needle)) {
+        console.log(`\nFIXTURE VACUOUS: the contribution-licence arm on prepr/${f} drew ${errs.length} error(s) (${errs.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one, naming \`${needle}\``)
+        return 1
+      }
+    }
+    const good = fs.readFileSync(path.join(prepr, 'good.md'), 'utf8')
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-licence-'))
+    const at2 = (name, text) => { const f = path.join(tmp, name); fs.writeFileSync(f, text); return f }
+    const linked = at2('linked.md', `${good}Contributor certification: https://github.com/o/r/pull/7#issuecomment-12\n`)
+    const unlinked = at2('unlinked.md', `${good}Contributor certification: their box on the fork\n`)
+    const numberless = at2('numberless.md', `${good}Contributor certification: https://github.com/o/r/pull/new\n`)
+    const offHost = at2('off-host.md', `${good}Contributor certification: https://example.com/o/r/pull/7\n`)
+    const plain = at2('good.md', good)
+    const otherBox = checkPrBody(at2('other-box.md', good.replace(/^- \[x\] .*$/m, '- [x] Ready for review.')), { head: ZERO })
+    if (otherBox.length !== 1 || !otherBox[0].message.includes('holds no checkbox naming the licence')) {
+      fs.rmSync(tmp, { recursive: true, force: true })
+      console.log(`\nFIXTURE VACUOUS: a ticked box that names no licence drew ${otherBox.length} error(s) (${otherBox.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one: any ticked box is not the certification`)
+      return 1
+    }
+    const emptyTp = checkPrBody(at2('empty-third-party.md', good.replace(/^Third-party: none$/m, 'Third-party:')), { head: ZERO })
+    if (emptyTp.length !== 1 || !emptyTp[0].message.includes('no `Third-party:` line')) {
+      fs.rmSync(tmp, { recursive: true, force: true })
+      console.log(`\nFIXTURE VACUOUS: a present but empty \`Third-party:\` line drew ${emptyTp.length} error(s) (${emptyTp.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one, naming \`no \`Third-party:\` line\``)
+      return 1
+    }
+    const logins = new Set(['bankaifan'])
+    const theirs = [{ sha: 'a'.repeat(40), author: 'Bankaifan', committer: 'Bankaifan', verified: true }]
+    const ours = [{ sha: 'b'.repeat(40), author: 'tvofi', committer: 'tvofi', verified: true }]
+    const app = { head: ZERO, author: 'hpo-author[bot]', outsideLogins: logins }
+    const run = (f, o) => checkPrBody(f, { ...app, ...o })
+    const got = {
+      'no link': run(plain, { commits: [...ours, ...theirs] }),
+      'a link that is not a URL': run(unlinked, { commits: theirs }),
+      'a pull URL with no number': run(numberless, { commits: theirs }),
+      'a URL off github.com': run(offHost, { commits: theirs }),
+      'an unreadable allowlist': checkPrBody(plain, { head: ZERO, author: 'app/hpo-author', commits: theirs, base: 'no-such-ref' }),
+    }
+    const silent = {
+      'linked': run(linked, { commits: theirs }),
+      'our own commits': run(plain, { commits: ours }),
+      'no commit list': run(plain, { commits: null }),
+      'the fork pull request itself': checkPrBody(plain, { head: ZERO, author: 'Bankaifan', outsideAuthor: 'Bankaifan', commits: theirs, outsideLogins: logins }),
+    }
+    fs.rmSync(tmp, { recursive: true, force: true })
+    const needles = { 'no link': '`Bankaifan`', 'a link that is not a URL': 'links no certification', 'a pull URL with no number': 'links no certification', 'a URL off github.com': 'links no certification', 'an unreadable allowlist': 'unreadable at the base' }
+    for (const [label, errs] of Object.entries(got)) {
+      if (errs.length !== 1 || !errs[0].message.includes(needles[label])) {
+        console.log(`\nFIXTURE VACUOUS: the outside-certification arm on ${label} drew ${errs.length} error(s) (${errs.map((e) => e.message.slice(0, 80)).join(' | ')}); it must draw exactly one, naming ${needles[label]}`)
+        return 1
+      }
+    }
+    for (const [label, errs] of Object.entries(silent)) {
+      if (errs.length) {
+        console.log(`\nFIXTURE VACUOUS: the outside-certification arm fired on ${label} (${errs.map((e) => e.message.slice(0, 80)).join(' | ')}); it must stay silent`)
+        return 1
+      }
+    }
+  }
+
   // The Dependabot arm (tools/policy/dependabot_contract.mjs). The arm: a
   // Dependabot PR changing one configured manifest, its one commit
   // Dependabot's own, no red -- silent, with a body carrying no heading at
@@ -4343,9 +4414,14 @@ function assertAcceptance(derived) {
   // resolved from this module's root, so the override is a clone-relative path.
   const TEMPLATE = process.env.POLICY_LINT_TEMPLATE || '.github/PULL_REQUEST_TEMPLATE.md'
   if (read(TEMPLATE) != null) {
+    // The template's licence box is unticked: the author ticks it, and a
+    // pre-ticked box would certify for everyone who never read it. So the
+    // template draws exactly that one refusal, and a ticked or absent box is
+    // as much a template defect as a missing heading.
     const errs = checkPrBody(TEMPLATE)
-    if (errs.length) {
-      console.log(`\nFIXTURE VACUOUS: ${TEMPLATE} does not satisfy the contract it exists to state`)
+    const unticked = errs.filter((e) => e.message.includes('box is unticked'))
+    if (unticked.length !== 1 || errs.length !== 1) {
+      console.log(`\nFIXTURE VACUOUS: ${TEMPLATE} does not satisfy the contract it exists to state, bar its unticked licence box (${errs.map((e) => e.message.slice(0, 80)).join(' | ') || 'no refusal, so the box is ticked or gone'})`)
       return 1
     }
   }
@@ -7271,6 +7347,59 @@ function dependabotYmlAt(base) {
   try { return fs.readFileSync(path.join(ROOT, '.github', 'dependabot.yml'), 'utf8') } catch { return '' }
 }
 
+// THE CONTRIBUTION LICENCE (owner order, 2026-12-03; docs/CONTRIBUTING.md,
+// "The licence of what you contribute"). Every body but Dependabot's carries
+// `## Contribution licence`: one ticked box naming the licence, which
+// certifies that section's three points, and a `Third-party:` line naming each
+// included work and its licence, or none. Not a REQUIRED_H2 heading: those take
+// `n/a: <reason>`, and a licence statement has no not-applicable form.
+// An App-authored body carrying a commit an allowlisted outside contributor
+// authored (decision 0017's `outside_contributors.json`, at the base) is not
+// that contributor's own statement, so it also links theirs: a
+// `Contributor certification:` line holding a GitHub pull-request or comment
+// URL. Presence is checked; what the link shows is the reviewer's to read.
+const LICENCE_H2 = 'Contribution licence'
+const LICENCE_BOX = /^\s*[-*]\s+\[([ xX])\]\s+(.*)$/
+const THIRD_PARTY = /^\s*(?:[-*]\s+)?Third-party:[ \t]*(\S.*)?$/m
+const CERT_LINK = /^\s*(?:[-*]\s+)?Contributor certification:.*https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(?:pull|issues)\/\d+(?:#issuecomment-\d+)?\b/m
+function outsideLoginsAt(base) {
+  const rel = 'dev/governance/config/outside_contributors.json'
+  let raw = ''
+  if (base) raw = git(['show', `${base}:${rel}`], { allowFail: true, quiet: true })
+  else try { raw = fs.readFileSync(path.join(ROOT, rel), 'utf8') } catch { raw = '' }
+  try {
+    const list = JSON.parse(raw).contributors
+    if (Array.isArray(list)) return new Set(list.map((c) => String(c.login ?? '').toLowerCase()).filter(Boolean))
+  } catch { /* refused by the caller */ }
+  return null
+}
+function licenceProblems(secs, { author = null, commits = null, outsideLogins = null, base = '' } = {}) {
+  const where = 'docs/CONTRIBUTING.md\'s licence section'
+  if (!secs.has(LICENCE_H2)) {
+    return [`no \`## ${LICENCE_H2}\` section. Add it with a ticked box certifying the three points of ${where} and a \`Third-party:\` line naming each included work and its licence, or none.`]
+  }
+  const text = secs.get(LICENCE_H2) ?? ''
+  const msgs = []
+  const boxes = text.split('\n').map((l) => LICENCE_BOX.exec(l)).filter((m) => m && /licen[cs]e/i.test(m[2]))
+  if (!boxes.length) msgs.push(`\`## ${LICENCE_H2}\` holds no checkbox naming the licence; it is the certification of the three points of ${where}.`)
+  else if (!boxes.some((m) => m[1] !== ' ')) msgs.push(`\`## ${LICENCE_H2}\`'s box is unticked: tick it to certify the three points of ${where}, or do not submit the change.`)
+  const tp = THIRD_PARTY.exec(text)
+  if (!tp || !tp[1]) msgs.push(`\`## ${LICENCE_H2}\` has no \`Third-party:\` line naming each included work and its licence, or none.`)
+  const ours = author === 'app/hpo-author' || author === 'hpo-author[bot]'
+  if (ours && Array.isArray(commits) && commits.length) {
+    const logins = outsideLogins ?? outsideLoginsAt(base)
+    if (logins == null) {
+      msgs.push('dev/governance/config/outside_contributors.json is unreadable at the base, so whether this pull request carries an outside contribution is unknown; a carried one owes a `Contributor certification:` link.')
+    } else {
+      const theirs = [...new Set(commits.map((c) => c.author).filter((a) => logins.has(String(a).toLowerCase())))]
+      if (theirs.length && !CERT_LINK.test(text)) {
+        msgs.push(`this pull request carries commits by the outside contributor ${theirs.map((a) => `\`${a}\``).join(', ')}, and \`## ${LICENCE_H2}\` links no certification of theirs. Add \`Contributor certification: <url>\`: their ticked box on the fork pull request, or their comment.`)
+      }
+    }
+  }
+  return msgs
+}
+
 // A body stores no figure block (tools/pr/figure_block.py owns the rule and its
 // `verify_text` is the other reader; agreement.mjs holds the two to one answer).
 // A rendered block names the head it was rendered at, so every head move no
@@ -7318,7 +7447,7 @@ function outsideAdmission({ author, pullFile, ref, repo, run = null }) {
   return { admitted: false, problems: [`the outside-contributor contract (decision 0017, tools/pr/outside.py) refuses this pull request: ${said || `it exited ${r.status} and said nothing`}`] }
 }
 
-function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], paths = [], existing = null, notes = [], author = null, outsideAuthor = null, commits = null, required = null } = {}) {
+function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], paths = [], existing = null, notes = [], author = null, outsideAuthor = null, commits = null, required = null, outsideLogins = null } = {}) {
   // A Dependabot pull request answers the dependency-bump contract instead
   // (tools/policy/dependabot_contract.mjs); every other author, the full one.
   if (author != null && DEPENDABOT_AUTHORS.has(author)) {
@@ -7451,6 +7580,7 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   }
 
   for (const message of figureBlockProblems(body)) out.push({ severity: 'error', check: 'pr-body', where: bodyPath, message })
+  for (const message of licenceProblems(secs, { author, commits, outsideLogins, base })) out.push({ severity: 'error', check: 'pr-body', where: bodyPath, message })
 
   return out
 }
