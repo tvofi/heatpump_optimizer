@@ -349,6 +349,10 @@ def self_test() -> int:
     ds("x=$(cat <<E\nf(a) \"b)\" 'c(' $(d) ${e} `f)` \\) it\\'s\nE\n)\n", [],
        "balanced parens, quoted or escaped text and nested $( ) ${ } pass")
     ds("x=$(cat <<E\n\"open\nE\n)\n", [1], "a quote left open in a body is refused")
+    ds("x=$(cat <<E\n\\a)\nE\n)\n", [1], "an escape passes one character, not two")
+    ds("x=$(cat <<E\n\"$(echo \")\")\" ${a)}\nE\n)\n", [],
+       "a $( ) inside double quotes and a ${ } are scanned to their own close")
+    ds("x=$(cat <<E\n\"`\"`\"\nE\n)\n", [], "a backquote inside double quotes is scanned to its own close")
     ds("x=`cat <<E\na ) b\nE\n`\ncat <<E\na ) b\nE\n( cat <<E\na ) b\nE\n)\n", [],
        "a body in backquotes, at top level or in a subshell is not judged")
     ds("x=$(cat <<E <<-F\n)\nE\n\t(\n\tF\n)\n", [1], "each of two bodies on one line is read")
