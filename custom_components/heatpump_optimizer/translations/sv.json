@@ -449,7 +449,13 @@
       "message": "Ogiltig return_time \"{return_time}\": inte ett datum med tid"
     },
     "boost_invalid_duration": {
-      "message": "Ogiltig {field} \"{value}\": en boost varar {min} till {max} minuter"
+      "message": "Ogiltig {field} \"{value}\": en boost eller blockering varar {min} till {max} minuter"
+    },
+    "boost_all_needs_block": {
+      "message": "Kanalen all kräver block: true: den blockerar alla kanaler och boostar ingen"
+    },
+    "block_length_needs_all": {
+      "message": "En blockering av enbart {channel} är brytarens tvåtimmarsblockering: den tar ingen varaktighet eller förlängning; använd kanalen all för en blockering av annan längd"
     },
     "boost_no_hot_water": {
       "message": "Inget varmvatten är konfigurerat för {entry_ids}: det finns ingen tank att boosta"
@@ -2384,7 +2390,7 @@
       "fields": {
         "channel": {
           "name": "Kanal",
-          "description": "Vilken boost: dhw (varmvatten) eller space (rumsvärme)."
+          "description": "Vilken boost: dhw (varmvatten) eller space (rumsvärme). Med block: true även all, som blockerar alla kanaler posten har."
         },
         "entry_id": {
           "name": "Konfigurationspost",
@@ -2397,6 +2403,10 @@
         "duration": {
           "name": "Varaktighet",
           "description": "Minuter boosten varar från nu, 15 till 480. Ett tryck på en pågående boost startar om den. Inte tillsammans med en förlängning."
+        },
+        "block": {
+          "name": "Blockera",
+          "description": "Blockera i stället för att boosta: kanalen hålls på noll. En enskild kanal är brytarens tvåtimmarsblockering; kanalen all med en varaktighet (15 till 480 minuter) eller förlängning blockerar rumsvärme, kyla och varmvatten tillsammans. Aktiv av rensar blockeringen."
         },
         "extend": {
           "name": "Förläng med",

@@ -449,7 +449,13 @@
       "message": "Invalid return_time \"{return_time}\": not a date and time"
     },
     "boost_invalid_duration": {
-      "message": "Invalid {field} \"{value}\": a boost lasts {min} to {max} minutes"
+      "message": "Invalid {field} \"{value}\": a boost or block lasts {min} to {max} minutes"
+    },
+    "boost_all_needs_block": {
+      "message": "A channel of all needs block: true: it blocks every channel and boosts none"
+    },
+    "block_length_needs_all": {
+      "message": "A block of {channel} alone is the switch's two-hour block: it takes no duration or extend; use channel all for a block of another length"
     },
     "boost_no_hot_water": {
       "message": "No hot water is configured for {entry_ids}: there is no tank to boost"
@@ -2384,7 +2390,7 @@
       "fields": {
         "channel": {
           "name": "Channel",
-          "description": "Which boost: dhw (hot water) or space (space heating)."
+          "description": "Which boost: dhw (hot water) or space (space heating). With block: true also all, which blocks every channel the entry has."
         },
         "entry_id": {
           "name": "Config entry",
@@ -2397,6 +2403,10 @@
         "duration": {
           "name": "Duration",
           "description": "Minutes the boost runs from now, 15 to 480. A press on a running boost restarts it. Not with an extension."
+        },
+        "block": {
+          "name": "Block",
+          "description": "Block instead of boost: the channel is held at zero. A single channel is its switch's two-hour block; channel all with a duration (15 to 480 minutes) or extend blocks space heating, cooling and hot water together. Active false clears the block."
         },
         "extend": {
           "name": "Extend by",
