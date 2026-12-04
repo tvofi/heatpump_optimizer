@@ -11,7 +11,7 @@ Dispositions (`delivery-status-tracking.md`):
   - **`ci_rerun.py` and `ci_pause.py` resume:** they POST nothing on `INHERITED` or `UNREAD`. `ci_pause.py` drops the record on `tip=green` and keeps it otherwise.
   - The merge decision (`required`) is unchanged, and no new refusal class is added.
 - #3314 `mutation-vacuous`: **repaired, which changes future PR bodies.** `unpinned_line()` gains rules A and B, rebuilt from the RCA's section 3 text because the `vacuous_probe.py` prototype is not in the tree. Rule C (LINE_REVERT) was already in `mutant_run.py` and in `fixer.md` step 2.
-  - **Rule A** refuses a body sentence saying that a site in, from or inside `` `f` `` was deleted while the head still draws a changed-line mutant in `f`.
+  - **Rule A** refuses a body sentence saying that a site in, from or inside `` `f` `` was deleted while the head still draws a changed-line mutant in `f`, where `f` is a drawn site's file (whole, a trailing path, or `path:line`) or the `def` enclosing a drawn site (the RCA's section 6.1 shape, "the cap guard in `_boost_ceiling_c` was deleted"). One site table (key, file, enclosing `def`) feeds rules A and B, so both read the same function.
   - **Rule B** refuses "pinned by mutation-autofix" on the one drawn site of a function that the body records as equivalent or surviving.
   - Each refusal prints its repair.
   - `body_push`'s predictor, which the RCA also names, runs prepr and inherits the narrowing.
@@ -31,17 +31,27 @@ Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its s
 
 ## Head
 
-`357d44970b122e75e1c3ca504c03c2cd4c54c67b`: one commit on `5cb09890a7`, measured `2026-12-04T08:38Z` against `origin/main` `db1bf0b2f5` (`git merge-tree --write-tree origin/main HEAD` reports no conflict, so no merge).
+`f75c7f2d8d28b1d7e35feba5d5260a88231c6864` is this PR's head, round 2: one commit on `0ce2c62c51` answering the review block (`verdict/4081` at `8d71478a20`). `git merge-tree --write-tree origin/main HEAD` against `origin/main` `60aa20a774` reports no conflict, so main is not merged in (`fixer.md` step 6).
 
-Repair (r5): `governance / instrument-self-tests` was red at `5cb09890a7` (run 47274894560): `merge_train self-test: 867 checks, 1 failed`, the arm `wait_ci feeds its poll to the pause: … unwind re-runs its failed jobs …`. Cause: `CiPause` defaulted its inherited read to `ci_rerun.inherited_read`, which spawned `inherited_red.py` itself, outside the `train.run` that `CiPause`'s docstring names as the only way it reaches outside. merge_train's arm builds `CiPause` without `inherited=`, so the real reader ran inside the self-test, answered non-zero, and `resume_all` held the record with no `rerun-failed-jobs`. Fix at the seam: `inherited_read(sha, run=None)` takes a caller's runner, and `CiPause`'s default passes `train.run`. Every fake train now answers the read, as it answers every other read of the pause, and the production train runs the same argv through `Train._run`.
-- Alternative not taken: inject `inherited=` in merge_train's arm. It greens one arm, leaves the default read outside the train's runner, and the next `CiPause(` built with a fake train reaches the real script again.
-- Trade-off: `Train._run` has no timeout (the direct call kept `timeout=300`), the same as every other subprocess the train runs. It returns stdout and stderr merged. The verdict is the rc, so a stray stderr line can only make the `tip=green` match miss, and a miss keeps the record (the hold direction).
-- `CiPause(` constructions, rule `grep -rn "CiPause(" tools tests dev/audit/harnesses --include=*.py`, 5 sites: `merge_train.py` `ci_pause()` (production, now through `self.run`); merge_train's pause arm (its `pause_run` answers `0, ""`, so CLEAR); `ci_pause.py`'s `mk()` and leftover-record arm (inject `inherited=`); `ci_pause.py`'s `sub = CiPause(Fake(...))` (only `write`/`read`, never the read; its `Fake.run` would now answer anyway). None under `tests/` or `dev/audit/harnesses/`.
+- **Block (rule A read only the path):** rule A now also matches the backticked name against the `def` enclosing each drawn site, read by the same `encl()` rule B used. Self-test: a refusal naming `_boost_ceiling_c`, which holds the drawn site `m.py:2`, and a null control naming `other`, a `def` in the same file that holds none.
+- **Finding (`ci_rerun.inherited_read`'s exception branch unpinned):** two self-test checks: an injected runner that raises reads rc 2 with an `UNREAD` line, and `run()` with that read POSTs nothing and prints `HOLD UNREAD`. No production line changed.
 
-The rest of this body describes `c85da324f8`. It is a merge of `origin/main` `d81251b243` into `050dd5b31e`. The friction counts under `## Figures` are as measured at `e648b60aae`.
+Round 1's head text follows.
+
+`0ce2c62c51d00b90f2c92f57404caab646924a3f` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
+`357d44970b122e75e1c3ca504c03c2cd4c54c67b` is the live head's repair of the `instrument-self-tests` red: `CiPause` read `inherited_red.py` through its own subprocess, outside the `train.run` every other pause read takes, so merge_train's self-test reached the real reader offline and held the resume. `ci_rerun.inherited_read` now takes the caller's runner and `CiPause` passes `train.run`, so every fake train intercepts the read (routing chosen over injecting in each arm, which would leave other constructions open). The earlier head text follows.
+
+`c85da324f88b3daeeff27c9198bd8645625c8b72`, a merge of `origin/main` `d81251b24362c0fb2249a48e90a6e35e839915de` into `050dd5b31e` (measured `2026-12-04T05:28Z`; `git merge-tree --write-tree origin/main HEAD` reports no conflict). The friction counts under `## Figures` stay as measured at `e648b60aae`; the self-tests marked `050dd5b31e` were not re-run at this head except where a figure names it.
 
 ## Mutation proof
 
+Round 2 (hand mutants; neither line is a `mutant_run.py` `LINE_REVERT` draw: one is shell, the other a line added in round 1):
+- `prepr.sh` rule A, failing test first: with the two function-name cases added and `unpinned_line` unedited (head `0ce2c62c51`), `bash tools/pr/prepr.sh --self-test` printed `589 passed, 2 failed`, the refusal case and `and names the function and the key`.
+- `prepr.sh` rule A, the fix's predicate reverted (`F[i] == t ||` deleted from the match at this head): `bash tools/pr/prepr.sh --self-test` printed `588 passed, 3 failed`: `7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1) (got 0, wanted 1)`, `and names the function and the key`, and the TTL-30 `lreds` case (`a bound under a minute keeps a read made seconds ago`), a wall-clock check outside 7d that also failed in the concurrent post-fix run (`590 passed, 1 failed`) and passed when the post-fix run was repeated alone; the reviewer's probes (below) read rc 0 on both function-name rows.
+- `ci_rerun.py`, the reviewer's hand mutant `return 2, f"UNREAD {e}"` -> `return 0, ...`: `python3 -I tools/audit/seat/ci_rerun.py --self-test` printed `21 checks, 2 failed` (`R11: a runner that raises reads UNREAD (rc 2), never CLEAR: got (0, True), want (2, True)` and `R11: a raising inherited read re-runs nothing`); restored, `21 checks, 0 failed`.
+
+Round 1:
 - `python3 tools/audit/seat/mutant_run.py --probe --diff 6c57eb2ee6...HEAD --mutant 'tools/audit/seat/ci_rerun.py:148 LINE_REVERT' --cmd 'python3 -I tools/audit/seat/ci_rerun.py --self-test'`: `PROOF tools/audit/seat/ci_rerun.py:148 LINE_REVERT: killed by tools/audit/seat/ci_rerun.py, which the diff changed; green on the head and on an inert edit`
 - The predicate, not the tail: the same probe with `--cmd 'python3 -I tools/audit/seat/ci_pause.py --self-test'` prints three lines:
   - `PROOF tools/audit/seat/ci_pause.py:244 GUARD_OFF: killed by tools/audit/seat/ci_pause.py, which the diff changed; green on the head and on an inert edit`
@@ -51,10 +61,10 @@ The rest of this body describes `c85da324f8`. It is a merge of `origin/main` `d8
 - `bus.sh` at this head, a hand mutant of the merged overlay's predicate: `review_gate`'s `*"tip=green"*) true` changed to `*"tip=NOPE"*) true`, then `bash tools/audit/seat/bus.sh --self-test` printed `260 checks, 1 failed` (`R11: a pending head at an inherited red with main's tip green owes a remerge`); restored, `260 checks, 0 failed`.
 - `prepr.sh` 7d (the fix's revert, failing test first): with the A and B cases added and `unpinned_line` unedited, `bash tools/pr/prepr.sh --self-test` printed `579 passed, 4 failed` (at the pre-merge base `e648b60aae`), the four refusal assertions of A1 and B1. A hand mutant restored the pre-fix rule-A slice, which reads `$0` at offsets taken from the already-shortened lower-cased copy. Against the line "The check in `Long.Name.Here` and the guard in `m.py` were deleted." it returned rc 0 (`disposes of all 1 site(s)`). The head returns rc 1 naming `` site in `m.py` ``. This case is now in the self-test.
 
-- r5, the routing (hand mutant, `ci_pause.py` `CiPause.__init__`'s default reverted to `inherited or ci_rerun.inherited_read`): `python3 -I tools/audit/seat/merge_train.py --self-test` prints `867 checks, 1 failed` (the `wait_ci feeds its poll to the pause` arm) and `python3 -I tools/audit/seat/ci_pause.py --self-test` prints `29 checks, 1 failed` (`the default inherited read goes through train.run (its fakes answer offline): argv and answer`); restored, `867 checks, 0 failed` and `29 checks, 0 failed`. The failing test first: at `5cb09890a7` the merge_train arm fails (`867 checks, 1 failed`), at this head it passes.
-
 ## Null control
 
+- Round 2, the reviewer's harness at both ends (`verdict/4081` `evidence/t.sh`, `t2.sh`, `t3.sh`, with `unpinned_line` extracted verbatim from each `prepr.sh`, plus one row naming `other`): at `0ce2c62c51` the rows `A function-name form` and `A RCA 6.1 shape` read rc 0; at this head both read rc 1 (`rule A: <D>/m.py:2 GUARD_OFF -- body says a site in `_boost_ceiling_c` was deleted`). The null row naming `other`, which holds no drawn site, reads rc 0 at both ends, and the other ten rows read the same rc at both ends. Rule A's input domain over those rows: a file named whole, `inside`/`removed`, `path:line`, a fenced line, a function holding a drawn site, a function holding none.
+- At `357d44970b`: `python3 -I tools/audit/seat/merge_train.py --self-test` printed `867 checks, 0 failed` (the `wait_ci` pause arm failed at `5cb09890a7`), `ci_pause.py --self-test` `29 checks, 0 failed`, `ci_rerun.py --self-test` `19 checks, 0 failed`.
 - `bus.sh` at this head: pending with the inherited read CLEAR prints main's `PENDING` line byte-for-byte (`outhas -qxF`), and not-ready with CLEAR prints a `REPAIR-OWED` line that does not mention inheritance. Every main dispatch case runs with the stub answering CLEAR and still passes (`260 checks, 0 failed`).
 - `ci_rerun.py`: the existing live-POST case with CLEAR injected POSTs exactly `repos/tvofi/heatpump_optimizer/actions/runs/<latest_failed>/rerun-failed-jobs` (`19 checks, 0 failed`).
 - `ci_pause.py`: `head clears -> rerun-failed-jobs on each recorded run` and `a leftover record is resumed at the next train's start` pass with CLEAR (`28 checks, 0 failed`).
@@ -65,16 +75,7 @@ The rest of this body describes `c85da324f8`. It is a merge of `origin/main` `d8
   - All existing 7d cases pass (`588 passed, 0 failed` at `050dd5b31e`).
 - Carries 0 to 2 at the base: `node tools/policy/policy_lint.mjs` prints `TOTAL: 0 error(s) across 58 policy file(s)` and no orphan or named-docs row, so the null control the carry asks for has nothing to show before or after.
 
-- r5: at `357d44970b`, `ci_pause.py`'s three R11 inherited arms pass, with `inherited` set on the instance, and so do the CLEAR arms above (`29 checks, 0 failed`).
-
 ## Figures
-
-r5, at `357d44970b`:
-- `python3 -I tools/audit/seat/merge_train.py --self-test`: `867 checks, 0 failed` (at `5cb09890a7`: `867 checks, 1 failed`)
-- `python3 -I tools/audit/seat/ci_pause.py --self-test`: `29 checks, 0 failed` (28 plus the routing arm)
-- `python3 -I tools/audit/seat/ci_rerun.py --self-test`: `19 checks, 0 failed`
-- `python3 -I tools/audit/seat/offline_spy.py tools/audit/seat/merge_train.py tools/audit/seat/ci_pause.py tools/audit/seat/ci_rerun.py`: `3 files, 0 refused`. Each reads `network=0 remote_git=0`.
-
 
 Friction counts, PRs / entries per key, each from the issue's own command at `e648b60aae`, rule `policy_lint.mjs --stats` (rows marked `<- at or over threshold`; a key under threshold carries no marker):
 - #3656 ci-red, `node tools/policy/policy_lint.mjs --stats --since v10.1.12`: `5 / 6` (73 merged, 64 parsable)
@@ -88,16 +89,16 @@ Friction counts, PRs / entries per key, each from the issue's own command at `e6
 
 Self-tests at `050dd5b31e` (`bus.sh` at this head):
 - `bash tools/audit/seat/bus.sh --self-test`, `HPO_BUS_STATE` unset, at `c85da324f8`: `260 checks, 0 failed`; `bash -n tools/audit/seat/bus.sh` exits 0
-- `python3 -I tools/audit/seat/ci_rerun.py --self-test`: `19 checks, 0 failed`
+- `python3 -I tools/audit/seat/ci_rerun.py --self-test`: `19 checks, 0 failed`; `21 checks, 0 failed` at the round-2 head
 - `python3 -I tools/audit/seat/ci_pause.py --self-test`: `28 checks, 0 failed`
 - `python3 -I dev/audit/rca/inherited_red.py --self-test`: `OK`
-- `bash tools/pr/prepr.sh --self-test`: `588 passed, 0 failed` (main's merged prepr changes add its cases). Its stderr line `eval: line …: syntax error: unexpected end of file` also prints on an export of `e648b60aae`, so it predates this branch.
+- `bash tools/pr/prepr.sh --self-test`: `588 passed, 0 failed` (main's merged prepr changes add its cases). At the round-2 head, run alone: `591 passed, 0 failed`. Its stderr line `eval: line …: syntax error: unexpected end of file` also prints on an export of `e648b60aae`, so it predates this branch.
 
 Gate and ratchet, at `050dd5b31e` (closure select and structure re-run at `c85da324f8`, same output):
 - `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)`: `MODE: FULL -- every test script runs, nothing is scoped out.` (`reason: tests/closure.py changes the gate itself`). Under `fixer.md` step 5 a FULL diff is left to CI, not reproduced; prepr ran scoped (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`).
 - `tests/entities.py`, as recorded by `tests/derive_closures.sh --single tests/entities.py`: `ALL 2865 ENTITY CHECKS PASSED`. Null control: the recording taken before `tests/closures.json` held `ci_rerun.py` read `1 of 2865 ENTITY CHECKS FAILED` on `every tracked file is either measured or deliberately classified [these force the FULL suite when touched: tools/audit/seat/ci_rerun.py]`, and the one before `INERT_EXCEPT` named it was refused by `closure.py merge` with `files on the INERT list are actually read by tests: tools/audit/seat/ci_rerun.py`.
 - `python3 -I tools/policy/agreement_py.py --restore`: `25 closure file(s), 25 covered by the wave-script restore list, 0 missing` (the opener's run at `8bc7129789` read `24 covered … 1 missing`).
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` (and at the round-2 head)
 - No new tracked file, so nothing needs classifying.
 
 Carry 0 and Carry 1 (stale budget key), checked with `node tools/policy/policy_lint.mjs --budgets`:
@@ -122,3 +123,8 @@ none
 
 none
 
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
