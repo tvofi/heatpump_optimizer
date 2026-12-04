@@ -2794,8 +2794,7 @@ class OptimizationConfig:
     # --- Compressor cycling (item 10) ---------------------------------
     # Every compressor start has real costs: oil dilution and wear, the loss
     # while the system re-establishes steady state, and on some units a
-    # defrost penalty. Nothing in either optimizer path used to stop a plan
-    # from chattering between steps.
+    # defrost penalty.
     #
     # Priced as the plan's start count (``runs.start_count``) on candidates
     # committed to runs after a relaxed solve (``_commit_runs``), rather than
