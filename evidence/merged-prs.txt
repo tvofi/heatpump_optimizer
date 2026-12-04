@@ -1,6 +1,0 @@
-4029 merged=true 146d8b1 R11-CARRY-MERGE-TRAIN: carries
-4039 merged=true 180261f R11-INSTR-SURVIVOR-LEDGER: survivor repeats ledger
-4053 merged=true a5ce517 machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer
-4056 merged=true 346e83f Admit Markus8510 to the outside-contributor allowlist
-4057 merged=true 3a4380a ci: absorb main's measured self-test reads
-4059 merged=true 9a64ccb ci: absorb main's measured self-test reads

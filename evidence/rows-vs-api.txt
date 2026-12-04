@@ -1,0 +1,34 @@
+4024 | true	7f3fe47	R11-D3-PINS-inputs: D3 test pins for inputs
+   - [#4024](https://github.com/tvofi/heatpump_optimizer/pull/4024) — **merged `7f3fe47`**, R11-D3-PINS-inputs: D3 test pins for inputs (R11-D3-PINS-inputs).
+4027 | true	17c0fdf	R11-INSTR-head-readiness: head-readiness module (part A)
+   - [#4027](https://github.com/tvofi/heatpump_optimizer/pull/4027) — **merged `17c0fdf`**, R11-INSTR-head-readiness: head-readiness module (part A).
+4029 | true	146d8b1	R11-CARRY-MERGE-TRAIN: carries
+   - [#4029](https://github.com/tvofi/heatpump_optimizer/pull/4029) — **merged `146d8b1`**, R11-CARRY-MERGE-TRAIN: carries (R11-CARRY-MERGE-TRAIN).
+4030 | true	60bf20f	R11-ARBITER-PLANT: phase 2
+   - [#4030](https://github.com/tvofi/heatpump_optimizer/pull/4030) — **merged `60bf20f`**, R11-ARBITER-PLANT: phase 2.
+4036 | true	9b6fd49	roster_queue: the roster queue instrument (R11-INSTR-roster-queue)
+   - [#4036](https://github.com/tvofi/heatpump_optimizer/pull/4036) — **merged `9b6fd49`**, roster_queue: the roster queue instrument (R11-INSTR-roster-queue).
+4039 | true	180261f	R11-INSTR-SURVIVOR-LEDGER: survivor repeats ledger
+   - [#4039](https://github.com/tvofi/heatpump_optimizer/pull/4039) — **merged `180261f`**, R11-INSTR-SURVIVOR-LEDGER: survivor repeats ledger.
+4042 | true	2bccf08	card: the status pill reads the live action, not the last solve's step 0
+   - [#4042](https://github.com/tvofi/heatpump_optimizer/pull/4042) — **merged `2bccf08`**, card: the status pill reads the live action, not the last solve's step 0.
+4046 | true	e5428f3	ci: absorb main's measured self-test reads
+   - [#4046](https://github.com/tvofi/heatpump_optimizer/pull/4046) — **merged `e5428f3`**, ci: absorb main's measured self-test reads.
+4047 | true	b7083dd	COP gate band harness: read diagnostics downloads and debug bundles
+   - [#4047](https://github.com/tvofi/heatpump_optimizer/pull/4047) — **merged `b7083dd`**, COP gate band harness: read diagnostics downloads and debug bundles.
+4048 | true	69c36b4	ci: absorb main's measured self-test reads
+   - [#4048](https://github.com/tvofi/heatpump_optimizer/pull/4048) — **merged `69c36b4`**, ci: absorb main's measured self-test reads.
+4049 | true	2cd0fb5	fixer.md step 2: mutation proof through mutant_run.py LINE_REVERT and --probe
+   - [#4049](https://github.com/tvofi/heatpump_optimizer/pull/4049) — **merged `2cd0fb5`**, fixer.md step 2: mutation proof through mutant_run.py LINE_REVERT and --probe (R11-CARRY-FIXER-CONTRACT).
+4050 | true	fe7c7b1	docs: legal-risk review: experimental hobby-project notice, liability, privacy, notices
+   - [#4050](https://github.com/tvofi/heatpump_optimizer/pull/4050) — **merged `fe7c7b1`**, docs: legal-risk review: experimental hobby-project notice, liability, privacy, notices.
+4051 | true	23aeef5	sysid: an armed fit's and probe's hold is the cycle's own; pin the six #3921 survivors
+   - [#4051](https://github.com/tvofi/heatpump_optimizer/pull/4051) — **merged `23aeef5`**, sysid: an armed fit's and probe's hold is the cycle's own; pin the six #3921 survivors.
+4053 | true	a5ce517	machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer
+   - [#4053](https://github.com/tvofi/heatpump_optimizer/pull/4053) — **merged `a5ce517`**, machinery check: register the KNOWN_STAGES grammar's two readers; each pin arm checks its own answer (R11-CARRY-MACHINERY-CHECK).
+4056 | true	346e83f	Admit Markus8510 to the outside-contributor allowlist
+   - [#4056](https://github.com/tvofi/heatpump_optimizer/pull/4056) — **merged `346e83f`**, Admit Markus8510 to the outside-contributor allowlist.
+4057 | true	3a4380a	ci: absorb main's measured self-test reads
+   - [#4057](https://github.com/tvofi/heatpump_optimizer/pull/4057) — **merged `3a4380a`**, ci: absorb main's measured self-test reads.
+4059 | true	9a64ccb	ci: absorb main's measured self-test reads
+   - [#4059](https://github.com/tvofi/heatpump_optimizer/pull/4059) — **merged `9a64ccb`**, ci: absorb main's measured self-test reads.
