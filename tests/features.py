@@ -42774,8 +42774,7 @@ _ET_KEYS = {
     "simulate_plan_invalid_windows": {"error", "windows"},
     "simulate_plan_failed": {"error", "entry_ids"},
     "diagnose_interval_failed": {"error", "entry_ids"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"},
-    "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     "set_thermal_params_invalid_dhw_windows": {"error", "windows"},
     "set_temperature_comfort_band_violation": {"violations"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
@@ -42789,6 +42788,7 @@ _ET_KEYS = {
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},
+    "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
 }
 
 
