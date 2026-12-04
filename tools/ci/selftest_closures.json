@@ -10076,6 +10076,19 @@
    "objects": false,
    "git": []
   },
+  "replay_draws": {
+   "run_sha": "1a070faea807cb4aba686ad8b5d99088a0918b43f11754f1609d7d059b490dfc",
+   "files": [
+    "tools/audit/seat/replay_draws.py"
+   ],
+   "probes": [
+    "."
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "resume-renderer": {
    "run_sha": "78b863f6f1c6616877dd271c57f41953f997c677d1c4c4adfd177ccb35892f75",
    "files": [

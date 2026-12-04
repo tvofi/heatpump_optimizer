@@ -34,12 +34,20 @@ shift, and exits 1 iff it names one; ``--no-cuts`` drops ``COST_CUTS``.
 fixture's clean replay (``replay.py --one``) in two checkouts, a commit's parent
 (``--pre``) and the commit (``--post``), ``N`` pairs in alternating order,
 printing each run's ``cpu_ratio`` and ruler and the ratio of the medians.
-Needs an authenticated ``gh``.
+Needs an authenticated ``gh``. Every read is ``gh api``, given
+``--allow-escape-sequences`` when this gh's ``gh api --help`` lists the flag
+(probed once per process): gh 2.104 refuses a job log holding terminal escape
+sequences without it, and a gh that predates the flag would refuse it.
+
+    replay_draws.py --self-test
 """
 from __future__ import annotations
 
 import argparse
 import ast
+import functools
+import os
+import tempfile
 import json
 import re
 import subprocess
@@ -57,9 +65,19 @@ COLUMNS = ("job", "run", "event", "created", "jobname", "fixture", "arm",
            "ref_ms", "loop_ref_ms", "cpu_ratio", "peak_kib", "loop_cpu_ratio")
 
 
+ESCAPES = "--allow-escape-sequences"
+
+
+@functools.cache
+def gh_api() -> tuple[str, ...]:
+    """``gh api``, with ESCAPES when this gh lists it; a help read that fails adds nothing."""
+    p = subprocess.run(["gh", "api", "--help"], capture_output=True, text=True)
+    return ("gh", "api") + ((ESCAPES,) if ESCAPES in p.stdout + p.stderr else ())
+
+
 def gh(path: str, tries: int = 5) -> str | None:
     for t in range(tries):
-        p = subprocess.run(["gh", "api", path], capture_output=True, text=True)
+        p = subprocess.run([*gh_api(), path], capture_output=True, text=True)
         if p.returncode == 0:
             return p.stdout
         time.sleep(2 * (t + 1))
@@ -228,7 +246,36 @@ def interleave(pre: Path, post: Path, pairs: int) -> int:
     return 0
 
 
+def self_test() -> int:
+    """A fake gh on PATH that echoes its argv: one listing ESCAPES gets it, one without does not."""
+    fails = 0
+    with tempfile.TemporaryDirectory() as d:
+        for name, lists in (("lists the flag", True), ("predates the flag (null control)", False)):
+            fake = Path(d) / "gh"
+            usage = f"  {ESCAPES}   Allow terminal escape sequences" if lists else "  --paginate"
+            fake.write_text("#!/bin/sh\n"
+                            f"if [ \"$2\" = --help ]; then echo '{usage}'; exit 0; fi\n"
+                            "printf '%s|' \"$@\"\n")
+            fake.chmod(0o755)
+            old = os.environ["PATH"]
+            os.environ["PATH"] = f"{d}{os.pathsep}{old}"
+            gh_api.cache_clear()
+            try:
+                got = gh("repos/x/y/actions/jobs/1/logs", tries=1)
+            finally:
+                os.environ["PATH"] = old
+                gh_api.cache_clear()
+            want = f"api|{ESCAPES}|repos/x/y/actions/jobs/1/logs|" if lists else "api|repos/x/y/actions/jobs/1/logs|"
+            ok = got == want
+            fails += not ok
+            print(f"  {'ok  ' if ok else 'FAIL'} a gh that {name}: {got!r}")
+    print(f"replay_draws self-test: {'0 failed' if not fails else f'{fails} failed'}")
+    return 1 if fails else 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    if (sys.argv[1:] if argv is None else argv) == ["--self-test"]:
+        return self_test()
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
