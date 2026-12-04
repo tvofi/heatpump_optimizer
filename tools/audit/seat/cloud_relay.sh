@@ -621,7 +621,7 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
 # DETACHED UPDATES (R11-CARRY-RELAY-P12, carry 3 and the P12 stall instances): the pass never waits on an
 # update. handoff_arm launches each as a job, a directory under <state>/relay-jobs holding `fields` (pr, branch,
 # head, topic, handoff tip, body tip, body-only flag `-` or 1, the branch-lock name update_pr.sh holds), `start`
-# (the launch epoch), `pid` (the job's wrapper), the update's output and, at its end, `status`, its exit code
+# (the launch epoch), `pid` (the job's wrapper, as its launcher's $!), the update's output and, at its end, `status`, its exit code
 # written atomically. The wrapper runs outside the relay's process tree and the update in a group of its own
 # (pr_own_group), so a stopped relay leaves the job, and the update ends its own children (R10-PUSHER-REAP).
 # Each handoff_arm first reaps every finished job through the tail below, then launches up to
@@ -629,7 +629,6 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
 # level. No bound kills a job: stuck_arm reports one past HPO_RELAY_JOB_STUCK_SECS.
 job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update, its exit code written to <job dir>/status at its end
   local jd=$1 sl=$2 bo=$3 l rc r2; shift 3
-  echo "$BASHPID" > "$jd/pid"
   trap ':' TERM INT HUP  # a handler, not an ignore: a stop interrupts this wait, never the update, which inherits no ignored signal
   HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
   while :; do rc=0; wait "$l" || rc=$?; [ "$rc" -gt 128 ] && kill -0 "$l" 2>/dev/null || break; done
@@ -816,8 +815,9 @@ handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches
     # Outside the relay's process tree (the subshell ends at once) and, by job control (set -m), in a process group
     # of its own: neither the relay's exit reap nor a signal to the relay's group reaches the wrapper.
     # A body-only move skipped the review freeze, so update_pr.sh refuses one that would move the head.
-    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & )  # never-empty: upd is the stub or the bash update_pr.sh command
-    for ((k = 0; k < 100; k++)); do [ -s "$bd/pid" ] && break; sleep 0.05; done
+    # The wrapper's pid is the launching subshell's $!, written before the subshell returns: bash 3.2 (the macOS
+    # host's /bin/bash) has no $BASHPID, and an empty pid reads every live job dead (fix review of #4078).
+    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & echo "$!" > "$bd/pid" )  # never-empty: upd is the stub or the bash update_pr.sh command
     [ "$sl" = - ] || [ ! -s "$bd/pid" ] || cp -f "$bd/pid" "$sl/pid"  # the slot is the job's now, not this relay's
     echo "$(date -u +%FT%TZ) cloud_relay: LAUNCHED #$pr pid=$(cat "$bd/pid" 2>/dev/null) job ${bd##*/}"
   done < "$state/cloud-prs.$$"
@@ -1120,6 +1120,8 @@ pass() { # [--confirm] [--log FILE] [--loop [--interval N]]
 
 self_test() {
   local t ok=0 bad=0 c=0 h n stub
+  # BASH 3.2 SEMANTICS: macOS's /bin/bash 3.2 has no $BASHPID; unset, bash 5 drops it the same way, so every row runs as the host would
+  unset BASHPID
   t=$(mktemp -d "${TMPDIR:-/tmp}/cloud_relay_st.XXXXXX") || exit 1
   # Every scratch repository comes from the shared helper (tests/throwaway_git.sh, #2051).
   . "$HERE/../../../tests/throwaway_git.sh" && throwaway_git_env || exit 1
@@ -2145,6 +2147,19 @@ $cfo2") $(calls 67)" = "1 1"
   touch "$t/go"; jobs_wait; ho=$(HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once 2>&1)
   chk "once its status is written the next pass reaps it: REAPED #41 rc=0 after <s> s, then the reviewer dispatch" 0 test -n "$(grep -E 'cloud_relay: REAPED #41 rc=0 after [0-9]+ s$' <<< "$ho")" -a -s "$t/dispatched.seen"
   chk "  (mut:reapfirst: with the reap gone no job is ever reaped; this row reads its REAPED line)" 0 test -z "$(ls "$t/state/relay-jobs" 2>/dev/null)"
+  # The wrapper's pid (fix review of #4078, bash 3.2): the launched job's pid file names the update's parent, so job_live,
+  # the slot count and job_locks read the running job live, and the slot's tools-tree lock (a copy of that file) holds it.
+  rm -rf "$t/state/relay-jobs" "$t/go" "$t/bpids"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; : > "$LOG"
+  HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once >/dev/null 2>&1
+  wk=0; while [ ! -s "$t/bpids" ] && [ $wk -lt 100 ]; do sleep 0.05; wk=$((wk + 1)); done
+  jd=$(ls -d "$t/state/relay-jobs"/*/ 2>/dev/null | head -n 1); jd=${jd%/}; jp=$(cat "$jd/pid" 2>/dev/null)
+  chk "with no \$BASHPID the job's pid file holds its live wrapper's pid: the running update's parent" 0 test -n "$jp" -a "$(ps -o ppid= -p "$(head -n 1 "$t/bpids" 2>/dev/null)" 2>/dev/null | tr -d ' ')" = "$jp"
+  chk "  and job_live reads the running job live (a: no reap before its status; c: it fills the slot)" 0 job_live "$jd"
+  chk "  and job_locks names its branch lock (e: the job bound, not the 900 s bound)" 0 test "$(job_locks)" = upd-fix-topic-a-pr.lock
+  touch "$t/go"; jobs_wait; HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once >/dev/null 2>&1
+  wk=0; while kill -0 "$jp" 2>/dev/null && [ $wk -lt 100 ]; do sleep 0.05; wk=$((wk + 1)); done  # the wrapper exits just after its status
+  chk "  and the recorded process ends with the job" 1 kill -0 "$jp"
+  rm -rf "$t/state/relay-jobs" "$t/go" "$t/bpids"
   # The slot bound (HPO_RELAY_UPDATE_SLOTS, default 1) counts live jobs: a live job on another branch takes the slot.
   fakejob() { # <branch> <pid> [status]: a job dir as handoff_arm writes it
     mkdir -p "$t/state/relay-jobs/fake"; printf '%s\n' 99 "$1" "$h" t-x "$h" "$h" - "upd-${1//\//-}.lock" > "$t/state/relay-jobs/fake/fields"
