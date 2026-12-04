@@ -180,7 +180,11 @@ def existence(p):
             return (f"service {svc} groups section {p[3]}", True, "services.yaml section")
         return (f"service {svc} is registered", True, "async_register_services")
     if p[0] in ("issues", "exceptions"):
-        return (f"{p[0][:-1]} key {p[1]} is raised by production", p[1] in F["strings"], f"string constant {p[1]!r} {'found' if p[1] in F['strings'] else 'absent'}")
+        # R11-SEAM-product-text port: a key built from a reason code (#3798),
+        # f"windows_{reason}", is raised when its f-string template matches it.
+        hit = p[1] in F["strings"] or any(
+            t[:1] == "\0" and re.fullmatch(t[1:], p[1]) for t in F["strings"])
+        return (f"{p[0][:-1]} key {p[1]} is raised by production", hit, f"string constant or template for {p[1]!r} {'found' if hit else 'absent'}")
     return None
 
 
