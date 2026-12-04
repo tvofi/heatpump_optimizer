@@ -28,14 +28,13 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-combi-split (stage in-progress, branch `handoff/r11-seam-combi-split`): `git fetch origin handoff/r11-seam-combi-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-drawmap-band (stage carries-open, branch `fix/r11-recut-drawmap-band`): `git fetch origin fix/r11-recut-drawmap-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-head-readiness (stage carries-open, branch `fix/r11-instr-head-readiness`): `git fetch origin fix/r11-instr-head-readiness && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-INSTR-prepr-once (stage carries-open, branch `fix/r11-instr-prepr-once`): `git fetch origin fix/r11-instr-prepr-once && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-roster-queue (stage carries-open, branch `fix/r11-instr-roster-queue`): `git fetch origin fix/r11-instr-roster-queue && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LEGAL-STRINGS (stage in-progress, branch `fix/r11-owner-legal-strings`): `git fetch origin fix/r11-owner-legal-strings && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LEGAL-PACKAGING (stage in-progress, branch `fix/r11-owner-legal-packaging`): `git fetch origin fix/r11-owner-legal-packaging && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-HOTFIX-SOLVE-COST (stage in-progress, branch `fix/r11-hotfix-solve-cost`): `git fetch origin fix/r11-hotfix-solve-cost && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-CONTRIB-LICENCE-CHECK (stage in-progress, branch `fix/r11-owner-contrib-licence-check`): `git fetch origin fix/r11-owner-contrib-licence-check && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-FIXER-CONTRACT, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-TICK-OWED, R11-CLOSEOUT-POLICY-FRICTION, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-HOTFIX-SOLVE-COST, R11-INSTR-roster-queue, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-START-APPROACH, R11-OWNER-CONTRIB-LICENCE-CHECK, R11-OWNER-LEGAL-PACKAGING, R11-OWNER-LEGAL-STRINGS, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-drawmap-band, R11-SEAM-combi-split
+Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-FIXER-CONTRACT, R11-CARRY-MERGE-TRAIN, R11-CARRY-PREDICT, R11-CARRY-RELAY-P12, R11-CARRY-TICK-OWED, R11-CLOSEOUT-POLICY-FRICTION, R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-DX0-OWNER-ACTS, R11-HOTFIX-SOLVE-COST, R11-INSTR-roster-queue, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-START-APPROACH, R11-OWNER-CONTRIB-LICENCE-CHECK, R11-OWNER-LEGAL-PACKAGING, R11-OWNER-LEGAL-STRINGS, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-drawmap-band, R11-SEAM-combi-split
 
 ## Resume steps
 
