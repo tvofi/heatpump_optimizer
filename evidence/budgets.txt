@@ -1,8 +1,0 @@
-role fixer     ~6269 tokens, cap 5852 +band 500 = 6352
-role record    ~7230 tokens, cap 7405 +band 500 = 7905
-role policy    ~9989 tokens, cap 9958 +band 500 = 10458
-
-The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
-  ok   unloaded_package_imports 0 <= 0
-
-STRUCTURE RATCHET PASSED
