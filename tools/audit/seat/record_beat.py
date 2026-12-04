@@ -283,6 +283,10 @@ def self_test() -> int:
                  dict(thread=[f"Merged #7 {'f' * 40} (R9-FR-1)."]), 1, None),
                 ("a thread holding another PR's number with this sha is not the record: posts once",
                  dict(thread=[f"Merged #8 {full} (R9-FR-1)."]), 1, None),
+                ("a comment quoting the record line after its start is not the record: posts once",
+                 dict(thread=[f"Correction: Merged #7 {full} (R9-FR-1)."]), 1, None),
+                ("a thread holding #70 with this sha is not #7's record: posts once",
+                 dict(thread=[f"Merged #70 {full} (R9-FR-1)."]), 1, None),
                 ("null control: a thread without the record posts exactly once", dict(thread=["Merged #8 x"]), 1, None)):
             r3, lg = fake(**kw)
             said = []
