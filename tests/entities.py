@@ -10824,6 +10824,28 @@ _LEGIONELLA_TIMING_KEYS = frozenset((
     "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
     "dhw_legionella_min_interval_days",
 ))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
 R.check(
     "every shipped language names its legal-string markers",
     all(set(table) == set(SHIPPED_LANGS) for table in (
