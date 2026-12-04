@@ -31,6 +31,8 @@
 #     after a block buffer fills;
 #   * a pidfile per state dir refusing a second live train on the same state
 #     (two concurrent trains on one state dir have corrupted a queue mid-run);
+#     the train it runs takes merge_train.py's repository lock (`repo_train`),
+#     so a second train on main under another state dir refuses too;
 #   * the log and the exit code under the state dir (train.log, rc), so a
 #     detached caller and the next session read the same places.
 # A launch runs the recommended set, `RECOMMENDED` in merge_train.py (the merge
