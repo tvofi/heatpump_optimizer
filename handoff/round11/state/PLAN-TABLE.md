@@ -248,7 +248,7 @@ gantt
 | R11-OWNER-LEGAL-RISK | DOCS | 1 | done | - | fable/fable | - | Owner-requested liability and legal-risk review of the repository and its user-facing documentation (README, LICENSE, NOTICE, DISCLAIMER, SECURITY, docs, the... |  |
 | R11-OWNER-LEGAL-STRINGS | DOCS | 1 | done | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. |  |
 | R11-OWNER-LEGAL-PACKAGING | DOCS | 1 | carries-open | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, packaging. |  |
-| R11-CARRY-PREDICT-P2 | IN | 2 | in-progress | #3766 | opus/opus | - | Handoff red-check prediction in tools/pr: prepr.sh body-check parity with pr-contract, one owner of the Forward-carry grammar, ci_predict reading the roster,... |  |
+| R11-CARRY-PREDICT-P2 | IN | 2 | carries-open | #3766 | opus/opus | - | Handoff red-check prediction in tools/pr: prepr.sh body-check parity with pr-contract, one owner of the Forward-carry grammar, ci_predict reading the roster,... |  |
 | R11-HOTFIX-SOLVE-COST | CORE | 1 | in-progress | - | opus/opus | - | Production regression, freeze-exempt, size L, designer first (decision 0014). |  |
 | R11-CLOSEOUT-POLICY-FRICTION | IN | 1 | in-progress | #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961 | sonnet/opus | - | Policy-friction part of round 11's closeout, split out of R11-CLOSEOUT-CLEANUP on the owner's order (tvofi, 2026-12-03, answering the orchestrator's question... |  |
 | R11-OWNER-CONTRIB-LICENCE-CHECK | IN | 1 | done | - | opus/opus | yes: owner approving review before merge (policy: template and pr-contract) | Owner order (tvofi, 2026-12-03, answering "Should I add the contributor-licence checkbox to round 11 as a small group?" with "Yes, do that."): enforce the co... |  |
