@@ -1,9 +1,0 @@
-06f9548c8530839aa0bd146a23e80b8b634f0c87 Fix security alerts: dompurify 3.4.18 (GHSA-qm7q-q8h9-jg8q), owner-only test shims
----
-https://github.com/tvofi/heatpump_optimizer/actions/runs/47206617128/job/144613075479
-06f9548c8530839aa0bd146a23e80b8b634f0c87
-2026-12-03T21:27:26Z
-2026-12-03T21:27:48Z
-github-advanced-security
-2026-12-03T21:27:38Z
-
