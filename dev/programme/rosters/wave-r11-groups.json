@@ -12135,7 +12135,7 @@
     "branch": "fix/r11-carry-merge-train-p3",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch the fixer after R11-CARRY-MERGE-TRAIN part 2 (pull request 4073) and R11-CARRY-TOOLCHAIN merge; re-measure every carry first",
+    "next_step": "held: instrument carry group, round-end triage (ruling 2026-11-17)",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 10 to 15 of R11-CARRY-MERGE-TRAIN",
     "pr": null
    },
@@ -12188,7 +12188,7 @@
     "branch": "fix/r11-carry-tick-owed-p2",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch the fixer after R11-CARRY-TOOLCHAIN merges; re-measure every carry first",
+    "next_step": "held: instrument carry group, round-end triage (ruling 2026-11-17)",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 10 and 11 of R11-CARRY-TICK-OWED",
     "pr": null
    },
@@ -12245,7 +12245,7 @@
     "branch": "fix/r11-instr-head-readiness-p3",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch the fixer for part C after R11-CARRY-RELAY-P12 merges; re-measure every carry first",
+    "next_step": "held: instrument carry group, round-end triage (ruling 2026-11-17)",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 0 to 4 of R11-INSTR-head-readiness; overlap admitted (R11-CARRY-MERGE-TRAIN-P3): merge_pr.sh is shared with R11-CARRY-MERGE-TRAIN-P3 and cloud_relay.sh with R11-CARRY-RELAY-P12, a hot-file order",
     "pr": null
    },
