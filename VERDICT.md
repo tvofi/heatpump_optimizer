@@ -1,28 +1,25 @@
-Fix review: merge df31c7d8e383fe53bca4a95fc0b758c65394b4ca
+Fix review: merge fb98d5ad1d808c306424399a9296a9a2ec639453
 
-bus-nonce: 6e8d8c84fa060775946faa68f40a59e3
-pending-ci: gate
+bus-nonce: 0cf2375c5c7a10355cecd5b264808b70
 
 ## Scope
 
-Delta review (owner ruling 11-09) against the merge verdict at `a7cab08725760747916a61aaefcc4506c9d02097`. The delta is two merges of origin/main: `19a51a7e92` (main `642f237f0e`) and `df31c7d8e3` (main `69c36b4448`). The review also covers the prior findings' resolution and the body's new Red checks bullet for alert 70. No full re-review: no named reason arose.
+Round: a delta review over the merge verdict at `df31c7d8e383fe53bca4a95fc0b758c65394b4ca` (fix-review.md step 12). `review_carry` answered FRESH-REVIEW because `74fdade036` is a hand-resolved merge of origin/main. The delta has four merge commits and no other commits: `74fdade036`, `55245e5815`, `0ba20e72e1` and `fb98d5ad1d`. The review was not widened. The production (`custom_components/`) delta in `df31c7d8e3..fb98d5ad1d` is main's own content, and the PR's own changed lines are identical across the range (see the interdiff below), so no reviewed code is at a non-obvious risk.
 
 ## Evidence
 
-- RESULT resolution: `git show --remerge-diff` is empty for both merges. Re-merging each merge's parents with `git merge-tree --write-tree` gives exactly the committed tree. Neither merge carries a hand edit, and the `closures.json` resolution came from the ledger merge driver (`ev/merge_resolution.txt`).
-- RESULT guard_pins.py against both parents: every `def` in `a7cab08725`, `642f237f0e` and `69c36b4448` is present at the head, with no duplicates. `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` prints `ALL 416 GUARD PIN CHECKS PASSED` (407 at the prior head, plus main's pins).
-- RESULT PR-diff interdiff: the PR's diff against merge base `7c9ffb609d` at the prior head was compared with its diff against base `69c36b4448` at this head. Only the two `_external_heat_override` ledger rows differ.
-  - `CMP_BOUND 03186ecd`: main landed a byte-identical row in `6233e14da5`, so the PR no longer adds it.
-  - `RETURN_DEL 440ee7e3`: main's row (failed=1) is kept, and the reason is updated to failed=3.
-- RESULT ledger re-drive: `mutation_table.py --anchor ... --scripts tests/guard_pins.py` at the head gives `PIN RE-VERIFICATION: 1 reproduced` and `killed by tests/guard_pins.py` for both anchors. The `NULL_COMMENT` null survived in each run (`ev/anchor_rerun.txt`).
-- RESULT failed=3: the RETURN_DEL mutant was applied by hand (coordinator.py:5116 `return None` changed to `pass`). guard_pins fails 3 of 416: `bcf29016`, `375376c4` (this PR) and `440ee7e3` (main). This matches the updated reason (`ev/return_del_manual.txt`).
-- RESULT merge: `git merge-tree --write-tree origin/main df31c7d8e3` is clean, with origin/main at `69c36b4448`, the head's own second parent.
-- RESULT alert 70 bullet: `tests/case_select.py:1368` at `69c36b4448` reads `os.chmod(q, 0o755)`. The three-dot diff names no `case_select` path, so the bullet's facts hold.
-  - The code-scanning API returned 403 to this seat, so the alert's state and creation date were not re-read.
-  - A code-scanning alert is not in the `merge_train.py owed-reds` set. It owes no answer and cannot block.
-- RESULT prior findings: the plan-step `+ 1` survivor in `_async_drive_pumps` (coordinator.py:4496) still survives at this head (`ALL 416 GUARD PIN CHECKS PASSED`, `ev/plus_one_mutant.txt`). It is still carried to #3755, as before. The docstring note on `_act_pin_375376c4` stays dismissed: the delta does not touch it.
-- CI: `merge_train.py classify df31c7d8e3 --pr 4041` was polled every ~62 s from 14:47 to 15:17 UTC and printed `WAIT df31c7d8e383fe53bca4a95fc0b758c65394b4ca pending: gate red: none` on every run (`ev/classify.log`). No owed red at this head. The verdict returns with `pending-ci: gate`.
+- RESULT 74fdade036 resolution: `git show --remerge-diff` shows one conflict, in `tests/guard_pins.py`. The PR side's `_act_actuation_pins` block (df31c7d8e3) and main's `R11-D3-PINS-inputs` section (9b6fd49b53) are both kept in full. The only hand edit removes the conflict markers and closes the actuation dict with `}` and two blank lines before main's section. No line from either side was dropped or altered. `tests/closures.json` was resolved by the ledger merge driver (`LEDGER-MERGE: resolved`). See `ev/merge_resolution.txt`.
+- RESULT 55245e5815, 0ba20e72e1, fb98d5ad1d: `git show --remerge-diff` is empty for each. `git merge-tree --write-tree <p1> <p2>` gives exactly the committed tree for each: `5917c2b576`, `5917c2b576` and `52933ca3a6`. None of them carries a hand edit or new content.
+- RESULT guard_pins.py defs: every top-level `def` in `df31c7d8e3`, `9b6fd49b53`, `180261f94a` and `e648b60aae` is present at the head, with no duplicate names. Both `_inp_pins()` and `_act_actuation_pins()` are called from the runner.
+- RESULT PR-diff interdiff: two diffs were compared file by file, counting only `+`/`-` lines: the PR's diff against its merge base at the prior head (`69c36b4448..df31c7d8e3`) and its diff against its merge base at this head (`e648b60aae..fb98d5ad1d`). They are identical in every file, and the set of changed files is the same. Only context lines differ, where main's neighbouring content moved.
+- RESULT pins: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` at the head prints `ALL 444 GUARD PIN CHECKS PASSED` with rc=0 and 20 `R11-D3-PINS-actuation` lines (`ev/guard_pins_head.txt`). The prior head printed 416; the difference is main's pins.
+- RESULT mutant: the ledger row GUARD_OFF `8817ad76` was applied by hand (coordinator.py:4506 `if params.two_zone_enabled:` changed to `if False:`). guard_pins fails `1 of 444` (`ad8a02e5 two-zone cold floor runs the space pump`), which matches the ledger's failed=1 (`ev/mutant_8817ad76.txt`).
+- RESULT prior residual: the `+ 1` mutant at coordinator.py:4496 still survives (`ALL 444 GUARD PIN CHECKS PASSED`, `ev/plus_one_mutant.txt`). It is re-carried below, unchanged.
+- RESULT merge with main: `git merge-tree --write-tree origin/main fb98d5ad1d` exits 0, with origin/main at `6c57eb2ee6`.
+- CI: `merge_train.py classify fb98d5ad1d --pr 4041` printed `GREEN fb98d5ad1d808c306424399a9296a9a2ec639453 pending: none red: none` (`ev/classify.txt`).
+  - `tests / nightly-status` is red in the check digest. It is not in the `merge_train.py owed-reds` set, so it is owed no answer and does not block.
+- VERSION, the manifest version and the notes heading: the PR diff names none of them, and it is the same diff as before.
 
 ## Findings
 
-- Residual: `idx = int(max(0.0, since0 / 3600.0 / dt_hours)) + 1` in `_async_drive_pumps` still survives `tests/guard_pins.py` at this head. The finding is unchanged from the prior verdict, and a probe at 1.9 h separates it. Carry: #3755
+- Residual: `idx = int(max(0.0, since0 / 3600.0 / dt_hours)) + 1` in `_async_drive_pumps` (coordinator.py:4496) still survives `tests/guard_pins.py` at this head. The finding is unchanged from the prior verdict. Carry: #3755

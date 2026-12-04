@@ -1,8 +1,0 @@
-  ok   R11-SEAM-cycle-reporting-p2 fafb0d2c solve_failures issue at the third failed solve
-  ok   R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error
-  ok   R11-D3-PINS-sysid de6bbadf slab non-finite night fit failed (D3-wave-de6bbadf1499bae9)
-  ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
-  FAIL R11-D3-PINS-actuation bcf29016 stale flue probe ignored and warned
-  FAIL R11-D3-PINS-actuation 375376c4 stale flue warning once per outage
-  FAIL R11-D3-mutant-survivors 440ee7e3 a stale probe warns once per outage
-3 of 416 GUARD PIN CHECKS FAILED
