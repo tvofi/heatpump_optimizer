@@ -7608,13 +7608,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._cut_action, functools.partial(self._async_step_tail, True)), on)
 
     async def _write_supply(self, on: bool) -> None:
-        """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, minimums, frost hold."""
+        """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, minimums, frost hold, fault hold."""
         held = pump_arbiter.state_for(self)
-        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), await supply_hold.supply_write(
-            self.entry, held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
+        value, reason = await supply_hold.gated(on, self.entry, held, self.arbiter_inputs, boost.held_for(self), self._pump_signals, functools.partial(
+            early_cutoff.allow_on, early_cutoff.state_for(self)), functools.partial(frost_hold.gate, held, self.arbiter_inputs))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
-            await pump_arbiter.write_supply(self, switch_entity, value)
+            await pump_arbiter.write_supply(self, switch_entity, value, reason)
     # ------------------------------------------------------------------
     # Published state
     # ------------------------------------------------------------------
