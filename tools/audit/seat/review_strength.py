@@ -114,6 +114,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import roster_lib  # noqa: E402 -- the one owner of the group-id shape
 
 REAL_CATCH = frozenset({
     "harness", "class-open", "test-vacuous", "vacuous-test", "vacuous-check",
@@ -135,7 +137,7 @@ PROBE_RE = re.compile(r"rev-(\d+)-([0-9a-f]{8})$")
 CONFIRMED_RE = re.compile(r"^bus-confirmed:\s*(\S+) \(review/\d+ at ([0-9a-f]{40})\)", re.M)
 MODEL_RE = re.compile(r"^bus-model: (\S+)$", re.M)
 MODEL_N = 20
-GROUP_RE = re.compile(r"\b(R\d+-[A-Z0-9][A-Z0-9-]*[A-Z0-9])\b")
+GROUP_RE = re.compile(rf"\b({roster_lib.GROUP_NAME})\b")
 MERGE_RE = re.compile(r"Merge pull request #(\d+) from \S+?/(\S+)")
 STRATA = ("kind", "class", "route", "clause", "prior-merge", "origin", "size", "product", "fixer")
 WAVE_SCRIPT = ".claude/workflows/web-fix-wave.js"
@@ -473,6 +475,14 @@ def self_test() -> int:
         passed, failed = passed + bool(cond), failed + (not cond)
         print(f"{'ok' if cond else 'FAIL'}: {name}")
 
+    # a delivery row's group id is read whole, a lower-case segment included (roster_lib.GROUP_NAME);
+    # the upper-case id is the null control
+    m = GROUP_RE.search("| 4100 | R11-SEAM-store-cells | merged |")
+    check("a delivery row naming a lower-case-segment group reads the whole id",
+          bool(m) and m[1] == "R11-SEAM-store-cells")
+    m = GROUP_RE.search("| 4062 | R11-CARRY-PREDICT | merged |")
+    check("an upper-case group id in a delivery row reads as before (null control)",
+          bool(m) and m[1] == "R11-CARRY-PREDICT")
     env = throwaway_git_env()
     with tempfile.TemporaryDirectory() as d:
         R = Path(d)
