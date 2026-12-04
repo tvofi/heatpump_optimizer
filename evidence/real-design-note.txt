@@ -1,0 +1,11 @@
+{'parts': [('D-cut', [10, 14, 15, 17, 19]), ('D-stop', [2, 9, 11, 12, 13]), ('A', [0, 1]), ('B', [1]), ('C', [5, 7, 8]), ('E', [4])], 'dismissed': [6, 18], 'owner': [3, 16]}
+Part 1 of 6 (D-cut): build carries 10 14 15 17 19; on main or dismissed, answer none: 6 18; owner-held: 3 16 -> [10, 14, 15, 17, 19] inherit: True
+Part 2 of 6 (D-stop): build carries 2 9 11 12 13; on main or dismissed, answer none: 6 18; owner-held: 3 16 -> [2, 9, 11, 12, 13] inherit: True
+Part 3 of 6 (A): build carries 0 1; on main or dismissed, answer none: 6 18; owner-held: 3 16 -> [0, 1] inherit: True
+Part 4 of 6 (B): build carries 1; on main or dismissed, answer none: 6 18; owner-held: 3 16 -> [1] inherit: True
+Part 5 of 6 (C): build carries 5 7 8; on main or dismissed, answer none: 6 18; owner-held: 3 16 -> [5, 7, 8] inherit: True
+Part 6 of 6 (E): build carries 4; on main or dismissed, answer none: 6 18; owner-held: 3 16 -> [4] inherit: True
+REFUSE --part 7: G's design cuts 6 parts: p1 D-cut; p2 D-stop; p3 A; p4 B; p5 C; p6 E
+CRLF read: None
+two dismissed lines: {'parts': [('A', [0])], 'dismissed': [1, 2], 'owner': []}
+p-no-digit: Refusal the design's parts block holds `p A: 0`, which is no `p<k> <label>: <idx> ...`, `dismissed: <idx> ...` or `owner: <idx> ...` line
