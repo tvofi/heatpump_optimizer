@@ -371,6 +371,10 @@ def _survivor_kills() -> None:
     fe.set("space", True, NOW, block=True, duration=4 * H)
     check("a space block projects the learners' freeze to its end plus the tail of its length",
           lambda: fe.freeze_end() == NOW + 4 * H + boost_mod.settle_tail(4 * H))
+    tail_only = boost_mod.BoostState()
+    tail_only.space_settle_until = NOW + H
+    check("null control: no boost and no block project no freeze, a running tail projects itself",
+          lambda: boost_mod.BoostState().freeze_end() is None and tail_only.freeze_end() == NOW + H)
     spent = boost_mod.BoostState()
     spent.space_settle_until, spent.space_boosted = NOW - H, 3 * H
     spent.set("space", True, NOW, block=True)
