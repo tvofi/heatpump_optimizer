@@ -1,0 +1,12 @@
+  tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  ok    custom_components/heatpump_optimizer/duty_ledger.py:109 CLAMP_DROP  -- killed by tests/block_duty.py
+  ok    custom_components/heatpump_optimizer/duty_ledger.py:170 GUARD_OFF  -- killed by tests/block_duty.py
+  ok    custom_components/heatpump_optimizer/duty_ledger.py:172 BOOLOP  -- killed by tests/block_duty.py
+  ok    custom_components/heatpump_optimizer/pump_arbiter.py:1847 GUARD_OFF  -- killed by tests/block_duty.py
+  ok    custom_components/heatpump_optimizer/pump_arbiter.py:2025 GUARD_OFF  -- killed by tests/block_duty.py
+  ok    custom_components/heatpump_optimizer/sensor.py:291 GUARD_OFF  -- killed by tests/entities.py
+  ok    custom_components/heatpump_optimizer/sensor.py:989 BOOLOP  -- killed by tests/entities.py
+  ok    custom_components/heatpump_optimizer/sensor.py:998 RETURN_DEL  -- killed by tests/block_duty.py
+  ok    custom_components/heatpump_optimizer/supply_hold.py:211 RETURN_DEL  -- killed by tests/features_actuation.py
+  ok    custom_components/heatpump_optimizer/supply_hold.py:217 GUARD_OFF  -- killed by tests/block_duty.py
+MUTATION TABLE PASSED
