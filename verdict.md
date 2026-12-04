@@ -1,48 +1,24 @@
-Design review: revise 17a62c144455bc16f87b85794facaec0ad3b57dd class-open
+Design review: approve 2651b7376ea628448b34d8fa50c666f86df43485
 
-Group R11-OWNER-FLOW-METER-HEAT, round 1. Read `design.md` from a detached worktree at 17a62c1444; checked it against the tree at f213fba0a2 (the note's base). Also read the predecessor PR #4013 at its current head 60b3ea44a9, which leaves `flow_meter.py` alone and changes `thermal_model.py` only in the COP law, and `design/r11-outside-cop-source` 37fdcb7a13. Every other `design/*` note was grepped for `flow_meter`, `simulate_step`, `wood_share`, `InstallCapability`, `probe_install`, `measured_heat`, `read_heat_output_kw`, `thermal_output_kw` and `CONF_FLOW_METER`. Only `design/r11-outside-hybrid-source` 4f7c96badd claims a seam this note also claims. The harness reported no token count.
+Group R11-OWNER-FLOW-METER-HEAT, round 2. I read `design.md` from a detached worktree at 2651b7376e and checked its claims against the tree at 17e6fb1fbb. The note's stated base, 9425e7af4f, is an ancestor of 17e6fb1fbb, and `custom_components/` is identical between the two. I also read the previous verdict 1ad1a65404 and `git diff 17a62c1444..2651b7376e`. The harness reported no token count.
 
-Accepted as sound: the P1 rank, with the power/frequency exclusion at `flow_meter.py:70-74` deleted and `measured_heat` widened instead of a new flag at each site. Also accepted: the one-source-per-install invariant, and `running` passed into `thermal_output_kw`, which keeps `flow_meter` free of Home Assistant imports. The sibling grep reproduces: every site it lists is covered.
+## Round-1 points, closed
 
-## Revise points
+1. class-open (diverter): closed. (b) now gives both placements. (c) gates the running branch on `heat_energy.observed_duty` (heat_energy.py:219) and `heat_sees_dhw`. A DHW run on a space-side meter reads `None` and raises no problem. The matrix carries both diverter rows. The call site moves to after `_observe_heat_energy`, so the cycle's own signals are read. At coordinator.py:6595-6623, the old and new positions have `rooms.record`, `supply_hold.cycle_pass`, `pump_signals.read`, `pump_arbiter.own` and `_observe_heat_energy` (coordinator.py:1123) between them. I grepped all of these, and none reads `_flow_bias` or the water temperatures `observe_water` writes. `observe_water` is the only caller of `read_heat_output_kw` (flow_meter.py:150), so the guard has one site.
+2. harness: closed. The harness is at acd3d9156f (`dev/audit/harnesses/r11_owner_flow_meter_house.py`). It voids the run unless P0 and PC hold on the `house` arm (lines 50-51 and 211, exit 2). The emitter-node input is prototyped inside the harness. R1 is dropped, with its reason given. R2's arm uses the emitter input. R3's wood row (-9.08) and emitter-ΔT row (+20.00) return to within 1 %, which meets the threshold stated in round 1. The post-hoc condition is labelled as post hoc, and the slab-row cost is routed to the owner.
+3. architecture-unsound (hybrid composition): closed. The serial order is COP-source, P1, hybrid part 1, P2. Hybrid part 1 is the one owner of the emitter-node law. Where both keywords are set, measured q wins and f divides it. The three valve functions (thermal_model.py:2333, :2504, and the batch branch) are in the hot files. The D8 re-decision is carried to R11-OUTSIDE-HYBRID-SOURCE.
 
-1. class-open: design.md, "(c) Zero and low flow" and the combination matrix row "flow sees DHW (meter ahead of diverter)". Placement (b) never says whether the meter sits before or after the heat pump's DHW diverting valve. The matrix carries only the meter-ahead-of-diverter case. Owner ruling (e) names this combination: "the heat pump's DHW diverting valve (the flow meter seeing DHW cycles)". Put the meter on the space side of a diverter (the heat-pump-to-buffer loop that (b) itself prescribes) and every DHW run reads flow 0 with `running_now` True. The guard then reads `None` and raises `flow_absent_while_running` on every hot-water cycle: a false fault on a healthy plant. Fix wanted:
-   - add the meter-behind-diverter row to the matrix;
-   - state both placements in (b), the docs and `strings.json`;
-   - gate the `running is True` branch on the cycle's space mode. A DHW-mode cycle whose space-side flow is under `FLOW_MIN_KG_S` reads 0.0 space heat, or `None` with no input problem, and the note says which;
-   - name where the mode comes from at the call site. `pump_signals.read` runs after `observe_water` at `coordinator.py:6595` (`coordinator.py:6614`), so the note must say whether the call moves or reads the previous cycle's signals;
-   - add that case to the failing test.
-2. harness: design.md, "Shape, P2 (item d)": "Why: the measurement" and its table. The note's own threshold for significance is "the house meter returns it within 1 %", and no measured row meets it on a topology where P2 adds anything:
-   - (i) R1 is direct with no buffer, and the matrix's own row calls the house meter "redundant" there because both meters read the same water. Unseen water-borne heat between the two meters has no physical place on R1, so R1's -6.25 → 0.00 row shows nothing about P2.
-   - (ii) R2's house-meter arm "feeds the existing measured-heat input". The note's Alternatives rejects that very input "on every valve or buffer install ... that input enters at the buffer", and R2 has a 200 L buffer. Either R2's arm measures a mechanism the note rejects, or the rejection is wrong.
-   - (iii) R3 is the owner's buffer, wood tank and valve topology. Its only row with a house-meter arm reads -0.50 → 0.00, under the 5 % bar. The two rows over the bar (-8.71, +10.72) have no house-meter arm, and the note itself calls them "a prediction until P2's emitter input exists".
-   - (iv) The harness is not in the tree and the table has no enumerator, so no seat can reproduce a figure.
-
-   Fix wanted:
-   - commit the replay harness under `dev/audit/harnesses/` on the design branch;
-   - prototype the emitter-node input inside the harness (no production code) and measure the R3 slab +20 % and emitter ΔT ×1.3 rows with the house-meter arm;
-   - drop R1 as evidence, or name the heat source that enters between the meters on it;
-   - make R2's arm use the input P2 actually adds.
-
-   If R3 does not come back within 1 %, record the refusal with those numbers, as owner ruling (d) requires. Do not build P2 on the routed "P2 stops and reports".
-3. architecture-unsound: design.md, "Shape, P2" (the `simulate_step` house-side keyword "replacing the valve law, `wood_share` and the buffer's emitter draw"). The approved `design/r11-outside-hybrid-source` (4f7c96badd, verdict b1dd93f5df) re-cuts the same emitter node behind a valve. Its D2 store share f and source heat q − f·q sit in `_single_valve_rates`, `_valve_two_zone_delivery` and the inlined batch branch, and it adds its own `simulate_step` keyword and ledger attribute. This note names neither that design nor those three functions in its hot files. A house meter after the mixing valve sees the hybrid source's heat. The hybrid design's D8 refuses `Sample.METERED_SPACE_HEAT` because "the meter's place relative to the source is not known", and this meter's place is known. Fix wanted:
-   - name the serial order against R11-OUTSIDE-HYBRID-SOURCE;
-   - name the one owner of the emitter-node law;
-   - state the composition: at a step where both keywords are set, which wins, and how measured house heat divides between store share and source heat;
-   - add the three valve-delivery functions to the hot files.
+The round-1 carries n1-n4 are absorbed into the note. The null control holds as claimed. Of the coordinator goldens, `coord_all_features`, `coord_dhw`, `coord_grid_fee`, `coord_minimal` and `coord_two_zone` name `flow_meter_entity` only as an unconfigured `sensor_gap_advisor` feedback gap. None of them configures the flow-plus-probes triple, so only `tests/golden/config_flow.json` moves, as the note states.
 
 ## Notes for the fixer
 
-- `flow_meter.py:66` branches on `cap.measured_heat` to read `CONF_THERMAL_POWER_ENTITY`. Once `measured_heat` includes `flow_heat`, that branch has to key on the thermal entity, or a flow-only install reads an unset entity and gets `None`. Carry: R11-OWNER-FLOW-METER-HEAT (item n1)
-- Installs that already carry a flow key without power or frequency also change behaviour, not only power-and-flow ones:
-  - `replay_freeze` now lifts `UNMETERED_POWER_FREEZE` for them (its docstring at `flow_meter.py:95` says it does not);
-  - `_async_earn_heat_basis` re-anchors;
-  - `cop_sample(None)` turns from `False` to `None`.
-  The note's release-note line and null control both leave this set out. Carry: R11-OWNER-FLOW-METER-HEAT (item n2)
-- An idle compressor with the circulation pump running still has flow at or above `FLOW_MIN_KG_S` and a drop at or below zero, so it reads `None`, which now means refused. The same idle compressor with the pump stopped reads 0.0. Make the idle reading consistent, or state why the two differ. Carry: R11-OWNER-FLOW-METER-HEAT (item n3)
-- `tests/golden/config_flow.json:1071` seeds `flow_meter_entity`. Check whether the seeded config carries both probes before the three-key save rule re-records it. Carry: R11-OWNER-FLOW-METER-HEAT (item n4)
+- The head commit 2651b7376e deletes the harness that acd3d9156f added, so it is not in the tree at the reviewed SHA, and a fixer branch cut from main will not have it. P1/P2 must land it under `dev/audit/harnesses/`, classified per `tests/closure.py` (closure or `INERT`), so that the run at both ends and the fix review use the same file. Carry: R11-OWNER-FLOW-METER-HEAT (item r2-1)
+- The hot files list the inlined batch branch, but the note also says "only the scalar step takes the keyword" and that batch parity holds at `None`. Touch the batch branch only as far as hybrid part 1's return shape needs. Add a scalar-versus-batch parity check at keyword `None`. Carry: R11-OWNER-FLOW-METER-HEAT (item r2-2)
+- The note's claim that nothing between coordinator.py:6595 and :6623 reads what `observe_water` writes is shown by grep, not by a test. Add a test that pins the order: `observe_water` runs after `pump_signals.read` and `_observe_heat_energy` in the same cycle. Carry: R11-OWNER-FLOW-METER-HEAT (item r2-3)
+- The 0.02 kg/s minimum flow is a new constant (`FLOW_MIN_KG_S` does not exist at 17e6fb1fbb). Name it in `const.py` and pin it in `docs/configuration.md`, as the note's first fixer note says. Carry: R11-OWNER-FLOW-METER-HEAT (item r2-4)
 
-## Decisions still routed (unchanged, owner)
+## Decisions still open (owner), named at approve
 
-- Thermal power entity ranks above flow-derived heat (note default).
-- P2's valve-row prediction. Revise point 2 replaces this with a measurement.
+No fixer is dispatched before the owner's ruling on these is quoted here.
+- decision: owner. The thermal power entity ranks above flow-derived heat. The note keeps this default; it is today's behaviour.
+- decision: owner. P2 trades R3's slab-transfer row (+0.71 → +3.28) for the wood row and the emitter-ΔT row (-9.08 and +20.00 → under 1 %). The note's default is to build P2.
