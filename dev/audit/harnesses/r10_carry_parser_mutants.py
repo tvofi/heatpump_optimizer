@@ -251,7 +251,7 @@ MUTANTS = [
     ("P-head-ws", 'HEADING = re.compile(r"^(#{1,6})\\s+', 'HEADING = re.compile(r"^(#{1,6})\\s*'),
     ("P-head-close", '(.*?)\\s*#*\\s*$")', '(.*?)\\s*$")'),
     ("P-tsep", 'TABLE_SEP = re.compile(r"^\\s*\\|?\\s*:?-{3,}")', 'TABLE_SEP = re.compile(r"^\\s*\\|?\\s*:?-{4,}")'),
-    ("P-fentry", '`?[A-Za-z0-9_./#-]+`?\\s*:\\s*`?[a-z-]+`?\\s*:")', '`?[A-Za-z0-9_./#-]+`?\\s*:")'),
+    ("P-fentry", '`?[A-Za-z0-9_./#-]+`?\\s*:)")', '`?[A-Za-z0-9_./#-]+`?)")'),
     ("P-verdict-sha", '[0-9a-f]{7,40}\\b")', '[0-9a-f]{40}\\b")'),
     ("P-ev-word", 'EVIDENCE_HEADING = re.compile(r"evidence\\b", re.I)', 'EVIDENCE_HEADING = re.compile(r"evidence", re.I)'),
     ("P-block", 'BLOCK_HEADING = re.compile(r"\\bblock", re.I)', 'BLOCK_HEADING = re.compile(r"\\bblocked", re.I)'),
