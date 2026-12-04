@@ -12,4 +12,6 @@ That is the Security tab, then Advisories, then Report a vulnerability.
 
 Include the affected version (`VERSION` at the repository root), what happens, and enough to reproduce it.
 
-Fixes ship in a release of the integration. The supported line is the latest `v*` tag.
+Fixes ship in a release of the integration, and only on top of the latest `v*` tag.
+
+This is an experimental hobby project with no support obligation: a report is read when time allows, and no response time is promised.
