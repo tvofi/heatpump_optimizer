@@ -1,40 +1,38 @@
-2026-12-03T22:37:40.3176701Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
-2026-12-03T22:37:40.3176960Z ##[endgroup]
-2026-12-03T22:37:40.3982676Z count=1
-2026-12-03T22:37:40.3982911Z shards=[1]
-2026-12-03T22:37:40.4086185Z Post job cleanup.
-2026-12-03T22:37:40.4726449Z [command]/usr/bin/git version
-2026-12-03T22:37:40.4758462Z git version 2.56.1
-2026-12-03T22:37:40.4780441Z Temporarily overriding HOME='/home/runner/work/_temp/898a9131-df43-4652-9c98-4e46f6d4ac86' before making global git config changes
-2026-12-03T22:37:40.4781227Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-03T22:37:40.4784465Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
-2026-12-03T22:37:40.4810082Z Removing SSH command configuration
-2026-12-03T22:37:40.4814322Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-03T22:37:40.4839413Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-03T22:37:40.5055172Z Removing HTTP extra header
-2026-12-03T22:37:40.5058967Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-03T22:37:40.5085829Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-03T22:37:40.5291306Z Removing includeIf entries pointing to credentials config files
-2026-12-03T22:37:40.5296577Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-03T22:37:40.5317235Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
-2026-12-03T22:37:40.5317946Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
-2026-12-03T22:37:40.5318453Z includeif.gitdir:/github/workspace/.git.path
-2026-12-03T22:37:40.5318809Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
-2026-12-03T22:37:40.5323814Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
-2026-12-03T22:37:40.5343026Z /home/runner/work/_temp/git-credentials-7918a1b2-0698-41c0-a23a-4fc489dcc4ba.config
-2026-12-03T22:37:40.5356997Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-7918a1b2\-0698\-41c0\-a23a\-4fc489dcc4ba\.config
-2026-12-03T22:37:40.5383110Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
-2026-12-03T22:37:40.5401629Z /home/runner/work/_temp/git-credentials-7918a1b2-0698-41c0-a23a-4fc489dcc4ba.config
-2026-12-03T22:37:40.5409010Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-7918a1b2\-0698\-41c0\-a23a\-4fc489dcc4ba\.config
-2026-12-03T22:37:40.5432891Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
-2026-12-03T22:37:40.5450255Z /github/runner_temp/git-credentials-7918a1b2-0698-41c0-a23a-4fc489dcc4ba.config
-2026-12-03T22:37:40.5454598Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7918a1b2\-0698\-41c0\-a23a\-4fc489dcc4ba\.config
-2026-12-03T22:37:40.5477607Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
-2026-12-03T22:37:40.5494265Z /github/runner_temp/git-credentials-7918a1b2-0698-41c0-a23a-4fc489dcc4ba.config
-2026-12-03T22:37:40.5499274Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7918a1b2\-0698\-41c0\-a23a\-4fc489dcc4ba\.config
-2026-12-03T22:37:40.5522863Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-03T22:37:40.5728910Z Removing credentials config '/home/runner/work/_temp/git-credentials-7918a1b2-0698-41c0-a23a-4fc489dcc4ba.config'
-2026-12-03T22:37:40.5854520Z Evaluate and set job outputs
-2026-12-03T22:37:40.5860404Z Set output 'shards'
-2026-12-03T22:37:40.5861855Z Set output 'count'
-2026-12-03T22:37:40.5862516Z Cleaning up orphan processes
+2026-12-04T02:49:27.0836283Z   10 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+2026-12-04T02:49:27.1213973Z   REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+2026-12-04T02:49:27.1217381Z   tests/arch_score_head.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1220316Z   tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1223200Z   tests/boost_drift_replay.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1226591Z   tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1229686Z   tests/config_flow_steps.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1232515Z   tests/cycle_lane.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1234564Z   tests/debug_collect.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1236574Z   tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1238053Z   tests/doc_claims.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1239489Z   tests/entities.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1241067Z   tests/features.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1242527Z   tests/features_actuation.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1244240Z   tests/features_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1245728Z   tests/features_surface.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1247214Z   tests/finite_boundary.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1248678Z   tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1250106Z   tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1251548Z   tests/plan_view.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1253013Z   tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1254744Z   tests/structure.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1256196Z   tests/typing_ruler.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1257519Z   tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:27.1258966Z   tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+2026-12-04T02:49:31.8661123Z   NOT RUN custom_components/heatpump_optimizer/duty_ledger.py:109 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8663316Z   NOT RUN custom_components/heatpump_optimizer/sensor.py:989 BOOLOP -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8665758Z   NOT RUN custom_components/heatpump_optimizer/sensor.py:998 RETURN_DEL -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8668267Z   NOT RUN custom_components/heatpump_optimizer/pump_arbiter.py:1847 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8670766Z   NOT RUN custom_components/heatpump_optimizer/duty_ledger.py:170 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8673682Z   NOT RUN custom_components/heatpump_optimizer/supply_hold.py:217 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8676161Z   NOT RUN custom_components/heatpump_optimizer/pump_arbiter.py:2025 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8678039Z   NOT RUN custom_components/heatpump_optimizer/duty_ledger.py:172 BOOLOP -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8679806Z   NOT RUN custom_components/heatpump_optimizer/sensor.py:291 GUARD_OFF -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8681861Z   NOT RUN custom_components/heatpump_optimizer/supply_hold.py:211 RETURN_DEL -- not started: it would have overrun --budget-minutes
+2026-12-04T02:49:31.8682905Z 
+2026-12-04T02:49:31.8683671Z MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 10 not started for --budget-minutes
+2026-12-04T02:49:31.8954086Z ##[error]Process completed with exit code 1.
