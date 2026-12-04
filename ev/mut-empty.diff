@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index 46514af947..1dd1e96ce1 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -817,7 +817,7 @@ handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches
+     # A body-only move skipped the review freeze, so update_pr.sh refuses one that would move the head.
+     # The wrapper's pid is the launching subshell's $!, written before the subshell returns: bash 3.2 (the macOS
+     # host's /bin/bash) has no $BASHPID, and an empty pid reads every live job dead (fix review of #4078).
+-    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & echo "$!" > "$bd/pid" )  # never-empty: upd is the stub or the bash update_pr.sh command
++    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & echo "" > "$bd/pid" )  # never-empty: upd is the stub or the bash update_pr.sh command
+     [ "$sl" = - ] || [ ! -s "$bd/pid" ] || cp -f "$bd/pid" "$sl/pid"  # the slot is the job's now, not this relay's
+     echo "$(date -u +%FT%TZ) cloud_relay: LAUNCHED #$pr pid=$(cat "$bd/pid" 2>/dev/null) job ${bd##*/}"
+   done < "$state/cloud-prs.$$"
