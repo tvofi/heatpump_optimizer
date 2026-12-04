@@ -463,7 +463,7 @@ def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantEr
     error = answer["error"]
     if error.startswith("invalid_windows:"):
         return _windows_refused(
-            f"Invalid hot water windows: {error[len('invalid_windows: '):]}",
+            f"Invalid time window: {error[len('invalid_windows: '):]}",
             answer["error_reason"], answer["error_token"],
         )
     if error == "no_plan":
@@ -484,7 +484,7 @@ def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantEr
             translation_placeholders={"entry_ids": entry_ids},
         )
     return HomeAssistantError(
-        f"The what-if simulation could not run for {entry_ids}: {error}",
+        f"The what-if simulation could not run for {entry_ids}",
         translation_domain=DOMAIN,
         translation_key=(
             f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
@@ -510,7 +510,7 @@ def _refuse_quiet(
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
-        raise _windows_refused(f"Invalid quiet windows: {err}", err.reason, err.token) from err
+        raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
     effective = {
         CONF_QUIET_SILENT_WINDOWS: str(
             updates.get(CONF_QUIET_SILENT_WINDOWS, stored_silent) or ""
@@ -849,9 +849,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
             parse_windows(raw_windows)
             parse_weekly_windows(raw_windows)
         except DHWWindowError as err:
-            raise _windows_refused(
-                f"Invalid hot water windows {raw_windows!r}: {err}", err.reason, err.token
-            ) from err
+            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
 
     # #1910: the quiet specs get the same pre-write refusal, canonicalised
     # so what is stored is what the optimizer will read back, plus the
@@ -1143,9 +1141,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                 else format_windows(parse_windows(raw))
             )
         except DHWWindowError as err:
-            raise _windows_refused(
-                f"Invalid hot water windows {raw!r}: {err}", err.reason, err.token
-            ) from err
+            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
@@ -1415,7 +1411,7 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
         # The worker's own text is for the log, not the user's language.
         _LOGGER.warning("The interval diagnosis could not run for %s: %s", entry_ids, error)
         raise HomeAssistantError(
-            f"The interval diagnosis could not run for {entry_ids}: {error}",
+            f"The interval diagnosis could not run for {entry_ids}",
             translation_domain=DOMAIN,
             translation_key="diagnose_interval_failed",
             translation_placeholders={"entry_ids": entry_ids},

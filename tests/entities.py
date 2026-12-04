@@ -11817,6 +11817,21 @@ R.check("null control: the disinfection repair reworded to 'six hours' is one fi
 # word it spells out, as "three" for REFIT_SETTLED_DAYS, which the numbers row above pins). A key or message passed
 # through a parameter of the raising function is read at every call of it, as a pair. A computed message (`str(err)`,
 # `comfort_band.describe(...)`, a caller's `reason`) has no literal of its own to judge; it is counted, not matched.
+# A key built from a code (#3798: f"windows_{reason}", or a conditional of two) is judged as every catalogue key it
+# can name, and a template that names none is a finding; an exception a helper returns for its caller to raise is
+# read like one raised in place.
+def _ut_keys(key, catalogue: dict) -> list[str] | None:
+    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+        return [key.value]
+    if isinstance(key, ast.IfExp):
+        body, orelse = _ut_keys(key.body, catalogue), _ut_keys(key.orelse, catalogue)
+        return None if body is None or orelse is None else body + orelse
+    if isinstance(key, ast.JoinedStr):
+        rx = "".join(_re.escape(v.value) if isinstance(v, ast.Constant) else r"\w+" for v in key.values)
+        return sorted(k for k in catalogue if _re.fullmatch(rx, k)) or None
+    return None
+
+
 def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, list[str]]:
     matched, computed, out = 0, 0, []
     for name, text in sorted(sources.items()):
@@ -11834,12 +11849,13 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                             call.args[at] if at < len(call.args) else None)
 
             for node in ast.walk(fn):
-                if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)):
+                exc = node.exc if isinstance(node, ast.Raise) else node.value if isinstance(node, ast.Return) else None
+                if not isinstance(exc, ast.Call):
                     continue
-                kw = {k.arg: k.value for k in node.exc.keywords}
-                if "translation_key" not in kw:
+                kw = {k.arg: k.value for k in exc.keywords}
+                if "translation_key" not in kw or (isinstance(node, ast.Return) and "translation_domain" not in kw):
                     continue
-                key, msg = kw["translation_key"], node.exc.args[0] if node.exc.args else None
+                key, msg = kw["translation_key"], exc.args[0] if exc.args else None
                 through = any(isinstance(n, ast.Name) and n.id in params for n in (key, msg))
                 sites = [c for c in calls if c.func.id == fn.name] if through else [None]
                 if not sites:
@@ -11847,24 +11863,27 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                 for call in sites:
                     k, m = (n if call is None else passed(n, call) for n in (key, msg))
                     where = f"{name}:{node.lineno if call is None else call.lineno}"
-                    if not (isinstance(k, ast.Constant) and isinstance(k.value, str)):
+                    keys = _ut_keys(k, catalogue) if k is not None else None
+                    if keys is None:
                         out.append(f"{where}: the translation key {ast.unparse(k) if k else None} is not a literal")
                         continue
-                    want = (catalogue.get(k.value) or {}).get("message")
-                    if want is None:
-                        out.append(f"{where}: no catalogue message for {k.value}")
-                        continue
-                    if isinstance(m, ast.Constant) and isinstance(m.value, str):
-                        parts = [m.value]
-                    elif isinstance(m, ast.JoinedStr):
-                        parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
-                    else:
-                        computed += 1
-                        continue
-                    if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
-                        matched += 1
-                    else:
-                        out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {k.value}'s message {want!r}")
+                    for key_name in keys:
+                        want = (catalogue.get(key_name) or {}).get("message")
+                        if want is None:
+                            out.append(f"{where}: no catalogue message for {key_name}")
+                            continue
+                        if isinstance(m, ast.Constant) and isinstance(m.value, str):
+                            parts = [m.value]
+                        elif isinstance(m, ast.JoinedStr):
+                            parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
+                        else:
+                            computed += 1
+                            continue
+                        if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
+                            matched += 1
+                        else:
+                            out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {key_name}'s message "
+                                       f"{want!r}")
     return matched, computed, out
 
 
@@ -11880,12 +11899,18 @@ _ut_planted["services.py"] = _UT_PY["services.py"].replace(
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
 _ut_planted["coordinator.py"] = _UT_PY["coordinator.py"].replace(
-    '_raise_update_failed("update_failed", f"Error updating data: {err}"',
-    '_raise_update_failed("update_failed", f"Planted: nothing was changed: {err}"', 1)
+    '_raise_update_failed("update_failed", "Error updating data"',
+    '_raise_update_failed("update_failed", "Planted: nothing was changed"', 1)
 R.check("null control: the factory reset's merge-base fallback ('nothing was changed'), a key the catalogue lacks and "
         "a planted message passed through _raise_update_failed are three findings",
         len(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]) == 3,
         repr(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]))
+
+
+R.check("null control: a key template is every catalogue key it names, and one that names none is unreadable",
+        len(_ut_keys(ast.parse('f"windows_{reason}"', mode="eval").body, _UT_STRINGS["exceptions"]) or []) == 6
+        and _ut_keys(ast.parse('f"nowhere_{reason}"', mode="eval").body, _UT_STRINGS["exceptions"]) is None
+        and _ut_keys(ast.parse('"a" if c else f"b_{x}"', mode="eval").body, {"a": 1}) is None)
 
 
 R.check("simulate_plan is documented", "simulate_plan" in services)

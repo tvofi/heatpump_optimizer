@@ -11134,7 +11134,7 @@ def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
     it starts or its text changes (``log_held``), each path's success clears it.
     """
     log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
-    _raise_update_failed("update_failed", f"Error updating data: {err}", err)
+    _raise_update_failed("update_failed", "Error updating data", err)
 
 
 def _raise_update_failed(

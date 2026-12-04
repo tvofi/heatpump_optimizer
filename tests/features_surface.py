@@ -2111,4 +2111,118 @@ for _ad_label, _ad_shape in _ad_shapes.items():
             f"{_ad_label}, {'with' if _ad_with_sensors else 'without'} optional sensors", _ad_data))
 
 
+R.section("R11-SEAM-product-text: a refusal carries no English text (#3798)")
+
+# A refusal reaches the user in their language only if nothing English is
+# spliced into it. The window and manual-plan errors carry a reason and the
+# user's own values; each reason names a key every catalogue words with
+# exactly the placeholders its raise passes. The what-if's wood refusals are
+# keys of their own. No message keeps an {error} slot, and no raise fills a
+# placeholder from an exception's text.
+import ast as _sp_ast  # noqa: E402
+import string as _sp_string  # noqa: E402
+
+from heatpump_optimizer.services import WOOD_SLOT_ERRORS as _sp_wood  # noqa: E402
+
+_SP_PKG = _fl_pathlib.Path("custom_components/heatpump_optimizer")
+_SP_CATS = {
+    _p.name: _fl_json.loads(_p.read_text(encoding="utf-8"))["exceptions"]
+    for _p in [_SP_PKG / "strings.json", *sorted((_SP_PKG / "translations").glob("*.json"))]
+}
+_SP_PREFIX = {"DHWWindowError": "windows_", "ManualPlanError": "manual_plan_"}
+
+
+def _sp_fields(message):
+    return {f for _, f, _, _ in _sp_string.Formatter().parse(message) if f}
+
+
+def _sp_raise_census(path, cls):
+    """(key, placeholders, where) for every ``cls(...)`` call in ``path``."""
+    out = []
+    for node in _sp_ast.walk(_sp_ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(node, _sp_ast.Call) and isinstance(node.func, _sp_ast.Name)
+                and node.func.id == cls):
+            kw = {k.arg: k.value for k in node.keywords if k.arg}
+            reason = kw.get("reason")
+            out.append((
+                f"{_SP_PREFIX[cls]}{reason.value}" if isinstance(reason, _sp_ast.Constant) else None,
+                set(kw) - {"reason"} if cls == "ManualPlanError" else {"token"},
+                f"{path.name}:{node.lineno}",
+            ))
+    return out
+
+
+def _sp_unworded(raises, cats):
+    """Raises whose key a catalogue lacks or words with other placeholders."""
+    return [f"{where}: {key} {sorted(holders)} in {name}"
+            for key, holders, where in raises for name, cat in cats.items()
+            if key is None or _sp_fields((cat.get(key) or {}).get("message", "{<missing>}")) != holders]
+
+
+_sp_raises = (_sp_raise_census(_SP_PKG / "dhw_schedule.py", "DHWWindowError")
+              + _sp_raise_census(_SP_PKG / "manual_plan.py", "ManualPlanError"))
+R.check(
+    "every window and manual-plan refusal names a reason each catalogue words "
+    "with exactly the values the raise passes (#3798)",
+    not _sp_unworded(_sp_raises, _SP_CATS) and len(_sp_raises) >= 16 and len(_SP_CATS) >= 4,
+    f"{len(_sp_raises)} raises; {_sp_unworded(_sp_raises, _SP_CATS)[:6]}",
+)
+R.check(
+    "the census reads an unkeyed reason and an extra placeholder as unworded",
+    _sp_unworded([("windows_no_such_rule", {"token"}, "x:1")], _SP_CATS)
+    and _sp_unworded([("manual_plan_expiry_not_future", {"expires_at", "now"}, "x:2")], _SP_CATS),
+)
+R.check(
+    "each wood refusal the what-if answers with is a simulate_plan key of its own",
+    len(_sp_wood) == 2 and not _sp_unworded(
+        [(f"simulate_plan_{c}", {"entry_ids"}, "wood_fuel.py") for c in _sp_wood], _SP_CATS),
+    f"{_sp_wood}",
+)
+
+
+def _sp_exception_reads(tree):
+    """Lines whose translation_placeholders read an except-bound name other
+    than through its .placeholders, .token or .reason."""
+    out = []
+    for handler in _sp_ast.walk(tree):
+        if not (isinstance(handler, _sp_ast.ExceptHandler) and handler.name):
+            continue
+        for node in _sp_ast.walk(handler):
+            if not isinstance(node, _sp_ast.keyword) or node.arg != "translation_placeholders":
+                continue
+            through = {id(a.value) for a in _sp_ast.walk(node.value)
+                       if isinstance(a, _sp_ast.Attribute)
+                       and a.attr in ("placeholders", "token", "reason")}
+            out += [node.value.lineno for sub in _sp_ast.walk(node.value)
+                    if isinstance(sub, _sp_ast.Name) and sub.id == handler.name
+                    and id(sub) not in through]
+    return out
+
+
+_sp_reads = {
+    _p.name: _sp_exception_reads(_sp_ast.parse(_p.read_text(encoding="utf-8")))
+    for _p in sorted(_SP_PKG.glob("*.py"))
+}
+R.check(
+    "no translated error fills a placeholder from an exception's text (#3798)",
+    not any(_sp_reads.values()) and len(_sp_reads) > 50,
+    f"{ {k: v for k, v in _sp_reads.items() if v} }",
+)
+R.check(
+    "the exception-read rule reads str(err) and err itself, and passes err.placeholders",
+    all(_sp_exception_reads(_sp_ast.parse(
+        f"try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders={ph})\n"))
+        for ph in ("{'error': str(err)}", "{'e': err}"))
+    and not _sp_exception_reads(_sp_ast.parse(
+        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders=err.placeholders)\n")),
+)
+_sp_error_slots = sorted(f"{name}:{key}" for name, cat in _SP_CATS.items()
+                         for key, v in cat.items() if "error" in _sp_fields(v.get("message", "")))
+R.check(
+    "no exception message keeps an {error} slot for English text (#3798)",
+    not _sp_error_slots,
+    f"{_sp_error_slots}",
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

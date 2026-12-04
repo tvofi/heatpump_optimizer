@@ -31115,7 +31115,7 @@ R.check(
         type(e).__name__ == "UpdateFailed"
         and (e.translation_domain, e.translation_key) == ("heatpump_optimizer", "update_failed")
         and not e.translation_placeholders
-        and str(e) == "Error updating data: boom"
+        and str(e) == "Error updating data"
         for e in _fr_wrapped
     ),
     repr([(type(e).__name__, getattr(e, "translation_key", None)) for e in _fr_wrapped]),
@@ -42752,27 +42752,18 @@ _ET_KEYS = {
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"},
-    # #3798: a window spec's refusal, one key per rule the text broke, for
-    # every service that takes a spec, filled with the part that broke it.
-    "windows_invalid_time": {"token"},
-    "windows_invalid_minute": {"token"},
-    "windows_invalid_hour": {"token"},
-    "windows_selector_without_range": {"token"},
-    "windows_invalid_range": {"token"},
-    "windows_empty_range": {"token"},
+    # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
+    **{f"windows_{r}": {"token"} for r in ("invalid_time", "invalid_minute", "invalid_hour",
+                                           "selector_without_range", "invalid_range", "empty_range")},
     # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
-    "quiet_windows_overlap_hot_water": {"window", "other", "day"},
-    "quiet_windows_overlap_silent": {"window", "other", "day"},
+    **{f"quiet_windows_overlap_{k}": {"window", "other", "day"} for k in ("hot_water", "silent")},
     "apply_schedule_comfort_band_violation": {"violations"},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
     # #3798: ManualPlanError's reasons, filled from the caller's own values.
-    "manual_plan_slots_not_a_list": set(),
-    "manual_plan_invalid_slot": {"slot"},
-    "manual_plan_invalid_datetime": {"value"},
-    "manual_plan_end_not_after_start": {"start", "end"},
-    "manual_plan_slots_overlap": {"start", "end", "next_start"},
-    "manual_plan_expiry_not_future": {"expires_at"},
+    "manual_plan_slots_not_a_list": set(), "manual_plan_invalid_slot": {"slot"},
+    "manual_plan_invalid_datetime": {"value"}, "manual_plan_end_not_after_start": {"start", "end"},
+    "manual_plan_slots_overlap": {"start", "end", "next_start"}, "manual_plan_expiry_not_future": {"expires_at"},
     "manual_plan_slot_beyond_window": {"start", "hours"},
     "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
@@ -42783,10 +42774,8 @@ _ET_KEYS = {
     "run_optimization_solve_failed": {"entry_ids"},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
-    "simulate_plan_invalid_wood_slots": {"entry_ids"},
-    "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
-    "simulate_plan_failed": {"entry_ids"},
-    "diagnose_interval_failed": {"entry_ids"},
+    "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
+    "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
     "restore_learned_snapshot_no_snapshot": {"entry_ids"},
     "restore_learned_snapshot_no_refit": {"entry_ids"},
     "set_temperature_comfort_band_violation": {"violations"},
@@ -43283,98 +43272,6 @@ R.check(
     "the exceptions section stays parity-identical between strings.json and en.json",
     _ET_FILES["strings"] == _ET_FILES["en"],
     "hassfest requires the two files to match",
-)
-
-
-# #3798 (R11-SEAM-product-text): a refusal reaches the user in their language
-# only if nothing English is spliced into it. The window and manual-plan
-# errors carry a reason and the user's own values, and each reason is a key
-# here with exactly the placeholders its raise passes; the what-if's wood
-# refusals are keys of their own. No message keeps an {error} slot, and no
-# raise fills a placeholder from an exception's text.
-def _sp_raise_census(path, cls):
-    out = []
-    for node in _hpo_ast.walk(_hpo_ast.parse(path.read_text(encoding="utf-8"))):
-        if (isinstance(node, _hpo_ast.Call) and isinstance(node.func, _hpo_ast.Name)
-                and node.func.id == cls):
-            kw = {k.arg: k.value for k in node.keywords if k.arg}
-            reason = kw.get("reason")
-            out.append((
-                f"{_sp_prefix[cls]}{reason.value}" if isinstance(reason, _hpo_ast.Constant) else None,
-                set(kw) - {"reason"} if cls == "ManualPlanError" else {"token"},
-                f"{path.name}:{node.lineno}",
-            ))
-    return out
-
-
-_sp_prefix = {"DHWWindowError": "windows_", "ManualPlanError": "manual_plan_"}
-_sp_pkg = _ct_Path("custom_components/heatpump_optimizer")
-_sp_raises = (_sp_raise_census(_sp_pkg / "dhw_schedule.py", "DHWWindowError")
-              + _sp_raise_census(_sp_pkg / "manual_plan.py", "ManualPlanError"))
-_sp_bad = [f"{where}: {key} {holders}" for key, holders, where in _sp_raises
-           if key is None or _ET_KEYS.get(key) != holders]
-R.check(
-    "every window and manual-plan refusal names a reason whose key carries "
-    "exactly the values the raise passes (#3798)",
-    not _sp_bad and len(_sp_raises) >= 12,
-    f"{len(_sp_raises)} raises; {_sp_bad}",
-)
-from heatpump_optimizer.wood_fuel import WOOD_SLOT_ERRORS as _sp_wood  # noqa: E402
-
-R.check(
-    "each wood refusal the what-if answers with has its own simulate_plan key",
-    all(_ET_KEYS.get(f"simulate_plan_{c}") == {"entry_ids"} for c in _sp_wood) and len(_sp_wood) == 2,
-    f"{_sp_wood}",
-)
-
-
-def _sp_exception_reads(tree):
-    """translation_placeholders values that read an except-bound name, other
-    than through its .placeholders, .token or .reason."""
-    out = []
-    for handler in _hpo_ast.walk(tree):
-        if not (isinstance(handler, _hpo_ast.ExceptHandler) and handler.name):
-            continue
-        for node in _hpo_ast.walk(handler):
-            if not isinstance(node, _hpo_ast.keyword) or node.arg != "translation_placeholders":
-                continue
-            for sub in _hpo_ast.walk(node.value):
-                if isinstance(sub, _hpo_ast.Name) and sub.id == handler.name:
-                    parent_ok = any(
-                        isinstance(a, _hpo_ast.Attribute) and a.value is sub
-                        and a.attr in ("placeholders", "token", "reason")
-                        for a in _hpo_ast.walk(node.value))
-                    if not parent_ok:
-                        out.append(node.value.lineno)
-    return out
-
-
-_sp_reads = {
-    _p.name: _sp_exception_reads(_hpo_ast.parse(_p.read_text(encoding="utf-8")))
-    for _p in sorted(_sp_pkg.glob("*.py"))
-}
-R.check(
-    "no translated error fills a placeholder from an exception's text (#3798)",
-    not any(_sp_reads.values()),
-    f"{ {k: v for k, v in _sp_reads.items() if v} }",
-)
-R.check(
-    "the exception-read rule reads str(err) and err itself, and passes err.placeholders",
-    _sp_exception_reads(_hpo_ast.parse(
-        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders={'error': str(err)})\n"))
-    and _sp_exception_reads(_hpo_ast.parse(
-        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders={'e': err})\n"))
-    and not _sp_exception_reads(_hpo_ast.parse(
-        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders=err.placeholders)\n")),
-)
-_sp_error_slots = sorted(
-    f"{lang}:{key}" for lang, table in _ET_FILES.items() for key, v in table.items()
-    if "{error}" in v.get("message", "")
-)
-R.check(
-    "no exception message keeps an {error} slot for English text (#3798)",
-    not _sp_error_slots and len(_ET_FILES) >= 4,
-    f"{_sp_error_slots}",
 )
 
 
