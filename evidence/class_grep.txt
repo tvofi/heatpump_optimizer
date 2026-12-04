@@ -1,0 +1,32 @@
+custom_components/heatpump_optimizer/duty_legs.py:45:class LegRule(NamedTuple):
+custom_components/heatpump_optimizer/duty_legs.py:69:DEFAULT_RULE = LegRule("dhw", None)
+custom_components/heatpump_optimizer/duty_legs.py:100:    return LegRule(first, off_seconds[into] / 60.0 if stops[into] else None)
+custom_components/heatpump_optimizer/duty_legs.py:103:def entry_rule(split: LegRule, cfg: Any, before: int, stopped: bool) -> LegRule:
+custom_components/heatpump_optimizer/duty_legs.py:148:def _mode_runs(
+custom_components/heatpump_optimizer/duty_legs.py:212:        run, cut_run, left, right = _mode_runs(first, last, two, first_min, rule.before, rule.stopped, step_minutes)
+custom_components/heatpump_optimizer/duty_legs.py:232:    space, rule = np.asarray(space_kw, dtype=float), LegRule(*rule)
+custom_components/heatpump_optimizer/duty_legs.py:378:    space, rule = np.asarray(space_start_kw, dtype=float), LegRule(*rule)
+custom_components/heatpump_optimizer/duty_switch.py:481:    solve_before: int = duty_legs.IDLE
+custom_components/heatpump_optimizer/duty_switch.py:483:    solve_stopped: bool = False
+custom_components/heatpump_optimizer/duty_switch.py:519:    if rec.leg is None or rec.leg[0] != new:
+custom_components/heatpump_optimizer/duty_switch.py:520:        rec.leg = (new, when, old if rec.leg is None else rec.leg[0])
+custom_components/heatpump_optimizer/duty_switch.py:571:    return duty_legs.entry_rule(split, cfg, rec.solve_before, rec.solve_stopped)
+custom_components/heatpump_optimizer/duty_switch.py:614:    if rec.leg is None:
+custom_components/heatpump_optimizer/duty_switch.py:616:    mode, since, previous = rec.leg
+custom_components/heatpump_optimizer/duty_switch.py:623:    if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:
+custom_components/heatpump_optimizer/duty_switch.py:628:def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
+custom_components/heatpump_optimizer/duty_switch.py:695:    (``solve_before``), and whether the compressor reads settled stopped
+custom_components/heatpump_optimizer/duty_switch.py:696:    (``solve_stopped``; an unknown or pending class is not), which the
+custom_components/heatpump_optimizer/duty_switch.py:700:    before = duty_legs.IDLE if rec is None or rec.leg is None else _LEG_CODE.get(rec.leg[0], duty_legs.IDLE)
+custom_components/heatpump_optimizer/duty_switch.py:703:        rec.solve_before, rec.solve_stopped = before, stopped
+custom_components/heatpump_optimizer/duty_switch.py:705:            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before,
+custom_components/heatpump_optimizer/duty_switch.py:706:            "duty_leg_stopped": stopped}
+custom_components/heatpump_optimizer/optimizer.py:275:def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
+custom_components/heatpump_optimizer/optimizer.py:277:    return duty_legs.entry_rule(duty_legs.leg_rule(
+custom_components/heatpump_optimizer/optimizer.py:279:        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped)
+custom_components/heatpump_optimizer/optimizer.py:299:    return duty_legs.availability(space, tank, lost, _duty_floor(opt), _leg_rule(opt))
+custom_components/heatpump_optimizer/optimizer.py:366:    stops, floor, rule = _priced_stops(opt), _duty_floor(opt), _leg_rule(opt)
+custom_components/heatpump_optimizer/optimizer.py:462:    if kept_requirement is None or not duty_legs.switch_weight(shipped, tank, stops, p_max, floor, _leg_rule(opt)) > 0:
+custom_components/heatpump_optimizer/optimizer.py:465:        ban = duty_legs.switch_ban(shipped, stops, floor, _leg_rule(opt))
+custom_components/heatpump_optimizer/optimizer.py:2822:    duty_leg_before: int = 0
+custom_components/heatpump_optimizer/optimizer.py:2823:    duty_leg_stopped: bool = False
