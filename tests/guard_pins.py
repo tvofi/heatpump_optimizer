@@ -5697,6 +5697,102 @@ def _msv_pins() -> dict[str, bool]:
 # <<< R11-D3-mutant-survivors
 
 
+# --- R11-RECUT-sysid
+# The six D3 sysid survivors R11-D3-PINS-sysid left until R11-SEAM-learners part 2
+# landed (#3921): conditions_met's outdoor floor, _in_night's wrapped end hour and
+# step's idle, COP, plan-power and settle-abort lines. Tests only, in part D's shape.
+
+_sidE_NIGHT = datetime(2026, 4, 10, 23, 0, tzinfo=timezone.utc)
+
+
+def _sidE_armed():
+    """A fit armed at 23:00 on the default configuration (no probe store: the fit)."""
+    sid = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
+    return sid if sid.arm(now=_sidE_NIGHT) and sid.kind == sysid_mod.KIND_FIT else None
+
+
+def _sidE_step(sid, minutes, room, *, cop=3.0, plan_power_kw=2.0):
+    return sid.step(_sidE_NIGHT + timedelta(minutes=minutes), room, 2.0, 0.2, np.full(96, 0.4), 0, 5.0,
+                    cop=cop, plan_power_kw=plan_power_kw)
+
+
+def _sidE_outdoor_floor_admitted():
+    # 6e67f128: an outdoor reading exactly on min_outdoor_temp is inside the safe band, and
+    # so is one on max_outdoor_temp (the line's other bound, one ledger anchor); 0.1 K past
+    # either is the null control.
+    sid = _sidE_armed()
+    cfg, out = sid.config, "outdoor temperature outside the safe band"
+
+    def met(t):
+        return sid.conditions_met(_sidE_NIGHT, t, 0.2, np.full(96, 0.4), 0)
+    return (met(cfg.min_outdoor_temp) == met(cfg.max_outdoor_temp) == (True, "ready")
+            and met(cfg.min_outdoor_temp - 0.1) == met(cfg.max_outdoor_temp + 0.1) == (False, out))
+
+
+def _sidE_end_hour_outside_night():
+    # 20e001c4: the default window wraps midnight (23 to 5); its end hour is outside it,
+    # the hour before it inside (null control).
+    cfg = sysid_mod.SysIdConfig()
+    return (cfg.start_hour > cfg.end_hour
+            and sysid_mod._in_night(cfg, cfg.end_hour) is False
+            and sysid_mod._in_night(cfg, cfg.end_hour - 1) is True)
+
+
+def _sidE_idle_step_records_nothing():
+    # 0baef4e8: an experiment never armed returns None and records no sample.
+    sid = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
+    out = _sidE_step(sid, 0, 21.0)
+    return out is None and sid.samples == [] and sid.phase == sysid_mod.PHASE_IDLE
+
+
+def _sidE_settle_cop_floor():
+    # b3c0e51c: a settle row's delivered heat uses a COP floored at 0.1; a reported COP
+    # of 0 records 2.0 kW x 0.1 = 0.2 kW, and COP 3 records 6.0 kW (null control).
+    rows = []
+    for cop in (0.0, 3.0):
+        sid = _sidE_armed()
+        _sidE_step(sid, 0, 21.0, cop=cop)
+        rows.append((sid.phase, sid.samples[-1].power_kw))
+    return rows == [(sysid_mod.PHASE_SETTLING, 2.0 * 0.1), (sysid_mod.PHASE_SETTLING, 2.0 * 3.0)]
+
+
+def _sidE_settle_plan_power_floor():
+    # 9dd05474: a negative plan power (export, a meter sign) records no heat in the settle
+    # row, never a negative one; a 2.0 kW plan records 6.0 kW at COP 3 (null control).
+    rows = []
+    for plan in (-1.0, 2.0):
+        sid = _sidE_armed()
+        _sidE_step(sid, 0, 21.0, plan_power_kw=plan)
+        rows.append(sid.samples[-1].power_kw)
+    return rows == [0.0, 6.0]
+
+
+def _sidE_settle_abort_ends_the_cycle():
+    # 8840eb67: a settle cycle past settle_hours whose room drifted beyond the excursion
+    # aborts and returns, so no step phase begins over the abort; the same cycle inside
+    # the excursion begins the step (null control).
+    out = []
+    for room in (21.0 + 0.9, 21.0 + 0.1):
+        sid = _sidE_armed()
+        _sidE_step(sid, 0, 21.0)
+        _sidE_step(sid, 60, room)
+        out.append((sid.phase, sid.result.reason if sid.phase == sysid_mod.PHASE_ABORTED else None))
+    return (out[0] == (sysid_mod.PHASE_ABORTED, "room temperature drifted beyond the allowed excursion")
+            and out[1][0] == sysid_mod.PHASE_STEP)
+
+
+def _sidE_pins() -> dict[str, bool]:
+    table = [
+        ("6e67f128 outdoor floor admitted (D3-wave-6e67f128730b3ecd)", _sidE_outdoor_floor_admitted),
+        ("20e001c4 the window's end hour is outside it (D3-wave-20e001c48fb19330)", _sidE_end_hour_outside_night),
+        ("0baef4e8 an idle step records nothing (D3-wave-0baef4e86433b225)", _sidE_idle_step_records_nothing),
+        ("b3c0e51c settle COP floored at 0.1 (D3-wave-b3c0e51c511b2618)", _sidE_settle_cop_floor),
+        ("9dd05474 settle plan power floored at 0 (D3-wave-9dd0547496b091b0)", _sidE_settle_plan_power_floor),
+        ("8840eb67 a settle abort ends the cycle (D3-wave-8840eb67a646cd97)", _sidE_settle_abort_ends_the_cycle),
+    ]
+    return {name: _sidD_safe(fn) for name, fn in table}
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -5793,6 +5889,8 @@ def main() -> int:
         R.check(f"R11-D3-PINS-actuation {name}", ok)
     for name, ok in _msv_pins().items():
         R.check(f"R11-D3-mutant-survivors {name}", ok)
+    for name, ok in _sidE_pins().items():
+        R.check(f"R11-RECUT-sysid {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
