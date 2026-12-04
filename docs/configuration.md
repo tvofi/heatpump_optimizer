@@ -1446,7 +1446,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `factory_reset` | `entry_id`, `scope` (both required) | optional |
 | `diagnose_interval` | `entry_id` | optional |
 | `debug_collect` | `action` (required), `entry_id` | optional |
-| `set_boost` | `channel` (required), `duration` or `extend`, `active`, `entry_id` | — |
+| `set_boost` | `channel` (required), `duration` or `extend`, `active`, `block`, `entry_id` | — |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -1473,7 +1473,11 @@ to the running one, and a call naming neither starts the switch's two hours;
 the two fields cannot be given together. Both lengths run from 15 minutes to
 8 hours, and an extension never takes a boost past 8 hours from its start.
 `active` set to false stops the boost. A hot-water boost that targets an entry
-with no tank is refused before anything is written.
+with no tank is refused before anything is written. `block` set to true blocks
+instead: with `channel` `all` (accepted only with `block`) it blocks space
+heating, cooling and hot water for `duration` minutes, `extend` adds to it and
+`active` false clears it, as the card's block panel does; a single channel's
+block takes no length and is its switch's two hours.
 
 **`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
 are optional and anything omitted is left alone. Unparseable `dhw_windows`

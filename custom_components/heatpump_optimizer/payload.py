@@ -107,10 +107,9 @@ REASON_PUMP_MODE = "pump_mode"
 #: heating" was the costliest attribution category (#2256).
 REASON_BOOST = "boost"
 
-#: A channel is empty because the user blocked it (a block switch or the
-#: card's block panel, ``boost.py``): neither the plan nor the pump's mode
-#: chose that, so the step says so rather than the plan's reason, and the
-#: settlement books no planned heat on it (an idle code, below).
+#: A channel is empty because the user blocked it with a block switch or the
+#: card's block panel (``boost.py``). Neither the plan nor the pump's mode
+#: chose that. The settlement books no planned heat on it (an idle code).
 REASON_BLOCK = "block"
 
 #: The user selected the global comfort mode, which commands a fixed share of

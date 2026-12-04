@@ -2,9 +2,9 @@
 
 Each channel is a maximum-heat overlay on the live action for the length
 the user chose (two hours from the switch, 15 min to eight hours from the
-``set_boost`` service), or a block that zeroes that duty: two hours from a
-block switch, the chosen length from the card's block panel, which blocks
-every channel the entry has at once (``CHANNEL_ALL``). Space
+``set_boost`` service), or a block that zeroes that duty. A block switch
+blocks for two hours. The card's block panel blocks every channel the entry
+has at once (``CHANNEL_ALL``) for the length chosen. Space
 boost matches the global boost mode (nameplate electrical power, the comfort
 ceiling, full ECL displace).
 DHW boost matches the planner's own hot-water ceiling (80 % of nameplate).
@@ -652,9 +652,9 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
     is gone: the action takes the Off row's ``heat_pump_on`` and mode too,
     and a supply-switch-only or ECL install is told to stop. The space
     block writes the ECL displace minimum, the one space actuation the
-    action carries for it; the setpoint is left as planned: no actuator
+    action carries for it. The setpoint is left as planned. No actuator
     writes it outside a boost, and ``record_setpoint_override`` measures a
-    user's override against it, which a block-time minimum would distort.
+    user's override against it.
     """
     if held.block_in_force(CHANNEL_SPACE):
         action["power"] = 0.0
@@ -1099,9 +1099,9 @@ def supply_link(
     """The block's link in the supply gate, after ``supply_write``.
 
     ``supply_write`` writes neither direction while the pump's mode reads
-    cooling, so a full block writes OFF here, and marks it only where the
-    switch read ON, so the ON it owes at the block's end never turns on a
-    supply the user had off. The full block out of force (expiry, cancel, a
+    cooling, so a full block writes OFF here. It marks that only where the
+    switch read ON: the ON owed at the block's end never turns on a supply
+    the user had off. The full block out of force (expiry, cancel, a
     hold-off) with the mark standing: ON, until the switch reads ON or the
     mode leaves cooling. With no mark and no full block, ``value`` passes.
     The caller persists a mark that moved (``persist_soon``).

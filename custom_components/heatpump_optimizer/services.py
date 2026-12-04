@@ -700,11 +700,16 @@ def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:
     hours). A single channel's lengthless block passes."""
     if block and channel != boost.CHANNEL_ALL and not any(call.data.get(k) is not None for k in ("duration", "extend")):
         return
-    key = "boost_all_needs_block" if channel == boost.CHANNEL_ALL else "block_length_needs_all"
+    if channel == boost.CHANNEL_ALL:
+        raise ServiceValidationError(
+            "Channel all blocks every channel: it needs block: true",
+            translation_domain=DOMAIN,
+            translation_key="boost_all_needs_block",
+        )
     raise ServiceValidationError(
-        f"Channel {channel} with block {block}: only channel all takes a block length, and all is only a block",
+        f"A block of {channel} alone is its switch's two hours: it takes no duration or extend",
         translation_domain=DOMAIN,
-        translation_key=key,
+        translation_key="block_length_needs_all",
         translation_placeholders={"channel": channel},
     )
 
