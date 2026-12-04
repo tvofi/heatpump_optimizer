@@ -19,7 +19,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-WOOD-COST-SAVING (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-SEAM-combi-split (stage in-progress, branch `handoff/r11-seam-combi-split`): `git fetch origin handoff/r11-seam-combi-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-drawmap-band (stage carries-open, branch `fix/r11-recut-drawmap-band`): `git fetch origin fix/r11-recut-drawmap-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-HOTFIX-SOLVE-COST (stage in-progress, branch `fix/r11-hotfix-solve-cost`): `git fetch origin fix/r11-hotfix-solve-cost && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-HOTFIX-SOLVE-COST (stage carries-open, branch `fix/r11-hotfix-solve-cost`): `git fetch origin fix/r11-hotfix-solve-cost && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CLOSEOUT-POLICY-FRICTION (stage carries-open, branch `fix/r11-closeout-policy-friction`): `git fetch origin fix/r11-closeout-policy-friction && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-BEAT-RECORD, R11-CARRY-FOLD-REFUSAL, R11-CARRY-MERGE-TRAIN-P3, R11-CARRY-TICK-OWED-P2, R11-CLOSEOUT-POLICY-FRICTION, R11-DHW-SHORT-RELEASE-WRITER, R11-DISPATCH-STOP-TEXT, R11-DX0-OWNER-ACTS, R11-HOTFIX-SOLVE-COST, R11-INSTR-head-readiness-P3, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-RECUT-drawmap-band, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-combi-split, R11-SEAM-product-text
