@@ -25,8 +25,12 @@ handoff_push_self_test() (
   . "$src/../../../tests/throwaway_git.sh" && throwaway_git_env
   ck() { n=$((n + 1)); if [ "$2" = 0 ]; then echo "  ok   $1"; else f=$((f + 1)); echo "  FAIL $1"; fi; }
   o=$t/o; m=$t/m
-  { throwaway_git_init "$o" -q -b main \
-    && printf 'a\n' > "$o/a" && git -C "$o" add a && git -C "$o" commit -q -m base \
+  # The merge drivers' installers are stubs logging their call to $DRV_LOG; the tree under test carries the real ones.
+  DRV_LOG=$t/drv.log; export DRV_LOG; drvlog='import os, sys
+open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.basename(sys.argv[0]), " ".join(sys.argv[1:])))'
+  { throwaway_git_init "$o" -q -b main && mkdir -p "$o/tests" "$o/tools/merge" \
+    && printf '%s\n' "$drvlog" > "$o/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$o/tools/merge/ledger_merge.py" \
+    && printf 'a\n' > "$o/a" && git -C "$o" add a tests tools && git -C "$o" commit -q -m base \
     && base=$(git -C "$o" rev-parse HEAD) \
     && printf 'b\n' > "$o/b" && git -C "$o" add b && git -C "$o" commit -q -m code \
     && code=$(git -C "$o" rev-parse HEAD) \
@@ -61,6 +65,7 @@ handoff_push_self_test() (
     done
     git -C "$m" branch -D "fix/$topic" >/dev/null 2>&1
     cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/topic_grammar.py" "$m/tools/audit/seat/"
+    [ -z "${MUT:-}" ] || grep -v "# mut:$MUT\$" "$src/pr_args.sh" > "$m/tools/audit/seat/pr_args.sh"
     [ "$topic" = h ] && git -C "$m" worktree add -q -b fix/h "$wr/fix-h" origin/fix/h
     [ "$exists" = "$t/pr-exists" ] && : > "$exists"
     : > "$t/push"
@@ -81,6 +86,12 @@ handoff_push_self_test() (
   ck "null control: the update path pushes its head once" $?
   ! git -C "$t/wt$i/fix-h" symbolic-ref -q HEAD >/dev/null 2>&1
   ck "the update path leaves its worktree detached too" $?
+  # Its merges of the code head and of main install the claim-file and ledger merge drivers first (pr_args.sh's helper).
+  : > "$DRV_LOG"; run update
+  [ "$(grep -c -E '^(env_drift|ledger_merge).py --install' "$DRV_LOG")" = 4 ]
+  ck "the update path installs the merge drivers before each of its two merges" $?
+  : > "$DRV_LOG"; MUT=mdinstall run update; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): the update path merges with no driver installed" $?
   # A second update reuses the detached worktree the first left: it re-attaches the branch (checkout -B),
   # so the stub's committed-tip check (app_push.sh's) passes; origin's fix/h moves first, so a reset
   # on the detached HEAD would leave the local branch behind it.
@@ -187,7 +198,7 @@ E
 echo "intended closes: ${ISSUES:-none}"
 if [ -d "$WT" ] && gh pr view "$BR" --json number >/dev/null 2>&1; then  # update an open PR to a new code head
   N=$(gh pr view "$BR" --json number --jq .number)
-  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git merge --no-edit -q "$CODE" && git fetch -q origin main && git merge --no-edit -q origin/main && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
+  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com merge_main_with_drivers "$WT" "$CODE" -q && git fetch -q origin main && merge_main_with_drivers "$WT" origin/main -q && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
   H=$(git -C "$WT" rev-parse HEAD)
   PYTHONPATH="$PRT" python3 - "$B" "$H" "$CODE" <<'E3'
 import sys; from head_note import prefix
@@ -204,7 +215,7 @@ if [ -d "$WT" ]; then git worktree remove --force "$WT"; git branch -D "$BR" >/d
 git worktree add -q -b "$BR" "$WT" "$CODE" || exit 1
 if [ -n "$MM" ]; then
   git fetch -q origin main
-  ( cd "$WT" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git merge --no-edit -q origin/main ) || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
+  merge_main_with_drivers "$WT" origin/main -q || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
   ( cd "$WT" && python3 tests/env_drift.py --drop-inherited "$(git -C "$WT" rev-parse origin/main)" >/dev/null 2>&1; if ! git diff --quiet; then GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git commit -qam "claims: drop the claims main already carries after the main merge"; fi )
   MH=$(git -C "$WT" rev-parse HEAD)
   PYTHONPATH="$PRT" python3 - "$B" "$MH" "$CODE" "$(git rev-parse origin/main)" <<'E2'
