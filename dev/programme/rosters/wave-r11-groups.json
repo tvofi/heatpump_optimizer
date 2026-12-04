@@ -11860,7 +11860,7 @@
    "source": "user",
    "brief": "Owner order 2026-12-03, fix all legal-risk gaps, packaging. The release.yml step Build the integration ZIP includes LICENSE and NOTICE in the ZIP and refuses a ZIP without them, shown failing on a ZIP built without them. pages.yml stages Mermaid's licence file beside the bundle it copies into the site. Copies of the licence files inside custom_components were tried and refused by the closure.py self-test (its shrink pins), so build the workflow route.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-owner-legal-packaging",
     "commit": "f213fba0a2d1a1d201e873d7decfd9e729c61d3d",
     "last_step": null,
@@ -11870,7 +11870,7 @@
    },
    "carry": [
     "From r11-owner-legal-risk, body item 5600af67: The installed copy carries no licence text: `.github/workflows/release.yml` step \"Build the integration ZIP\" archives `custom_components/heatpump_optimizer` alone, and `LICENSE` and `NOTICE` are at the root. Copies inside the folder were tried and withdrawn: `tests/closure.py selftest` refuses an `INERT` path under `custom_components/` (three shrink pins red, green at the merge base), so they need a measured closure. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING (items 5600af67) [implemented: 326b7dc3ec]",
-    "From r11-owner-legal-risk, body item 657c360e: `.github/workflows/pages.yml` copies Mermaid's minified bundle into the site with no licence file beside it. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING (items 657c360e)"
+    "From r11-owner-legal-risk, body item 657c360e: `.github/workflows/pages.yml` copies Mermaid's minified bundle into the site with no licence file beside it. Proposed group R11-OWNER-LEGAL-PACKAGING, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-PACKAGING (items 657c360e) [implemented: 326b7dc3ec]"
    ]
   },
   {
