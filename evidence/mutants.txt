@@ -1,0 +1,20 @@
+ tools/audit/seat/record_beat.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== M2 delete the post-refusal thread_holds branch
+record_beat self-test: 22 checks, 0 failed
+ tools/audit/seat/record_beat.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== M3 drop the sha conjunct
+record_beat self-test: 22 checks, 0 failed
+ tools/audit/seat/record_beat.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== M4 drop the pr-number prefix
+record_beat self-test: 22 checks, 0 failed
+== M6 class_wait_s 60
+  FAIL class_wait_s is at least the longest class row's timeout_s (a class job waits out its peers, not busy)
+  ok   darwin-selftest: a red self-test is one RED line naming it and its first FAIL line
+  ok   darwin-selftest: first_fail names the first FAIL line, else the last line, else the code
+beat_jobs self-test: 172 checks, 1 failed
+== status after restore
+== M1 (if False on the pre-post thread_holds): self-test 22 checks, 2 failed (zero-posts arm, exit-1 arm) -- killed
+== M5 (unreadable thread -> True): 22 checks, 2 failed -- killed
