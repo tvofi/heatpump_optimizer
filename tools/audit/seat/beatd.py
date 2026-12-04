@@ -296,6 +296,8 @@ def kill_group(pgid: int, at: float) -> None:
         os.killpg(pgid, signal.SIGKILL)
     except ProcessLookupError:  # the group is empty
         pass
+    except PermissionError:  # overlay P-R11-BEATD-KILLPG-EPERM: macOS killpg EPERM on a reaped/zombie group; never kill the loop thread
+        pass
 
 
 def next_start(kind: str, prev: float, start: float, end: float, interval_s: float) -> float:
