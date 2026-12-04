@@ -1,0 +1,4 @@
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.tests/doc_claims.py.seconds: took the larger of 22.9 and 25.6
+  re-run the gate that owns this file before pushing
