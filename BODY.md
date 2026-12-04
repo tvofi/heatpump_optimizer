@@ -34,7 +34,7 @@ d546469b3b4c78c9568d75cdf51187425a3d4d74, round-2 repair of the verdict `mutatio
 
 ## Red checks
 
-none
+- code-scanning alert 70 (py/overly-permissive-file): `tests/case_select.py` line 1368, `os.chmod(q, 0o755)` on the derive_closures test shims. Not this pull request's: its diff does not touch the file. Introduced on main by b6a4927dad (2026-11-30, R11-CI-CASE-SELECT-P3 part A); main fixed it in 06f9548c85 (2026-12-03, mode 0o700 plus a self-test row pinning it), and the alert reads fixed. This branch's merge base (4fc133a3e5) predates the fix, so the ancestry read still sees it open; it clears when the branch takes main. Cheaper detector: none for the class. CodeQL is the only reader of chmod masks and runs in CI only; the standing cost is that run, and the self-test row now pins this one site in the gate.
 
 ## Forward-carry
 
