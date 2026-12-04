@@ -614,7 +614,8 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
       -q '.[] | [.headRefName, .mergedAt] | @tsv'; fi; } > "$state/cloud-merged.$$" \
     || { echo "cloud_relay: could not list merged PRs; the handoff level stays as it was" >&2; return 0; }
   awk -F'\t' 'NF == 2 && sub(/^fix\//, "", $1) { print $1 " merged=" $2; if (sub(/-pr$/, "", $1) && $1 != "") print $1 " merged=" $2 }' "$state/cloud-merged.$$" >> "$state/cloud-topics.$$"
-  ledger level "$state/cloud-hrefs.$$" "$state/cloud-topics.$$" > "$state/cloud-level-handoff.$$"
+  # P-R11-RELAY-PASS-HANG (local overlay): `ledger level` ran past the 900 s pass timeout (landed() over ~200 carried topics), starving every later arm; a timeout (rc 124) takes the "stays as it was" branch below.
+  timeout "${HPO_RELAY_LEVEL_SECS:-150}" python3 -I "$HERE/ledger.py" --log "$(relay_log)" level "$state/cloud-hrefs.$$" "$state/cloud-topics.$$" > "$state/cloud-level-handoff.$$"
   case $? in 0|1) level_set handoff-no-pr "$state/cloud-level-handoff.$$";;
     *) echo "cloud_relay: the ledger could not derive the handoff level; it stays as it was" >&2; rm -f "$state/cloud-level-handoff.$$";; esac
 }
@@ -898,7 +899,13 @@ stuck_arm() { # one pass over the branch locks: each held past HPO_PUSH_STUCK_SE
 nobody_owed() { # <topic> <fire epoch> <now>: prints the why, rc 0, when the fire is owed a body
   local nb=${HPO_RELAY_NOBODY_SECS:-3600} rs r ct newest=0 tip= bct=0 wip= kinds
   case $nb in ''|*[!0-9]*) return 1;; esac
+  # P-R11-RELAY-PASS-HANG (local overlay): after the pass prefetch the three refs are read from the local refs/hpo-relay copy, not asked of origin (one round trip per topic).
+  if [ -n "${RELAY_PREFETCHED:-}" ]; then
+    : > "$state/cloud-nb.$$"; local pr_; for pr_ in handoff:handoff handoff-wip:wip handoff-body:body; do
+      rs=$(command git rev-parse -q --verify "refs/hpo-relay/${pr_#*:}/$1" 2>/dev/null) && echo "$rs refs/heads/${pr_%%:*}/$1" >> "$state/cloud-nb.$$"; done
+  else
   git ls-remote origin "refs/heads/handoff/$1" "refs/heads/handoff-wip/$1" "refs/heads/handoff-body/$1" > "$state/cloud-nb.$$" 2>/dev/null || { rm -f "$state/cloud-nb.$$"; return 1; }
+  fi
   while read -r rs r; do
     git cat-file -e "$rs^{commit}" 2>/dev/null || git fetch -q origin "$r" 2>/dev/null
     ct=$(git log -1 --format=%ct "$rs" 2>/dev/null) || continue
@@ -1065,7 +1072,7 @@ carry_fold_arm() { # one pass over handoff-wip/<topic> refs whose BLOCKED.md nam
     fi
     blob=-
     [ -f "$state/cloud-folded" ] && grep -qxF "$topic $bsha" "$state/cloud-folded" && continue
-    git fetch -q origin "$ref" 2>/dev/null && bw=$(git show "$sha:BLOCKED.md" 2>/dev/null) || continue
+    { git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch -q origin "$ref" 2>/dev/null; } && bw=$(git show "$sha:BLOCKED.md" 2>/dev/null) || continue  # P-R11-RELAY-PASS-HANG: a prefetched stop is read from the local object, not fetched again
     kinds=$(printf '%s\n' "$bw" | sed -n 's/^body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' ')
     if [ "$kinds" != "CARRY-LANDED " ] || [ -z "$bsha" ]; then  # mut:foldonly
       why="BLOCKED.md names ${kinds:-no refusal line}${bsha:+; }${bsha:-and no kept body}: not CARRY-LANDED alone, nothing folded"
@@ -1116,6 +1123,11 @@ pass() { # [--confirm] [--log FILE] [--loop [--interval N]]
     # a failed listing leaves no file and each arm lists for itself.
     local pst=${HPO_STATE_DIR:-$HOME/.local/state/hpo}; mkdir -p "$pst"
     open_prs > "$pst/cloud-prs-open.$$" 2>/dev/null || rm -f "$pst/cloud-prs-open.$$"
+    # P-R11-RELAY-PASS-HANG (local overlay): one batched fetch of every wip/handoff/body ref per pass; then the per-ref
+    # `git fetch -q origin refs/heads/handoff*/<x>` calls of the arms (~700 refs, ~3 s each, ~35 min) are no-ops for this pass.
+    unset -f git; RELAY_PREFETCHED=; if timeout "${HPO_RELAY_PREFETCH_SECS:-240}" git fetch -q origin '+refs/heads/handoff-wip/*:refs/hpo-relay/wip/*' '+refs/heads/handoff/*:refs/hpo-relay/handoff/*' '+refs/heads/handoff-body/*:refs/hpo-relay/body/*' 2>/dev/null; then
+      RELAY_PREFETCHED=1; git() { if [ "${1:-}" = fetch ] && [ "${2:-}" = -q ] && [ "${3:-}" = origin ] && [ $# -ge 4 ]; then local a ok=1; for a in "${@:4}"; do case $a in refs/heads/handoff-wip/*|refs/heads/handoff-body/*|refs/heads/handoff/*) ;; *) ok=0;; esac; done; [ $ok = 1 ] && return 0; fi; command git "$@"; }
+    fi
     probe_arm; [ -z "${CONFIRM:-}" ] || confirm_arm; handoff_arm; carry_fold_arm; rm -f "$pst/cloud-prs-open.$$"
     stuck_arm; noreturn_arm; [ -z "$loop" ] && return 0; sleep "$every"; done
 }
