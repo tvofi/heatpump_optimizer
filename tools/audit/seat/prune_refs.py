@@ -130,6 +130,13 @@ DISPATCH_PREFIX = "dispatch/"
 YOUNG_TIP_S = 6 * 3600
 YOUNG_DISPATCH_S = 24 * 3600
 PUSH_CHUNK = 100
+RECEIPT_PREFIX = "refs/prepr-receipts/"
+RECEIPT_AGE_S = 24 * 3600
+RECEIPT_WINDOW = 64            # commits of `main..<head>` whose trees keep a receipt
+RECEIPT_HEAD_PREFIXES = ("fix/", "handoff/", "handoff-wip/")
+# `<tree>-<lanes>-<receipt commit>`, anchored on both 40-hex ends.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1].parent / "pr"))
+from prepr_receipt import NAME_RE as RECEIPT_RE  # noqa: E402  the receipt name has one owner
 
 # Every rule label the classifier can return, and the action each maps to.
 KEEP = "keep"
@@ -139,6 +146,7 @@ KEEP_YOUNG = "keep-young-tip"
 DELETE_MERGED = "delete-merged-into-main"
 DELETE_HANDOFF_PR = "delete-handoff-pr-merged"
 DELETE_CI_PROBE = "delete-ci-probe"
+DELETE_PREPR_RECEIPT = "delete-prepr-receipt"
 RESIDUE_CLOSED = "residue-closed-pr"
 RESIDUE_NONE = "residue-no-pr"
 
@@ -529,6 +537,94 @@ def apply_plan_push(remote: str, actions: list, dry_run: bool,
     return done
 
 
+# --prepr-receipts: the receipt namespace's lifecycle (no archive tag).
+
+def receipt_parse(name: str):
+    """`<T>-<lanes>-<R>` -> (T, lanes, R), or None for any other name (the legacy
+    two-part `<40hex>-code+closures` among them)."""
+    m = RECEIPT_RE.fullmatch(name)
+    return m.groups() if m else None
+
+
+def classify_receipt(name: str, live_trees: frozenset, age: "float | None") -> str:
+    """KEEP or DELETE_PREPR_RECEIPT for one `refs/prepr-receipts/<name>`.
+
+    Deleted only when BOTH hold: its tree covers no live head (the first
+    RECEIPT_WINDOW commits of `main..<head>`), and it is over 24 h old. An age
+    that cannot be read is not old. A name that does not parse in the three-part
+    form (the legacy refs) is a candidate for coverage never, so it goes by age
+    alone: its tree can never cover.
+    """
+    parts = receipt_parse(name)
+    if parts is not None and parts[0] in live_trees:
+        return KEEP
+    if age is None or age < RECEIPT_AGE_S:
+        return KEEP
+    return DELETE_PREPR_RECEIPT
+
+
+def live_receipt_trees(heads: dict, main: str, git=subprocess.run) -> frozenset:
+    """The trees of the first RECEIPT_WINDOW commits of `main..<sha>` per head sha.
+
+    A head the checkout lacks is fetched by sha; one still unreadable raises
+    ValueError, because coverage cannot be judged without it.
+    """
+    trees: set = set()
+    for name, sha in sorted(heads.items()):
+        cmd = ["git", "log", f"-{RECEIPT_WINDOW}", "--format=%T", f"{main}..{sha}"]
+        r = git(cmd, capture_output=True, text=True)
+        if r.returncode:
+            git(["git", "fetch", "-q", "--no-tags", "origin", sha], capture_output=True, text=True)
+            r = git(cmd, capture_output=True, text=True)
+        if r.returncode:
+            raise ValueError(f"head {name} unreadable; no receipt judged")
+        trees.update(r.stdout.split())
+    return frozenset(trees)
+
+
+def prune_receipts(remote: str, main: str, refs: dict, prs: dict, now: float,
+                   dry_run: bool, chunk: int = PUSH_CHUNK, git=subprocess.run) -> list:
+    """Delete the dead, old receipt refs of `remote`, leased and chunked.
+
+    `refs` is {branch: sha}, `prs` the `index_prs` map: the heads judged are
+    the open-PR branches and the fix/, handoff/, handoff-wip/ branches. Each
+    delete is `--force-with-lease` at the sha read and each chunk `--atomic`;
+    the first refusal aborts the rest. Returns [(verb, detail)].
+    """
+    out = git(["git", "ls-remote", remote, RECEIPT_PREFIX + "*"], check=True,
+              capture_output=True, text=True).stdout
+    receipts = {}
+    for line in out.splitlines():
+        sha, ref = line.split()[:2]
+        receipts[ref[len(RECEIPT_PREFIX):]] = sha
+    heads = {n: s for n, s in refs.items()
+             if n.startswith(RECEIPT_HEAD_PREFIXES) or (prs.get(n) or {}).get("open")}
+    live = live_receipt_trees(heads, main, git)
+    ages = tip_ages(receipts.values(), now, git)
+    missing = [s for s in set(receipts.values()) if s not in ages]
+    if missing:                                 # unfetched receipt commits: try once
+        for i in range(0, len(missing), 100):
+            git(["git", "fetch", "-q", "--no-tags", remote, *missing[i:i + 100]],
+                capture_output=True, text=True)
+        ages = tip_ages(receipts.values(), now, git)
+    doomed = [(n, s) for n, s in sorted(receipts.items())
+              if classify_receipt(n, live, ages.get(s)) == DELETE_PREPR_RECEIPT]
+    if dry_run:
+        return [("would-delete", RECEIPT_PREFIX + n) for n, _ in doomed]
+    done = []
+    for part in _chunks(doomed, chunk):
+        r = git(["git", "push", "-q", remote, "--atomic",
+                 *[f"--force-with-lease={RECEIPT_PREFIX}{n}:{s}" for n, s in part],
+                 "--delete", *[RECEIPT_PREFIX + n for n, _ in part]],
+                capture_output=True, text=True)
+        if r.returncode:
+            done.append(("delete-FAILED", f"chunk of {len(part)} from {part[0][0]}: "
+                         f"{r.stderr.strip()[:160] or 'push refused'}"))
+            return done
+        done += [("delete", RECEIPT_PREFIX + n) for n, _ in part]
+    return done
+
+
 # --topic: one topic's refs, archived-then-deleted, or refused whole.
 
 def topic_matches(name: str, topic: str) -> bool:
@@ -872,6 +968,167 @@ def _self_test_git(results: list) -> None:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def _self_test_receipts(results: list) -> None:
+    """The prepr-receipts family against a throwaway bare remote."""
+    import os
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+    from throwaway_git import throwaway_git_init
+    root = tempfile.mkdtemp(prefix="prune_receipts_selftest.")
+    origin, seat = os.path.join(root, "origin.git"), os.path.join(root, "seat")
+    throwaway_git_init(origin, "-q", "--bare")
+    env = throwaway_git_init(seat, "-q", "-b", "main")
+
+    def g(*a, **extra):
+        r = subprocess.run(["git", *a], cwd=seat, env=dict(env, **extra),
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(r.stderr)
+        return r.stdout.strip()
+
+    def runner(argv, **kw):
+        return subprocess.run(argv, cwd=seat, env=env, **kw)
+
+    def commit(fname, text, msg):
+        with open(os.path.join(seat, fname), "w") as fh:
+            fh.write(text)
+        g("add", fname)
+        g("commit", "-q", "-m", msg)
+        return g("rev-parse", "HEAD")
+
+    g("remote", "add", "origin", origin)
+    commit("base", "0\n", "base")
+    g("checkout", "-q", "-b", "fix/live")
+    commit("f", "live\n", "live")
+    live_t = g("rev-parse", "HEAD^{tree}")
+    g("checkout", "-q", "-b", "feature/pr", "main")
+    commit("f", "pr\n", "pr")
+    pr_t = g("rev-parse", "HEAD^{tree}")
+    g("checkout", "-q", "-b", "dead", "main")
+    commit("f", "dead\n", "dead")
+    dead_t = g("rev-parse", "HEAD^{tree}")
+    g("checkout", "-q", "main")
+    g("push", "-q", "origin", "main", "fix/live", "feature/pr")
+    empty = subprocess.run(["git", "mktree"], cwd=seat, env=env, input="",
+                           capture_output=True, text=True).stdout.strip()
+    now = time.time()
+
+    def receipt(tree, age_h, lanes="code"):
+        when = f"@{int(now - age_h * 3600)} +0000"
+        r = g("commit-tree", empty, "-m", "receipt", GIT_COMMITTER_DATE=when, GIT_AUTHOR_DATE=when)
+        name = f"{tree}-{lanes}-{r}" if lanes else f"{tree}-code+closures"
+        g("push", "-q", "origin", f"{r}:{RECEIPT_PREFIX}{name}")
+        return name
+
+    r_live = receipt(live_t, 48)
+    r_pr = receipt(pr_t, 48, "code.closures")
+    r_dead = receipt(dead_t, 48)
+    r_young = receipt(dead_t, 1)
+    l_old = receipt(dead_t, 48, "")
+    heads_now = {ln.split()[1][len("refs/heads/"):]: ln.split()[0]
+                 for ln in g("ls-remote", "--heads", origin).splitlines()}
+    prs = index_prs([{"headRefName": "feature/pr", "state": "OPEN", "number": 7}])
+
+    def held():
+        return {ln.split()[1][len(RECEIPT_PREFIX):]
+                for ln in g("ls-remote", origin, RECEIPT_PREFIX + "*").splitlines()}
+
+    before = held()
+    dry = prune_receipts("origin", "main", heads_now, prs, now, True, git=runner)
+    _check("receipts: a dry run lists the dead old and the legacy old receipt and writes nothing",
+           held() == before and {d for _v, d in dry} == {RECEIPT_PREFIX + r_dead, RECEIPT_PREFIX + l_old},
+           results)
+    done = prune_receipts("origin", "main", heads_now, prs, now, False, chunk=1, git=runner)
+    after = held()
+    _check("receipts: a live-tree old receipt (fix/ head) is kept", r_live in after, results)
+    _check("receipts: a live-tree old receipt (open-PR head, two lanes) is kept", r_pr in after, results)
+    _check("receipts: a dead-tree old receipt is deleted", r_dead not in after, results)
+    _check("receipts: a dead-tree young receipt is kept", r_young in after, results)
+    _check("receipts: a legacy two-part name goes by age alone (old deleted)", l_old not in after, results)
+    _check("receipts: chunk of 1 deletes both, no FAILED entry",
+           len(done) == 2 and all(v == "delete" for v, _d in done), results)
+    _check("receipts: a young legacy name is kept",
+           classify_receipt(l_old, frozenset(), 3600.0) == KEEP, results)
+    _check("receipts: the 3-part parse anchors on both 40-hex ends",
+           receipt_parse(r_live) == (live_t, "code", r_live.rsplit("-", 1)[1])
+           and receipt_parse(r_live + "0") is None and receipt_parse("0" + r_live) is None
+           and receipt_parse(l_old) is None, results)
+    live = frozenset({live_t})
+    old, young = 48 * 3600.0, 3600.0
+    _check("receipts null (live-tree test): the same old receipt with no live trees is deleted",
+           classify_receipt(r_live, live, old) == KEEP
+           and classify_receipt(r_live, frozenset(), old) == DELETE_PREPR_RECEIPT, results)
+    _check("receipts null (age test): the same dead receipt is deleted old, kept young",
+           classify_receipt(r_dead, live, old) == DELETE_PREPR_RECEIPT
+           and classify_receipt(r_dead, live, young) == KEEP, results)
+    _check("receipts: an unreadable age is kept, never old",
+           classify_receipt(r_dead, live, None) == KEEP, results)
+    _check("receipts: an unreadable head refuses the run, judging no receipt",
+           _refused(lambda: prune_receipts("origin", "main", {"fix/x": "f" * 40}, {}, now, True,
+                                           git=runner), "unreadable"), results)
+    day = 24 * 3600.0
+    _check("receipts: exactly 24 h old is deleted, a second under is kept",
+           classify_receipt(r_dead, live, day) == DELETE_PREPR_RECEIPT
+           and classify_receipt(r_dead, live, day - 1) == KEEP, results)
+    # RECEIPT_WINDOW: of a head 65 commits past main, the 64 nearest trees are live, the oldest is not.
+    g("checkout", "-q", "-b", "fix/long", "main")
+    long_t = [(commit("f", f"{i}\n", f"long{i}"), g("rev-parse", "HEAD^{tree}"))[1] for i in range(65)]
+    long_sha = g("rev-parse", "HEAD")
+    g("checkout", "-q", "main")
+    lt = live_receipt_trees({"fix/long": long_sha}, "main", runner)
+    _check("receipts: a head's live trees are its 64 nearest commits, not a 65th",
+           lt == frozenset(long_t[1:]) and long_t[0] not in lt, results)
+    # a head the checkout lacks is fetched by sha; every call captures its output.
+    other = os.path.join(root, "other")
+    oenv = throwaway_git_init(other, "-q", "-b", "main")
+
+    def og(*a, **extra):
+        return subprocess.run(["git", *a], cwd=other, env=dict(oenv, **extra), capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    og("commit", "-q", "--allow-empty", "-m", "elsewhere")
+    o_sha, o_t = og("rev-parse", "HEAD"), og("rev-parse", "HEAD^{tree}")
+    og("push", "-q", origin, "HEAD:refs/heads/fix/elsewhere")
+    calls: list = []
+
+    def spy(argv, **kw):
+        calls.append((argv, kw))
+        return runner(argv, **kw)
+
+    _check("receipts: a head missing locally is fetched by sha, then read",
+           live_receipt_trees({"fix/elsewhere": o_sha}, "main", spy) == frozenset({o_t})
+           and any(a[:2] == ["git", "fetch"] and a[-2:] == ["origin", o_sha] for a, _k in calls)
+           and all(k.get("capture_output") is True for _a, k in calls), results)
+    # receipt commits the checkout lacks are fetched once, so an old dead one is judged.
+    far_sha = og("commit-tree", "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "-m", "far",
+                 GIT_COMMITTER_DATE=f"@{int(now - 48 * 3600)} +0000")
+    r_far = f"{dead_t}-code-{far_sha}"
+    og("push", "-q", origin, f"{far_sha}:{RECEIPT_PREFIX}{r_far}")
+    calls.clear()
+    far = prune_receipts("origin", "main", heads_now, prs, now, True, git=spy)
+    _check("receipts: an unfetched old receipt commit is fetched, its dead tree listed",
+           [d for _v, d in far] == [RECEIPT_PREFIX + r_far]
+           and any(a[:2] == ["git", "fetch"] and a[-1] == far_sha for a, _k in calls)
+           and all(k.get("capture_output") is True for _a, k in calls), results)
+    # a refused push is reported as delete-FAILED and aborts the later chunks.
+    d1, d2 = receipt(dead_t, 48), receipt(dead_t, 49)
+    pushes: list = []
+
+    def refuse(argv, **kw):
+        if argv[:2] == ["git", "push"]:
+            pushes.append(kw.get("capture_output"))
+            return subprocess.CompletedProcess(argv, 1, "", "refused")
+        return runner(argv, **kw)
+
+    failed = prune_receipts("origin", "main", heads_now, prs, now, False, chunk=1, git=refuse)
+    _check("receipts: a refused chunk is delete-FAILED and the later chunks are not tried",
+           pushes == [True] and [v for v, _d in failed] == ["delete-FAILED"]
+           and "refused" in failed[0][1] and {d1, d2} <= held(), results)
+    _check("receipts: an unreadable remote raises, not an empty listing",
+           _refused(lambda: prune_receipts("nowhere", "main", heads_now, prs, now, True, git=runner),
+                    "", exc=subprocess.CalledProcessError), results)
+
+
 def _refused(fn, needle: str, exc=ValueError) -> bool:
     try:
         fn()
@@ -1070,6 +1327,7 @@ def self_test() -> int:
 
     _self_test_keeps(results)
     _self_test_git(results)
+    _self_test_receipts(results)
 
     passed = sum(1 for _t, ok in results if ok)
     for tag, ok in results:
@@ -1101,6 +1359,9 @@ def main(argv: list) -> int:
                     default="all")
     ap.add_argument("--keep-residue", action="store_true")
     ap.add_argument("--verdicts-drained", action="store_true")
+    ap.add_argument("--prepr-receipts", action="store_true",
+                    help="only the refs/prepr-receipts/* family: delete the dead-tree "
+                         "receipts over 24 h old (no archive tag)")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
@@ -1113,6 +1374,16 @@ def main(argv: list) -> int:
             else live_refs(args.remote))
     prs_list = (read_prs_file(args.prs_file) if args.prs_file
                 else live_prs(args.repo, args.prs_limit))
+    if args.prepr_receipts:
+        try:
+            done = prune_receipts(args.remote, args.main, refs, index_prs(prs_list),
+                                  time.time(), not args.apply)
+        except ValueError as e:
+            print(f"REFUSED: {e}", file=sys.stderr)
+            return 2
+        for verb, detail in done:
+            print(f"  {verb:14} {detail}")
+        return 1 if any(v.endswith("FAILED") for v, _d in done) else 0
     main_reachable = refs_reachable_from_main(args.main)
     done_branches = (done_group_branches(args.roster_file)
                      if args.roster_file else frozenset())

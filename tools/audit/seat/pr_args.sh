@@ -59,6 +59,43 @@ pr_code_in_handoff() { # <sha> <topic>: after the fetch of handoff/<topic>; PR_H
   [ "$1" != "$PR_BT" ] || pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT); it is the tip of handoff-body/$2: that is the BODY sha; pass the CODE sha"  # mut:body
   pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT), and it is not the tip of handoff-body/$2 (${PR_BT:-absent})"  # mut:ancestor
 }
+merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the claim-file and ledger merge drivers there, then merge <ref> as tvofi (git's status)
+  local w=$1 r=$2; shift 2
+  ( cd "$w" && python3 tests/env_drift.py --install-merge-driver >/dev/null && python3 tools/merge/ledger_merge.py --install >/dev/null ) || return 1  # mut:mdinstall
+  git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
+}
+pr_opened_by_run() { # <pr> <repo> <branch> <start epoch>: 0 for a PR this run opened (head ref, origin repo, App author, created since the start); else says why
+  local why
+  why=$(gh pr view "$1" -R "$2" --json headRefName,headRepository,headRepositoryOwner,author,createdAt 2>/dev/null | python3 -c '
+import calendar, json, sys, time
+r, b, s = sys.argv[1:4]
+try: d = json.load(sys.stdin)
+except Exception: print("the pull request could not be read"); sys.exit()
+ho = (d.get("headRepositoryOwner") or {}).get("login"); hn = (d.get("headRepository") or {}).get("name")
+a = (d.get("author") or {}).get("login")
+try: c = calendar.timegm(time.strptime(d["createdAt"], "%Y-%m-%dT%H:%M:%SZ"))
+except Exception: c = 0
+if d.get("headRefName") != b: print("its head ref is %s, not %s" % (d.get("headRefName"), b))
+elif "%s/%s" % (ho, hn) != r: print("its head repository is %s/%s, not %s" % (ho, hn, r))
+elif a not in ("app/hpo-author", "hpo-author", "hpo-author[bot]"): print("its author is %s, not the hpo-author App" % a)
+elif c < int(s): print("it was created %s, before this run started" % d.get("createdAt"))
+' "$2" "$3" "$4") || why="the pull request could not be checked"
+  [ -z "$why" ] && return 0  # mut:ownpr
+  printf '%s: NOT CLOSING #%s: it is not a pull request this run opened: %s\n' "${PR_NAME:-pr}" "$1" "$why" >&2; return 1
+}
+pr_reopen_ok() { # <branch> <head> <code sha>: a branch origin holds is within the new head, or is only the code with merges of main on it (an earlier open: a re-run), or this open would overwrite work
+  local tip; tip=$(git ls-remote origin "refs/heads/$1" | cut -f1)
+  [ -z "$tip" ] && return 0
+  git fetch -q origin "refs/heads/$1" && { git merge-base --is-ancestor "$tip" "$2" || [ -z "$(git rev-list --first-parent --no-merges "$tip" "^$3")" ]; } && return 0
+  pr_refuse "origin/$1 ($tip) is not an ancestor of the new head $2, so this open would not fast-forward it: merge origin/$1 into the code head and open from that, or ask the orchestrator to re-cut $1"  # mut:reopen
+}
+pr_update_branch_ok() { # <branch>: update_pr.sh takes the PR's fix/ branch, never its handoff/ source
+  case $1 in handoff/*) pr_refuse "'$1' is a handoff/ branch: pass the pull request's branch, fix/${1#handoff/}";; esac  # mut:updhandoff
+}
+pr_not_merged() { # <pr> <repo>: a merged pull request is not updated
+  local m; m=$(gh pr view "$1" -R "$2" --json mergedAt -q '.mergedAt // empty' 2>/dev/null) || m=
+  case $m in 20[0-9][0-9]-*) pr_refuse "#$1 is already merged ($m): there is nothing to update; open a new branch from main";; esac  # mut:updmerged
+}
 pr_state_root() { # sets PR_STATE: the state dir ($HPO_STATE_DIR, default ~/.local/state/hpo), its pr/ created, as its physical path
   # git records and lists a worktree by its physical path (`git worktree list --porcelain`), so every path
   # open_pr.sh and update_pr.sh derive from the state dir and match against that list (mut:opreg, the
@@ -432,8 +469,8 @@ tools/policy/friction_issues.mjs mention: comments
 tools/audit/seat/gh_read.py mention: its docstring cites the read-back rule of app_push.sh; it runs no subprocess
 tools/policy/role_pack.py mention: its docstring and name-match self-test use the pusher names as sample instrument names; it runs no subprocess
 tools/audit/seat/body_patch.sh mention: comments; it PATCHes a body through app_mint.sh and runs no push
-tools/audit/seat/body_push.sh mention: comments; it writes the Prepr: trailer app_push.sh --reuse reads, and runs no push
-tools/pr/prepr.sh mention: comments; it honours the receipt app_push.sh --reuse passes it, and runs no push
+tools/pr/prepr.sh mention: comments; it reads its own receipt, and runs no push
+tools/pr/prepr_receipt.py mention: its docstring names its callers; its push runs the push command of the pusher calling it, inside the reaped tree of that pusher
 tools/pr/app_mint.sh mention: comments; sourced by app_push.sh, it launches nothing
 tools/policy/policy_lint.mjs mention: a refusal message
 tools/audit/seat/remerge_main_selftest.py mention: it writes a fake app_push.sh into a scratch origin and pushes nothing
@@ -524,7 +561,11 @@ STUB
   . "$src/../../../tests/throwaway_git.sh" && throwaway_git_env
   ck() { n=$((n + 1)); if [ "$2" = 0 ]; then echo "  ok   $1"; else f=$((f + 1)); echo "  FAIL $1"; fi; }
   o=$t/o; m=$t/m
-  { throwaway_git_init "$o" -q -b main && printf 'a\n' > "$o/a" && git -C "$o" add a \
+  # The merge drivers' installers are stubs that log their call to $DRV_LOG: the tree under test carries the real ones.
+  DRV_LOG=$t/drv.log; export DRV_LOG; drvlog='import os, sys
+open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.basename(sys.argv[0]), " ".join(sys.argv[1:])))'
+  { throwaway_git_init "$o" -q -b main && printf 'a\n' > "$o/a" && mkdir -p "$o/tests" "$o/tools/merge" \
+    && printf '%s\n' "$drvlog" > "$o/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$o/tools/merge/ledger_merge.py" && git -C "$o" add a tests tools \
     && git -C "$o" commit -q -m base && base=$(git -C "$o" rev-parse HEAD) \
     && printf 'b\n' > "$o/b" && git -C "$o" add b && git -C "$o" commit -q -m code \
     && code=$(git -C "$o" rev-parse HEAD) && git -C "$o" branch handoff/x "$code" \
@@ -545,7 +586,7 @@ STUB
     && git -C "$o" update-ref refs/heads/handoff-body/reap "$body" \
     && throwaway_git_clone -q "$o" "$m" && mkdir -p "$t/bin" "$m/tools/audit/seat" "$m/tools/pr" \
     && cp "$src/../../pr/head_note.py" "$m/tools/pr/head_note.py" \
-    && printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; "pr view"*) [ -e "%s/gh.75" ] && exit 75; echo "a title" ;; *) exit 99 ;; esac\n' "$t" "$t" "$t" > "$t/bin/gh" \
+    && printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; *mergedAt*) [ -e "%s/merged" ] && echo 2026-12-01T00:00:00Z; true ;; "pr view"*) [ -e "%s/gh.75" ] && exit 75; echo "a title" ;; *) exit 99 ;; esac\n' "$t" "$t" "$t" "$t" > "$t/bin/gh" \
     && echo '[]' > "$t/prs.json" \
     && chmod +x "$t/bin/gh"; } || { echo "  FAIL fixture"; rm -rf "$t"; return 1; }
   reapsha=$(git -C "$o" rev-parse reapup)
@@ -597,6 +638,13 @@ STUB
   touch "$t/s$((i + 1))/pr/x/wt/f" "$t/s$((i + 2))/pr/x/wt/f"
   arm "open_pr: a failing step past the checks (worktree add) reports itself through the ERR trap" trap \
     "open_pr: STOPPED: line" open_pr.sh x "$code" T G
+  # A re-open of a topic whose fix/ branch origin holds at a head the new one does not contain is refused before
+  # anything is minted; origin's own earlier head, contained, is not diverged (the null control).
+  git -C "$o" branch "fix/x-$((i + 1))" "$side"; git -C "$o" branch "fix/x-$((i + 2))" "$side"; git -C "$o" branch "fix/x-$((i + 3))" "$base"
+  arm "open_pr: a re-open whose remote fix/ branch is not an ancestor of the new head is refused before any push, naming the branch" reopen \
+    "open_pr: REFUSE: origin/fix/x-$((i + 1)) ($side) is not an ancestor of the new head" open_pr.sh x "$code" T G
+  run - open_pr.sh x "$code" T G; ! grep -qF "is not an ancestor of the new head" "$t/out"
+  ck "null control: a re-open whose remote fix/ branch the new head contains is not refused as diverged" $?
   # The soft cap gates dispatch, not opening (pr_cap.py; tvofi, 2026-10-20):
   # a twenty-strong open board is information, and --over-cap is advisory.
   prs() { # <counted> [extra json objects]: the stub's open list
@@ -941,6 +989,15 @@ STUB
     update_pr.sh fix/x-pr "$side" "$t/body.md"
   arm "update_pr: a failing step past the checks (fetching an absent branch) reports itself through the ERR trap" trap \
     "update_pr: STOPPED: line" update_pr.sh fix/x-absent - "$t/body.md"
+  arm "update_pr: a handoff/ branch is refused, naming the fix/ branch to pass" updhandoff \
+    "update_pr: REFUSE: 'handoff/x' is a handoff/ branch: pass the pull request's branch, fix/x" update_pr.sh handoff/x - "$t/body.md"
+  arm "update_pr: the usage says the branch is the fix/ branch and a handoff/ one is not accepted" updusage \
+    "<fix/ branch (a handoff/ branch is not accepted)>" update_pr.sh fix/x "$code"
+  touch "$t/merged"; cp "$t/body.md" "$t/b0.md"
+  PR_N=5 arm "update_pr: a pull request whose merged_at is set is refused, naming it merged" updmerged \
+    "update_pr: REFUSE: #5 is already merged (2026-12-01T00:00:00Z)" update_pr.sh fix/x - "$t/b0.md"
+  rm -f "$t/merged"; PR_N=5 run - update_pr.sh fix/x - "$t/b0.md"; ! grep -qF "already merged" "$t/out"
+  ck "null control: the same update with no merged_at is not refused as merged" $?
   # Only the lock says BUSY: a step that exits 75 under errexit (here `gh pr view`) is a stop, which
   # cloud_relay.sh records, never a 75 it would retry unrecorded (#2469's round-4 carry).
   touch "$t/gh.75"; cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x - "$t/b.md"
@@ -1585,7 +1642,7 @@ STUBF
   rm -f "$wsd/dirty"; printf 'main side\n' > "$o/v" && git -C "$o" add v && git -C "$o" commit -q -m "main: v conflicts"
   for g in CLEAN msfail; do
     [ "$g" = CLEAN ] || touch "$wsd/msfail"; upd - -
-    [ "$(cat "$t/rc")" = 1 ] && grep -q "update_pr: STOPPED: .*merge -q --no-edit origin/main" "$t/out" \
+    [ "$(cat "$t/rc")" = 1 ] && grep -q "update_pr: STOPPED: .* merge --no-edit " "$t/out" \
       && [ "$(pushes)" = 3 ] && [ "$(bpcalls)" = 4 ] && [ "$(cat "$t/vbefore")" = "$(cat "$t/vafter")" ]
     ck "update_pr: main conflicting with the head while gh answers ${g/msfail/an error} is merged: the run stops, patching and pushing nothing" $?
   done
@@ -1605,6 +1662,11 @@ if a[:2] == ["pr", "close"]:
     open(os.path.join(d, "closed"), "w").write(j + "\n"); sys.exit(0)
 if a[:2] == ["pr", "list"]:
     print("" if os.path.exists(os.path.join(d, "closed")) else 5); sys.exit(0)
+if a[:2] == ["pr", "view"] and "headRefName" in j:
+    import time
+    pv = {"headRefName": "fix/r", "headRepository": {"name": "heatpump_optimizer"}, "headRepositoryOwner": {"login": "tvofi"}, "author": {"login": "app/hpo-author"}, "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if os.path.exists(os.path.join(d, "prover")): k, v = open(os.path.join(d, "prover")).read().split("=", 1); pv[k] = json.loads(v)
+    print(json.dumps(pv)); sys.exit(0)
 if a[:2] == ["pr", "view"]: print("a title"); sys.exit(0)
 if a[:2] == ["pr", "edit"]: sys.exit(1 if os.path.exists(os.path.join(d, "editfail")) else 0)
 if a[:2] == ["pr", "ready"]: sys.exit(0)
@@ -1629,6 +1691,8 @@ GH
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"; else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
     case ${2:-} in edit) touch "$sdir/editfail" ;; postpush) touch "$sdir/p2postfail" ;; selftest) touch "$sdir/p2selftest" ;; host) touch "$sdir/p2selftest" "$sdir/hostfail" ;; stmix|body) touch "$sdir/p2$2" "$sdir/hostfail" ;;
+      prauthor|prref|prfork|prold) touch "$sdir/p2fail"  # the PR the opener finds is not the one it opened: one field differs
+        case $2 in prauthor) printf 'author={"login":"someone"}\n' ;; prref) printf 'headRefName="fix/other"\n' ;; prfork) printf 'headRepositoryOwner={"login":"fork"}\n' ;; prold) printf 'createdAt="2020-01-01T00:00:00Z"\n' ;; esac > "$sdir/prover" ;;
       stalefig) touch "$sdir/hostfail" "$sdir/rowstop"; mkdir -p "$sd/pr/r" && printf '  REFUSE   self-test             FAIL x\n' > "$sd/pr/r/p2.log" ;; *) touch "$sdir/p2fail" ;; esac
     touch "$sdir/p3ok"; cp "$t/body.md" "$t/bR.md"
     PATH="$t/rowless-bin:$PATH" HPO_STATE_DIR=$sd STUB_DIR=$sdir BR=fix/r BR_FIXED=1 bash "$m/tools/audit/seat/open_pr.sh" r "$codeR" T G > "$t/outo" 2>&1; echo $? > "$t/rco"
@@ -1674,6 +1738,22 @@ GH
   rowless rowreset
   [ "$(cat "$t/opwt")" = branch ] && [ "$(cat "$t/rowpushed")" = 0 ]
   ck "  mutant mut:rowreset (its line deleted): the row commit stays unpushed on the branch in the opener's worktree (the defect)" $?
+  # The close is owned: only a pull request this run opened (its head ref, origin's repo, the App, created since the start)
+  # is closed; a branch re-opened onto an existing PR stays open, and the opener says why (nothing is closed or commented).
+  for k in prauthor prref prfork prold; do
+    rowless - $k
+    [ "$(cat "$t/closed")" = 0 ] && [ "$(cat "$t/commented")" = 0 ] && grep -qF "open_pr: NOT CLOSING #5: it is not a pull request this run opened" "$t/outo" && ! grep -qF "open_pr: CLOSED" "$t/outo"
+    ck "open_pr: a failed row push does not close a pull request whose $k differs from the one it opened, and says why" $?
+    rowless opown $k; [ "$(cat "$t/closed")" = 1 ]
+    ck "  mutant mut:opown (its line deleted): the foreign pull request ($k) is closed" $?
+  done
+  rowless ownpr; [ "$(cat "$t/closed")" = 0 ]
+  ck "  mutant mut:ownpr (its line deleted): the pull request this run opened is never closed, so the null controls above are not vacuous" $?
+  : > "$DRV_LOG"; rowless -
+  [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
+  ck "open_pr: its merge of origin/main installs the claim-file and ledger merge drivers first" $?
+  : > "$DRV_LOG"; rowless mdinstall; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): the merge installs no driver" $?
   # A refusal that is the host's, not the head's (R10-HOTFIX-OPENPR-HOST-REFUSAL), is decided by
   # measurement: pr_host_refusal runs prepr's self-test on the refused head and on a pristine
   # origin/main tree, and only one exit status and one set of FAIL rows at both is the host's.
@@ -1999,11 +2079,17 @@ STUB
   cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
   git -C "$t/s$i/pr/upd-fix-x" merge-base --is-ancestor "$code" HEAD && [ -z "$(git -C "$t/s$i/pr/upd-fix-x" status --porcelain)" ]
   ck "null control: a run whose merge is clean keeps the merged code head under its HEAD, nothing aborted or reset" $?
+  : > "$DRV_LOG"; cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
+  [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
+  ck "update_pr: its merge of the code head installs the claim-file and ledger merge drivers first" $?
+  : > "$DRV_LOG"; cp "$t/body.md" "$t/b.md"; run mdinstall update_pr.sh fix/x "$code" "$t/b.md"; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): update_pr's merge installs no driver" $?
   # remerge_main.sh, the merge train's recarry, the same way: a conflicting main leaves its worktree
   # clean at origin/<branch>, so the train's unforced release_worktrees removes it. Its own origin,
   # since main must move: rk at base changes `a` one way, main the other; rc merges cleanly.
   if [ ! -e "$t/rmo" ]; then
-    { throwaway_git_init "$t/rmo" -q -b main && printf 'a\n' > "$t/rmo/a" && git -C "$t/rmo" add a && git -C "$t/rmo" commit -qm base \
+    { throwaway_git_init "$t/rmo" -q -b main && printf 'a\n' > "$t/rmo/a" && mkdir -p "$t/rmo/tests" "$t/rmo/tools/merge" \
+      && printf '%s\n' "$drvlog" > "$t/rmo/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$t/rmo/tools/merge/ledger_merge.py" && git -C "$t/rmo" add a tests tools && git -C "$t/rmo" commit -qm base \
       && git -C "$t/rmo" branch rk && git -C "$t/rmo" branch rc && mkdir -p "$t/rmo/tools/pr" \
       && printf '#!/bin/bash\necho stub-push-refused; exit 1\n' > "$t/rmo/tools/pr/app_push.sh" \
       && git -C "$t/rmo" add tools && git -C "$t/rmo" commit -qm stub && printf 'main\n' > "$t/rmo/a" && git -C "$t/rmo" commit -qam main \
@@ -2037,6 +2123,33 @@ STUB
   rmrun - rc; ! grep -qF "MERGE CONFLICT" "$t/out" && [ "$(git -C "$t/rmw" rev-parse HEAD^2)" = "$(git -C "$t/rmm" rev-parse origin/main)" ] \
     && [ "$(git -C "$t/rmw" rev-parse HEAD^1)" = "$(git -C "$t/rmm" rev-parse origin/rc)" ]
   ck "null control: remerge_main on a clean merge keeps that merge (HEAD's parents origin/rc and origin/main), nothing aborted" $?
+  : > "$DRV_LOG"; rmrun - rc
+  [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
+  ck "remerge_main: its merge of origin/main installs the claim-file and ledger merge drivers first" $?
+  : > "$DRV_LOG"; rmrun mdinstall rc; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): remerge's merge installs no driver" $?
+  # A detached worktree is checked out onto the branch (-B): app_push.sh refuses a worktree whose HEAD is not the branch's tip.
+  rmdet() { # <sed expression|->: remerge_main.sh on rc from a worktree detached at origin/rc, the expression applied to its copy
+    local g; git -C "$t/rmm" worktree remove --force "$t/rmw" 2>/dev/null; rm -rf "$t/rmw"; git -C "$t/rmm" worktree prune; git -C "$t/rmm" branch -qD rc 2>/dev/null
+    for g in remerge_main.sh pr_args.sh gh_read.py; do cp "$seat/$g" "$t/rmm/tools/audit/seat/$g"; done
+    [ "$1" = - ] || sed -i "$1" "$t/rmm/tools/audit/seat/remerge_main.sh"
+    git -C "$t/rmm" fetch -q origin rc && git -C "$t/rmm" worktree add -q --detach "$t/rmw" origin/rc \
+      && PATH="$t/rmgit:$PATH" bash "$t/rmm/tools/audit/seat/remerge_main.sh" 7 "$t/rmw" rc "$t/body.md" > "$t/out" 2>&1
+  }
+  rmdet -; [ "$(git -C "$t/rmw" symbolic-ref -q HEAD)" = refs/heads/rc ]
+  ck "remerge_main: a worktree detached at origin/rc is left on the named branch rc, not detached" $?
+  rmdet 's/checkout -q -f -B "$BR" "$TIP"/reset -q --hard "$TIP"/'; [ -z "$(git -C "$t/rmw" symbolic-ref -q HEAD)" ]
+  ck "  mutant (the -B checkout reverted to the detached reset): the worktree stays detached" $?
+  # An installer that fails stops the merge before it starts: a merge run without the drivers would resolve a claim file by text.
+  { throwaway_git_init "$t/md" -q -b main && mkdir -p "$t/md/tests" "$t/md/tools/merge" && printf 'import sys\nsys.exit(1)\n' > "$t/md/tests/env_drift.py" \
+    && printf 'import sys\n' > "$t/md/tools/merge/ledger_merge.py" && git -C "$t/md" add -A && git -C "$t/md" commit -qm base \
+    && git -C "$t/md" checkout -q -b side && printf 's\n' > "$t/md/s" && git -C "$t/md" add s && git -C "$t/md" commit -qm side \
+    && git -C "$t/md" checkout -q main && printf 'm\n' > "$t/md/m" && git -C "$t/md" add m && git -C "$t/md" commit -qm main; } >/dev/null 2>&1
+  mdhead=$(git -C "$t/md" rev-parse HEAD); grep -v '# mut:mdinstall$' "$seat/pr_args.sh" > "$t/pa-mut.sh"
+  ( . "$seat/pr_args.sh"; merge_main_with_drivers "$t/md" side -q ) >/dev/null 2>&1; [ $? != 0 ] && [ "$(git -C "$t/md" rev-parse HEAD)" = "$mdhead" ]
+  ck "merge_main_with_drivers: a failing driver installer stops the merge, which does not run" $?
+  ( . "$t/pa-mut.sh"; merge_main_with_drivers "$t/md" side -q ) >/dev/null 2>&1; [ "$(git -C "$t/md" rev-parse HEAD)" != "$mdhead" ]
+  ck "  mutant mut:mdinstall (its line deleted): the merge runs with no driver installed" $?
   # R10-TRAIN-MERGE-LOOP-2: the recarry's fetch rides git's transient stderr out on gh_read.py's rule;
   # unretried, one 502 printed MERGE CONFLICT and the train stopped on a merge that was clean.
   printf '%s\n' "fatal: unable to access 'https://github.com/o/r/': The requested URL returned error: 502" > "$t/rmgitfail"
