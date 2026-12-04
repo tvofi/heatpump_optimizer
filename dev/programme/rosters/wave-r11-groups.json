@@ -12252,7 +12252,7 @@
     "branch": "fix/r11-instr-head-readiness-p3",
     "commit": null,
     "last_step": null,
-    "next_step": "held: instrument carry group, round-end triage (ruling 2026-11-17)",
+    "next_step": "fixer dispatched on dispatch/fixer-<topic> 2026-12-05 (owner ruling 2026-12-04: instrument groups may be built mid-round; lifted from the 12-15 hold)",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 0 to 4 of R11-INSTR-head-readiness; overlap admitted (R11-CARRY-MERGE-TRAIN-P3): merge_pr.sh is shared with R11-CARRY-MERGE-TRAIN-P3 and cloud_relay.sh with R11-CARRY-RELAY-P12, a hot-file order",
     "pr": null
    },
