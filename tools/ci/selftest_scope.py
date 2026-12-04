@@ -1045,12 +1045,18 @@ def write_table(out: Path, entries: dict[str, dict], root: Path = ROOT) -> None:
     """The table, each read of a step written once: files and probes compacted,
     the other list kinds sorted and unique."""
     tracked, _ = _tracked(root)
-    entries = {k: {**v, **{x: sorted(set(v.get(x, ()))) for x in LIST_KINDS},
-                   "files": collapse(set(v["files"]), tracked),
-                   "probes": compact_probes(set(v["probes"]), set(v["dirs"]), tracked)}
-               for k, v in entries.items()}
+    entries = {k: written_entry(v, tracked) for k, v in entries.items()}
     out.write_text(json.dumps({"_comment": TABLE_COMMENT, "workflow": WORKFLOW, "job": JOB,
                                "steps": dict(sorted(entries.items()))}, indent=1) + "\n")
+
+
+def written_entry(v: dict, tracked: set[str]) -> dict:
+    """One step's entry as `write_table` writes it: each list kind sorted and
+    unique, files collapsed, probes compacted. `absorb_entries` diffs in this
+    form, so a read the write drops is never counted as added."""
+    return {**v, **{x: sorted(set(v.get(x, ()))) for x in LIST_KINDS},
+            "files": collapse(set(v.get("files", ())), tracked),
+            "probes": compact_probes(set(v.get("probes", ())), set(v.get("dirs", ())), tracked)}
 
 
 def union_entries(table: dict | None, measured: dict[str, dict]) -> dict[str, dict]:
@@ -1088,18 +1094,21 @@ def absorb_entries(table: dict, sources: list[dict], steps: list[Step], tracked:
                    tracked_dirs: set[str], gone: set[str]) -> tuple[dict[str, dict], list[str]]:
     """(entries, added): the live table with every read a source table holds
     for a step whose run text is this head's (`carried`), by `union_record`;
-    `added` names each new read as `step ID: KIND ITEM`."""
+    `added` names each new read as `step ID: KIND ITEM`, in the written form
+    (`written_entry`): a read the write would drop is not one."""
     live = {s.id: s.run_sha for s in steps if s.gated}
     entries = {k: v for k, v in table["steps"].items()}
-    added: list[str] = []
+    touched: list[str] = []
     for src in sources:
         for sid, new in carried(src, live, tracked, tracked_dirs, gone).items():
-            old = entries.get(sid) or {}
-            merged = union_record({"steps": entries}, {sid: new}, set(live))[sid]
-            added += [f"step {sid}: {k} {x}" for k in LIST_KINDS
-                      for x in merged[k] if x not in old.get(k, ())]
-            added += [f"step {sid}: {k}" for k in FLAG_KINDS if merged[k] and not old.get(k)]
-            entries[sid] = merged
+            entries[sid] = union_record({"steps": entries}, {sid: new}, set(live))[sid]
+            touched += [sid] * (sid not in touched)
+    added: list[str] = []
+    for sid in touched:
+        old = written_entry(table["steps"][sid], tracked) if sid in table["steps"] else {}
+        wrote = written_entry(entries[sid], tracked)
+        added += [f"step {sid}: {k} {x}" for k in LIST_KINDS for x in wrote[k] if x not in old.get(k, ())]
+        added += [f"step {sid}: {k}" for k in FLAG_KINDS if wrote[k] and not old.get(k)]
     return entries, added
 
 
@@ -2137,6 +2146,16 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
     held_old = {"steps": {**live_t["steps"], "a": ent(["tools/x/a.py", "tools/x/deleted.py"], sha=a_s.run_sha)}}
     ck("absorb: a committed read stays, whatever it names (only `prune` drops one)",
        "tools/x/deleted.py" in absorb_entries(held_old, [src_t], al, a_tracked, a_dirs, set())[0]["a"]["files"])
+    # main 47301135812: a probe under a directory the step lists was counted as added, the written
+    # table dropped it (compact_probes), and the standing commit had nothing to commit.
+    under = {"steps": {"a": ent(["tools/x/a.py"], ["docs/new.json"], ["docs"], sha=a_s.run_sha)}}
+    ck("absorb: a read the written table compacts away (a probe its listed directory answers for, a file "
+       "its `D/**` covers) is not added (the 47301135812 phantom)",
+       absorb_entries(live_t, [under], al, a_tracked, a_dirs, set())[1] == []
+       and [x for x in absorb_entries({"steps": {**live_t["steps"], "a": {**live_t["steps"]["a"],
+                                                                            "files": ["tools/**"]}}},
+                                      [src_t], al, a_tracked, a_dirs, {"tools/x/ignored.json"})[1]
+            if x.startswith("step a: files ")] == ["step a: files tests/lane.py"])
 
     # touched_steps and the partial drift `precheck` grades with.
     T = lambda *ch: touched_steps(list(ch), table, steps)  # noqa: E731
