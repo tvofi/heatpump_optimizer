@@ -578,6 +578,12 @@ def pr_body(head_sha: str, base_sha: str, rows: list[dict]) -> str:
         "",
         "none",
         "",
+        "## Contribution licence",
+        "",
+        "- [x] Written by this repository's own record automation under the three "
+        "points of the contributing guide's licence section.",
+        "Third-party: none",
+        "",
         "## Approval",
         "",
         "Opened by the hpo-author App. No review seat: where "
