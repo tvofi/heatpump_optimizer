@@ -1,0 +1,4 @@
+    - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
+      one step 14 forces is made, then raised. A test or acceptance ordering two
+      solves' scores (priced never above unpriced) holds by construction only on a
+      convex solve: elsewhere measure the order before building.
