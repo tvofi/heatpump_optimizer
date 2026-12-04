@@ -1,0 +1,13 @@
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index b8056e3a46..75910c2d17 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -3420,7 +3420,7 @@ def _drained(results: list[tuple[dict, str]], entries: dict):
+     night. A tail cut has no verdict (`pin_summary` counts it apart from a
+     survivor), so it owes a human nothing yet."""
+     cut = {m["anchor"] for m, v in results
+-           if v in ("SKIP-BUDGET", "SKIP-BUDGET-TAIL")}
++           if v in ("SKIP-BUDGET",)}
+     return [(m, v) for m, v in results
+             if m["anchor"] not in entries and m["anchor"] not in cut]
+ 
