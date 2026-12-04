@@ -248,10 +248,6 @@ def applied_calibration(
     return max(1.0, measured), "wood_floor"
 
 
-def _finite(value: Any) -> bool:
-    return isinstance(value, (int, float)) and math.isfinite(value)
-
-
 def below_meter_floor(booked_kwh: float, metered_kwh: float) -> bool:
     """Whether a row's booked reference kWh is under ``METER_FLOOR`` of its
     metered kWh, over at least ``MIN_CALIBRATION_KWH`` metered."""
@@ -387,8 +383,7 @@ class MonthlyLedger:
         if dt > 0:
             self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
-        fee = pending.get("grid_fee")
-        fee_per_kwh = float(fee) if isinstance(fee, (int, float)) and math.isfinite(fee) else 0.0
+        fee_per_kwh = finite_float(pending.get("grid_fee"), 0.0)
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
         if self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
@@ -454,7 +449,7 @@ class MonthlyLedger:
         """Per source, [modelled heat kW, cost per kWh]: its ``FUEL_LINE_PREFIX``
         line priced at that cost, or, either missing, the interval's unpriced hours."""
         for source, (kw_th, cost) in fuel.items():
-            if _finite(kw_th) and _finite(cost):
+            if finite_float(kw_th) is not None and finite_float(cost) is not None:
                 self.add(when, FUEL_LINE_PREFIX + source, kwh=kw_th * dt, sek=kw_th * dt * cost)
             else:
                 self.observe_meta_mean(when, source + UNPRICED_META_SUFFIX, dt)
