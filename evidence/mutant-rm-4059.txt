@@ -1,5 +1,0 @@
-DELIVERY STATUS OK — 14 rowed, 1 pending, 0 overdue (overdue at 12 commits)
-  pending  #4059 9a64ccb 2 commit(s) since — ci: absorb main's measured self-test reads
-
-This check is NOT a required context and a red here blocks no merge. Pending is the ordinary state: the protocol writes rows in batches, and only OVERDUE means a batch has stopped being drained.
-rc=0

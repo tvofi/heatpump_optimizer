@@ -1,0 +1,2 @@
+AUTOMERGE REFUSE #4055: #4024: the row is not the API's facts (merge `7f3fe47`, title 'R11-D3-PINS-inputs: D3 test pins for inputs'); expected '- [#4024](https://github.com/tvofi/heatpump_optimizer/pull/4024) — **merged `7f3fe47`**, R11-D3-PINS-inputs: D3 test pins for inputs'
+rc=1

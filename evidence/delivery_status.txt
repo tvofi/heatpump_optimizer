@@ -1,5 +1,5 @@
-DELIVERY STATUS OK — 15 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+head 4973ad3d172b11ed02bcf58d0c77637bf6dac6cb
+DELIVERY STATUS OK — 17 rowed, 0 pending, 0 overdue (overdue at 12 commits)
   every merge in the window carries a row
 
 This check is NOT a required context and a red here blocks no merge. Pending is the ordinary state: the protocol writes rows in batches, and only OVERDUE means a batch has stopped being drained.
-rc=0
