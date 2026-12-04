@@ -1,0 +1,15 @@
+  1038 unpinned site(s) of 8789 candidate sites, 1044 at the ratchet base 23aeef53504b01d034a32ba603f1fbe04c7c5f6b; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 7 production file(s) whose code this diff adds or modifies
+ANCHOR -- 2 site(s) of custom_components/heatpump_optimizer/cop_law.py:_grid_refusal CMP_BOUND fbfb3749
+  2 mutant(s) over 1 file(s); drivers in play: tests/features_model.py
+  null control: custom_components/heatpump_optimizer/cop_law.py:32 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/features_model.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/cop_law.py:32 NULL_COMMENT survived every driver
+  2 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_model.py: rc=0 failed=0 1s
+  null control custom_components/heatpump_optimizer/cop_law.py:32 NULL_COMMENT survived tests/features_model.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  PIN NOT REPRODUCED custom_components/heatpump_optimizer/cop_law.py:_grid_refusal CMP_BOUND fbfb3749: pinned to tests/features_model.py, LIVES -- a human re-pins, triages or adds the test; the pin is untouched
+PIN RE-VERIFICATION: 1 reproduced, 1 not reproduced, 0 not re-verified
+  killed by tests/features_model.py: custom_components/heatpump_optimizer/cop_law.py:139 CMP_BOUND
+  LIVES: custom_components/heatpump_optimizer/cop_law.py:139 CMP_BOUND

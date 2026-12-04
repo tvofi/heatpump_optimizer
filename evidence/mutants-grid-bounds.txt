@@ -1,0 +1,3 @@
+MUTANT G1 _grid_refusal lower bound strict (bounds[0] < v): KILLED by tests/features_model.py
+   tests/features_model.py rc=1 ['  FAIL the lift ratio above the top row is floored at 0.25', '1 of 41 FEATURE CHECKS (MODEL SEAM) FAILED']
+MUTANT G2 _grid_refusal upper bound strict (v < bounds[1]): SURVIVED

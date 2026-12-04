@@ -1,0 +1,8 @@
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_actuation.py: merged as a set (126 entries)
+  closures.tests/features_surface.py: merged as a set (155 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1671 entries)
+  re-run the gate that owns this file before pushing
+3f69f94d854982fcd6bce929030a98135dd9c0db
+rc=0
