@@ -610,6 +610,8 @@ MUTANTS = [
     ("cloud_dispatch-30", "cloud_dispatch.py", '"`PREPR_SKIP_CLOSURES=1` (closures-autofix covers the pull request) rather than stopping, and say so "',
      '"rather than stopping, and say so "'),
     ("cloud_dispatch-31", "cloud_dispatch.py", 'f"{STOP_CHANNEL}.")', '"report it in your result instead.")'),
+    ("cloud_dispatch-32", "cloud_dispatch.py", '    _git(repo_dir, "fetch", "-q", "origin", sha)\n    r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:design.md"]',
+     '    r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:design.md"]'),
     ("bus-16", "bus.sh", '  [ "$tip" = "$h" ] || die "dispatch-handoff: handoff/$t is at ${tip:-nothing}, not $h; a reviewer is dispatched at the handoff tip"  # mut:handofftip', "  true"),
     ("bus-17", "bus.sh", """  if awk -v k="topic:$t $h " 'index($0, k) == 1 { f = 1 } END { exit !f }' "$S/dispatched" 2>/dev/null; then  # mut:handoffdup""", "  if false; then"),
     ("bus-18", "bus.sh", """  done < <(awk -v k="topic:$t " 'index($0, k) == 1' "$S/dispatched" 2>/dev/null)  # mut:rekeyfilter""", "  done < /dev/null"),

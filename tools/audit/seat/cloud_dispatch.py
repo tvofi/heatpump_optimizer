@@ -757,7 +757,7 @@ SEAT_REFUSED = " seat-refused"
 def verdict_first(repo_dir: str, sha: str) -> str:
     """Line 1 of verdict.md at `sha`, or "" when the commit holds none."""
     r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:verdict.md"], capture_output=True, text=True)
-    return r.stdout.split("\n", 1)[0] if r.returncode == 0 else ""
+    return r.stdout.partition("\n")[0] if r.returncode == 0 else ""
 
 
 def design_rounds(repo_dir: str, vtip: str) -> int:
@@ -770,7 +770,7 @@ def design_blocked(repo_dir: str, sha: str) -> str:
     """Line 1 of design.md at `sha` when it is the designer's stop (`Design blocked: ...`), else ""."""
     _git(repo_dir, "fetch", "-q", "origin", sha)
     r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:design.md"], capture_output=True, text=True)
-    first = r.stdout.split("\n", 1)[0] if r.returncode == 0 else ""
+    first = r.stdout.partition("\n")[0] if r.returncode == 0 else ""
     return first if first.startswith("Design blocked:") else ""
 
 
@@ -1209,7 +1209,9 @@ def _group_checks(check) -> None:
         check("a revise of any other class still counts as a round and still dispatches the designer (null control)",
               rounds(fetched(dispatch("R10-BIG", "design-reviewer"), "PROMPT.md")) == str(int(r_before) + 1)
               and dispatch("R10-BIG", "designer") == "dispatch/designer-r10-big")
-        _publish(str(work), "design/r10-big", {"design.md": "Design blocked: bus: REFUSE: the note is empty\n"})
+        btip = _publish(str(vclone), "design/r10-big", {"design.md": "Design blocked: bus: REFUSE: the note is empty\n"})
+        check("the blocked design tip is absent from the dispatching clone before the dispatch (its fetch is observable)",
+              subprocess.run(["git", "-C", str(work), "cat-file", "-e", btip], capture_output=True).returncode != 0)
         check("a design reviewer is refused over a `Design blocked:` design tip, which names the designer to re-dispatch",
               "re-dispatch the designer" in reason("R10-BIG", "design-reviewer"))
         _publish(str(work), "design/r10-big", {"design.md": "# Design note\n\nDesign blocked: in a body line is a note\n"})
@@ -1892,9 +1894,6 @@ def self_test() -> int:
     check("the reviewer blocks on main only for a merge-tree conflict, never a clean head behind main",
           "`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a conflict" in rv
           and "never on a head that is behind main but merges cleanly" in rv)
-    check("the fixer is told to push BLOCKED.md, opened by a Question line, before stopping on a question",
-          f"first pushes `BLOCKED.md` to refs/heads/{WIP_NS}/t-1" in fx and "opens it with a `Question:` line" in fx
-          and all("BLOCKED.md" not in t for r, t in prompts.items() if r != "fixer"))
     # R11-DISPATCH-STOP-TEXT: every cloud stop goes to the role's stop channel, a pushed ref; nothing reads a "result".
     pr_ = prompts["probe"]
     check("no role's text routes a stop to `your result`: the probe's own body is its one result channel",
@@ -1906,7 +1905,8 @@ def self_test() -> int:
     check("the fixer routes every stop, code or no code, to BLOCKED.md on its step ref with the refusing command",
           f"Your stop channel: every stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) first pushes `BLOCKED.md` "
           f"to refs/heads/{WIP_NS}/t-1, code or no code, holding the refusing command and its last lines" in fx
-          and "a question opens it with a `Question:` line" in fx)
+          and "a question opens it with a `Question:` line" in fx
+          and all("BLOCKED.md" not in t for r, t in prompts.items() if r != "fixer"))
     check("the designer stops on a `Design blocked:` note and the design reviewer on a `seat-refused` revise, each by its own push",
           "a design.md whose first line is `Design blocked: <the refusing line>`" in prompts["designer"]
           and f"`Design review: revise {head} seat-refused`" in prompts["design-reviewer"]
@@ -1919,7 +1919,7 @@ def self_test() -> int:
           and "repair the body as the refusal line names and re-run `body_push.sh`" in fx
           and "until refs/heads/handoff-body/t-1 names your code tip" in fx
           and "exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`)" in fx
-          and fx.find("re-run `body_push.sh`") < fx.find("exits 4 (its output"))
+          and re.search(r"re-run `body_push.sh`.*exits 4 \(its output", fx, re.S) is not None)
     check("no other role is told the in-seat body repair (null control)",
           all("re-run `body_push.sh`" not in t for r, t in prompts.items() if r != "fixer"))
     check("the fixer reruns prepr.sh with PREPR_SKIP_CLOSURES=1 when its closures step fails here, said in Friction; no other role (null)",
