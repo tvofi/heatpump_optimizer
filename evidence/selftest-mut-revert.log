@@ -84,7 +84,7 @@
   ok   and is not tried a fourth time
   ok   the refusal is owed in the level file, once, with its reason
   ok   a refusal of the ref itself (rc 2) is refused at once, with its reason
-ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the tick reads /tmp/cloud_relay_st.Y3OoH8/state
+ledger: dispose wrote to /tmp/cloud_relay_st.tNELEW, not the default home; the tick reads /tmp/cloud_relay_st.tNELEW/state
   ok   a disposed refusal is not owed
   ok   with the real bus.sh push-verdict the relay passes
   ok   and confirms the remote tip as carrying its verdict tree
@@ -103,7 +103,7 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   dispose --log FILE (the CLI) takes the ref
   ok   and drops its line from the level beside that log
   ok   null control: an undisposed rev- ref is relayed (pushed for #5)
-ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the tick reads /tmp/cloud_relay_st.Y3OoH8/state
+ledger: dispose wrote to /tmp/cloud_relay_st.tNELEW, not the default home; the tick reads /tmp/cloud_relay_st.tNELEW/state
   ok   a rev- ref disposed at its sha is not relayed: nothing pushed, review/5 unmoved
   ok   null control: a disposed ref whose tip moved is relayed at the new sha
   ok   a handoff verdict whose topic has no pull request is reported HELD-NOPR
@@ -117,7 +117,7 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   null control: the same verdict over a head that carries is relayed at the handoff head, on #71
   ok   and the carry predicate was asked handoff-head then PR-head
   ok   and its ref and sha are recorded as relayed
-ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the tick reads /tmp/cloud_relay_st.Y3OoH8/state
+ledger: dispose wrote to /tmp/cloud_relay_st.tNELEW, not the default home; the tick reads /tmp/cloud_relay_st.tNELEW/state
   ok   Carry 30: a revt- ref disposed at its sha is not relayed either
   ok   and a disposed revt- ref that moved is relayed at its new sha (null control)
   ok   a pending-ci draft over a WAIT head is held (rc 75), one HELD-PENDING-CI line naming the context
@@ -145,19 +145,23 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   null control: a numeric bound at the same GREEN head posts
   ok   a handoff with no body ref does nothing
   ok   and is owed HELD-NOBODY on the level, never skipped in silence (#3358)
-  ok   a handoff ahead of its PR runs update_pr with branch and code sha
-  ok   the issues come from the body's closing keywords
-  ok   the body handed to update_pr is the handoff-body BODY.md
+  FAIL a handoff ahead of its PR runs update_pr with branch and code sha (rc=2, want 0)
+  FAIL the issues come from the body's closing keywords (rc=2, want 0)
+  FAIL the body handed to update_pr is the handoff-body BODY.md (rc=2, want 0)
+cat: /tmp/cloud_relay_st.tNELEW/body.path: No such file or directory
   ok   the body update_pr gets passes prepr's body-path check (not directly in a shared root)
-  ok   and that body's directory is removed after the update
-  ok   held runs are approved on the branch
-  ok   dispatch runs at the NEW head
-  ok   reviewer-fire is opened in the ledger with pr, head and nonce
+cat: /tmp/cloud_relay_st.tNELEW/body.path: No such file or directory
+  FAIL and that body's directory is removed after the update (rc=1, want 0)
+cat: /tmp/cloud_relay_st.tNELEW/approved: No such file or directory
+  FAIL held runs are approved on the branch (rc=1, want 0)
+cat: /tmp/cloud_relay_st.tNELEW/dispatched.seen: No such file or directory
+  FAIL dispatch runs at the NEW head (rc=1, want 0)
+  FAIL reviewer-fire is opened in the ledger with pr, head and nonce (rc=1, want 0)
   ok   and the log carries no OWED line
   ok   a handoff already merged into its PR does nothing (null control)
-  ok   #3358's shape: fix/<t>-pr behind handoff/<t>-pr, handoff/<t> an older tip in its head, runs update_pr at handoff/<t>-pr
-  ok   #3358's null control: a head holding handoff/<t>-pr has neither an update nor a level line nor a skip line
-  ok   a held PR whose handoff is already in its head prints no HELD (nothing to hold)
+  FAIL #3358's shape: fix/<t>-pr behind handoff/<t>-pr, handoff/<t> an older tip in its head, runs update_pr at handoff/<t>-pr (rc=2, want 0)
+  FAIL #3358's null control: a head holding handoff/<t>-pr has neither an update nor a level line nor a skip line (rc=1, want 0)
+  FAIL a held PR whose handoff is already in its head prints no HELD (nothing to hold) (rc=0, want 1)
   ok   a held PR whose handoff is ahead is not updated
   ok   and prints HELD with the handoff tip it did not apply
   ok   the HELD line is printed once per pass
@@ -166,13 +170,13 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   a held PR whose handoff tip moved is still not updated
   ok   and HELD names the moved tip
   ok   a hold outranks a recorded failed update: still HELD
-  ok   an unheld PR is updated as before (null control)
+  FAIL an unheld PR is updated as before (null control) (rc=2, want 0)
   ok   and prints no HELD
-  ok   a held #141 does not hold #41 (whole-line match)
+  FAIL a held #141 does not hold #41 (whole-line match) (rc=1, want 0)
   ok   and prints no HELD
-  ok   an empty hold file holds nothing
-  ok   comments and blank lines are allowed and hold nothing
-  ok   no hold file holds nothing
+  FAIL an empty hold file holds nothing (rc=1, want 0)
+  FAIL comments and blank lines are allowed and hold nothing (rc=1, want 0)
+  FAIL no hold file holds nothing (rc=1, want 0)
   ok   held <pr> says held (rc 0) for a listed PR
   ok   held <pr> says not held (rc 1) for an unlisted PR
   ok   held <pr> matches the whole line (#4 is not #41)
@@ -272,12 +276,12 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   the HELD-VERDICT line is printed once per pass
   ok   and owes handoff-held in the level once after two passes
   ok   and the event log carries no level line
-  ok   a merge verdict naming an older head still updates (null control)
+  FAIL a merge verdict naming an older head still updates (null control) (rc=2, want 0)
   ok   and prints no HELD
   ok   and a pass that holds nothing drops handoff-held from the level
-  ok   a blocked verdict at the head still updates (null control)
-  ok   a merge verdict whose head is not exactly the live head still updates
-  ok   no verdict ref and no review updates (null control)
+  FAIL a blocked verdict at the head still updates (null control) (rc=1, want 0)
+  FAIL a merge verdict whose head is not exactly the live head still updates (rc=1, want 0)
+  FAIL no verdict ref and no review updates (null control) (rc=1, want 0)
   ok   a listed verdict ref the fetch cannot find freezes the head (rc 0)
   ok   and says UNREAD
   ok   a listed sha the fetched ref does not carry (it moved since the listing) is UNREAD too
@@ -286,78 +290,88 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   and prints HELD-REVIEW naming the dispatch's nonce prefix and time (P288)
   ok   and owes handoff-held REVIEW with that evidence in the level, naming no probe ref (in flight)
   ok   a returned verdict neither relayed, refused nor disposed still holds, and the level names the probe's state
-  ok   the dispatch's verdict refused by the relay releases HELD-REVIEW: update_pr runs
+  FAIL the dispatch's verdict refused by the relay releases HELD-REVIEW: update_pr runs (rc=2, want 0)
   ok   and says RELEASED-REVIEW naming the dispatch
   ok   null control: the same probe no longer refused holds again
-  ok   the dispatch's verdict disposed releases HELD-REVIEW too
+  FAIL the dispatch's verdict disposed releases HELD-REVIEW too (rc=2, want 0)
   ok   a verdict at an older head does not dispose the review: still HELD-REVIEW
-  ok   once a verdict at the head posts, the held edits land: update_pr runs
+  FAIL once a verdict at the head posts, the held edits land: update_pr runs (rc=2, want 0)
   ok   a posted merge verdict at the head turns the review hold into HELD-VERDICT
-  ok   a dispatch at an older head holds nothing (null control)
-  ok   a dispatch of another PR at the same head holds nothing (null control)
-  ok   a detached worktree at the head with no dispatch record updates (the #2953 shape)
+  FAIL a dispatch at an older head holds nothing (null control) (rc=1, want 0)
+  FAIL a dispatch of another PR at the same head holds nothing (null control) (rc=1, want 0)
+  FAIL a detached worktree at the head with no dispatch record updates (the #2953 shape) (rc=1, want 0)
   ok   and prints no HELD-REVIEW
   ok   the same with a dispatch record at the head holds (a record without a time says at=-)
-  ok   a released PR with a merge verdict at its head is updated
+  FAIL a released PR with a merge verdict at its head is updated (rc=1, want 0)
   ok   a released #141 does not release #41 (whole-line match)
   ok   a held and released PR is HELD: the hold outranks the release
   ok   and not updated
   ok   a malformed release file refuses the pass (rc 2)
   ok   and updates nothing
   ok   and owes handoff-hold-malformed naming the release file
-  ok   a relayed update runs from the levelled tools tree, at origin/main, and passes the guard (P283)
-  ok   the tools tree was moved from the commit behind to origin/main
+  FAIL a relayed update runs from the levelled tools tree, at origin/main, and passes the guard (P283) (rc=1, want 0)
+  FAIL the tools tree was moved from the commit behind to origin/main (rc=1, want 0)
   ok   and its lock is released after the update
   ok   the relay's own checkout is never moved or run
-  ok   null control: a dirty tools tree is refused by name, no update runs
+  FAIL null control: a dirty tools tree is refused by name, no update runs (rc=1, want 0)
   ok   and the tree is left untouched (its commit and its edit)
-  ok   and the refusal is owed on the level, unrecorded, so the next pass retries
+  FAIL and the refusal is owed on the level, unrecorded, so the next pass retries (rc=1, want 0)
   ok   and not noted as a failed update
-  ok   a tools tree held by a live relay is busy: no update
-  ok   and owed handoff-skipped BUSY on the level, never skipped in silence (#3358)
-  ok   a lock whose pid is dead is taken over and the update runs
-  ok   a failed update is tried once
-  ok   and owes handoff-update in the level file, at the topic's tip, with the update's last line
+  FAIL a tools tree held by a live relay is busy: no update (rc=1, want 0)
+  FAIL and owed handoff-skipped BUSY on the level, never skipped in silence (#3358) (rc=1, want 0)
+  FAIL a lock whose pid is dead is taken over and the update runs (rc=1, want 0)
+tools/audit/seat/cloud_relay.sh: line 1771: /tmp/cloud_relay_st.tNELEW/updated: No such file or directory
+  FAIL a failed update is tried once (rc=1, want 0)
+  FAIL and owes handoff-update in the level file, at the topic's tip, with the update's last line (rc=1, want 0)
   ok   once after two passes (a level, rewritten)
-  ok   a busy update is tried again on the next pass
+tools/audit/seat/cloud_relay.sh: line 1778: /tmp/cloud_relay_st.tNELEW/updated: No such file or directory
+  FAIL a busy update is tried again on the next pass (rc=1, want 0)
   ok   and is not recorded failed
-  ok   nor owed as a failed update
-  ok   but owed handoff-skipped BUSY on the level, once, never skipped in silence (#3358)
-  ok   (a) an ancestry-reds refusal that then clears updates on the retry, with no ref moved
-  ok   (c) three refusals of a retryable class stop: three runs over five passes
-  ok   (c) and the third is recorded and owed with its reason
-  ok   (d) a ci-predict refusal whose output also holds the unpinned-sites skip line is rerun
-  ok   (b) an unpinned-sites refusal with the same body is not rerun
-  ok   (b) and it is recorded at once, owed with its reason
-  ok   (b) a new body reruns it
-  ok   the backoff holds a retryable refusal back: one run in two passes
-  ok     and owes it meanwhile with its reason
-  ok   a failed update's handoff-update line ends in its last REFUSE line
-  ok   and keeps it on the next pass, which does not retry
-  ok   while cloud-handoff-failed keeps its <topic> <code sha> <body sha> line
-  ok   an update failing with no REFUSE line records its last line
+  FAIL nor owed as a failed update (rc=0, want 1)
+  FAIL but owed handoff-skipped BUSY on the level, once, never skipped in silence (#3358) (rc=1, want 0)
+  FAIL (a) an ancestry-reds refusal that then clears updates on the retry, with no ref moved (rc=1, want 0)
+  FAIL (c) three refusals of a retryable class stop: three runs over five passes (rc=1, want 0)
+  FAIL (c) and the third is recorded and owed with its reason (rc=1, want 0)
+  FAIL (d) a ci-predict refusal whose output also holds the unpinned-sites skip line is rerun (rc=1, want 0)
+  FAIL (b) an unpinned-sites refusal with the same body is not rerun (rc=1, want 0)
+  FAIL (b) and it is recorded at once, owed with its reason (rc=1, want 0)
+  FAIL (b) a new body reruns it (rc=1, want 0)
+  FAIL the backoff holds a retryable refusal back: one run in two passes (rc=1, want 0)
+  FAIL   and owes it meanwhile with its reason (rc=1, want 0)
+  FAIL a failed update's handoff-update line ends in its last REFUSE line (rc=1, want 0)
+  FAIL and keeps it on the next pass, which does not retry (rc=1, want 0)
+cat: /tmp/cloud_relay_st.tNELEW/state/cloud-handoff-failed: No such file or directory
+  FAIL while cloud-handoff-failed keeps its <topic> <code sha> <body sha> line (rc=1, want 0)
+  FAIL an update failing with no REFUSE line records its last line (rc=1, want 0)
   ok   a body whose Code: names the previous handoff head runs no update_pr
   ok   and owes one handoff-body-stale line at the handoff tip, naming the body's head
   ok   and records no failed update
-  ok   a body whose Code: names the current handoff head updates (null control)
+  FAIL a body whose Code: names the current handoff head updates (null control) (rc=2, want 0)
   ok   and the stale line is gone
-  ok   a body with no Code: line updates as before (null control)
+  FAIL a body with no Code: line updates as before (null control) (rc=2, want 0)
   ok   a pass with no bodied record seeds it with the contained topic's body and runs nothing
   ok   a body already applied runs nothing on the next pass (null control)
-  ok   a new body for a head holding its handoff runs update_pr once, body-only (code -)
-  ok   the next body move runs it once more
-  ok   a new body at a contained head holding a merge verdict runs update_pr once, body-only
+cat: /tmp/cloud_relay_st.tNELEW/hupdated: No such file or directory
+  FAIL a new body for a head holding its handoff runs update_pr once, body-only (code -) (rc=1, want 0)
+grep: /tmp/cloud_relay_st.tNELEW/hupdated: No such file or directory
+  FAIL the next body move runs it once more (rc=1, want 0)
+cat: /tmp/cloud_relay_st.tNELEW/hupdated: No such file or directory
+  FAIL a new body at a contained head holding a merge verdict runs update_pr once, body-only (rc=1, want 0)
   ok   and is neither printed HELD nor owed handoff-held
-  ok   a new body at a contained head with a reviewer dispatched runs update_pr once, body-only
+cat: /tmp/cloud_relay_st.tNELEW/hupdated: No such file or directory
+  FAIL a new body at a contained head with a reviewer dispatched runs update_pr once, body-only (rc=1, want 0)
   ok   a handoff tip the verdicted head does not hold is still HELD-VERDICT (null control)
   ok   and runs no update and owes handoff-held
   ok   a contained body with no Code: line runs nothing, and is recorded applied
   ok   a contained body naming another code head runs nothing and is owed stale
-  ok   a failed update's handoff-update line ends in the last of its REFUSE lines
-  ok   and the update's whole output reaches the relay's stderr
-  ok   a failed body-only run is recorded on topic, code and body sha
-  ok   and not retried on the next pass, which keeps its reason
-  ok   a new body re-triggers it
+  FAIL a failed update's handoff-update line ends in the last of its REFUSE lines (rc=1, want 0)
+  FAIL and the update's whole output reaches the relay's stderr (rc=1, want 0)
+cat: /tmp/cloud_relay_st.tNELEW/state/cloud-handoff-failed: No such file or directory
+  FAIL a failed body-only run is recorded on topic, code and body sha (rc=1, want 0)
+grep: /tmp/cloud_relay_st.tNELEW/hupdated: No such file or directory
+  FAIL and not retried on the next pass, which keeps its reason (rc=1, want 0)
+grep: /tmp/cloud_relay_st.tNELEW/hupdated: No such file or directory
+  FAIL a new body re-triggers it (rc=1, want 0)
   ok   a handoff ref with no open PR is OWED in the level file
   ok   a handoff ref with an open PR is not (null control)
   ok   nor its handoff-body ref (null control)
@@ -369,15 +383,15 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   null control: a handoff committed after its topic's merge stays owed
   ok   a no-PR handoff ref a live fix/ head carries is not owed (the ledger's ancestry close)
   ok   a handoff-body ref with no open PR is OWED
-ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the tick reads /tmp/cloud_relay_st.Y3OoH8/state
-ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the tick reads /tmp/cloud_relay_st.Y3OoH8/state
+ledger: dispose wrote to /tmp/cloud_relay_st.tNELEW, not the default home; the tick reads /tmp/cloud_relay_st.tNELEW/state
+ledger: dispose wrote to /tmp/cloud_relay_st.tNELEW, not the default home; the tick reads /tmp/cloud_relay_st.tNELEW/state
   ok   disposed no-PR refs are not owed
   ok   a disposed no-PR ref that moved is OWED again
   ok   a failed PR listing leaves the level as it was (unknown is not 'nothing owed')
   ok   an unreadable ledger leaves the handoff level as it was (rc 2 is not 'nothing owed')
   ok   a handoff ahead of its PR whose body names the old tip prints HELD-BODY once per pass
   ok   and runs no update and owes one handoff-held line with why BODY
-  ok   once the body names the new tip the update runs (null control)
+  FAIL once the body names the new tip the update runs (null control) (rc=2, want 0)
   ok   and prints no HELD-BODY and owes no handoff-held (null control)
   ok   a body-only handoff with a body newer than the head prints BODY-ONLY once per pass
   ok   runs nothing and owes exactly one handoff-body-unapplied line after two passes
@@ -390,12 +404,12 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   a hold line for an open PR does not (null control)
   ok   and the stale line is gone with the hold line
   ok   while the update runs, the handoff-no-pr line for an orphan handoff ref is already on the level
-  ok   and the run is in flight (the stub has started)
+  FAIL and the run is in flight (the stub has started) (rc=1, want 0)
   ok   while the relay push runs, the probe-ref line is already on the level
   ok   and the push is in flight
   ok   pass --loop is the only loop (a bad interval is refused)
   ok   pass runs both arms once and returns
-  ok   the pass fired the handoff arm
+  FAIL the pass fired the handoff arm (rc=1, want 0)
   ok   a relayed review whose confirm failed is owed on the level, with confirm's last stderr line
   ok   and nothing is posted yet
   ok   the next pass confirms it and logs POSTED
@@ -406,7 +420,7 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   and owes nothing
   ok   an undispatched review is owed once in the level after two passes (null control)
   ok   and confirm never runs on it
-ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the tick reads /tmp/cloud_relay_st.Y3OoH8/state
+ledger: dispose wrote to /tmp/cloud_relay_st.tNELEW, not the default home; the tick reads /tmp/cloud_relay_st.tNELEW/state
   ok   a disposed review is not owed
   ok   a review/<pr> tip the relay did not push is left to the orchestrator (null control)
   ok   and owes nothing
@@ -429,16 +443,24 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   with no stub, the relay launches the levelled tree's update_pr.sh as a job and returns, the slot's lock held by the job; a TERM ends the update in its own order and frees the slot (was: runs update_pr.sh beside it as the lead)
   ok   a TERM to the relay's whole process group reaches neither the job's wrapper nor its update: it finishes, status 0 (was: reaches the update only through the relay's reap)
   ok   a KILL to the relay's whole process group leaves the in-flight update to finish under its own lock, and its wrapper records status 0
-  ok   P12 hold-all (2026-11-11): a verdict returning while an update runs is relayed on the next pass (probe_arm ran with the job live)
-  ok   P12 long prepr (2026-11-13T08:49Z, 57 min): the same, the pass never inside the update
-  ok   P12 conflict on main (2026-11-13T18:00Z): the same, and the failed job's tail runs only at its reap
-  ok     ... whose refusal is then owed handoff-update, retry class, as an update that ran in the pass was
-  ok   a PR whose update runs is owed '#<pr> UPDATING pid=<p> <age>s' on the level (#3358: never skipped in silence)
-  ok   and is not launched twice, and its tail has not run (no dispatch)
-  ok   once its status is written the next pass reaps it: REAPED #41 rc=0 after <s> s, then the reviewer dispatch
+tools/audit/seat/cloud_relay.sh: line 2137: /tmp/cloud_relay_st.tNELEW/probes: No such file or directory
+  FAIL P12 hold-all (2026-11-11): a verdict returning while an update runs is relayed on the next pass (probe_arm ran with the job live) (rc=1, want 0)
+tools/audit/seat/cloud_relay.sh: line 2137: /tmp/cloud_relay_st.tNELEW/probes: No such file or directory
+  FAIL P12 long prepr (2026-11-13T08:49Z, 57 min): the same, the pass never inside the update (rc=1, want 0)
+tools/audit/seat/cloud_relay.sh: line 2137: /tmp/cloud_relay_st.tNELEW/probes: No such file or directory
+  FAIL P12 conflict on main (2026-11-13T18:00Z): the same, and the failed job's tail runs only at its reap (rc=1, want 0)
+  FAIL   ... whose refusal is then owed handoff-update, retry class, as an update that ran in the pass was (rc=1, want 0)
+  FAIL a PR whose update runs is owed '#<pr> UPDATING pid=<p> <age>s' on the level (#3358: never skipped in silence) (rc=1, want 0)
+tools/audit/seat/cloud_relay.sh: line 2148: /tmp/cloud_relay_st.tNELEW/bpids: No such file or directory
+  FAIL and is not launched twice, and its tail has not run (no dispatch) (rc=1, want 0)
+  FAIL once its status is written the next pass reaps it: REAPED #41 rc=0 after <s> s, then the reviewer dispatch (rc=1, want 0)
   ok     (mut:reapfirst: with the reap gone no job is ever reaped; this row reads its REAPED line)
+  FAIL with no $BASHPID the job's pid file holds its live wrapper's pid: the running update's parent (rc=1, want 0)
+  FAIL   and job_live reads the running job live (a: no reap before its status; c: it fills the slot) (rc=1, want 0)
+  FAIL   and job_locks names its branch lock (e: the job bound, not the 900 s bound) (rc=1, want 0)
+  ok     and the recorded process ends with the job
   ok   a PR past the slot bound is not launched and is owed QUEUED on the level
-  ok   null control: with HPO_RELAY_UPDATE_SLOTS=2 the same PR launches beside it
+  FAIL null control: with HPO_RELAY_UPDATE_SLOTS=2 the same PR launches beside it (rc=1, want 0)
   ok   a job whose status is partial is kept, not reaped: its PR stays UPDATING and nothing is relaunched
   ok   a job whose wrapper is gone with no status is reaped rc 1 (REAPED), owed 'update ended without status', retry class
   ok   a held branch lock aged 901 s by its recorded start is STUCK, naming branch, run pid and age
@@ -549,8 +571,4 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Y3OoH8, not the default home; the t
   ok   a PREDICTOR refusal naming an owed red: the carry-fold level line names the owed red text for the seat's next message
   ok   ... which carries the check's name, conclusion and error lines, read at PR #77's head
   ok   null control: a PREDICTOR refusal naming no owed red adds no text and reads no check
-cloud_relay self-test: 545 checks, 0 failed
-
-real	3m21.404s
-user	2m2.370s
-sys	0m39.388s
+cloud_relay self-test: 549 checks, 76 failed

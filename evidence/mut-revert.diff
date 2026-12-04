@@ -1,0 +1,22 @@
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index 46514af947..d576f0cbc7 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -629,6 +629,7 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
+ # level. No bound kills a job: stuck_arm reports one past HPO_RELAY_JOB_STUCK_SECS.
+ job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update, its exit code written to <job dir>/status at its end
+   local jd=$1 sl=$2 bo=$3 l rc r2; shift 3
++  echo "$BASHPID" > "$jd/pid"
+   trap ':' TERM INT HUP  # a handler, not an ignore: a stop interrupts this wait, never the update, which inherits no ignored signal
+   HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+   while :; do rc=0; wait "$l" || rc=$?; [ "$rc" -gt 128 ] && kill -0 "$l" 2>/dev/null || break; done
+@@ -817,7 +818,8 @@ handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches
+     # A body-only move skipped the review freeze, so update_pr.sh refuses one that would move the head.
+     # The wrapper's pid is the launching subshell's $!, written before the subshell returns: bash 3.2 (the macOS
+     # host's /bin/bash) has no $BASHPID, and an empty pid reads every live job dead (fix review of #4078).
+-    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & echo "$!" > "$bd/pid" )  # never-empty: upd is the stub or the bash update_pr.sh command
++    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & )  # never-empty: upd is the stub or the bash update_pr.sh command
++    for ((k = 0; k < 100; k++)); do [ -s "$bd/pid" ] && break; sleep 0.05; done
+     [ "$sl" = - ] || [ ! -s "$bd/pid" ] || cp -f "$bd/pid" "$sl/pid"  # the slot is the job's now, not this relay's
+     echo "$(date -u +%FT%TZ) cloud_relay: LAUNCHED #$pr pid=$(cat "$bd/pid" 2>/dev/null) job ${bd##*/}"
+   done < "$state/cloud-prs.$$"

@@ -1,1 +1,0 @@
-44:+  echo "$BASHPID" > "$jd/pid"
