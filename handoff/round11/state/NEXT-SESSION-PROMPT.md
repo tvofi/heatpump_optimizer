@@ -15,7 +15,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-CARRY-MERGE-TRAIN (stage carries-open, branch `handoff/r11-carry-merge-train`): `git fetch origin handoff/r11-carry-merge-train && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-RELAY-P12 (stage carries-open, branch `fix/r11-carry-relay-p12`): `git fetch origin fix/r11-carry-relay-p12 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-PREDICT (stage in-progress, branch `fix/r11-carry-predict`): `git fetch origin fix/r11-carry-predict && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-PREDICT (stage carries-open, branch `fix/r11-carry-predict`): `git fetch origin fix/r11-carry-predict && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-BEAT-RECORD (stage in-progress, branch `fix/r11-carry-beat-record`): `git fetch origin fix/r11-carry-beat-record && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-TOOLCHAIN (stage carries-open, branch `fix/r11-carry-toolchain`): `git fetch origin fix/r11-carry-toolchain && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
