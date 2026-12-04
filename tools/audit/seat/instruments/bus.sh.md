@@ -40,6 +40,14 @@
   records. An unreadable answer refuses and records nothing; APPROVAL-OWED (rc 4:
   the red is only a budget raise's approval, which follows the review) dispatches
   and prints its line (`$HPO_BUS_CLASSIFY` replaces the command in self-tests).
+  Pending and not-ready heads are also read by `dev/audit/rca/inherited_red.py`
+  (R11-CIRED-INHERITED, against the main the head's run merged, which the
+  classifier's red-at-main's-tip class does not read; `$HPO_BUS_INHERITED` in
+  self-tests): pending on `INHERITED ... tip=green` prints `REPAIR-OWED` naming a
+  merge of `origin/main` (`remerge_main.sh`, never a re-run) and exits 5; on
+  `tip=red` or an unread answer it stays pending and the line says so; a
+  not-ready head's `REPAIR-OWED` line names the inheritance; a moved head refuses
+  before the read.
   `confirm` reads its post back through `merge_train.py posted-verdict`
   (`$HPO_BUS_POSTED` in self-tests): a signed verdict whose post was refused, or
   a merge verdict the read-back does not find, prints `BUS signed-not-posted <pr>

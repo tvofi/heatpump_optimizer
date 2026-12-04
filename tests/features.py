@@ -15705,7 +15705,7 @@ _FR_STORES = {
     "boost": "kept: the user's own override",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
-    "pump_duty": "kept: what was last written to the pump",
+    "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
     "duty_switch": "voided: the learned stop estimate and its latch, the in-memory learner with it",
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
@@ -67283,7 +67283,7 @@ async def _r11ar_race_write_scn(race):
     async def racing(domain, service, data=None, **kw):
         if race and service == "turn_on" and _r11ar_key(data) == "switch.hp" and not fired:
             fired.append(True)
-            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False)
+            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False, "plan")
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
     await _r11ar_integ.async_unload_entry(hass, entry)
@@ -67699,7 +67699,7 @@ async def _r11ar_late_race_scn(race):
     async def racing(domain, service, data=None, **kw):
         if race and _r11ar_key(data) == "number.valve" and not fired:
             fired.append(True)  # the supply's restore has landed: its key is free to arm again
-            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False)
+            await _r11ar_pa.switch_supply(hass, entry, c._config, "switch.hp", False, "plan")
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
     await _r11ar_integ.async_unload_entry(hass, entry)
@@ -69414,9 +69414,9 @@ for _pa_m, _pa_sel, _pa_tank in ((1, "DHW (Hot Water)", 45.0), (16, "Heating", 4
     _pa_lg.device("select.pump_mode", _pa_sel)
     _pa_run(_pa_lg, _pa_m)
 R.check(
-    "the ledger: a DHW-only mode is hot water, a small drift is not, a space run delivers both, no plan is baseline",
-    [(r["planned"], r["verdict"]) for r in _pa.state_for(_pa_lg).log]
-    == [("dhw", "delivered"), ("space", "delivered"), ("both", "delivered"), (None, "baseline")],
+    "the ledger: a DHW-only mode is hot water (no-rise on a tank read flat at both ends), a small drift is not, a space run delivers both, no plan is baseline",
+    [(r["planned"], r["actual"], r["verdict"]) for r in _pa.state_for(_pa_lg).log]
+    == [("dhw", "dhw", "no-rise"), ("space", "space", "delivered"), ("both", "space", "delivered"), (None, "space", "baseline")],
     f"{list(_pa.state_for(_pa_lg).log)}",
 )
 
@@ -90306,7 +90306,7 @@ async def _sa_install(phase, room_cut_at=None, tail=True):
         "switch.hp": FakeState("off", last_updated=_SA_T0 - timedelta(hours=1)),
         "sensor.hp_power": FakeState("0.0", unit="kW", last_updated=_SA_T0),
     })
-    coord = Coord(hass, FakeEntry(data={
+    coord = Coord(hass, FakeEntry(entry_id=f"sa-{phase}-{room_cut_at}-{tail}", data={  # a fresh ledger store each
         **_LC_DATA, "heat_pump_switch_entity": "switch.hp",
         "heat_pump_power_entity": "sensor.hp_power", "pump_duty_mode": "observe",
     }))
@@ -90328,7 +90328,7 @@ async def _sa_install(phase, room_cut_at=None, tail=True):
                 await coord._apply_action()
             if m == room_cut_at:
                 # An early cut-off, as ``early_cutoff.on_room_event`` writes it.
-                await _sa_pa.switch_supply(hass, coord.entry, coord.arbiter_inputs().config, "switch.hp", False)
+                await _sa_pa.switch_supply(hass, coord.entry, coord.arbiter_inputs().config, "switch.hp", False, "early_cutoff")
             for tick in list(ticks):
                 await tick(now)
             for domain, service, _data in hass.services.calls:
@@ -90670,7 +90670,7 @@ async def _mb_run(lead=True, duty="control", mode_entity=True, switch="off", via
         if via == "direct":
             coord._mode = "auto" if optimizer == "released" else optimizer
             coord._entry_released = optimizer == "released"
-            await _sa_pa.write_supply(coord, "switch.hp", True)
+            await _sa_pa.write_supply(coord, "switch.hp", True, "plan")
         elif via == "tick":
             for tick in list(ticks):
                 await tick(_SA_T0)
@@ -92081,7 +92081,7 @@ _fz_lg_clear = _fz_ledger(-30, clear=20)
 R.check("a step whose fault clears inside it stays device-fault: any held pass marks the step",
         _fz_lg_clear[:2] == ["device-fault"] * 2 and _fz_lg_clear[2:] == _fz_lg_short[2:], f"{_fz_lg_clear}")
 _fz_row = {"start": _PA_T0, "planned": "both", "tank": 50.0, "measured": True, "ran": True, "dhw_mode": True}
-_fz_vd = [_fz_dl.step_verdict({**_fz_row, **mark}, 50.0)["verdict"]
+_fz_vd = [_fz_dl.step_verdict({**_fz_row, **mark}, 51.0)["verdict"]
           for mark in ({"faulted": True}, {"faulted": True, "frost": True}, {"frost": True}, {})]
 R.check("device-fault is decided before every other verdict, a both step and a frost hold included",
         _fz_vd == ["device-fault", "device-fault", "frost-hold", "delivered"], f"{_fz_vd}")
