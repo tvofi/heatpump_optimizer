@@ -57,7 +57,8 @@
     "tools/policy/**",
     "tools/pr/app_mint.sh",
     "tools/pr/app_push.sh",
-    "tools/pr/head_note.py"
+    "tools/pr/head_note.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -2810,6 +2811,7 @@
     "tests/layout.py",
     "tests/throwaway_git.sh",
     "tools/audit/carry_audit.py",
+    "tools/audit/seat/beatd.jobs.json",
     "tools/audit/seat/body_patch.sh",
     "tools/audit/seat/body_push.sh",
     "tools/audit/seat/carry_fold.py",
@@ -2821,7 +2823,8 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_mint.sh",
-    "tools/pr/app_push.sh"
+    "tools/pr/app_push.sh",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -5228,6 +5231,7 @@
     "tools",
     "tools/audit",
     "tools/audit/seat",
+    "tools/merge/ledger_merge.py",
     "tools/pr"
    ],
    "dirs": [
@@ -6272,6 +6276,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -8309,6 +8314,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -8504,6 +8510,7 @@
     "tools/pr/gate_priority.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh"
    ],
    "probes": [],
@@ -9872,7 +9879,8 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/prune_refs.py",
     "tools/audit/seat/ref_privacy.py",
-    "tools/audit/seat/toolchain.py"
+    "tools/audit/seat/toolchain.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -9883,11 +9891,13 @@
     "tests",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -10522,7 +10532,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "0af52bb7d0336f03692260f2f6fd8c960b92cb8aac412ac1dcfe8782e2def06d",
+   "run_sha": "62e1388a4dfcf2988d1468e21d4fe02aa9bcb38b2ad0eef5962ed7f0462bc153",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",
@@ -12106,6 +12116,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
