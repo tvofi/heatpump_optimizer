@@ -152,7 +152,6 @@
   "tests/hastub/homeassistant/helpers/selector.py",
   "tests/hastub/homeassistant/helpers/storage.py",
   "tests/hastub/homeassistant/helpers/translation.py",
-  "tests/hastub/homeassistant/helpers/typing.py",
   "tests/hastub/homeassistant/helpers/update_coordinator.py",
   "tests/hastub/homeassistant/loader.py",
   "tests/hastub/homeassistant/util/__init__.py",
