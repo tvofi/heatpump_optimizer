@@ -1758,6 +1758,19 @@ def _self_test() -> int:
           build({**clean, "required_read": READY_READ})[0] == []
           and not any(x.startswith("head-ready") for x in build({**clean, "required_read": ("WAIT", "pending: gate red: none")})[0])
           and (stage_refusal(("RED", "classify unreadable (rc 2): REFUSE ci"), H) or "").startswith("head-ready: not ready at stage review: unread"))
+    domain = [(ans, cause, reds, waits) for ans in ("ready", "pending", "not-ready")
+              for cause in ("none", "checks", "approval", "moved", "conflict", "red-introduced", "red-inherited", "unread")
+              for reds in ("none", "tests / fast gate=introduced", "a=inherited b / c=unread")
+              for waits in ("none", "tests / fast (3.14) gate")]
+    wrong = [d for d in domain for got in [stage_refusal(
+        ({"ready": "GREEN", "pending": "WAIT"}.get(d[0], "RED"),
+         f"pending: {d[3]} red: x stage: review {d[0]} cause: {d[1]} reds: {d[2]}"), H)]
+        if (got is None) != (d[0] == "ready")
+        or (d[0] == "pending" and f"waits on: {d[3]} (" not in got)
+        or (d[0] == "not-ready" and f": {d[1]}, reds: {d[2]} (" not in got)]
+    check(f"C packet domain: every (answer, cause, reds, waits) of the stage suffix, {len(domain)} lines, names with "
+          "spaces included, refuses exactly when not ready, naming its waits or its cause and reds",
+          len(domain) == 144 and wrong == [])
     real = git("rev-parse", "HEAD").strip()
     try:
         is_ancestor("deadbee0", "HEAD")
