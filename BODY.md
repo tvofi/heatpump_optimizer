@@ -4,36 +4,42 @@ Fix: both pools admit through one predicate, `overruns()` in `tests/mutation_tab
 
 Alternatives: deleting `--budget-minutes` (lost: the job then reaches its 160-minute timeout, the cancellation #4034 fixed); routing the PR lane through `drive_pin_pool` (lost: changes the lane's kill attribution and dispatch, a larger behaviour change than a hotfix needs); adding the floor only to `drive_pool` (lost: two predicates for one concept; the pin pool shares the same single-run blind spot).
 
+Round 2 (review block on fc98361a2c, `owed = 0.0` survived): a `drive_pool` arm with two 25-driver mutants at two workers under 7200 s now reads the owed term. A barrier holds each worker's first run until both are in flight, so the second admission always sees the first mutant's 24 unstarted drivers: 9800 s spread, refused. It is not deterministic without the barrier, since one worker could otherwise sweep the first mutant before the second is considered.
+
+The review's two follow-ups, both in this round:
+- `partial_note` counts `SKIP-BUDGET-TAIL` (`N exclusive tails cut`), since `drive_pool` now returns it; a run whose only shortfall is a tail cut no longer prints a bare `MUTATION TABLE PASSED`.
+- Decision: `--drain`'s `_drained` holds a `SKIP-BUDGET-TAIL` anchor back exactly as it holds a `SKIP-BUDGET` one. Why: a tail cut has no verdict, because its EXCLUSIVE driver never ran. `pin_summary` already counts it apart from a survivor ("a later run pins or cuts it further"), and `drain_survived` never records it. Listing it in `survivors.txt` would ask a human for a verdict on half a sweep, while returning the anchor to the stock lets a later night drive the tail. Alternative lost: listing it with a "tail cut" tag, which adds a third survivor state that nothing downstream reads.
+
 ## Head
 
-ce6c6c03e8d24a93e28eea60dfa4105c3be7be32, on base 180261f94a3212996580a1c5b39755ccaf406769 (origin/main at 2026-12-03 22:12 UTC).
+4243f41f86101dbc3533a90045246d5802cd373d, merge base 60bf20fb40194468d6edf4f81dba2632449dd37d; `git merge-tree --write-tree origin/main HEAD` clean against origin/main e648b60aaeb6c4bd77fcbc8c9ecd2e235413c25e (2026-12-04T00:19:34Z).
 
 ## Mutation proof
 
-Hand mutants (the changed lines are in `tests/`, outside `prepr.sh`'s draw), each applied to a detached copy of the head and killed by `PYTHONPATH=tests/hastub python3 tests/entities.py`:
+Every changed line is under `tests/`, outside `prepr.sh`'s draw, so each mutant is applied by hand to a detached worktree of the head and judged by `PYTHONPATH=tests/hastub python3 tests/entities.py`. `mutant_run.py --spec` was tried first. It printed `UNMEASURED NULL` because `entities.py` exits 1 in its git-archive copy (no `.git`), so the instrument measures nothing for this script. Each kill line below is a top-level FAIL absent from the head's run. The `a8:`/`hb:` FAIL lines are nested self-test output that varies run to run at every end, and they are excluded.
 
-- M1, the defect itself: `overruns(owed, need, workers, ...)` -> `overruns(owed, need, 1, ...)` in `drive_pool` (charge the serial sweep): KILLED, rc=1, `FAIL budget admission spreads the outstanding work over the workers ... [out={'pr-lane': (['SKIP-BUDGET'], 0), ...`
-- M2, the longest-run floor: `return max(spread, max(need, default=0.0)) > left_s` -> `return spread > left_s`: KILLED, rc=1, `FAIL budget admission spreads ... [out={'pr-lane': (['LIVES'], 25), 'one-run-too-long': (['LIVES'], 1), ...` -- the null control arm is what kills it.
-
-Mutants were applied to the first commit's `tests/mutation_table.py`, byte-identical at the head (the head's last commit touches only comments in `tests/entities.py`).
+- M1, the original defect: `overruns(owed, need, workers, ...)` -> `overruns(owed, need, 1, ...)` in `drive_pool`. KILLED, rc=1: the owed arm `(['SKIP-BUDGET', 'SKIP-BUDGET'], 0)` and pr-lane `(['SKIP-BUDGET'], 0)`.
+- M2, the longest-run floor: `return max(spread, max(need, default=0.0)) > left_s` -> `return spread > left_s`. KILLED, rc=1: `'one-run-too-long': (['LIVES'], 1)`.
+- M3, the block: `owed = sum(...)` -> `owed = 0.0` in `drive_pool`. KILLED, rc=1, by the new arm alone: `FAIL budget admission charges the shared runs an admitted, undecided mutant still owes ... [out=(['LIVES', 'LIVES'], 50)]`.
+- M4, no `SKIP-BUDGET-TAIL` in `exclusive_tail` (the assignment -> `pass`). KILLED, rc=1: the R9-F10.12 `exclusive` arm and the split's tail check.
+- M5, `partial_note`'s tail count -> `tail = 0`. KILLED, rc=1: `FAIL a run whose mutants all timed out or went unstarted ... and the tails cut`.
+- M6, `_drained` holding back only `SKIP-BUDGET` (`if v in ("SKIP-BUDGET",)`). KILLED, rc=1: `FAIL the drain lists no site of an anchor the budget split, nor one whose EXCLUSIVE tail was cut [survivors=[] tail=['x.py:0 CLAMP', 'x.py:1 CLAMP', 'x.py:2 CLAMP']]`.
 
 ## Null control
 
-The new check run against the base's `tests/mutation_table.py` (head's `tests/entities.py` copied into a base worktree): `FAIL budget admission spreads the outstanding work over the workers ... [out={'pr-lane': (['SKIP-BUDGET'], 0), 'one-run-too-long': (['SKIP-BUDGET'], 0), 'unbounded': (['LIVES'], 25)}]` -- the refusal reproduced: 25 drivers of 400 s, deadline 7200 s, 3 workers, nothing started. At the head: `pr-lane` `(['LIVES'], 25)`. In-check null controls: `one-run-too-long` (one 400 s driver, 300 s budget, 3 workers) still `SKIP-BUDGET` with 0 runs at the head; `unbounded` (no deadline) drives all 25 at both ends.
-
-The existing R9-F10.12 check's `exclusive` arm encodes the old up-front EXCLUSIVE reservation and changes deliberately: base `(['killed by tests/a.py', 'LIVES', 'SKIP-BUDGET'], [0, 1], 50.0)`, head `(['killed by tests/a.py', 'LIVES', 'SKIP-BUDGET-TAIL'], [0, 1, 2], 60.0)`: mutant 2's shared driver now runs and only its tail is cut, the pin pool's semantics. Every other drive_pool/drive_pin_pool budget check (`small`, `none`, `unbounded`, the anchor-boundary cut, BG2, reach_skip freeing, R9-CI-1 tail) reads `ok` at the head unchanged.
+The fix's `tests/entities.py` against fc98361a2c's `tests/mutation_table.py` (the round-1 head, in a detached worktree): rc=1, and the two round-2 follow-up checks FAIL. The drain arm reads `tail=['x.py:0 CLAMP', 'x.py:1 CLAMP', 'x.py:2 CLAMP']`, so the tail-cut anchor `x.py:U` was listed for a human. The partial note lacks the tail count. The owed arm reads `ok` there, as it must, because fc98361a2c already charges `owed`. Its own null control is M3 above, the term removed: `(['LIVES', 'LIVES'], 50)`, both mutants admitted on 2 trees. In-check controls: `one-run-too-long` still refuses at the head, and `unbounded` drives all 25 at both ends. The owed arm's stability (an instrument for the barrier claim): a direct `drive_pool` probe of the same arm read `(['LIVES', 'SKIP-BUDGET'], 25)` 20 times in 20 at the head and 0 in 20 under M3.
 
 ## Figures
 
 - Scope: `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir "$D"` -> `MODE: SCOPED -- 3 script(s) run, 35 scoped out` (doc_claims.py, entities.py, harness_headers.py).
-- `PYTHONPATH=tests/hastub python3 tests/entities.py` at the head: rc=0; at the base with the head's test file: rc=1, the two budget checks above the only top-level FAILs (the `hb:` FAIL lines are nested self-test output, identical at both ends).
-- `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`: `ALL 449 checks PASSED` (first run refused two hotfix comment sentences over 40 words; split).
+- `PYTHONPATH=tests/hastub python3 tests/entities.py` at the head: rc=0. With fc98361a2c's `tests/mutation_table.py`: rc=1.
+- `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`: `ALL 449 checks PASSED`.
 - `PYTHONPATH=tests/hastub python3 tests/harness_headers.py`: `ALL 112 HARNESS HEADER CHECKS PASSED`.
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
 
 ## Red checks
 
-`tests / mutation` (and the `gate` reading it) is red on #4044 and #4051 because of #4034's `--budget-minutes 120` against `drive_pool`'s serial admission; this PR is its fix. Cheaper detector: a unit check of the admission at the lane's real parameters (the check this PR adds, part of `tests/entities.py`, sub-second); #4034 added the flag without one because the existing budget checks ran `drive_pool` at one worker only, where serial and spread admission coincide. Standing cost of the countermeasure: the added check's runtime inside `entities.py`, under a second.
+`tests / mutation` (and the `gate` reading it) is red on #4044 and #4051 because of #4034's `--budget-minutes 120` against `drive_pool`'s serial admission; this PR is its fix. Cheaper detector: a unit check of the admission at the lane's real parameters (the checks this PR adds, part of `tests/entities.py`, sub-second). #4034 added the flag without one because the existing budget checks ran `drive_pool` at one worker only, where serial and spread admission coincide. Standing cost of the countermeasure: the added checks' runtime inside `entities.py`, under a second.
 
 ## Forward-carry
 
@@ -41,4 +47,4 @@ none
 
 ## Friction
 
-none
+- mutant_run: cost: `mutant_run.py --spec --cmd 'env PYTHONPATH=tests/hastub python3 tests/entities.py'` prints `UNMEASURED NULL` (the unedited command exits 1 in the git-archive copy), so a `tests/`-only diff's mutants cannot go through the instrument and are applied by hand in worktrees. Carry: dismissed: reported here for the instrument's owner; this seat may write no carry
