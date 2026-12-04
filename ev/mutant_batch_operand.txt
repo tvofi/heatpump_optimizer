@@ -1,0 +1,1 @@
+Haswell hard=3172 w=0.002 soft=3172 ratio=1.000 pass0.9=False
