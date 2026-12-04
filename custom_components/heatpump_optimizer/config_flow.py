@@ -2737,9 +2737,6 @@ class HeatPumpOptimizerConfigFlow(
             step_id="user",
             data_schema=schema,
             errors=errors,
-            description_placeholders={
-                "tibber_info": "Get your token from https://developer.tibber.com",
-            },
         )
 
     async def async_step_user_sensors(

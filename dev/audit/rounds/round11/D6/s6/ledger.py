@@ -164,7 +164,8 @@ def existence(p):
                 modes = getattr(e, "_attr_preset_modes", None) or getattr(e, "preset_modes", None) or []
                 return (f"climate offers preset {p[6]}", p[6] in modes, f"preset_modes={modes}")
             if len(p) == 6:
-                return (f"{key} publishes attribute {attr}", attr in F["strings"], "string constant")
+                return (f"{key} publishes attribute {attr}", attr in F["strings"] or any(
+                    t[:1] == "\0" and re.fullmatch(t[1:], attr) for t in F["strings"]), "string constant")
             return (f"{key}.{attr} can hold {p[6]}", p[6] in F["strings"], "string constant")
     if p[0] == "services":
         svc = p[1]
@@ -282,7 +283,7 @@ print(f"RESULT ledger_check_rc={r.returncode}")
 print(f"RESULT perturb={A.perturb}")
 _tc = time.thread_time()
 print("RESULT thread_factor=%.3f" % (time.process_time() / _tc if _tc else 1.0))
-print("RESULT load1=%s" % open("/proc/loadavg").read().split()[0])
+print("RESULT load1=%s" % os.getloadavg()[0])
 try:
     sw = [l for l in open("/proc/vmstat") if l.startswith("pswpin")][0].split()[1]
 except Exception:  # noqa: BLE001

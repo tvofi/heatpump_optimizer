@@ -755,11 +755,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Type to narrow the list…",
     "setup.picker_filter_aria": "Filter entities for {slot}",
     "setup.picker_showing": "Showing {n} of {total} — type to narrow.",
-    "setup.picker_no_match": "Nothing matches “{q}”.",
+    "setup.picker_no_match": "Nothing matches \"{q}\".",
     "setup.picker_missing": "not available right now",
     "setup.confirm_clear": "Confirm: clear this sensor",
     "setup.confirm_clear_hint":
-      "This removes {entity} from “{label}” and reloads the integration. " +
+      "This removes {entity} from \"{label}\" and reloads the integration. " +
       "Press Assign again to confirm.",
     "setup.assigned_reloading": "Assigned {entity}. Reloading…",
     "setup.cleared_reloading": "Cleared. Reloading…",
@@ -771,7 +771,7 @@ const STRINGS = {
 
     // errors and diagnostics
     "errors.not_connected": "Not connected to Home Assistant.",
-    "errors.invalid_window_time": "The window “{window}” is not a valid time.",
+    "errors.invalid_window_time": "The window \"{window}\" is not a valid time.",
     "errors.day_start_equals_end":
       "The heating day starts and ends at the same hour, which would " +
       "leave no comfort period at all.",
@@ -1642,11 +1642,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Skriv för att filtrera listan…",
     "setup.picker_filter_aria": "Filtrera entiteter för {slot}",
     "setup.picker_showing": "Visar {n} av {total} — skriv för att filtrera.",
-    "setup.picker_no_match": "Inget matchar ”{q}”.",
+    "setup.picker_no_match": "Inget matchar \"{q}\".",
     "setup.picker_missing": "inte tillgänglig just nu",
     "setup.confirm_clear": "Bekräfta: rensa sensorn",
     "setup.confirm_clear_hint":
-      "Detta tar bort {entity} från ”{label}” och laddar om integrationen. " +
+      "Detta tar bort {entity} från \"{label}\" och laddar om integrationen. " +
       "Tryck Tilldela igen för att bekräfta.",
     "setup.assigned_reloading": "Tilldelade {entity}. Laddar om…",
     "setup.cleared_reloading": "Rensat. Laddar om…",
@@ -1657,7 +1657,7 @@ const STRINGS = {
     "setup.setpoint_reloading": "Börvärde {n} °C. Laddar om…",
 
     "errors.not_connected": "Inte ansluten till Home Assistant.",
-    "errors.invalid_window_time": "Fönstret ”{window}” är inte en giltig tid.",
+    "errors.invalid_window_time": "Fönstret \"{window}\" är inte en giltig tid.",
     "errors.day_start_equals_end":
       "Värmedagen börjar och slutar vid samma timme, vilket inte skulle " +
       "lämna någon komfortperiod alls.",
