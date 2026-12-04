@@ -756,9 +756,9 @@ def cases(m) -> dict[str, bool]:
             rc == 0 and [t if isinstance(t, str) else t[0] for t in trace] == ["probe", "mirror", "probe", "exec"] \
             and trace[1][1] == 7 and trace[3][1:3] == ("session", ["session", "--flag"]) and trace[3][3] == env \
             and "GH_TOKEN" not in trace[3][3] and secret not in said
-        windows = [run_launch(**o)[1][1][3] for o in ({}, {"since": "2026-11-01T00:00:00Z"}, {"full": True})]
+        windows = [[t[3] for t in run_launch(**o)[1] if t[0] == "mirror"] for o in ({}, {"since": "2026-11-01T00:00:00Z"}, {"full": True})]
         r["launch window: the mirror gets no window (its 30-day default), --since its stamp, --full a full scan; both are refused before any probe"] = \
-            windows == [[], ["--since", "2026-11-01T00:00:00Z"], ["--full"]] and run_launch(since="2026-11-01T00:00:00Z", full=True)[:2] == (2, [])
+            windows == [[[]], [["--since", "2026-11-01T00:00:00Z"]], [["--full"]]] and run_launch(since="2026-11-01T00:00:00Z", full=True)[:2] == (2, [])
         rc, trace, said = run_launch(view_change={"files": {deploy}})
         r["launch: a red probe starts neither the mirror nor the session"] = rc == 1 and trace == ["probe"] and "REFUSED" in said
         rc, trace, said = run_launch(mirror_rc=3)

@@ -1247,7 +1247,8 @@ def cases(m) -> dict[str, bool]:
             and not (corpus / "logs").exists() and not (Path(td) / "escape.txt").exists() and not (Path(td) / "s5" / "escape.txt").exists() \
             and len([x for x in mg.man["sources"]["S5"]["not_reached"] if x.startswith("run logs")]) == 3
         r["archives null: a well-formed archive extracts whole, owner-only, and an expired artifact is gone without a download"] = \
-            (corpus / "artifacts" / "5" / "job" / "1_step.txt").read_text() == "log line\n" \
+            (corpus / "artifacts" / "5" / "job" / "1_step.txt").is_file() \
+            and (corpus / "artifacts" / "5" / "job" / "1_step.txt").read_text() == "log line\n" \
             and stat.S_IMODE(os.stat(corpus / "artifacts" / "5" / "job" / "1_step.txt").st_mode) == 0o600 \
             and mg.cur["items"]["artifacts"] == {"5": "ok", "6": "gone"} and not any(c_[2:3] == ["repos/o/r/actions/artifacts/6/zip"] for c_ in g.calls)
         mirror(Path(td) / "s5", g, only=("S5",))
@@ -1615,33 +1616,33 @@ def cases(m) -> dict[str, bool]:
         every = ("S2", "S3", "S4", "S5")
         wa, said_w = windowed(), []
         mwa, rc = mirror(Path(td) / "win", wa, only=every, said=said_w, window=m.DEFAULT_WINDOW)
-        nr_w = {k_: v_["not_reached"] for k_, v_ in mwa.man["sources"].items()}
+        nr_w = {k_: mwa.man["sources"].get(k_, {}).get("not_reached", []) for k_ in every}
         logs_w = sorted(d_ for d_ in wa.downloads if d_.endswith("/logs"))
         events_w = [p_ for p_ in wa.fresh if "/issues/events" in p_]
         r["window S3: an issue last updated before the cutoff is dropped and one at or after it kept, the lists ask since=, "
           "and the newest-first events list stops after its first page ending before the cutoff"] = \
-            rc == 0 and mwa.cur["state"] == "complete" and sorted(mwa.cur["items"]["item batches"]) == ["2-3"] \
+            rc == 0 and mwa.cur["state"] == "complete" and sorted(mwa.cur["items"].get("item batches", {})) == ["2-3"] \
             and all(any(f"/{l_}?" in p_ and f"since={cut_}" in p_ for p_ in wa.fresh) for l_ in ("issues", "issues/comments", "pulls/comments")) \
             and len(events_w) == 1
         r["window S5: the run list asks created>= the cutoff and a run created before it is read for nothing"] = \
             any(f"/actions/runs?created=>={cut_}" in p_ for p_ in wa.fresh) and not any("/800/" in d_ or "suites/60/" in d_ for d_ in wa.downloads) \
             and "800" not in mwa.cur["items"].get("run check runs", {}) and "800" not in mwa.cur["items"].get("run logs", {})
         r["window S5 middle ground: a successful run's logs and check runs are skipped and counted, a failed run's are read"] = \
-            logs_w == ["repos/o/r/actions/runs/801/logs"] and sorted(mwa.cur["items"]["run check runs"]) == ["801"] \
+            logs_w == ["repos/o/r/actions/runs/801/logs"] and sorted(mwa.cur["items"].get("run check runs", {})) == ["801"] \
             and sum(1 for x in nr_w["S5"] if x.startswith(("window logs: run logs of 1 runs", "window check runs: run check runs of 1 runs"))
                     and m.SUCCESS_SCOPE in x) == 2
         r["window S5: artifacts are read regardless of conclusion, and only those of the window's runs"] = \
-            sorted(mwa.cur["items"]["artifacts"]) == ["7", "8"]
+            sorted(mwa.cur["items"].get("artifacts", {})) == ["7", "8"]
         r["window not_reached: S3, S4 and S5 each carry one line naming the cutoff, S2 none, the manifest names it, and an old release's asset is not read"] = \
             all(len([x for x in nr_w[k_] if x.startswith("window: ") and cut_ in x]) == 1 for k_ in ("S3", "S4", "S5")) \
             and not any(x.startswith("window") for x in nr_w["S2"]) and mwa.man["window"] == {"spec": m.DEFAULT_WINDOW, "since": cut_} \
-            and sorted(mwa.cur["items"]["release assets"]) == ["3"] and any("about 1 (" in x for x in nr_w["S3"])
+            and sorted(mwa.cur["items"].get("release assets", {})) == ["3"] and any("about 1 (" in x for x in nr_w["S3"])
         fa = windowed()
         mfa, rc = mirror(Path(td) / "winfull", fa, only=every, window=m.window_spec(None, True))
         r["window --full reads everything: every issue, run, log, check run, artifact and asset, every events page, and no window line"] = \
-            rc == 0 and sorted(mfa.cur["items"]["item batches"]) == ["1-3"] and sorted(mfa.cur["items"]["run logs"]) == ["800", "801", "802"] \
-            and sorted(mfa.cur["items"]["run check runs"]) == ["800", "801", "802"] and sorted(mfa.cur["items"]["artifacts"]) == ["7", "8", "9"] \
-            and sorted(mfa.cur["items"]["release assets"]) == ["3", "4"] and len([p_ for p_ in fa.fresh if "/issues/events" in p_]) == 3 \
+            rc == 0 and sorted(mfa.cur["items"].get("item batches", {})) == ["1-3"] and sorted(mfa.cur["items"].get("run logs", {})) == ["800", "801", "802"] \
+            and sorted(mfa.cur["items"].get("run check runs", {})) == ["800", "801", "802"] and sorted(mfa.cur["items"].get("artifacts", {})) == ["7", "8", "9"] \
+            and sorted(mfa.cur["items"].get("release assets", {})) == ["3", "4"] and len([p_ for p_ in fa.fresh if "/issues/events" in p_]) == 3 \
             and not any("since=" in p_ or "created=" in p_ for p_ in fa.fresh) \
             and not any(x.startswith("window") for v_ in mfa.man["sources"].values() for x in v_["not_reached"])
         asc = windowed()
@@ -1666,7 +1667,7 @@ def cases(m) -> dict[str, bool]:
                 r["window cursor: a pass paused under one window is not resumed under another: a new pass starts, and says so"] = \
                     st1 == "paused" and rc2 == 0 and mp2.cur["pass"] == 2 and mp2.cur["window"] == {"spec": "full", "since": None} \
                     and any("nothing is resumed" in x for x in said_p) and not any("since=" in p_ for p_ in later) \
-                    and sorted(mp2.cur["items"]["item batches"]) == ["1-3"]
+                    and sorted(mp2.cur["items"].get("item batches", {})) == ["1-3"]
             else:
                 r["window cursor null: a pass paused under the default window resumes under it with the cutoff its pass started with"] = \
                     st1 == "paused" and rc2 == 0 and mp2.cur["pass"] == 1 and mp2.cur["window"]["since"] == cut_ \
@@ -1678,7 +1679,7 @@ def cases(m) -> dict[str, bool]:
         sh.issues = sh.issues[:50]
         msh, rc = mirror(Path(td) / "winshrink", sh, window=m.DEFAULT_WINDOW)
         r["window: a pass under a new cutoff counts only the pages its own walk stored, never a longer earlier pass's"] = \
-            rc == 0 and msh.man["sources"]["S3"]["units"]["issues"]["universe"] == 50 and sorted(msh.cur["items"]["item batches"]) == ["1-30", "31-50"]
+            rc == 0 and msh.man["sources"].get("S3", {}).get("units", {}).get("issues", {}).get("universe") == 50 and sorted(msh.cur["items"].get("item batches", {})) == ["1-30", "31-50"]
     r["unmapped: only refs/ names outside heads, tags and pull count, each namespace once"] = \
         m.unmapped("a\tHEAD\nb\trefs/heads/x\nc\trefs/notes/a\nd\trefs/notes/b\ne\trefs/pull/1/merge\n") == ["refs/notes/"]
     r["links: relative and absolute same-site links are kept, another host and a fragment are cut"] = \
