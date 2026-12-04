@@ -329,15 +329,20 @@ R.check(
                 ["dhw:15", "dhw:15", "dhw:15"]),
     str(_ml_t6b),
 )
-# T6c: idle steps continue the leg the pump is in. The pump in hot water, two idle steps, then a
-# DHW-first both step with a 6-min hot-water leg at M = 10. The leg joins the pump's, of unknown
-# length, so it is not lengthened. Null control: the pump in heating lengthens it.
+# T6c: an idle step stops the compressor, so a hot-water leg after it is entered from a stop
+# (#3805, Bankaifan; R11-OUTSIDE-DHW-SHORT-CHARGE). The pump in hot water or heating, two idle
+# steps, then a DHW-first both step with a 6-min hot-water leg at M = 10: lengthened either way,
+# where before this group the pump's hot-water leg joined it. Null control: hot water in step 1
+# continues into step 2's leg, which keeps 6.
 _ml_t6c = (_ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.DHW),
-           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE))
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE),
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 1.0, 1.0], dhw=10, before=_ds_legs.DHW))
 R.check(
-    "T6c, idle steps between the pump's hot-water leg and step 2's 6-min hot-water leg join the two, so M = 10 "
-    "does not lengthen it; null control, the pump in heating lengthens it to 10",
-    _ml_t6c == (["idle:15", "idle:15", "dhw:6 space:9"], ["idle:15", "idle:15", "dhw:10 space:5"]),
+    "T6c, idle steps between the pump's leg and step 2's 6-min hot-water leg are a stop, so M = 10 lengthens it "
+    "whether the pump is in hot water or heating; null control, hot water in step 1 continues into it and it "
+    "keeps 6",
+    _ml_t6c == (["idle:15", "idle:15", "dhw:10 space:5"], ["idle:15", "idle:15", "dhw:10 space:5"],
+                ["idle:15", "dhw:15", "dhw:6 space:9"]),
     str(_ml_t6c),
 )
 
@@ -543,6 +548,72 @@ R.check(
     "null control, a pump in heating lengthens it to 10",
     _ml_solve_legs == {_ds_legs.DHW: "dhw:6 space:9", _ds_legs.SPACE: "dhw:10 space:5"},
     str(_ml_solve_legs),
+)
+
+
+# --- R11-OUTSIDE-DHW-SHORT-CHARGE: a hot-water leg entered from a stop -------
+# Outside report on #3805 by Bankaifan: a 10-min hot-water release from a
+# stopped compressor left the tank flat, and R1 read the release as part of a
+# run an idle step continued. Design: design/R11-OUTSIDE-DHW-SHORT-CHARGE
+# 4e70edba68. R1 cuts a hot-water run at its entry from a stop (after an idle
+# step, or step 0 of a stopped plan); its exit side and R2 read today's run.
+# Every number is invented.
+def _sc_leg(space_kw, dhw_kw, step, first="dhw", before=_ds_legs.IDLE, stopped=False):
+    rule = _ds_legs.LegRule(first, None, 0.0, 10.0, before, stopped)
+    return " ".join(f"{d}:{m:g}" for d, m in _ds_legs.plan_legs(space_kw, dhw_kw, 0.5, rule)[step])
+
+
+_sc_cases = {
+    "after an idle step": _sc_leg([0, 0, 0, 1], [0, 1.5, 0, 0.5], 3),
+    "control, no hot water before": _sc_leg([0, 0, 0, 1], [0, 0, 0, 0.5], 3),
+    "null, a continuing charge": _sc_leg([0, 0, 0, 1], [0, 1.5, 1.5, 0.5], 3),
+    "space first, idle after": _sc_leg([0, 1, 0, 0], [0, 0.5, 0, 0], 1, first="space"),
+}
+R.check(
+    "#3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the "
+    "5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no "
+    "earlier hot water lengthens it either way; a hot-water share after heating in its own step, an idle step "
+    "right of it, keeps today's 5 (the exit side is not cut)",
+    _sc_cases == {"after an idle step": "dhw:10 space:5", "control, no hot water before": "dhw:10 space:5",
+                  "null, a continuing charge": "dhw:5 space:10", "space first, idle after": "space:10 dhw:5"},
+    str(_sc_cases),
+)
+_sc_step0 = {stopped: _sc_leg([1, 0, 0, 0], [0.5, 0, 0, 0], 0, before=_ds_legs.DHW, stopped=stopped)
+             for stopped in (True, False)}
+R.check(
+    "#3805 (Bankaifan): step 0's hot-water leg of a plan starting stopped in hot water is lengthened to 10; "
+    "null control, a running hot-water leg joins it and keeps 5",
+    _sc_step0 == {True: "dhw:10 space:5", False: "dhw:5 space:10"},
+    str(_sc_step0),
+)
+
+
+def _sc_parity(settled, pending=None):
+    """The solve's rule and the arbiter's from one planner_fields call, and the duty served at 00:06."""
+    c = _DsArb(_ML_ON)
+    rec = _ds_mod.record_for(c)
+    rec.leg = (_ML_D, _DS_T0 - timedelta(hours=1), _ML_H)
+    rec.signal.tracker.settled = settled
+    rec.signal.tracker.pending = None if pending is None else (pending, _DS_T0)
+    cfg = _DsConfig.from_mapping(c._config)
+    solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
+    arbiter = _ds_mod.leg_rule(rec, cfg)
+    plan = _ds_plan((0, 1.0, 0.5), (900, 0.0, 0.0), (1800, 0.0, 0.0))
+    served = _ds_mod.served_leg(rec, plan, 0, "both", _DS_T0 + timedelta(minutes=6), cfg, 15.0)
+    planned = _ds_legs.plan_legs(plan.power_schedule, plan.dhw_power_schedule, rule=solve)[0][0]
+    return solve == arbiter, solve.stopped, served, planned
+
+
+_sc_par = {"stopped": _sc_parity(False), "running": _sc_parity(True), "unknown": _sc_parity(None),
+           "stop pending": _sc_parity(True, pending=False)}
+R.check(
+    "#3805 (Bankaifan): a pump in hot water whose compressor reads settled stopped as the solve starts prices and "
+    "serves one rule (optimizer._leg_rule == duty_switch.leg_rule, both from one planner_fields write), so the "
+    "arbiter serves step 0's lengthened 10-min hot-water leg at 00:06; null control, a running, unknown or "
+    "pending class reads not stopped and serves heating at 00:06 after today's 5-min leg",
+    _sc_par == {"stopped": (True, True, "dhw", ("dhw", 10.0)), "running": (True, False, "space", ("dhw", 5.0)),
+                "unknown": (True, False, "space", ("dhw", 5.0)), "stop pending": (True, False, "space", ("dhw", 5.0))},
+    str(_sc_par),
 )
 # The leg record: heard from every landed mode write, before the store is loaded.
 _ml_rc = _ds_mod._Record(None, None)

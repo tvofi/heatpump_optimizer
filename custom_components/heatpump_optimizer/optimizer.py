@@ -276,7 +276,7 @@ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
     """The leg rule the arbiter serves a both step by: the latched pairs and the minimum legs this solve prices."""
     return duty_legs.entry_rule(duty_legs.leg_rule(
         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
-        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before)
+        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped)
 
 
 def _stop_availability(
@@ -2816,11 +2816,12 @@ class OptimizationConfig:
     duty_switch_stop_probability: tuple[float, float] = (0.0, 0.0)
     duty_switch_off_seconds: tuple[float, float] = (0.0, 0.0)
     duty_switch_unlatched: tuple[bool, bool] = (False, False)
-    #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, and the
-    #: leg code the pump is in as the solve starts.
+    #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, the
+    #: leg code the pump is in as the solve starts, and whether it is stopped.
     mode_leg_heat_min_minutes: float = 0.0
     mode_leg_dhw_min_minutes: float = 0.0
     duty_leg_before: int = 0
+    duty_leg_stopped: bool = False
 
     # --- Capacity tariff (item 8) --------------------------------------
     #: Currency per kW of new monthly peak, already divided by the number of
