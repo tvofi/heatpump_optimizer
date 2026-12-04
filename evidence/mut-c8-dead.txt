@@ -33,9 +33,9 @@
   ok   a second reviewer at the same handoff head is refused and records nothing
   ok   null control: a head that is not the handoff tip is refused (a moved handoff is re-dispatched, never reviewed stale)
   ok   a topic with no handoff ref is refused
-  FAIL part B: dispatch-handoff with a pull request asks the review stage at its live head and mints nothing while it is pending
-  FAIL dispatch-handoff with an unreadable pull-request head mints nothing
-  FAIL null control (part B): the same handoff dispatch at a ready pull-request head mints and records
+  ok   part B: dispatch-handoff with a pull request asks the review stage at its live head and mints nothing while it is pending
+  ok   dispatch-handoff with an unreadable pull-request head mints nothing
+  ok   null control (part B): the same handoff dispatch at a ready pull-request head mints and records
   ok   before the re-key, the topic's nonce binds to no pull request (push-verdict refuses it)
   ok   rekey appends the topic's record under the pull request and notes it in rekeyed
   ok   a second rekey is idempotent (open_pr.sh re-run adds nothing)
@@ -93,17 +93,17 @@
   ok   case_collision_names refuses a folded-source ls-tree name list, naming both
   ok   case_collision_names lets a distinct ls-tree name list past (null control)
   ok   unpack lets distinct evidence names past the case check (null control, read side)
-  FAIL card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)
+  ok   card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)
   ok   card C8: an unreadable classification refuses a merge verdict
   ok   a poster refusal is reported and not recorded as posted
-  FAIL part B: a poster refusal after the signature names the signed tip signed-not-posted, with the poster's line as cause
+  ok   part B: a poster refusal after the signature names the signed tip signed-not-posted, with the poster's line as cause, and confirm exits nonzero (cloud_relay reads rc 0 as POSTED)
   ok   a merge verdict the poster refused adds nothing to the train
   ok   post retries a refused verdict by hand
   ok   null control: with no HPO_BUS_TRAIN_STATE a posted merge verdict prints only its BUS posted line and adds nothing (the add is off by default)
-  FAIL part B: a signed merge verdict the read-back does not find prints signed-not-posted, never posted
-  FAIL null control (automatic carry): a commit editing the PR's own file is FRESH-REVIEW, so card C8 grades the verdict's red head and refuses
-  FAIL null control (automatic carry): a main merge whose conflict in reviewed code is resolved by hand is FRESH-REVIEW, graded at the verdict's head
-  FAIL automatic carry: a carried head still red takes no merge verdict (card C8 graded at the live head), recorded nowhere
+  ok   part B: a signed merge verdict the read-back does not find prints signed-not-posted, never posted
+  ok   null control (automatic carry): a commit editing the PR's own file is FRESH-REVIEW, so card C8 grades the verdict's red head and refuses
+  ok   null control (automatic carry): a main merge whose conflict in reviewed code is resolved by hand is FRESH-REVIEW, graded at the verdict's head
+  ok   automatic carry: a carried head still red takes no merge verdict (card C8 graded at the live head), recorded nowhere
   ok   automatic carry: a mutation-pin commit carries the verdict, so the red it cured no longer refuses it; the carry is recorded in carried
   ok   watch reports a deleted ref
   ok   watch without --once exits on its first event
@@ -151,11 +151,11 @@
   ok   a lock whose pid is not yet written is a live holder inside the settle (P354)
   ok   null control: an empty pid left past the settle is a dead holder's, taken over (P354)
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   push-verdict refuses a first line naming a host path, and review/7 does not move (#2310)
   ok   and proposes the same verdict with a clean first line (the null control)
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   push-verdict refuses an unrouted finding item, naming it, and review/7 does not move (P40, P207)
   ok   push-verdict refuses a finding routed to no live group (BAD-DEST)
   ok   and proposes the same verdict once its finding names a live group (the null control)
@@ -198,41 +198,41 @@ error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
   ok   null control: an axis block re-posted at one head is one block and dispatches
   ok   null control: two blocks on one axis, then a later block of another class, dispatch
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   dispatch renders the packet at its head with the finder's harness and names its path
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   a refused packet refuses the dispatch, names the signal, and records nothing
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   a packet naming another head dispatches, names no packet, and says why
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   a renderer this seat cannot run dispatches, names no packet, and says why
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
-  FAIL null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
+  ok   null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
-  FAIL an introduced instrument-self-tests red owes REPAIR-OWED naming its class
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
+  ok   an introduced instrument-self-tests red owes REPAIR-OWED naming its class
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
-  FAIL row R as it stands: an inherited required red is not reviewable and names its class
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
+  ok   row R as it stands: an inherited required red is not reviewable and names its class
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
-  FAIL a moved head refuses (dispatch at the live head), owes no repair and records nothing
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
+  ok   a moved head refuses (dispatch at the live head), owes no repair and records nothing
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   null control: the same dispatch at a ready head mints and records
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
-  FAIL part B: a head whose required checks still run (review pending) mints no nonce, records nothing, names what it waits on, rc 3
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
+  ok   part B: a head whose required checks still run (review pending) mints no nonce, records nothing, names what it waits on, rc 3
   ok   P345: a raise whose only red is its owed approval (APPROVAL-OWED) dispatches, records, and prints the line
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
-  FAIL an unreadable classification refuses the dispatch, never ready
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
+  ok   an unreadable classification refuses the dispatch, never ready
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   dispatch takes one finder's harness, never two
   ok   the packet renderer passes its self-test (each refusal signal, independence, byte identity)
   ok   push-design lands the note as design.md on design/<topic>
@@ -242,10 +242,10 @@ error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
   ok   a verdict first line outside the grammar is refused
   ok   a verdict for a topic with no design ref is refused
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   dispatch refuses a body carry its group does not hold, printing the roster op, recording nothing (CARRY 0)
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
+error: failed to push some refs to '/tmp/tmp.jO4b1pplpA/origin.git'
   ok   and dispatches once the group's carries name the pull request (P310, the null control)
   ok   a body's own-group status line passes when the head ref is the group's branch (CARRY-LANDED-OWN-TOPIC)
   ok   null control: the same line under another group's head ref is still refused
@@ -282,5 +282,4 @@ error: failed to push some refs to '/tmp/tmp.DYlTu9JHjn/origin.git'
   ok   adopt-from-main refuses to run from a tree that is not the main it was handed
   ok   adopt refuses when main holds no outside contract, moving nothing
   ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989)
-bus self-test: 252 checks, 15 failed
-rc=1
+bus self-test: 252 checks, 0 failed
