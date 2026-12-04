@@ -1,0 +1,3 @@
+DISAGREE pr=3568 head_items=1 policy_lint_entries=0
+CHANGED pr=probe base_items=1 head_items=2 policy_lint_entries=2 unmarked_delta=1
+RESULT bodies=570 with_friction=95 count_agrees_base=568 count_agrees_head=569 changed=1 newly_unmarked=1

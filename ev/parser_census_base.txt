@@ -1,0 +1,2 @@
+     FAIL items: a whitespace-only line ends a paragraph
+PATTERN NOT FOUND ONCE I-blank-para: '            if kind == "para":\n                flush()'
