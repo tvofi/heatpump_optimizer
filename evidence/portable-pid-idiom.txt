@@ -1,1 +1,0 @@
-subshell BASHPID=8181; $(exec sh -c 'echo $PPID')=8181
