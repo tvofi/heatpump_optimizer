@@ -10526,13 +10526,13 @@
    ],
    "brief": "Owner ruling 2026-12-02 (tvofi): the 2026-11-04 rule that the saving counts wood heat but not firewood cost is reverted; firewood cost is now subtracted from the saving in the same way the hybrid group's part 4 subtracts the second source's fuel. L, DESIGN FIRST (decision 0014): the designer dispatches when R11-OUTSIDE-HYBRID-SOURCE part 4 dispatches, reusing its saving mechanism (planned saving, deferred-energy refill value, metered settlement), so the two sources share one fuel-cost path. Constraint carried from 2026-11-04: burned firewood quantity is not measured; the fuel figure is the modelled wood heat delivered times the configured firewood price per kWh, labelled estimated on the card, which replaces the current disclaimer that firewood cost is not counted. The ledger's wood calibration floor (calibration may only raise the reference on wood houses) must be re-justified or removed in the design. Null control: a house with no wood configured keeps today's saving arithmetic bit for bit.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": "triaged 2026-12-02 from outside #4001",
     "next_step": "designer (XL) now; design review; parts cut by the design; fixer only on approve and after R11-OUTSIDE-COP-SOURCE",
     "note": "outside #4001; folds into round 11; a deferral of build parts past closure is the owner's or the contributor's to state; overlap: R11-DHW-CANDIDATE-STAGE (optimizer.py), R11-SEAM-learners (coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE): owner ruling 2026-12-02: firewood cost subtracted like hybrid fuel; reverts 2026-11-04 no-wood-cost rule | set-files files ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt'] -> ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt', 'custom_components/heatpump_optimizer/coordinator.py'] (cite design/r11-owner-wood-cost-saving@ed2925cf9039ec49f6635a40e86a12a268e5364f) | set-files files ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt', 'custom_components/heatpump_optimizer/coordinator.py'] -> ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/notifier.py'] (cite design/r11-owner-wood-cost-saving@ed2925cf9039ec49f6635a40e86a12a268e5364f)",
-    "pr": null
+    "pr": 4067
    },
    "source": "user"
   },
@@ -11803,13 +11803,13 @@
    "source": "user",
    "brief": "Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. In strings.json and the three translations: the config step user description gains a short experimental, no-warranty, hobby-project notice consistent with the first paragraph of DISCLAIMER.md (wording as R11-OWNER-LEGAL-RISK lands it); the dhw_legionella_enabled and dhw_legionella_temperature help texts stop stating health facts in the product's voice and point to local guidance and the installer instead; the dhw step, dhw_schedule_enabled and dhw_min_temperature drop guarantee, guarantees and guaranteed to reach for aims to reach or similar wording that the tests and doc pins accept. Update doc pins, setup captures and product-page quotes in the same pull request.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-owner-legal-strings",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer after R11-OWNER-LEGAL-RISK lands the disclaimer wording; re-measure every string first",
     "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps; overlap admitted (R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE): owner order tvofi 2026-12-03: fix all legal-risk gaps",
-    "pr": null
+    "pr": 4066
    },
    "carry": [
     "From r11-owner-legal-risk, body item d1442386: The first setup screen (`strings.json`, config step `user`) shows no notice; the legionella help texts state health facts in the product's voice; the hot-water strings say \"guarantees\". Proposed group R11-OWNER-LEGAL-STRINGS, pending the orchestrator's dispatch. Carry: R11-OWNER-LEGAL-STRINGS (items d1442386)"
@@ -11963,13 +11963,13 @@
    "source": "programme",
    "brief": "Production regression, freeze-exempt, size L, designer first (decision 0014). The nightly slow lane is red on a real solver-work regression in the stress sweep, counted in solver evaluations, which are deterministic and need no clock. Bisect on the sweep's per-scenario evaluation counts (scripts in the carry): pull request 3805 (274078eab0) raises the shoulder/tariff+pv+cycle scenario's evaluations about 2.6 times and returns a different plan; pull request 3960 (958c1df78f) adds 15 to 50 percent more evaluations on the 2z/space scenarios with the same plans. Null control for the meter: a deliberate solver-tolerance change moves 36 of 54 scenarios. Re-measure every figure at the merge base; none is a metric to keep. The fix is a cheaper engaged solve in the seam of pull request 3805 (the space descent under committed DHW charge runs, dhw_charges.commit_charges, optimizer.py), with the plan unchanged or the change justified in the body. It must not raise SOLVE_BUDGET_RATIO, SWEEP_BUDGET_RATIO or the replay ref31 class budget in tests/stress.py and the replay cost table. Evidence: branch handoff/r11-nightly-reds-1203, the notes file on that branch, section Red 2 (the bisect table, the CI series by runner class, why the gate missed it). Process state (d): the change that took stress.py off pull requests (#3885) removed the gate's precondition, so neither regression was caught at pull-request time; that process cause goes to round-end triage and is not built here.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-hotfix-solve-cost",
     "commit": null,
     "last_step": null,
     "next_step": "blocked-stop 0aa0d977 answered: ruled (i): implement the softplus capacity hinge on the descent at the smallest width passing the per-scenario check, design recommendation tau = 0.002 kW, per design 344738bb section 4.3. Report the per-scenario objective deltas in the body. (ii) is refused by the brief; (iii) refused.",
     "note": "orchestrator 2026-12-03: nightly slow red, solver-work regression from pull requests 3805 and 3960; production regression, freeze-exempt; overlap admitted (R11-OUTSIDE-DHW-SHORT-CHARGE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-cop-ask-band): orchestrator 2026-12-03: production regression (nightly slow red), freeze-exempt",
-    "pr": null
+    "pr": 4070
    },
    "carry": [
     "Bench scripts of the fixer that bisected this (not on origin; reproduced here). sweep_counts.py ROOT OUT.json runs a tree's own stress sweep and records evaluations, calls, simulate steps and a plan digest per scenario; cmp_counts.py A.json B.json lists the scenarios that differ. Run sweep_counts.py on a checkout of each commit under test, then cmp_counts.py on two outputs.\n\nsweep_counts.py:\n\"\"\"Deterministic solver-work counts of the stress sweep on one tree, plus the\nplan each solve returns (a digest), so two trees can be compared without a\nclock. usage: sweep_counts.py ROOT OUT.json\"\"\"\nimport hashlib\nimport json\nimport os\nimport sys\n\nroot, out = sys.argv[1], sys.argv[2]\nos.chdir(root)\nfor part in (\"custom_components\", os.path.join(\"tests\", \"hastub\"), \"tests\"):\n    sys.path.insert(0, os.path.join(root, part))\nimport stress  # noqa: E402\n\nrows = {}\nfor combo in stress.sweep_combinations():\n    combo = dict(combo)\n    label = combo.pop(\"label\")\n    run = stress.build_case(**combo)\n    res = run[\"result\"]\n    plan = repr([round(float(x), 9) for x in (getattr(res, \"power_schedule\", None) or [])])\n    rows[label] = {\n        \"evals\": run.get(\"solver_evals\"),\n        \"calls\": run.get(\"solver_calls\"),\n        \"sim\": run.get(\"solver_simulate_steps\"),\n        \"plan\": hashlib.sha1(plan.encode()).hexdigest()[:12],\n        \"cost\": round(float(getattr(res, \"total_cost\", float(\"nan\")) or 0.0), 9),\n    }\njson.dump(rows, open(out, \"w\"), indent=1, sort_keys=True)\nprint(root, len(rows), \"scenarios\",\n      \"evals\", sum(r[\"evals\"] or 0 for r in rows.values()),\n      \"sim\", sum(r[\"sim\"] or 0 for r in rows.values()))\n\ncmp_counts.py:\nimport json, sys\na = json.load(open(sys.argv[1])); b = json.load(open(sys.argv[2]))\nd = [k for k in a if a[k] != b.get(k)]\nprint(\"scenarios\", len(a), len(b), \"differing\", len(d))\nfor k in d[:20]:\n    print(k, a[k], b.get(k))\n"
@@ -12069,13 +12069,13 @@
    "source": "user",
    "brief": "Owner order (tvofi, 2026-12-03, answering \"Should I add the contributor-licence checkbox to round 11 as a small group?\" with \"Yes, do that.\"): enforce the contribution-licence statement docs/CONTRIBUTING.md carries since #4050. (1) The pull-request template gains a \"Contribution licence\" heading holding one checkbox certifying the three points of CONTRIBUTING.md's licence section, and a \"Third-party:\" line naming any included third-party work and its licence, or none. (2) The existing pr-contract body check (`checkPrBody` in tools/policy/policy_lint.mjs) refuses a body whose heading is missing, whose box is unticked, or whose Third-party line is absent, naming what is missing. No new required check: it extends pr-contract. (3) For an adopted outside contribution, whose fork pull request is carried by our app-authored pull request, the body must link the contributor's own certification: their ticked box on the fork pull request, or their comment. The check verifies that a link is present. (4) Self-test: shown failing on a body without the box, passing with it, and the same for the outside-link arm. (5) The template and the pr-contract change are policy: owner approving review before merge.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-owner-contrib-licence-check",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; verify the checkPrBody site at the merge base",
     "note": "created 2026-12-03 by the roster seat on tvofi's order; overlap admitted (R11-SEAM-docs, R11-CARRY-PREDICT-P2, R11-CLOSEOUT-POLICY-FRICTION): owner order tvofi 2026-12-03: contributor-licence checkbox enforced by pr-contract, folded into round 11 as a small group",
-    "pr": null
+    "pr": 4071
    },
    "carry": []
   }
