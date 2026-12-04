@@ -219,8 +219,8 @@ def self_test() -> int:
           resolve_group(roster, "weird/branch", 77) == "R10-PRN")
     check("no roster readable names no group", resolve_group(None, "fix/r9-fr-1", 11) == NO_GROUP)
 
-    def fake(rc_comment=0, state="MERGED", oid=full, resolves=True, thread=None):
-        log = []
+    def fake(rc_comment=0, state="MERGED", oid=full, resolves=True, thread=None, thread_after=None):
+        log, reads = [], [0]
 
         def run(argv, stdin=None, cwd=None):
             log.append(argv)
@@ -233,7 +233,9 @@ def self_test() -> int:
             if "rev-parse" in j:
                 return (0, full + "\n") if resolves else (1, "")
             if argv[:2] == ["gh", "api"] and thread is not None:
-                return 0, json.dumps([[{"body": b} for b in thread]])
+                reads[0] += 1
+                seen = thread_after if (reads[0] > 1 and thread_after is not None) else thread
+                return 0, json.dumps([[{"body": b} for b in seen]])
             if "gh_comment.py" in j:
                 return rc_comment, "refused: read-back differs" if rc_comment else "ok"
             return 0, ""
@@ -275,6 +277,12 @@ def self_test() -> int:
                 ("a thread already holding the record: zero posts, even a clean run", dict(thread=[line]), 0, "nothing posted"),
                 ("a post that exits 1 while the thread holds the record: recorded, not owed",
                  dict(thread=[line], rc_comment=1), 0, "nothing posted"),
+                ("a thread lacking the record before the post and holding it after a post that exits 1: one post, recorded, not owed",
+                 dict(thread=["Merged #8 x"], thread_after=[line], rc_comment=1), 1, "though the post exited 1: recorded"),
+                ("a thread holding this PR's number with another sha is not the record: posts once",
+                 dict(thread=[f"Merged #7 {'f' * 40} (R9-FR-1)."]), 1, None),
+                ("a thread holding another PR's number with this sha is not the record: posts once",
+                 dict(thread=[f"Merged #8 {full} (R9-FR-1)."]), 1, None),
                 ("null control: a thread without the record posts exactly once", dict(thread=["Merged #8 x"]), 1, None)):
             r3, lg = fake(**kw)
             said = []
