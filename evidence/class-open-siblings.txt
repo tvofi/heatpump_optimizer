@@ -1,2 +1,0 @@
-'R11-SEAM-store-cells: carries' plan_page._GROUP_ID: ['R11-SEAM'] | _DELIVERY_TITLE: None | review_strength.GROUP_RE: R11-SEAM | roster_lib.GROUP_NAME: ['R11-SEAM-store-cells']
-'R11-CARRY-PREDICT: carries (part 2)' plan_page._GROUP_ID: ['R11-CARRY-PREDICT'] | _DELIVERY_TITLE: R11-CARRY-PREDICT | review_strength.GROUP_RE: R11-CARRY-PREDICT | roster_lib.GROUP_NAME: ['R11-CARRY-PREDICT']
