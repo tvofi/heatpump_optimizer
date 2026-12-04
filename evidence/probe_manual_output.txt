@@ -1,0 +1,11 @@
+Run at head a029a80a8a64705587c1e0958e2e356cd327f504: cd wt-head && PYTHONPATH=tests/hastub:. python3 probe_manual.py
+a valid -> kept (space=1, dhw=1)
+b dhw start=x -> raised ManualPlanError: could not parse datetime 'x': Invalid isoformat string: 'x'
+c dhw end=x -> raised ManualPlanError: could not parse datetime 'x': Invalid isoformat string: 'x'
+d space_slots={'a':1} -> raised ManualPlanError: slots must be a list of {start, end} objects or omitted entirely
+e space_slots='x' -> raised ManualPlanError: slots must be a list of {start, end} objects or omitted entirely
+f space_slots=7 -> raised ManualPlanError: slots must be a list of {start, end} objects or omitted entirely
+g expires_at=x -> raised ManualPlanError: bad stored expiry 'x'
+h created_at=x -> kept (space=1, dhw=1)
+i dhw_slots={'a':1} -> raised ManualPlanError: slots must be a list of {start, end} objects or omitted entirely
+j space start=x -> raised ManualPlanError: could not parse datetime 'x': Invalid isoformat string: 'x'
