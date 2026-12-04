@@ -1,0 +1,46 @@
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1666 entries)
+  re-run the gate that owns this file before pushing
+commit 74fdade0367a22f7d3d80d15b177d1acf6f6302c
+Merge: df31c7d8e3 9b6fd49b53
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Thu Dec 3 18:15:08 2026 +0000
+
+    Merge origin/main into fix/r11-d3-pins-actuation
+    
+    tests/guard_pins.py: main's R11-D3-PINS-inputs block and this branch's
+    actuation block were both appended after the sysid noise pins; both kept
+    whole, sharing the one closing brace.
+
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index d5a62b4227..fdfe9646d2 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -4902,7 +4902,6 @@ def _sysid_noise_pins() -> dict[str, bool]:
+     return out
+ 
+ 
+-<<<<<<< df31c7d8e3 (Merge remote-tracking branch 'origin/main' into fix/r11-d3-pins-actuation)
+ # --------------------------------------------------------------------------
+ # R11-D3-PINS-actuation: the D3 wave's surviving mutants of coordinator.py's
+ # actuation seam (#3755, ADR-011): the circulation pumps, the flue-probe
+@@ -5209,7 +5208,9 @@ def _act_actuation_pins() -> dict[str, bool]:
+         "9cdf54d2 outage recovery ends at its deadline": _crp_safe(_act_pin_9cdf54d2),
+         "69b933a6 wedged background task reported at the cap": _crp_safe(_act_pin_69b933a6),
+         "7ffebcb5 plan one step ahead seeds its first value": _crp_safe(_act_pin_7ffebcb5),
+-=======
++    }
++
++
+ # --- R11-D3-PINS-inputs
+ # The input boundary seam's surviving coordinator.py mutants (#3755, class I1),
+ # judged at a826f55f8c; ADR-011 fixes the shape and the home. Each pin drives
+@@ -5535,7 +5536,6 @@ def _inp_pins() -> dict[str, bool]:
+         "3e68dcd5 forecast field on its lower edge kept": _money_safe(lambda: _inp_pin_edges(0)),
+         "88ecd932 forecast field on its upper edge kept": _money_safe(lambda: _inp_pin_edges(1)),
+         "4403a4c7 no price entity makes no lookup": _money_safe(_inp_pin_4403a4c7),
+->>>>>>> 9b6fd49b53 (Merge pull request #4036 from tvofi/fix/r11-instr-roster-queue)
+     }
+ 
+ 
