@@ -11921,9 +11921,9 @@
     "From r11-carry-predict, body item 15664172: `dev/audit/harnesses/r10_carry_parser_mutants.py` aborts at the merge base on `PATTERN NOT FOUND ONCE I-blank-para`. 7 of its 92 single-line mutants no longer occur in `tools/audit/carry_audit.py`: `I-blank-para`, `P308-carry`, `I-why-nb`, `D-maxsplit`, `D-after`, `D-rest-ws`, `D-rest-strip`. So the parser's mutation census runs nothing until they are re-cut. Control: each tuple's first string has `carry_audit.py` count 1. Carry: R11-CARRY-PREDICT-P2 (items 15664172)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-predict-p2",
-    "commit": null,
+    "commit": "e46256d335ff11feecf9c2cbfc57e4dbe192ff27",
     "last_step": null,
     "next_step": "dispatch the fixer after R11-INSTR-prepr-once and part 1 (R11-CARRY-PREDICT) merge; re-measure the carry first",
     "note": "part 2 of R11-CARRY-PREDICT, cut 2026-12-03 by the orchestrator: carry 3 only; it touches tools/pr/prepr.sh; overlap admitted (R11-INSTR-prepr-once): orchestrator 2026-12-03: part 2 of R11-CARRY-PREDICT (carry 3, prepr.sh) waits on R11-INSTR-prepr-once",
