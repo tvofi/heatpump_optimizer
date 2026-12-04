@@ -1,0 +1,6 @@
+  ok   an unreadable ruleset reruns and dispatches nothing
+ci_rerun self-test: 19 checks, 0 failed
+  ok   write: an empty list with no file is no error; a record lands in a state dir not yet made
+ci_pause self-test: 29 checks, 0 failed
+inherited_red self-test: OK
+bashn=0

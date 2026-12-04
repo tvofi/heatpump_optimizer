@@ -1,0 +1,6 @@
+MUTANT tools/audit/seat/bus.sh [*"tip=green"*) true ;; *) false ;; esac; then] -> [*"tip=NOPE"*) true ;; *) false ;; esac; then]: rc=1 :: error: failed to push some refs to '/tmp/tmp.yV1BGeUUyL/origin.git'   ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989) bus self-test: 260 checks, 1 failed 
+MUTANT tools/audit/seat/bus.sh [       inherited_read "$1" "$2"
+       case $inh_rc in
+         0) why= ;;] -> [       inh_rc=0
+       case $inh_rc in
+         0) why= ;;]: rc=1 :: error: failed to push some refs to '/tmp/tmp.Gvb5fj62IL/origin.git'   ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989) bus self-test: 260 checks, 2 failed 
