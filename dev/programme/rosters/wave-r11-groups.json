@@ -11809,9 +11809,9 @@
    "source": "user",
    "brief": "Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. In strings.json and the three translations: the config step user description gains a short experimental, no-warranty, hobby-project notice consistent with the first paragraph of DISCLAIMER.md (wording as R11-OWNER-LEGAL-RISK lands it); the dhw_legionella_enabled and dhw_legionella_temperature help texts stop stating health facts in the product's voice and point to local guidance and the installer instead; the dhw step, dhw_schedule_enabled and dhw_min_temperature drop guarantee, guarantees and guaranteed to reach for aims to reach or similar wording that the tests and doc pins accept. Update doc pins, setup captures and product-page quotes in the same pull request.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-owner-legal-strings",
-    "commit": null,
+    "commit": "994c37c4c5c8301ff043782aba9dbf4364f89ec3",
     "last_step": null,
     "next_step": "dispatch the fixer after R11-OWNER-LEGAL-RISK lands the disclaimer wording; re-measure every string first",
     "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps; overlap admitted (R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE): owner order tvofi 2026-12-03: fix all legal-risk gaps",
