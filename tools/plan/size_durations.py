@@ -389,7 +389,7 @@ def held_rows(roster: dict, prs: list, mapping: dict) -> list:
 
 
 P_NUMBER = re.compile(r"\bP\d{2,4}\b")
-MARKER = re.compile(r"Carry: (R\d+(?:-[A-Z0-9]+)+)")
+MARKER = re.compile(rf"Carry: ({roster_lib.GROUP_NAME})")  # roster_lib owns the group-id shape
 
 
 def _norm(text: str) -> str:
@@ -834,6 +834,12 @@ def self_test() -> int:
           rep[("R9-H", 5)]["class"] == "c")
     check("held_report c: a carry naming P200 and P201 has not landed where only P200 did",
           rep[("R9-H", 6)]["class"] == "c")
+    # the forward marker reads roster_lib.GROUP_NAME's shape: a lower-case segment is part of the id,
+    # so `Carry: R11-SEAM-store-cells` never forwards to a live `R11-SEAM`
+    check("a forward marker naming a lower-case-segment group reads the whole id",
+          MARKER.findall("Carry 2: not here. Carry: R11-SEAM-store-cells") == ["R11-SEAM-store-cells"])
+    check("an upper-case forward marker reads as before (null control)",
+          MARKER.findall("Carry 2: not here. Carry: R11-CARRY-PREDICT") == ["R11-CARRY-PREDICT"])
     print(f"size_durations self-test: {len(fails)} failed")
     return 1 if fails else 0
 

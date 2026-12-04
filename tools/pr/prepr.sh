@@ -128,12 +128,14 @@ pr_head_ref() { # branch name ('' or '-' when detached), remote ('' or '-' -> or
 # review found two more, a YAML-equal file indented four spaces and PINNED
 # renamed, so jobs are found at the file's own indent and any checkout from a
 # ref counts as naming a pin.
-PIN_AWK=$(cat <<'AWK'
+# Read, not $(cat <<'AWK'): bash 3.2 scans a substitution's here-document as shell text, and
+# this program's comments do not balance as shell (bare_array.py's third rule).
+IFS= read -r -d '' PIN_AWK <<'AWK' || :
 function flush_job(   p) {
   if (job == "" && mentions)
     problems = problems "unclassified " jfile ": outside any job the reader found -- it names a pin or a checkout from one\n"
   if (job != "" && mentions && pinstyle != "both" && pinstyle != "pr")
-    problems = problems "unclassified " jfile ":" job " -- it names a pin or a checkout from one, but has no `PINNED: ${{ github.event.pull_request.base.sha[ || github.sha] }}` line with a `git checkout \"$PINNED\" --` after it\n"
+    problems = problems "unclassified " jfile ":" job " -- it names a pin or a checkout from one, but has no `PINNED: ${{ github.event.pull_request.base.sha[ || github.sha] }}` line with a `git checkout \"$PINNED\" --` or `git show \"$PINNED\":` after it\n"
   if (job != "" && pinstyle == "both") {
     for (p in mentioned) if (!(p in invoked))
       problems = problems "unparsed " jfile ":" job " " p " -- named on a run line where no interpreter is read\n"
@@ -156,6 +158,11 @@ injobs && /^ +[A-Za-z0-9_-]+:[[:space:]]*(#.*)?$/ {
   # A pin under another name is still a pin: a checkout that restores paths
   # from a ref counts as naming one, so a renamed PINNED is unclassified.
   if ($0 ~ /PINNED/ || $0 ~ /git (checkout|restore) [^#]*--/) mentions = 1
+  # A ref's blob written out by `git show <ref>:<path> >` restores that file as surely
+  # (R11-CARRY-PREDICT carry 8: mutation-pins ran the event base's mutation_table.py
+  # from such a copy, under a name the census did not read); only a classified
+  # PINNED source classifies it.
+  if ($0 ~ /git show [^#|]*:[^ #|]+[[:space:]]*>/) { mentions = 1; if ($0 ~ /git show "\$(\{PINNED\}|PINNED)":/ && expr != "") pinstyle = expr }
   # The merge queue's base sits between the two (round-9 process review item 2):
   # a `merge_group` run has no pull request and grades like one, never like main.
   # A ci.yml callee's dispatch naming a PR takes its base before `github.sha`.
@@ -199,7 +206,6 @@ END {
   if (mode == "problems") printf "%s", problems
 }
 AWK
-)
 pin_read() { # mode (graders|paths|problems), workflow files
   local mode=$1; shift
   awk -v mode="$mode" -v q="'" "$PIN_AWK" "$@" | sort -u
@@ -1411,14 +1417,20 @@ PY
 # read of every commit on an all-green branch (PC-1113-13 / ANCESTRY-REDS-PER-COMMIT-READS).
 REDS_JQ='(.total_count | "T \(.)"),
          (.check_runs[] | select(.status != "completed") | "P"),
+         (.check_runs[] | select(.status == "completed") | "C \(.completed_at)"),
          (.check_runs[]
           | select(.status == "completed" and .conclusion == "failure")
           | select(.name != "pr-contract / pr-contract" and .name != "gate")
           | "R \(.name)")'
 # A sha's read is kept under the state dir for PREPR_ANCESTRY_TTL_S (default 3600 s) when it holds a
-# run and no run at it was still going: a commit's runs are final then, and `update_pr` and each
-# prepr run re-read the same ancestry. A read with a run pending, or with no run at all (CI not yet
-# queued on a just-pushed commit), is never kept: a red may still land.
+# run, no run at it was still going, and its newest run completed PREPR_ANCESTRY_SETTLE_S (default
+# 3600 s) before the read (`C <completed_at>` per completed run): `update_pr` and each prepr run
+# re-read the same ancestry. A read with a run pending, or with no run at all (CI not yet queued on
+# a just-pushed commit), is never kept: a red may still land. Nor is one whose runs completed inside
+# the settle window (R11-CARRY-PREDICT carry 9): a workflow held or chained behind another creates
+# its run after every earlier one completed -- on fc11b95d8a `tests / nightly-status`, a failure,
+# started 47 s after the last earlier run completed; the widest such gap over the 4 commits of
+# PR 4025 and 6 of main's first parents was 2225 s.
 gh_credential() { # gh binary -> the token on stdout, rc 1 when none
   case "${GITHUB_TOKEN:-}" in ?*) printf '%s' "$GITHUB_TOKEN"; return 0 ;; esac
   case "${GH_TOKEN:-}" in ?*) printf '%s' "$GH_TOKEN"; return 0 ;; esac
@@ -1462,8 +1474,11 @@ ancestry_reds() { # the branch's own remote head ref
   base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main, so no ancestry could be enumerated"; return 3; }
   shas=$(git rev-list "$base..$1" 2>/dev/null) || { echo "$1 could not be read, so no ancestry was enumerated"; return 3; }
   [ -n "$shas" ] || { echo "no commit of this branch is on $1 yet -- the first push has no ancestry to read"; return 3; }
-  local cdir f fresh runs ttl=${PREPR_ANCESTRY_TTL_S:-3600}
+  local cdir f fresh runs ttl=${PREPR_ANCESTRY_TTL_S:-3600} settle=${PREPR_ANCESTRY_SETTLE_S:-3600} cutoff newest
   cdir=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/prepr-ancestry
+  # the newest completion a kept read may hold; unset (no date can say it), nothing is kept
+  cutoff=$(( $(date +%s) - settle ))
+  cutoff=$(date -u -d "@$cutoff" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$cutoff" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) || cutoff=""
   names=""; any=""; runs=0
   for sha in $shas; do
     f=$cdir/${repo//\//_}-$sha
@@ -1480,8 +1495,11 @@ ancestry_reds() { # the branch's own remote head ref
     fi
     n=$(printf '%s\n' "$out" | sed -n 's/^T //p' | sort -n | tail -1)
     [ "${n:-0}" -gt 0 ] 2>/dev/null && runs=1
-    # a fresh read is kept only when the commit carries a run and none is still going
-    if [ -n "$fresh" ] && [ "${n:-0}" -gt 0 ] 2>/dev/null && ! grep -qx P <<<"$out" && mkdir -p "$cdir" 2>/dev/null; then
+    # a fresh read is kept only when the commit carries a run, none is still going, and the
+    # newest completed before the settle cutoff (ISO-8601 UTC orders as text; `null` sorts last)
+    newest=$(sed -n 's/^C //p' <<<"$out" | sort | tail -1)
+    if [ -n "$fresh" ] && [ "${n:-0}" -gt 0 ] 2>/dev/null && ! grep -qx P <<<"$out" \
+       && [ -n "$cutoff" ] && [[ "$newest" < "$cutoff" ]] && mkdir -p "$cdir" 2>/dev/null; then
       printf '%s\n' "$out" >"$f.$$" 2>/dev/null && mv -f "$f.$$" "$f" 2>/dev/null || rm -f "$f.$$"
     fi
     n=$(printf '%s\n' "$out" | sed -n 's/^R //p')
@@ -2248,7 +2266,7 @@ EOS
   # `## Friction` line and the step printed `PR-BODY: N error(s)`, so the
   # reason had to be re-derived by hand. The plant is the answered fixture
   # with its Friction line turned to prose; red-answered.md above is its null.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/red-answered.md" >"$RA/friction-prose.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/red-answered.md" >"$RA/friction-prose.md"
   got=$(GIT_DIR="$RA/.git" REDFIX="$RAFIX/red" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     reds_line "$RA/friction-prose.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" origin/fix)
   st $? 1 "an answered red with a prose ## Friction line is refused"
@@ -2261,7 +2279,7 @@ EOS
   # policy_lint prints the Friction ERROR FIRST and only the precedence makes
   # the red's sentence win. The count suffix is the one sign a second error
   # exists, so the row reads it too. The single-error rows above are its null.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$RA/both-grounds.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$RA/both-grounds.md"
   got=$(GIT_DIR="$RA/.git" REDFIX="$RAFIX/red" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     reds_line "$RA/both-grounds.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" origin/fix)
   st $? 1 "an unnamed red AND a prose ## Friction line is refused"
@@ -2301,7 +2319,7 @@ EOS
   ) >/dev/null 2>&1
   long_shas=$(GIT_DIR="$LONG/.git" git rev-list main..origin/long)
   for sha in $long_shas; do
-    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success"}]}' >"$LFIX/$sha.json"
+    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$sha.json"
   done
   lreds() { # ttl, extra env... -> "<rc>:<names joined>:<calls>"
     local ttl=$1 out r; shift; : >"$LCALLS"
@@ -2315,7 +2333,7 @@ EOS
   got=$(lreds 3600); got2=$(lreds 3600)
   st "$got2" "0::0" "a second run in the hour reads nothing: every commit's runs were final and are kept"
   oldest=$(printf '%s\n' $long_shas | sed -n 100p)
-  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success"},{"name":"closures","status":"completed","conclusion":"failure"}]}' >"$LFIX/$oldest.json"
+  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$oldest.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600); got2=$(lreds 3600)
   st "$got" "0:closures:520" "a red on an ancestor commit is named on the cold read"
@@ -2332,16 +2350,40 @@ EOS
   # A commit carrying no check run yet (just pushed, CI not queued) has no final runs: its read
   # is never kept, so a red that lands on it within the hour is named on the next read.
   for sha in "$oldest" "$pending"; do
-    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success"}]}' >"$LFIX/$sha.json"
+    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$sha.json"
   done
   zero=$(printf '%s\n' $long_shas | sed -n 1p)
   printf '{"total_count":0,"check_runs":[]}' >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600)
   st "$got" "0::520" "a commit with no check run yet is read cold with the other 519 (no red stands)"
-  printf '{"total_count":1,"check_runs":[{"name":"closures","status":"completed","conclusion":"failure"}]}' >"$LFIX/$zero.json"
+  printf '{"total_count":1,"check_runs":[{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$zero.json"
   got2=$(lreds 3600)
   st "$got2" "0:closures:1" "a red landing on that commit in the hour is named on the warm read: it alone is read again, never kept"
+  # R11-CARRY-PREDICT carry 9: a commit whose runs all completed inside the settle window may still
+  # gain one (a workflow held or chained behind another), so its read is not kept either.
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::1" "a commit whose runs completed inside the settle window is read again, never kept"
+  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"late","status":"completed","conclusion":"failure","completed_at":"%s"}]}' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+  got2=$(lreds 3600)
+  st "$got2" "0:late:1" "so the run created after the others completed is named on the warm read"
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":null}]}' >"$LFIX/$zero.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::1" "a completed run with no completion time is never kept (no time, no settle)"
+  t=$(( $(date +%s) - 120 ))
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$(date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::1" "a run completed 120 s ago is inside the default window: read again"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  PREPR_ANCESTRY_SETTLE_S=60 lreds 3600 >/dev/null; got2=$(PREPR_ANCESTRY_SETTLE_S=60 lreds 3600)
+  st "$got2" "0::0" "null control: past a 60 s window the same read is kept, so the 1 above is the window's"
   : >"$LCALLS"
   GIT_DIR="$RA/.git" REDFIX="$RAFIX/green" CALLS="$LCALLS" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     PREPR_ANCESTRY_TTL_S=0 HPO_STATE_DIR="$(mktemp -d)" ancestry_reds origin/fix >/dev/null
@@ -2441,7 +2483,7 @@ EOS
   # The same plant through step 7 (R10-FLY-BUDGET-LEAF): no raise, so the
   # line ends `no budget leaf raised`, and what precedes it must be the error.
   # `bl base docs unnamed-red.md` above is its null control.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$BR/friction-prose.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$BR/friction-prose.md"
   got=$(GIT_DIR="$BR/.git" body_line "$BR/friction-prose.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" base docs)
   st $? 1 "a body with a prose ## Friction line is refused before the push"
   case "$got" in *'`## Friction` line does not parse'*'no budget leaf raised'*) st 1 1 "and the refusal prints the error ahead of the budget verdict";; *) st 0 1 "and the refusal prints the error ahead of the budget verdict";; esac
@@ -3323,7 +3365,7 @@ EOF
   # and body_push runs prepr step 7 on it (`--body-check`) before the push.
   (cd "$PDX/r" && git checkout -q -f pnull && git push -q origin HEAD:refs/heads/handoff/zz-lint)
   bbody() { # forward-carry text, friction text -> $PDX/lint.md, at pnull's head
-    printf '## Head\n\n`%s`\n\n## Mutation proof\n\nnone\n\n## Null control\n\nnone\n\n## Figures\n\nnone\n\n## Red checks\n\nnone\n\n## Forward-carry\n\n%s\n\n## Friction\n\n%s\n' \
+    printf '## Head\n\n`%s`\n\n## Mutation proof\n\nnone\n\n## Null control\n\nnone\n\n## Figures\n\nnone\n\n## Red checks\n\nnone\n\n## Forward-carry\n\n%s\n\n## Friction\n\n%s\n\n## Contribution licence\n\n- [x] I certify the three points of the contributing guide'"'"'s licence section.\nThird-party: none\n' \
       "$(cd "$PDX/r" && git rev-parse HEAD)" "$1" "$2" > "$PDX/lint.md"; }
   lpush() { (cd "$PDX/r" && bash "$OLDPWD/tools/audit/seat/body_push.sh" zz-lint "$PDX/lint.md" 2>&1; echo "rc=$?"; git --git-dir="$PDX/bodies.git" for-each-ref --format='ref %(refname)' refs/heads/handoff-body/zz-lint); }
   bbody '- the SIGKILL clause is owed. Carry: R10-UPDATE-PR-SIGNALS' '- a seat line that names no rule'; got=$(lpush)
@@ -3555,6 +3597,19 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   sed 's/format(.origin\/{0}., inputs.base)/inputs.base/' "$WF/callee.yml" > "$WF/callee-bare.yml"
   [ -n "$(pin_read problems "$WF/callee-bare.yml")" ]
   st $? 0 "and a bare \`inputs.base\` fallback, a branch name no checkout resolves, stays unclassified (null control)"
+  # R11-CARRY-PREDICT carry 8: a base blob written into the checkout by `git show` is a restore
+  printf 'jobs:\n  pins:\n    steps:\n      - env:\n          PR_BASE: ${{ github.event.pull_request.base.sha }}\n        run: |\n          git show "$PR_BASE":tests/m.py > tests/_m_base.py\n          python3 tests/_m_base.py\n' > "$WF/show.yml"
+  grep -q "^unclassified $WF/show.yml:pins " <<<"$(pin_read problems "$WF/show.yml")"
+  st $? 0 "a job writing the event base's blob into the checkout under another name than PINNED is unclassified"
+  sed 's/PR_BASE/PINNED/g' "$WF/show.yml" > "$WF/show-pinned.yml"
+  [ -z "$(pinned_graders "$WF/show-pinned.yml")$(pin_read problems "$WF/show-pinned.yml")" ]
+  st $? 0 "the same restore from a classified PINNED is the PR-only class, not a problem (null control)"
+  sed 's/github.event.pull_request.base.sha/inputs.head/' "$WF/show-pinned.yml" > "$WF/show-foreign.yml"
+  [ -n "$(pin_read problems "$WF/show-foreign.yml")" ]
+  st $? 0 "and from a PINNED of any other source, it stays unclassified (null control)"
+  sed 's/ > tests\/_m_base.py//' "$WF/show.yml" > "$WF/show-read.yml"
+  [ -z "$(pin_read problems "$WF/show-read.yml")" ]
+  st $? 0 "a \`git show\` to stdout, writing no file, restores nothing (null control)"
   touch "$WF/empty/none.yml"
   pinned_verdict "$PREPR_PATH" "$WF/empty/none.yml" >/dev/null
   st $? 1 "a reader that finds no pinned grader at all is refused"
