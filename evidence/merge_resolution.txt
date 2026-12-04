@@ -1,7 +1,71 @@
-git show --remerge-diff 19a51a7e92 -> empty (no hand resolution)
-git show --remerge-diff df31c7d8e3 -> empty (LEDGER-MERGE driver resolved tests/closures.json)
-git merge-tree --write-tree <p1> <p2> for both merges: tree == committed tree (git diff empty)
-guard_pins.py: every def in a7cab08725, 642f237f0e, 69c36b4448 present at head; no duplicate defs
-PR own diff interdiff (mb..old vs mb..new): only the two _external_heat_override ledger rows differ
-git merge-tree --write-tree origin/main(69c36b4448) df31c7d8e3: clean
-guard_pins.py at head: ALL 416 GUARD PIN CHECKS PASSED
+=== 74fdade036 74fdade0367a22f7d3d80d15b177d1acf6f6302c
+parents df31c7d8e383fe53bca4a95fc0b758c65394b4ca 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619
+merge-tree LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1666 entries)
+  re-run the gate that owns this file before pushing
+9b2dde41e213a47600b737b0117a731b9de90e24
+100644 0159630aa5f96f7702e98665995623aa33ef2ba3 1	tests/guard_pins.py
+100644 3d3bfef3b490be34209800e20867592c08749b10 2	tests/guard_pins.py
+100644 03d23766a872366b7fb4e4e2607d8cedef90af3c 3	tests/guard_pins.py
+
+Auto-merging tests/closures.json
+Auto-merging tests/guard_pins.py
+CONFLICT (content): Merge conflict in tests/guard_pins.py
+committed tree 55d6a996459c815186be43153ae376ff870854b2
+--- remerge-diff:
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index d5a62b4227..fdfe9646d2 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -4902,7 +4902,6 @@ def _sysid_noise_pins() -> dict[str, bool]:
+     return out
+ 
+ 
+-<<<<<<< df31c7d8e3 (Merge remote-tracking branch 'origin/main' into fix/r11-d3-pins-actuation)
+ # --------------------------------------------------------------------------
+ # R11-D3-PINS-actuation: the D3 wave's surviving mutants of coordinator.py's
+ # actuation seam (#3755, ADR-011): the circulation pumps, the flue-probe
+@@ -5209,7 +5208,9 @@ def _act_actuation_pins() -> dict[str, bool]:
+         "9cdf54d2 outage recovery ends at its deadline": _crp_safe(_act_pin_9cdf54d2),
+         "69b933a6 wedged background task reported at the cap": _crp_safe(_act_pin_69b933a6),
+         "7ffebcb5 plan one step ahead seeds its first value": _crp_safe(_act_pin_7ffebcb5),
+-=======
++    }
++
++
+ # --- R11-D3-PINS-inputs
+ # The input boundary seam's surviving coordinator.py mutants (#3755, class I1),
+ # judged at a826f55f8c; ADR-011 fixes the shape and the home. Each pin drives
+@@ -5535,7 +5536,6 @@ def _inp_pins() -> dict[str, bool]:
+         "3e68dcd5 forecast field on its lower edge kept": _money_safe(lambda: _inp_pin_edges(0)),
+         "88ecd932 forecast field on its upper edge kept": _money_safe(lambda: _inp_pin_edges(1)),
+         "4403a4c7 no price entity makes no lookup": _money_safe(_inp_pin_4403a4c7),
+->>>>>>> 9b6fd49b53 (Merge pull request #4036 from tvofi/fix/r11-instr-roster-queue)
+     }
+ 
+ 
+=== 55245e5815 55245e5815a44988a09d12dca5f30448842ab868
+parents 74fdade0367a22f7d3d80d15b177d1acf6f6302c 180261f94a3212996580a1c5b39755ccaf406769
+merge-tree LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1670 entries)
+  re-run the gate that owns this file before pushing
+5917c2b576148bf3c36c5c339ca42d55c3d90cb6
+committed tree 5917c2b576148bf3c36c5c339ca42d55c3d90cb6
+--- remerge-diff:
+=== 0ba20e72e1 0ba20e72e1ddfacf364394bf7b2468d2d888e4ed
+parents df31c7d8e383fe53bca4a95fc0b758c65394b4ca 55245e5815a44988a09d12dca5f30448842ab868
+merge-tree 5917c2b576148bf3c36c5c339ca42d55c3d90cb6
+committed tree 5917c2b576148bf3c36c5c339ca42d55c3d90cb6
+--- remerge-diff:
+=== fb98d5ad1d fb98d5ad1d808c306424399a9296a9a2ec639453
+parents 0ba20e72e1ddfacf364394bf7b2468d2d888e4ed e648b60aaeb6c4bd77fcbc8c9ecd2e235413c25e
+merge-tree LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1672 entries)
+  re-run the gate that owns this file before pushing
+52933ca3a65526d81e0f626b08e79a7712d6071f
+committed tree 52933ca3a65526d81e0f626b08e79a7712d6071f
+--- remerge-diff:
+=== merge with origin/main 6c57eb2ee620db3000a8732ba3af5a8645a89745
+7da49a0ba923569af65d2ade0999e931e15be9f0
+rc=0
