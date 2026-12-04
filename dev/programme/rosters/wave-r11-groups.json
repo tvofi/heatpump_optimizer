@@ -10947,7 +10947,7 @@
     "branch": "fix/r11-recut-cop-ask-band",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch the fixer; re-measure every carry first",
+    "next_step": "none: refused 2026-12-04 on the owner ruling; reopens only on a named real install where the learner fails",
     "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-solver-coopt, R11-SEAM-store-cells, R11-SEAM-combi-split): recut 2026-12-02: carries 2, 3 and 15 of R11-SEAM-learners (option A of its approved design); accuracy.py and coordinator.py are shared with R11-OUTSIDE-COP-SOURCE, an after-edge, and optimizer.py with the planner groups as a hot-file order. REFUSED 2026-12-04 on the owner's ruling, in chat, verbatim: \"go with your recommendations\". The recommendation was to drop this group: design/r11-recut-cop-ask-band at 3466373da4 ends in a STOP, and its verdict at 7691fa4c45 reads \"Approved as a stop\"; finding c25b53cc does not reproduce closed-loop, and option A would move plan steps off the optimum. Neither unblock was chosen, and the relayed 2026-11-21 ruling stays unconfirmed. The group reopens only if the owner names a real install where the learner fails."
    }
   },
