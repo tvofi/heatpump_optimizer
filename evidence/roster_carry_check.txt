@@ -1,0 +1,1 @@
+roster origin/handoff/audit-r11-roster at 493bc8b0a9: briefs of R11-OUTSIDE-DUTY-LEDGER-KEPT and R11-OUTSIDE-START-APPROACH contain none of DHW-SHORT-CHARGE, #4087, disinfection, 33de40d6, no-rise (scout read of the file at that ref)
