@@ -452,6 +452,47 @@ def _windows_refused(message: str, reason: str, token: str) -> ServiceValidation
     )
 
 
+def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantError:
+    """The refusal of a what-if whose first failing entry answered ``answer``.
+
+    Every error code is a translation key of its own, filled with the entry
+    ids or, for a window spec, the part of the user's text that broke it
+    (#3798); a solve's failure, whose English the coordinator has logged, is
+    ``simulate_plan_failed``.
+    """
+    error = answer["error"]
+    if error.startswith("invalid_windows:"):
+        return _windows_refused(
+            f"Invalid hot water windows: {error[len('invalid_windows: '):]}",
+            answer["error_reason"], answer["error_token"],
+        )
+    if error == "no_plan":
+        return HomeAssistantError(
+            f"The what-if simulation could not run for {entry_ids}: "
+            "no plan exists yet, so there is nothing to compare "
+            "against; wait for the first optimization to complete",
+            translation_domain=DOMAIN,
+            translation_key="simulate_plan_no_plan",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    if error == "no_prices":
+        return HomeAssistantError(
+            f"The what-if simulation could not run for {entry_ids}: "
+            "fewer than four electricity price steps were available",
+            translation_domain=DOMAIN,
+            translation_key="simulate_plan_no_prices",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    return HomeAssistantError(
+        f"The what-if simulation could not run for {entry_ids}: {error}",
+        translation_domain=DOMAIN,
+        translation_key=(
+            f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
+        ),
+        translation_placeholders={"entry_ids": entry_ids},
+    )
+
+
 def _refuse_quiet(
     data: dict[str, Any],
     stored_silent: str,
@@ -921,42 +962,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         if isinstance(answer, dict) and answer.get("error")
     }
     if errors:
-        entry_ids = ", ".join(errors)
-        first = next(iter(errors.values()))
-        error = first["error"]
-        if error == "no_plan":
-            raise HomeAssistantError(
-                f"The what-if simulation could not run for {entry_ids}: "
-                "no plan exists yet, so there is nothing to compare "
-                "against; wait for the first optimization to complete",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_no_plan",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        if error == "no_prices":
-            raise HomeAssistantError(
-                f"The what-if simulation could not run for {entry_ids}: "
-                "fewer than four electricity price steps were available",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_no_prices",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        if error.startswith("invalid_windows:"):
-            raise _windows_refused(
-                f"Invalid hot water windows: {error[len('invalid_windows: '):]}",
-                first["error_reason"], first["error_token"],
-            )
-        # A refused wood override is a code of its own; anything else is the
-        # solve's failure, whose English the coordinator has logged.
-        raise HomeAssistantError(
-            f"The what-if simulation could not run for {entry_ids}: "
-            f"{error}",
-            translation_domain=DOMAIN,
-            translation_key=(
-                f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
-            ),
-            translation_placeholders={"entry_ids": entry_ids},
-        )
+        raise _simulate_refused(", ".join(errors), next(iter(errors.values())))
     return {"results": results}
 
 async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
