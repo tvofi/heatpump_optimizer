@@ -43286,6 +43286,98 @@ R.check(
 )
 
 
+# #3798 (R11-SEAM-product-text): a refusal reaches the user in their language
+# only if nothing English is spliced into it. The window and manual-plan
+# errors carry a reason and the user's own values, and each reason is a key
+# here with exactly the placeholders its raise passes; the what-if's wood
+# refusals are keys of their own. No message keeps an {error} slot, and no
+# raise fills a placeholder from an exception's text.
+def _sp_raise_census(path, cls):
+    out = []
+    for node in _hpo_ast.walk(_hpo_ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(node, _hpo_ast.Call) and isinstance(node.func, _hpo_ast.Name)
+                and node.func.id == cls):
+            kw = {k.arg: k.value for k in node.keywords if k.arg}
+            reason = kw.get("reason")
+            out.append((
+                f"{_sp_prefix[cls]}{reason.value}" if isinstance(reason, _hpo_ast.Constant) else None,
+                set(kw) - {"reason"} if cls == "ManualPlanError" else {"token"},
+                f"{path.name}:{node.lineno}",
+            ))
+    return out
+
+
+_sp_prefix = {"DHWWindowError": "windows_", "ManualPlanError": "manual_plan_"}
+_sp_pkg = _ct_Path("custom_components/heatpump_optimizer")
+_sp_raises = (_sp_raise_census(_sp_pkg / "dhw_schedule.py", "DHWWindowError")
+              + _sp_raise_census(_sp_pkg / "manual_plan.py", "ManualPlanError"))
+_sp_bad = [f"{where}: {key} {holders}" for key, holders, where in _sp_raises
+           if key is None or _ET_KEYS.get(key) != holders]
+R.check(
+    "every window and manual-plan refusal names a reason whose key carries "
+    "exactly the values the raise passes (#3798)",
+    not _sp_bad and len(_sp_raises) >= 12,
+    f"{len(_sp_raises)} raises; {_sp_bad}",
+)
+from heatpump_optimizer.wood_fuel import WOOD_SLOT_ERRORS as _sp_wood  # noqa: E402
+
+R.check(
+    "each wood refusal the what-if answers with has its own simulate_plan key",
+    all(_ET_KEYS.get(f"simulate_plan_{c}") == {"entry_ids"} for c in _sp_wood) and len(_sp_wood) == 2,
+    f"{_sp_wood}",
+)
+
+
+def _sp_exception_reads(tree):
+    """translation_placeholders values that read an except-bound name, other
+    than through its .placeholders, .token or .reason."""
+    out = []
+    for handler in _hpo_ast.walk(tree):
+        if not (isinstance(handler, _hpo_ast.ExceptHandler) and handler.name):
+            continue
+        for node in _hpo_ast.walk(handler):
+            if not isinstance(node, _hpo_ast.keyword) or node.arg != "translation_placeholders":
+                continue
+            for sub in _hpo_ast.walk(node.value):
+                if isinstance(sub, _hpo_ast.Name) and sub.id == handler.name:
+                    parent_ok = any(
+                        isinstance(a, _hpo_ast.Attribute) and a.value is sub
+                        and a.attr in ("placeholders", "token", "reason")
+                        for a in _hpo_ast.walk(node.value))
+                    if not parent_ok:
+                        out.append(node.value.lineno)
+    return out
+
+
+_sp_reads = {
+    _p.name: _sp_exception_reads(_hpo_ast.parse(_p.read_text(encoding="utf-8")))
+    for _p in sorted(_sp_pkg.glob("*.py"))
+}
+R.check(
+    "no translated error fills a placeholder from an exception's text (#3798)",
+    not any(_sp_reads.values()),
+    f"{ {k: v for k, v in _sp_reads.items() if v} }",
+)
+R.check(
+    "the exception-read rule reads str(err) and err itself, and passes err.placeholders",
+    _sp_exception_reads(_hpo_ast.parse(
+        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders={'error': str(err)})\n"))
+    and _sp_exception_reads(_hpo_ast.parse(
+        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders={'e': err})\n"))
+    and not _sp_exception_reads(_hpo_ast.parse(
+        "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders=err.placeholders)\n")),
+)
+_sp_error_slots = sorted(
+    f"{lang}:{key}" for lang, table in _ET_FILES.items() for key, v in table.items()
+    if "{error}" in v.get("message", "")
+)
+R.check(
+    "no exception message keeps an {error} slot for English text (#3798)",
+    not _sp_error_slots and len(_ET_FILES) >= 4,
+    f"{_sp_error_slots}",
+)
+
+
 # ===========================================================================
 # #226: the verified dead symbols stay deleted
 # ===========================================================================
