@@ -7,6 +7,10 @@ R11-OUTSIDE-DHW-SHORT-CHARGE, from the outside report on #3805 by Bankaifan (rea
 
 ## Head
 
+`b5e14439dc5c94554a4669368ea11f182a53967a` adds one commit, `ci: pin killed mutants` by `mutation-autofix`, to `9112690fe8d34417e08c131b3f78704c439d5e4a`; it writes only four `killed_by` pin files under the mutation ledger. `9112690fe8` added this PR's own row, `dev/programme/delivery/4087.md`. The authored code head is `d78290df8cb0290c63023489415e95cd2ffefdf8`.
+
+`4da6eb9c976ee10897d3d73c1a82feed746989aa` merges origin/main `db1bf0b2f5` into the authored code head `d78290df8cb0290c63023489415e95cd2ffefdf8` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
 d78290df8cb0290c63023489415e95cd2ffefdf8, measured against origin/main d81251b24362c0fb2249a48e90a6e35e839915de (merge base), 2026-12-04T07:13Z.
 
 ## Mutation proof
@@ -62,7 +66,7 @@ Commands run from the head worktree. `$BASE` is a detached worktree at d81251b24
 
 ## Unpinned sites
 
-`ci_predict.py` lists 4 sites the diff adds that have no ledger pin. Each one is killed by `tests/features_plan.py` and is pinned by `mutation-autofix`:
+`ci_predict.py` listed 4 sites the diff adds that had no ledger pin. Each one is killed by `tests/features_plan.py`. `mutation-autofix` pinned all four at b5e14439dc5c (`killed_by` files `duty_legs.py/_mode_runs.CLAMP_DROP.856ab9f7`, `duty_legs.py/_mode_runs.RETURN_DEL.a9283535`, `duty_switch.py/_fields.BOOLOP.f086c4e6`, `duty_switch.py/leg_rule.RETURN_DEL.99a5538e`):
 - custom_components/heatpump_optimizer/duty_legs.py:183 CLAMP_DROP: applied by hand (dropping the `s_idx` bound of `cut`). T3, T5, T7 and T7b FAIL.
 - custom_components/heatpump_optimizer/duty_legs.py:188 RETURN_DEL: drawn by the diff run and killed (no `SURVIVED`).
 - custom_components/heatpump_optimizer/duty_switch.py:571 RETURN_DEL: drawn by the diff run and killed. The LINE_REVERT proof is on the same line.
@@ -70,7 +74,8 @@ Commands run from the head worktree. `$BASE` is a detached worktree at d81251b24
 
 ## Red checks
 
-- `mutation` at d78290df8cb0: this is red by construction on the 4 sites under `## Unpinned sites`. `mutation-autofix` pins the killed sites after the push. No cheaper detector exists: `ci_predict.py` already predicts the red locally, and the pin is written by CI's own lane.
+- `tests / mutation` at 9112690fe8d3: red from this diff's own 4 killed-unpinned sites under `## Unpinned sites` (`MUTATION TABLE REFUSED -- 1016 unpinned site(s) against 1012 at the ratchet base db1bf0b2f5, 4 of them added by this diff`). `mutation-autofix` pinned them at b5e14439dc5c, and `tests / mutation` is green at that head (`tests / mutation-pins` skipped on it). No survivor: none of the 4 was left alive. Cheaper detector: none that is cheaper than the pin itself. `ci_predict.py` predicts the refusal locally (it listed these 4 before the push), and `prepr.sh` and `ci_predict.py` do not call `mutation_table.py --pin-killed`, so the fixer could not pin before the push. The pin is written by CI's own lane (`ci-autofix.md`), and recording it here is the refusal to build a second one.
+- `tests / nightly-status`: red at b5e14439dc5c and not from this diff. Its step "Report the last scheduled run's conclusion" reads the last scheduled nightly on main, so the red is inherited from main's nightly. It is not a required check.
 
 ## Architecture score
 
@@ -86,3 +91,4 @@ Commands run from the head worktree. `$BASE` is a detached worktree at d81251b24
 ## Friction
 
 none
+
