@@ -352,14 +352,14 @@ def self_test() -> int:
     ds("x=`cat <<E\na ) b\nE\n`\ncat <<E\na ) b\nE\n( cat <<E\na ) b\nE\n)\n", [],
        "a body in backquotes, at top level or in a subshell is not judged")
     ds("x=$(cat <<E <<-F\n)\nE\n\t(\n\tF\n)\n", [1], "each of two bodies on one line is read")
-    # The CLI over a scratch repository: both rules, `--check` on the tree and at a ref.
+    # The CLI over a scratch repository: all three rules, `--check` on the tree and at a ref.
     import tempfile
     sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
     from throwaway_git import throwaway_git_init
     with tempfile.TemporaryDirectory() as d:
         env = throwaway_git_init(d, "-q")
         (Path(d) / "tools").mkdir()
-        (Path(d) / "tools/a.sh").write_text('f "${a[@]}"\nx=$(case a in a) :;; esac)\n')
+        (Path(d) / "tools/a.sh").write_text('f "${a[@]}"\nx=$(case a in a) :;; esac)\ny=$(cat <<E\na ) b\nE\n)\n')
         (Path(d) / "tools/b.txt").write_text('f "${a[@]}"\n')
 
         def cli(*args):
@@ -369,8 +369,9 @@ def self_test() -> int:
 
         subprocess.run(["git", "add", "-A"], cwd=d, env=env, check=True)
         subprocess.run(["git", "commit", "-qm", "x"], cwd=d, env=env, check=True)
-        want = (1, ['tools/a.sh:1: f "${a[@]}"', "tools/a.sh:2: x=$(case a in a) :;; esac)"])
-        st(cli("--check"), want, "--check prints each site of both rules in .sh files, rc 1")
+        want = (1, ['tools/a.sh:1: f "${a[@]}"', "tools/a.sh:2: x=$(case a in a) :;; esac)",
+                    "tools/a.sh:3: y=$(cat <<E"])
+        st(cli("--check"), want, "--check prints each site of all three rules in .sh files, rc 1")
         (Path(d) / "tools/a.sh").write_text("x=$(case a in (a) :;; esac)\n")
         st(cli("--check"), (0, []), "--check on the repaired tree passes (null)")
         st(cli("--check", "--ref", "HEAD"), want, "--check --ref reads the commit, not the tree")
