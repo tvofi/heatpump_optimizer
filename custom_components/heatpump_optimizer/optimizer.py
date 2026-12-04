@@ -2129,16 +2129,24 @@ def _cap_tighten_starts(
     return clipped, bang_bang
 
 
+def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
+    """What a descent arm leaves (``_lowest_arm``): the space availability, the hot-water
+    requirement and the combi hot-water fraction, set to ``state`` first where given."""
+    if state is not None:
+        opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction = state
+    return opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction
+
+
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
     """The both arm ``through`` every stage call and, on a ``branch``, the lower of it
-    and each arm alone, ties to the both arm (today's solve), its state restored
-    (R11-SEAM-solver-coopt): published, at most each arm's alone."""
-    entry, first = (opt._space_avail, opt._dhw_requirement), list[Any]() if branch else None
+    and each arm alone, ties to the both arm (today's solve), its ``_arm_state``
+    restored (R11-SEAM-solver-coopt): published, at most each arm's alone."""
+    entry, first = _arm_state(opt), list[Any]() if branch else None
     shipped = through(_BOTH, first)
     for arm in (_OPERAND, _UNPRICED) if first else ():
-        opt._space_avail, opt._dhw_requirement = entry
+        _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
-    opt._space_avail, opt._dhw_requirement = shipped.kept
+    _arm_state(opt, shipped.kept)
     return shipped
 
 
@@ -5037,17 +5045,7 @@ class HeatPumpOptimizer:
             # would miss a breach at the horizon's edge.
             planned = trajectory[1:] if trajectory.size > n_steps else trajectory
             steps = min(planned.size, temp_min_bounds.size)
-            breach = 0.0
-            if steps > 0:
-                breach = float(
-                    np.max(
-                        np.clip(
-                            temp_min_bounds[:steps] - planned[:steps],
-                            0.0,
-                            None,
-                        )
-                    )
-                )
+            breach = float(np.max(temp_min_bounds[:steps] - planned[:steps], initial=0.0))
             result.predictive_info["power_cap_breach_c"] = round(breach, 3)
 
         # v5.3.0: the mode block, published rather than merely recorded.
@@ -5980,7 +5978,7 @@ class HeatPumpOptimizer:
             # schedules and descent arms; in combi, at the published walk's flux.
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=(self._space_avail, self._dhw_requirement), objective_value=float(objective(
+                kept=_arm_state(self), objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
