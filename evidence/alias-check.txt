@@ -1,0 +1,3 @@
+## path-bucket rows whose receiver is an os alias
+## any alias.chmod/open in tree
+tests/worker_deadlines.py:469:                _wt_fds.append(_os.open(_os.devnull, _os.O_RDONLY))

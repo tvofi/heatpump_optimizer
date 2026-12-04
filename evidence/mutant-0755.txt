@@ -1,3 +1,0 @@
-  FAIL derive shims are owner-only (no group/other bits; CodeQL py/overly-permissive-file)  [['0o755', '0o755']]
-CASE-SELECT SELF-TEST: 1 FAILED (84 checks)
-rc=1

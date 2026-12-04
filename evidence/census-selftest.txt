@@ -1,0 +1,1 @@
+CHMOD-CENSUS SELF-TEST: PASSED ['sink', 'owner_only', 'computed', 'path', 'owner_only', 'unknown', 'sink']
