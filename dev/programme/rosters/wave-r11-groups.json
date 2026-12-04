@@ -4076,13 +4076,13 @@
     "The dispatch seats' the relay's check script prototype (dispatch-s15-* STATE-HANDOFF files under $HPO_STATE_DIR/s14/seat/), and the detached watch-mode relay this group retires, routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P792 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\nthe relay's check script: track and self-test its behaviour here, never its hard-coded session paths; the detached watch-mode relay is retired by this group (the batch's entries P792 and P794)."
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-carry-relay-p12",
     "commit": null,
     "last_step": null,
     "next_step": "designer (L, no approved design; designer.md) once R11-INSTR-prepr-once merges; fixer only on Design review: approve; re-measure every carry first",
     "note": "un-deferred 2026-12-03 under the owner ruling of 2026-12-02 (nothing is deferred to round 12), on the round-11 carry-absorb seat: no receivable group owns the relay seam (R11-CARRY-TICK-OWED and R11-INSTR-head-readiness are carries-open; R11-INSTR-prepr-once is handed off), so the group keeps its 8 carries; size L kept; after R11-INSTR-prepr-once, which shares update_pr.sh and tick_loop.sh",
-    "pr": null
+    "pr": 4078
    },
    "source": "programme"
   },
@@ -4383,13 +4383,13 @@
     "Moved from R11-CARRY-PLAN-PAGE carry 6 (0-based at roster f82b88a784) by the round-11 carry-absorb roster seat (owner order tvofi 2026-12-03, verbatim: \"absorb them into live groups\"; the 2026-12-02 ruling that nothing is deferred to round 12). Text verbatim:\n\nPlan beat items (the batch's entries P753 and P794), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P753 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\nThe plan beat passes `--live-refs` and `--in-flight` (sweep line 1131); the local render-timeout raise in $HPO_STATE_DIR/s14/beat_extras.sh (150 to 420 s, sweep line 1196) is retired by this group; the plan page's tab builder script is the REPLACE target (this group's carry 2). The PLAN-CAP3 refusal after a stamp is by design and is answered by the round-11 roster file existing, not by code."
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-carry-beat-record",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer after R11-CARRY-ROSTER-WRITE merges; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own four carries with 159 | set-files files ['tools/audit/seat/record_beat.py', 'tools/audit/seat/postmerge.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/beat_jobs.py', 'dev/programme/HANDOVER.md'] -> ['tools/audit/seat/record_beat.py', 'tools/audit/seat/postmerge.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/beat_jobs.py', 'dev/programme/HANDOVER.md', 'tools/audit/seat/record_row.py'] | recut 2026-12-02: carry 6 item 3 of R11-CLOSEOUT-CLEANUP (the nightly record-autofix beat) joins its one part | set-files files ['tools/audit/seat/record_beat.py', 'tools/audit/seat/postmerge.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/beat_jobs.py', 'dev/programme/HANDOVER.md', 'tools/audit/seat/record_row.py'] -> ['tools/audit/seat/record_beat.py', 'tools/audit/seat/postmerge.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/beat_jobs.py', 'dev/programme/HANDOVER.md', 'tools/audit/seat/record_row.py', 'tools/audit/seat/plan_page.py', 'tools/plan/replan.py', 'tools/audit/seat/gantt_drift.py']",
-    "pr": null
+    "pr": 4079
    },
    "source": "programme"
   },
