@@ -23,12 +23,12 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-DHW-SHORT-CHARGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-COP-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-SEAM-solver-coopt (stage in-progress, branch `handoff/r11-seam-solver-coopt`): `git fetch origin handoff/r11-seam-solver-coopt && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-SEAM-store-cells (stage in-progress, branch `handoff/r11-seam-store-cells`): `git fetch origin handoff/r11-seam-store-cells && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-solver-coopt (stage carries-open, branch `handoff/r11-seam-solver-coopt`): `git fetch origin handoff/r11-seam-solver-coopt && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-store-cells (stage carries-open, branch `handoff/r11-seam-store-cells`): `git fetch origin handoff/r11-seam-store-cells && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-combi-split (stage in-progress, branch `handoff/r11-seam-combi-split`): `git fetch origin handoff/r11-seam-combi-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-drawmap-band (stage carries-open, branch `fix/r11-recut-drawmap-band`): `git fetch origin fix/r11-recut-drawmap-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LEGAL-PACKAGING (stage carries-open, branch `fix/r11-owner-legal-packaging`): `git fetch origin fix/r11-owner-legal-packaging && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-PREDICT-P2 (stage in-progress, branch `fix/r11-carry-predict-p2`): `git fetch origin fix/r11-carry-predict-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-PREDICT-P2 (stage carries-open, branch `fix/r11-carry-predict-p2`): `git fetch origin fix/r11-carry-predict-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-HOTFIX-SOLVE-COST (stage in-progress, branch `fix/r11-hotfix-solve-cost`): `git fetch origin fix/r11-hotfix-solve-cost && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CLOSEOUT-POLICY-FRICTION (stage in-progress, branch `fix/r11-closeout-policy-friction`): `git fetch origin fix/r11-closeout-policy-friction && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
