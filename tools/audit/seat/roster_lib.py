@@ -1270,8 +1270,8 @@ def critical_path_groups(repo: str, ref: str) -> set[str] | None:
 # `roster_edit.py --push`, each re-applying across a lint window, and with no
 # shared lock each lost the other's races (a fold lost 3 of 3 tries against a
 # 21-op drain). One flock in the beat's state directory makes one writer of
-# record: the drain takes it per op without waiting and yields the rest of its
-# pass while it is held; carry_fold waits for it. flock is released when the
+# record: the drain takes it once per pass without waiting and runs nothing
+# that pass while it is held; carry_fold waits out a whole pass for it. flock is released when the
 # holder's process ends, so a killed holder leaves no stale lease.
 WRITER_LEASE = "roster-writer.lease"
 
