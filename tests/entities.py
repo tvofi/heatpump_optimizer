@@ -10802,15 +10802,50 @@ _PROMISE_MARKERS = {
     "sv": re.compile(r"\bgaranter", re.I),
 }
 _LEGIONELLA_HEALTH_MARKERS = {
-    "en": re.compile(r"kill|bacteri|recommend", re.I),
-    "de": re.compile(r"abget|bakteri|empfehl|empfohlen", re.I),
-    "sv": re.compile(r"döda|bakteri|rekommend", re.I),
+    "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
+    "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
+    "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
 }
 _LEGIONELLA_DEFER_MARKERS = {
     "en": ("local guidance", "installer"),
     "de": ("örtlichen Vorgaben", "Installateur"),
     "sv": ("lokala riktlinjer", "installatör"),
 }
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
+_LEGIONELLA_DECIDING_KEYS = frozenset((
+    "dhw_legionella_enabled", "dhw_legionella_temperature",
+    "dhw_combi_legionella_force",
+))
+_LEGIONELLA_TIMING_KEYS = frozenset((
+    "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+    "dhw_legionella_min_interval_days",
+))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
 R.check(
     "every shipped language names its legal-string markers",
     all(set(table) == set(SHIPPED_LANGS) for table in (
@@ -10821,7 +10856,7 @@ R.check(
 
 
 def _legionella_help(texts):
-    """Every config/options help text of the two anti-legionella fields.
+    """Every config/options help text whose key names legionella.
 
     The prefill steps are left out: their help describes a register read,
     not the cycle.
@@ -10836,10 +10871,9 @@ def _legionella_help(texts):
                 for name, sec in (body.get("sections") or {}).items()
             ]
             for where, node in nodes:
-                for key in ("dhw_legionella_enabled", "dhw_legionella_temperature"):
-                    text = node.get("data_description", {}).get(key)
-                    if text is not None:
-                        found.append((f"{flow}.step.{step}.{where}{key}", text))
+                for key, text in (node.get("data_description") or {}).items():
+                    if "legionella" in key:
+                        found.append((key, f"{flow}.step.{step}.{where}{key}", text))
     return found
 
 
@@ -10860,16 +10894,27 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{len(_promises)}: " + ", ".join(_promises[:6]),
     )
     _legionella = _legionella_help(_texts)
+    _unclassified = sorted({key for key, _, _ in _legionella}
+                           - _LEGIONELLA_DECIDING_KEYS - _LEGIONELLA_TIMING_KEYS)
     R.check(
-        f"{_lang}: four anti-legionella help texts are found (two fields, setup and options)",
-        len(_legionella) == 4,
-        f"{len(_legionella)}: " + ", ".join(path for path, _ in _legionella),
+        f"{_lang}: every legionella help key is classified as deciding or timing",
+        not _unclassified,
+        ", ".join(_unclassified),
     )
-    _health = [path for path, text in _legionella
-               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)
-               or not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    _deciding = [(path, text) for key, path, text in _legionella
+                 if key in _LEGIONELLA_DECIDING_KEYS]
     R.check(
-        f"{_lang}: the anti-legionella help texts state no health fact and defer to local guidance and the installer",
+        f"{_lang}: five deciding legionella help texts are found (two fields in setup and options, the combi force)",
+        len(_deciding) == 5,
+        f"{len(_deciding)}: " + ", ".join(path for path, _ in _deciding),
+    )
+    _health = [path for _, path, text in _legionella
+               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)]
+    _health += [path for path, text in _deciding
+                if path not in _health
+                and not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    R.check(
+        f"{_lang}: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer",
         not _health,
         ", ".join(_health),
     )
