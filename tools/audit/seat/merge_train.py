@@ -1572,10 +1572,7 @@ def repo_train(repo: str, state: "str | Path"):
         fh.flush()
         try:
             yield None
-        finally:
-            fh.seek(0)
-            fh.truncate(0)
-            fh.flush()
+        finally:  # the content is left: `live_train_dir` reads it only under a holder, who truncated it
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
@@ -8535,12 +8532,13 @@ def _pending_wait_self_test(check) -> None:
     H = "b" * 40
 
     def land(refusals: int, wait: bool = True, polls: int = 6):
-        calls, lines, n = [], [], [0]
+        calls, lines, n, steps = [], [], [0], []
 
         def run(argv, cwd=ROOT, stdin=None):
             a = " ".join(argv)
             calls.append(a)
             if "gh pr merge" in a:
+                steps.append("merge")
                 n[0] += 1
                 return (0, "") if n[0] > refusals else (1, "the base branch policy prohibits the merge")
             if "preflight" in a:
@@ -8552,12 +8550,14 @@ def _pending_wait_self_test(check) -> None:
         slept = [0]
 
         def sleep(sec):  # a bound that never ends fails here, never hangs the self-test
+            steps.append(f"sleep({sec})")
             slept[0] += 1
             if slept[0] > 50:
                 raise Stop("probe", "the wait did not end within 50 sleeps")
         t = Train("o/r", Path("."), None, "", (), 1, run=run, sleep=sleep, log=lines.append,
                   polls=polls, merge_tries=2, base="batch/x")
-        t.out, t.head, t.review_settle, t.unstale = out, (lambda pr: H), (lambda pr, h: None), (lambda h: None)
+        t.out, t.head, t.unstale = out, (lambda pr: H), (lambda h: None)
+        t.review_settle = lambda pr, h: steps.append("settle")
         t.policy_refusal = lambda pr, h: (("required context(s) not yet green at bbbbbbbb: gate (x)", True, False)
                                           if wait else ("required context(s) red at bbbbbbbb: gate (x)", False, False))
         stop = None
@@ -8565,7 +8565,11 @@ def _pending_wait_self_test(check) -> None:
             t.land(7, H, {"pr": 7}, [], lambda: None)
         except Stop as s:
             stop = s
+        land.steps = steps
         return stop, sum("gh pr merge" in c for c in calls), lines
+    s, merges, _ = land(1)
+    check("carry 5 (d): after a wait at attempt 1 the next step is sleep(30), never a second review_settle",
+          s is None and merges == 2 and land.steps == ["settle", "merge", "sleep(30)", "merge"])
     s, merges, _ = land(3)
     check("carry 5 (d): three policy refusals read `wait` (a required context pending) spend no attempt of "
           "merge_tries 2: the fourth merge lands",
@@ -8622,6 +8626,16 @@ def _repo_train_self_test(check) -> None:
             rcs = [main([cmd, str(q), "--repo", "o/r", "--state-dir", d2]) for cmd in ("run", "batch")]
         check("carry 5 (b): `run` and `batch` on main beside the live train refuse (rc 2) before any train runs",
               rcs == [2, 2] and out.getvalue().count("REFUSE one train per repository") == 2)
+        spool = lambda d: Path(d) / QUEUE_SPOOL  # noqa: E731
+        lines = "".join(json.dumps({"pr": p, "verdict": "v"}, sort_keys=True) + "\n" for p in (7, 8))
+        for d in (d1, default):
+            Path(d).mkdir(parents=True, exist_ok=True)
+            spool(d).write_text(lines)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = main(["add", "7", "--repo", "o/r", "--auto", "--remove"])
+        check("carry 5 (b): main()'s `add --auto` given no --state-dir acts on the live train's dir, not the default",
+              rc == 0 and [spool_line_pr(x) for x in spool(d1).read_text().splitlines()] == [8]
+              and spool(default).read_text() == lines)
         check("carry 5 (b) null: an explicit --state-dir stands, and a hand `add` (no --auto) keeps the default",
               [resolve_state_dir(ns("sweep", "--repo", "o/r", "--state-dir", "x")),
                resolve_state_dir(ns("add", "7", "v", "--repo", "o/r"))] == ["x", default])
@@ -8631,6 +8645,10 @@ def _repo_train_self_test(check) -> None:
               again is None and resolve_state_dir(_parser().parse_args(["sweep", "--repo", "o/s"]))
               == str(state_root() / "merge_train"))
     check("carry 5 (b): no train holding the lock reads no live dir", live_train_dir("o/r") is None)
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = main(["add", "7", "--repo", "o/r", "--auto", "--remove"])
+    check("carry 5 (b) null: with no live train, main()'s `add --auto` acts on the default dir",
+          rc == 0 and [spool_line_pr(x) for x in spool(default).read_text().splitlines()] == [8])
 
 
 def _green_at_self_test(check) -> None:
