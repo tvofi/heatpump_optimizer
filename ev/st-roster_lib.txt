@@ -1,0 +1,2 @@
+  scope  18 registered stage(s), 0 absent from web-fix-wave.js KNOWN_STAGES
+roster_lib self-test: 132 checks, 0 failed

@@ -1,0 +1,16 @@
+M1-drop-handoff-wip-family: owed_watch:rc=1(1 failed) orchestrator_tick:rc=0(0 failed)
+M2-no-fixer-prefix-strip: owed_watch:rc=1(1 failed) orchestrator_tick:rc=1(3 failed)
+M3-tick-seats-empty: orchestrator_tick:rc=1(5 failed)
+M4-tick-listing-per-call: orchestrator_tick:rc=1(1 failed)
+M5-seats_of-no-group-check: owed_watch:rc=1(1 failed) orchestrator_tick:rc=0(0 failed)
+M6-seats_of-keep-prefix: owed_watch:rc=1(1 failed) orchestrator_tick:rc=1(1 failed)
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+AssertionError: 2
+M7-udseat-age: NOT APPLIED
+M5-seat-suppress: orchestrator_tick:rc=1(1 failed)
+M5-owed-suppress: orchestrator_tick:rc=1(1 failed)
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+AssertionError: 3
+M8-query: NOT APPLIED
