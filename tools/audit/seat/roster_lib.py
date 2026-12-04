@@ -1270,8 +1270,8 @@ def critical_path_groups(repo: str, ref: str) -> set[str] | None:
 # `roster_edit.py --push`, each re-applying across a lint window, and with no
 # shared lock each lost the other's races (a fold lost 3 of 3 tries against a
 # 21-op drain). One flock in the beat's state directory makes one writer of
-# record: the drain takes it per op without waiting and yields the rest of its
-# pass while it is held; carry_fold waits for it. flock is released when the
+# record: the drain takes it once per pass without waiting and runs nothing
+# that pass while it is held; carry_fold waits out a whole pass for it. flock is released when the
 # holder's process ends, so a killed holder leaves no stale lease.
 WRITER_LEASE = "roster-writer.lease"
 
@@ -1393,6 +1393,13 @@ def _self_test() -> int:
     check("the views partition the registry (derivable + disposition)",
           set(DERIVABLE) | set(DISPOSITION) == set(STAGES)
           and not set(DERIVABLE) & set(DISPOSITION), STAGE_KIND)
+    wave = (_ROOT / ".claude/workflows/web-fix-wave.js").read_text(encoding="utf-8")
+    lit = re.search(r"const KNOWN_STAGES = \[([^\]]*)\]", wave)
+    known = re.findall(r"'([a-z-]+)'", lit.group(1)) if lit else []
+    absent = [w for w in STAGES if w not in known]
+    print(f"  scope  {len(STAGES)} registered stage(s), {len(absent)} absent from web-fix-wave.js KNOWN_STAGES")
+    check("every STAGE_KIND word is one .claude/workflows/web-fix-wave.js KNOWN_STAGES knows (the wave routes or holds it)",
+          bool(lit) and bool(known) and not absent, f"absent={absent}")
     check("live claims are derivable (a merge can close them) and live",
           set(LIVE_CLAIM) <= set(DERIVABLE) and set(LIVE_CLAIM) <= set(LIVE),
           (LIVE_CLAIM, LIVE))

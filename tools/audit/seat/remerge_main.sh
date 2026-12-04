@@ -49,7 +49,7 @@ tools_fresh() {
 step=fetch; fresh=""
 ( cd "$W" && python3 "$SEAT/gh_read.py" --git-retry git fetch -q origin main "$SRC" ) && step=fresh \
   && tools_fresh && step=reset \
-  && git -C "$W" reset -q --hard "$TIP" && step=merge && git -C "$W" merge --no-edit -q origin/main
+  && git -C "$W" checkout -q -f -B "$BR" "$TIP" && step=merge && merge_main_with_drivers "$W" origin/main -q  # -B: a named branch, which app_push.sh accepts
 rc=$?
 [ -z "$fresh" ] || [ "$step" = fresh ] || printf '%s\n' "$fresh"  # the override's NOTICE
 if [ "$rc" -ne 0 ]; then

@@ -57,7 +57,8 @@
     "tools/policy/**",
     "tools/pr/app_mint.sh",
     "tools/pr/app_push.sh",
-    "tools/pr/head_note.py"
+    "tools/pr/head_note.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -257,6 +258,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -2809,6 +2811,7 @@
     "tests/layout.py",
     "tests/throwaway_git.sh",
     "tools/audit/carry_audit.py",
+    "tools/audit/seat/beatd.jobs.json",
     "tools/audit/seat/body_patch.sh",
     "tools/audit/seat/body_push.sh",
     "tools/audit/seat/carry_fold.py",
@@ -2820,7 +2823,8 @@
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_mint.sh",
-    "tools/pr/app_push.sh"
+    "tools/pr/app_push.sh",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [],
    "dirs": [
@@ -3856,6 +3860,7 @@
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
     "dev/audit/rounds/round11/D3/pins-fabric",
+    "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
     "dev/audit/rounds/round11/D3/pins-solver",
     "dev/audit/rounds/round11/D3/pins-sysid",
@@ -4724,6 +4729,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks_setup.py",
     "tools/audit/seat/ledger.py",
@@ -5225,6 +5231,7 @@
     "tools",
     "tools/audit",
     "tools/audit/seat",
+    "tools/merge/ledger_merge.py",
     "tools/pr"
    ],
    "dirs": [
@@ -5350,6 +5357,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -6120,6 +6128,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -6267,6 +6276,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -6449,6 +6459,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -6691,6 +6702,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -7479,6 +7491,7 @@
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red/.gitattributes",
     "dev/audit/rounds/round11/D3/judge-retake/sysid/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-fabric/.gitattributes",
+    "dev/audit/rounds/round11/D3/pins-inputs/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-plant/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-solver/.gitattributes",
     "dev/audit/rounds/round11/D3/pins-sysid/.gitattributes",
@@ -8153,6 +8166,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -8300,6 +8314,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -8495,6 +8510,7 @@
     "tools/pr/gate_priority.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh"
    ],
    "probes": [],
@@ -8844,6 +8860,7 @@
     "dev/audit/rounds/round11/D3/judge-retake/null-overlay-red",
     "dev/audit/rounds/round11/D3/judge-retake/sysid",
     "dev/audit/rounds/round11/D3/pins-fabric",
+    "dev/audit/rounds/round11/D3/pins-inputs",
     "dev/audit/rounds/round11/D3/pins-plant",
     "dev/audit/rounds/round11/D3/pins-solver",
     "dev/audit/rounds/round11/D3/pins-sysid",
@@ -9862,7 +9879,8 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/prune_refs.py",
     "tools/audit/seat/ref_privacy.py",
-    "tools/audit/seat/toolchain.py"
+    "tools/audit/seat/toolchain.py",
+    "tools/pr/prepr_receipt.py"
    ],
    "probes": [
     ".",
@@ -9873,11 +9891,13 @@
     "tests",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "dirs": [
     "tests",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/pr"
    ],
    "index": false,
    "objects": false,
@@ -10237,6 +10257,7 @@
   "roster-library": {
    "run_sha": "ef4cbcbdebfe734c9270dab5c152611820d5f1abdb65bb51f459535bf08e8287",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
     "dev/audit/config/bugclasses.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/roster_lib.py",
@@ -10511,7 +10532,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "0af52bb7d0336f03692260f2f6fd8c960b92cb8aac412ac1dcfe8782e2def06d",
+   "run_sha": "62e1388a4dfcf2988d1468e21d4fe02aa9bcb38b2ad0eef5962ed7f0462bc153",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",
@@ -11034,6 +11055,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -11946,6 +11968,7 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/handover_prompt.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
@@ -12093,6 +12116,7 @@
     "tools/pr/outside.py",
     "tools/pr/preflight.sh",
     "tools/pr/prepr.sh",
+    "tools/pr/prepr_receipt.py",
     "tools/pr/push.sh",
     "tools/release/stamp.py",
     "tools/replay/**",
@@ -12144,6 +12168,7 @@
   "verdict-bus": {
    "run_sha": "a781e6b79a8ef1a37712210f6277a5db65f5e0347994818965eac6f5d54e737d",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
     ".github/CODEOWNERS",
     ".github/workflows/ci.yml",
     ".github/workflows/tests.yml",
