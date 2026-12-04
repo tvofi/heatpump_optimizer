@@ -1153,29 +1153,11 @@ from types import SimpleNamespace  # noqa: E402
 import numpy as np  # noqa: E402
 from profiles import solve_inputs  # noqa: E402
 
-from heatpump_optimizer.dhw_planner import DhwPlanner, _DhwPlanContext  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _StoreOpt, OptimizationConfig as _StoreCfg  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
-# Seam-local copies of the two helpers this span reads from tests/features.py,
-# whose text a seam script may not import: _dhw_ctx and _hsr_opt, each as
-# written there. _ct_params and _CT_PRICES
-# come from tests/plants.py.
-
-
-def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
-             min_run_power=0.1, max_lead_steps=24, humidity=None,
-             import_prices=None, tank_exo_kw=None):
-    """The DHW planners' shared record for direct calls (#1776). The floor
-    repair ranks at ``import_prices``, defaulting to the same series. The
-    store is ``params``' own (its UA and limits) at capacity ``c_dhw``."""
-    return _DhwPlanContext(
-        prices=prices, import_prices=prices if import_prices is None
-        else import_prices,
-        outdoor_temps=outdoor, humidity=humidity,
-        n_steps=n, dt=dt, store=_hdr_with(params.dhw_store, capacity_kwh_per_c=c_dhw),
-        p_dhw_max=p_dhw_max, min_run_power=min_run_power,
-        max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
+from plants import _dhw_ctx, _hsr_opt  # noqa: E402
 
 
 # The issue's MFS 600 S (_ct_params) and the flux exchange's prices,
@@ -1185,16 +1167,6 @@ from plants import _CT_PRICES, _ct_params  # noqa: E402
 
 _CT_PRICES[:20] = 0.8
 _CT_PRICES[64:80] = 4.0
-
-
-def _hsr_opt(cost, clamp, p_min, loss=0.4):
-    params = ThermalParameters()
-    params.mixing_valve_mode = "none"
-    params.buffer_tank_volume = 750.0
-    params.min_electrical_power, params.max_electrical_power = p_min, 5.5
-    params.dhw_enabled, params.house_heat_loss_scale = False, loss
-    return _hdr_om.HeatPumpOptimizer(
-        ThermalModel(params), _hdr_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost))
 
 
 _HDR_N = 32
