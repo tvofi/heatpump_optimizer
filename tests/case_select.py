@@ -1365,7 +1365,7 @@ def _derive_rows(check) -> None:
         def derive(osname, *args):
             open(os.path.join(d, "bin", "uname"), "w").write(f"#!/bin/sh\necho {osname}\n")
             for q in (shim, os.path.join(d, "bin", "uname")):
-                os.chmod(q, 0o755)
+                os.chmod(q, 0o700)  # owner-only: the shims run as this user, nobody else reads them
             open(log, "w").close()
             env = dict(os.environ, PYTHON=shim, PATH=os.path.join(d, "bin") + os.pathsep + os.environ.get("PATH", ""))
             env.pop("HPO_SLOT_LABEL", None)
@@ -1373,6 +1373,9 @@ def _derive_rows(check) -> None:
                                capture_output=True, text=True, env=env, cwd=str(ROOT))
             return r.returncode, [ln for ln in open(log).read().splitlines() if "case_select.py" in ln], r.stderr
         rc, calls, err = derive("Linux", "--single", "tests/features.py")
+        modes = [os.stat(q).st_mode & 0o777 for q in (shim, os.path.join(d, "bin", "uname"))]
+        check("derive shims are owner-only (no group/other bits; CodeQL py/overly-permissive-file)",
+              all(m & 0o700 == 0o700 and m & 0o077 == 0 for m in modes), [oct(m) for m in modes])
         check("derive --cases --single on Linux replaces: one `record S` call, no --union",
               rc == 0 and calls == ["tests/case_select.py record tests/features.py"], (rc, calls, err[-300:]))
         for args in (("--single", "tests/features.py"), ()):
