@@ -160,9 +160,12 @@ def controls() -> dict[str, dict]:
             "synthetic-wrapper": {"home_assistant": {}, "data": {"debug": {**bundle, "replay": None}}}}
 
 
-SELF_TEST = {"synthetic-linear": "steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0",
-             "synthetic-download": "steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0",
-             "synthetic-wrapper": "steps=0 REFUSED=no-replay-half"}
+LINEAR = "steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0 bound_kw=0.45 verdict=linear"
+SELF_TEST = {"synthetic-linear": LINEAR,
+             "synthetic-download": LINEAR,
+             "synthetic-wrapper": "steps=0 REFUSED=no-replay-half",
+             "synthetic-bowed": "steps=4 distinct_c=4 gain_kw_per_k=0.0 max_resid_kw=0.75 bound_kw=0.1875 verdict=non-linear",
+             "synthetic-flat": "steps=4 distinct_c=1 fit=none"}
 
 
 def main() -> int:
