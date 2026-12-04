@@ -1236,14 +1236,15 @@ def _self_test() -> int:
             hot_roster = copy.deepcopy(roster)
             for e_ in hot_roster["groups"]:
                 if e_["group"] == "R9-PART":
-                    e_["kind"] = "bug"
+                    e_["hotfix"] = True
                 if e_["group"] == cg:
                     e_["after"] = list(e_["after"]) + ["R9-PART"]
             hot_rows = {r["g"]: r for r in build_rows(hot_roster, plan, snap)}
             cold_roster = copy.deepcopy(hot_roster)
             for e_ in cold_roster["groups"]:
-                if e_["group"] == "R9-PART":
-                    e_["kind"] = "defect"
+                if e_["group"] == "R9-PART":  # kind bug and no flag: no hotfix (roster_lib.is_hotfix)
+                    e_.pop("hotfix")
+                    e_["kind"] = "bug"
             cold_rows = {r["g"]: r for r in build_rows(cold_roster, plan, snap)}
             def marked(roster_, plan_=plan):
                 """The rows whose rendered name cell carries the hotfix mark."""
@@ -1263,7 +1264,7 @@ def _self_test() -> int:
             off_cp = copy.deepcopy(roster)
             for e_ in off_cp["groups"]:
                 if e_["group"] == "R9-PART":
-                    e_["kind"] = "bug"
+                    e_["hotfix"] = True
                 if e_["group"] == nc:
                     e_["after"] = list(e_.get("after") or []) + ["R9-PART"]
             dis_plan = copy.deepcopy(plan)
