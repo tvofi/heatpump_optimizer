@@ -1,3 +1,1 @@
-RED 381bed1abde5d18fa5dccd3831f2b03234e3584d pending: gate red: none introduced: 1
-INTRODUCED Show the verdict bus refusing its own fixtures
-rc=1
+GREEN e4a72505ae7086188ebde4dfbc34f80ed934210c pending: none red: none

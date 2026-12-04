@@ -1,0 +1,19 @@
+== bare_array --check at head
+rc=0
+== bare_array --check --ref 65d1d1d3df
+tools/pr/prepr.sh:131: PIN_AWK=$(cat <<'AWK'
+rc=1
+== bare_array --check --ref origin/main
+rc=0
+== bare_array self-test
+bare_array self-test: ok
+== carry_audit
+carry_audit self-test: 454 checks, 0 failed
+== plan_page
+plan_page: phases /tmp/tmpeo5f8vxv/repo/dev/programme/round9/phases.json: as_of: not ISO-8601 UTC (None)
+plan_page: phases /tmp/tmpeo5f8vxv/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)
+plan_page self-test: 158 checks, 0 failed
+== review_strength -I
+review_strength self-test: 143 checks, 0 failed
+== size_durations
+size_durations self-test: 0 failed

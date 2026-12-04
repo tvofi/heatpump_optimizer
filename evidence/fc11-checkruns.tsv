@@ -1,0 +1,82 @@
+81
+2026-12-03T04:56:41Z	2026-12-03T04:56:41Z	skipped	sweep-self
+2026-12-03T04:56:09Z	2026-12-03T04:56:09Z	skipped	sweep-self
+2026-12-03T04:54:41Z	2026-12-03T04:54:32Z	skipped	governance
+2026-12-03T00:35:13Z	2026-12-03T00:35:33Z	success	cancel-superseded
+2026-12-03T04:54:39Z	2026-12-03T04:54:32Z	skipped	hassfest
+2026-12-03T04:03:05Z	2026-12-03T04:04:03Z	success	budget-raise-gate / budget-raise-gate
+2026-12-03T04:54:39Z	2026-12-03T04:54:30Z	skipped	validate
+2026-12-03T04:54:38Z	2026-12-03T04:54:32Z	skipped	arch-score
+2026-12-03T04:54:38Z	2026-12-03T04:54:30Z	skipped	tests
+2026-12-03T04:54:33Z	2026-12-03T04:54:32Z	skipped	codeql
+2026-12-03T04:54:33Z	2026-12-03T04:54:32Z	skipped	kernel-points
+2026-12-03T04:54:33Z	2026-12-03T04:54:32Z	skipped	pr-contract
+2026-12-03T04:54:33Z	2026-12-03T04:54:32Z	skipped	tests
+2026-12-03T04:54:33Z	2026-12-03T04:54:32Z	skipped	validate
+2026-12-03T03:55:02Z	2026-12-03T03:55:20Z	success	cancel-superseded
+2026-12-03T03:55:56Z	2026-12-03T03:56:52Z	success	prelude
+2026-12-03T04:55:23Z	2026-12-03T04:56:41Z	success	gate
+2026-12-03T04:54:31Z	2026-12-03T04:54:30Z	skipped	pr-contract
+2026-12-03T04:54:31Z	2026-12-03T04:54:30Z	skipped	hassfest
+2026-12-03T00:48:53Z	2026-12-03T00:51:02Z	success	arch-score / arch-score
+2026-12-03T04:54:31Z	2026-12-03T04:54:30Z	skipped	codeql
+2026-12-03T00:47:33Z	2026-12-03T00:48:28Z	success	budget-raise-gate / budget-raise-gate
+2026-12-03T04:54:31Z	2026-12-03T04:54:30Z	skipped	kernel-points
+2026-12-03T04:54:31Z	2026-12-03T04:54:30Z	skipped	governance
+2026-12-03T00:42:13Z	2026-12-03T00:43:01Z	success	prelude
+2026-12-03T04:55:01Z	2026-12-03T04:56:08Z	success	gate
+2026-12-03T04:53:03Z	2026-12-03T04:53:03Z	skipped	sweep-self
+2026-12-03T04:51:46Z	2026-12-03T04:51:45Z	skipped	sweep-self
+2026-12-03T04:50:31Z	2026-12-03T04:50:31Z	skipped	pr-contract
+2026-12-03T04:52:06Z	2026-12-03T04:53:02Z	success	gate
+2026-12-03T04:49:06Z	2026-12-03T04:49:05Z	skipped	tests
+2026-12-03T04:49:06Z	2026-12-03T04:49:05Z	skipped	hassfest
+2026-12-03T04:49:06Z	2026-12-03T04:49:05Z	skipped	validate
+2026-12-03T04:49:06Z	2026-12-03T04:49:05Z	skipped	codeql
+2026-12-03T04:49:06Z	2026-12-03T04:49:05Z	skipped	kernel-points
+2026-12-03T04:49:06Z	2026-12-03T04:49:05Z	skipped	arch-score
+2026-12-03T04:49:05Z	2026-12-03T04:49:05Z	skipped	governance
+2026-12-03T04:49:33Z	2026-12-03T04:50:31Z	success	budget-raise-gate / budget-raise-gate
+2026-12-03T00:50:48Z	2026-12-03T00:51:15Z	success	codeql / Analyze (javascript-typescript)
+2026-12-03T00:31:18Z	2026-12-03T00:31:33Z	success	cancel-superseded
+2026-12-03T04:46:12Z	2026-12-03T00:29:56Z	skipped	governance / record
+2026-12-03T00:42:57Z	2026-12-03T00:45:13Z	success	arch-score / arch-score
+2026-12-03T00:34:33Z	2026-12-03T00:34:48Z	success	validate / validate-hacs
+2026-12-03T02:36:24Z	2026-12-03T02:37:45Z	success	pr-contract / pr-contract
+2026-12-03T04:46:06Z	2026-12-03T02:30:40Z	skipped	tests / ci-ratchet
+2026-12-03T04:46:06Z	2026-12-03T01:49:36Z	skipped	tests / claims-autofix
+2026-12-03T04:50:51Z	2026-12-03T04:51:45Z	success	gate
+2026-12-03T04:46:06Z	2026-12-03T02:30:40Z	skipped	tests / closures-autofix
+2026-12-03T02:07:39Z	2026-12-03T02:07:52Z	success	tests / lane-proofs
+2026-12-03T01:41:16Z	2026-12-03T01:50:21Z	success	tests / graders-head-copy
+2026-12-03T01:35:17Z	2026-12-03T01:46:03Z	success	tests / fast (3.14, 4/4)
+2026-12-03T04:46:06Z	2026-12-03T00:42:54Z	skipped	tests / mutation-autofix
+2026-12-03T01:29:08Z	2026-12-03T01:49:36Z	success	tests / fast (3.14, 3/4)
+2026-12-03T01:43:26Z	2026-12-03T01:43:42Z	success	tests / coverage-ratchet
+2026-12-03T04:46:06Z	2026-12-03T00:44:59Z	skipped	tests / nightly-ha
+2026-12-03T01:23:21Z	2026-12-03T01:40:19Z	success	tests / fast (3.14, 2/4)
+2026-12-03T01:41:04Z	2026-12-03T01:42:33Z	success	tests / fast (3.14, 1/4)
+2026-12-03T01:10:27Z	2026-12-03T01:11:30Z	success	tests / coverage
+2026-12-03T01:39:31Z	2026-12-03T02:30:40Z	success	tests / closures
+2026-12-03T04:46:06Z	2026-12-03T00:42:54Z	skipped	tests / mutation-pins
+2026-12-03T01:11:44Z	2026-12-03T01:11:48Z	success	tests / typing
+2026-12-03T04:46:06Z	2026-12-03T00:44:59Z	skipped	tests / replay
+2026-12-03T01:03:31Z	2026-12-03T01:26:45Z	success	tests / arch-instrument
+2026-12-03T01:39:29Z	2026-12-03T01:39:33Z	success	tests / browser
+2026-12-03T00:33:15Z	2026-12-03T00:33:20Z	success	hassfest / hassfest
+2026-12-03T00:44:10Z	2026-12-03T00:44:58Z	success	tests / closure-scope
+2026-12-03T00:45:52Z	2026-12-03T00:47:11Z	success	governance / wave-script
+2026-12-03T00:45:01Z	2026-12-03T00:52:10Z	success	governance / env-matrix
+2026-12-03T00:49:01Z	2026-12-03T01:20:23Z	success	governance / instrument-self-tests
+2026-12-03T00:45:29Z	2026-12-03T00:53:31Z	success	governance / policy-docs
+2026-12-03T00:55:46Z	2026-12-03T00:57:47Z	success	tests / briefs
+2026-12-03T00:41:27Z	2026-12-03T00:42:54Z	success	tests / mutation
+2026-12-03T00:50:20Z	2026-12-03T00:50:43Z	success	codeql / Analyze (python)
+2026-12-03T00:34:07Z	2026-12-03T00:34:21Z	failure	tests / nightly-status
+2026-12-03T00:51:42Z	2026-12-03T00:52:03Z	success	codeql / Analyze (actions)
+2026-12-03T04:46:06Z	2026-12-03T04:46:05Z	skipped	kernel-points
+2026-12-03T00:34:46Z	2026-12-03T00:35:53Z	success	budget-raise-gate / budget-raise-gate
+2026-12-03T00:28:49Z	2026-12-03T00:29:56Z	success	prelude
+2026-12-03T04:47:54Z	2026-12-03T04:49:05Z	success	prelude
+2026-12-03T04:45:36Z	2026-12-03T04:46:06Z	success	cancel-superseded
+2026-12-03T00:50:34Z	2026-12-03T00:50:38Z	success	CodeQL

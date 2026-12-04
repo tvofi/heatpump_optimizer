@@ -1,3 +1,0 @@
-head GROUP_TOK R10-LIVEx: True
-old shape R10-LIVEx: False
-head seg_dests: ['R10-LIVEx']
