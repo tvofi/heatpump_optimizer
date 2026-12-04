@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Värmepumpsoptimering - Konfiguration",
-        "description": "Välj priskälla och väderprognos. Tibber-token krävs bara när priserna kommer från Tibber. Valfria sensorer kommer på nästa skärm.",
+        "description": "Välj priskälla och väderprognos. Tibber-token krävs bara när priserna kommer från Tibber. Valfria sensorer kommer på nästa skärm. Detta är experimentell programvara och ett privat hobbyprojekt som tillhandahålls i befintligt skick utan någon garanti av något slag; all användning sker helt på egen risk.",
         "data": {
           "name": "Namn på den här integrationen",
           "tibber_token": "Tibber API-token",
@@ -145,14 +145,14 @@
       },
       "dhw": {
         "title": "Varmvattenkonfiguration (VVB)",
-        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen garanterar då en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
+        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
         "data": {
           "dhw_tank_volume": "Varmvattenberedarens volym",
           "dhw_setpoint": "Högsta temperatur att ladda till",
           "dhw_min_temperature": "Varmvattentemperatur du behöver",
           "dhw_daily_consumption": "Varmvatten per dygn",
           "dhw_cooling_rate": "Beredarens värmeförlust (inlärd)",
-          "dhw_schedule_enabled": "Garantera varmvatten endast vid valda tider",
+          "dhw_schedule_enabled": "Planera varmvatten endast för valda tider",
           "dhw_windows": "När du behöver varmvatten",
           "dhw_legionella_enabled": "Kör legionellaskydd",
           "dhw_legionella_interval_days": "Intervall för legionellaskydd",
@@ -161,16 +161,16 @@
           "dhw_enabled": "Huset har en varmvattenberedare"
         },
         "data_description": {
-          "dhw_schedule_enabled": "På: varmvatten garanteras bara under tiderna nedan, och beredaren får svalna däremellan. Av: beredaren hålls varm dygnet runt, vilket kostar märkbart mer.",
+          "dhw_schedule_enabled": "På: planen siktar på varmvatten bara under tiderna nedan, och beredaren får svalna däremellan. Av: beredaren hålls varm dygnet runt, vilket kostar märkbart mer.",
           "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: 'weekdays 06:00-08:30, weekend 08:00-09:30' eller 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Utan väljare gäller tiderna varje dag.",
-          "dhw_min_temperature": "Temperaturen beredaren garanterat når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
+          "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
           "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
           "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen.",
           "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar.",
-          "dhw_legionella_enabled": "Eftersom beredaren nu får stå sval under långa perioder värms den regelbundet tillräckligt hett för att döda legionellabakterier. Rekommenderas starkt.",
-          "dhw_legionella_temperature": "60 °C är den vanliga rekommendationen.",
+          "dhw_legionella_enabled": "Eftersom beredaren nu får stå sval under långa perioder värms den regelbundet upp till temperaturen nedan. Om cykeln ska köras avgörs av lokala riktlinjer; fråga din installatör.",
+          "dhw_legionella_temperature": "Temperaturen varje cykel värmer beredaren till. Ta värdet från lokala riktlinjer eller din installatör.",
           "dhw_legionella_interval_days": "Hur ofta desinficeringen körs. Den läggs på den billigaste timmen före varje deadline.",
           "dhw_enabled": "På: varmvatten planeras och beredaren laddas. Lämna av om värmepumpen inte真的värmer en beredare — övriga fält gäller bara när denna är på."
         }
@@ -740,7 +740,7 @@
       },
       "hot_water": {
         "title": "Varmvatten",
-        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen garanterar då en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
+        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -751,13 +751,13 @@
           "schedule": {
             "name": "Behovsperioder",
             "data": {
-              "dhw_schedule_enabled": "Garantera varmvatten endast vid valda tider",
+              "dhw_schedule_enabled": "Planera varmvatten endast för valda tider",
               "dhw_windows": "När du behöver varmvatten",
               "holiday_dhw_windows": "Lov, varmvattenfönster",
               "dhw_windows_by_day": "Anpassa per veckodag"
             },
             "data_description": {
-              "dhw_schedule_enabled": "På: varmvatten garanteras bara under tiderna nedan, och beredaren får svalna däremellan. Av: beredaren hålls varm dygnet runt, vilket kostar märkbart mer.",
+              "dhw_schedule_enabled": "På: planen siktar på varmvatten bara under tiderna nedan, och beredaren får svalna däremellan. Av: beredaren hålls varm dygnet runt, vilket kostar märkbart mer.",
               "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: 'weekdays 06:00-08:30, weekend 08:00-09:30' eller 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Utan väljare gäller tiderna varje dag.",
               "holiday_dhw_windows": "Samma grammatik som de vanliga fönstren. Används de dagar lovkalendern är på, i stället för vardag/helg. Lämna tomt för att behålla det vanliga schemat.",
               "dhw_windows_by_day": "På: varje veckodagsfält nedan ersätter både lov-fönstren och de vanliga fönstren för sin dag. Av: lov-fönstren gäller dagar lovtkalendern är på, de vanliga fönstren alla andra dagar. Ordningen, på en rad: veckodagsfält, sedan lov-fönster, sedan de vanliga fönstren."
@@ -794,7 +794,7 @@
             },
             "data_description": {
               "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
-              "dhw_min_temperature": "Temperaturen beredaren garanterat når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
+              "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
               "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen.",
               "dhw_setpoint_entity": "Valfritt. Number-, helper-, climate- eller water_heater-enheten som är pumpens eget varmvattenbörvärde. När det ligger under desinfektionstemperaturen eller varmvattenminimum du ställt in här erbjuder ett reparationskort att höja det till den siffran."
             }
@@ -807,9 +807,9 @@
               "dhw_legionella_temperature": "Legionellatemperatur"
             },
             "data_description": {
-              "dhw_legionella_enabled": "Eftersom beredaren nu får stå sval under långa perioder värms den regelbundet tillräckligt hett för att döda legionellabakterier. Rekommenderas starkt.",
+              "dhw_legionella_enabled": "Eftersom beredaren nu får stå sval under långa perioder värms den regelbundet upp till temperaturen nedan. Om cykeln ska köras avgörs av lokala riktlinjer; fråga din installatör.",
               "dhw_legionella_interval_days": "Hur ofta desinficeringen körs. Den läggs på den billigaste timmen före varje deadline.",
-              "dhw_legionella_temperature": "60 °C är den vanliga rekommendationen."
+              "dhw_legionella_temperature": "Temperaturen varje cykel värmer beredaren till. Ta värdet från lokala riktlinjer eller din installatör."
             }
           }
         }
@@ -868,7 +868,7 @@
               "dhw_combi_tank_type": "Att välja en typ fyller i de två talen nedan; ändra dem efteråt, eller välj Egen för att ange egna. Exempel: en multifunktionstank med en slinga på 40 L är Inbyggd slinga med 40 L.",
               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
-              "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Dricksvattenreglerna förväntar sig ändå varmvatten levererat vid 60 °C i stora system och 50 °C i små."
+              "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör."
             }
           },
           "wood": {
@@ -2499,7 +2499,7 @@
         },
         "dhw_schedule_enabled": {
           "name": "Varmvattentider aktiverade",
-          "description": "När detta är på garanteras varmvatten endast under de inställda tiderna. När det är av krävs varmvatten dygnet runt."
+          "description": "När detta är på siktar planen på varmvatten endast under de inställda tiderna. När det är av krävs varmvatten dygnet runt."
         },
         "dhw_windows": {
           "name": "Tider med varmvattenbehov",
