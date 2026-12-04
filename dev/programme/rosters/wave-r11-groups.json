@@ -12077,9 +12077,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 2026-12-03, answering \"Should I add the contributor-licence checkbox to round 11 as a small group?\" with \"Yes, do that.\"): enforce the contribution-licence statement docs/CONTRIBUTING.md carries since #4050. (1) The pull-request template gains a \"Contribution licence\" heading holding one checkbox certifying the three points of CONTRIBUTING.md's licence section, and a \"Third-party:\" line naming any included third-party work and its licence, or none. (2) The existing pr-contract body check (`checkPrBody` in tools/policy/policy_lint.mjs) refuses a body whose heading is missing, whose box is unticked, or whose Third-party line is absent, naming what is missing. No new required check: it extends pr-contract. (3) For an adopted outside contribution, whose fork pull request is carried by our app-authored pull request, the body must link the contributor's own certification: their ticked box on the fork pull request, or their comment. The check verifies that a link is present. (4) Self-test: shown failing on a body without the box, passing with it, and the same for the outside-link arm. (5) The template and the pr-contract change are policy: owner approving review before merge.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-owner-contrib-licence-check",
-    "commit": null,
+    "commit": "27ec08fe5a41bdad6834aa5e3b12cb9cfc4574f6",
     "last_step": null,
     "next_step": "dispatch the fixer; verify the checkPrBody site at the merge base",
     "note": "created 2026-12-03 by the roster seat on tvofi's order; overlap admitted (R11-SEAM-docs, R11-CARRY-PREDICT-P2, R11-CLOSEOUT-POLICY-FRICTION): owner order tvofi 2026-12-03: contributor-licence checkbox enforced by pr-contract, folded into round 11 as a small group",
