@@ -1,0 +1,2 @@
+  FAIL absorb: a read the written table compacts away (a probe its listed directory answers for, a file its `D/**` covers) is not added (the 47301135812 phantom)
+selftest_scope self-test: 178 checks, 1 failed
