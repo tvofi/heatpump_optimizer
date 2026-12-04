@@ -371,6 +371,39 @@ def _survivor_kills() -> None:
     fe.set("space", True, NOW, block=True, duration=4 * H)
     check("a space block projects the learners' freeze to its end plus the tail of its length",
           lambda: fe.freeze_end() == NOW + 4 * H + boost_mod.settle_tail(4 * H))
+    at_floor = ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C
+    room_snap = _snap(state=SimpleNamespace(room_temperature=at_floor + 0.3, outdoor_temperature=5.0, dhw_temperature=50.0))
+    check("the room resume margin: 0.3 K above the floor still holds off; null: no margin, none",
+          lambda: boost_mod.block_release_reason(None, "space", NOW, room_snap, resume=True) == boost_mod.RELEASE_ROOM
+          and boost_mod.block_release_reason(None, "space", NOW, room_snap) is None)
+    dc = _panel_coord()
+    _press_all(dc)
+    boost_mod.held_for(dc).held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, NOW)
+    check("a held-off DHW block: the arbiter serves hot water again while space stays blocked",
+          lambda: arb._without_block(dc, "both", boost_mod.dt_util.now()) == "dhw")
+    from heatpump_optimizer import payload as payload_mod  # noqa: PLC0415
+    check("a blocked channel's reason is an idle code: the settlement books no planned heat on it",
+          lambda: payload_mod.REASON_BLOCK in payload_mod.IDLE_REASONS)
+    import inspect  # noqa: PLC0415
+    from heatpump_optimizer import coordinator as coord_mod  # noqa: PLC0415
+    check("the coordinator hands the overlay the ECL displace minimum a space block writes",
+          lambda: "ecl_min=float(self._ecl110_displace_min)"
+          in inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._overlay_boost))
+    sc = _panel_coord()
+    _press_all(sc)
+    real_leg = arb.duty_switch.served_leg
+    arb.duty_switch.served_leg = lambda *_a, **_k: "leg"
+    try:
+        t = boost_mod.dt_util.now()
+        plan_snap = _snap(plan=SimpleNamespace(timestamps=[t - timedelta(minutes=1)], power_schedule=[3.0]))
+        in_force = arb._share(sc, plan_snap, "both", t)
+        boost_mod.held_for(sc).held_off["space"] = (boost_mod.RELEASE_ROOM, t)
+        boost_mod.held_for(sc).held_off["dhw"] = (boost_mod.RELEASE_TANK, t)
+        held = arb._share(sc, plan_snap, "both", t)
+    finally:
+        arb.duty_switch.served_leg = real_leg
+    check("a block in force keeps the step's duty; held off, duty_switch's leg order applies again",
+          lambda: in_force == "both" and held == "leg")
     tail_only = boost_mod.BoostState()
     tail_only.space_settle_until = NOW + H
     check("null control: no boost and no block project no freeze, a running tail projects itself",
