@@ -1,5 +1,5 @@
+head: fcef194a435d05c40a555e79d12ec33f31acd370 (worktree checkout, duty_ledger.py:184)
+    if False:
   FAIL a step a pass held under a latched fault is device-fault, before every other verdict (R11-OWNER-FAULT-HOLD)  [predicate false]
-  ok   the minutes the mode read hot water are time-weighted between passes (1 to 10), of 15 seen
-  ok   with no hysteresis entity configured a minimum of 52 raises nothing
   FAIL R11-OUTSIDE-DUTY-LEDGER-KEPT: a step closed device-fault survives persist_record -> load_record and is one of the duty step sensor's options; null control: the step with no fault pass is idle-instead, kept too  [_dl_faults={True: ['idle-instead'], False: ['idle-instead']} _dl_sensor.DutyStepSensor._attr_options=['delivered', 'no-rise', 'space-instead', 'dhw-instead', 'idle-instead', 'not-startable', 'device-fault', 'frost-hold', 'incomplete', 'unknown', 'baseline']]
 2 of 194 BLOCK DUTY CHECKS FAILED

@@ -1,0 +1,4 @@
+NOTE body item 37d9e43e: R11-OUTSIDE-DHW-SHORT-CHARGE: R11-OUTSIDE-DHW-SHORT-CHARGE resolved on origin/handoff/audit-r11-roster
+NOTE body item ace24c3c: dismissed:not this group's seam and not made by it; every store but one shares it
+NOTE body item 5da247b4: dismissed:resolved in this branch, the README unchanged and configuration.md documenting the sensor
+CARRY-AUDIT: 3 finding item(s): 3 routed, 0 unrouted, 0 bad destination(s)
