@@ -62,7 +62,7 @@ import mutant_guard  # noqa: E402 -- restores the mutated file on a kill (SIGTER
 F = ROOT / REL
 PARSER = ("freed", "items", "carry_segments", "carry_refs", "carry_dests", "seg_dests", "finding_rows", "audit",
           "ledger_unrouted")
-PATTERNS = ("HEADING", "BULLET", "TABLE_SEP", "FRICTION_ENTRY", "VERDICT", "CARRY_SECTIONS", "NONE_ITEM",
+PATTERNS = ("HEADING", "BULLET", "TABLE_SEP", "FRICTION_OPENS", "VERDICT", "CARRY_SECTIONS", "NONE_ITEM",
             "TRAILER", "EVIDENCE_HEADING", "FINDINGS_HEADING", "APPROVAL", "APPROVAL_BARE", "NOTHING", "NONBLOCK", "LEAD", "NOTE_HEADING", "BLOCK_HEADING", "CARRY", "ITEM_REF", "CODE_SPAN",
             "GROUP_TOK", "ISSUE_TOK", "BRIEF_TOK", "LEDGER_FINDING", "SUPERSEDES")
 
@@ -97,8 +97,9 @@ MUTANTS = [
     ("I-bullet", "        starts = bool(BULLET.match(ln)) or (", "        starts = False or ("),
     ("I-fr-sec", 'section.lower() == "friction" and FRICTION', 'True and FRICTION'),
     ("I-fr-lower", 'section.lower() == "friction"', 'section == "friction"'),
-    ("I-fr-entry", ' and FRICTION_ENTRY.match(ln) and not ln.startswith("  "))', ' and not ln.startswith("  "))'),
-    ("I-fr-indent", ' and not ln.startswith("  "))', ")"),
+    ("I-fr-entry", ' and FRICTION_OPENS.match(ln.strip()))', ' and False)'),
+    ("I-fr-strip", "FRICTION_OPENS.match(ln.strip())", "FRICTION_OPENS.match(ln)"),
+    ("I-fr-carry", '"^(?!Carry:)(?:', '"^(?:'),
     ("I-starts", "        if starts:\n", "        if False:\n"),
     ("I-para-blank", '        elif cur[-1:] == [""] and not', '        elif True and not'),
     ("I-para-ix", '        elif cur[-1:] == [""] and not', '        elif cur[:1] == [""] and not'),
