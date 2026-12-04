@@ -1,0 +1,3 @@
+record_beat self-test: 25 checks, 0 failed
+  ok   darwin-selftest: a pass killed partway keeps the runs it finished
+beat_jobs self-test: 172 checks, 0 failed
