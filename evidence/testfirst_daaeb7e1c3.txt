@@ -1,0 +1,4 @@
+FAIL: synthetic-linear steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+FAIL: synthetic-download steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0
+ok: synthetic-wrapper steps=0 REFUSED=no-replay-half
+rc=1
