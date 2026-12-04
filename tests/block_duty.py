@@ -203,6 +203,8 @@ def _heat_block_panel() -> None:
     check("the room at its floor holds the space block off and keeps it",
           lambda: rh.held_off["space"][0] == boost_mod.RELEASE_ROOM and "space" in rh.blocked
           and not rh.full_block(t0))
+    check("held off, the arbiter serves space again while hot water stays blocked",
+          lambda: arb._without_block(rf, "both", t0) == "space")
     act_rf = _applied(rf)
     check("held off, the space duty is the plan's and the supply follows the plan",
           lambda: act_rf["power"] == 3.0 and act_rf["heat_pump_on"] is True)
