@@ -120,14 +120,20 @@ def plan(sha: str, runs: list, jobs_of, ctx) -> "list[tuple[str, int, str]]":
     return out
 
 
-def inherited_read(sha: str) -> "tuple[int, str]":
-    """(rc, last non-empty line) of inherited_red.py at <sha>; an exception is UNREAD (2)."""
+def inherited_read(sha: str, run=None) -> "tuple[int, str]":
+    """(rc, last non-empty line) of inherited_red.py at <sha>; an exception is UNREAD (2).
+    `run(argv) -> (rc, out)` is a caller's runner (a train's, so its fakes answer offline);
+    None runs the script here, five minutes at most."""
     root = Path(__file__).resolve().parents[3]
+    argv = [sys.executable, "-I", str(root / "dev/audit/rca/inherited_red.py"), str(root), sha]
     try:
-        p = subprocess.run([sys.executable, "-I", str(root / "dev/audit/rca/inherited_red.py"), str(root), sha],
-                           capture_output=True, text=True, timeout=300)
-        lines = [x for x in p.stdout.splitlines() if x.strip()]
-        return p.returncode, lines[-1] if lines else ""
+        if run is None:
+            p = subprocess.run(argv, capture_output=True, text=True, timeout=300)
+            rc, out = p.returncode, p.stdout
+        else:
+            rc, out = run(argv)
+        lines = [x for x in out.splitlines() if x.strip()]
+        return rc, lines[-1] if lines else ""
     except Exception as e:  # noqa: BLE001 - an unreadable head is never CLEAR
         return 2, f"UNREAD {e}"
 

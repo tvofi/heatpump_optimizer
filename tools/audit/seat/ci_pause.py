@@ -69,7 +69,8 @@ class CiPause:
 
     def __init__(self, train, setting: "dict | None" = None, roster=None, inherited=None) -> None:
         self.t = train
-        self.inherited = inherited or ci_rerun.inherited_read  # sha -> (rc, line): R11-CIRED-INHERITED
+        # sha -> (rc, line): R11-CIRED-INHERITED, through train.run like every other read here
+        self.inherited = inherited or (lambda sha: ci_rerun.inherited_read(sha, run=train.run))
         self.setting = setting
         self.roster = roster  # (roster dict, critical-path set) or None: read on first need
         self.last = 0.0
@@ -431,6 +432,13 @@ def _self_test() -> int:
                (setattr(f, "run", lambda c: (0, "  ")), p._api("x"))[1]) == (None, None, {}))
         Path(td, PAUSED).unlink(missing_ok=True)
         p.write([])
+        seen: list = []
+        fr = Fake(td)
+        fr.run = lambda c: (seen.append(c), (1, "INHERITED tests / fast base=b red-at=c tip=red\n"))[1]
+        check("the default inherited read goes through train.run (its fakes answer offline): argv and answer",
+              CiPause(fr, setting, (roster, crit)).inherited(HEAD)
+              == (1, "INHERITED tests / fast base=b red-at=c tip=red")
+              and len(seen) == 1 and seen[0][-1] == HEAD and seen[0][-3].endswith("inherited_red.py"))
         sub = CiPause(Fake(Path(td) / "new" / "dir"), setting, (roster, crit))
         sub.write([{"pr": 1, "run_ids": [2]}])
         check("write: an empty list with no file is no error; a record lands in a state dir not yet made",
