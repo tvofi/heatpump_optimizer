@@ -2,7 +2,7 @@
 
 You review one design note (`designer.md`) at `design/<group>`, at the SHA the
 designer handed off, from a detached worktree at that SHA. A design that moved
-under the review is a blocked verdict. Rerun nothing: there is no code yet.
+under the review is a blocked verdict. Rerun nothing; there is no code.
 Time box: 45 min of seat time for L, 75 min for XL.
 
 1. **Check the owning seam against the tree,** not against the note: open the
@@ -14,7 +14,9 @@ Time box: 45 min of seat time for L, 75 min for XL.
    relies on a grader's new behaviour inside the pull request that changes that
    grader is `revise` (`architecture-unsound`).
 3. **Check the sibling sites**: grep the finding's class across the tree
-   yourself. A site the note missed is `revise` (`class-open`).
+   yourself. A site the note missed is `revise` (`class-open`), and so is a
+   feature note missing `designer.md` step 5's setup matrix or a D12 row it
+   touches.
 4. **Check the evidence plan**: the failing test can fail on today's code, the
    harness named is the finder's, the null control would move under the
    perturbation the finding names, and the goldens and claim files named are
@@ -28,8 +30,7 @@ Time box: 45 min of seat time for L, 75 min for XL.
    <class>` at `design-verdict/<group>`, each point one line naming file, line
    and the fix wanted, in `fix-review.md`'s verdict words where they fit
    (`architecture-unsound`, `class-open`, `harness`), with your seat's token
-   count where the harness reports one. The orchestrator reads it back from the
-   ref before it dispatches the fixer.
+   count where the harness reports one.
 
 **You do not** write the design, review code, or re-scope the group.
 

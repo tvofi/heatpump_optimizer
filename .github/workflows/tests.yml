@@ -1343,7 +1343,7 @@ jobs:
         shell: bash
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PINNED: ${{ github.event.pull_request.base.sha }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.mutation.outputs.count }}
         run: |
@@ -1377,7 +1377,7 @@ jobs:
           run=1
           if grep -qE '^MUTATION TABLE REFUSED -- [0-9]+ unpinned site\(s\) against' \
                "$RUNNER_TEMP/mutation-table.txt" \
-             && git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py \
+             && git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py \
              && grep -q -- '--pin-killed' tests/_mutation_table_base.py; then
             echo tests/_mutation_table_base.py >> .git/info/exclude
             grep -q -- '--budget-minutes' tests/_mutation_table_base.py \
@@ -1486,7 +1486,9 @@ jobs:
       fail-fast: false
       matrix:
         # The floor the integration supports (#514), and whatever is current.
-        image: ["2025.6.0", "stable"]
+        # `floor` is resolved by the composite action from hacs.json, so the
+        # lane follows the declared floor rather than a second literal.
+        image: ["floor", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
