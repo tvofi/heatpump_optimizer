@@ -137,8 +137,9 @@ the planned duty against what the pump did, read from what the integration
 already reads -- the measured electrical draw (running or not), the mode
 select (DHW only) and the tank temperature, closed into one verdict per
 step by :mod:`duty_ledger`. The last
-:func:`~.arbiter_record.log_steps` steps and their counts are in the diagnostics; the ledger
-is not persisted. It is what decides whether control is worth turning on:
+:func:`~.arbiter_record.log_steps` steps and their counts are in the diagnostics, kept on the
+record across a restart; the last closed step is the duty step sensor's state
+(:data:`DUTY_STEP_SIGNAL`). It is what decides whether control is worth turning on:
 ``delivered`` over the other verdicts is how often the pump already does
 what the plan wanted.
 
@@ -158,6 +159,7 @@ from typing import Any, NamedTuple, cast
 
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
@@ -259,6 +261,8 @@ RETRY_MINUTES = 5.0
 
 
 _TICK = timedelta(minutes=1)
+#: Sent with the entry id when a ledger row closes (:mod:`duty_ledger`).
+DUTY_STEP_SIGNAL = "heatpump_optimizer_duty_step_{}"
 
 #: The power-feedback loop on a water set-point (R10-WATER-SETPOINT-FEEDBACK,
 #: outside report #3380): a controller that integrates on target minus inlet
@@ -1629,11 +1633,12 @@ def _service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | 
 
 async def _write(
     coord: Any, inp: ArbiterInputs, slot: str, value: Any, now: datetime, command: PumpCommand | None = None,
-    *, release: bool = False,
+    *, release: bool = False, reason: str = "step",
 ) -> bool:
     """Send one slot's value where it differs; False while a differing write is still owed.
 
     ``release`` is the off restore's own write (:func:`_release_row`): it arms nothing.
+    A landed mode write is noted with ``reason`` (:func:`_report_write`).
     """
     held = state_for(coord)
     entity = _slot_entity(inp.config, slot)
@@ -1658,7 +1663,8 @@ async def _write(
         _LOGGER.warning("Pump duty: writing %s to %s failed: %s", value, entity, err)
         return False
     held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
-    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command)
+    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
+                  "release" if release else reason)
     await _persist(coord)
     return True
 
@@ -1670,9 +1676,10 @@ def _reads_below(reading: Any, setpoint: Any) -> bool:
 
 def _report_write(
     learner: Any, boosts: Any, held: ArbiterState, inp: ArbiterInputs, slot: str,
-    replaced: tuple[Any, datetime] | None, now: datetime, command: PumpCommand | None,
+    replaced: tuple[Any, datetime] | None, now: datetime, command: PumpCommand | None, reason: str = "step",
 ) -> None:
-    """Tell ``duty_switch`` of a landed mode write, with its gates.
+    """Tell the duty ledger (``reason``, :func:`duty_ledger.note_write`) and
+    ``duty_switch`` of a landed mode write, the latter with its gates.
 
     Every mode write lands in :func:`_write`, a re-send after :func:`hold`
     dropped the record included (``replaced`` is then ``None``). The space
@@ -1685,6 +1692,7 @@ def _report_write(
     if slot != "mode":
         return
     context, mode = _switch_context(boosts, held, inp, now), held.written["mode"][0]
+    duty_ledger.note_write(held, now, slot, str(_slot_entity(inp.config, slot)), mode, reason)
     target = pump_mode.SINGLE_DUTY.get(mode)
     if command is not None and target is not None and inp.plan is not None:
         room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
@@ -1824,13 +1832,22 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
         await _write(coord, inp, slot, values[slot], now)
 
 
-def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime, faulted: bool = False) -> None:
+def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime,
+             faulted: bool = False) -> dict[str, Any] | None:
     """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read."""
     power = inp.measured_power_kw
     mode = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None))
-    duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
-                        dhw_mode=mode == pump_mode.MODE_DHW, start_below=_dhw_start_below_c(inp), faulted=faulted,
-                        frost=held.frost_holding)
+    return duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
+                               dhw_mode=mode == pump_mode.MODE_DHW, start_below=_dhw_start_below_c(inp), faulted=faulted,
+                               frost=held.frost_holding)
+
+
+async def _save_closed_row(held: ArbiterState, hass: Any, entry: Any, row: dict[str, Any] | None) -> None:
+    """A pass that closed a ledger ``row`` saves the record and tells the duty step sensor:
+    one save per step, Observe included, as it is awaited ahead of the duty mode's return."""
+    if row is not None:
+        await arbiter_record.persist_record(held, store_of(hass, entry.entry_id), entry)
+        async_dispatcher_send(hass, DUTY_STEP_SIGNAL.format(entry.entry_id))
 
 
 def _dhw_gate_c(inp: ArbiterInputs) -> float:
@@ -1886,7 +1903,8 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if inp.mode == MODE_OFF:
             return
     duty = _step_duty(coord, held, inp, now)
-    _observe(held, inp, duty, now, faulted)
+    closed = _observe(held, inp, duty, now, faulted)
+    await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
     if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp.hass, held, faulted):
         return
@@ -1951,7 +1969,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
         observed, recorded = _observed(inp, "mode"), held.written.get("mode")
         if observed is not None and recorded is not None and _differs("mode", observed, recorded[0]):
             del held.written["mode"]
-        await _write(coord, inp, "mode", _mode_for(inp, _served(coord, inp, duty, now)), now)
+        await _write(coord, inp, "mode", _mode_for(inp, _served(coord, inp, duty, now)), now, reason="lead")
 
 
 def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
@@ -1990,22 +2008,26 @@ async def _send_supply(hass: Any, entity_id: str, on: float) -> None:
     )
 
 
-async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: bool) -> None:
+async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: bool, reason: str) -> None:
     """Write the pump's power switch; a refused write is logged, never raised.
 
     The one writer of that switch: the coordinator's cycle and the early
     cut-off both call it, so neither re-spells the routing or the fence. An
     off write arms the switch's restore first (:data:`SUPPLY`): off, unload
-    and a stale plan switch it back on.
+    and a stale plan switch it back on. A write that landed is noted with
+    ``reason`` on the entry's arbiter record (:func:`duty_ledger.note_write`).
     """
     try:
         if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
             await _send_supply(hass, entity_id, on)
+            coord = getattr(entry, "runtime_data", None)
+            if coord is not None:
+                duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
         _LOGGER.error("Error toggling heat pump switch %s: %s", entity_id, err)
 
 
-async def write_supply(coord: Any, entity_id: str, on: bool) -> None:
+async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
     """The cycle's and the step tick's switch write: the step's mode first.
 
     A switch-on (``on`` with the switch reading off) writes the mode the
@@ -2013,7 +2035,7 @@ async def write_supply(coord: Any, entity_id: str, on: bool) -> None:
     :func:`switch_supply` alone, as before.
     """
     await _lead_mode(coord, on)
-    await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on)
+    await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:

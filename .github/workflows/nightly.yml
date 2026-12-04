@@ -581,7 +581,9 @@ jobs:
       fail-fast: false
       matrix:
         # The floor the integration supports (#514), and whatever is current.
-        image: ["2025.6.0", "stable"]
+        # `floor` is resolved by the composite action from hacs.json, so the
+        # lane follows the declared floor rather than a second literal.
+        image: ["floor", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

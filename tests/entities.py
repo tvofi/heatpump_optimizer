@@ -582,6 +582,20 @@ R.check(
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
     f"{[(e._attr_translation_key, e.native_value) for e in room_sensors]}",
 )
+# R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists only while the pump duty option is
+# not off, so the default roster above (off) is its null control, as for the room list.
+_duty_coord = FakeCoordinator(DATA)
+_duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
+_duty_all = collect(sensor, coordinator=_duty_coord)
+duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
+R.check(
+    "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
+    "step closes; null control, the default roster with the option off holds none",
+    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
+    and not any(e._attr_translation_key == "duty_step" for e in sensors),
+    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -14194,7 +14208,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in switches]
@@ -16952,7 +16966,6 @@ R.check(
 # real Home Assistant logs as an integration error.
 from heatpump_optimizer.config_flow import identity_update as _svc_idupd  # noqa: E402
 import types as _svc_types  # noqa: E402
-from homeassistant.helpers.typing import UNDEFINED as _svc_undef  # noqa: E402
 
 _svc_next = {**_svc_entry.options, const.CONF_DHW_TEMP_ENTITY: "sensor.dhw_probe2"}
 _svc_free = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
@@ -16966,7 +16979,7 @@ _svc_hass.config_entries.entries.remove(_svc_holder)
 R.check(
     "an identity edit whose id another entry holds leaves the id alone; a "
     "free id is still written (#1799 B1)",
-    _svc_held is _svc_undef and _svc_free == _svc_holder.unique_id,
+    _svc_held == {} and _svc_free == {"unique_id": _svc_holder.unique_id},
     f"held={_svc_held!r} free={_svc_free!r}",
 )
 
@@ -19014,6 +19027,34 @@ R.check(
     all(v[1] for n, v in _nightly_clean_results.items() if "blocking" in n),
     "a passing blocking check reported an empty detail, so a green nightly "
     "cannot be read for what it actually saw (#533)",
+)
+
+# Home Assistant's deprecated-name report, as the stable lane's own log carried
+# it -- Nightly run 47008881806, job 143921244402, Home Assistant 2026.12.0 --
+# verbatim but for the runner's prefix. That run's `log:no_deprecated_member`
+# read "0 line(s)" beside it, because the check knew only the entity-member
+# report's wording. The foreign line is the same report naming another
+# integration: the lane judges this package, not the install.
+_NIGHTLY_DEPRECATED_USE = (
+    "2026-12-03 02:22:58.188+01:00 WARNING (ImportExecutor_0) "
+    "[homeassistant.helpers.typing] The deprecated alias UNDEFINED was used "
+    "from heatpump_optimizer. It will be removed in HA Core 2027.12. Use "
+    "homeassistant.helpers.typing.Undefined instead, please report it to the "
+    "author of the 'heatpump_optimizer' custom integration"
+)
+_NIGHTLY_DEPRECATED_FOREIGN = _NIGHTLY_DEPRECATED_USE.replace(
+    "heatpump_optimizer", "other_integration")
+R.check(
+    "a deprecated name this package uses, as Home Assistant 2026.12 reports it, "
+    "fails the nightly's deprecation check; the same report on another "
+    "integration and a clean log do not",
+    "log:no_deprecated_member" in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_USE)[0]
+    and "log:no_deprecated_member" not in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_FOREIGN)[0]
+    and "log:no_deprecated_member" not in _nightly_clean_failures,
+    "tests/nightly_ha.py deprecation_reports: a report on this package must "
+    "name it, one on another must not",
 )
 
 # Both rosters are demanded by name. `INSIDE_CHECKS` always was; `OUTSIDE_CHECKS`
@@ -24040,17 +24081,38 @@ R.check(
 )
 # The P11 floor arm's snapshot is true only while the floor container keeps
 # re-asking it (tests/ha_floor.py). This pins that step's wiring: it exists,
-# runs on the matrix arm whose image is the floor hacs.json declares, and does
-# not skip when the lane before it went red.
+# runs on the floor arm, and does not skip when the lane before it went red.
+#
+# The lane runs exactly two Home Assistant releases, the floor and the latest
+# stable (tvofi, 2026-12-03). The floor arm's tag is resolved by the action
+# from hacs.json: the matrices carried the floor as literals and ran 2025.2.0
+# for the nights hacs.json already declared 2025.6.0. So each matrix is read
+# as exactly ["floor", "stable"], and every image the action pulls or runs is
+# the resolved tag, never the raw input.
 _NHA_FLOOR = [s for s in _NHA_STEPS if "tests/ha_floor.py verify" in s]
+_NHA_RESOLVE = [s for s in _NHA_STEPS if "id: tag\n" in s]
+_NHA_MATRICES = [
+    _j.split("image: [", 1)[-1].split("]", 1)[0]
+    for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))
+]
 R.check(
     "nightly-ha re-asks the floor-names snapshot in the floor's own image",
     len(_NHA_FLOOR) == 1
-    and f"inputs.image == '{_hacs_floor}'" in _NHA_FLOOR[0]
-    and "!cancelled()" in _NHA_FLOOR[0]
-    and all(f'"{_hacs_floor}"' in _j.split("image: [", 1)[-1].split("]", 1)[0]
-            for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))),
-    f"{len(_NHA_FLOOR)} verify step(s); floor {_hacs_floor}",
+    and "inputs.image == 'floor'" in _NHA_FLOOR[0]
+    and "!cancelled()" in _NHA_FLOOR[0],
+    f"{len(_NHA_FLOOR)} verify step(s)",
+)
+R.check(
+    "both nightly-ha matrices run exactly the floor and the latest stable, and "
+    "the floor arm's tag is the one hacs.json declares, read by the action",
+    _NHA_MATRICES == ['"floor", "stable"', '"floor", "stable"']
+    and len(_NHA_RESOLVE) == 1
+    and 'json.load(open("hacs.json"))["homeassistant"]' in _NHA_RESOLVE[0]
+    and '"$IMAGE" = floor' in _NHA_RESOLVE[0]
+    and "home-assistant:${{ inputs.image }}" not in _NHA_ACTION
+    and _NHA_ACTION.count("home-assistant:${{ steps.tag.outputs.tag }}") == 3,
+    f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
+    f"hacs.json floor {_hacs_floor}",
 )
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the
@@ -29683,7 +29745,7 @@ def _ns_job(name: str, conclusion: str | None) -> dict:
 # `mutation-nightly` to the reporter announced itself, four checks at once.
 # `fast` is skipped on a schedule by design and is in the fixture for that.
 _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
-            _ns_job("nightly-ha (2025.2.0)", "success"),
+            _ns_job("nightly-ha (floor)", "success"),
             _ns_job("slow", "success"),
             _ns_job("mutation-nightly", "success"),
             _ns_job("mutation-ledger", "success"),
@@ -38937,8 +38999,8 @@ _ma_fix = _workflow_job(_TESTS_YML, _MA)
 _ma_meas = [s for s in _ma_pins.split("\n      - ") if "mutation-pins" in s
             and "measurement(" in s]
 _MA_WIRING = [w for w in (
-    'git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py',
-    "PR_BASE: ${{ github.event.pull_request.base.sha }}",
+    'git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py',
+    "PINNED: ${{ github.event.pull_request.base.sha }}",
     '|| echo "pin run exited non-zero; measurement() grades it"',
     "tests/_mutation_table_base.py --pin-killed",
     "_mutation_table_base.py >> .git/info/exclude",
