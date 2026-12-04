@@ -1,0 +1,7 @@
+review_carry: ce521dada -> 72bb9fafd  main=origin/main
+  branch-only commits: 3
+  why: the branch's own commits 86cbdf9f5 change its content: 72bb9fafd09dca7157bf4b197ea96a564effa565 is not the reviewed head ce521dadad1b460a0c1980a0802fa482e9c245d7 merged onto 23aeef53504b01d034a32ba603f1fbe04c7c5f6b
+  86cbdf9f5  replay: record_held's bad arm holds its record at cycle 1 before the stuck turn-over, so an exemption widened from the held cycle to the whole entity fails it
+  f6023b9f8  Merge commit '86cbdf9f58ceed0817e25b1412ca5ed5b9590411' into fix/r11-outside-duty-ledger-kept
+  72bb9fafd  ci: merge main
+review_carry: FRESH-REVIEW

@@ -1,0 +1,4 @@
+head 72bb9fafd09dca7157bf4b197ea96a564effa565, tests/replay.py controls(), control:not_frozen:record_held
+unmutated:            True bad=['sensor.row.tank_close stayed 3.0 at cycle 4 while sensor.in moved 3.0 -> 2.0'] good=[]
+R2 (`or k in same` -> `or same`) at head:          False bad=[] good=[]   -> KILLED
+R2 with the pre-86cbdf9f5 arm (ce521dad's replay.py): True  -> survives (the prior verdict's block reproduced)
