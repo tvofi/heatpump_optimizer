@@ -11333,9 +11333,9 @@
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the pushers disagree at the edges (local filings P-R11-38, P-R11-open-pr-reopen-diverged, P-update-pr-premerged, P-R11-46, P-R11-REMERGE-DETACHED, remerge-main-detached-worktree, P-R11-28, P-R11-BODY-SCORE-HEAD-MISMATCH; overlay update-merge-no-driver): an opener's timeout closed an outside contributor's pull request (2026-11-16); update_pr.sh was run on a branch whose pull request had merged; remerge_main.sh accepts a detached worktree that app_push.sh then refuses; an update's merge of main ran without the claim-file merge driver (10 min by hand); a handoff body that names the previous tip strands the pull request; body_push.sh and open_pr.sh measure a raise body's architecture score at different heads, so no one body passes both. On 2026-12-02 update_pr.sh was given a branch argument with the handoff prefix and refused; the usage does not say the prefix is dropped."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-instr-prepr-once",
-    "commit": null,
+    "commit": "6c36d87a3be3ebd37adc3af82e7c1e16a27f87e8",
     "last_step": null,
     "next_step": "dispatch the designer: size L with no approved design (designer.md); the fixer follows Design review: approve",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-PREDICT, R11-RECUT-prepr-receipt): round-11 instrument triage 2026-12-02: the prepr receipt seam; prepr.sh is shared with R11-CARRY-PREDICT and app_push.sh and body_push.sh with R11-RECUT-prepr-receipt, both after-edges",
