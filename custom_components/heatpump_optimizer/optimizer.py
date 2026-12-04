@@ -121,6 +121,7 @@ from .thermal_model import (
 )
 from .tariff import (
     CapacityTariff,
+    DESCENT_HINGE_KW,
     PeakBilling,
     billed_windows,
     metering_windows,
@@ -4245,7 +4246,7 @@ class HeatPumpOptimizer:
 
     def _grid_terms(
         self, n_steps: int, dt: float, start_time: datetime | None = None
-    ) -> tuple[Callable[[np.ndarray], float], Callable[[np.ndarray], np.ndarray]]:
+    ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
         """The capacity-tariff penalty and its batch twin.
 
         Shared between the space-only and DHW paths. Keeping it in one place
@@ -4261,21 +4262,15 @@ class HeatPumpOptimizer:
         baseline = self.config.baseline_load_array(n_steps)
         bill = self._peak_billing(n_steps, dt, start_time)
 
-        # One billing record for the scalar closure and its batch twin, so
-        # the two can never disagree about the tariff they are pricing. The
-        # term the SOLVER minimizes is the smooth surrogate (#232/#1210): on
-        # a plateau of more than peak_count tied windows a hard top-k has no
-        # finite-difference gradient in any direction the bounds allow, so
-        # the solver would be blind on exactly the bang-bang plan the tariff
-        # exists to discourage. peak_cost_smooth's value is a bounded
-        # under-approximation there; every billed or published figure goes
-        # through the exact peak_cost instead (see _grid_report and
-        # OptimizationResult.peak_cost).
-        def capacity(total_power: np.ndarray) -> float:
-            return peak_cost_smooth(total_power, baseline, bill)
+        # One billing record for the scalar closure and its batch twin. The
+        # solver minimizes peak_cost_smooth (its docstring says why), its
+        # threshold softened on a descent; every billed or published figure
+        # is the exact peak_cost (_grid_report, OptimizationResult.peak_cost).
+        def capacity(total_power: np.ndarray, descent: str | None = None) -> float:
+            return peak_cost_smooth(total_power, baseline, bill, DESCENT_HINGE_KW if descent else None)
 
-        def capacity_batch(total_power_matrix: np.ndarray) -> np.ndarray:
-            return peak_cost_batch(total_power_matrix, baseline, bill)
+        def capacity_batch(matrix: np.ndarray, descent: str | None = None) -> np.ndarray:
+            return peak_cost_batch(matrix, baseline, bill, DESCENT_HINGE_KW if descent else None)
 
         return capacity, capacity_batch
 
@@ -5543,7 +5538,7 @@ class HeatPumpOptimizer:
                 # does, or a non-default weight silently re-prices starts and
                 # peaks relative to the electricity they trade against.
                 + float(_with_switch_cost(
-                    _with_switch_cost(capacity(combined), start_cost(combined, descent)),
+                    _with_switch_cost(capacity(combined, descent), start_cost(combined, descent)),
                     switch_cost(space_power, dhw_plan_power, descent)))
                 * self.config.price_weight
                 + terminal_cost(
@@ -5591,7 +5586,7 @@ class HeatPumpOptimizer:
                 traj,
                 grid_power if heat_matrix is space_matrix else heat_matrix + (0.0 if dhw_plan_power is None else dhw_plan_power),
                 level_cost=_with_switch_cost(
-                    _with_switch_cost(capacity_batch(grid_power), start_cost(grid_power, descent)),
+                    _with_switch_cost(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
                 energy_cost_of=energy_cost_of,
                 terminal_cost_batch=terminal_cost_batch,

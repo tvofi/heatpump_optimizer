@@ -2972,6 +2972,147 @@ R.check(
     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
 )
 
+R.section("The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)")
+# A descent (optimizer._descent_pair) prices the capacity threshold as a
+# softplus DESCENT_HINGE_KW wide (tariff.threshold_excess); the objective a
+# plan is scored by keeps the hard hinge. The twins stay row-for-row
+# identical on both arms, which is what keeps the solver's iterate path.
+from heatpump_optimizer.tariff import (  # noqa: E402
+    DESCENT_HINGE_KW as _hz_w,
+    PeakBilling as _HzBill,
+    peak_cost as _hz_exact,
+    peak_cost_batch as _hz_batch,
+    peak_cost_smooth as _hz_smooth,
+    threshold_excess as _hz_excess,
+)
+from heatpump_optimizer.thermal_model import ThermalState as _HzState  # noqa: E402
+from profiles import house as _hz_house, prices as _hz_prices, weather as _hz_weather  # noqa: E402
+
+R.check(
+    "the descent's softplus width is the design's 0.002 kW: on each of "
+    "four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed "
+    "evaluations to at most 0.76x the hard hinge's, where 0.0005 kW "
+    "leaves 1.10x on one; a wider one moves more plans further",
+    _hz_w == 0.002,
+    f"DESCENT_HINGE_KW = {_hz_w!r}",
+)
+# Rule: the softplus sits hinge_kw * ln 2 above the hard hinge at the
+# threshold and meets it a kilowatt either side (threshold_excess's bound).
+_hz_soft = _hz_excess(np.array([2.0, 3.0, 4.0]), 3.0, _hz_w)
+R.check(
+    "the descent's threshold excess is the hard hinge but for at most "
+    "hinge_kw * ln 2, reached at the threshold",
+    abs(_hz_soft[1] - _hz_w * np.log(2.0)) < 1e-12
+    and abs(_hz_soft[0]) < 1e-12 and abs(_hz_soft[2] - 1.0) < 1e-12,
+    f"excess at 2, 3, 4 kW over 3 kW: {_hz_soft.tolist()}",
+)
+
+# Rule: per (offset, window, factors) arm, row b of the batch equals the
+# scalar on row b's plan, under the softplus width; rows span separated
+# peaks, a plateau, windows on and just off the threshold, and none above.
+_hz_rng = np.random.default_rng(43)
+_hz_rows = np.vstack([
+    _hz_rng.uniform(0.0, 9.0, size=96),
+    np.full(96, 7.0),
+    np.full(96, 1.5),
+    np.full(96, 1.499),
+    _hz_rng.uniform(0.0, 2.5, size=96),
+])
+_hz_base = np.full(96, 1.5)
+_hz_facs = np.tile(np.array([1.0, 0.0, 0.5, 1.0]), 24)
+_hz_bad = []
+for _hz_off in (0, 1, 3):
+    for _hz_win in (60, 15, 45):
+        for _hz_fac in (None, _hz_facs[: 96 // max(1, _hz_win // 15)]):
+            _hz_bill = _HzBill(3.0, 20.0, _hz_win, 0.25, 3, _hz_off, window_factors=_hz_fac)
+            _hz_got = _hz_batch(_hz_rows, _hz_base, _hz_bill, _hz_w)
+            _hz_bad += [
+                f"off={_hz_off} win={_hz_win} row={b}" for b in range(_hz_rows.shape[0])
+                if _hz_got[b] != _hz_smooth(_hz_rows[b], _hz_base, _hz_bill, _hz_w)]
+R.check(
+    "peak_cost_batch is peak_cost_smooth on every row under the descent's "
+    "softplus threshold, bit for bit",
+    not _hz_bad,
+    f"first divergences: {_hz_bad[:3]}",
+)
+
+_hz_opt = _DspOpt(
+    _DspTM(_DspTP.from_config(_hz_house(two_zone=False))),
+    _DspCfg(peak_price_per_kw=20.0, peak_threshold_kw=3.0),
+)
+_hz_cap, _hz_capb = _hz_opt._grid_terms(96, 0.25)
+_hz_load = _hz_opt.config.baseline_load_array(96)
+_hz_on = np.full(96, 3.0) - _hz_load  # every hourly window exactly on the threshold
+_hz_pb = _hz_opt._peak_billing(96, 0.25, None)
+R.check(
+    "the scored capacity term keeps the hard threshold, and a descent's "
+    "takes the softplus, scalar and batch alike",
+    _hz_cap(_hz_on) == _hz_smooth(_hz_on, _hz_load, _hz_pb) == _hz_exact(_hz_on, _hz_load, _hz_pb) == 0.0
+    and _hz_capb(_hz_on[None, :])[0] == 0.0
+    and _hz_cap(_hz_on, "relaxed") == _hz_smooth(_hz_on, _hz_load, _hz_pb, _hz_w) > 0.0
+    and _hz_capb(_hz_on[None, :], "unpriced")[0] == _hz_cap(_hz_on, "unpriced"),
+    f"scored {_hz_cap(_hz_on)!r}, descent {_hz_cap(_hz_on, 'relaxed')!r}",
+)
+
+
+class _HzCaptured(Exception):
+    """Ends optimize() at the multi-start, once its objective pair is held."""
+
+
+def _hz_capture():
+    """The production with-DHW objective twins from one real capacity-tariff solve."""
+    params = _DspTP.from_config(_hz_house(two_zone=False))
+    params.dhw_enabled = True
+    opt = _DspOpt(_DspTM(params), _DspCfg(
+        horizon_hours=24, time_step_minutes=15,
+        peak_price_per_kw=60.0, peak_threshold_kw=0.5))
+    start = datetime(2026, 1, 15, 0, 45)
+    pr = _hz_prices("winter_typical", start)[:96]
+    ot, wi, ra, so = (np.asarray(a, dtype=float)[:96] for a in _hz_weather("winter_cold", start))
+    held = {}
+
+    def _msm(objective, candidates, bounds, *a, **kw):
+        held.update(objective=objective, batch=kw.get("batch_objective"), args=kw.get("args", a))
+        raise _HzCaptured
+
+    orig = _dsp_om._multi_start_minimize
+    _dsp_om._multi_start_minimize = _msm
+    try:
+        opt.optimize(inputs=solve_inputs(
+            initial_state=_HzState(
+                room_temperature=21.0, slab_temperature=22.0,
+                outdoor_temperature=float(ot[0]), upper_floor_temperature=21.0,
+                lower_floor_temperature=21.0, dhw_temperature=50.0,
+                dhw_hours_since_legionella=20.0, buffer_tank_temperature=40.0),
+            prices=pr, outdoor_temps=ot, wind_speeds=wi, precipitation=ra,
+            solar_radiation=so, start_time=start))
+    except _HzCaptured:
+        pass
+    finally:
+        _dsp_om._multi_start_minimize = orig
+    return held
+
+
+# Flat plans in 0.05 kW steps walk the metering windows across the
+# threshold, where the softplus and the hard hinge differ; the reach check
+# is the walk's own precondition.
+_hz_held = _hz_capture()
+_hz_grid = np.repeat(np.arange(0.0, 6.0, 0.05)[:, None], 96, axis=1)
+_hz_obj, _hz_args = _hz_held["objective"], _hz_held["args"]
+_hz_vals = _hz_held["batch"](_hz_grid, *_hz_args, descent="relaxed")
+_hz_rows_d = [float(_hz_obj(row, *_hz_args, descent="relaxed")) for row in _hz_grid]
+R.check(
+    "the objective twins agree row for row, bit for bit, on a descent",
+    [float(v) for v in _hz_vals] == _hz_rows_d,
+    f"first divergences: {[i for i, v in enumerate(_hz_vals) if float(v) != _hz_rows_d[i]][:3]}",
+)
+R.check(
+    "and that walk reaches the threshold, where a descent prices "
+    "differently from the scored objective",
+    any(_hz_rows_d[i] != float(_hz_obj(row, *_hz_args)) for i, row in enumerate(_hz_grid)),
+    "no row's descent objective differs from its scored one",
+)
+
 R.section("R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone")
 # Rests on outside pull request 3529 (Bankaifan's two descents). The stage
 # shipped the lower plan per stage call, and the hot-water re-plans after it
