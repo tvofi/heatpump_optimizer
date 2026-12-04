@@ -12,7 +12,7 @@
   ok   T6d, R2 reads the plan's edges: a space-first heating leg in step 0 after the pump's hot-water leg, and one in the last step before its own hot-water leg, merge at N = 10; null controls, the pump in heating and N = 9 keep them
   ok   T6e, a minimum leg that is not a finite number is 0 and one outside 0..LEG_MIN_MAX_MINUTES is clamped; the rule over a two-row batch equals it per row, and the rows differ, so the batch cannot pass by repeating one
   ok   T6b, R2 merges a heating leg only with hot water on both sides: a 9-min heating leg at the plan's end, nothing to its right, is kept at N = 10, and so is a space-first 9-min heating leg after an idle step; null controls, a hot-water step after the first and in place of the idle step before the second merge each
-  ok   T6c, idle steps between the pump's hot-water leg and step 2's 6-min hot-water leg join the two, so M = 10 does not lengthen it; null control, the pump in heating lengthens it to 10
+  ok   T6c, idle steps between the pump's leg and step 2's 6-min hot-water leg are a stop, so M = 10 lengthens it whether the pump is in hot water or heating; null control, hot water in step 1 continues into it and it keeps 6
   ok   T7, 400 seeded random 12-step plans with M and N drawn from {5, 10, 12, 15}: no plan has a leg under its minimum; null control, the same plans under the rule with both minimums at 0 have such legs, so the generator reaches the case
   ok   T7b, a rule with both minimums 0 serves its plan without one run computation, and a heating or a hot-water minimum of 10 stops after the pass that changes nothing (2 runs, not the cap's 7); null control, each minimum runs the fixed point
   ok   T8, the plan prices what is served: an R1 step's heating availability is 1 - (M - x)/15 (x = 6, M = 10), an R2 step delivers no space heat on a clamped install and leaves no space headroom on a duty-cycle one; null control, a rule that moves nothing gives None, today's arrays
@@ -21,6 +21,10 @@
   ok   T11, the options: absent reads 10 (DEFAULT_MODE_LEG_MIN_MINUTES); 0 and 15 are kept, and 15.5, -1, text, None and NaN read the default; both rows sit on the entities_pump page with default 10 and bounds 0..LEG_MIN_MAX_MINUTES, labelled and described in strings.json and the three translations; N = 13 and M = 12 reach both the solve's rule and the arbiter's
   ok   the leg the pump is in reaches the solve as step 0's left neighbour and the arbiter reads it back: a pump in hot water joins step 0's 6-min hot-water leg to it (unchanged); null control, a pump in heating lengthens it
   ok   the solve's leg rule (optimizer._leg_rule) joins step 0's 6-min hot-water leg to a pump in hot water; null control, a pump in heating lengthens it to 10
+  ok   #3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the 5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no earlier hot water lengthens it either way; a hot-water share after heating in its own step, an idle step right of it, keeps today's 5 (the exit side is not cut)
+  ok   #3805 (Bankaifan): R2 still reads a heating run an idle step continues: a 9-min space-first leg after heating and an idle step, hot water on both sides, is kept at N = 10
+  ok   #3805 (Bankaifan): step 0's hot-water leg of a plan starting stopped in hot water is lengthened to 10; null control, a running hot-water leg joins it and keeps 5
+  ok   #3805 (Bankaifan): a pump in hot water whose compressor reads settled stopped as the solve starts prices and serves one rule (optimizer._leg_rule == duty_switch.leg_rule, both from one planner_fields write), so the arbiter serves step 0's lengthened 10-min hot-water leg at 00:06; null control, a running, unknown or pending class reads not stopped and serves heating at 00:06 after today's 5-min leg
   ok   the leg record starts at a mode change and not at a re-send, names the mode before it, and is kept by a record whose store is not read (a restart's empty record holds nothing)
   ok   a hot-water leg stamped ahead of the reading clock is not held (its age is unknowable, never 0); null control, the same leg 5 min old is held
   ok   a 2-min hot-water leg under a 10-min minimum passes idle and an unknown duty through unchanged; null control, it holds against heating
@@ -57,7 +61,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-04T01:54:43.411890+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-04T18:32:24.739881+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -122,4 +126,14 @@ binary_sensor.pump_fault has reported a fault since 2026-12-04T01:54:43.411890+0
   ok   the objective twins agree row for row, bit for bit, on a descent
   ok   and that walk reaches the threshold, where a descent prices differently from the scored objective
 
-ALL 102 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone
+  ok   a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+  ok   the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)
+  ok   each descent arm starts from the solve's entry availability and requirement, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)
+  ok   a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+  ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+  ok   no solve branches over the descent arms under a manual pin, a throttled cap, no priced stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)
+  ok   each descent's relaxed plan is clipped into its own box, the operand's to the headroom and the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)
+
+ALL 113 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
