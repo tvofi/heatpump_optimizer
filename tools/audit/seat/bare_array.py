@@ -356,6 +356,9 @@ def self_test() -> int:
     ds("x=`cat <<E\na ) b\nE\n`\ncat <<E\na ) b\nE\n( cat <<E\na ) b\nE\n)\n", [],
        "a body in backquotes, at top level or in a subshell is not judged")
     ds("x=$(cat <<E <<-F\n)\nE\n\t(\n\tF\n)\n", [1], "each of two bodies on one line is read")
+    ds("x=$(cat <<E\n\"$(a){\"\nE\n)\n", [], "in double quotes, a { right after a nested $( ) is plain text, not a ${ }")
+    ds("x=$(y=$(cat <<E\na ) b\nE\n))\n", [1], "a body in a $( ) nested in another is judged")
+    ds("\nx=$(cat <<E\na ) b\nE\n)\n", [2], "the refused line counts a leading blank line")
     # The CLI over a scratch repository: all three rules, `--check` on the tree and at a ref.
     import tempfile
     sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
