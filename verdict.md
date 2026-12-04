@@ -1,0 +1,25 @@
+Fix review: merge 60b3ea44a93caca40f3d7d964dff918f35fed93f
+
+bus-nonce: fdc8d8c1bbbfb2a508f201358bc6cc12
+pending-ci: gate
+
+## Scope
+
+Round: a later round over the reviewed head 98d90ba99b4f1fff9a66223ba346a8af9c83b504, scoped to its delta (fix-review.md step 12). The previous verdict blocked on seven surviving mutants (mutation-vacuous). The delta's own commits are 0e43d481fd (checks for the seven survivors), c665004410 (one Carnot kernel `cop_law.carnot_ratio`, one baseline-key codec, one multiline selector, `cop_law.map_errors`, the four structure raises withdrawn), 8397b20bb0 (the kernel's unreachable `carnot_ref <= 1e-9` guard dropped, twelve sites pinned), 535db38138 (comment splits), 57207e9994 (two more pins), the mutation-ledger commits, and merges of origin/main.
+
+Widened, because the production delta moves already-reviewed code: `custom_components/heatpump_optimizer/thermal_model.py` `ThermalModel.flow_lift_factor` and `ThermalModel._batch_cop`, plus the map's above-range rule in `cop_law.map_cop`. The risk is that the shared kernel breaks the batch/scalar bitwise-parity contract, or the #776/#928 outdoor clip, on inputs no fixture covers. Also widened: the coordinator's COP-health baseline load and save, and the `_watch_lift` tag. The risk there is that the codec renames a stored key, so baselines are silently dropped at restart.
+
+## Evidence
+
+- RESULT prior findings: each of the seven survivors the previous verdict named is now KILLED by tests/features_model.py at this head. Each mutant was applied alone in a detached worktree, and the file was restored after each run (ev/mutants.txt, driver ev/mut.py). The sites are `_watch_lift` lift_factor -> flow_lift_factor; the watch tag forced to "lift", at both the coordinator call and `cop_law.lift_curve`; "maplift" dropped from the baseline curves; the `law_moved` save trigger dropped; `basis_view` dropped; the sensor's `basis` attribute dropped; and the `parse_map` comment-line skip dropped.
+- RESULT prior residual: the `_row_values` nan/inf refusal is now pinned (`cop_law.py/_row_values.GUARD_OFF.23b066f7` under killed_by), so the previous verdict's dismissed residual no longer stands.
+- RESULT new-code mutants: seven more mutants on the delta's own production lines are all KILLED (ev/mutants.txt). They drop the kernel clamp's floor; drop its cap; spell the dhw baseline key as its bool; make `map_errors` return {} (killed by both scripts); pass outdoor as the rating in the batch call; and do the same in the scalar call.
+- RESULT kernel parity: the new `cop_law.carnot_ratio` matches the three inline formulas it replaces bitwise, return type included, over 1782 cases (ev/kernel-parity.txt, script ev/parity.py). The three formulas are the old scalar `flow_lift_factor` body, the old `_batch_cop` Carnot block and the old map above-range call. The cases cover rating 2/7/10 °C, flow reference 30/35/40 °C, outdoor -40..45 °C including both clip edges and NaN, and flows 20..80 °C. The dropped `carnot_ref <= 1e-9` guard cannot fire for any reference above absolute zero, and it did not fire on NaN before either.
+- RESULT codec: `cop_law.baseline_bucket` and `baseline_key` carry the old load table and the old save format string unchanged. `ValueError`/`KeyError` stay inside the load loop's caught set. `map_errors(user_input.get(CONF_COP_MAP))` reads a missing field as None, and `parse_map` reads that as "", the same as the old `DEFAULT_COP_MAP` "".
+- RESULT structure: tests/structure.py passes at this head (ev/head-structure.txt). Every structure_budgets.json row the branch moves goes down three-dot against the merge base: class_excess_loc 17045 -> 17028, max_class_loc 7630 -> 7627, module_excess_loc 21797 -> 21795. The drop is earned. Reverting c665004410's thermal_model, coordinator and config_flow hunks at this head fails class_excess_loc +56, max_class_loc +8, module_excess_loc +58 and dead_top_level_symbols +4 (ev/plant-revert-refactor-structure.txt).
+- RESULT budgets: tests/ci_budgets.json raises script_runs_per_push 64 -> 66 and script_runs_full_case_pr 76 -> 78, for tests/features_model.py as one more measured script. This is the raise the previous round already saw. Its approval follows this verdict under budget-raise-gate.
+- RESULT merge: `git merge-tree --write-tree origin/main 60b3ea44a9` exits 0 (ev/merge-tree.txt).
+- RESULT version: VERSION, the manifest and RELEASE_NOTES.md are untouched three-dot (ev/version-untouched.txt).
+- RESULT head: the PR head read at review is 60b3ea44a93caca40f3d7d964dff918f35fed93f, state open (ev/HEAD.txt).
+- RESULT harness: no finder's harness is named in the packet. The fixer's dev/audit/harnesses/r11_cop_map.py is unchanged in this delta, so the previous round's run of it carries.
+- RESULT CI: `merge_train.py classify 60b3ea44a9 --pr 4013` printed `WAIT 60b3ea44a93caca40f3d7d964dff918f35fed93f pending: gate red: none` (rc 3) on every run from 04:59 to 05:35 UTC (ev/classify.log). No red has been read, so `## Red checks` owes nothing. The relay posts this verdict once the gate is green at this head.
