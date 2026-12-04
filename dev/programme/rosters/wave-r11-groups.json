@@ -4837,13 +4837,13 @@
     "From r11-carry-toolchain, body item 71e596d4: fixer.md: contradiction: the design's D (vi) names a roster `kind: text` carry mark the roster format cannot hold (figure above); raised, not built. Carry: R11-CARRY-TOOLCHAIN (items 71e596d4)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-carry-toolchain",
     "commit": null,
     "last_step": null,
     "next_step": "designer (L, no approved design; designer.md): 20 carries after the 2026-12-03 absorb of R11-CARRY-DISPATCH and R11-CARRY-FOLD-ARM; fixer only on Design review: approve, after R11-CARRY-MERGE-TRAIN; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own four carries with 183 | set-files files ['tools/audit/seat/toolchain.py', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/replay_draws.py'] -> ['tools/audit/seat/toolchain.py', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/replay_draws.py', 'tools/audit/seat/cloud_dispatch.py', 'tools/audit/seat/body_push.sh', 'tools/audit/seat/cloud_relay.sh', 'tools/audit/seat/carry_fold.py'] | set-size M -> L",
-    "pr": null
+    "pr": 4075
    },
    "source": "programme"
   },
