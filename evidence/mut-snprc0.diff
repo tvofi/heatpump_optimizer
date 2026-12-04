@@ -1,5 +1,5 @@
 diff --git a/tools/audit/seat/bus.sh b/tools/audit/seat/bus.sh
-index 8218f8ab5b..2b28ee8269 100755
+index e2d55dae2f..6c6c357b28 100755
 --- a/tools/audit/seat/bus.sh
 +++ b/tools/audit/seat/bus.sh
 @@ -1042,7 +1042,7 @@ confirm_post() { # pr commit -> post_verdict's lines, then the read-back; rc 0 p
