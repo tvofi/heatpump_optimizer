@@ -6051,7 +6051,7 @@ R.check(
 # are that one fact seen from two sides: `_raw_windows` split the spec on
 # every comma before any day selector was recognised, while the weekly
 # parser reassembled a selector's comma -- so the two disagreed on exactly
-# the comma-list selectors `_format_day_selector` PREFERS. A canonicalised
+# the comma-list selectors `format_day_selector` PREFERS. A canonicalised
 # weekly schedule (apply_schedule stores `format_weekly_windows` output) came
 # back at the next load as a WARNING and no schedule at all; a service call
 # carrying one was acknowledged and dropped.

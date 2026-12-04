@@ -270,7 +270,7 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
                 f"The interval diagnosis could not run for {self._entry.entry_id}: {err}",
                 translation_domain=DOMAIN,
                 translation_key="diagnose_interval_failed",
-                translation_placeholders={"entry_ids": self._entry.entry_id, "error": str(err)},
+                translation_placeholders={"entry_ids": self._entry.entry_id},
             ) from err
 
 

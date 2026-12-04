@@ -6755,8 +6755,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())])):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
-                _raise_auth_failed("tibber_auth_failed", reason, error=reason)
-            _raise_update_failed("tibber_fetch_failed", reason, None, error=reason)
+                _raise_auth_failed("tibber_auth_failed", reason)
+            _raise_update_failed("tibber_fetch_failed", reason, None)
 
     def _tibber_fetch_recovered(self) -> None:
         """Clear the outage latch after a successful fetch."""
@@ -10960,7 +10960,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             try:
                 scratch, inputs, wood_sek = _scratch(overrides)
             except whatif.Refused as err:
-                return {"error": str(err), "rate_limited": False}
+                return {"error": str(err), "rate_limited": False, **err.detail}
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
@@ -11134,7 +11134,7 @@ def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
     it starts or its text changes (``log_held``), each path's success clears it.
     """
     log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
-    _raise_update_failed("update_failed", f"Error updating data: {err}", err, error=str(err))
+    _raise_update_failed("update_failed", f"Error updating data: {err}", err)
 
 
 def _raise_update_failed(
