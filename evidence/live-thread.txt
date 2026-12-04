@@ -1,0 +1,5 @@
+live #3412 fc022fd (page 1): True
+live #4078 f5bbe88 (page 8): True
+live null #4078 other sha: False
+MUT-E1 no --slurp, #4078: False
+MUT-E2 no --paginate, #4078: None
