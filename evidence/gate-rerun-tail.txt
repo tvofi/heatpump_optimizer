@@ -1,0 +1,2 @@
+2026-12-04T03:00:03.3046625Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-04T03:00:10.2928100Z FAIL tests / mutation: failure (this run)

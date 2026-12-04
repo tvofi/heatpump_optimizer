@@ -1,0 +1,125 @@
+commit 01cab0beb49f990713b4d911dcd44c653ba429bb
+Author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Date:   Thu Dec 3 23:32:15 2026 +0000
+
+    ci: re-record closures
+
+diff --git a/tests/closures.json b/tests/closures.json
+index 9609ea31d0..7d372e7550 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -491,6 +491,7 @@
+    "custom_components/heatpump_optimizer/whatif.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "tests/block_duty.py",
++   "tests/golden.py",
+    "tests/harness.py",
+    "tests/hastub/homeassistant/__init__.py",
+    "tests/hastub/homeassistant/components/__init__.py",
+@@ -3144,6 +3145,7 @@
+    "custom_components/heatpump_optimizer/whatif.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "tests/features_actuation.py",
++   "tests/golden.py",
+    "tests/harness.py",
+    "tests/hastub/homeassistant/__init__.py",
+    "tests/hastub/homeassistant/components/__init__.py",
+@@ -3427,6 +3429,7 @@
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "tests/features_surface.py",
+    "tests/fixtures/tuya_heat_pump_000004k4z6.json",
++   "tests/golden.py",
+    "tests/harness.py",
+    "tests/hastub/homeassistant/__init__.py",
+    "tests/hastub/homeassistant/components/__init__.py",
+@@ -7174,11 +7177,11 @@
+   },
+   "tests/backtest.py": {
+    "rc": 0,
+-   "seconds": 187.0
++   "seconds": 88.5
+   },
+   "tests/block_duty.py": {
+    "rc": 0,
+-   "seconds": 30.4
++   "seconds": 12.8
+   },
+   "tests/boost_drift_replay.py": {
+    "rc": 0,
+@@ -7194,7 +7197,7 @@
+   },
+   "tests/card_drift.mjs": {
+    "rc": 0,
+-   "seconds": 10.8
++   "seconds": 4.3
+   },
+   "tests/config_flow_steps.py": {
+    "rc": 0,
+@@ -7202,7 +7205,7 @@
+   },
+   "tests/cycle_lane.py": {
+    "rc": 0,
+-   "seconds": 91.4
++   "seconds": 45.3
+   },
+   "tests/debug_collect.py": {
+    "rc": 0,
+@@ -7214,7 +7217,7 @@
+   },
+   "tests/doc_claims.py": {
+    "rc": 0,
+-   "seconds": 59.9
++   "seconds": 26.0
+   },
+   "tests/dst_checks.py": {
+    "rc": 0,
+@@ -7250,7 +7253,7 @@
+   },
+   "tests/finite_boundary.py": {
+    "rc": 0,
+-   "seconds": 219.3
++   "seconds": 84.6
+   },
+   "tests/frontend.py": {
+    "rc": 0,
+@@ -7262,7 +7265,7 @@
+   },
+   "tests/guard_pins.py": {
+    "rc": 0,
+-   "seconds": 28.2
++   "seconds": 12.3
+   },
+   "tests/ha_contract.py": {
+    "rc": 0,
+@@ -7278,7 +7281,7 @@
+   },
+   "tests/manual_plan.py": {
+    "rc": 0,
+-   "seconds": 13.9
++   "seconds": 6.5
+   },
+   "tests/md_tables.mjs": {
+    "rc": 0,
+@@ -7294,7 +7297,7 @@
+   },
+   "tests/plan_view.py": {
+    "rc": 0,
+-   "seconds": 2.3
++   "seconds": 0.8
+   },
+   "tests/solar_alignment.py": {
+    "rc": 0,
+@@ -7306,11 +7309,11 @@
+   },
+   "tests/structure.py": {
+    "rc": 0,
+-   "seconds": 66.6
++   "seconds": 29.2
+   },
+   "tests/typing_ruler.py": {
+    "rc": 0,
+-   "seconds": 0.9
++   "seconds": 0.3
+   },
+   "tests/validate.py": {
+    "rc": 0,
