@@ -1,0 +1,30 @@
+== merge-tree
+487becf66e47d8f3747d87e805a7a7b492af2b95
+rc=0
+== version files touched
+(empty=untouched)
+== diff vs authored code head
+ dev/programme/delivery/4074.md | 1 +
+ 1 file changed, 1 insertion(+)
+== e17de68bb5 vs 54b0
+10
+== self-test head
+  scope  18 registered stage(s), 0 absent from web-fix-wave.js KNOWN_STAGES
+roster_lib self-test: 134 checks, 0 failed
+== figures
+900 900 786
+[]
+== readers on main
+rc=1
+cd7dbf87cc62f47f33ff92ee96d51fff86375e7c:dev/programme/delivery/4074.md:1
+cd7dbf87cc62f47f33ff92ee96d51fff86375e7c:tools/audit/seat/roster_lib.py:8
+rc=0
+== structure
+STRUCTURE RATCHET PASSED
+== closure select
+  MODE: SCOPED -- 1 script(s) run, 37 scoped out.
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  gate. Set GATE_SCOPE=full to run everything here and now.
+== claims
+claims hygiene: origin/main ok
+rc=0

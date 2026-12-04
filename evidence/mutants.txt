@@ -1,0 +1,36 @@
+--- mutant: [A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches a group id of every feature its readers route (got: ['R11-SEAM-store-cells', 'R8-I1a', 'R9-F1.10'])
+--- mutant: \S+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['CI-only', 'R11', 'r11-a', 'R11-', '-R11-A'])
+--- mutant: [A-Z]+[A-Z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['CI-only'])
+--- mutant: [A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]+)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches a group id of every feature its readers route (got: ['R9-F1.10'])
+--- mutant: [A-Z]+[0-9][A-Z0-9]*(?:-[A-Z0-9]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches a group id of every feature its readers route (got: ['R11-SEAM-store-cells', 'R8-I1a'])
+--- mutant: [A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)*
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['R11'])
+--- mutant: [A-Za-z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['r11-a'])
+--- mutant: [A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9 ]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['R11-A B'])
+--- mutant: [A-Z]+[0-9][A-Z0-9]*(?:-?[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['R11'])
+--- mutant: [A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 1 failed
+FAIL GROUP_NAME matches no prose word, undashed id or broken id (null control) (got: ['R11-'])
+--- mutant: [A-Z]+[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 0 failed
+--- mutant: [A-Z]+[0-9]+(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+
+roster_lib self-test: 134 checks, 0 failed
+--- restored
+roster_lib self-test: 134 checks, 0 failed
