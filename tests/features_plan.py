@@ -578,6 +578,16 @@ R.check(
                   "null, a continuing charge": "dhw:5 space:10", "space first, idle after": "space:10 dhw:5"},
     str(_sc_cases),
 )
+# R2 reads the whole heating run, not one cut at its entry: a space-first leg after an idle step
+# continues the heating run before it (15 + 15 + 9 min), so N = 10 keeps it between hot water.
+_sc_r2 = " | ".join(" ".join(f"{d}:{m:g}" for d, m in step) for step in _ds_legs.plan_legs(
+    [0, 1, 0, 1.5], [1, 0, 0, 1], 0.5, _ds_legs.LegRule("space", None, 10.0, 0.0, _ds_legs.IDLE, True)))
+R.check(
+    "#3805 (Bankaifan): R2 still reads a heating run an idle step continues: a 9-min space-first leg after "
+    "heating and an idle step, hot water on both sides, is kept at N = 10",
+    _sc_r2 == "dhw:15 | space:15 | idle:15 | space:9 dhw:6",
+    _sc_r2,
+)
 _sc_step0 = {stopped: _sc_leg([1, 0, 0, 0], [0.5, 0, 0, 0], 0, before=_ds_legs.DHW, stopped=stopped)
              for stopped in (True, False)}
 R.check(
