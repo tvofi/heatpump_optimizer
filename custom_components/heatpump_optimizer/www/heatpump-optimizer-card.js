@@ -3147,7 +3147,7 @@ const MANUAL_PLAN_WINDOW_FALLBACK_H = 20;
 // the window, the service at the server's. One plan step, because runs start
 // on step boundaries: holding back a run that starts within the last step costs
 // at most one step's pin before the expiry, and tolerates a clock a step fast.
-const APPLY_CLOCK_SKEW_MS = PLAN_STEP_MS;
+const APPLY_CLOCK_SKEW_MS = 2 * PLAN_STEP_MS;
 
 // Range of the hot water minimum slider. The floor matches the options flow so
 // the two editors of the same setting agree. There is deliberately no margin
