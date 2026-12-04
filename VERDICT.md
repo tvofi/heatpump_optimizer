@@ -1,20 +1,26 @@
-Fix review: merge 97e57814e5bf87c573c37664ab373214541c2ff5
+Fix review: merge e79ea026d6464aa5e381c197b1a2e895a5c51f18
 
-bus-nonce: 742236059d663c5780536094dbeffd9c
+bus-nonce: 23d53a9035106aa8d7620b3854d614ff
 pending-ci: gate
+
+## Findings
+
+- None open. All three findings from the prior verdict (blocked b8d6ae0b31 ci-red) are resolved; see Evidence.
+
+## Friction
+
+- A session tool wrote `.git<newline>/hpo-unread.json` (3 bytes, 15:32Z, during setup) into the checkout root, through a git-dir path that ends in a newline. The stop hook then asked on every turn for it to be committed. I declined, because this seat writes only its probe ref. Carry: dismissed: a cloud-session artifact outside this PR's diff, no stage of this PR to receive it
 
 ## Evidence
 
-- Round: a later round over the reviewed head b8d6ae0b3179a567ae41866c49a2279086a0f6c7 (review round 2 for this PR); the packet's scope line reads `delta`. Head reviewed: 97e57814e5bf87c573c37664ab373214541c2ff5 (ev/HEAD.txt). `git diff 23aeef5350 origin/main -- dev/governance/roles/` is empty, so the contract is current.
-- The delta: `review_carry.py b8d6ae0b31 97e57814e5` prints `FRESH-REVIEW`, naming d7169cc581, e79ea026d6 and 97e57814e5. The branch's own change is d7169cc581, a one-line comment edit in tests/features_plan.py that splits the 923ee14e85 sentence. e79ea026d6 merges it with no resolution (`git show --remerge-diff` prints nothing, ev/remerge-e79ea026.txt). 97e57814e5 merges main 23aeef5350. Its only resolution is the LEDGER-MERGE driver's note on tests/structure_budgets.json (ev/remerge-97e57814.txt). Against 23aeef5350 that file moves only down: class_excess_loc 17045 -> 17035 and module_excess_loc 21797 -> 21795.
-- Production delta: `git diff b8d6ae0b31 97e57814e5 -- custom_components/` is sysid.py only. That is #4051's `_may_start` hold re-derivation, arriving from main. It touches neither optimizer.py nor dhw_schedule.py, the two production files this PR changes, and it shares no state with `_relaxed_plans` / `_lowest_arm`. So no widening is owed.
-- Previous block resolved: `python3 tests/doc_claims.py` at the head prints `ALL 449 checks PASSED` (ev/doc_claims-head.txt). Null control: with b8d6ae0b31's tests/features_plan.py checked out, it prints `1 of 449 checks FAILED` with `REFUSE tests/features_plan.py: long units 0 -> 1` (ev/doc_claims-null.txt). This matches the body's null control.
-- Previous finding resolved: the body now reads `ALL 103 FEATURE CHECKS (PLAN SEAM) PASSED` at b8d6ae0b31 and d7169cc581. It dates the `ALL 449` doc_claims read to f1ad2a3a7b and d7169cc581. Re-run at the head: `PYTHONPATH=tests/hastub python3 tests/features_plan.py` prints `ALL 103 FEATURE CHECKS (PLAN SEAM) PASSED` (ev/features_plan-head.txt).
-- Previous red note resolved: the body's `## Red checks` now answers `tests / mutation` at b8d6ae0b31 and e79ea026d6. Both are the drive scheduler's `MUTATION TABLE REFUSED -- nothing was measured`, with no site measured surviving.
-- `python3 tests/structure.py` at the head: STRUCTURE RATCHET PASSED (ev/structure.txt).
-- Merge: `git merge-tree --write-tree origin/main 97e57814e5` exits 0 (ev/merge-tree.txt). origin/main is e648b60aae.
-- VERSION, the manifest, RELEASE_NOTES.md and tests/golden/ are untouched: the three-dot `--name-only` diff prints nothing.
-- Mutation proof and finder's harness: carried from round 1 at b8d6ae0b31. That round killed all 6 of the reviewer's mutants and measured the harness at Haswell, base 2/13 and 6/13 against head 0/13. The delta changes no production line of this PR, so neither was re-taken.
-- Live checks at the head: ev/checks.txt. CI classify: ev/classify.txt and ev/poll.log, final line `WAIT 97e57814e5bf87c573c37664ab373214541c2ff5 pending: gate red: none` (rc=3) at 23:24 UTC, after polling from 22:54 UTC. The review is otherwise complete, so the verdict is returned with `pending-ci: gate` for the relay.
-- Red checks at the head: `tests / mutation` (job 144643652987) prints the same scheduler refusal at 97e57814e5: `MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 3 not started for --budget-minutes` (optimizer.py:4790 GUARD_OFF, optimizer.py:5938 BOOLOP, dhw_schedule.py:791 BOOLOP). The ratchet line reads `1044 unpinned site(s) of 8751 candidate sites, 1044 at the ratchet base`. The body answers the identical refusal at e79ea026d6, saying no local detector predicts a CI wall-clock admission. `tests / nightly-status` is red as well, but it is outside the owed set.
-- Not run: the full gate and the mutation table (CI's heavy runs are cited, never re-run).
+- Head reviewed: e79ea026d6464aa5e381c197b1a2e895a5c51f18 (ev/HEAD.txt). This is a delta review (tvofi 2026-11-09) from the blocked head b8d6ae0b3179a567ae41866c49a2279086a0f6c7. It is round 2 for this seat. The PR's head SHA on GitHub and the body's `## Head` both name e79ea026d6.
+- The delta (`git diff b8d6ae0b31 e79ea026d6`, ev/delta.diff) is 1 file and 1 line: the comment at tests/features_plan.py:2519, where `;` becomes `.` and the next clause gains a capital letter. e79ea026d6 has the parents b8d6ae0b31 and d7169cc581, and d7169cc581's own parent is b8d6ae0b31. No main merge is in the delta, and the merge base is still e5428f39dc17. No `custom_components/` line moved, so the review does not widen.
+- Prior finding, the Block `ci-red` (tests/doc_claims.py refused the comment at tests/features_plan.py:2517): resolved. At this head, `python3 tests/doc_claims.py` prints `ALL 449 checks PASSED`, rc=0 (ev/doc_claims-head.txt). At b8d6ae0b31 the same command printed `1 of 449 checks FAILED` (the prior verdict's ev/doc_claims-head.txt), which serves as the null control.
+- Prior finding, `Note: root-cause-unanswered: tests / mutation at b8d6ae0b31`: resolved. The body's `## Red checks` now answers that run (job 144260223181) as the scheduler's budget refusal (nothing was measured, so no site was measured surviving). It quotes the ratchet line at 1072 against 1072. Its answer for tests / doc_claims names state (b) and the existing cheaper detector. I check that the trigger is answered, not the answer itself (fix-review.md step 11).
+- Prior finding, `Note: stale-figure`: resolved. The body now reads `ALL 103 FEATURE CHECKS (PLAN SEAM) PASSED` at b8d6ae0b31 and d7169cc581. It also says `tests/doc_claims.py ALL 449 checks PASSED` at d7169cc581, and that 923ee14e85 reddened it in between. I re-derived both at this head: `PYTHONPATH=tests/hastub python3 tests/features_plan.py` prints `ALL 103 FEATURE CHECKS (PLAN SEAM) PASSED`, rc=0 (ev/features_plan-head.txt).
+- Mutation proof: the delta writes no production line, so it draws no mutant. My six mutants from the prior round stand on unchanged production code (verdict/4037 at 32778c7eb7, ev/mutants.log). So do its finder's-harness both-ends rows (Haswell only). I did not re-take them here.
+- `python3 tests/structure.py` at the head prints STRUCTURE RATCHET PASSED (ev/structure.txt).
+- Merge: `git merge-tree --write-tree origin/main e79ea026d6` exits 0 against origin/main 69c36b44489d (ev/merge-tree.txt). The head is behind main and merges cleanly.
+- `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty, so this contract is current. The three-dot `--name-only` over VERSION, RELEASE_NOTES.md, the manifest and both claim files prints nothing.
+- Owed-reds set: ev/owed-reds.txt. `tests / nightly-status` is red in the packet digest, but it is outside that set and answers nothing.
+- CI: `merge_train.py classify e79ea026d6 --pr 4037` printed `WAIT e79ea026d6464aa5e381c197b1a2e895a5c51f18 pending: gate red: none` on every poll from 15:35Z to 16:05Z, about 90 s apart (ev/classify-log.txt). That is about 30 minutes, so this verdict goes out with `pending-ci: gate` and the relay posts it only once CI is green at this head. No owed red was read at this head while I polled.
