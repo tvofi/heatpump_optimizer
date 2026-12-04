@@ -1,0 +1,2 @@
+resolvecall: merge_train self-test: 888 checks, 2 failed rc=1
+waitsettle: merge_train self-test: 888 checks, 1 failed rc=1
