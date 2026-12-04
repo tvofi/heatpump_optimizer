@@ -1,128 +1,141 @@
-# Design: R11-OWNER-HEAT-BLOCK — a chosen-length space-heat block panel on the card
+# Design: R11-OWNER-HEAT-BLOCK — a chosen-length block panel on the card (heating, cooling, hot water)
 
-Base: origin/main 17e6fb1fbbdddbabda1e9af9da61ba3a9fbcc85e (no predecessor handoff head; the code was read at this SHA).
-Evidence: owner report, verbatim (tvofi, 2026-12-04): "add a group to the plan and start it, a third 2,4,6,8h panel on the card under the boosts that blocks heating (but does not disable any hold function like frost hold) for the chosen period and looks and works the same way as the boosts." No finder harness: owner report.
+Base: origin/main 17e6fb1fbbdddbabda1e9af9da61ba3a9fbcc85e (no predecessor handoff head; code read at this SHA). Revision 2 of cdc513e366, against the verdict at design-verdict/r11-owner-heat-block 5b542fcc33.
+Evidence: owner report (tvofi, 2026-12-04): "add a group to the plan and start it, a third 2,4,6,8h panel on the card under the boosts that blocks heating (but does not disable any hold function like frost hold) for the chosen period and looks and works the same way as the boosts." No finder harness: owner report.
+Rulings this revision applies, verbatim:
+- R-A (owner, tvofi, 2026-12-04): "It should block cooling and dhw as well". Supersedes the earlier "space heating only, not DHW" ruling.
+- R-B (orchestrator inbox 805af5ecac, ruling 1): "A hold or protection, frost hold included, overrides the block only while it acts; the block resumes afterwards if its period has not expired".
+- R-C (ruling 3): "The block is open to all users like boost/set_boost; WITHDRAW brief item (e) admin-only service registration".
 
 ## 1. Owning seam
 
-`custom_components/heatpump_optimizer/boost.py` owns the change: `BoostState.blocked`, `BoostState._set_blocked`, `set_block`, `_zero_blocked`, `block_release_reason`, `release_blocked` and the boost Store. Callers only: `switch.py` (`TimedDutySwitch`), `services.py` (`handle_set_boost`), `pump_arbiter.py` (`_without_block`, the `release_blocked` call in its apply, `block_cold_lease`), the card `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` (`BoostStrip`), and `store.py`'s "boost" declaration (one Domain line). The solver (`optimizer.py`) is not touched: see alternative A2. One owner; no split.
+`custom_components/heatpump_optimizer/boost.py` owns the change: `BoostState.blocked`, `_set_blocked`, `set_block`, `_zero_blocked`, `block_release_reason`, `release_blocked`, the hold-off verdict and the boost Store. Callers only, each consulting a boost.py predicate at one site: `switch.py` (`TimedDutySwitch`), `services.py` (`handle_set_boost`), `pump_arbiter.py` (`_without_block`, `step_supply`; its apply's `release_blocked` call goes), `coordinator.py` (`_write_supply`'s gate chain gains one link; `BoostOverlay` is built with two more numbers), `store.py` (the "boost" Domain lines) and the card `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` (`BoostStrip`). The solver is not touched (A2). One owner.
 
 ## 2. Shape
 
-**State (boost.py).** `BoostState` gains a per-channel block length beside `blocked`, the mirror of `length` for `until`: absent means two hours. The block's start, length-of, extend and clock-step hold reuse the boost's arithmetic (`started`, `length_of`, `extend`, `_expire_one`) parameterised by slot, not copied: the fixer turns those three into helpers over an (expiry map, length map) pair and the boost calls them with `until/length`, the block with `blocked`/its length map. `_BLOCK_LEAD` stops being the lead; the per-channel length is. `BLOCK_HOURS = 2` stays as the switch's default (the switch is unchanged: a 2 h press). Bounds are the boost's: `BOOST_MIN` to `BOOST_MAX` (`length_refused`), extension capped at `BOOST_MAX` from the block's start. `_MAX_LEAD` is already `BOOST_MAX`, so the store admits an 8 h block today.
+**What one press does.** The panel is a general block: one press blocks every channel the entry has, space (heating and cooling) and DHW, for the same period; on a tankless entry (`has_hot_water` false) that is the space channel alone. Cancel clears both. Mechanism: the existing per-channel slot `BoostState.blocked`, written for each channel with the same expiry and length. No parallel state.
 
-**Store.** `block_<channel>: {"until": …, "hours": h}`, `hours` written only when not 2 h, exactly as the boost's record. `store.py` "boost" declaration: one added comprehension line, `block_dhw/hours` and `block_space/hours`, `Domain("real", 0.25, c.BOOST_MAX_HOURS)`. A 2 h block stores the bytes it stores today. `restore` holds a stored block to its own restored length from now (replacing the `_BLOCK_LEAD` argument at boost.py's restore).
+**State (boost.py).** `BoostState` gains a per-channel block length beside `blocked`, the mirror of `length` for `until`; absent means two hours. Start, extend and the clock-step hold reuse the boost's arithmetic (`started`, `length_of`, `extend`, `_expire_one`) as helpers over an (expiry map, length map) pair, not copies. Bounds are the boost's (`BOOST_MIN`..`BOOST_MAX`, `length_refused`); extension capped at `BOOST_MAX` from each channel's own start. `BLOCK_HOURS = 2` stays the switches' default.
 
-**Service.** `set_boost` gains `block: bool` (default false). `vol.Exclusive` on duration/extend stays. With `block: true`: `duration` starts a block that long, `extend` adds to the running block, `active: false` cancels it; `_boost_minutes` refuses out-of-range lengths with the same translated error (its message text gains no "boost" wording change: the key `boost_invalid_duration` is reused; en/sv/de message reads "a boost or block lasts…"). `handle_set_boost` calls `set_block(coord, channel, active, refresh=False, duration=…, extend=…)` through `boost.press`, so publish-then-actuate is the boost's. A DHW block on a tankless entry is refused as the DHW boost is (`boost_no_hot_water`). `set_block` gains `duration`/`extend` keyword arguments defaulting to today's 2 h.
+**Full block.** A new boost.py predicate: every channel the entry has is blocked and in force (live, not held off, section 3). It is true for a panel block, and equally for both switches on, or the space switch on a tankless entry (one mechanism). Under a full block `_zero_blocked` writes the off row's values on the action copy (`coordinator.py`'s MODE_OFF row: power 0, `power_normalized` 0, `setpoint` the min temp, `displace_value` the ECL displace minimum, `heat_pump_on` false, mode "idle"); `BoostOverlay` carries the min temp and displace minimum for this. `step_supply` returns false under a full block, before its boost test (later press wins, so a boost and a block never share a channel). **The `heat_pump_on` invariant moves for the full block only**: the docstring's reason (a single-channel block must not switch the supply off for one duty) does not apply when no duty is left, and without the move a supply-switch-only or ECL install has no write that a block suppresses (verdict point 1). A single-channel block keeps it: space block zeroes `power`/`power_normalized` and writes the off row's `setpoint` and `displace_value` (the keys only space heat reads); DHW block zeroes `dhw_power`/`dhw_heating_active` as today.
 
-**Switch.** `TimedDutySwitch.extra_state_attributes` for a block publishes the same `started_at`/`finishes_at`/`duration` window as a boost (from the generalised `_boost_window`) while the block is live, plus `block_release` while a floor holds it off (section 3). Off, it publishes what it does today (None, or `block_release`), so the null control holds.
+**Cooling arm.** The optimizer never commands cooling: `cooling_mode` makes the arbiter hand off, and `supply_hold.supply_write` writes the switch in neither direction while the mode reads cooling. So the only write that stops cooling is the supply switch. `_write_supply`'s chain gains a block link, owned by boost.py, placed inside `supply_hold.hold_supply` (min run/pause still apply), `frost_hold.gate` and `fault_hold.gate` (both still override): under a full block it yields OFF even where `supply_write` yielded None for cooling, and records in the boost Store a marker that the block wrote OFF over cooling. When the full block leaves force (expiry, cancel, a hold-off) while the marker stands, the link yields ON once through the same chain; the marker clears when that write lands. It is persisted, because in a cooling season nothing else would ever write the switch back after a restart. Stale plan, MODE_OFF and unload already hand the switch back through `pump_arbiter`'s SUPPLY consumer registered with `off_restore` (stale=True); the block adds nothing there. No supply switch configured: this integration has no write that stops cooling; the panel row says so in a line (new L key), and the D12 matrix names it.
 
-**Card.** `BoostStrip` renders a third row, kind "block", channel space, under the two boost rows: same pills (`BOOST_PILL_HOURS`), same pending "starting" state and 15 s timeout, same running/expiring body, countdown and bar from the block switch's window, same +1 h (`BOOST_EXTEND_MIN`, disabled within an hour of `BOOST_MAX_MIN`) and Stop, same refusal path (`serviceFailureText` → `_refused`). The row reads the `_block_space` switch `BOOST_ROWS` already resolves; its calls send `{channel: "space", block: true, …}`. While the switch carries `block_release`, the row shows a line "held off: <reason>" (new L key). The row is drawn only when the block switch exists, and `show_boost: false` hides it with the strip. Today's `boost.blocked_space` line on the space boost row is kept (it says the boost row is pre-empted). New L keys (en, sv, de): the block row's title, its start label per pill, "held off" line; everything else reuses `boost.*`.
+**Store.** `block_<channel>: {"until": …, "hours": h}`, `hours` only when not 2 h, and the cooling marker; `store.py` declares `block_dhw/hours`, `block_space/hours` as `Domain("real", 0.25, c.BOOST_MAX_HOURS)` and the marker as a bool. A 2 h block stores the bytes it stores today. `restore` holds a block to its own length from now.
 
-**Space only.** The owner's words are "blocks heating": the panel blocks the space channel only; DHW charges, legionella and disinfection run untouched. The DHW block stays the existing 2 h switch, and the service accepts `channel: dhw` with `block: true` because the mechanism is per channel (no card row). decision: owner — whether the panel also wants a DHW row; the default here is no.
+**Service (R-C: open).** `set_boost` stays registered with `hass.services.async_register` beside mode, away and boost; `tests/features_surface.py`'s admin and registered counts do not change. It gains `block: bool` (default false) and the channel value `all`, accepted only with `block: true` (otherwise refused, translated error). `{channel: all, block: true, duration}` starts the general block; `extend` adds to every live channel's block; `active: false` clears both. `{channel: space|dhw, block: true}` without a length is the switch's 2 h press; a duration or extend on a single channel is refused with a translated error, so no single-channel chosen length is added. `_boost_minutes` refuses out-of-range lengths with `boost_invalid_duration` (wording becomes "a boost or block lasts…" in en, sv, de).
 
-**Cooling.** `_zero_blocked` zeroes the space channel's `power` whatever its sign, so a block pressed in cooling season stops cooling as well. The panel's label says heating. decision: owner — keep (one space channel, "block space duty") or make the block a no-op while the pump mode is cooling. Default: keep today's behaviour, labelled "Block space heating" as the switch is.
+**Switches (coexistence).** `block_space` and `block_dhw` stay per-channel 2 h switches over the same slots. A switch press during a panel block re-sets its channel to now + 2 h (later press wins, today's rule); switch off clears its channel only. Each switch publishes the `started_at`/`finishes_at`/`duration` window while its block is live and `block_release` (meaning now: held off) while held off; off, it publishes what it does today.
 
-**Action honesty.** While the space block is in force and the DHW duty is not served, `_zero_blocked` also sets `action["mode"]` to `"idle"` when it reads a space-heating mode, and `space_reason` to a new `payload.py` reason code beside `REASON_BOOST` (prose name: the block reason), so the settlement and Heat Pump Action do not book or publish heating the pump was told not to do (#1499's rule for the boost, mirrored). `heat_pump_on` is never written: the invariant at `_zero_blocked`'s docstring holds unchanged — zeroing it would switch the supply off for one duty and defeat frost, fault and supply holds that act on that switch.
+**Card.** `BoostStrip` draws a third row under the two boost rows, titled as a general block (en "Block", subtitle naming heating, cooling and hot water; hot water omitted when the entry has no DHW block switch). Same pills (`BOOST_PILL_HOURS`), pending "starting" state and 15 s timeout, running/expiring body, countdown and bar, +1 h (`BOOST_EXTEND_MIN`, disabled within an hour of `BOOST_MAX_MIN`), Stop, refusal path (`serviceFailureText`). It reads both block switches `BOOST_ROWS` resolves: running while either is live, countdown to the later expiry, a line naming the channel not blocked when only one is (after a switch-off), a "held off: <reason>" line per channel, and the no-supply-switch cooling line. Its calls send `{channel: "all", block: true, …}`. Drawn when the space block switch exists; `show_boost: false` hides it with the strip.
+
+**Action honesty.** Under a block in force, `space_reason` and `dhw_reason` take a new block reason code beside `REASON_BOOST` in `payload.py` (named in prose until it exists), so the settlement and Heat Pump Action do not book heat the pump was told not to make.
 
 ### Data flow
 
 ```
-card pill ─ set_boost{block,duration} ─▶ services.handle_set_boost ─▶ boost.press(set_block) ─▶ BoostState.blocked/len ─▶ persist
-cycle: coordinator._overlay_boost ─▶ boost.apply: expire ─▶ hold-off verdict ─▶ overlay/_zero_blocked(in force only) ─▶ adopt_action
-       coordinator._apply_action ─▶ pump_arbiter.apply: same verdict ─▶ _without_block(in force only) ─▶ desired(served, frost) ─▶ writes
-       _write_supply: fault_hold.gate · frost_hold.gate · supply_hold ─▶ supply switch (heat_pump_on untouched by the block)
+pill ─ set_boost{all,block,duration} ─▶ handle_set_boost ─▶ boost.press(set_block) ─▶ blocked/len[space,dhw] ─▶ persist
+cycle: _overlay_boost ─▶ boost.apply: expire ─▶ hold-off verdict (once, with hysteresis) ─▶ overlay/_zero_blocked(in force) ─▶ adopt
+       _apply_action ─▶ pump_arbiter.apply ─▶ _without_block(in force) ─▶ desired ─▶ writes
+       _cycle_on ─▶ step_supply (full block: false) ─▶ _write_supply: supply_write ▸ block link ▸ hold_supply ▸ frost gate ▸ fault gate ─▶ switch
 ```
 
-## 3. Block and holds: the ruling
+## 3. Block and holds (R-B)
 
-Today a safety floor **releases** a block: `release_blocked` pops it, and `set_block` refuses an on-press under a live floor. The owner asks that the block last "the chosen period" and "not disable any hold function". Release satisfies the second and breaks the first (a 0.3 K dip at 03:00 ends an 8 h block for good). **Ruling: a floor overrides the block for as long as it stands, and the block resumes when it clears; the period's expiry is unchanged.** `release_blocked` becomes the per-cycle hold-off verdict: an in-memory, unpersisted map channel → reason, recomputed in `boost.apply` and in `pump_arbiter`'s apply from the same `block_release_reason`; `_zero_blocked` and `_without_block` act only on a block that is live and not held off. `set_block` accepts the press under a live floor (shown held off), as a boost press is never refused by a floor. This changes the existing 2 h switch the same way (one mechanism); the switch's `block_release` attribute keeps its name and now means "held off now". Hysteresis: the verdict is per cycle (15 min) and each floor carries its own (room floor at `ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C`, cold lease at `COLD_RAIL_C` against the plan's room); a block resuming at the floor is the hold doing its job, not a defect.
+R-B is the authority: a hold or protection overrides the block for as long as it acts, and the block resumes while its period lasts; expiry is unchanged. Two kinds:
+- **Downstream holds**, acting after the block on the same writes, override with no change: frost hold, fault hold, supply hold. They are not hold-off reasons.
+- **Hold-off reasons** (`block_release_reason`'s floors): the channel's block is held off, not popped. `release_blocked` becomes the hold-off verdict, computed once per cycle in `boost.apply` from `_floor_snap` and kept on `BoostState`, unpersisted; `pump_arbiter` reads it instead of recomputing. `set_block` accepts a press under a live floor (shown held off).
 
-Enumeration: `grep -rnE 'frost_hold|fault_hold|supply_hold|SPACE_PUMP_FLOOR_MARGIN_C|ECONOMY_ABSOLUTE_FLOOR|comfort_floor|power_guard|defrost|legionella|disinfection|sysid|external_heat|pump_mode|circulation|plan_stale|RELEASE_' custom_components/heatpump_optimizer/ --include=*.py -l`. Every actuator-side module runs after `boost.apply` (`_overlay_boost` precedes `_apply_action` in `coordinator.py`'s `_actuate_plan`).
+**Hysteresis (verdict point 2).** At the base neither floor has any: `_space_floor` is a bare `room <= floor + margin`, `block_cold_lease` a bare `outdoor < COLD_RAIL_C and room < planned`, and the plan, which does not see the block, keeps planning heat, so under resume semantics a cold block would toggle each 15 min cycle. The verdict owns the cure, beside `block_release_reason`: a channel held off stays held off for at least 60 min and resumes only when its reason's test fails by a resume margin: room floor and cold lease 0.5 K above their room threshold (or outdoor 1 K above `COLD_RAIL_C`), tank 2 K above `dhw_min_temp`; legionella, disinfection, sysid and stale resume when their flag clears. Worst case: one resume per hour per channel, and the supply min run/pause damps the switch further.
 
-| hold / protection | interaction under a space block |
-|---|---|
-| frost_hold.py | Unchanged, acts: `gate` keeps the supply on after the overlay; `pump_arbiter._served` serves space at `_hold_floor_c` past any block. Not a hold-off reason (it is already above the block). Moves: boost.py's docstring sentence "there is no separate frost-protection feature" is replaced by one naming frost_hold.py as acting past a block. |
-| fault_hold.py | Unchanged: a latched fault suspends the arbiter pass and gates the supply; the block writes nothing of its own. |
-| supply_hold.py | Unchanged: min run/pause act on supply writes, which the block does not change (`heat_pump_on` kept). Its cooling note reads pump-mode `space_blocked`, not the user block. |
-| room safety floor (`RELEASE_ROOM`, pump floor margin) | Holds the block off while room ≤ floor + margin; resumes above. |
-| cold lease (`RELEASE_COLD`, `block_cold_lease`) | Holds off while cold outdoors and the room below plan (unknown counts). |
-| comfort_floor.py, power_guard.py | Plan-side (solve inputs); the block acts on the action after the solve; power_guard's cap and the block's zero compose (zero wins). |
-| defrost.py | Read-side (frost band, derate); the pump's own defrost is not commanded. Unaffected. |
-| legionella.py, disinfection.py (`RELEASE_LEGIONELLA`, `RELEASE_DISINFECTION`, `RELEASE_TANK`) | DHW channel; a space block does not touch them. They hold a DHW block off. |
-| sysid.py (`RELEASE_SYSID`) | Experiment holds the block off; resumes after. |
-| external_heat.py and its override switch | Plan-side; block zeroes on top; override switch independent. |
-| cooling, pump_mode.py | See "Cooling" above (decision: owner). Pump-mode blocks (`pump_signals` `space_blocked`) are a different signal and unchanged. |
-| circulation.py | Follows the served duty; the fixer traces `command`'s callers to their tail and states the blocked-space write (expected: as an idle step). |
-| stale plan (`RELEASE_STALE`) | Holds off while stale. |
+| hold / protection | space (heat, cool) | DHW |
+|---|---|---|
+| frost_hold.py | `gate` forces the supply on past a full block; `_served` serves space at `_hold_floor_c` past `_without_block`. Docstring line "there is no separate frost-protection feature" is replaced by one naming frost_hold.py. | — |
+| fault_hold.py | gates the supply and suspends the arbiter; acts over the block link | same |
+| supply_hold.py | min run/pause bound the block link's OFF and ON; `no_cooling_circuit`'s return-heating unchanged | same |
+| room floor (`RELEASE_ROOM`) | hold-off, resume +0.5 K | — |
+| cold lease (`RELEASE_COLD`) | hold-off, resume per hysteresis | — |
+| legionella, disinfection, tank (`RELEASE_LEGIONELLA`, `RELEASE_DISINFECTION`, `RELEASE_TANK`) | — (space stays blocked; no full block, so the supply runs for the DHW duty) | hold-off, resume per hysteresis |
+| sysid.py (`RELEASE_SYSID`), stale plan (`RELEASE_STALE`) | hold-off | hold-off |
+| comfort_floor.py, power_guard.py, external_heat.py and its override switch | plan-side; the block acts on the action after; override switch independent | same |
+| defrost.py | read-side; the pump's own defrost is not commanded | — |
+| cooling, pump_mode.py | blocked through the supply link (section 2); pump-mode `space_blocked`/`dhw_blocked` unchanged | cool+DHW modes stop with the supply |
+| circulation.py | carry circulation-trace: the fixer traces `command`'s callers under a full block before tests | — |
+
+Any hold-off on any channel ends the full block, so `heat_pump_on` returns to the plan's value for that cycle.
 
 ## 4. Interactions
 
-- Block pressed on a running space boost, and boost pressed during a block: the later press wins (kept, `_set_blocked` and `set`); the cancelled boost owes its settling tail (kept).
-- Learners: today a blocked interval is not frozen (no block reader in `space_learning_frozen`/`interval_boosted`), and the replay propagates from the plan's trajectory, so an 8 h block walks the heat-loss scale cold-side as two boost days walked it warm-side (#1935). The block is frozen like a boost: present-in-`blocked` freezes, its end calls `settle` with the block's start, the tail priced by `settle_tail` on the shared overlaid sum (a block's deficit is bounded by the plan's power over its length, ≤ nameplate × length, the boost's bound). The freeze reason reads the block's own string while a block is the live overlay. Null control: no block, no change.
-- Duty ledger and settlement: the block reason code on `space_reason` (section 2).
-- Plan, solver, chart: the solve does not see the block (A2); the plan chart is unchanged; the card's `plan.space_blocked` dimming keeps reading the pump-mode signal. The panel's own row is where the block is shown.
-- Restart: block length persisted (section 2); the hold-off map is not persisted (recomputed at the first cycle).
-- Clock steps: `_expire_one` holds a block to its own length from now.
-- Expiry: `expire` at the next cycle pops it; `is_on` reads the instant, so control returns within one cycle.
+- Boost vs block: later press wins per channel (kept); a panel press cancels both boosts, a cancelled space boost owes its settling tail (kept).
+- Learners: a space block is frozen like a boost (present-in-`blocked` and in force freezes; its end calls `settle` with the block's start, the tail priced by `settle_tail`; deficit bounded by nameplate × length, the boost's bound). DHW channel: no new freeze; the fixer shows the DHW learners read the measured tank, which drifts honestly under a block.
+- Plan, solver, chart: the solve does not see the block (A2); the chart is unchanged; `plan.space_blocked` keeps reading the pump-mode signal; the panel row shows the block.
+- Restart: lengths and the cooling marker persisted; hold-off map recomputed at the first cycle (its 60 min minimum restarts).
+- Clock steps: `_expire_one` holds each block to its own length from now.
+- Expiry: `expire` pops at the next cycle; full block ends, so `step_supply` and the action return to the plan within one cycle, and the cooling link writes ON once.
 
-## 5. Services registration (decision: owner)
+## 5. Generalization (D12)
 
-`async_register_services` registers `set_boost` with `hass.services.async_register` (open), with mode, away and the boost; `tests/features_surface.py` pins eight admin services and sixteen registered. The orchestrator's brief asks for admin-only registration of this feature's service. A block reusing `set_boost` is an operational control beside the boost, and the `block_space` switch entity already lets every user block for 2 h: admin-only would refuse the panel to a user who can toggle the switch. decision: owner — open (default in this design: `set_boost` stays open, counts unchanged) or a separate admin-only `set_block` service (A3: admin count 8→9, registered 16→17, `tests/ha_contract.py` admin-gate section and `tests/features_surface.py` lists move). The fixer does not start the service half until the owner rules.
+Each row is derived from the key its writer reads. "Full" = the panel, or every channel the entry has blocked.
 
-## 6. Generalization (D12)
+| setup | full block suppresses | single-channel space block | still acts |
+|---|---|---|---|
+| supply switch only | switch OFF via `heat_pump_on`/`step_supply` and the block link | nothing on the switch (space power 0 only): named, unchanged | frost, fault, supply holds |
+| ECL displace | publishes the displace minimum and `heat_pump_on` false (`async_publish_ecl110_command` reads both) | displace minimum | room floor, cold lease |
+| setpoint writers | `setpoint` = min temp | same | as above |
+| compressor frequency | `_commanded_power()` reads zeroed power | same | as above |
+| duty control (Tuya fork, Modbus prefill models) | `_without_block` → idle row from `desired` | heating not served (the arbiter's set-point reads `setpoint` only when boosted) | frost row past the block |
+| pump with own mode blocks | as its actuator path; pump-mode signals unchanged | same | same |
+| DHW tank or combi | DHW duty dropped, `dhw_power` 0 | — | legionella, disinfection, tank |
+| tankless (`has_hot_water` false) | space block alone is full; DHW slot dropped by `apply` (kept) | — | room, cold |
+| buffer, mixing valve | follow power and setpoint above; fixer greps for a separate writer | same | — |
+| external / wood heat | plan-side only | same | override switch |
+| cooling-capable, supply switch | OFF over cooling, ON once at end | none (single-channel space block writes no switch; cooling continues) | supply min run/pause |
+| cooling-capable, no supply switch | cannot stop cooling: panel line says so | — | — |
+| room sensor absent | room floor cannot fire; cold lease counts an unknown room as below plan | same | cold lease |
+| outdoor absent | cold lease false | same | frost hold (forecast) |
+| supply/return probes, power absent | unaffected | same | — |
 
-The block acts at two places only — the action copy (`_zero_blocked`) and the arbiter's served duty (`_without_block`) — so every actuator path inherits it from there.
+Built as a parametrised check in `tests/block_duty.py` over the existing setup fixtures; a row it cannot build is named, not skipped.
 
-| setup | write suppressed | still acts |
-|---|---|---|
-| supply switch only | none on the switch (`heat_pump_on` kept); space power 0 so the step is idle in the plan's own terms | frost/fault/supply holds on the switch |
-| setpoint / ECL displace | `displace_value` and `setpoint` follow the zeroed plan action; fixer pins the published displace at an idle step's value | room floor, cold lease |
-| compressor frequency (`freq_control.py`) | frequency from `power_normalized` 0 | holds as above |
-| duty control (Tuya fork / Modbus prefill models, `pump_arbiter`) | Heating mode not served: DHW-only or idle row; Modbus: space set-point lowered to the entity minimum (`FLOW_GATE_C`) | frost hold row past the block |
-| pump with its own mode block | arbiter drops the duty either way; pump-mode `space_blocked` unchanged | same |
-| DHW tank / combi / none (`has_hot_water`) | space only; DHW unaffected; tankless drops DHW blocks (kept) | legionella/disinfection |
-| buffer tank, mixing valve | follow the zeroed space action; fixer confirms no separate writer by grep | — |
-| external / wood heat | plan-side only | override switch |
-| cooling-capable | see decision: owner | — |
-| optional sensors absent: room | room floor cannot fire; cold lease counts unknown room as below plan, so cold weather holds off | cold lease |
-| outdoor absent | cold lease false; frost hold uses forecast | frost hold |
-| supply/return probes, power absent | unaffected (block reads none) | — |
+## 6. Alternatives
 
-The fixer builds this matrix as a parametrised check in `tests/block_duty.py` over the existing setup fixtures; a row it cannot build is named, not skipped.
+- A1 parallel block state, store key or service: duplicates expiry, clock-step and persistence; the slot and switches already exist. Lost. (The cooling marker is not a parallel block: it records the one write nothing else reverts.)
+- A2 the solver sees the block: honest plan and fewer cold-lease hold-offs, but adds `optimizer.py` as a second owner and a solve input every cycle. Lost here; candidate for a later group.
+- A3 block cooling by writing the mode select: the season is "the user's season, which no writer touches" (`cooling_mode`), and the select would need writing back. Lost to the supply link.
+- A4 release semantics: contradicts R-B. Lost.
 
-## 7. Alternatives
+## 7. Sibling sites
 
-- A1 a parallel block state/store key/service: two copies of expiry, clock-step and persistence arithmetic, which the store's lead and the switch would each have to read; the existing slot already persists and the switch already reads it. Lost.
-- A2 the solver sees the block as a constraint (space power 0 on blocked steps): the plan chart and learners would be honest without a freeze, but it adds `optimizer.py` as a second owner, a new solve input on every cycle and a golden-input path; the solve re-runs from measured state each cycle, so overlay-only recovers after the block. Lost for this group; a candidate for a later group.
-- A3 a separate admin-only `set_block` service: duplicates `handle_set_boost`'s targeting, tankless refusal and press path; kept only as the owner's option in section 5.
-- A4 keep release semantics: contradicts "for the chosen period" (section 3). Lost.
+`grep -rnE 'blocked|block_active|release_blocked|block_release_reason|_BLOCK_LEAD|BLOCK_HOURS|step_supply|_zero_blocked' custom_components/heatpump_optimizer/ --include=*.py | grep -vE 'dhw_blocked|space_blocked|mode_block'` — boost.py, switch.py, pump_arbiter.py (`_without_block`, `step_supply`, apply's `release_blocked`, the `block_active` stand-down check), services.py, coordinator.py (`_write_supply`). Each covered above. Class checks: `bugclasses.json`'s classes for boost.py's seam over the hold-off verdict (reads `arbiter_inputs`, staleness, room, outdoor, legionella due-in, tank window) and the block link (reads pump mode, the switch entity, the marker).
 
-## 8. Sibling sites
+## 8. Evidence plan
 
-`grep -rnE 'blocked|block_active|release_blocked|block_release_reason|_BLOCK_LEAD|BLOCK_HOURS' custom_components/heatpump_optimizer/ --include=*.py | grep -vE 'dhw_blocked|space_blocked|mode_block'` — boost.py, switch.py, pump_arbiter.py (`_without_block`, its apply's `release_blocked`, the 1972 `block_active` check in the stand-down rule), services.py. Each is covered above. `space_blocked`/`dhw_blocked` (pump_signals) are a different signal: out of scope. Class checks: the fixer runs `bugclasses.json`'s classes for boost.py's seam over the new hold-off verdict call at both sites (it reads `arbiter_inputs` snapshot, plan staleness, room, outdoor, legionella due-in, tank window: each traced in `block_release_reason`).
+Fixture: the `tests/block_duty.py` coordinator stub at a fixed `NOW`, extended with lengths, a cooling pump-mode reading and a tankless variant. Failing tests on today's code:
+1. `tests/boost_duration.py`: `set_boost {channel: all, block: true, duration: 360}` blocks space and DHW to NOW+6h, both switch windows 6 h — fails (schema).
+2. `tests/boost_duration.py`: `{channel: dhw, block: true, duration: 360}` refused (translated); `{channel: space, active: true}` without `block` and `channel: all` refused — fails (schema).
+3. DHW arm, `tests/block_duty.py`: during a 6 h general block the action's `dhw_power` is 0 and `_without_block` drops DHW at +3 h; cancel clears both channels — fails (2 h lead, no `all`).
+4. Cooling arm, `tests/block_duty.py`: pump mode cooling, supply switch on, general block → the chain yields OFF and the marker persists; at expiry the chain yields ON once; restart in between keeps the marker — fails (`supply_write` yields None in cooling).
+5. Cooling, no supply switch: the switch attribute/card line reports cooling not blocked — fails.
+6. Full block, supply-switch-only heating: `step_supply` false and `heat_pump_on` false; single-channel space block keeps `heat_pump_on` (invariant guard) — first fails.
+7. ECL: a blocked step publishes the displace minimum (verdict point 1) — fails (plan's displace published).
+8. Hold-off: room at floor during a 6 h block → held off, not popped; recovers +0.5 K after 60 min → zeroed again; at +6 h released — fails (popped).
+9. Hysteresis: cold block, room oscillating ±0.1 K at the plan line for 4 h → at most one resume per 60 min — fails.
+10. Frost hold latched during a full block → `_served` space and supply ON (guard; passes today on the single-channel path, fails for the full block until the link sits inside the frost gate).
+11. Learner freeze inside a space block, tail after — fails.
+12. `tests/card.mjs`: third row, pills 2/4/6/8, a pill sends `{channel: "all", block: true, duration: 240}`, countdown, +1 h, Stop, held-off line, one-channel line, cooling line, every new key in en, sv, de — fails.
+Pins replaced, not deleted: `BLOCK_HOURS is 2` and `_BLOCK_LEAD` checks become the switches' default; `release_blocked` checks become held-off checks.
+Mutation targets: in-force test in `_zero_blocked` and `_without_block`; the full-block predicate's channel set (tankless); `step_supply`'s block test; the block link's OFF-over-cooling and ON-once branches and marker clear; hysteresis margin and minimum; the lead in `_expire_one`; the `hours` write condition; `handle_set_boost`'s `all`/single-channel branches.
+Null control: no block pressed → every action, attribute, store payload (a 2 h switch block stores today's bytes) and golden fixture byte-identical; `GOLDEN_MODE=drift` against the merge base shows none; `tests/golden/card_claimed_drift.txt` byte-identical unless a card golden with a block switch moves, then claimed with direction.
 
-## 9. Evidence plan
+## 9. Text, hot files, serial position
 
-Synthetic fixture: the `tests/block_duty.py` coordinator stub with a fixed `NOW`, extended with a block length. Failing tests on today's code:
-1. `tests/boost_duration.py`: `set_boost` with `block: true, duration: 360` holds the space block 6 h (`blocked[space] == NOW+6h`, switch window 6 h) — fails today (schema refuses `block`; `_BLOCK_LEAD` is 2 h).
-2. `tests/block_duty.py`: a 6 h block restored after a restart keeps 6 h; clock stepped back holds 6 h, not 2 h — fails today (restore clamps to `_BLOCK_LEAD`).
-3. `tests/block_duty.py`: room at floor during a 6 h block → the action's space power is the plan's (held off), switch still on; room recovers → zeroed again; at +6 h released — fails today (popped, never resumes).
-4. `tests/block_duty.py`: frost hold latched during a block → `_served` is space and the supply write is on (passes today: a guard against regression, not a failing test).
-5. Learner freeze: an interval inside a block reads frozen and a tail runs after — fails today.
-6. `tests/card.mjs`: a third row under the two boost rows with pills 2/4/6/8; a pill sends `set_boost {channel: space, block: true, duration: 240}`; running block shows countdown, +1 h, Stop; held-off line; every new key in en, sv, de — fail today.
-Pins replaced, not deleted: `tests/block_duty.py`'s `BLOCK_HOURS is 2` and `_BLOCK_LEAD` checks become the switch's default; the `release_blocked` checks become held-off checks.
-Mutation targets: the hold-off verdict's in-force test in `_zero_blocked` and `_without_block`; the block length in `_expire_one`'s lead; restore's length; the `hours` write condition in `_store_payload`; the schema's `block` branch in `handle_set_boost`.
-Null control: no block pressed → every published action, attribute, store payload (2 h block stores the same bytes) and golden fixture byte-identical; `GOLDEN_MODE=drift` against the merge base shows no drift, and `tests/golden/card_claimed_drift.txt` stays byte-identical unless the card golden of a block-switch entry moves, then claimed with direction.
-
-## 10. Text, hot files, serial position
-
-Text: `strings.json` and `custom_components/heatpump_optimizer/translations/en.json`, `sv.json`, `de.json` (service field `block`, the block reason, `boost_invalid_duration` wording), `services.yaml` (`set_boost` field), `icons.json` (none new expected; the fixer confirms), `README.md`, `docs/dashboard-card.md` (the panel, the held-off rule, space only), the card's L() dictionaries in en, sv, de.
-Hot files: the card file, boost.py, services.py, strings.json and translations. Serial position on the card file: this group first, R11-SEAM-product-text and R11-OWNER-LANGUAGES after it (both not started; they rebase onto its merge). Carries owed: none received; three decision: owner items (DHW row, cooling, service registration) go to the owner with this note's handoff.
+Text: `strings.json`, `custom_components/heatpump_optimizer/translations/en.json`, `sv.json`, `de.json` (service field `block`, channel `all`, the block reason, the two refusals, `boost_invalid_duration` wording), `services.yaml`, `icons.json` (fixer confirms none new), `README.md`, `docs/dashboard-card.md` (the panel blocks heating, cooling and hot water; holds override while they act; no-supply-switch cooling limit), the card's L() dictionaries in en, sv, de.
+Hot files: the card file, boost.py, services.py, pump_arbiter.py, coordinator.py, strings and translations. Serial position on the card file: this group first; R11-SEAM-product-text and R11-OWNER-LANGUAGES rebase onto its merge. Carries received: mode-idle-readers, circulation-trace (verdict). Owed: none. No decision: owner remains.
 
 ## Notes for the fixer
 
 - Generalise the slot helpers; do not copy `extend`/`started` for blocks.
-- The hold-off verdict must be computed once per site from the same snapshot that site already reads (`_floor_snap` in apply, `inp` in the arbiter); never persist it.
-- `heat_pump_on` stays untouched; a test pins it at a blocked step.
-- Name the reason code and L keys in prose in any brief until they exist (`brief-citations.md`).
+- Compute the hold-off verdict once per cycle in `boost.apply`; never persist it.
+- Carry mode-idle-readers: trace every reader of action mode ("idle" under a block) and show none switches the supply except through the block link.
+- The block link's ON must not fire when the marker is absent: a cooling season with no block writes nothing, as today.
+- Name the reason code, the full-block predicate and the L keys in prose in any brief until they exist (`brief-citations.md`).
