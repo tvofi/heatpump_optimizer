@@ -1,0 +1,14 @@
+KILLED prior1 _watch_lift lift_factor->flow_lift_factor :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior2 _watch_lift tag -> 'lift' :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior2b lift_curve always 'lift' :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior3 maplift dropped from baseline tags :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior4 law_moved save trigger dropped :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior5 basis_view dropped :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior6 sensor basis attribute dropped :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED prior7 parse_map comment skip dropped :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED new carnot clamp floor dropped :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED new carnot clamp cap dropped :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED new baseline_key dhw spelled 'True' :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED new map_errors returns {} :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=1
+KILLED new batch ratio passes rating=out_i :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0
+KILLED new scalar ratio passes rating=outdoor :: tests/features_model.py:rc=1 tests/config_flow_steps.py:rc=0

@@ -1,4 +1,0 @@
-[
-{"id":"G1 _grid_refusal lower bound strict (bounds[0] < v)","file":"custom_components/heatpump_optimizer/cop_law.py","old":"if not all(bounds[0] <= v <= bounds[1] for v in axis):","new":"if not all(bounds[0] < v <= bounds[1] for v in axis):"},
-{"id":"G2 _grid_refusal upper bound strict (v < bounds[1])","file":"custom_components/heatpump_optimizer/cop_law.py","old":"if not all(bounds[0] <= v <= bounds[1] for v in axis):","new":"if not all(bounds[0] <= v < bounds[1] for v in axis):"}
-]
