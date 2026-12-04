@@ -1,0 +1,4 @@
+## Red checks
+
+code-scanning alert 70 (py/overly-permissive-file): open on main since 2026-11-30 in tests/case_select.py, a file this diff does not touch; it is not introduced here and the PR changes neither the file nor the rule. The cheaper detector is the code-scanning run itself, which already reports it at no extra cost; no required check has failed on this head's diff.
+

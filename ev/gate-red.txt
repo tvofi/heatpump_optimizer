@@ -1,0 +1,34 @@
+gate 2026-12-04T01:15:02Z null :: null https://github.com/tvofi/heatpump_optimizer/actions/runs/47239931901/job/144732351554
+tests / nightly-status 2026-12-04T01:09:24Z null :: null https://github.com/tvofi/heatpump_optimizer/actions/runs/47239943125/job/144730949306
+== job 144732351554
+2026-12-04T01:14:07.8868880Z /home/runner/work/_temp/git-credentials-f4d3d26d-a225-4de7-a179-2b40cd3e604d.config
+2026-12-04T01:14:07.8880858Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-f4d3d26d\-a225\-4de7\-a179\-2b40cd3e604d\.config
+2026-12-04T01:14:07.8938954Z /github/runner_temp/git-credentials-f4d3d26d-a225-4de7-a179-2b40cd3e604d.config
+2026-12-04T01:14:07.8946599Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f4d3d26d\-a225\-4de7\-a179\-2b40cd3e604d\.config
+2026-12-04T01:14:07.9012993Z /github/runner_temp/git-credentials-f4d3d26d-a225-4de7-a179-2b40cd3e604d.config
+2026-12-04T01:14:07.9022348Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f4d3d26d\-a225\-4de7\-a179\-2b40cd3e604d\.config
+2026-12-04T01:14:07.9357980Z Removing credentials config '/home/runner/work/_temp/git-credentials-f4d3d26d-a225-4de7-a179-2b40cd3e604d.config'
+2026-12-04T01:14:07.9607315Z ##[group]Run set -euo pipefail
+2026-12-04T01:14:07.9607683Z [36;1mset -euo pipefail[0m
+2026-12-04T01:14:07.9608658Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-04T01:14:07.9610389Z [36;1m  echo "programs restored from $PINNED"[0m
+2026-12-04T01:14:08.2921430Z programs restored from 60bf20fb40194468d6edf4f81dba2632449dd37d
+2026-12-04T01:14:49.4031818Z FAIL repos/tvofi/heatpump_optimizer/actions/runs/47239943125/jobs: HTTP 502 Server Error
+2026-12-04T01:14:49.4181369Z ##[error]Process completed with exit code 1.
+2026-12-04T01:14:49.6209486Z Removing includeIf entries pointing to credentials config files
+== job 144730949306
+2026-12-04T01:09:14.0070526Z This check is NOT one of the required contexts on `main-protect`; a red here does not block a merge. The nightly lanes can fail for reasons outside this repository (a registry outage, a Home Assistant release), which is why they are unrequired and why this must stay unrequired too.
+2026-12-04T01:09:14.0072387Z A red here is owed a fix and a PROOF, not an explanation. Fix the lane, then verify it on the default branch:
+2026-12-04T01:09:14.0074065Z and name that run id under `## Red checks` in your pull-request body. A concluded dispatch on the default branch is read as the nightly here, so the check goes green on the fix rather than on the next cron.
+2026-12-04T01:09:14.0075530Z If the cause is outside this repository, that is a legitimate answer and it is recorded the same way: name the cause and who owns it, in the body. What is refused is a red nobody answered.
+2026-12-04T01:09:14.0179894Z ##[error]Process completed with exit code 2.
+2026-12-04T01:09:14.2028546Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:09:14.2097480Z /home/runner/work/_temp/git-credentials-a3f291cf-7f11-411a-96ab-b83ab518dd2b.config
+2026-12-04T01:09:14.2107344Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a3f291cf\-7f11\-411a\-96ab\-b83ab518dd2b\.config
+2026-12-04T01:09:14.2176528Z /home/runner/work/_temp/git-credentials-a3f291cf-7f11-411a-96ab-b83ab518dd2b.config
+2026-12-04T01:09:14.2190530Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a3f291cf\-7f11\-411a\-96ab\-b83ab518dd2b\.config
+2026-12-04T01:09:14.2251774Z /github/runner_temp/git-credentials-a3f291cf-7f11-411a-96ab-b83ab518dd2b.config
+2026-12-04T01:09:14.2258533Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a3f291cf\-7f11\-411a\-96ab\-b83ab518dd2b\.config
+2026-12-04T01:09:14.2316971Z /github/runner_temp/git-credentials-a3f291cf-7f11-411a-96ab-b83ab518dd2b.config
+2026-12-04T01:09:14.2324781Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a3f291cf\-7f11\-411a\-96ab\-b83ab518dd2b\.config
+2026-12-04T01:09:14.2674414Z Removing credentials config '/home/runner/work/_temp/git-credentials-a3f291cf-7f11-411a-96ab-b83ab518dd2b.config'
