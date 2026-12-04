@@ -1450,9 +1450,8 @@ def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, out
     Outdoor below :data:`COLD_RAIL_C` and the room below the plan's
     temperature for this step — the pair :func:`_leased` consults, without
     the lease timer. An unknown room or plan while it is that cold counts,
-    so a block cannot keep space heat off on a missing reading. ``room_k``
-    and ``outdoor_k`` raise both thresholds: the test a held-off block must
-    fail to resume (``boost.hold_off``).
+    so a block cannot keep space heat off on a missing reading. The ``_k``
+    margins raise both: the resume test of ``boost.hold_off``.
     """
     outdoor = getattr(inp.state, "outdoor_temperature", None)
     if outdoor is None or float(outdoor) >= COLD_RAIL_C + outdoor_k:
@@ -2039,10 +2038,8 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
     """
     if not _plan_speaks(inp):
         return None
-    if boosts.full_block(now):
-        return False
-    if boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):
-        return True
+    if boosts.full_block(now) or boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):
+        return not boosts.full_block(now)
     i = _covering_step(inp, now)
     return None if i is None else plan_step_runs(inp.plan, i)
 

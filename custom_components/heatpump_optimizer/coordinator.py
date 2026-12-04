@@ -7492,8 +7492,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _overlay_boost(self) -> None:
         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max),
-                                             ecl_min=float(self._ecl110_displace_min)))
+                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """The step-derived writers the cycle and the step tick run, each best-effort; True
@@ -7606,10 +7605,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold."""
         held, inp = pump_arbiter.state_for(self), self.arbiter_inputs()
-        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), boost.supply_link(self, await supply_hold.supply_write(
-            self.entry, held, inp, early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals),
-            cooling=pump_arbiter.cooling_mode(inp, self._pump_signals) is not None,
-            switch_on=supply_hold.switch_reads_on(inp)))))
+        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), supply_hold.block_link(self, inp, self._pump_signals, await supply_hold.supply_write(
+            self.entry, held, inp, early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals)))))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value)

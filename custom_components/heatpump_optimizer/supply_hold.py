@@ -71,7 +71,7 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold, issues, pump_mode
+from . import boost, fault_hold, issues, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .entry_config import EntryConfig
@@ -157,6 +157,12 @@ def switch_reads_on(inp: ArbiterInputs) -> bool | None:
     """The supply switch's reading: on, off, or ``None`` unreadable or unconfigured."""
     state = getattr(supply_switch(inp), "state", None)
     return None if state is None or state in _UNREADABLE else state == "on"
+
+
+def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None) -> bool | None:
+    """``boost.supply_link`` over this gate's readings: the cooling mode and the switch."""
+    return boost.supply_link(coord, value, cooling=cooling_mode(inp, signals) is not None,
+                             switch_on=switch_reads_on(inp))
 
 
 def switch_age(switch: Any, now: datetime) -> timedelta | None:

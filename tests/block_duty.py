@@ -304,7 +304,7 @@ def _heat_block_panel() -> None:
     src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._write_supply)
     check("the block link sits inside hold_supply, the frost gate and the fault gate",
           lambda: src.index("fault_hold.gate") < src.index("frost_hold.gate")
-          < src.index("supply_hold.hold_supply") < src.index("boost.supply_link")
+          < src.index("supply_hold.hold_supply") < src.index("supply_hold.block_link")
           < src.index("supply_hold.supply_write"))
     real_active = frost_hold._active
     frost_hold._active = lambda _h, _i: True
