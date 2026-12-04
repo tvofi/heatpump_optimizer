@@ -14,12 +14,14 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-CARRY-MERGE-TRAIN (stage carries-open, branch `handoff/r11-carry-merge-train`): `git fetch origin handoff/r11-carry-merge-train && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-RELAY-P12 (stage in-progress, branch `fix/r11-carry-relay-p12`): `git fetch origin fix/r11-carry-relay-p12 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-FIXER-CONTRACT (stage carries-open, branch `handoff/r11-carry-fixer-contract-p2`): `git fetch origin handoff/r11-carry-fixer-contract-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-PREDICT (stage carries-open, branch `fix/r11-carry-predict`): `git fetch origin fix/r11-carry-predict && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-TICK-OWED (stage carries-open, branch `fix/r11-carry-tick-owed`): `git fetch origin fix/r11-carry-tick-owed && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-BEAT-RECORD (stage in-progress, branch `fix/r11-carry-beat-record`): `git fetch origin fix/r11-carry-beat-record && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-TOOLCHAIN (stage in-progress, branch `fix/r11-carry-toolchain`): `git fetch origin fix/r11-carry-toolchain && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-D3-PINS-actuation (stage in-progress, branch `handoff/r11-d3-pins-actuation`): `git fetch origin handoff/r11-d3-pins-actuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-actuation (stage carries-open, branch `handoff/r11-d3-pins-actuation`): `git fetch origin handoff/r11-d3-pins-actuation && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-inputs (stage carries-open, branch `handoff/r11-d3-pins-inputs`): `git fetch origin handoff/r11-d3-pins-inputs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-DUTY-LEDGER-KEPT (stage in-progress, branch `handoff/r11-outside-duty-ledger-kept`): `git fetch origin handoff/r11-outside-duty-ledger-kept && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
