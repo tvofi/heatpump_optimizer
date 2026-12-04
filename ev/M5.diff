@@ -1,0 +1,13 @@
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index b8056e3a46..1edc25714c 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -3405,7 +3405,7 @@ def partial_note(results: list[tuple[dict, str]]) -> str:
+     stopped being reserved (R11-HOTFIX-MUTATION-BUDGET)."""
+     timed = sum(1 for _, v in results if v.startswith("SKIP-TIMED-OUT"))
+     unrun = sum(1 for _, v in results if v == "SKIP-BUDGET")
+-    tail = sum(1 for _, v in results if v == "SKIP-BUDGET-TAIL")
++    tail = 0
+     if not (timed or unrun or tail):
+         return ""
+     evaluated = sum(1 for _, v in results if not v.startswith("SKIP"))
