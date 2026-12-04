@@ -17,8 +17,8 @@ The finding must be **established by measurement with its null control** — the
 perturbation that would have made it fail — not by argument. An unverified
 observation is not carried; it is measured first or dropped.
 
-Given that, it applies whenever the finding does any of three things to a stage
-that has not started:
+Given that, it applies when the finding does any of three things to a stage
+not yet started:
 
 - **narrows what that stage may do** — a technique it was expected to use is
   refused, or is now legitimate only under a precondition;
@@ -29,16 +29,14 @@ that has not started:
 
 ## A comment is not propagation
 
-**A PR comment, an issue comment, and the record are not propagation.** They
-record the finding; they do not deliver it. The test is **where the seat who
-needs this will be looking**: its own brief, the role contract under
-`dev/governance/roles/`, `CLAUDE.md`.
+**A PR comment, an issue comment, and the record are not propagation.** The
+test is **where the seat who needs this will be looking**: its own brief, the
+role contract under `dev/governance/roles/`, `CLAUDE.md`.
 
 ## What to write
 
-- **Carry the control, not only the claim.** The next stage needs the
-  measurement that separates the real thing from its imitation. A conclusion
-  without its control cannot be checked, or re-established after a rebase.
+- **Carry the control, not only the claim.** A conclusion without its control
+  cannot be checked, or re-established after a rebase.
 - **State the precondition, not the opportunity.** "This lever gained N points"
   invites the next seat to reach for it. "This lever is legitimate only when X,
   demonstrated per case" is what keeps the next stage honest. Where a technique
@@ -62,7 +60,12 @@ needs this will be looking**: its own brief, the role contract under
   unevenly, and a reader who finds two versions trusts neither.
 - **The stage has no live roster group** → its own `dev/programme/carries/carry-<N>.json`,
   N the destination issue, and **creating it is part of the finding**. A group
-  not `carry_receivable` is none: the seam's live owner is, else the producer (tvofi 2026-11-10).
+  not `carry_receivable` is none, and nor is a group whose pull request is open or
+  merged: its fixer is frozen at handoff. The carry goes to the seam's live owner
+  that has not handed off; failing one, to a new group cut for it
+  (`roster_edit.py append-group`), or to the stage's carry file. A `carries-open`
+  group's pending carries are routed the same way, never built by a further part
+  of that group (tvofi 2026-11-10, amended).
   `brief_lint.mjs` states the fields and refuses a carry at an issue a live
   group covers, so no stage has two destinations.
 - **Needs what only a handed-off, unmerged predecessor holds** → that
@@ -74,9 +77,7 @@ needs this will be looking**: its own brief, the role contract under
   not yet started, so a running stage's seam has none (#1345's fifth seam).
 
 **While two copies disagree, the newer one is right and the other is the bug.**
-Say which is which in the carry; the out-of-tree copy is usually the newer.
-
-A carry routes to another stage or seam's owner, never the fixer's own (`fixer.md`).
+Say which is which in the carry.
 
 ## Enforcement
 
@@ -90,7 +91,7 @@ branch SHA: the reviewer opens that, not the claim.
 **Every finding a body or a `Fix review:` verdict records names its
 destination**: each `## Friction` and `## Forward-carry` line, non-blocking note
 or residual ends `Carry: <GROUP>|#<issue>|O<n>|dismissed: <reason>`. So does
-a finding in the orchestrator's out-of-tree ledger, which only the next session reads.
+a finding in the orchestrator's out-of-tree ledger.
 `tools/audit/carry_audit.py` refuses a missing marker and a destination gone or
 unreceivable (`pr-contract`; the train's pre-flight).
 
