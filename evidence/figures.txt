@@ -1,0 +1,5 @@
+STRUCTURE RATCHET PASSED
+  MODE: SCOPED -- 2 script(s) run, 36 scoped out.
+Architecture score: dS +0.0000 NULL
+  ok   nonproduction_merges 453 <= 454 + band 5
+  ok   target nonproduction_merges 453 <= 454 + band 5 (47 merge(s) past anchor 95e30c6d40ec, 48 down per 290)
