@@ -1,25 +1,25 @@
-Fix review: blocked 4da978a06af7a18adda1de298128bd2302bec574 mutation-vacuous: E-SLURP-DEL E-PAGINATE-SLURP-DEL C-CODE-CHECK-DEL D-ISINSTANCE-DEL survive record_beat.py --self-test; dropping --slurp makes thread_holds read False on a recorded merge live, the duplicate-post defect
+Fix review: blocked 8b8b24d86deaef79bed04089c03bf504ef06aaf2 mutation-vacuous: R-STARTSWITH-IN, R-PREFIX-NOSPACE
 
-bus-nonce: 9af63486c67d64e76c8cfb467075f6e7
+bus-nonce: fab13230044cc491f48dc413df4759e9
 
 ## Block
 
-Round 2 (the prior verdict was mutation-vacuous at 6676ba1849a8). Every survivor my driver runs at this head report, by key:
+Round 3 (round 2 blocked `mutation-vacuous` at 4da978a06af7). Two mutants of `thread_holds`' record predicate, a production line this PR adds in `tools/audit/seat/record_beat.py`, survive `record_beat.py --self-test` at the head (28 checks, 0 failed under each; `ev/mutants.txt`):
 
-- E-SLURP-DEL (`"--paginate", "--slurp",` to `"--paginate",`, record_beat.py `thread_holds`): SURVIVED under `record_beat.py --self-test`. Against the live #3394 thread (783 comments, 8 pages) the mutant returns False for the recorded `Merged #4078 f5bbe88ebf...`, where the head returns True (`ev/live-thread.txt`). A dropped flag therefore silently restores the duplicate posting this PR fixes. The self-test's fake `gh api` answers the slurped `[[...]]` shape whatever the argv is, so no arm pins the read command. One fix is an arm whose fake answers per argv: the slurped shape only when both flags are present, and gh's unslurped shape otherwise.
-- E-PAGINATE-SLURP-DEL (both flags dropped): SURVIVED. Live, it returns None, which settles nothing, so the post goes ahead. A thread longer than one page cannot be read correctly without both flags.
-- C-CODE-CHECK-DEL (`if code == 0 else None` dropped): SURVIVED. The caller cannot tell this mutant from the head on the gh outputs I tried, because an error text raises ValueError and becomes None. The repair either answers it with an arm (gh exiting non-zero while printing a JSON list) or marks it equivalent.
-- D-ISINSTANCE-DEL (`isinstance(c, dict) and` dropped): SURVIVED. It is reachable only on a non-dict comment element. Answer it with an arm or mark it equivalent.
+- R-STARTSWITH-IN: `(c.get("body") or "").startswith(head)` to `head in (c.get("body") or "")`. Not equivalent. A comment that quotes `Merged #<pr> <sha40>` anywhere other than its start (a correction, a digest) would then count as the record, and the merge would never be posted. The docstring and the PR body both say the record is a comment *starting* `Merged #<pr> `, and no arm pins that. Killing arm: a thread whose only matching comment is `"Correction: Merged #7 <full> ..."` must post once. At present no comment on #3394 holds such a line mid-body (`ev/thread-midbody.txt`: 0 of 799), so the arm guards the stated contract and does not reproduce a live incident.
+- R-PREFIX-NOSPACE: `head = f"Merged #{pr} "` to `f"Merged #{pr}"`. This one is equivalent only while a 40-hex merge sha names a single PR. The self-test domain does not hold that invariant: `Merged #70 <full>` is recorded for #7. It is killed by a single arm (a thread holding `Merged #70 <full>` posts once for #7), or the body can disposition it as equivalent and give that reason.
 
-The diff-mode survivors (`ev/mutant_run-diff.txt`) are all on test-code lines, so they are listed for survivor_list and owe no production arm:
-tools/audit/seat/record_beat.py:279 tools/audit/seat/record_beat.py:291 tools/audit/seat/record_beat.py:293 tools/audit/seat/record_beat.py:294 tools/audit/seat/record_beat.py:296 tools/audit/seat/record_beat.py:297 tools/audit/seat/record_beat.py:299 sit inside `self_test()`. tools/audit/seat/beat_jobs_selftest.py:317 tools/audit/seat/beat_jobs_selftest.py:318 tools/audit/seat/beat_jobs_selftest.py:319 tools/audit/seat/beat_jobs_selftest.py:320 tools/audit/seat/beat_jobs_selftest.py:321 tools/audit/seat/beat_jobs_selftest.py:322 are the new pin's own lines, and my diff run tested them with the record_beat command, not beat_jobs.py, so they are unmeasured there. My manual run of the class_wait_s 60 mutant under `beat_jobs.py --self-test --no-mutants` gives `172 checks, 1 failed` (the body's figure, re-derived).
+Every other mutant I ran was killed, the PR's named ones included (table below). The fix is sound in behaviour. Only these two arms are owed.
 
 ## Evidence
 
-- RESULT head self-tests: `record_beat self-test: 25 checks, 0 failed`; `beat_jobs self-test: 172 checks, 0 failed` (`ev/head-selftests.txt`).
-- RESULT the body's M2 (post-refusal guard off) and the pre-post guard off (B-PREPOST-OFF) are both KILLED. With thread_holds returning None (base behaviour), 3 arms fail, which confirms the new arms fail on the base.
-- RESULT null controls: the driver reports `SURVIVED NULL`. Live thread_holds returns False for #4078 with another sha, and True for #3412 (page 1) and #4078 (page 8), so pagination reads the whole thread at this head.
-- RESULT figure: `jq '[.jobs[]|select(.class)|.timeout_s]|max' tools/audit/seat/beatd.jobs.json` prints 900. VERSION, the manifest, RELEASE_NOTES.md and tests/golden are untouched (three-dot).
-- RESULT merge-tree against origin/main: rc 0, no conflict (`ev/merge-tree.txt`).
-- RESULT CI: `GREEN 4da978a06af7a18adda1de298128bd2302bec574 pending: none red: none` (merge_train classify, `ev/classify.txt`). nightly-status, red in the packet digest, is outside the owed-reds set, so it is unowed.
-- Carry 4 routes to the PR's own group under a pending owner confirmation, which is a fixer.md own-group exception. Carry 5 is a dismissal with its reason.
+- Head reviewed: 8b8b24d86deaef79bed04089c03bf504ef06aaf2 (`ev/HEAD.txt`), which matches the body's `## Head`. Base 4fc133a3e5. `dev/governance/roles/` is unchanged between the merge base and origin/main.
+- Null: `record_beat self-test: 28 checks, 0 failed`; `beat_jobs self-test: 172 checks, 0 failed` (`--no-mutants`).
+- Reviewer mutants (`ev/mutants.txt`), killed: R-SLURP-DEL (2 failed), R-PAGINATE-DEL (1), R-CODECHECK applied to the `thread_holds` occurrence (1), R-ISINSTANCE (2), R-PREPOST-OFF (3), R-POSTREF-OFF (1), R-SHA-DEL (2), R-UNREADABLE-FALSE (1), R-ANY-ALL (1), R-PREPOST-RETURN-RAISE (2), R-POSTREF-RETURN-RAISE (1), B-900-899 on `beatd.jobs.json` (beat_jobs 1 failed). Survived: R-STARTSWITH-IN, R-PREFIX-NOSPACE. The tree was restored clean after each mutant.
+- The body's figures re-derived: 28 checks (record_beat) and 172 checks (beat_jobs) match. The longest class-row `timeout_s` of 900 agrees with the B-900-899 kill under the new pin.
+- Live harness (`ev/live-thread.txt`, builder: reviewer, read-only): the head's `thread_holds` against #3394 reads 8 pages and 799 comments. It returns True for `#4081 4b3e6a59…` and False for the same PR under `f*40`. Standing cost: each record post now reads the whole thread, 8 API pages today, and 16 on the refusal path.
+- `git merge-tree --write-tree origin/main <head>`: rc 0 (`ev/merge-tree.txt`).
+- VERSION, manifest, RELEASE_NOTES.md and both claim files are untouched in the three-dot diff (`ev/untouched.txt`).
+- CI: `merge_train.py classify 8b8b24d86d… --pr 4079` gives `GREEN 8b8b24d86deaef79bed04089c03bf504ef06aaf2 pending: none red: none`, rc 0 (`ev/classify-1.txt`). `tests / nightly-status` is red, but it is not in the `owed-reds` set, so it is owed no answer and does not block. The body answers the code-scanning alert 70 red.
+- Class: the change is one seam, the record post in `record()`. There is one class rule for it and no enumeration is owed. Policy touched: `dev/programme/HANDOVER.md`, which needs the owner's review before merge, as the body states.
+- Forward-carry: carries 4 and 5 are routed to R11-CARRY-BEAT-RECORD (the packet's carry_audit: 2 routed, 0 unrouted).

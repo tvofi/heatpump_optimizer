@@ -1,5 +1,4 @@
-live #3412 fc022fd (page 1): True
-live #4078 f5bbe88 (page 8): True
-live null #4078 other sha: False
-MUT-E1 no --slurp, #4078: False
-MUT-E2 no --paginate, #4078: None
+Live read of #3394 with the head's record_beat.thread_holds (read-only, no post):
+issues/3394 .comments = 799; gh api --paginate --slurp -> pages 8, comments 799, 'Merged #' lines 616
+last: Merged #4081 4b3e6a5922471d048b057d02befe11b04fcc4c8c (R11-CLOSEOUT-POLICY-FRICTION). ...
+thread_holds(4081, 4b3e6a59...c8c) -> True ; thread_holds(4081, 'f'*40) -> False
