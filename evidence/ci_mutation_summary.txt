@@ -1,0 +1,10 @@
+tests / mutation job 144815154880 at 6015337d7d9317589bf0663adea2ddaff277f531 (extracted from its log):
+PIN RE-VERIFICATION: 5 reproduced, 0 not reproduced, 0 not re-verified
+  ok    custom_components/heatpump_optimizer/heat_energy.py:302 GUARD_OFF  -- killed by tests/features_inputs.py
+  ok    custom_components/heatpump_optimizer/heat_energy.py:306 CMP_BOUND  -- killed by tests/features_inputs.py
+  ok    custom_components/heatpump_optimizer/heat_energy.py:306 RETURN_DEL  -- killed by tests/features_inputs.py
+  ok    custom_components/heatpump_optimizer/optimizer.py:6771 GUARD_OFF  -- killed by tests/features_inputs.py
+  ok    custom_components/heatpump_optimizer/optimizer.py:6776 GUARD_OFF  -- killed by tests/guard_pins.py
+  0 survivor(s) of 5 evaluated = 0.0%, cap 20.0%
+MUTATION TABLE PASSED
+null control custom_components/heatpump_optimizer/heat_energy.py:48 NULL_COMMENT survived every driver
