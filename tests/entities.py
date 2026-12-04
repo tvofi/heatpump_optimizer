@@ -10781,6 +10781,144 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{len(_history)}: " + ", ".join(_history[:6]),
     )
 
+# R11-OWNER-LEGAL-STRINGS (owner order 2026-12-03): the UI speaks in the
+# product's voice, so three legal-risk shapes are pinned per shipped language.
+# (1) The first setup screen carries the experimental, no-warranty, hobby
+# notice of DISCLAIMER.md's opening paragraphs. (2) No UI text promises an
+# outcome: the plan aims for hot water, it does not guarantee it; the Swedish
+# marker is the verb stem, so the notice's noun "garanti" (warranty) stays
+# legal. (3) The anti-legionella help texts state no health fact and name no
+# recommended value; they defer to local guidance and the installer. Each
+# marker set is a design choice: a reworded notice that drops a marker fails
+# here on purpose, and the owner's wording moves the markers with it.
+_LEGAL_NOTICE_MARKERS = {
+    "en": ("experimental", "hobby project", "no warranty", "own risk"),
+    "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
+    "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+}
+_PROMISE_MARKERS = {
+    "en": re.compile(r"\bguarant", re.I),
+    "de": re.compile(r"garantier", re.I),
+    "sv": re.compile(r"\bgaranter", re.I),
+}
+_LEGIONELLA_HEALTH_MARKERS = {
+    "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
+    "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
+    "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+}
+_LEGIONELLA_DEFER_MARKERS = {
+    "en": ("local guidance", "installer"),
+    "de": ("örtlichen Vorgaben", "Installateur"),
+    "sv": ("lokala riktlinjer", "installatör"),
+}
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
+_LEGIONELLA_DECIDING_KEYS = frozenset((
+    "dhw_legionella_enabled", "dhw_legionella_temperature",
+    "dhw_combi_legionella_force",
+))
+_LEGIONELLA_TIMING_KEYS = frozenset((
+    "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+    "dhw_legionella_min_interval_days",
+))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
+R.check(
+    "every shipped language names its legal-string markers",
+    all(set(table) == set(SHIPPED_LANGS) for table in (
+        _LEGAL_NOTICE_MARKERS, _PROMISE_MARKERS,
+        _LEGIONELLA_HEALTH_MARKERS, _LEGIONELLA_DEFER_MARKERS)),
+    f"against {SHIPPED_LANGS}",
+)
+
+
+def _legionella_help(texts):
+    """Every config/options help text whose key names legionella.
+
+    The prefill steps are left out: their help describes a register read,
+    not the cycle.
+    """
+    found = []
+    for flow in ("config", "options"):
+        for step, body in texts.get(flow, {}).get("step", {}).items():
+            if "prefill" in step:
+                continue
+            nodes = [("", body)] + [
+                (f"sections.{name}.", sec)
+                for name, sec in (body.get("sections") or {}).items()
+            ]
+            for where, node in nodes:
+                for key, text in (node.get("data_description") or {}).items():
+                    if "legionella" in key:
+                        found.append((key, f"{flow}.step.{step}.{where}{key}", text))
+    return found
+
+
+for _lang, _code, _texts in (("strings.json", "en", strings), *(
+    (f"{name}.json", name, data) for name, data in files.items()
+)):
+    _notice = _texts["config"]["step"]["user"]["description"].lower()
+    _missing = [m for m in _LEGAL_NOTICE_MARKERS[_code] if m.lower() not in _notice]
+    R.check(
+        f"{_lang}: the first setup screen carries the experimental, no-warranty notice",
+        not _missing,
+        f"missing {_missing}",
+    )
+    _promises = _history_leaves(_texts, _PROMISE_MARKERS[_code])
+    R.check(
+        f"{_lang}: no UI text guarantees an outcome",
+        not _promises,
+        f"{len(_promises)}: " + ", ".join(_promises[:6]),
+    )
+    _legionella = _legionella_help(_texts)
+    _unclassified = sorted({key for key, _, _ in _legionella}
+                           - _LEGIONELLA_DECIDING_KEYS - _LEGIONELLA_TIMING_KEYS)
+    R.check(
+        f"{_lang}: every legionella help key is classified as deciding or timing",
+        not _unclassified,
+        ", ".join(_unclassified),
+    )
+    _deciding = [(path, text) for key, path, text in _legionella
+                 if key in _LEGIONELLA_DECIDING_KEYS]
+    R.check(
+        f"{_lang}: five deciding legionella help texts are found (two fields in setup and options, the combi force)",
+        len(_deciding) == 5,
+        f"{len(_deciding)}: " + ", ".join(path for path, _ in _deciding),
+    )
+    _health = [path for _, path, text in _legionella
+               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)]
+    _health += [path for path, text in _deciding
+                if path not in _health
+                and not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    R.check(
+        f"{_lang}: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer",
+        not _health,
+        ", ".join(_health),
+    )
+
 # #828: the key-identity check only compares the three files to each
 # other, so a field missing a data_description from all three — which
 # renders with a label and no pointer — passed. reauth_confirm.tibber_token
