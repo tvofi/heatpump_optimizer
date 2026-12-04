@@ -14,9 +14,14 @@ step (the settled one), and a step with no reading is not counted.
 
 Per fixture one ``RESULT`` line: ``steps`` (counted), ``distinct_c``
 (distinct set-points among them) and, where ``distinct_c >= 3``, the fitted
-``gain_kw_per_k`` (least squares) and ``max_resid_kw`` (the largest departure
-from that line: linear where it is within the readings' own spread). Fewer
-than three distinct set-points fit no line and its curvature: ``fit=none``.
+``gain_kw_per_k`` (least squares), ``max_resid_kw`` (the largest departure
+from that line), ``bound_kw`` and ``verdict``. The bound is #3106's decision
+rule: ``draw_range.AGREE_TOLERANCE`` times the line's draw at the configured
+ceiling; ``verdict=non-linear`` (a new design group) where the residual
+exceeds it, ``verdict=linear`` (a recorded refusal, with the number) where it
+does not. Fewer than three distinct set-points fit no line and its
+curvature: ``fit=none`` and no verdict, which is also what a flat-price
+recording, whose set-point never moves, must print.
 
     PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_cop_gate_band.py [--synthetic|--self-test] [FIXTURE.json ...]
 
@@ -37,8 +42,11 @@ reading ``fit=none`` lacks the data rather than the instrument a fit. It also
 adds ``synthetic-download`` (that fixture as the replay half of a diagnostics
 download: the same line, the control that the wrapper is read through) and
 ``synthetic-wrapper`` (a download whose bundle has no replay half: the null,
-``steps=0 REFUSED=no-replay-half``). ``--self-test`` runs the three and exits
-1 on any other line.
+``steps=0 REFUSED=no-replay-half``), ``synthetic-bowed`` (four in-band steps
+drawing more at both ends than in the middle, the shape the owner's
+2026-11-14 measurement saw: ``verdict=non-linear``) and ``synthetic-flat``
+(four steps at one set-point, the flat-price null: ``fit=none``).
+``--self-test`` runs the five and exits 1 on any other line or a missing one.
 """
 from __future__ import annotations
 
@@ -119,8 +127,12 @@ def replay_half(doc: dict) -> tuple[dict | None, str | None]:
 
 
 def line(doc: dict) -> str:
+    from heatpump_optimizer.thermal_model import configured_flow_heat_c
+
     replay, why = replay_half(doc)
-    return f"steps=0 REFUSED={why}" if replay is None else fit(steps(replay))
+    if replay is None:
+        return f"steps=0 REFUSED={why}"
+    return fit(steps(replay), configured_flow_heat_c(replay.get("entry", {}).get("options", {})))
 
 
 def _num(s: object) -> bool:
@@ -131,7 +143,9 @@ def _num(s: object) -> bool:
         return False
 
 
-def fit(points: list[tuple[float, float]]) -> str:
+def fit(points: list[tuple[float, float]], ceiling_c: float) -> str:
+    from heatpump_optimizer.draw_range import AGREE_TOLERANCE
+
     xs = sorted({sp for sp, _ in points})
     if len(xs) < 3:
         return f"steps={len(points)} distinct_c={len(xs)} fit=none"
@@ -140,14 +154,18 @@ def fit(points: list[tuple[float, float]]) -> str:
     my = sum(p[1] for p in points) / n
     gain = sum((x - mx) * (y - my) for x, y in points) / sum((x - mx) ** 2 for x, _ in points)
     resid = max(abs(y - (my + gain * (x - mx))) for x, y in points)
-    return f"steps={n} distinct_c={len(xs)} gain_kw_per_k={round(gain, 6)} max_resid_kw={round(resid, 6)}"
+    bound = AGREE_TOLERANCE * (my + gain * (ceiling_c - mx))
+    verdict = "non-linear" if resid > bound else "linear"
+    return (f"steps={n} distinct_c={len(xs)} gain_kw_per_k={round(gain, 6)} max_resid_kw={round(resid, 6)}"
+            f" bound_kw={round(bound, 6)} verdict={verdict}")
 
 
-def synthetic() -> dict:
+def synthetic(pairs=tuple((c, 0.1 * (c - 25.0)) for c in (30.0, 35.0, 40.0, 45.0))) -> dict:
+    """Hourly set-point steps, each read ``kw`` 20 minutes in; default the linear control."""
     t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
-    sp = [[(t0 + timedelta(hours=i)).isoformat(), str(c), None, None] for i, c in enumerate((30.0, 35.0, 40.0, 45.0))]
-    pw = [[(t0 + timedelta(hours=i, minutes=20)).isoformat(), str(round(0.1 * (c - 25.0), 6)), None, None]
-          for i, c in enumerate((30.0, 35.0, 40.0, 45.0))]
+    sp = [[(t0 + timedelta(hours=i)).isoformat(), str(c), None, None] for i, (c, _) in enumerate(pairs)]
+    pw = [[(t0 + timedelta(hours=i, minutes=20)).isoformat(), str(round(kw, 6)), None, None]
+          for i, (_, kw) in enumerate(pairs)]
     return {"entry": {"options": {"space_setpoint_entity": "number.sp", "heat_pump_power_entity": "sensor.p",
                                   "heat_pump_mode_entity": "select.m", "space_setpoint_unit": "flow"}},
             "states": {"number.sp": sp, "sensor.p": pw, "select.m": [[t0.isoformat(), "Heating", None, None]]}}
@@ -157,7 +175,9 @@ def controls() -> dict[str, dict]:
     bundle = {"schema": "hpo-debug/2", "manifest": {"replay": None}}
     return {"synthetic-linear": synthetic(),
             "synthetic-download": {"home_assistant": {}, "data": {"debug": {**bundle, "replay": synthetic()}}},
-            "synthetic-wrapper": {"home_assistant": {}, "data": {"debug": {**bundle, "replay": None}}}}
+            "synthetic-wrapper": {"home_assistant": {}, "data": {"debug": {**bundle, "replay": None}}},
+            "synthetic-bowed": synthetic(((30.0, 2.0), (35.0, 0.5), (40.0, 0.5), (45.0, 2.0))),
+            "synthetic-flat": synthetic(tuple((40.0, 1.5) for _ in range(4)))}
 
 
 LINEAR = "steps=4 distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0 bound_kw=0.45 verdict=linear"
@@ -170,11 +190,11 @@ SELF_TEST = {"synthetic-linear": LINEAR,
 
 def main() -> int:
     if "--self-test" in sys.argv[1:]:
-        bad = 0
-        for name, doc in controls().items():
-            got = line(doc)
-            bad += got != SELF_TEST[name]
-            print(f"{'ok' if got == SELF_TEST[name] else 'FAIL'}: {name} {got}")
+        bad, docs = 0, controls()
+        for name, want in SELF_TEST.items():
+            got = line(docs[name]) if name in docs else "MISSING"
+            bad += got != want
+            print(f"{'ok' if got == want else 'FAIL'}: {name} {got}")
         return 1 if bad else 0
     named = [a for a in sys.argv[1:] if not a.startswith("--")]
     reader = _ingest().read_download
