@@ -1,0 +1,23 @@
+  ok   recorded: a failed required gate reruns the latest failed run
+  ok   recorded: a queued run waits, is never rerun
+  ok   recorded: a skipped run is OK
+  ok   recorded: only the LATEST run of a (workflow, name) is judged
+  ok   mutation: failed jobs all non-required -> no RERUN
+  ok   mutation: failed jobs all non-required -> SKIP
+  ok   no run at head -> NORUN
+  ok   attempt cap -> CAP, not RERUN
+  ok   null: one attempt below the cap still reruns
+  ok   failed run with no job listed -> RERUN
+  ok   'x / gate' counts as the required gate
+  ok   'gate2' is not the gate
+  ok   live: POSTs rerun-failed-jobs for the latest failed run alone
+  ok   null: --dry-run POSTs nothing
+  ok   R11: an inherited red with main's tip green re-runs nothing
+  ok   R11: an inherited red with main's tip red re-runs nothing
+  ok   R11: an unread inherited-red answer re-runs nothing
+  ok   R11: a runner that raises reads UNREAD (rc 2), never CLEAR
+  ok   R11: a raising inherited read re-runs nothing
+  ok   --dispatch with no run at the head starts ci.yml naming the PR and its base
+  ok   an unreadable ruleset reruns and dispatches nothing
+ci_rerun self-test: 21 checks, 0 failed
+rc=0

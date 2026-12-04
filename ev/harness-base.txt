@@ -1,0 +1,15 @@
+rc=1 [A inside/removed -> expect 1] rule A: <D>/m.py:2 GUARD_OFF -- body says a site in `m.py` was deleted: The guard inside `m.py` was removed. -- repair: delete the site, or give it a killing c
+rc=0 [A fenced -> expect 0] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [A function-name form -> ?] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=1 [A full path:line -> expect 1] rule A: <D>/m.py:2 GUARD_OFF -- body says a site in `<D>/m.py` was deleted: The guard in `<D>/m.py:2` was del
+rc=0 [B mention only inside section -> expect 0] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [B relative key cwd=D -> expect 1] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [B backticked autofix, call form -> expect 1] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=1 [B relative key -> expect 1] rule B: m.py:2 is the one drawn site of `_boost_ceiling_c`, which the body records as equivalent or surviving, yet is "pinned by mutation-autofix" -- repair: delete t
+rc=1 [B backticked autofix, call form -> expect 1] rule B: <D>/m.py:2 is the one drawn site of `_boost_ceiling_c`, which the body records as equivalent or surviving, yet is "p
+rc=0 [B other function named -> expect 0] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [A RCA 6.1 shape, function name, site still drawn in that function -> RCA says refuse; head:] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [A null: function holding no drawn site -> expect 0] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [A call-parens form -> ?] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [A module.func form -> ?] `## Unpinned sites` disposes of all 1 site(s) step 6d listed
+rc=0 [A async method -> expect 1] `## Unpinned sites` disposes of all 1 site(s) step 6d listed

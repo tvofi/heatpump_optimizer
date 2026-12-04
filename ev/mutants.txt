@@ -1,0 +1,10 @@
+ tools/pr/prepr.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M1 F[i]==t deleted: rc=2   FAIL 7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1) (got 0, wanted 1)|  FAIL and names the function and the key (got 1, wanted 0)|  ok   transport: an unreadable range is refused, never passed|589 passed, 2 failed|
+ tools/pr/prepr.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M2 encl() never called: rc=2   FAIL 7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1) (got 0, wanted 1)|  FAIL and names the function and the key (got 1, wanted 0)|  FAIL 7d rule B refuses 'pinned by mutation-autofix' for the one site of an equivalent-mutant function (got 0, wanted 1)|  FAIL and names rule B and the function (got 1, wanted 0)|  ok   transport: an unreadable range is refused, never passed|587 passed, 4 failed|
+ tools/audit/seat/ci_rerun.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M3 UNREAD rc 2->0: rc=1   ok   --dispatch with no run at the head starts ci.yml naming the PR and its base|  ok   an unreadable ruleset reruns and dispatches nothing|ci_rerun self-test: 21 checks, 2 failed|
+DONE
