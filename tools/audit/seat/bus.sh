@@ -203,25 +203,28 @@ dispatch_binding() { # verdict-file pr head -> 0 when the nonce binds to (pr, he
   [ "$rh" = "$3" ] || { printf 'nonce %s was dispatched at head %s, not the head %s this verdict names; mint a fresh dispatch at this head with bus.sh dispatch %s %s <reviewer>' "$n" "$rh" "$3" "$2" "$3"; return 1; }
   return 0
 }
-#: THE CHEAP CHECKS (card C8): a dispatch waits for these to conclude at the head, and no other check.
-#: Check-run names as GitHub reports them, `<caller job> / <called job>` for a reusable workflow
-#: (the form tools/policy/fixtures/required-contexts.json's gate_required lists).
-#: Each caller job in ci.yml needs only `prelude`: a job that needs another unit (pr-contract
-#: needs every one) has no check run while the head is WAIT, so it would never gate a dispatch
-#: (cheap_caller_ok; the self-test reads ci.yml for every entry).
-CHEAP_CHECKS=(
-  "tests / mutation"         # .github/workflows/tests.yml job `mutation`, called as `tests` by ci.yml
-  "tests / typing"           # .github/workflows/tests.yml job `typing`
-  "governance / policy-docs" # .github/workflows/governance.yml job `policy-docs`, called as `governance` by ci.yml
-)
-cheap_caller_ok() { # check-run name, ci.yml -> rc 0 when its caller job needs only prelude
-  awk -v j="${1%% / *}:" '$0 == "  " j { f = 1; next } f && /^  [^ ]/ { exit } f && /^    needs:/ { print $2; exit }' "$2" \
-    | grep -qx prelude
-}
-pending_checks() { # head -> the names of the head's check runs not yet completed, one per line; rc 1 unreadable
-  if [ -n "${HPO_BUS_PENDING:-}" ]; then ${HPO_BUS_PENDING} "$1"
-  else gh api --paginate "repos/$REPO/commits/$1/check-runs?per_page=100" --jq '.check_runs[] | select(.status != "completed") | .name'
-  fi
+# THE REVIEW GATE (R11-INSTR-head-readiness part B): head_ready's review column, asked before every
+# mint. Ready (0) and APPROVAL-OWED (4, its line printed) mint; pending (3) prints `bus: PENDING`
+# and returns 3, the autofix HOLD's retry code; not ready (1) owes REPAIR-OWED rc 5, never a
+# `REFUSE:` a retry loop re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
+review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns 3, 5 or 1
+  local cls rc cause reds
+  cls=$(${HPO_BUS_CLASSIFY:-python3 "$ROOT/tools/audit/seat/merge_train.py"} classify "$2" --repo "$REPO" --pr "$1" --stage review 2>&1); rc=$?
+  cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
+  reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
+  case $rc in
+    0) return 0 ;;
+    4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2; return 0 ;;
+    3) printf 'bus: PENDING %s waits on: %s -- no reviewer is minted; dispatch again once they conclude\n' "$2" \
+         "$(printf '%s\n' "$cls" | sed -n 's/^WAIT [0-9a-f]* pending: \(.*\) red: .*/\1/p' | tail -n 1)" >&2; return 3 ;;  # mut:mintguard
+    1) if [ "$cause" = moved ]; then
+         printf 'bus: REFUSE: dispatch: #%s'"'"'s head moved past %s (cause: moved); dispatch at its live head\n' "$1" "$2" >&2; return 1
+       fi
+       printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable (cause: %s): %s -- back to its fixer for a repair; do not retry\n' \
+         "$1" "$2" "${cause:-unread}" "${reds:-$(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p' | tail -n 1)}" >&2; return 5 ;;
+    *) printf 'bus: REFUSE: dispatch: cannot classify #%s'"'"'s head %s, so no reviewer is dispatched (an unread head is never ready): %s\n' \
+         "$1" "$2" "$(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)" >&2; return 1 ;;
+  esac
 }
 numeric() { case $1 in ''|*[!0-9]*) return 1 ;; esac; return 0; }
 approver_key() { # -> the hpo-approver App's private key on this machine, or a non-zero exit
@@ -587,18 +590,19 @@ post_verdict() { # pr [expected sha] -> prints one BUS posted|refused|unsigned l
   # review of PROC-4), or re-encode its signature line (round 3). What is
   # signed is "<pr> <tree>", so each tree posts once per pull request whatever
   # commit or encoding carries it; each round's nonce makes its tree distinct.
-  # THE MERGE VERDICT'S HEAD (card C8): refused at a head with a concluded red; only `classify` RED
-  # (rc 1) refuses a merge verdict that reached a clean answer, an unreadable one refuses too.
-  # The head graded is carry_head's: the live head when the verdict carries to it, else the verdict's.
+  # THE MERGE VERDICT'S HEAD (card C8): head_ready's verdict column (`classify --stage verdict`,
+  # R11-INSTR-head-readiness part B) at carry_head's head: the live head when the verdict carries to
+  # it, else the verdict's, which a moved head refuses. Not ready (RED rc 1) refuses, naming its
+  # cause; an unreadable answer refuses too.
   case $first in
     "Fix review: merge "*)
       hsha=$(verdict_sha "$first") || hsha=
       if g=$(carry_head "$pr" "$hsha"); then at=$g; else g=$hsha; fi
-      cls=$(${HPO_BUS_CLASSIFY:-python3 "$ROOT/tools/audit/seat/merge_train.py"} classify "$g" --repo "$REPO" --pr "$pr" 2>&1); rc=$?
+      cls=$(${HPO_BUS_CLASSIFY:-python3 "$ROOT/tools/audit/seat/merge_train.py"} classify "$g" --repo "$REPO" --pr "$pr" --stage verdict 2>&1); rc=$?
       case $rc in
         0|3|4) ;;
-        1) printf 'BUS refused %s %s: a merge verdict at %s whose head%s has a concluded red (%s) (card C8)\n' "$pr" "$c" "$hsha" \
-             "${at:+ $at, carried to,}" "$(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p')"; return 1 ;;
+        1) printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \
+             "${at:+ $at, carried to,}" "$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1)"; return 1 ;;
         *) printf 'BUS refused %s %s: cannot classify %s, so a merge verdict there is not posted (card C8): %s\n' "$pr" "$c" "$g" \
              "$(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)"; return 1 ;;
       esac ;;
@@ -767,7 +771,7 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
     local gmsg; gmsg=$(python3 -I "$ROOT/tools/audit/seat/seat_gen.py" check-env) || { printf '%s\n' "$gmsg" >&2; return 1; }
   fi
   local force="" fixing=""
-  local pr=${1:-} h=${2:-} r=${3:-} n="" m=- p3="" why rh="" pend cheap name carry v rc hk="" hv="" pk prc=0 pmsg="" pkline="" cls
+  local pr=${1:-} h=${2:-} r=${3:-} n="" m=- p3="" why rh="" carry v rc hk="" hv="" pk prc=0 pmsg="" pkline=""
   shift 3 2>/dev/null || shift $#
   while [ $# -gt 0 ]; do
     case $1 in
@@ -793,36 +797,10 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   # blocks on it (14 of 21 carry-missing blocks after #2838), with the roster ops that land it.
   # A --nonce re-record of a relay-minted nonce is no new dispatch: its mint was judged.
   [ -n "$n" ] || carry_landed "$pr" || die "dispatch: #$pr's body routes a carry its group does not hold (CARRY-MISSING above); land the roster ops above, then dispatch"
-  # THE REVIEWABLE HEAD (K15 (d); the #2577 carry, built by R10-FLOW-MAIN-GATE).
-  # A head where a required context's latest run concluded failure is not
-  # reviewable. merge_train.py's `classify`, the one owner of that state, answers
-  # RED (rc 1) and the dispatch refuses, naming the contexts; GREEN (0) and WAIT
-  # (3, a run still in flight) dispatch. Unreadable (2: the ruleset or the check
-  # runs) refuses too, never read as green. APPROVAL-OWED (4, with --pr: the red is
-  # only budget-raise-gate over a raise whose owner approval follows this review,
-  # merge_train.approval_owed; P345) dispatches and prints its line. HPO_BUS_CLASSIFY
-  # replaces the command (the self-tests' stub).
-  cls=$(${HPO_BUS_CLASSIFY:-python3 "$ROOT/tools/audit/seat/merge_train.py"} classify "$h" --repo "$REPO" --pr "$pr" 2>&1); rc=$?
-  case $rc in
-    0) ;;
-    3) # THE CHEAP CHECKS (card C8): a head still in flight dispatches once the sub-10-minute checks concluded.
-       pend=$(pending_checks "$h") || die "dispatch: cannot read the check runs of #$pr's head $h (an unread head is never read as concluded), so no reviewer is dispatched"
-       cheap=
-       for name in "${CHEAP_CHECKS[@]}"; do  # never-empty: CHEAP_CHECKS is the literal three-entry array above
-         ! grep -qxF -- "$name" <<< "$pend" || cheap+="${cheap:+, }$name"
-       done
-       [ -z "$cheap" ] || die "dispatch: #$pr's head $h has cheap checks still running ($cheap) -- the review starts once they conclude (card C8)" ;;
-    4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2 ;;
-    # CARRY 17 card 3: a required red is a repair owed to the fixer, not a refusal a
-    # retry loop re-tries (190 REFUSE tries, 2026-11-07); rc 5 and no `REFUSE:` prefix.
-    # A red classify --pr reads from merge_train.introduced_at (R10-INTRODUCED-REDS-BARRIER)
-    # carries INTRODUCED lines and names those, not a required context's.
-    1) intro=$(printf '%s\n' "$cls" | sed -n 's/^INTRODUCED //p' | awk 'NR > 1 { printf "; " } { printf "%s", $0 }')
-       if [ -n "$intro" ]; then why="instrument-self-tests went red here on a step its diff reaches (INTRODUCED: $intro)"
-       else why="a required context's latest run there concluded failure ($(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p'))"; fi
-       printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable: %s -- back to its fixer for a repair; do not retry\n' "$pr" "$h" "$why" >&2; exit 5 ;;
-    *) die "dispatch: cannot classify #$pr's head $h, so no reviewer is dispatched (an unread head is never green): $(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)" ;;
-  esac
+  # THE REVIEWABLE HEAD (K15 (d); R11-INSTR-head-readiness part B): head_ready's review column,
+  # asked through `classify --stage review` (merge_train.py, the one owner; HPO_BUS_CLASSIFY
+  # replaces the command in self-tests). review_gate owns the answer and the dispatch obeys it.
+  review_gate "$pr" "$h" || exit $?
   # THE REVIEW CARRY (tvofi, 2026-10-27: "if there are no code changes, the
   # previous review can be carried"). A fresh nonce over a head whose range
   # against the reviewed head the caller names is clean starts a second
@@ -931,7 +909,7 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
 # HELD-STALE and the PR is re-dispatched at its head. Nothing here reads CI, a row or a packet:
 # none exists before the PR does.
 dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic:<topic> <sha> ...`, prints the nonce
-  local t=${1:-} h=${2:-} r=${3:-} m=- n tip pr=
+  local t=${1:-} h=${2:-} r=${3:-} m=- n tip pr= live
   shift 3 2>/dev/null || shift $#
   while [ $# -gt 0 ]; do
     case $1 in
@@ -950,13 +928,21 @@ dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic
   if awk -v k="topic:$t $h " 'index($0, k) == 1 { f = 1 } END { exit !f }' "$S/dispatched" 2>/dev/null; then  # mut:handoffdup
     die "dispatch-handoff: $t already has a reviewer dispatched at $h, so no second one is started"
   fi
+  # The PR is known from --pr or a `<topic> <sha> <pr>` line in rekeyed (a local read, no API call).
+  [ -n "$pr" ] || pr=$(awk -v t="$t" '$1 == t && $3 ~ /^[0-9]+$/ { p = $3 } END { print p }' "$S/rekeyed" 2>/dev/null)  # mut:rekeyknown
+  # THE REVIEW GATE once a pull request exists (part B), at its live head: open_pr.sh merges main and
+  # a row over the handoff tip, and the relay carries this verdict there.
+  if [ -n "$pr" ]; then
+    live=$(${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr" --jq .head.sha 2>/dev/null) || live=
+    [[ $live =~ ^[0-9a-f]{40}$ ]] || die "dispatch-handoff: cannot read #$pr's live head, so no reviewer is dispatched (an unread head is never ready)"
+    review_gate "$pr" "$live" || exit $?  # mut:handoffgate
+  fi
   n=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
   [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch-handoff: could not mint a nonce"
   mkdir -p "$S" && printf 'topic:%s %s %s %s %s %s\n' "$t" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
     || die "dispatch-handoff: cannot record in $S"
-  # The PR is known from --pr or a `<topic> <sha> <pr>` line in rekeyed (a local read, no API call): key the
-  # new record at once, else a reviewer dispatched after the PR opened stays HELD-NOPR (open_pr.sh ran rekey before it existed).
-  [ -n "$pr" ] || pr=$(awk -v t="$t" '$1 == t && $3 ~ /^[0-9]+$/ { p = $3 } END { print p }' "$S/rekeyed" 2>/dev/null)  # mut:rekeyknown
+  # A known PR keys the new record at once, else a reviewer dispatched after the PR opened stays
+  # HELD-NOPR (open_pr.sh ran rekey before it existed).
   # rekey dies on each failure it can meet; its rc 3 (no topic: record) cannot follow the append above.
   [ -z "$pr" ] || rekey "$t" "$pr" >&2
   printf 'bus-nonce: %s\n' "$n"
@@ -1029,7 +1015,34 @@ confirm_locked() { # pr review-commit -> confirm's body, run under its per-pull-
 }" "$sig")
   line=$(append_commit verdict "$pr" "$tree" "$msg") || return 1
   v=${line#* }
-  post_verdict "$pr" "$v"
+  confirm_post "$pr" "$v"
+}
+
+# THE READ-BACK (part B, carry 2): a signed verdict whose post was refused, or a merge verdict
+# `merge_train.py posted-verdict` (HPO_BUS_POSTED in self-tests) does not find, prints `BUS
+# signed-not-posted <pr> <commit> <cause>`, never `BUS posted`. "already posted" and a replay name
+# a tree that did post; a read-back that cannot read keeps the post and says so on stderr.
+confirm_post() { # pr commit -> post_verdict's lines, then the read-back; rc 0 posted
+  local out rc why
+  out=$(post_verdict "$1" "$2"); rc=$?
+  if [ "$rc" = 0 ] && grep -q "^BUS posted $1 $2 Fix review: merge " <<< "$out"; then
+    if why=$(${HPO_BUS_POSTED:-python3 "$ROOT/tools/audit/seat/merge_train.py"} posted-verdict "$1" --repo "$REPO" 2>&1); then
+      printf '%s\n' "$out"; return 0
+    fi
+    why=$(printf '%s\n' "$why" | grep -v '^[[:space:]]*$' | tail -n 1)
+    case $why in
+      *" is confirmed and not posted"|*"is not verdict/$1's tip"*) ;;  # mut:readback
+      *) printf '%s\n' "$out"; printf 'bus: the read-back of #%s could not confirm the post: %s\n' "$1" "$why" >&2; return 0 ;;
+    esac
+    printf '%s\n' "$out" | grep -v '^BUS posted '
+    printf 'BUS signed-not-posted %s %s read-back: %s\n' "$1" "$2" "$why"; return 1
+  fi
+  printf '%s\n' "$out"
+  [ "$rc" != 0 ] || return 0
+  why=$(printf '%s\n' "$out" | grep -E "^BUS (refused|unsigned) $1 " | tail -n 1)
+  case $why in *": already posted"|*"(a replay)") return 1 ;; esac
+  [ -n "$why" ] && why=${why#BUS * $1 * } || why="post_verdict exited $rc"
+  printf 'BUS signed-not-posted %s %s %s\n' "$1" "$2" "$why"; return 1
 }
 
 watch_once() { # post? -> prints events; rc 0 when any, 3 when quiet, 1 on error
@@ -1293,24 +1306,31 @@ while [ $# -gt 0 ]; do case $1 in --head) h=$2; shift 2 ;; --out) o=$2; shift 2 
 mkdir -p "$(dirname "$o")" && printf '# Review packet\nhead: %s\n' "${BUS_PACK_HEAD:-$h}" > "$o"
 P
   export BUS_TEST_PACKS=$W/packs
-  # The head classifier stub (merge_train.py classify): GREEN unless BUS_CLASSIFY_RC says otherwise.
+  # The head classifier stub (merge_train.py classify --stage <s>, the line classify_cmd prints): GREEN
+  # unless BUS_CLASSIFY_RC says otherwise; BUS_CLASSIFY_CAUSE names a not-ready cause (red-introduced).
   cat > "$W/classifier" <<'P'
 printf '%s|' "$@" >> "$BUS_TEST_CLASSIFIES"; echo >> "$BUS_TEST_CLASSIFIES"
+st=; [ "${7:-}" != --stage ] || st=$8
 # BUS_CLASSIFY_RED_AT: RED at that one head, GREEN at every other (the automatic carry's arms).
 if [ -n "${BUS_CLASSIFY_RED_AT:-}" ]; then [ "$2" = "$BUS_CLASSIFY_RED_AT" ] && BUS_CLASSIFY_RC=1 || BUS_CLASSIFY_RC=0; fi
 case ${BUS_CLASSIFY_RC:-0} in
-  0) echo "GREEN $2 pending: none red: none" ;;
-  1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then printf 'RED %s pending: none red: none introduced: 2\nINTRODUCED %s\nINTRODUCED census\n' "$2" "$BUS_CLASSIFY_INTRO"
-     else echo "RED $2 pending: none red: tests / fast gate"; fi ;;
-  3) echo "WAIT $2 pending: gate red: none" ;;
-  4) echo "APPROVAL-OWED $2 1 budget raise(s), first tests/structure_budgets.json: m: 3 -> 4: a raise is the owner's (0013): planted" ;;
+  0) echo "GREEN $2 pending: none red: none stage: $st ready cause: none reds: none" ;;
+  1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
+       echo "RED $2 pending: none red: none stage: $st not-ready cause: red-introduced reds: governance / instrument-self-tests=introduced"
+     else echo "RED $2 pending: none red: tests / fast gate stage: $st not-ready cause: ${BUS_CLASSIFY_CAUSE:-red-introduced} reds: tests / fast gate=${BUS_CLASSIFY_CLASS:-introduced}"; fi ;;
+  3) echo "WAIT $2 pending: tests / fast gate red: none stage: $st pending cause: checks reds: none" ;;
+  4) echo "APPROVAL-OWED $2 pending: none red: budget-raise-gate stage: $st ready cause: approval reds: budget-raise-gate=introduced" ;;
   *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
 esac
 exit "${BUS_CLASSIFY_RC:-0}"
 P
   export BUS_TEST_CLASSIFIES=$W/classifies
-  # The in-flight check-run reader stub (HPO_BUS_PENDING): the names in $BUS_PENDING, one per line; rc BUS_PENDING_RC.
-  printf '%s\n' 'printf "%b" "${BUS_PENDING:-}"' 'exit "${BUS_PENDING_RC:-0}"' > "$W/pending"
+  # The read-back stub (merge_train.py posted-verdict <pr>): found when the poster stub was called for
+  # <pr> and BUS_POSTED_MISS is unset; else the read's not-posted line, rc 1.
+  cat > "$W/posted" <<'P'
+if [ -z "${BUS_POSTED_MISS:-}" ] && grep -q "^o/r $2 " "$BUS_TEST_CALLS"; then echo "VERDICT planted 1"; exit 0; fi
+echo "verdict/$2 at planted is confirmed and not posted"; exit 1
+P
   export BUS_TEST_CALLS=$W/calls BUS_TEST_LAST=$W/last
   : > "$W/calls"
   # BUS_ID picks the identity directory: $W/ap holds the approver's key (the
@@ -1325,7 +1345,7 @@ P
   RH=$HOME
   run() { (cd "$W/seat" && HPO_BUS_STATE=$W/state HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r \
            HPO_BUS_LEDGER=$W/ledger/cloud-relay.log HPO_BUS_GH="${BUS_GH:-bash $W/ghstub}" HPO_BUS_PACKER="bash $W/packer" \
-           HPO_BUS_CLASSIFY="bash $W/classifier" HPO_BUS_PENDING="bash $W/pending" HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W \
+           HPO_BUS_CLASSIFY="bash $W/classifier" HPO_BUS_POSTED="bash $W/posted" HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W \
            HPO_IDENTITY_DIR=${BUS_ID:-$W/ap} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
   seat() { BUS_ID=$W/noid run "$@"; }
   calls() { grep -c . "$W/calls"; }
@@ -1533,6 +1553,20 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   expect "null control: a head that is not the handoff tip is refused (a moved handoff is re-dispatched, never reviewed stale)" $?
   out=$(seat dispatch-handoff nosuch "$h1" cmsg_H4); rc=$?
   [ $rc != 0 ] && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ]; expect "a topic with no handoff ref is refused" $?
+  # THE REVIEW GATE AT THE HANDOFF (part B): with a pull request, the review column is asked at its live head.
+  printf '#!/bin/bash\nprintf "%%s\\n" "$BUS_LIVE"\n' > "$W/ghlive2"
+  git -C "$W/seat" push -q origin "$h2:refs/heads/handoff/ht9" "$h2:refs/heads/handoff-body/ht9"
+  out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 BUS_CLASSIFY_RC=3 seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
+  [ $rc = 3 ] && outhas -qF "bus: PENDING $h1 waits on: tests / fast gate" && ! outhas -q '^bus-nonce: ' \
+    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
+  expect "part B: dispatch-handoff with a pull request asks the review stage at its live head and mints nothing while it is pending" $?
+  out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=nohead seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
+  [ $rc != 0 ] && outhas -q "cannot read #58's live head" && ! grep -q "^topic:ht9 " "$W/state/dispatched"
+  expect "dispatch-handoff with an unreadable pull-request head mints nothing" $?
+  out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
+  [ $rc = 0 ] && outhas -q '^bus-nonce: ' && grep -q "^topic:ht9 $h2 cmsg_H9 " "$W/state/dispatched"
+  expect "null control (part B): the same handoff dispatch at a ready pull-request head mints and records" $?
+  git -C "$W/seat" push -q origin :refs/heads/handoff/ht9 :refs/heads/handoff-body/ht9
   printf 'Fix review: merge %s\n\nbus-nonce: %s\n' "$h1" "$hn" > "$W/hmerge.md"
   out=$(seat push-verdict 55 "$W/hmerge.md" "$W/ev1"); rc=$?
   [ $rc != 0 ] && outhas -q "unknown nonce"; expect "before the re-key, the topic's nonce binds to no pull request (push-verdict refuses it)" $?
@@ -1548,12 +1582,12 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   git -C "$W/seat" push -q origin :refs/heads/review/55
   # Carry 28: dispatch-handoff re-keys the new record itself whenever the PR is known (a rekeyed line, or --pr N).
   git -C "$W/seat" push -q origin "$h2:refs/heads/handoff/ht1"
-  out=$(seat dispatch-handoff ht1 "$h2" cmsg_H5); rc=$?
+  out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h2 seat dispatch-handoff ht1 "$h2" cmsg_H5); rc=$?
   hn2=$(echo "$out" | sed -n 's/^bus-nonce: //p')
   [ $rc = 0 ] && grep -q "^55 $h2 cmsg_H5 $hn2 " "$W/state/dispatched" && grep -qx "ht1 $h2 55" "$W/state/rekeyed"
   expect "a second dispatch-handoff for a topic already re-keyed to #55 adds a 55 record and a rekeyed line (carry 28)" $?
   git -C "$W/seat" push -q origin "$h1:refs/heads/handoff/ht3" "$h1:refs/heads/handoff-body/ht3"
-  out=$(seat dispatch-handoff ht3 "$h1" cmsg_H6 --pr 57); rc=$?
+  out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 seat dispatch-handoff ht3 "$h1" cmsg_H6 --pr 57); rc=$?
   hn3=$(echo "$out" | sed -n 's/^bus-nonce: //p')
   [ $rc = 0 ] && grep -q "^57 $h1 cmsg_H6 $hn3 " "$W/state/dispatched" && grep -qx "ht3 $h1 57" "$W/state/rekeyed"
   expect "--pr 57 keys a fresh topic at dispatch (carry 28)" $?
@@ -1567,7 +1601,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   # The rekeyed lookup takes the LAST numeric line for the topic: a later re-key wins, a non-numeric third field is skipped.
   git -C "$W/seat" push -q origin "$h1:refs/heads/handoff/ht5" "$h1:refs/heads/handoff-body/ht5"
   printf 'ht5 %s 58\nht5 %s 59\nht5 %s -\n' "$h1" "$h1" "$h1" >> "$W/state/rekeyed"
-  out=$(seat dispatch-handoff ht5 "$h1" cmsg_H9); rc=$?
+  out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 seat dispatch-handoff ht5 "$h1" cmsg_H9); rc=$?
   hn5=$(echo "$out" | sed -n 's/^bus-nonce: //p')
   [ $rc = 0 ] && grep -q "^59 $h1 cmsg_H9 $hn5 " "$W/state/dispatched" && ! grep -q "^58 $h1 cmsg_H9 " "$W/state/dispatched"
   expect "a topic re-keyed to #58 then #59 (then a non-numeric line) keys the new record to #59 alone (carry 28)" $?
@@ -1773,22 +1807,35 @@ B
   out=$(seat push-verdict 9 "$W/merge9.md" "$W/ev1")
   r9=$(tip review/9)
   : > "$W/train-argv"
-  out=$(BUS_CLASSIFY_RC=1 run confirm 9 "$r9"); c9=$(calls)
-  outhas -q "^BUS refused 9 .*: a merge verdict at $h1 whose head has a concluded red (tests / fast gate) (card C8)" \
-    && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out"
-  expect "card C8: a merge verdict at a head classify calls RED is refused, recorded nowhere and posts nothing (the arm below is its GREEN null control)" $?
+  out=$(BUS_CLASSIFY_RC=1 run confirm 9 "$r9"); rc=$?; c9=$(calls)
+  [ $rc != 0 ] && outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
+    && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out" \
+    && outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
+    && grep -q "|--pr|9|--stage|verdict|\$" <<< "$(tail -n 1 "$W/classifies")"
+  expect "card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)" $?
   out=$(BUS_CLASSIFY_RC=2 run confirm 9 "$r9")
   outhas -q "^BUS refused 9 .*cannot classify" && ! grep -q "^9 " "$W/state/posted"
   expect "card C8: an unreadable classification refuses a merge verdict" $?
-  out=$(BUS_TEST_POSTER_FAIL=1 HPO_BUS_TRAIN_STATE=$W/train HPO_BUS_TRAIN_CMD="bash $W/addstub" run confirm 9 "$r9")
+  out=$(BUS_TEST_POSTER_FAIL=1 HPO_BUS_TRAIN_STATE=$W/train HPO_BUS_TRAIN_CMD="bash $W/addstub" run confirm 9 "$r9"); rc=$?
   outhas -q "^BUS refused 9 .*the poster refused" && ! grep -q "^9 " "$W/state/posted"
   expect "a poster refusal is reported and not recorded as posted" $?
+  outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) the poster refused ($W/poster): stub refusal" && ! outhas -q "^BUS posted" \
+    && [ $rc != 0 ]
+  expect "part B: a poster refusal after the signature names the signed tip signed-not-posted, with the poster's line as cause, and confirm exits nonzero (cloud_relay reads rc 0 as POSTED)" $?
   ! outhas -q "^BUS train-add" && [ ! -s "$W/train-argv" ]
   expect "a merge verdict the poster refused adds nothing to the train" $?
   out=$(HPO_BUS_TRAIN_CMD="bash $W/addstub" run post 9)
   outhas -q "^BUS posted 9 "; expect "post retries a refused verdict by hand" $?
   [ "$(printf '%s\n' "$out" | grep -c .)" = 1 ] && [ ! -s "$W/train-argv" ]
   expect "null control: with no HPO_BUS_TRAIN_STATE a posted merge verdict prints only its BUS posted line and adds nothing (the add is off by default)" $?
+  # THE READ-BACK (part B): a post the poster reported landed that posted-verdict cannot find.
+  nrb=$(run dispatch 39 "$h1" cmsg_RB | sed -n 's/^bus-nonce: //p')
+  printf 'Fix review: merge %s\n\nbus-nonce: %s\n' "$h1" "$nrb" > "$W/merge39.md"
+  out=$(seat push-verdict 39 "$W/merge39.md" "$W/ev1")
+  out=$(BUS_POSTED_MISS=1 run confirm 39 "$(tip review/39)"); rc=$?
+  [ $rc != 0 ] && ! outhas -q "^BUS posted" \
+    && outhas -qx "BUS signed-not-posted 39 $(tip verdict/39) read-back: verdict/39 at planted is confirmed and not posted"
+  expect "part B: a signed merge verdict the read-back does not find prints signed-not-posted, never posted" $?
 
   # THE AUTOMATIC CARRY (R11-OWNER-AUTO-CARRY): a merge verdict at h1 on #77 whose live head moved
   # past it. h1 is RED (the mutation lane before its pin); each live head is GREEN unless named. The
@@ -1823,17 +1870,17 @@ B
   ac() { BUS_GH="bash $W/ghlive" BUS_LIVE=$1 BUS_CLASSIFY_RED_AT=$2 run confirm 77 "$rac"; }
   lastcls() { tail -n 1 "$W/classifies" | cut -d'|' -f2; }
   out=$(ac "$acown" "$h1")
-  outhas -q "^BUS refused 77 .*: a merge verdict at $h1 whose head has a concluded red (tests / fast gate) (card C8)" \
+  outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
     && [ "$(lastcls)" = "$h1" ] && ! grep -q "^77 " "$W/state/posted" && [ ! -s "$W/state/carried" ]
   expect "null control (automatic carry): a commit editing the PR's own file is FRESH-REVIEW, so card C8 grades the verdict's red head and refuses" $?
   git -C "$W/seat" push -q -f origin "$acmain:refs/heads/main"
   out=$(ac "$acconf" "$h1")
-  outhas -q "^BUS refused 77 .*: a merge verdict at $h1 whose head has a concluded red" \
+  outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced" \
     && [ "$(lastcls)" = "$h1" ] && ! grep -q "^77 " "$W/state/posted" && [ ! -s "$W/state/carried" ]
   expect "null control (automatic carry): a main merge whose conflict in reviewed code is resolved by hand is FRESH-REVIEW, graded at the verdict's head" $?
   git -C "$W/seat" push -q -f origin "$cbase:refs/heads/main"
   out=$(ac "$acpin" "$acpin")
-  outhas -q "^BUS refused 77 .*: a merge verdict at $h1 whose head $acpin, carried to, has a concluded red" \
+  outhas -qF "a merge verdict at $h1 whose head $acpin, carried to, is not ready: red-introduced" \
     && [ "$(lastcls)" = "$acpin" ] && ! grep -q "^77 " "$W/state/posted" && [ ! -s "$W/state/carried" ]
   expect "automatic carry: a carried head still red takes no merge verdict (card C8 graded at the live head), recorded nowhere" $?
   out=$(ac "$acpin" "$h1")
@@ -2418,48 +2465,40 @@ B
   [ $rc = 0 ] && outhas -q "^review-packet: unavailable -- review_packet: UNAVAILABLE: planted: no gh$" \
     && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 2))" ]
   expect "a renderer this seat cannot run dispatches, names no packet, and says why" $?
-  # THE REVIEWABLE HEAD (K15 (d)): the classifier's RED refuses and records nothing;
-  # its GREEN and WAIT dispatch (the null controls); an unreadable answer refuses.
+  # THE REVIEWABLE HEAD (K15 (d); R11-INSTR-head-readiness part B): head_ready's review column.
+  # Not ready owes the fixer a repair and records nothing; pending mints nothing and waits (rc 3);
+  # ready mints (the null control); an unreadable answer refuses.
   n=$(grep -c . "$W/state/dispatched")
   out=$(BUS_CLASSIFY_RC=1 dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc = 5 ] && outhas -q "^bus: REPAIR-OWED: .*is not reviewable: .*(tests / fast gate)" && ! outhas -q "REFUSE" \
-    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && tail -n 1 "$W/classifies" | grep -qx "classify|$h1|--repo|o/r|--pr|7|"
-  expect "a head whose required context concluded failure (classify RED) is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), and nothing is recorded" $?
-  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_INTRO='(the job concluded timed_out)' dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc = 5 ] && outhas -qF "is not reviewable: instrument-self-tests went red here on a step its diff reaches (INTRODUCED: (the job concluded timed_out); census)" \
-    && ! outhas -q "required context" && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
-  expect "an INTRODUCED red (classify --pr RED, the required set green) owes REPAIR-OWED naming each INTRODUCED line, never a required context" $?
+  [ $rc = 5 ] && outhas -qF "is not reviewable (cause: red-introduced): tests / fast gate=introduced" && ! outhas -q "REFUSE" \
+    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
+  expect "null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_INTRO=1 dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -qF "(cause: red-introduced): governance / instrument-self-tests=introduced" \
+    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
+  expect "an introduced instrument-self-tests red owes REPAIR-OWED naming its class" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_CAUSE=red-inherited BUS_CLASSIFY_CLASS=inherited dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -qF "(cause: red-inherited): tests / fast gate=inherited" && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
+  expect "row R as it stands: an inherited required red is not reviewable and names its class" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_CAUSE=moved dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 1 ] && outhas -qF "REFUSE: dispatch: #7's head moved past $h1 (cause: moved)" && ! outhas -q "REPAIR-OWED" \
+    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ]
+  expect "a moved head refuses (dispatch at the live head), owes no repair and records nothing" $?
   out=$(BUS_CLASSIFY_RC=0 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ]
-  expect "null control: the same dispatch at a GREEN-classified head mints and records" $?
+  expect "null control: the same dispatch at a ready head mints and records" $?
   out=$(BUS_CLASSIFY_RC=3 dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc = 0 ] && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 2))" ]
-  expect "a head still in flight (classify WAIT) is reviewable and dispatches" $?
-  out=$(BUS_CLASSIFY_RC=3 BUS_PENDING='tests / mutation\ntests / fast\n' dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc != 0 ] && outhas -q "has cheap checks still running (tests / mutation) -- the review starts once they conclude (card C8)" \
-    && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 2))" ]
-  expect "card C8: WAIT with a cheap check still in flight refuses and names it" $?
-  out=$(BUS_CLASSIFY_RC=3 BUS_PENDING='tests / fast\ntests / mutation-extra\n' dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 3))" ]
-  expect "null control (card C8): WAIT with only a non-cheap check in flight dispatches" $?
-  out=$(BUS_CLASSIFY_RC=3 BUS_PENDING_RC=1 dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc != 0 ] && outhas -q "cannot read the check runs" && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 3))" ]
-  expect "card C8: an unreadable check-run read at WAIT refuses, never read as concluded" $?
-  ci="$(cd "$(dirname -- "$0")/../../.." && pwd)/.github/workflows/ci.yml" bad=
-  for name in "${CHEAP_CHECKS[@]}"; do cheap_caller_ok "$name" "$ci" || bad="$bad $name"; done  # never-empty: CHEAP_CHECKS is the literal three-entry array above
-  [ -f "$ci" ] && [ -z "$bad" ]
-  expect "card C8: every cheap check's ci.yml caller needs only prelude, so its run exists at WAIT (none of:$bad)" $?
-  ! cheap_caller_ok "pr-contract / pr-contract" "$ci" && ! cheap_caller_ok "nosuchjob / x" "$ci"
-  expect "null control (card C8): pr-contract, which needs every unit, and an absent job are not cheap callers" $?
-  n=$((n + 1))
+  [ $rc = 3 ] && outhas -qxF "bus: PENDING $h1 waits on: tests / fast gate -- no reviewer is minted; dispatch again once they conclude" \
+    && ! outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ]
+  expect "part B: a head whose required checks still run (review pending) mints no nonce, records nothing, names what it waits on, rc 3" $?
   out=$(BUS_CLASSIFY_RC=4 dhid 7 "$h1" cmsg_K 2>&1); rc=$?
-  [ $rc = 0 ] && outhas -q '^bus: APPROVAL-OWED '"$h1"' 1 budget raise' \
-    && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 3))" ]
-  expect "P345: a raise whose only red is its owed approval (classify --pr APPROVAL-OWED) dispatches, records, and prints the line" $?
+  [ $rc = 0 ] && outhas -q '^bus: APPROVAL-OWED '"$h1"' ' \
+    && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 2))" ]
+  expect "P345: a raise whose only red is its owed approval (APPROVAL-OWED) dispatches, records, and prints the line" $?
   out=$(BUS_CLASSIFY_RC=2 dhid 7 "$h1" cmsg_K); rc=$?
-  [ $rc != 0 ] && outhas -q "cannot classify .*never green): REFUSE proof" \
-    && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 3))" ]
-  expect "an unreadable classification refuses the dispatch, never green" $?
+  [ $rc != 0 ] && outhas -q "cannot classify .*never ready): REFUSE proof" \
+    && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 2))" ]
+  expect "an unreadable classification refuses the dispatch, never ready" $?
   out=$(dhid 7 "$h1" cmsg_P --harness a --harness-file b); rc=$?
   [ $rc != 0 ] && outhas -q "takes one path, once"; expect "dispatch takes one finder's harness, never two" $?
   out=$(python3 -I "$ROOT/tools/audit/seat/review_packet.py" --self-test 2>&1) \
