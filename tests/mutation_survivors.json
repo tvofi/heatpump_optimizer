@@ -1,1 +1,192 @@
-{}
+{
+  "custom_components/heatpump_optimizer/accuracy.py:AccuracySample.from_dict GUARD_OFF bc58bfe0": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if not raw:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions CMP_BOUND 5744b4a4": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            if age_h <= window:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 0411bb29": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if value == \"home\":",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 9a374b0b": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if value in (\"not_home\", \"away\"):",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:validate_tibber_token RETURN_DEL ccab1713": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            return \"cannot_connect\"",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 8c38caee": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if flow > 0:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND 13bad77a": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP f237d800": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_fold_draw_stats GUARD_OFF 7d0c5880": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if not params.dhw_enabled:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CMP_BOUND 0e888896": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if abs(float(np.mean(out)) - 1.0) > 1e-12:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 540189d3": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            unchanged: np.ndarray = np.clip(plan, 0.0, p_dhw_max)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/dhw_schedule.py:_normalize GUARD_OFF c73643dc": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if len(merged) == 1 and merged[0][0] <= 0.0 and merged[0][1] >= 24.0:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._deactivate GUARD_OFF 9e1d8537": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if state.active:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 510bef24": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            if step_kwh > budget:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe GUARD_OFF 092728a1": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if span <= 0 or not np.isfinite(hz) or not np.isfinite(kw):",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/name_match.py:score_name GUARD_OFF 9f3c78a6": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if not wanted or not name:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF ddea020a": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if not self.times:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.snowfall_for RETURN_DEL 756e886c": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        return self._snowfall.mean_over(start, start + duration)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling CMP_BOUND 384d6fb8": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if hi <= lo:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule GUARD_OFF cf033f9b": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if n == 0 or len(prices) != n:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_fd_steps CMP_BOUND 5e969940": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    fitting = np.abs(h) <= np.maximum(lower_dist, upper_dist)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:classify_dhw_steps CMP_BOUND 43242c56": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if power[i] <= threshold:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:stored_heat_survival GUARD_OFF ddd90b1f": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if span <= 0.0:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/power_guard.py:GuardState.update CMP_BOUND c8507d7d": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            and projection_kw > threshold_kw - margin_kw",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/presets.py:derive GUARD_OFF c35136a7": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if preset.two_zone:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:plan_commands_heat CLAMP_DROP 9a1b3407": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    idx = max(0, min(int(step_index), n - 1))",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/sensor.py:CurrentCOPSensor.native_value RETURN_DEL d7923b87": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        return None",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/sensor.py:ObservedCOPSensor._waiting_for RETURN_DEL d7923b87": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        return None",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/snapshots.py:<module> CONST ad6e2476": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "RING_SIZE = 8",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CLAMP_DROP 79ab3a2f": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND b175344d": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if solution.shape[0] >= 3:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_slab_refusal CMP_BOUND f262c256": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if ua <= 1e-6 or room_cap <= 1e-6:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop CLAMP_DROP 41c30f98": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "            carnot_ref = (ref + 273.15) / max(ref + 273.15 - t_out, 1.0)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_lift_factor CMP_BOUND b66e49cc": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if carnot_ref <= 1e-9:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.seasonal_inlet_temp CMP_BOUND 855229b8": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if swing <= 0.0:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 6cd2cb5a": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    span = max(dhw_setpoint - inlet_temp, 1e-6)",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/topology.py:suggest_house_power_entity GUARD_OFF 84888766": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "        if not entity_id:",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/wood_fuel.py:_wood_slots_error GUARD_OFF 27cbab5f": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "    if not isinstance(slots, list):",
+    "run": "47242562693"
+  }
+}

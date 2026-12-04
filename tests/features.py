@@ -38861,8 +38861,8 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
         return _ss_opt._solve_space(
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
-            h if h is not None else _ss_h,
-            _ss_pmax, _ss_dt, _ss_prices, _ss_init, _ss_obj, _ss_batch,
+            _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
+            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -98434,6 +98434,7 @@ def _dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0,
     """One full ``optimize``; the planner builds, the published simulation's
     inputs and the objective closures are recorded beside the result."""
     opt = _dsp_opt(pair, off, unlatched=unlatched, **install)
+    opt._optimize_with_dhw = lambda h, planner, run=opt._optimize_with_dhw: run(_dhw_store_with(h, branch_descents=False), planner)
     seen = _DspNS(
         builds=[], sims=[], objectives=[], solves=[], solved=[], min_runs=[],
         energy=[None], vectors=[0], vectors_outside=[0], solving=[0], stages=[], opt=opt,
@@ -98441,7 +98442,6 @@ def _dsp_solve(pair=(0.0, 0.0), off=(0.0, 0.0), *, pins=None, legionella_h=20.0,
     real_build, real_stage = _DspPlanner._build_dhw_requirements, _dsp_om._commit_runs
     real_sim, real_objectives = opt.model.simulate_trajectory_with_dhw, opt._solve_objectives
     real_solve, real_min_run = opt._solve_space, _DspPlanner._apply_dhw_min_run
-
     real_energy, real_vector = opt._energy_cost_fn, _dsp_om._stop_availability
 
     def solve_space(*args):
@@ -99110,7 +99110,7 @@ _DSP_E_STARTS = {
 def _dsp_e_solve(seen, start):
     args = seen.solves[0]
     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
-    return power, status, score, float(args[7](start, _dsp_e_tank))
+    return power, status, score, float(args[5](start, _dsp_e_tank))
 
 
 _dsp_e_runs = {

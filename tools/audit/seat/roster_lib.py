@@ -211,6 +211,16 @@ def roster_round(path: str) -> int:
     return int(m.group(1))
 
 
+#: The shape of a group id where prose names one (a `Carry:` destination, an
+#: "absorbed into <G>" note), unanchored for its readers to anchor: a first segment
+#: of letters then a digit, then dash segments of letters and digits, each maybe
+#: dotted (`R9-F1.10`). Every dashed group id of every roster under
+#: dev/programme/rosters/ and dev/archive/rosters/ has it (R11-CARRY-PREDICT
+#: carry 7), `R11-SEAM-store-cells` and `R8-I1a` included, which the upper-case
+#: form routed nowhere; a prose word like `CI-only` has no digit and stays prose.
+GROUP_NAME = r"[A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+"
+
+
 _GROUP_ROUND = re.compile(r"\AR(\d+)-")
 
 
@@ -1354,6 +1364,16 @@ def _self_test() -> int:
           tree_gate_why("tools/x.py") is None
           and all(tree_gate_why(v) for v in ("/abs", "a/../b", "..", "", " a", None)))
     check("KINDS holds every kind code reads", {"owner-step", "bug", "hotfix", "doc"} <= set(KINDS))
+    # GROUP_NAME: one roster id per feature of the shape (a lower-case segment, a mixed
+    # one, a dotted one, an upper-case one); prose with no digit and an undashed id are none
+    ids = ("R11-SEAM-store-cells", "R8-I1a", "R9-F1.10", "R11-CARRY-PREDICT")
+    check("GROUP_NAME matches a group id of every feature its readers route",
+          all(re.fullmatch(GROUP_NAME, i) for i in ids),
+          [i for i in ids if not re.fullmatch(GROUP_NAME, i)])
+    nots = ("CI-only", "R11", "r11-a", "R11-", "-R11-A", "R11-A B")
+    check("GROUP_NAME matches no prose word, undashed id or broken id (null control)",
+          not any(re.fullmatch(GROUP_NAME, s) for s in nots),
+          [s for s in nots if re.fullmatch(GROUP_NAME, s)])
     bo = [branch_of(g) for g in ({"group": "R11-INSTR-ref-names"}, {"group": "r11-a"},
                                   {"group": "R11-A", "resume": {"branch": "fix/R11-A"}})]
     check("branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded",

@@ -2248,7 +2248,7 @@ EOS
   # `## Friction` line and the step printed `PR-BODY: N error(s)`, so the
   # reason had to be re-derived by hand. The plant is the answered fixture
   # with its Friction line turned to prose; red-answered.md above is its null.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/red-answered.md" >"$RA/friction-prose.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/red-answered.md" >"$RA/friction-prose.md"
   got=$(GIT_DIR="$RA/.git" REDFIX="$RAFIX/red" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     reds_line "$RA/friction-prose.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" origin/fix)
   st $? 1 "an answered red with a prose ## Friction line is refused"
@@ -2261,7 +2261,7 @@ EOS
   # policy_lint prints the Friction ERROR FIRST and only the precedence makes
   # the red's sentence win. The count suffix is the one sign a second error
   # exists, so the row reads it too. The single-error rows above are its null.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$RA/both-grounds.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$RA/both-grounds.md"
   got=$(GIT_DIR="$RA/.git" REDFIX="$RAFIX/red" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     reds_line "$RA/both-grounds.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" origin/fix)
   st $? 1 "an unnamed red AND a prose ## Friction line is refused"
@@ -2441,7 +2441,7 @@ EOS
   # The same plant through step 7 (R10-FLY-BUDGET-LEAF): no raise, so the
   # line ends `no budget leaf raised`, and what precedes it must be the error.
   # `bl base docs unnamed-red.md` above is its null control.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$BR/friction-prose.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$BR/friction-prose.md"
   got=$(GIT_DIR="$BR/.git" body_line "$BR/friction-prose.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" base docs)
   st $? 1 "a body with a prose ## Friction line is refused before the push"
   case "$got" in *'`## Friction` line does not parse'*'no budget leaf raised'*) st 1 1 "and the refusal prints the error ahead of the budget verdict";; *) st 0 1 "and the refusal prints the error ahead of the budget verdict";; esac
@@ -3323,7 +3323,7 @@ EOF
   # and body_push runs prepr step 7 on it (`--body-check`) before the push.
   (cd "$PDX/r" && git checkout -q -f pnull && git push -q origin HEAD:refs/heads/handoff/zz-lint)
   bbody() { # forward-carry text, friction text -> $PDX/lint.md, at pnull's head
-    printf '## Head\n\n`%s`\n\n## Mutation proof\n\nnone\n\n## Null control\n\nnone\n\n## Figures\n\nnone\n\n## Red checks\n\nnone\n\n## Forward-carry\n\n%s\n\n## Friction\n\n%s\n' \
+    printf '## Head\n\n`%s`\n\n## Mutation proof\n\nnone\n\n## Null control\n\nnone\n\n## Figures\n\nnone\n\n## Red checks\n\nnone\n\n## Forward-carry\n\n%s\n\n## Friction\n\n%s\n\n## Contribution licence\n\n- [x] I certify the three points of the contributing guide'"'"'s licence section.\nThird-party: none\n' \
       "$(cd "$PDX/r" && git rev-parse HEAD)" "$1" "$2" > "$PDX/lint.md"; }
   lpush() { (cd "$PDX/r" && bash "$OLDPWD/tools/audit/seat/body_push.sh" zz-lint "$PDX/lint.md" 2>&1; echo "rc=$?"; git --git-dir="$PDX/bodies.git" for-each-ref --format='ref %(refname)' refs/heads/handoff-body/zz-lint); }
   bbody '- the SIGKILL clause is owed. Carry: R10-UPDATE-PR-SIGNALS' '- a seat line that names no rule'; got=$(lpush)
