@@ -1,0 +1,14 @@
+== 8779b57824
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21798 + both deltas = 21794
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (625 entries)
+  closures.tests/features_actuation.py: merged as a set (124 entries)
+  closures.tests/features_surface.py: merged as a set (153 entries)
+  re-run the gate that owns this file before pushing
+Merge remote-tracking branch 'origin/main' into fix/r11-nightly-reds-1203-pr
+== 9c5b0bf658
+Merge remote-tracking branch 'origin/main' into fix-r11-nightly-reds-1203
+== 6cb6bf0723
+Merge commit 'd9b9830a9cffe946d2339b178b3fe8854bbf7401' into fix/r11-nightly-reds-1203-pr
