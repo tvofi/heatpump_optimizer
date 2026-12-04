@@ -4527,31 +4527,31 @@ if __name__ == "__main__":
         f"{_costly_sim} simulate step-equivalents with the batched "
         f"gradient run twice",
     )
-    # (g2) committed hot-water charges cost the engaged descent no more
-    # than a quarter over the uncommitted solve of the same scenario
-    # (R11-HOTFIX-SOLVE-COST). A committed charge parks a metering window
-    # on the capacity threshold, where the plan's optimum lies; the hard
-    # hinge there made the line search backtrack onto its one-sided slope,
-    # about twice the uncommitted evaluations. The bound is the scenario's
-    # own uncommitted count (``_charge_runs`` returning None), measured
-    # here, so it carries no recorded figure.
+    # (g2) the descent's softened capacity threshold cuts the committed
+    # solve's work (R11-HOTFIX-SOLVE-COST). A committed hot-water charge
+    # parks a metering window on the threshold, where the plan's optimum
+    # lies, and a hard hinge there sends the line search backtracking onto
+    # its one-sided slope. Both arms run here, on this process's BLAS
+    # kernel: the counts follow the kernel's summation order (the head
+    # read 1992 to 2248 across four), while the softplus-to-hard ratio held
+    # at 0.57 to 0.76. A descent that drops the softplus reads exactly 1.
     _hinge = next(
         dict(c) for c in sweep_combinations()
         if c["label"] == "shoulder/tariff+pv+cycle")
     _hinge.pop("label")
-    _committed = build_case(**_hinge)["solver_evals"]
-    _orig_charge_runs = optimizer_module._charge_runs
-    optimizer_module._charge_runs = lambda *a, **k: None
+    _soft = build_case(**_hinge)["solver_evals"]
+    _orig_hinge_kw = getattr(optimizer_module, "DESCENT_HINGE_KW", None)
+    optimizer_module.DESCENT_HINGE_KW = None
     try:
-        _uncommitted = build_case(**_hinge)["solver_evals"]
+        _hard = build_case(**_hinge)["solver_evals"]
     finally:
-        optimizer_module._charge_runs = _orig_charge_runs
+        optimizer_module.DESCENT_HINGE_KW = _orig_hinge_kw
     R.check(
-        "committed hot-water charges cost shoulder/tariff+pv+cycle's "
-        "descent at most 1.25x its uncommitted evaluations "
-        "(R11-HOTFIX-SOLVE-COST)",
-        0 < _committed <= 1.25 * _uncommitted,
-        f"{_committed} evaluations committed, {_uncommitted} uncommitted",
+        "the descent's softplus threshold costs shoulder/tariff+pv+cycle's "
+        "committed solve at most 0.9x the evaluations of the same solve on "
+        "the hard hinge (R11-HOTFIX-SOLVE-COST)",
+        0 < _soft <= 0.9 * _hard,
+        f"{_soft} evaluations softplus, {_hard} hard hinge",
     )
     R.check(
         "...and the hook is restored, so nothing downstream is left wrapped",

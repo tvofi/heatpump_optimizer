@@ -764,9 +764,9 @@ _PEAK_SMOOTH_TAU = 0.05
 # peak so those stay on the exact hard sum.
 _PEAK_TIE_BAND = 1e-3
 # The softplus width (kW of billed window mean) at which the solver's
-# descent prices the capacity threshold (``threshold_excess``): the
-# smallest the stress sweep's per-scenario check passes at; narrower
-# backtracks on the hinge again (R11-HOTFIX-SOLVE-COST).
+# descent prices the capacity threshold (``threshold_excess``), the
+# design's width; 0.0005 backtracks on the hinge again under some BLAS
+# kernels (R11-HOTFIX-SOLVE-COST).
 DESCENT_HINGE_KW = 0.002
 
 
