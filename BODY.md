@@ -8,7 +8,7 @@ Generators: `tools/audit/seat/record_row.py`'s App-opened record body now states
 
 ## Head
 
-`2080dfbc8c9c9bf326dc2940d53bf062c5c509cf` (origin/main `9b6fd49b53faa61c752bdb8c3a2bbc3136b60619`, 2026-12-03T18:25Z)
+`a10713f3c361cb4a6b9e38fddffeedc4147a90cf` (origin/main `e648b60aaeb6c4bd77fcbc8c9ecd2e235413c25e`, the merge base, 2026-12-04T00:59Z). Round 2 repairs the `mutation-vacuous: M3 M8 M10` block on `a27b6752862608fa8ecb2252067e1e7f4014c605`: one commit adding self-test cases to `tools/policy/policy_lint.mjs`; no production line, template or budget changed.
 
 ## Mutation proof
 
@@ -22,17 +22,27 @@ Hand mutants of the added lines in `tools/policy/policy_lint.mjs` (added lines, 
 - drop the `ours &&` App gate: KILLED (`fired on the fork pull request itself`)
 - box filter `/licen[cs]e/i.test(m[2])` -> any box: SURVIVED at `4ab3cb140f`; `3eaab08168` adds the other-box case, re-run KILLED (`a ticked box that names no licence drew 0 error(s)`)
 
+Round 2, the reviewer's survivors re-run by hand at `a10713f3c3` with the same command (each applied by an exact one-occurrence string replace, the file restored after; `cmp` against the unmutated copy then reported identical):
+
+| mutant | change | result |
+|---|---|---|
+| M3 | `if (!tp \|\| !tp[1]) msgs.push` -> `if (!tp) msgs.push` | KILLED, rc 1: `a present but empty \`Third-party:\` line drew 0 error(s)` |
+| M8 | `CERT_LINK` `(?:pull\|issues)\/\d+` -> `\/\d*` | KILLED, rc 1: `the outside-certification arm on a pull URL with no number drew 0 error(s)` |
+| M10 | the template check's `if (unticked.length !== 1 \|\| errs.length !== 1) {` -> `if (false) {` | SURVIVED, expected: it mutates the self-test's own assertion, not production |
+
+The M8 killer is `https://github.com/o/r/pull/new`, not a bare trailing `pull/`: with `\d*` matching empty, `CERT_LINK`'s closing `\b` needs a word character after the slash, so `.../pull/` at end of line is refused under M8 as well and kills nothing. The off-host case (`https://example.com/o/r/pull/7`) is pinned beside it.
+
 ## Null control
 
 The base's `policy_lint.mjs --pr-body` (at `9b6fd49b53`) passes all three refusal fixtures with 0 errors; the head refuses each with 1. `good.md`, carrying the section, is 0 at both. The outside arm is silent on our own commits, with no commit list, on the fork pull request's own author, and with the link.
 
 ## Figures
 
-- `node tools/policy/policy_lint.mjs --self-test`: `FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes`, rc 0 at the head.
+- `node tools/policy/policy_lint.mjs --self-test`: `FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes`, rc 0 at `a10713f3c3`; unchanged from round 1, since the three new cases are built in the self-test from `good.md` rather than added as fixture files.
 - `node tools/policy/policy_lint.mjs --pr-body <fixture> --head 0000000000000000000000000000000000000000` over `licence-missing.md`, `licence-unticked.md`, `licence-no-third-party.md`, `good.md` from `tools/policy/fixtures/policy-rot/prepr/`: base `0 0 0 0` error(s), head `1 1 1 0`.
 - the same with `--base 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619 --author 'hpo-author[bot]' --commits-file` holding one commit by `Bankaifan` (the allowlist's one login, read at the base): `good.md` 1 error, `good.md` plus a `Contributor certification:` pull-comment URL 0.
 - Predicate domain: a 13-body generated corpus (ticked `-`/`*`, upper-case `X`, indented, `license` spelling, glued `-[x]`, no list marker, other-text box, empty/glued/lower-case/unhyphenated `Third-party`, two boxes one ticked): 13 of 13 drew the designed count.
-- `python3 tests/closure.py select --diff 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619`: `MODE: SCOPED -- 1 script(s) run`, `tests/entities.py`; `PYTHONPATH=tests/hastub python3 tests/entities.py`: `ALL 2856 ENTITY CHECKS PASSED`.
+- `python3 tests/closure.py select --diff 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619`: `MODE: SCOPED -- 1 script(s) run`, `tests/entities.py`; `PYTHONPATH=tests/hastub python3 tests/entities.py`: `ALL 2856 ENTITY CHECKS PASSED` (round 1, at main `9b6fd49b53`). Round 2, at `a10713f3c3` over merge base `e648b60aae`: `python3 tests/closure.py select --diff e648b60aaeb6c4bd77fcbc8c9ecd2e235413c25e` prints `MODE: FULL` (`tools/ci/selftest_closures.json changes the gate itself`), and `PYTHONPATH=tests/hastub python3 tests/entities.py` prints `ALL 2865 ENTITY CHECKS PASSED`; the two counts are taken at different main bases, and the reviewer's 2865 at `a27b675286` matches this one.
 - Instrument self-tests: `bash tools/pr/prepr.sh --self-test` `576 passed, 0 failed`; `bash tools/pr/push.sh --self-test` `81 passed, 0 failed`; `python3 tools/audit/seat/selftest_absorb.py --self-test` `112 checks, 0 failed`; `python3 tools/audit/seat/record_row.py --self-test` all passed; `bash tools/audit/seat/bus.sh --self-test`, `bash tools/audit/seat/body_patch.sh --self-test`, `bash tools/pr/app_push.sh --self-test`, `python3 tools/audit/seat/review_packet.py --self-test` rc 0.
 - `node tools/policy/policy_lint.mjs --budgets`: `.github/PULL_REQUEST_TEMPLATE.md` 42 lines (cap 42), about 336 tokens (cap 336).
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
@@ -47,7 +57,7 @@ Architecture score: dS +0.0000 NULL
 
 ## Red checks
 
-`budget-raise-gate`: red by design while `policy_budgets.json` raises a cap and no approving review sits at the head; it clears on the owner's approving review (or an agent's under mandate 6893738184), so no cheaper detector exists than the gate itself.
+`budget-raise-gate / budget-raise-gate`: red by design while `policy_budgets.json` raises a cap and no approving review sits at the head; it clears on the owner's approving review (or an agent's under mandate 6893738184), so no cheaper detector exists than the gate itself.
 
 ## Forward-carry
 
@@ -65,3 +75,4 @@ Policy (the template, `checkPrBody`, `policy_budgets.json`): owner approving rev
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
