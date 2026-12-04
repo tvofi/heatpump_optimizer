@@ -1,0 +1,6 @@
+ * [new tag]               archive/handoff-wip/r10-hotfix-train-defer-wait-body -> archive/handoff-wip/r10-hotfix-train-defer-wait-body
+ * [new tag]               archive/handoff/r10-hotfix-train-defer-wait -> archive/handoff/r10-hotfix-train-defer-wait
+ * [new tag]               archive/handoff/r10-rca-codescan-wait -> archive/handoff/r10-rca-codescan-wait
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-hotfix-train-defer-wait-100e9868 -> archive/wip-sync/ext-upd-fix-r10-hotfix-train-defer-wait-100e9868
+[36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+FAIL run(s) [47265159085] at this head are still being judged; their gate decides
