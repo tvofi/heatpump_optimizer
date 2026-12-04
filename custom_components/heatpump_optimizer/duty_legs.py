@@ -51,8 +51,8 @@ class LegRule(NamedTuple):
     ``heat_min`` and ``dhw_min`` are the shortest heating leg between two
     hot-water legs and the shortest hot-water leg, in minutes, 0 off;
     ``before`` is the leg code the pump is in as the plan starts, step 0's
-    left neighbour, and ``stopped`` whether the compressor is stopped then,
-    so step 0's leg is entered from a stop (:func:`_mode_runs`).
+    left neighbour. ``stopped`` says the compressor is stopped then, so step
+    0's leg is entered from a stop (:func:`_mode_runs`).
     """
 
     first: str
@@ -160,10 +160,10 @@ def _mode_runs(
     The cut run counts heat a leg delivers, which starts over from a stopped
     compressor (#3805, Bankaifan: a 10-min hot-water release from a stop left
     the tank flat). An entry is a step's first leg after an idle step, or
-    step 0's when the plan starts ``stopped``; the cut run starts at the last
-    entry at or before the slot, is joined to ``before`` only from a running
-    start, and ends where the run does, so an idle step right of it still
-    continues it.
+    step 0's when the plan starts ``stopped``. The cut run starts at the last
+    entry at or before the slot and is joined to ``before`` only from a
+    running start. It ends where the run does, so an idle step right of it
+    still continues it.
     """
     codes = np.stack([first, np.where(two, last, IDLE)], axis=-1).reshape(*first.shape[:-1], -1)
     minutes = np.stack([first_min, step_minutes - first_min], axis=-1).reshape(codes.shape)
