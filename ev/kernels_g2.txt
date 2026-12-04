@@ -1,0 +1,17 @@
+
+=== Stress and economics ===
+SkylakeX hard=3704 w=0.002 soft=2120 ratio=0.572 pass0.9=True w=0.0005 soft=3260 ratio=0.880 pass0.9=True
+cloud-setup kernels: SkylakeX exit 0
+
+=== Stress and economics ===
+Haswell hard=3172 w=0.002 soft=1992 ratio=0.628 pass0.9=True w=0.0005 soft=2908 ratio=0.917 pass0.9=False
+cloud-setup kernels: Haswell exit 0
+
+=== Stress and economics ===
+Sandybridge hard=2976 w=0.002 soft=2248 ratio=0.755 pass0.9=True w=0.0005 soft=3262 ratio=1.096 pass0.9=False
+cloud-setup kernels: Sandybridge exit 0
+
+=== Stress and economics ===
+Nehalem hard=3462 w=0.002 soft=2070 ratio=0.598 pass0.9=True w=0.0005 soft=2610 ratio=0.754 pass0.9=True
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

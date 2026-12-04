@@ -1,0 +1,64 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17045 + both deltas = 17029
+  module_excess_loc: 21797 + both deltas = 21790
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1676 entries)
+  re-run the gate that owns this file before pushing
+commit b13edd5ae47f2b3ad0126b882eb54a2cee8ead59
+Merge: 1b8f1654e0 fa702d9568
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Fri Dec 4 15:23:27 2026 +0100
+
+    Merge origin/main into fix/r11-hotfix-solve-cost: union the descent-threshold section with main's solver-coopt section
+    
+    tests/features_plan.py: both appended sections kept, the branch's
+    (R11-HOTFIX-SOLVE-COST) then main's (R11-SEAM-solver-coopt); their names
+    are disjoint (_hz_ / _sco_).
+    structure_budgets.json: re-recorded; class_excess_loc 17035->17029 and
+    module_excess_loc 21795->21790, the branch's and main's improvements combined.
+
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index b76334589b..6981f0c4fb 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -2324,7 +2324,6 @@ R.check(
+     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
+ )
+ 
+-<<<<<<< 1b8f1654e0 (Merge remote-tracking branch 'origin/main' into fix/r11-hotfix-solve-cost)
+ R.section("The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)")
+ # A descent (optimizer._descent_pair) prices the capacity threshold as a
+ # softplus DESCENT_HINGE_KW wide (tariff.threshold_excess); the objective a
+@@ -2464,7 +2463,8 @@ R.check(
+     "differently from the scored objective",
+     any(_hz_rows_d[i] != float(_hz_obj(row, *_hz_args)) for i, row in enumerate(_hz_grid)),
+     "no row's descent objective differs from its scored one",
+-=======
++)
++
+ R.section("R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone")
+ # Rests on outside pull request 3529 (Bankaifan's two descents). The stage
+ # shipped the lower plan per stage call, and the hot-water re-plans after it
+@@ -2695,7 +2695,6 @@ R.check(
+     _sco_box == {"both": [[0.0, 2.5, 0.75], [0.0, 2.0, 0.5]], "operand": [[0.0, 2.5, 0.75]],
+                  "unpriced": [[0.0, 2.0, 0.5]]},
+     f"{_sco_box}",
+->>>>>>> fa702d9568 (Merge pull request #4089 from tvofi/handoff/selftest-absorb)
+ )
+ 
+ sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index e66693a1e8..41c3ce0ce4 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -18,7 +18,7 @@
+  "methods_over_200": 6,
+  "module_excess_loc": 21790,
+  "name_kept_members": 38,
+- "recorded_at": "3a4380aad6893dd9728a72156283824f0da30d71",
++ "recorded_at": "4fc133a3e55e8a48d0bf5fa118cbcbe7c992452e",
+  "seam_cut_total": 414,
+  "unloaded_package_imports": 0
+ }
