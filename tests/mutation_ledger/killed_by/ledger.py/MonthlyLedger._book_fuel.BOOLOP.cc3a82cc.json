@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger._book_fuel BOOLOP cc3a82cc",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if finite_float(kw_th) is not None and finite_float(cost) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if finite_float(kw_th) is not None or finite_float(cost) is not None:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

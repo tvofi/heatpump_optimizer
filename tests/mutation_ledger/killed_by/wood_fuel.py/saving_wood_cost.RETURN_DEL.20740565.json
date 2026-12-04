@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:saving_wood_cost RETURN_DEL 20740565",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return \"estimated\" if data.get(WOOD_FUEL_PRICE_KEY) is not None else \"not_counted\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
