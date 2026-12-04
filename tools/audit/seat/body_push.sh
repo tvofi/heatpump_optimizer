@@ -19,14 +19,15 @@ if [ "${1:-}" = "--self-test" ]; then
   FAILS=0; N=0; st() { N=$((N + 1)); if [ "$1" = "$2" ]; then echo "ok   $3"; else echo "FAIL $3 (got '$1', want '$2')"; FAILS=$((FAILS + 1)); fi; }
   # shellcheck source=../../../tests/throwaway_git.sh
   . "$SH/../../../tests/throwaway_git.sh"
-  mkcopy() { mkdir -p "$W/$1/audit/seat" "$W/$1/pr"; cp "$SH/ref_privacy.py" "$W/$1/audit/seat/"
+  mkcopy() { mkdir -p "$W/$1/audit/seat" "$W/$1/pr"; cp "$SH/ref_privacy.py" "$W/$1/audit/seat/"; cp "$SH/../../pr/prepr_receipt.py" "$W/$1/pr/"
     case $2 in real) cp "$SELF" "$W/$1/audit/seat/body_push.sh";;
       privacy) sed '/# mut:privacy$/s/^\( *\)if .*/\1if false; then/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       parent) sed '/# mut:parent$/s/.*/      :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
+      publish) sed '/# mut:publish$/s/.*/  git push -q origin "$C:refs\/heads\/$REF" || exit 1/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       ancestor) sed '/# mut:ancestor$/s/.*/  [ "$2" = "$4" ] || { echo "not-ancestor:${2:0:12}"; return 0; }/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       *) sed '/# mut:keep$/s/.*/    :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";; esac
     printf '#!/bin/bash\n[ "$1" = --body-check ] && [ -f "$FLAGS/lint" ] && { echo lint-stub-refuses; exit 1; }\nexit 0\n' > "$W/$1/pr/prepr.sh"; }
-  mkcopy t real; mkcopy m mutant; mkcopy p privacy; mkcopy pa parent; mkcopy an ancestor
+  mkcopy t real; mkcopy m mutant; mkcopy p privacy; mkcopy pa parent; mkcopy an ancestor; mkcopy pb publish
   printf '#!/bin/bash\nexit 0\n' > "$W/packer"; printf '#!/bin/bash\n[ -f "$FLAGS/packet" ] && exit 1\nexit 0\n' > "$W/packer"
   printf '#!/bin/bash\n[ -f "$FLAGS/landed" ] && exit 1\nexit 0\n' > "$W/landed"; chmod +x "$W/packer" "$W/landed"
   throwaway_git_init "$W/o.git" -q --bare; throwaway_git_init "$W/repo" -q
@@ -101,7 +102,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # C1 and C2 of R10-RCA-OPEN-PREPR-SLOW section 6: the trailer each receipt writes, read off the
   # published body commit. K is the receipted code, Mn main's next commit, M the clean merge of
   # the two from a second clone (R2) holding no receipt, N a non-merge commit past M. The arms
-  # below write commits from this shell (commit-tree, reuse_verdict's merge), so it takes the
+  # below write commits from this shell (commit-tree, a clean merge of main), so it takes the
   # throwaway identity a runner without a git identity lacks.
   throwaway_git_env
   G=$(git -C "$W/repo" rev-parse --absolute-git-dir)/hpo-prepr-receipt
@@ -121,9 +122,8 @@ if [ "${1:-}" = "--self-test" ]; then
   ( cd "$W/r2" && throwaway_git_env && git checkout -q --detach "$K" && git merge -q --no-edit origin/main ) >/dev/null 2>&1
   M=$(git -C "$W/r2" rev-parse HEAD); RD=$W/r2; at; drop; RD=$W/r2 run t; rc=$?
   st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0|$(tri "$K" "$K")|" "C1: a second clone with no receipt, at a clean merge of main past it, keeps the parent tip's Prepr"
-  eval "$(sed -n '/^reuse_verdict() {/,/^}/p' "$SH/../../pr/app_push.sh")"
-  reuse_verdict "$W/r2" "[]" fix/t > "$W/why"; rc=$?
-  st "$rc|$RV_C" "0|$K" "... and app_push.sh's reuse_verdict reuses it ($(cat "$W/why"))"
+  (cd "$W/r2" && python3 -I "$SH/../../pr/prepr_receipt.py" cover --topic t) > "$W/why"; rc=$?
+  st "$rc|$(grep -c '(legacy, code)' "$W/why")" "0|1" "... and prepr_receipt.py's cover reads it as a legacy source and covers the merge ($(cat "$W/why"))"
   drop; RD=$W/r2 run pa; st "$(ptr Prepr)" "" "  MUTANT mut:parent (the parent arm never returns): no Prepr, so the C1 arm would fail"
   fresh; RD=; echo "$(tri "$K" "$K")" > "$G"; git -C "$W/repo" checkout -q --detach "$K"; at; run t; RD=$W/r2; at; drop; RD=$W/r2 run an
   st "$(ptr Prepr)" "" "  MUTANT mut:ancestor (equality for ancestry): no Prepr at the merge, so the C1 arm would fail"
@@ -131,8 +131,8 @@ if [ "${1:-}" = "--self-test" ]; then
   ( cd "$W/r2" && throwaway_git_env && echo n > n && git add n && git commit -qm more ) >/dev/null 2>&1
   RD=$W/r2; at; drop; RD=$W/r2 run t; rc=$?
   st "$rc|$(ptr Prepr)" "0|$(tri "$K" "$K")" "(null) a non-merge commit past the receipt keeps the trailer"
-  reuse_verdict "$W/r2" "[]" fix/t > "$W/why"; rc=$?
-  st "$rc|$RV_C|$(grep -c 'is not the clean merge of code' "$W/why")" "1||1" "... and reuse_verdict refuses it at the tree test, so the full prepr runs ($(cat "$W/why"))"
+  (cd "$W/r2" && python3 -I "$SH/../../pr/prepr_receipt.py" cover --topic t) > "$W/why"; rc=$?
+  st "$rc|$(cat "$W/why")" "1|RECEIPT: uncovered 1 path(s): n" "... and cover leaves the code lane only that commit's own path"
   G2=$(git -C "$W/r2" rev-parse --absolute-git-dir)/hpo-prepr-receipt
   O=$(git -C "$W/r2" commit-tree "$(git -C "$W/r2" rev-parse "$CODE^{tree}")" -p "$CODE" -m other)
   for c in "not-ancestor:${O:0:12}|$(tri "$O" "$CODE")" "tree-mismatch:${K:0:12}|$(tri "$K" "$CODE")" "malformed|not a receipt"; do
@@ -144,6 +144,14 @@ if [ "${1:-}" = "--self-test" ]; then
   PB=$(git -C "$W/r2" commit-tree "$(git -C "$W/r2" rev-parse "$CODE^{tree}")" -m "$(printf 'body: t\n\nCode: %s\nPrepr: %s' "$O" "$(tri "$O" "$O")")")
   git -C "$W/r2" push -q -f origin "$PB:refs/heads/handoff-body/t" 2>/dev/null; drop; RD=$W/r2 run t; rc=$?
   st "$rc|$(ptr Prepr)|$(ptr Prepr-absent)" "0||local=no-file parent=not-ancestor:${O:0:12}" "(null) a parent receipt on a non-ancestor writes no Prepr, and names it"
+  # (h1): the fixer's receipt ref at the code head's tree is published by the body push itself.
+  RD=; git -C "$W/repo" checkout -q --detach "$K"; at
+  (cd "$W/repo" && python3 -I "$SH/../../pr/prepr_receipt.py" write --tree "$(git rev-parse "$K^{tree}")" --lanes code) > "$W/rref"
+  fresh; run t; rc=$?
+  st "$rc|$(git -C "$W/o.git" for-each-ref --format='%(refname)' "$(cat "$W/rref")")" "0|$(cat "$W/rref")" "(h1) the body push publishes the fixer's receipt ref with the body (mut:publish)"
+  git -C "$W/o.git" update-ref -d "$(cat "$W/rref")"; fresh; run pb
+  st "$(git -C "$W/o.git" for-each-ref --format='%(refname)' refs/prepr-receipts/)" "" "  MUTANT mut:publish (the plain push): no receipt reaches origin, so the (h1) arm would fail"
+  git -C "$W/repo" update-ref -d "$(cat "$W/rref")"
   RD=
   echo "body_push self-test: $N checks, $FAILS failed"; [ "$FAILS" = 0 ]; exit $?
 fi
@@ -153,9 +161,9 @@ REF=handoff-body/$TOPIC
 # `<sha> <tree>` from prepr.sh's last passing full run in this checkout (hpo-prepr-receipt in its
 # git dir), else from the one `Prepr:` trailer on the parent body tip, qualifies when its sha is an
 # ancestor of the code head this body describes (equal included) and its tree is that sha's tree.
-# So a re-push from a second clone, or a clean merge of main past the receipt, keeps the trailer
-# app_push.sh --reuse reads. reuse_verdict re-proves the rest from git objects and fails closed: a
-# receipt carried past a non-merge commit is written and still runs the full prepr. Anything else
+# So a re-push from a second clone, or a clean merge of main past the receipt, keeps the trailer,
+# which tools/pr/prepr_receipt.py's `cover` reads as a legacy source beside the receipt refs: a
+# commit past the receipt runs the code lane over that commit's own paths. Anything else
 # writes `Prepr-absent: local=<why> parent=<why>`, each why one of no-file, no-parent, no-trailer,
 # malformed, not-ancestor:<sha12> or tree-mismatch:<sha12>, which open_prepr_receipts.py splits.
 receipt_fault() { # root, sha, tree, code head -> the failed condition, or nothing
@@ -358,6 +366,12 @@ C=$(git commit-tree "$TREE" $P -m "$MSG")
 # (#2310). The commit is judged as written, not as composed: its message and
 # identity, and any parent origin does not hold (R10-FLY-NO-FOOTERS-PUSH-PATHS).
 python3 -I "$(dirname "$0")/ref_privacy.py" guard --ref "$REF" --commits "$C"
-git push -q origin "$C:refs/heads/$REF"
+# The fixer's receipt travels on this push, the one guaranteed to run in the clone where prepr.sh
+# ran (prepr_receipt.py push: atomic with the body; a refused receipt costs the receipt, never the body).
+if [ -n "$HREF" ]; then
+  python3 -I "$(dirname "$0")/../../pr/prepr_receipt.py" push --worktree "$ROOT" --head "$HREF" -- git push -q origin "$C:refs/heads/$REF" || exit 1  # mut:publish
+else
+  git push -q origin "$C:refs/heads/$REF" || exit 1
+fi
 drop_keep
 echo "$REF $C"

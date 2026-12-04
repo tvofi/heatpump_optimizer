@@ -50,8 +50,8 @@
 # retried on later passes, HPO_RELAY_TRIES times in all (default 3; tries in
 # `<ledger>.tries`), and then refused. A refusal prints
 #   cloud_relay: REFUSED <ref> <sha> <reason>       (the relay's last stderr line)
-# and is `OWED <utc> probe-refused <ref> <sha> <reason>` in <log>.level until
-# disposed; one refused before reasons were kept (`<ledger>.refused-why`) stays
+# and is `OWED <utc> probe-refused <ref> <sha> <class> <reason>` in <log>.level until
+# disposed, <class> its branch's word in ledger.REFUSED_CLASSES (the tick orders the rows by it); one refused before reasons were kept (`<ledger>.refused-why`) stays
 # silent. A re-pushed ref has a new sha and is tried again. --once makes
 # one pass (the self-test's and cron's shape). Run it detached via daemonize.py.
 #
@@ -394,6 +394,8 @@ probe_arm() { # one pass over every probe/* ref: rev-* relays each unseen ref+sh
     why=$(last_line "$(cat "$state/cloud-relay-err.$$")"); echo "$ref $sha" >> "$led.tries"
     n=$(grep -cxF "$ref $sha" "$led.tries")
     if [ $rc = 2 ] || [ "$n" -ge "$max" ]; then
+      case $rc in 2) why="refused-ref $why" ;;  # refused class: its word leads the reason (ledger.REFUSED_CLASSES)
+        *) why="retries-spent $why" ;; esac  # refused class
       echo "$ref $sha" >> "$led.refused"; echo "$ref $sha $why" >> "$led.refused-why"
       level_line probe-refused "$ref" "$sha" "$why" >> "$state/cloud-level-refused.$$"; echo "cloud_relay: REFUSED $ref $sha $why"
     else echo "cloud_relay: relay of $ref $sha failed (rc=$rc, try $n of $max); the next pass retries: $why" >&2; fi
@@ -431,7 +433,7 @@ topic_verdict() { # <sha> <ref> <held-level-file> <refused-level-file>
   out=$(${HPO_RELAY_CARRY:-python3 -I "$HERE/review_carry.py"} "$head" "$prhead" --verdict-only 2>&1); rc=$?
   if [ "$rc" = 2 ]; then echo "cloud_relay: $ref $sha: cannot read $head..$prhead ($(last_line "$out")); retries next pass" >&2; return 0; fi
   if [ "$rc" != 0 ]; then  # mut:topiccarry
-    why="verdict at handoff head ${head:0:12} is stale against #$pr's head ${prhead:0:12} (review_carry: FRESH-REVIEW); re-dispatch: bus.sh dispatch $pr $prhead <reviewer>"
+    why="stale-verdict verdict at handoff head ${head:0:12} is stale against #$pr's head ${prhead:0:12} (review_carry: FRESH-REVIEW); re-dispatch: bus.sh dispatch $pr $prhead <reviewer>"  # refused class
     echo "$ref $sha" >> "$led.refused"; echo "$ref $sha $why" >> "$led.refused-why"
     level_line probe-refused "$ref" "$sha" "$why" >> "$vref"; echo "cloud_relay: HELD-STALE $ref $sha $why"
     return 0
@@ -441,7 +443,7 @@ topic_verdict() { # <sha> <ref> <held-level-file> <refused-level-file>
   [ "$rc" = 0 ] || [ "$rc" = 75 ] && return 0
   echo "$ref $sha" >> "$led.tries"
   if [ "$rc" = 2 ] || [ "$(grep -cxF "$ref $sha" "$led.tries")" -ge "${HPO_RELAY_TRIES:-3}" ]; then
-    why="relay of the held handoff verdict failed (rc=$rc)"
+    why="held-relay relay of the held handoff verdict failed (rc=$rc)"  # refused class
     echo "$ref $sha" >> "$led.refused"; echo "$ref $sha $why" >> "$led.refused-why"
     level_line probe-refused "$ref" "$sha" "$why" >> "$vref"; echo "cloud_relay: REFUSED $ref $sha $why"
   fi
@@ -1275,12 +1277,12 @@ EOF
   rm -f "$t/flaky.calls"; mk 5 $h $h $n; P5=$(git -C "$t/o.git" rev-parse refs/heads/probe/rev-5-${n:0:8})
   for k in 1 2; do FLAKY_FAILS=9 probe_arm >/dev/null 2>&1; done; out=$(FLAKY_FAILS=9 probe_arm 2>/dev/null)
   chk "a push failing every pass is refused on the third try" 0 grep -qxF "refs/heads/probe/rev-5-${n:0:8} $P5" "$t/state/cloud-relayed.refused"
-  chk "and prints REFUSED with the ref and its reason" 0 grep -q "^cloud_relay: REFUSED refs/heads/probe/rev-5-${n:0:8} $P5 error: RPC failed; HTTP 400 curl 22$" <<< "$out"
+  chk "and prints REFUSED with the ref and its reason" 0 grep -q "^cloud_relay: REFUSED refs/heads/probe/rev-5-${n:0:8} $P5 retries-spent error: RPC failed; HTTP 400 curl 22$" <<< "$out"
   FLAKY_FAILS=9 probe_arm >/dev/null 2>&1
   chk "and is not tried a fourth time" 0 test "$(wc -l < "$t/flaky.calls" | tr -d ' ')" = 3
-  chk "the refusal is owed in the level file, once, with its reason" 0 test "$(grep -c "^OWED .* probe-refused refs/heads/probe/rev-5-${n:0:8} $P5 error: RPC failed; HTTP 400 curl 22$" "$LV")" = 1
+  chk "the refusal is owed in the level file, once, with its reason" 0 test "$(grep -c "^OWED .* probe-refused refs/heads/probe/rev-5-${n:0:8} $P5 retries-spent error: RPC failed; HTTP 400 curl 22$" "$LV")" = 1
   HPO_RELAY_PUSH=$stub; mk 5 $h $h ffffffffffffffffffffffffffffffff; P5B=$(git -C "$t/o.git" rev-parse refs/heads/probe/rev-5-${n:0:8}); probe_arm >/dev/null 2>&1
-  chk "a refusal of the ref itself (rc 2) is refused at once, with its reason" 0 grep -q "^OWED .* probe-refused refs/heads/probe/rev-5-${n:0:8} $P5B cloud_relay: refused: nonce mismatch" "$LV"
+  chk "a refusal of the ref itself (rc 2) is refused at once, with its reason" 0 grep -q "^OWED .* probe-refused refs/heads/probe/rev-5-${n:0:8} $P5B refused-ref cloud_relay: refused: nonce mismatch" "$LV"
   dispose refs/heads/probe/rev-5-${n:0:8} "$P5B" >/dev/null; probe_arm >/dev/null 2>&1
   chk "a disposed refusal is not owed" 1 grep -q "probe-refused" "$LV"
   # the tree the relay expects is the one the real bus.sh push-verdict builds (no stub)
@@ -1348,7 +1350,7 @@ EOF
   export HPO_RELAY_CARRY=$cstubno; out=$(probe_arm 2>&1)
   chk "a PR head that does not carry (a conflict resolution) is HELD-STALE, naming the re-dispatch" 0 grep -q "HELD-STALE refs/heads/probe/revt-tp-1-${tn:0:8} .*re-dispatch: bus.sh dispatch 71 $PH" <<< "$out"
   chk "the stale verdict is posted nowhere: nothing pushed" 0 test ! -s "$t/pushed"
-  chk "and is refused with its reason in the level until disposed" 0 grep -q "^OWED .* probe-refused refs/heads/probe/revt-tp-1-${tn:0:8} .*FRESH-REVIEW" "$LV"
+  chk "and is refused with its reason in the level until disposed" 0 grep -q "^OWED .* probe-refused refs/heads/probe/revt-tp-1-${tn:0:8} [0-9a-f]* stale-verdict .*FRESH-REVIEW" "$LV"
   chk "the held level line is gone once the PR opened (a level is rewritten)" 1 grep -q "handoff-verdict-held" "$LV"
   rm -f "$t/state/cloud-relayed.refused" "$t/state/cloud-relayed.refused-why" "$LV"; export HPO_RELAY_CARRY=$cstubun; out=$(probe_arm 2>&1)
   chk "an undecidable range retries next pass: not relayed, not refused" 0 test ! -s "$t/pushed" -a ! -e "$t/state/cloud-relayed.refused"

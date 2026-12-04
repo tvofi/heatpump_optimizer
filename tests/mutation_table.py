@@ -2913,9 +2913,16 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
     and null control to it.
 
     `deadline`, a `clock()` reading, is the budget (R9-F10.12). A mutant is
-    started only if its every driver at `cost` -- the sweep it costs if it
-    survives -- plus the EXCLUSIVE runs still owed by started mutants no driver
-    has killed, ends by then. A pair `free(mut, script)` calls unkillable
+    started only if its shared drivers at `cost` -- the sweep it costs if it
+    survives -- plus the shared runs still owed by started mutants no driver
+    has decided, fit by then at `overruns`' estimate: spread over the
+    workers, since a worker with no mutant left to start helps sweep the
+    undecided ones, but never under the mutant's longest run. Charging a
+    mutant its sweep SERIALLY refused any mutant ~25 drivers reach before a
+    single run under the per-PR step's 120 minutes at three workers
+    (R11-HOTFIX-MUTATION-BUDGET, #4034). The EXCLUSIVE tail is admitted
+    when a survivor reaches it, as `drive_pin_pool`'s is (`exclusive_tail`).
+    A pair `free(mut, script)` calls unkillable
     (`reach_skip`: its traced baseline never ran the line) is neither queued
     nor charged: it costs no run, so charging it closed the pool on a sweep
     the night would never have spent. The first that does not fit closes the pool:
@@ -2931,12 +2938,9 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
     lock = threading.Lock()
     todo = [[s for s in m["drivers"] if s not in EXCLUSIVE
              and not (free and free(m, s))] for m in pool]
-    owes = [sum(cost.get(s, 0.0) for s in m["drivers"] if s in EXCLUSIVE)
-            for m in pool]
     verdict: list[str | None] = [None] * len(pool)
     timed: list[list[str]] = [[] for _ in pool]
     queue = list(range(len(pool)))
-    owed = [0.0]
     granted: set[int] = set()
     own: list[int | None] = [None] * workers
 
@@ -2946,10 +2950,11 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
             i = queue[0]
             twins = [j for j in queue if "anchor" in pool[i]
                      and pool[j].get("anchor") == pool[i]["anchor"]] or [i]
-            need = sum(sum(cost.get(s, 0.0) for s in todo[j]) + owes[j]
-                       for j in twins)
+            owed = sum(cost.get(s, 0.0) for j in granted
+                       if verdict[j] is None for s in todo[j])
+            need = [cost.get(s, 0.0) for j in twins for s in todo[j]]
             if (i not in granted and deadline is not None
-                    and clock() + need + owed[0] > deadline):
+                    and overruns(owed, need, workers, deadline - clock())):
                 # Closed: every site not granted with an admitted twin.
                 for j in queue:
                     if j not in granted:
@@ -2958,7 +2963,6 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
                 continue
             granted.update(twins)
             queue.pop(0)
-            owed[0] += owes[i]
             if todo[i]:
                 return i
         return None
@@ -2986,12 +2990,6 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
             todo[i].clear()
         elif verdict[i] is None and hit:
             verdict[i] = f"killed by {script}"
-        else:
-            return
-        # Killed or timed out, it runs no EXCLUSIVE driver: release. A second
-        # release can come only from a helper, and helpers run only once no
-        # mutant is left to admit, so nothing reads `owed` after it.
-        owed[0] -= owes[i]
 
     def work(w: int) -> None:
         while (task := take(w)) is not None:
@@ -3001,27 +2999,68 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
                 judge(i, script, hit)
 
     _share(workers, work)
+    exclusive_tail(pool, verdict, timed, cost, drive, judge, settle,
+                   deadline, clock)
+    return [(m, v or (f"SKIP-TIMED-OUT in {', '.join(t)}" if t else "LIVES"))
+            for m, v, t in zip(pool, verdict, timed)]
+
+
+def overruns(owed_s: float, need: list[float], workers: int,
+             left_s: float) -> bool:
+    """True when `need`'s runs, on top of `owed_s` seconds of shared work
+    already admitted, cannot end within `left_s` on `workers` trees.
+
+    The estimate is the least wall clock the work can take: its sum spread
+    over the trees, and never under `need`'s longest run, which no number
+    of trees splits. Both pools admit by it (`drive_pool`, `drive_pin_pool`).
+    """
+    spread = (owed_s + sum(need)) / max(1, workers)
+    return max(spread, max(need, default=0.0)) > left_s
+
+
+def exclusive_tail(pool: list[dict], verdict: list, timed: list,
+                   cost: dict[str, float], drive, judge, settle,
+                   deadline: float | None, clock) -> None:
+    """Run each EXCLUSIVE driver alone, in pool order, for every mutant no
+    shared driver decided, writing `verdict` through `judge`.
+
+    The tail is admitted when a survivor reaches it, against the clock then,
+    never reserved at the mutant's admission: it runs only for a mutant that
+    survives every shared driver. One that no longer fits is
+    SKIP-BUDGET-TAIL, reported apart from a site the admission never started,
+    because it ran every shared driver green and a later run owes it only
+    the tail (R9-CI-1). `settle(script)` pays a deferred driver's baseline
+    once, before its first mutant.
+    """
     settled: set[str] = set()
     for i, mut in enumerate(pool):
         for script in (s for s in mut["drivers"] if s in EXCLUSIVE):
+            if (verdict[i] is None and not timed[i] and deadline is not None
+                    and clock() + cost.get(script, 0.0) > deadline):
+                # `cost` carries an unsettled driver's baseline and null run
+                # (budget_seconds); settling resets it to the run's own.
+                # Its own verdict, not the admission cut's: this mutant RAN
+                # every shared driver and survived them, and only its
+                # EXCLUSIVE verdict is missing (R9-CI-1 round 2 -- the report
+                # read "not started" beside a site that had run two hours).
+                verdict[i] = "SKIP-BUDGET-TAIL"
             if verdict[i] is None and settle and script not in settled:
                 settled.add(script)
                 settle(script)
             if verdict[i] is None and not timed[i]:
                 judge(i, script, drive(0, mut, script))
-    return [(m, v or (f"SKIP-TIMED-OUT in {', '.join(t)}" if t else "LIVES"))
-            for m, v, t in zip(pool, verdict, timed)]
 
 
 # The pin drive's own schedule (R9-FR-7, #1945). --pin-killed's pool is not
 # the sampled lane's: every site the diff added must be driven to a verdict,
 # there is no --max cap, and the autofix lane caps the wall clock
-# (--budget-minutes, #1880). drive_pool admits a mutant only if its WHOLE
-# serial sweep -- the sum of every driver's cost, what a survivor costs --
-# ends by the deadline, so a 13-driver anchor whose estimate alone outgrows
-# the budget is never started (#1887 measured 34 sites refused with nothing
-# driven: "34 not started for --budget-minutes"), and each worker it does
-# start grinds one mutant's drivers back to back, so the ~500 s features.py
+# (--budget-minutes, #1880). drive_pool then admitted a mutant only if its
+# WHOLE serial sweep -- the sum of every driver's cost, what a survivor
+# costs -- ended by the deadline, so a 13-driver anchor whose estimate alone
+# outgrew the budget was never started (#1887 measured 34 sites refused with
+# nothing driven: "34 not started for --budget-minutes"; both pools now admit
+# by `overruns`), and each worker it starts grinds one mutant's drivers back
+# to back until no mutant is left to start, so the ~500 s features.py
 # kill a diff of N sites needs is paid N times over, a sweep at a time
 # (#1779: 8 sites overran the pin step's 60 minutes with no table). The
 # drives are independent -- mutant x driver, no shared state but the worker
@@ -3060,16 +3099,12 @@ def drive_pin_pool(pool: list[dict], workers: int, cost: dict[str, float],
     pin-equality oracle (tests/entities.py drives both on one fixture).
 
     `deadline` still governs the whole phase. Its admission compares the
-    shared work outstanding against the workers left to run it -- the
-    split's own wall-clock model. The EXCLUSIVE tail is NOT reserved at
-    admission, as drive_pool reserves it: it runs only for a mutant that
-    survives every shared driver, and charging it to every mutant up front
-    (stress.py and harness_headers.py at three runs each, ~2500 s on CI)
-    refused #2025's first anchor before a single run (R9-CI-1). A survivor's
-    tail is admitted when it reaches it, against the clock then, and one
-    that no longer fits is SKIP-BUDGET-TAIL: it pins nothing either way, and
-    it is reported apart from a site the admission never started, because it
-    ran every shared driver green and a later run owes it only the tail.
+    shared work outstanding against the workers left to run it (`overruns`,
+    drive_pool's too). The EXCLUSIVE tail is NOT reserved at admission:
+    charging it to every mutant up front (stress.py and harness_headers.py
+    at three runs each, ~2500 s on CI) refused #2025's first anchor before a
+    single run (R9-CI-1). A survivor's tail is admitted when it reaches it
+    (`exclusive_tail`); a tail cut pins nothing either way.
     """
     k = max(1, workers)
     lock = threading.Lock()
@@ -3094,9 +3129,9 @@ def drive_pin_pool(pool: list[dict], workers: int, cost: dict[str, float],
             i = queue[0]
             twins = [j for j in queue if "anchor" in pool[i]
                      and pool[j].get("anchor") == pool[i]["anchor"]] or [i]
-            need = sum(sum(cost.get(s, 0.0) for s in todo[j]) for j in twins)
+            need = [cost.get(s, 0.0) for j in twins for s in todo[j]]
             if (i not in granted and deadline is not None
-                    and (outstanding[0] + need) / k > deadline - clock()):
+                    and overruns(outstanding[0], need, k, deadline - clock())):
                 # Closed: every site not granted with an admitted twin.
                 for j in queue:
                     if j not in granted:
@@ -3168,23 +3203,8 @@ def drive_pin_pool(pool: list[dict], workers: int, cost: dict[str, float],
             judge(i, script, hit)
 
     _share(k, work)
-    settled: set[str] = set()
-    for i, mut in enumerate(pool):
-        for script in (s for s in mut["drivers"] if s in EXCLUSIVE):
-            if (verdict[i] is None and not timed[i] and deadline is not None
-                    and clock() + cost.get(script, 0.0) > deadline):
-                # `cost` carries an unsettled driver's baseline and null run
-                # (budget_seconds); settling resets it to the run's own.
-                # Its own verdict, not the admission cut's: this mutant RAN
-                # every shared driver and survived them, and only its
-                # EXCLUSIVE verdict is missing (R9-CI-1 round 2 -- the report
-                # read "not started" beside a site that had run two hours).
-                verdict[i] = "SKIP-BUDGET-TAIL"
-            if verdict[i] is None and settle and script not in settled:
-                settled.add(script)
-                settle(script)
-            if verdict[i] is None and not timed[i]:
-                judge(i, script, drive(0, mut, script))
+    exclusive_tail(pool, verdict, timed, cost, drive, judge, settle,
+                   deadline, clock)
     return [(m, v or (f"SKIP-TIMED-OUT in {', '.join(t)}" if t else "LIVES"))
             for m, v, t in zip(pool, verdict, timed)]
 
@@ -3380,21 +3400,27 @@ def budget_refusal(results: list[tuple[dict, str]]) -> int | None:
 
 def partial_note(results: list[tuple[dict, str]]) -> str:
     """The PASSED line's suffix when a timeout or the budget left mutants
-    unscored, so a night with hangs never reads as a whole measurement."""
+    unscored, so a night with hangs never reads as a whole measurement. A
+    tail cut counts too: drive_pool returns it since its EXCLUSIVE tail
+    stopped being reserved (R11-HOTFIX-MUTATION-BUDGET)."""
     timed = sum(1 for _, v in results if v.startswith("SKIP-TIMED-OUT"))
     unrun = sum(1 for _, v in results if v == "SKIP-BUDGET")
-    if not (timed or unrun):
+    tail = sum(1 for _, v in results if v == "SKIP-BUDGET-TAIL")
+    if not (timed or unrun or tail):
         return ""
     evaluated = sum(1 for _, v in results if not v.startswith("SKIP"))
     return (f" (partial: {evaluated} evaluated, {timed} timed out, {unrun} "
-            f"not started for the budget)")
+            f"not started for the budget, {tail} exclusive tails cut)")
 
 
 def _drained(results: list[tuple[dict, str]], entries: dict):
     """The driven results no pin covers. Never a site the budget left
-    unstarted, nor any site of an anchor holding one -- that anchor goes back
-    to the stock untouched for a later night."""
-    cut = {m["anchor"] for m, v in results if v == "SKIP-BUDGET"}
+    unstarted or whose EXCLUSIVE tail it cut, nor any site of an anchor
+    holding one -- that anchor goes back to the stock untouched for a later
+    night. A tail cut has no verdict (`pin_summary` counts it apart from a
+    survivor), so it owes a human nothing yet."""
+    cut = {m["anchor"] for m, v in results
+           if v in ("SKIP-BUDGET", "SKIP-BUDGET-TAIL")}
     return [(m, v) for m, v in results
             if m["anchor"] not in entries and m["anchor"] not in cut]
 
@@ -3838,9 +3864,9 @@ def main(argv: list[str] | None = None) -> int:
                          "(driver_timeout)")
     ap.add_argument("--budget-minutes", type=float, metavar="M",
                     help="the run's wall clock from start: no mutant is "
-                         "started that would end past it (drive_pool; the "
-                         "pin drive's split divides the work it admits by "
-                         "the workers); the rest are named NOT RUN and the "
+                         "started that would end past it, its shared work "
+                         "spread over the workers (`overruns`); the rest "
+                         "are named NOT RUN and the "
                          "cap is over the evaluated ones")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--reason", default="",
