@@ -864,23 +864,28 @@ Hot water: the anti-legionella cycle at 60 °C is above the 52 °C charge limit,
   ok   de.json: no UI text describes how the integration used to behave
   ok   en.json: no UI text describes how the integration used to behave
   ok   sv.json: no UI text describes how the integration used to behave
+  ok   the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)
   ok   every shipped language names its legal-string markers
   ok   strings.json: the first setup screen carries the experimental, no-warranty notice
   ok   strings.json: no UI text guarantees an outcome
-  ok   strings.json: four anti-legionella help texts are found (two fields, setup and options)
-  ok   strings.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  ok   strings.json: every legionella help key is classified as deciding or timing
+  ok   strings.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)
+  ok   strings.json: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer
   ok   de.json: the first setup screen carries the experimental, no-warranty notice
   ok   de.json: no UI text guarantees an outcome
-  ok   de.json: four anti-legionella help texts are found (two fields, setup and options)
-  ok   de.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  ok   de.json: every legionella help key is classified as deciding or timing
+  ok   de.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)
+  ok   de.json: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer
   ok   en.json: the first setup screen carries the experimental, no-warranty notice
   ok   en.json: no UI text guarantees an outcome
-  ok   en.json: four anti-legionella help texts are found (two fields, setup and options)
-  ok   en.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  ok   en.json: every legionella help key is classified as deciding or timing
+  ok   en.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)
+  ok   en.json: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer
   ok   sv.json: the first setup screen carries the experimental, no-warranty notice
   ok   sv.json: no UI text guarantees an outcome
-  ok   sv.json: four anti-legionella help texts are found (two fields, setup and options)
-  ok   sv.json: the anti-legionella help texts state no health fact and defer to local guidance and the installer
+  ok   sv.json: every legionella help key is classified as deciding or timing
+  ok   sv.json: five deciding legionella help texts are found (two fields in setup and options, the combi force)
+  ok   sv.json: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer
   ok   every labelled flow field has a data_description
   ok   the reauth token field points at developer.tibber.com
   ok   and the de reauth pointer is actually translated
@@ -1016,13 +1021,13 @@ Failed to publish ECL110 displace command: mqtt unreachable
   ok   the external-heat override switch is off and not effective on a fresh coordinator (#3862)
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
@@ -1060,61 +1065,61 @@ AttributeError: 'FakeCoordinator' object has no attribute 'entry'
   ok   turning it back off reaches the same setter with the opposite flag
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
@@ -1123,121 +1128,121 @@ AttributeError: 'FakeCoordinator' object has no attribute 'entry'
   ok   the action sweep reaches every platform the integration forwards
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 844, in save_held
     await save()
           ~~~~^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 665, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/tmp/tmp.5xSpfW2Wrw/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
+  File "/root/wt/custom_components/heatpump_optimizer/boost.py", line 620, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
@@ -1676,7 +1681,7 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   an entry's setup hands its coordinator to the entry as runtime_data
   ok   an entry's setup defers the first solve to one entry background task, which Home Assistant cancels at unload
   ok   an entry's setup registers nothing and replaces no handler
-/tmp/tmp.5xSpfW2Wrw/wt/tests/harness.py:651: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/root/wt/tests/harness.py:651: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   every service is still registered after the last entry unloads
@@ -1746,28 +1751,28 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   a live agent between commands keeps the lock
   ok   a crashed hold lets take('successor') steal
   ok   a lease whose named owner process is gone is stolen (#1143)
-gate_lock: waiting for the lease held by other until 2026-12-03 22:05:08.472428+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by other until 2026-12-04 03:45:04.026579+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   run.sh leases a FULL or stress run itself, for the scripts that measure alone, and a second one waits
   ok   the heavy-slot capacity is the cap unless the owner raises it (#2267)
 lease class: dispatched=41 (floor 30) lease=['tests/stress.py', 'tests/harness_headers.py'] slot=14 none=25 unleased_but_heavy=[]
   ok   every script run.sh dispatches through `leased` is classified, and none heavy is left unleased (#2341)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:09.131105+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:09.131105+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:09.131105+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:10.840491+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:04.673924+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:04.673924+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:04.673924+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:06.182409+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:11.544160+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:06.886144+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   gate lease queue: FIFO: three waiters take in arrival order, no one jumps
   ok   gate lease queue: renew is refused while a ticket waits; the holder re-queues behind
   ok   gate lease queue: a dead or expired ticket is skipped, a live one behind it is not
   ok   gate lease queue: null control: with no live waiter renew extends and a take succeeds
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:12.052271+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:12.052271+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2026-12-03 22:05:12.659551+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for a heavy slot (0:h until 2026-12-03 22:05:12.862435+00:00)
-gate_lock: waiting for a heavy slot (0:h until 2026-12-03 22:05:12.862435+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:05:13.270034+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:05:13.270034+00:00)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:07.392485+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:07.392485+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-04 03:45:08.002779+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-04 03:45:08.206015+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-04 03:45:08.206015+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-04 03:45:08.612722+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-04 03:45:08.612722+00:00)
   ok   gate lease priority: priority: an urgent waiter takes before an older normal one, after its ticket rewrite
   ok   gate lease priority: priority: a ticket rewrite keeps its priority and its arrival stamp
   ok   gate lease priority: priority: aging promotes a normal waiter past a later urgent one, and only past the window
@@ -1782,7 +1787,7 @@ gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:05:13.270034+0
   ok   gate lease priority: concurrency control: a valid owner landing after the broken read survives the reap
   ok   gate lease priority: concurrency control: a rival in the reap's rename gap leaves one owner and no grave
   ok   gate lease priority: concurrency control: a directory at the slot path is reclaimed, not raised
-gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:03:14.883391+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-04 03:43:10.210572+00:00)
   ok   heavy-slot hold: a live holder keeps its slot past its lease, and a fifth taker is blocked
   ok   heavy-slot hold: a slot whose named process is gone is stolen at once (null control)
   ok   heavy-slot hold: a legacy slot with no pid is freed on expiry; a fresh one is respected
@@ -1798,7 +1803,7 @@ gate_lock: waiting for a heavy slot (0:holder until 2026-12-03 22:03:14.883391+0
   ok   run.sh records a wait past its bound as #skip, named unrun, and a run within it by its rc (P206)
   ok   run.sh's lane console prints SKIP, not ok, for a script that waited past its bound
   ok   run.sh names a script ended before its summary apart from a failed check (R10 carry)
-gate_lock: waiting for the lease held by seat until 2026-12-03 22:05:35.950976+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by seat until 2026-12-04 03:45:31.011989+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   a seat label never taken fails at once; a held one re-queues behind a waiter
@@ -1812,8 +1817,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ok   the widening rule itself leaves the card out
   ok   while still widening to the rest of the integration
   ok   the widening rule leaves the quality-scale register out too
-  baseline worktree add failed on baseline-959-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
-  baseline worktree add failed on baseline-959-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-943-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-943-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
   ok   a refused baseline worktree add reports git's own reason, not a bare exit 128 (#2119)
   ok   a resolvable ref builds the baseline worktree and unregisters cleanly (null control)
   ok   concurrent gate instances name distinct baseline worktrees (#2119)
@@ -1944,7 +1949,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.01 for dictionary value @ data['house_thermal_mass']"]]
   ok   a5:service_bounds fails an out-of-range bound and passes the yaml edges
   ok   a8:register_once  [16 registered after two entries; catalog 16; extra=[]; missing=[]]
-  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['apply_topology__dup', 'reset_heat_loss_learners__dup', 'set_mode__dup']; missing=[]]
+  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['apply_schedule__dup', 'assign_entity__dup', 'run_optimization__dup']; missing=[]]
   ok   a8:register_once fails a doubled catalog and passes the yaml set
   ok   a8:deregister  [16 registered after unload; catalog 16; extra=[]; missing=[]]
   FAIL a8:deregister  [0 registered after unload; catalog 16; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan']]
@@ -2004,190 +2009,190 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
   ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20374, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20419, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpbaoz64ut/py-spy', '959']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20374, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp0o8xurt1/py-spy', '943']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20419, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (active+gil)
-  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20376, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20376, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20377, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20421, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2019, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp1fxkq9yi/py-spy', '959']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 218 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20377, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20421, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp1fxkq9yi/py-spy', '959']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 202 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20377, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
-  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 202 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20378, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20422, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpe8s0ph1j/py-spy', '943']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20422, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpe8s0ph1j/py-spy', '943']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20422, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20423, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=1:
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20378, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20423, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.8 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20379, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20424, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp8wk7q3__/py-spy', '959']' timed out after 0.5 seconds
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp7b6adms4/py-spy', '943']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20379, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20424, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp8wk7q3__/py-spy', '959']' timed out after 0.5 seconds
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp7b6adms4/py-spy', '943']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20379, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20424, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp8wk7q3__/py-spy', '959']' timed out after 0.5 seconds
-  FAIL hb:positive_control  [a 600 ms spin read as 762.6 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20380, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp7b6adms4/py-spy', '943']' timed out after 0.5 seconds
+  FAIL hb:positive_control  [a 600 ms spin read as 763.4 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20425, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2019, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20380, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20425, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2016, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20380, in <module>
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/entities.py", line 20365, in _hb_spy_run
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20425, in <module>
+  ..   hb:positive_control|   File "/root/wt/tests/entities.py", line 20410, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/tmp/tmp.5xSpfW2Wrw/wt/tests/nightly_ha.py", line 2016, in _hb_spin
+  ..   hb:positive_control|   File "/root/wt/tests/nightly_ha.py", line 2019, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  FAIL hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
   ok   hb:positive_control survives one hung py-spy sample: a fresh spin answers on try 2, the hang cut at the sample's timeout with the spin held across it
   ok   and a try whose sample misses the spin, or names it at rc!=0, is retried, not accepted
   ok   the control rests between tries: two tries with a 1 s rest take at least the rest plus both spins
@@ -2275,7 +2280,7 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ok   changing the portable node recorder invalidates every closure
   ok   node recording works without strace
   ok   the portable node recorder sees repo files the script opened
-closure: updated 1 closure(s) in /tmp/tmppkusyvh1/closures.json
+closure: updated 1 closure(s) in /tmp/tmpbjnrpitg/closures.json
   tests/card.mjs                4 files
   ok   a Darwin node re-record unions instead of replacing
   ok   the gate's own workflow is a gate file
@@ -2303,7 +2308,7 @@ closure: updated 1 closure(s) in /tmp/tmppkusyvh1/closures.json
   ok   marketplace.yml runs CI's own hassfest and validate units weekly and on dispatch, read-only, a red never hidden (#2965 C5)
   ok   the closure recorder unions a traced child's repo reads into the record (R9 D14-s5-01)
   ok   the recorder files a traced Python child's INERT reads apart from the closure (R9-F10.9d): LICENSE is in inert_reads and in no file list
-closure: updated 1 closure(s) in /tmp/closure-inert-h83ua9th/closures.json
+closure: updated 1 closure(s) in /tmp/closure-inert-v6ysz2lh/closures.json
   tests/layout.py               3 files
   ok   inert_reads: the audit-hook record files LICENSE, the fold writes and clears per script, a --partial merge writes it, and check refuses a table missing it (R9-F10.9d)
   ok   a docs-only change still costs the closures check nothing
@@ -2528,7 +2533,7 @@ closures-autofix: dropped 1 recorded path(s) this tree does not have: tests/repl
   ok   an untouched claim file is not an inherited-claims rewrite
   ok   lines a branch inherited excuse no drift and go stale for nobody
   ok   a claim line written beside an inherited one is the branch's own
-  DRIFT wood_coil: 1 leaves moved vs eec4c4e9be68102b804df939427d08e735bd7008
+  DRIFT wood_coil: 1 leaves moved vs d8de04ee5a7dee7b7286a3e91e2ce7343760bf1e
          wood_coil.v: 1 vs 2
   ok   a carried claim line does not excuse a moved fixture
   ok   main() judges drift and staleness with excusing_claims, not the raw file
@@ -3276,33 +3281,33 @@ MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not sta
 -- The replay lane: controls, sanitiser, fixture, wiring
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
-reading the recorder: SQLite database /tmp/tmp13hk1r5t/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpn3t3muwm/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpuh2xdtys/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpmfpylpe6/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpjpynes26/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmplaiqy_zw/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp6v_pxesl/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpek87msuw/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmphkvp__0h/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpowx1j12x/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpp6nid1js/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp966tczd2/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmprr_dd2x5/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpwedf6bvu/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp4h3nsz7t/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpd1p9sui4/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpls0qu118/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpzqazy93p/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpkkvi6ko_/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpq_9b67wm/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpnv3w8lze/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp1d9hhbnp/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmphdxzgjgc/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpbk8npyc8/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpcu83l8zg/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp3xe6p_ns/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpvwlgvt4r/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp9sdy8u18/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpdtig7we9/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpvqg9d5a4/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp0cs3sbqg/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp1bm0y0ge/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpakcdh9lh/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpf2mq_eog/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp6t2u2a0p/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpkj5txqlp/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp37d_rd1x/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpaolqafvi/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp2yye03ti/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpcdtlg5wo/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp_g_u927m/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpj72k5yld/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp9sb68h6y/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpx3rl8y6h/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpmcf261e0/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpmz4iny78/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpa_u8i3zm/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpitr8miaa/home-assistant_v2.db
 left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
-reading the recorder: SQLite database /tmp/tmp7t5ufqk2/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpvgd3pnne/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpgtfaeti5/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp67rvkuwq/home-assistant_v2.db
   ok   replay control:finite
   ok   replay control:unit
   ok   replay control:no_default
@@ -3607,5 +3612,8 @@ Accuracy store: ignoring non-list 'samples' field (str); the other learned field
   ok   null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is refused once that file is in the tree, and not before
   ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none
 
-ALL 2877 ENTITY CHECKS PASSED
-rc=0
+ALL 2882 ENTITY CHECKS PASSED
+
+real	13m58.033s
+user	11m38.180s
+sys	2m19.558s
