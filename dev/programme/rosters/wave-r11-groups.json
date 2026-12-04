@@ -3911,9 +3911,9 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) PR 3682, item 674dc389: tools/audit/seat/merge_train.py's introduced read compares the head's self-test steps against the merge base's run, while CI runs the head merged into current main, so a step main added or broke later is attributed to the pull request; the base should be the main commit CI merged into. Re-measure each at your own base; drop what main already answers. [moved: R11-CARRY-MERGE-TRAIN-P3]"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-carry-merge-train",
-    "commit": "146d8b114f622766ae717790f907771d3750080b",
+    "commit": "9425e7af4f2d80f4562c9d073818686b22ab1eed",
     "last_step": "part 1 of 3 merged as pull request 4029 (146d8b114f); carries 0 to 4 settled",
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3 | set-files files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_pause.py'] | recut 2026-12-02: part 4 is the four carries R11-CLOSEOUT-CLEANUP held for this seam (its carries 0, 4 and 17 and carry 7 item 2)",
@@ -4076,9 +4076,9 @@
     "The dispatch seats' the relay's check script prototype (dispatch-s15-* STATE-HANDOFF files under $HPO_STATE_DIR/s14/seat/), and the detached watch-mode relay this group retires, routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P792 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\nthe relay's check script: track and self-test its behaviour here, never its hard-coded session paths; the detached watch-mode relay is retired by this group (the batch's entries P792 and P794)."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-relay-p12",
-    "commit": null,
+    "commit": "f5bbe88ebf7c98a3f59e0bdb234f1aba672ba503",
     "last_step": null,
     "next_step": "designer (L, no approved design; designer.md) once R11-INSTR-prepr-once merges; fixer only on Design review: approve; re-measure every carry first",
     "note": "un-deferred 2026-12-03 under the owner ruling of 2026-12-02 (nothing is deferred to round 12), on the round-11 carry-absorb seat: no receivable group owns the relay seam (R11-CARRY-TICK-OWED and R11-INSTR-head-readiness are carries-open; R11-INSTR-prepr-once is handed off), so the group keeps its 8 carries; size L kept; after R11-INSTR-prepr-once, which shares update_pr.sh and tick_loop.sh",
