@@ -5798,6 +5798,7 @@
    "dev/audit/harnesses/r11_fast_shards_mutants.py",
    "dev/audit/harnesses/r11_fast_shards_random.sh",
    "dev/audit/harnesses/r11_fast_shards_readers.py",
+   "dev/audit/harnesses/r11_fold_refusal_domain.sh",
    "dev/audit/harnesses/r11_friction_items_census.py",
    "dev/audit/harnesses/r11_full_draw_lift.py",
    "dev/audit/harnesses/r11_head_only_census.py",
