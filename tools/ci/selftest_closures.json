@@ -3057,6 +3057,7 @@
     "dev/audit/config/ci_priority.json",
     "tools/audit/seat/ci_pause.py",
     "tools/audit/seat/ci_priority.py",
+    "tools/audit/seat/ci_rerun.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py"
    ],
@@ -4774,6 +4775,7 @@
     "tools/audit/seat/record_row.py",
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/remerge_main.sh",
+    "tools/audit/seat/replay_draws.py",
     "tools/audit/seat/resume_doc.py",
     "tools/audit/seat/review_carry.py",
     "tools/audit/seat/review_packet.py",
@@ -8380,6 +8382,7 @@
     "tests/throwaway_git.sh",
     "tools/audit/seat/ci_pause.py",
     "tools/audit/seat/ci_priority.py",
+    "tools/audit/seat/ci_rerun.py",
     "tools/audit/seat/gh_read.py",
     "tools/audit/seat/merge_pr.sh",
     "tools/audit/seat/merge_train.py",
@@ -8425,6 +8428,7 @@
     ".github/workflows/**",
     ".gitignore",
     "CLAUDE.md",
+    "custom_components/heatpump_optimizer/away.py",
     "custom_components/heatpump_optimizer/services.yaml",
     "dev/audit/config/scopes.json",
     "dev/audit/harnesses/d907_kernel_band.py",
@@ -10045,13 +10049,13 @@
     "tests/hastub/homeassistant/helpers/aiohttp_client.py",
     "tests/hastub/homeassistant/helpers/config_validation.py",
     "tests/hastub/homeassistant/helpers/device_registry.py",
+    "tests/hastub/homeassistant/helpers/dispatcher.py",
     "tests/hastub/homeassistant/helpers/entity.py",
     "tests/hastub/homeassistant/helpers/entity_platform.py",
     "tests/hastub/homeassistant/helpers/entity_registry.py",
     "tests/hastub/homeassistant/helpers/event.py",
     "tests/hastub/homeassistant/helpers/issue_registry.py",
     "tests/hastub/homeassistant/helpers/storage.py",
-    "tests/hastub/homeassistant/helpers/typing.py",
     "tests/hastub/homeassistant/helpers/update_coordinator.py",
     "tests/hastub/homeassistant/loader.py",
     "tests/hastub/homeassistant/util/**",
@@ -10222,7 +10226,9 @@
     "dev/audit/rounds/round10/D13/yield-probe.md",
     "dev/governance/roles/fix-review.md",
     "tests/throwaway_git.py",
-    "tools/audit/seat/review_strength.py"
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
     ".",
@@ -10235,7 +10241,8 @@
     "tools/audit/seat"
    ],
    "dirs": [
-    "tests"
+    "tests",
+    "tools/audit/seat"
    ],
    "index": false,
    "objects": false,

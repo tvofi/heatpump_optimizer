@@ -319,10 +319,12 @@ def _heat_block_panel() -> None:
     from heatpump_optimizer import coordinator as coord_mod  # noqa: PLC0415
     from heatpump_optimizer import frost_hold  # noqa: PLC0415
     src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._write_supply)
-    check("the block link sits inside hold_supply, the frost gate and the fault gate",
-          lambda: src.index("fault_hold.gate") < src.index("frost_hold.gate")
-          < src.index("supply_hold.hold_supply") < src.index("supply_hold.block_link")
-          < src.index("supply_hold.supply_write"))
+    chain = inspect.getsource(supply_hold.gated)
+    chain = chain[chain.index("gates:"):]
+    check("the block link sits after supply_write and inside hold_supply, the frost gate and the fault gate",
+          lambda: "supply_hold.block_link" in src
+          and chain.index("supply_write(") < chain.index("link)") < chain.index("hold_supply(")
+          < chain.index("frost)") < chain.index("fault_hold.gate"))
     real_active = frost_hold._active
     frost_hold._active = lambda _h, _i: True
     try:
@@ -909,6 +911,7 @@ def main() -> int:
         _heat_block_panel()
     except Exception as exc:  # noqa: BLE001 - a section that raises is red
         R.check("_heat_block_panel runs", False, f"{type(exc).__name__}: {exc}")
+    _ledger_kept()
     return R.close("BLOCK DUTY CHECKS")
 
 
@@ -1622,6 +1625,80 @@ def hysteresis_checks() -> None:
     check("null control: with no power meter a tank rise reads as hot water delivered",
           lambda: duty_ledger.step_verdict({**row, "measured": False}, 53.0)["verdict"] == "delivered")
 
+    # R11-OUTSIDE-DUTY-LEDGER-KEPT (Bankaifan, #3805): the 28.11. 21:30 step, planned hot water, ran a
+    # 9 min hot-water run on a tank flat at 45.3 degC. Driven pass by pass through duty_ledger.observe.
+    t0 = datetime(2026, 11, 28, 21, 30, tzinfo=UTC)
+
+    def ledger(passes, writes=()):
+        """Fold ``passes`` of (minute, tank, dhw mode, kW) into one step, close it; the closed rows."""
+        held = arb.ArbiterState()
+        held.writes.extend(writes)
+        for minute, tank, dhw, kw in passes:
+            inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None)
+            duty_ledger.observe(held, inp, "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
+                                ran=kw >= 0.3, dhw_mode=dhw, start_below=None, faulted=False)
+        return list(held.log)
+
+    def bankaifan(close_c=45.3, open_c=45.3, at=15):
+        return ledger([(0, open_c, False, 0.0), (1, open_c, True, 1.4), (5, 45.3, True, 1.4),
+                       (10, 45.3, False, 0.0), (14, 45.3, False, 0.0), (at, close_c, False, 0.0)])[-1]
+
+    check("Bankaifan's 21:30 step: a measured hot-water run with the tank flat at 45.3 degC is no-rise",
+          lambda: bankaifan()["verdict"] == "no-rise" and bankaifan()["actual"] == "dhw"
+          and (bankaifan()["tank_open"], bankaifan()["tank_close"]) == (45.3, 45.3))
+    check("null control: the same run closing on a tank risen by TANK_RISE_C is delivered",
+          lambda: bankaifan(45.3 + duty_ledger.TANK_RISE_C)["verdict"] == "delivered")
+    check("no tank reading at the step's open or at its close: the mode decides, delivered as before",
+          lambda: bankaifan(open_c=None)["verdict"] == "delivered" and bankaifan(None)["verdict"] == "delivered")
+    check("the minutes the mode read hot water are time-weighted between passes (1 to 10), of 15 seen",
+          lambda: (bankaifan()["dhw_min"], bankaifan()["seen_min"]) == (9, 15))
+    check("passes at 0, 1, 7 and 14 min with hot water read from 1 to 7 count 6 hot-water minutes",
+          lambda: ledger([(0, 50.0, False, 0.0), (1, 50.0, True, 1.0), (7, 50.0, False, 0.0),
+                          (14, 50.0, False, 0.0), (15, 50.0, False, 0.0)])[-1]["dhw_min"] == 6)
+    gap = [(0, 45.3, False, 0.0), (1, 45.3, True, 1.4), (10, 45.6, False, 0.0)]
+    check("a step whose passes stop at 10 min and whose next pass is two steps later is incomplete, "
+          "closed on its own last reading",
+          lambda: ledger(gap + [(35, 52.0, False, 0.0)])[-1]["verdict"] == "incomplete"
+          and ledger(gap + [(35, 52.0, False, 0.0)])[-1]["tank_close"] == 45.6)
+    check("null control: passes to 14 min cover the step's end; a late close still takes the row's own reading",
+          lambda: bankaifan(52.0, at=35)["verdict"] == "no-rise" and bankaifan(52.0, at=35)["tank_close"] == 45.3)
+    check("null control: a pass one minute past the boundary closes timely, on its own reading",
+          lambda: bankaifan(45.3, at=16)["verdict"] == "no-rise" and bankaifan(52.0, at=16)["tank_close"] == 52.0)
+    check("a step first seen past CLOSE_GRACE after its start reads incomplete; one seen at its edge does not",
+          lambda: ledger([(3, 45.3, True, 1.4), (14, 45.3, True, 1.4), (15, 45.3, False, 0.0)])[-1]["verdict"]
+          == "incomplete"
+          and ledger([(2, 45.3, True, 1.4), (14, 45.3, True, 1.4), (15, 45.3, False, 0.0)])[-1]["verdict"]
+          == "no-rise")
+    check("a step whose last pass is exactly CLOSE_GRACE before its end is covered; 3 min before is incomplete",
+          lambda: ledger([(0, 45.3, True, 1.4), (13, 45.3, True, 1.4), (35, 45.3, False, 0.0)])[-1]["verdict"]
+          == "no-rise"
+          and ledger([(0, 45.3, True, 1.4), (12, 45.3, True, 1.4), (35, 45.3, False, 0.0)])[-1]["verdict"]
+          == "incomplete")
+
+    def unmetered(passes):
+        held = arb.ArbiterState()
+        for minute, tank in passes:
+            duty_ledger.observe(held, SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None),
+                                "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
+                                ran=None, dhw_mode=False, start_below=None, faulted=False)
+        return held.log[-1]
+
+    check("with no meter reading a flat-tank step is unknown; null control, a tank rise reads hot water delivered",
+          lambda: unmetered([(0, 45.0), (7, 45.0), (15, 45.0)])["verdict"] == "unknown"
+          and unmetered([(0, 45.0), (7, 45.0), (15, 46.0)])["verdict"] == "delivered")
+    idle = [(0, 45.0, False, 0.0), (5, 45.0, False, 0.0), (14, 45.0, False, 0.0), (15, 45.0, False, 0.0)]
+    cut = [(t0 + timedelta(minutes=4), "supply", False, "early_cutoff"), (t0 - timedelta(minutes=1), "supply", True, "plan"),
+           (t0 + timedelta(minutes=15), "mode", "heat", "step")]
+    check("a row departing from its plan carries the writes that landed inside its step, with their reasons",
+          lambda: ledger(idle, cut)[-1]["verdict"] == "idle-instead"
+          and ledger(idle, cut)[-1]["writes"] == [[4, "supply", False, "early_cutoff"]])
+    check("a write landing on the step's first second rides its row; null control: one a second earlier is the last step's",
+          lambda: ledger(idle, [(t0, "supply", False, "early_cutoff"),
+                                (t0 - timedelta(seconds=1), "supply", True, "plan")])[-1]["writes"]
+          == [[0, "supply", False, "early_cutoff"]])
+    check("null control: a delivered row carries no writes",
+          lambda: "writes" not in bankaifan(46.0) and bankaifan(46.0)["verdict"] == "delivered")
+
     def unwritten(**kwargs):
         snap = _hyst_snap(4.0, **kwargs)
         return replace(snap, config={k: v for k, v in snap.config.items() if k != "dhw_setpoint_entity"})
@@ -1803,6 +1880,271 @@ def _solve_winter_mild(hysteresis, dhw_pins=None, setpoint_c=None, attrs=None, u
         start_time=begin, dhw_pins=dhw_pins))
     return (np.asarray(result.dhw_power_schedule, dtype=float),
             np.asarray(result.dhw_temp_trajectory, dtype=float))
+
+
+def _ledger_kept() -> None:
+    """R11-OUTSIDE-DUTY-LEDGER-KEPT: the ledger kept, its write reasons and its sensor, end to end."""
+    import asyncio as _asyncio
+    import json
+
+    from harness import FakeEntry, FakeHass, FakeState
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+    from plants import _LC_DATA, _PA_TUYA, _SA_T0, _PaCoord
+    from plants import _pa_run as _dl_run, _pa_settled as _dl_settled, _pa_turn_off as _dl_turn_off
+    # --- R11-OUTSIDE-DUTY-LEDGER-KEPT (Bankaifan, #3805; #3849 case 5) ----------------
+    # The duty ledger's closed rows ride the arbiter's record across a restart, through
+    # persist_record -> a fresh ArbiterState -> load_record only; a row the load's bound
+    # clamped, off the step grid or with an unknown verdict is not restored.
+    from heatpump_optimizer import arbiter_record as _dl_rec
+    from heatpump_optimizer import duty_ledger as _dl
+    from heatpump_optimizer import early_cutoff as _dl_ec
+    from heatpump_optimizer import fault_hold as _dl_flt
+    from heatpump_optimizer import frost_hold as _dl_fh
+    from heatpump_optimizer import pump_arbiter as _dl_pa
+    from heatpump_optimizer import sensor as _dl_sensor
+    from heatpump_optimizer import supply_hold as _dl_sh
+    from heatpump_optimizer.plan_step import plan_step_start as _dl_grid
+    from homeassistant.helpers import storage as _dl_storage
+    from homeassistant.helpers.dispatcher import async_dispatcher_send as _dl_send
+    from homeassistant.util import dt as _dl_dt
+
+
+    class _DlOwner:
+        """A hashable save owner (``store.save_held`` keys its latch on it)."""
+
+
+    def _dl_row(start, verdict="no-rise"):
+        return {"start": start.isoformat(), "planned": "dhw", "actual": "dhw", "verdict": verdict,
+                "tank_open": 45.3, "tank_close": 45.3, "dhw_min": 9, "seen_min": 15}
+
+
+    def _dl_reload(doc=None, held=None):
+        """Save ``held``'s record (or the raw ``doc``) and load it into a fresh ArbiterState."""
+        _dl_storage._DISK.clear()
+        _dl_storage._VERSIONS.clear()
+        store = _dl_rec.store_of(FakeHass({}), "dl")
+        if held is not None:
+            _asyncio.run(_dl_rec.persist_record(held, store, _DlOwner()))
+        else:
+            _asyncio.run(store.async_save(doc))
+        fresh = _dl_rec.ArbiterState()
+        _asyncio.run(_dl_rec.load_record(fresh, lambda: _dl_rec.store_of(FakeHass({}), "dl"), FakeHass({})))
+        return fresh
+
+
+    _dl_now = _dl_grid(_dl_dt.now())
+    _dl_past = _dl_now - timedelta(minutes=30)
+    _dl_held = _dl_rec.ArbiterState()
+    _dl_held.written["mode"] = ("heat", _dl_past)
+    _dl_held.log.extend([_dl_row(_dl_past - timedelta(minutes=15), "delivered"), _dl_row(_dl_past)])
+    _dl_kept = _dl_reload(held=_dl_held)
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: the ledger's closed rows survive persist_record -> load_record, "
+        "beside the written record",
+        list(_dl_kept.log) == list(_dl_held.log) and len(_dl_kept.log) == 2 and _dl_kept.written == _dl_held.written,
+        f"{list(_dl_kept.log)=}",
+    )
+    # The clock frozen on a step boundary, so the clamped row lands on the grid: only the
+    # bound's own record (``bounded``) can tell it from a row stamped at now.
+    _dl_dt.freeze(_dl_now)
+    try:
+        _dl_ahead = _dl_reload({"written": {}, "log": [_dl_row(_dl_now + timedelta(minutes=15))]})
+    finally:
+        _dl_dt.freeze(None)
+    _dl_behind = _dl_reload({"written": {}, "log": [_dl_row(_dl_now - timedelta(minutes=15))]})
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a row stamped one step ahead of the clock (a clock moved back) is clamped "
+        "by the store's load and then not restored; null control: the same row one step in the past is",
+        list(_dl_ahead.log) == [] and len(_dl_behind.log) == 1,
+        f"{list(_dl_ahead.log)=} {list(_dl_behind.log)=}",
+    )
+    _dl_bad = _dl_reload({"written": {}, "log": [
+        _dl_row(_dl_past + timedelta(minutes=7)), _dl_row(_dl_past, "pending"), "row", _dl_row(_dl_past)]})
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a row off the step grid, one with an unknown verdict and one that is "
+        "no mapping are not restored; the good row beside them is",
+        list(_dl_bad.log) == [_dl_row(_dl_past)],
+        f"{list(_dl_bad.log)=}",
+    )
+    # A step a pass held under a latched fault (fault_hold) closes device-fault: the row survives the
+    # restart and is a state the duty step sensor can show. Null control: the same step with no fault
+    # pass closes idle-instead and survives too.
+    def _dl_fault_step(faulted):
+        held = _dl_rec.ArbiterState()
+        inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=45.3), plan=None)
+        for minute in (0, 5, 10, 14, 15):
+            _dl.observe(held, inp, "dhw" if minute < 15 else None, _dl_past + timedelta(minutes=minute),
+                        ran=False, dhw_mode=False, start_below=None, faulted=faulted and minute == 5)
+        return held
+
+
+    _dl_faults = {f: [r["verdict"] for r in _dl_reload(held=_dl_fault_step(f)).log] for f in (True, False)}
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a step closed device-fault survives persist_record -> load_record and is "
+        "one of the duty step sensor's options; null control: the step with no fault pass is idle-instead, "
+        "kept too",
+        _dl_faults == {True: ["device-fault"], False: ["idle-instead"]}
+        and "device-fault" in _dl_sensor.DutyStepSensor._attr_options,
+        f"{_dl_faults=} {_dl_sensor.DutyStepSensor._attr_options=}",
+    )
+    # The record's store declares the minor version the kept ledger introduced. Home Assistant
+    # reads a minor-only mismatch as stored (QuarantiningStore._async_migrate_func). So the
+    # release before this one (minor 1, the default) still loads it. The log is the format's
+    # first additive change since version 1: one minor step, read off the store store_of builds.
+    _dl_built = {}
+    _dl_qs = _dl_rec.QuarantiningStore
+    _dl_rec.QuarantiningStore = lambda hass, version, key, **kw: _dl_built.update(version=version, **kw)
+    try:
+        _dl_rec.store_of(FakeHass({}), "dl")
+    finally:
+        _dl_rec.QuarantiningStore = _dl_qs
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: the pump duty record's store is built at version 1, minor 2 -- one "
+        "minor step past the format before the ledger was kept, which carried none",
+        (_dl_built.get("version"), _dl_built.get("minor_version")) == (1, 2),
+        f"{_dl_built=}",
+    )
+    # A close is timely on a pass from the step's end through CLOSE_GRACE past it, both edges
+    # included: the row's tank at close is that pass's reading. Null control: one second past
+    # the grace, or one before the end, the row's tank at close is its last pass's reading.
+    _dl_open = _dl_rec.ArbiterState()
+    for minute in (0, 5, 10, 14):
+        _dl.observe(_dl_open, SimpleNamespace(state=SimpleNamespace(dhw_temperature=45.3), plan=None), "dhw",
+                    _dl_past + timedelta(minutes=minute), ran=None, dhw_mode=False, start_below=None, faulted=False)
+    _dl_end = _dl_past + timedelta(minutes=15)
+    _dl_edges = {off: _dl.close(dict(_dl_open.step), _dl_end + off, 48.0)["tank_close"]
+                 for off in (timedelta(0), _dl.CLOSE_GRACE, _dl.CLOSE_GRACE + timedelta(seconds=1),
+                             timedelta(seconds=-1))}
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a close on the step's end and one exactly CLOSE_GRACE past it read the "
+        "closing pass's tank; null control: one second past the grace, or before the end, keep the last pass's",
+        list(_dl_edges.values()) == [48.0, 48.0, 45.3, 45.3],
+        f"{_dl_edges=}",
+    )
+    # supply_source names the command the cycle's ``on`` is: with the plan's step speaking, a
+    # live boost on either channel is ``boost``, none ``plan``; null control: a silent step is ``action``.
+    _dl_ss = _dl_sh.step_supply
+
+    def _dl_source(speaks, active):
+        _dl_sh.step_supply = lambda inp, boosts, now: True if speaks else None
+        try:
+            return _dl_sh.supply_source(None, SimpleNamespace(active=lambda c, now: c in active), _dl_past)
+        finally:
+            _dl_sh.step_supply = _dl_ss
+
+    _dl_sources = [_dl_source(True, {_dl_sh.CHANNEL_DHW}), _dl_source(True, {_dl_sh.CHANNEL_SPACE}),
+                   _dl_source(True, set()), _dl_source(False, {_dl_sh.CHANNEL_DHW})]
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a supply whose step speaks is boost under a live boost on either "
+        "channel and plan under none; null control: a step that does not speak is action",
+        _dl_sources == ["boost", "boost", "plan", "action"],
+        f"{_dl_sources=}",
+    )
+    _dl_old = _dl_reload({"written": {"mode": ["heat", _dl_past.isoformat()]}, "dropped": {}})
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a record saved before the ledger was kept (no log) loads its written "
+        "record unchanged and an empty ledger",
+        list(_dl_old.log) == [] and _dl_old.written == {"mode": ("heat", _dl_past)},
+        f"{list(_dl_old.log)=} {_dl_old.written=}",
+    )
+    _dl_storage._DISK.clear()
+    _dl_storage._VERSIONS.clear()
+
+
+    # The supply's gate chain names the gate that changed the write: driven through the
+    # coordinator's own _write_supply with one gate at a time forced, the others passing.
+    async def _dl_gate_reason(cut=False, frost=False, hold=False, fault=False):
+        hass = FakeHass({"switch.hp": FakeState("on", last_updated=_SA_T0 - timedelta(hours=1))})
+        coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe"}))
+        coord.entry.runtime_data = coord
+        coord._mode = "auto"
+        saved = _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write, _dl_flt.consult
+        _dl_ec.allow_on = lambda held, on, now=None: False if cut else on
+        _dl_fh.gate = lambda held, inputs, value, now=None: True if frost and value is False else value
+        _dl_sh.hold_supply = lambda held, inputs, boosts, value, *a, **k: None if hold else value
+        _dl_sh.supply_write = lambda entry, held, inp, on, signals: on
+        _dl_flt.consult = lambda entry, inp, now=None: fault
+        try:
+            await coord._write_supply(not frost)
+        finally:
+            _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write, _dl_flt.consult = saved
+        return [(slot, value, reason) for _at, slot, value, reason in _dl_pa.state_for(coord).writes]
+
+
+    _dl_reasons = {k: _asyncio.run(_dl_gate_reason(**{k: True})) for k in ("cut", "frost", "hold")}
+    _dl_reasons["none"] = _asyncio.run(_dl_gate_reason())
+    _dl_reasons["fault"] = _asyncio.run(_dl_gate_reason(cut=True, fault=True))
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: a supply write the early cut-off turned off is noted early_cutoff, one a "
+        "frost hold turned on frost_hold, one a supply hold kept back is not noted at all, nor an OFF a latched "
+        "fault hold leaves (fault_hold); null control: an untouched write carries its source (action, with no "
+        "plan to speak)",
+        _dl_reasons == {"cut": [("supply", False, "early_cutoff")], "frost": [("supply", True, "frost_hold")],
+                        "hold": [], "none": [("supply", True, "action")], "fault": []},
+        f"{_dl_reasons=}",
+    )
+
+
+    # Through the arbiter's own pass: a closed row is saved once, Observe included (it writes nothing
+    # else), and the mode writes of the step's row and of the off restore are noted with their reason.
+
+
+    def _dl_saved(coord):
+        raw = _dl_storage._DISK.get(f"heatpump_optimizer_{coord.entry.entry_id}_pump_duty")
+        return None if raw is None else [r["start"][11:16] for r in json.loads(raw).get("log", ())]
+
+
+    _dl_obs = _PaCoord(_PA_TUYA, duty="observe")
+    _dl_run(_dl_obs, 0)
+    _dl_run(_dl_obs, 5)
+    _dl_obs_open = _dl_saved(_dl_obs)
+    _dl_run(_dl_obs, 16)
+    _dl_obs_closed = _dl_saved(_dl_obs)
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: under Observe the pass that closes a step saves the record with that row; "
+        "null control: the passes inside the step save nothing",
+        _dl_obs_open is None and _dl_obs_closed == ["06:00"],
+        f"{_dl_obs_open=} {_dl_obs_closed=}",
+    )
+    _dl_ctl = _PaCoord(_PA_TUYA)
+    _dl_settled(_dl_ctl)
+    _dl_turn_off(_dl_ctl)
+    _dl_ctl_modes = [(value, reason) for _at, slot, value, reason in _dl_pa.state_for(_dl_ctl).writes if slot == "mode"]
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release",
+        _dl_ctl_modes == [("DHW", "step"), ("HEATDHW", "release")],
+        f"{_dl_ctl_modes=}",
+    )
+
+
+    # The sensor: created only while the duty option is not off, its state the last closed
+    # row's verdict, unavailable before one closes, written on the arbiter's close signal.
+    def _dl_sensors(duty):
+        hass = FakeHass({})
+        coord = Coord(hass, FakeEntry(data={**_LC_DATA, "pump_duty_mode": duty}))
+        added = []
+        _asyncio.run(_dl_sensor.async_setup_entry(hass, SimpleNamespace(runtime_data=coord, entry_id="dl"), added.extend))
+        return coord, [e for e in added if isinstance(e, _dl_sensor.DutyStepSensor)]
+
+
+    _dl_coord, _dl_ent = _dl_sensors("observe")
+    _dl_off = _dl_sensors("off")[1]
+    _dl_e = _dl_ent[0] if _dl_ent else None
+    _dl_before = (_dl_e.available, _dl_e.native_value) if _dl_e else None
+    if _dl_e is not None:
+        _dl_e.hass = _dl_coord.hass
+        _asyncio.run(_dl_e.async_added_to_hass())
+        _dl_pa.state_for(_dl_coord).log.append(_dl_row(_dl_past))
+        _dl_send(_dl_coord.hass, _dl_pa.DUTY_STEP_SIGNAL.format(_dl_coord.entry.entry_id))
+    R.check(
+        "R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable "
+        "until a row closes, then the row's verdict, written once on the close signal",
+        len(_dl_ent) == 1 and _dl_off == [] and _dl_before == (False, None)
+        and _dl_e.available and _dl_e.native_value == "no-rise"
+        and _dl_e.extra_state_attributes["counts"] == {"no-rise": 1}
+        and len(_dl_e.__dict__.get("ha_state_writes", [])) == 1,
+        f"{_dl_ent=} {_dl_off=} {_dl_before=}",
+    )
 
 
 if __name__ == "__main__":
