@@ -21,7 +21,6 @@ from homeassistant.helpers.translation import async_get_translations
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
-    from homeassistant.helpers.typing import UndefinedType
 
     from .coordinator import HeatPumpOptimizerConfigEntry
 
@@ -598,14 +597,9 @@ def entry_identity(user_input: Mapping[str, Any]) -> str:
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
 
 
-# Home Assistant's "keyword not given" sentinel, which ``async_update_entry``
-# skips. 2026.12 named it ``Undefined``; ``UNDEFINED``, the only name before,
-# is from then a deprecated alias that logs a warning naming this integration
-# on every start and goes in 2027.12. Looked up in the module's namespace, so
-# a core carrying the new name never reaches the module's alias hook.
-_KEEP_ID: UndefinedType = (
-    vars(ha_typing)["Undefined"] if "Undefined" in vars(ha_typing) else ha_typing.UNDEFINED
-)
+# The not-given sentinel: Undefined since 2026.12, where reading UNDEFINED logs a deprecation.
+_KEEP_ID: ha_typing.UndefinedType = (vars(ha_typing)["Undefined"] if "Undefined" in vars(ha_typing)
+                                     else ha_typing.UNDEFINED)
 
 
 def _in_force(entry: Any) -> dict[str, Any]:
@@ -619,7 +613,7 @@ def identity_update(
     *,
     data: Mapping[str, Any] | None = None,
     options: Mapping[str, Any] | None = None,
-) -> str | UndefinedType:
+) -> str | ha_typing.UndefinedType:
     """``unique_id=`` for a write of ``data``/``options`` that changes an
     identity answer, re-derived as the reconfigure step does (D10-s1-01).
 
