@@ -1282,19 +1282,24 @@ def _self_test() -> int:
                             gr("R10-CONS", "not-started", ["R10-PR"]), gr("R10-DEAD", "done", ["R10-PR"]),
                             gr("R10-OTHER", "not-started", ["R10-LIVE"]), gr("R10-NS", "not-started")]},
                 set(), None, pr_group="R10-PR")
+    # each arm reads the bad row by its status and every row's notes, never `rows[0]`:
+    # an index that raises names no check, so a mutant it kills reads CRASHED
+    def bad_msg(r):
+        return next((x["bad"][0] for x in r["rows"] if x["status"] == "bad" and x["bad"]), "") if r["b"] == 1 else ""
+
     for g in ("R10-GONE", "R10-ABS"):
         r = run(plant.rstrip() + f" Carry: {g}\n", d=Dcl)
-        msg = r["rows"][0]["bad"][0] if r["b"] == 1 else ""
+        msg = bad_msg(r)
         check(f"a closed group ({g}) is refused naming it and listing the live after-edged consumers",
               g in msg and "R10-CONS" in msg and "R10-OTHER" not in msg and "R10-DEAD" not in msg
               and "R10-NS" not in msg)
     r = run(plant.rstrip() + " Carry: R10-ABS\n", d=Dcl)
     check("an absorbed destination is refused naming absorbed_into",
-          "R10-ABS is absorbed into R10-CONS" in (r["rows"][0]["bad"][0] if r["b"] == 1 else ""))
+          "R10-ABS is absorbed into R10-CONS" in bad_msg(r))
     for g in ("R10-CONS", "R10-NS"):
         r = run(plant.rstrip() + f" Carry: {g}\n", d=Dcl)
         check(f"a live group ({g}) is accepted with no note (null control)",
-              r["u"] == 0 and r["b"] == 0 and r["rows"][0]["notes"] == [g])
+              r["u"] == 0 and r["b"] == 0 and [x["notes"] for x in r["rows"]] == [[g]])
     # THE SINK BARRIER (R10-CARRY-SINK-BARRIER, tvofi 2026-11-10): a carry goes to the
     # live group owning the seam, else the producing group keeps the fix. A group whose
     # PR merged (carries-open), a ruled one (refused, refuted) and a receiver-only group
