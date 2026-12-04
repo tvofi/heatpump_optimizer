@@ -8798,6 +8798,56 @@ async def seam_config_one_place():
     await recover(flow, "finish_now", {}, (("setup_overview", {}),))
 
 
+def not_given_sentinel_without_alias() -> None:
+    """Home Assistant 2026.12: config_flow keeps the not-given sentinel and
+    never reaches its deprecated aliases.
+
+    2026.12 named ``helpers.typing``'s sentinel ``Undefined``; ``UNDEFINED``
+    and ``UndefinedType`` became aliases the module's ``__getattr__`` serves,
+    logging a warning naming the integration that reached them (the 12-03
+    and 12-04 nightly-ha stable runs). A fresh copy of config_flow.py runs
+    against that module shape and against the floor's, the stub's own.
+    """
+    import importlib.util
+    import types
+
+    from homeassistant import config_entries as ce, helpers
+    from homeassistant.helpers import typing as floor
+
+    reached: list[str] = []
+    renamed = types.ModuleType("homeassistant.helpers.typing")
+    renamed.Undefined = object()
+
+    def alias(name: str):
+        if name in ("UNDEFINED", "UndefinedType"):
+            reached.append(name)
+            return renamed.Undefined if name == "UNDEFINED" else type(renamed.Undefined)
+        raise AttributeError(name)
+
+    renamed.__getattr__ = alias
+
+    def keep_id(module: types.ModuleType) -> object:
+        handler = ce.HANDLERS.get(const.DOMAIN)
+        sys.modules["homeassistant.helpers.typing"] = helpers.typing = module
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "heatpump_optimizer._config_flow_sentinel_probe", config_flow.__file__)
+            copy = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(copy)
+            return copy._KEEP_ID
+        finally:
+            sys.modules["homeassistant.helpers.typing"] = helpers.typing = floor
+            ce.HANDLERS[const.DOMAIN] = handler
+
+    got = keep_id(renamed)
+    R.check("HA 2026.12: config_flow keeps the renamed Undefined sentinel, and reaches "
+            "neither deprecated alias", got is renamed.Undefined and not reached,
+            f"sentinel {'is' if got is renamed.Undefined else 'is not'} Undefined; "
+            f"aliases reached: {reached or 'none'}")
+    R.check("...and on a core without the new name it keeps UNDEFINED, the floor's sentinel",
+            keep_id(floor) is floor.UNDEFINED and config_flow._KEEP_ID is floor.UNDEFINED)
+
+
 def stored_options_of_the_wrong_type() -> None:
     """R11-LATE-P1-OPTIONS: a stored option of the wrong type reads as its default.
 
@@ -9026,6 +9076,7 @@ async def main() -> int:
     await options_room_list()
     await options_fault_text_list()
     stored_options_of_the_wrong_type()
+    not_given_sentinel_without_alias()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)
