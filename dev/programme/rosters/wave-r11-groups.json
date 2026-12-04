@@ -11860,9 +11860,9 @@
    "source": "user",
    "brief": "Owner order 2026-12-03, fix all legal-risk gaps, packaging. The release.yml step Build the integration ZIP includes LICENSE and NOTICE in the ZIP and refuses a ZIP without them, shown failing on a ZIP built without them. pages.yml stages Mermaid's licence file beside the bundle it copies into the site. Copies of the licence files inside custom_components were tried and refused by the closure.py self-test (its shrink pins), so build the workflow route.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-owner-legal-packaging",
-    "commit": null,
+    "commit": "f213fba0a2d1a1d201e873d7decfd9e729c61d3d",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure both workflows first",
     "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps",
