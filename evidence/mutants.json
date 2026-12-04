@@ -1,7 +1,0 @@
-[
- {"name":"E-SLURP-DEL","file":"tools/audit/seat/record_beat.py","old":"\"--paginate\", \"--slurp\",","new":"\"--paginate\","},
- {"name":"E-PAGINATE-SLURP-DEL","file":"tools/audit/seat/record_beat.py","old":"\"--paginate\", \"--slurp\",","new":""},
- {"name":"C-CODE-CHECK-DEL","file":"tools/audit/seat/record_beat.py","old":"pages = json.loads(o) if code == 0 else None","new":"pages = json.loads(o)"},
- {"name":"D-ISINSTANCE-DEL","file":"tools/audit/seat/record_beat.py","old":"return any(isinstance(c, dict) and (c.get","new":"return any((c.get"},
- {"name":"B-PREPOST-OFF","file":"tools/audit/seat/record_beat.py","old":"    if thread_holds(repo, pr, f[\"sha\"], run):\n        out(f\"#{pr} {f['sha']} already","new":"    if False:\n        out(f\"#{pr} {f['sha']} already"}
-]

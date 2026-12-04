@@ -1,0 +1,20 @@
+NULL record_beat.py 0 record_beat self-test: 28 checks, 0 failed
+NULL beatd.jobs.json 0 beat_jobs self-test: 172 checks, 0 failed
+KILLED R-SLURP-DEL 1 record_beat self-test: 28 checks, 2 failed
+KILLED R-PAGINATE-DEL 1 record_beat self-test: 28 checks, 1 failed
+NOAPPLY R-CODECHECK 2
+KILLED R-ISINSTANCE 1 record_beat self-test: 28 checks, 2 failed
+KILLED R-PREPOST-OFF 1 record_beat self-test: 28 checks, 3 failed
+KILLED R-POSTREF-OFF 1 record_beat self-test: 28 checks, 1 failed
+KILLED R-SHA-DEL 1 record_beat self-test: 28 checks, 2 failed
+SURVIVED R-STARTSWITH-IN 0 record_beat self-test: 28 checks, 0 failed
+SURVIVED R-PREFIX-NOSPACE 0 record_beat self-test: 28 checks, 0 failed
+KILLED R-UNREADABLE-FALSE 1 record_beat self-test: 28 checks, 1 failed
+KILLED R-ANY-ALL 1 record_beat self-test: 28 checks, 1 failed
+KILLED R-PREPOST-RETURN-RAISE 1 record_beat self-test: 28 checks, 2 failed
+KILLED R-POSTREF-RETURN-RAISE 1 record_beat self-test: 28 checks, 1 failed
+KILLED B-900-899 1 beat_jobs self-test: 172 checks, 1 failed
+restored: clean
+R-CODECHECK occurrences 2 applying the one in thread_holds at offset 6047
+KILLED R-CODECHECK 1 record_beat self-test: 28 checks, 1 failed
+restored: clean
