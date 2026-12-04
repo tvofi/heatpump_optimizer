@@ -343,7 +343,68 @@ def _heat_block_panel() -> None:
           lambda: frozen_in and lh.space_settle_until is not None and boost_mod.space_learning_frozen(lc))
     check("null control: no block, no freeze", lambda: not boost_mod.space_learning_frozen(_panel_coord()))
 
+    _survivor_kills()
     _d12_matrix()
+
+
+def _survivor_kills() -> None:
+    """One check per site the diff's mutation pass left alive."""
+    rail = arb.COLD_RAIL_C
+    near = _snap(state=SimpleNamespace(room_temperature=None, outdoor_temperature=rail + 0.5, dhw_temperature=50.0))
+    clear = _snap(state=SimpleNamespace(room_temperature=None, outdoor_temperature=rail + 1.5, dhw_temperature=50.0))
+    check("the outdoor resume margin: 0.5 K above the rail still holds off, 1.5 K resumes; null: no margin, none",
+          lambda: boost_mod.block_release_reason(None, "space", NOW, near, resume=True) == boost_mod.RELEASE_COLD
+          and boost_mod.block_release_reason(None, "space", NOW, clear, resume=True) is None
+          and boost_mod.block_release_reason(None, "space", NOW, near) is None)
+    real_window = boost_mod._window_open
+    boost_mod._window_open = lambda _s, _n: True
+    try:
+        tank = lambda t: _snap(state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=t))  # noqa: E731
+        held_tank = boost_mod.block_release_reason(None, "dhw", NOW, tank(41.5), resume=True)
+        free_tank = boost_mod.block_release_reason(None, "dhw", NOW, tank(42.5), resume=True)
+        plain = boost_mod.block_release_reason(None, "dhw", NOW, tank(41.5))
+    finally:
+        boost_mod._window_open = real_window
+    check("the tank resume margin: 1.5 K above its minimum still holds off, 2.5 K resumes; null: no margin, none",
+          lambda: held_tank == boost_mod.RELEASE_TANK and free_tank is None and plain is None)
+    fe = boost_mod.BoostState()
+    fe.set("space", True, NOW, block=True, duration=4 * H)
+    check("a space block projects the learners' freeze to its end plus the tail of its length",
+          lambda: fe.freeze_end() == NOW + 4 * H + boost_mod.settle_tail(4 * H))
+    spent = boost_mod.BoostState()
+    spent.space_settle_until, spent.space_boosted = NOW - H, 3 * H
+    spent.set("space", True, NOW, block=True)
+    check("a space block pressed after a spent tail starts the boosted sum afresh",
+          lambda: spent.space_boosted == timedelta(0))
+    pc = _panel_coord()
+    boost_mod.held_for(pc).blocked["space"] = boost_mod.dt_util.now() - timedelta(seconds=1)
+    _applied(pc)
+    check("a space block ending at a cycle persists its learner tail; null control: no block, no write",
+          lambda: len(pc.persists) == 1 and (_applied(_panel_coord()) is not None)
+          and boost_mod.held_for(pc).space_settle_until is not None)
+    stray = boost_mod.BoostState()
+    stray.held_off["dhw"] = (boost_mod.RELEASE_TANK, NOW)
+    boost_mod.hold_off(stray, lambda _c, resume=False: None, NOW)
+    check("a verdict whose block is gone is dropped", lambda: stray.held_off == {})
+    edge = boost_mod.BoostState()
+    edge.set("space", True, NOW, block=True, duration=6 * H)
+    edge.held_off["space"] = (boost_mod.RELEASE_ROOM, NOW)
+    boost_mod.hold_off(edge, lambda _c, resume=False: None, NOW + boost_mod.HOLD_OFF_MIN)
+    check("a held-off block resumes at exactly the 60 min minimum", lambda: edge.held_off == {})
+    warm = boost_mod.BoostState()
+    warm.set("space", True, NOW, block=True)
+    warm.set("dhw", True, NOW, block=True)
+    warm.channels = boost_mod.CHANNELS
+    check("a full block outside cooling passes a held-back None: no OFF written over a write the gate withheld",
+          lambda: boost_mod.supply_link(warm, None, cooling=False, switch_on=True, now=NOW) is None
+          and not warm.cool_off)
+    held_sw = _panel_coord(snap=_snap(state=SimpleNamespace(
+        room_temperature=ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C, outdoor_temperature=5.0, dhw_temperature=50.0)))
+    _press_all(held_sw)
+    _applied(held_sw)
+    attrs = switch_mod.BlockSpaceSwitch(held_sw, held_sw.entry).extra_state_attributes
+    check("a held-off block's switch keeps its window and says why it is held off",
+          lambda: attrs.get("block_release") == boost_mod.RELEASE_ROOM and "finishes_at" in attrs)
 
 
 def _d12_matrix() -> None:
