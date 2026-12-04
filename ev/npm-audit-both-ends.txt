@@ -1,0 +1,11 @@
+== fa702d956854196e94e788bf8cb0514a445ce0db
+DOMPurify SAFE_FOR_TEMPLATES bypass: nested <form> makes a template expression reassemble when sanitized output is reparsed - https://github.com/advisories/GHSA-hrxw-jjj6-2g2j
+fix available via `npm audit fix`
+node_modules/dompurify
+
+1 high severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+== f9c345e176a315546c460f62ce5b06e6788397fa
+found 0 vulnerabilities

@@ -1,0 +1,10 @@
+== fa702d95 sha256 336df803d87a38b7
+(ti=>Lor(ti),"DOMPurify");if(t.version="3.4.17",t.removed=[],!r||!
+ 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE *)
+1
+/tmp/tmp.RhzDZJcwj4/tools/site/node_modules/mermaid/dist/mermaid.core.mjs
+== f9c345e1 sha256 336df803d87a38b7
+(ti=>Lor(ti),"DOMPurify");if(t.version="3.4.17",t.removed=[],!r||!
+ 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE *)
+1
+/tmp/tmp.EiSwlwXxX6/tools/site/node_modules/mermaid/dist/mermaid.core.mjs
