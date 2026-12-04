@@ -1,0 +1,5 @@
+BASELINE rc=0 :: FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+M3 rc=1 :: FIXTURE VACUOUS: a present but empty `Third-party:` line drew 0 error(s) (); it must draw exactly one, naming `no `Third-party:` line`
+M8 rc=1 :: FIXTURE VACUOUS: the outside-certification arm on a pull URL with no number drew 0 error(s) (); it must draw exactly one, naming links no certification
+M11-host rc=1 :: FIXTURE VACUOUS: the outside-certification arm on a URL off github.com drew 0 error(s) (); it must draw exactly one, naming links no certification
+M12-nonempty rc=0 :: FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
