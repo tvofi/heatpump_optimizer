@@ -304,6 +304,26 @@ def self_test() -> int:
                 check(f"owed: {why}", False)
             except Owed as e:
                 check(f"owed: {why}", why in str(e), e)
+    # gh per argv: --paginate --slurp is a list of pages; --paginate alone merges the pages
+    # into one flat list; neither flag is page 1 only. The record sits on page 2.
+    rec = {"body": f"Merged #7 {full} (R9-FR-1)."}
+    pages = [[{"body": f"Merged #8 {'e' * 40}"}] * 100, [None, "not a comment", rec]]
+
+    def gh_pages(rc=0):
+        def run(argv):
+            if "--paginate" in argv and "--slurp" in argv:
+                return rc, json.dumps(pages)
+            return rc, json.dumps(pages[0] + pages[1] if "--paginate" in argv else pages[0])
+        return run
+    for name, sha, rc, want in (
+            ("a record on page 2 beside non-dict elements is read, under --paginate --slurp", full, 0, True),
+            ("null control: the same thread under another sha is not the record", "f" * 40, 0, False),
+            ("gh exiting 1 while printing a list holding the record settles nothing", full, 1, None)):
+        try:
+            got = thread_holds(DEFAULT_REPO, 7, sha, gh_pages(rc))
+        except Exception as e:  # a non-dict element must not raise
+            got = e
+        check(name, got is want, got)
     print(f"record_beat self-test: {n[0]} checks, {len(fails)} failed")
     return 1 if fails else 0
 
