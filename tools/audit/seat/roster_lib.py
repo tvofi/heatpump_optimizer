@@ -941,6 +941,22 @@ def brief_lines(roster: dict, group_id: str) -> list[str]:
     return out
 
 
+def group_model(group: dict | None, role: str) -> tuple[str | None, str]:
+    """The model the roster rules for `role` (`fixer`, `reviewer`) of `group`, and the field
+    it was read from, or (None, ""): the `model` table's `<role>` key, else a string `model`
+    as the fixer's (R10-REPLAY-OPEN-LOG holds `"model": "sonnet"`), else the legacy
+    `<role>Model` field. The one reader of a group's model field (cloud_dispatch.py,
+    review_strength.py)."""
+    group = group or {}
+    model = group.get("model")
+    for field, val in ((f"model.{role}", model.get(role) if isinstance(model, dict) else None),
+                       ("model", model if role == "fixer" and isinstance(model, str) else None),
+                       (f"{role}Model", group.get(f"{role}Model"))):
+        if isinstance(val, str) and val:
+            return val, field
+    return None, ""
+
+
 def norm_group(s: str) -> str:
     """A roster group id or branch tail normalized for comparison:
     lowercased with ``_`` written as ``-``. `group_for_branch` and the
@@ -1349,6 +1365,15 @@ def _self_test() -> int:
         n[0] += 1
         if not ok:
             fails.append(f"{name} (got: {got})")
+
+    # the one reader of a group's model field: the table, a string `model` (the fixer's), the legacy field
+    both = {"model": {"fixer": "opus"}, "fixerModel": "sonnet", "reviewerModel": "haiku"}
+    got = [group_model(g, r) for g, r in ((both, "fixer"), (both, "reviewer"), ({"model": "sonnet"}, "fixer"),
+                                         ({"model": "sonnet"}, "reviewer"), ({"model": None, "fixerModel": "opus"}, "fixer"),
+                                         ({"model": {}}, "fixer"), (None, "fixer"))]
+    check("group_model: model.<role> first, a string model is the fixer's only, then <role>Model; none is (None, '')",
+          got == [("opus", "model.fixer"), ("haiku", "reviewerModel"), ("sonnet", "model"), (None, ""),
+                  ("opus", "fixerModel"), (None, ""), (None, "")], got)
 
     # the tree gate: a stubbed reader of origin/main
     present = {"docs/x.md"}

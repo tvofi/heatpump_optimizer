@@ -284,8 +284,7 @@ def pr_facts(repo: Path, tree: str, roster: str | None, verdicts: list[dict],
     facts = {}
     for pr, head in last.items():
         row = git(repo, "show", f"{tree}:dev/programme/delivery/{pr}.md", check=False)
-        g = GROUP_RE.search(row)
-        grp = groups.get(g[1]) if g else None
+        grp = row_group(row, groups)
         if pr in merges:
             base, head, branch = merges[pr][0] + "^1", merges[pr][1], merges[pr][2]
         else:
@@ -308,11 +307,21 @@ def pr_facts(repo: Path, tree: str, roster: str | None, verdicts: list[dict],
     return facts
 
 
+def row_group(row: str, groups: dict) -> dict | None:
+    """The roster group a delivery row names: of each GROUP_RE match in turn, its longest
+    `-`-segment prefix that is a roster member, so a part suffix (`R11-X-p2`, a lower-case
+    segment GROUP_NAME reads as part of the id) resolves to its group `R11-X`."""
+    for m in GROUP_RE.finditer(row):
+        parts = m[1].split("-")
+        for k in range(len(parts), 1, -1):
+            if "-".join(parts[:k]) in groups:
+                return groups["-".join(parts[:k])]
+    return None
+
+
 def fixer_of(grp: dict | None) -> str:
-    """The group's fixer model: `model.fixer`, or a string `model` itself (a roster
-    group may hold `"model": "sonnet"`), else "none"."""
-    model = (grp or {}).get("model")
-    return (model if isinstance(model, str) else (model or {}).get("fixer")) or "none"
+    """The group's fixer model (`roster_lib.group_model`), else "none"."""
+    return roster_lib.group_model(grp, "fixer")[0] or "none"
 
 
 def stratum(by: str, v: dict, facts: dict[int, dict], taught: tuple[str, ...] = (),
@@ -483,6 +492,15 @@ def self_test() -> int:
     m = GROUP_RE.search("| 4062 | R11-CARRY-PREDICT | merged |")
     check("an upper-case group id in a delivery row reads as before (null control)",
           bool(m) and m[1] == "R11-CARRY-PREDICT")
+    members = {g: {"group": g} for g in ("R11-CARRY-PREDICT", "R11-SEAM-store-cells", "R11-SEAM-store-p2")}
+    got = [(row_group(r, members) or {}).get("group") for r in (
+        "| 4100 | R11-CARRY-PREDICT-p2 | merged |", "| 1 | R11-SEAM-store-cells | merged |",
+        "| 2 | R11-SEAM-store-p2 |", "| 3 | R11-SEAM-store-p3 |", "| 4 | R9-GONE-p2 then R11-CARRY-PREDICT |",
+        "| 5 | R11-CARRY |")]
+    check("a delivery row's group is the longest roster-member prefix of a match: a part suffix reads its group, "
+          "a member with a lower-case segment reads whole, a later match is read past an unknown one",
+          got == ["R11-CARRY-PREDICT", "R11-SEAM-store-cells", "R11-SEAM-store-p2", None,
+                  "R11-CARRY-PREDICT", None])
     env = throwaway_git_env()
     with tempfile.TemporaryDirectory() as d:
         R = Path(d)
@@ -659,6 +677,26 @@ def self_test() -> int:
         check("fixer: a string model is the fixer model (R10-REPLAY-OPEN-LOG's \"sonnet\"); null: the dict reads its fixer key, none reads none",
               (fixer_of({"model": "sonnet"}), fixer_of({"model": {"fixer": "opus"}}), fixer_of({"model": {}}), fixer_of(None))
               == ("sonnet", "opus", "none", "none"))
+        check("fixer: a group holding only the legacy fixerModel reads it (R10-THERMAL-POWER-OPTION's \"opus\"), as cloud_dispatch dispatches it",
+              fixer_of({"model": None, "fixerModel": "opus"}) == "opus")
+        # census: every group of every roster in the tree reads one fixer model through both readers
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("cloud_dispatch", Path(__file__).with_name("cloud_dispatch.py"))
+        cd = importlib.util.module_from_spec(spec)
+        sys.modules["cloud_dispatch"] = cd
+        spec.loader.exec_module(cd)
+
+        def dispatched(g):
+            try:
+                return cd.resolve_model("fixer", g)[0]
+            except cd.Refusal:
+                return "none"
+        every = [g for r in sorted((ROOT / roster_lib.ROSTERS_DIR).glob("wave-r*-groups.json"))
+                 for g in json.loads(r.read_text())["groups"]]
+        shapes = {(type(g.get("model")).__name__, "fixerModel" in g) for g in every}
+        check(f"census: the fixer model review_strength strata read is the one cloud_dispatch runs, for all {len(every)} roster groups",
+              len(every) > 0 and {("dict", True), ("str", False), ("NoneType", True)} <= shapes
+              and [g["group"] for g in every if fixer_of(g) != dispatched(g)] == [])
         check("size: merged PR 5 reads its merge diff (160 lines, M<600); unmerged 6 its verdict head (20, S<150)",
               (f4[5]["size"], f4[6]["size"]) == ("M<600", "S<150"))
         check("product: 5 touches custom_components/, 6 only docs/",
