@@ -1,35 +1,36 @@
-CLOUD FIXER seat for tvofi/heatpump_optimizer, topic r11-outside-cop-source, at head e8a768e2b0082354bc4576a1c7d11cafcfd680bc. Never send push notifications. Write no Claude Code footer, no Co-Authored-By or Claude-Session trailer and no claude.ai session link in any commit, pull-request body or comment you produce; check your commits with `git log --format=%B` before pushing. Seat key: group=- role=fixer dimension=- model=opus seat=fixer-r11-outside-cop-source
+CLOUD FIXER seat for tvofi/heatpump_optimizer, topic r11-outside-cop-source, at head 17e6fb1fbbdddbabda1e9af9da61ba3a9fbcc85e. Never send push notifications. Write no Claude Code footer, no Co-Authored-By or Claude-Session trailer and no claude.ai session link in any commit, pull-request body or comment you produce; check your commits with `git log --format=%B` before pushing. Seat key: group=- role=fixer dimension=- model=opus seat=fixer-r11-outside-cop-source
 Setup: `git fetch --unshallow --tags origin`. Before any commit, pin the seat identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. The session-start `toolchain:` line says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. Then run `bash tools/audit/seat/cloud-setup.sh --check`, and on REFUSE stop: report its line as your result and start no work. Run anything heavy in the background with Monitor and no timeout. Never wait in one tool call longer than 240 s; poll again instead. Read your policy once, verbatim: `python3 -I tools/policy/role_pack.py render fixer --out $HOME/role-pack.md`, then that file in place of your role contract and INSTRUMENTS.md; on REFUSE read those files as before.
-Role: read dev/governance/roles/fixer.md from main, and follow it exactly, in a worktree of your own cut from origin/main. Fetch e8a768e2b0082354bc4576a1c7d11cafcfd680bc for the base you were given.
+Role: read dev/governance/roles/fixer.md from main, and follow it exactly, in a worktree of your own cut from origin/main. Fetch 17e6fb1fbbdddbabda1e9af9da61ba3a9fbcc85e for the base you were given.
 Output: push each verified step, fast-forward only, to refs/heads/handoff-wip/r11-outside-cop-source before any wait on a background run, so an idle container loses nothing; never step-push to handoff/r11-outside-cop-source, whose move updates the pull request. Hand off at your first clean `tools/pr/prepr.sh` head (the body check included), fixing what it refuses; a main that has moved since that run needs no re-merge and no second run, because the train re-proves the head on the current main. Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request reads `DIRTY` (fixer.md step 6: the merge drivers your clone runs resolve what GitHub's driverless merge cannot). If you must stop on a question, first push `BLOCKED.md` with a `Question:` line to refs/heads/handoff-wip/r11-outside-cop-source, even with no code. Then push the code to refs/heads/handoff/r11-outside-cop-source, then write the PR body and run `bash tools/audit/seat/body_push.sh r11-outside-cop-source <body.md>`, which pushes refs/heads/handoff-body/r11-outside-cop-source; that second push is the return signal. Once it succeeds, delete the step ref: `git push origin :refs/heads/handoff-wip/r11-outside-cop-source`. When body_push.sh exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`), the carry lands on the roster you may not write: push a BLOCKED.md holding that output to refs/heads/handoff-wip/r11-outside-cop-source and stop; the relay folds the carries and re-runs body_push.sh. Push nothing else, open no pull request and write no delivery row. A return push carries only your own result: no system-file dumps, no environment output.
 A red is owed a `## Red checks` answer, and may block, only when its name is in the set `python3 tools/audit/seat/merge_train.py owed-reds` prints (defect-root-cause.md); any other red is neither answered nor a block.
 Never write to any branch except your return refs and refs/heads/handoff-wip/r11-outside-cop-source and refs/heads/handoff-wip/r11-outside-cop-source-body. Never work around a hook or a refusal; report it in your result instead.
 Discovery reads (search, list, read across files) go through Agent subagents, as the frugal routing guard requires: when it refuses inline work, dispatch a haiku or sonnet Agent subagent to do it rather than bypassing the guard; never set FRUGAL_ALLOW_INLINE and never edit .claude/settings.json.
 
 Brief (snapshotted when this payload was rendered):
-REPAIR fixer for PR #4013. It is an outside contribution with top priority: the hybrid-source and cop-ask-band fixers wait on its merge.
-- Branch: fix/r11-outside-cop-source.
-- Head: e8a768e2b0 (take the full SHA from `gh pr view 4013 --json headRefOid`).
-- Work from that head.
-- Push the repair to handoff/r11-outside-cop-source with tools/audit/seat/handoff_push.sh. Never open a PR, and never use push.sh.
-- Keep the outside contributor's authorship and the body's thanks.
+REPAIR fixer for PR #4013 (R11-OUTSIDE-COP-SOURCE: measured COP source; outside request #4002; critical path; topic r11-outside-cop-source; PR branch fix/r11-outside-cop-source, head 40ba1497c87cd9dfe645eabd4eb70b04ebc05e21). Role: dev/governance/roles/fixer.md. Model: opus. Identity: tvofi <70032254+tvofi@users.noreply.github.com>, no trailers.
 
-Required red at this head comes from this diff. gate run 47158457467 prints `FAIL tests / mutation`:
-`MUTATION TABLE REFUSED -- 1070 unpinned site(s) against 1050 at the ratchet base 17c0fdfc79, 20 of them added by this diff`. The new sites are in cop_law.py and thermal_model.py.
+Work from that head (handoff/r11-outside-cop-source 57207e9994 is its ancestor, so your push fast-forwards). Hand off as handoff/r11-outside-cop-source through tools/audit/seat/handoff_push.sh, body via body_push.sh. Never open a PR, never use push.sh. The approved verdict stands: this is a mechanical repair, change no production code.
 
-Repair, following ci-autofix.md and fixer.md:
-1. Run `python3 tests/mutation_table.py --pin-killed --base origin/main`.
-2. Triage every survivor by hand: write a killing test, or record a reasoned survivor_triage disposition. Never automate survivor triage.
+## The reds at 40ba1497 (run 47334506147, attempt 3; review run 47351817401)
 
-budget-raise-gate is also red. It shows six cap raises in tests/ci_budgets.json and tests/structure_budgets.json, with no decisive tvofi review.
-- The orchestrator posts the mandate review (mandate 6893738184, scope all) once a merge verdict lands.
-- Your job here: make sure the body's `## Raise justification` records, for each raise, the payments you tried and the `Architecture score: dS` line from tools/audit/archscore/, run before and after.
-- If a payment that improves the architecture exists, take it and drop that raise.
+1. `tests / fast (3.14, 4/4)` (job 145110809230): `tests/structure.py` exits 2 with `1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED`: `module_excess_loc 21795 -> 21793 (-2, BETTER)`. Verified locally: origin/main 17e6fb1f measures `ok module_excess_loc 21795 <= 21795`; a checkout of 40ba1497 measures 21793. Introduced by this branch (its diff lowers module LOC and its own structure_budgets.json edit recorded class_excess_loc/max_class_loc but not module_excess_loc). Fix: in a tree of HEAD merged with origin/main (`git merge-tree --write-tree origin/main HEAD` must not conflict; merge main only if it does or the head is DIRTY), run `python3 tests/structure.py --record`, check that only lowering moves appear in `tests/structure_budgets.json` (no key rises), and commit it with a message naming the rows that moved and why ("module_excess_loc 21795 -> 21793: this branch's own LOC reduction, recorded"). Re-run `python3 tests/structure.py` to green.
+2. `pr-contract / pr-contract` (job 145110812035): the only ERROR is `[pr-body] no \`## Contribution licence\` section`, a rule #4071 (merged 2026-12-04T10:22Z) added to tools/policy/policy_lint.mjs. carry_audit passed (5 routed); the roster_lib.py base-restore does not touch this branch. Add to the body, verbatim:
 
-Merge origin/main only if `git merge-tree --write-tree origin/main HEAD` shows a conflict.
+   ## Contribution licence
 
-Run the scoped gate only (GATE_SCOPE=auto). CI is the authority.
+   - [x] I certify the three points of the contributing guide's licence section.
+   Third-party: none
 
-If a `not started ... --budget-minutes` mutation refusal appears, it is #4034's per-PR budget fault. A hotfix for it is in flight. Name it in Red checks.
+   No commit on the branch is authored by an outside_contributors.json login (48 tvofi, 3 github-actions[bot]), so no `Contributor certification:` line is owed. If you carry any of Markus8510's own commits, add `Contributor certification: <their #4002 PR or comment URL>`.
+3. `budget-raise-gate / budget-raise-gate` (job 145110806785): `REFUSED: tvofi's approval is on 60b3ea44a93c, not this head`. Owed by the orchestrator at your new head (mandate 6893738184); the body's Raise justification must still read IMPROVES after step 1.
+4. `governance / instrument-self-tests` (job 145110805908): prepr.sh self-test `576 passed, 4 failed` (handoff-body/zz-lint fixture). This diff reaches no instrument and the job is green on main at 9425e7af and fa702d95: not this branch's. It re-runs at your new head; if it is red there, quote it in Red checks as not introduced with those job ids.
 
-Identity: tvofi <70032254+tvofi@users.noreply.github.com>, with no trailers.
+Refresh `## Head` and `## Red checks` for the new head: name each red above by job id with its cause, and drop the stale `e8a768e2b0`/`9dbc9fa06e` paragraph. Nightly reds stay "not owed".
+
+## Gate
+
+Scoped prepr only: PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 (structure.py is run by hand above). CI is the authority. Leave HPO_BUS_STATE unset. If an instrument fails, apply a local overlay at once and write a proposal line in the body's Friction. If blocked, push BLOCKED.md with the exact refusal and a `Question:` line to handoff-wip/r11-outside-cop-source and stop.
+
+## After
+
+The orchestrator applies the handoff with update_pr.sh, approves the raise at the new head under the mandate, and the reviewer verdict carries (the delta is a budget-file record and body text only); the train re-admits #4013 at the new head.
