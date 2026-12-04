@@ -3911,13 +3911,13 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) PR 3682, item 674dc389: tools/audit/seat/merge_train.py's introduced read compares the head's self-test steps against the merge base's run, while CI runs the head merged into current main, so a step main added or broke later is attributed to the pull request; the base should be the main commit CI merged into. Re-measure each at your own base; drop what main already answers. [moved: R11-CARRY-MERGE-TRAIN-P3]"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "handoff/r11-carry-merge-train",
     "commit": "146d8b114f622766ae717790f907771d3750080b",
     "last_step": "part 1 of 3 merged as pull request 4029 (146d8b114f); carries 0 to 4 settled",
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3 | set-files files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_pause.py'] | recut 2026-12-02: part 4 is the four carries R11-CLOSEOUT-CLEANUP held for this seam (its carries 0, 4 and 17 and carry 7 item 2)",
-    "pr": 4029
+    "pr": 4073
    },
    "source": "programme"
   },
@@ -4197,13 +4197,13 @@
     "Split from R11-CLOSEOUT-CLEANUP carry 12 (0-based at roster dc7849173d), item (b), D13-s2-02, by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n- Class N-vocabulary-drift (#3766, no round-11 group held a finding of it): a record's writer holds one vocabulary and its reader holds another, so the writer accepts a word no read can close. Item (b) of the class sweep: D13-s2-02 (policy_lint.mjs frictionEntries/checkPrBody: 105 of 174 accepted entries name no --budgets rule file). Harness: `HPO_PLANDATA=$(mktemp -d) node dev/audit/rounds/round11/D13/s2/friction_keys.mjs`, re-run at your merge base. Expected direction: the count falls to 0 once one table owns the vocabulary and the other side derives from it. Issue 3766, which this group already lists."
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "fix/r11-carry-predict",
     "commit": "5e11c48f3918f8bcb097b984228eabf06a308f0d",
     "last_step": "part 1 merged as pull request 4025 (5e11c48f39); carries 0, 1, 2, 4 and 5 settled",
     "next_step": "dispatch part 2: carry 3 (R11-INTAKE-R10-RESIDUE carry 30 items 1 to 4, prepr body-check parity); it touches tools/pr/prepr.sh, so it lands after R11-INSTR-prepr-once or merges main in; part 3 is carry 6 with carry 30 items 5 and 7; part 4 is carries 8 to 10; carry 7 (item 336c1354) is open and unassigned",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: part 1 its own three carries with 128 and 133; part 2 carry 30 items 1 to 4; part 3 carry 30 items 5 and 7 with 166. Carry 30 item 6 is implemented on main at b616193b6a (refresh_round_rosters in tools/pr/ci_predict.py) and is not built | set-files files ['tools/pr/prepr.sh', 'tools/pr/ci_predict.py', '.github/workflows/pr-contract.yml', 'tools/policy/policy_lint.mjs', 'tools/policy/agreement.mjs'] -> ['tools/pr/prepr.sh', 'tools/pr/ci_predict.py', '.github/workflows/pr-contract.yml', 'tools/policy/policy_lint.mjs', 'tools/policy/agreement.mjs', 'tools/policy/brief_lint.mjs', 'tools/audit/carry_audit.py'] | recut 2026-12-02: part 4 is the three carries R11-CLOSEOUT-CLEANUP held for this seam (carry 6 item 1, carry 7 item 1, carry 12 item b)",
-    "pr": 4025
+    "pr": 4062
    },
    "source": "programme"
   },
@@ -10656,13 +10656,13 @@
     "Moved from R11-INTAKE-R10-RESIDUE carry 176 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom #3714 (r11-outside-honest-metered-floor-p2), body item 8b287256: The 86 cell-only declarations recorded in `_A6_CELL_SPENT` cost other leaves through their real loaders at head 2469c526: each owes a `whole=` reason or a loader that keeps its neighbours. Control: the cell check refuses any such field missing from the table, and refuses a stale entry. Re-measure with `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` (`RESULT domain_cell_spent`). This group is carries-open, so the carry goes to the intake group. Carry: R11-INTAKE-R10-RESIDUE (items 8b287256)"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "handoff/r11-seam-store-cells",
     "commit": "5b5d86ff383a44e8cb40b7a95c56aad619d40c66",
     "last_step": "cut by plan revision 7 (plan/r11, CHANGES-R6.md as amended by CHANGES-R7.md) from R11-INTAKE-R10-RESIDUE on the owner's ruling of 2026-12-02",
     "next_step": "designer (L, opus): design first, its first step the table re-measured (decision 0014); fixer only on Design review: approve, in seven parts by loader and seam, after R11-OUTSIDE-START-APPROACH merges; the parts whose loader is outside coordinator.py first",
     "note": "overlap admitted (R11-SEAM-product-text, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING): what a load admits, the concern of the persisted store, which no not-started group is chartered to change; the hot-file order is in the brief",
-    "pr": null
+    "pr": 4080
    }
   },
   {
@@ -11264,15 +11264,15 @@
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the reviewer minted on an unready head (local filings P-R11-FG2-PREMINT, P-R11-MINT-WRAPPER, P-R11-69, P-R11-19, P-R11-DISPATCH-UNIT-REDS): prototypes $HPO_STATE_DIR/r11/proto/premint and $HPO_STATE_DIR/r11/mint (wait for the required checks, then mint) and $HPO_STATE_DIR/r11/proto/P-R11-DISPATCH-UNIT-REDS (unit reds read before minting); ledger WORKAROUND cost 14 min and 5 min. A hand-fired reviewer bypasses the bus and so every check it runs; the hot-file check reads every verdict as unboarded in a cloud seat because the train state is unset there. Owed: dispatch and mint through the one predicate; pending waits, not ready names its cause. [moved: R11-INSTR-head-readiness-P3]",
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the verdict that cannot post or is not seen (local filings P-R11-03, P-R11-37, P-R11-82 red-head, P-R11-C8-CARRY-HEAD residue, P-confirm-signed-not-posted, P-R11-GATE-SWEEP-REVIEW-LOOP, P-R11-80): pull request 3936 carried the C8 head; the residue is the named-red case above, a verdict signed locally that never reached the pull request and is reported as posted, and a gate sweep that re-runs a review-event gate newer than a green pull-request gate. Owed: confirm judges the carried live head through the predicate, reports signed-not-posted as its own state, and a self-caused non-required red is named with its owner rather than left on the merge. [moved: R11-INSTR-head-readiness-P3]",
     "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), three classifiers for one question (local filings P-R11-76, P-R11-APPROVAL-OWED-MISS, P-R11-RELAY-CLASSIFY-ENV, P-R11-RELAY-CARRY-PENDINGCI, P-R11-BODYPUSH-NAMED-RED; overlays approval-owed-classifier and named-red-classify): `HPO_BUS_CLASSIFY`, `HPO_PACKET_CLASSIFY` and `HPO_RELAY_CLASSIFY` each point an instrument at a local classifier; the relay's was unset in its loop's environment, so a carry on a pending-CI head was relayed as red. Ledger WORKAROUND cost: 20 min (approval owed missed), 25 min (relay pending CI), 45 min (handoff body pushed by hand on a named Linux-only red), 10 min (named-red classifier). Prototypes $HPO_STATE_DIR/r11/proto/approval-owed-miss and $HPO_STATE_DIR/r11/proto/named-red-classify. [moved: R11-INSTR-head-readiness-P3]",
-    "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the packet and the train read a head differently (local filings P-R11-93, P-packet-carry-id-as-sha, P-R11-PACKET-ITEM-ID, P-preflight-fetch-pr-head, P-R11-FG5-TRAINADD, P-R11-NOCOPIES-AT-MERGE, P-R11-45): review_packet.py raises on a carry item id that is not a commit and on a roster ancestor that is not an object (13 ledger lines name a packet refused or unavailable); queue_pre_flight.py does not fetch the pull-request head, so a fork head or a just-pushed head reads as absent; a train add needs the verdict argument and says so only after refusing (prototype $HPO_STATE_DIR/r11/proto/trainadd, 6 min); the no-copies check runs at open and not at merge; merge_pr.sh printed that an optional red let it proceed and then exited 1 on the unstable merge state (2026-11-16, not re-measured at main: re-measure first)."
+    "From the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the packet and the train read a head differently (local filings P-R11-93, P-packet-carry-id-as-sha, P-R11-PACKET-ITEM-ID, P-preflight-fetch-pr-head, P-R11-FG5-TRAINADD, P-R11-NOCOPIES-AT-MERGE, P-R11-45): review_packet.py raises on a carry item id that is not a commit and on a roster ancestor that is not an object (13 ledger lines name a packet refused or unavailable); queue_pre_flight.py does not fetch the pull-request head, so a fork head or a just-pushed head reads as absent; a train add needs the verdict argument and says so only after refusing (prototype $HPO_STATE_DIR/r11/proto/trainadd, 6 min); the no-copies check runs at open and not at merge; merge_pr.sh printed that an optional red let it proceed and then exited 1 on the unstable merge state (2026-11-16, not re-measured at main: re-measure first). [moved: R11-INSTR-head-readiness-P3]"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-instr-head-readiness",
     "commit": "17c0fdfc7927e2872870825bb03cc9a2f3d098fb",
     "last_step": null,
     "next_step": "dispatch the designer: size L with no approved design (designer.md); the fixer follows Design review: approve",
-    "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-CARRY-MERGE-TRAIN, R11-CARRY-TICK-OWED, R11-CARRY-MACHINERY-CHECK, R11-CARRY-TOOLCHAIN): round-11 instrument triage 2026-12-02: the readiness seam; merge_train.py is shared with R11-CARRY-MERGE-TRAIN and bus.sh and review_packet.py with R11-CARRY-MACHINERY-CHECK, both after-edges; merge_train.py with R11-CARRY-TOOLCHAIN and cloud_relay.sh with R11-CARRY-TICK-OWED are a hot-file order, built on their merged heads",
+    "note": null,
     "pr": 4027
    }
   },
