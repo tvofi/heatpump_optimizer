@@ -9,6 +9,12 @@ The `slow` red (stress 268x and 52.44x, replay ref31 2.0841) is not changed here
 
 ## Head
 
+`d9b9830a9cffe946d2339b178b3fe8854bbf7401`: the previous head `8779b578` plus the merge of origin/main `6c57eb2ee6` (merge `9c5b0bf658`; git's merge resolved every path, no conflict and no hand resolution) and one commit recording `tests/structure_budgets.json` `class_excess_loc` 17045 -> 17044. Measured 2026-12-04 against origin/main `6c57eb2ee620db3000a8732ba3af5a8645a89745`.
+
+`8779b57824865a981519b32aea1936c023b1cbc5` merges main `e648b60` into the previous head: an automatic merge by the orchestrator, no resolution. The reviewed code is unchanged.
+
+`73ce3c7d220f89676809ddf7b108ca605c3d7204` merges the authored code head `a2fd9beb464e8125a32d24112d98944d3584c6b8`.
+
 a2fd9beb464e8125a32d24112d98944d3584c6b8: the reviewed 185454bb9f plus the merge of origin/main 69c36b4448 (#4048), the delivery row, mutation-autofix's pins (be04087eab) and one typing commit. Merge base 69c36b44489d7f647ab64725fc361f0b33a6f4a2, 2026-12-03.
 
 - Typing commit: `identity_update` returned `dict[str, str]`, and mypy checks a `**dict[str, str]` spread against every keyword of `async_update_entry`, none of them `str`-only. The return type is now `_IdentityWrite`, a `total=False` TypedDict holding only `unique_id`, so the spread is checked per key. Alternatives: returning `str | None` and branching at each of the three callers adds lines against a budget at zero headroom and restores the per-caller branch the spread removed; a `cast` or `# type: ignore` at each caller hides the check rather than typing it.
@@ -35,6 +41,8 @@ Both sites replace lines whose `killed_by` pins this branch deletes (`f48a0b1c`,
 
 ## Figures
 
+- `python3 tests/structure.py` at d9b9830a9c's parent (merge 9c5b0bf658): `class_excess_loc` budget 17045, measured 17044, BETTER, the one row printed; at origin/main 6c57eb2ee6 (null control) measured 17045, `STRUCTURE RATCHET PASSED`. The row is `HeatPumpOptimizerOptionsFlow` in `config_flow.py`: 779 lines at origin/main, 778 at the head (`ast` class spans over 300 lines, both trees). `--record` moved that row alone, downward.
+- `bash tools/pr/prepr.sh --self-test` (venv-ci python3) at merge 9c5b0bf658: `580 passed, 0 failed`, rc 0; at origin/main 6c57eb2ee6 (control): `580 passed, 0 failed`, rc 0.
 - `python3 tests/ha_contract.py --contracts-only` with real `homeassistant==2026.12.0` (Python 3.14 venv): base 2 of 70 FAILED, head ALL 68 PASSED. Stub provider at the head: ALL 112 PASSED. `--compare`: ALL 22 PASSED.
 - The same at the floor, `homeassistant==2025.6.0` (Python 3.13, `pycares<5`): head ALL 68 PASSED. The container lane did not run locally because there is no Docker daemon here. This pull request's `nightly-ha (floor)` arm is the first run of the lane at 2025.6.0.
 - Every integration module imported under 2026.12.0 (a scratch probe that imports each module and keeps every warning `helpers.deprecation` logs; 104 of 113 import, the rest need packages not installed): base logs 2 deprecation reports, head logs 0.
@@ -44,6 +52,11 @@ Both sites replace lines whose `killed_by` pins this branch deletes (`f48a0b1c`,
 - `GATE_SCOPE=auto` prints `MODE: FULL` because `.github/actions/nightly-ha/action.yml` changes the gate itself. The full suite was not run locally, so CI is the authority for the code gate. Run locally at the head: `tests/config_flow_steps.py` ALL 763 PASSED; `tests/entities.py` 1 of 2857 FAILED, "a measured script's late-writing descendant is waited for, not recorded as nodata". That check fails the same way on origin/main and is a timing check; the machine was at load average 120-145.
 
 ## Red checks
+
+- `tests / fast (3.14, 3/4)` (job 144684848678, run 47222908467, at `8779b578`): `tests/structure.py` exited 2 with `1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED`, `class_excess_loc` 17045 measured 17044. Re-measured after the merge with main: the same row, the same delta. Recorded in d9b9830a9c, downward only (Figures). Cheaper detector: `python3 tests/structure.py` before every push, which `fixer.md` step 5 already requires and `prepr.sh` runs; it ran clean at the authored head and the row moved at a later merge. The finding is recorded, nothing built.
+- `governance / instrument-self-tests` (job 144673574495, run 47222908467, at `8779b578`), step "Show the pre-PR self-check refusing its own fixtures": `572 passed, 4 failed`, the four body_push arms (`fatal: ambiguous argument 'refs/heads/handoff-body/zz-lint'`). The same self-test at the merged head reads `580 passed, 0 failed`, and at origin/main 6c57eb2ee6 the same (Figures): the red was the stale base `e648b60a`, which main's later merges repair. This diff touches neither `prepr.sh` nor `body_push.sh`; no code changed for it. Not in the `merge_train.py owed-reds` set.
+- `tests / mutation` (run 47222908467, at `8779b578`): `MUTATION TABLE REFUSED -- nothing was measured: ... 2 not started for --budget-minutes`. That is the #4034 class: the mutation lane's time budget, not this diff's sites. Owner #4069 (r11-hotfix-mutation-budget); no code change here.
+- `pr-contract / pr-contract` (job 144725021849, run 47222908467, at `8779b578`): the step "Wait for code scanning and list its open alerts" failed with `FAIL closed: ApiError: repos/tvofi/heatpump_optimizer/actions/runs/47222908467/jobs: HTTP 502 Server Error`. That is a GitHub API outage inside the job's read of the run, outside this repository and this diff; every later contract step passed (`CARRY-AUDIT: 0 finding item(s)`). It clears on a rerun of the job.
 
 `nightly-ha (stable)` and `slow` on the Nightly, both on main. The first is closed by this diff. The cheapest detector for an upstream deprecation is a run against the upstream package, which this lane already is. The second is not changed here. Its measured cause is in RESUME.md: #3805 (274078eab0) raised `shoulder/tariff+pv+cycle`'s solver work 2.6x (evaluations 1518 -> 3922), and #3960 (958c1df78f) raised the 2z/space scenarios'. Neither pull request ran stress.py, because #3885 removed it from pull requests.
 - `tests / typing` at 2a3466cdd2: 15 `arg-type` errors from the `**identity_update(...)` spread of a `dict[str, str]` (Head above). Fixed in a2fd9beb46: the ruler reads 0. Cheaper detector: the ruler itself, run locally on a production diff before the handoff; it ran in CI only. It needs the typing venv no gate lane has, so no edit-time hook is built: the finding is recorded, and a fixer runs `tests/typing_ruler.py --mypy` before a handoff that changes a signature.
