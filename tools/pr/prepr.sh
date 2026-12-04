@@ -161,8 +161,10 @@ injobs && /^ +[A-Za-z0-9_-]+:[[:space:]]*(#.*)?$/ {
   # A ref's blob written out by `git show <ref>:<path> >` restores that file as surely
   # (R11-CARRY-PREDICT carry 8: mutation-pins ran the event base's mutation_table.py
   # from such a copy, under a name the census did not read); only a classified
-  # PINNED source classifies it.
-  if ($0 ~ /git show [^#|]*:[^ #|]+[[:space:]]*>/) { mentions = 1; if ($0 ~ /git show "\$(\{PINNED\}|PINNED)":/ && expr != "") pinstyle = expr }
+  # PINNED source classifies it. The run's own commit is no pin: `git show
+  # "${GITHUB_SHA}:<path>"` writes the tree under test, the one the checkout
+  # already holds (release.yml's LICENSE and NOTICE, #4058), so it names nothing.
+  if ($0 ~ /git show [^#|]*:[^ #|]+[[:space:]]*>/ && $0 !~ /git show "?\$(\{GITHUB_SHA\}|GITHUB_SHA)"?:/) { mentions = 1; if ($0 ~ /git show "\$(\{PINNED\}|PINNED)":/ && expr != "") pinstyle = expr }
   # The merge queue's base sits between the two (round-9 process review item 2):
   # a `merge_group` run has no pull request and grades like one, never like main.
   # A ci.yml callee's dispatch naming a PR takes its base before `github.sha`.
@@ -3678,6 +3680,14 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   sed 's/ > tests\/_m_base.py//' "$WF/show.yml" > "$WF/show-read.yml"
   [ -z "$(pin_read problems "$WF/show-read.yml")" ]
   st $? 0 "a \`git show\` to stdout, writing no file, restores nothing (null control)"
+  # The run's own commit is the tree under test, not a pin (release.yml, #4058).
+  sed 's/"\$PR_BASE":\([^ ]*\)/"${GITHUB_SHA}:\1"/' "$WF/show.yml" > "$WF/show-own.yml"
+  sed 's/"\$PR_BASE"/"$GITHUB_SHA"/' "$WF/show.yml" > "$WF/show-own2.yml"
+  [ -z "$(pin_read problems "$WF/show-own.yml" "$WF/show-own2.yml")" ]
+  st $? 0 "a \`git show\` of the run's own \`\${GITHUB_SHA}\` writes the tree under test, no pin"
+  sed 's/"\$PR_BASE":\([^ ]*\)/"${GITHUB_SHA_BASE}:\1"/' "$WF/show.yml" > "$WF/show-near.yml"
+  [ -n "$(pin_read problems "$WF/show-near.yml")" ]
+  st $? 0 "and a ref merely prefixed GITHUB_SHA stays unclassified (null control)"
   touch "$WF/empty/none.yml"
   pinned_verdict "$PREPR_PATH" "$WF/empty/none.yml" >/dev/null
   st $? 1 "a reader that finds no pinned grader at all is refused"
