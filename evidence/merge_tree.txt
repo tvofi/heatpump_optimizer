@@ -1,2 +1,3 @@
-ee16afa5c6b75c079704c49ab5805f861fa510d1
-rc=0
+LEDGER-MERGE: resolved tests/closures.json
+7854f1d1d00907fd6ca1c15d55d9bff118ed5345
+merge-tree rc=0

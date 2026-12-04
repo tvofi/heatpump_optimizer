@@ -549,7 +549,7 @@
   ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
   ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
   ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
-  RESULT base=6c57eb2ee620 files=218 long_units_base=2280 long_units_head=2280
+  RESULT base=53923146b889 files=217 long_units_base=2279 long_units_head=2279
   ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
   ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
 
