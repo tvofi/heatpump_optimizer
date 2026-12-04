@@ -560,12 +560,14 @@ review_freeze() { # <pr> <head> <verdict refs file>: prints VERDICT, REVIEW or U
 # THE TOOLS TREE (P283). update_pr.sh refuses a checkout behind origin/main under the tools
 # (pr_args.sh's pr_tools_fresh), and the relay's own checkout is stale whenever main moves them;
 # the relay never moves that checkout, because bash reads a running script from its file as it
-# goes. So it runs update_pr.sh from a worktree it owns, <state>/relay-tools, added once detached
-# and checked out at origin/main before each update when clean. One that is dirty, or held by
-# another relay (the mkdir lock <state>/relay-tools.lock naming a live pid; a dead pid's is taken
-# over), is refused by name and left untouched; the update waits for the next pass.
-tools_level() { # <state>: prints the levelled tree's seat directory, or why not: rc 75 busy, 2 refused
-  local tw=$1/relay-tools o
+# goes. So it runs update_pr.sh from a worktree it owns, <state>/relay-tools-<k> for update slot k
+# (R11-CARRY-RELAY-P12: one tree per concurrent update), added once detached and checked out at
+# origin/main before each update when clean. One that is dirty, or held by another update (the mkdir
+# lock <state>/relay-tools-<k>.lock naming a live pid: the relay's while it levels, then the job's
+# wrapper, which frees it at its end; a dead pid's is taken over), is refused by name and left
+# untouched; the update waits for the next pass.
+tools_level() { # <state> <slot>: prints the levelled tree's seat directory, or why not: rc 75 busy, 2 refused
+  local tw=$1/relay-tools-$2 o
   if ! mkdir "$tw.lock" 2>/dev/null; then
     o=$(cat "$tw.lock/pid" 2>/dev/null)
     if [ -n "$o" ] && kill -0 "$o" 2>/dev/null; then echo "the relay's tools tree $tw is busy (pid $o)"; return 75; fi  # mut:toolsbusy
@@ -614,9 +616,87 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
   case $? in 0|1) level_set handoff-no-pr "$state/cloud-level-handoff.$$";;
     *) echo "cloud_relay: the ledger could not derive the handoff level; it stays as it was" >&2; rm -f "$state/cloud-level-handoff.$$";; esac
 }
-handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of its head
-  local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} repo=${HPO_RELAY_REPO:-tvofi/heatpump_optimizer} f pr br head topic hs bs bd body iss nh nonce urc held_prs released upd why code
-  local bf bonly key seed="" tries n cls ht
+# DETACHED UPDATES (R11-CARRY-RELAY-P12, carry 3 and the P12 stall instances): the pass never waits on an
+# update. handoff_arm launches each as a job, a directory under <state>/relay-jobs holding `fields` (pr, branch,
+# head, topic, handoff tip, body tip, body-only flag `-` or 1, the branch-lock name update_pr.sh holds), `start`
+# (the launch epoch), `pid` (the job's wrapper), the update's output and, at its end, `status`, its exit code
+# written atomically. The wrapper runs outside the relay's process tree and the update in a group of its own
+# (pr_own_group), so a stopped relay leaves the job, and the update ends its own children (R10-PUSHER-REAP).
+# Each handoff_arm first reaps every finished job through the tail below, then launches up to
+# HPO_RELAY_UPDATE_SLOTS (default 1) live jobs; a PR with a live job is `#<pr> UPDATING pid=<p> <age>s` on the
+# level. No bound kills a job: stuck_arm reports one past HPO_RELAY_JOB_STUCK_SECS.
+job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update, its exit code written to <job dir>/status at its end
+  local jd=$1 sl=$2 bo=$3 l rc r2; shift 3
+  echo "$BASHPID" > "$jd/pid"
+  trap ':' TERM INT HUP  # a handler, not an ignore: a stop interrupts this wait, never the update, which inherits no ignored signal
+  HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+  while :; do rc=0; wait "$l" || rc=$?; [ "$rc" -gt 128 ] && kill -0 "$l" 2>/dev/null || break; done
+  [ "$rc" -le 128 ] || { r2=0; wait "$l" 2>/dev/null || r2=$?; [ "$r2" = 127 ] || rc=$r2; }
+  [ "$sl" = - ] || rm -rf "$sl"  # the slot's tools tree is free once its update has ended
+  printf '%s\n' "$rc" > "$jd/status.tmp" && mv -f "$jd/status.tmp" "$jd/status"
+}
+job_live() { # <job dir>: rc 0 while the job has no status and its wrapper lives
+  local p; [ -f "$1/fields" ] && [ ! -f "$1/status" ] || return 1
+  p=$(cat "$1/pid" 2>/dev/null) && [ -n "$p" ] && kill -0 "$p" 2>/dev/null
+}
+job_locks() { # the branch-lock names of the live relay jobs, as each job recorded it (never rebuilt from a branch)
+  local jd; for jd in "${HPO_STATE_DIR:-$HOME/.local/state/hpo}"/relay-jobs/*/; do job_live "${jd%/}" && sed -n 8p "${jd%/}/fields"; done; return 0; }
+job_tail() { # <job dir> <rc>: one ended update's tail -- BUSY skip, content/retry record, the applied body, approve-held-runs, the reviewer dispatch
+  local jd=$1 urc=$2 pr br head topic hs bs bonly key tries n cls why nh nonce
+  { read -r pr; read -r br; read -r head; read -r topic; read -r hs; read -r bs; read -r bonly; } < "$jd/fields"
+  [ "$bonly" != - ] || bonly=; key="$topic $hs $bs"
+  tries=$(awk -F'\t' -v k="$key" '$1 == k { n = $2; t = $3 } END { print (n == "" ? "0 0" : n " " t) }' "$f.tries" 2>/dev/null)
+  cat "$jd/update.out" >&2
+  # 75 is update_pr.sh's BUSY: another run (the orchestrator's) holds this branch's worktree. Not
+  # a failure, so it is not recorded and the next pass retries once that run has ended.
+  if [ "$urc" = 75 ]; then skip_owed "$pr" "$topic" "$hs" "BUSY: update_pr: $(last_line "$(cat "$jd/update.out")")"; return 0; fi  # mut:skipbusy
+  if [ "$urc" != 0 ]; then
+    why=$(grep REFUSE "$jd/update.out" | tail -n 1); [ -n "$why" ] || why=$(last_line "$(cat "$jd/update.out")")
+    # A refusal of a body-content step (unpinned sites, carry, figures, the body contract) clears only when the body
+    # ref moves, which is a new key: recorded at once. Any other (ancestry reds, ci predict) can clear with no ref
+    # moving: it reruns after HPO_RELAY_RETRY_BACKOFF (30 min), three runs at most, then it is recorded and owed.
+    n=${tries% *}; n=$((n + 1)); cls=retry
+    ! grep -qiE '^[[:space:]]*(update_pr: )?REFUSE[: ]+(unpinned sites?|carry|pr-body|figures|brief)' "$jd/update.out" || cls=content  # mut:retryall
+    [ "$n" -lt 3 ] || cls=content  # mut:trylimit
+    if [ "$cls" = content ]; then
+      echo "$key" >> "$f"
+    else printf '%s\t%s\t%s\n' "$key" "$n" "$(date +%s)" >> "$f.tries"; fi
+    printf '%s\t%s\n' "$key" "$why" >> "$f.why"
+    level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; return 0
+  fi
+  echo "$topic $bs" >> "$bf"  # this body is applied: a later pass leaves it alone
+  [ ! -f "$f.tries" ] || { grep -vF "$key	" "$f.tries" > "$f.tries.$$" || :; mv -f "$f.tries.$$" "$f.tries"; }
+  if [ -n "$bonly" ]; then echo "cloud_relay: BODIED #$pr $head with handoff-body/$topic $bs" >&2; return 0; fi
+  nh=$( { if [ -n "${HPO_RELAY_PRS:-}" ]; then "$HPO_RELAY_PRS"; else gh pr list -R "$repo" --state open --limit 100 --json number,headRefName,headRefOid \
+    -q '.[] | [.number, .headRefName, .headRefOid] | @tsv'; fi; } | awk -F'\t' -v p="$pr" '$1 == p { print $3; exit }')
+  if [ -n "${HPO_RELAY_APPROVE:-}" ]; then "$HPO_RELAY_APPROVE" "$br"; else bash "$HERE/../../pr/approve_held_runs.sh" "$repo" "$br"; fi >&2 \
+    || ledger_open approve-held-runs "$pr" "$(printf '%s' "$nh" | grep -E '^[0-9a-f]{40}$' || echo -)" "$br"
+  printf '%s' "$nh" | grep -Eq '^[0-9a-f]{40}$' || { ledger_open dispatch "$pr" - "no new head read after the update"; return 0; }
+  if nonce=$( { if [ -n "${HPO_RELAY_DISPATCH:-}" ]; then "$HPO_RELAY_DISPATCH" "$pr" "$nh" cloud; else bash "$HERE/bus.sh" dispatch "$pr" "$nh" cloud; fi; } | sed -n 's/^bus-nonce: //p' | head -n 1) \
+     && printf '%s' "$nonce" | grep -Eq '^[0-9a-f]{32}$'; then
+    ledger_open reviewer-fire "$pr" "$nh" "nonce=$nonce"
+  else ledger_open dispatch "$pr" "$nh" "bus.sh dispatch failed; run it by hand"; fi
+}
+jobs_reap() { # every ended job through job_tail, each key appended to $reaped; a live one, or one whose status is partial, is kept
+  local jd rc p now; now=$(date +%s)
+  for jd in "$state"/relay-jobs/*/; do
+    jd=${jd%/}; [ -f "$jd/fields" ] || continue
+    if [ -f "$jd/status" ]; then rc=$(cat "$jd/status"); case $rc in ''|*[!0-9]*) continue;; esac  # mut:reappartial
+    elif job_live "$jd"; then continue
+    else  # the wrapper is gone with no status (killed by hand): retry class, its reason named
+      rc=1; p=$(cat "$jd/pid" 2>/dev/null); echo "cloud_relay: REFUSE: update ended without status (wrapper pid ${p:-unrecorded} gone)" >> "$jd/update.out"; fi
+    echo "$(date -u +%FT%TZ) cloud_relay: REAPED #$(sed -n 1p "$jd/fields") rc=$rc after $((now - $(cat "$jd/start" 2>/dev/null || echo "$now"))) s"
+    job_tail "$jd" "$rc"
+    reaped+="$(sed -n '4p;5p;6p' "$jd/fields" | tr '\n' ' ' | sed 's/ $//')"$'\n'
+    rm -rf "$jd"
+  done
+}
+job_on() { # <branch>: the unreaped job dir updating <branch>, if any (after jobs_reap: a live one, or one whose status is partial)
+  local jd; for jd in "$state"/relay-jobs/*/; do jd=${jd%/}; [ -f "$jd/fields" ] && [ "$(sed -n 2p "$jd/fields")" = "$1" ] && { echo "$jd"; return 0; }; done; return 1; }
+handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches one for each PR whose handoff is ahead of its head
+  local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} repo=${HPO_RELAY_REPO:-tvofi/heatpump_optimizer} f pr br head topic hs bs bd body iss urc held_prs released upd why code
+  local bf bonly key seed="" tries ht reaped="" jd slots=${HPO_RELAY_UPDATE_SLOTS:-1} k sl live
+  case $slots in ''|*[!0-9]*|0) echo "cloud_relay: HPO_RELAY_UPDATE_SLOTS must be a positive count; the handoff arm does not run" >&2; return 2;; esac
   f=$state/cloud-handoff-failed; mkdir -p "$state"
   # BODY-ONLY (R10-FLOW-BODY-ONLY part (c)): `<topic> <body sha>` per body this relay has applied, by an
   # update or a body-only run. With no file yet, this pass records every contained topic's body as
@@ -637,6 +717,7 @@ handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of 
     || { echo "cloud_relay: could not list verdict refs; will retry" >&2; rm -f "$state/cloud-prs.$$" "$state/cloud-hrefs.$$" "$state/cloud-vrefs.$$"; return 0; }
   : > "$state/cloud-level-update.$$"; : > "$state/cloud-level-held.$$"; : > "$state/cloud-level-stale.$$"; : > "$state/cloud-level-bodyonly.$$"; : > "$state/cloud-level-skip.$$"
   handoff_level
+  mkdir -p "$state/relay-jobs"; jobs_reap  # mut:reapfirst
   while IFS=$'\t' read -r pr br head; do
     [ -n "$pr" ] || continue
     # The topic grammar's handoff topics, the first with a handoff ref deciding (review_packet.py's read):
@@ -651,6 +732,7 @@ handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of 
     git fetch -q origin "refs/heads/handoff/$topic" "refs/heads/$br" 2>/dev/null
     git cat-file -e "$hs^{commit}" 2>/dev/null && git cat-file -e "$head^{commit}" 2>/dev/null \
       || { skip_owed "$pr" "$topic" "$hs" "handoff/$topic or the head ${head:0:12} could not be fetched"; continue; }  # mut:skipunread
+    if jd=$(job_on "$br"); then skip_owed "$pr" "$topic" "$hs" "UPDATING pid=$(cat "$jd/pid" 2>/dev/null) $(( $(date +%s) - $(cat "$jd/start" 2>/dev/null || date +%s) ))s"; continue; fi  # mut:updating
     # A head holding the handoff tip has its code; only a body this relay has not applied moves it,
     # and that move is body-only: update_pr.sh with code `-`, which PATCHes the body and pushes nothing.
     # From here every skip of a handoff the head lacks is owed on the level, never silent (#3358).
@@ -673,6 +755,7 @@ handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of 
     fi
     # A failed run is keyed on the body sha too (P22, carry 8): a new body re-triggers it, and the reason stays.
     key="$topic $hs $bs"
+    grep -qxF "$key" <<< "$reaped" && continue  # reaped this pass: its tail owed what it owes, and the listing predates its push
     if [ -f "$f" ] && grep -qxF "$key" "$f"; then
       why=$(awk -F'\t' -v k="$key" '$1 == k { w = $2 } END { print w }' "$f.why" 2>/dev/null)
       level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; continue
@@ -683,7 +766,7 @@ handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of 
     # The body goes in a directory of this run's own, under the state dir: a file directly in a
     # shared temp root ($TMPDIR, /tmp) is refused by prepr's body-path check, so every relay
     # update failed there (#2469, #2471) -- and still raced the manual update it was meant to spare.
-    bd=$(mktemp -d "$state/cloud-body.XXXXXX") || { skip_owed "$pr" "$topic" "$hs" "no body directory under $state"; continue; }
+    bd=$(mktemp -d "$state/relay-jobs/job.XXXXXX") || { skip_owed "$pr" "$topic" "$hs" "no body directory under $state"; continue; }
     body=$bd/BODY.md
     git fetch -q origin "refs/heads/handoff-body/$topic" 2>/dev/null \
       && git show "$bs:BODY.md" > "$body" 2>/dev/null || { skip_owed "$pr" "$topic" "$hs" "no BODY.md at handoff-body/$topic ${bs:0:12}"; rm -rf "$bd"; continue; }
@@ -710,59 +793,31 @@ handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of 
     iss=$(grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)[: ]+#[0-9]+' "$body" | grep -oE '[0-9]+' | sort -un | tr '\n' ' ')
     if [ -n "$bonly" ]; then echo "$(date -u +%FT%TZ) cloud_relay: handoff-body/$topic $bs is new for #$pr $head; body-only"
     else echo "$(date -u +%FT%TZ) cloud_relay: handoff/$topic $hs is ahead of #$pr $head; updating"; fi
-    # The update is the reap's lead (pr_args.sh's PR_REAP_LEAD): a stopped relay TERMs it alone,
-    # so update_pr.sh ends its push before it frees the branch lock, and reaps what is left after.
-    # It runs in a process group of its own (pr_own_group), so a signal to the loop's whole group
-    # (`timeout`, a daemonizer ending the pgid, a closed terminal's HUP) reaches it only through
-    # that reap, and a KILL to the group leaves it to finish under its own lock (#2549).
+    # The slot bound counts the live jobs, this pass's launches included; a PR past it waits, owed, for a free slot.
+    live=0; for k in "$state"/relay-jobs/*/; do job_live "${k%/}" && live=$((live + 1)); done
+    if [ "$live" -ge "$slots" ]; then skip_owed "$pr" "$topic" "$hs" "QUEUED: $live of $slots update slot(s) running"; rm -rf "$bd"; continue; fi  # mut:slotbound
     # One launch for both routes, so the self-test's stub runs the production launch line. The
-    # script is the levelled tools tree's (tools_level), never this checkout's; a stub skips the tree.
-    urc=0; upd=("${HPO_RELAY_UPDATE:-}")
+    # script is a levelled tools tree's (tools_level, one per slot), never this checkout's; a stub skips the tree.
+    urc=0; upd=("${HPO_RELAY_UPDATE:-}"); sl=-
     if [ -z "${HPO_RELAY_UPDATE:-}" ]; then
-      why=$(tools_level "$state"); urc=$?
+      for ((k = 0; k < slots; k++)); do why=$(tools_level "$state" "$k"); urc=$?; [ "$urc" = 75 ] || break; done
       if [ "$urc" != 0 ]; then
         if [ "$urc" = 75 ]; then skip_owed "$pr" "$topic" "$hs" "BUSY: $why"  # mut:skiptools
         else echo "cloud_relay: REFUSED the update of #$pr: $why; the next pass retries" >&2
           level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; fi
         rm -rf "$bd"; continue
       fi
-      upd=(bash "$why/update_pr.sh")  # mut:toolsseat
+      upd=(bash "$why/update_pr.sh"); sl=$state/relay-tools-$k.lock  # mut:toolsseat
     fi
-    # Its output is kept until it ends, so a failure records its reason: the last REFUSE line, else the last line.
+    printf '%s\n' "$pr" "$br" "$head" "$topic" "$hs" "$bs" "${bonly:--}" "upd-${br//\//-}.lock" > "$bd/fields.tmp"
+    date +%s > "$bd/start"; mv -f "$bd/fields.tmp" "$bd/fields"
+    # Outside the relay's process tree (the subshell ends at once) and, by job control (set -m), in a process group
+    # of its own: neither the relay's exit reap nor a signal to the relay's group reaches the wrapper.
     # A body-only move skipped the review freeze, so update_pr.sh refuses one that would move the head.
-    HPO_UPDATE_BODY_ONLY=$bonly pr_own_group "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss > "$bd/update.out" 2>&1 &  # never-empty: upd is assigned the bash update_pr.sh command on the line above
-    PR_REAP_LEAD=$!; wait "$PR_REAP_LEAD" || urc=$?
-    [ -n "${HPO_RELAY_UPDATE:-}" ] || rm -rf "$state/relay-tools.lock"
-    cat "$bd/update.out" >&2
-    # 75 is update_pr.sh's BUSY: another run (the orchestrator's) holds this branch's worktree. Not
-    # a failure, so it is not recorded and the next pass retries once that run has ended.
-    if [ "$urc" = 75 ]; then skip_owed "$pr" "$topic" "$hs" "BUSY: update_pr: $(last_line "$(cat "$bd/update.out")")"; rm -rf "$bd"; continue; fi  # mut:skipbusy
-    if [ "$urc" != 0 ]; then
-      why=$(grep REFUSE "$bd/update.out" | tail -n 1); [ -n "$why" ] || why=$(last_line "$(cat "$bd/update.out")")
-      # A refusal of a body-content step (unpinned sites, carry, figures, the body contract) clears only when the body
-      # ref moves, which is a new key: recorded at once. Any other (ancestry reds, ci predict) can clear with no ref
-      # moving: it reruns after HPO_RELAY_RETRY_BACKOFF (30 min), three runs at most, then it is recorded and owed.
-      n=${tries% *}; n=$((n + 1)); cls=retry
-      ! grep -qiE '^[[:space:]]*(update_pr: )?REFUSE[: ]+(unpinned sites?|carry|pr-body|figures|brief)' "$bd/update.out" || cls=content  # mut:retryall
-      [ "$n" -lt 3 ] || cls=content  # mut:trylimit
-      if [ "$cls" = content ]; then
-        echo "$key" >> "$f"
-      else printf '%s\t%s\t%s\n' "$key" "$n" "$(date +%s)" >> "$f.tries"; fi
-      printf '%s\t%s\n' "$key" "$why" >> "$f.why"
-      level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; rm -rf "$bd"; continue
-    fi
-    rm -rf "$bd"; echo "$topic $bs" >> "$bf"  # this body is applied: a later pass leaves it alone
-    [ ! -f "$f.tries" ] || { grep -vF "$key	" "$f.tries" > "$f.tries.$$" || :; mv -f "$f.tries.$$" "$f.tries"; }
-    if [ -n "$bonly" ]; then echo "cloud_relay: BODIED #$pr $head with handoff-body/$topic $bs" >&2; continue; fi
-    nh=$( { if [ -n "${HPO_RELAY_PRS:-}" ]; then "$HPO_RELAY_PRS"; else gh pr list -R "$repo" --state open --limit 100 --json number,headRefName,headRefOid \
-      -q '.[] | [.number, .headRefName, .headRefOid] | @tsv'; fi; } | awk -F'\t' -v p="$pr" '$1 == p { print $3; exit }')
-    if [ -n "${HPO_RELAY_APPROVE:-}" ]; then "$HPO_RELAY_APPROVE" "$br"; else bash "$HERE/../../pr/approve_held_runs.sh" "$repo" "$br"; fi >&2 \
-      || ledger_open approve-held-runs "$pr" "$(printf '%s' "$nh" | grep -E '^[0-9a-f]{40}$' || echo -)" "$br"
-    printf '%s' "$nh" | grep -Eq '^[0-9a-f]{40}$' || { ledger_open dispatch "$pr" - "no new head read after the update"; continue; }
-    if nonce=$( { if [ -n "${HPO_RELAY_DISPATCH:-}" ]; then "$HPO_RELAY_DISPATCH" "$pr" "$nh" cloud; else bash "$HERE/bus.sh" dispatch "$pr" "$nh" cloud; fi; } | sed -n 's/^bus-nonce: //p' | head -n 1) \
-       && printf '%s' "$nonce" | grep -Eq '^[0-9a-f]{32}$'; then
-      ledger_open reviewer-fire "$pr" "$nh" "nonce=$nonce"
-    else ledger_open dispatch "$pr" "$nh" "bus.sh dispatch failed; run it by hand"; fi
+    ( set -m; job_run "$bd" "$sl" "$bonly" "${upd[@]}" "$br" "$([ -n "$bonly" ] && echo - || echo "$hs")" "$body" $iss </dev/null >/dev/null 2>&1 & )  # never-empty: upd is the stub or the bash update_pr.sh command
+    for ((k = 0; k < 100; k++)); do [ -s "$bd/pid" ] && break; sleep 0.05; done
+    [ "$sl" = - ] || [ ! -s "$bd/pid" ] || cp -f "$bd/pid" "$sl/pid"  # the slot is the job's now, not this relay's
+    echo "$(date -u +%FT%TZ) cloud_relay: LAUNCHED #$pr pid=$(cat "$bd/pid" 2>/dev/null) job ${bd##*/}"
   done < "$state/cloud-prs.$$"
   level_set handoff-update "$state/cloud-level-update.$$"
   level_set handoff-held "$state/cloud-level-held.$$"
@@ -781,8 +836,12 @@ handoff_arm() { # one pass over open PRs; updates one whose handoff is ahead of 
 # read, by trying it (LOCK_NB) once its age is past the bound: a run that starts in that moment
 # reads BUSY, exit 75, and is retried as any BUSY is. A lock with no start recorded has no age and
 # is not reported. Reaping is update_pr.sh's; this reports only. Unreadable: the level stays.
+# A lock a live relay job holds (its name exactly one a job recorded, job_locks) has a bound of its own,
+# HPO_RELAY_JOB_STUCK_SECS (default 7200: above the longest update the round-10 carries record, 5729 s),
+# and its why ends ` relay-job`: a detached update runs a full prepr for an hour, where a hand run's
+# 900 s still holds (R11-CARRY-RELAY-P12 section 3f).
 STUCK_PY='import fcntl, os, sys, time
-lim, d = int(sys.argv[1]), sys.argv[2]; now = int(time.time())
+lim, d, jlim = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]); jobs = set(sys.argv[4].split()); now = int(time.time())
 def held(f):
   try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
   except BlockingIOError: return True
@@ -793,17 +852,17 @@ for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
     f = open(os.path.join(d, n)); w = f.read().split()
     run, start = int(w[0]), int(w[2])
   except (OSError, IndexError, ValueError): continue
-  if now - start <= lim: continue
+  if now - start <= (jlim if n in jobs else lim): continue  # mut:jobbound
   if not held(f): continue
-  print(n[4:-5], run, now - start)'
-stuck_arm() { # one pass over the branch locks: each held past HPO_PUSH_STUCK_SECS is push-stuck on the level
-  local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} b p a
+  print(n[4:-5], run, now - start, "relay-job" if n in jobs else "")'
+stuck_arm() { # one pass over the branch locks: each held past HPO_PUSH_STUCK_SECS (a live relay job's: HPO_RELAY_JOB_STUCK_SECS) is push-stuck on the level
+  local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} b p a j
   mkdir -p "$state" || return 0
-  python3 -I -c "$STUCK_PY" "${HPO_PUSH_STUCK_SECS:-900}" "$state/pr" > "$state/cloud-stuck.$$" \
-    || { echo "cloud_relay: the branch locks could not be read (HPO_PUSH_STUCK_SECS='${HPO_PUSH_STUCK_SECS:-900}'); the level stays" >&2; rm -f "$state/cloud-stuck.$$"; return 0; }
+  python3 -I -c "$STUCK_PY" "${HPO_PUSH_STUCK_SECS:-900}" "$state/pr" "${HPO_RELAY_JOB_STUCK_SECS:-7200}" "$(job_locks)" > "$state/cloud-stuck.$$" \
+    || { echo "cloud_relay: the branch locks could not be read (HPO_PUSH_STUCK_SECS='${HPO_PUSH_STUCK_SECS:-900}', HPO_RELAY_JOB_STUCK_SECS='${HPO_RELAY_JOB_STUCK_SECS:-7200}'); the level stays" >&2; rm -f "$state/cloud-stuck.$$"; return 0; }
   : > "$state/cloud-level-stuck.$$"
-  while read -r b p a; do
-    level_line push-stuck "$b" "$p" "STUCK $b $p ${a}s" >> "$state/cloud-level-stuck.$$"; echo "cloud_relay: STUCK $b $p ${a}s"
+  while read -r b p a j; do
+    level_line push-stuck "$b" "$p" "STUCK $b $p ${a}s${j:+ $j}" >> "$state/cloud-level-stuck.$$"; echo "cloud_relay: STUCK $b $p ${a}s${j:+ $j}"
   done < "$state/cloud-stuck.$$"
   rm -f "$state/cloud-stuck.$$"; level_set push-stuck "$state/cloud-level-stuck.$$"
 }
@@ -825,9 +884,33 @@ stuck_arm() { # one pass over the branch locks: each held past HPO_PUSH_STUCK_SE
 # head (read by HPO_RELAY_PRHEAD, else gh) is still the dispatched head, is owed on the same level. A moved
 # head means the dispatch was superseded, and an unreadable head is silent (unknown is not owed). The
 # ledger's reviewer-fire entry closes at the fire, so nothing else owes a reviewer that never returned.
+# NO BODY (R11-CARRY-RELAY-P12 carry 0, P611 arm 2; cause: dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md). The line
+# above counts any moved handoff/ or handoff-wip/ ref as a return, so a fire that pushed code and never its
+# handoff-body/<topic> was owed by nothing but ledger.py's 4 h `no body ref` line. Inside the window, a fixer
+# dispatch whose handoff/ or handoff-wip/<topic> moved after the fire while handoff-body/<topic> did not (absent,
+# or no newer than the fire), and whose newest code commit is older than HPO_RELAY_NOBODY_SECS (default 3600), is
+#   OWED <utc> seat-no-return refs/heads/dispatch/fixer-<topic> <sha> NO BODY <topic> code <tip12> <age>min continuation
+# where the continuation is the owed fire; `pending fold` replaces it when the wip tip's BLOCKED.md names
+# `body_push: REFUSED CARRY-LANDED` alone, which carry_fold_arm folds. Its own listing: the refs are asked by name.
+nobody_owed() { # <topic> <fire epoch> <now>: prints the why, rc 0, when the fire is owed a body
+  local nb=${HPO_RELAY_NOBODY_SECS:-3600} rs r ct newest=0 tip= bct=0 wip= kinds
+  case $nb in ''|*[!0-9]*) return 1;; esac
+  git ls-remote origin "refs/heads/handoff/$1" "refs/heads/handoff-wip/$1" "refs/heads/handoff-body/$1" > "$state/cloud-nb.$$" 2>/dev/null || { rm -f "$state/cloud-nb.$$"; return 1; }
+  while read -r rs r; do
+    git cat-file -e "$rs^{commit}" 2>/dev/null || git fetch -q origin "$r" 2>/dev/null
+    ct=$(git log -1 --format=%ct "$rs" 2>/dev/null) || continue
+    case $r in
+      refs/heads/handoff-body/*) bct=$ct ;;
+      *) [ "$r" != "refs/heads/handoff-wip/$1" ] || wip=$rs; [ "$ct" -le "$newest" ] || { newest=$ct; tip=$rs; } ;;
+    esac
+  done < "$state/cloud-nb.$$"; rm -f "$state/cloud-nb.$$"
+  [ "$newest" -gt "$2" ] && [ "$bct" -le "$2" ] && [ $(($3 - newest)) -gt "$nb" ] || return 1  # mut:nobodyage
+  kinds=$( [ -z "$wip" ] || git show "$wip:BLOCKED.md" 2>/dev/null | sed -n 's/^body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' ')
+  echo "NO BODY $1 code ${tip:0:12} $((($3 - newest) / 60))min $([ "$kinds" = "CARRY-LANDED " ] && echo pending fold || echo continuation)"
+}
 noreturn_arm() {
   local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} lim=${HPO_RELAY_NORETURN_SECS:-7200} win=${HPO_RELAY_NORETURN_WINDOW_SECS:-172800} rlim=${HPO_RELAY_NORETURN_REVIEWER_SECS:-5400}
-  local now sha ref topic t age r rs moved first rpr rhead rn8 rlive
+  local now sha ref topic t age r rs moved first rpr rhead rn8 rlive why
   case $lim$win$rlim in *[!0-9]*) echo "cloud_relay: HPO_RELAY_NORETURN_SECS/WINDOW/REVIEWER_SECS must be seconds; the level stays" >&2; return 0;; esac
   mkdir -p "$state" || return 0
   # Only the dispatch refs are listed by glob; each candidate's return refs are asked by name, so no
@@ -860,6 +943,10 @@ noreturn_arm() {
     esac
     t=$(git log -1 --format=%ct "$sha" 2>/dev/null) || continue
     age=$((now - t))
+    if [ "$age" -le "$win" ] && why=$(nobody_owed "$topic" "$t" "$now"); then  # mut:nobodywin
+      echo "cloud_relay: $why (dispatch ${sha:0:12})"
+      level_line seat-no-return "$ref" "$sha" "$why" >> "$state/cloud-level-nr.$$"; continue
+    fi
     [ "$age" -gt "$lim" ] && [ "$age" -le "$win" ] || continue  # mut:noreturnage
     moved=
     git ls-remote origin "refs/heads/handoff/$topic" "refs/heads/handoff-wip/$topic" "refs/heads/handoff-body/$topic" \
@@ -1038,6 +1125,13 @@ self_test() {
   git remote add origin "$t/o.git"
   h=0123456789abcdef0123456789abcdef01234567; n=0123456789abcdef0123456789abcdef
   export HPO_STATE_DIR=$t/state
+  # The rows below written before detached updates (R11-CARRY-RELAY-P12) read an update's tail after one handoff_arm.
+  # The shim keeps them reading the production arm: one pass launches, the jobs end, the next pass reaps (a pass that
+  # launched nothing is the whole call, so a line printed once per pass stays once); a row
+  # about the detachment itself calls handoff_arm_once, the production function, alone.
+  eval "handoff_arm_once() $(declare -f handoff_arm | tail -n +2)"
+  jobs_wait() { local k=0 jd l; while [ $k -lt 600 ]; do l=0; for jd in "$HPO_STATE_DIR"/relay-jobs/*/; do job_live "${jd%/}" && l=1; done; [ $l = 0 ] && return 0; sleep 0.05; k=$((k + 1)); done; return 1; }
+  handoff_arm() { local r=0; handoff_arm_once "$@" || r=$?; [ "$r" = 0 ] || return "$r"; [ -n "$(ls -A "$HPO_STATE_DIR/relay-jobs" 2>/dev/null)" ] || return 0; jobs_wait; handoff_arm_once "$@"; }
   owes() { { ledger board 2>/dev/null || :; } | grep -qF -- "$1"; }  # the ledger beside the current LOG owes it
   # push-verdict's stand-in puts review/<pr> after its tip with bus.sh's tree (VERDICT.md,
   # evidence/), and prints `review/<pr> <commit>`, or $STUB_SAYS in place of the commit.
@@ -1633,7 +1727,7 @@ EOF
   tmc() { git -C "$t/tm" add -A && git -C "$t/tm" -c user.name=t -c user.email=t@t commit -qm "$1"; }
   tmc tools-a; TA=$(git -C "$t/tm" rev-parse HEAD); echo b > "$t/tm/tools/audit/seat/x"; tmc tools-b; TB=$(git -C "$t/tm" rev-parse HEAD)
   git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main"; git fetch -q origin main
-  TW=$t/state/relay-tools; git worktree add -q --detach "$TW" "$TA"
+  TW=$t/state/relay-tools-0; git worktree add -q --detach "$TW" "$TA"
   # The relay's own checkout, stale: a copy of the seat whose update_pr.sh refuses as the guard would.
   rm -rf "$t/seat"; cp -R "$HERE" "$t/seat"; printf '#!/bin/bash\necho "REFUSE STALE CHECKOUT (the relay checkout)"; exit 1\n' > "$t/seat/update_pr.sh"
   keep_here=$HERE; HERE=$t/seat; rm -f "$t/tupdated"
@@ -1968,62 +2062,106 @@ $cfo2") $(calls 67)" = "1 1"
   rm -f "$t/lister.calls"; ( HPO_RELAY_PRS=$t/cnt71.sh; handoff_arm ) >/dev/null 2>&1
   chk "null control: a lone handoff_arm lists for itself, once" 0 test "$(wc -l < "$t/lister.calls" 2>/dev/null | tr -d ' ')" = 1
   CONFIRM=; CF_FAILS=0; unset HPO_RELAY_CONFIRM; HPO_RELAY_PRS=$t/lister.sh; LOG=$t/pass.log
-  # R10-PUSHER-REAP: a relay TERMed mid-update ends the update's whole tree. The
+  # R10-PUSHER-REAP rows, rewritten for detached updates (R11-CARRY-RELAY-P12 section 3a): a pass never waits on an
+  # update, so a stopped relay leaves its job, and the job's update ends its own tree in its own order. The
   # update stub records itself and a two-level sleep tree by pid, then blocks.
   printf '#!/bin/bash\necho $$ >> "%s/tpids"\nbash -c '"'"'sleep 30 & echo $! >> "$0"; wait'"'"' "%s/tpids" & echo $! >> "%s/tpids"\nwait\n' "$t" "$t" "$t" > "$t/tree.sh"; chmod +x "$t/tree.sh"
-  local rp k tn live p
-  stoprelay() { # <relay script> <pids wanted>: one pass, TERMed once the update's tree is up; sets tn and live
-    rm -f "$t/state/cloud-handoff-failed"; : > "$t/tpids"; : > "$t/marks"; : > "$LOG"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; rm -f "$t/state/cloud-handoff-failed.tries"
+  local rp k tn live p rgone jst
+  jobst() { local jd; for jd in "$t/state"/relay-jobs/*/; do [ -f "$jd/status" ] && cat "$jd/status"; done; }
+  jobend() { # bounded: the job's wrapper writes its status once its update has ended
+    local k=0; while [ -z "$(jobst)" ] && [ $k -lt 200 ]; do sleep 0.05; k=$((k + 1)); done; jst=$(jobst); }
+  stoprelay() { # <relay script> <pids wanted>: one pass; sets rgone (the pass returned by itself, bounded), tn, live
+    rm -rf "$t/state/cloud-handoff-failed" "$t/state/relay-jobs"; : > "$t/tpids"; : > "$t/marks"; : > "$LOG"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; rm -f "$t/state/cloud-handoff-failed.tries"
     bash "$1" pass --log "$LOG" >/dev/null 2>&1 & rp=$!
     k=0; while [ "$(wc -l < "$t/tpids")" -lt "$2" ] && [ $k -lt 300 ]; do sleep 0.05; k=$((k + 1)); done
-    tn=$(wc -l < "$t/tpids" | tr -d ' '); kill -TERM "$rp"
-    # bounded: a relay waiting behind a foreground update would never end on its TERM
-    k=0; while case $(ps -o stat= -p "$rp" 2>/dev/null | tr -d ' ') in ''|Z*) false;; esac && [ $k -lt 100 ]; do sleep 0.1; k=$((k + 1)); done
-    kill -KILL "$rp" 2>/dev/null; wait "$rp" 2>/dev/null
-    k=0; while :; do live=0; for p in $(cat "$t/tpids"); do kill -0 "$p" 2>/dev/null && live=$((live + 1)); done
+    tn=$(wc -l < "$t/tpids" | tr -d ' ')
+    k=0; while kill -0 "$rp" 2>/dev/null && [ $k -lt 100 ]; do sleep 0.1; k=$((k + 1)); done
+    kill -0 "$rp" 2>/dev/null && rgone=0 || rgone=1; kill -TERM "$rp" 2>/dev/null; wait "$rp" 2>/dev/null
+    live=0; for p in $(cat "$t/tpids"); do kill -0 "$p" 2>/dev/null && live=$((live + 1)); done; }
+  stopend() { local k=0; while :; do live=0; for p in $(cat "$t/tpids"); do kill -0 "$p" 2>/dev/null && live=$((live + 1)); done
       { [ "$live" = 0 ] || [ $k -ge 30 ]; } && break; sleep 0.1; k=$((k + 1)); done
     for p in $(cat "$t/tpids"); do kill -KILL "$p" 2>/dev/null; done; }
-  HPO_RELAY_UPDATE=$t/tree.sh stoprelay "$HERE/cloud_relay.sh" 3
-  chk "a relay TERMed mid-update leaves none of the update's tree alive (R10-PUSHER-REAP)" 0 test "$tn $live" = "3 0"
-  # ... and the update stops first, as the reap's lead: its child G stands for update_pr.sh's
-  # lock holder and marks a TERM it gets; the update, TERMed, waits 0.5 s, writes "early" when
-  # G was TERMed beside it, then ends G -- so a lock is freed only after the push it guards.
+  HPO_RELAY_UPDATE=$t/tree.sh stoprelay "$HERE/cloud_relay.sh" 3; stopend
+  chk "a relay pass returns with its update's whole tree alive, a job outside the relay's tree (was: a relay TERMed mid-update leaves none of it alive)" 0 test "$rgone $tn $live" = "1 3 3"
+  # ... and the job's update, TERMed, stops in its own order: its child G stands for update_pr.sh's lock holder and
+  # marks a TERM it gets; the update waits 0.5 s, writes "early" when G was TERMed beside it, then ends G.
   printf '#!/bin/bash\necho $$ >> "%s/tpids"\nbash -c '"'"'trap "echo G >> \"$0\"; exit 0" TERM; while :; do sleep 0.1; done'"'"' "%s/marks" & g=$!; echo $g >> "%s/tpids"\ntrap '"'"'sleep 0.5; grep -q G "%s/marks" && echo early >> "%s/marks"; kill $g; wait $g; exit 143'"'"' TERM\nwait\n' \
     "$t" "$t" "$t" "$t" "$t" > "$t/lead.sh"; chmod +x "$t/lead.sh"
-  HPO_RELAY_UPDATE=$t/lead.sh stoprelay "$HERE/cloud_relay.sh" 2
-  chk "a relay TERMed mid-update TERMs the update alone first, so it ends its own child before anything else does" \
-    0 test "$tn $live $(tr '\n' ' ' < "$t/marks")" = "2 0 G "
+  HPO_RELAY_UPDATE=$t/lead.sh stoprelay "$HERE/cloud_relay.sh" 2; kill -TERM "$(head -n 1 "$t/tpids")"; jobend; stopend
+  chk "a job's update TERMed ends its own child before anything else does, and no process of the job survives; its status records 143 (was: a relay TERMed mid-update TERMs the update alone first)" \
+    0 test "$rgone $tn $live $jst $(tr '\n' ' ' < "$t/marks")" = "1 2 0 143 G "
   # The production route, no HPO_RELAY_UPDATE: the scratch main's update_pr.sh is the lead stub,
   # so the relay's own launch runs it from its levelled tools tree (tools_level, P283). The relay
   # is a copy, so no route (a mutant's included) reaches the real update_pr.sh.
   cp "$t/lead.sh" "$t/tm/tools/audit/seat/update_pr.sh"; tmc lead; git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main"
   mkdir -p "$t/seat" && cp "$HERE/cloud_relay.sh" "$HERE/pr_args.sh" "$HERE/topic_grammar.py" "$t/seat/" && cp "$t/lead.sh" "$t/seat/update_pr.sh"
-  HPO_RELAY_UPDATE= stoprelay "$t/seat/cloud_relay.sh" 2
-  git worktree remove --force "$t/state/relay-tools"; rm -rf "$t/state/relay-tools.lock"
+  HPO_RELAY_UPDATE= stoprelay "$t/seat/cloud_relay.sh" 2; lk=$(test -e "$t/state/relay-tools-0.lock" && echo held || echo free)
+  kill -TERM "$(head -n 1 "$t/tpids")"; jobend; stopend
+  chk "with no stub, the relay launches the levelled tree's update_pr.sh as a job and returns, the slot's lock held by the job; a TERM ends the update in its own order and frees the slot (was: runs update_pr.sh beside it as the lead)" \
+    0 test "$rgone $tn $live $lk $jst $(test -e "$t/state/relay-tools-0.lock" && echo held || echo free) $(tr '\n' ' ' < "$t/marks")" = "1 2 0 held 143 free G "
+  git worktree remove --force "$t/state/relay-tools-0"; rm -rf "$t/state/relay-tools-0.lock"
   git -C "$t/o.git" fetch -qf "$t/m" "HEAD:refs/heads/main"; git fetch -q origin main 2>/dev/null
-  chk "with no stub, the relay runs update_pr.sh beside it as the lead, asynchronously: a TERM ends it in that order" \
-    0 test "$tn $live $(tr '\n' ' ' < "$t/marks")" = "2 0 G "
-  # #2549: a signal to the loop's whole process group reaches the update only through the loop's
-  # reap: the update runs in a group of its own (pr_own_group). grprelay <stub> <pids wanted>
-  # <signal>: one pass in a group of its own, and the signal to that whole group once the update's
-  # tree is up; then $t/go lets a surviving update finish, and its tree's survivors are counted.
+  # #2549: a signal to the loop's whole process group reaches no job: the wrapper and the update each run in a
+  # group of their own. grprelay <stub> <pids wanted> <signal>: one pass in a group of its own, and the signal to
+  # that whole group once the update's tree is up; then $t/go lets the update finish, and the job's status is read.
   printf '#!/bin/bash\necho $$ >> "%s/tpids"\nk=0; while [ ! -e "%s/go" ] && [ $k -lt 400 ]; do sleep 0.05; k=$((k + 1)); done\necho done >> "%s/marks"\n' \
     "$t" "$t" "$t" > "$t/finish.sh"; chmod +x "$t/finish.sh"
   grprelay() {
-    rm -f "$t/state/cloud-handoff-failed" "$t/go"; : > "$t/tpids"; : > "$t/marks"; : > "$LOG"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; rm -f "$t/state/cloud-handoff-failed.tries"
+    rm -rf "$t/state/cloud-handoff-failed" "$t/go" "$t/state/relay-jobs"; : > "$t/tpids"; : > "$t/marks"; : > "$LOG"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; rm -f "$t/state/cloud-handoff-failed.tries"
     HPO_RELAY_UPDATE=$1 python3 -I -c 'import os, sys; os.setpgid(0, 0); os.execvp("bash", sys.argv[1:])' bash "$HERE/cloud_relay.sh" pass --log "$LOG" >/dev/null 2>&1 & rp=$!
     k=0; while [ "$(wc -l < "$t/tpids")" -lt "$2" ] && [ $k -lt 300 ]; do sleep 0.05; k=$((k + 1)); done
-    tn=$(wc -l < "$t/tpids" | tr -d ' '); kill -"$3" -- "-$rp"; wait "$rp" 2>/dev/null; touch "$t/go"
-    k=0; while [ "$3" = KILL ] && ! grep -q done "$t/marks" && [ $k -lt 100 ]; do sleep 0.05; k=$((k + 1)); done
-    k=0; while :; do live=0; for p in $(cat "$t/tpids"); do kill -0 "$p" 2>/dev/null && live=$((live + 1)); done
-      { [ "$live" = 0 ] || [ $k -ge 30 ]; } && break; sleep 0.1; k=$((k + 1)); done
-    for p in $(cat "$t/tpids"); do kill -KILL "$p" 2>/dev/null; done; }
-  grprelay "$t/lead.sh" 2 TERM
-  chk "a TERM to the relay's whole process group reaches the update only through the relay's reap, which TERMs it alone first" \
-    0 test "$tn $live $(tr '\n' ' ' < "$t/marks")" = "2 0 G "
+    tn=$(wc -l < "$t/tpids" | tr -d ' '); kill -"$3" -- "-$rp" 2>/dev/null; wait "$rp" 2>/dev/null; touch "$t/go"
+    jobend; stopend; }
+  grprelay "$t/finish.sh" 1 TERM
+  chk "a TERM to the relay's whole process group reaches neither the job's wrapper nor its update: it finishes, status 0 (was: reaches the update only through the relay's reap)" \
+    0 test "$tn $jst $(tr '\n' ' ' < "$t/marks")" = "1 0 done "
   grprelay "$t/finish.sh" 1 KILL 2>/dev/null
-  chk "a KILL to the relay's whole process group leaves the in-flight update to finish under its own lock" \
-    0 test "$tn $(tr '\n' ' ' < "$t/marks")" = "1 done "
+  chk "a KILL to the relay's whole process group leaves the in-flight update to finish under its own lock, and its wrapper records status 0" \
+    0 test "$tn $jst $(tr '\n' ' ' < "$t/marks")" = "1 0 done "
+  rm -rf "$t/state/relay-jobs" "$t/go"
+  # Section 6 (i): the P12 stall instances (hold-all 2026-11-11, a long prepr, a conflict on main 11-13T18:00Z), each a
+  # stub that blocks until released and then exits as that instance did. A pass launches and returns; the next pass
+  # runs probe_arm (the verdict relay) while the job still runs. On the base the first pass waits on the update.
+  printf '#!/bin/sh\necho $$ >> "%s/bpids"\nk=0; while [ ! -e "%s/go" ] && [ $k -lt 200 ]; do sleep 0.05; k=$((k + 1)); done\n[ ! -s "%s/blk.say" ] || cat "%s/blk.say"\nexit $(cat "%s/blk.rc" 2>/dev/null || echo 0)\n' "$t" "$t" "$t" "$t" "$t" > "$t/blk.sh"; chmod +x "$t/blk.sh"
+  stall() { # <rc> <say>: two passes with the stub blocking; prints `<probes run while the job lived> <job live after pass 2>`
+    rm -rf "$t/state/relay-jobs" "$t/go" "$t/probes" "$t/bpids" "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.tries"; echo "$1" > "$t/blk.rc"; printf '%s' "$2" > "$t/blk.say"
+    printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; : > "$LOG"
+    ( export HPO_RELAY_UPDATE=$t/blk.sh; handoff_arm() { handoff_arm_once; }; probe_arm() { [ ! -s "$t/bpids" ] || [ -e "$t/go" ] || echo p >> "$t/probes"; }; carry_fold_arm() { :; }; stuck_arm() { :; }; noreturn_arm() { :; }
+      CONFIRM= pass; k=0; while [ ! -s "$t/bpids" ] && [ $k -lt 200 ]; do sleep 0.05; k=$((k + 1)); done; CONFIRM= pass ) >/dev/null 2>&1
+    echo "$(wc -l < "$t/probes" 2>/dev/null | tr -d ' ') $(for jd in "$t/state"/relay-jobs/*/; do job_live "${jd%/}" && echo live; done)"
+    touch "$t/go"; jobs_wait; HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once >/dev/null 2>&1; }
+  chk "P12 hold-all (2026-11-11): a verdict returning while an update runs is relayed on the next pass (probe_arm ran with the job live)" 0 test "$(stall 0 '')" = "1 live"
+  chk "P12 long prepr (2026-11-13T08:49Z, 57 min): the same, the pass never inside the update" 0 test "$(stall 0 'app_push: prepr ran 3420 s')" = "1 live"
+  chk "P12 conflict on main (2026-11-13T18:00Z): the same, and the failed job's tail runs only at its reap" 0 test "$(stall 1 'update_pr: REFUSE: merging origin/main conflicts')" = "1 live"
+  chk "  ... whose refusal is then owed handoff-update, retry class, as an update that ran in the pass was" 0 grep -q "handoff-update refs/heads/handoff/topic-a [0-9a-f]* update_pr: REFUSE: merging origin/main conflicts$" "$LOG.level"
+  # Section 6 (ii): UPDATING on the level during the job; the tail (approve, dispatch) only after its status.
+  rm -rf "$t/state/relay-jobs" "$t/go" "$t/bpids" "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.tries"; echo 0 > "$t/blk.rc"; : > "$t/blk.sh.say"; : > "$t/blk.say"
+  printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; : > "$LOG"; : > "$t/dispatched.seen"
+  HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once >/dev/null 2>&1; ho=$(HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once 2>&1)
+  chk "a PR whose update runs is owed '#<pr> UPDATING pid=<p> <age>s' on the level (#3358: never skipped in silence)" 0 grep -qE "^OWED [^ ]+ handoff-skipped refs/heads/handoff/topic-a [0-9a-f]{40} #41 UPDATING pid=[0-9]+ [0-9]+s$" "$LOG.level"
+  chk "and is not launched twice, and its tail has not run (no dispatch)" 0 test "$(wc -l < "$t/bpids" | tr -d ' ')" = 1 -a ! -s "$t/dispatched.seen"
+  touch "$t/go"; jobs_wait; ho=$(HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once 2>&1)
+  chk "once its status is written the next pass reaps it: REAPED #41 rc=0 after <s> s, then the reviewer dispatch" 0 test -n "$(grep -E 'cloud_relay: REAPED #41 rc=0 after [0-9]+ s$' <<< "$ho")" -a -s "$t/dispatched.seen"
+  chk "  (mut:reapfirst: with the reap gone no job is ever reaped; this row reads its REAPED line)" 0 test -z "$(ls "$t/state/relay-jobs" 2>/dev/null)"
+  # The slot bound (HPO_RELAY_UPDATE_SLOTS, default 1) counts live jobs: a live job on another branch takes the slot.
+  fakejob() { # <branch> <pid> [status]: a job dir as handoff_arm writes it
+    mkdir -p "$t/state/relay-jobs/fake"; printf '%s\n' 99 "$1" "$h" t-x "$h" "$h" - "upd-${1//\//-}.lock" > "$t/state/relay-jobs/fake/fields"
+    echo "$2" > "$t/state/relay-jobs/fake/pid"; date +%s > "$t/state/relay-jobs/fake/start"; [ -z "${3+x}" ] || printf '%s' "$3" > "$t/state/relay-jobs/fake/status"; }
+  slotrun() { rm -rf "$t/state/relay-jobs" "$t/bpids" "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.tries"; touch "$t/go"; : > "$LOG"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; }
+  slotrun; sleep 30 & sp=$!; fakejob fix/other "$sp"; ho=$(HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once 2>&1)
+  chk "a PR past the slot bound is not launched and is owed QUEUED on the level" 0 test ! -e "$t/bpids" -a -n "$(grep -E 'handoff-skipped refs/heads/handoff/topic-a [0-9a-f]{40} #41 QUEUED: 1 of 1 update slot\(s\) running$' "$LOG.level")"
+  slotrun; fakejob fix/other "$sp"; ho=$(HPO_RELAY_UPDATE=$t/blk.sh HPO_RELAY_UPDATE_SLOTS=2 handoff_arm_once 2>&1); jobs_wait
+  chk "null control: with HPO_RELAY_UPDATE_SLOTS=2 the same PR launches beside it" 0 test -s "$t/bpids"
+  kill "$sp" 2>/dev/null; wait "$sp" 2>/dev/null
+  # Design note: a partial status keeps the job; a wrapper gone with no status is reaped rc 1, retry class.
+  slotrun; sleep 30 & sp=$!; fakejob fix/topic-a-pr "$sp" '1x'; ho=$(HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once 2>&1)
+  chk "a job whose status is partial is kept, not reaped: its PR stays UPDATING and nothing is relaunched" 0 test -d "$t/state/relay-jobs/fake" -a ! -e "$t/bpids" -a -n "$(grep '#41 UPDATING' "$LOG.level")"
+  kill "$sp" 2>/dev/null; wait "$sp" 2>/dev/null
+  slotrun; fakejob fix/topic-a-pr "$sp"; printf '%s\n' 41 fix/topic-a-pr "$PRH" topic-a "$(git -C "$t/o.git" rev-parse refs/heads/handoff/topic-a)" "$(git -C "$t/o.git" rev-parse refs/heads/handoff-body/topic-a)" - upd-fix-topic-a-pr.lock > "$t/state/relay-jobs/fake/fields"
+  ho=$(HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once 2>&1)
+  chk "a job whose wrapper is gone with no status is reaped rc 1 (REAPED), owed 'update ended without status', retry class" 0 \
+    test -n "$(grep -E 'REAPED #41 rc=1 after' <<< "$ho")" -a -n "$(grep 'handoff-update refs/heads/handoff/topic-a .*update ended without status' "$LOG.level")" -a -s "$t/state/cloud-handoff-failed.tries" -a ! -s "$t/state/cloud-handoff-failed"
+  rm -rf "$t/state/relay-jobs" "$t/go" "$t/bpids" "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.tries" "$t/state/cloud-handoff-failed.why"
   # THE STUCK ANDON (P163): branch locks as pr_branch_lock writes them, under $HPO_STATE_DIR/pr.
   # Two held by a fixture holder, aged 901 s and 899 s by their recorded start epoch; one aged
   # 5000 s and released. All three are written now, so the file's mtime reads age 0 on each. A pass
@@ -2059,6 +2197,28 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr/upd
   chk "a released lock aged 5000 s is not reported, whatever its text" 1 grep -qF 'fix-gone' <<< "$out"
   chk "once every lock is released nothing is reported, and the level holds no push-stuck line" \
     0 test "$(printf '%s' "$stuck_free")$(grep -c push-stuck "$LOG.level")" = 0
+  # Section 3f / 6 (vii): a lock a live relay job recorded has the job bound (HPO_RELAY_JOB_STUCK_SECS, 7200 s);
+  # every other lock keeps 900 s, a hand run whose name shares the job lock's prefix included (dr-stuck-name).
+  jstuck() { # <job lock age s>: three held locks -- the live job's, a hand run fix-job-2, a hand run fix-hand -- one pass
+    local t0 hp; mkdir -p "$t/state/pr"; rm -f "$t/state/pr"/upd-*.lock "$t/stuck.held"; rm -rf "$t/state/relay-jobs"
+    sleep 30 & sp=$!; fakejob fix/job "$sp"; t0=$(date +%s); LOG=$t/stuck.log
+    printf '111 222 %s\n' $((t0 - $1)) > "$t/state/pr/upd-fix-job.lock"
+    printf '333 444 %s\n' $((t0 - 1200)) > "$t/state/pr/upd-fix-job-2.lock"
+    printf '555 666 %s\n' $((t0 - 1200)) > "$t/state/pr/upd-fix-hand.lock"
+    python3 -I -c 'import fcntl, sys, time
+fs = [open(p, "a") for p in sys.argv[2:]]
+for f in fs: fcntl.flock(f, fcntl.LOCK_EX)
+open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/upd-fix-job.lock "$t/state/pr"/upd-fix-job-2.lock "$t/state/pr"/upd-fix-hand.lock & hp=$!
+    while [ ! -e "$t/stuck.held" ] && kill -0 "$hp" 2>/dev/null; do sleep 0.05; done
+    out=$(stuckrun); cp "$LOG.level" "$t/stuck.level"
+    kill -KILL "$hp" "$sp" 2>/dev/null; wait "$hp" "$sp" 2>/dev/null; rm -rf "$t/state/relay-jobs" "$t/stuck.held"; rm -f "$t/state/pr"/upd-*.lock; }
+  jstuck 1200
+  chk "a live relay job's lock held 20 min is not STUCK: its bound is HPO_RELAY_JOB_STUCK_SECS (mut:jobbound: 900 s reports it)" 1 grep -qF 'STUCK fix-job 111' <<< "$out"
+  chk "null control: a hand run's lock held 20 min is STUCK at 900 s, as before" 0 grep -qE '^cloud_relay: STUCK fix-hand 555 120[0-2]s$' <<< "$out"
+  chk "a hand run whose lock name shares the live job's prefix (fix-job-2) keeps 900 s: jobs match by recorded name" 0 grep -qE '^cloud_relay: STUCK fix-job-2 333 120[0-2]s$' <<< "$out"
+  jstuck 7300
+  chk "a live relay job's lock past the job bound is STUCK ... relay-job, carry 5's bound line" 0 grep -qE '^cloud_relay: STUCK fix-job 111 730[0-2]s relay-job$' <<< "$out"
+  chk "and push-stuck on the level with that why" 0 grep -qE '^OWED [^ ]+ push-stuck fix-job 111 STUCK fix-job 111 730[0-2]s relay-job$' "$t/stuck.level"
   # P-E: SEAT ENDED NO RETURN, keyed on the dispatch ref's own age (git only).
   LOG=$t/nr.log; : > "$LOG"; rm -f "$LOG.level"
   rm -rf "$t/nr" "$t/nrw" "$t/nro.git"; throwaway_git_init "$t/nr" -q; throwaway_git_init "$t/nrw" -q
@@ -2066,7 +2226,7 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr/upd
   nrc() { # <ref> <age seconds>: one commit on the scratch origin's <ref>, committed <age> ago
     GIT_COMMITTER_DATE="@$(( $(date +%s) - $2 )) +0000" git -C "$t/nr" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$1"
     git -C "$t/nro.git" fetch -qf "$t/nr" "HEAD:refs/heads/$1"; }
-  nrc dispatch/fixer-nr-a 10800; nrc dispatch/fixer-nr-b 10800; nrc handoff-wip/nr-b 3600
+  nrc dispatch/fixer-nr-a 10800; nrc dispatch/fixer-nr-b 10800; nrc handoff-wip/nr-b 1800  # under the NO BODY bound: a return here
   nrc dispatch/fixer-nr-c 10800; nrc fix/nr-c-pr 1800; nrc dispatch/fixer-nr-young 1800
   nrc dispatch/fixer-nr-old 300000; nrc handoff/nr-e 14400; nrc dispatch/fixer-nr-e 10800
   nro=$(noreturn_arm 2>&1)
@@ -2079,6 +2239,26 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr/upd
   chk "a dispatch younger than the bound is not reported" 1 grep -q " nr-young " <<< "$nro"
   chk "a dispatch past the window is not reported (its refs may be gone with a merged branch)" 1 grep -q " nr-old " <<< "$nro"
   chk "a return ref older than the dispatch (an earlier round's) does not count as a return" 0 grep -q " nr-e " <<< "$nro"
+  # Carry 0 (P611 arm 2): NO BODY -- code moved after the fire, the body did not, the newest code commit older than
+  # HPO_RELAY_NOBODY_SECS (3600 s). Fires 3 h old; each topic's refs aged as named.
+  LOG=$t/nb.log; : > "$LOG"; rm -f "$LOG.level"
+  nrc dispatch/fixer-nb-code 10800; nrc handoff/nb-code 3660
+  nrc dispatch/fixer-nb-body 10800; nrc handoff/nb-body 7200; nrc handoff-body/nb-body 1800
+  nrc dispatch/fixer-nb-young 10800; nrc handoff-wip/nb-young 1800
+  nrc dispatch/fixer-nb-old-body 10800; nrc handoff-body/nb-old-body 20000; nrc handoff-wip/nb-old-body 3660
+  printf 'Question: none\nbody_push: REFUSED CARRY-LANDED\n' > "$t/nr/BLOCKED.md"; git -C "$t/nr" add BLOCKED.md
+  nrc dispatch/fixer-nb-fold 10800; nrc handoff-wip/nb-fold 3660; git -C "$t/nr" rm -q --cached BLOCKED.md; rm -f "$t/nr/BLOCKED.md"
+  nrc dispatch/fixer-nb-win 300000; nrc handoff/nb-win 3660
+  nro=$(noreturn_arm 2>&1)
+  chk "carry 0: code pushed 61 min ago with no body since the fire is owed NO BODY ... continuation" 0 \
+    grep -qE "^OWED [^ ]+ seat-no-return refs/heads/dispatch/fixer-nb-code [0-9a-f]{40} NO BODY nb-code code [0-9a-f]{12} 6[12]min continuation$" "$LOG.level"
+  chk "carry 0: a body pushed 30 min ago, after the fire, is a return: silent" 1 grep -q "NO BODY nb-body " <<< "$nro"
+  chk "carry 0: code 30 min old, under the bound, is silent" 1 grep -q "NO BODY nb-young " <<< "$nro"
+  chk "carry 0: a body older than the fire is not a return: owed" 0 grep -q "NO BODY nb-old-body code " <<< "$nro"
+  chk "carry 0: a wip BLOCKED.md naming CARRY-LANDED alone is owed as the pending fold" 0 grep -qE "NO BODY nb-fold code [0-9a-f]{12} 6[12]min pending fold" <<< "$nro"
+  chk "carry 0: a fire past HPO_RELAY_NORETURN_WINDOW_SECS stays silent (the win fall-off, dr-nobody-gate)" 1 grep -q "nb-win" <<< "$nro"
+  chk "carry 0: none of these is also SEAT ENDED NO RETURN (each moved code after its fire)" 1 grep -q "SEAT ENDED NO RETURN nb-" <<< "$nro"
+  for r in nb-code nb-body nb-young nb-old-body nb-fold nb-win; do git -C "$t/nro.git" update-ref -d "refs/heads/dispatch/fixer-$r"; done; LOG=$t/nr.log
   nrc dispatch/fixer-r10-agreement-bootstrap 10800; nrc handoff/r10-agreement-bootstrap-p1 3600
   nrc dispatch/fixer-r10-roster-ops 10800; nrc handoff/r10-roster-ops-2 3600
   nrc dispatch/fixer-r10-deeplink 10800; nrc handoff/r10-deeplink-census 3600

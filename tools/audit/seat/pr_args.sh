@@ -533,10 +533,11 @@ pr_args_self_test() (
   # checkout: a job step that moves the checkout mid-run (tick_loop.sh's restart onto origin/main)
   # would otherwise hand the later arms the base's copies (R10-HOTFIX-UPDATEPR-FIGURE-REFRESH).
   # Only the files the arms copy in, roster_lib.py, which pr_cap.py loads from beside itself, and
-  # topic_grammar.py, which roster_lib.py and handoff_push.sh load: an arm naming one not listed fails
+  # topic_grammar.py, which roster_lib.py and handoff_push.sh load, and worktree_gc.sh, update_pr.sh's holder read: an arm naming one not listed fails
   # at its cp, never reads the tree.
   seat=$t/seat; mkdir "$seat" && (cd "$src" && cp -p delivery_row.sh gh_read.py handoff_push.sh open_pr.sh \
-    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py topic_grammar.py update_pr.sh "$seat/") \
+    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py topic_grammar.py update_pr.sh "$seat/" \
+    && cp -p ../worktree_gc.sh "$seat/") \
     || { echo "pr_args self-test: no snapshot of the programs under test"; rm -rf "$t"; return 1; }
   # The pusher stubs the reap arms drive read this directory ($T is open_pr's topic).
   REAP_DIR=$t; export REAP_DIR
@@ -1090,6 +1091,43 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   ck "  mutant mut:elsewhere (its line deleted): the run goes on past a branch held elsewhere" $?
   elserun - 0; [ "$(cat "$t/rc")" != 75 ] && ! grep -qF "update_pr: BUSY" "$t/out" && grep -qF "update_pr: REFUSE: the push failed" "$t/out"
   ck "null control: with the branch checked out nowhere else, the run reaches its push" $?
+  # R11-CARRY-RELAY-P12 carries 1-2: a clean worktree on the branch elsewhere under the state dir, at origin's head
+  # and held by no live process, is detached and the run proceeds; both holder shapes the orchestrator named
+  # (a retired seat's <state>/<session>/seat/<role>/<seat>/wt<pr>, the merge train's <state>/train/wt/<pr>).
+  # holdrun <sed edit of update_pr.sh|-> <shape: seat|train> <variant: clean|cwd|commit|lsof>; $t/hattached: the holder's HEAD after.
+  holdrun() {
+    local sd=$t/hold-$2-$3 hw lp="" pth=$PATH
+    rm -rf "$sd" "$t/s$i"; mkdir -p "$sd"; sd=$(cd "$sd" && pwd -P); git -C "$m" worktree prune; copyin -
+    cp "$seat/worktree_gc.sh" "$m/tools/audit/worktree_gc.sh"
+    [ "$1" = - ] || sed -i "$1" "$m/tools/audit/seat/update_pr.sh"
+    case $2 in seat) hw=$sd/s14/seat/dispatch/s14-40/wt5 ;; *) hw=$sd/train/wt/5 ;; esac; mkdir -p "${hw%/*}"
+    git -C "$m" fetch -q origin fix/x && git -C "$m" worktree add -q -B fix/x "$hw" origin/fix/x || return 1
+    case $3 in
+      cwd) ( cd "$hw" && exec sleep 30 ) & lp=$! ;;
+      commit) printf 'w\n' > "$hw/w" && git -C "$hw" add w && git -C "$hw" -c user.name=t -c user.email=t@t commit -q -m w ;;
+      lsof) mkdir -p "$t/lsofbad" && printf '#!/bin/sh\nexit 1\n' > "$t/lsofbad/lsof" && chmod +x "$t/lsofbad/lsof"; pth=$t/lsofbad:$PATH ;;
+    esac
+    cp "$t/body.md" "$t/b.md"; PATH=$pth HPO_STATE_DIR=$sd bash "$m/tools/audit/seat/update_pr.sh" fix/x - "$t/b.md" > "$t/out" 2>&1; echo $? > "$t/rc"
+    git -C "$hw" symbolic-ref -q HEAD > "$t/hattached" 2>&1 || echo detached > "$t/hattached"
+    [ -z "$lp" ] || { kill "$lp" 2>/dev/null; wait "$lp" 2>/dev/null; }
+    reap; git -C "$m" worktree remove --force "$hw" 2>/dev/null; git -C "$m" worktree remove --force "$sd/pr/upd-fix-x" 2>/dev/null; git -C "$m" worktree prune; rm -rf "$sd"
+  }
+  holdgo() { [ "$(cat "$t/rc")" != 75 ] && ! grep -qF "update_pr: BUSY" "$t/out" && grep -qF "update_pr: REFUSE: the push failed" "$t/out" && [ "$(cat "$t/hattached")" = detached ]; }
+  holdbusy() { [ "$(cat "$t/rc")" = 75 ] && grep -qF "update_pr: BUSY" "$t/out" && [ "$(cat "$t/hattached")" = refs/heads/fix/x ]; }
+  holdrun - seat clean; holdgo
+  ck "update_pr: a retired seat's clean worktree at origin's head under the state dir (s14/seat/dispatch/<seat>/wt<pr>) is detached and the run reaches its push" $?
+  holdrun - train clean; holdgo
+  ck "update_pr: the merge train's clean worktree (train/wt/<pr>) at origin's head is detached and the run reaches its push" $?
+  holdrun 's|grep "^$PR_STATE/"|grep "^$P/"|' seat clean; holdbusy
+  ck "  mutant mut:holderscope (the loop reverted to \$P/ alone, the base): the seat's worktree holds the run BUSY (75)" $?
+  holdrun - seat cwd; holdbusy
+  ck "update_pr: null control: a live process cwd inside that worktree keeps it, BUSY (75), still on the branch" $?
+  holdrun '/# mut:holderlive$/d' seat cwd; [ "$(cat "$t/hattached")" = detached ]
+  ck "  mutant mut:holderlive (its line deleted): the worktree a live process stands in is detached under it" $?
+  holdrun - train commit; [ "$(cat "$t/rc")" = 75 ] && grep -qF "holds commits of fix/x that origin/fix/x lacks" "$t/out" && [ "$(cat "$t/hattached")" = refs/heads/fix/x ]
+  ck "update_pr: null control: a commit origin lacks in that worktree keeps it, BUSY (75), naming it" $?
+  holdrun - seat lsof; holdbusy
+  ck "update_pr: null control: an unreadable lsof keeps it (worktree_gc.sh --held exits 2), BUSY (75)" $?
   # Carry 6: one checkout per pull request. A second update finds the first's worktree, resets it onto the branch
   # (leftovers cleaned) and reuses it instead of removing and cutting it again.
   reuserun() { # <mutant>
