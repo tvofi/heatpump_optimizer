@@ -314,6 +314,12 @@ def cases(bj) -> dict[str, bool]:
     row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "roster-drain"]
     res["roster-drain: ROSTER_PASS_BUDGET_S is at most half the row's timeout_s"] = (
         len(row) == 1 and 0 < 2 * bj.ROSTER_PASS_BUDGET_S <= row[0]["timeout_s"])
+    shipped = json.loads((HERE / "beatd.jobs.json").read_text())
+    longest = lambda t: max(r["timeout_s"] for r in t["jobs"] if r.get("class"))
+    res["class_wait_s is at least the longest class row's timeout_s (a class job waits out its peers, not busy)"] = (
+        shipped["class_wait_s"] >= longest(shipped))
+    res["class_wait_s null control: a table at 60 beside a class row at 900 fails the pin"] = not (
+        60 >= longest({"jobs": [{"class": "orch-checkout", "timeout_s": 900}]}))
 
     # plan-beat
     c, f = fresh()
