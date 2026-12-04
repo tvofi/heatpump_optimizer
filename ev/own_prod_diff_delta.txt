@@ -1,0 +1,56 @@
+269c269
+< index 6840f58433..a5a1977144 100644
+---
+> index 3dc2c95fb0..aabbbd3bb4 100644
+272c272
+< @@ -5002,7 +5002,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -4999,7 +4999,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+281c281
+< @@ -5278,7 +5278,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5275,7 +5275,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+290,291c290,292
+< @@ -6156,6 +6156,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+<              state=pump_signals.with_dhw_under_way(state, self._pump_signals, running := duty_switch.running_now(duty_switch.record_for(self), self._current_action), self._current_action),
+---
+> @@ -6152,6 +6152,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+>          return SolveRecord(config, params, SolveInputs(
+>              **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
+293d293
+<              compressor_running=running,
+298c298
+< @@ -9760,11 +9761,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -9756,11 +9757,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+313c313
+< @@ -9851,11 +9852,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -9847,11 +9848,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+328c328
+< @@ -9972,9 +9971,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -9968,9 +9967,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+341c341,342
+< @@ -11054,6 +11053,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -11048,6 +11047,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+>              **duty_switch.solved_fields(duty_switch.record_for(self), state),
+344d344
+<              compressor_running=duty_switch.record_for(self).solved_running,
+925c925
+< index ab1324a768..6b8b4bdc39 100644
+---
+> index 4e444d43c5..1c0d9a44a1 100644
+928c928
+< @@ -2201,7 +2201,7 @@ def _pump_min_power(band: Any) -> dict[str, Any]:
+---
+> @@ -2203,7 +2203,7 @@ def _pump_min_power(band: Any) -> dict[str, Any]:
+938c938
+< index 84b2be6ccc..647a958440 100644
+---
+> index 41beead969..7fe5bd56bb 100644
+941c941
+< @@ -357,6 +357,13 @@ _ACCURACY: dict[str, Domain | str] = {
+---
+> @@ -362,6 +362,13 @@ _ACCURACY: dict[str, Domain | str] = {

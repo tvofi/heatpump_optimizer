@@ -1,0 +1,3 @@
+head cap lines = 106383 ; tests/features.py lines = 106383
+head-cap plant+2 -> lines-raise-seen= True
+control cap=prior-defect 106609 plant+2 -> lines-raise-seen= False
