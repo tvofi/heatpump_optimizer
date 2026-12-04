@@ -4843,7 +4843,7 @@
     "last_step": null,
     "next_step": "designer (L, no approved design; designer.md): 20 carries after the 2026-12-03 absorb of R11-CARRY-DISPATCH and R11-CARRY-FOLD-ARM; fixer only on Design review: approve, after R11-CARRY-MERGE-TRAIN; re-measure every carry first",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: one part: its own four carries with 183 | set-files files ['tools/audit/seat/toolchain.py', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/replay_draws.py'] -> ['tools/audit/seat/toolchain.py', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/replay_draws.py', 'tools/audit/seat/cloud_dispatch.py', 'tools/audit/seat/body_push.sh', 'tools/audit/seat/cloud_relay.sh', 'tools/audit/seat/carry_fold.py'] | set-size M -> L",
-    "pr": 4075
+    "pr": 4083
    },
    "source": "programme"
   },
@@ -10106,13 +10106,13 @@
     "From r11-outside-duty-ledger-kept, body item 33de40d6: Note items n2 and r3 (a top-of-tank sensor lagging a charge, a 1 degC resolution rounding a sub-1 K rise to `no-rise`) are unmeasured: no tank series from the contributor is in the tree, and `TANK_RISE_C` is unchanged. Carry: R11-OUTSIDE-DHW-SHORT-CHARGE (items 33de40d6)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "design first, its first step the measurement; then the fixer",
     "note": "cut 2026-11-30 under mandate 6893738184 from item (5) of R11-OUTSIDE-START-APPROACH's brief; overlap admitted (R11-DHW-CANDIDATE-STAGE): tests/features.py only: R11-DHW-CANDIDATE-STAGE owns the candidate stage in optimizer.py, this group the credit of a short hot-water charge in dhw_planner/dhw_charges/duty_legs/runs; distinct seams, merged in train order",
-    "pr": null
+    "pr": 4087
    }
   },
   {
@@ -11921,13 +11921,13 @@
     "From r11-carry-predict, body item 15664172: `dev/audit/harnesses/r10_carry_parser_mutants.py` aborts at the merge base on `PATTERN NOT FOUND ONCE I-blank-para`. 7 of its 92 single-line mutants no longer occur in `tools/audit/carry_audit.py`: `I-blank-para`, `P308-carry`, `I-why-nb`, `D-maxsplit`, `D-after`, `D-rest-ws`, `D-rest-strip`. So the parser's mutation census runs nothing until they are re-cut. Control: each tuple's first string has `carry_audit.py` count 1. Carry: R11-CARRY-PREDICT-P2 (items 15664172)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-carry-predict-p2",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer after R11-INSTR-prepr-once and part 1 (R11-CARRY-PREDICT) merge; re-measure the carry first",
     "note": "part 2 of R11-CARRY-PREDICT, cut 2026-12-03 by the orchestrator: carry 3 only; it touches tools/pr/prepr.sh; overlap admitted (R11-INSTR-prepr-once): orchestrator 2026-12-03: part 2 of R11-CARRY-PREDICT (carry 3, prepr.sh) waits on R11-INSTR-prepr-once",
-    "pr": null
+    "pr": 4085
    },
    "source": "programme"
   },
@@ -12026,13 +12026,13 @@
    "source": "programme",
    "brief": "Policy-friction part of round 11's closeout, split out of R11-CLOSEOUT-CLEANUP on the owner's order (tvofi, 2026-12-03, answering the orchestrator's question \"split the closeout group so the 8 policy-friction issues run now and only the bug-class re-run waits for the end of the round\" with \"Yes\"). It closes the eight governance-cron friction issues that sat in the closeout: #3313 (class-open), #3314 (mutation-vacuous), #3369 (other (untaught) family), #3637 (introduced-red), #3656 (ci-red), #3706 (tools/audit/briefs/fixer.md friction rule id), #3922 (tests-red), #3961 (head-moved rework). Each is a bot-filed measurement of one friction key over its window (`node tools/policy/policy_lint.mjs --stats --since <window start>`, the window and command in the issue body); none depends on another group's result. For each, re-derive the count at your merge base with the command its body names, then dispose it per `.claude/rules/delivery-status-tracking.md`: name whether the fix changes the keying rule in `tools/policy/policy_lint.mjs` or the future pull-request bodies, or refute the count, and where the friction is real build the repair (a rule, a brief or an instrument change) with a failing test first and a null control; a key whose count is 0 or whose cause an earlier merged change already removed closes with that evidence. This group does not run the audit bug-class re-run: the 25 class issues (#3744, #3748, #3749, #3756, #3757, #3758, #3761, #3762, #3764, #3766, #3768, #3770, #3771, #3774, #3777, #3783, #3784, #3785, #3787, #3788, #3789, #3790, #3794, #3796, #3800) stay in R11-CLOSEOUT-CLEANUP, which runs at round end.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-closeout-policy-friction",
     "commit": null,
     "last_step": null,
     "next_step": "blocked-stop 5731e827 answered: build a repair for every friction key whose friction is measured in the window; for keys with no measurement, record the measurement and leave the issue open. #3313 and #3922 stay open until their window can be measured.",
     "note": "created 2026-12-03 by the roster seat on tvofi's order, split from R11-CLOSEOUT-CLEANUP; overlap admitted (R11-CARRY-PREDICT-P2): owner order tvofi 2026-12-03: split the closeout so the 8 policy-friction issues run now; only the bug-class re-run waits for round end | set-files files ['tools/policy/policy_lint.mjs'] -> ['tools/policy/policy_lint.mjs', 'dev/governance/config/policy_budgets.json', 'dev/governance/config/corpus_excluded.json', 'dev/audit/README.md']",
-    "pr": null
+    "pr": 4081
    },
    "carry": [
     "Brief of R11-CARRY-POLICY-BUDGETS, absorbed into R11-CLOSEOUT-POLICY-FRICTION by the round-11 carry-absorb roster seat (owner order tvofi 2026-12-03, verbatim: \"absorb them into live groups\"; the 2026-12-02 ruling that nothing is deferred to round 12); its acceptance terms (null control, done-when) bind the carries moved from it. Verbatim:\n\nStale corpus keys: dev/governance/config/policy_budgets.json caps keyed on the removed tools/audit/README.md path, and the README citing the census directory instead of its CENSUS.md file. Null control: policy_lint must report the orphan key before the fix and not after. Done when no cap names a path absent at the merge base. Sources: R11-PRE-MACHINERY-LIMITER (PR #3627). Every carry below is copied verbatim from its source group; re-measure each carried figure at your own merge base before building, and dismiss with the number any carry that no longer reproduces there. Created by the round-11 carry map (handoff-wip/r11-carry-map, the round-11 carry map).",
