@@ -13,6 +13,7 @@ import asyncio
 import sys
 from datetime import datetime, timedelta, timezone
 from dataclasses import replace
+from functools import partial
 from types import SimpleNamespace
 
 sys.path.insert(0, "tests")
@@ -136,6 +137,20 @@ def _press_all(coord, hours=6, active=True, **kw):
         boost_mod.persist = real
 
 
+def _verdict(coord, held, snap, now):
+    """``boost.apply``'s hold-off call, on a given snapshot and instant."""
+    boost_mod.hold_off(held, partial(boost_mod.block_release_reason, coord, now=now, snap=snap), now)
+
+
+def _link(coord, switch: str | None, value=None):
+    """The supply gate's block link over the coordinator's real readings,
+    the switch set to ``switch`` first (``None``: left as it is)."""
+    from heatpump_optimizer import supply_hold  # noqa: PLC0415
+    if switch is not None:
+        coord.hass.states.set("switch.hp", FakeState(switch))
+    return supply_hold.block_link(coord, coord.arbiter_inputs(), None, value)
+
+
 def _heat_block_panel() -> None:
     now = boost_mod.dt_util.now
     # Evidence 3: the DHW arm of a six-hour general block.
@@ -184,7 +199,7 @@ def _heat_block_panel() -> None:
     _press_all(rf)
     rh = boost_mod.held_for(rf)
     t0 = now()
-    boost_mod.hold_off(rf, rh, rf._snap, t0)
+    _verdict(rf, rh, rf._snap, t0)
     check("the room at its floor holds the space block off and keeps it",
           lambda: rh.held_off["space"][0] == boost_mod.RELEASE_ROOM and "space" in rh.blocked
           and not rh.full_block(t0))
@@ -194,10 +209,10 @@ def _heat_block_panel() -> None:
     warm_room = replace(rf._snap, state=SimpleNamespace(
         room_temperature=ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C + 0.6,
         outdoor_temperature=5.0, dhw_temperature=50.0))
-    boost_mod.hold_off(rf, rh, warm_room, t0 + timedelta(minutes=30))
+    _verdict(rf, rh, warm_room, t0 + timedelta(minutes=30))
     check("recovered +0.6 K inside the 60 min minimum: still held off",
           lambda: "space" in rh.held_off)
-    boost_mod.hold_off(rf, rh, warm_room, t0 + timedelta(minutes=61))
+    _verdict(rf, rh, warm_room, t0 + timedelta(minutes=61))
     check("recovered +0.6 K after 60 min: the block resumes",
           lambda: "space" not in rh.held_off and rh.block_in_force("space", t0 + timedelta(minutes=61)))
     rh.expire(rh.blocked["space"])
@@ -220,7 +235,7 @@ def _heat_block_panel() -> None:
                 at = NOW + i * timedelta(minutes=15)
                 state = SimpleNamespace(room_temperature=21.0 + (0.1 if i % 2 else -0.1),
                                         outdoor_temperature=-15.0, dhw_temperature=50.0)
-                boost_mod.hold_off(cc, ch, replace(cc._snap, state=state), at)
+                _verdict(cc, ch, replace(cc._snap, state=state), at)
                 off = "space" in ch.held_off
                 if was and not off:
                     out.append(i)
@@ -256,35 +271,35 @@ def _heat_block_panel() -> None:
     cooling = arb.cooling_mode(inp) is not None
     check("precondition: the select reads cooling and the switch reads on",
           lambda: cooling and supply_hold.switch_reads_on(inp) is True)
-    out = boost_mod.supply_link(cool, None, cooling=cooling, switch_on=supply_hold.switch_reads_on(inp))
+    out = _link(cool, None)
     check("a full block over cooling writes the supply OFF, marks it and persists the mark",
           lambda: out is False and ch.cool_off is True and len(cool.persists) >= 1)
     check("null control: with no block and no mark the link passes cooling's None",
-          lambda: boost_mod.supply_link(_panel_coord(), None, cooling=True, switch_on=True) is None)
+          lambda: _link(_panel_coord(config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("on")}), None) is None)
     # cooling-holdoff-resume: a DHW hold-off ends the full block; ON once resumes cooling.
     ch.held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, now())
-    resumed = boost_mod.supply_link(cool, None, cooling=True, switch_on=False)
+    resumed = _link(cool, "off")
     check("a DHW hold-off during a full block in cooling writes ON once (R-B), mark kept until it lands",
           lambda: resumed is True and ch.cool_off is True)
-    landed = boost_mod.supply_link(cool, None, cooling=True, switch_on=True)
+    landed = _link(cool, "on")
     check("the ON landed: the mark clears and the link writes nothing more",
           lambda: landed is None and ch.cool_off is False)
     ch.held_off.pop("dhw")
-    rearmed = boost_mod.supply_link(cool, None, cooling=True, switch_on=True)
+    rearmed = _link(cool, "on")
     check("the block resumes: OFF again and the mark re-armed",
           lambda: rearmed is False and ch.cool_off is True)
     _press_all(cool, active=False)
-    ended = boost_mod.supply_link(cool, None, cooling=True, switch_on=False)
+    ended = _link(cool, "off")
     check("the block ends: ON once over cooling", lambda: ended is True)
     off_first = _panel_coord(config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("off")})
     _press_all(off_first)
     _applied(off_first)
-    out_off = boost_mod.supply_link(off_first, None, cooling=True, switch_on=False)
+    out_off = _link(off_first, None)
     oh = boost_mod.held_for(off_first)
     _press_all(off_first, active=False)
     check("marker-only-if-on: a switch already off is not marked, and nothing turns it on at the end",
           lambda: out_off is False and oh.cool_off is False
-          and boost_mod.supply_link(off_first, None, cooling=True, switch_on=False) is None)
+          and _link(off_first, None) is None)
 
     # Evidence 5: cooling with no supply switch cannot be stopped; the switch says so.
     no_sw = _panel_coord(config={"heat_pump_mode_entity": "select.mode"},
@@ -681,14 +696,14 @@ def main() -> int:
 
     stale_block = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
     boost_mod.held_for(stale_block).blocked["dhw"] = clock - timedelta(hours=3)
-    boost_mod.hold_off(stale_block, boost_mod.held_for(stale_block), warm, clock)
+    _verdict(stale_block, boost_mod.held_for(stale_block), warm, clock)
     check(
         "an already-expired block is not held off",
         lambda: boost_mod.held_for(stale_block).held_off == {} and "dhw" in boost_mod.held_for(stale_block).blocked,
     )
     live = _Coord(warm)
     boost_mod.held_for(live).set("space", True, clock, block=True)
-    boost_mod.hold_off(live, boost_mod.held_for(live), warm, clock)
+    _verdict(live, boost_mod.held_for(live), warm, clock)
     check(
         "a live block with no floor is kept in force",
         lambda: boost_mod.held_for(live).held_off == {}
@@ -703,7 +718,7 @@ def main() -> int:
     )
     refused = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
     asyncio.run(boost_mod.set_block(refused, "dhw", True, refresh=False))
-    boost_mod.hold_off(refused, boost_mod.held_for(refused), refused.arbiter_inputs(), boost_mod.dt_util.now())
+    _verdict(refused, boost_mod.held_for(refused), refused.arbiter_inputs(), boost_mod.dt_util.now())
     check(
         "a due cycle holds the on-press off and keeps it (R-B: the block resumes)",
         lambda: "dhw" in boost_mod.held_for(refused).blocked

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+from functools import partial
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -690,7 +691,9 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
         # dropped here, the one place it could reach the action (#1527).
         held.drop(CHANNEL_DHW)
     held.channels = CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)
-    hold_off(coord, held, _floor_snap(coord), now)
+    snap = _floor_snap(coord)
+    if snap is not None:
+        hold_off(held, partial(block_release_reason, coord, now=now, snap=snap), now)
     base = _PLAN_BASES.get(coord)
     action: CurrentAction = {**base} if base else {}
     overlay(
@@ -789,16 +792,20 @@ async def restore(coord: Any) -> None:
                 parsed_block is not None
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
-                # The store admits a boost's eight hours ahead; a block is
-                # held to its own length from here, before any cycle runs.
-                length = _restored_length(f"block_{channel}", block)
-                held.blocked[channel] = parsed_block
-                if length != _BLOCK_LEAD:
-                    held.block_length[channel] = length
-                held._expire_one(held.blocked, channel, parsed_block, now, length, settle=False)
+                _restore_block(held, channel, parsed_block, block, now)
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
+
+
+def _restore_block(held: BoostState, channel: str, end: datetime, record: Mapping[str, Any], now: datetime) -> None:
+    """Adopt a stored block: the store admits a boost's eight hours ahead, so a
+    block is held to its own length from ``now``, before any cycle runs."""
+    length = _restored_length(f"block_{channel}", record)
+    held.blocked[channel] = end
+    if length != _BLOCK_LEAD:
+        held.block_length[channel] = length
+    held._expire_one(held.blocked, channel, end, now, length, settle=False)
 
 
 def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
@@ -1058,36 +1065,37 @@ def block_release_reason(
     return None
 
 
-def hold_off(coord: Any, held: BoostState, snap: Any, now: datetime) -> None:
+def hold_off(held: BoostState, reason_of: Callable[..., str | None], now: datetime) -> None:
     """The cycle's hold-off verdict over every live block (R11-OWNER-HEAT-BLOCK).
 
     A safety floor holds a block off while it acts; the block is kept and
     resumes for what is left of its period. A block held off stays so for
-    ``HOLD_OFF_MIN`` at least, then until the resume test passes. No snap
-    (no arbiter inputs yet) keeps the verdict as it stands.
+    ``HOLD_OFF_MIN`` at least, then until the resume test passes.
+    ``reason_of(channel, resume=...)`` is ``block_release_reason`` bound to
+    the cycle's snapshot; ``apply`` skips the verdict with none.
     """
     for channel in list(held.held_off):
         if channel not in held.blocked:
             held.held_off.pop(channel)
-    if snap is None:
-        return
     for channel in held.blocked:
         if not held.block_active(channel, now):
             continue
         prior = held.held_off.get(channel)
         if prior is None:
-            why = block_release_reason(coord, channel, now, snap)
+            why = reason_of(channel)
             if why is not None:
                 held.held_off[channel] = (why, now)
         elif utc_elapsed_seconds(now, prior[1]) >= HOLD_OFF_MIN.total_seconds():
-            why = block_release_reason(coord, channel, now, snap, resume=True)
+            why = reason_of(channel, resume=True)
             if why is None:
                 held.held_off.pop(channel)
             else:
                 held.held_off[channel] = (why, prior[1])
 
 
-def supply_link(coord: Any, value: bool | None, *, cooling: bool, switch_on: bool | None) -> bool | None:
+def supply_link(
+    held: BoostState, value: bool | None, *, cooling: bool, switch_on: bool | None, now: datetime
+) -> bool | None:
     """The block's link in the supply gate, after ``supply_write``.
 
     ``supply_write`` writes neither direction while the pump's mode reads
@@ -1096,11 +1104,11 @@ def supply_link(coord: Any, value: bool | None, *, cooling: bool, switch_on: boo
     supply the user had off. The full block out of force (expiry, cancel, a
     hold-off) with the mark standing: ON, until the switch reads ON or the
     mode leaves cooling. With no mark and no full block, ``value`` passes.
+    The caller persists a mark that moved (``persist_soon``).
     """
-    held = held_for(coord)
     marked = held.cool_off
     out = value
-    if held.full_block(dt_util.now()):
+    if held.full_block(now):
         if cooling and value is None:
             out = False
             held.cool_off = marked or switch_on is True
@@ -1109,6 +1117,9 @@ def supply_link(coord: Any, value: bool | None, *, cooling: bool, switch_on: boo
             held.cool_off = False
         elif value is None:
             out = True
-    if held.cool_off != marked:
-        _schedule_persist(coord)
     return out
+
+
+def persist_soon(coord: Any) -> None:
+    """Persist ``coord``'s boost state from a synchronous caller, as ``apply`` does."""
+    _schedule_persist(coord)

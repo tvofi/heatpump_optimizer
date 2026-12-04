@@ -161,8 +161,13 @@ def switch_reads_on(inp: ArbiterInputs) -> bool | None:
 
 def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None) -> bool | None:
     """``boost.supply_link`` over this gate's readings: the cooling mode and the switch."""
-    return boost.supply_link(coord, value, cooling=cooling_mode(inp, signals) is not None,
-                             switch_on=switch_reads_on(inp))
+    held = boost.held_for(coord)
+    marked = held.cool_off
+    out = boost.supply_link(held, value, cooling=cooling_mode(inp, signals) is not None,
+                            switch_on=switch_reads_on(inp), now=dt_util.now())
+    if held.cool_off != marked:
+        boost.persist_soon(coord)
+    return out
 
 
 def switch_age(switch: Any, now: datetime) -> timedelta | None:

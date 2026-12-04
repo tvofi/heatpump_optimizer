@@ -186,7 +186,7 @@ class TimedDutySwitch(_KeyedSwitch):
         held_off = held.held_off.get(self._channel)
         if held_off is not None:
             window["block_release"] = held_off[0]
-        if self._channel == boost.CHANNEL_SPACE and _cooling_unswitched(self.coordinator):
+        if self._channel == boost.CHANNEL_SPACE and _cooling_unswitched(self.coordinator.arbiter_inputs()):
             window["cooling_not_blocked"] = True
         return window
 
@@ -218,13 +218,9 @@ def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) 
     }
 
 
-def _cooling_unswitched(coord: Any) -> bool:
+def _cooling_unswitched(inp: Any) -> bool:
     """The pump reads cooling and no supply switch is readable: no write of
     this integration's stops cooling, so a block cannot (``boost.supply_link``)."""
-    inputs = getattr(coord, "arbiter_inputs", None)
-    if not callable(inputs):
-        return False
-    inp = inputs()
     return inp is not None and pump_arbiter.cooling_mode(inp) is not None and pump_arbiter.supply_switch(inp) is None
 
 
