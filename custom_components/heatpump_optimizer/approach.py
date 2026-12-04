@@ -35,7 +35,7 @@ from .thermal_model import planned_draw_runs
 BIN_MIN = 5.0
 #: The longest age the entry profile keeps, in bins (2 h): series D settles
 #: at the floor after 50 to 60 minutes.
-BINS = 24
+BINS = 48
 #: The longest age the ramp-down profile keeps, in bins: series H's wind-down
 #: lasted 330 s.
 RAMP_BINS = 3
