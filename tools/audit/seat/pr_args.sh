@@ -2051,7 +2051,7 @@ STUB
   unpushed - 0
   [ "$(cat "$t/attached")" = detached ] && grep -qF "update_pr: REFUSE: the push failed" "$t/outu" && ! grep -qF "(unpushed work" "$t/outu"
   ck "null control: a worktree whose HEAD origin has is detached as before, and the run reaches its push" $?
-  # #3549's review, update_pr.sh's side: its own-worktree scan (`grep "^$P/"`) and mut:elsewhere match git's
+  # #3549's review, update_pr.sh's side: its holder scan (`grep "^$PR_STATE/"`, `$P/` before R11-CARRY-RELAY-P12) and mut:elsewhere match git's
   # physical list, so a symlinked state dir left that clean worktree on the branch and the run BUSY.
   unpushed - 0 link
   [ "$(cat "$t/attached")" = detached ] && grep -qF "update_pr: REFUSE: the push failed" "$t/outu" && ! grep -qF "checked out elsewhere" "$t/outu"
