@@ -151,11 +151,11 @@
   ok   a lock whose pid is not yet written is a live holder inside the settle (P354)
   ok   null control: an empty pid left past the settle is a dead holder's, taken over (P354)
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   push-verdict refuses a first line naming a host path, and review/7 does not move (#2310)
   ok   and proposes the same verdict with a clean first line (the null control)
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   push-verdict refuses an unrouted finding item, naming it, and review/7 does not move (P40, P207)
   ok   push-verdict refuses a finding routed to no live group (BAD-DEST)
   ok   and proposes the same verdict once its finding names a live group (the null control)
@@ -198,65 +198,65 @@ error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
   ok   null control: an axis block re-posted at one head is one block and dispatches
   ok   null control: two blocks on one axis, then a later block of another class, dispatch
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   dispatch renders the packet at its head with the finder's harness and names its path
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   a refused packet refuses the dispatch, names the signal, and records nothing
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   a packet naming another head dispatches, names no packet, and says why
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   a renderer this seat cannot run dispatches, names no packet, and says why
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   an introduced instrument-self-tests red owes REPAIR-OWED naming its class
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   row R as it stands: an inherited required red is not reviewable and names its class
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   a moved head refuses (dispatch at the live head), owes no repair and records nothing
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   null control: the same dispatch at a ready head mints and records
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   part B: a head whose required checks still run (review pending) mints no nonce, records nothing, names what it waits on, rc 3
   ok   P345: a raise whose only red is its owed approval (APPROVAL-OWED) dispatches, records, and prints the line
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   an unreadable classification refuses the dispatch, never ready
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   R11: a pending head inheriting main's red (main tip red) holds (rc 3), names it, and records nothing
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   R11: a pending head at an inherited red with main's tip green owes a remerge (rc 5, REPAIR-OWED) and records nothing
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   R11: a pending head with an unread inherited-red answer mints nothing, never read as CLEAR
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   null control (R11): a pending head with the inherited read CLEAR prints main's PENDING line unchanged
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   R11: a red the classifier reads introduced at main's tip but the run inherited from its merged base names the remerge
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   R11: a red inherited with main's tip still red names the wait for main's fix
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   null control (R11): a red with the inherited read CLEAR says nothing of inheritance
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   R11: a moved head refuses before any inherited read
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   dispatch takes one finder's harness, never two
   ok   the packet renderer passes its self-test (each refusal signal, independence, byte identity)
   ok   push-design lands the note as design.md on design/<topic>
@@ -266,10 +266,10 @@ error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
   ok   a verdict first line outside the grammar is refused
   ok   a verdict for a topic with no design ref is refused
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   dispatch refuses a body carry its group does not hold, printing the roster op, recording nothing (CARRY 0)
 error: src refspec verdict/7 does not match any
-error: failed to push some refs to '/tmp/tmp.hIXBVUVB8G/origin.git'
+error: failed to push some refs to '/tmp/tmp.sEVZEEhBMq/origin.git'
   ok   and dispatches once the group's carries name the pull request (P310, the null control)
   ok   a body's own-group status line passes when the head ref is the group's branch (CARRY-LANDED-OWN-TOPIC)
   ok   null control: the same line under another group's head ref is still refused

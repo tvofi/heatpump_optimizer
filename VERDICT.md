@@ -1,31 +1,44 @@
-Fix review: blocked 0ce2c62c51d00b90f2c92f57404caab646924a3f class-open: prepr 7d rule A matches f only as a file path; a deleted-sentence naming the function holding the drawn site (the RCA 6.1 shape, in _boost_ceiling_c) passes rc 0
+Fix review: merge 0f1921d315c6bea11b95d6b958a36b17aa744b98
 
-bus-nonce: a9fffe221e5136ca86b6077a5a53cab6
+bus-nonce: b9ab6f53766d218d1da70ee95b6ba3ac
 
-## Block
+## Round
 
-Round 1 (first review, full scope).
-
-`unpinned_line()` rule A (tools/pr/prepr.sh, the awk after `# Rule A`) compares the backticked name only with the path part of each site key (`p == t` or `p` ends in `/t`, after stripping `:line`). R11-RCA-MUTATION-VACUOUS.md section 5 rung 3 states rule A as "a site in/from/inside `f` was deleted or 'no longer exists' when the head still draws a changed-line mutant in `f`", and its worked cases name functions, not files: section 6.1's probe A lines name `pump_arbiter.py:936 GUARD_OFF` "in `_boost_ceiling_c`", and section 6.2's #3731 case is "`zone_trajectories` returns early". Rule B in the same diff already resolves a site's enclosing `def` (`encl()`), so the function-name domain is reachable with the code this PR adds.
-
-Probe (ev/t3.sh, the head's `unpinned_line` extracted verbatim to ev/fn.sh): a body saying "The cap guard in `_boost_ceiling_c` was deleted; the mutant site no longer exists." over the one drawn site `m.py:2 GUARD_OFF`, which sits inside `def _boost_ceiling_c`, returns rc 0 (`disposes of all 1 site(s)`). The same sentence naming `m.py` returns rc 1 (ev/t.sh case a1 and the PR's own self-test). The body does not disposition the function-name domain, and the self-test has no case for it.
-
-Repair: let rule A also match `t` against the enclosing function of each drawn site (rule B's `encl()`), with a refusal case naming a function and a null control naming a function that holds no drawn site.
+Round 2: a delta review against the blocked round-1 head `0ce2c62c51d00b90f2c92f57404caab646924a3f` (`verdict/4081` at `8d71478a20`, fix-review.md step 12). The head `0f1921d315` merges `f75c7f2d8d` into `0ce2c62c51`, and its tree equals `f75c7f2d8d`'s (`git diff f75c7f2d8d 0f1921d315` is empty). The delta is `tools/pr/prepr.sh` and `tools/audit/seat/ci_rerun.py` only (ev/delta-stat.txt, ev/delta.diff). It touches nothing under `custom_components/`.
 
 ## Findings
 
-- `ci_rerun.inherited_read`'s exception branch (`return 2, f"UNREAD {e}"`) is unpinned: the hand mutant `return 0, ...` leaves `ci_rerun.py --self-test` at 19 checks, 0 failed (ev/mutants-py.txt), so a timeout or OSError reading as CLEAR, which the body says never happens ("an unread head is never CLEAR"), is not detected by any check. Owed with the rule A repair: a case where the injected `run` raises and the result is rc 2. Carry: R11-CLOSEOUT-POLICY-FRICTION
+- Residual: prepr 7d rule A matches the backticked name only when it is exactly a drawn site's path, a trailing path, `path:line`, or the bare name of the enclosing `def`. The forms `` `_boost_ceiling_c()` `` and `` `m._boost_ceiling_c` `` in a "was deleted/removed" sentence pass rc 0 at the head (ev/harness-head.txt rows "A call-parens form" and "A module.func form"). The RCA's worked cases (R11-RCA-MUTATION-VACUOUS.md sections 3, 6.1 and 6.2) all name the bare function, and the head refuses that form. Rule A is a body-wording heuristic that backs up the mutation table and reviewer step 1, so it is not the detector of record. Carry: dismissed: these spellings are outside the RCA's documented corpus and the body's stated domain (file, trailing path, path:line, enclosing def); widening a wording heuristic to every spelling does not change what the mutation lane and reviewer step 1 detect
 
 ## Evidence
 
-- Head reviewed: `0ce2c62c51d00b90f2c92f57404caab646924a3f` (ev/HEAD.txt); `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- `git merge-tree --write-tree origin/main 0ce2c62c51d00b90f2c92f57404caab646924a3f` exits 0: no conflict.
-- Diff (ev/diffstat.txt): 11 files, no `custom_components/`, no `VERSION`, manifest or notes heading, no claim file, no `*_budgets.json`.
-- Self-tests at the head: `ci_rerun self-test: 19 checks, 0 failed`; `ci_pause self-test: 29 checks, 0 failed`; `inherited_red self-test: OK`; `bash -n bus.sh` 0 (ev/selftests-py.txt); `bus self-test: 260 checks, 0 failed` (ev/bus-selftest.txt); `bash tools/pr/prepr.sh --self-test` exit 0 (ev/prepr-selftest.txt).
-- Mutants killed (ev/mutants-py.txt, ev/mutants-bus.txt): ci_rerun `and hold` -> `and False` (3 failed); `hold_line` always None (3 failed); ci_pause tip=green guard off (1 failed); `irc != 0` guard off (2 failed); `keep.append(r)` deleted (2 failed); default read off `train.run` (1 failed); bus.sh pending `tip=green` -> `tip=NOPE` (`260 checks, 1 failed`, matching the body's figure); bus.sh not-ready read forced CLEAR (`260 checks, 2 failed`).
-- Mutant surviving: ci_rerun `return 2, f"UNREAD {e}"` -> `return 0` (19 checks, 0 failed); carried under Findings.
-- Rule A/B probes (ev/prepr-7d-probe.txt): A refuses `inside`/`removed` and a `path:line` form; ignores fenced text; B refuses a relative key, a backticked `mutation-autofix` and the `name(` form, and passes another function named (null control). A misses the function-name form (the block).
-- ci_pause count: the body's Null control section says 29 at `357d44970b`, its Figures say 28 at `050dd5b31e`; 29 at this head.
-- No finder's harness is named (the packet: "Finder's harness: none named"); the measurements above are this reviewer's own probes.
-- CI: `merge_train.py classify 0ce2c62c51d00b90f2c92f57404caab646924a3f --pr 4081` read WAIT throughout (ev/classify.log, last `WAIT ... pending: gate red: none`); the block does not rest on CI.
-- Friction counts under the body's `## Figures` were not re-derived by this reviewer (the packet's figure_lint resolves all 18 commands; the counts themselves are as the body states).
+- Prior block resolved: the round-1 harness (ev/t.sh, t2.sh, t3.sh) plus this round's rows (ev/t4.sh) were run with `unpinned_line` extracted verbatim from each end's `prepr.sh`.
+  - At `0ce2c62c51` (ev/harness-base.txt): "A function-name form" reads rc 0, and so does "A RCA 6.1 shape".
+  - At this head (ev/harness-head.txt): both read rc 1, `rule A: <D>/m.py:2 GUARD_OFF -- body says a site in `_boost_ceiling_c` was deleted`.
+  - Null control: "A null: function holding no drawn site" (`other`) reads rc 0 at both ends.
+  - Async method: "A async method" (an `async def` inside a class, key `n.py:3`) reads rc 1 at the head.
+  - All other rows read the same rc at both ends.
+- Prior finding resolved: the ci_rerun hand mutant `return 2, f"UNREAD {e}"` -> `return 0, ...` now fails `ci_rerun self-test: 21 checks, 2 failed`, with `R11: a raising inherited read re-runs nothing` among the failures (ev/mutants.txt, ev/ci_rerun-mut3.txt). In round 1 it survived at 19 checks, 0 failed.
+- Mutation proof at this head (ev/mutants.txt; every mutant restored and the tree left clean):
+  - M1, `F[i] == t ||` deleted from rule A: `589 passed, 2 failed` (the RCA 6.1 refusal case and `and names the function and the key`). This reproduces the body's figure without the wall-clock flake.
+  - M2, the shared site table's `encl()` never called: `587 passed, 4 failed`. Rules A and B both fail, so the refactored rule B is pinned through the shared table.
+  - M3, the ci_rerun exception branch made CLEAR: `21 checks, 2 failed`.
+- Self-tests at this head:
+  - `ci_rerun self-test: 21 checks, 0 failed`
+  - `ci_pause self-test: 29 checks, 0 failed`
+  - `inherited_red self-test: OK`
+  - `bash -n bus.sh` exits 0
+  - `bus self-test: 260 checks, 0 failed`
+  - `bash tools/pr/prepr.sh --self-test`: `591 passed, 0 failed`
+  - Files: ev/ci_rerun-head.txt, ci_pause-head.txt, inherited-head.txt, bus-head.txt, prepr-head.txt.
+  - These match the body's round-2 figures (21; 591 run alone) and its 260 and 29.
+- Rule B refactor read by hand: the old loop skipped a key whose file was not a readable `.py`. The new table writes an empty function for such a key, and `$3 != ""` excludes it, so the behaviour is the same. The key is still cut at its first space.
+- `git merge-tree --write-tree origin/main 0f1921d315` exits 0 (`LEDGER-MERGE: resolved tests/closures.json`), so there is no conflict. origin/main is at `b99c1a52dc`.
+- `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty, so the contract is current.
+- The three-dot diff touches no `VERSION`, manifest, release-notes heading, claim file or `*_budgets.json` (ev/files.txt).
+- CI: `merge_train.py classify 0f1921d315c6bea11b95d6b958a36b17aa744b98 --pr 4081` printed `GREEN 0f1921d315c6bea11b95d6b958a36b17aa744b98 pending: none red: none`, rc 0, both at the start and again before this verdict (ev/classify-1.txt, ev/classify-2.txt).
+- Red checks: the only red is `tests / nightly-status` (ev/red-checks.txt). It is not in the `merge_train.py owed-reds` set, so no answer is owed. The body answers it anyway.
+- The live head re-read before return is `0f1921d315c6bea11b95d6b958a36b17aa744b98` (ev/head-live.txt), the head measured.
+- Carry audit: the two `dismissed:` carries in the body route (packet: `2 routed, 0 unrouted`).
+- No finder's harness is named (packet: "Finder's harness: none named"). The rule-A rows are this reviewer's own probes, carried from round 1 (ev/t.sh, t2.sh, t3.sh) and extended here (ev/t4.sh).
+- Out of scope for the review: the checkout holds an untracked entry named `.git\n/`, which this seat did not create. It is not committed, because the brief allows writes only to the return ref. Carry: dismissed: evidence, not a finding
