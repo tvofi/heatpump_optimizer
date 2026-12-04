@@ -702,12 +702,13 @@ def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:
         return
     if channel == boost.CHANNEL_ALL:
         raise ServiceValidationError(
-            "Channel all blocks every channel: it needs block: true",
+            "A channel of all needs block: true: it blocks every channel and boosts none",
             translation_domain=DOMAIN,
             translation_key="boost_all_needs_block",
         )
     raise ServiceValidationError(
-        f"A block of {channel} alone is its switch's two hours: it takes no duration or extend",
+        f"A block of {channel} alone is the switch's two-hour block: it takes no duration or extend; "
+        "use channel all for a block of another length",
         translation_domain=DOMAIN,
         translation_key="block_length_needs_all",
         translation_placeholders={"channel": channel},
