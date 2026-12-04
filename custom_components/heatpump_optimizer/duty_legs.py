@@ -177,10 +177,9 @@ def _mode_runs(
     cum = np.concatenate([np.zeros(codes.shape[:-1] + (1,)), np.cumsum(minutes, axis=-1)], axis=-1)
     run = np.take_along_axis(cum, e_idx + 1, axis=-1) - np.take_along_axis(cum, s_idx, axis=-1)
     run = np.where((s_idx == 0) & (codes == before), math.inf, run)
-    after_stop = np.roll(first == IDLE, 1, axis=-1)
-    after_stop[..., 0] = stopped
+    # Slot 0 cuts nothing (``cut`` is 0 there either way): step 0's stop is the join test below.
     entry = np.zeros(codes.shape, dtype=bool)
-    entry[..., ::2] = (first != IDLE) & after_stop
+    entry[..., ::2] = (first != IDLE) & np.roll(first == IDLE, 1, axis=-1)
     cut = np.maximum(s_idx, np.maximum.accumulate(np.where(entry, idx, 0), axis=-1))
     cut_run = np.take_along_axis(cum, e_idx + 1, axis=-1) - np.take_along_axis(cum, cut, axis=-1)
     cut_run = np.where((cut == 0) & (codes == before) & (not stopped), math.inf, cut_run)
