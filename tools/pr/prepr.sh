@@ -164,7 +164,7 @@ injobs && /^ +[A-Za-z0-9_-]+:[[:space:]]*(#.*)?$/ {
   # PINNED source classifies it. The run's own commit is no pin: `git show
   # "${GITHUB_SHA}:<path>"` writes the tree under test, the one the checkout
   # already holds (release.yml's LICENSE and NOTICE, #4058), so it names nothing.
-  if ($0 ~ /git show [^#|]*:[^ #|]+[[:space:]]*>/ && $0 !~ /git show "?\$(\{GITHUB_SHA\}|GITHUB_SHA)"?:/) { mentions = 1; if ($0 ~ /git show "\$(\{PINNED\}|PINNED)":/ && expr != "") pinstyle = expr }
+  if ($0 ~ /git show [^#|]*:[^ #|]+[[:space:]]*>/) { mentions = 1; if ($0 ~ /git show "\$(\{PINNED\}|PINNED)":/ && expr != "") pinstyle = expr }
   # The merge queue's base sits between the two (round-9 process review item 2):
   # a `merge_group` run has no pull request and grades like one, never like main.
   # A ci.yml callee's dispatch naming a PR takes its base before `github.sha`.
