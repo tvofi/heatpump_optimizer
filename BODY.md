@@ -19,21 +19,25 @@ Dispositions (`delivery-status-tracking.md`):
 
 Policy: no seat brief changes. Section 8's interim brief text ("before any `rerun-failed-jobs` of a PR run, run `inherited_red.py`") was an overlay until the wiring landed, and this PR lands it. A sweep of `dev/governance/**`, `.claude/skills/**`, `.claude/workflows/**`, `CLAUDE.md`, `AGENTS.md` and `tools/audit/seat/instruments/*.md` for `rerun-failed-jobs|rerun|re-run|ci_rerun|ci_pause` finds no sentence telling a dispatch, relay, merge or steward seat to re-run CI by hand. Every hit describes the train's own re-run or restricts one (`ci_pause.py.md`: "When: only through the train"). The instrument docs `bus.sh.md`, `ci_rerun.py.md` and `ci_pause.py.md` describe the new hold.
 
+Opener repair (r4): the opener's prepr against `origin/main` `e648b60aae` refused twice, both from `ci_pause.py`'s new `import ci_rerun`:
+- `agreement lane`, `agreement_py restore: 25 closure file(s), 24 covered … 1 missing`: `tools/audit/seat/ci_rerun.py` joins the wave-script job's "Restore the check source from the base commit" list in `.github/workflows/governance.yml`, beside `ci_pause.py`. The read is the fix's own (the inherited-red read `ci_pause.py` gates its resume on), so the file is restored rather than the read removed.
+- `ci predict`, `SELF-TEST READS UNDER-SCOPED tests/entities.py: tools/audit/seat/ci_rerun.py`: `ci_rerun.py` leaves the `tools/audit/seat/` INERT prefix through `INERT_EXCEPT` in `tests/closure.py` (the route `ci_priority.py` and `ci_pause.py` took), and `tests/entities.py`'s closure is re-recorded with `tests/derive_closures.sh --single tests/entities.py` on Linux. Its `tests/closures.json` delta is the one added path.
+
 Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its self-test in the instrument lane. It stays at the RCA's path because the ruling names that file, and the move would re-point RCA prose and closures for no behaviour change.
 
 ## Head
 
-`8bc7129789fa89bde59e3d50ad4ed7464b3465b4`, on merge base `e648b60aaeb6c4bd77fcbc8c9ecd2e235413c25e` (origin/main at `2026-12-03`; `git merge-tree --write-tree origin/main HEAD` reports no conflict).
+`050dd5b31ee1629e2365414d9a506ebd0b5d0c47`, on merge base `6c57eb2ee620db3000a8732ba3af5a8645a89745` (origin/main's tip, merged into the branch; measured `2026-12-04T05:00Z`; `git merge-tree --write-tree origin/main HEAD` reports no conflict). The friction counts under `## Figures` stay as measured at `e648b60aae`.
 
 ## Mutation proof
 
-- `python3 tools/audit/seat/mutant_run.py --probe --diff e648b60aae...HEAD --mutant 'tools/audit/seat/ci_rerun.py:148 LINE_REVERT' --cmd 'python3 -I tools/audit/seat/ci_rerun.py --self-test'`: `PROOF tools/audit/seat/ci_rerun.py:148 LINE_REVERT: killed by tools/audit/seat/ci_rerun.py, which the diff changed; green on the head and on an inert edit`
+- `python3 tools/audit/seat/mutant_run.py --probe --diff 6c57eb2ee6...HEAD --mutant 'tools/audit/seat/ci_rerun.py:148 LINE_REVERT' --cmd 'python3 -I tools/audit/seat/ci_rerun.py --self-test'`: `PROOF tools/audit/seat/ci_rerun.py:148 LINE_REVERT: killed by tools/audit/seat/ci_rerun.py, which the diff changed; green on the head and on an inert edit`
 - The predicate, not the tail: the same probe with `--cmd 'python3 -I tools/audit/seat/ci_pause.py --self-test'` prints three lines:
   - `PROOF tools/audit/seat/ci_pause.py:244 GUARD_OFF: killed by tools/audit/seat/ci_pause.py, which the diff changed; green on the head and on an inert edit`
   - `PROOF tools/audit/seat/ci_pause.py:248 GUARD_OFF: killed by tools/audit/seat/ci_pause.py, which the diff changed; green on the head and on an inert edit`
   - `PROOF tools/audit/seat/ci_pause.py:244 CONST_SWAP: killed by tools/audit/seat/ci_pause.py, which the diff changed; green on the head and on an inert edit`
 - `bus.sh` (the fix's revert, failing test first): with the six R11 cases added and the dispatch block unedited, `bash tools/audit/seat/bus.sh --self-test` printed `256 checks, 5 failed` (cases a to e). The sixth, the RED-plus-CLEAR null control, passed as it should.
-- `prepr.sh` 7d (the fix's revert, failing test first): with the A and B cases added and `unpinned_line` unedited, `bash tools/pr/prepr.sh --self-test` printed `579 passed, 4 failed`, the four refusal assertions of A1 and B1. A hand mutant restored the pre-fix rule-A slice, which reads `$0` at offsets taken from the already-shortened lower-cased copy. Against the line "The check in `Long.Name.Here` and the guard in `m.py` were deleted." it returned rc 0 (`disposes of all 1 site(s)`). The head returns rc 1 naming `` site in `m.py` ``. This case is now in the self-test.
+- `prepr.sh` 7d (the fix's revert, failing test first): with the A and B cases added and `unpinned_line` unedited, `bash tools/pr/prepr.sh --self-test` printed `579 passed, 4 failed` (at the pre-merge base `e648b60aae`), the four refusal assertions of A1 and B1. A hand mutant restored the pre-fix rule-A slice, which reads `$0` at offsets taken from the already-shortened lower-cased copy. Against the line "The check in `Long.Name.Here` and the guard in `m.py` were deleted." it returned rc 0 (`disposes of all 1 site(s)`). The head returns rc 1 naming `` site in `m.py` ``. This case is now in the self-test.
 
 ## Null control
 
@@ -44,7 +48,7 @@ Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its s
   - a "deleted" sentence for `other.py`, a file with no drawn site;
   - the same equivalent-mutant body with the site disposed "pinned by a value check";
   - two drawn sites in one function, so it is not the one drawn site.
-  - All existing 7d cases pass (`584 passed, 0 failed`).
+  - All existing 7d cases pass (`588 passed, 0 failed` at `050dd5b31e`).
 - Carries 0 to 2 at the base: `node tools/policy/policy_lint.mjs` prints `TOTAL: 0 error(s) across 58 policy file(s)` and no orphan or named-docs row, so the null control the carry asks for has nothing to show before or after.
 
 ## Figures
@@ -59,17 +63,17 @@ Friction counts, PRs / entries per key, each from the issue's own command at `e6
 - #3706 tools/audit/briefs/fixer.md, `node tools/policy/policy_lint.mjs --stats --since v10.0.2`: `18 / 28` (311 merged, 281 parsable)
 - #3637 introduced-red, `node tools/policy/policy_lint.mjs --stats --since v10.0.0`: `10 / 10` (343 merged). The first run printed `skip merge-enumeration … HTTP 500 … UNCHECKED this run, not confirmed empty` with 0 merged. The figure is the clean rerun.
 
-Self-tests at the head:
+Self-tests at `050dd5b31e`:
 - `bash tools/audit/seat/bus.sh --self-test`: `256 checks, 0 failed`
 - `python3 -I tools/audit/seat/ci_rerun.py --self-test`: `19 checks, 0 failed`
 - `python3 -I tools/audit/seat/ci_pause.py --self-test`: `28 checks, 0 failed`
 - `python3 -I dev/audit/rca/inherited_red.py --self-test`: `OK`
-- `bash tools/pr/prepr.sh --self-test`: `584 passed, 0 failed`. Its stderr line `eval: line …: syntax error: unexpected end of file` also prints on an export of `e648b60aae`, so it predates this branch.
+- `bash tools/pr/prepr.sh --self-test`: `588 passed, 0 failed` (main's merged prepr changes add its cases). Its stderr line `eval: line …: syntax error: unexpected end of file` also prints on an export of `e648b60aae`, so it predates this branch.
 
-Gate and ratchet:
-- `python3 tests/closure.py select --diff e648b60aae`: `MODE: SCOPED -- 2 script(s) run, 36 scoped out`. Both scripts run with `PYTHONPATH=tests/hastub` at `8bc7129789`:
-  - `tests/doc_claims.py`: `ALL 449 checks PASSED`.
-  - `tests/entities.py`: `ALL 2865 ENTITY CHECKS PASSED`. At `0e5d03b837` it read `1 of 2865 ENTITY CHECKS FAILED`, on the bare-array scan of rule B's unparenthesised `case` arms inside `$(...)` (bare_array rule 2, bash 3.2). Commit `8bc7129789` parenthesises them.
+Gate and ratchet, at `050dd5b31e`:
+- `python3 tests/closure.py select --diff 6c57eb2ee6`: `MODE: FULL -- every test script runs, nothing is scoped out.` (`reason: tests/closure.py changes the gate itself`). Under `fixer.md` step 5 a FULL diff is left to CI, not reproduced; prepr ran scoped (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`).
+- `tests/entities.py`, as recorded by `tests/derive_closures.sh --single tests/entities.py`: `ALL 2865 ENTITY CHECKS PASSED`. Null control: the recording taken before `tests/closures.json` held `ci_rerun.py` read `1 of 2865 ENTITY CHECKS FAILED` on `every tracked file is either measured or deliberately classified [these force the FULL suite when touched: tools/audit/seat/ci_rerun.py]`, and the one before `INERT_EXCEPT` named it was refused by `closure.py merge` with `files on the INERT list are actually read by tests: tools/audit/seat/ci_rerun.py`.
+- `python3 -I tools/policy/agreement_py.py --restore`: `25 closure file(s), 25 covered by the wave-script restore list, 0 missing` (the opener's run at `8bc7129789` read `24 covered … 1 missing`).
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`
 - No new tracked file, so nothing needs classifying.
 
