@@ -128,7 +128,7 @@ def parse_channel(raw: Any, reference: datetime) -> list[Slot] | None:
     if not isinstance(raw, (list, tuple)):
         raise ManualPlanError(
             "slots must be a list of {start, end} objects or omitted entirely",
-            reason="slots_not_a_list",
+            reason="slots_not_list",
         )
 
     slots: list[Slot] = []

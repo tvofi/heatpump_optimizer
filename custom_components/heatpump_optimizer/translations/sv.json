@@ -84,7 +84,7 @@
         }
       },
       "thermal": {
-        "title": "Termisk Modell & optimering",
+        "title": "Termisk modell & optimering",
         "description": "Konfigurera husets termiska egenskaper och värmepump. Standardvärdena fungerar för ett typiskt välisolerat skandinaviskt hus med golvvärme i platta. Justera vid behov.",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
