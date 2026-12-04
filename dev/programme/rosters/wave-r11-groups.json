@@ -4834,10 +4834,7 @@
     "Moved from R11-CARRY-DISPATCH carry 9 (0-based at roster f82b88a784) by the round-11 carry-absorb roster seat (owner order tvofi 2026-12-03, verbatim: \"absorb them into live groups\"; the 2026-12-02 ruling that nothing is deferred to round 12). Text verbatim:\n\nFrom r11-pre-standing-scripts, body item 00d4b808: part-cut: contradiction: this seat's brief reads \"Part 1 of 4: build carries 0-4\". The approved design's section 5 cuts part 1 as carries 4, 5 and 11 (cp-owed, `class_wait_s`, `is_hotfix`), and parts 3 and 4 as the homes of carries 0 to 3. Carries 0 to 3 are answered above by the design's parts. Carries 5 and 11 are not answered here, as the brief says. The renderer cuts parts by carry index, not by the design's part table (PC-1113-07 and 08, carry 14). Carry: R11-PRE-STANDING-SCRIPTS (items 00d4b808)",
     "From r11-carry-toolchain, body item d1174520: D (vi), PC-1113-08: the design weighs a carry \"a roster `kind: text` marks\", but every roster carry is a plain string (0 of 3275 non-string, figure above) and `roster_lib.carry_mark` treats any trailing mark as not pending, so no carry can carry a kind without a roster schema change, which is outside this part's seam (D-cut owns `cloud_dispatch.py` alone). For a designed group the parts block already places any number of light carries in one row; for an undesigned M group the orchestrator rules whether the weight lands as a roster field (roster_lib, brief_lint) or is dropped. Pending orchestrator ruling. Carry: R11-CARRY-TOOLCHAIN (items d1174520)",
     "From r11-carry-toolchain, body item 1c7e705c: Part 2 onward is cut by the design's block once this merges (`p2 D-stop: 2 9 11 12 13`); carry 4 (part E) and carry 2's residue (D viii) per the ruling at c33c356248; part A waits on the owner's carry-3 ruling. Carry: R11-CARRY-TOOLCHAIN (items 1c7e705c)",
-    "From r11-carry-toolchain, body item 71e596d4: fixer.md: contradiction: the design's D (vi) names a roster `kind: text` carry mark the roster format cannot hold (figure above); raised, not built. Carry: R11-CARRY-TOOLCHAIN (items 71e596d4)",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 14 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). This group holds the file the carry touches: tools/audit/seat/merge_train.py and tools/audit/seat/train.sh. Still open at main db1bf0b2f5; re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 17 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom r11-repair-3942, body item 94574098: Carry 4, re-measured at ac9045c223 by reading `tools/audit/seat/`: merge_pr.sh deferral read is answered (classify rc 3 is WAIT); TRAIN-ADD-START-TEXT (train.sh header and the started-train sentence) open; TRAIN-SKIP-RELEASES-WORKTREE (`Train.skip` never calls `release_worktrees`) open; TRAIN-WAIT-UNSTALE (`unstale` only on the land path, not `wait_ci`) open; skipped-entry re-admission in `already_held` open; rejoin-without-recarry answered for PREFLIGHT_PARK, open for other skip classes; stale gate red from an older run's check open. Builds are instrument work for a later part. Carry: R11-CLOSEOUT-CLEANUP (items 94574098)",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 15 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). This group holds the file the carry touches: tools/audit/seat/merge_train.py (the introduced read). Still open at main db1bf0b2f5; re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nSplit from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) PR 3682, item 674dc389: tools/audit/seat/merge_train.py's introduced read compares the head's self-test steps against the merge base's run, while CI runs the head merged into current main, so a step main added or broke later is attributed to the pull request; the base should be the main commit CI merged into. Re-measure each at your own base; drop what main already answers.",
-    "Moved from R11-CARRY-TICK-OWED carry 11 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-TICK-OWED is carries-open and takes no carry). This group holds the file the carry touches: tools/audit/seat/cloud_dispatch.py (the model reads at lines 184 and 204 on main db1bf0b2f5). Still open at main db1bf0b2f5; re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nSplit from R11-CLOSEOUT-CLEANUP carry 6 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) From R10-CI-PRIORITY-PAUSE carry 8, ROSTER-MODEL-ONE-READER (triage: dev/programme/triage/s6-batch218.md#P665): one reader of a group's model field; the crash it named is answered at tools/audit/seat/review_strength.py, the one-reader ask is not. Re-measure each at your own base; drop what main already answers."
+    "From r11-carry-toolchain, body item 71e596d4: fixer.md: contradiction: the design's D (vi) names a roster `kind: text` carry mark the roster format cannot hold (figure above); raised, not built. Carry: R11-CARRY-TOOLCHAIN (items 71e596d4)"
    ],
    "resume": {
     "stage": "in-progress",
@@ -12086,6 +12083,157 @@
     "pr": 4071
    },
    "carry": []
+  },
+  {
+   "group": "R11-CARRY-MERGE-TRAIN-P3",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-CARRY-MERGE-TRAIN",
+    "R11-CARRY-TOOLCHAIN"
+   ],
+   "files": [
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/train.sh",
+    "tools/audit/seat/ci_pause.py",
+    "tools/audit/seat/merge_pr.sh",
+    "tools/pr/cancel_superseded.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Part 3 of R11-CARRY-MERGE-TRAIN (part 1 merged as pull request 4029, part 2 is pull request 4073): the merge train's residue in tools/audit/seat/merge_train.py, train.sh, ci_pause.py and merge_pr.sh, carried below verbatim. Re-measure each carry at your own merge base and dismiss with the number any that main already answers; build the rest each with a failing self-test arm first, a mutation proof and a null control. A measurement owed by the seat holding the train logs (the BOT_HEAD count) is measured by that seat and dismissed or built with its number. Starts after part 2 (R11-CARRY-MERGE-TRAIN, pull request 4073) and R11-CARRY-TOOLCHAIN merge, both of which edit merge_train.py.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-carry-merge-train-p3",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer after R11-CARRY-MERGE-TRAIN part 2 (pull request 4073) and R11-CARRY-TOOLCHAIN merge; re-measure every carry first",
+    "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 10 to 15 of R11-CARRY-MERGE-TRAIN",
+    "pr": null
+   },
+   "source": "programme"
+  },
+  {
+   "group": "R11-CARRY-TICK-OWED-P2",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-CARRY-TOOLCHAIN"
+   ],
+   "files": [
+    "tools/audit/seat/owed_watch.py",
+    "tools/audit/seat/sweep_gantt.py",
+    "tools/audit/seat/verdict_audit.py",
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/roster_lib.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Part (b) of the approved design of R11-CARRY-TICK-OWED (design.md at 780a64c4a8, section 6 (b)) and its part 3: one fire-stamp grammar (sweep_gantt.recent_fired and verdict_audit.recent_lines read the parse owed_watch owns and keep their own windows), and one reader of a group's model field (cloud_dispatch.py and review_strength.py). Carried below verbatim. Re-measure each at your own merge base; failing self-test first, mutation proof, null control (design section 6 (b) names them for the stamp grammar). cloud_dispatch.py is edited by R11-CARRY-TOOLCHAIN: start after it merges.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-carry-tick-owed-p2",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer after R11-CARRY-TOOLCHAIN merges; re-measure every carry first",
+    "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 10 and 11 of R11-CARRY-TICK-OWED",
+    "pr": null
+   },
+   "source": "programme"
+  },
+  {
+   "group": "R11-INSTR-head-readiness-P3",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-CARRY-RELAY-P12"
+   ],
+   "files": [
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/review_carry.py",
+    "tools/audit/seat/queue_pre_flight.py",
+    "tools/audit/seat/merge_pr.sh",
+    "tools/audit/seat/cloud_relay.sh",
+    "tools/audit/seat/bus.sh",
+    "tools/audit/seat/head_ready.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Parts C to E of the approved design of R11-INSTR-head-readiness (design 63adc2d194; part A merged as pull request 4027, part B as pull request 4068): the hand-fired reviewer and review_packet.py's build meet head_ready (part C), queue_pre_flight.py fetches the pull-request head, the train add and merge_pr.sh ask the merge stage (part D), the classify hooks become one (parts B to D, design section 2 A), and the flow-board before and after of carry 0 is measured on the orchestrator host. No designer: the design is approved. The owner's question in carry 0 (whether a named unrelated red blocks review and merge at row R) is the owner's; row R's cells change only on his answer. Carried below verbatim; re-measure each at your own merge base. cloud_relay.sh is edited by R11-CARRY-RELAY-P12 and merge_pr.sh by R11-CARRY-MERGE-TRAIN-P3: hot-file order, built on their merged heads.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-instr-head-readiness-p3",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer for part C after R11-CARRY-RELAY-P12 merges; re-measure every carry first",
+    "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 0 to 4 of R11-INSTR-head-readiness; overlap admitted (R11-CARRY-MERGE-TRAIN-P3): merge_pr.sh is shared with R11-CARRY-MERGE-TRAIN-P3 and cloud_relay.sh with R11-CARRY-RELAY-P12, a hot-file order",
+    "pr": null
+   },
+   "source": "programme"
   }
  ]
 }
