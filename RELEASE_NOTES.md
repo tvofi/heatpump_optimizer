@@ -1,3 +1,37 @@
+## v10.1.18
+
+**Patch stamp: 17 merges since v10.1.17 (`git log --first-parent --merges --format=%h v10.1.17..HEAD | wc -l`): the card's status pill now shows the pump heating whenever the climate entity does, and a system-identification fit or probe no longer reports an earlier cycle's hold reason; the documentation now states the project is an experimental hobby project and carries a disclaimer and a privacy section; the rest is test and tooling work.**
+
+No action is needed to update.
+
+### #4042 Status pill: reads the live action, not the last solve's first step (R11-OWNER-STATUS-PILL)
+
+The card's status pill could read Idle while the climate entity reported the pump heating: the pill read the first step of the last solve, while the climate reads the live action, which moves at each step boundary and under boost and the fixed modes. Both now read one rule, the running action, so after a step boundary, during a boost, on a hot-water step or in a fixed mode the pill shows what the climate shows. The "next slot" time now reads the plan itself and no longer moves with a boost.
+
+### #4051 System identification: a fit's or probe's hold is the cycle's own (R11-RECUT-sysid)
+
+An armed fit or probe that an earlier cycle had stood down (for example for an open window) kept reporting that reason on later cycles that nothing held. Each cycle now derives the hold for every experiment kind, as it already did for a sweep. Six guard pins for the system-identification step are added in the same change.
+
+### #4050 Documentation: experimental hobby project, disclaimer and privacy
+
+The README, `DISCLAIMER.md` and the documentation site now state that this is an experimental hobby project with no warranty and no support obligation, and that it is not a safety device: the frost hold, comfort floor, mold guard, peak guard and main-fuse advisor are planning aids, and the fuse and peak guards are not overcurrent protection. New text covers hot-water storage temperature, installer-commissioned settings, non-affiliation and trademarks, and what a donation does not buy. A new *Data and privacy* section of the README lists the integration's outbound calls. `docs/CONTRIBUTING.md` states that a contribution comes in under the MIT licence, and `NOTICE` names the bundled fonts and scripts. No change to the integration.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4024 tests: D3 test pins for the inputs seam.
+- #4047 COP gate band harness: reads diagnostics downloads and debug bundles.
+- #4030 R11-ARBITER-PLANT phase 2: the frozen-features copy guard resolves import aliases by Python's scope rule; shared plants moved to `tests/plants.py`.
+- #4027 head-readiness module (part A).
+- #4036 the roster queue instrument.
+- #4029 merge-train carries.
+- #4039 survivor repeats ledger.
+- #4053 machinery check: the stage grammar's two readers registered.
+- #4049 fixer contract step 2: the mutation proof through `mutant_run.py`.
+- #4056 outside-contributor allowlist: one contributor added.
+- #4046, #4048, #4057, #4059 ci: main's measured self-test reads absorbed.
+
 ## v10.1.17
 
 **Patch stamp: 23 merges since v10.1.16 (`git log --first-parent --merges --format=%h v10.1.16..HEAD | wc -l`): the configuration-changing actions now need an administrator and Home Assistant 2025.6.0 is the minimum, a pump with no cooling circuit can be returned to heating automatically, and a stopping hot-water charge is no longer planned as one still running; the rest is test, record and tooling work.**

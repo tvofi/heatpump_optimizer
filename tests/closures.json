@@ -5810,6 +5810,7 @@
    "dev/audit/harnesses/r11_actuation_lost_writes.py",
    "dev/audit/harnesses/r11_actuation_ported.py",
    "dev/audit/harnesses/r11_advisor_measures.py",
+   "dev/audit/harnesses/r11_arbiter_plant_alias.py",
    "dev/audit/harnesses/r11_card_pipe_hit.mjs",
    "dev/audit/harnesses/r11_carry_d0_continuation_sweep.py",
    "dev/audit/harnesses/r11_comments_production_reconcile.py",
@@ -7305,7 +7306,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1579.2
+   "seconds": 764.4
   },
   "tests/structure.py": {
    "rc": 0,

@@ -18,7 +18,7 @@ Refusals (rc 1, nothing written for the first): a body item whose destination is
 asserted. rc 3: the roster is unreadable. The merge-time writer is `roster_sync.py`; this runs
 before it and `roster_edit.py` refuses an exact repeat, so the two never double-write.
 THE LEASE. The fold writes while holding roster_lib's writer lease in the beat's state directory
-(`--state-dir`, default `$HPO_STATE_DIR`), waiting up to LEASE_WAIT_S for the drain's op in flight;
+(`--state-dir`, default `$HPO_STATE_DIR`), waiting up to LEASE_WAIT_S for the drain's pass in flight;
 the drain starts no op while the fold holds it, so the two no longer race one push loop against the
 other. A lease still held past the wait is rc 1, `REFUSED`, nothing written.
 `--self-test` prints `carry_fold self-test: N checks, 0 failed`.
@@ -37,8 +37,12 @@ sys.path.insert(0, str(HERE.parent))
 import carry_audit  # noqa: E402
 import roster_lib  # noqa: E402
 
-#: One drain op is a lint and a push loop (1.5-4 min a lint, triage sweep 1520); two ops' worth.
-LEASE_WAIT_S = 600
+#: The drain takes the lease once per pass and holds it to the pass's end: a batch (one lint, one
+#: push) and, on its failure, single ops started up to ROSTER_PASS_BUDGET_S (450 s) in, each up to
+#: four lint-and-push tries. The beat kills the row at its timeout_s (900 s, beatd.jobs.json), which
+#: releases the flock; a minute past that covers the kill and the lease's 1 s poll. The self-test
+#: pins it above the row's timeout_s.
+LEASE_WAIT_S = 960
 
 
 def leased(state_dir, wait_s: float, write, lease=roster_lib.writer_lease) -> tuple[int, list[str]]:
@@ -46,7 +50,7 @@ def leased(state_dir, wait_s: float, write, lease=roster_lib.writer_lease) -> tu
     fd = lease(state_dir, wait_s)
     if fd is None:
         return 1, [f"carry_fold: REFUSED the roster writer lease in {state_dir} is still held after {wait_s:.0f} s "
-                   "(the drain's op in flight); nothing written"]
+                   "(the drain's pass in flight); nothing written"]
     try:
         return write()
     finally:
@@ -191,6 +195,11 @@ def _self_test() -> int:
     import contextlib
     import io
     global LEASE_WAIT_S
+    import json
+    rows = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "roster-drain"]
+    check("LEASE_WAIT_S outlasts the roster-drain row's timeout_s: a pass holds the lease once, "
+          "and at most until the beat kills it",
+          len(rows) == 1 and LEASE_WAIT_S > rows[0]["timeout_s"])
     wait, LEASE_WAIT_S = LEASE_WAIT_S, 0
     try:
         with tempfile.TemporaryDirectory() as st, tempfile.TemporaryDirectory() as co:
