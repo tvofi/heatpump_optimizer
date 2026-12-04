@@ -2,16 +2,21 @@ Part 1 of 3 of R11-CARRY-BEAT-RECORD. Carry 0 and Carry 2 (record beat reads the
 
 ## Head
 
-2b6eaeb40ec8cf0b8b2d27751c75ad8595940cd9, cut from 2a16b5437b; origin/main bac2033c91 at 2026-12-04T04:13Z.
+54e79aaaf008f0aa970c256e0c2894cd77e62b98, repair of the verdict `mutation-vacuous` at 6676ba1849a8 (three surviving mutants); origin/main 4fc133a3e5.
 
 ## Mutation proof
 
 - Carry 1 mutation: `beatd.jobs.json` `"class_wait_s": 900` back to `60`, then `python3 -I tools/audit/seat/beat_jobs.py --self-test --no-mutants` prints `beat_jobs self-test: 172 checks, 1 failed`; at 900 it prints `172 checks, 0 failed`.
-- Carry 0 and Carry 2: `python3 -I tools/audit/seat/record_beat.py --self-test` prints `22 checks, 0 failed`. The arms "thread already holding the record: zero posts" and "post exits 1 while the thread holds it: recorded" fail on the base, where `record()` posts and raises Owed unconditionally. A `mutant_run.py --probe` PROOF line was not taken in this part.
+- Carry 0 and Carry 2: `python3 -I tools/audit/seat/record_beat.py --self-test` prints `25 checks, 0 failed` (22 before the repair). The arms "thread already holding the record: zero posts" and "post exits 1 while the thread holds it: recorded" fail on the base, where `record()` posts and raises Owed unconditionally. 
+- Repair, `python3 tools/audit/seat/mutant_run.py --spec <m.json> --cmd 'python3 -I tools/audit/seat/record_beat.py --self-test'` on the committed head: `SURVIVED NULL`, `KILLED M2`, `KILLED M3`, `KILLED M4`.
+  - M2: post-refusal `if thread_holds(...)` replaced by `if False:`; killed by the arm whose thread lacks the record before the post and holds it after a post that exits 1 (one post, "recorded", no Owed).
+  - M3: `and sha in (c.get("body") or "")` dropped; killed by the arm holding `Merged #7 <another sha>` (posts once).
+  - M4: `.startswith(head)` replaced by `.startswith("Merged #")`; killed by the arm holding `Merged #8 <this sha>` (posts once).
+  - M1, M5, M6 as recorded in the prior head's proof stay killed: the 22 earlier checks are unchanged.
 
 ## Null control
 
-- A thread without the record posts exactly once (self-test arm).
+- A thread without the record posts exactly once (self-test arm); each new arm passes on the unmutated head (25 checks, 0 failed).
 - An exit 1 with no record in the thread stays Owed (self-test arm).
 - A table at `class_wait_s` 60 beside a class row at 900 fails the new beat pin (arm "class_wait_s null control").
 
