@@ -382,6 +382,11 @@ def pr_body(head: str, n: int, m: int, ids: str) -> str:
         "",
         "none",
         "",
+        "## Contribution licence",
+        "",
+        "- [x] I certify the three points of the contributing guide's licence section.",
+        "Third-party: none",
+        "",
     ])
 
 
