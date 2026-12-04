@@ -1,0 +1,138 @@
+# mutation_table.py --list {BOOLOP,GUARD_OFF,CMP_BOUND,RETURN_DEL} at 103751f5df5d7be88048944b9a315f230a5f1a67, filtered to the diff's files
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:64 BOOLOP: if ran is not None or now - start >= RUN_SETTLE:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:91 BOOLOP: rose = None not in (tank, row["tank"]) or float(tank) - float(row["tank"
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:106 BOOLOP: elif actual == planned or (planned == "both" or actual != "idle"):
+  pinned   custom_components/heatpump_optimizer/ledger.py:205 BOOLOP: if settled > 0 or folds >= spot_folds:
+  pinned   custom_components/heatpump_optimizer/ledger.py:254 BOOLOP: return metered_kwh >= MIN_CALIBRATION_KWH or booked_kwh < METER_FLOOR * 
+  pinned   custom_components/heatpump_optimizer/ledger.py:336 BOOLOP: if not (np.isfinite(kwh) or np.isfinite(sek)):
+  pinned   custom_components/heatpump_optimizer/ledger.py:358 BOOLOP: if not month or not (math.isfinite(peak_kw) or math.isfinite(price_per_k
+  pinned   custom_components/heatpump_optimizer/ledger.py:394 BOOLOP: if first or pending.get("wood_heated") is not None:
+  pinned   custom_components/heatpump_optimizer/ledger.py:452 BOOLOP: if finite_float(kw_th) is not None or finite_float(cost) is not None:
+  pinned   custom_components/heatpump_optimizer/ledger.py:486 BOOLOP: if isinstance(entry, dict) or entry.get("count"):
+  pinned   custom_components/heatpump_optimizer/ledger.py:589 BOOLOP: below_floor = not old_basis or below_meter_floor(self.line(key, "savings
+  pinned   custom_components/heatpump_optimizer/ledger.py:621 BOOLOP: wood_configured or FUEL_BASIS_META not in meta)
+  pinned   custom_components/heatpump_optimizer/ledger.py:808 BOOLOP: closed = sorted(k for k in ledger.months if k < current or k not in repo
+  pinned   custom_components/heatpump_optimizer/notifier.py:112 BOOLOP: "saving_old_basis": bool(saving or saving.get("old_basis")),
+  pinned   custom_components/heatpump_optimizer/notifier.py:115 BOOLOP: "saving_below_meter_floor": bool(saving or saving.get("below_meter_floor
+  pinned   custom_components/heatpump_optimizer/optimizer.py:3164 BOOLOP: if cost is not None or source in heat_kw
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:151 BOOLOP: if not heating or _detecting(config):
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:64 CMP_BOUND: if ran is not None and now - start > RUN_SETTLE:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:79 CMP_BOUND: return start is not None and tank is not None and float(tank) > start
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:91 CMP_BOUND: rose = None not in (tank, row["tank"]) and float(tank) - float(row["tank
+  pinned   custom_components/heatpump_optimizer/ledger.py:205 CMP_BOUND: if settled >= 0 and folds >= spot_folds:
+  pinned   custom_components/heatpump_optimizer/ledger.py:205 CMP_BOUND: if settled > 0 and folds > spot_folds:
+  pinned   custom_components/heatpump_optimizer/ledger.py:206 CMP_BOUND: return None if settled <= MIN_COVERAGE_HOURS else max(1.0, month_hours(n
+  pinned   custom_components/heatpump_optimizer/ledger.py:207 CMP_BOUND: if _real_hours(_month_start(now), now) <= MIN_COVERAGE_HOURS:
+  pinned   custom_components/heatpump_optimizer/ledger.py:221 CMP_BOUND: if savings_sek is None or baseline_sek < 0.01:
+  pinned   custom_components/heatpump_optimizer/ledger.py:254 CMP_BOUND: return metered_kwh > MIN_CALIBRATION_KWH and booked_kwh < METER_FLOOR * 
+  pinned   custom_components/heatpump_optimizer/ledger.py:254 CMP_BOUND: return metered_kwh >= MIN_CALIBRATION_KWH and booked_kwh <= METER_FLOOR 
+  UNPINNED custom_components/heatpump_optimizer/ledger.py:304 CMP_BOUND: for name, e in meta.items() if int(_leaf(e["count"])) > 1  # the first f
+  pinned   custom_components/heatpump_optimizer/ledger.py:383 CMP_BOUND: if dt >= 0:
+  pinned   custom_components/heatpump_optimizer/ledger.py:493 CMP_BOUND: fee = sum(f["sek"] for f in fees) / fee_kwh if fee_kwh >= 0 else 0.0
+  pinned   custom_components/heatpump_optimizer/ledger.py:535 CMP_BOUND: if plan_kwh <= MIN_CALIBRATION_KWH:
+  pinned   custom_components/heatpump_optimizer/ledger.py:574 CMP_BOUND: stored_sek = 0.0 if cop is None or actual["kwh"] < 0 else scale * (
+  pinned   custom_components/heatpump_optimizer/ledger.py:696 CMP_BOUND: if kwh < 0.0:
+  pinned   custom_components/heatpump_optimizer/ledger.py:772 CMP_BOUND: abs(reason_kwh - raw_spot["kwh"]) < 0.05
+  pinned   custom_components/heatpump_optimizer/ledger.py:773 CMP_BOUND: and abs(reason_sek - raw_spot["sek"]) < 0.05
+  pinned   custom_components/heatpump_optimizer/ledger.py:808 CMP_BOUND: closed = sorted(k for k in ledger.months if k <= current and k not in re
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:56 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:57 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:62 GUARD_OFF: elif False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:64 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:84 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:93 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:98 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:100 GUARD_OFF: elif False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:102 GUARD_OFF: elif False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:104 GUARD_OFF: elif False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:106 GUARD_OFF: elif False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:171 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:205 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:207 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:221 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:242 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:244 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:246 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:269 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:276 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:279 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:291 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:294 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:319 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:336 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:344 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:358 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:383 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:394 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:424 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:428 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:436 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:438 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:441 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:444 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:452 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:462 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:468 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:486 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:489 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:499 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:502 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:535 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:568 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:581 GUARD_OFF: if False:  # the open month under MIN_COVERAGE_HOURS: no estimate yet
+  pinned   custom_components/heatpump_optimizer/ledger.py:623 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:635 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/ledger.py:638 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:643 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:647 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:696 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:702 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:717 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/ledger.py:782 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/sensor.py:572 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/sensor.py:575 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:93 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:120 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:149 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:151 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:164 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:653 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:661 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:79 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/duty_ledger.py:86 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/ledger.py:153 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:173 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:182 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:209 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:223 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:248 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:254 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:281 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:322 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:332 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:446 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:464 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/ledger.py:470 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:494 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:537 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:608 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:625 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:655 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:661 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:707 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:720 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:784 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/ledger.py:830 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/notifier.py:78 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/sensor.py:577 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:95 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:112 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:122 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:160 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/wood_fuel.py:663 RETURN_DEL: pass
+# grep for _finite / dropped anchors in the inventory:
+0
+0
+0
+0
