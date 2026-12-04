@@ -242,7 +242,7 @@ gantt
 | R11-RECUT-prepr-receipt | IN | 1 | done | - | opus/opus | - | Instrument seam, the Prepr trailer a body push writes (tools/audit/seat/body_push.sh), built in round 11 under the owner's ruling of 2026-12-02 that nothing... |  |
 | R11-RECUT-policy-budgets | IN | 1 | done | - | opus/opus | - | Governance instrument, the policy ratchet's role caps (the roles table of dev/governance/config/policy_budgets.json, read by tools/policy/policy_lint.mjs). |  |
 | R11-INSTR-head-readiness | IN | 2 | carries-open | - | opus/opus | - | Instrument seam, the question every stage asks of a pull-request head before it acts: is this head ready for review, for a verdict, for the train. |  |
-| R11-INSTR-prepr-once | IN | 2 | in-progress | - | opus/opus | - | Instrument seam, who runs prepr and what proves it ran. |  |
+| R11-INSTR-prepr-once | IN | 2 | carries-open | - | opus/opus | - | Instrument seam, who runs prepr and what proves it ran. |  |
 | R11-INSTR-mutation-proof | IN | 2 | done | - | opus/opus | - | Instrument seam, the mutation proof a fixer owes and a reviewer checks (dev/governance/roles/fixer.md, tools/audit/seat/mutant_run.py). |  |
 | R11-INSTR-roster-queue | IN | 1 | carries-open | - | opus/opus | - | Instrument seam, the one writer of the round roster and the queue in front of it. |  |
 | R11-INSTR-ref-names | IN | 1 | done | - | opus/opus | - | Instrument seam, the one grammar from a group id to a ref name (tools/audit/seat/topic_grammar.py: `pr_topic`, `handoff_topics`, `family_refs`, `group_of`). |  |
