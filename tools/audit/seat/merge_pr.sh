@@ -379,23 +379,24 @@ case "$*" in
   "api repos/tvofi/heatpump_optimizer/pulls/42") printf '{"number": 42, "head": {"ref": "fix/x", "repo": {"full_name": "%s"}}}' "${FAKE_HEAD_REPO:-tvofi/heatpump_optimizer}" ;;
   *headRefOid*) echo "$FAKE_SHA" ;;
   *isDraft*) echo false ;;
-  *mergeStateStatus*) if [ -f "$FAKE_BLOCKED" ]; then rm -f "$FAKE_BLOCKED"; echo BLOCKED; else echo CLEAN; fi ;;
+  *mergeStateStatus*) echo "${FAKE_MSS:-CLEAN}" ;;
   *mergeCommit*) echo deadbeef ;;
   *title*) echo "a title" ;;
-  *length*) echo 0 ;;
-  *group_by*) echo "${FAKE_RED:-}" ;;
   *check-runs*) echo "" ;;
   "pr merge "*) [ "$FAKE_MERGE_FAIL" = 1 ] && exit 1; exit 0 ;;
   *) echo "fake gh: unexpected $*" >&2; exit 1 ;;
 esac
 G
   chmod +x "$T/bin2/gh"
+  # The merge stage's stand-in (HPO_CLASSIFY, read in merge_train.py): records its argv, answers
+  # WAIT (rc 3) for the first FAKE_CLS_WAITS polls, then by FAKE_CLS_END: 0 ready, 3 pending, 1 not ready.
+  printf '#!/bin/bash\necho "$*" > "$T_CLS.argv"; n=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\nr="stage: merge"\n[ "$n" -lt "${FAKE_CLS_WAITS:-0}" ] && { echo "WAIT x $r pending cause: checks reds: none"; exit 3; }\ncase "${FAKE_CLS_END:-0}" in 0) echo "GREEN x $r ready cause: none reds: ${FAKE_CLS_REDS:-none}"; exit 0 ;; 3) echo "WAIT x $r pending cause: checks reds: none"; exit 3 ;; esac\necho "RED x $r not-ready cause: red-introduced reds: ${FAKE_CLS_REDS:-gate=introduced}"; exit 1\n' > "$T/cls.sh"
   flow() { # <merge fails 0|1> [verdict sha]: the whole script, offline
     : > "$T/gh2.log"; rm -f "$T/state2/posted" "$T/state2/postmerge.argv"
     if [ -n "${2:-}" ]; then printf '# Fix review: merge %s\n' "$2" > "$T/ev/VERDICT.md"
     else printf '# verdict\n' > "$T/ev/VERDICT.md"; fi
     HPO_STATE_DIR=$T/state2 PATH="$T/bin2:$PATH" FAKE_LOG2=$T/gh2.log FAKE_SHA=$msha \
-      FAKE_LOG=$T/check.log FAKE_BLOCKED=$T/blocked FAKE_COMMENTS=$T/comments FAKE_MERGE_FAIL=$1 FAKE_PM_RC=${FAKE_PM_RC:-0} bash "$mm/tools/audit/seat/merge_pr.sh" 42 "$msha" "$T/ev" app \
+      FAKE_LOG=$T/check.log FAKE_COMMENTS=$T/comments T_CLS=${T_CLS:-$T/cls.flow} HPO_CLASSIFY="bash $T/cls.sh" FAKE_MERGE_FAIL=$1 FAKE_PM_RC=${FAKE_PM_RC:-0} bash "$mm/tools/audit/seat/merge_pr.sh" 42 "$msha" "$T/ev" app \
       > "$T/flow.out" 2>&1
     echo $? > "$T/flow.rc"
   }
@@ -454,31 +455,45 @@ G
     && [ "$(grep -n '^merged ' "$T/flow.out" | cut -d: -f1)" -lt "$(grep -n '^OWED' "$T/flow.out" | cut -d: -f1)" ]
   if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   an owed post-merge step prints OWED after the merge line and fails the script"
   else fail=$((fail + 1)); echo "  FAIL an owed post-merge step prints OWED after the merge line and fails the script"; fi
-  # P436: a required red the train's classify reads WAIT is waited out, not "RED"; the gate
-  # that is still red (RED rc 1) refuses; no red at all never asks classify. The stub answers
-  # WAIT (rc 3) twice, then the rc in FAKE_CLS_END.
-  printf '#!/bin/bash\nn=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\n[ "$n" -lt 2 ] && { echo "WAIT x"; exit 3; }\n[ "$FAKE_CLS_END" = 3 ] && { echo "WAIT x"; exit 3; }\n[ "$FAKE_CLS_END" = 0 ] && { echo "GREEN x"; exit 0; }\necho "RED x"; exit 1\n' > "$T/cls.sh"
-  clsflow() { # <end rc: 0 green|1 red> <red name or empty>
-    rm -f "$T/cls.n"; [ -n "$2" ] && : > "$T/blocked"
-    T_CLS=$T/cls.n FAKE_CLS_END=$1 FAKE_RED=$2 HPO_MERGE_CLASSIFY="bash $T/cls.sh" flow 0
+  # P436 and R11-INSTR-head-readiness part D: the merge stage decides. A pending answer is waited
+  # out, not "RED"; a not-ready one refuses on its own line; the stage is asked at every head.
+  clsflow() { # <end: 0 ready|1 not ready|3 pending> [WAIT polls first, default 2]
+    rm -f "$T/cls.n" "$T/cls.n.argv"
+    T_CLS=$T/cls.n FAKE_CLS_END=$1 FAKE_CLS_WAITS=${2:-2} flow 0
   }
-  clsflow 0 gate
+  clsflow 0
   [ "$(cat "$T/flow.rc")" = 0 ] && [ "$(cat "$T/cls.n")" = 3 ] && grep -q '^pr merge 42' "$T/gh2.log"
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a gate red that classify reads WAIT, then GREEN, is waited out and merges"
-  else fail=$((fail + 1)); echo "  FAIL a gate red that classify reads WAIT, then GREEN, is waited out and merges ($(tail -1 "$T/flow.out"))"; fi
-  clsflow 1 gate
-  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^RED: gate' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a gate red classify reads RED refuses RED and does not merge"
-  else fail=$((fail + 1)); echo "  FAIL null control: a gate red classify reads RED refuses RED and does not merge"; fi
-  HPO_MERGE_CLASSIFY_POLLS=4 clsflow 3 gate
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a head the merge stage reads pending, then ready, is waited out and merges"
+  else fail=$((fail + 1)); echo "  FAIL a head the merge stage reads pending, then ready, is waited out and merges ($(tail -1 "$T/flow.out"))"; fi
+  clsflow 1
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^NOT READY: RED x stage: merge not-ready cause: red-introduced' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a not-ready answer refuses NOT READY with its cause and does not merge"
+  else fail=$((fail + 1)); echo "  FAIL null control: a not-ready answer refuses NOT READY with its cause and does not merge"; fi
+  HPO_MERGE_CLASSIFY_POLLS=4 clsflow 3
   [ "$(cat "$T/flow.rc")" = 3 ] && [ "$(cat "$T/cls.n")" = 4 ] && grep -q '^WAIT-EXHAUSTED' "$T/flow.out" \
-    && ! grep -q '^RED' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a classify that still reads WAIT after the last poll exits 3 WAIT-EXHAUSTED, never RED, and does not merge"
-  else fail=$((fail + 1)); echo "  FAIL a classify that still reads WAIT after the last poll exits 3 WAIT-EXHAUSTED, never RED, and does not merge ($(tail -1 "$T/flow.out"))"; fi
-  clsflow 1 ""
-  [ "$(cat "$T/flow.rc")" = 0 ] && [ ! -f "$T/cls.n" ]
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: no red at the head never asks classify"
-  else fail=$((fail + 1)); echo "  FAIL null control: no red at the head never asks classify"; fi
+    && ! grep -q '^NOT READY' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a stage still pending after the last poll exits 3 WAIT-EXHAUSTED, never NOT READY, and does not merge"
+  else fail=$((fail + 1)); echo "  FAIL a stage still pending after the last poll exits 3 WAIT-EXHAUSTED, never NOT READY, and does not merge ($(tail -1 "$T/flow.out"))"; fi
+  clsflow 0 0
+  [ "$(cat "$T/flow.rc")" = 0 ] && [ "$(cat "$T/cls.n")" = 1 ] \
+    && [ "$(cat "$T/cls.n.argv")" = "classify $msha --repo $R --pr 42 --stage merge" ]
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   the merge stage is asked once, at the head, with --stage merge, and a ready answer merges"
+  else fail=$((fail + 1)); echo "  FAIL the merge stage is asked once, at the head, with --stage merge ($(cat "$T/cls.n.argv" 2>&1))"; fi
+  # D merge_pr.sh (carry 4): UNSTABLE with only a non-required red printed proceeding, then exited 1
+  # "not clean" on the merge state; the stage's ready answer admits UNSTABLE.
+  FAKE_MSS=UNSTABLE FAKE_CLS_REDS=composed-proof=inherited clsflow 0 0
+  [ "$(cat "$T/flow.rc")" = 0 ] && grep -qxF "state UNSTABLE" "$T/flow.out" && grep -q '^READY: .*reds: composed-proof=inherited' "$T/flow.out" \
+    && grep -q '^pr merge 42' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   UNSTABLE with every red non-required (the stage ready, the red named with its class) merges"
+  else fail=$((fail + 1)); echo "  FAIL UNSTABLE with every red non-required merges ($(tail -1 "$T/flow.out"))"; fi
+  FAKE_MSS=UNSTABLE clsflow 1 0
+  [ "$(cat "$T/flow.rc")" = 1 ] && grep -q '^NOT READY' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: UNSTABLE with a required introduced red exits 1 and does not merge"
+  else fail=$((fail + 1)); echo "  FAIL null control: UNSTABLE with a required introduced red exits 1 and does not merge"; fi
+  FAKE_MSS=BLOCKED clsflow 0 0
+  [ "$(cat "$T/flow.rc")" = 1 ] && grep -qxF "not clean" "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a ready stage beside GitHub's BLOCKED still exits 1 not clean"
+  else fail=$((fail + 1)); echo "  FAIL null control: a ready stage beside GitHub's BLOCKED still exits 1 not clean"; fi
   rm -rf "$T"
   echo "merge_pr self-test: $((pass + fail)) checks, $fail failed"
   [ "$fail" = 0 ]
@@ -517,32 +532,25 @@ else
 fi
 sleep 45
 unstale_head "$S" || { echo "STALE: a re-run did not clear #$PR's head"; exit 1; }
-for i in $(seq 1 60); do n=$(gh api "repos/$R/commits/$S/check-runs?per_page=100" --jq '[.check_runs[] | select(.status!="completed")] | length'); [ "$n" = 0 ] && break; sleep 60; done
-red=$(gh api "repos/$R/commits/$S/check-runs?per_page=100" --jq '[.check_runs | group_by(.name)[] | sort_by(.started_at) | last | select(.conclusion=="failure" or .conclusion=="cancelled" or .conclusion=="timed_out") | .name] | join(",")')
-if [ -n "$red" ]; then
-  # mergeStateStatus already encodes the ruleset's REQUIRED contexts: UNSTABLE/CLEAN =
-  # only optional checks fail or are pending (e.g. the non-required CodeQL umbrella on
-  # frozen evidence alerts, #1769). Exit only when GitHub itself says BLOCKED/BEHIND/UNKNOWN.
-  mss=$(gh pr view $PR --json mergeStateStatus --jq .mergeStateStatus)
-  case "$mss" in
-    UNSTABLE|CLEAN|HAS_HOOKS) echo "OPTIONAL-RED, proceeding (mergeState=$mss): $red" ;;
-    *) # A deferral red is provisional (P436): merge_train.py classify, the one reader of
-       # whether a required red is red, answers WAIT while a run it names is unfinished.
-       for i in $(seq 1 ${HPO_MERGE_CLASSIFY_POLLS:-20}); do
-         cls=$(${HPO_MERGE_CLASSIFY:-python3 -I tools/audit/seat/merge_train.py} classify "$S" --repo $R --pr $PR 2>&1); crc=$?
-         [ "$crc" = 3 ] || break
-         echo "WAIT: $cls"; sleep 60
-       done
-       # classify still WAIT after the last poll: the red is provisional, not final. A distinct
-       # line and exit 3 (the train's WAIT), never RED, so a caller retries rather than reads a refusal.
-       [ "$crc" = 3 ] && { echo "WAIT-EXHAUSTED: classify still reads WAIT after ${HPO_MERGE_CLASSIFY_POLLS:-20} polls; the red is a deferral not yet decided: $red"; exit 3; }
-       [ "$crc" = 0 ] || { echo "RED: $red"; exit 1; }
-       echo "DEFERRAL RED CLEARED (classify GREEN): $red" ;;
-  esac
-fi
+# THE MERGE STAGE (R11-INSTR-head-readiness part D): head_ready's merge column through
+# `merge_train.py classify --stage merge`, the one reader of whether the head may merge
+# (HPO_CLASSIFY, read there, is the self-tests' stub). Ready proceeds -- UNSTABLE admitted
+# exactly when every red is non-required, which the answer names with its class; pending
+# waits (a provisional deferral red, P436, or a required context still running); anything
+# else exits 1 on the answer's own line, its cause (moved, conflict, red-*, unread) in it.
+for i in $(seq 1 ${HPO_MERGE_CLASSIFY_POLLS:-60}); do
+  cls=$(python3 -I tools/audit/seat/merge_train.py classify "$S" --repo $R --pr $PR --stage merge 2>&1); crc=$?
+  [ "$crc" = 3 ] || break
+  echo "WAIT: $cls"; sleep 60
+done
+# Still pending after the last poll: not a refusal. A distinct line and exit 3 (the train's
+# WAIT), never RED, so a caller retries rather than reads a refusal.
+[ "$crc" = 3 ] && { echo "WAIT-EXHAUSTED: classify --stage merge still reads WAIT after ${HPO_MERGE_CLASSIFY_POLLS:-60} polls: $cls"; exit 3; }
+[ "$crc" = 0 ] || { echo "NOT READY: $cls"; exit 1; }  # mut:stage
+echo "READY: $cls"
 sleep 10
 for j in 1 2 3 4 5 6; do st=$(gh pr view $PR --json mergeStateStatus --jq .mergeStateStatus); [ "$st" != UNKNOWN ] && break; sleep 20; done; echo "state $st"
-[ "$st" = CLEAN ] || [ "$st" = HAS_HOOKS ] || { echo "not clean"; exit 1; }
+case "$st" in CLEAN|HAS_HOOKS|UNSTABLE) ;; *) echo "not clean"; exit 1 ;; esac  # mut:unstable
 gh pr view $PR --json title --jq .title | if test -f tools/audit/preflight.sh; then bash tools/audit/preflight.sh "$@" 2>&1; else bash tools/pr/preflight.sh "$@" 2>&1; fi| tail -1
 gh pr merge $PR --merge --match-head-commit $S || exit 1  # mut:merge
 sleep 8; echo "merged $(gh pr view $PR --json mergeCommit --jq .mergeCommit.oid)"
