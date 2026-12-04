@@ -1447,6 +1447,14 @@ alert_reds() { # the branch's own remote head ref -> rc 0: alert lines (maybe no
   GITHUB_TOKEN=$tok python3 -I "${PREPR_LOCAL_ALERTS:-tools/pr/local_alerts.py}" --repo "$repo" --branch "${1#origin/}" 2>&1
 }
 
+# A file's age in whole seconds (GNU stat, else BSD's); unreadable prints nothing, so the
+# caller's numeric test fails and the read is fresh. A bound of 0 is the no-cache branch above
+# it: `find -mmin` aged in whole minutes, so a bound under 60 s kept nothing on GNU and was
+# re-measured per platform (R11-INSTR-prepr-once, Carry 2).
+file_age_s() { # path -> seconds since its mtime
+  local m; m=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null) || return 1
+  echo $(( $(date +%s) - m ))
+}
 ancestry_reds() { # the branch's own remote head ref
   # -> rc 0: the red names, one per line, sorted unique
   #    rc 3: the skip reason (one line)
@@ -1474,7 +1482,7 @@ ancestry_reds() { # the branch's own remote head ref
   for sha in $shas; do
     f=$cdir/${repo//\//_}-$sha
     fresh=""
-    if [ -f "$f" ] && [ -n "$(find "$f" -mmin "-$((ttl / 60))" 2>/dev/null)" ]; then
+    if [ "$ttl" -gt 0 ] 2>/dev/null && [ -f "$f" ] && [ "$(file_age_s "$f")" -lt "$ttl" ] 2>/dev/null; then
       out=$(cat "$f")
     else
       out=$("$ghc" api --paginate "repos/$repo/commits/$sha/check-runs" --jq "$REDS_JQ" 2>/dev/null) || {
@@ -1739,8 +1747,8 @@ selftest_inputs() { # -> one path per line; a trailing / is a directory prefix
 # A full run that passes with a body writes `<HEAD sha> <tree sha>` to
 # hpo-prepr-receipt in this checkout's git dir. body_push.sh carries it onto the
 # handoff-body/<topic> commit as a `Prepr:` trailer when its sha is the handoff's
-# code head, and app_push.sh --reuse reads it there, so a fixer's run is not
-# repeated at open or update. A run that sets any PREPR_SKIP_* but
+# code head, which `receipt_cover` reads as a legacy source beside the tree-keyed
+# receipt refs (below), so a fixer's run is not repeated at open or update. A run that sets any PREPR_SKIP_* but
 # PREPR_SKIP_CLOSURES (closures-autofix repairs that one on the pull request)
 # writes none, PREPR_SKIP_CODE included; so does a run over a dirty tree, whose
 # HEAD is not what ran. `--body-check` and `--fill-red` exit before the main
@@ -1778,6 +1786,30 @@ receipt_write() { # rc, body, the run's starting receipt_line -> one line; the r
     || { step "receipt" 1 "HEAD is $(receipt_line | cut -c1-12), not ${3:0:12} where this run started: the steps never saw the commit(s) between, so none written -- run prepr again"; return 0; }
   printf '%s\n' "$3" > "$f" \
     && say ok "receipt" "$(cut -c1-12 "$f") written for body_push.sh's Prepr: trailer"
+}
+
+# The tree-keyed receipt (R11-INSTR-prepr-once; tools/pr/prepr_receipt.py owns it). `receipt_cover`
+# runs before the code lane: covered skips it as a PREPR_SKIP_CODE run does, uncovered narrows the
+# self-test's trigger to the paths no receipt measured, none changes nothing. `receipt_ref_write`
+# records a passing run whose code lane ran over a clean, unmoved tree, scoped runs included, as a
+# local ref every worktree of the clone sees; body_push.sh and app_push.sh publish it.
+receipt_cover() { # uncovered-paths file -> the RECEIPT line; rc 0 covered, 1 uncovered, 2 none
+  local out r
+  out=$(python3 -I "$(dirname -- "$PREPR_PATH")/prepr_receipt.py" cover --uncovered "$1" 2>&1); r=$?
+  printf '%s\n' "$out" | tail -1
+  return "$r"
+}
+receipt_ref_write() { # rc, the run's starting receipt_line, lanes -> one line
+  local s ref
+  [ "$1" = 0 ] || return 0
+  s=$(receipt_skips)
+  [ -z "$s" ] || { say skip "receipt ref" "$s set, so the code lane did not run and none written"; return 0; }
+  [ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ] && [ -n "$2" ] && [ "$2" = "$(receipt_line)" ] \
+    || { say skip "receipt ref" "the tree is dirty or HEAD moved since the run started, so none written"; return 0; }
+  ref=$(python3 -I "$(dirname -- "$PREPR_PATH")/prepr_receipt.py" write --tree "${2#* }" --lanes "$3" --wall-s "$SECONDS" \
+    --run "caller=${PREPR_CALLER:-fixer} base=${BASE:-} main=$(git rev-parse -q --verify origin/main 2>/dev/null)" 2>&1) \
+    && say ok "receipt ref" "${ref#refs/prepr-receipts/} written (lanes $3)" \
+    || say WARN "receipt ref" "none written: $ref"
 }
 
 # HEAD merged with origin/main: HEAD itself when it holds main's tip, else the
@@ -2312,6 +2344,8 @@ EOS
   st "$got2" "0:closures:1" "a commit with a run still pending is read again each time (never kept), the other 519 are kept"
   got=$(lreds 0)
   st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the zero above is the cache's"
+  got=$(lreds 30)
+  st "$got" "0:closures:1" "a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)"
   # A commit carrying no check run yet (just pushed, CI not queued) has no final runs: its read
   # is never kept, so a red that lands on it within the hour is named on the next read.
   for sha in "$oldest" "$pending"; do
@@ -4375,6 +4409,14 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(printf '%s\n' "$RA" | grep -cE '^  [a-zA-Z]+ +(heavy slot|policy_lint|self-test|agreement lane|gate priority) ')$(printf '%s\n' "$RA" | grep -c '^  ok  *code steps  ')" 01 "(a) a PREPR_SKIP_CODE run takes no heavy slot and drops the code-keyed steps"
   st "$(printf '%s\n' "$RA" | grep -cE '^  [a-zA-Z]+ +merged structure ')$(printf '%s\n' "$RA" | grep -cE '^  [a-zA-Z]+ +ci predict ')" 11 "(a) and runs tests/structure.py and ci predict on HEAD merged with main, once each"
   st "$([ -f "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt" ] && echo left)" "" "(a) a run with a body removes an earlier receipt first, so one that writes none leaves none"
+  # (a, receipt): the same run with no caller skip, a receipt ref at HEAD's tree in the clone's
+  # ref store: the main flow's own `receipt_cover` covers the code lane, as PREPR_SKIP_CODE did.
+  RC=$(cd "$RQ/wt" && python3 -I "$OLDPWD/tools/pr/prepr_receipt.py" write --tree "$(git rev-parse 'HEAD^{tree}')" --lanes code >/dev/null \
+    && PREPR_VERBOSE=1 timeout 300 bash "$OLDPWD/tools/pr/prepr.sh" "$RQ/a.md" 2>&1)
+  st "$(grep -c 'receipt .*RECEIPT: covered by' <<<"$RC")$(grep -cE '^  [a-zA-Z]+ +(heavy slot|policy_lint|self-test|agreement lane|gate priority) ' <<<"$RC")$(grep -c '^  ok  *code steps  ' <<<"$RC")" 101 "(a, receipt) a receipt ref at HEAD's tree covers the code lane: no heavy slot, the code-keyed steps dropped"
+  (cd "$RQ/wt" && git for-each-ref --format='delete %(refname)' refs/prepr-receipts/ | git update-ref --stdin)
+  st "$(cd "$RQ/wt" && o=$(PREPR_PATH="$OLDPWD/tools/pr/prepr.sh" receipt_cover /dev/null); echo "$o rc=$?")" "RECEIPT: none: no-receipt rc=2" "(a, receipt) null control: with the ref deleted nothing covers it"
+  st "$(grep -cE '^if \[ "\$RECEIPT_RC" = 1 \]; then cp "\$RECEIPT_U" [^ ]*prepr-st' "$PREPR_PATH")" 1 "(a, receipt) an uncovered receipt hands step 3h's trigger the paths it did not measure"
   # (a, hotfix): the main flow itself on a roster-classed hotfix branch, with the
   # classifier stubbed at the path hotfix_class runs (an excluded fixture file in the
   # throwaway checkout): its code-steps line is the hotfix line, never a receipt claim
@@ -4423,7 +4465,7 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   ( set -e; throwaway_git_env; cd "$HC"; throwaway_git_init . -q -b main
     export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
     mkdir -p dev/programme/rosters
-    printf '%s\n' '{"groups": [{"group": "R10-HOT", "kind": "bug", "resume": {"branch": "handoff/r10-hot"}},
+    printf '%s\n' '{"groups": [{"group": "R10-HOT", "hotfix": true, "resume": {"branch": "handoff/r10-hot"}},
       {"group": "R10-OUT", "source": "outside", "resume": {"branch": "handoff/r10-out"}},
       {"group": "R10-CRIT", "resume": {"branch": "handoff/r10-crit"}},
       {"group": "R10-OTHER", "resume": {"branch": "handoff/r10-other"}}]}' > dev/programme/rosters/wave-r10-groups.json
@@ -4510,12 +4552,18 @@ if [ -z "$BASE" ]; then
 fi
 step "merge-base" 0 "$BASE"
 summary_start
-# PREPR_SKIP_CODE=<sha> is app_push.sh --reuse's (P386): the receipt of a full run
-# at that code sha was found and the head is its clean merge with the live head
-# and main, so the steps keyed to the code alone are dropped and no heavy slot is
-# taken; the steps keyed to main, the body or the merge still run (`merged_steps`).
+# PREPR_SKIP_CODE=<tree> is set here when `receipt_cover` finds a receipt covering
+# every path of HEAD main did not bring (P386, R11-INSTR-prepr-once): the steps keyed
+# to the code alone are dropped and no heavy slot is taken; the steps keyed to main,
+# the body or the merge still run (`merged_steps`). A caller's value wins.
 HOTFIX_SCOPED=""
 hotfix_scope "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+RECEIPT_U=/tmp/prepr-u.$$; : > "$RECEIPT_U"; RECEIPT_RC=2
+if [ -z "${PREPR_SKIP_CODE+x}" ]; then  # a caller's or the roster's scope wins over a receipt
+  RECEIPT_LINE=$(receipt_cover "$RECEIPT_U"); RECEIPT_RC=$?
+  say ok "receipt" "$RECEIPT_LINE"
+  [ "$RECEIPT_RC" != 0 ] || PREPR_SKIP_CODE=$(awk '{print $4}' <<<"$RECEIPT_LINE")  # mut:covered
+fi
 REUSE=${PREPR_SKIP_CODE:-}
 code_steps_line "$REUSE"
 
@@ -4799,8 +4847,10 @@ step "pinned graders" $? "$(echo $VERDICT)"
 # --- 3h. the self-test, when this diff can move one of its rows (`selftest_owed`).
 # CI's `governance` job runs it on every pull request; this is the cheaper
 # detector. A diff that cannot be listed is treated as owing it.
-if ! git diff --no-renames --name-only "$BASE"...HEAD > /tmp/prepr-st.$$ 2>/dev/null \
-     || selftest_owed /tmp/prepr-st.$$; then
+# An uncovered receipt narrows the trigger to the paths it did not measure (`receipt_cover`).
+if [ "$RECEIPT_RC" = 1 ]; then cp "$RECEIPT_U" /tmp/prepr-st.$$; ST_DIFF=0
+else git diff --no-renames --name-only "$BASE"...HEAD > /tmp/prepr-st.$$ 2>/dev/null; ST_DIFF=$?; fi
+if [ "$ST_DIFF" != 0 ] || selftest_owed /tmp/prepr-st.$$; then
   take_slot
   if test -f tools/audit/prepr.sh; then heavy_run /tmp/prepr-stlog.$$ bash tools/audit/prepr.sh --self-test; else heavy_run /tmp/prepr-stlog.$$ bash tools/pr/prepr.sh --self-test; fi
   step "self-test" $? "$(tail -1 /tmp/prepr-stlog.$$; grep -E '^  FAIL' /tmp/prepr-stlog.$$ | head -3 | tr '\n' ' ')"
@@ -4885,7 +4935,7 @@ else
   closures_step "$BASE"
   case $? in
     3) say skip "closures" "$CLOSURES_LINE" ;;
-    0) step "closures" 0 "$CLOSURES_LINE" ;;
+    0) step "closures" 0 "$CLOSURES_LINE"; CLOSURES_RAN=.closures ;;
     *) step "closures" 1 "$CLOSURES_LINE" ;;
   esac
 fi
@@ -5113,6 +5163,8 @@ fi
 
 rm -f "${UNPINNED_SITES:-}"
 receipt_write "$rc" "${BODY:-}" "$RUN_START"
+receipt_ref_write "$rc" "$RUN_START" "code${CLOSURES_RAN:+$CLOSURES_RAN}"
+rm -f "$RECEIPT_U"
 echo
 echo "PRE-PR: $(git rev-parse HEAD) $digest elapsed=${SECONDS}s"
 summary_end "$(git rev-parse HEAD)"

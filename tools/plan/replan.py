@@ -454,7 +454,7 @@ def dispatch_tier(group: dict, on_cp: bool, savings: float | None) -> tuple[int,
     """(tier, the roster fields that decided it) for one open group.
 
     Read from the roster alone: `kind` "main" or a `-MAIN-FIX`/`-MAIN-RED`
-    name is main; `roster_lib.is_hotfix` (a `kind` "bug" or a HOTFIX name, of
+    name is main; `roster_lib.is_hotfix` (the `hotfix` flag or a HOTFIX name, of
     any work class) is a hotfix; `on_cp` (`critical_path()`'s output, never a
     stored list) or a `source` of outside (`roster_lib.is_outside`, never a
     list of names) is the top tier; `work_class` production, or an
@@ -893,7 +893,7 @@ def selftest_model() -> int:
     # once, and A, the path's head, still starts with it, exempt from the cap.
     tail = build_plan({"groups": [grp("A", "L", "instrument"),
                                   grp("B", "S", "instrument", after=["A"]),
-                                  grp("H", "M", "bug")]}, M, dict(caps1, slots=1), start, "v1.0.0", round_n=2)
+                                  grp("H", "M", "bug", hotfix=True)]}, M, dict(caps1, slots=1), start, "v1.0.0", round_n=2)
     T = tail["groups"]
     expect("a hotfix outranks the critical path, which still starts past the cap",
            tail["critical_path"] == ["A", "B"] and T["H"]["sort_key"] < T["A"]["sort_key"]

@@ -1145,6 +1145,7 @@ def merge_pin_shards(root: str, out: str) -> str:
     leaves none behind. A `measured` shard whose list is unreadable is
     `skip-measure-failed`, as an unreadable `pins.json` is: a union missing
     a shard's survivors would read as survivors that were never there.
+    Its `survived.json` is unioned the same way, for `record_survivors`.
 
     One shard is one matching artifact, and download-artifact extracts a lone
     match into `root` itself rather than a subdirectory, so a `root` holding
@@ -1155,6 +1156,7 @@ def merge_pin_shards(root: str, out: str) -> str:
     pins: dict = {}
     heads: set[str] = set()
     survivors: set[str] | None = None
+    survived: dict | None = None
     r = Path(root)
     shards = [r] if (r / "status").is_file() else sorted(r.iterdir()) if r.is_dir() else []
     for d in shards:
@@ -1179,6 +1181,12 @@ def merge_pin_shards(root: str, out: str) -> str:
                 statuses[-1] = "skip-measure-failed"
             else:
                 survivors = (survivors or set()) | {x for x in lines if x}
+        if (d / "survived.json").exists():
+            try:
+                survived = {**(survived or {}),
+                            **json.loads((d / "survived.json").read_text())}
+            except (OSError, ValueError):
+                statuses[-1] = "skip-measure-failed"
     if not statuses:
         return "skip-no-measurement"
     rank = {s: i for i, s in enumerate(_SHARD_PRECEDENCE)}
@@ -1191,6 +1199,8 @@ def merge_pin_shards(root: str, out: str) -> str:
     if survivors is not None:
         (o / "survivors.txt").write_text(
             "".join(f"{x}\n" for x in sorted(survivors)))
+    if survived is not None:
+        (o / "survived.json").write_text(survivors_text(survived))
     return status
 
 
@@ -1456,10 +1466,75 @@ DRAIN_ROWS = f"tests/{LEDGER_DIRNAME}/killed_by/"
 DRAIN_QUIET = ("changed", "skip-unchanged", "skip-nothing-killed",
                "skip-nothing-drivable")
 
+# The survivor record (owner order, 2026-12-02). A survivor is listed for a
+# human and never written as a disposition, so with no memory the seeded order
+# re-drew sites that had already survived (dev/audit/harnesses/
+# survivor_repeats.py measures the share). The record keeps, per anchor,
+# the `old` text it survived on and the run and head that measured it;
+# `drain_pool` draws it only after every unmeasured anchor, and an edited line
+# is unmeasured again. It is no disposition -- `unpinned_sites` never reads it,
+# so the site stays counted until a killing check or a survivor_triage verdict
+# lands, and `record_survivors` then retires the row.
+SURVIVORS_REL = "tests/mutation_survivors.json"
+SURVIVORS = ROOT / SURVIVORS_REL
+
+
+def survivors_text(record: dict) -> str:
+    """The record's one canonical form, the bytes `record_survivors` writes."""
+    return json.dumps(record, indent=2, sort_keys=True) + "\n"
+
+
+def load_survivors(path: Path | None = None) -> dict[str, dict]:
+    """{anchor: {"old", "run", "head"}}; {} for an absent or unreadable file,
+    under which `drain_pool` draws exactly the slice it draws with no record."""
+    try:
+        record = json.loads((path or SURVIVORS).read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(record, dict):
+        return {}
+    return {a: e for a, e in record.items() if isinstance(e, dict)}
+
+
+def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
+                     path: Path | None = None) -> bool:
+    """Rewrite the record from a merged `--drain` measurement; True if it changed.
+
+    `unpinned` is the inventory the push writes onto, after its kills were
+    applied. A row stays only while its anchor is unpinned on the same `old`
+    text (a pin, a triage or an edit retires it). A night's survivor is
+    added only on that condition, so one measured on a line main has since
+    edited is not written. A row already held keeps the run that first
+    measured it, so a re-applied or re-drawn survivor rewrites nothing. No
+    `survived.json` -- a night that measured nothing -- changes nothing.
+    """
+    d = Path(pins_dir)
+    try:
+        survived = json.loads((d / "survived.json").read_text())
+        head = (d / "head").read_text().strip()
+    except (OSError, ValueError):
+        return False
+    path = path or SURVIVORS
+    live = {(s["anchor"], s["old"]) for s in unpinned}
+    record = {a: e for a, e in load_survivors(path).items()
+              if (a, e.get("old")) in live}
+    for anchor, old in survived.items():
+        if (anchor, old) in live and anchor not in record:
+            record[anchor] = {"old": old, "run": str(run), "head": head}
+    text = survivors_text(record)
+    try:
+        if path.read_text() == text:
+            return False
+    except OSError:
+        pass
+    path.write_text(text)
+    return True
+
 
 def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
                seed: int, cap: int,
-               shard: tuple[int, int] | None = None) -> list[dict]:
+               shard: tuple[int, int] | None = None,
+               survived: dict | None = None) -> list[dict]:
     """The slice of the unpinned stock one `--drain` run drives.
 
     Whole anchors only: a disposition covers every site under its anchor, so
@@ -1470,6 +1545,11 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
     the same survivors every night; an anchor no recorded closure reaches is
     left out, and anchors are taken while their sites fit under `cap`.
 
+    `survived` is the survivor record (`load_survivors`): an anchor it holds on
+    the `old` text of one of its sites is ordered after every other anchor, so
+    it is drawn only once no unmeasured anchor fits. An empty record, or one
+    whose rows name other text, orders exactly as no record does.
+
     `shard=(k, n)` is one night's slice cut n ways (P85): the slice for the
     seed is drawn at a cap of n times `cap`, then `pin_shard` deals its whole
     anchors round-robin, so the n shards are disjoint and their union is the
@@ -1478,8 +1558,15 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
     by_anchor: dict[str, list[dict]] = {}
     for s in unpinned:
         by_anchor.setdefault(s["anchor"], []).append(s)
-    order = sorted(by_anchor, key=lambda a: hashlib.sha1(
-        f"{seed}:{a}".encode()).hexdigest())
+    survived = survived or {}
+
+    def measured(anchor: str) -> bool:
+        row = survived.get(anchor)
+        return isinstance(row, dict) and any(
+            s["old"] == row.get("old") for s in by_anchor[anchor])
+
+    order = sorted(by_anchor, key=lambda a: (measured(a), hashlib.sha1(
+        f"{seed}:{a}".encode()).hexdigest()))
     if shard is not None:
         cap *= shard[1]
     pool: list[dict] = []
@@ -1493,17 +1580,19 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
 
 
 def write_drain(out: Path, entries: dict, head: str,
-                survivors: list[str]) -> str:
+                survivors: list[str], survived: dict | None = None) -> str:
     """The measurement `mutation-ledger-push` applies: status, pins, head.
 
     The status says whether there is anything to apply; `survivors.txt` is the
-    human's list, one `triage_key` line per site no driver killed.
+    human's list, one `triage_key` line per site no driver killed;
+    `survived.json` is `drain_survived`'s {anchor: old}, what the push records.
     """
     out.mkdir(parents=True, exist_ok=True)
     status = "measured" if entries else "skip-nothing-killed"
     (out / "pins.json").write_text(json.dumps(entries, indent=2, sort_keys=True))
     (out / "head").write_text(head + "\n")
     (out / "survivors.txt").write_text("".join(f"{s}\n" for s in survivors))
+    (out / "survived.json").write_text(survivors_text(survived or {}))
     (out / "status").write_text(status + "\n")
     return status
 
@@ -1571,15 +1660,18 @@ def apply_drained(pins_dir: str, head: str, changed: list[str] | None) -> str:
 def drain_write_set_problems(porcelain: str) -> list[str]:
     """Every path `git status --porcelain` shows outside the writer's grant.
 
-    The ledger writer may only ADD `killed_by` rows (decision 0011's
-    amendment): a modified, deleted or renamed path, or any path outside
-    `DRAIN_ROWS`, is refused before the commit.
+    The ledger writer may only ADD `killed_by` rows and rewrite the survivor
+    record in place (decision 0011's amendment): any other modified, deleted
+    or renamed path, or any path outside those two, is refused before the
+    commit.
     """
     out = []
     for line in porcelain.splitlines():
         if not line.strip():
             continue
         code, path = line[:2], line[3:]
+        if path == SURVIVORS_REL and code.strip() == "M":
+            continue
         if code != "??" or not path.startswith(DRAIN_ROWS):
             out.append(f"{code} {path}")
     return out
@@ -1605,7 +1697,7 @@ def drain_push_problems(cwd: str | None = None) -> list[str]:
 
     The write-set check reads the working tree; this reads what is SENT:
     exactly one commit, whose parent is main's tip, under DRAIN_SUBJECT, that
-    only adds files under DRAIN_ROWS. A checkout of any other ref, or a reset
+    only adds files under DRAIN_ROWS and modifies SURVIVORS_REL. A checkout of any other ref, or a reset
     that did not happen, puts that ref's own commits under the row commit and
     is refused here, before the push.
     """
@@ -1622,6 +1714,8 @@ def drain_push_problems(cwd: str | None = None) -> list[str]:
         out.append(f"subject is not {DRAIN_SUBJECT!r}")
     for line in git("diff", "--name-status", "origin/main", "HEAD").splitlines():
         code, _, path = line.partition("\t")
+        if code == "M" and path == SURVIVORS_REL:
+            continue
         if code != "A" or not path.startswith(DRAIN_ROWS):
             out.append(f"{code} {path}")
     return out
@@ -2819,9 +2913,16 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
     and null control to it.
 
     `deadline`, a `clock()` reading, is the budget (R9-F10.12). A mutant is
-    started only if its every driver at `cost` -- the sweep it costs if it
-    survives -- plus the EXCLUSIVE runs still owed by started mutants no driver
-    has killed, ends by then. A pair `free(mut, script)` calls unkillable
+    started only if its shared drivers at `cost` -- the sweep it costs if it
+    survives -- plus the shared runs still owed by started mutants no driver
+    has decided, fit by then at `overruns`' estimate: spread over the
+    workers, since a worker with no mutant left to start helps sweep the
+    undecided ones, but never under the mutant's longest run. Charging a
+    mutant its sweep SERIALLY refused any mutant ~25 drivers reach before a
+    single run under the per-PR step's 120 minutes at three workers
+    (R11-HOTFIX-MUTATION-BUDGET, #4034). The EXCLUSIVE tail is admitted
+    when a survivor reaches it, as `drive_pin_pool`'s is (`exclusive_tail`).
+    A pair `free(mut, script)` calls unkillable
     (`reach_skip`: its traced baseline never ran the line) is neither queued
     nor charged: it costs no run, so charging it closed the pool on a sweep
     the night would never have spent. The first that does not fit closes the pool:
@@ -2837,12 +2938,9 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
     lock = threading.Lock()
     todo = [[s for s in m["drivers"] if s not in EXCLUSIVE
              and not (free and free(m, s))] for m in pool]
-    owes = [sum(cost.get(s, 0.0) for s in m["drivers"] if s in EXCLUSIVE)
-            for m in pool]
     verdict: list[str | None] = [None] * len(pool)
     timed: list[list[str]] = [[] for _ in pool]
     queue = list(range(len(pool)))
-    owed = [0.0]
     granted: set[int] = set()
     own: list[int | None] = [None] * workers
 
@@ -2852,10 +2950,11 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
             i = queue[0]
             twins = [j for j in queue if "anchor" in pool[i]
                      and pool[j].get("anchor") == pool[i]["anchor"]] or [i]
-            need = sum(sum(cost.get(s, 0.0) for s in todo[j]) + owes[j]
-                       for j in twins)
+            owed = sum(cost.get(s, 0.0) for j in granted
+                       if verdict[j] is None for s in todo[j])
+            need = [cost.get(s, 0.0) for j in twins for s in todo[j]]
             if (i not in granted and deadline is not None
-                    and clock() + need + owed[0] > deadline):
+                    and overruns(owed, need, workers, deadline - clock())):
                 # Closed: every site not granted with an admitted twin.
                 for j in queue:
                     if j not in granted:
@@ -2864,7 +2963,6 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
                 continue
             granted.update(twins)
             queue.pop(0)
-            owed[0] += owes[i]
             if todo[i]:
                 return i
         return None
@@ -2892,12 +2990,6 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
             todo[i].clear()
         elif verdict[i] is None and hit:
             verdict[i] = f"killed by {script}"
-        else:
-            return
-        # Killed or timed out, it runs no EXCLUSIVE driver: release. A second
-        # release can come only from a helper, and helpers run only once no
-        # mutant is left to admit, so nothing reads `owed` after it.
-        owed[0] -= owes[i]
 
     def work(w: int) -> None:
         while (task := take(w)) is not None:
@@ -2907,27 +2999,68 @@ def drive_pool(pool: list[dict], workers: int, cost: dict[str, float],
                 judge(i, script, hit)
 
     _share(workers, work)
+    exclusive_tail(pool, verdict, timed, cost, drive, judge, settle,
+                   deadline, clock)
+    return [(m, v or (f"SKIP-TIMED-OUT in {', '.join(t)}" if t else "LIVES"))
+            for m, v, t in zip(pool, verdict, timed)]
+
+
+def overruns(owed_s: float, need: list[float], workers: int,
+             left_s: float) -> bool:
+    """True when `need`'s runs, on top of `owed_s` seconds of shared work
+    already admitted, cannot end within `left_s` on `workers` trees.
+
+    The estimate is the least wall clock the work can take: its sum spread
+    over the trees, and never under `need`'s longest run, which no number
+    of trees splits. Both pools admit by it (`drive_pool`, `drive_pin_pool`).
+    """
+    spread = (owed_s + sum(need)) / max(1, workers)
+    return max(spread, max(need, default=0.0)) > left_s
+
+
+def exclusive_tail(pool: list[dict], verdict: list, timed: list,
+                   cost: dict[str, float], drive, judge, settle,
+                   deadline: float | None, clock) -> None:
+    """Run each EXCLUSIVE driver alone, in pool order, for every mutant no
+    shared driver decided, writing `verdict` through `judge`.
+
+    The tail is admitted when a survivor reaches it, against the clock then,
+    never reserved at the mutant's admission: it runs only for a mutant that
+    survives every shared driver. One that no longer fits is
+    SKIP-BUDGET-TAIL, reported apart from a site the admission never started,
+    because it ran every shared driver green and a later run owes it only
+    the tail (R9-CI-1). `settle(script)` pays a deferred driver's baseline
+    once, before its first mutant.
+    """
     settled: set[str] = set()
     for i, mut in enumerate(pool):
         for script in (s for s in mut["drivers"] if s in EXCLUSIVE):
+            if (verdict[i] is None and not timed[i] and deadline is not None
+                    and clock() + cost.get(script, 0.0) > deadline):
+                # `cost` carries an unsettled driver's baseline and null run
+                # (budget_seconds); settling resets it to the run's own.
+                # Its own verdict, not the admission cut's: this mutant RAN
+                # every shared driver and survived them, and only its
+                # EXCLUSIVE verdict is missing (R9-CI-1 round 2 -- the report
+                # read "not started" beside a site that had run two hours).
+                verdict[i] = "SKIP-BUDGET-TAIL"
             if verdict[i] is None and settle and script not in settled:
                 settled.add(script)
                 settle(script)
             if verdict[i] is None and not timed[i]:
                 judge(i, script, drive(0, mut, script))
-    return [(m, v or (f"SKIP-TIMED-OUT in {', '.join(t)}" if t else "LIVES"))
-            for m, v, t in zip(pool, verdict, timed)]
 
 
 # The pin drive's own schedule (R9-FR-7, #1945). --pin-killed's pool is not
 # the sampled lane's: every site the diff added must be driven to a verdict,
 # there is no --max cap, and the autofix lane caps the wall clock
-# (--budget-minutes, #1880). drive_pool admits a mutant only if its WHOLE
-# serial sweep -- the sum of every driver's cost, what a survivor costs --
-# ends by the deadline, so a 13-driver anchor whose estimate alone outgrows
-# the budget is never started (#1887 measured 34 sites refused with nothing
-# driven: "34 not started for --budget-minutes"), and each worker it does
-# start grinds one mutant's drivers back to back, so the ~500 s features.py
+# (--budget-minutes, #1880). drive_pool then admitted a mutant only if its
+# WHOLE serial sweep -- the sum of every driver's cost, what a survivor
+# costs -- ended by the deadline, so a 13-driver anchor whose estimate alone
+# outgrew the budget was never started (#1887 measured 34 sites refused with
+# nothing driven: "34 not started for --budget-minutes"; both pools now admit
+# by `overruns`), and each worker it starts grinds one mutant's drivers back
+# to back until no mutant is left to start, so the ~500 s features.py
 # kill a diff of N sites needs is paid N times over, a sweep at a time
 # (#1779: 8 sites overran the pin step's 60 minutes with no table). The
 # drives are independent -- mutant x driver, no shared state but the worker
@@ -2966,16 +3099,12 @@ def drive_pin_pool(pool: list[dict], workers: int, cost: dict[str, float],
     pin-equality oracle (tests/entities.py drives both on one fixture).
 
     `deadline` still governs the whole phase. Its admission compares the
-    shared work outstanding against the workers left to run it -- the
-    split's own wall-clock model. The EXCLUSIVE tail is NOT reserved at
-    admission, as drive_pool reserves it: it runs only for a mutant that
-    survives every shared driver, and charging it to every mutant up front
-    (stress.py and harness_headers.py at three runs each, ~2500 s on CI)
-    refused #2025's first anchor before a single run (R9-CI-1). A survivor's
-    tail is admitted when it reaches it, against the clock then, and one
-    that no longer fits is SKIP-BUDGET-TAIL: it pins nothing either way, and
-    it is reported apart from a site the admission never started, because it
-    ran every shared driver green and a later run owes it only the tail.
+    shared work outstanding against the workers left to run it (`overruns`,
+    drive_pool's too). The EXCLUSIVE tail is NOT reserved at admission:
+    charging it to every mutant up front (stress.py and harness_headers.py
+    at three runs each, ~2500 s on CI) refused #2025's first anchor before a
+    single run (R9-CI-1). A survivor's tail is admitted when it reaches it
+    (`exclusive_tail`); a tail cut pins nothing either way.
     """
     k = max(1, workers)
     lock = threading.Lock()
@@ -3000,9 +3129,9 @@ def drive_pin_pool(pool: list[dict], workers: int, cost: dict[str, float],
             i = queue[0]
             twins = [j for j in queue if "anchor" in pool[i]
                      and pool[j].get("anchor") == pool[i]["anchor"]] or [i]
-            need = sum(sum(cost.get(s, 0.0) for s in todo[j]) for j in twins)
+            need = [cost.get(s, 0.0) for j in twins for s in todo[j]]
             if (i not in granted and deadline is not None
-                    and (outstanding[0] + need) / k > deadline - clock()):
+                    and overruns(outstanding[0], need, k, deadline - clock())):
                 # Closed: every site not granted with an admitted twin.
                 for j in queue:
                     if j not in granted:
@@ -3074,23 +3203,8 @@ def drive_pin_pool(pool: list[dict], workers: int, cost: dict[str, float],
             judge(i, script, hit)
 
     _share(k, work)
-    settled: set[str] = set()
-    for i, mut in enumerate(pool):
-        for script in (s for s in mut["drivers"] if s in EXCLUSIVE):
-            if (verdict[i] is None and not timed[i] and deadline is not None
-                    and clock() + cost.get(script, 0.0) > deadline):
-                # `cost` carries an unsettled driver's baseline and null run
-                # (budget_seconds); settling resets it to the run's own.
-                # Its own verdict, not the admission cut's: this mutant RAN
-                # every shared driver and survived them, and only its
-                # EXCLUSIVE verdict is missing (R9-CI-1 round 2 -- the report
-                # read "not started" beside a site that had run two hours).
-                verdict[i] = "SKIP-BUDGET-TAIL"
-            if verdict[i] is None and settle and script not in settled:
-                settled.add(script)
-                settle(script)
-            if verdict[i] is None and not timed[i]:
-                judge(i, script, drive(0, mut, script))
+    exclusive_tail(pool, verdict, timed, cost, drive, judge, settle,
+                   deadline, clock)
     return [(m, v or (f"SKIP-TIMED-OUT in {', '.join(t)}" if t else "LIVES"))
             for m, v, t in zip(pool, verdict, timed)]
 
@@ -3286,23 +3400,42 @@ def budget_refusal(results: list[tuple[dict, str]]) -> int | None:
 
 def partial_note(results: list[tuple[dict, str]]) -> str:
     """The PASSED line's suffix when a timeout or the budget left mutants
-    unscored, so a night with hangs never reads as a whole measurement."""
+    unscored, so a night with hangs never reads as a whole measurement. A
+    tail cut counts too: drive_pool returns it since its EXCLUSIVE tail
+    stopped being reserved (R11-HOTFIX-MUTATION-BUDGET)."""
     timed = sum(1 for _, v in results if v.startswith("SKIP-TIMED-OUT"))
     unrun = sum(1 for _, v in results if v == "SKIP-BUDGET")
-    if not (timed or unrun):
+    tail = sum(1 for _, v in results if v == "SKIP-BUDGET-TAIL")
+    if not (timed or unrun or tail):
         return ""
     evaluated = sum(1 for _, v in results if not v.startswith("SKIP"))
     return (f" (partial: {evaluated} evaluated, {timed} timed out, {unrun} "
-            f"not started for the budget)")
+            f"not started for the budget, {tail} exclusive tails cut)")
+
+
+def _drained(results: list[tuple[dict, str]], entries: dict):
+    """The driven results no pin covers. Never a site the budget left
+    unstarted or whose EXCLUSIVE tail it cut, nor any site of an anchor
+    holding one -- that anchor goes back to the stock untouched for a later
+    night. A tail cut has no verdict (`pin_summary` counts it apart from a
+    survivor), so it owes a human nothing yet."""
+    cut = {m["anchor"] for m, v in results
+           if v in ("SKIP-BUDGET", "SKIP-BUDGET-TAIL")}
+    return [(m, v) for m, v in results
+            if m["anchor"] not in entries and m["anchor"] not in cut]
 
 
 def drain_survivors(results: list[tuple[dict, str]], entries: dict) -> list[str]:
-    """`survivors.txt`: the sites a human owes a verdict. Never a site the
-    budget left unstarted, nor any site of an anchor holding one -- that
-    anchor goes back to the stock untouched for a later night."""
-    cut = {m["anchor"] for m, v in results if v == "SKIP-BUDGET"}
-    return [triage_key(m) for m, _ in results
-            if m["anchor"] not in entries and m["anchor"] not in cut]
+    """`survivors.txt`: the sites a human owes a verdict (`_drained`)."""
+    return [triage_key(m) for m, _ in _drained(results, entries)]
+
+
+def drain_survived(results: list[tuple[dict, str]], entries: dict) -> dict[str, str]:
+    """`survived.json`: {anchor: old} of every `_drained` site that LIVES --
+    the survivor record's input. A timeout is no survivor: its anchor stays
+    unmeasured."""
+    return {m["anchor"]: m["old"] for m, v in _drained(results, entries)
+            if v == "LIVES"}
 
 
 def deferred_drivers(needed: list[str], scope: str) -> list[str]:
@@ -3731,9 +3864,9 @@ def main(argv: list[str] | None = None) -> int:
                          "(driver_timeout)")
     ap.add_argument("--budget-minutes", type=float, metavar="M",
                     help="the run's wall clock from start: no mutant is "
-                         "started that would end past it (drive_pool; the "
-                         "pin drive's split divides the work it admits by "
-                         "the workers); the rest are named NOT RUN and the "
+                         "started that would end past it, its shared work "
+                         "spread over the workers (`overruns`); the rest "
+                         "are named NOT RUN and the "
                          "cap is over the evaluated ones")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--reason", default="",
@@ -4007,12 +4140,15 @@ def main(argv: list[str] | None = None) -> int:
         # The null control is the night's, drawn from the whole slice as in
         # --pin-killed: a shard whose files hold no whole-line comment is not
         # refused for a run-level artifact.
+        survived = load_survivors()
         whole = drain_pool(unpinned, closures, allow, args.seed,
-                           args.max * (shard[1] if shard else 1))
-        pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard)
+                           args.max * (shard[1] if shard else 1), survived=survived)
+        pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,
+                          survived=survived)
         print(f"DRAIN{f' SHARD {args.shard}' if shard else ''} -- {len(pool)} "
               f"of {len(unpinned)} unpinned site(s), whole anchors under "
-              f"--seed {args.seed}, to drive")
+              f"--seed {args.seed}, to drive; {len(survived)} recorded "
+              f"survivor anchor(s) drawn last")
         if not pool:
             (Path(args.drain)).mkdir(parents=True, exist_ok=True)
             (Path(args.drain) / "status").write_text("skip-nothing-drivable\n")
@@ -4307,7 +4443,8 @@ def main(argv: list[str] | None = None) -> int:
                                          how="--drain")
         print("\n".join(report))
         survivors = drain_survivors(results, entries)
-        status = write_drain(Path(args.drain), entries, head, survivors)
+        status = write_drain(Path(args.drain), entries, head, survivors,
+                             drain_survived(results, entries))
         print(f"DRAIN: {status}, {len(entries)} anchor(s) to record, "
               f"{len(survivors)} site(s) left for a human verdict")
         return 0
