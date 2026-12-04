@@ -35,8 +35,8 @@ a stripped match, `<GROUP>: <topic words>` for an exact one.
 
 ORDER (P337 rule 2, P350): `open-priority.txt` lists topics, one per line (`#`
 comments), `open-cap.txt` the cap (default 2); both are re-read every pass. A
-hotfix topic (R10-HOTFIX-*, or a group `roster_lib.is_hotfix` counts, which
-includes `kind` "bug"), then an outside one (`roster_lib.is_outside`) or a
+hotfix topic (R10-HOTFIX-*, or a group `roster_lib.is_hotfix` counts: the
+flag or the name), then an outside one (`roster_lib.is_outside`) or a
 critical-path one (`roster_lib.critical_path`), one class unordered between
 them (owner rulings tvofi 2026-11-07, triage P420, and 2026-11-08), is never
 behind a topic of a later class, whatever the file says. Within a class a
@@ -130,7 +130,7 @@ def default_class(topic: str, group: str | None, critical, outside=frozenset(),
     record, 3 the rest. Owner rulings tvofi 2026-11-07 (triage P420) and
     2026-11-08: hotfix, then the outside requests with the critical path, then
     today's order. A hotfix is a hotfix topic or group name, or a group in
-    `hotfix` (`roster_lib.is_hotfix`, which also counts `kind` "bug")."""
+    `hotfix` (`roster_lib.is_hotfix`: the flag or the name only)."""
     if topic.startswith("r10-hotfix-") or (group or "").startswith("R10-HOTFIX-"):
         return 0
     if group and roster_lib.norm_group(group) in hotfix:

@@ -370,6 +370,32 @@ def fold(rows: list, live: "dict | None" = None, readback: "dict | None" = None)
     return out, closed
 
 
+#: cloud_relay.sh's refusal classes, the first word of a probe-refused reason, in the order the
+#: tick prints them: a stale verdict owes a re-dispatch, a refused ref a read of its reason, spent
+#: retries a look at the push path, a failed held relay the same; an unclassed reason (one written
+#: before the class) comes last.
+REFUSED_CLASSES = ("stale-verdict", "refused-ref", "retries-spent", "held-relay")
+REV_REF = re.compile(r"^refs/heads/probe/rev-(\d+)-")
+
+
+def refused_order(level_rows: list, rank) -> list:
+    """The level rows with the probe-refused ones after the rest, ordered by class
+    (REFUSED_CLASSES), then by `rank(pr)` (the caller's CI-priority order, the critical path
+    first) of the PR a `rev-<N>-` ref names; a ref naming no PR ranks last. With fewer than
+    two refusals the rows come back as they were and `rank` is never asked."""
+    ref = [r for r in level_rows if r.split()[2:3] == ["probe-refused"]]
+    if len(ref) < 2:
+        return list(level_rows)
+
+    def key(row):
+        f = row.split()
+        cls = f[5] if len(f) > 5 else ""
+        m = REV_REF.match(f[3]) if len(f) > 3 else None
+        return (REFUSED_CLASSES.index(cls) if cls in REFUSED_CLASSES else len(REFUSED_CLASSES),
+                rank(m.group(1)) if m else (float("inf"),))  # mut:refusedrank
+    return [r for r in level_rows if r not in ref] + sorted(ref, key=key)
+
+
 def render(ob: tuple) -> str:
     kind, subj, sha, when, text = ob
     return text if text.startswith("OWED ") else f"OWED {when} {kind} {subj} {sha} {text}"
@@ -1565,7 +1591,30 @@ def self_test() -> int:
         check("open_pr.sh carries both attempt lines", len(wired) == 2)
         check("a TERMed opener records started then unopened on its handoff ref", killed == ["started", "unopened"])
         check("null control: an opener that ends records opened,PR=<n>", clean[2:] == ["started", "opened,PR=9"])
-        # ---- the relay's level writers each have a ledger kind
+          # ---- probe-refused rows: class, then the caller's rank (carry 7; #3327 and #3330's shape)
+        rr = lambda n, c, why="x": f"OWED 2026-11-10T00:00:00Z probe-refused refs/heads/probe/rev-{n}-0123abcd {A} {c} {why}"
+        crit_rank = lambda n: (0,) if n == "3330" else (2,)
+        asked: list = []
+        rows = ["OWED 2026-11-10T00:00:00Z probe-ref refs/heads/probe/scan-x " + B,
+                rr(3327, "retries-spent"), rr(3330, "retries-spent"), rr(3331, "stale-verdict"),
+                "OWED 2026-11-10T00:00:00Z probe-refused refs/heads/probe/revt-tp-0123abcd " + A + " held-relay y",
+                rr(3332, "unclassed")]
+        got = [r.split()[3] for r in refused_order(rows, crit_rank)]
+        check("probe-refused rows: a stale verdict first, then the critical-path PR ahead within its class, "
+              "an unclassed reason last, every other row ahead and in place",
+              got == ["refs/heads/probe/scan-x", "refs/heads/probe/rev-3331-0123abcd", "refs/heads/probe/rev-3330-0123abcd",
+                      "refs/heads/probe/rev-3327-0123abcd", "refs/heads/probe/revt-tp-0123abcd",
+                      "refs/heads/probe/rev-3332-0123abcd"])
+        one = [rows[0], rr(3327, "retries-spent")]
+        check("null control: one refusal keeps the order and asks no rank",
+              refused_order(one, lambda n: asked.append(n) or (0,)) == one and asked == [])
+        check("null control: with every rank equal, a class keeps the level's order (a stable sort)",
+              [r.split()[3] for r in refused_order(rows[1:3], lambda n: (1,))]
+              == ["refs/heads/probe/rev-3327-0123abcd", "refs/heads/probe/rev-3330-0123abcd"])
+        relay_src = (ROOT / "tools/audit/seat/cloud_relay.sh").read_text()
+        check("every class cloud_relay.sh writes is a REFUSED_CLASSES word, and every word is written",
+              set(re.findall(r'why="([a-z-]+) [^\n]*# refused class', relay_src)) == set(REFUSED_CLASSES))
+      # ---- the relay's level writers each have a ledger kind
         writers = relay_writers((ROOT / "tools/audit/seat/cloud_relay.sh").read_text())
         used = {k for _, k, _ in writers}
         check("the census reads both sinks of the relay (ledger_open events, level_line levels)",
