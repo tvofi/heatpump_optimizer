@@ -31,7 +31,21 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+ROOT = repo_root(__file__)
 WINDOW = ROOT / "dev/audit/rounds/round11/D13/s2/window.json"
 PROBE = ("## Friction\n\n- prepr.sh: cost: slow step. Carry: dismissed: measured once only\n"
          "  body_push.sh: stale: wrong help text\n")
