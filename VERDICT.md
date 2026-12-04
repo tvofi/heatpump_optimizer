@@ -1,16 +1,15 @@
-Fix review: blocked a27b6752862608fa8ecb2252067e1e7f4014c605 mutation-vacuous: M3 M8 M10
+Fix review: merge 6e399fd041eb83fbb2ace76cb6d9f9fe85b7ad4d
 
-bus-nonce: 4ca43d8f03b1e9b409f1b51faa7ea55b
+bus-nonce: 7819079c2921e3ad68f63a9eb2840cd4
+pending-ci: gate
 
-Round 1 (first review of this PR).
+Round 2 is a delta review over the reviewed head a27b6752862608fa8ecb2252067e1e7f4014c605. Its scope is the packet's `delta`.
 
-## Block
+## Previous findings
 
-The committed self-test (`node tools/policy/policy_lint.mjs --self-test`) does not pin two refusals the body states. Each mutant below was applied to `tools/policy/policy_lint.mjs` at the head and survived with rc 0 and `FIXTURE ok: 96 error(s) hold 281 pins`:
-
-- M3: in `licenceProblems`, `if (!tp || !tp[1]) msgs.push` was changed to `if (!tp) msgs.push`, and it SURVIVED. The body says the arm refuses a `Third-party:` line that is "absent or empty". The empty half has no committed fixture. The production code is right: a `good.md` copy whose line is the bare `Third-party:` draws 1 error at the head and 0 under M3. Only the fixer's 13-body predicate-domain corpus, which is out of tree, exercised it (fix-review.md step 9). The fix is a fixture, or a self-test case, with an empty `Third-party:` that draws exactly the `no \`Third-party:\` line` refusal.
-- M8: in `CERT_LINK`, `(?:pull|issues)\/\d+` was changed to `(?:pull|issues)\/\d*`, and it SURVIVED. The body says "a link that is not a GitHub pull or comment URL is refused". The self-test's only negative case is prose (`their box on the fork`), so the URL shape itself is unpinned. The fix is one negative case with a near-URL, such as `https://github.com/o/r/pull/` or a non-github host, in the outside-certification block.
-- M10: in the template check, `if (unticked.length !== 1 || errs.length !== 1) {` was changed to `if (false) {`, and it SURVIVED. This mutates the self-test's own assertion and not production, so its survival is expected. It is listed because survivor_list.py requires every survivor.
+- Block M3 (empty `Third-party:` unpinned) is resolved. With `if (!tp || !tp[1])` -> `if (!tp)` applied at this head, the self-test exits rc 1: `FIXTURE VACUOUS: a present but empty \`Third-party:\` line drew 0 error(s)`.
+- Block M8 (URL shape unpinned) is resolved. With `(?:pull|issues)\/\d+` -> `\/\d*` applied, the self-test exits rc 1: `the outside-certification arm on a pull URL with no number drew 0 error(s)`.
+- M10 mutates the self-test's own assertion, not production. Its survival is expected, and the body records it.
 
 ## Findings
 
@@ -18,15 +17,13 @@ none
 
 ## Evidence
 
-- Head reviewed: a27b6752862608fa8ecb2252067e1e7f4014c605. The PR API reports the same head, and ev/HEAD.txt holds it.
-- `git merge-tree --write-tree origin/main <head>`: rc 0, so the head merges cleanly (ev/merge-tree.txt).
+- Head reviewed: 6e399fd041eb83fbb2ace76cb6d9f9fe85b7ad4d. The PR API reports the same head, and ev/HEAD.txt holds it. The head is a merge of a27b675 and a10713f3c3, and `git diff a10713f3c3 <head>` is empty.
+- The delta is test and comment only: the self-test block of `tools/policy/policy_lint.mjs` (`assertAcceptance`). No production (custom_components/) code changed, so the scope is not widened (fix-review.md step 12).
+- Mutants at the head (ev/mutants.txt): the BASELINE exits rc 0 with `FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes`, which matches the body. M3 is KILLED. M8 is KILLED. M11 (`github\.com` -> `[\w.-]+`, so any host passes) is KILLED by the new off-host case. M12 (`!tp[1]` -> `tp[1] === undefined`) survives as an equivalent mutant: `THIRD_PARTY`'s capture group `(\S.*)?` is optional, so an empty line yields `undefined`, never `""`.
+- The body's figure that a bare trailing `.../pull/` does not match `CERT_LINK` under M8 was re-derived: `https://github.com/o/r/pull/` gives false and `https://github.com/o/r/pull/new` gives true (ev/m8-trailing-slash.txt).
+- `git merge-tree --write-tree origin/main <head>`: rc 0, a clean merge (ev/merge-tree.txt).
 - Role contract currency: `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty.
-- Mutants M1, M2, M4, M5, M6 and M9 were KILLED, each by its own named `FIXTURE VACUOUS` line. M7 (`logins == null` -> `false`) was killed only by a Node crash; the body states this. The full table is in ev/mutants.txt.
-- Null control (ev/null-control.txt): for licence-missing, licence-unticked, licence-no-third-party and good, the base lint gives 0/0/0/0 errors and the head lint gives 1/1/1/0. Each head refusal names its part. This matches the body's figure.
-- Self-test at the head: rc 0, `FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes`, which matches the body (ev/selftest-head.txt).
-- `PYTHONPATH=tests/hastub python3 tests/entities.py` at the head printed `ALL 2865 ENTITY CHECKS PASSED`. The body quotes 2856; the difference is unexplained and may come from main moving between the body's measurement and this head's main merge (ev/entities.txt). This is a figure note, not a block. Carry: dismissed: evidence, not a finding
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`. `--budgets` tail shows no error (ev/budgets.txt).
-- VERSION, RELEASE_NOTES.md and the manifest are untouched: the three-dot diff --stat is empty.
-- The budget raise (policy_budgets.json, template 38->42 lines and 305->336 tokens) cites mandate 6893738184. That comment on #3394 was read: it is by tvofi, scope all, valid until 2026-12-15T12:00Z. Each listed payment was judged, and no further truly-improving payment was found for a four-line ordered section.
-- Class enumeration: `git grep -- '--pr-body'` plus a search for body generators emitting `## Friction`/`## Forward-carry`. The real generators (template, record_row.py, selftest_absorb.py) all emit the section. The remaining hits are self-test bodies asserting other refusals or driving stubbed prepr. For example, the app_push.sh:705 body feeds a stub prepr.sh, so no pass is expected of it.
-- CI: `merge_train.py classify` printed `WAIT a27b6752862608fa8ecb2252067e1e7f4014c605 pending: gate red: none` from 22:59 to 23:26Z (ev/classify.log). The poll was stopped once the review blocked on tests, because the block does not depend on CI.
+- The packet's figure_lint reports 16 resolved, 0 not verified and 0 refused. carry_audit at the head reports 0 items.
+- The budget raise was judged in round 1 under mandate 6893738184 and is unchanged in this delta. `budget-raise-gate` is red by design until the approval that follows this verdict.
+- The checkout holds an untracked directory literally named `.git\n/` that this seat did not create. It was left untouched, since the brief forbids writing any branch but the return ref.
+- CI: `merge_train.py classify 6e399fd041 --pr 4071` printed `WAIT 6e399fd041eb83fbb2ace76cb6d9f9fe85b7ad4d pending: gate red: none` on every run from 02:17:57Z to 02:51Z (ev/classify.log). It showed no introduced red. The review is complete, so the verdict carries `pending-ci: gate` for the relay. Reds read at the head: `budget-raise-gate` is by design and awaits the approval. `tests / nightly-status` is not in `owed-reds`.

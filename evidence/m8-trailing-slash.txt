@@ -1,0 +1,2 @@
+"Contributor certification: https://github.com/o/r/pull/" false
+"Contributor certification: https://github.com/o/r/pull/new" true

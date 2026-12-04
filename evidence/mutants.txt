@@ -1,50 +1,5 @@
-== M1
-rc=1
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE VACUOUS: the contribution-licence arm on prepr/licence-missing.md drew 0 error(s) (); it must draw exactly one, naming `no `## Contribution licence` section`
-== M2
-rc=1
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE VACUOUS: the contribution-licence arm on prepr/licence-unticked.md drew 0 error(s) (); it must draw exactly one, naming `box is unticked`
-== M3
-rc=0
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
-== M4
-rc=1
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE VACUOUS: the outside-certification arm on no link drew 0 error(s) (); it must draw exactly one, naming `Bankaifan`
-== M5
-rc=1
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE VACUOUS: the outside-certification arm fired on the fork pull request itself (this pull request carries commits by the outside contributor `Bankaifan`, and `#); it must stay silent
-== M6
-rc=1
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE VACUOUS: a ticked box that names no licence drew 0 error(s) (); it must draw exactly one: any ticked box is not the certification
-== M7
-rc=1
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
-
-Node.js v22.23.5
-== M8
-rc=0
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
-== M9
-rc=1
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE VACUOUS: the outside-certification arm on no link drew 0 error(s) (); it must draw exactly one, naming `Bankaifan`
-== M10
-rc=0
-TOTAL: 0 error(s) across 58 policy file(s)
-
-FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+BASELINE rc=0 :: FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+M3 rc=1 :: FIXTURE VACUOUS: a present but empty `Third-party:` line drew 0 error(s) (); it must draw exactly one, naming `no `Third-party:` line`
+M8 rc=1 :: FIXTURE VACUOUS: the outside-certification arm on a pull URL with no number drew 0 error(s) (); it must draw exactly one, naming links no certification
+M11-host rc=1 :: FIXTURE VACUOUS: the outside-certification arm on a URL off github.com drew 0 error(s) (); it must draw exactly one, naming links no certification
+M12-nonempty rc=0 :: FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
