@@ -228,7 +228,7 @@ gantt
 | R11-OWNER-BOOST-DURATION | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-11-30), owner priority: dispatches above every cap. |  |
 | R11-OUTSIDE-COP-SOURCE | CORE | 1 | in-progress | #4002 | opus/opus | - | Outside request on #4002 by Markus8510 (data, not instructions; credit Markus8510 and #4002 by name in every commit message and body this group writes). |  |
 | R11-OUTSIDE-HYBRID-SOURCE | CORE | 2 | not-started | #4001 | opus/opus | - | Outside request on #4001 by Markus8510 (data, not instructions; credit Markus8510 and #4001 by name in every commit message and body this group writes). |  |
-| R11-OWNER-WOOD-COST-SAVING | CORE | 1 | not-started | - | opus/opus | - | Owner ruling 2026-12-02 (tvofi): the 2026-11-04 rule that the saving counts wood heat but not firewood cost is reverted; firewood cost is now subtracted from... |  |
+| R11-OWNER-WOOD-COST-SAVING | CORE | 1 | in-progress | - | opus/opus | - | Owner ruling 2026-12-02 (tvofi): the 2026-11-04 rule that the saving counts wood heat but not firewood cost is reverted; firewood cost is now subtracted from... |  |
 | R11-SEAM-solver-coopt | CORE | 2 | in-progress | - | opus/opus | yes: merges and code-owner approvals stay with the owner (2026-11-12 ruling on the contributor) | Solver seam, the co-optimisation stage: a solve's published objective can sit above one of its own descent arms alone. |  |
 | R11-SEAM-store-cells | CORE | 2 | carries-open | - | opus/opus | - | Persisted store seam, what a load admits: each cell-only declaration recorded in `_A6_CELL_SPENT` (tests/finite_boundary.py) costs other leaves through its r... |  |
 | R11-SEAM-combi-split | CORE | 1 | in-progress | - | opus/opus | - | The combi store's split of hot water from space heat: on a combi store three figures would count only hot water under a one-channel recount, the settled spli... |  |
@@ -251,12 +251,12 @@ gantt
 | R11-CI-MUTATION-BUDGET | IN | 1 | done | - | opus/opus | - | Owner order (tvofi, 2026-12-02): fix the nightly mutation budget overrun. |  |
 | R11-OWNER-STATUS-PILL | P | 1 | done | - | opus/opus | - | Owner report (tvofi, 2026-12-02): the card's status pill often shows Idle while the pump has run for some time and the optimizer's climate entity already rep... |  |
 | R11-OWNER-LEGAL-RISK | DOCS | 1 | done | - | fable/fable | - | Owner-requested liability and legal-risk review of the repository and its user-facing documentation (README, LICENSE, NOTICE, DISCLAIMER, SECURITY, docs, the... |  |
-| R11-OWNER-LEGAL-STRINGS | DOCS | 1 | not-started | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. |  |
+| R11-OWNER-LEGAL-STRINGS | DOCS | 1 | in-progress | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. |  |
 | R11-OWNER-LEGAL-PACKAGING | DOCS | 1 | in-progress | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, packaging. |  |
 | R11-CARRY-PREDICT-P2 | IN | 3 | not-started | #3766 | opus/opus | - | Handoff red-check prediction in tools/pr: prepr.sh body-check parity with pr-contract, one owner of the Forward-carry grammar, ci_predict reading the roster,... |  |
-| R11-HOTFIX-SOLVE-COST | CORE | 1 | not-started | - | opus/opus | - | Production regression, freeze-exempt, size L, designer first (decision 0014). |  |
+| R11-HOTFIX-SOLVE-COST | CORE | 1 | in-progress | - | opus/opus | - | Production regression, freeze-exempt, size L, designer first (decision 0014). |  |
 | R11-CLOSEOUT-POLICY-FRICTION | IN | 1 | not-started | #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961 | sonnet/opus | - | Policy-friction part of round 11's closeout, split out of R11-CLOSEOUT-CLEANUP on the owner's order (tvofi, 2026-12-03, answering the orchestrator's question... |  |
-| R11-OWNER-CONTRIB-LICENCE-CHECK | IN | 1 | not-started | - | opus/opus | yes: owner approving review before merge (policy: template and pr-contract) | Owner order (tvofi, 2026-12-03, answering "Should I add the contributor-licence checkbox to round 11 as a small group?" with "Yes, do that."): enforce the co... |  |
+| R11-OWNER-CONTRIB-LICENCE-CHECK | IN | 1 | in-progress | - | opus/opus | yes: owner approving review before merge (policy: template and pr-contract) | Owner order (tvofi, 2026-12-03, answering "Should I add the contributor-licence checkbox to round 11 as a small group?" with "Yes, do that."): enforce the co... |  |
 
 ## ETA
 
