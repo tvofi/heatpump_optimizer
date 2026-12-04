@@ -23,7 +23,7 @@ Alternatives: moving `inherited_red.py` into `tools/audit/seat/` would put its s
 
 ## Head
 
-`8bc7129789`, on merge base `e648b60aae` (origin/main at `2026-12-03`; `git merge-tree --write-tree origin/main HEAD` reports no conflict).
+`8bc7129789fa89bde59e3d50ad4ed7464b3465b4`, on merge base `e648b60aaeb6c4bd77fcbc8c9ecd2e235413c25e` (origin/main at `2026-12-03`; `git merge-tree --write-tree origin/main HEAD` reports no conflict).
 
 ## Mutation proof
 
