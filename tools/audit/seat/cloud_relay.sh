@@ -2152,7 +2152,7 @@ $cfo2") $(calls 67)" = "1 1"
   rm -rf "$t/state/relay-jobs" "$t/go" "$t/bpids"; printf '%s\t%s\t%s\n' 41 fix/topic-a-pr "$PRH" > "$prs"; : > "$LOG"
   HPO_RELAY_UPDATE=$t/blk.sh handoff_arm_once >/dev/null 2>&1
   wk=0; while [ ! -s "$t/bpids" ] && [ $wk -lt 100 ]; do sleep 0.05; wk=$((wk + 1)); done
-  jd=$(ls -d "$t/state/relay-jobs"/*/ 2>/dev/null | head -n 1); jd=${jd%/}; jp=$(cat "$jd/pid" 2>/dev/null)
+  for jd in "$t/state/relay-jobs"/*/; do break; done; jd=${jd%/}; jp=$(cat "$jd/pid" 2>/dev/null)
   chk "with no \$BASHPID the job's pid file holds its live wrapper's pid: the running update's parent" 0 test -n "$jp" -a "$(ps -o ppid= -p "$(head -n 1 "$t/bpids" 2>/dev/null)" 2>/dev/null | tr -d ' ')" = "$jp"
   chk "  and job_live reads the running job live (a: no reap before its status; c: it fills the slot)" 0 job_live "$jd"
   chk "  and job_locks names its branch lock (e: the job bound, not the 900 s bound)" 0 test "$(job_locks)" = upd-fix-topic-a-pr.lock
