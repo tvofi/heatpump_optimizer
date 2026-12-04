@@ -1,15 +1,4 @@
--- the power-feedback loop's figures and controller facts (R10-WATER-SETPOINT-FEEDBACK Carry 8)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
 
--- Late user-docs delta: corrected sentences match the code that decides them
-
--- flow help text vs the code it describes (R10-CONFIG-FLOW-TEXT-VERIFY)
-
--- reader text against the code that produces it (R10-DOCS-STRINGS-RESIDUE carries 5 to 13)
-
--- the user pages describe the integration as it is, with no change history (R10-USER-DOCS-FINAL)
-  RESULT base=e5428f39dc17 files=218 long_units_base=2280 long_units_head=2280
-  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/features_plan.py: long units 0 -> 1; new: "``power_caps`` exists on an install that does not throttle whenever extra caps, ..."]
-
--- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
-
-1 of 449 checks FAILED
+ALL 449 checks PASSED
