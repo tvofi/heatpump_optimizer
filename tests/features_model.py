@@ -355,6 +355,12 @@ _cm_edge_got = {t: _cm_law.map_errors(t, "f").get("f") for t in _cm_edge}
 R.check("a map's point cap, strict axis order and finite tokens are each refused at their edge",
         _cm_edge_got == _cm_edge, f"{list(_cm_edge_got.values())}")
 
+_cm_bare = _cm_law.CopMap((0.0, 1.0), (35.0, 55.0), ((2.0, 2.0), (1.0, 1.0)))
+R.check("a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key",
+        _cm_bare.includes_defrost is True and len(_cm_bare.fingerprint) == 12
+        and str(_cm_law.CopMapError("cop_map_ragged")) == "cop_map_ragged",
+        f"{_cm_bare.includes_defrost!r} {_cm_bare.fingerprint!r} {str(_cm_law.CopMapError('cop_map_ragged'))!r}")
+
 # The COP-health baseline's store key has one codec: its curve by suffix, and back.
 _CM_KEYS = {"4": (4, False), "4:dhw": (4, True), "-3:lift": (-3, "lift"), "4:maplift": (4, "maplift")}
 _cm_unknown = []
