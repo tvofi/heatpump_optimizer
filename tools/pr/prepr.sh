@@ -128,7 +128,9 @@ pr_head_ref() { # branch name ('' or '-' when detached), remote ('' or '-' -> or
 # review found two more, a YAML-equal file indented four spaces and PINNED
 # renamed, so jobs are found at the file's own indent and any checkout from a
 # ref counts as naming a pin.
-PIN_AWK=$(cat <<'AWK'
+# Read, not $(cat <<'AWK'): bash 3.2 scans a substitution's here-document as shell text, and
+# this program's comments do not balance as shell (bare_array.py's third rule).
+IFS= read -r -d '' PIN_AWK <<'AWK' || :
 function flush_job(   p) {
   if (job == "" && mentions)
     problems = problems "unclassified " jfile ": outside any job the reader found -- it names a pin or a checkout from one\n"
@@ -204,7 +206,6 @@ END {
   if (mode == "problems") printf "%s", problems
 }
 AWK
-)
 pin_read() { # mode (graders|paths|problems), workflow files
   local mode=$1; shift
   awk -v mode="$mode" -v q="'" "$PIN_AWK" "$@" | sort -u

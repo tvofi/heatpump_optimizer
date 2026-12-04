@@ -2570,6 +2570,10 @@ def selftest() -> int:
            ab["groups"]["R10-AB"]["done"] and ab["groups"]["R10-AB"]["start"] is None
            and ab["groups"]["R10-AB"]["absorbed_into"] == "R10-A"
            and ab["absorbed"]["R10-AB"] == {"into": "R10-A", "advisory": None}, str(ab["absorbed"]))
+    lc = mk(base_g + [fx("R10-SEAM-low-case"),
+                      fx("R10-AB", stage="absorbed", res={"note": "absorbed into R10-SEAM-low-case"})])
+    expect("absorbed: an absorber named with a lower-case segment is read whole (roster_lib.GROUP_NAME)",
+           lc["absorbed"]["R10-AB"]["into"] == "R10-SEAM-low-case", str(lc["absorbed"]))
     nb = mk(base_g + [fx("R10-AB", stage="absorbed", res={"note": "folded away"})])
     expect("absorbed: a note naming no group records the ADVISORY, never a refusal",
            nb["absorbed"]["R10-AB"]["into"] is None
