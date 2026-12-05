@@ -539,15 +539,16 @@ R.check(
 # house_level's stand-in -- here the plan's own 21.0, equal to its set-point, so
 # a rail reading it as a room sees no deficit. ``ArbiterInputs.house_measured``
 # is that unknown. Matrix: indoor present/absent x room quorum yes/no, -15 degC
-# outside, a plan at 21.0; each cell drives block_cold_lease, boost's space
+# outside, a plan at 21.0 (two zones: the rooms are no floor's, so no quorum
+# measures the house); each cell drives block_cold_lease, boost's space
 # floor and the hot-water lease past its cap from one real cycle's inputs.
 from heatpump_optimizer import pump_arbiter as _nh_pa  # noqa: E402
 from heatpump_optimizer import boost as _nh_boost  # noqa: E402
 _NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
 
 
-def _nh_rails(indoor, rooms):
-    c = _nh_cycle(indoor, rooms, outdoor=-15.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+def _nh_rails(indoor, rooms, two_zone=False):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone, outdoor=-15.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
     inp = c.arbiter_inputs()
     held = _nh_pa.ArbiterState()
     held.dhw_since = _NH_NOW - timedelta(hours=2)
@@ -563,6 +564,8 @@ _nh_rail_cells = {
     "absent, quorum cold": _nh_rails(None, _NH_ROOMS_COLD),
     "absent, no quorum": _nh_rails(None, _NH_ROOMS_NOQUORUM),
     "absent, no rooms": _nh_rails(None, None),
+    "two-zone, absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM, two_zone=True),
+    "two-zone, indoor 22": _nh_rails(22.0, _NH_ROOMS_WARM, two_zone=True),
 }
 R.check(
     "R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC "
@@ -576,6 +579,8 @@ R.check(
         "absent, quorum cold": (True, True, _nh_boost.RELEASE_COLD, None),
         "absent, no quorum": (False, True, _nh_boost.RELEASE_COLD, None),
         "absent, no rooms": (False, True, _nh_boost.RELEASE_COLD, None),
+        "two-zone, absent, quorum warm": (False, True, _nh_boost.RELEASE_COLD, None),
+        "two-zone, indoor 22": (True, False, None, "dhw"),
     },
     str(_nh_rail_cells),
 )
