@@ -1,0 +1,1 @@
+rc=killed secs=~7200 (box session background-command limit; drain unfinished, no status, nothing pinned) jobs=4 host=Linux x86_64 nproc=4
