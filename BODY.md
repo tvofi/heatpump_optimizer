@@ -231,8 +231,7 @@ Local runs from the previous handoff, at `9600de31dc` and before:
 
 ## Friction
 
-- `prepr.sh` ran with `PREPR_SKIP_CLOSURES=1` (fixer.md step 5, scoped prepr), rc=0 at `565149cf7c`.
-- `tests/worker_deadlines.py` run on its own prints nothing and exits 0: it defines `run(R, ...)` for `tests/features.py`. A mutant driver that runs it directly reads every mutant as surviving it, which is why the diagnose checks were added to `tests/features_surface.py` and `tests/features_actuation.py`.
+fixer.md: unclear: step 2 names no driver for a mutant whose killing script is not standalone; `tests/worker_deadlines.py` run directly prints nothing and exits 0, since it defines `run(R, ...)` for `tests/features.py`, so a direct run reads every mutant as surviving it. The diagnose checks are therefore in `tests/features_surface.py` and `tests/features_actuation.py`.
 
 ## Contribution licence
 
