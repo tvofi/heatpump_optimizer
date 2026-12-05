@@ -1,5 +1,0 @@
-CARRY-MISSING R11-CLOSEOUT-CLEANUP body item ae97f2f6: not in its brief or carries: "- ci-autofix.md: cost: `tests/mutation_table.py`'s lazy baseline runs on a worker tree right after a"
-CARRY-LANDED: 1 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
