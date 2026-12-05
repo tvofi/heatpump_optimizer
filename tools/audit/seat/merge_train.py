@@ -7691,6 +7691,16 @@ def _moved_head_readmit_self_test(check) -> None:
         rc, lines = add(f"carry: the verdict {V[:12]} does not carry to head {H1[:12]}")
         check("P690: a content-changing move is refused by admit_add's carry rule (ADD REFUSED carry)",
               rc == 1 and lines and lines[0].startswith("ADD REFUSED #7 carry:"))
+        heads[7] = "HTTP 502: Server Error"
+        check("P690: Train.live_head is None when the head read is not a sha (a failed read is never a head)",
+              t.live_head(7) is None)
+        heads[7] = H1
+        check("P690 null: Train.live_head returns a sha head as read", t.live_head(7) == H1)
+        t.seen_mark(7, "skipped", "queue")
+        check("P690: a seen_mark carrying no head drops the record's earlier head (no stale head outlives its skip)",
+              t._seen["7"] == {"verdict": V, "state": "skipped", "class": "queue"})
+        t.seen_mark(7, "skipped", None, H1)
+        check("P690 null: a seen_mark carrying a head records it", t._seen["7"].get("head") == H1)
 
 
 def _introduced_self_test(check) -> None:
@@ -7795,8 +7805,8 @@ def _introduced_self_test(check) -> None:
                 return 0, ((wf2 if at == MC else wf) if path.endswith(".yml") else (table2 if at == MC else table))
             if argv[:2] == ["git", "fetch"]:
                 return 0, ""
-            if argv[:2] == ["git", "rev-parse"] and argv[2] == f"{MC}^1":
-                return 0, MB + "\n"
+            if argv[:2] == ["git", "rev-parse"] and argv[2].endswith("^1"):
+                return 0, MB + "\n"  # any merge's parent: only ci_merge's head guard rules out sha= the head
             if "actions/runs/555" in a:
                 return (0, title) if title else (1, "HTTP 502")
             if f"commits/{H}/check-runs" in a:
@@ -7818,7 +7828,7 @@ def _introduced_self_test(check) -> None:
         rc, out = introduced_cmd(tm, H, None)
         check(f"674dc389 null: {why} falls back to the merge base and the head's table (the main-added step counts)",
               rc == 1 and out.splitlines()[:2] == ["INTRODUCED added", "INTRODUCED census"]
-              and f"against {B}: " in out)
+              and f"against {B}: " in out and not any(c.startswith("git rev-parse") for c in cm))
     rc, line = classify_cmd(t, H, 7, False)
     check("classify --pr reads an introduced red RED with its INTRODUCED lines, the required set green",
           rc == 1 and line.startswith(f"RED {H} pending: none red: none introduced: 1")
