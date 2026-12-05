@@ -13471,6 +13471,121 @@
     "branch": null,
     "note": "cut by board seat adf14e14 on the orchestrator's ruling under mandate 6893738184, 2026-12-05; designer first; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): coordinator.py shared: this group owns only the learners' evidence read; R11-D12-no-indoor-house owns the room read and runs first (after-edge)"
    }
+  },
+  {
+   "group": "R11-D12-tank-ambient-entity",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-D12-tank-ambient"
+   ],
+   "hot_files": [
+    "thermal_model.py",
+    "coordinator.py",
+    "config_flow.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Follow-up to R11-D12-tank-ambient, added on the owner's ruling of 2026-12-05 (yes, add it), whose source is carry 19bc2919 (tank-ambient: outdoor placement). That group ships as it is, with the tank surroundings as a single yearly-mean number. This group adds an optional sensor entity for the buffer tank's surroundings, read per step, with the configured yearly-mean number as the fallback when the entity is absent or unavailable. It serves buffers that stand outdoors or in unheated spaces, where a yearly mean misprices the standing loss in every season. Design first under the new-feature-design-first ruling: a designer writes the architect note and a design review approves it before the fixer is dispatched. Do not dispatch the designer yet: it dispatches when R11-D12-tank-ambient (pull request 4113, in review) dispatches its last stage, because both edit the same option and the same ambient read. The note and the fixer carry the D12 combination matrix over every axis the entity reaches: buffer present or absent; entity present, absent or unavailable; number set or unset; wood or secondary heat; domestic hot water; cooling. Every row is tested, not sampled. Null control: an indoor buffer with no entity plans byte-identically to today, and the golden fixtures stay byte-identical. Failing test first, mutation proof, and a null control for every quantified claim.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "designer dispatches when #4113 (R11-D12-tank-ambient) dispatches its last stage; then design review, then fixer",
+    "note": "cut 2026-12-05 on the owner's ruling (yes, add it) from carry 19bc2919 of R11-D12-tank-ambient; shares files with that group, after-edged; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-learners): files shared with R11-D12-tank-ambient, after-edged",
+    "pr": null
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md"
+   ]
+  },
+  {
+   "lane": "DOCS",
+   "kind": "feature",
+   "class": "docs",
+   "severity": "medium",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "A generated, static supported-installs table in the user docs: rows are features, columns the install axes that gate them, cells from the code's own gates with a check that fails on drift. Designed first (M); final stage at the round-end docs pass.",
+   "source": "user",
+   "group": "R11-DOCS-SUPPORTED-INSTALLS",
+   "size": "M",
+   "after": [
+    "R11-D12-no-indoor-house",
+    "R11-D12-no-indoor-learners",
+    "R11-D12-apply-schedule-dhw",
+    "R11-D12-cooling-writers",
+    "R11-D12-tank-ambient",
+    "R11-D12-wood-hp-tank-probe",
+    "R11-D12-card-buffer-label",
+    "R11-D12-wood-plant",
+    "R11-D12-idle-floor",
+    "R11-OWNER-WOOD-COST-SAVING"
+   ],
+   "files": [
+    "README.md",
+    "docs/setup.md",
+    "docs/configuration.md",
+    "tools/audit/enumerate.py"
+   ],
+   "brief": "Owner item, tvofi 2026-12-05: wire into the user docs an intuitive, comprehensible supported-installs combination table, fixed where possible and interactive only as a last resort, showing which features are available in which setups; prepare it now with the planned groups, finish it at round end with the other documentation. Two stages. (a) Draft now: a designer note on design/r11-docs-supported-installs, reviewed by design review; no production code. (b) Final: the fixer runs after every open D12 group and R11-OWNER-WOOD-COST-SAVING (after-edges), re-generates every planned row from merged code, and ships in the round-end docs pass; R11-SEAM-docs, which verifies reader docs last, runs after this group (verify groups go last). The design settles: SHAPE: one static markdown table, not interactive; one row per user-facing feature; columns are only the install axes that gate features (DHW tank, buffer, wood or secondary heat, cooling, indoor sensor or room list, control surface set-point / on-off / curve, two-zone); cells read yes / needs X / not supported with one footnote per limitation; axes are requirements, never a combinatorial product. SOURCE OF TRUTH: generated from the code's own gates (config_flow when= gates, the levels of python3 tools/audit/enumerate.py d12-cells, and the feature guards), never hand-written; a check in tests or the docs-verify lane fails when table and code disagree, so D6 claim verification holds it; name the owning module and the closure or INERT classification of each new file. PLANNED ROWS: rows whose behaviour changes in an open group are marked planned in the draft: R11-D12-no-indoor-house, R11-D12-no-indoor-learners, R11-D12-apply-schedule-dhw, R11-D12-cooling-writers (#4114), R11-D12-tank-ambient (#4113), R11-D12-tank-ambient-entity (optional sensor entity for the buffer tank's surroundings, read per step, yearly-mean number as fallback), R11-D12-wood-hp-tank-probe (#4112), R11-D12-card-buffer-label (#4116), R11-OWNER-WOOD-COST-SAVING (#4067), R11-D12-wood-plant, R11-D12-idle-floor, and the D12 survey pass 3 now running. PLACEMENT: which docs page carries it and how README.md links it. Carry the D12 combination matrix and a null control (a feature the table marks yes on every install, measured).",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "designer (M) now on design/r11-docs-supported-installs; design review; fixer only on Design review: approve and after every after-edge, in the round-end docs pass",
+    "note": "owner item, tvofi 2026-12-05, via the orchestrator; created by the roster seat; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity): README.md and docs/setup.md, docs/configuration.md are shared with R11-SEAM-docs and the open D12 and owner groups; this group writes one generated table and its link, after-edged behind them, and R11-SEAM-docs verifies it last",
+    "pr": null
+   }
   }
  ]
 }
