@@ -16,6 +16,11 @@ os.chdir(root)
 sys.path.insert(0, os.path.join(root, "tests"))
 import mutation_table as m  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import neutral_null  # noqa: E402  the overlay's null control (P-R11-NULL-CONTROL-PROSE)
+
+neutral_null.install(m)
+
 _orig = m.unpinned_sites
 
 
