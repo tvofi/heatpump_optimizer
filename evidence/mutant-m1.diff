@@ -1,0 +1,13 @@
+diff --git a/tools/pr/prepr.sh b/tools/pr/prepr.sh
+index aaee8c1062..71bf4d285e 100755
+--- a/tools/pr/prepr.sh
++++ b/tools/pr/prepr.sh
+@@ -1527,7 +1527,7 @@ ancestry_reds() { # the branch's own remote head ref
+   for sha in $shas; do
+     f=$cdir/${repo//\//_}-$sha
+     fresh=""
+-    if [ "$ttl" -gt 0 ] 2>/dev/null && [ -f "$f" ] && [ "$(file_age_s "$f")" -lt "$ttl" ] 2>/dev/null; then
++    if [ "$ttl" -gt 0 ] 2>/dev/null && [ -f "$f" ] && [ "$(file_age_s "$f")" -lt "$(( ttl / 60 * 60 ))" ] 2>/dev/null; then
+       out=$(cat "$f")
+     else
+       out=$("$ghc" api --paginate "repos/$repo/commits/$sha/check-runs" --jq "$REDS_JQ" 2>/dev/null) || {
