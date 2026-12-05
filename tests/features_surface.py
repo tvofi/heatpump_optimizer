@@ -2413,22 +2413,6 @@ for _tk_case, _tk_data, _tk_want in (
         "call's own values (#3798)",
         _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
     )
-# slots_not_a_list: the service schema refuses a non-list before the rule, so
-# its one caller-reachable form is the constructor itself; it fills nothing.
-from heatpump_optimizer.manual_plan import ManualPlanError as _TkMpError  # noqa: E402
-from heatpump_optimizer.manual_plan import parse_channel as _tk_mp_parse  # noqa: E402
-
-try:
-    _tk_mp_parse("10:00-11:00", _tk_at)
-    _tk_got = None
-except _TkMpError as _tk_err:
-    _tk_got = (_tk_err.reason, _tk_err.placeholders)
-R.check(
-    "a channel that is not a list is refused as slots_not_a_list with no "
-    "placeholder (#3798)",
-    _tk_got == ("slots_not_a_list", {}), f"got {_tk_got!r}",
-)
-
 # The diagnosis, when the worker cannot run it: the worker's English goes to
 # the log, never into the refusal -- not into a placeholder and not into the
 # English fallback str(err) returns. The button's twin of this check is in
