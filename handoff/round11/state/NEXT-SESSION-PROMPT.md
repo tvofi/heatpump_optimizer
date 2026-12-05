@@ -32,7 +32,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-apply-schedule-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-cooling-writers (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-BEAT-RECORD, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-cooling-writers, R11-D12-no-indoor-house, R11-D12-tank-ambient, R11-D12-wood-hp-tank-probe, R11-DX0-OWNER-ACTS, R11-INSTR-head-readiness-P3, R11-INSTR-head-readiness-P4, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-product-text, R11-TOOLCHAIN-FRESHNESS
+Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-BEAT-RECORD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-cooling-writers, R11-D12-no-indoor-house, R11-D12-tank-ambient, R11-D12-wood-hp-tank-probe, R11-DX0-OWNER-ACTS, R11-INSTR-head-readiness-P3, R11-INSTR-head-readiness-P4, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-product-text, R11-TOOLCHAIN-FRESHNESS
 
 ## Resume steps
 
