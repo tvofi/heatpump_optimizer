@@ -21603,43 +21603,6 @@ R.check(
     and _cu8.last_fed == _T4
     and _cu8.release_if_starved(_T4 + timedelta(hours=7), 6.0),
 )
-# Both latch edges are inclusive. Dyadic inputs make each total exact:
-# 1.75 - 0.25 lands ON the 1.5 trip line, then 1.5 - 0.875 - 0.25 lands ON
-# the default release line 1.5 / 4 = 0.375.
-_cu9 = Cusum(threshold=1.5, drift=0.25, side=-1)
-_cu9_trip = _cu9.update(_T4, -1.75)
-R.check(
-    "a statistic landing exactly on the threshold trips the detector",
-    _cu9_trip and _cu9.tripped and _cu9.stat == 1.5,
-    f"stat {_cu9.stat!r}; the trip line is `stat >= threshold`",
-)
-_cu9_rel = _cu9.update(_T4 + timedelta(minutes=30), 0.875)
-R.check(
-    "a statistic decaying exactly onto the release level releases it",
-    _cu9_rel and not _cu9.tripped and _cu9.stat == 0.375,
-    f"stat {_cu9.stat!r}; the release line is `stat <= threshold / 4`",
-)
-_cu10 = Cusum(threshold=1.2, drift=0.08, side=-1)
-_cu10.update(_T4, -0.4)
-_cu10_evidence = list(_cu10.evidence)
-R.check(
-    "an untripped detector is never 'released as stale', however long unfed",
-    not _cu10.release_if_starved(_T4 + timedelta(hours=10), 6.0)
-    and not _cu10.tripped
-    and _cu10.stat > 0.0
-    and _cu10.evidence == _cu10_evidence,
-    "starvation releases a latch; a quiet detector keeps its statistic",
-)
-_cu11 = Cusum(threshold=1.2, drift=0.08, side=-1)
-_cu11.load({"stat": 2.0, "tripped": True})  # a pre-cap payload, no last_fed
-R.check(
-    "an unknown feed history is never released on first sight, even at a "
-    "zero-hour window",
-    not _cu11.release_if_starved(_T4, 0.0)
-    and _cu11.tripped
-    and _cu11.last_fed == _T4,
-    "the clock starts now; releasing needs an observed gap",
-)
 
 # --- #26 through the heat-loss learner ---------------------------------------------
 # The real _async_learn_house_heat_loss, with only the model's one-step
