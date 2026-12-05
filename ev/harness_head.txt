@@ -1,0 +1,6 @@
+RESULT arm=detector:probe hp_tank_temp=45.0 free_heat_kw=1.000 displacement=0.167 wood_energy_kwh=10.44
+RESULT arm=detector:absent hp_tank_temp=None free_heat_kw=0.000 displacement=0.000 wood_energy_kwh=None
+RESULT arm=detector:default hp_tank_temp=40.0 free_heat_kw=1.714 displacement=0.286 wood_energy_kwh=13.34
+RESULT arm=detector:seed30 hp_tank_temp=30.0 free_heat_kw=2.667 displacement=0.444 wood_energy_kwh=19.14
+RESULT arm=cycle:probe hp_tank_temp=45.0 free_heat_kw=0.400 displacement=0.167 wood_energy_kwh=10.44
+RESULT arm=cycle:unmapped hp_tank_temp=None free_heat_kw=0.000 displacement=0.000 wood_energy_kwh=None
