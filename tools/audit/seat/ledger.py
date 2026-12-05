@@ -1368,6 +1368,21 @@ def self_test() -> int:
         check("null control: a hand-resolved conflict merge the predicate refuses prints no MERGE-READY",
               mr(conf_head, cvh, carrier) == [])
         check("null control: without the predicate the re-cut head prints no MERGE-READY", mr(recut, vh, None) == [])
+        # R11-INSTR-head-readiness part E: review_level picks one_pr's line from the review answer.
+        ns_ = lambda **kw: type("NS", (), kw)
+        rf_, ra_ = (lambda reds, appr=None: ns_(required_reds=reds, approval=appr)), (lambda a, c=None: ns_(answer=a, cause=c))
+        rl = lambda *a: review_level(1, C, *a)
+        check("part E review_level: not ready names the required reds and appends the cause; all-gate reds beside "
+              "a running lane are a gate race; approval is RAISE APPROVAL OWED with its reason; no Facts reads the raw "
+              "reds, cause unread; ready or pending prints nothing (null)",
+              rl(rf_({"tests": "inherited"}), ra_("not-ready", "red-inherited"), ["tests"], []).endswith(
+                  f"NOT REVIEWABLE at {C[:8]}: required tests concluded red -- back to its fixer, never a reviewer "
+                  "(K15 (d)) (cause: red-inherited)")
+              and rl(rf_({"gate": "unread"}), ra_("not-ready", "unread"), ["gate"], ["coverage"]).startswith("#1: gate race")
+              and rl(rf_({"gate": "unread"}), ra_("not-ready", "unread"), ["gate"], []).startswith("#1: NOT REVIEWABLE")
+              and rl(rf_({}, "m: 3 -> 4"), ra_("ready", "approval"), ["gate"], []).endswith("(K15 (d)): m: 3 -> 4")
+              and rl(None, None, ["tests"], []).endswith("(cause: unread)")
+              and rl(rf_({}), ra_("pending", "checks"), [], []) is None and rl(rf_({"t": "x"}), ra_("ready"), ["t"], []) is None)
         # R11-INSTR-head-readiness part E: MERGE-READY reads the merge stage's word beside the merge
         # state; null: a ready word (and a pr the word names not) prints it as the merge state alone did.
         wl = lambda ms, word: [t for _, t, _ in verdict_levels(
