@@ -980,7 +980,13 @@ writes, at every 15-minute plan step:
   When the plan or a boost asks for heat while the mode reads cooling, a
   warning repair notice is raised once, and it clears when the mode leaves
   cooling. The power switch is left alone with *Pump duty control* on Observe
-  too. The one exception is **No cooling circuit** on the Heat pump telemetry
+  too. So, under every *Pump duty control* setting, are the space circulation
+  pump, the mixing valve target and the heat curve displace (the ECL110 topics
+  and the heat curve entity). What the optimizer had written to them is handed
+  back once when the mode turns to cooling: the pump switched on, the displace
+  to 0 or the curve's own value, the valve to the value read before its first
+  write; while the [fault hold](#a-pump-that-reports-a-fault) holds, once it
+  clears. The one exception is **No cooling circuit** on the Heat pump telemetry
   page: with it on, a cooling mode is written back to heating, and the
   switch-on follows.
 - **A pump switched off is left alone.** While the heat pump power switch
