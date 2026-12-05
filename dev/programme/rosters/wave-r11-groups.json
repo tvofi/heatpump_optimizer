@@ -13567,16 +13567,8 @@
    "group": "R11-DOCS-SUPPORTED-INSTALLS",
    "size": "L",
    "after": [
-    "R11-D12-no-indoor-house",
-    "R11-D12-no-indoor-learners",
-    "R11-D12-apply-schedule-dhw",
-    "R11-D12-cooling-writers",
     "R11-D12-tank-ambient",
     "R11-D12-tank-ambient-entity",
-    "R11-D12-wood-hp-tank-probe",
-    "R11-D12-card-buffer-label",
-    "R11-D12-wood-plant",
-    "R11-D12-idle-floor",
     "R11-OWNER-WOOD-COST-SAVING"
    ],
    "files": [
@@ -13841,6 +13833,64 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "lane": "DOCS",
+   "kind": "feature",
+   "class": "docs",
+   "severity": "medium",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "Round-end regeneration pass for the generated supported-installs table: adds four objective.json levels (DHW-enabled, wood furnace, cooling circuit, room list) as table columns and regenerates every row from merged code. Follows R11-DOCS-SUPPORTED-INSTALLS.",
+   "source": "user",
+   "group": "R11-DOCS-SUPPORTED-INSTALLS-LEVELS",
+   "size": "M",
+   "after": [
+    "R11-D12-no-indoor-house",
+    "R11-D12-no-indoor-learners",
+    "R11-D12-apply-schedule-dhw",
+    "R11-D12-cooling-writers",
+    "R11-D12-tank-ambient",
+    "R11-D12-tank-ambient-entity",
+    "R11-D12-wood-hp-tank-probe",
+    "R11-D12-card-buffer-label",
+    "R11-D12-wood-plant",
+    "R11-D12-idle-floor",
+    "R11-DOCS-SUPPORTED-INSTALLS"
+   ],
+   "files": [
+    "README.md",
+    "docs/setup.md",
+    "docs/configuration.md",
+    "tools/audit/enumerate.py"
+   ],
+   "brief": "Owner ruling, tvofi 2026-12-05: \"go with your recommendation, but fold in the four options later\". Scope: add four objective.json levels to the generated supported-installs table that R11-DOCS-SUPPORTED-INSTALLS lands, and do a round-end regeneration pass over it. The four levels: DHW-enabled, wood furnace, cooling circuit, room list. Same generation rule as the parent: cells come from the code's own gates, never hand-written, and the drift check fails when table and code disagree. Files: the same as the parent group. Carry the D12 combination matrix and a null control (a feature the table marks yes on every install, measured).",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "after R11-DOCS-SUPPORTED-INSTALLS merges and every D12 group has: fixer adds the four levels and regenerates the table in the round-end docs pass",
+    "note": "owner ruling tvofi 2026-12-05 via the orchestrator; created by the roster seat; follows R11-DOCS-SUPPORTED-INSTALLS; overlap admitted: same files as the parent, after-edged behind it; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS): owner ruling 2026-12-05: same files as the parent group, after-edged behind it",
+    "pr": null
+   }
   }
  ]
 }
