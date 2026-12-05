@@ -21,9 +21,11 @@ The five carried items (verdict "Notes for the fixer"):
 
 ## Head
 
-6881775628c491e5d70a4c22469ae7d618412559 on origin/main 86fe6ee5e188310a49c72500ace72f60575b925c, measured 2026-12-05.
+641b95999941e8881475d1c1d08c1cd5fe6ed4dc on origin/main 37086c73d85be71e3f64b801695be40ed9befa92, measured 2026-12-05.
 
-The head is a merge of origin/main 86fe6ee5 into 77ad42b1. Main moved `coordinator._write_supply`'s supply chain into `supply_hold.gated`, which notes a write reason on the duty ledger. The branch's block link (`supply_hold.block_link`) is passed as `gated`'s `link` gate. It runs after `supply_write` and before `hold_supply`, the same order as at 77ad42b1, and a write it changes is noted `supply_hold`. `tests/block_duty.py` keeps both sides' sections (`_heat_block_panel` and main's `_ledger_kept`). Evidence 10 now reads the gate order from `supply_hold.gated`'s `gates` tuple; dropping the `link` gate from that tuple turns the check red.
+The head is a merge of origin/main 37086c73 (after #4013 and the v10.2.0 stamp) into b2c54e7d. The one file GitHub reported conflicting was `tests/structure_budgets.json`; locally its `ledgermerge` driver kept the lower value of each row, and `python3 tests/structure.py --record` at the merge head measured the same values, so only `recorded_at` moved (37086c73). `module_excess_loc` is 21675 (main 21676, branch 21677); no row raised. No production file conflicted.
+
+The previous head, 6881775628, merged origin/main 86fe6ee5 into 77ad42b1. Main moved `coordinator._write_supply`'s supply chain into `supply_hold.gated`, which notes a write reason on the duty ledger. The branch's block link (`supply_hold.block_link`) is passed as `gated`'s `link` gate. It runs after `supply_write` and before `hold_supply`, the same order as at 77ad42b1, and a write it changes is noted `supply_hold`. `tests/block_duty.py` keeps both sides' sections (`_heat_block_panel` and main's `_ledger_kept`). Evidence 10 now reads the gate order from `supply_hold.gated`'s `gates` tuple; dropping the `link` gate from that tuple turns the check red.
 
 ## Mutation proof
 
@@ -62,7 +64,8 @@ Each `green on the head and on an inert edit`, as `mutant_run.py --probe` prints
 - `PYTHONPATH=tests/hastub python3 tests/features.py`: ALL 6461 FEATURE CHECKS PASSED (also at the merge head); `tests/entities.py`: ALL 2891 ENTITY CHECKS PASSED; `tests/doc_claims.py`: ALL 449 checks PASSED.
 - `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)`: MODE: SCOPED, 33 scripts run; every script `scope.run` names but `stress.py` (CI's mutation check) ran green at this head or its parent.
 - `bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/block_duty.py` (and `tests/boost_duration.py`): red on none across SkylakeX, Haswell, Sandybridge, Nehalem.
-- `PYTHONPATH=tests/hastub python3 tests/structure.py`: STRUCTURE RATCHET PASSED at the merge head against main's budgets (the merge re-records no row; main's recorded `module_excess_loc` 21677 replaces the branch's 21795 -> 21794), no row raised.
+- `GATE_SCOPE=auto PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh` at 641b9599: MODE: SCOPED; CI PREDICT: no closures, fast, governance or instrument red predicted against 37086c73. Its instrument self-test step read 597 passed, 5 failed: those checks cover prepr's own read-age bound, skip-line naming and the off-Linux 6b opt-in, from a detached head on macOS. This diff touches no file under `tools/`.
+- `PYTHONPATH=tests/hastub python3 tests/structure.py`: STRUCTURE RATCHET PASSED at the 37086c73 merge head; every row at or under both sides (`module_excess_loc` 21675), no row raised.
 - `python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)`: dS +0.0006 IMPROVES (coord_footprint 2475 -> 2474). The block helpers take `BoostState`, not the coordinator. The first cut read 2475 -> 2503.
 
 ## Unpinned sites
