@@ -1,0 +1,2 @@
+  FAIL #3902: every file naming the fast job is routed in READERS, and every READERS file names it: got (['tools/audit/seat/review_packet.py'], []), want ([], [])
+shards self-test: 28 checks, 1 failed
