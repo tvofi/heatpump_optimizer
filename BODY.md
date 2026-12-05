@@ -36,6 +36,22 @@ Alternatives considered for the label:
 
 This round also merges origin/main 96ddd13eff26 (the v10.2.1 stamp), because `git merge-tree --write-tree origin/main 58280d6eadec` reported a conflict in `tests/golden/claimed_drift.txt`. The stamp emptied the list under `claims-for: 10.2.1`. The merge keeps only this diff's `coord_all_features` line and drops the four `R11-SEAM-combi-split` lines the stamp expired. Nothing else conflicted.
 
+**Round 4 repair** of the blocked verdict at 18a499c9f19c (origin/verdict/4067, fdcf0abf30295e), `class-open: axis d12 unenumerated`, wood removed after months were booked with it. Six commits on 18a499c9f19c, no merge:
+- **A month's wood is its own record's.** `ledger.wood_month(month, wood_configured)` is true where wood is configured now, or where the month holds anything only a wood house's snapshot books: `FUEL_BASIS_META`, the wood-free pair (`SAVINGS_WOOD_FREE_LINES`), the `savings_fuel_wood` line, or `wood_unpriced_hours`. `MonthlyLedger.savings_months` decides it once per month and passes it to both `applied_calibration` and `_fuel_columns`. So the label, the withholding, the fuel subtraction and the calibration basis are keyed on one per-month value, not on the config in force when the row is read.
+- **Why calibration too.** With wood removed, the row fell back to the `meter` basis. On wood-heated intervals that basis cancels wood's heat from the reference, while the fuel line still subtracts firewood: the double charge `applied_calibration`'s docstring names. The harness's `removed floor` arm reads 32.0 SEK at 18a499c9f19c against 72.0 with wood configured. Removing wood no longer moves that figure.
+- **A mid-month wood month** (wood configured after the month's first booking, no `FUEL_BASIS_META`) read `not_counted` and withheld while wood was configured, but stated a saving of -19.21 SEK once it was removed. It is now withheld both ways.
+- **The config still decides one case:** a month with no wood record on a house with wood configured now. That is the pre-line month of round 1's repair (`a wood house's month booked before the fuel line…`), and its stored record cannot say whether it burned.
+- **Two old checks in `tests/features.py`** booked wood-keyed snapshots on a house without wood. Production never writes that: `wood_fuel.wood_settlement` returns `{"wood_heated": None}` without wood. Such a ledger is exactly the wood-removed row, and both checks now read it so, edited in place under the file's freeze:
+  - "a no-wood row is unchanged… the pair or not" now states that a month carrying the wood-free pair reads as wood's with wood removed, equal to the wood row and unequal to the plain one.
+  - "the coordinator publishes the wood floor from the house's configuration" now books `wood_heated: None` on the plain house, as production does. It still reads 75.0 and 50.0.
+- **The domain probe lands** as the group harness's `removed` arm, one `RESULT` per month kind, which a later round reruns.
+- **The vacuous probe's rule C** is answered under `## Mutation proof`.
+
+Alternatives considered:
+- **Stamping a wood marker on every wood booking** (a new meta). Rejected, because the four marks already cover the months that can differ. A month booked with wood from its first interval holds `FUEL_BASIS_META`. A mid-month one holds a fuel line, unpriced hours or the wood-free pair. The residue is a mid-month month whose every wood interval was fireless with no plan line: it charged no firewood, and with wood removed it reads as a plain month. A new key would change the stored document of every wood house.
+- **Reading the label from the row's `fuel_sek` alone.** Rejected: an unpriced month has no fuel line, and a fireless priced month has none either but is still `estimated`.
+- **Leaving calibration on the config.** Rejected: the row would subtract firewood and also cancel wood's heat through the meter basis.
+
 ### D12 combination matrix
 
 The axes the diff reaches are the secondary heat source (wood), its probes and detector, the wood-to-hot-water coil, and DHW. No firewood cost enters the solve's objective or any actuator write (features_plan, "the firewood price moves no plan"). So the control surface, the buffer and mixing-valve setpoints, the emitters, the zones and cooling are reached only through the plan, and each of those plans is unchanged bit for bit. Each row below names the check that drives it.
@@ -52,11 +68,16 @@ The axes the diff reaches are the secondary heat source (wood), its probes and d
 | 8 | wood, month booked before the fuel line, or wood configured mid-month | no saving, `not_counted` | features_surface "a wood house's month booked before the fuel line…", "a month whose wood was configured after its first booking…" |
 | 9 | wood, DHW present (joint solve) and absent (space-only) | priced fire lowers the planned saving by price × kWh; plan and objective unchanged | features_plan "hot-water joint solve: …" and "space-only solve: …" arms |
 | 10 | open (partial) month | fuel scaled by coverage factor | features_surface "the open month's fuel is scaled by its coverage factor…" |
+| 11 | wood removed after months were booked with it: priced, unpriced, fireless, detector off, mid-month with a fire, mid-month fireless, mid-month unpriced, wood floor | each month's row equal to its row with wood configured: label, fuel, saving, calibration and basis; its receipt event carries the row's label; the card shows the same note and badge with no wood in the sensor or plan | features_surface "a month booked with wood reads the same row once wood is removed…"; card.mjs "a month booked with wood keeps its note and badge once wood is removed from the config, by its own row"; harness arm `removed` |
+| 12 | no wood ever, read with wood absent (null of row 11) | no label, saving stated, meter basis | features_surface (same check, `_wc_old_plain`); features.py "a no-wood row is unchanged field by field…"; harness `removed null_no_record` |
 
-The null control is row 1 and the goldens: `env_drift.py --all 96ddd13eff26` printed `NO UNCLAIMED DRIFT: 56 scenario(s)`. The only claimed fixture is `coord_all_features`, the one coordinator fixture that configures wood.
+Rows 11 and 12 are this round's: removing wood is the secondary-heat axis's present-to-absent move, and it reaches the calibration basis, the fuel line, the label, the receipt event and the card, each checked. The other axes (buffer, mixing valve, DHW, control surface, emitters, zones, cooling) are not reached by a month row's read. The null control is row 1 and the goldens: at round 3, `env_drift.py --all 96ddd13eff26` printed `NO UNCLAIMED DRIFT: 56 scenario(s)`. The only claimed fixture is `coord_all_features`, the one coordinator fixture that configures wood.
 
 ## Head
 
+0ac5147ba4c03d6b3cb5f0669b4d938f8a49b406. Its chain over 18a499c9f19c, the frozen PR head, with no merge: 51b5c05c08 (the fix and the budget), 08e382e5ee (the mid-month rows), 7c6b27bf02 (comment ratchet), fa3a47e0fd (the harness arm), 95bb9fd74a (the two features.py checks), 0ac5147ba4 (the re-derived pins). Merge base with origin/main: 004f30d3f57a, which was origin/main's tip on 2026-12-05T20:41Z. The figures under this round were taken at 0ac5147ba4c0 unless a line names another commit.
+
+Round 3 head:
 4b85afecc9483b0324be2fdaed4cb9ece53fc150. It merges origin/main 96ddd13eff26 into 8ecf274f43cb, the fixture repair, whose parent is 58280d6eadec, the frozen PR head. Merge base with origin/main: 96ddd13eff26. origin/main was at 96ddd13eff26 on 2026-12-05T15:21Z. The checks under this round's `## Figures` were taken at 4b85afecc948, except where a line names 8ecf274f43cb.
 
 Round 2 head:
@@ -82,6 +103,39 @@ This repair pass adds four commits and the merge on top of 1770cd9de831:
 - **Mutation pins.** The diff's 21 mutation sites are pinned, with three new checks for the sites that survived.
 
 ## Mutation proof
+
+**Round 4** (measured at 7c6b27bf02; `ledger.py` holds the same lines at the head):
+- **Failing test first:** with 18a499c9f19c's `ledger.py`, `features_surface.py` printed `1 of 524 FEATURE CHECKS (surface) FAILED`, the wood-removed check. With the fix it printed `ALL 524 FEATURE CHECKS (surface) PASSED`.
+- **The fix's own reverts**, `mutant_run.py --probe --diff 18a499c9f19c...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd 'python3 tests/features_surface.py'` with `PYTHONPATH=tests/hastub`:
+  - `PROOF custom_components/heatpump_optimizer/ledger.py:583 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit` (the calibration call reads `wood_configured`).
+  - `PROOF custom_components/heatpump_optimizer/ledger.py:597 LINE_REVERT: …` (`_fuel_columns` gets `wood_configured`).
+  - `PROOF custom_components/heatpump_optimizer/ledger.py:633 LINE_REVERT: …` (the pre-line clause reads `wood_configured`).
+  - `PROOF custom_components/heatpump_optimizer/ledger.py:635 LINE_REVERT: …` (the label reads `wood_configured`).
+  - `ledger.py:622 LINE_REVERT` (the parameter renamed back) and the added `wood_month` lines are not 1:1 reverts. The predicate's terms are mutated by hand below.
+- **Hand mutants of `wood_month`**, `mutant_run.py --spec <spec> --cmd 'python3 tests/features_surface.py'` at 7c6b27bf02. It printed `SURVIVED NULL`, then:
+  - `KILLED wm_config_only` (`return wood_configured`).
+  - `KILLED wm_no_basis` (drop `FUEL_BASIS_META in meta`).
+  - `KILLED wm_no_wood_free` (drop the wood-free pair).
+  - `KILLED wm_no_fuel_line` (drop the wood fuel line).
+  - `KILLED wm_no_unpriced` (drop wood's unpriced hours).
+  - At 51b5c05c08, before the mid-month rows were added, `wm_no_wood_free` and `wm_no_unpriced` had SURVIVED. Every test month then also held `FUEL_BASIS_META` or a fuel line. 08e382e5ee adds the mid-month months marked by each term alone.
+- **The vacuous probe's rule C**, at the head against the merge base 004f30d3f57a: `vacuous_probe.py --spec-out` wrote 12 reverts. `mutant_run.py --spec <that> --cmd "bash -c 'PYTHONPATH=tests/hastub python3 tests/features_surface.py && PYTHONPATH=tests/hastub python3 tests/features_plan.py'"` printed `SURVIVED NULL`, then one line per revert:
+  - `coordinator.py:9886 LINE_REVERT`: KILLED.
+  - `ledger.py:222 LINE_REVERT`: KILLED.
+  - `ledger.py:397 LINE_REVERT`: KILLED.
+  - `ledger.py:398 LINE_REVERT`: KILLED.
+  - `ledger.py:583 LINE_REVERT`: KILLED.
+  - `ledger.py:602 LINE_REVERT`: KILLED.
+  - `ledger.py:608 LINE_REVERT`: KILLED.
+  - `ledger.py:609 LINE_REVERT`: KILLED.
+  - `notifier.py:324 LINE_REVERT`: survives that driver. It is KILLED by the UX-4 events block of `tests/features.py`: `mutant_run.py --spec <it> --cmd "python3 tools/audit/seat/features_block.py '# R9-UX-4 (#1795)' '# -- the registered surface: wiring'"` printed `SURVIVED NULL` and `KILLED notifier.py:324:LINE_REVERT`. The killing check is "UX-4 each event carries exactly the data keys the module declares for it". It reads fired keys less `OPTIONAL_EVENT_DATA`, so a receipt firing `saving_wood_cost: null` fails it.
+  - `ledger.py:379 LINE_REVERT` (`pending: Mapping[str, Any]` back to `dict[str, float | None]`): SURVIVED, equivalent. It is an annotation, and nothing reads annotations at run time.
+  - `ledger.py:421 LINE_REVERT` (`-> bool:` back to `-> None:`): SURVIVED, equivalent, for the same reason.
+  - `ledger.py:436 LINE_REVERT` (`return False` back to `return`): SURVIVED, equivalent. The one caller, `observe_spot_and_settle_savings`, reads the result only by truth, and `None` is falsy as `False` is.
+
+  These three have no `survivor_triage` record. That ledger is keyed `FILE:SCOPE KIND DIGEST` on `mutation_table.py`'s own operators (`_TRIAGE_KEY`), and LINE_REVERT is not one of them, so a record for it would name no site the inventory generates. The `--pin-killed` run refuses exactly that (see the stale pins below). Their disposition is here.
+- **Pins:** the rename moved two pinned lines of `_fuel_columns`. `mutation_table.py --pin-killed --base origin/main --jobs 2 --scripts tests/features_surface.py,tests/typing_ruler.py,tests/guard_pins.py` first refused (`disposition names no site the inventory generates`, `BOOLOP 7f3de534` and `GUARD_OFF ebad9247`). With those two dropped, it printed `PIN KILLED: 2 pinned, 0 left unpinned`: `ledger.py:633 BOOLOP` and `ledger.py:635 GUARD_OFF`, each `killed by tests/features_surface.py`, null `ledger.py:41 NULL_COMMENT` surviving every driver.
+- **The card row** (`card.mjs`, after `tests/plan_view.py`): the check's removed rows also had their own `saving_wood_cost` deleted, which is what 18a499c9f19c's ledger writes for them. With that one-line test edit, `node tests/card.mjs` printed `FAIL a month booked with wood keeps its note and badge once wood is removed from the config, by its own row` and `1 CARD CHECK(S) FAILED`. Unedited, it printed `ALL CARD CHECKS PASSED`.
 
 **Round 3** (hand mutants: each one textual edit to a `git archive` copy of 8ecf274f43cb, which has `tests/plan_view.py` run first, then `HPO_BROWSER_SCOPE=full node tests/card_browser.mjs`; harness `mutants.sh` in the seat's scratch):
 - **The fix reverted** is 58280d6eadec itself, where the browser lane printed `2 BROWSER CHECK(S) FAILED`: the disclaimer check (`["",0]`) and the P9 colour check (`1 unreached: .savings-wood-note`).
@@ -129,10 +183,16 @@ The same command, re-run with `--scripts tests/features_surface.py,tests/typing_
 The driver set is narrowed because the default set did not finish here. It ran 2 h, the background cap, and was stopped with no verdict, because its baselines alone took `tests/features.py` 1033 s and `tests/entities.py` 918 s on this 4-core host. A kill by any recorded driver is a valid pin. No survivor is left to the slower drivers.
 
 ## Unpinned sites
-none: the pin run above printed `0 left unpinned` against the ratchet base 180261f94a32, at `1053 unpinned site(s) of 8760 candidate sites, 1050 at the ratchet base` before its last drive. The 1050 base sites are not this diff's. This round adds no drawn `.py` site beyond the two `--list` names above: `notifier.py:40` is an import, and `notifier.py:103` is not this diff's line.
+none: at the head, `mutation_table.py --pin-killed` printed `PIN KILLED: 2 pinned, 0 left unpinned` against the ratchet base 004f30d3f57a, at `991 unpinned site(s) of 8855 candidate sites, 989 at the ratchet base` before its drive; the two are this round's re-pins. The rule C survivors `ledger.py:379`, `ledger.py:421` and `ledger.py:436` are LINE_REVERT reverts, not inventory sites, disposed under `## Mutation proof`. Earlier rounds: the pin run above printed `0 left unpinned` against the ratchet base 180261f94a32, at `1053 unpinned site(s) of 8760 candidate sites, 1050 at the ratchet base` before its last drive. The 1050 base sites are not this diff's. This round adds no drawn `.py` site beyond the two `--list` names above: `notifier.py:40` is an import, and `notifier.py:103` is not this diff's line.
 
 ## Null control
 
+- **Round 4:** the reviewer's probe `ev/probe_wood_removed.py` (sha1 174e6511624bf754fa16b31d259eb48465349a09, from origin/verdict/4067), run with `PYTHONPATH=tests/hastub:custom_components:tests`:
+  - At 18a499c9f19c (git archive): `priced, wood removed later: {'savings_sek': -78.42, 'fuel_sek': {'wood': 118.42}, 'saving_wood_cost': 'ABSENT'}` and `unpriced, wood removed later: {'savings_sek': None, 'fuel_sek': 'ABSENT', 'saving_wood_cost': 'ABSENT'}`.
+  - At the head: the same two read `'saving_wood_cost': 'estimated'` and `'not_counted'`, with the same figures.
+  - Null at both ends: `wood configured` reads `estimated` and `not_counted` with the same figures.
+  - **A month with no wood record** read with wood absent carries no label and keeps its saving (`_wc_old_plain`; harness `removed null_no_record: ok label ABSENT`). Read with wood configured it is still withheld as `not_counted`, the pre-line row.
+  - **Houses without wood:** the no-wood `coord_*` goldens are byte-identical. `GOLDEN_MODE=drift tests/golden.py` printed `NO UNCLAIMED DRIFT: 56 scenario(s) checked against 004f30d3f57a…` and `NO STALE FIXTURE: 56 committed fixture(s)`. `GOLDEN_MODE=drift tests/env_drift.py --all 004f30d3f57a` printed `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE: 56 committed fixture(s)`. The claim files are untouched by this round (`git diff 18a499c9f19c HEAD -- tests/golden/` prints nothing).
 - **Round 3:** with wood absent, the `savingsRows` fixture writes no `saving_wood_cost` and the page shows no note and no badge ("a house with no wood configured carries none"). The `NULL` mutant passes the whole lane.
 
 **Round 2:**
@@ -152,6 +212,43 @@ none: the pin run above printed `0 left unpinned` against the ratchet base 18026
 - **The pre-line null:** the same month on a house without wood keeps its saving and gains no wood key.
 
 ## Figures
+
+**Round 4,** at 0ac5147ba4c0 unless a line names another commit (each Python script with `PYTHONPATH=tests/hastub`, the gate's with `GOLDEN_MODE=drift GOLDEN_REF=004f30d3f57a`):
+- **Scope of this round's delta:** `python3 tests/closure.py select --diff 18a499c9f19c --workdir <dir>` printed `MODE: SCOPED -- 29 script(s) run, 11 scoped out`. Against the merge base, `--diff 004f30d3f57a` printed `MODE: SCOPED -- 35 script(s) run, 5 scoped out`; the six it adds are left to CI, and this round's delta reaches none of them.
+- **All 29 `scope.run` scripts exited 0.** They ran three at a time from 7c6b27bf02. `tests/features.py`, `tests/entities.py`, `tests/doc_claims.py`, `tests/harness_headers.py` and `tests/structure.py` were re-run at 0ac5147ba4c0, after the later commits. The figures:
+  - `tests/features.py`: `ALL 6461 FEATURE CHECKS PASSED` at 0ac5147ba4c0. At 7c6b27bf02 it printed `2 of 6461 FEATURE CHECKS FAILED`, the two checks rewritten in 95bb9fd74a.
+  - `tests/entities.py`: `ALL 2896 ENTITY CHECKS PASSED` (this includes the features.py freeze and `claims-for` equal to `VERSION`).
+  - `tests/features_surface.py`: `ALL 524 FEATURE CHECKS (surface) PASSED`.
+  - `tests/features_plan.py`: `ALL 121 FEATURE CHECKS (PLAN SEAM) PASSED`.
+  - `tests/doc_claims.py`: `ALL 449 checks PASSED`. At 08e382e5ee it printed `1 of 449 checks FAILED`, the comment ratchet on two new sentences; 7c6b27bf02 split them.
+  - `tests/harness_headers.py`: `ALL 112 HARNESS HEADER CHECKS PASSED`.
+  - `tests/golden.py`: `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE: 56 committed fixture(s)`.
+  - `tests/guard_pins.py`: `ALL 444 GUARD PIN CHECKS PASSED`.
+  - `tests/finite_boundary.py`: `ALL 127 FINITE BOUNDARY CHECKS PASSED`.
+  - `tests/typing_ruler.py`: `ALL 12 typing-ruler source checks PASSED`.
+  - `node tests/card.mjs`, after `tests/plan_view.py`: `ALL CARD CHECKS PASSED`.
+  - `node tests/card_drift.mjs`: `card_drift: identical in all 50 states`.
+  - The browser lane was not run: this round changes no card source, only `tests/card.mjs`.
+- **Kernels:** `bash tools/audit/seat/cloud-setup.sh --kernels bash -c 'PYTHONPATH=tests/hastub python3 tests/features_surface.py'` printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`.
+- **Harness:** `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_wood_cost_saving.py` (sha1 c5dc673786e02b70db61bc2063248ac3ee14d030 at the head) has the new `removed` arm:
+  - At the head it exits 0 with `RESULT summary: 0 failed []`. Each of the eight month kinds prints `ok`, e.g. `removed priced: ok label estimated saving -78.42 fuel {'wood': 118.42} basis wood_floor` and `removed floor: ok label estimated saving 72.0 fuel None basis wood_floor`.
+  - At 18a499c9f19c (git archive) it exits 1 with `RESULT summary: 8 failed`, e.g. `removed priced: FAIL label ABSENT … basis meter`, `removed mid_fire: FAIL label ABSENT saving -19.21` and `removed floor: FAIL label ABSENT saving 32.0 … basis meter`.
+  - `null_no_record` reads `ok label ABSENT` at both ends.
+  - The other 40 `RESULT` lines are identical at both ends: `diff` of them printed nothing (`PRIOR_ARMS_IDENTICAL`).
+- **Seams of the class.** The class is "a month row's wood read from the config in force at read time". Its enumerator is `grep -rn "wood_configured\|wood_furnace_on(" custom_components/heatpump_optimizer --include=*.py`, which returns 19 lines. Dispositions:
+  - `ledger.py` `applied_calibration` (two lines): it now receives the per-month `wood`. Closed in this diff.
+  - `ledger.py` `wood_month` (two lines) and `savings_months`'s `wood = wood_month(...)`: the one place the config enters a row, only for a month with no wood record. Closed in this diff.
+  - `ledger.py` `savings_months`'s signature: closed in this diff.
+  - `coordinator.py` `savings_months(…, wood_configured=wood_furnace_on(...))`: feeds `wood_month`. Closed through it.
+  - `wood_fuel.py` `wood_furnace_on` itself, and its read in `wood_settlement`: booking time, where the snapshot records the config the interval was settled under. Not a read-time row read.
+  - `wood_fuel.py` `wood_fuel_ready`, `show_whatif`, the what-if horizon's guard and the payload's price key: the live plan and the sensor's state label, not a month row. Round 2's verdict allows the sensor's state label.
+  - `config_flow.py` (two lines), `coordinator.py` 1525 and 5020, `topology.py` and `thermal_model.py`: live configuration and control, not a month row.
+- **Structure:** `python3 tests/structure.py` printed `STRUCTURE RATCHET PASSED`, with `class_excess_loc=17041`, `max_class_loc=7628` and `module_excess_loc=21709` (`## Raise justification`).
+- **Architecture score:** `python3 tools/audit/archscore/score.py --diff 18a499c9f19c HEAD` printed `Architecture score: dS +0.0000 NULL`. So did `--diff 004f30d3f57a HEAD`.
+- **Vacuous probe:** `python3 /tmp/vp.py --repo . --head HEAD --base 004f30d3f57a --body <this body>` printed `VACUOUS-PROBE: PASS -- 7 changed production file(s); rule A 0, B 0, C 0 (12 line revert(s), 0 hand-owed)`. With an empty body it printed `FAIL … C 12`.
+- **Merge:** `git merge-tree --write-tree origin/main HEAD` exited 0, with origin/main at 004f30d3f57a on 2026-12-05T20:41Z. That equals the merge base, so this round does not merge main.
+- **prepr:** `PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh <body>` (scoped, fixer.md step 5) printed `PRE-PR: 0ac5147ba4c03d6b3cb5f0669b4d938f8a49b406 … rc=0`, with `CI PREDICT: no closures, fast, governance or instrument red predicted against 004f30d3f57a`. Its `diff mutants` step was skipped (`MUTANT_CMD unset`): the fix's lines are mutated by probe and by spec under `## Mutation proof`. Its `unpinned sites` step printed `the diff adds no unpinned mutation site`.
+  - The first run at the same head refused `ci predict` (`1 predicted red(s) on governance / instrument-self-tests`, the `bus.sh --self-test` replay, rc 1 at the head) and `pr-body` (a Friction line's format). This round changes no `bus.sh` input. Run alone, `bash tools/audit/seat/bus.sh --self-test` printed `bus self-test: 261 checks, 0 failed`. The second run, with only the body's Friction line fixed, predicted no red. The replay ran while three of this round's background jobs shared the 4-core host.
 
 Round 3, at 4b85afecc948 (each Python script with `PYTHONPATH=tests/hastub`):
 - **Scope of this round's own delta:** `python3 tests/closure.py select --diff 58280d6eadec --workdir <dir>` at 8ecf274f43cb printed `MODE: SCOPED -- 1 script(s) run, 39 scoped out`. Its `scope.run` names `tests/doc_claims.py`, which printed `ALL 449 checks PASSED`. Against the PR's merge base, `--diff 7eec6bb935f0` printed `MODE: SCOPED -- 35 script(s) run, 5 scoped out` at 8ecf274f43cb.
@@ -265,6 +362,15 @@ Architecture score: dS +0.0000 NULL (`score.py --diff` against the merge base: 1
 
 Round 2 moved no budget: `tests/structure.py` at 214fcee22cc3 printed the same three values as at 7c412fc19c87. Round 3 moves none either: it changes no production line, and the merge of origin/main 96ddd13eff26 leaves the three deltas at +45, +1 and +38 against main's budgets (`## Figures`). The raises remain under mandate 6893738184, which runs until 2026-12-15T12:00Z.
 
+
+**Round 4 raises `class_excess_loc` by one more line**, 17040 -> 17041, so it reads +46 against main's 16995. The line is `wood = wood_month(self.months[key], wood_configured)` in `MonthlyLedger.savings_months`, the one per-month decision this round's repair is. `max_class_loc` and `module_excess_loc` do not move. Payments tried, each measured with `tests/structure.py`:
+- **Taken:** the new docstring sentence was reflowed so the docstring keeps its line count. The first draft had read 17042.
+- **Taken:** the configured test moved into `wood_month` as its first term. With it inline in `savings_months` (`wood_configured or wood_booked(...)`), `functions_cc_over_15` read 26 against 25, because `savings_months` crossed complexity 15.
+- **Not taken:** folding the call into the calibration call as a walrus (`…, wood := wood_month(...))`). Not measured: it would hide an assignment that a later line reads inside an argument list. That is a step-17 shape, a metric moved without improving the code.
+- **Not taken:** computing the row's wood, calibration and fuel in a module-level function. That is code moved to a path this row does not measure.
+
+`score.py --diff 18a499c9f19c HEAD` printed `Architecture score: dS +0.0000 NULL`. The raise is under mandate 6893738184 (scope all, until 2026-12-15T12:00Z), and its reason is in 51b5c05c08's commit message.
+
 ## Forward-carry
 - R11-OUTSIDE-HYBRID-SOURCE part 4 plugs into this interface:
   - Its planned heat enters `_planned_fuel_sek`'s `heat_kw` dictionary.
@@ -277,6 +383,8 @@ Round 2 moved no budget: `tests/structure.py` at 214fcee22cc3 printed the same t
 - The design's M1 condition "floor <= raw wherever u >= |b - 1|" is false at b=0.8, u=0.2, o=0.2 (floor error 24.00 against raw 0.00, harness line `design_condition_counterexample`). The condition that holds is u - o >= |b - 1|. The harness and the features_surface check assert that condition, so no later stage reads the wrong one. Carry: dismissed: corrected in the tree where it is measured; the design is closed
 
 ## Friction
+- handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held ca08b6b1d282, round 3's wrapper commit, which is not an ancestor of 18a499c9f19c. This round again pushed each step as a two-parent wrapper commit, its tree the step's and its parents the previous tip and the step. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving`
+- mutant-probe-cmd: unclear: `mutant_run.py --probe` read `--cmd "bash -c '…features_surface.py'"` as naming no tracked script, and printed `VACUOUS … rule A: killed by no tracked file`, although each mutant was killed. Passed as `--cmd 'python3 tests/features_surface.py'`, with `PYTHONPATH` exported, it printed `PROOF`. Carry: dismissed: recorded for the orchestrator's round-end friction count; the instrument's `cmd_scripts` reads the argv it is given
 - handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held faeda96a35, which is not an ancestor of 58280d6eadec. This round pushed its step as a two-parent wrapper commit (ca08b6b1d282: tree 4b85afecc948's, parents faeda96a35 and 4b85afecc948), so the push fast-forwards without forcing the ref. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving`
 - dispatch-resume: stale: this seat's PROMPT.md (82d4aadcf476) named head 69c36b44489d and no step ref. Its `handoff-wip/r11-owner-wood-cost-saving` already held the prior dispatch's chain at afd3f4ff7e, which merges that same head. The seat built the group a second time before its fast-forward push refused, and then resumed the chain. Carry: dismissed: recorded for the orchestrator's round-end friction count; the step ref is the resume point the brief already names
 - handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held the prior pass's resolved BLOCKED commit f9f2043d9492, which is not an ancestor of the pull request's head. Deleting the ref was refused. Each step was therefore pushed as a two-parent wrapper commit, its tree the step's and its parents the previous tip and the step, so every push fast-forwards. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving`
