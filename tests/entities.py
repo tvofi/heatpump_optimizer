@@ -44113,6 +44113,7 @@ _egb3_resolve = {
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
+    "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 
