@@ -520,8 +520,10 @@ _tr_null = [k for k in _TR_PLANTS if not _tr_same(_tr_walks[(None, k)], _tr_walk
 R.check("null control: every plant's trajectories at an explicit 20 °C room equal the option unset, bit for bit",
         not _tr_null, f"{_tr_null}")
 _tr_parity = [k for k in _TR_PLANTS
-              if not np.array_equal(_tr_walks[(8.0, k)][0][4], _tr_walks[(8.0, k)][1]["buffer"][0])]
-R.check("in an 8 °C room the batch twin still equals the scalar walk's buffer, bit for bit",
+              if not np.array_equal(_tr_walks[(8.0, k)][0][4], _tr_walks[(8.0, k)][1]["buffer"][0])
+              or (_tr_walks[(8.0, k)][0][6] is not None
+                  and not np.array_equal(_tr_walks[(8.0, k)][0][6], _tr_walks[(8.0, k)][1]["wood"][0]))]
+R.check("in an 8 °C room the batch twin still equals the scalar walk's buffer and wood tank, bit for bit",
         not _tr_parity, f"{_tr_parity}")
 # The buffer is modelled as a store everywhere but a one-zone plant with no
 # valve; the separate hot-water tank everywhere but combi, where the buffer is it.
@@ -534,6 +536,12 @@ R.check("a colder room ends every hot-water store colder, combi's shared one inc
         all(v > 1e-6 for v in _tr_dhw_cold.values()), f"{_tr_dhw_cold}")
 _tr_wood = {r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1] for r in (20.0, 8.0)}
 R.check("a colder room ends the wood tank colder", _tr_wood[8.0] < _tr_wood[20.0] - 1e-6, f"{_tr_wood}")
+
+# Decay depends on the height above the room alone: the coast from 55 to 45 °C
+# in an 8 °C room is the coast from 67 to 57 °C in a 20 °C one.
+_tr_coast = (_CmTM(_tr_p[8.0]).dhw_coast_hours(55.0, 45.0), _CmTM(_tr_p[None]).dhw_coast_hours(67.0, 57.0))
+R.check("a tank's coast between two temperatures depends only on their height above its room",
+        _tr_coast[0] == _tr_coast[1] and 0.0 < _tr_coast[0] < 168.0, f"{_tr_coast}")
 
 # Each remaining reader, one driver each: (option unset, 20 °C, 8 °C) and the
 # direction a colder room must move it.
@@ -685,6 +693,21 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r)[0], "less"),
 }
+# No hot-water tank: the sweep reads no room (it answers nothing). Stored or
+# seeded learner state reads none either: a rate learned before the option was
+# set is kept as stored, unconverted, in every room.
+_tr_nodhw = []
+for _tr_r in _TR_ROOMS:
+    _tr_c = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                        options={} if _tr_r is None else {_tr_const.CONF_TANK_ROOM_TEMP: _tr_r},
+                                        entry_id=f"trn{_tr_r}"))
+    _tr_c._prices = [{"total": 1.0}] * 24
+    _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), _tr_c._buffer_cooling_rate,
+                      _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
+                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).cooling_rate))
+R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
+        _tr_nodhw[0] == _tr_nodhw[1] == _tr_nodhw[2] and _tr_nodhw[0][0] == {} and _tr_nodhw[0][2] == 0.7,
+        f"{_tr_nodhw}")
 _tr_unread = sorted(set(_tr_readers()) ^ set(_TR_DRIVERS))
 R.check("the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)",
         not _tr_unread, f"{_tr_unread}")
