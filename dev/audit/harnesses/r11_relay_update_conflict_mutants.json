@@ -46,5 +46,11 @@
   "file": "tools/audit/seat/cloud_relay.sh",
   "old": "{ level_line probe-refused \"$ref\" \"$sha\" \"$why\" >> \"$state/cloud-level-refused.$$\"; stale_fixer \"$ref\" \"$sha\" \"$why\"; }",
   "new": "{ level_line probe-refused \"$ref\" \"$sha\" \"$why\" >> \"$state/cloud-level-refused.$$\"; }"
+ },
+ {
+  "name": "disposeconflict",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
+  "new": "cut -f1 \"$hf.tries\" 2>/dev/null"
  }
 ]
