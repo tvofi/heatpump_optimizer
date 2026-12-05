@@ -2554,8 +2554,7 @@ def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], res
     """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
     if indoor.ok and indoor.value is not None:
         return indoor.value
-    floors = result is not None and result.zone_trajectories(two_zone) is not None
-    planned_c = _open_loop_plan_value(result, "upper_temp_trajectory" if floors else "room_temp_trajectory", now)
+    planned_c = _open_loop_plan_value(result, "upper_temp_trajectory" if two_zone else "room_temp_trajectory", now)
     return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
 
 
