@@ -25,3 +25,8 @@ none
 ## Friction
 
 the contracts were confusing in places
+
+## Contribution licence
+
+- [x] I certify the three points of `docs/CONTRIBUTING.md`'s licence section.
+Third-party: none

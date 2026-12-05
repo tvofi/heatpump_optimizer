@@ -269,8 +269,8 @@ is single-zone until you turn two-zone on.
 
 ### 6 · Hot water — Domestic Hot Water (DHW) Configuration
 
-Tell the optimizer when you actually need hot water. It then guarantees a
-usable tank temperature during those periods and heats in the cheapest hours
+Tell the optimizer when you actually need hot water. It then aims to have
+a usable tank temperature ready during those periods and heats in the cheapest hours
 beforehand. Outside them the tank is *meant* to cool — that is where much of
 the saving comes from.
 
@@ -279,14 +279,14 @@ the saving comes from.
 | The house has a hot water tank | unticked, or your Quick setup answer | on/off | On: hot water is planned and the tank charged. Leave it off unless the heat pump really heats a tank; the other fields only apply while it is on. |
 | Hot water tank size | 200 L | 50–1500, 10 steps | A larger tank stores more cheap electricity and can skip more expensive hours. |
 | Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. |
-| Hot water temperature you need | 45 °C | 35–55 | Guaranteed inside the time frames below. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
+| Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames below. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
 | Hot water used per day | 150 L/day | 50–1500 | Roughly your household's daily draw. Used to size what to store before each period. |
 | Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. |
-| Only guarantee hot water at set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |
+| Only plan hot water for set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |
 | When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes — one planning step; a shorter one can fall between two steps and never take effect. Leave empty to let the integration learn your habits from actual usage. |
 | Let the tank cool to | 20 °C | 10–55 | How cold the tank may get between periods. The default is roughly room temperature — nothing is spent at all. |
-| Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated hot enough to kill legionella. Strongly recommended. |
-| Anti-legionella temperature | 60 °C | 55–70 | The usual recommendation is 60 °C. Check what applies where you live. This applies only while a cycle is running: if it is above the charge limit above, the tank goes above that limit for the cycle and at no other time. |
+| Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated to the anti-legionella temperature. Whether to run this cycle follows local guidance; ask your installer. |
+| Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. This applies only while a cycle is running: if it is above the charge limit above, the tank goes above that limit for the cycle and at no other time. |
 | Anti-legionella interval | 7 days | 1–30 | Placed in the cheapest hour before each deadline. |
 
 Per-weekday windows are an options-page feature (see
@@ -418,7 +418,7 @@ advanced pages.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Only guarantee hot water at set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |
+| Only plan hot water for set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |
 | When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes. Leave empty to let the integration learn your habits from actual usage. |
 | Holiday hot-water windows | empty | same grammar | Used on days the holiday calendar is on, instead of weekday/weekend. Leave empty to keep the ordinary schedule. |
 | Customize by weekday | off | on/off | Reveals seven fields, one per weekday, below the ordinary ones. |
@@ -473,12 +473,12 @@ The temperatures the schedule holds the tank to:
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Hot water temperature you need | 45 °C | 35–55 | Guaranteed inside the time frames. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
+| Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
 | Let the tank cool to | 20 °C | 10–55 | How cold the tank may get between periods. The default is roughly room temperature — nothing is spent at all. |
 | Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. |
 | Heat pump DHW set-point entity | none | `number` / `input_number` / `climate` / `water_heater` | Optional. The pump's own DHW set-point, used to notice when it cannot be read and, with **Pump duty control** at Control, written with the hot water set-point above. |
-| Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated hot enough to kill legionella. Strongly recommended. |
-| Anti-legionella temperature | 60 °C | 55–70 | The usual recommendation is 60 °C. Check what applies where you live. |
+| Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated to the anti-legionella temperature. Whether to run this cycle follows local guidance; ask your installer. |
+| Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. |
 | Anti-legionella interval | 7 days | 1–30 | Placed in the cheapest hour before each deadline. |
 
 ### Savings vs comfort
@@ -551,7 +551,10 @@ that publishes a heat pump device, with
 for a Rotenso Windmi or another GCHV-built heat pump, that project's Modbus
 package (`docs/modbus/rotenso_windmi_gchv.yaml` in the tuya_heat_pump
 repository, generated by its `tools/gen_gchv_package.py`; neither file lives
-in this repository).
+in this repository). For an example of a Modbus setup through ESPHome, see the
+experimental, AI-assisted
+[esphome-heating-monitor](https://github.com/tvofi/esphome-heating-monitor)
+(a Rotenso Windmi; not an official or supported part of this project).
 
 It takes two submits. The first says where to read the pump from — either its
 own device, or the Modbus package's entity prefix; the second shows what that
@@ -1018,15 +1021,27 @@ writes, at every 15-minute plan step:
 
 **Observe** writes nothing. In *Observe* and *Control* the optimizer keeps a
 ledger of the last 24 hours: per 15-minute step, the duty the plan wanted
-against what the pump did, and a verdict — *delivered*, *space-instead*,
-*dhw-instead*, *idle-instead*, *not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *device-fault* (a step in which the pump's fault alarm held actuation; the step in which a long fault began keeps its own verdict, because a row is closed when its step ends), *unknown* or *baseline* (no plan duty). What the
+against what the pump did, and a verdict — *delivered*, *no-rise* (a hot-water
+run, read from the operating mode, on a tank that rose less than 0.5 °C from
+the step's start to its end), *space-instead*, *dhw-instead*, *idle-instead*,
+*not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *device-fault* (a step in which the pump's fault alarm held actuation; the step in which a long fault began keeps its own verdict, because a row is closed when its step ends), *frost-hold*, *incomplete* (the optimizer did not
+watch the whole step: Home Assistant restarted, or the step's first or last
+reading is more than 2 minutes from its edge), *unknown* or *baseline* (no plan duty). What the
 pump did is read from what the integration already reads: the **power
 entity** (running or not), the operating mode (*DHW (Hot Water)*) and the
 **tank temperature** (a rise of 0.5 °C over the step counts as hot water).
 Without a power entity only hot water can be seen, and other steps are
-*unknown*; a Heating + DHW run reads as hot water, and a large draw can hide a
-tank rise. The counts and the steps are in the diagnostics download under
-`pump_duty` → `ledger`, and start empty after a restart. Their use is to decide
+*unknown*; without a tank temperature a hot-water run read from the mode is
+*delivered*; a Heating + DHW run reads as hot water, and a large draw can hide a
+tank rise. Each step also records the tank temperature at its start and end,
+the minutes the mode read hot water, and, on a step that did something other
+than its plan, the power-switch and mode writes made in it with their reason
+(the plan, a boost, the early cut-off, a supply hold, a frost hold). The
+**Pump Duty Step** sensor shows the last step's verdict, with its record and
+today's counts as attributes, so Home Assistant's history keeps every step.
+The counts and the steps are also in the diagnostics download under
+`pump_duty` → `ledger`. A restart or a reload keeps them (the step running at
+the time is lost), and so does a factory reset. Their use is to decide
 whether *Control* is worth turning on: the share of *delivered* steps is how
 often the pump already does what the plan wanted. *Off* (the default) does
 neither.
@@ -1080,11 +1095,11 @@ catalog below keys off.
 | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
 | Buffer tank size | 35 L | 10–1500, 5 steps | The tank between pump and circuits. It is only planned around as a store when a throttling valve exists and the volume is at least 100 L; below that it holds less than one optimizer step of heat. |
 | Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. |
-| Hot water is made from the buffer tank (combi tank) | off | on/off | For one tank of heating water that serves both heating and hot water with no separate hot water tank: a multifunction or hygiene store with an internal coil, a tank-in-tank, or a fresh-water station on the buffer. The buffer and the hot water are then planned as **one** store, so its heat is counted once. Refused unless the buffer is a store (a throttling valve and at least 100 L), hot water is on and no wood coil heats the hot water. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K, assuming a 20 °C room. Example: 111 W over 504 L is 2.47 W/K, about 0.106 °C/h at the 25 K reference. One probe is read as the whole tank's mean, so point the buffer sensor at the middle well (with a hot water sensor only, that one is used). A tall, stratified store without a middle well has no single probe that reads its mean, and a top probe alone reads high, so the plan believes the tank holds more heat than it does. Make the buffer temperature entity a template sensor averaging a top and a bottom probe instead. That average is an estimate of the mean, not the mean itself: the temperature between the two probes does not change in a straight line. As an example, not a guarantee: on one user's 600 L store the top and bottom probes differed by a median 24.8 K, and the top probe alone overstated the stored heat by about 9 kWh. Two tanks in one shell, a buffer section under a hot water section, are not a combi tank: set them up as two tanks. While it is on, DHW Heating Cost (next 24 h), DHW Energy (lifetime) and DHW Cost (lifetime) count what the heat pump spends in hot-water mode, which includes space heat drawn from the tank: it is one store, so no meter can split it by use. Each says so in its `dhw_split` attribute, and so does the climate entity. |
+| Hot water is made from the buffer tank (combi tank) | off | on/off | For one tank of heating water that serves both heating and hot water with no separate hot water tank: a multifunction or hygiene store with an internal coil, a tank-in-tank, or a fresh-water station on the buffer. The buffer and the hot water are then planned as **one** store, so its heat is counted once. Refused unless the buffer is a store (a throttling valve and at least 100 L), hot water is on and no wood coil heats the hot water. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K, assuming a 20 °C room. Example: 111 W over 504 L is 2.47 W/K, about 0.106 °C/h at the 25 K reference. One probe is read as the whole tank's mean, so point the buffer sensor at the middle well (with a hot water sensor only, that one is used). A tall, stratified store without a middle well has no single probe that reads its mean, and a top probe alone reads high, so the plan believes the tank holds more heat than it does. Make the buffer temperature entity a template sensor averaging a top and a bottom probe instead. That average is an estimate of the mean, not the mean itself: the temperature between the two probes does not change in a straight line. As an example, not a guarantee: on one user's 600 L store the top and bottom probes differed by a median 24.8 K, and the top probe alone overstated the stored heat by about 9 kWh. Two tanks in one shell, a buffer section under a hot water section, are not a combi tank: set them up as two tanks. While it is on, DHW Heating Cost (next 24 h), DHW Energy (lifetime) and DHW Cost (lifetime) are counted by use. The heat pump's hot-water mode also buys the space heat drawn from the tank, and no meter can split one store by use, so each counts the tap's share of the heat the plan draws from the tank over its day, and the space heat drawn from the tank counts as space heating. Each says so in its `dhw_split` attribute, and so does the climate entity. |
 | How the tank makes hot water | Internal coil | Internal coil / Tank-in-tank / Fresh-water station / Custom | Changing it fills in the two numbers below (coil 0.85 and 30 L, tank-in-tank 0.95 and 150 L, station 0.75 and 0 L); edit them afterwards, or choose Custom. A multifunction store with a 40 L coil is Internal coil with 40 L. |
 | Exchanger effectiveness | 0.85 | 0.1–1 | (tap − cold inlet) / (tank − cold inlet) at your usual draw flow. It moves the tank temperature a tap minimum needs (45 °C at the tap from a 10 °C inlet needs 51.2 °C in the tank at 0.85); the legionella target stays a tank temperature. A station's effectiveness falls with flow (one table: 0.88 at 16 L/min, 0.58 at 38 L/min), so read it at your typical flow; manufacturers recommend at most 60 °C on the primary side. **To measure yours:** charge the tank, then let hot water run at full flow for a few minutes with a thermometer in the stream, until the tap temperature stops changing; read the tank sensor the optimizer uses at the same moment (the ratio belongs to that sensor, wherever it sits in the tank); then let the cold tap run until it settles and enter that reading as *Cold water inlet temperature* (Hot water tank and inlet), or fit a sensor on the cold pipe and set *Cold water inlet sensor*. Divide as above. Do this with a fully charged tank: when the tank is warmer at the top than at the sensor, as after a few showers, the same install read 1.10–1.15 against 0.96 when full. Read the tap value in the stream, not on the pipe, and a hot tank (50 °C and up) gives a larger difference to divide by and so a steadier result than a cool one. |
 | Drinking water held inside the tank | 30 L | 0–500 | The coil's content or the inner tank (about 100–250 L); 0 for a station. It adds to the store's heat capacity. |
-| Run the legionella cycle anyway | off | on/off | With 3 L or less of drinking water in the tank there is none standing to disinfect, so the cycle defaults off there; this forces it on. Drinking-water rules still expect delivery at 60 °C (large systems) or 50 °C (small). |
+| Run the legionella cycle anyway | off | on/off | With 3 L or less of drinking water in the tank there is none standing to disinfect, so the cycle defaults off there; this forces it on. Whether a tank this small needs the cycle follows local guidance; ask your installer. |
 | Temperature after the wood/heat-pump mixing valve | none | a sensor | With the tank sensors, this says how much of the heating a fire is covering right now, so electric heat can stand down by that much instead of all-or-nothing. |
 | Wood tank top sensor | none | a sensor | **The switch for the two-tank model.** Together with the bottom sensor it says how much a fire has left: a hot top over a cold bottom means the charge is nearly spent. |
 | Wood tank bottom sensor | none | a sensor | With the top sensor the two are averaged for the remaining-energy estimate; the top alone is read as 5 °C colder than it shows, and the bottom alone gives no estimate. |
@@ -1149,6 +1164,8 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
 | Heat pump COP loss at max power | the setup value | 0–0.5 | The share of efficiency lost at max power rather than min power. See [the setup screen](#thermal-model--optimization) for the limit the page enforces. |
+| Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
+| The map's values include defrost | on | on/off | On when the figures already carry defrost losses; then the learned defrost loss is not applied on top of the map. |
 
 **Changing a derived value turns the derivation off.** These fields are what
 *Building type and emitters* works out from the questionnaire. If that switch
@@ -1163,6 +1180,61 @@ blocking the page.** The ranges cover the physics of a 40–400 m² building; a
 20 m² cabin or a 1000 m² block can derive something outside them. The one
 field holding such a value stretches to show it and is flagged with a
 warning; every other field keeps its normal limits.
+
+#### Performance map
+
+Without a map, COP is priced from the nominal COP: a straight line in outdoor
+temperature, with a Carnot correction for supply temperatures above 35 °C.
+A performance map replaces both with the figures from your heat pump's data
+sheet (EN 14511 tables) or from your own measurements. The learned COP
+correction still multiplies the map, and the price never falls below 1.0,
+the electric heater's own figure.
+
+Enter the map as text. The first line lists the outdoor temperatures in °C.
+Each following line starts with a supply temperature in °C, followed by one
+COP for each outdoor temperature. Spaces, tabs or semicolons separate the
+numbers, a decimal comma works as well as a point, and a line starting with
+`#` is ignored. For example, an air-to-water unit rated at four outdoor and
+three supply temperatures:
+
+```
+# outdoor:  -15   -7    2    7
+-15 -7 2 7
+35  2.3  2.8  3.4  4.1
+45  1.9  2.3  2.8  3.4
+55  1.6  1.9  2.3  2.7
+```
+
+Both axes must increase, outdoor between -40 and 40 °C, supply between 20 and
+80 °C, and every COP between 1.0 and 10.0. The page refuses a map that breaks
+any of these and names the problem. Between the points the COP is
+interpolated in both directions (bilinear).
+
+Outside the map:
+
+- **Colder or warmer than the outdoor range**, the COP at the nearest edge is
+  held. In deep cold that is optimistic, so include your design outdoor
+  temperature in the map.
+- **Above the highest supply temperature**, as a hot-water tank often is, the
+  top row's COP is reduced by the Carnot ratio of the two supply temperatures,
+  taken at 7 °C outdoor.
+- **Below the lowest supply temperature**, the lowest row is used. A tank
+  colder than 35 °C is priced at 35 °C, because the store is not the
+  condenser's flow and earns no boost; a direct system whose heat curve calls
+  for less than 35 °C reads the map's own lower rows.
+
+**The defrost switch.** EN 14511 figures in the frosting band and measured
+figures both include defrost losses, so the switch defaults to on, and the
+derate learned from defrost cycles is then not applied on top. Turn it off for
+a steady-state table; the learned derate then multiplies the map in the
+frosting band as it multiplies the nominal curve.
+
+**Changing the map restarts the learned COP correction.** The correction is a
+ratio to the curve it was learned against. Adding, editing or clearing the
+map, or flipping the defrost switch, starts it again from the configured
+value with no samples; it then re-learns from your meter as it did at
+install. While a map is in force, diagnostics show `cop_basis: map`
+beside the learned correction.
 
 ### Two-zone model
 

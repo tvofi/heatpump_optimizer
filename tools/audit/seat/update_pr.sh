@@ -62,9 +62,15 @@ if [ "$C" != - ]; then
 fi
 git fetch -q origin "$BR" main
 pr_tools_fresh  # the checkout holding these tools, against the main just fetched (pr_args.sh)
-OWN=$(git worktree list | grep -F "[$BR]" | awk '{print $1}' | grep "^$P/" || true); for o in $OWN; do  # another instrument's clean worktree on the branch is detached, never one holding work origin lacks
+# Another clean worktree on the branch anywhere under the state dir is detached, never one holding work origin lacks:
+# an instrument's under $P, and a retired seat's or the merge train's elsewhere under $PR_STATE (R11-CARRY-RELAY-P12
+# carries 1-2: <state>/<session>/seat/<role>/<seat>/wt<pr>, <state>/train/wt/<pr>), which held the relay BUSY a pass
+# at a time. Outside $P a third guard: no live process holds it (worktree_gc.sh --held: cwd, argv, open file, live
+# pidfile); held or unreadable keeps it, so the branch stays BUSY below as before.
+OWN=$(git worktree list | grep -F "[$BR]" | awk '{print $1}' | grep "^$PR_STATE/" || true); for o in $OWN; do  # mut:holderscope
   [ "$o" = "$WT" ] && continue; [ -z "$(git -C $o status --porcelain)" ] || continue
   git merge-base --is-ancestor "$(git -C $o rev-parse HEAD)" "origin/$BR" || pr_busy "worktree $o holds commits of $BR that origin/$BR lacks (unpushed work, e.g. a PR's row): not detaching it"  # mut:unpushed
+  case $o in "$P"/*) ;; *) WORKTREE_GC_HELD=$o bash "$SEAT/../worktree_gc.sh" --held >/dev/null 2>&1 || continue ;; esac  # mut:holderlive
   git -C $o checkout -q --detach
 done
 git worktree list | grep -F "[$BR]" | grep -vqF "$WT " && pr_busy "branch $BR checked out elsewhere: $(git worktree list | grep -F "[$BR]")"  # mut:elsewhere

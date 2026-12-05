@@ -1,3 +1,79 @@
+## v10.2.1
+
+**Patch stamp: 8 merges since v10.2.0 (`git log --first-parent --merges --format=%h v10.2.0..HEAD | wc -l`): you can now give the optimizer your heat pump's own COP performance map in place of the nominal COP curve; on a combi tank the hot-water cost and energy figures now count hot water by use, so space heat drawn from the tank is counted as space heating; the rest is tooling work.**
+
+No action is needed to update. The performance map is off until you enter one.
+
+### #4013 Heat pump performance map (COP) (R11-OUTSIDE-COP-SOURCE)
+
+The thermal-model options page has a new optional field, **Heat pump performance map (COP)**, where you can enter your heat pump's own COP figures from its data sheet (EN 14511 tables) or from your own measurements: a first line of outdoor temperatures, then one line per supply temperature with a COP for each outdoor temperature. With a map, plans are priced from it, interpolated between its points, instead of from the nominal COP curve; the learned COP correction still multiplies it and the price never falls below 1.0. A supply temperature above the map's top row, as a hot-water tank often needs, is priced from the top row reduced by the Carnot ratio. A second switch, **The map's values include defrost** (on by default), keeps the learned defrost loss from being applied on top of figures that already carry it. The page refuses a map it cannot read or whose points are out of range, and names the problem. Adding, editing or clearing the map, or flipping the defrost switch, restarts the learned COP correction, which then re-learns from your meter; while a map is in force, diagnostics show `cop_basis: map`. With no map entered, plans are unchanged. See *Performance map* in the configuration guide. English, German and Swedish. This is part 1 of #4002; part 2, an observed-COP sensor, follows. Thanks to @Markus8510, whose request on #4002 asked for this.
+
+### #4014 Combi tank: hot water counted by use (R11-SEAM-combi-split)
+
+On a combi tank the store also feeds the space heating, so what the pump spends in hot-water mode includes space heat the house then draws from the tank. **DHW Heating Cost (next 24 h)**, **DHW Cost (lifetime)** and **DHW Energy (lifetime)** counted all of it as hot water. They now count the tap's share of the heat the plan draws from the tank, and the space heat drawn from the tank counts as space heating; the `dhw_split` attribute says so. The plan itself, the predicted and baseline costs, savings and the totals are unchanged. A separate hot-water tank is counted as before. Lifetime figures already accumulated are not recounted.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4098 seat text: each role's stop channel in the cloud dispatch text (part 1).
+- #4101 a blocked seat's refusal is kept as a record its relay folds from.
+- #4102 tick owed lines part 2: one fire-stamp parser, one reader of a group's model field.
+- #4100 hotfix: the prepr self-test's kept-read arm sets its read age instead of waiting for it.
+- #4105 ci: main's measured self-test reads absorbed.
+- #4082 record: delivery rows for the merges since v10.2.0.
+
+## v10.2.0
+
+**Minor stamp: 37 merges since v10.1.18 (`git log --first-parent --merges --format=%h v10.1.18..HEAD | wc -l`): a new diagnostic sensor, *Pump Duty Step*, reports what the pump did with each planned step, and the duty ledger behind it now survives a restart; a hot-water charge entered from a stopped compressor now gets the minimum hot-water leg; the first setup screen states that this is an experimental hobby project; the deprecated Home Assistant sentinel that Home Assistant 2026.12 warns about is gone; the rest is solver, test and tooling work.**
+
+No action is needed to update. The stored duty ledger moves to a new store version on its own at the first start.
+
+### #4044 Pump duty ledger: kept across a restart, published as a sensor (R11-OUTSIDE-DUTY-LEDGER-KEPT)
+
+A new diagnostic sensor, **Pump Duty Step**, shows the verdict on the last closed plan step: delivered, hot water without a tank rise, heating, hot water or idle instead, tank too warm to start, device fault, frost hold, incomplete, unknown or baseline. A hot-water step that ran but left the tank temperature flat now reads *Hot water without a tank rise* instead of *Delivered*. The ledger's rows are saved after each closed step and restored after a restart. Thanks to Bankaifan, whose report on #3805 found this.
+
+### #4087 Hot water: a short charge from a stopped compressor gets the minimum leg (R11-OUTSIDE-DHW-SHORT-CHARGE)
+
+A hot-water share entered from a stopped compressor could be planned shorter than the minimum hot-water leg, because the leg was counted as part of the run the idle step before it continued. A run is now counted from its start after a stop, so such a charge gets at least the minimum leg. A pump with no running signal plans as before. Thanks to Bankaifan, whose report on #3805 found this.
+
+### #4066 Setup and hot-water texts (R11-OWNER-LEGAL-STRINGS)
+
+The first setup screen now carries the experimental, no-warranty, own-risk notice from `DISCLAIMER.md`. The hot-water texts say what the plan aims for instead of what it "guarantees"; the schedule option is now labelled *Only plan hot water for set times*. The legionella and small-tank cycle help no longer states health facts or recommended temperatures and points to local guidance and the installer. English, German and Swedish.
+
+### #4052 Home Assistant 2026.12: no deprecated-alias warning
+
+Home Assistant 2026.12 logged a "deprecated alias UNDEFINED was used from heatpump_optimizer" warning, and the alias goes away in 2027.12. The integration no longer uses it. The nightly test now runs the declared minimum Home Assistant and the latest stable release.
+
+### #4037, #4070 Solver
+
+- #4037 the co-optimisation seam (R11-SEAM-solver-coopt): a cycle's first solve now publishes a plan no costlier than each descent arm run alone.
+- #4070 the descent prices the capacity threshold smoothly, which cuts the solver work a committed hot-water charge cost on a capacity tariff; plans are still scored on the exact threshold, so every billed or published figure is computed as before.
+
+### #4058, #4064, #4091, #4092 Packaging, site and documentation
+
+- #4058 the release ZIP now carries `LICENSE` and `NOTICE`, and the documentation site carries mermaid's licence.
+- #4064, #4091 documentation-site dependency `dompurify` raised to 3.5.1 for two security advisories (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j); not part of the integration.
+- #4092 the README and configuration guide link esphome-heating-monitor as an example of a Modbus setup through ESPHome.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4080 store: the manual plan's fields declared whole (R11-SEAM-store-cells part 4).
+- #4041 tests: D3 test pins for the actuation seam.
+- #4084 COP gate band harness: #3106's band measurement settled as a verdict.
+- #4071 pr-contract enforces the contribution-licence statement.
+- #4060, #4061, #4068 instruments: roster-queue fold, one tree-keyed prepr receipt, head readiness before a reviewer nonce.
+- #4062, #4063, #4073, #4074, #4075, #4078, #4083, #4085 orchestrator, merge-train, relay, prediction and toolchain carries.
+- #4069 mutation table: budgeted mutants admitted by shared work.
+- #4081 the inherited-red read wired into the bus, re-run and pause instruments.
+- #4090 policy: carries route to a live owner; feature designs carry the setup matrix.
+- #4095 pins: a workflow reading its own commit restores nothing.
+- #4088 selftest scope: absorb counts reads as the table writes them.
+- #4065, #4077, #4086, #4089, #4093, #4094 ci: main's measured self-test reads absorbed.
+- #4055 record: delivery rows.
+
 ## v10.1.18
 
 **Patch stamp: 17 merges since v10.1.17 (`git log --first-parent --merges --format=%h v10.1.17..HEAD | wc -l`): the card's status pill now shows the pump heating whenever the climate entity does, and a system-identification fit or probe no longer reports an earlier cycle's hold reason; the documentation now states the project is an experimental hobby project and carries a disclaimer and a privacy section; the rest is test and tooling work.**

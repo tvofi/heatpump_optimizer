@@ -20,8 +20,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    `VACUOUS` is no proof. A `HAND-OWED` or added line is mutated by hand, the
    closure's reds pasted. **Mutate the predicate, not the tail**: a line past a
    script's own return changes nothing, nor `exit $?` to `exit 0` under `set -e`
-   (write `|| true; exit 0`; #2709), and a vacuous mutation reads like a passing
-   check.
+   (write `|| true; exit 0`; #2709).
    **The diff's survivors are yours before the handoff; `--pin-killed` is
    `ci-autofix.md`'s.** Set `prepr.sh`'s `MUTANT_CMD` to the group's self-test
    or a `features_block.py` call (`MUTANT_IN_PLACE=1` for a checkout); it draws only
@@ -184,10 +183,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
     key until the two separate — never to add it and note the risk.
 
     **A fix that changes the route leaves the reported text where it was, so
-    name the route.** #714 rerouted the caller and left `worker.wait(timeout=2)`
-    in place: grepping the report's call, file and snippet reads the defect as
-    open, and grepping for their absence finds nothing and reads the same.
-    Anchor the claim to what moved: branch, registration, frame count.
+    name the route.** Grepping the report's snippet reads the defect as open,
+    and grepping for its absence reads the same (#714). Anchor the claim to
+    what moved: branch, registration, frame count.
 
 15. **A bitwise-parity claim over numpy reductions is per-architecture.**
     `np.sum(matrix, axis=1)` is not `np.sum(matrix[b])`, and neither is a
@@ -237,6 +235,10 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
       regressed, or the raise path below where only it lands the better
       architecture; a production diff also takes sound score gains in code it
       touches, dS in `## Figures`;
+    - a diff to `custom_components/` or `www/` carries `D12.md`'s combination
+      matrix over the axes it reaches (`designer.md` step 5; an approved design's
+      is it), each row's behaviour tested, and the null control: goldens of
+      installs not setting its keys byte-identical (tvofi 2026-12-04);
     - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
       one step 14 forces is made, then raised. A test or acceptance ordering two
       solves' scores (priced never above unpriced) holds by construction only on a
@@ -287,9 +289,6 @@ never a bare assertion; the reviewer judges them (`fix-review.md` step 14).
 Put any finding that **changes how a later stage must work** in that
 stage's own brief — `finding-propagation.md` states the test,
 what to write and where it goes.
-Name the destination in your PR body — which brief, contract, carry file or
-roster received it — so the reviewer checks the destination rather than takes
-your word.
 
 **A finding in your own group's seam is built in this PR, not carried.**
 `Carry: <own group>` only names a pending owner or orchestrator ruling, or a

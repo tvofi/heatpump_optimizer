@@ -479,6 +479,8 @@ class _Record:
     #: The leg code the last solve started in (:func:`planner_fields`): its
     #: plan's step 0 has that on its left, for the arbiter as for the planner.
     solve_before: int = duty_legs.IDLE
+    #: Whether the compressor read settled stopped as that solve started: its step 0 is entered from a stop.
+    solve_stopped: bool = False
 
     def feed(self, edge: tuple[datetime, bool | None] | None) -> None:
         """Hand a confirmed edge, if any, to the learner."""
@@ -566,7 +568,7 @@ def leg_rule(rec: _Record, cfg: Any) -> duty_legs.LegRule:
     learner existed), with the entry's minimum legs and the last solve's left
     neighbour, so arbiter and planner read one rule."""
     split = rec.learner.split() if rec.loaded else duty_legs.DEFAULT_RULE
-    return duty_legs.entry_rule(split, cfg, rec.solve_before)
+    return duty_legs.entry_rule(split, cfg, rec.solve_before, rec.solve_stopped)
 
 
 def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[duty_legs.Legs, ...]:
@@ -690,11 +692,15 @@ def _fields(rec: _Record | None, cfg: Any) -> dict[str, Any]:
     """The pump's pairs, unlatched mask and minimum legs; a pump never arbitrated reads zero pairs and starts idle.
 
     The leg the pump is in is kept as the solve's left neighbour
-    (``solve_before``), which the arbiter's :func:`leg_rule` reads back.
+    (``solve_before``), and whether the compressor reads settled stopped
+    (``solve_stopped``; an unknown or pending class is not), which the
+    arbiter's :func:`leg_rule` reads back.
     """
     fields: dict[str, Any] = (rec.learner if rec is not None else DutySwitchLearner()).config_fields()
     before = duty_legs.IDLE if rec is None or rec.leg is None else _LEG_CODE.get(rec.leg[0], duty_legs.IDLE)
+    stopped = rec is not None and running_signal.running_now(rec.signal) is False
     if rec is not None:
-        rec.solve_before = before
+        rec.solve_before, rec.solve_stopped = before, stopped
     return {**fields, "mode_leg_heat_min_minutes": cfg.mode_leg_heat_min_minutes,
-            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before}
+            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before,
+            "duty_leg_stopped": stopped}

@@ -65,7 +65,9 @@ optimizer read too.
 """
 from __future__ import annotations
 
+import inspect
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -180,6 +182,41 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     if nxt - now >= MIN_RUN or step_supply(inp, boosts, nxt) is not False:
         return False
     return not (step_duty(inp.plan, now) in ("dhw", "both") and tank_reason(inp))
+
+
+async def gated(on: bool, entry: Any, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
+                cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
+    """``on`` through every supply gate, and the reason the write carries on the duty ledger.
+
+    The gates run in order: the early cut-off (``cutoff``), this module's
+    :func:`supply_write` and :func:`hold_supply`, the frost hold (``frost``),
+    then the fault hold (``fault_hold.gate``); ``coordinator._write_supply``
+    passes ``cutoff`` and ``frost``. The reason is the first gate whose
+    output differs from its input, else the source of ``on``
+    (:func:`supply_source`). The fault hold only turns an OFF into "leave",
+    so it never names a write that lands, and ``duty_ledger.WRITE_REASONS``
+    does not carry it.
+    """
+    gates: tuple[tuple[str, Callable[[Any], Any]], ...] = (
+        ("early_cutoff", cutoff), ("supply_hold", lambda v: supply_write(entry, held, inputs(), v, signals)),
+        ("supply_hold", lambda v: hold_supply(held, inputs, boosts, v)), ("frost_hold", frost),
+        ("fault_hold", lambda v: fault_hold.gate(entry, held, inputs(), v)))
+    value: bool | None = on
+    reason = source = supply_source(inputs(), boosts)
+    for name, gate in gates:
+        passed = gate(value)
+        passed = await passed if inspect.isawaitable(passed) else passed
+        reason = name if passed != value and reason == source else reason
+        value = passed
+    return value, reason
+
+
+def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) -> str:
+    """Which command the cycle's ``on`` is (``pump_arbiter.cycle_supply``): a ``boost``, the ``plan``'s step, the cut ``action``."""
+    now = now or dt_util.now()
+    if step_supply(inp, boosts, now) is None:
+        return "action"
+    return "boost" if any(boosts.active(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
 
 
 async def supply_write(entry: Any, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:

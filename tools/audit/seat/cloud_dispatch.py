@@ -134,6 +134,20 @@ SETUP_CHECK = "bash tools/audit/seat/cloud-setup.sh --check"
 #: the next turn (R10-FLY-CACHE-PROMPTS). 240 s stays under it; GitHub's 60 s poll
 #: floor stays the lower bound.
 WAIT_LINE = "Never wait in one tool call longer than 240 s; poll again instead."
+#: The fixer and the reviewer only: the seat pins one OpenBLAS kernel (cloud-setup.sh CORETYPE) where CI
+#: draws several, so a production check read once reproduces CI on one kernel (R11-CARRY-TOOLCHAIN carry 2).
+KERNELS_LINE = ("A diff under `custom_components/` is checked under every kernel CI draws, not only the "
+                "pinned one: run its killing checks with `bash tools/audit/seat/cloud-setup.sh --kernels "
+                "<command>` and read its `red on` list.")
+#: The fixer and the reviewer only (R10-RELAY-NOBODY-STALL carry 4): a seat that handed a wait to a background
+#: task and ended its turn went idle 70 min with no ref pushed; a re-fire told to wait in the foreground returned.
+FOREGROUND_LINE = ("Never end your turn on a wait handed to a background task or subagent: wait in the foreground, "
+                   "bounded, re-checking the condition, and push a ref (your return or your stop channel) before "
+                   "the session can end.")
+#: Nothing reads a cloud seat's result; its only return is a pushed ref (R10-RCA-FIXER-NOBODY-STALL C1). The
+#: shared lines name no ref: each role's text states its own stop channel, a ref that role already pushes, in
+#: a grammar that ref's reader already parses (design R11-CARRY-TOOLCHAIN D (ii), invariant K6).
+STOP_CHANNEL = "stop by your role's stop channel"
 
 
 #: The owner's frugal-routing directive (tvofi 2026-11-06, triage s6-batch127 P398), stated
@@ -164,10 +178,9 @@ class Refusal(Exception):
     pass
 
 
-#: The roster key a role's model is ruled under: the group's `model` table, else its
-#: `<key>Model` field (roster_lib's shape). The values are the roster's, routed by
-#: judgement per group (tvofi 2026-10-24 card 9); this table only names the key. A
-#: role with no key (the probe, the design steps) has no ruling to enforce.
+#: The roster key a role's model is ruled under, read by `roster_lib.group_model`. The values
+#: are the roster's, routed by judgement per group (tvofi 2026-10-24 card 9); this table only
+#: names the key. A role with no key (the probe, the design steps) has no ruling to enforce.
 MODEL_KEY = {"fixer": "fixer", "reviewer": "reviewer"}
 
 
@@ -181,11 +194,10 @@ def model_refusal(role: str, group: dict, model: str) -> str | None:
     """Why `model` may not run `role` for `group`, in one line, or None when the roster
     rules no model for it or the model is of the family it rules."""
     key = MODEL_KEY.get(role)
-    table = group.get("model") if isinstance(group.get("model"), dict) else {}
-    ruled = key and (table.get(key) or group.get(f"{key}Model"))
+    ruled, field = roster_lib.group_model(group, key) if key else (None, "")
     if not ruled or _family(model) == _family(ruled):
         return None
-    return f"{group.get('group')} rules {ruled} for its {role} (roster model.{key}); --model {model} is not {ruled}"
+    return f"{group.get('group')} rules {ruled} for its {role} (roster {field}); --model {model} is not {ruled}"
 
 
 #: The family a carry-only (review_carry CARRY) or record-PR review runs on, whatever the
@@ -195,16 +207,15 @@ LIGHT_REVIEW_MODEL = "sonnet"
 
 def resolve_model(role: str, group: dict, *, carry_only: bool = False, record_pr: bool = False) -> tuple[str, str]:
     """The model a dispatch with no --model runs on, and the roster field it was read from
-    (`model.fixer`, `fixerModel`, or the light-review rule), never an opus default. A role
+    (`roster_lib.group_model`'s, or the light-review rule), never an opus default. A role
     the roster rules no model for refuses: a guess goes stale (the overlay's `model` is the
     flag path's, not a group's)."""
     if role == "reviewer" and (carry_only or record_pr):
         return LIGHT_REVIEW_MODEL, "carry-only review" if carry_only else "record-PR review"
     key = MODEL_KEY.get(role)
-    table = group.get("model") if isinstance(group.get("model"), dict) else {}
-    for field, val in ((f"model.{key}", table.get(key)), (f"{key}Model", group.get(f"{key}Model"))):
-        if key and val:
-            return val, f"roster {field}"
+    val, field = roster_lib.group_model(group, key) if key else (None, "")
+    if val:
+        return val, f"roster {field}"
     raise Refusal(f"{group.get('group')} rules no model for its {role} (roster model.{key}): pass --model")
 
 
@@ -237,9 +248,8 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
     setup = ("Setup: `git fetch --unshallow --tags origin`. " + pin + "The session-start `toolchain:` line "
              "says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with "
              "`eval \"$(bash .claude/hooks/session-start.sh --env-lines)\"`. Then run "
-             f"`{SETUP_CHECK}`, and on REFUSE stop: report its line as your result and start no work. "
-             "Run anything heavy in "
-             "the background with Monitor and no timeout. " + WAIT_LINE)
+             f"`{SETUP_CHECK}`, and on REFUSE {STOP_CHANNEL}, stated below, holding its line, and start no work. "
+             "Heavy work may still run in the background, with Monitor and no timeout. " + WAIT_LINE)
     if role in PACK_ROLE:
         setup += (f" Read your policy once, verbatim: `python3 -I tools/policy/role_pack.py render "
                   f"{PACK_ROLE[role]} --out $HOME/role-pack.md`, then that file in place of your role "
@@ -284,7 +294,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
              "at non-obvious risk that CI would not detect, the verdict naming path and risk; an "
              "instrument, test, policy or body delta never widens it (fix-review.md step 12). " if reviewed_head else "") +
             "Verify each claim adversarially: mutate the fix and check the tests fail, and check "
-            "every figure in the body at this head. Check that it merges with origin/main "
+            "every figure in the body at this head. " + KERNELS_LINE + " Check that it merges with origin/main "
             "(`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a "
             "conflict, never on a head that is behind main but merges cleanly (the train re-proves it on "
             "the current main). " + wait_ci +
@@ -319,7 +329,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"pushes `Fix review: blocked {head} seat-refused: <the refusing line>`; never end your turn while "
             "a background poll runs. After the push, read the ref back with "
             f"`git ls-remote origin refs/heads/probe/{ref_key}-{nonce.strip()[:8]}`, and push again if it does "
-            "not print your commit.")
+            "not print your commit. " + FOREGROUND_LINE)
     elif role == "fixer":
         body = (
             "Role: read dev/governance/roles/fixer.md from main, and follow it exactly, "
@@ -332,17 +342,25 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             "current main. Merge origin/main and rerun prepr.sh only when "
             "`git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request "
             "reads `DIRTY` (fixer.md step 6: the merge drivers your clone runs resolve what GitHub's "
-            "driverless merge cannot). If you must stop on a question, "
-            f"first push `BLOCKED.md` with a `Question:` line to refs/heads/{WIP_NS}/{topic}, even with no code. Then push the code to "
+            "driverless merge cannot). When prepr.sh's closures step fails in this environment, rerun it with "
+            "`PREPR_SKIP_CLOSURES=1` (closures-autofix covers the pull request) rather than stopping, and say so "
+            "in a `## Friction` line of the body (the owner's ruling, triage s6-batch194 P616). "
+            "Your stop channel: every stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) "
+            f"first pushes `BLOCKED.md` to refs/heads/{WIP_NS}/{topic}, code or no code, holding the refusing "
+            "command and its last lines; a question opens it with a `Question:` line. Then push the code to "
             f"refs/heads/handoff/{topic}, then write the PR body and run "
             f"`bash tools/audit/seat/body_push.sh {topic} <body.md>`, which pushes "
             f"refs/heads/handoff-body/{topic}; that second push is the return signal. Once it succeeds, "
-            f"delete the step ref: `git push origin :refs/heads/{WIP_NS}/{topic}`. When body_push.sh "
+            f"delete the step ref: `git push origin :refs/heads/{WIP_NS}/{topic}`. When body_push.sh refuses "
+            "with anything but CARRY-LANDED (a carry not named in the body, a carry_audit UNROUTED, a stale "
+            "body), repair the body as the refusal line names and re-run `body_push.sh`, "
+            f"until refs/heads/handoff-body/{topic} names your code tip. When it "
             f"exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`), the carry lands on the roster "
             f"you may not write: push a BLOCKED.md holding that output to refs/heads/{WIP_NS}/{topic} and stop; "
-            "the relay folds the carries and re-runs body_push.sh. Push nothing "
+            "the relay folds the carries and re-runs body_push.sh. A refusal you cannot repair from the body "
+            "stops the same way. Push nothing "
             "else, open no pull request and write no delivery row. A return push carries only your own "
-            "result: no system-file dumps, no environment output.")
+            "result: no system-file dumps, no environment output. " + KERNELS_LINE + " " + FOREGROUND_LINE)
     elif role == "designer":
         body = (
             "Role: read dev/governance/roles/designer.md from main, and follow it exactly. The base "
@@ -351,7 +369,10 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"tools/audit/seat/bus.sh push-design {topic} <design.md>`, which pushes "
             f"refs/heads/design/{topic}; that push is the return signal, and the design/{topic} tip "
             "is the SHA you hand off. You may push only to that ref. Open no pull request, push no "
-            "handoff ref and write no delivery row."
+            "handoff ref and write no delivery row. Your stop channel: a stop (a refusal, a hook, a setup "
+            f"REFUSE, an environment failure, a question) pushes, by the same push-design command, a design.md "
+            "whose first line is `Design blocked: <the refusing line>`, then the refusing command and its last "
+            "lines; the dispatcher refuses a design reviewer over it."
             + (f" The design reviewer's verdict is at design-verdict/{topic}, commit {verdict[0]}, "
                f"first line `{verdict[1]}`: read it first, answer every point in a new design.md pushed "
                f"on top of design/{topic}, and do not restart." if verdict else ""))
@@ -366,7 +387,10 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"and run `bash tools/audit/seat/bus.sh push-design-verdict {topic} <verdict.md>`, which "
             f"pushes refs/heads/design-verdict/{topic} and refuses a design that has moved; that push "
             "is the return signal. You may push only to that ref. Write no design, open no pull "
-            "request and push no code."
+            "request and push no code. Your stop channel: a stop (a refusal, a hook, a setup REFUSE, an "
+            f"environment failure, a question) pushes, by the same push-design-verdict command, a verdict.md "
+            f"whose first line is `Design review: revise {design} seat-refused`, then the refusing line, the "
+            "command and its last lines; it is not a round."
             + (round_context(topic, design, verdict) if verdict else ""))
     else:
         body = (
@@ -374,12 +398,14 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"{head} (`git fetch origin {head}`); change no tracked file and send no code to any ref.\n"
             f"Output: write your result as a body file and run `bash tools/audit/seat/body_push.sh "
             f"{topic} <result.md>`, which pushes refs/heads/handoff-body/{topic}; that push is the "
-            "return signal. A return push carries only your own result tokens.")
+            "return signal. A return push carries only your own result tokens. Your stop channel: a stop (a "
+            "refusal, a hook, a setup REFUSE, an environment failure, a question) writes that body holding the "
+            "refusing command and its last lines, and pushes it the same way.")
     if role in OWED_REDS_ROLES:
         body += "\n" + OWED_REDS_LINE
     refs = f"your return refs and refs/heads/{WIP_NS}/{topic} and refs/heads/{WIP_NS}/{topic}-body" if role == "fixer" else "your return refs"
     tail = (f"Never write to any branch except {refs}. Never work around a hook or a refusal; "
-            "report it in your result instead.")
+            f"{STOP_CHANNEL}.")
     text = "\n".join([first, setup, body, tail, FRUGAL_LINE]) + "\n"
     if brief:
         text += "\nBrief (snapshotted when this payload was rendered):\n" + brief.rstrip("\n") + "\n"
@@ -574,7 +600,61 @@ def part_line(group_id: str, pending: list[int], part: int) -> str:
             "dispatched at this part's handoff; answer none of them")
 
 
-PART_LINE = re.compile(r"^Part \d+ of \d+: build carries [0-9+-]+;.*$", re.M)
+PART_LINE = re.compile(r"^Part \d+ of \d+(?: \([^()\n]*\))?: build carries [0-9]+(?:[+ -][0-9]+)*;.*$", re.M)
+
+#: An approved design's part table (R11-CARRY-TOOLCHAIN design, section 3 D (v)): the first fenced
+#: block whose info string is `parts`. Rows `p<k> <label>: <idx> ...`, k = 1..n in order, and the
+#: sets `dismissed:` (on main, or dismissed with a number in the note) and `owner:` (held on an
+#: owner decision). The design cuts parts by seam; `part_line`'s index cut is the fallback.
+PARTS_FENCE = re.compile(r"^```parts[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+PARTS_ROW = re.compile(r"p([1-9][0-9]*) ([^:()\s][^:()]*?): *([0-9]+(?: +[0-9]+)*)")
+PARTS_SET = re.compile(r"(dismissed|owner):((?: +[0-9]+)*)")
+
+
+def design_parts(text: str) -> "dict | None":
+    """The `parts` block of a design note: {"parts": [(label, [idx, ...]), ...], "dismissed": [...],
+    "owner": [...]}, or None when the note holds no such block. A line the grammar does not admit,
+    or rows not numbered 1..n in order, refuses: a misread table would brief the wrong carries."""
+    m = PARTS_FENCE.search(text or "")
+    if not m:
+        return None
+    out: dict = {"parts": [], "dismissed": [], "owner": []}
+    for raw in m.group(1).splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        row, kept = PARTS_ROW.fullmatch(line), PARTS_SET.fullmatch(line)
+        if row:
+            if int(row.group(1)) != len(out["parts"]) + 1:
+                raise Refusal(f"the design's parts block numbers `{line}` out of order: rows run p1..pn")
+            out["parts"].append((row.group(2), [int(n) for n in row.group(3).split()]))
+        elif kept:
+            out[kept.group(1)] += [int(n) for n in kept.group(2).split()]
+        else:
+            raise Refusal(f"the design's parts block holds `{line}`, which is no `p<k> <label>: <idx> ...`, "
+                          "`dismissed: <idx> ...` or `owner: <idx> ...` line")
+    if not out["parts"]:
+        raise Refusal("the design's parts block holds no `p<k> <label>: <idx> ...` row")
+    return out
+
+
+def block_part_line(group_id: str, block: dict, pending: list[int], part: int) -> str:
+    """The generated brief line for `--part <part>` read from an approved design's parts block.
+    Every pending carry sits in some row or set, else the unplaced ones refuse: a carry the
+    table leaves out would be briefed by no part and answered by none."""
+    placed = {i for _, idx in block["parts"] for i in idx} | set(block["dismissed"]) | set(block["owner"])
+    unplaced = [i for i in pending if i not in placed]
+    if unplaced:
+        raise Refusal(f"{group_id}'s design parts block places no row for pending carries "
+                      f"{' '.join(map(str, unplaced))}: the designer adds them to a part, dismissed or owner")
+    n = len(block["parts"])
+    if not 1 <= part <= n:
+        raise Refusal(f"--part {part}: {group_id}'s design cuts {n} parts: "
+                      + "; ".join(f"p{k} {lbl}" for k, (lbl, _) in enumerate(block["parts"], 1)))
+    label, idx = block["parts"][part - 1]
+    names = lambda xs: " ".join(map(str, xs)) or "none"  # noqa: E731
+    return (f"Part {part} of {n} ({label}): build carries {names(idx)}; on main or dismissed, answer none: "
+            f"{names(block['dismissed'])}; owner-held: {names(block['owner'])}")
 
 
 def inherit_part(prev_prompt: str, brief: str) -> str:
@@ -667,16 +747,59 @@ def design_approved(repo_dir: str, group_id: str) -> str:
     return tip if first == f"Design review: approve {tip}" else ""
 
 
-def design_line(group_id: str, sha: str, part: bool) -> str:
+#: The class a design reviewer's stop verdict carries (its stop channel): not a round, and no designer's input.
+SEAT_REFUSED = " seat-refused"
+
+
+def verdict_first(repo_dir: str, sha: str) -> str:
+    """Line 1 of verdict.md at `sha`, or "" when the commit holds none."""
+    r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:verdict.md"], capture_output=True, text=True)
+    return r.stdout.partition("\n")[0] if r.returncode == 0 else ""
+
+
+def design_rounds(repo_dir: str, vtip: str) -> int:
+    """The verdicts on design-verdict up to `vtip` that are rounds: every commit but a seat-refused stop."""
+    shas = _git(repo_dir, "rev-list", vtip).split()
+    return sum(not verdict_first(repo_dir, c).endswith(SEAT_REFUSED) for c in shas)
+
+
+def design_blocked(repo_dir: str, sha: str) -> str:
+    """Line 1 of design.md at `sha` when it is the designer's stop (`Design blocked: ...`), else ""."""
+    _git(repo_dir, "fetch", "-q", "origin", sha)
+    r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:design.md"], capture_output=True, text=True)
+    first = r.stdout.partition("\n")[0] if r.returncode == 0 else ""
+    return first if first.startswith("Design blocked:") else ""
+
+
+def design_line(group_id: str, sha: str, part: bool, block: bool = False) -> str:
     """The generated brief line naming the approved design a fixer builds from. A fixer of a part
     is also told how the two cuts relate: `part_line` cuts by carry index and a design by seam, and
-    with neither naming the other each seat of R11-PRE-TOOLCHAIN-PIN chose a cut for itself."""
+    with neither naming the other each seat of R11-PRE-TOOLCHAIN-PIN chose a cut for itself. A
+    part read from the design's own parts block is one cut, and says so."""
     line = (f"Approved design (decision 0014): design.md at {sha}, the design/{group_id} tip "
             f"(`git fetch origin {sha} && git show {sha}:design.md`).")
-    if part:
+    if part and block:
+        line += " The part line is read from its `parts` block: build that part, in the shape the design gives it."
+    elif part:
         line += (" Its parts are cut by seam and are not the part line's, which is cut by carry index: the part "
                  "line is what you build, in the shape the design gives it.")
     return line
+
+
+#: The line a fixer's BLOCKED.md opens to raise a design departure on a group below L, which
+#: `--design-requested <ref>` reads before admitting a design seat (PC-1113-09).
+DEPARTURE = re.compile(r"^[ \t]*Design departure: *\S", re.M)
+
+
+def design_requested(repo_dir: str, ref: str) -> None:
+    """Refuses unless the BLOCKED.md at `ref`'s tip on origin raises a design departure."""
+    name = ref.removeprefix("refs/heads/")
+    _git(repo_dir, "fetch", "-q", "origin", f"refs/heads/{name}")
+    tip = _git(repo_dir, "rev-parse", "FETCH_HEAD").strip()
+    r = subprocess.run(["git", "-C", repo_dir, "show", f"{tip}:BLOCKED.md"], capture_output=True, text=True)
+    if r.returncode or not DEPARTURE.search(r.stdout):
+        raise Refusal(f"--design-requested {name}: its tip {tip[:10]} holds no BLOCKED.md line "
+                      "`Design departure: <what>`, so no design departure is on record")
 
 
 def stage_refusal(role: str, group_id: str, group: dict, repo_dir: str, environ) -> "str | None":
@@ -715,7 +838,7 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
                    roster_ref: str | None = None, head: str = "", pr: str = "", nonce: str = "",
                    overlay: str | None = None, environ=None, design_exempt: str = "",
                    carry_only: bool = False, record_pr: bool = False, reviewed_head: str = "",
-                   part: int = 0) -> str:
+                   part: int = 0, design_request: str = "") -> str:
     """Render the seat for `group_id` from the roster, publish it, return its ref name.
 
     The roster at `roster_ref` of `repo_dir` (default: the round's roster
@@ -751,43 +874,60 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
     designs = role in DESIGN_ROLES or (role == "fixer" and roster_lib.needs_design(group) and not design_exempt.strip())
     dref = held_ref(repo_dir, "design", group_id)[0] if designs else ""
     topic = dref.removeprefix("design/") if role in DESIGN_ROLES else _topic_of(group)
-    pline = ""
+    pline = approved = ""
+    block = None
     if part and role != "fixer":
         raise Refusal(f"--part is the fixer's: a {role} seat is not split")
-    if role == "fixer" and (part or len(group.get("carry") or []) > PART_CARRIES):
-        try:
-            legacy = roster_lib.read_legacy(repo_dir, roster_lib.roster_path(repo_dir, roster_ref, None))
-        except roster_lib.RosterNotFound as e:
-            raise Refusal(str(e))
-        pline = part_line(group_id, roster_lib.pending_carries(group, legacy), part)
-        if part > 1:
-            topic = topic_grammar.part_topic(topic, part)
-            for other in roster.get("groups", []):  # a part's topic is a roster group's own: one seat ref, one wrong credit
-                if other is not group and topic in (_topic_of(other), roster_lib.norm_group(str(other.get("group")))):
-                    raise Refusal(f"--part {part}: {topic} is the topic of {other.get('group')}")
-    design = dline = ""
     if role == "fixer" and roster_lib.needs_design(group) and not design_exempt.strip():
         approved = design_approved(repo_dir, group_id)
-        dline = design_line(dref.removeprefix("design/"), approved, bool(pline))
         if not approved:
             raise Refusal(f"{group_id} is size {group.get('size')}: no approved `Design review: approve "
                           f"<sha>` at design-verdict names the current {dref} tip "
                           "(decision 0014). Run the designer and design reviewer, or pass "
                           "--design-exempt <reason> where an approved design, pre-study or prototype "
                           "is already on record")
+        if part:  # a design tip holding no design.md has no parts block: the index cut, as before it
+            _git(repo_dir, "fetch", "-q", "origin", approved)
+            note = subprocess.run(["git", "-C", repo_dir, "show", f"{approved}:design.md"], capture_output=True, text=True)
+            block = design_parts(note.stdout) if note.returncode == 0 else None
+    if role == "fixer" and (part or len(group.get("carry") or []) > PART_CARRIES):
+        try:
+            legacy = roster_lib.read_legacy(repo_dir, roster_lib.roster_path(repo_dir, roster_ref, None))
+        except roster_lib.RosterNotFound as e:
+            raise Refusal(str(e))
+        pending = roster_lib.pending_carries(group, legacy)
+        pline = block_part_line(group_id, block, pending, part) if block else part_line(group_id, pending, part)
+        if part > 1:
+            topic = topic_grammar.part_topic(topic, part)
+            for other in roster.get("groups", []):  # a part's topic is a roster group's own: one seat ref, one wrong credit
+                if other is not group and topic in (_topic_of(other), roster_lib.norm_group(str(other.get("group")))):
+                    raise Refusal(f"--part {part}: {topic} is the topic of {other.get('group')}")
+    design = dline = ""
+    if approved:
+        dline = design_line(dref.removeprefix("design/"), approved, bool(pline), block is not None)
+    if design_request and (role not in DESIGN_ROLES or roster_lib.needs_design(group)):
+        raise Refusal(f"--design-requested admits a design seat for a group below L; not a {role} of a size "
+                      f"{group.get('size')} group")
     if role in DESIGN_ROLES and not roster_lib.needs_design(group):
-        raise Refusal(f"{group_id} is size {group.get('size')}: only L and XL groups take a design (decision 0014)")
+        if not design_request:
+            raise Refusal(f"{group_id} is size {group.get('size')}: only L and XL groups take a design (decision 0014), "
+                          "unless a fixer raised a design departure: --design-requested <its handoff-wip ref>")
+        design_requested(repo_dir, design_request)
     if role == "design-reviewer":
         design = design_tip(repo_dir, group_id)
         if not design:
             raise Refusal(f"no {dref} on origin to review")
+        if blocked := design_blocked(repo_dir, design):
+            raise Refusal(f"{dref} at {design[:10]} reads `{blocked}`: the designer stopped: re-dispatch the designer")
     verdict = ()
     if role in ("designer", "design-reviewer"):  # a revise routes the next round to the verdict commit, pinned by SHA
         vref, vtip = held_ref(repo_dir, "design-verdict", group_id)
         if vtip:
             _git(repo_dir, "fetch", "-q", "origin", f"refs/heads/{vref}")
-            verdict = (vtip, _git(repo_dir, "show", f"{vtip}:verdict.md").split("\n", 1)[0],
-                       int(_git(repo_dir, "rev-list", "--count", vtip).strip()))
+            verdict = (vtip, verdict_first(repo_dir, vtip), design_rounds(repo_dir, vtip))
+            if role == "designer" and verdict[1].endswith(SEAT_REFUSED):
+                raise Refusal(f"{vref} at {vtip[:10]} reads `{verdict[1]}`: the design reviewer stopped: "
+                              "re-dispatch the design reviewer")
     args = dict(design=design, verdict=verdict, env_id=known["env_id"], model=model, repo=roster.get("repo") or known["repo"],
                 pr=pr, topic=topic, group=group_id,
                 brief=group_brief(group, roster, fixer=role == "fixer")
@@ -1054,6 +1194,28 @@ def _group_checks(check) -> None:
         _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: approve {tip}\n"})
         check("a fixer is dispatched once the verdict approves the current design tip (null control)",
               dispatch("R10-BIG") == "dispatch/fixer-r10-big")
+        # R11-DISPATCH-STOP-TEXT (design D (ii)): each design role's stop channel, read by the other's route.
+        rounds = lambda t: (re.search(r"This is round (\d+)", t) or re.search("$", "")).group(1) if "This is round" in t else ""
+        r_before = rounds(fetched(dispatch("R10-BIG", "design-reviewer"), "PROMPT.md"))
+        _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: revise {tip} seat-refused\nbus: REFUSE\n"})
+        check("a designer is refused over a design reviewer's seat-refused verdict, which names the reviewer to re-dispatch",
+              "re-dispatch the design reviewer" in reason("R10-BIG", "designer"))
+        check("a seat-refused verdict is not a round: the next design reviewer is told the same round",
+              r_before and rounds(fetched(dispatch("R10-BIG", "design-reviewer"), "PROMPT.md")) == r_before)
+        _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: revise {tip} architecture-unsound\n"})
+        check("a revise of any other class still counts as a round and still dispatches the designer (null control)",
+              rounds(fetched(dispatch("R10-BIG", "design-reviewer"), "PROMPT.md")) == str(int(r_before) + 1)
+              and dispatch("R10-BIG", "designer") == "dispatch/designer-r10-big")
+        btip = _publish(str(vclone), "design/r10-big", {"design.md": "Design blocked: bus: REFUSE: the note is empty\n"})
+        check("the blocked design tip is absent from the dispatching clone before the dispatch (its fetch is observable)",
+              subprocess.run(["git", "-C", str(work), "cat-file", "-e", btip], capture_output=True).returncode != 0)
+        check("a design reviewer is refused over a `Design blocked:` design tip, which names the designer to re-dispatch",
+              "re-dispatch the designer" in reason("R10-BIG", "design-reviewer"))
+        _publish(str(work), "design/r10-big", {"design.md": "# Design note\n\nDesign blocked: in a body line is a note\n"})
+        check("a design note whose first line is not `Design blocked:` is reviewed (null control)",
+              dispatch("R10-BIG", "design-reviewer") == "dispatch/design-reviewer-r10-big")
+        git(work, "push", "-q", "-f", "origin", f"{tip}:refs/heads/design/r10-big")
+        _publish(str(work), "design-verdict/r10-big", {"verdict.md": f"Design review: approve {tip}\n"})
         # R11-PRE-TOOLCHAIN-PIN carry 10: the payload names the design, and a part line's relation to it.
         dnamed = (f"Approved design (decision 0014): design.md at {tip}, the design/r10-big tip "
                   f"(`git fetch origin {tip} && git show {tip}:design.md`).")
@@ -1170,6 +1332,53 @@ def _group_checks(check) -> None:
                   len(cuts) == 1 and cuts[0].endswith(" Its parts are cut by seam and are not the part line's, which is cut by "
                                                       "carry index: the part line is what you build, in the shape the design gives it.")
                   and stext[-1].startswith("Part 2 of 2: build carries 5-7;") and stext[-3] == cuts[0])
+            # R11-CARRY-TOOLCHAIN D-cut (carries 10, 14, 19): an approved design's parts block cuts the parts.
+            def approve_note(text: str) -> str:  # committed in the designer's own clone: work must fetch it
+                seat = Path(tempfile.mkdtemp(dir=td))
+                throwaway_git_init(seat, "-q")
+                (seat / "design.md").write_text(text)
+                git(seat, "add", "design.md")
+                git(seat, "commit", "-q", "-m", "design")
+                sha = git(seat, "rev-parse", "HEAD").strip()
+                git(seat, "push", "-q", "-f", str(origin), f"{sha}:refs/heads/design/r10-dsplit")
+                _publish(str(work), "design-verdict/r10-dsplit", {"verdict.md": f"Design review: approve {sha}\n"})
+                return sha
+            fence = "```"
+            note8 = f"# Design\n\n{fence}parts\np1 D-cut: 1 2\n\np2 A: 0 3 4\ndismissed: 5\nowner: 6 7\n{fence}\n"
+            nsha = approve_note(note8)
+            btext = fetched(dispatch("R10-DSPLIT", part=2), "PROMPT.md").splitlines()
+            bline = "Part 2 of 2 (A): build carries 0 3 4; on main or dismissed, answer none: 5; owner-held: 6 7"
+            check("an approved design's parts block cuts the part: --part 2 renders its row, the dismissed and owner "
+                  "sets, and the design line names the block (the index cut would name 5-7)",
+                  btext[-1] == bline and btext[-3].endswith(" The part line is read from its `parts` block: build "
+                                                             "that part, in the shape the design gives it.")
+                  and nsha in btext[-3] and "carry index" not in btext[-3])
+            approve_note(note8.replace("owner: 6 7", "owner: 6"))
+            uwhy = why_any("R10-DSPLIT", part=1)
+            check("a pending carry the block places nowhere refuses naming it, and publishes nothing new",
+                  "places no row for pending carries 7:" in uwhy and "\n" not in uwhy)
+            approve_note(note8)
+            check("a part past the block's rows refuses naming the block's parts",
+                  "design cuts 2 parts: p1 D-cut; p2 A" in why_any("R10-DSPLIT", part=3))
+            git(work, "push", "-q", "-f", "origin", f"{tip}:refs/heads/design/r10-dsplit")
+            _publish(str(work), "design-verdict/r10-dsplit", {"verdict.md": f"Design review: approve {tip}\n"})
+            check("null control: an approved tip holding no design.md keeps the index cut",
+                  fetched(dispatch("R10-DSPLIT", part=2), "PROMPT.md").splitlines()[-1].startswith(
+                      "Part 2 of 2: build carries 5-7;"))
+            # PC-1113-09 (carry 15): a design seat below L on a fixer's recorded design departure.
+            mwhy = why_any("R10-X", "designer")
+            _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "Question: is a Design departure: owed here?\n"})
+            nwhy = why_any("R10-X", "designer", design_request="handoff-wip/r10-x")
+            _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "# BLOCKED\n\n  Design departure: split the seam\n"})
+            ywhy = why_any("R10-X", "designer", design_request="handoff-wip/r10-x")
+            check("--design-requested admits a designer for a group below L only when the ref's BLOCKED.md raises a "
+                  "`Design departure:` line; without the flag, or with a BLOCKED.md that names one mid-line, it refuses",
+                  "--design-requested <its handoff-wip ref>" in mwhy and "holds no BLOCKED.md line" in nwhy
+                  and ywhy == "")
+            check("--design-requested is refused for a fixer, and for an L group that takes a design anyway",
+                  "below L" in why_any("R10-X", design_request="handoff-wip/r10-x")
+                  and "below L" in why_any("R10-BIG", "designer", design_request="handoff-wip/r10-x"))
+            git(work, "push", "-q", "origin", ":refs/heads/handoff-wip/r10-x", ":refs/heads/dispatch/designer-r10-x")
             check("a part past the split, a part of a group of five or fewer, and a part for another role refuse",
                   "splits into 4 parts" in why_any("R10-SPLIT", part=5) and "five or fewer" in why_any("R10-FIVE", part=1)
                   and "fixer's" in why_any("R10-SPLIT", "probe", part=2))
@@ -1222,6 +1431,10 @@ def _group_checks(check) -> None:
             routed = dispatch_group("fixer", "R10-M", "", repo_dir=str(work), environ=env)
         check("a fixer dispatched with no model runs on the roster's fixer model and prints the model and the field it read",
               routed == "dispatch/fixer-r10-m" and "model sonnet for the fixer of R10-M, read from roster model.fixer" in errbuf.getvalue())
+        check("a string model is the fixer's (R10-REPLAY-OPEN-LOG's \"sonnet\"), read as review_strength reads it; not the reviewer's",
+              resolve_model("fixer", {"group": "R10-S", "model": "sonnet"}) == ("sonnet", "roster model")
+              and model_refusal("reviewer", {"group": "R10-S", "model": "sonnet"}, "claude-opus-5-5") is None
+              and "(roster model)" in (model_refusal("fixer", {"group": "R10-S", "model": "sonnet"}, "claude-opus-5-5") or ""))
         check("the legacy <role>Model field is read where the table is absent, and the field named",
               resolve_model("fixer", legacy) == ("opus", "roster fixerModel"))
         check("a roster ruling opus for the reviewer still resolves opus for a first-round review (null control)",
@@ -1605,6 +1818,33 @@ def self_test() -> int:
           "repair a546de28d0), once",
           inherit_part(f"x\n\n{gen}\n", "Repair.\n") == f"Repair.\n\n{gen}\n"
           and inherit_part(f"x\n{gen}\n", f"Repair.\n\n{gen}\n") == f"Repair.\n\n{gen}\n")
+    blk = ("p1 D-cut: 10 14 15 17 19\np2 D-stop: 2 9 11 12 13\np3 A: 0 1\np4 B: 1\np5 C: 5 7 8\np6 E: 4\n"
+           "dismissed: 6 18\nowner: 3 16\n")
+    parts = design_parts("intro\n```parts\n" + blk + "```\n\n```parts\np1 X: 0\n```\n")
+    line3 = block_part_line("G", parts, list(range(20)), 3)
+    check("the design note's own parts block renders part 3 as its row A, carries 0 1 (R11-CARRY-TOOLCHAIN D (v)); "
+          "the first block is read",
+          line3 == "Part 3 of 6 (A): build carries 0 1; on main or dismissed, answer none: 6 18; owner-held: 3 16")
+    rp = _sibling("review_packet")
+    check("the block's part line is read back as its build set by review_packet and inherited by a repair",
+          rp.part_carries(f"x\n{line3}\n") == [0, 1]
+          and rp.part_carries("Part 1 of 6 (D-cut): build carries 10 14 15 17 19; x\n") == [10, 14, 15, 17, 19]
+          and inherit_part(f"x\n\n{line3}\n", "Repair.\n") == f"Repair.\n\n{line3}\n")
+
+    def refuses(fn, *a) -> str:
+        try:
+            fn(*a)
+        except Refusal as e:
+            return str(e)
+        return ""
+    check("a parts block with an unknown line, rows out of order or no row refuses; a note without one reads None",
+          "holds `p2: 1`" in refuses(design_parts, "```parts\np1 A: 0\np2: 1\n```\n")
+          and "out of order" in refuses(design_parts, "```parts\np2 A: 0\n```\n")
+          and "no `p<k>" in refuses(design_parts, "```parts\ndismissed: 1\n```\n")
+          and design_parts("```python\np1 A: 0\n```\n") is None and design_parts("") is None)
+    check("every pending index outside the block refuses, named; an index in owner or dismissed alone is placed",
+          "carries 20 21:" in refuses(block_part_line, "G", parts, list(range(22)), 1)
+          and not refuses(block_part_line, "G", parts, [3, 6, 16, 18], 1))
     check("and nothing is added when the previous prompt held no part line, or there was none (null control)",
           inherit_part("Carry 0: a\n", "Repair.\n") == "Repair.\n" == inherit_part("", "Repair.\n"))
     check("every role's setup line runs the toolchain check and stops on its REFUSE (#2709)",
@@ -1631,10 +1871,14 @@ def self_test() -> int:
                     rf"complete then, push `Fix review: blocked {head} ci-wait: <the last classify line>`", rv, re.S)
           is not None and "ci-wait" not in hv)
     check("no other role is told any reviewer stop push (null control: the fixer prompt carries none)",
-          all("seat-refused" not in t and "ci-wait" not in t and "refs/heads/probe/" not in t
+          all("Fix review: blocked" not in t and "ci-wait" not in t and "refs/heads/probe/" not in t
               for r, t in prompts.items() if r != "reviewer"))
     check("no other role is told to wait on merge_train.py classify (null control)",
           all("merge_train.py classify" not in t and "pgrep" not in t for r, t in prompts.items() if r != "reviewer"))
+    check("the fixer and the reviewer run a production diff's checks under every kernel; no other role is told (null control)",
+          all("cloud-setup.sh --kernels <command>" in prompts[r] for r in ("fixer", "reviewer"))
+          and "cloud-setup.sh --kernels <command>" in hv
+          and all("--kernels" not in t for r, t in prompts.items() if r not in ("fixer", "reviewer")))
     wip, fx = f"refs/heads/{WIP_NS}/t-1", prompts["fixer"]
     check("the fixer step-pushes fast-forward to handoff-wip/<topic>, never to handoff/, and the tail allows it",
           f"push each verified step, fast-forward only, to {wip} before any wait" in fx
@@ -1651,9 +1895,42 @@ def self_test() -> int:
     check("the reviewer blocks on main only for a merge-tree conflict, never a clean head behind main",
           "`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a conflict" in rv
           and "never on a head that is behind main but merges cleanly" in rv)
-    check("the fixer is told to push BLOCKED.md with a Question line before stopping on a question",
-          f"first push `BLOCKED.md` with a `Question:` line to refs/heads/{WIP_NS}/t-1" in fx
+    # R11-DISPATCH-STOP-TEXT: every cloud stop goes to the role's stop channel, a pushed ref; nothing reads a "result".
+    pr_ = prompts["probe"]
+    check("no role's text routes a stop to `your result`: the probe's own body is its one result channel",
+          all("your result" not in t for r, t in prompts.items() if r != "probe") and "your result" not in hv
+          and pr_.count("your result") == 1 and "write your result as a body file" in pr_)
+    check("every role's setup REFUSE and its tail stop by the role's stop channel",
+          all("on REFUSE stop by your role's stop channel, stated below" in t.splitlines()[1]
+              and "Never work around a hook or a refusal; stop by your role's stop channel." in t for t in prompts.values()))
+    check("the fixer routes every stop, code or no code, to BLOCKED.md on its step ref with the refusing command",
+          f"Your stop channel: every stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) first pushes `BLOCKED.md` "
+          f"to refs/heads/{WIP_NS}/t-1, code or no code, holding the refusing command and its last lines" in fx
+          and "a question opens it with a `Question:` line" in fx
           and all("BLOCKED.md" not in t for r, t in prompts.items() if r != "fixer"))
+    check("the designer stops on a `Design blocked:` note and the design reviewer on a `seat-refused` revise, each by its own push",
+          "a design.md whose first line is `Design blocked: <the refusing line>`" in prompts["designer"]
+          and f"`Design review: revise {head} seat-refused`" in prompts["design-reviewer"]
+          and "bus.sh push-design t-1" in prompts["designer"] and "push-design-verdict t-1" in prompts["design-reviewer"])
+    check("the probe stops by its result body holding the refusing command; body_push.sh stays its only output (null control)",
+          "the refusing command and its last lines" in pr_ and "refs/heads/handoff-body/t-1" in pr_
+          and "BLOCKED" not in pr_ and "push-design" not in pr_ and "refs/heads/probe/" not in pr_)
+    check("the fixer repairs a body_push.sh refusal other than CARRY-LANDED in the seat and keeps CARRY-LANDED as the stop",
+          "When body_push.sh refuses with anything but CARRY-LANDED" in fx
+          and "repair the body as the refusal line names and re-run `body_push.sh`" in fx
+          and "until refs/heads/handoff-body/t-1 names your code tip" in fx
+          and "exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`)" in fx
+          and re.search(r"re-run `body_push.sh`.*exits 4 \(its output", fx, re.S) is not None)
+    check("no other role is told the in-seat body repair (null control)",
+          all("re-run `body_push.sh`" not in t for r, t in prompts.items() if r != "fixer"))
+    check("the fixer reruns prepr.sh with PREPR_SKIP_CLOSURES=1 when its closures step fails here, said in Friction; no other role (null)",
+          "rerun it with `PREPR_SKIP_CLOSURES=1` (closures-autofix covers the pull request) rather than stopping, "
+          "and say so in a `## Friction` line of the body" in fx
+          and all("PREPR_SKIP_CLOSURES" not in t for r, t in prompts.items() if r != "fixer"))
+    fg = ("Never end your turn on a wait handed to a background task or subagent: wait in the foreground, bounded, "
+          "re-checking the condition, and push a ref (your return or your stop channel) before the session can end.")
+    check("the fixer and the reviewer carry the foreground-wait sentence, at the PR and at the handoff; no other role (null)",
+          all(fg in t for t in (fx, rv, hv)) and all(fg not in t for r, t in prompts.items() if r not in ("fixer", "reviewer")))
     check("no other role is told the merge-tree block rule (null control)",
           all("behind main but merges cleanly" not in t for r, t in prompts.items() if r != "reviewer"))
     check("no other role is licensed a step ref (null control)",
@@ -1743,7 +2020,7 @@ def self_test() -> int:
 GROUP_FLAGS = {
     "role": None, "group": None, "model": None, "head": None, "roster_ref": None,
     "pr": None, "nonce": None, "overlay": None, "design_exempt": None, "reviewed_head": None,
-    "carry_only": None, "record_pr": None, "part": None,
+    "carry_only": None, "record_pr": None, "part": None, "design_requested": None,
     "design": "dispatch_group reads the tip of design/<group> on origin",
     "topic": "the roster gives the topic (the group's branch)",
     "brief": "the roster gives the brief",
@@ -1777,6 +2054,8 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--record-pr", action="store_true", help="--group reviewer: a record-PR review (sonnet)")
     ap.add_argument("--part", type=int, default=0, help="--group fixer over five pending carries: the serial "
                     "part k to dispatch (the refusal without it prints the split)")
+    ap.add_argument("--design-requested", default="", help="--group designer or design reviewer of a group below "
+                    "L: the ref whose BLOCKED.md raises a `Design departure:` (PC-1113-09)")
     ap.add_argument("--repo")
     ap.add_argument("--overlay")
     ap.add_argument("--out")
@@ -1798,10 +2077,13 @@ def main(argv: list[str]) -> int:
             print(dispatch_group(args.role, args.group, args.model or "", roster_ref=args.roster_ref,
                                  head=args.head or "", pr=args.pr, design_exempt=args.design_exempt,
                                  nonce=args.nonce, overlay=args.overlay, reviewed_head=args.reviewed_head,
-                                 carry_only=args.carry_only, record_pr=args.record_pr, part=args.part))
+                                 carry_only=args.carry_only, record_pr=args.record_pr, part=args.part,
+                                 design_request=args.design_requested))
             return 0
         if args.part:
             raise Refusal("--part applies only with --group: the roster gives the carries it splits")
+        if args.design_requested:
+            raise Refusal("--design-requested applies only with --group: the roster gives the group's size")
         if not args.head:
             raise Refusal("--head is required without --group")
         brief = ""

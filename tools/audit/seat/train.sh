@@ -11,9 +11,12 @@
 #
 # `add` loads one verdicted pull request into the state dir's live train -- it
 # joins the batch after the one running -- or, with no train live, starts one
-# over it with the flags given (merge_train.py's `add`: one flock, one train per
-# state dir, ALREADY for a pull request already queued, ADD REFUSED <rule> for
-# one the admission refuses). It never takes the pidfile itself.
+# with the flags given whose first batch is the entry plus every ready verdicted
+# pull request (merge_train.py's `add`, `Train.ready_batch`; `--only` below, or
+# `--queue Q.json`, starts over a chosen set; `merge_train.py queue` prints the
+# ready set without starting anything). One flock, one train per state dir,
+# ALREADY for a pull request already queued, ADD REFUSED <rule> for one the
+# admission refuses. It never takes the pidfile itself.
 #
 # `add ... --priority` marks the entry HOTFIX: the train drains its spool into the
 # next batch priority entries first, then critical-path entries, then arrival order.
@@ -31,6 +34,8 @@
 #     after a block buffer fills;
 #   * a pidfile per state dir refusing a second live train on the same state
 #     (two concurrent trains on one state dir have corrupted a queue mid-run);
+#     the train it runs takes merge_train.py's repository lock (`repo_train`),
+#     so a second train on main under another state dir refuses too;
 #   * the log and the exit code under the state dir (train.log, rc), so a
 #     detached caller and the next session read the same places.
 # A launch runs the recommended set, `RECOMMENDED` in merge_train.py (the merge
@@ -92,7 +97,7 @@ if [ "${1:-}" = add ]; then
     elif [ "${rest[0]}" = --only ]; then
       add_only=--only; rest=("${rest[@]:1}")      # merge_train.py add's: the started train's first batch
     else
-      [ "${rest[0]}" = --queue ] && die "add takes no --queue: the started train's queue is the added entry"
+      [ "${rest[0]}" = --queue ] && die "add takes no --queue: a started train's first batch is the added entry plus every ready verdicted pull request; start over an exact set with train.sh --queue Q.json, or add --only"
       add_flags+=("${rest[0]}"); set -- "$@" "${rest[0]}"; rest=("${rest[@]:1}")
     fi
   done

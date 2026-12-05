@@ -6,7 +6,7 @@ import logging
 import math
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from functools import partial
-from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, cast
+from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, TypedDict, cast
 
 import aiohttp
 import voluptuous as vol
@@ -18,7 +18,6 @@ from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.translation import async_get_translations
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -147,6 +146,10 @@ from .const import (
     CONF_SLAB_THERMAL_MASS,
     CONF_SLAB_HEAT_TRANSFER,
     CONF_HEAT_PUMP_COP_NOMINAL,
+    CONF_COP_MAP,
+    CONF_COP_MAP_INCLUDES_DEFROST,
+    DEFAULT_COP_MAP,
+    DEFAULT_COP_MAP_INCLUDES_DEFROST,
     CONF_HEAT_PUMP_MAX_POWER,
     CONF_HEAT_PUMP_MIN_POWER,
     CONF_HEAT_PUMP_COP_PARTLOAD_DERATE,
@@ -496,6 +499,7 @@ from . import (
 )
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
+from . import cop_law
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -598,8 +602,8 @@ def entry_identity(user_input: Mapping[str, Any]) -> str:
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
 
 
-# The stubs type UNDEFINED as Incomplete; this is the same sentinel, typed.
-_KEEP_ID: UndefinedType = UNDEFINED
+# Typed per key, so a spread is checked against ``async_update_entry``.
+_IdentityWrite = TypedDict("_IdentityWrite", {"unique_id": str}, total=False)
 
 
 def _in_force(entry: Any) -> dict[str, Any]:
@@ -613,28 +617,27 @@ def identity_update(
     *,
     data: Mapping[str, Any] | None = None,
     options: Mapping[str, Any] | None = None,
-) -> str | UndefinedType:
-    """``unique_id=`` for a write of ``data``/``options`` that changes an
-    identity answer, re-derived as the reconfigure step does (D10-s1-01).
-
-    ``UNDEFINED`` (no write) when no identity answer changes, so an entry
-    keeps the id its setup gave it; a token or entity slot edited anywhere
-    else used to leave the old id, and a fresh setup of the same plant was
-    then accepted. ``UNDEFINED`` too when another entry already holds the
-    new id: the reconfigure step aborts there, and a write here would index
-    two entries under one id.
-    """
+) -> _IdentityWrite:
+    """The ``unique_id=`` keyword, spread into ``async_update_entry``, for a
+    write of ``data``/``options`` changing an identity answer, re-derived as
+    the reconfigure step does (D10-s1-01). Empty when no answer changes, so
+    the entry keeps its setup id (a slot edited elsewhere used to keep the
+    old id, and a fresh setup of the same plant was accepted), and when
+    another entry holds the new id: reconfigure aborts there, and a write
+    would index two entries under one id. A keyword left out, not Home
+    Assistant's "not given" sentinel, whose name 2026.12 deprecated (removed
+    in 2027.12) and the 2025.6 floor lacks under its new name."""
     new = {
         **(entry.data if data is None else data),
         **(entry.options if options is None else options),
     }
     unique_id = entry_identity(new)
     if unique_id == entry_identity(_in_force(entry)):
-        return _KEEP_ID
+        return {}
     held = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id)
     if held is not None and held is not entry:
-        return _KEEP_ID
-    return unique_id
+        return {}
+    return {"unique_id": unique_id}
 
 
 def _money(
@@ -1149,6 +1152,11 @@ def _room_thermometers() -> selector.EntitySelector:
             multiple=True,
         )
     )
+
+
+def _multiline_text() -> selector.TextSelector:
+    """A free-text field of several lines: the grid-fee rules, the performance map."""
+    return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))
 
 
 def _select(options: list[str], translation_key: str) -> selector.SelectSelector:
@@ -1839,6 +1847,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_HEAT_PUMP_MIN_POWER, _SUGGESTED, _number(0, 10, 0.5, 'kW')),
     _F("thermal_model", CONF_COMPRESSOR_MODULATION, _Suggested(COMPRESSOR_MODULATION_AUTO), _select(list(COMPRESSOR_MODULATIONS), 'compressor_modulation')),
     _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
+    _F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP), _multiline_text()),
+    _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
     # -- thermal_model_zones
     _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
@@ -1912,7 +1922,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product')),
     _F("grid_fees", CONF_GRID_FEE_MODE, DEFAULT_GRID_FEE_MODE, _select(list(grid_fee.MODES), 'grid_fee_mode')),
     _F("grid_fees", CONF_GRID_FEE_FIXED, DEFAULT_GRID_FEE_FIXED, _ByHass(lambda hass, cur: _money(5, 0.01, hass, cur, "/kWh"))),
-    _F("grid_fees", CONF_GRID_FEE_RULES, DEFAULT_GRID_FEE_RULES, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))),
+    _F("grid_fees", CONF_GRID_FEE_RULES, DEFAULT_GRID_FEE_RULES, _multiline_text()),
     _F("grid_fees", CONF_GRID_FEE_ENTITY, _STORED, _entity_of('sensor')),
     _F("grid_fees", CONF_CONTRACT_FIXED_PRICE, DEFAULT_CONTRACT_FIXED_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
     # -- solar_pv
@@ -3340,7 +3350,7 @@ class HeatPumpOptimizerConfigFlow(
                     entry,
                     data=data,
                     options=options,
-                    unique_id=identity_update(self.hass, entry, data=data, options=options),
+                    **identity_update(self.hass, entry, data=data, options=options),
                 )
                 await self.hass.config_entries.async_reload(entry.entry_id)
                 return self.async_abort(reason="reauth_successful")
@@ -3430,9 +3440,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         options = {**self._entry.options, **user_input}
         # The identity half of ``_save_or_menu``'s write (D10-s1-01); the
         # options themselves are written by the flow manager, as always.
-        uid = identity_update(self.hass, self._entry, options=options)
-        if uid is not UNDEFINED:
-            self.hass.config_entries.async_update_entry(self._entry, unique_id=uid)
+        if identity := identity_update(self.hass, self._entry, options=options):
+            self.hass.config_entries.async_update_entry(self._entry, **identity)
         return self.async_create_entry(title="", data=options)
 
     async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult:
@@ -3471,7 +3480,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         self.hass.config_entries.async_update_entry(
             self._entry,
             options=options,
-            unique_id=identity_update(self.hass, self._entry, options=options),
+            **identity_update(self.hass, self._entry, options=options),
         )
         step_id = (getattr(self, "cur_step", None) or {}).get("step_id")
         if step_id in self._ADVANCED_MENU:
@@ -3548,7 +3557,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         current = self._current
         if user_input is not None:
             user_input = _flatten_section_input(user_input)
-            errors = _power_errors(user_input, current) or _partload_errors(user_input, current)
+            errors = _power_errors(user_input, current) or _partload_errors(user_input, current) or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
             if not errors:
                 saved = dict(user_input)
                 _disarm_preset_on_derived_edit(saved, self._current)

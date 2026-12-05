@@ -3185,13 +3185,18 @@ check("the hand-scheduled reason has a label",
   check("UX-6: the saving against a thermostat is the month's own row",
     /Saved 148\.00 SEK \(19 %\) against a plain thermostat/.test(rcpPage));
   // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04; amended 2026-12-02): the
-  // reference has no wood, so on a house with wood configured the saving now
-  // subtracts an estimated firewood cost, labelled estimated; the note that the
-  // saving includes wood's heat and not its cost survives only when the cost is
-  // not counted. The null control is the page above: no wood, no note.
-  const rcpWood = (lang, cost) => {
+  // reference has no wood, so on a house with wood configured the saving
+  // subtracts an estimated firewood cost, labelled estimated; a month whose
+  // cost is not counted states no saving, is badged, and says why. Each label
+  // is the month row's own: the sensor's attribute, which follows the price in
+  // force now, is set to the other label and must not move a note. The null
+  // control is the page above: no wood, no note and no badge.
+  const rcpWood = (lang, rowCost) => {
     const st = JSON.parse(JSON.stringify(rcpStates));
-    if (cost !== undefined) st["sensor.heat_pump_optimizer_monthly_savings"].attributes.saving_wood_cost = cost;
+    const sav = st["sensor.heat_pump_optimizer_monthly_savings"].attributes;
+    sav.saving_wood_cost = rowCost === "estimated" ? "not_counted" : "estimated";
+    Object.assign(sav.savings_months[0], { saving_wood_cost: rowCost },
+      rowCost === "not_counted" ? { savings_sek: null, savings_pct: null } : {});
     st[DEFAULT_SPACE].attributes.wood_fuel = { ready: true, cheaper: false, show_whatif: true, slots: [] };
     const c = build(st);
     c.hass = { states: st, language: lang };
@@ -3200,19 +3205,31 @@ check("the hand-scheduled reason has a label",
     c._render();
     return collect(c.shadowRoot).join("\n");
   };
-  const rcpWoodNote = (page) => (page.match(/receipt-wood-note">([^<]*)/) || [])[1] || "";
+  const rcpWoodNotes = (page) => [
+    (page.match(/receipt-wood-note">([^<]*)/) || [])[1] || "",
+    (page.match(/savings-wood-note"[^>]*>([^<]*)/) || [])[1] || "",
+    (page.match(/savings-wood">([^<]*)/) || [])[1] || "",
+  ];
   const woodNoteEn = "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.";
   const woodNoteSv = "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.";
-  check("the receipt's saving on a wood house without a cost estimate says it includes wood's heat, not firewood's cost (en, sv)",
-    [undefined, "not_counted"].every((k) =>
-      rcpWoodNote(rcpWood("en", k)) === woodNoteEn && rcpWoodNote(rcpWood("sv-SE", k)) === woodNoteSv),
-    `${rcpWoodNote(rcpWood("en"))} | ${rcpWoodNote(rcpWood("sv-SE"))}`);
-  check("the receipt's saving on a wood house with an estimated cost says the cost is subtracted and estimated (en, sv)",
-    rcpWoodNote(rcpWood("en", "estimated")) === "The saving subtracts an estimated firewood cost." &&
-    rcpWoodNote(rcpWood("sv-SE", "estimated")) === "Sparandet drar av en uppskattad vedkostnad.",
-    `${rcpWoodNote(rcpWood("en", "estimated"))} | ${rcpWoodNote(rcpWood("sv-SE", "estimated"))}`);
-  check("no wood note on the receipt without wood",
-    !/receipt-wood-note/.test(rcpPage));
+  const woodEstEn = "The saving subtracts an estimated firewood cost.";
+  const woodEstSv = "Sparandet drar av en uppskattad vedkostnad.";
+  const rcpWoodUnEn = rcpWoodNotes(rcpWood("en", "not_counted"));
+  const rcpWoodUnSv = rcpWoodNotes(rcpWood("sv-SE", "not_counted"));
+  check("a wood month whose firewood cost is not counted states no saving, is badged, and says why on the receipt and the table (en, sv), by its own row",
+    rcpWoodUnEn.join("|") === `${woodNoteEn}|${woodNoteEn}|firewood not counted` &&
+    rcpWoodUnSv.join("|") === `${woodNoteSv}|${woodNoteSv}|ved ej räknad` &&
+    !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted")),
+    `${rcpWoodUnEn.join("|")} || ${rcpWoodUnSv.join("|")}`);
+  const rcpWoodEstEn = rcpWoodNotes(rcpWood("en", "estimated"));
+  const rcpWoodEstSv = rcpWoodNotes(rcpWood("sv-SE", "estimated"));
+  check("a wood month with an estimated cost says on the receipt and the table that it is subtracted and estimated (en, sv), unbadged, by its own row",
+    rcpWoodEstEn.join("|") === `${woodEstEn}|${woodEstEn}|` &&
+    rcpWoodEstSv.join("|") === `${woodEstSv}|${woodEstSv}|` &&
+    /Saved 148\.00 SEK/.test(rcpWood("en", "estimated")),
+    `${rcpWoodEstEn.join("|")} || ${rcpWoodEstSv.join("|")}`);
+  check("no wood note and no wood badge without wood",
+    rcpWoodNotes(rcpPage).join("") === "");
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.

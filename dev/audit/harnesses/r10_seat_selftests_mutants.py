@@ -90,7 +90,7 @@ MUTANTS = [
      "Wait for CI on this head \"\n            f\"somehow"),
     # r10-flow-design-stages-p2 E: the setup line's toolchain check.
     ("cloud_dispatch-11", "cloud_dispatch.py",
-     'f"`{SETUP_CHECK}`, and on REFUSE stop: report its line as your result and start no work. "', '""'),
+     'f"`{SETUP_CHECK}`, and on REFUSE {STOP_CHANNEL}, stated below, holding its line, and start no work. "', '""'),
     # r10-flow-design-stages-p2 F: the roster's model ruling, enforced at the dispatch.
     ("cloud_dispatch-12", "cloud_dispatch.py", "if not ruled or _family(model) == _family(ruled):", "if True:"),
     ("cloud_dispatch-13", "cloud_dispatch.py", "if not ruled or _family(model) == _family(ruled):", "if not ruled:"),
@@ -599,6 +599,19 @@ MUTANTS = [
     ("cloud_dispatch-21", "cloud_dispatch.py", 'if role == "reviewer" and (carry_only or record_pr):', "if False:"),
     ("cloud_dispatch-22", "cloud_dispatch.py", "    if fixer and roster is not None:  # the generated lines, after everything the roster wrote", "    if False:"),
     ("cloud_dispatch-23", "cloud_dispatch.py", "        at_handoff = not pr\n", "        at_handoff = False\n"),
+    # R11-DISPATCH-STOP-TEXT: each role's stop sentence and the design routes that read the design roles' stops.
+    ("cloud_dispatch-24", "cloud_dispatch.py", 'return first if first.startswith("Design blocked:") else ""', 'return ""'),
+    ("cloud_dispatch-25", "cloud_dispatch.py", "return sum(not verdict_first(repo_dir, c).endswith(SEAT_REFUSED) for c in shas)",
+     "return len(shas)"),
+    ("cloud_dispatch-26", "cloud_dispatch.py", 'if role == "designer" and verdict[1].endswith(SEAT_REFUSED):', "if False:"),
+    ("cloud_dispatch-27", "cloud_dispatch.py", '"body), repair the body as the refusal line names and re-run `body_push.sh`, "', '"body), "'),
+    ("cloud_dispatch-28", "cloud_dispatch.py", 'KERNELS_LINE + " " + FOREGROUND_LINE)', "KERNELS_LINE)"),
+    ("cloud_dispatch-29", "cloud_dispatch.py", '"not print your commit. " + FOREGROUND_LINE)', '"not print your commit.")'),
+    ("cloud_dispatch-30", "cloud_dispatch.py", '"`PREPR_SKIP_CLOSURES=1` (closures-autofix covers the pull request) rather than stopping, and say so "',
+     '"rather than stopping, and say so "'),
+    ("cloud_dispatch-31", "cloud_dispatch.py", 'f"{STOP_CHANNEL}.")', '"report it in your result instead.")'),
+    ("cloud_dispatch-32", "cloud_dispatch.py", '    _git(repo_dir, "fetch", "-q", "origin", sha)\n    r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:design.md"]',
+     '    r = subprocess.run(["git", "-C", repo_dir, "show", f"{sha}:design.md"]'),
     ("bus-16", "bus.sh", '  [ "$tip" = "$h" ] || die "dispatch-handoff: handoff/$t is at ${tip:-nothing}, not $h; a reviewer is dispatched at the handoff tip"  # mut:handofftip', "  true"),
     ("bus-17", "bus.sh", """  if awk -v k="topic:$t $h " 'index($0, k) == 1 { f = 1 } END { exit !f }' "$S/dispatched" 2>/dev/null; then  # mut:handoffdup""", "  if false; then"),
     ("bus-18", "bus.sh", """  done < <(awk -v k="topic:$t " 'index($0, k) == 1' "$S/dispatched" 2>/dev/null)  # mut:rekeyfilter""", "  done < /dev/null"),

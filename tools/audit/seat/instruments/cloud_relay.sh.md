@@ -63,13 +63,16 @@
   orchestrator's whole beat as ONE entry point (it replaces the session-local
   `relay_watch.sh`): a driver calls it once per tick, or `--loop` repeats it
   (default every 120 s). A pass takes the one open-PR listing, then runs the relay arm above,
-  then with `--confirm` the confirm arm, then the handoff arm (its serial updates
-  come after a returned verdict is posted), then the stuck arm. Stuck arm (a
+  then with `--confirm` the confirm arm, then the handoff arm (which launches
+  its updates as jobs and never waits on one, so a pass ends in seconds and a
+  verdict returning during an update posts on the next pass), then the stuck arm. Stuck arm (a
   report-only trial, triage P163): each branch lock held now whose recorded
   start epoch is older than `HPO_PUSH_STUCK_SECS` (default 900) prints
   `STUCK <branch> <pid> <age>s` (the lock's name, the run's pid) and is
   `OWED <utc> push-stuck <branch> <pid> STUCK ...` in `<log>.level`; a
-  released lock is never read. Confirm arm: the ledger is written
+  released lock is never read. A lock whose name is exactly one a live relay
+  job recorded has `HPO_RELAY_JOB_STUCK_SECS` (default 7200) instead, and its
+  why ends ` relay-job`; a hand run's lock sharing its prefix keeps 900 s. Confirm arm: the ledger is written
   before confirm runs, so a confirm that failed, or a relay by a stale script
   or a call without `--confirm`, was never confirmed later (#2659, #2632). For
   every `review/<pr>` tip the relay pushed (its `bus-nonce:` matches a
@@ -87,13 +90,25 @@
   (`fix/<t>-pr` is `<t>-pr`, then `<t>`: review_packet.py's read, so #3358's
   `handoff/r10-combi-tank-pr` is not left behind an older `handoff/r10-combi-tank`);
   if `handoff-body/<topic>` and `handoff/<topic>` exist and the handoff is
-  not an ancestor of the PR head, it runs `update_pr.sh <branch> <code-sha>
-  <BODY.md> <issues>` (issues = the body's closing keywords; BODY.md is written
-  to a per-run `cloud-body.*` directory under the state dir and removed after,
-  since prepr refuses a body directly in a shared temp root), then
-  `approve_held_runs.sh` on the branch, then `bus.sh dispatch <pr> <new head>
-  cloud`, and appends `OWED reviewer-fire <pr> <head40> <nonce> <utc>` to the
-  log (firing the cloud reviewer stays with the orchestrator). It only updates an
+  not an ancestor of the PR head, it launches `update_pr.sh <branch> <code-sha>
+  <BODY.md> <issues>` as a detached job (issues = the body's closing keywords;
+  the job is a `relay-jobs/job.*` directory under the state dir holding BODY.md,
+  its fields, start, wrapper pid, output and, at its end, its status, removed
+  at the reap, since prepr refuses a body directly in a shared temp root). The
+  wrapper runs outside the relay's process tree in a group of its own, and the
+  update in another (pr_own_group): a stopped relay, or a signal to its group,
+  leaves the job, and the update ends its own tree. Each handoff arm first reaps
+  every ended job, printing `REAPED #<pr> rc=<n> after <s> s` (the enumerator
+  of the job bound: `grep -o 'REAPED #[0-9]* rc=[0-9]* after [0-9]* s' <log>`),
+  and runs its tail: a BUSY 75 is skipped, a refusal recorded as below, and on
+  success `approve_held_runs.sh` on the branch, then `bus.sh dispatch <pr> <new
+  head> cloud`, and `OWED reviewer-fire <pr> <head40> <nonce> <utc>` in the
+  log (firing the cloud reviewer stays with the orchestrator). A wrapper gone
+  with no status is reaped rc 1, retry class, `update ended without status`; a
+  partial status keeps the job. Then it launches up to `HPO_RELAY_UPDATE_SLOTS`
+  (default 1) live jobs: a PR with an unreaped job is `handoff-skipped ...
+  #<pr> UPDATING pid=<p> <age>s`, one past the bound `#<pr> QUEUED: <n> of <m>
+  update slot(s) running`, and a key reaped this pass waits for the next. It only updates an
   existing PR, which the soft cap never refuses (it gates only group dispatch).
   Hold: `cloud-handoff-hold` under the state dir lists PR numbers, one per line
   (blank and `#` lines allowed); only the orchestrator writes it. A listed PR
@@ -104,12 +119,13 @@
   pass (rc 2, `OWED handoff-hold-malformed` in `<log>.level`), never hold-all or hold-none.
   `cloud_relay.sh held <pr>` answers from the same file (rc 0 held, 1 not, 2
   malformed) for a driver that updates PRs itself.
-  Tools tree (P283): the update runs `update_pr.sh` from `<state>/relay-tools`,
+  Tools tree (P283): the update runs `update_pr.sh` from `<state>/relay-tools-<k>`, one per update slot,
   a worktree the relay adds once detached and checks out at origin/main before
   each update when clean, so `pr_tools_fresh` passes however stale the relay's
   own checkout is (never moved: bash reads a running script as it goes). A
   dirty tree is refused by name, left untouched and owed as `handoff-update`;
-  one held by a live relay (`relay-tools.lock`, a dead pid's taken over) is
+  one held by a live relay or job (`relay-tools-<k>.lock`, the job's wrapper pid
+  once launched, freed at the job's end; a dead pid's taken over) is
   busy, owed `handoff-skipped` for the pass, and retried next pass.
   No skip of a handoff the head lacks is silent (#3358): a hold-file skip is
   `handoff-held ... #<pr> HOLD`; no body ref is
@@ -197,6 +213,23 @@
   commit newer than it, prints `SEAT ENDED NO RETURN <topic>` and is
   `OWED <utc> seat-no-return <ref> <sha> SEAT ENDED NO RETURN <topic> <age>h`
   in `<log>.level`. Git only; deleting the dispatch ref disposes it.
+  No body (R11-CARRY-RELAY-P12 carry 0; `dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md`):
+  inside the window, a fixer dispatch whose `handoff/` or `handoff-wip/<topic>`
+  moved after it while `handoff-body/<topic>` did not, and whose newest code
+  commit is older than `HPO_RELAY_NOBODY_SECS` (default 3600), is `OWED <utc>
+  seat-no-return <ref> <sha> NO BODY <topic> code <tip12> <age>min continuation`,
+  or `... pending fold` when the stop names `body_push: REFUSED CARRY-LANDED`
+  alone by the carry-fold arm's reading (below); it reads its own listing of the
+  four refs (the kept body's included) by name.
+- Carry-fold arm (R11-CARRY-FOLD-REFUSAL): a stop is a BLOCKED.md at
+  `handoff-wip/<topic>`; its refusal kinds are read from `REFUSAL`, the record
+  `body_push.sh` keeps beside the refused body on `handoff-wip/<topic>-body`,
+  never from the seat's BLOCKED.md prose. CARRY-LANDED alone is folded
+  (`carry_fold.py`, then `body_push.sh` from `handoff/<topic>`'s tip); a kept
+  body with no `REFUSAL` is one `predates REFUSAL: fold by hand` level line,
+  never parsed; with no kept body the BLOCKED.md is read for the level line only,
+  a refusal line indented or not. `cloud_relay.sh stop-kinds <wip> <kept|''>`
+  prints a stop's kinds (rc 1: no BLOCKED.md; rc 2: no `REFUSAL`).
   Confirm arm (P332): a relayed `review/<pr>` whose PR is not in the pass's
   open-PR listing prints `confirm skip #<pr>: not open` once and is settled,
   owed nothing; a failed listing skips nothing.
@@ -213,7 +246,7 @@
   draft refuses it naming both heads. `HPO_RELAY_CLASSIFY` replaces the command. A fired session
   with no return ref after the bounded window is `SEAT ENDED NO RETURN` (the no-return arm above).
 - Owed red text (OWED-RED-TEXT-TO-CLOUD): a cloud seat has no `gh`. When the
-  carry-fold arm reads a `handoff-wip/<topic>` BLOCKED.md naming
+  carry-fold arm reads a stop naming
   `body_push: REFUSED PREDICTOR` whose `PREDICT <check> ...` lines name a check
   in `merge_train.py owed-reds` (an unreadable set: every failing check), it reads
   that check at the topic's open PR head (`failure_logs.sh`: name, conclusion,

@@ -639,6 +639,9 @@ INERT_EXCEPT = (
     # their self-tests, so the tools/audit/seat/ INERT prefix must not hide them.
     "tools/audit/seat/ci_priority.py",
     "tools/audit/seat/ci_pause.py",
+    # R11-CLOSEOUT-POLICY-FRICTION: ci_pause.py imports ci_rerun.py for its inherited-red
+    # read, so tests/entities.py's run of that self-test opens it. Same route as ci_priority.py.
+    "tools/audit/seat/ci_rerun.py",
     # R11-PRE-STANDING-SCRIPTS: the tick loads the owed watch (its fired-ledger,
     # seat-on and FIRE-OWED reads moved there), so that self-test reads it. Same
     # route as ci_priority.py: the prefix stays INERT, the file joins the closure.

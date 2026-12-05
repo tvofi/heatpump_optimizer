@@ -236,6 +236,7 @@ from .fabric_learning import (
     zone_capacity as _zone_capacity,
 )
 from . import circulation
+from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
@@ -456,10 +457,10 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
         return None
 
 
-def _stored_learner(stored: Mapping[str, Any], key: str, samples: str, apply: Callable[[float], None]) -> int | None:
+def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
     """Apply a scalar learner's stored ``key`` (the thermal store's four); its
-    ``samples`` count, or None where the key is absent or does not parse."""
-    if (value := stored.get(key)) is None:
+    ``samples`` count, or None where the key is absent (or ``None``) or does not parse."""
+    if key is None or (value := stored.get(key)) is None:
         return None
     try:
         apply(float(value))
@@ -1252,8 +1253,8 @@ def _watch_lift(coord: Any, dhw_curve: bool) -> tuple[float, bool | str] | None:
     supply = coord._flow_bias.last_supply_c
     if supply is None:
         return None
-    return float(coord._thermal_model.flow_lift_factor(
-        float(ctx._current_state.outdoor_temperature), supply)), "lift"
+    return float(coord._thermal_model.lift_factor(
+        float(ctx._current_state.outdoor_temperature), supply)), cop_law.lift_curve(ctx._thermal_params.cop_map)
 
 
 def _freq_fold_blocked(coord: Any) -> bool:
@@ -1288,10 +1289,10 @@ def _accuracy_freeze_allows_sample(reason: str | None) -> bool:
 
 
 def _planned_split(pending: dict[str, Any]) -> tuple[float, float]:
-    """An interval's planned (space, dhw) kW; an absent channel planned 0.
+    """An interval's planned (space, dhw) kW, the duty split; an absent channel planned 0.
 
-    The one reading of the plan's split: the energy settlement books by it
-    and the diagnosis record apportions the meter by it, so the two agree.
+    The diagnosis record apportions the meter by it; the energy settlement's
+    hot-water line recounts it by use on a combi store (``heat_energy.recount_dhw``).
     """
     return (
         float(pending.get("space_power") or 0.0),
@@ -1309,8 +1310,8 @@ def _settle_interval_diag(
     captured when it began. The meter reads the whole pump; the model's
     power input is the space channel. Apportion the measured draw by the
     interval's attribution (``heat_energy``: the mode dwell where observed,
-    else the plan's own split), the same split the energy settlement uses, so
-    the power swap compares space against space.
+    else the plan's own split), the duty split, so the power swap compares
+    space against space.
     """
     diag = pending.get("diag")
     if diag is None or sample.actual_temp is None:
@@ -4536,8 +4537,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         self._load_scalar_learners(stored)
         # Re-anchored before anything solves; gated write, last: `updated_at` defeats the hash skip.
-        save = self._reanchor_house_heat_loss_scale(stored) or not all(
-            k in stored for k in _HEAT_LOSS_ANCHOR_KEYS)
+        save = self._reanchor_house_heat_loss_scale(stored) or not all(  # a moved COP law is written once, under its anchor
+            k in stored for k in _HEAT_LOSS_ANCHOR_KEYS) or cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map)
         self._measured_cop = MeasuredCop.from_dict(stored.get("measured_cop") if _COP_BASELINE_KEY in stored else None)
 
         # v4.0.0 T4a — the detectors' memory. Absent from every pre-T4
@@ -4548,12 +4549,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if isinstance(raw_baseline, dict):
             for key, entry in raw_baseline.items():
                 try:
-                    # "4" is a pre-v5.3.0 space-curve bucket and is kept as
-                    # one; "4:dhw" is the hot-water curve's own baseline and
-                    # "4:lift" the lift-normalised space baseline (#1067).
-                    text, _, tag = str(key).partition(":")
-                    tags: dict[str, bool | str] = {"": False, "dhw": True, "lift": "lift"}
-                    self._cop_baseline[(int(text), tags[tag])] = _learned_pair(entry)
+                    self._cop_baseline[cop_law.baseline_bucket(key)] = _learned_pair(entry)
                 except (TypeError, ValueError, OverflowError, IndexError, KeyError):
                     continue
         raw_events = stored.get("immersion_events")
@@ -4589,12 +4585,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_save_thermal_learning()
 
     def _load_scalar_learners(self, stored: Mapping[str, Any]) -> None:
-        """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser."""
+        """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser
+        (a COP scale learned on another law than the one in force is not loaded: ``cop_law.scale_key``)."""
         n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
             ("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
             ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
             ("lower_floor_loss_ratio", "lower_floor_loss_samples", self._apply_lower_floor_loss_ratio),
-            (_COP_STORE_KEY, "cop_samples", self._apply_cop_scale))]
+            (cop_law.scale_key(stored, getattr(self, "_ctx", self)._thermal_params.cop_map, _COP_STORE_KEY),
+             "cop_samples", self._apply_cop_scale))]
         cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples, self._cop_samples)
         (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples,
          self._cop_samples) = (c if v is None else v for v, c in zip(n, cur))
@@ -4664,15 +4662,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # all costs on the nameplate figure.
             _COP_STORE_KEY: self._cop_scale,
             "cop_samples": self._cop_samples,
+            **cop_law.anchor_entry(getattr(self, "_ctx", self)._thermal_params.cop_map),
             "measured_cop": self._measured_cop.as_dict(),  # the sensor's value, kept across a restart
             # v4.0.0 T4a — the detectors' memory, all additive keys.
             "vent_cusum": self._vent_cusum.as_dict(),
-            # A space-curve bucket keeps its pre-v5.3.0 key ("4"); a DHW-curve
-            # bucket rides alongside under "4:dhw". Under _COP_BASELINE_KEY, so
-            # a downgrade reads no baseline and starts afresh, never one mixing
-            # measured and inferred samples.
+            # Under _COP_BASELINE_KEY, so a downgrade reads no baseline and
+            # starts afresh, never one mixing measured and inferred samples.
             _COP_BASELINE_KEY: {
-                (f"{k[0]}:{'dhw' if k[1] is True else k[1]}" if k[1] else str(k[0])): [
+                cop_law.baseline_key(k): [
                     round(v[0], 4),
                     int(v[1]),
                 ]
@@ -7608,13 +7605,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._cut_action, functools.partial(self._async_step_tail, True)), on)
 
     async def _write_supply(self, on: bool) -> None:
-        """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, minimums, frost hold."""
+        """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, minimums, frost hold, fault hold."""
         held = pump_arbiter.state_for(self)
-        value = fault_hold.gate(self.entry, held, self.arbiter_inputs(), frost_hold.gate(held, self.arbiter_inputs, supply_hold.hold_supply(held, self.arbiter_inputs, boost.held_for(self), await supply_hold.supply_write(
-            self.entry, held, self.arbiter_inputs(), early_cutoff.allow_on(early_cutoff.state_for(self), on), self._pump_signals))))
+        value, reason = await supply_hold.gated(on, self.entry, held, self.arbiter_inputs, boost.held_for(self), self._pump_signals, functools.partial(
+            early_cutoff.allow_on, early_cutoff.state_for(self)), functools.partial(frost_hold.gate, held, self.arbiter_inputs))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
-            await pump_arbiter.write_supply(self, switch_entity, value)
+            await pump_arbiter.write_supply(self, switch_entity, value, reason)
     # ------------------------------------------------------------------
     # Published state
     # ------------------------------------------------------------------
@@ -7764,6 +7761,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 (self._house_heat_loss_samples, self._lower_floor_loss_samples, self._solar_aperture["n"]),
                 {k: boost.learning_freeze(self, r) for k, r in self._learner_freezes.items()}),
             "cop_scale": round(self._cop_scale, 3),
+            **cop_law.basis_view(ctx._thermal_params.cop_map),
             "cop_samples": self._cop_samples,
             "measured_cop": self._measured_cop.cop,
             "measured_cop_at": None if self._measured_cop.at is None else self._measured_cop.at.isoformat(),
@@ -9862,6 +9860,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),
             "dhw_power": float(self._current_action.get("dhw_power", 0.0)),
+            "combi_dhw_fraction": self._current_action.get("combi_dhw_fraction"),
             # T6: why the plan wanted this interval's draw, captured at
             # prediction time — the plan that commanded the draw, not
             # whatever plan exists when the interval settles.
@@ -10026,14 +10025,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> None:
         """Accumulate realised energy and cost, split DHW versus space.
 
-        Uses the *measured* draw when one exists so the totals reflect reality
-        rather than the commanded plan; that distinction is the whole reason
-        the Energy dashboard is worth feeding.
+        Uses the *measured* draw when one exists, else the commanded plan.
 
-        One meter, two circuits: the DHW/space split is the time the mode
-        entity shows in each duty where observed, else what the plan asked each
-        circuit to draw (``heat_energy.attribution``). That is stated in the
-        sensor attributes rather than presented as measured.
+        One meter, two circuits: the duty split is the time the mode entity
+        shows in each duty where observed, else what the plan asked each
+        circuit to draw (``heat_energy.attribution``). On a combi store the
+        hot-water line recounts it by use (``heat_energy.recount_dhw``). The
+        sensor attributes state it rather than present it as measured.
 
         The resistive carve-out stays METER-DRIVEN, deliberately: #1067's
         heater flags say an element is running, never how many kilowatts it
@@ -10086,7 +10084,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The interval ``pending`` governed, read at this cycle's close: an
         # unplanned charge books as hot water (the whole-unit rule).
         dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw))
-        dhw_energy = energy * dhw_share
+        dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
         space_energy = energy - dhw_energy
 
         self._energy_totals["space_energy_kwh"] += space_energy
@@ -10128,8 +10126,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         metered = energy - resistive_kwh
         self._ledger.add(when, "spot", kwh=metered, sek=metered * spot)
         # T6: the same metered kWh again, partitioned by WHY the plan drew
-        # them — the space share under the space slot's reason, the DHW
-        # share under the DHW slot's. A partition, not a bonus column: the
+        # them — the duty split's space share under the space slot's reason,
+        # its DHW share under the DHW slot's, never the combi recount. A partition, not a bonus column: the
         # reason lines must sum to the spot line, or every receipt built
         # from them overstates. A reason names WHY the plan ran a channel, so
         # a channel the plan was drawing nothing on books outside the plan
