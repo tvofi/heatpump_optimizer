@@ -926,6 +926,17 @@ async def press(
     spawn(coord.async_apply_held())
 
 
+def _block_targets(held: BoostState, channel: str, entry: tuple[str, ...], now: datetime, *, extending: bool) -> tuple[str, ...]:
+    """The channels one block press writes: ``CHANNEL_ALL`` is every channel
+    in ``entry``, and its extension adds to the live blocks alone, so a
+    channel the user freed stays free."""
+    if channel != CHANNEL_ALL:
+        return (channel,)
+    if extending:
+        return tuple(one for one in entry if held.block_active(one, now))
+    return entry
+
+
 async def set_block(
     coord: Any,
     channel: str,
@@ -937,15 +948,15 @@ async def set_block(
 ) -> None:
     """Start (``duration`` long), extend by ``extend``, or cancel a block.
 
-    ``CHANNEL_ALL`` is every channel the entry has, one expiry for each. A
-    live safety floor does not refuse the press: the block is held off
-    until it clears (``hold_off``).
+    ``CHANNEL_ALL`` is every channel the entry has, one expiry for each
+    (``_block_targets``). A live safety floor does not refuse the
+    press: the block is held off until it clears (``hold_off``).
     """
     await session_restored(coord)
     now = dt_util.now()
     held = held_for(coord)
-    channels = (CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)) if channel == CHANNEL_ALL else (channel,)
-    for one in channels:
+    entry = CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)
+    for one in _block_targets(held, channel, entry, now, extending=active and extend is not None):
         held.set(one, active, now, block=True, duration=duration, extend=extend)
     await persist(coord)
     if refresh:
