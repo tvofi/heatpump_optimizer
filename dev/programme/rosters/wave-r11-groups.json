@@ -9307,7 +9307,8 @@
    "issues": [],
    "fixes": [],
    "carry": [
-    "From r11-seam-product-text, body item 0a8cc03e: R11-OWNER-LANGUAGES: a new language cannot ship without its own quote-style rule. `tests/entities.py` requires `set(_PT_STYLE_BAD) == set(SHIPPED_LANGS)`, and its English-label and sentence-case rules take a language-keyed table. Carry: R11-OWNER-LANGUAGES (items 0a8cc03e)"
+    "From r11-seam-product-text, body item 0a8cc03e: R11-OWNER-LANGUAGES: a new language cannot ship without its own quote-style rule. `tests/entities.py` requires `set(_PT_STYLE_BAD) == set(SHIPPED_LANGS)`, and its English-label and sentence-case rules take a language-keyed table. Carry: R11-OWNER-LANGUAGES (items 0a8cc03e)",
+    "From r11-d12-card-buffer-label, body item 7c19f793: The new en/sv/de key `setup.box_system_water` needs a row in every language R11-OWNER-LANGUAGES adds; the card's translation-parity check refuses a language missing it. Carry: R11-OWNER-LANGUAGES (items 7c19f793)"
    ]
   },
   {
