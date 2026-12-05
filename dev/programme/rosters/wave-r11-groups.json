@@ -11679,10 +11679,10 @@
    "brief": "Owner order (tvofi, 2026-12-02): fix the nightly mutation budget overrun. The mutation-ledger job in .github/workflows/nightly.yml draws a slice through `drain_pool` (tests/mutation_table.py) sized by its max flag times the shard count, but each shard spends a large part of its minutes budget on driver baselines before the first mutant, and most of the drawn slice ends NOT RUN as would-overrun; the orchestrator's 2026-12-02 measurement over the last good nights read roughly one in six drawn sites evaluated. Build: size the draw from measured cost (baseline seconds plus per-mutant seconds from tests/closures.json), cut the baselines a shard repeats (cache or share them, or run only the drivers its slice needs), and use more shards where the runner budget allows, so evaluated sites per night rise and NOT RUN falls toward zero. No CI billing raise (owner ruling): stay within the current runner minutes. Null control: with the cost model disabled the draw equals main's. Measure before and after from two nightly runs: drawn, evaluated and not-run per shard (the DRAIN SHARD lines). Hot files: R11-INSTR-SURVIVOR-LEDGER touches the same two files; build on its merged head.",
    "resume": {
     "stage": "not-started",
-    "branch": "fix/r11-instr-ref-names",
-    "commit": "f20a6d5273429cc0b5bbb26818afc08306060c09",
+    "branch": "fix/r11-ci-mutation-budget",
+    "commit": null,
     "last_step": null,
-    "next_step": "dispatch the fixer; re-measure every carry first",
+    "next_step": "fixer dispatched 2026-12-05 (M, no design); measure DRAIN SHARD lines before and after; 12-05 baseline: 8 full nightlies drew 2560, started 376 (14.7%), pinned 87",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-INSTR-mutation-proof, R11-INSTR-SURVIVOR-LEDGER): owner order tvofi 2026-12-02: fold mutation items 1-3 into round 11; exempt from the instrument freeze as an owner order",
     "pr": null
    },
@@ -13585,6 +13585,60 @@
     "last_step": null,
     "next_step": "designer (M) now on design/r11-docs-supported-installs; design review; fixer only on Design review: approve and after every after-edge, in the round-end docs pass",
     "note": "owner item, tvofi 2026-12-05, via the orchestrator; created by the roster seat; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity): README.md and docs/setup.md, docs/configuration.md are shared with R11-SEAM-docs and the open D12 and owner groups; this group writes one generated table and its link, after-edged behind them, and R11-SEAM-docs verifies it last | set-size M -> L (cite handoff/audit-r11-roster@dd87deb546dbe3f043b89f23e0df9c00dc1508ca)",
+    "pr": null
+   }
+  },
+  {
+   "group": "R11-MUTATION-SURVIVOR-ROUTING",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-CI-MUTATION-BUDGET"
+   ],
+   "files": [
+    "tests/mutation_survivors.json",
+    "tests/mutation_ledger/survivor_triage",
+    "tests/mutation_table.py",
+    ".github/workflows/nightly.yml"
+   ],
+   "hot_files": [
+    "mutation_survivors.json",
+    "survivor_triage",
+    "mutation_table.py",
+    "nightly.yml"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "architect_note": "Test seam: every recorded survivor and every gap verdict names who owes its killing check, and a check refuses an unowned one, so the survivor half of the mutation loop has a consumer.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Orchestrator order (round 11, mandate 6893738184), from the 2026-12-05 nightly-mutation measurement at main 004f30d3f5: the survivor half of the mutation loop has no consumer. tests/mutation_survivors.json (R11-INSTR-SURVIVOR-LEDGER, #4039) held 108 open rows, none routed, growing about 36 a night; its only reader is drain_pool (tests/mutation_table.py load_survivors), which orders survivors after unmeasured sites, and that is de-prioritisation, not routing. tests/mutation_ledger/survivor_triage held 229 verdict rows, 62 of them verdict gap, and 30 of the 62 name no issue, group or PR; a gap verdict is a disposition, so the site leaves the unpinned count and nothing reads it back. Re-measure every number at your own merge base; never carry these. Build: (1) the register gains a routed/owner field per row (an owning roster group, an issue number, or a named test-debt destination), and the nightly writer that records survivors preserves it for a row it re-records; (2) a gap verdict carries the same owner field; (3) a check in tests/mutation_table.py (beside triage_problems and completeness_problems) refuses an unowned gap verdict and an unowned register row older than a bound the design sets, so a fresh nightly row is not an instant red on main; (4) route every open register row and every unowned gap verdict to its owning group (by module and seam on the round roster) or to a test-debt destination. Routing is assignment, not triage: per ci-autofix.md, survivor triage stays manual, a seat's judgement per site; never write, change or generate a triage verdict (equivalent or gap) in bulk or by script, and never move a site between survivor and verdict. Design first (L): the field's shape and allowed values, the age bound, where the check runs (tests lane, nightly or both), how the nightly writer keeps the field, how a destination group is resolved and kept valid as groups close, and the board read that surfaces unrouted rows; the orchestrator runs a local overlay meanwhile (r11/proto/survivor-route) as the prototype. Null control: with every row owned the check passes on unmutated main; with one owner removed it refuses that row by name. Measure before and after: open rows, routed rows, gap rows, unowned gap rows. Files shared with R11-CI-MUTATION-BUDGET (tests/mutation_table.py, nightly.yml): the fixer builds on its merged head.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-mutation-survivor-routing",
+    "commit": null,
+    "last_step": null,
+    "next_step": "designer (L) now on design/r11-mutation-survivor-routing; design review; fixer on Design review: approve and after R11-CI-MUTATION-BUDGET merges",
+    "note": "created 2026-12-05 by the orchestrator's mutation-register seat from local-reports/nightly-mutation-20261205.md; mandate 6893738184; overlap admitted (R11-CI-MUTATION-BUDGET): tests/mutation_table.py and nightly.yml are shared with R11-CI-MUTATION-BUDGET; after-edged behind it, design runs meanwhile",
     "pr": null
    }
   }
