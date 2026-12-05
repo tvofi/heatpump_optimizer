@@ -5721,6 +5721,90 @@ const restartStates = (patch = {}) => {
     rows.length === 26 && failed.length === 0, failed.join("; "));
 }
 
+// --- Scenario: each zone box is typed from its configured emitter (R11 D12 P2-G4)
+// The zone boxes were typed by position, the upper (or the single-zone house)
+// a radiator circuit and the lower a slab, whatever the questionnaire said,
+// while the model derives its slab store from the answer. `describe_setup`
+// now publishes `zone_emitters`, each drawn zone's answer (the single-zone
+// house is modelled from the lower answer), and the card types the box and
+// names the lower floor from it. The matrix: one or two zones x each zone's
+// answer floor, radiators or not given. Null control: an answer not given
+// draws exactly what it drew before, the positional type and title.
+{
+  const setupPage = (topo) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const su = build(states);
+    su._onCardClick({});
+    su.dialog.page = "setup";
+    su._render();
+    return collect(su.shadowRoot).join("\n");
+  };
+  const zoneBoxes = (page) => {
+    const out = {};
+    for (const g of page.split("<g>").slice(1)) {
+      if (!/class="setup-box"/.test(g)) continue;
+      const title = (/<text class="setup-title"[^>]*>([^<]*)</.exec(g) || [])[1];
+      const type = (/data-type="([a-z_]+)"/.exec(g) || [])[1];
+      if (title === "House" || title === "Upper floor") out.upper = { title, type };
+      if (title && title.startsWith("Lower floor")) out.lower = { title, type };
+    }
+    return out;
+  };
+  const TYPE = { floor: "slab", radiators: "radiator", none: null };
+  const answers = ["floor", "radiators", "none"];
+  const rows = [];
+  for (const twoZone of [false, true]) {
+    for (const upper of twoZone ? answers : ["none"]) {
+      for (const lower of answers) rows.push({ twoZone, upper, lower });
+    }
+  }
+  const failed = [];
+  for (const r of rows) {
+    const em = (a) => (a === "none" ? null : a);
+    // The single-zone house is the upper place, drawn from the lower answer.
+    const zone_emitters = r.twoZone
+      ? { upper_zone: em(r.upper), lower_zone: em(r.lower) }
+      : { upper_zone: em(r.lower), lower_zone: null };
+    const page = setupPage({
+      two_zone: r.twoZone, dhw: false, valve_mode: "manual",
+      buffer: { volume_l: 750, is_store: true, max_temp: 70 },
+      wood: { present: false },
+      edges: [["heat_pump", "buffer_tank"]], slots: [],
+      zone_emitters,
+    });
+    const z = zoneBoxes(page);
+    const houseAnswer = r.twoZone ? r.upper : r.lower;
+    const want = {
+      upper_type: z.upper && z.upper.type ===
+        (TYPE[houseAnswer] || "radiator"),
+      upper_title: z.upper && z.upper.title ===
+        (r.twoZone ? "Upper floor" : "House"),
+      lower: r.twoZone
+        ? z.lower && z.lower.type === (TYPE[r.lower] || "slab") &&
+          z.lower.title === (r.lower === "radiators"
+            ? "Lower floor (radiators)" : "Lower floor (slab)")
+        : !z.lower,
+    };
+    const bad = Object.keys(want).filter((k) => !want[k]);
+    if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")} ${JSON.stringify(z)}`);
+  }
+  check(`every row of the zone emitter matrix types its box (${rows.length} rows)`,
+    rows.length === 12 && failed.length === 0, failed.join("; "));
+
+  // Null control: a description with no `zone_emitters` at all (an older
+  // backend) draws the positional picture, byte-identical to one whose
+  // answers are not given.
+  const base = {
+    two_zone: true, dhw: false, valve_mode: "manual",
+    buffer: { volume_l: 750, is_store: true, max_temp: 70 },
+    wood: { present: false }, edges: [["heat_pump", "buffer_tank"]], slots: [],
+  };
+  check("a description without zone emitters draws the positional picture",
+    setupPage(base) ===
+      setupPage({ ...base, zone_emitters: { upper_zone: null, lower_zone: null } }));
+}
+
 // --- Scenario: the Outside box and the plan's real irradiance (T3b) --------
 // With no radiation sensor configured the plan still runs on Open-Meteo or
 // weather-derived irradiance every cycle; the setup diagram used to call

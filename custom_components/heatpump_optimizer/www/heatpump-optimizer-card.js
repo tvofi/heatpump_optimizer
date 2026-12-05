@@ -711,6 +711,7 @@ const STRINGS = {
     "setup.box_upper_floor": "Upper floor",
     "setup.box_house": "House",
     "setup.box_lower_floor": "Lower floor (slab)",
+    "setup.box_lower_floor_radiators": "Lower floor (radiators)",
 
     // setup slot rows / live values
     "setup.unavailable": "unavailable",
@@ -1604,6 +1605,7 @@ const STRINGS = {
     "setup.box_upper_floor": "Övervåning",
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedervåning (platta)",
+    "setup.box_lower_floor_radiators": "Nedervåning (radiatorer)",
 
     "setup.unavailable": "otillgänglig",
     "setup.source_weather": "väderprognos",
@@ -2364,6 +2366,7 @@ const STRINGS = {
     "setup.box_upper_floor": "Obergeschoss",
     "setup.box_house": "Haus",
     "setup.box_lower_floor": "Untergeschoss (Estrich)",
+    "setup.box_lower_floor_radiators": "Untergeschoss (Heizkörper)",
     "setup.unavailable": "nicht verfügbar",
     "setup.source_weather": "Wettervorhersage",
     "setup.not_configured": "nicht konfiguriert",
@@ -3296,6 +3299,10 @@ const SETUP_PLACE_TYPE = {
   upper_zone: "radiator",
   lower_zone: "slab",
 };
+// A zone's type is its configured emitter where `describe_setup` publishes
+// one in `zone_emitters` (R11 D12 P2-G4); the positional type above stands
+// only where the install gave no answer.
+const SETUP_EMITTER_TYPE = { floor: "slab", radiators: "radiator" };
 
 // ---- Text metrics for the setup drawing -----------------------------------
 //
@@ -4497,7 +4504,10 @@ function setupSvgHtml(topo, ctx) {
   box(2, L(topo.two_zone ? "setup.box_upper_floor" : "setup.box_house"),
     ["upper_zone"]);
   if (topo.two_zone) {
-    box(2, L("setup.box_lower_floor"), ["lower_zone", "floor_loop"]);
+    const lowerEmitter = (topo.zone_emitters || {}).lower_zone;
+    box(2, L(lowerEmitter === "radiators"
+      ? "setup.box_lower_floor_radiators" : "setup.box_lower_floor"),
+    ["lower_zone", "floor_loop"]);
   }
 
   // ---- what each box draws ------------------------------------------------
@@ -5037,7 +5047,8 @@ function setupSvgHtml(topo, ctx) {
     // is configured in it, dimmed while that coil is not modelled.
     const type = b.place === "wood_tank" && coilState !== "none"
       ? "coil"
-      : SETUP_PLACE_TYPE[b.place];
+      : SETUP_EMITTER_TYPE[(topo.zone_emitters || {})[b.place]] ||
+        SETUP_PLACE_TYPE[b.place];
     const badge = type
       ? `<g class="type-badge${type === "coil" && coilState === "off" ? " off" : ""}" data-type="${type}" aria-hidden="true"><circle class="badge-disc" cx="${b.x + colW - 2}" cy="${b.y + 2}" r="${SETUP_BADGE_R}" /><g transform="translate(${b.x + colW - 2} ${b.y + 2}) scale(0.92)">${SETUP_BADGE_GLYPH[type]}</g></g>`
       : "";
