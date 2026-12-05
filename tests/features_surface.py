@@ -2334,6 +2334,19 @@ for _tk_slot_row, _tk_key in (
         _tk_planned and _tk_got == (_tk_key, _tk_ids),
         f"plan={_tk_planned} got {_tk_got!r}",
     )
+# A plan with no prices to price a what-if against: its own key, not no_plan.
+_tk_prices = _tk_entry.runtime_data._prices
+_tk_entry.runtime_data._prices = []
+try:
+    _tk_got = _tk_refusal("simulate_plan", {"target_temp": 21.0})
+finally:
+    _tk_entry.runtime_data._prices = _tk_prices
+R.check(
+    "simulate_plan with a plan but no prices is refused as simulate_plan_no_prices "
+    "(#3798)",
+    _tk_planned and _tk_got == ("simulate_plan_no_prices", _tk_ids),
+    f"plan={_tk_planned} got {_tk_got!r}",
+)
 
 
 # The same window refusal through the two other services that take quiet
@@ -2361,6 +2374,59 @@ R.check(
     "apply_manual_plan refuses a slot ending before it starts with its rule's own "
     "key, filled with the slot's own times (#3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
+)
+# Every other manual-plan rule the service reaches, each read for its key and
+# for the values it fills, against the call's own input. The slot times carry
+# an explicit offset, so the parsed slot's isoformat() is the caller's string.
+# Two slots are sent where the rule picks one, so naming the other is wrong.
+from heatpump_optimizer.const import MANUAL_PLAN_WINDOW_HOURS as _TK_MP_HOURS  # noqa: E402
+
+_tk_mp_in = (_tk_at + timedelta(hours=1)).isoformat()
+_tk_mp_in_end = (_tk_at + timedelta(hours=2)).isoformat()
+_tk_mp_out = (_tk_at + timedelta(hours=_TK_MP_HOURS + 2)).isoformat()
+_tk_mp_out_end = (_tk_at + timedelta(hours=_TK_MP_HOURS + 3)).isoformat()
+for _tk_case, _tk_data, _tk_want in (
+    ("a slot with no end", {"space_slots": [{"start": "2030-06-01T10:00:00+00:00"}]},
+     ("manual_plan_invalid_slot", {"slot": repr({"start": "2030-06-01T10:00:00+00:00"})})),
+    ("an unparseable start",
+     {"space_slots": [{"start": "not-a-date", "end": "2030-06-01T11:00:00+00:00"}]},
+     ("manual_plan_invalid_datetime", {"value": "not-a-date"})),
+    ("a start that is not text",
+     {"space_slots": [{"start": 1030, "end": "2030-06-01T11:00:00+00:00"}]},
+     ("manual_plan_invalid_datetime", {"value": "1030"})),
+    ("two overlapping slots", {"space_slots": [
+        {"start": "2030-06-01T10:00:00+00:00", "end": "2030-06-01T12:00:00+00:00"},
+        {"start": "2030-06-01T11:00:00+00:00", "end": "2030-06-01T13:00:00+00:00"}]},
+     ("manual_plan_slots_overlap", {"start": "2030-06-01T10:00:00+00:00",
+                                    "end": "2030-06-01T12:00:00+00:00",
+                                    "next_start": "2030-06-01T11:00:00+00:00"})),
+    ("an expiry in the past", {"expires_at": "2000-01-01T00:00:00+00:00", "space_slots": []},
+     ("manual_plan_expiry_not_future", {"expires_at": "2000-01-01T00:00:00+00:00"})),
+    ("a second slot past the window", {"dhw_slots": [{"start": _tk_mp_in, "end": _tk_mp_in_end},
+                    {"start": _tk_mp_out, "end": _tk_mp_out_end}]},
+     ("manual_plan_slot_beyond_window", {"start": _tk_mp_out, "hours": str(_TK_MP_HOURS)})),
+):
+    _tk_got = _tk_refusal("apply_manual_plan", {"expires_at": "2031-01-01T00:00:00+00:00",
+                                                **_tk_data})
+    R.check(
+        f"apply_manual_plan refuses {_tk_case} as {_tk_want[0]}, filled with the "
+        "call's own values (#3798)",
+        _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
+    )
+# slots_not_a_list: the service schema refuses a non-list before the rule, so
+# its one caller-reachable form is the constructor itself; it fills nothing.
+from heatpump_optimizer.manual_plan import ManualPlanError as _TkMpError  # noqa: E402
+from heatpump_optimizer.manual_plan import parse_channel as _tk_mp_parse  # noqa: E402
+
+try:
+    _tk_mp_parse("10:00-11:00", _tk_at)
+    _tk_got = None
+except _TkMpError as _tk_err:
+    _tk_got = (_tk_err.reason, _tk_err.placeholders)
+R.check(
+    "a channel that is not a list is refused as slots_not_a_list with no "
+    "placeholder (#3798)",
+    _tk_got == ("slots_not_a_list", {}), f"got {_tk_got!r}",
 )
 
 # The diagnosis, when the worker cannot run it: the worker's English goes to
