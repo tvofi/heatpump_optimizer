@@ -209,7 +209,7 @@ dispatch_binding() { # verdict-file pr head -> 0 when the nonce binds to (pr, he
 # `REFUSE:` a retry loop re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
 review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns 3, 5 or 1
   local cls rc cause reds inh inh_rc why
-  cls=$(python3 "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review 2>&1); rc=$?
+  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review 2>&1); rc=$?
   cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
   reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
   # R11-CIRED-INHERITED: a pending head and a not-ready one are also asked whether the unit is
@@ -620,7 +620,7 @@ post_verdict() { # pr [expected sha] -> prints one BUS posted|refused|unsigned l
     "Fix review: merge "*)
       hsha=$(verdict_sha "$first") || hsha=
       if g=$(carry_head "$pr" "$hsha"); then at=$g; else g=$hsha; fi
-      cls=$(python3 "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict 2>&1); rc=$?
+      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict 2>&1); rc=$?
       case $rc in
         0|3|4) ;;
         1) printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \

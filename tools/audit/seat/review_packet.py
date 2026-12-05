@@ -215,7 +215,7 @@ def required_reading(pr: int, head: str) -> tuple[str, str]:
     ("RED", why): fail closed. HPO_CLASSIFY, read in merge_train.py, replaces
     the command for every caller (the self-test's stub)."""
     try:
-        r = subprocess.run([sys.executable, str(ROOT / "tools/audit/seat/merge_train.py"), "classify", head,
+        r = subprocess.run([sys.executable, "-I", str(ROOT / "tools/audit/seat/merge_train.py"), "classify", head,
                             "--repo", REPO, "--pr", str(pr), "--stage", "review"],
                            capture_output=True, text=True)
     except OSError as e:
