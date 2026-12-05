@@ -786,6 +786,13 @@ CODE_RUN_DEADLINE_SECONDS = 30 * 60
 STAGE_WORDS = {"ready": ("GREEN", 0), "pending": ("WAIT", 3), "not-ready": ("RED", 1)}
 
 
+def stage_answer(facts, stage: str):
+    """head_ready's answer over <facts> (Train.readiness_facts) for <stage>: a
+    caller holding one gathering asks several stages without a second read."""
+    import head_ready as hr
+    return hr.decide(facts, stage)
+
+
 def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = None) -> "tuple[int, str]":
     """The `classify` subcommand's one read at <sha>, as (exit code, line):
     GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4. A Stop is the caller's REFUSE.
@@ -2564,14 +2571,28 @@ class Train:
                 or (Busy(["sweep"]) if sweep_settling(runs, self.wall()) else None))
         return classify(last, required, busy) if busy else state
 
-    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None):
-        """THE gathering of head_ready's facts at <sha>, the head of <pr>, and its
-        answer for <stage> (R11-INSTR-head-readiness): the head's runs through
-        `classify_at` and `introduced`, `approval_owed`, the pull request's live
-        head and merge state, and main's tip's runs read only when the head
-        carries a red, so a green head costs no extra call. <runs> and <req>
-        spare reads a caller already made. Returns (head_ready.Answer, legacy
-        classify state, pending, red); an unreadable head is a Stop."""
+    def main_reading(self) -> "dict[str, str] | None":
+        """main's tip's latest completed run per context, as head_ready.class_red
+        reads it ({name: "green" | "red" | "cancelled"}); None when the tip or
+        its runs are unreadable."""
+        tip = self.out("gh", "api", f"repos/{self.repo}/commits/{self.base}", "--jq", ".sha")
+        mruns = self._check_runs(tip) if is_sha(tip) else None
+        if mruns is None:
+            return None
+        done = latest_runs([c for c in mruns if c.get("status") == "completed"])
+        return {n: "cancelled" if c.get("conclusion") == "cancelled" else run_state(c) for n, c in done.items()}
+
+    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None):
+        """THE gathering of head_ready's facts at <sha>, the head of <pr>
+        (R11-INSTR-head-readiness): the head's runs through `classify_at` and
+        `introduced`, `approval_owed`, the pull request's live head and merge
+        state, and main's tip's reading taken only when the head carries a red,
+        so a green head costs no extra call. A caller's reads are spared:
+        <runs>, <req>, <row> (a list row holding headRefOid and
+        mergeStateStatus) and <main> (a zero-argument reader of
+        `main_reading`'s shape, which a per-pass caller memoises). Returns
+        (head_ready.Facts, legacy classify state, pending, red); an unreadable
+        head is a Stop."""
         import head_ready as hr
         runs = self._check_runs(sha) if runs is None else runs
         if runs is None:
@@ -2582,34 +2603,34 @@ class Train:
         why = approval_owed(self, pr, sha, runs, req) if state == "red" else None
         last = latest_runs(runs)
         reds = sorted(n for n, c in last.items() if run_state(c) == "red")
-        main = None
-        if reds or intro:
-            tip = self.out("gh", "api", f"repos/{self.repo}/commits/{self.base}", "--jq", ".sha")
-            mruns = self._check_runs(tip) if is_sha(tip) else None
-            if mruns is not None:
-                done = latest_runs([c for c in mruns if c.get("status") == "completed"])
-                main = {n: "cancelled" if c.get("conclusion") == "cancelled" else run_state(c)
-                        for n, c in done.items()}
-        concl = {n: last[n].get("conclusion") or "" for n in reds}
-        required_reds = {} if why else {n: hr.class_red(n, concl[n], main, PR_ONLY) for n in red}
+        main_at = (main or self.main_reading)() if reds or red or intro else None
+        concl = {n: (last.get(n) or {}).get("conclusion") or "" for n in {*reds, *red}}
+        required_reds = {} if why else {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         if intro:
             required_reds[SELFTESTS] = hr.INTRODUCED
         judged_req = set(judged(req))
-        other = {n: hr.class_red(n, concl[n], main, PR_ONLY) for n in reds
+        other = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in reds
                  if n not in judged_req and n not in required_reds}
-        row = {}
-        raw = self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "headRefOid,mergeStateStatus")
-        try:
-            row = json.loads(raw) if raw else {}
-        except ValueError:
-            row = {}
-        live = str(row.get("headRefOid") or "")
+        raw = ""
+        if row is None:
+            raw = self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "headRefOid,mergeStateStatus")
+            try:
+                row = json.loads(raw) if raw else {}
+            except ValueError:
+                row = {}
+        live = str(row.get("headRefOid") or "") if isinstance(row, dict) else ""
         if not is_sha(live):
             raise Stop("head", f"could not read #{pr}'s live head: {raw[:120]}")
         facts = hr.Facts(asked=sha, live=live, merge_state=str(row.get("mergeStateStatus") or ""),
                          required_reds=required_reds, other_reds=other,
                          pending=tuple(pending) + ((SELFTESTS,) if intro is None else ()), approval=why)
-        return hr.decide(facts, stage), state, pending, red
+        return facts, state, pending, red
+
+    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None):
+        """`readiness_facts` at <sha> answered for <stage>: (head_ready.Answer,
+        legacy classify state, pending, red)."""
+        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main)
+        return stage_answer(facts, stage), state, pending, red
 
     def wait_ci(self, h: str, only: "list[str] | None" = None,
                 beat: "str | None" = None) -> list[str]:
