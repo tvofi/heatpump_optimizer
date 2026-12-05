@@ -12,3 +12,4 @@
 1796509689 HB alive
 1796510002 CKPT name_match 8 file(s)
 1796510005 SEAT name_match reported
+1796510008 HB module name_match rc=0 status=measured killed=3 survived=7
