@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/name_match.py:_names GUARD_OFF d3d6f9cc",
+  "killed_by": "tests/features.py",
+  "old": "        if device and words[: len(device)] == device:",
+  "reason": "Recorded by the R11-MUTPIN-name-match fixer with tools/audit/seat/mutant_run.py --spec, its command tests/features.py's #1067 W1067-G7 through G7b-3 block under features_block.py: GUARD_OFF (`if False:`) KILLED at the pinning head and SURVIVED at its base 3f27f27d60, NULL surviving at both; the killing check: the device's own words are stripped from a name that starts with them, and only from that one."
+}
