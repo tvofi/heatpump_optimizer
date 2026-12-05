@@ -2001,7 +2001,7 @@ def import_arm_self_test() -> int:
         g("add", "-A")
         g("commit", "-qm", "head")
         tracked = set(g("ls-files").split())
-        changed = set(g("diff", "--name-only", f"{base}...HEAD").split())
+        changed = set(g("diff", "--no-renames", "--name-only", f"{base}...HEAD").split())
         closures = {"tests/s.py": ["seat/dep.py", "seat/host.py", "tests/s.py"]}
         inert_reads = {"tests/s.py": [f"seat/sib{i}.py" for i in range(3)]}
         pairs, scripts = set(), set()
