@@ -872,7 +872,8 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
 
     _LOGGER.info("Updating thermal parameters: %s", params)
     for _entry_id, coord in targets:
-        await coord.async_update_thermal_params(params)
+        await coord.async_update_thermal_params(
+            _hot_water_kept(params, coord.effective_config, _HOT_WATER_PRESENCE_KEYS))
 
 async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Price a hypothetical comfort choice without disturbing operation.
@@ -1226,7 +1227,8 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     updated: dict[str, Any] = {}
     for entry in targets:
-        own = _schedule_for(updates, {**entry.data, **entry.options})
+        own = _hot_water_kept(
+            updates, {**entry.data, **entry.options}, _HOT_WATER_SCHEDULE_KEYS)
         if not own:
             continue
         options = {**dict(entry.options), **own}
@@ -1242,21 +1244,27 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 #: The schedule keys that set up a hot-water tank: its demand windows, its
 #: usable minimum and its setpoint (R11-D12-apply-schedule-dhw).
 _HOT_WATER_SCHEDULE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT})
+#: The set_thermal_parameters keys that ``dhw_enabled_from_config`` reads as a
+#: tank's presence (R11-D12-apply-schedule-dhw, carry 0).
+_HOT_WATER_PRESENCE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME})
 
 
-def _schedule_for(updates: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
-    """The part of a validated schedule one entry stores.
+def _hot_water_kept(
+    updates: dict[str, Any], stored: Mapping[str, Any], hot_water_keys: frozenset[str]
+) -> dict[str, Any]:
+    """The part of a validated service call one entry stores.
 
     An entry with no hot water (``dhw_enabled_from_config``) stores none of
-    the hot-water keys. ``dhw_windows`` is a presence key: stored on an entry
-    with no explicit switch, it configured a tank the install never had, and
-    the plan heated it (survey P2-G2). The minimum and setpoint of an absent
-    tank are settings nothing reads until a topology change adopts them
-    unseen. Switching hot water on is ``apply_topology``'s ``dhw`` field.
+    ``hot_water_keys``. ``dhw_windows`` and ``dhw_tank_volume`` are presence
+    keys: stored on an entry with no explicit switch, they configured a tank
+    the install never had, and the plan heated it (survey P2-G2). The minimum
+    and setpoint of an absent tank are settings nothing reads until a
+    topology change adopts them unseen. Switching hot water on is
+    ``apply_topology``'s ``dhw`` field.
     """
     if dhw_enabled_from_config(stored):
         return dict(updates)
-    return {k: v for k, v in updates.items() if k not in _HOT_WATER_SCHEDULE_KEYS}
+    return {k: v for k, v in updates.items() if k not in hot_water_keys}
 
 def _manual_targets(
     hass: HomeAssistant, target_entry: str | None
