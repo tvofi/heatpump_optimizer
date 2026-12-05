@@ -1,5 +1,0 @@
-RESULT window=full paused_state=paused legacy cursor resume -> KeyError: 'window'
-RESULT window=days:30 paused_state=paused legacy cursor resume -> rc=0 state=complete
-RESULT window=full paused_state=paused null: cursor with its window key resume -> rc=0 state=complete
-RESULT window=days:30 paused_state=paused null: cursor with its window key resume -> rc=0 state=complete
-head 8a3b2bf1455a412ac09465f31c95cc58d30e6455

@@ -1,0 +1,14 @@
+== legacy_resume on /tmp/tmp.V2AhBfy77P/cm_prev.py
+== null_resume on /tmp/tmp.V2AhBfy77P/cm_prev.py
+== legacy_resume on /root/wt/tools/audit/seat/corpus_mirror.py
+RESULT window=full paused_state=paused legacy cursor resume -> rc=0 state=complete
+RESULT window=days:30 paused_state=paused legacy cursor resume -> rc=0 state=complete
+== null_resume on /root/wt/tools/audit/seat/corpus_mirror.py
+RESULT window=full paused_state=paused null: cursor with its window key resume -> rc=0 state=complete
+RESULT window=days:30 paused_state=paused null: cursor with its window key resume -> rc=0 state=complete
+== legacy_resume on 8a3b2bf1
+RESULT window=full paused_state=paused legacy cursor resume -> KeyError: 'window'
+RESULT window=days:30 paused_state=paused legacy cursor resume -> rc=0 state=complete
+== null_resume on 8a3b2bf1
+RESULT window=full paused_state=paused null: cursor with its window key resume -> rc=0 state=complete
+RESULT window=days:30 paused_state=paused null: cursor with its window key resume -> rc=0 state=complete
