@@ -28,6 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import mixing_valve
+from .presets import EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
 from .wood_fuel import wood_furnace_on
@@ -51,6 +52,7 @@ from .const import (
     CONF_HEAT_PUMP_SWITCH_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
@@ -58,6 +60,7 @@ from .const import (
     CONF_POWER_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
+    CONF_UPPER_EMITTER,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_WOOD_TANK_BOTTOM_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY,
@@ -583,6 +586,29 @@ def layout_edges(
     return edges
 
 
+def _zone_emitters(
+    config: Mapping[str, Any], *, two_zone: bool
+) -> dict[str, str | None]:
+    """Each drawn zone's emitter answer, by place (R11 D12 P2-G4).
+
+    The model puts the emitter loop on the lower answer whether or not there
+    are two zones (``presets.derive``), so the single-zone house, drawn at
+    ``upper_zone``, is the lower answer. An answer not given, or not one of
+    ``EMITTERS``, is None, and the card draws the box's positional type.
+    """
+
+    def answer(key: str) -> str | None:
+        value = config.get(key)
+        return value if value in EMITTERS else None
+
+    if two_zone:
+        return {
+            "upper_zone": answer(CONF_UPPER_EMITTER),
+            "lower_zone": answer(CONF_LOWER_EMITTER),
+        }
+    return {"upper_zone": answer(CONF_LOWER_EMITTER), "lower_zone": None}
+
+
 def describe_setup(
     config: dict[str, Any], language: str = "en"
 ) -> dict[str, Any]:
@@ -714,6 +740,7 @@ def describe_setup(
             "volume_l": finite_float(config.get(CONF_WOOD_TANK_VOLUME))
             or DEFAULT_WOOD_TANK_VOLUME,
         },
+        "zone_emitters": _zone_emitters(config, two_zone=p.two_zone_enabled),
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
     }
