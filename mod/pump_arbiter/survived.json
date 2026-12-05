@@ -1,0 +1,5 @@
+{
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_differs CMP_BOUND a7850068": "    return bool(abs(observed - value) > SETPOINT_TOLERANCE)",
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_leased CMP_BOUND 32ebc689": "    warm = room is not None and planned is not None and float(room) >= float(planned)",
+  "custom_components/heatpump_optimizer/pump_arbiter.py:hold CMP_BOUND 7549b59b": "        if observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:"
+}
