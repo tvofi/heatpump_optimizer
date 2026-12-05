@@ -90,9 +90,10 @@ The diff mutants `prepr.sh` drew whose `MUTANT_CMD` (`tests/features_model.py`, 
 
 ## Forward-carry
 
-- Part 2 (`optimizer.py`): R11-OUTSIDE-COP-SOURCE's map now changes what `marginal_cop` and `compute_cop` return and `lift_factor` dispatches a lift normalisation; price the pump's heat through those, as the carry from r11-outside-cop-source (item 2ac4c7cc) states. Carry: R11-OUTSIDE-HYBRID-SOURCE
-- Part 2: the fuel term enters `objective` itself, never after `_lowest_arm`, or the descent arms rank on one value and publish another; the control is the features check `the branched solve scores the operand and the unpriced arm exactly as each runs alone` (carry item 1dbaf4b7). Carry: R11-OUTSIDE-HYBRID-SOURCE
-- Part 3: the reporter's comment on #4001 (2026-12-02 20:29Z) asks for a setting that switches the boiler on or off and a switch that hands the boiler to manual control; part 1 provides only the kernel's source argument (capacity zero is off, bit for bit), so both are part 3's options, re-measured at its base. Carry: R11-OUTSIDE-HYBRID-SOURCE
+- Carry 0 (item 2ac4c7cc), to part 2 (`optimizer.py`): R11-OUTSIDE-COP-SOURCE's map now changes what `marginal_cop` and `compute_cop` return and `lift_factor` dispatches a lift normalisation; price the pump's heat through those, as the carry from r11-outside-cop-source (item 2ac4c7cc) states. Carry: R11-OUTSIDE-HYBRID-SOURCE
+- Carry 1 (item 1dbaf4b7), to part 2: the fuel term enters `objective` itself, never after `_lowest_arm`, or the descent arms rank on one value and publish another; the control is the features check `the branched solve scores the operand and the unpriced arm exactly as each runs alone` (carry item 1dbaf4b7). Carry: R11-OUTSIDE-HYBRID-SOURCE
+- Carry 2, to part 3: the reporter's comment on #4001 (2026-12-02 20:29Z) asks for a setting that switches the boiler on or off and a switch that hands the boiler to manual control; part 1 provides only the kernel's source argument (capacity zero is off, bit for bit), so both are part 3's options, re-measured at its base. Carry: R11-OUTSIDE-HYBRID-SOURCE
+- Carry 3, to part 4: it waits on R11-OWNER-WOOD-COST-SAVING, which builds the per-source saving interface with wood as its first supplier (orchestrator decision 2026-12-03T10:24Z); parts 1 to 3 do not wait on it, and this part touches no saving surface. Carry: R11-OUTSIDE-HYBRID-SOURCE
 - Parts 2 to 4: the design's fixer notes n1 to n6 and r1 to r7 bind the parts they name; none is part 1's. Carry: R11-OUTSIDE-HYBRID-SOURCE
 
 ## Friction
