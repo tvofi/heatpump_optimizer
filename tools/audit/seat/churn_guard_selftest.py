@@ -106,6 +106,22 @@ def cases(cg) -> "dict[str, bool]":
     res["null set: a non-looping pull request (two classes, 14 pushes, 2 reds, a 3 h verdict) is silent"] = (
         cg.emit(cg.evaluate({"reds": REDS, "prs": [null_pr]}, NOW), {}, NOW)[:2] == ([], []))
 
+    # -- the boundaries: a commit at now, a merge at lo, two merge verdicts in list order, a bot commit at the verdict
+    res["boundary: a commit stamped exactly now is the live head"] = (
+        cg.counts(mk(commits=[[sha(950), NOW, "dev", False], [sha(951), NOW - H, "dev", False]]), REDS, NOW)["head"]
+        == sha(950))
+    at_lo = [[sha(300 + i), NOW - 10 * H + i, "dev", True] for i in range(3)]
+    res["boundary: a main merge exactly at the window floor counts"] = cg.counts(
+        mk(created=NOW - 10 * H, commits=at_lo, failed={c[0]: ["tests / fast (3.14, 1/4)"] for c in at_lo}),
+        REDS, NOW)["RR"] == 3
+    res["LV null: the newest of two merge verdicts is at the head, whatever the list order"] = fired(cg, mk(
+        verdicts=[[NOW - 9 * H, "merge", sha(77), ""], [NOW - 7 * H, "merge", sha(901), ""]])) == []
+    at_v = mk(commits=[[sha(903), NOW - 5 * H, "dev", False], [sha(902), NOW - 6 * H, cg.BOT, False],
+                       [sha(901), NOW - 8 * H, "dev", False]], verdicts=[[NOW - 6 * H, "merge", sha(901), ""]])
+    av = cg.counts(at_v, REDS, NOW)
+    res["cause null: a bot commit stamped at the verdict itself is no move after it (HEAD-CHURN)"] = (
+        cg.cause(av, cg.rules(av)) == "HEAD-CHURN")
+
     # -- cause and score
     c = cg.counts(mk(verdicts=off), REDS, NOW)
     res["cause: LV alone is HEAD-CHURN"] = cg.cause(c, ["LV"]) == "HEAD-CHURN"
@@ -392,11 +408,11 @@ MUTANTS = {
     "h72_gap": ("t - ts[i - 1] > PUSH_GAP_S", "t - ts[i - 1] > 0", "H72 null: thirty commits 599 s apart are a few pushes"),
     "rr_threshold": ('("RR", c["RR"] >= RR_MIN)', '("RR", c["RR"] > RR_MIN)',
                      "RR: three main merges red on an owed tests job fire"),
-    "rr_red_filter": ('if not red.startswith(RED_PREFIXES) or red in EXCLUDED_REDS:', 'if False:',
+    "rr_red_filter": ('if red.startswith(RED_PREFIXES) and red not in EXCLUDED_REDS]', 'if True]',
                       "RR null: mutation, the gate, an unprefixed and an unowed red count nothing"),
     "rr_red_dropped": ("(red_hit(pr[\"failed\"].get(c[0], []), reds) or c[0] in named)", "(c[0] in named)",
                        "RR: three main merges red on an owed tests job fire"),
-    "rr_leg_boundary": ('name[len(stem):][:1] in (",", " ", ")")', "True",
+    "rr_leg_boundary": ('and name[len(red.removesuffix(")")):][:1] in (",", " ", ")"))', ")",
                         "red_hit: a matrix leg of an owed red counts, a longer name does not"),
     "lo_floor": ("lo = max(pr[\"created\"], now - WINDOW_S)", "lo = now - WINDOW_S",
                  "window: blocked verdicts older than the pull request count nothing"),

@@ -109,14 +109,10 @@ def pushes(times: list) -> int:
 
 def red_hit(failed: list, reds: list) -> bool:
     """A failed check-run name under one owed red: equal, or a matrix leg of it."""
-    for red in reds:
-        if not red.startswith(RED_PREFIXES) or red in EXCLUDED_REDS:
-            continue
-        stem = red[:-1] if red.endswith(")") else red
-        for name in failed:
-            if name == red or (name.startswith(stem) and name[len(stem):][:1] in (",", " ", ")")):
-                return True
-    return False
+    owed = [red for red in reds if red.startswith(RED_PREFIXES) and red not in EXCLUDED_REDS]
+    return any(name == red or (name.startswith(red.removesuffix(")"))
+                               and name[len(red.removesuffix(")")):][:1] in (",", " ", ")"))
+               for red in owed for name in failed)
 
 
 def counts(pr: dict, reds: list, now: float) -> dict:
