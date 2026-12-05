@@ -607,6 +607,9 @@ lane_units() {
   # The inputs seam script (R11-SEAM-combi-split, the freeze's third): a
   # test whose home the freeze's module table names `inputs` lands here.
   run "$PYTHON" tests/features_inputs.py
+  # The model seam script (R11-OUTSIDE-COP-SOURCE, #4002): the span whose
+  # production modules are mostly the model seam's, by features_freeze.py.
+  run "$PYTHON" tests/features_model.py
   # The actuation seam script (R11-OWNER-FEATURES-SPLIT), the seam
   # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
   # and the supply gate.

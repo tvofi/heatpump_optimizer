@@ -65,6 +65,7 @@ TABLE = ROOT / "tests" / "case_closures.json"
 VERSION = 1
 SCRIPTS = ("tests/features.py", "tests/entities.py", "tests/features_plan.py",
            "tests/features_surface.py", "tests/features_inputs.py",
+           "tests/features_model.py",
            "tests/features_actuation.py")
 _TOOL_ID = 4  # a sys.monitoring tool slot no debugger, profiler or coverage tool claims
 
