@@ -2872,9 +2872,10 @@ _sa_mdp, _, _, _sa_mda, _sa_md1, _sa_md0 = _sa_plants["space-only solve"]
 _sa_ofband = _sa_dr.solve_band(_sa_ofd, _sa_ofp, _sa_NS(plan_writes_power=lambda: False), _sa_oft).as_dict()
 R.check(
     "the run generator books the entry energy runs.received adds: none on an on/off pump (min == max), whose "
-    "band stamp shows none, the entry's above the floor on a modulating one; none with no approach",
+    "band stamp shows none, nor one read at a level above its maximum (never a negative entry), the entry's "
+    "above the floor on a modulating one; none with no approach",
     bool(_sa_of1.booked) and all(b == 0.0 for b in _sa_of1.booked) and _sa_ofa.entry_kwh(1.25) > 0.0
-    and _sa_ofband["approach_kwh"] == 0.0
+    and _sa_ofband["approach_kwh"] == 0.0 and _sa_ofa.entry_kwh(2.0, 1.25) == 0.0
     and bool(_sa_md1.booked) and all(b == _sa_mda.entry_kwh(_sa_runs.floor_kw(0.53)) > 0.0 for b in _sa_md1.booked)
     and all(b == 0.0 for b in _sa_of0.booked + _sa_md0.booked),
     f"on/off {_sa_of1.booked[:2]} band {_sa_ofband['approach_kwh']} modulating {_sa_md1.booked[:2]} null {_sa_md0.booked[:2]}",
