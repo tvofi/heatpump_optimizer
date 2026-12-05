@@ -1,0 +1,3 @@
+MUTANT dunders: '- set(dir(builtins)) - MODULE_DUNDERS' -> '- set(dir(builtins))'
+rc=1
+merge_train self-test: 919 checks, 1 failed

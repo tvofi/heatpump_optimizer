@@ -1,0 +1,4 @@
+MUTANT seenmark-pophead: '        rec.pop("head", None)
+' -> ''
+rc=0
+merge_train self-test: 919 checks, 0 failed
