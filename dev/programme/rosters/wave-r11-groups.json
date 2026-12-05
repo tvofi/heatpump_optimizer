@@ -12861,10 +12861,12 @@
     "custom_components/heatpump_optimizer/const.py",
     "custom_components/heatpump_optimizer/strings.json",
     "custom_components/heatpump_optimizer/translations/en.json",
-    "docs/configuration.md"
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/sysid.py"
    ],
    "carry": [
-    "From r11-owner-flow-meter-heat, body item 1cd00b95: P2 (items d and f, the house-circuit meter) is the approved plan's second part, after R11-OUTSIDE-HYBRID-SOURCE part 1, its figures re-measured at its own merge base as the note states. Carry: R11-OWNER-FLOW-METER-HEAT-P2 (items 1cd00b95)"
+    "From r11-owner-flow-meter-heat, body item 1cd00b95: P2 (items d and f, the house-circuit meter) is the approved plan's second part, after R11-OUTSIDE-HYBRID-SOURCE part 1, its figures re-measured at its own merge base as the note states. Carry: R11-OWNER-FLOW-METER-HEAT-P2 (items 1cd00b95)",
+    "From the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), gap G4 (READ, not executed), routed by the roster seat 2026-12-05: its named destination R11-OWNER-FLOW-METER-HEAT has pull request 4108 open and its head takes no new scope, so it goes to this group, the live part of the same approved design (measured heat ranked above estimates for the learners). custom_components/heatpump_optimizer/sysid.py books delivered heat as commanded electric power times the modelled COP on every install and reads no heat meter, thermal power or flow-derived heat, so on an install with a heat-energy or thermal-power entity, or a flow meter with supply and return probes, the identified UA and C carry the COP model's error although a measured source exists. Add sysid.py's heat input to this part's sibling sites and matrix: heat source (heat-energy counter, thermal power entity, flow meter with probes, none) against the identification's samples; measure first at your merge base and dismiss with the figure if it does not reproduce. Null control: an install with no heat measurement identifies exactly as today, the estimate being its only input. Carry: R11-OWNER-FLOW-METER-HEAT-P2"
    ],
    "brief": "P2 of the approved design of R11-OWNER-FLOW-METER-HEAT (design/r11-owner-flow-meter-heat at 2651b7376e; design-verdict/r11-owner-flow-meter-heat approves that sha; P1, items (a) to (c), is built in R11-OWNER-FLOW-METER-HEAT and its head is handed off): item (d), the optional house-circuit flow meter read at the emitter node of thermal_model.py, with flow_meter.py reading it and coordinator.py passing the value and computing nothing, and item (f), the house supply and return probe slots that pre-fill from entities already configured on the same water, with the options-flow checks of the design's section (f) and its combination matrix rows for shared, partly shared and separate probes, each with its learner view and null control. No designer: the design is approved. Starts after R11-OUTSIDE-HYBRID-SOURCE part 1 merges, which owns the emitter-node law at the three valve sites; P2 adds no law and multiplies the emitter heat by the metered-over-modelled factor at the point those functions return it, as the design's composition paragraph states. The design's P2 harness (dev/audit/harnesses/r11_owner_flow_meter_house.py at acd3d9156f) and its figures are snapshots: re-run the harness at your own merge base and re-state each figure, and write the unconfigured-key null control first (an install with neither flow key reads exactly today's figures). Release note owed to the stamp: the design lists the re-anchoring that P1 causes on installs with a flow key, probes and no counter; P2 adds its own only if a pre-filled slot is stored, which the design forbids.",
    "resume": {
@@ -12873,7 +12875,7 @@
     "commit": null,
     "last_step": null,
     "next_step": null,
-    "note": "cut 2026-12-05 by the land-ops seat: the body of R11-OWNER-FLOW-METER-HEAT carries P2 (items d and f) as its second part and its own group is handed off; overlap admitted (R11-OWNER-FLOW-METER-HEAT, R11-OUTSIDE-HYBRID-SOURCE, R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders): the second part of the approved design; the other groups sharing its files are P1 and the hybrid source group it follows",
+    "note": "cut 2026-12-05 by the land-ops seat: the body of R11-OWNER-FLOW-METER-HEAT carries P2 (items d and f) as its second part and its own group is handed off; overlap admitted (R11-OWNER-FLOW-METER-HEAT, R11-OUTSIDE-HYBRID-SOURCE, R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders): the second part of the approved design; the other groups sharing its files are P1 and the hybrid source group it follows | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/flow_meter.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'docs/configuration.md'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/flow_meter.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'docs/configuration.md', 'custom_components/heatpump_optimizer/sysid.py']",
     "pr": null
    }
   },
@@ -12981,6 +12983,266 @@
     "Moved from R11-DISPATCH-STOP-TEXT carry 6 (0-based at roster c7f250bd5b) by the carry-route seat, 2026-12-05, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-DISPATCH-STOP-TEXT merged as pull request 4098; its body forwarded this item as R11-CARRY-TICK-OWED-P2 carries 3 and 4, which this entry supersedes and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CARRY-TOOLCHAIN carry 22 (0-based at roster 63555d03e1) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-TOOLCHAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nFrom r11-carry-toolchain, body item 71e596d4: fixer.md: contradiction: the design's D (vi) names a roster `kind: text` carry mark the roster format cannot hold (figure above); raised, not built. Carry: R11-CARRY-TOOLCHAIN (items 71e596d4)"
    ],
    "source": "programme"
+  },
+  {
+   "group": "R11-D12-wood-hp-tank-probe",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Direct fix, survey gap G1 (MEASURED): the coordinator passes hp_tank_temp to the external-heat detector from the state's buffer_tank_temperature unconditionally. Without a mapped buffer probe that field holds the plan's open-loop seed, or the ThermalState default before any plan, while the detector's contract in custom_components/heatpump_optimizer/external_heat.py says its figure is zero when a needed sensor is missing; the free heat it hands the solve and the published wood_energy_kwh then follow a modelled number. Fix: pass the level only from a buffer probe that reads ok, or from the two-tank model's own state; otherwise none. No designer. Failing test first: the survey harness dev/audit/rounds/round11/D12-survey/wood_hp_tank_level.py at 645103d828 (run from the repo root with PYTHONPATH=tests/hastub:.), whose default arm (40.0 C, no probe) reads free heat 1.714 kW and wood energy 13.34 kWh against 0.000 and None for the contract's absent arm; carry the harness into the tree with the fix and write its arms as a tests/ case. Mutation proof on the changed lines. Combination matrix: buffer probe mapped and ok, mapped and unavailable, unmapped; two-tank model on or off; wood furnace on or off; external-heat detection enabled or not. Null control: with a buffer probe mapped (the owner's install) the probe arm still reads 1.000 kW and 10.44 kWh; with no wood furnace the detector stays gated off and nothing changes. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G1, direct fix; overlap admitted (R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge"
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/external_heat.py"
+   ]
+  },
+  {
+   "group": "R11-D12-tank-ambient",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "thermal_model.py",
+    "coordinator.py",
+    "config_flow.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Survey gap G2 (READ, not executed): every tank's standing loss is taken against a fixed 20 C room. TANK_ROOM_AMBIENT_TEMP in custom_components/heatpump_optimizer/thermal_model.py is DHW_COOLING_REFERENCE_AMBIENT_TEMP, and its comment assumes every tank stands indoors; the DHW planner, the DHW cooling learner and the other tank-loss sites read it, and no option or entity names the plant-room temperature. A DHW or buffer tank in an unheated cellar, garage or outbuilding, or an outdoor buffer, has its learned cooling rate and its planned standby loss fitted against the wrong ambient (a 55 C tank in a 10 C room: 45 K driving difference against the 35 K assumed). DESIGN FIRST (decision 0014): designer.md, design-review.md, fixer only on Design review: approve. It adds an option, which is an owner product decision: the design states the option and the owner rules on it before the fixer. The design decides: one value or one per tank; a number, or an entity with a fallback; whether learned cooling rates are re-anchored or migrated when the ambient changes; enumerate every reader of the constant at your merge base (git grep -n TANK_ROOM_AMBIENT_TEMP). Combination matrix the design covers: tank set (DHW tank, buffer, wood tank, combi store), each present and absent; placement (indoors at 20 C, unheated room, outdoors with an entity following the outdoor sensor); a learned cooling rate already stored against none. Null control: with the option unset, golden fixtures and stored learner state stay byte-identical, and an indoor tank at 20 C reads exactly today's loss. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G2; adds an option: owner product decision before the fixer; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-hp-tank-probe): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge"
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md"
+   ]
+  },
+  {
+   "group": "R11-D12-wood-plant",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-HYBRID-SOURCE",
+    "R11-D12-wood-hp-tank-probe"
+   ],
+   "hot_files": [
+    "coordinator.py",
+    "thermal_model.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Seam: external heat; custom_components/heatpump_optimizer/external_heat.py owns the detector and wood_mean_temperature; its callers are the coordinator's observation wiring, the two-tank seed and wood_share in thermal_model.py, and the wood layouts in topology.py. It covers: survey gap G3 (READ): with only the wood tank's top probe mapped, wood_mean_temperature returns the top reading less a fixed 5 K whatever the tank size, stratification or fire phase, so the published energy left and the two-tank seed are off by the true offset less 5 K times volume times c_w (a 2 K error on 1000 L is about 2.3 kWh; exact with both probes). Survey lead L1: the displacement law in the detector is a two-tank mix through one 4-way valve; whether the topology admits wood into the heat pump's own buffer as a single store, or a 3-way valve, and what the law returns there, is unchecked. Survey gap G1's general rule (a level the detector reads as measured is passed only from a probe that reads ok or from the model that owns it; else none, the detector's own contract) where R11-D12-wood-hp-tank-probe's direct fix does not already answer it. And, routed here because R11-OUTSIDE-HYBRID-SOURCE's head is frozen (pull request 4106 open): external heat that is not wood. wood_furnace_inferred in custom_components/heatpump_optimizer/wood_fuel.py reads the generic external-heat keys as wood, the ledger's saving-includes-wood rule then applies to a non-wood source, and the options flow offers the external-heat rows only inside the wood block. The design states, against the hybrid design (design/r11-outside-hybrid-source), how a non-wood second source is told apart from wood. L, DESIGN FIRST (decision 0014): designer.md, design-review.md, fixer only on Design review: approve; no precise failing test exists for a layout until the design states which layouts the topology admits and what the detector returns in each. Starts after R11-OUTSIDE-HYBRID-SOURCE's design names how a priced second source shares external_heat.py. Combination matrix: wood layout (separate tank and 4-way valve; wood into the heat pump's buffer as a single store; separate tank and 3-way valve; wood coil into DHW only); buffer probe mapped or absent; valve-outlet probe mapped or absent; wood probes top and bottom, top only, none; two-tank model on or off; DHW present or absent; external heat wood or not wood; every cell against no wood furnace, where the detector must stay inert. Null control: an install with both wood probes, a buffer probe and the 4-way layout reads exactly today's free heat and wood energy; with no wood furnace nothing changes. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-05 from the D12 survey (645103d828): G3, L1, G1's general rule, and the hybrid matrix row (external heat that is not wood), whose owner R11-OUTSIDE-HYBRID-SOURCE has pull request 4106 open; overlap admitted (R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-hp-tank-probe, R11-D12-tank-ambient): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge"
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "custom_components/heatpump_optimizer/external_heat.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py"
+   ]
+  },
+  {
+   "group": "R11-D12-card-buffer-label",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Direct fix, survey gap G6 (READ, cosmetic): the card's setup diagram in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js draws a buffer-tank box from the topology payload unconditionally, and the topology always publishes the buffer's volume and the heat pump to buffer edge, so a buffer-less plant (modelled as 35 L of loop water) shows a box titled as a buffer tank. Fix: when the payload's buffer is_store flag is false, label the node by its modelled role (system water) instead of a tank title, with its caption; the wood, DHW and lower-zone boxes are already gated and are the pattern. No designer. Failing test first in tests/card.mjs; mutation proof on the changed lines. Combination matrix: buffer a store or not; mixing valve present or absent (the two captions); wood, DHW and lower zone each present or absent beside it. Null control: an install whose buffer is a store renders byte-identical diagram text. The card file is also edited by R11-OWNER-LANGUAGES and R11-SEAM-product-text: hot-file order. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G6, direct fix; overlap admitted (R11-OWNER-LANGUAGES): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge"
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "tests/card.mjs"
+   ]
+  },
+  {
+   "group": "R11-D12-idle-floor",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-START-APPROACH"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Survey gap G5 (READ, not executed), routed here because its named owner R11-OUTSIDE-START-APPROACH has pull request 3907 open and its head takes no new scope, and no other live group owns custom_components/heatpump_optimizer/draw_range.py. RUNNING_FLOOR_KW there is a fixed 0.25 kW standby-against-running threshold for every pump; the learned idle floor (IDLE_MARGIN) applies only to installs commanded through a flow set-point, and the file's own comment says idle draw on some pumps sits above the floor. An on/off or frequency-controlled pump whose meter also sees circulation pumps, a crankcase heater or a controller above 0.25 kW has idle classified as running, and the run/stop counts and draw-range learners take standby as a run. Measure first: drive an idle meter reading above the floor through the classifier on each control surface at your merge base; if it does not reproduce, dismiss with the figure. Else extend the learned idle floor to every control surface, failing test first, mutation proof. Starts after R11-OUTSIDE-START-APPROACH merges (its learned approach term sits beside this file). Combination matrix: control surface (on/off switch, space set-point or heat-curve displace, frequency, power, flow set-point); idle draw below and above 0.25 kW; power meter present or absent. Null control: a pump whose idle draw is under 0.25 kW, and every flow-set-point install, classify exactly as today. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G5; its named destination R11-OUTSIDE-START-APPROACH has pull request 3907 open"
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/draw_range.py"
+   ]
+  },
+  {
+   "group": "R11-D12-survey-p2",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "evidence",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. A second D12 survey seat, not a designer and not a fixer: survey the setups the first survey did not reach, by its Coverage section. Modules not reached: optimizer.py beyond two sites; config_flow.py beyond the field table; climate.py, binary_sensor.py, switch.py, button.py, diagnostics.py, device_prefill.py; whatif.py, price_tiles.py, narrative.py, away.py, presets.py, manual_plan.py, comfort_band.py, comfort_floor.py; rooms.py, room_history.py, room_record.py, comfort_learning.py, curve_learning.py, heat_curve.py, circulation.py, flow_limit.py, flow_anchor.py, slab_seed.py; dhw_schedule.py, dhw_draws.py, dhw_charges.py, disinfection.py; duty_switch.py, duty_legs.py, defrost.py, off_restore.py, freq_control.py, early_cutoff.py, silent_mode.py, power_guard.py, fault_hold.py, runs.py; the rest of the card. Axes not reached as axes: control surface inside the optimizer's plan shape; radiators against underfloor time constants; cooling beyond supply_hold; several room sensors against one indoor sensor. Also its leads L2 (two-zone stored energy reads the buffer node with no buffer-presence check, in optimizer.py) and L3 (an outdoor reading of 0.0 C on a missing swap input, in diagnosis.py). Method: dev/governance/dimensions/D12.md; the denominator is python3 tools/audit/enumerate.py d12-cells, and a cell counts as run only when setup plus one coordinator cycle was driven for it; label every gap MEASURED (a committed harness) or READ. Report in the first survey's shape (gaps with matrix, null control, severity, cover and route; non-findings; coverage), on its own survey branch; route each gap to a live owner or a recommended group, never an issue. Null control: each gap names the setups where the code is right. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-05 from the D12 survey (645103d828), its Coverage recommendation: a second survey seat over the not-reached list"
+   },
+   "carry": [],
+   "source": "audit"
   }
  ]
 }
