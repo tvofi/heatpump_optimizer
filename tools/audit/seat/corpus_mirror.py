@@ -37,7 +37,7 @@ THE WINDOW (owner order, 2026-12-04). By default a pass reads S3, S4's
 releases and S5 from the last WINDOW_DAYS days before the pass starts;
 `--since` names another cutoff, `--full` reads every row. S3: the issue,
 comment and review-comment lists ask `since=` (updated at or after the
-cutoff; rows the list still serves before it are dropped here too), so the
+cutoff), and issue rows the list still serves before it are dropped, so the
 GraphQL batches hold only the window's issues and pull requests; the issue
 events list, newest first, stops after the first page that ends before the
 cutoff; commit comments, labels and milestones are read whole. S4: releases
@@ -791,7 +791,7 @@ class Mirror:
     # ---- one scan --------------------------------------------------------------------
     def scan(self, only, origin: str, auth_env: dict) -> int:
         """-> 0 complete or paused, 1 a source that could not be read whole in a way a later run cannot repair."""
-        saved = self.cur.get("window", {"spec": "full", "since": None})  # a cursor from before the window read every row
+        saved = self.cur.setdefault("window", {"spec": "full", "since": None})  # a cursor from before the window read every row
         if self.cur["state"] not in ("new", "complete") and saved["spec"] != self.window:
             self.say(f"corpus_mirror: the cursor was saved under the window {saved['spec']} and this run asks {self.window}: "
                      "nothing is resumed, a new pass starts")
@@ -1801,6 +1801,7 @@ MUTANTS = {
     "window: --full reads all": ('    if spec == "full":\n        return None\n', '    if spec == "full":\n        return stamp(start - 30 * 86400)\n', "--full reads everything"),
     "window: exclusive": ('    if since is not None and full:\n', '    if False:\n', "both or a stamp with no zone"),
     "window: cursor across windows": ('        if self.cur["state"] not in ("new", "complete") and saved["spec"] != self.window:\n', "        if False:\n", "not resumed under another"),
+    "window: a cursor from before the window": ('saved = self.cur.setdefault("window", {', 'saved = self.cur.get("window", {', "resumes under --full as a full pass"),
     "window: cutoff kept on resume": ('        self.since = self.cur["window"]["since"]  #', "        self.since = cutoff(self.window, self.now())  #", "the cutoff its pass started with"),
     "window: pages of another cutoff": ('                    st["pages"] = 0  #', "                    pass  #", "counts only the pages its own walk"),
 }
