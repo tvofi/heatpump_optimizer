@@ -702,7 +702,7 @@ def describe_setup(
         for layout in LAYOUTS.values()
     ]
     positions = config.get(CONF_TOPOLOGY_POSITIONS) or {}
-    return {
+    setup: dict[str, Any] = {
         "language": language,
         "two_zone": p.two_zone_enabled,
         "dhw": p.dhw_enabled,
@@ -740,10 +740,16 @@ def describe_setup(
             "volume_l": finite_float(config.get(CONF_WOOD_TANK_VOLUME))
             or DEFAULT_WOOD_TANK_VOLUME,
         },
-        "zone_emitters": _zone_emitters(config, two_zone=p.two_zone_enabled),
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
     }
+    # Published only where the install answered at least one emitter
+    # question, so an install that never did describes itself exactly as
+    # before; the card reads an absent field as the positional picture.
+    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
+    if any(zone_emitters.values()):
+        setup["zone_emitters"] = zone_emitters
+    return setup
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
