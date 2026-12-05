@@ -4,6 +4,17 @@ Departures from the note, each the same value by a shorter route: the solve reco
 
 ## Head
 
+`808f05d8a111d4011780ccb40f78c2663b2c3cbf`, merge base 37086c73d8 (origin/main, Merge #4013, over the v10.2.0 stamp d0f1058f4f). Its delta since the previous head `0d2fc24a8634a5eb6e59ca463ff1aa4af02e424a`, for the reviewer: 355b287718 (merges main, automatic), cdd4376034 and 72a296c8d6 (the bots' mutation pins and closures re-record), and the merge of origin/main 37086c73d8, whose six conflicted files are all under tests/ and carry no production resolution:
+
+- tests/case_select.py `SCRIPTS` and tests/run.sh's units lane: the union, tests/features_inputs.py (this PR) and tests/features_model.py (#4013) both listed and both run, main's unindented run.sh lines re-indented to the lane's two spaces.
+- tests/ci_budgets.json: both sides recorded +2 on `script_runs_per_push` and `script_runs_full_case_pr` for their own seam script, so the merged tree, carrying both, records 66 -> 68 and 78 -> 80 (`## Raise justification`); no other row moves.
+- tests/golden/claimed_drift.txt (claimnotes driver installed): main's file at `claims-for: 10.2.0`, its list replaced by this PR's own five `coord_*` claims; #4013's `config_flow` claim is that PR's, expired by the stamp's rule of one claim per diff. `tests/env_drift.py --claims-only origin/main` reads `claims hygiene: origin/main ok`.
+- tests/closures.json and tests/structure_budgets.json: the ledger driver's key-by-key merge, read back. `tests/structure.py` on the merged tree: STRUCTURE RATCHET PASSED, every row at its merged cap (class_excess_loc 16995, module_excess_loc 21671, max_class_loc 7627), no gain to record and no cap moved. `tests/closure.py selftest`: ALL 118 closure shrink pins PASSED.
+
+No production line changed in this delta beyond main's own, so the fix, the failing tests, the mutation proof and the null control below stand as measured at 0d2fc24a86; tests/features_inputs.py, tests/features_model.py and tests/features_plan.py re-ran on the merged tree (`## Figures`).
+
+Earlier heads:
+
 `0d2fc24a8634a5eb6e59ca463ff1aa4af02e424a`, merge base 3a02542a1216f3bc8165fd8ad08515d420938d0a (origin/main, committed 2026-12-04T21:09:16Z). Its delta since the previous head `6015337d7d9317589bf0663adea2ddaff277f531`, for the reviewer: 7a5da466f6 (merges main b1dd81c958; its only textual resolution is optimizer.py's import line, the union `from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps` and `from . import duty_legs, heat_energy, runs`), 5ee95b2fcd (the failing tests), fd22f7a1aa (the fix), a4a01272f3 (closures prune), 3054bbd490 (merges main 3a02542a12, automatic, no resolution: prepr's merged-structure step refused a4a01272f3 for an unrecorded gain on the merged tree, which only a merged tree can record) b1e78b386e (the record) and 0d2fc24a86 (the two mutation-ledger pins on the removed `if steps > 0:` guard, dd84d80c CMP_BOUND and GUARD_OFF, deleted: `ci_predict` read them STALE PIN, and `mutation-autofix` never drops one).
 
 - The conflict: main's R11-SEAM-solver-coopt `_lowest_arm` runs each descent arm through `_co_optimize`, starting each from the entry's `(_space_avail, _dhw_requirement)` and shipping the lowest arm's, but this PR's `_combi_dhw_fraction` is set inside `_co_optimize` (`_combi_flux_exchange`'s `build`), so a branched combi solve published, and priced its baseline with, the last arm's fraction, not the shipped arm's.
@@ -80,6 +91,10 @@ At 6aee1e5b92 tests/features_inputs.py stops at its first check (`AttributeError
 
 ## Figures
 
+At head 808f05d8a111d4011780ccb40f78c2663b2c3cbf (merged over origin/main 37086c73d8), each run on this host with PYTHONPATH=tests/hastub: tests/features_inputs.py ALL 15 FEATURE CHECKS (inputs) PASSED; tests/features_model.py (#4013's seam script, now run beside this PR's) ALL 41 FEATURE CHECKS (MODEL SEAM) PASSED; tests/features_plan.py ALL 114 FEATURE CHECKS (PLAN SEAM) PASSED, the branched-combi check among them. tests/structure.py STRUCTURE RATCHET PASSED (class_excess_loc 16995, module_excess_loc 21671, max_class_loc 7627, each at its cap); tests/closure.py selftest ALL 118 closure shrink pins PASSED; tests/env_drift.py --claims-only origin/main reads claims hygiene: origin/main ok.
+
+Earlier heads:
+
 - this head's delta: `module_excess_loc` 21787 against the budget's 21789 at fd22f7a1aa, every other row flat: `python3 tests/structure.py`; recorded at b1e78b386e on the merged tree (above).
 - Architecture score over the delta: dS +0.0000 NULL: `python3 tools/audit/archscore/score.py --diff 7a5da466f6`
 - the breach rewrite's equivalence on gap `[]`, `[-1, -2]`, `[-1, 0.5, 0.2]`, `[nan, 1]`, `[inf]`: old 0.0, 0.0, 0.5, nan, inf; new the same, each SAME: evidence/remerge-4014/breach_equivalence.py on handoff-wip/r11-seam-combi-split at a75832e342, not in the code tree (a one-off probe)
@@ -106,7 +121,7 @@ The recount's payment, inside the code it touches: the current action's duplicat
 
 ## Raise justification
 
-tests/ci_budgets.json `script_runs_per_push` 64 -> 66 and `script_runs_full_case_pr` 76 -> 78 (over origin/main 7c9ffb609d, which recorded 62 -> 64 and 74 -> 76 for tests/features_actuation.py), under the owner's scope-all mandate 6893738184 (in force until 2026-12-15T12:00Z): tests/features_inputs.py is one more script, measured once by the closures instrument and once by the coverage fast stage, and once more each on a full-case run, the +2 per seam script features_freeze.py states.
+tests/ci_budgets.json `script_runs_per_push` 66 -> 68 and `script_runs_full_case_pr` 78 -> 80 (over origin/main 37086c73d8, which recorded 64 -> 66 and 76 -> 78 for tests/features_model.py, #4013), under the owner's scope-all mandate 6893738184 (in force until 2026-12-15T12:00Z): tests/features_inputs.py is one more script, measured once by the closures instrument and once by the coverage fast stage, and once more each on a full-case run, the +2 per seam script features_freeze.py states. Earlier head: tests/ci_budgets.json `script_runs_per_push` 64 -> 66 and `script_runs_full_case_pr` 76 -> 78 (over origin/main 7c9ffb609d, which recorded 62 -> 64 and 74 -> 76 for tests/features_actuation.py), under the owner's scope-all mandate 6893738184 (in force until 2026-12-15T12:00Z): tests/features_inputs.py is one more script, measured once by the closures instrument and once by the coverage fast stage, and once more each on a full-case run, the +2 per seam script features_freeze.py states.
 
 Payments tried: the checks in tests/features.py (refused by its freeze), a span in either existing seam script (refused by the home rule), and a `seam_pins` entry (a frozen-manifest raise too), each measured below.
 
@@ -114,7 +129,7 @@ Payments tried: the checks in tests/features.py (refused by its freeze), a span 
 - one span in tests/features_plan.py or features_surface.py: the home rule names `inputs` for each split that keeps a span's modules honest (the fraction and forecast span names heat_energy, optimizer, dhw_planner, thermal_model, a four-way tie the table's order gives to `inputs`; the settlement span names heat_energy and accuracy, coordinator excluded, a tie to `inputs`), and one span holding both names thermal_model and accuracy, `model`, which has no script either;
 - a `seam_pins` entry keeping the spans in features_plan.py: also a raise of the frozen manifest, and it would file heat_energy's tests under a seam that does not own them.
 
-Architecture score: dS +0.0000 NULL (`python3 tools/audit/archscore/score.py --diff 6aee1e5b9277ca4291223fa50a1e3fd9221d8072`)
+Architecture score: dS +0.0000 NULL (`python3 tools/audit/archscore/score.py --diff 37086c73d85be71e3f64b801695be40ed9befa92`)
 
 ## Red checks
 
@@ -171,4 +186,5 @@ none
 ## Contribution licence
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
