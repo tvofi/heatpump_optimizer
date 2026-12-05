@@ -1,2 +1,2 @@
-18:55:44 rc=4 APPROVAL-OWED edbd6ac42c976bee30adda8039ad4ff4f0c6cfdd 3 budget raise(s), first tests/structure_budgets.json: class_excess_loc: 17034 -> 17079 (a cap went up): a raise is the owner's (0013): tvofi's approval is on a853c72bfa2a, not this head edbd6ac42c97: an approval covers only the commit it was given on
-APPROVAL-OWED edbd6ac42c976bee30adda8039ad4ff4f0c6cfdd 3 budget raise(s), first tests/structure_budgets.json: class_excess_loc: 17034 -> 17079 (a cap went up): a raise is the owner's (0013): tvofi's approval is on a853c72bfa2a, not this head edbd6ac42c97: an approval covers only the commit it was given on
+APPROVAL-OWED 9822eebb88580487feb1d7dadc1e09128fca4f52 3 budget raise(s), first tests/structure_budgets.json: class_excess_loc: 17028 -> 17073 (a cap went up): a raise is the owner's (0013): tvofi's approval is on 1646741c6d49, not this head 9822eebb8858: an approval covers only the commit it was given on
+exit=4
