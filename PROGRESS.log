@@ -8,3 +8,4 @@
 1796506863 HB alive
 1796507290 CKPT pump_arbiter 8 file(s)
 1796507293 SEAT pump_arbiter reported
+1796507296 HB module pump_arbiter rc=0 status=measured killed=1 survived=3
