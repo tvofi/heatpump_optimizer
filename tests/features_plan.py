@@ -2751,12 +2751,18 @@ def _sa_scaled(params):
 def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
     """One full ``optimize`` of ``params``' plant: the shipped plans, the space draw its published walk
     simulated, the stop's availability it scored, the branch flag each ``_lowest_arm`` call ran with,
-    and the entry energy each ``runs.candidates`` call booked."""
+    the entry energy each ``runs.candidates`` call booked, and the objective pair (with its args) each
+    ``_multi_start_minimize`` call descended on."""
     opt = _sa_om.HeatPumpOptimizer(
         _sa_om.ThermalModel(params), cfg or _sa_dc.replace(_sa_om.OptimizationConfig(), clamp_planned_levels=True))
-    n, seen, arms, booked = opt.config.n_steps, [], [], []
-    real, real_owd, real_lo, real_cand = (
-        opt.model.simulate_trajectory, opt._optimize_with_dhw, _sa_om._lowest_arm, _sa_runs.candidates)
+    n, seen, arms, booked, pairs = opt.config.n_steps, [], [], [], []
+    real, real_owd, real_lo, real_cand, real_msm = (
+        opt.model.simulate_trajectory, opt._optimize_with_dhw, _sa_om._lowest_arm, _sa_runs.candidates,
+        _sa_om._multi_start_minimize)
+
+    def msm(objective, candidates, bounds, args=(), *a, **k):
+        pairs.append((objective, k.get("batch_objective"), args))
+        return real_msm(objective, candidates, bounds, args, *a, **k)
 
     def spy(*a, **k):
         out = real(*a, **k)
@@ -2770,7 +2776,8 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
     inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
                           outdoor_temps=np.full(n, out_c), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
     with _sa_mk.patch.object(_sa_om, "_lowest_arm", lambda o, through, b: arms.append(b) or real_lo(o, through, b)), \
-            _sa_mk.patch.object(_sa_runs, "candidates", lambda *a, **k: booked.append(k.get("entry_kwh")) or real_cand(*a, **k)):
+            _sa_mk.patch.object(_sa_runs, "candidates", lambda *a, **k: booked.append(k.get("entry_kwh")) or real_cand(*a, **k)), \
+            _sa_mk.patch.object(_sa_om, "_multi_start_minimize", msm):
         result = opt.optimize(inputs=_sa_dc.replace(inputs, approach=approach))
     # The published simulation: the call whose room trajectory the result carries.
     published = [p for p, room in seen if np.array_equal(room, np.asarray(result.room_temp_trajectory))]
@@ -2778,7 +2785,7 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
     return _sa_NS(space=np.asarray(result.power_schedule), hot=hot,
                   dhw=np.asarray(result.dhw_power_schedule, dtype=float) if hot else np.zeros(n),
                   published=published[-1] if published else None, avail=opt._space_avail,
-                  floor=_sa_om._duty_floor(opt), arms=arms, booked=booked)
+                  floor=_sa_om._duty_floor(opt), arms=arms, booked=booked, pairs=pairs, opt=opt)
 
 
 def _sa_walked(s, approach, p_max):
@@ -2800,7 +2807,12 @@ _SA_ROWS = [
     ("buffer tank behind a valve", _SA_TP(buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {"out_c": 0.0}),
     ("two zones behind a mixing valve", _SA_TP(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {}),
+    ("secondary heat: a wood tank beside two zones", _SA_TP(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=750.0, wood_tank_configured=True,
+        wood_tank_volume=500.0, **_SA_MOD), {"out_c": 0.0}),
     ("on/off pump, min == max", _SA_TP(min_electrical_power=1.25, max_electrical_power=1.25), {}),
+    ("duty-cycle reading: no start price, levels unclamped", _SA_TP(dhw_enabled=False, **_SA_MOD),
+     {"cfg": _sa_dc.replace(_sa_om.OptimizationConfig(), cycling_cost=0.0, clamp_planned_levels=False)}),
     ("each descent arm under a priced stop, branch_descents=True", _SA_TP(
         buffer_tank_volume=750.0, mixing_valve_mode="none", dhw_enabled=True, min_electrical_power=1.5,
         max_electrical_power=5.5), {"cfg": _sa_dsc, "branch": True}),
@@ -2824,6 +2836,24 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"published {None if _sa_s1.published is None else np.round(_sa_s1.published[:8], 3)} shipped "
         f"{np.round(_sa_s1.space[:8], 3)} arms {_sa_s1.arms}",
     )
+
+# Unengaged (no start price, levels unclamped) the multi-start descends on the
+# true objective and its batch twin, both on the received draw: the batch is the
+# scalar objective row for row under the approach, and the approach moves both.
+# Null: the same pair with the optimizer's approach cleared.
+_sa_ue1 = _sa_plants["duty-cycle reading: no start price, levels unclamped"][4]
+_sa_uo, _sa_ub, _sa_ua = _sa_ue1.pairs[0] if _sa_ue1.pairs else (None, None, ())
+_sa_um = np.stack([_sa_ue1.space, np.roll(_sa_ue1.space, 4), np.full_like(_sa_ue1.space, 0.53)])
+_sa_uv1 = None if _sa_ub is None else (_sa_ub(_sa_um, *_sa_ua), [_sa_uo(r, *_sa_ua) for r in _sa_um])
+_sa_ue1.opt._approach = None
+_sa_uv0 = None if _sa_ub is None else (_sa_ub(_sa_um, *_sa_ua), [_sa_uo(r, *_sa_ua) for r in _sa_um])
+R.check(
+    "unengaged, the batch objective is the scalar objective row for row on the received draw; the approach "
+    "moves both (null: the pair with no approach)",
+    _sa_uv1 is not None and np.allclose(_sa_uv1[0], _sa_uv1[1], rtol=1e-12, atol=1e-9)
+    and np.allclose(_sa_uv0[0], _sa_uv0[1], rtol=1e-12, atol=1e-9) and not np.allclose(_sa_uv1[0], _sa_uv0[0]),
+    f"{_sa_uv1} null {_sa_uv0}",
+)
 
 # The run generator books the entry energy runs.received adds: each bin's excess
 # under the configured maximum, so an on/off pump (min == max), whose received
