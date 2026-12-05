@@ -347,6 +347,11 @@ dispose() { # dispose <ref> <sha>: a probe or handoff ref at that sha is handled
   case $1 in refs/heads/probe/?*|refs/heads/handoff/?*|refs/heads/handoff-body/?*|refs/heads/review/?*) ;; *) die "'$1' is not a refs/heads/probe/, handoff/, handoff-body/ or review/ ref"; return;; esac
   printf '%s' "$2" | grep -Eq '^[0-9a-f]{40}$' || { die "sha must be 40 lowercase hex"; return; }
   ledger dispose "$1" "$2" relay-dispose >/dev/null || return $?
+  # A handoff refusal disposed at its tip is recorded by key, so the handoff arm neither reruns nor re-owes it (P750 sweep,
+  # 2026-11-13T12:44Z: disposed body-only refusals came back); only keys refused before the dispose, never a later one.
+  case $1 in refs/heads/handoff/?*)
+    local hf=$state/cloud-handoff-failed
+    { cat "$hf" 2>/dev/null; cut -f1 "$hf.tries" "$hf.conflict" 2>/dev/null; } | awk -v p="${1#refs/heads/handoff/} $2 " 'index($0, p) == 1' | sort -u >> "$hf.disposed";; esac  # mut:disposerecord
   local lv; lv=$(relay_log).level   # owed no longer: off the level now, not at the next pass
   if [ -f "$lv" ]; then awk -v r="$1" -v s="$2" '!($4 == r && $5 == s)' "$lv" > "$lv.$$" && mv -f "$lv.$$" "$lv"; fi
   echo "cloud_relay: disposed $1 $2"
@@ -357,7 +362,7 @@ probe_arm() { # one pass over every probe/* ref: rev-* relays each unseen ref+sh
   led=$state/cloud-relayed; bus=${HPO_BUS_STATE:-$HOME/.zcode/bus}
   # a failed listing leaves the level as it was: unknown is not "nothing owed"
   git ls-remote origin 'refs/heads/probe/*' > "${TMPDIR:-/tmp}/cloud_relay_ls.$$" || { echo "cloud_relay: ls-remote failed; will retry" >&2; rm -f "${TMPDIR:-/tmp}/cloud_relay_ls.$$"; return 0; }
-  mkdir -p "$state"; : > "$state/cloud-level-probe.$$"; : > "$state/cloud-level-refused.$$"; : > "$state/cloud-torelay.$$"; : > "$state/cloud-level-vheld.$$"
+  mkdir -p "$state"; : > "$state/cloud-level-probe.$$"; : > "$state/cloud-level-refused.$$"; : > "$state/cloud-torelay.$$"; : > "$state/cloud-level-vheld.$$"; : > "$state/cloud-level-fixer.$$"
   # The levels are published before the serial relay loop, which is slow (a fetch and a push per ref):
   # written only at its end they were missing for a whole pass (2026-10-22, R10-RELAY-SWEEP carry 2).
   while read -r sha ref; do
@@ -369,13 +374,13 @@ probe_arm() { # one pass over every probe/* ref: rev-* relays each unseen ref+sh
     if [ -f "$led.refused" ] && grep -qxF "$ref $sha" "$led.refused"; then
       # a refusal is owed until disposed; one recorded before reasons were kept stays silent
       why=$(awk -v r="$ref" -v s="$sha" '$1 == r && $2 == s { $1 = $2 = ""; w = substr($0, 3) } END { print w }' "$led.refused-why" 2>/dev/null)
-      [ -z "$why" ] || disposed "$ref" "$sha" || level_line probe-refused "$ref" "$sha" "$why" >> "$state/cloud-level-refused.$$"
+      [ -z "$why" ] || disposed "$ref" "$sha" || { level_line probe-refused "$ref" "$sha" "$why" >> "$state/cloud-level-refused.$$"; stale_fixer "$ref" "$sha" "$why"; }
       continue
     fi
     echo "$sha $ref" >> "$state/cloud-torelay.$$"
   done < "${TMPDIR:-/tmp}/cloud_relay_ls.$$"
-  cp "$state/cloud-level-probe.$$" "$state/cloud-level-probe.$$.k"; cp "$state/cloud-level-refused.$$" "$state/cloud-level-refused.$$.k"
-  level_set probe-ref "$state/cloud-level-probe.$$.k"; level_set probe-refused "$state/cloud-level-refused.$$.k"
+  cp "$state/cloud-level-probe.$$" "$state/cloud-level-probe.$$.k"; cp "$state/cloud-level-refused.$$" "$state/cloud-level-refused.$$.k"; cp "$state/cloud-level-fixer.$$" "$state/cloud-level-fixer.$$.k"
+  level_set probe-ref "$state/cloud-level-probe.$$.k"; level_set probe-refused "$state/cloud-level-refused.$$.k"; level_set fixer-round "$state/cloud-level-fixer.$$.k"
   while read -r sha ref; do
     [ -n "$ref" ] || continue
     case $ref in refs/heads/probe/revt-*)
@@ -402,7 +407,7 @@ probe_arm() { # one pass over every probe/* ref: rev-* relays each unseen ref+sh
   done < "$state/cloud-torelay.$$"
   rm -f "${TMPDIR:-/tmp}/cloud_relay_ls.$$" "$state/cloud-relay-err.$$" "$state/cloud-torelay.$$"
   level_set probe-ref "$state/cloud-level-probe.$$"; level_set probe-refused "$state/cloud-level-refused.$$"
-  level_set handoff-verdict-held "$state/cloud-level-vheld.$$"
+  level_set handoff-verdict-held "$state/cloud-level-vheld.$$"; level_set fixer-round "$state/cloud-level-fixer.$$"
 }
 
 # A verdict returned at the handoff (Carry 0; bus.sh dispatch-handoff). Three outcomes, none a post unless the
@@ -413,8 +418,12 @@ probe_arm() { # one pass over every probe/* ref: rev-* relays each unseen ref+sh
 # it names. STALE: the PR head holds a commit of the branch's own (a conflict resolution, a code edit), so the
 # verdict is not posted, the ref is refused with the reason (owed until disposed), and the PR is re-dispatched at
 # its head by the ordinary `bus.sh dispatch <pr> <head>`. An unreadable PR head or range retries next pass.
+stale_fixer() { # <ref> <sha> <refusal why>: a blocked verdict held stale is the fixer's next round, `fixer-round` on the level
+  case $3 in "stale-verdict blocked "*) ;; *) return 0;; esac  # mut:stalefixer
+  level_line fixer-round "$1" "$2" "blocked ${3#stale-verdict blocked }" >> "${HPO_STATE_DIR:-$HOME/.local/state/hpo}/cloud-level-fixer.$$"
+}
 topic_verdict() { # <sha> <ref> <held-level-file> <refused-level-file>
-  local sha=$1 ref=$2 vheld=$3 vref=$4 k topic n8 rec head nonce pr prhead rc why out
+  local sha=$1 ref=$2 vheld=$3 vref=$4 k topic n8 rec head nonce pr prhead rc why out vk
   local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} led bus=${HPO_BUS_STATE:-$HOME/.zcode/bus}
   led=$state/cloud-relayed
   k=${ref#refs/heads/probe/revt-}; n8=${k##*-}; topic=${k%-*}
@@ -433,9 +442,13 @@ topic_verdict() { # <sha> <ref> <held-level-file> <refused-level-file>
   out=$(${HPO_RELAY_CARRY:-python3 -I "$HERE/review_carry.py"} "$head" "$prhead" --verdict-only 2>&1); rc=$?
   if [ "$rc" = 2 ]; then echo "cloud_relay: $ref $sha: cannot read $head..$prhead ($(last_line "$out")); retries next pass" >&2; return 0; fi
   if [ "$rc" != 0 ]; then  # mut:topiccarry
-    why="stale-verdict verdict at handoff head ${head:0:12} is stale against #$pr's head ${prhead:0:12} (review_carry: FRESH-REVIEW); re-dispatch: bus.sh dispatch $pr $prhead <reviewer>"  # refused class
+    # The verdict's kind (verdict.md's first line, `Fix review: merge|blocked <head>`) leads the reason, so a blocked one
+    # reaches the fixer queue (stale_fixer) rather than sitting in the refusal unread (P750 sweep, 2026-11-13T10:28Z).
+    git fetch -q origin "$ref" 2>/dev/null || :
+    vk=$(git show "$sha:verdict.md" 2>/dev/null | awk 'NR == 1 { if ($1 == "Fix" && $2 == "review:" && ($3 == "merge" || $3 == "blocked")) print $3; exit }')
+    why="stale-verdict ${vk:-unread} verdict at handoff head ${head:0:12} is stale against #$pr's head ${prhead:0:12} (review_carry: FRESH-REVIEW); re-dispatch: bus.sh dispatch $pr $prhead <reviewer>"  # refused class
     echo "$ref $sha" >> "$led.refused"; echo "$ref $sha $why" >> "$led.refused-why"
-    level_line probe-refused "$ref" "$sha" "$why" >> "$vref"; echo "cloud_relay: HELD-STALE $ref $sha $why"
+    level_line probe-refused "$ref" "$sha" "$why" >> "$vref"; echo "cloud_relay: HELD-STALE $ref $sha $why"; stale_fixer "$ref" "$sha" "$why"
     return 0
   fi
   echo "$(date -u +%FT%TZ) cloud_relay: relaying $ref $sha at #$pr (handoff head carries to ${prhead:0:12})"
@@ -643,7 +656,7 @@ job_live() { # <job dir>: rc 0 while the job has no status and its wrapper lives
 job_locks() { # the branch-lock names of the live relay jobs, as each job recorded it (never rebuilt from a branch)
   local jd; for jd in "${HPO_STATE_DIR:-$HOME/.local/state/hpo}"/relay-jobs/*/; do job_live "${jd%/}" && sed -n 8p "${jd%/}/fields"; done; return 0; }
 job_tail() { # <job dir> <rc>: one ended update's tail -- BUSY skip, content/retry record, the applied body, approve-held-runs, the reviewer dispatch
-  local jd=$1 urc=$2 pr br head topic hs bs bonly key tries n cls why nh nonce
+  local jd=$1 urc=$2 pr br head topic hs bs bonly key tries n cls why nh nonce cm
   { read -r pr; read -r br; read -r head; read -r topic; read -r hs; read -r bs; read -r bonly; } < "$jd/fields"
   [ "$bonly" != - ] || bonly=; key="$topic $hs $bs"
   tries=$(awk -F'\t' -v k="$key" '$1 == k { n = $2; t = $3 } END { print (n == "" ? "0 0" : n " " t) }' "$f.tries" 2>/dev/null)
@@ -651,6 +664,16 @@ job_tail() { # <job dir> <rc>: one ended update's tail -- BUSY skip, content/ret
   # 75 is update_pr.sh's BUSY: another run (the orchestrator's) holds this branch's worktree. Not
   # a failure, so it is not recorded and the next pass retries once that run has ended.
   if [ "$urc" = 75 ]; then skip_owed "$pr" "$topic" "$hs" "BUSY: update_pr: $(last_line "$(cat "$jd/update.out")")"; return 0; fi  # mut:skipbusy
+  # 76 is update_pr.sh's CONFLICT (pr_args.sh's PR_CONFLICT_RC): a merge of the code head or main stopped on
+  # conflicting paths. A fixer's reconcile, not a relay retry: kept with main's sha in $f.conflict, never counted
+  # as a try, and not relaunched until the handoff tip, its body or main moves (R11-RELAY-UPDATE-CONFLICT).
+  cm=$(sed -n 's/^.*: CONFLICT main=\([0-9a-f]\{40\}\) merging .*$/\1/p' "$jd/update.out" | tail -n 1)
+  if [ "$urc" = 76 ] && [ -n "$cm" ]; then  # mut:conflictexit
+    why=$(sed -n 's/^.*: CONFLICT main=[0-9a-f]\{40\} merging //p' "$jd/update.out" | tail -n 1)
+    why="CONFLICT main=${cm:0:12}: fixer reconcile, merging $why"
+    printf '%s\t%s\n' "$key" "$cm" >> "$f.conflict"; printf '%s\t%s\n' "$key" "$why" >> "$f.why"
+    level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; return 0
+  fi
   if [ "$urc" != 0 ]; then
     why=$(grep REFUSE "$jd/update.out" | tail -n 1); [ -n "$why" ] || why=$(last_line "$(cat "$jd/update.out")")
     # A refusal of a body-content step (unpinned sites, carry, figures, the body contract) clears only when the body
@@ -696,7 +719,7 @@ job_on() { # <branch>: the unreaped job dir updating <branch>, if any (after job
   local jd; for jd in "$state"/relay-jobs/*/; do jd=${jd%/}; [ -f "$jd/fields" ] && [ "$(sed -n 2p "$jd/fields")" = "$1" ] && { echo "$jd"; return 0; }; done; return 1; }
 handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches one for each PR whose handoff is ahead of its head
   local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} repo=${HPO_RELAY_REPO:-tvofi/heatpump_optimizer} f pr br head topic hs bs bd body iss urc held_prs released upd why code
-  local bf bonly key seed="" tries ht reaped="" jd slots=${HPO_RELAY_UPDATE_SLOTS:-1} k sl live
+  local bf bonly key seed="" tries ht reaped="" jd slots=${HPO_RELAY_UPDATE_SLOTS:-1} k sl live cm mainnow=""
   case $slots in ''|*[!0-9]*|0) echo "cloud_relay: HPO_RELAY_UPDATE_SLOTS must be a positive count; the handoff arm does not run" >&2; return 2;; esac
   f=$state/cloud-handoff-failed; mkdir -p "$state"
   # BODY-ONLY (R10-FLOW-BODY-ONLY part (c)): `<topic> <body sha>` per body this relay has applied, by an
@@ -757,6 +780,20 @@ handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches
     # A failed run is keyed on the body sha too (P22, carry 8): a new body re-triggers it, and the reason stays.
     key="$topic $hs $bs"
     grep -qxF "$key" <<< "$reaped" && continue  # reaped this pass: its tail owed what it owes, and the listing predates its push
+    # A refusal the orchestrator disposed (dispose on handoff/<topic> at this tip records its refused keys): handled, so
+    # neither rerun nor owed again; a new body or tip is a new key (P750 sweep, 2026-11-13T12:44Z).
+    [ -f "$f.disposed" ] && grep -qxF "$key" "$f.disposed" && continue  # mut:disposedkey
+    # A conflict (76) waits for its handoff tip, body (both in the key) or main to move, owed meanwhile as the fixer's.
+    cm=$(awk -F'\t' -v k="$key" '$1 == k { m = $2 } END { print m }' "$f.conflict" 2>/dev/null)
+    if [ -n "$cm" ]; then
+      [ -n "$mainnow" ] || mainnow=$(git ls-remote origin refs/heads/main 2>/dev/null | awk 'NR == 1 { print $1 }')
+      if [ -z "$mainnow" ] || [ "$mainnow" = "$cm" ]; then  # mut:conflictmain -- unread main is not a moved main
+        why=$(awk -F'\t' -v k="$key" '$1 == k { w = $2 } END { print w }' "$f.why" 2>/dev/null)
+        level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; continue
+      fi
+      awk -F'\t' -v k="$key" '$1 != k' "$f.conflict" > "$f.conflict.$$"; mv -f "$f.conflict.$$" "$f.conflict"
+      echo "cloud_relay: main moved past ${cm:0:12} (now ${mainnow:0:12}): #$pr's conflicted update runs again" >&2
+    fi
     if [ -f "$f" ] && grep -qxF "$key" "$f"; then
       why=$(awk -F'\t' -v k="$key" '$1 == k { w = $2 } END { print w }' "$f.why" 2>/dev/null)
       level_line handoff-update "refs/heads/handoff/$topic" "$hs" "$why" >> "$state/cloud-level-update.$$"; continue
@@ -1455,9 +1492,9 @@ EOF
   LOG=$t/topicv.log; LV=$LOG.level; : > "$LOG"; rm -f "$LV" "$t/state/cloud-relayed" "$t/state/cloud-relayed.refused" "$t/state/cloud-relayed.refused-why" "$t/state/cloud-relayed.tries"
   th=1111111111111111111111111111111111111111; tn=fedcba9876543210fedcba9876543210; PH=2222222222222222222222222222222222222222
   rm -f "$t/bus/dispatched" "$t/bus/rekeyed"; printf 'topic:tp-1 %s cthread %s 2026-11-08T00:00:00Z sonnet\n' "$th" "$tn" > "$t/bus/dispatched"
-  mkt() { # mkt <topic> <head>: the reviewer's probe/revt-<topic>-<n8> ref
+  mkt() { # mkt <topic> <head> [merge|blocked]: the reviewer's probe/revt-<topic>-<n8> ref
     rm -rf "$t/pr"; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "$((c=c+1)) $2" > "$t/pr/ev/e"
-    printf 'Fix review: merge %s\n\nbus-nonce: %s\n' "$2" "$tn" > "$t/pr/verdict.md"
+    printf 'Fix review: %s %s\n\nbus-nonce: %s\n' "${3:-merge}" "$2" "$tn" > "$t/pr/verdict.md"
     git -C "$t/pr" add -A; git -C "$t/pr" commit -qm "verdict $1 $2"
     git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/revt-$1-${tn:0:8}"; }
   mkt tp-1 $th; : > "$t/pushed"
@@ -1476,6 +1513,19 @@ EOF
   chk "the stale verdict is posted nowhere: nothing pushed" 0 test ! -s "$t/pushed"
   chk "and is refused with its reason in the level until disposed" 0 grep -q "^OWED .* probe-refused refs/heads/probe/revt-tp-1-${tn:0:8} [0-9a-f]* stale-verdict .*FRESH-REVIEW" "$LV"
   chk "the held level line is gone once the PR opened (a level is rewritten)" 1 grep -q "handoff-verdict-held" "$LV"
+  # P750 sweep (2026-11-13T10:28Z, #3520): a blocked handoff-time verdict held stale reaches the fixer queue, `fixer-round`
+  # on the level with the PR and both heads, every pass until disposed; a merge verdict held stale does not (null control).
+  chk "the stale reason names the verdict's kind (merge)" 0 grep -q "^OWED .* probe-refused refs/heads/probe/revt-tp-1-${tn:0:8} [0-9a-f]* stale-verdict merge verdict at handoff head" "$LV"
+  chk "  null control: a stale merge verdict is not the fixer's (no fixer-round line)" 1 grep -q " fixer-round " "$LV"
+  RB=refs/heads/probe/revt-tp-1-${tn:0:8}; rm -f "$t/state/cloud-relayed.refused" "$t/state/cloud-relayed.refused-why"; mkt tp-1 $th blocked; PB=$(git -C "$t/o.git" rev-parse "$RB"); out=$(probe_arm 2>&1)
+  chk "a stale blocked verdict is refused naming blocked" 0 grep -q "^OWED .* probe-refused $RB $PB stale-verdict blocked verdict at handoff head ${th:0:12} is stale against #71's head ${PH:0:12}" "$LV"
+  chk "  and reaches the fixer queue: fixer-round at the ref, naming #71 and both heads (mut:stalefixer)" 0 \
+    test "$(grep -c "^OWED [^ ]* fixer-round $RB $PB blocked verdict at handoff head ${th:0:12} is stale against #71's head ${PH:0:12} .*re-dispatch: bus.sh dispatch 71 $PH" "$LV")" = 1
+  probe_arm >/dev/null 2>&1
+  chk "  and stays there on the next pass, from the recorded refusal, once" 0 test "$(grep -c "^OWED [^ ]* fixer-round $RB $PB " "$LV")" = 1
+  dispose "$RB" "$PB" >/dev/null; probe_arm >/dev/null 2>&1
+  chk "  until disposed at its sha: neither line owed" 1 grep -q "$RB $PB" "$LV"
+  mkt tp-1 $th
   rm -f "$t/state/cloud-relayed.refused" "$t/state/cloud-relayed.refused-why" "$LV"; export HPO_RELAY_CARRY=$cstubun; out=$(probe_arm 2>&1)
   chk "an undecidable range retries next pass: not relayed, not refused" 0 test ! -s "$t/pushed" -a ! -e "$t/state/cloud-relayed.refused"
   export HPO_RELAY_CARRY=$cstubok; out=$(probe_arm 2>&1)
@@ -1809,7 +1859,7 @@ EOF
   bodyc() { git -C "$t/b" -c user.name=t -c user.email=t@t commit -q --allow-empty -m body ${1:+-m "Code: $1"}; mkref2; }
   # Carry 12: a refusal that clears with no ref moving is rerun after a backoff, three runs at most; a body-content refusal waits for the body.
   rt=$t/rt.sh; printf '#!/bin/sh\nn=$(cat "%s/rtn" 2>/dev/null || echo 0); echo $((n + 1)) > "%s/rtn"\ncase "$RT_MODE" in\n prepr) echo "  REFUSE   ci predict            r"; echo "  skip     unpinned sites        the diff adds no unpinned mutation site"; exit 1;;\n ok1) [ "$n" = 0 ] && { echo "update_pr: REFUSE: ancestry reds: r"; exit 1; }; exit 0;;\n *) echo "update_pr: REFUSE: $RT_MODE: r"; exit 1;;\nesac\n' "$t" "$t" > "$rt"; chmod +x "$rt"; HPO_RELAY_UPDATE=$rt
-  rtreset() { rm -f "$t/rtn" "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.why" "$t/state/cloud-handoff-failed.tries"; : > "$LOG"; rm -f "$LOG.level"; }
+  rtreset() { rm -f "$t/rtn" "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.why" "$t/state/cloud-handoff-failed.tries" "$t/state/cloud-handoff-failed.conflict" "$t/state/cloud-handoff-failed.disposed"; : > "$LOG"; rm -f "$LOG.level"; }
   rtcalls() { cat "$t/rtn" 2>/dev/null || echo 0; }
   export HPO_RELAY_RETRY_BACKOFF=0
   rtreset; RT_MODE=ok1; export RT_MODE; handoff_arm >/dev/null 2>&1; handoff_arm >/dev/null 2>&1
@@ -1829,6 +1879,40 @@ EOF
   chk "the backoff holds a retryable refusal back: one run in two passes" 0 test "$(rtcalls)" = 1
   chk "  and owes it meanwhile with its reason" 0 grep -q "handoff-update refs/heads/handoff/topic-a $HS2 update_pr: REFUSE: ancestry reds: r\$" "$LOG.level"
   export HPO_RELAY_RETRY_BACKOFF=0; rtreset; RT_MODE="ancestry reds"; handoff_arm >/dev/null 2>&1; handoff_arm >/dev/null 2>&1; handoff_arm >/dev/null 2>&1; handoff_arm >/dev/null 2>&1
+  # R11-RELAY-UPDATE-CONFLICT (design 3c, row iii): update_pr.sh's CONFLICT exit (76) is the fixer's reconcile, not a retry:
+  # with no backoff, two passes run it once, owed `CONFLICT main=<sha12>: fixer reconcile`; once main moves it runs again.
+  M0=$(git -C "$t/o.git" rev-parse refs/heads/main)
+  printf '#!/bin/sh
+n=$(cat "%s/rtn" 2>/dev/null || echo 0); echo $((n + 1)) > "%s/rtn"
+echo "update_pr: CONFLICT main=$(git --git-dir="%s/o.git" rev-parse refs/heads/main) merging origin/main: tests/features.py"
+exit 76
+' "$t" "$t" "$t" > "$t/cf.sh"; chmod +x "$t/cf.sh"
+  rtreset; HPO_RELAY_UPDATE=$t/cf.sh; handoff_arm >/dev/null 2>&1; handoff_arm >/dev/null 2>&1
+  chk "a CONFLICT exit is not rerun with its tip, body and main unmoved: one run in two passes (mut:conflictexit, mut:conflictmain)" 0 test "$(rtcalls)" = 1
+  chk "  and is owed as the fixer's reconcile, naming main and the paths" 0 grep -q "^OWED .* handoff-update refs/heads/handoff/topic-a $HS2 CONFLICT main=${M0:0:12}: fixer reconcile, merging origin/main: tests/features.py\$" "$LOG.level"
+  chk "  and spends no retry" 0 test ! -s "$t/state/cloud-handoff-failed.tries" -a ! -s "$t/state/cloud-handoff-failed"
+  git -C "$t/o.git" update-ref refs/heads/main "$HS2"; handoff_arm >/dev/null 2>&1
+  chk "  once main moves it runs again" 0 test "$(rtcalls)" = 2
+  chk "  and is owed at the new main" 0 grep -q "handoff-update refs/heads/handoff/topic-a $HS2 CONFLICT main=${HS2:0:12}: fixer reconcile" "$LOG.level"
+  git -C "$t/o.git" update-ref refs/heads/main "$M0"
+  # A CONFLICT (76) key is held in .conflict alone, never in cloud-handoff-failed: a dispose at its tip records it there too.
+  rtreset; handoff_arm >/dev/null 2>&1; dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
+  chk "a disposed CONFLICT is not owed again with main unmoved (mut:disposerecord's .conflict arm)" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+  git -C "$t/o.git" update-ref refs/heads/main "$HS2"; handoff_arm >/dev/null 2>&1
+  chk "  nor rerun once main moves: one run in three passes" 0 test "$(rtcalls)" = 1
+  chk "  nor owed at the new main" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+  git -C "$t/o.git" update-ref refs/heads/main "$M0"
+  # P750 sweep (2026-11-13T12:44Z, design row v): a handoff refusal disposed at its tip is neither rerun nor owed again;
+  # a refusal after the dispose, or at a new body, is (null controls).
+  HPO_RELAY_UPDATE=$rt; rtreset; RT_MODE="ancestry reds"; handoff_arm >/dev/null 2>&1; dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
+  chk "a disposed retryable refusal is not rerun: one run in two passes, no backoff (mut:disposedkey, mut:disposerecord)" 0 test "$(rtcalls)" = 1
+  chk "  nor owed again" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+  rtreset; RT_MODE="unpinned sites"; handoff_arm >/dev/null 2>&1
+  chk "  null control: a refusal after the dispose is owed" 0 grep -q "handoff-update refs/heads/handoff/topic-a $HS2 update_pr: REFUSE: unpinned sites: r\$" "$LOG.level"
+  dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
+  chk "  a disposed content refusal is not owed again either" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+  bodyc "$HS2"; handoff_arm >/dev/null 2>&1
+  chk "  a new body reruns it (a new key)" 0 test "$(rtcalls)" = 2
   unset HPO_RELAY_RETRY_BACKOFF; rtreset; HPO_RELAY_UPDATE=$hu; unset RT_MODE
   # V147: a failed update records why; a body updates only the code head its Code: trailer names
   rm -f "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.why"; : > "$LOG"; rm -f "$t/state/cloud-handoff-failed.tries"

@@ -184,7 +184,14 @@
   exits 75 is BUSY (another `open_pr.sh` or `update_pr.sh` run holds the branch's
   `upd-<branch>.lock`, typically the orchestrator's own update of that PR, or an `open_pr.sh` between its two pushes): it is
   not recorded, is owed `handoff-skipped ... BUSY: update_pr: <last line>` for
-  that pass, and the next pass retries it. The update runs in a process
+  that pass, and the next pass retries it. An update that exits 76 (`update_pr: CONFLICT main=<sha> ...`) is a
+  fixer's reconcile, not a retry: kept with main's sha in `cloud-handoff-failed.conflict`, spending no try, owed
+  `handoff-update ... CONFLICT main=<sha12>: fixer reconcile, merging <what>: <paths>`, and not run again until
+  its handoff tip, its body or origin/main moves. `dispose refs/heads/handoff/<topic> <sha>` records that tip's
+  refused keys in `cloud-handoff-failed.disposed`, so a disposed refusal is neither rerun nor owed again; a later
+  refusal, or a new body, is. A handoff-time verdict held stale is refused as `stale-verdict <merge|blocked|unread>
+  ...`, its kind read from the verdict's first line; a blocked one is also `fixer-round <ref> <sha> blocked ...` on
+  the level, the fixer's queue, until disposed. The update runs in a process
   group of its own, so a signal to the loop's whole group reaches it only
   through the loop's reap, and a KILL to that group leaves it to finish. The
   `handoff-no-pr` lines in `<log>.level` are `ledger.py level`'s fold of
