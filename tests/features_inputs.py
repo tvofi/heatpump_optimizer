@@ -539,9 +539,9 @@ R.check(
 # --- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor --
 # Design ec9e6994aa: with no indoor entity, a single-zone model and a room list,
 # the house learner, curve comfort, the one-step and lead-time accuracy, and the
-# drift watch's input health read the whole list's mean, only while every room
-# reads usably at both ends of the interval (``rooms.whole_since``). Else the
-# rooms-partial freeze; no list or two-zone keeps not_configured.
+# drift watch's input health read the whole list's mean. They do so only while
+# every room reads usably at both ends of the interval (``rooms.whole_since``).
+# Else the rooms-partial freeze; no list or two-zone keeps not_configured.
 R.section("R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor")
 from heatpump_optimizer import sysid as _nl_sysid  # noqa: E402
 from heatpump_optimizer import thermal_model as _nl_tm  # noqa: E402
@@ -770,10 +770,10 @@ R.check(
 
 
 # Row 12 (R1): the drift watch. A model 0.6 K warm against a whole list for six
-# days alarms and justifies the rollback; one partial heartbeat (the first,
-# before any sample, which takes the weekly snapshot in band) still
-# alarms, but the snapshot is tagged unhealthy, which best_restore skips, and
-# no rollback is justified (fixer note 2: indoor parity). The indoor install is
+# days alarms and justifies the rollback. One partial heartbeat (the first,
+# before any sample, which takes the weekly snapshot) still alarms. The snapshot
+# is then tagged unhealthy, which best_restore skips, and no rollback is
+# justified (fixer note 2: indoor parity). The indoor install is
 # the null control; no list and no indoor is today's: no sample, no alarm.
 def _nl_drift(opening, now, partial_first=False, **kw):
     c = _nl_coord(opening, now, **kw)
