@@ -739,6 +739,10 @@ def self_test() -> int:
     finally:
         hr.decide = _dec
 
+    f = Fixture(); cases.append(f)
+    st(f.watcher()._train_run(["gh", "api", "x"], stdin="body")[0], 1,
+       "(g5) the Train's runner refuses command input the watch never feeds, never dropping it")
+
     # (g2) A5: an OLDER red gate suite beside a newer green one is red too --
     # GitHub refuses the merge while any suite's gate is red (#2009) -- and a
     # RATE-LIMITED gate (a failed job) is never a pass.

@@ -2603,8 +2603,8 @@ class Train:
         why = approval_owed(self, pr, sha, runs, req) if state == "red" else None
         last = latest_runs(runs)
         reds = sorted(n for n, c in last.items() if run_state(c) == "red")
-        main_at = (main or self.main_reading)() if reds or red or intro else None
-        concl = {n: (last.get(n) or {}).get("conclusion") or "" for n in {*reds, *red}}
+        main_at = (main or self.main_reading)() if reds or intro else None
+        concl = {n: last[n].get("conclusion") or "" for n in reds}
         required_reds = {} if why else {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         if intro:
             required_reds[SELFTESTS] = hr.INTRODUCED
