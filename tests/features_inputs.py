@@ -606,6 +606,16 @@ R.check(
     f"{_in_up} {_in_up_heat}",
 )
 
+_in_rec = {k: (c._measured_cop.cop, c._measured_cop.refusal) for k, c in (
+    (k, _in_cop(cfg, pairs=[(1.5, 1.5)] * 3, heat=4.5)) for k, cfg in
+    (("flow", _in_n2), ("thermal", _in_n2_th), ("one probe", _in_n2_null)))}
+R.check(
+    "cop_measured: cycles reading 4.5 kW of heat on 1.5 kW folded on a flow-heat install record the "
+    "measured COP 3.0, as the thermal-entity twin; one probe short, nothing is recorded (the scale alone)",
+    _in_rec == {"flow": (3.0, None), "thermal": (3.0, None), "one probe": (None, None)},
+    f"{_in_rec}",
+)
+
 from pathlib import Path as _in_Path  # noqa: E402
 
 _in_src = _in_Path(__file__).resolve().parent.parent.joinpath(
