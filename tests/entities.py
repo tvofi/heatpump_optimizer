@@ -10808,8 +10808,11 @@ def _pt_card_tables():
     src = (ROOT / "www" / "heatpump-optimizer-card.js").read_text(encoding="utf-8")
     start = src.index("const STRINGS = {")
     end = src.index("\n};\n", start) + 3
+    # The table is read on stdin, not as a `-e` argument: one argv string is
+    # capped at 128 KiB on Linux (MAX_ARG_STRLEN), and the table is larger.
     out = subprocess.run(
-        ["node", "-e", src[start:end] + "\nprocess.stdout.write(JSON.stringify(STRINGS));"],
+        ["node", "-"],
+        input=src[start:end] + "\nprocess.stdout.write(JSON.stringify(STRINGS));",
         capture_output=True, text=True, check=True,
     ).stdout
     return json.loads(out)
