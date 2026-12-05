@@ -945,7 +945,7 @@ async def set_block(
     await session_restored(coord)
     now = dt_util.now()
     held = held_for(coord)
-    channels = (CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)) if channel == CHANNEL_ALL else (channel,)
+    channels: tuple[str, ...] = (CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)) if channel == CHANNEL_ALL else (channel,)
     if channel == CHANNEL_ALL and active and extend is not None:
         channels = tuple(one for one in channels if held.block_active(one, now))
     for one in channels:
