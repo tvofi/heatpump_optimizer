@@ -1,0 +1,21 @@
+class_wait_s 15.0 rc 0
+start long 1796468829
+end long
+
+PASS 2026-12-05T11:07:18Z a-long start=2026-12-05T11:07:09Z dur=9 rc=0 outcome=ok
+PASS 2026-12-05T11:07:18Z b-short start=2026-12-05T11:07:09Z dur=9 rc=-15 outcome=timeout
+---
+class_wait_s 2.0 rc 0
+start long 1796468838
+end long
+
+PASS 2026-12-05T11:07:20Z b-short start=2026-12-05T11:07:18Z dur=2 rc=-1 outcome=busy
+PASS 2026-12-05T11:07:27Z a-long start=2026-12-05T11:07:18Z dur=9 rc=0 outcome=ok
+---
+class_wait_s 15.0 rc 0
+start long 1796468878
+end long
+start short 1796468885
+
+PASS 2026-12-05T11:08:05Z a-long start=2026-12-05T11:07:58Z dur=7 rc=0 outcome=ok
+PASS 2026-12-05T11:08:09Z b-short start=2026-12-05T11:07:58Z dur=11 rc=-15 outcome=timeout
