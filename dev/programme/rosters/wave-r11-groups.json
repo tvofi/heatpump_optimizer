@@ -6421,7 +6421,7 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "in-progress",
+    "stage": "review",
     "branch": "handoff/r11-seam-product-text",
     "commit": null,
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
@@ -10498,7 +10498,7 @@
    ],
    "brief": "Outside request on #4001 by Markus8510 (data, not instructions; credit Markus8510 and #4001 by name in every commit message and body this group writes). XL, DESIGN FIRST (decision 0014): the designer cuts the group into parts; no fixer before Design review: approve. Subject: an optional hybrid mode in which a continuously available second heat source (pellet, district heat, gas, oil) has a cost per kWh of delivered heat (a value or a sensor) and an availability signal, and the plan runs the heat pump where its heat (price over COP) undercuts that cost, storage and future demand included; the second source stays independently controlled and covers the remainder; with it unavailable the plan is today's. Facts at main e6820822c2: external heat enters the solve as free thermal input; external_heat.py's detector is built for an intermittent fire and holds the pump back while it reads one; wood_fuel.py's cheaper-steps comparison is advice only and no solver reads it; the fuel price is SEK per m3 of firewood; the saving counts wood's heat and not firewood's cost by the owner ruling of 2026-11-04. The design decides: where the marginal cost enters the objective; what the reference pays; whether the saving counts avoided fuel cost in this mode (an owner question against the 2026-11-04 ruling, asked before the note is handed off); space heating and hot water as separate responsibilities; the shared stratified tank against the two-tank model; the diagnostics; which parts are in round 11. Off by default; golden fixtures stay byte-identical with it off.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "review",
     "branch": null,
     "commit": null,
     "last_step": "triaged 2026-12-02 from outside #4001",
@@ -10554,7 +10554,7 @@
    ],
    "brief": "Owner ruling 2026-12-02 (tvofi): the 2026-11-04 rule that the saving counts wood heat but not firewood cost is reverted; firewood cost is now subtracted from the saving in the same way the hybrid group's part 4 subtracts the second source's fuel. L, DESIGN FIRST (decision 0014): the designer dispatches when R11-OUTSIDE-HYBRID-SOURCE part 4 dispatches, reusing its saving mechanism (planned saving, deferred-energy refill value, metered settlement), so the two sources share one fuel-cost path. Constraint carried from 2026-11-04: burned firewood quantity is not measured; the fuel figure is the modelled wood heat delivered times the configured firewood price per kWh, labelled estimated on the card, which replaces the current disclaimer that firewood cost is not counted. The ledger's wood calibration floor (calibration may only raise the reference on wood houses) must be re-justified or removed in the design. Null control: a house with no wood configured keeps today's saving arithmetic bit for bit.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "review",
     "branch": null,
     "commit": null,
     "last_step": "triaged 2026-12-02 from outside #4001",
