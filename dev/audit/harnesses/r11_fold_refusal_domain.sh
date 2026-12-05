@@ -5,9 +5,11 @@
 # read. The widened reader accepts leading whitespace and nothing else, so M counts 5 whitespace prefixes x 3 whitespace
 # suffixes. --base reads the same corpus with the column-0 sed the arm ran before (the null control).
 set -uo pipefail
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd); R=$ROOT/tools/audit/seat/cloud_relay.sh
+ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 2; R=$ROOT/tools/audit/seat/cloud_relay.sh
+# shellcheck source=../../../tests/throwaway_git.sh
+. "$ROOT/tests/throwaway_git.sh"
 W=$(mktemp -d) || exit 2; trap 'rm -rf "$W"' EXIT
-git init -q --bare "$W/o.git"; cd "$W/o.git" || exit 2
+throwaway_git_init "$W/o.git" -q --bare; cd "$W/o.git" || exit 2
 mk() { printf '%s\n' "$1" | git hash-object -w --stdin | { read -r b; printf '100644 blob %s\tBLOCKED.md\n' "$b"; } | git mktree \
   | xargs git -c user.name=t -c user.email=t@t commit-tree -m x; }
 n=0; m=0; read_lines=""

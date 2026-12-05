@@ -58,7 +58,7 @@ if [ "${1:-}" = "--self-test" ]; then
     st "$(git -C "$W/o.git" rev-list --count "$k" 2>/dev/null)" 1 "... as a parentless commit"
     # R11-CARRY-FOLD-REFUSAL: the kept body carries the refusal as the instrument wrote it, which the relay's fold arm reads.
     rec=$(git -C "$W/o.git" show "$k:REFUSAL" 2>/dev/null)
-    st "$(printf '%s\n' "$rec" | head -n 1)|$(printf '%s\n' "$rec" | grep -c "^body_push: REFUSED $tok\$")|$(printf '%s\n' "$rec" | tail -n 1)" \
+    st "$(sed -n 1p <<< "$rec")|$(grep -c "^body_push: REFUSED $tok\$" <<< "$rec")|$(sed -n '$p' <<< "$rec")" \
       "$arm-stub-refuses|1|exit $want" "... beside a REFUSAL record: the step's output verbatim, its refusal line, its exit code last"
     if [ "$arm" = landed ]; then  # the stub refusal reaches the relay's reader with the record, and is missed without it
       bb=$(sed 's/^/    /' "$W/out" | git -C "$W/o.git" hash-object -w --stdin)  # the seat's BLOCKED.md quotes the output indented
