@@ -1,0 +1,3 @@
+ok   mutant killed: umask (by 'owner-only, the shim is installed')
+owner_only self-test: ok (with mutants)
+rc=0
