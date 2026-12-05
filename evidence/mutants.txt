@@ -1,0 +1,22 @@
+head aa887ab897d2695a613654a8a4f7d70875bbf4c5
+== M1:         return tuple(one for one in entry if held.block_active(one, now)) or entry
+  FAIL D12 E4 tank, both channels freed: extend starts no block  [predicate false]
+  FAIL D12 E6 tankless, space block freed: extend starts no block  [predicate false]
+2 of 72 BOOST DURATION CHECKS FAILED
+  FAIL D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; null control: over a live block the supply stays OFF  [predicate false]
+1 of 249 BLOCK DUTY CHECKS FAILED
+== M2:     if extending and len(entry) > 1:
+  FAIL D12 E6 tankless, space block freed: extend starts no block  [predicate false]
+1 of 72 BOOST DURATION CHECKS FAILED
+  FAIL D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; null control: over a live block the supply stays OFF  [predicate false]
+1 of 249 BLOCK DUTY CHECKS FAILED
+== M3:     if False:
+  FAIL extend after dhw's switch-off adds an hour to space alone, dhw stays free  [predicate false]
+  FAIL extend after space's switch-off adds an hour to dhw alone, space stays free  [predicate false]
+  FAIL D12 E4 tank, both channels freed: extend starts no block  [predicate false]
+  FAIL D12 E7 tank, hot water's block lapsed unexpired: extend adds to space alone, the lapsed end kept  [predicate false]
+  FAIL D12 E8 tank, space boosted beside a hot-water block: extend adds to hot water alone, the boost kept  [predicate false]
+  FAIL D12 E6 tankless, space block freed: extend starts no block  [predicate false]
+6 of 72 BOOST DURATION CHECKS FAILED
+  FAIL D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; null control: over a live block the supply stays OFF  [predicate false]
+1 of 249 BLOCK DUTY CHECKS FAILED
