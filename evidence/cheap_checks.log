@@ -1,0 +1,7 @@
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+claims hygiene: 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 ok
+FEATURES FREEZE: HOLDS (0 refusal(s))
+Architecture score: dS +0.0000 NULL
+  MODE: SCOPED -- 37 script(s) run, 3 scoped out.

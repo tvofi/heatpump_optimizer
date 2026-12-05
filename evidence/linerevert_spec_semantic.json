@@ -1,0 +1,170 @@
+[
+ {
+  "name": "coordinator.py:4427:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                * max(0.5 * (t + params.dhw_min_temp) - params.dhw_store.ambient_c, 0.0)",
+  "new": "                * max(0.5 * (t + params.dhw_min_temp) - 20.0, 0.0)"
+ },
+ {
+  "name": "coordinator.py:5534:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            getattr(self, \"_ctx\", self)._thermal_params.tank_room_temp)",
+  "new": "        )"
+ },
+ {
+  "name": "dhw_learning.py:486:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/dhw_learning.py",
+  "old": "            * max(0.0, previous_temp - self._params().tank_room_temp)",
+  "new": "            * max(0.0, previous_temp - 20.0)"
+ },
+ {
+  "name": "dhw_planner.py:307:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        return _tank_decay(self.store, self.dt)",
+  "new": "        return _tank_decay(self.store.ua_kw_per_c, self.dt, self.c_dhw)"
+ },
+ {
+  "name": "dhw_planner.py:941:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                * max(0.5 * (dhw_setpoint + dhw_min_temp) - store.ambient_c, 0.0)",
+  "new": "                * max(0.5 * (dhw_setpoint + dhw_min_temp) - 20.0, 0.0)"
+ },
+ {
+  "name": "dhw_planner.py:1884:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            q_loss = ua * (temp - store.ambient_c)",
+  "new": "            q_loss = ua * (temp - 20.0)"
+ },
+ {
+  "name": "fabric_learning.py:144:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    start_delta = previous_temp - room_temp",
+  "new": "    start_delta = previous_temp - 20.0"
+ },
+ {
+  "name": "fabric_learning.py:145:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/fabric_learning.py",
+  "old": "    end_delta = buffer_temp - room_temp",
+  "new": "    end_delta = buffer_temp - 20.0"
+ },
+ {
+  "name": "optimizer.py:62:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    DEFAULT_TANK_ROOM_TEMP,",
+  "new": "    DHW_COOLING_REFERENCE_AMBIENT_TEMP,"
+ },
+ {
+  "name": "optimizer.py:1359:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            0.0, state.buffer_tank_temperature - p.tank_room_temp",
+  "new": "            0.0, state.buffer_tank_temperature - 20.0"
+ },
+ {
+  "name": "optimizer.py:3318:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    ua: float, cap: float, demand: float, ambient: float = DEFAULT_TANK_ROOM_TEMP",
+  "new": "    ua: float, cap: float, demand: float, ambient: float = DHW_COOLING_REFERENCE_AMBIENT_TEMP"
+ },
+ {
+  "name": "optimizer.py:3778:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            params.buffer_tank_heat_loss_coefficient, float(cap), demand, params.tank_room_temp,",
+  "new": "            params.buffer_tank_heat_loss_coefficient, float(cap), demand"
+ },
+ {
+  "name": "optimizer.py:6209:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            return heat - q_house - ua_tank * max(0.0, temp - p.tank_room_temp)",
+  "new": "            return heat - q_house - ua_tank * max(0.0, temp - 20.0)"
+ },
+ {
+  "name": "sysid.py:251:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.tank_room_temp * k_b]),",
+  "new": "            np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - 20.0 * k_b]),"
+ },
+ {
+  "name": "thermal_model.py:84:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "    DEFAULT_TANK_ROOM_TEMP,",
+  "new": "    DHW_COOLING_REFERENCE_AMBIENT_TEMP,"
+ },
+ {
+  "name": "thermal_model.py:2143:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            p.dhw_inlet_reference, False, p.tank_room_temp,",
+  "new": "            p.dhw_inlet_reference, False,"
+ },
+ {
+  "name": "thermal_model.py:2151:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        p.dhw_inlet_reference, True, p.tank_room_temp,",
+  "new": "        p.dhw_inlet_reference, True,"
+ },
+ {
+  "name": "thermal_model.py:2267:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "    loss = store.ua_kw_per_c * (temps[:-1] - store.ambient_c)",
+  "new": "    loss = store.ua_kw_per_c * (temps[:-1] - 20.0)"
+ },
+ {
+  "name": "thermal_model.py:2359:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        T_buf - p.tank_room_temp",
+  "new": "        T_buf - 20.0"
+ },
+ {
+  "name": "thermal_model.py:2506:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.tank_room_temp)",
+  "new": "    loss = p.buffer_tank_heat_loss_coefficient * (tank - 20.0)"
+ },
+ {
+  "name": "thermal_model.py:2604:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)",
+  "new": "        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - 20.0)"
+ },
+ {
+  "name": "thermal_model.py:3685:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        hot = from_temp - store.ambient_c",
+  "new": "        hot = from_temp - 20.0"
+ },
+ {
+  "name": "thermal_model.py:3686:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        cold = to_temp - store.ambient_c",
+  "new": "        cold = to_temp - 20.0"
+ },
+ {
+  "name": "thermal_model.py:3724:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            store, dhw_temp,",
+  "new": "            self.params.dhw_store if store is None else store, dhw_temp,"
+ },
+ {
+  "name": "thermal_model.py:3726:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            q_draw, store.ambient_c, dt_hours,",
+  "new": "            q_draw, 20.0, dt_hours,"
+ },
+ {
+  "name": "thermal_model.py:3996:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.tank_room_temp)",
+  "new": "        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - 20.0)"
+ },
+ {
+  "name": "thermal_model.py:4650:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                        T_buf - p.tank_room_temp",
+  "new": "                        T_buf - 20.0"
+ },
+ {
+  "name": "thermal_model.py:4678:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                                T_wood - p.tank_room_temp",
+  "new": "                                T_wood - 20.0"
+ }
+]
