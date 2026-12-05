@@ -344,7 +344,7 @@ disposed() { ledger disposed "$1" "$2"; }  # the orchestrator ran `dispose` on t
 dispose() { # dispose <ref> <sha>: a probe or handoff ref at that sha is handled; it is OWED again once it moves
   local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo}
   [ $# = 2 ] || { echo "usage: cloud_relay.sh dispose <ref> <sha40>" >&2; return 2; }
-  case $1 in refs/heads/probe/?*|refs/heads/handoff/?*|refs/heads/handoff-body/?*|refs/heads/review/?*) ;; *) die "'$1' is not a refs/heads/probe/, handoff/, handoff-body/ or review/ ref"; return;; esac
+  case $1 in refs/heads/probe/?*|refs/heads/handoff/?*|refs/heads/handoff-body/?*|refs/heads/handoff-wip/?*|refs/heads/review/?*) ;; *) die "'$1' is not a refs/heads/probe/, handoff/, handoff-body/, handoff-wip/ or review/ ref"; return;; esac
   printf '%s' "$2" | grep -Eq '^[0-9a-f]{40}$' || { die "sha must be 40 lowercase hex"; return; }
   ledger dispose "$1" "$2" relay-dispose >/dev/null || return $?
   local lv; lv=$(relay_log).level   # owed no longer: off the level now, not at the next pass
@@ -614,7 +614,8 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
       -q '.[] | [.headRefName, .mergedAt] | @tsv'; fi; } > "$state/cloud-merged.$$" \
     || { echo "cloud_relay: could not list merged PRs; the handoff level stays as it was" >&2; return 0; }
   awk -F'\t' 'NF == 2 && sub(/^fix\//, "", $1) { print $1 " merged=" $2; if (sub(/-pr$/, "", $1) && $1 != "") print $1 " merged=" $2 }' "$state/cloud-merged.$$" >> "$state/cloud-topics.$$"
-  ledger level "$state/cloud-hrefs.$$" "$state/cloud-topics.$$" > "$state/cloud-level-handoff.$$"
+  # P-R11-RELAY-PASS-HANG (local overlay): `ledger level` ran past the 900 s pass timeout (landed() over ~200 carried topics), starving every later arm; a timeout (rc 124) takes the "stays as it was" branch below.
+  timeout "${HPO_RELAY_LEVEL_SECS:-150}" python3 -I "$HERE/ledger.py" --log "$(relay_log)" level "$state/cloud-hrefs.$$" "$state/cloud-topics.$$" > "$state/cloud-level-handoff.$$"
   case $? in 0|1) level_set handoff-no-pr "$state/cloud-level-handoff.$$";;
     *) echo "cloud_relay: the ledger could not derive the handoff level; it stays as it was" >&2; rm -f "$state/cloud-level-handoff.$$";; esac
 }
@@ -630,7 +631,8 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
 job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update, its exit code written to <job dir>/status at its end
   local jd=$1 sl=$2 bo=$3 l rc r2; shift 3
   trap ':' TERM INT HUP  # a handler, not an ignore: a stop interrupts this wait, never the update, which inherits no ignored signal
-  HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+  # Scoped prepr for relay updates (tvofi 2026-11-15: openers and updates run prepr scoped; CI is the authority). Local fix, P-R11-08.
+  PREPR_SKIP_CLOSURES=${PREPR_SKIP_CLOSURES:-1} PREPR_SKIP_CODE=${PREPR_SKIP_CODE:-1} HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
   while :; do rc=0; wait "$l" || rc=$?; [ "$rc" -gt 128 ] && kill -0 "$l" 2>/dev/null || break; done
   [ "$rc" -le 128 ] || { r2=0; wait "$l" 2>/dev/null || r2=$?; [ "$r2" = 127 ] || rc=$r2; }
   [ "$sl" = - ] || rm -rf "$sl"  # the slot's tools tree is free once its update has ended
@@ -916,7 +918,13 @@ stop_kinds() { # <wip sha> <kept body sha|empty>: the kinds, rc as stop_record's
 nobody_owed() { # <topic> <fire epoch> <now>: prints the why, rc 0, when the fire is owed a body
   local nb=${HPO_RELAY_NOBODY_SECS:-3600} rs r ct newest=0 tip= bct=0 wip= kept= kinds
   case $nb in ''|*[!0-9]*) return 1;; esac
+  # P-R11-RELAY-PASS-HANG (local overlay): after the pass prefetch the four refs are read from the local refs/hpo-relay copy, not asked of origin (one round trip per topic).
+  if [ -n "${RELAY_PREFETCHED:-}" ]; then
+    : > "$state/cloud-nb.$$"; local pr_ lr_; for pr_ in "handoff/$1:handoff/$1" "handoff-wip/$1:wip/$1" "handoff-body/$1:body/$1" "handoff-wip/$1-body:wip/$1-body"; do
+      lr_=${pr_#*:}; rs=$(command git rev-parse -q --verify "refs/hpo-relay/$lr_" 2>/dev/null) && echo "$rs refs/heads/${pr_%%:*}" >> "$state/cloud-nb.$$"; done
+  else
   git ls-remote origin "refs/heads/handoff/$1" "refs/heads/handoff-wip/$1" "refs/heads/handoff-body/$1" "refs/heads/handoff-wip/$1-body" > "$state/cloud-nb.$$" 2>/dev/null || { rm -f "$state/cloud-nb.$$"; return 1; }
+  fi
   while read -r rs r; do
     git cat-file -e "$rs^{commit}" 2>/dev/null || git fetch -q origin "$r" 2>/dev/null
     ct=$(git log -1 --format=%ct "$rs" 2>/dev/null) || continue
@@ -1022,6 +1030,7 @@ owed_red_text() { # <topic> <BLOCKED.md text>: prints `owed red text ... <file>`
       [ -n "$name" ] || continue
       awk -F'\t' -v n="$name" '$1 == n { c = $2 } END { print "- " n ": " (c == "" ? "no failing run at the head" : c) }' "$d/failing.tsv" 2>/dev/null
       awk -v n="$name" 'index($0, n "\t") == 1 { f = 1; next } /^[^ ]/ { f = 0 } f' "$d.out"
+    disposed "$ref" "$sha" && continue  # mut:folddispose -- the orchestrator disposed this stop at this sha (local fix, P-R11-08); owed again once it moves
     done <<< "$names"; } > "$f"
   echo "owed red text for the seat's next message: $f"
 }
@@ -1142,8 +1151,14 @@ pass() { # [--confirm] [--log FILE] [--loop [--interval N]]
     # a failed listing leaves no file and each arm lists for itself.
     local pst=${HPO_STATE_DIR:-$HOME/.local/state/hpo}; mkdir -p "$pst"
     open_prs > "$pst/cloud-prs-open.$$" 2>/dev/null || rm -f "$pst/cloud-prs-open.$$"
+    # P-R11-RELAY-PASS-HANG (local overlay): one batched fetch of every wip/handoff/body ref per pass; then the per-ref
+    # `git fetch -q origin refs/heads/handoff*/<x>` calls of the arms (~700 refs, ~3 s each, ~35 min) are no-ops for this pass.
+    unset -f git; RELAY_PREFETCHED=; if timeout "${HPO_RELAY_PREFETCH_SECS:-240}" git fetch -q origin '+refs/heads/handoff-wip/*:refs/hpo-relay/wip/*' '+refs/heads/handoff/*:refs/hpo-relay/handoff/*' '+refs/heads/handoff-body/*:refs/hpo-relay/body/*' 2>/dev/null; then
+      RELAY_PREFETCHED=1; git() { if [ "${1:-}" = fetch ] && [ "${2:-}" = -q ] && [ "${3:-}" = origin ] && [ $# -ge 4 ]; then local a ok=1; for a in "${@:4}"; do case $a in refs/heads/handoff-wip/*|refs/heads/handoff-body/*|refs/heads/handoff/*) ;; *) ok=0;; esac; done; [ $ok = 1 ] && return 0; fi; command git "$@"; }
+    fi
     probe_arm; [ -z "${CONFIRM:-}" ] || confirm_arm; handoff_arm; carry_fold_arm; rm -f "$pst/cloud-prs-open.$$"
-    stuck_arm; noreturn_arm; [ -z "$loop" ] && return 0; sleep "$every"; done
+    stuck_arm; noreturn_arm; unset -f git; RELAY_PREFETCHED=  # P-R11-RELAY-PASS-HANG: the prefetch and its fetch shim end with the pass
+    [ -z "$loop" ] && return 0; sleep "$every"; done
 }
 
 self_test() {
@@ -1387,6 +1402,7 @@ EOF
   chk "--interval 0 is refused" 2 watch --interval 0
   chk "--once makes one pass and returns" 0 watch --once
   mk 5 $h $h $n; rm -f "$t/state/cloud-relayed" "$t/state/cloud-relayed.refused"; : > "$LOG"; CONFIRM=1; HPO_RELAY_CONFIRM=$cstub
+  chk "dispose takes a handoff-wip ref (a blocked stop)" 0 dispose refs/heads/handoff-wip/scan-x "$h"
   probe_arm >/dev/null 2>&1
   chk "a watch pass with --confirm confirms and logs POSTED" 0 grep -q "^POSTED .* 5 " "$LOG"
   CONFIRM=
