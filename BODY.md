@@ -1,0 +1,162 @@
+R11-SEAM-product-text (critical path): after this round's behaviour groups merged, every user-facing string says what the code does. Placeholders match across languages, and each language uses one copy style. The text ledger verifies it. The diff covers seven findings (D4-s2-02 is merged into D10-s2-03) and the group's four roster carries. This body describes only this diff against merge base 53ff7caacb.
+
+Refs #3780 #3798 #3746 #3747. The roster row lists these four under `issues` and none under `fixes`, so this PR closes none of them. After this diff, #3780 and #3798 have no remainder in this group's scope apart from the two `## Forward-carry` items. #3746 and #3747 list findings outside this group.
+
+What changed:
+- D6-s6-01, `translations/de.json`: a German text that quoted a label now quotes the label a German screen shows. Thirteen texts quoted an English label or an older German one, for example „Mold Floor Breach“, „Model Restart Advisor“, „Optimizer active“, „Restore learned snapshot“, „Lower floor (modelled)“ and „Gelernte Momentaufnahme wiederherstellen“. In sv, the lift quote now carries "(ingen shuntventil)".
+- D4-s3-06: config and options page titles are sentence case in strings.json, en and sv. That is six en titles and three sv titles, for example "Temperature settings" and "Termisk modell & optimering". The matching headings in `docs/configuration.md` and `docs/setup.md` changed with them.
+- D4-s3-07: each language has one quote style. de uses „…“ (29 straight-quoted spans rewritten). en and sv use straight quotes (8 and 6 typographic spans rewritten), and so does the card's en/sv STRINGS (3 each). The blueprint `economy_mode_on_price_peak.yaml` writes "1.5 °C" and "15 °C" instead of a bare "C".
+- D6-s2-01, carry strings-1324-charge-kept: the `dhw_hysteresis_entity` help in all four catalogues and in `docs/configuration.md` now says a charge *already under way* at the current step is kept. Since #3863, `dhw_start.drop_unstartable` keeps a first-step run only while `charge_running`.
+- D4-s2-51: `config_flow.async_step_user` no longer passes `description_placeholders={"tibber_info": ...}`. None of the three languages' text rendered it.
+- Carry 0 (ce7e3bb7): the card's `reasons.dhw_window` and `reasons.dhw_preheat` labels say what `classify_dhw_steps` decides: a charge inside or outside a hot water window. The old labels made a claim about the present ("needed now") or about price ("while electricity is cheap"). en/sv/de, with `tests/card.mjs`'s three expectations.
+- Carry 2 (e1337980), #3798: no refusal splices English into a translated message.
+  - `DHWWindowError` carries `reason` and `token`, and `ManualPlanError` carries `reason` and the caller's own values.
+  - `services.py` raises `windows_<reason>` (6 keys, `{token}`), `manual_plan_<reason>` (7 keys), `quiet_windows_overlap_hot_water`/`_silent` (`{window}`, `{other}`, `{day}`, from `quiet_windows.Overlap`), and `simulate_plan_invalid_wood_slots`/`_wood_fuel_not_ready` (`wood_fuel.WOOD_SLOT_ERRORS`).
+  - Nine of the twelve keys with an `{error}` slot are gone. Seven are replaced by the keys above: `apply_schedule_invalid_dhw_windows`, `set_thermal_params_invalid_dhw_windows`, `simulate_plan_invalid_windows`, the three `*_invalid_quiet_windows` keys and `manual_plan_invalid_slots`. `simulate_plan_failed` and `diagnose_interval_failed` lose the slot.
+  - The coordinator's three update-cycle keys keep it: `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed`. `tests/features.py` pins that a core step's error reaches the user ("a core step raising becomes UpdateFailed, in the entity layer's own language"), and the carry named services.py's sites, not these (`## Forward-carry`).
+  - The worker's own text in `diagnose_interval` (service and button) now goes to a WARNING log line. `tests/worker_deadlines.py` expects the refusal's placeholders to be `{"entry_ids": "e1"}`.
+  - `_simulate_refused` words a what-if refusal outside `handle_simulate_plan`, which keeps that handler under the cc-15 count.
+  - Each English fallback states only what its catalogue message states, which `tests/entities.py`'s fallback rule requires.
+  - The two new WARNING lines join `tests/entities.py`'s reasoned per-call list (`_R10_LOG_ALLOWED_BY_REASON`, one each), which the N-log-flood barrier requires.
+  - `tests/doc_claims.py`'s exception census reads a reason-built key (`f"windows_{reason}"`) as a glob that every catalogue must match, and reads both arms of a conditional key. Before, it read the four reason-built sites as `<services.py:N>` and refused them.
+- D10-s2-03 (D4-s2-02), D6-s4-02, and D6-s2-01's other rows: already closed at the merge base by the behaviour groups (`## Figures`). This PR adds pins rather than fixes.
+- Carry 1 (3b245251, `APPLY_CLOCK_SKEW_MS` upper side): already pinned on main by 1dba0f90a2, "a run starting two steps before the window is sent (#3636)". The review's mutant is killed (`## Mutation proof`).
+
+Pins:
+- `tests/entities.py`, "R11-SEAM-product-text: the shipped copy" (before R11-OWNER-LEGAL-STRINGS) checks:
+  - placeholder parity of each translation against strings.json;
+  - no English label quoted in a de or sv text;
+  - sentence-case titles (en, sv, strings.json);
+  - one quote style per language, with a rule required for every `SHIPPED_LANGS` member;
+  - no bare "15 C";
+  - every literal `description_placeholders` key rendered by its step's text.
+  Each rule carries a planted null control.
+- Also in `tests/entities.py`:
+  - R11-PRODUCT-TEXT-PINS holds the card labels to the narrative's claim detector.
+  - It drives `drop_unstartable` under and without a charge under way, and holds the hysteresis help to the result.
+  - The fallback rule now reads a key built from a template (`_ut_keys`, every catalogue key the template can name; a template that names none is a finding) and a refusal a helper returns. A null control covers this.
+- `tests/features_surface.py`, a new span "R11-SEAM-product-text: a refusal carries no English text (#3798)", checks:
+  - a census of every `DHWWindowError` and `ManualPlanError` raise against all four catalogues' placeholders;
+  - the wood keys;
+  - no translation placeholder read from an except-bound name other than via `.placeholders`, `.token` or `.reason`;
+  - no `{error}` slot except the coordinator's three. The exemption must equal the keys `coordinator.py` passes `error=` to through `_raise_update_failed`/`_raise_auth_failed`, so it cannot grow quietly.
+  It sits there, not in `tests/features.py`, because of the R11-OWNER-FEATURES-SPLIT freeze (`features_freeze.py --check`: HOLDS; `tests/features.py` stays at 106452 lines).
+- `tests/features.py`: `_ET_KEYS`/`_SVC_KEYS` and the driven service checks name the new keys.
+- Finder harness ports, both reading a key built from a reason code:
+  - `dev/audit/rounds/round11/D10/s2/exc_translations.py` judges such a key on every catalogue key it names.
+  - `dev/audit/rounds/round11/D6/s6/ledger.py` counts an exception key as raised when an f-string template matches it.
+  - D6-s6's facts/checks were ported earlier to this tree's signatures (`_prefill_schema`, the widget call, conditional entities, `arbiter_record.log_steps`, f-string attributes). Its heat-curve regex now reads `\(ECL110\)|Für Danfoss-ECL110`: that regex matches 3 at 92d38ecb and 0 at this head.
+- Structure: `class_excess_loc` 17034 -> 17031 and `module_excess_loc` 21683 -> 21680 are re-recorded downward. The cause is the three lines of the dead placeholder; the commit says so.
+
+- Measured outside `## Figures`, because the instrument is this PR's own rule and has no in-tree command at the merge base. The `tests/features_surface.py` #3798 rules were sliced and run over both trees:
+  - `{error}` slots across the four catalogues: 48 -> 12 (12 keys -> the coordinator's 3);
+  - translated-error placeholders read from an except-bound name: 5 -> 0 (button.py 273; services.py 463, 805, 1142, 1289).
+  - D6-s4-02 was closed at the merge base by the behaviour groups. The finder's rows read B1 0, B2 1 and B12 11 there, and the code now keeps one charge back, which the text states.
+  - D6-s2-01: at the merge base, `probes.py` reads all five strings.json rows true. The sixth row, the hysteresis help, is the carry fixed above.
+
+## Head
+
+`9600de31dcf41d5aadec8ad629b7c0fdb202c39f`. This head merges origin/main 37086c73d8; the merge base before it was 53ff7caacb. `tools/pr/ci_predict.py --base origin/main` predicts no closures, fast, governance or instrument red. Measured 2026-12-05T02:35Z.
+
+## Mutation proof
+
+Driver: `../mutants.py`, which applies each mutant in a separate worktree at this head and runs this PR's new checks sliced verbatim from `tests/entities.py` and `tests/features_surface.py` (`../slices.py`). The full scripts are the gate.
+
+- de `windows_invalid_hour` `{token}` -> `{tokens}`: `KILLED de_placeholder_renamed` on "de.json: every text names the same {placeholders} as strings.json (a renamed or dropped one renders raw or emp..."
+- en "Temperature settings" -> "Temperature Settings": `KILLED en_title_restored` on "en: every title is sentence case (D4-s3-06) 1: ['config.step.temperature.title: Temperature Settings']..."
+- sv "Termisk modell & optimering" -> "Termisk Modell & optimering": `KILLED sv_title_restored` on "sv: every title is sentence case (D4-s3-06) 1: ['config.step.thermal.title: Termisk Modell & optimering']..."
+- de „Untergeschoss (modelliert)“ -> straight quotes: `KILLED de_straight_quote` on "de: every quotation uses the language's one quote style (D4-s3-07) 1: ['de.json:issues.lower_floor_modelled.de..."
+- en `windows_invalid_time` quotes -> “…”: `KILLED en_typographic_quote` on "en: every quotation uses the language's one quote style (D4-s3-07) 1: ['en.json:exceptions.windows_invalid_tim..."
+- de „Untergeschoss (modelliert)“ -> „Lower floor (modelled)“: `KILLED de_english_label_back` on "de.json quotes no English label in place of its own (D6-s6-01) 1: ['issues.lower_floor_modelled.description: L..."
+- `description_placeholders={"tibber_info": ...}` back on the user step: `KILLED tibber_info_readded` on "every literal description placeholder config_flow passes is shown by its step's text 2 read; unrendered: ['use..."
+- card en `reasons.dhw_window` -> "Hot water needed now": `KILLED card_dhw_window_label_now` on "no card dhw_preheat label claims a price and no dhw_window label claims the present, in any language claiming:..."
+- card de `reasons.dhw_preheat` -> "Speicher laden, solange Strom günstig ist": `KILLED card_dhw_preheat_label_cheap` on "no card dhw_preheat label claims a price and no dhw_window label claims the present, in any language claiming:..."
+- sv hysteresis help -> the replaced "kan redan pågå" sentence: `KILLED hysteresis_may_run` on "no hysteresis help says a first-step charge only may be running ['sv.json']..."
+- `drop_unstartable` keeps a first-step run with none under way: `KILLED drop_keeps_none_running` on "a first-step charge under way is kept on a tank above its start temperature, and dropped when none is under wa..."
+- `reason="slots_not_a_list"` -> `"slots_not_list"`: `KILLED manual_plan_reason_unkeyed` on "every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise pas..."
+- `expiry_not_future` raise passes an extra `now=`: `KILLED manual_plan_placeholder_extra` on "every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise pas..."
+- `reason="empty_range"` -> `"same_time"`: `KILLED window_reason_unkeyed` on "every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise pas..."
+- manual-plan refusal placeholders `{**err.placeholders, "error": str(err)}`: `KILLED str_err_spliced` on "no translated error fills a placeholder from an exception's text (#3798) {'services.py': [1287]}..."
+- window refusal fallback -> `"Invalid hot water windows: ..."`: `KILLED windows_fallback_old_text` on "every raise that passes a translation key falls back to English its catalogue message states (anchor: at least..."
+- diagnose button fallback regains `: {err}`: `KILLED diagnose_fallback_err_back` on "every raise that passes a translation key falls back to English its catalogue message states (anchor: at least..."
+- strings.json `simulate_plan_failed` regains ": {error}": `KILLED error_slot_back` on "de.json: every text names the same {placeholders} as strings.json (a renamed or dropped one renders raw or emp..."
+- `tibber_fetch_failed` raised without `error=` (the exemption no longer matches the coordinator): `KILLED cause_kept_widened` on "no exception message keeps an {error} slot for English text but the coordinator's three update-cycle causes (#..."
+- `WOOD_FUEL_NOT_READY` -> `"wood_not_ready"`: `KILLED wood_key_dropped` on "each wood refusal the what-if answers with is a simulate_plan key of its own ('invalid_wood_slots', 'wood_not_..."
+- `_absent_keys` treats every glob as present: `KILLED` on "a raised f-string key is present only when the catalogue has a key it matches..."
+- `_key_shapes` reads an f-string as its literal prefix: `KILLED` on "strings.json has an exceptions entry for every raised key" (and en/de/sv, and the census's clean-module null control)
+
+The card's clock-skew allowance (carry 3b245251): `APPLY_CLOCK_SKEW_MS = 2 * PLAN_STEP_MS` -> `node tests/card.mjs` (after `tests/plan_view.py`) reads `FAIL  a run starting two steps before the window is sent (#3636)`. The unmutated card passes `ALL CARD CHECKS PASSED`, so the carry is done on main by 1dba0f90a2 and this PR adds nothing for it.
+
+## Null control
+
+- `slices.py` on the unmutated head reads `fails 0`, and the driver prints `NULL: True` after the last mutant.
+- Each rule has its planted control in the test itself:
+  - a renamed de placeholder is drift;
+  - a quoted „Restore learned snapshot“ is an English label;
+  - "Temperature Settings" is title case and "Heat Pump Optimizer setup (DHW, Nord Pool)" is not;
+  - `<span class="cheaper">` is markup, not a quote;
+  - `user.tibber_info` is unrendered;
+  - the card's replaced labels and the three replaced hysteresis sentences are read as claims;
+  - `str(err)` and a bare `err` are exception reads and `err.placeholders` is not;
+  - an unkeyed reason and an extra placeholder are unworded;
+  - `f"nowhere_{reason}"` names no key.
+- The finder harnesses' own perturbations move: `exc_translations.py --perturb` reads bad=2 at both ends (0 unperturbed).
+
+## Figures
+
+Each command was run at the merge base (`basewt`) and at this head with the head's copy of the harness. Counts are contention-immune.
+- D6-s6-01, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D6/s6/ledger.py`: `false_plus_stale` 13 -> 0 (`true` 1119 -> 1132).
+- D4-s3-06/07, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D4/s3/m3_text.py`:
+  - `en_title_case_titles` 6 -> 0, `sv_title_case_titles` 3 -> 0;
+  - `de_straight_spans` 31 -> 2, `en_typographic_spans` 8 -> 0, `sv_typographic_spans` 6 -> 0;
+  - `mixed_languages` 3 -> 1, `en_degree_without_sign` 2 -> 0.
+  The residual 2 are `class=\"cheaper\"`/`class=\"dearer\"` attributes in two de card strings, which are HTML, not copy (the finder's own `de_quotes` perturbation also leaves 2).
+- D4-s2-51, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D4/leads/dead_placeholder.py`: `unrendered` 3 -> 0.
+- D10-s2-03, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D10/s2/exc_translations.py`: `bad` 0 -> 0 (`sites` 44 -> 39). Unported, the harness reads 4 at this head, all "non-literal key" on the reason-built keys. The port reads them, and the features_surface census pins each key's placeholders.
+- D4-s2-02, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D4/s2/services_icons.py`: `exception_strings_missing` 0 -> 0, `exception_placeholders_unsupplied` 0 -> 0.
+
+## Unpinned sites
+
+`tools/pr/ci_predict.py` names 13 sites the diff adds, each with no ledger pin. Twelve are unchanged lines whose function was renamed or moved, or whose site hash shifted. This PR deletes their 13 stale pins under `tests/mutation_ledger/killed_by/`, and `mutation-autofix` pins each one afresh. The last line is new.
+- `coordinator.py` `async_simulate` RETURN_DEL `return {"error": str(err), "rate_limited": False}`: was `54d1fe9f~2`, killed by `tests/features.py`.
+- `dhw_schedule.py` `format_day_selector` (was `_format_day_selector`), each killed under the old name:
+  - GUARD_OFF `if len(days) == 7:` (`557d90ae`, `tests/features.py`);
+  - GUARD_OFF `if ordered == [0, 1, 2, 3, 4]:` (`709e45f5`, `tests/features.py`);
+  - GUARD_OFF `if ordered == [5, 6]:` (`7671c457`, `tests/features.py`);
+  - BOOLOP, CMP_BOUND and GUARD_OFF on `if run is not None and len(ordered) >= 3:` (`b6c11da7`, `tests/features.py`, `tests/guard_pins.py`, `tests/guard_pins.py`);
+  - RETURN_DEL on the `",".join(...)` return (`b73eba62`, `tests/guard_pins.py`).
+- `quiet_windows.py` `overlap_problem` GUARD_OFF `if _overlaps(window, other):`: was `8a6c7642` and `8a6c7642~2`, killed by `tests/features.py` and `tests/manual_plan.py`.
+- `services.py` `_simulate_refused`, which took these three lines out of `handle_simulate_plan`:
+  - GUARD_OFF `if error.startswith("invalid_windows:"):` (`a3984df5`, `tests/features.py`);
+  - GUARD_OFF `if error == "no_plan":` (`d91a14d4`, `tests/features.py`);
+  - GUARD_OFF `if error == "no_prices":` (`c59ef218`, `tests/features.py`).
+- New: `quiet_windows.py:647` `Overlap.__str__` RETURN_DEL. A deleted return makes `__str__` return None, so `str(overlap)` raises a TypeError in `tests/features.py`'s driven overlap check, which reads `"05:00" in str(overlap)`. The kill is expected but not measured; `mutation-autofix` records it.
+
+## Architecture score
+
+`python3 tools/audit/archscore/score.py --diff 53ff7caacbe4b5e1806c0df61f4209735a83f596` at fc0684e9f5 reads `Architecture score: dS +0.0000 NULL`. At dde4304df7 it read +0.0006 (`coord_footprint` 2476 -> 2475); putting the coordinator's three keys back to the base returned that line.
+
+## Red checks
+
+None expected.
+- At this merged head, these passed: features_freeze (HOLDS), the structure ratchet, features_surface 511, doc_claims 450, worker_deadlines, manual_plan 132, guard_pins 444, config_flow_steps 765 and card.mjs.
+- `tests/features.py` ran 5508 checks at load 30-48 with no FAIL, then hit the local 3600 s timeout. It passed all 6461 at f831daf89a, before the merge.
+- At 9fca1d6546, features_actuation 101, features_plan 107, debug_collect 194, validate and md_tables passed.
+- The two `tests/entities.py` timing checks ("a measured script's late-writing descendant is waited for, not recorded as nodata" and its retry twin) failed once at load 60-135, and they read nothing this diff touches.
+- The local prepr refused on pinned graders for `release.yml`. The merge base's prepr reader causes that refusal, and main has since fixed it.
+- This diff deletes 13 stale `tests/mutation_ledger/killed_by` pins (`## Unpinned sites`).
+
+## Forward-carry
+
+- `system_identification_not_armed` still fills `{reason}` from `sysid.arm_refusal`'s English text (a fifth splice, outside the eight sites carry e1337980 named). Carry: R11-CLOSEOUT-CLEANUP
+- The coordinator's `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed` still put an English cause (`str(err)`, Tibber's reason) into sv and de messages. Removing it contradicts the `tests/features.py` pin "a core step raising becomes UpdateFailed, in the entity layer's own language", which wants the cause in front of the user. Choosing between the two needs a decision this PR cannot take. Carry: R11-CLOSEOUT-CLEANUP
+- R11-OWNER-LANGUAGES: a new language cannot ship without its own quote-style rule. `tests/entities.py` requires `set(_PT_STYLE_BAD) == set(SHIPPED_LANGS)`, and its English-label and sentence-case rules take a language-keyed table. Carry: R11-OWNER-LANGUAGES
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
