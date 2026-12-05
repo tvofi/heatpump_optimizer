@@ -1,7 +1,0 @@
-ok   mutant killed: window: exclusive (by 'both or a stamp with no zone')
-ok   mutant killed: window: cursor across windows (by 'not resumed under another')
-ok   mutant killed: window: cutoff kept on resume (by 'the cutoff its pass started with')
-ok   mutant killed: window: pages of another cutoff (by 'counts only the pages its own walk')
-corpus_mirror self-test: ok (with mutants)
-rc=0
-94

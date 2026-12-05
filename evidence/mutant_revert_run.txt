@@ -1,0 +1,80 @@
+/tmp/tmp.lSgXcqr0s3/tools/audit/seat/corpus_mirror.py:302: UserWarning: Overlapped entries: 'a' (possible zip bomb)
+  with zf.open(info) as src:
+ok   scan null: with no limit answer one pass reads every page once and completes
+ok   budget: rate_limit is read before the first call, and the gap is kept between calls
+ok   reads only: every gh call is a read or a query, and none names a search endpoint
+ok   pause: a secondary limit naming a long Retry-After pauses the scan at its cursor, exit 0, without sleeping the wait out
+ok   resume: after a secondary limit naming a long Retry-After the union of pages read is the whole list, and no page is read twice
+ok   pause: a spent core bucket pauses the scan at its cursor, exit 0, without sleeping the wait out
+ok   resume: after a spent core bucket the union of pages read is the whole list, and no page is read twice
+ok   crash: a scan killed mid-list resumes at the page after the last one stored, re-reading none
+ok   floor: a core bucket under 60 % pauses before any read, and the same bucket passes the own-identity floor
+ok   incremental: a second pass re-reads every list with If-None-Match and stores nothing new on a 304
+ok   refs null: three mapped namespaces and HEAD exit 0 with no unmapped line
+ok   refs: a force-pushed commit no ref reaches is fetched by SHA once; refused, it is not_reached: gone
+ok   refs: a commit found gone is an answer, and a later pass does not fetch it again
+ok   refs: a fourth namespace is a not_reached line per namespace and a non-zero exit, and the mapped ones are still fetched
+ok   archives: a traversing member, a link and a ratio bomb are each refused whole, by rule, and nothing of them is extracted
+ok   archives null: a well-formed archive extracts whole, owner-only, and an expired artifact is gone without a download
+ok   archives: a refused archive is an answer, and a later pass does not download it again
+ok   archives: a member that is the directory itself, or a path that is both a file and a directory, is refused whole by rule and never raises
+ok   archives: a member with an empty name is refused whole as the directory itself, read from the name under any interpreter's ZipInfo.is_dir
+ok   archives: a member whose name is past the length cap is refused whole by rule, and one at the cap extracts
+ok   archives: a write this host fails is raised, never returned as the archive's rule, and what was written before it is removed
+ok   archives null: nested files, a directory entry and a repeated ancestor extract whole
+ok   archives: an archive of such a shape is recorded as refused, the scan completes, and the other runs are read
+ok   archives: a member that cannot be read (encrypted, an unimplemented method, a corrupt or short stream) is refused whole and never raises
+ok   archives: bytes that open as no archive are refused by that rule
+ok   archives: through a scan, a logs archive where its encrypted flag is set is recorded as refused, the scan completes and the other runs are read
+ok   archives: through a scan, a logs archive where its compression method is not implemented is recorded as refused, the scan completes and the other runs are read
+ok   archives: through a scan, a logs archive where its deflate stream is corrupt is recorded as refused, the scan completes and the other runs are read
+ok   archives: through a scan, a logs archive where its stream does not hold what its header says is recorded as refused, the scan completes and the other runs are read
+ok   archives: through a scan, a logs archive where a later member's stream is corrupt, after one that was written is recorded as refused, the scan completes and the other runs are read
+ok   archives: each of 1429 archives one byte away from a well-formed one extracts or is refused by a rule, and none raises
+ok   local failure: a healthy archive this host could not write because its file system is full (ENOSPC) is no answer: not_reached in its pass, nothing refused, nothing left, downloaded again by the next pass and examined
+ok   local failure: a healthy archive this host could not write because a write fails with no OSError is no answer: not_reached in its pass, nothing refused, nothing left, downloaded again by the next pass and examined
+ok   local failure: memory running out while a member is read is this host's failure, never the archive's rule
+ok   local failure: every per-item read holds the rule: an asset this host could not store is no answer and is read again
+ok   local failure null: an archive that is itself bad stays refused: the next pass downloads it no second time and still lists it not_reached
+ok   transient: a read that answers an error is not_reached in its pass and is read again by the next, where it is examined
+ok   transient null: the pass that re-reads it reads no answered unit again
+ok   runs: each run's logs and check runs are read once, and a later pass reads none of them again
+ok   pause in a per-item read: a download's rate-limit answer pauses, and the resume downloads every run's logs once
+ok   site: the crawl stays on the site's own prefix, records a dead link, and stores each page once
+ok   manifest: every source states its denominators and what no endpoint serves, and the files are owner-only
+ok   graphql pace: after a query of cost c each GraphQL call waits c*3600/limit, proportional to the cost
+ok   graphql pace: the rateLimit read for pacing is not stored with the items
+ok   graphql pace null: a query of cost 1 waits only the gap
+ok   graphql floor: a query the last cost would take under the floor sleeps until resetAt (under an hour), and the scan completes
+ok   graphql floor: a reset an hour or more away pauses at the cursor instead of sleeping, and the run after it completes
+ok   partition keep: a pass resumed under the same partition keeps the file of every batch answered before the pause, so each batch holds its file
+ok   graphql secondary: a secondary limit naming a 60 s Retry-After is waited out and the query retried once, and the scan completes
+ok   graphql secondary: a second secondary answer after the one retry pauses at the cursor
+ok   graphql secondary: a Retry-After past the cap, or a spent primary bucket, pauses at once without sleeping
+ok   cost: GitHub's documented example costs 51 by the formula, and one item query of GRAPHQL_BATCH items stays under QUERY_COST_CAP
+ok   cost: the formula counts each connection once per parent node, rounds the hundreds and is at least 1
+ok   partition: a batch key of another GRAPHQL_BATCH kept in the cursor is no unit of this pass: universe and examined count the current batches
+ok   partition files: an item file of another GRAPHQL_BATCH is removed, so the directory holds each item once, under the current keys
+ok   graphql status: an answer exiting 0 with a non-2xx status is no answer: its body is never stored, the query is asked again
+ok   graphql observe: a rateLimit missing, malformed, with no positive limit or a reset that is no UTC stamp keeps no pacing state and never raises
+ok   graphql cost: the cursor keeps the last cost answered and the largest, and 'cost' prints both
+ok   graphql wait: none before any answer; the pace at exactly the floor; the reset up to 3599 s and a pause at 3600; nothing once both are past
+ok   graphql secondary: a Retry-After of 300 s is waited, 301 s is not, and a primary or unreadable one never
+ok   gate: a search path, a field write, a mutation or any other gh command stops the mirror before the call
+ok   gate null: a query read with its headers (-i) is admitted
+ok   window S3: an issue last updated before the cutoff is dropped and one at or after it kept, the lists ask since=, and the newest-first events list stops after its first page ending before the cutoff
+ok   window S5: the run list asks created>= the cutoff and a run created before it is read for nothing
+ok   window S5 middle ground: a successful run's logs and check runs are skipped and counted, a failed run's are read
+ok   window S5: artifacts are read regardless of conclusion, and only those of the window's runs
+ok   window not_reached: S3, S4 and S5 each carry one line naming the cutoff, S2 none, the manifest names it, and an old release's asset is not read
+ok   window --full reads everything: every issue, run, log, check run, artifact and asset, every events page, and no window line
+ok   window: an events list not served newest first is walked whole
+ok   window spec: --full asks no window, the default is the last 30 days, --since is kept as UTC, both or a stamp with no zone are refused
+ok   window cursor: a pass paused under one window is not resumed under another: a new pass starts, and says so
+ok   window cursor null: a pass paused under the default window resumes under it with the cutoff its pass started with
+FAIL window cursor legacy: a pass paused before the window, its cursor with no window key, resumes under --full as a full pass
+ok   window: a pass under a new cutoff counts only the pages its own walk stored, never a longer earlier pass's
+ok   unmapped: only refs/ names outside heads, tags and pull count, each namespace once
+ok   links: relative and absolute same-site links are kept, another host and a fragment are cut
+corpus_mirror self-test: FAIL window cursor legacy: a pass paused before the window, its cursor with no window key, resumes under --full as a full pass
+rc=1
