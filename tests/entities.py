@@ -10796,9 +10796,9 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
     )
 
 # R11-SEAM-product-text: the shipped copy follows one convention per language
-# and carries what the code fills in. Each rule reads every shipped surface
-# (the catalogues, the card's STRINGS and, for English, services.yaml and the
-# blueprints) and is shown to fire on a planted defect, so an empty finding
+# and carries what the code fills in. Each rule reads every shipped surface:
+# the catalogues, the card's STRINGS and, for English, services.yaml and the
+# blueprints. Each is shown to fire on a planted defect, so an empty finding
 # list is a reading and not a detector that cannot see.
 import yaml as _pt_yaml  # noqa: E402
 
@@ -28926,8 +28926,8 @@ R.check(
 
 # The hot water hysteresis help says a charge already under way at the
 # current step is kept. drop_unstartable is driven on a two-step run at the
-# first step on a tank already above its start temperature: under way, it
-# stays; not under way, it goes. So "may already be running", the text this
+# first step, on a tank already above its start temperature. Under way, the
+# run stays; not under way, it goes. So "may already be running", the text this
 # replaced, describes a guess the code does not make (D6-s2-01).
 from heatpump_optimizer.dhw_start import drop_unstartable as _ptp_drop  # noqa: E402
 

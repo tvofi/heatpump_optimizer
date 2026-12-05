@@ -455,9 +455,9 @@ def _windows_refused(message: str, reason: str, token: str) -> ServiceValidation
 def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantError:
     """The refusal of a what-if whose first failing entry answered ``answer``.
 
-    Every error code is a translation key of its own, filled with the entry
-    ids or, for a window spec, the part of the user's text that broke it
-    (#3798); a solve's failure, whose English the coordinator has logged, is
+    Every error code is a translation key of its own (#3798). It is filled
+    with the entry ids or, for a window spec, the part of the user's text that
+    broke it. A solve's failure, whose English the coordinator has logged, is
     ``simulate_plan_failed``.
     """
     error = answer["error"]

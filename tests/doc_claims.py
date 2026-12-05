@@ -51,6 +51,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import collections
+import fnmatch
 import itertools
 import json
 import os
@@ -1696,8 +1697,26 @@ def exception_raise_census(
                 if key is None:
                     missing.append(f"{where} {callee}() names no key")
             if key is not None:
-                keys.add(key.value if isinstance(key, ast.Constant) else f"<{where}>")
+                keys |= _key_shapes(key, where)
     return total, missing, keys
+
+
+def _key_shapes(key: ast.AST, where: str) -> set[str]:
+    """The keys a ``translation_key`` argument can name: a literal, either arm
+    of a conditional, or an f-string as a glob (``f"windows_{r}"`` reads
+    ``windows_*``). Any other expression is ``<where>``, which no catalogue has."""
+    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+        return {key.value}
+    if isinstance(key, ast.IfExp):
+        return _key_shapes(key.body, where) | _key_shapes(key.orelse, where)
+    if isinstance(key, ast.JoinedStr):
+        return {"".join(v.value if isinstance(v, ast.Constant) else "*" for v in key.values)}
+    return {f"<{where}>"}
+
+
+def _absent_keys(keys: set[str], catalogue: set[str]) -> list[str]:
+    """The raised keys a catalogue lacks; a glob is absent when it matches none."""
+    return sorted(k for k in keys if not (fnmatch.filter(catalogue, k) if "*" in k else k in catalogue))
 
 
 # Self-test fixtures: synthetic modules with every defect shape the censuses
@@ -1791,6 +1810,8 @@ def sites():
     raise ServiceValidationError(translation_domain=DOMAIN, translation_key="a")
     raise exceptions.UpdateFailed(translation_domain=DOMAIN, translation_key="b")
     _raise_helper("c", "m")
+    raise ServiceValidationError(translation_domain=DOMAIN, translation_key=f"d_{x}")
+    raise ServiceValidationError(translation_domain=DOMAIN, translation_key="e" if x else "f")
     raise ValueError("not in the family")
 """
 
@@ -1825,8 +1846,14 @@ def check_census_self_test() -> None:
     )
     R.check(
         "the exception census passes a translated module (null control)",
-        exception_raise_census(_fixture(_RAISE_CLEAN)) == (3, [], {"a", "b", "c"}),
+        exception_raise_census(_fixture(_RAISE_CLEAN)) == (5, [], {"a", "b", "c", "d_*", "e", "f"}),
         repr(exception_raise_census(_fixture(_RAISE_CLEAN))),
+    )
+    R.check(
+        "a raised f-string key is present only when the catalogue has a key it matches "
+        "(null control: d_x matches d_*, an absent literal and an unread <where> do not)",
+        _absent_keys({"d_*", "e", "<m.py:9>"}, {"d_x", "e"}) == ["<m.py:9>"]
+        and _absent_keys({"d_*", "e"}, {"dx", "f"}) == ["d_*", "e"],
     )
 
 
@@ -1870,7 +1897,7 @@ def check_quality_scale() -> None:
         ("translations/en.json", PKG / "translations" / "en.json"),
         *((f"translations/{l}.json", PKG / "translations" / f"{l}.json") for l in TRANSLATED_LANGS),
     ):
-        absent = sorted(keys - _exception_keys(path))
+        absent = _absent_keys(keys, _exception_keys(path))
         R.check(f"{label} has an exceptions entry for every raised key", not absent, repr(absent))
 
 
