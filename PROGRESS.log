@@ -5,3 +5,4 @@
 1796499931 CKPT item1 measured: curve offset/persistent write in cooling; freq guarded snapshot d4dc8c87c872
 1796500056 CKPT lead1 measured (curve learner unapplied); item1 on fix branch running snapshot 06c93046259a
 1796500101 CKPT item3 read; waiting on dump + 4 sub-probes snapshot 56919b1938aa
+1796500261 HB alive
