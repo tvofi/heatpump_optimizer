@@ -12853,7 +12853,9 @@
     "custom_components/heatpump_optimizer/translations/en.json",
     "docs/configuration.md"
    ],
-   "carry": [],
+   "carry": [
+    "From r11-owner-flow-meter-heat, body item 1cd00b95: P2 (items d and f, the house-circuit meter) is the approved plan's second part, after R11-OUTSIDE-HYBRID-SOURCE part 1, its figures re-measured at its own merge base as the note states. Carry: R11-OWNER-FLOW-METER-HEAT-P2 (items 1cd00b95)"
+   ],
    "brief": "P2 of the approved design of R11-OWNER-FLOW-METER-HEAT (design/r11-owner-flow-meter-heat at 2651b7376e; design-verdict/r11-owner-flow-meter-heat approves that sha; P1, items (a) to (c), is built in R11-OWNER-FLOW-METER-HEAT and its head is handed off): item (d), the optional house-circuit flow meter read at the emitter node of thermal_model.py, with flow_meter.py reading it and coordinator.py passing the value and computing nothing, and item (f), the house supply and return probe slots that pre-fill from entities already configured on the same water, with the options-flow checks of the design's section (f) and its combination matrix rows for shared, partly shared and separate probes, each with its learner view and null control. No designer: the design is approved. Starts after R11-OUTSIDE-HYBRID-SOURCE part 1 merges, which owns the emitter-node law at the three valve sites; P2 adds no law and multiplies the emitter heat by the metered-over-modelled factor at the point those functions return it, as the design's composition paragraph states. The design's P2 harness (dev/audit/harnesses/r11_owner_flow_meter_house.py at acd3d9156f) and its figures are snapshots: re-run the harness at your own merge base and re-state each figure, and write the unconfigured-key null control first (an install with neither flow key reads exactly today's figures). Release note owed to the stamp: the design lists the re-anchoring that P1 causes on installs with a flow key, probes and no counter; P2 adds its own only if a pre-filled slot is stored, which the design forbids.",
    "resume": {
     "stage": "not-started",
