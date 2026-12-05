@@ -34,6 +34,10 @@ Acks file, one per line: `<ISO> <KEY> act|defer|accept [until=<ISO>] <reason>`.
                 CLOSURE: the whole plan), so only a further slip reports again.
 """
 import argparse, datetime as dt, json, re, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import owed_watch  # noqa: E402 -- the fire ledger's one stamp grammar (owed_watch.fire_stamp)
 
 GRACE_MIN = 60
 GROUP_H = 6.0
@@ -71,14 +75,9 @@ def live_handoffs(rows, now):
 
 
 def recent_fired(lines, now):
-    """Ledger lines whose leading `YYYY-MM-DDTHH:MM[:SS]Z` stamp is at most LIVE_H old."""
+    """Ledger lines whose leading stamp (`owed_watch.fire_stamp`) is at most LIVE_H old."""
     cut = now - dt.timedelta(hours=LIVE_H)
-    out = []
-    for l in lines:
-        m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?)Z", l)
-        if m and ts(m.group(1) + "+00:00") >= cut:
-            out.append(l)
-    return out
+    return [l for l in lines if (w := owed_watch.fire_stamp(l)) and w >= cut]
 
 
 def read_acks(lines, now):
@@ -238,6 +237,20 @@ def self_test():
     newf = recent_fired(["2026-11-06T10:00:00Z FIRED r10-cp"], now2)
     assert "IDLE:G-CP" in dict(slips(plan3, base3, ros3, [], [], oldf, now2))
     assert "IDLE:G-CP" not in dict(slips(plan3, base3, ros3, [], [], newf, now2))
+    # one stamp grammar: every ledger shape ages here exactly as owed_watch.fired stamps it
+    # (P634's `FIRED `/`- FIRED ` leads, a Z-less stamp, seconds or none); the window stays LIVE_H
+    shapes = [f"{lead}2026-11-{dhm}{sec}{z} FIRED G-S" for lead in ("", "- ", "FIRED ", "- FIRED ")
+              for dhm in ("06T10:00", "05T20:30", "06T03:00") for sec in ("", ":15") for z in ("Z", "")] + [
+              "FIRED no stamp G-S", "2026-13-06T10:00Z FIRED G-S"]
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False) as fh:
+        fh.write("\n".join(shapes) + "\n")
+    stamped = owed_watch.fired(fh.name)
+    Path(fh.name).unlink()
+    want = [l for w, l in stamped if w and w >= now2 - dt.timedelta(hours=LIVE_H)]
+    assert recent_fired(shapes, now2) == want and len(want) == 32, (recent_fired(shapes, now2), want)
+    # null control: the window is the caller's own; 20 h later owed_watch still stamps them, none is recent
+    assert recent_fired(shapes, now2 + dt.timedelta(hours=20)) == [] and sum(w is not None for w, _ in stamped) == 48
     import inspect
     print(f"sweep_gantt self-test: {inspect.getsource(self_test).count(chr(10) + '    assert ')} checks, 0 failed")
     return 0

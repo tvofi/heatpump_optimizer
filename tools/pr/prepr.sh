@@ -2389,8 +2389,23 @@ EOS
   st "$got2" "0:closures:1" "a commit with a run still pending is read again each time (never kept), the other 519 are kept"
   got=$(lreds 0)
   st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the zero above is the cache's"
-  got=$(lreds 30)
+  # The kept reads' age is set, not waited for: main's run 47443200354 read 520 calls here when the
+  # TTL-0 pass above took over 30 s on a loaded runner, so every file it wrote was too old by the
+  # time this pass read it. Each kept file is stamped 5 s before a clock `date +%s` answers from.
+  LCLOCK="$LONG.clock"; mkdir -p "$LCLOCK"
+  printf '#!/bin/sh\n[ "$1" = "+%%s" ] && [ -n "$FAKE_NOW" ] && { echo "$FAKE_NOW"; exit 0; }\nexec /bin/date "$@"\n' >"$LCLOCK/date"
+  chmod +x "$LCLOCK/date"
+  lage() { # seconds -> every kept read's mtime that many seconds before FAKE_NOW
+    python3 -I -c 'import glob, os, sys
+t = int(sys.argv[2]) - int(sys.argv[3])
+for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p, (t, t))' "$LSTATE" "$FAKE_NOW" "$1"
+  }
+  FAKE_NOW=$(date +%s); export FAKE_NOW
+  lage 5; got=$(PATH="$LCLOCK:$PATH" lreds 30)
   st "$got" "0:closures:1" "a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)"
+  lage 40; got=$(PATH="$LCLOCK:$PATH" lreds 30)
+  st "$got" "0:closures:520" "and a read 40 s old is read again under the same bound and clock (null control: the bound bites)"
+  unset FAKE_NOW
   # A commit carrying no check run yet (just pushed, CI not queued) has no final runs: its read
   # is never kept, so a red that lands on it within the hour is named on the next read.
   for sha in "$oldest" "$pending"; do
@@ -2432,7 +2447,7 @@ EOS
   GIT_DIR="$RA/.git" REDFIX="$RAFIX/green" CALLS="$LCALLS" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     PREPR_ANCESTRY_TTL_S=0 HPO_STATE_DIR="$(mktemp -d)" ancestry_reds origin/fix >/dev/null
   st "$(wc -l <"$LCALLS" | tr -d ' ')" 2 "null control: a 2-commit all-green branch makes 2 calls (the merge base made 3), never more than before"
-  rm -rf "$LONG" "$LFIX" "$LONG.calls" "$LSTATE"
+  rm -rf "$LONG" "$LFIX" "$LONG.calls" "$LONG.clock" "$LSTATE"
   # The alert listing (R4-1): `alert_reds` runs tools/pr/local_alerts.py, replaced here
   # by a script printing one alert line (the plant) or none (the null). An alert is a
   # red the body must name; a listing that could not be read says so and never refuses.

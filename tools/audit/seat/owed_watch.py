@@ -56,7 +56,10 @@ import topic_grammar  # noqa: E402
 SEAT_WINDOW_MIN = 120      # "a seat is on it": a fire or a handoff ref move inside this window
 FIRE_GRACE_MIN = 15        # a rendered payload this old with no FIRED line is FIRE-OWED
 SEAT_KINDS = ("handoff-wip", "handoff", "handoff-body")
-FIRED_STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z?)")
+#: The fire ledger's one stamp grammar: a UTC minute or second, `Z` optional, led by nothing,
+#: `FIRED ` or `- FIRED ` (P634's shapes). `fire_stamp` is its one parse; sweep_gantt.py and
+#: verdict_audit.py read it and keep their own windows.
+FIRED_STAMP = re.compile(r"^(?:- )?(?:FIRED )?(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?)Z?")
 #: carry 4's graces, minutes. UNFIRED takes FIRE_GRACE_MIN (the same step as FIRE-OWED: published,
 #: not fired) and FIXER-OWED the design-review step's 10 (verdict in, next seat not dispatched);
 #: the carry names no figure for either.
@@ -85,15 +88,16 @@ def fired(path) -> "list[tuple]":
             rows = [l.strip() for l in fh if "FIRED" in l]
     except (OSError, TypeError):
         return []
-    out = []
-    for l in rows:
-        m = FIRED_STAMP.match(l)
-        when = None
-        if m:
-            when = datetime.datetime.fromisoformat(m.group(1).rstrip("Z")).replace(
-                tzinfo=datetime.timezone.utc)
-        out.append((when, l))
-    return out
+    return [(fire_stamp(l), l) for l in rows]
+
+
+def fire_stamp(line: str):
+    """The UTC datetime a fire-ledger line's leading stamp (FIRED_STAMP) names, or None."""
+    m = FIRED_STAMP.match(line)
+    try:
+        return datetime.datetime.fromisoformat(m[1]).replace(tzinfo=datetime.timezone.utc) if m else None
+    except ValueError:
+        return None
 
 
 def fire_names(n: int, topics: list, line: str) -> bool:
@@ -714,6 +718,10 @@ def self_test() -> int:
         rows = fired(led)
         res["fired: FIRED lines only, stamped as UTC, an unstamped one None"] = (
             [w and w.isoformat() for w, _ in rows] == ["2026-11-15T11:30:00+00:00", None])
+        res["fire_stamp: P634's `FIRED `/`- FIRED ` leads and a Z-less stamp age; an impossible date or none is None"] = (
+            [w and w.isoformat() for w in map(fire_stamp, ("FIRED 2026-11-15T11:30Z #1", "- FIRED 2026-11-15T11:30:05 #2",
+             "2026-11-15T11:30Z FIRED #3", "2026-13-15T11:30Z FIRED #4", "FIRED #5", "x 2026-11-15T11:30Z FIRED #6"))]
+            == ["2026-11-15T11:30:00+00:00", "2026-11-15T11:30:05+00:00", "2026-11-15T11:30:00+00:00", None, None, None])
         res["fire_owed: an unfired payload past its grace owes; one a FIRED line names does not"] = (
             len(fire_owed(d, [], now)) == 1 and fire_owed(d, rows, now) == []
             and " rendered 60m ago" in (fire_owed(d, [], now) or [""])[0])
