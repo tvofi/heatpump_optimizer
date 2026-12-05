@@ -1,3 +1,0 @@
-
-STRUCTURE RATCHET PASSED
-  MODE: SCOPED -- 1 script(s) run, 37 scoped out.
