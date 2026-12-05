@@ -389,6 +389,203 @@ for _ca_name, _ca_case, _ca_want in (
     R.check(f"pump_mode.write_mode: {_ca_name}", _ca_got == _ca_want, f"{_ca_got}")
 
 
+R.section("R11-D12-cooling-writers: the space circuit's writers leave the user's cooling season alone")
+# P2-G3 (D12 survey pass 2). The space circulation pump, the heat-curve displace
+# (ECL110 topic and curve entity) and the valve target read the one predicate the
+# supply switch reads (``pump_arbiter.cooling_mode``, via ``coordinator._space_let_go``).
+# What they armed is handed back by ``supply_hold.cycle_pass`` on the
+# ``cooling=True`` keys. The writers run as the cycle and the step tick run them
+# (``_async_step_tail``) at a warm idle step, with a displace the plan asks.
+from heatpump_optimizer import circulation as _cw_circ  # noqa: E402
+from heatpump_optimizer import fault_hold as _cw_fh  # noqa: E402
+from heatpump_optimizer import heat_curve as _cw_hc  # noqa: E402
+from heatpump_optimizer import number_restore as _cw_nr  # noqa: E402
+from heatpump_optimizer import off_restore as _cw_or  # noqa: E402
+
+_CW_T0 = datetime(2026, 7, 10, 12, 0, tzinfo=UTC)
+_CW_OPTS = ["Heating", "DHW", "Heating + DHW", "Cool", "Cool + DHW", "Auto"]
+_CW_SURF = {"pump": "switch.circ", "valve": "number.valve", "ecl110": "ecl110/displace/set",
+            "curve": "number.curve_off", "supply": "switch.hp"}
+_CW_NUM = {"unit_of_measurement": "°C", "step": 1}
+
+
+def _cw_coord(mode, *, pump=True, valve=True, curve=True, dhw=False, zones=1, displace=-2.0, fault=False):
+    """A warm idle step (indoor 24.5, outdoor 24 C) on a fresh plan; ``mode`` the select's state, None unmapped."""
+    hass = FakeHass({"sensor.indoor": FakeState("24.5", unit="°C"), "sensor.outdoor": FakeState("24.0", unit="°C"),
+                     "switch.hp": FakeState("on"), "switch.circ": FakeState("on"),
+                     "number.valve": FakeState("21", attributes={**_CW_NUM, "min": 15, "max": 30}),
+                     "number.curve_off": FakeState("-3", attributes={**_CW_NUM, "min": -4, "max": 4})})
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "heat_pump_switch_entity": "switch.hp"}
+    if mode is not None:
+        hass.states.set("select.hp_mode", FakeState(mode, attributes={"options": _CW_OPTS}))
+        cfg["heat_pump_mode_entity"] = "select.hp_mode"
+    if pump:
+        cfg["space_circulation_pump_entity"] = "switch.circ"
+    if valve:
+        cfg.update(mixing_valve_mode="smart_write", mixing_valve_write_entity="number.valve", mixing_valve_target=22.0)
+    if curve:
+        cfg.update(ecl110_displace_set_topic="ecl110/displace/set", ecl110_displace_min=-5.0, ecl110_displace_max=5.0,
+                   heat_curve_displace_entity="number.curve_off", heat_curve_target_kind="offset")
+    if fault:
+        cfg["heat_pump_fault_entity"] = "binary_sensor.fault"
+        hass.states.set("binary_sensor.fault", FakeState("off", last_updated=_CW_T0 - timedelta(hours=1)))
+    if dhw:
+        cfg.update(dhw_temp_entity="sensor.dhw", dhw_tank_volume=180.0)
+        hass.states.set("sensor.dhw", FakeState("47", unit="°C"))
+    if zones == 2:
+        cfg.update(two_zone_mode="on", upper_floor_temp_entity="sensor.up", lower_floor_temp_entity="sensor.lo")
+        hass.states.set("sensor.up", FakeState("24", unit="°C"))
+        hass.states.set("sensor.lo", FakeState("24.2", unit="°C"))
+    # Each install its own entry: the off-restore record is persisted per entry id.
+    coord = Coord(hass, FakeEntry(data=cfg, entry_id=f"cw_{mode}_{pump}{valve}{curve}{dhw}{zones}{displace}{fault}"))
+    coord._mode = "auto"
+    coord._optimization_result = SimpleNamespace(
+        power_schedule=[0.0] * 8, dhw_power_schedule=[0.0] * 8, optimal_setpoints=[21.0] * 8,
+        timestamps=[_CW_T0 + timedelta(minutes=15 * i) for i in range(8)])
+    coord._current_action = {"heat_pump_on": False, "displace_value": displace}
+    coord._plan_is_stale = lambda *a, **k: False  # a fresh plan; staleness is not the axis
+    return hass, coord
+
+
+async def _cw_pass(coord, apply=False):
+    """The cycle's read, its restore pass where ``apply``, then the step-derived writers."""
+    _ca_dt.freeze(_CW_T0)
+    try:
+        await coord._update_current_state()
+        if apply:
+            await coord._apply_action()
+        await coord._async_step_tail()
+    finally:
+        _ca_dt.freeze(None)
+
+
+def _cw_writes(hass, since=0):
+    """Service calls production sent per surface, from call ``since`` on."""
+    out = dict.fromkeys(_CW_SURF, 0)
+    for _dom, _svc, data in hass.services.calls[since:]:
+        for k, target in _CW_SURF.items():
+            out[k] += (data or {}).get("entity_id") == target or (data or {}).get("topic") == target
+    return out
+
+
+# The matrix: the mode slot (heating, cooling, cooling with hot water, a mode the
+# pump table does not know, unmapped) x hot water x zones x the curve surfaces x
+# the space pump x the valve. Each row's expectation: one write per configured
+# space writer outside cooling, none in it; the supply switch none (the step
+# writers never write it). The heating rows are the null control: they read the
+# same at the merge base. Each row asserts its own preconditions (two zones and hot
+# water as configured), so a row that stopped building its axis refuses.
+_CW_MODES = ("Heating", "Cool", "Cool + DHW", "Auto", None)
+_cw_rows, _cw_bad = 0, []
+for _m in _CW_MODES:
+    for _dhw in (False, True):
+        for _z in (1, 2):
+            for _curve in (False, True):
+                for _pump in (False, True):
+                    for _valve in (False, True):
+                        _h, _c = _cw_coord(_m, pump=_pump, valve=_valve, curve=_curve, dhw=_dhw, zones=_z)
+                        _ca_run(_cw_pass(_c))
+                        _cool = _m is not None and _ca_pm.capability(_m).cooling
+                        _want = {"pump": _pump, "valve": _valve, "ecl110": _curve, "curve": _curve, "supply": False}
+                        _want = {k: int(v and not _cool) for k, v in _want.items()}
+                        _pre = (_c._thermal_params.two_zone_enabled == (_z == 2)
+                                and _c._thermal_params.dhw_enabled == _dhw)
+                        _cw_rows += 1
+                        if _cw_writes(_h) != _want or not _pre:
+                            _cw_bad.append((_m, _dhw, _z, _curve, _pump, _valve, _cw_writes(_h), _pre))
+R.check(
+    "every row of the matrix: the space writers write outside cooling and not in it "
+    "(mode Cool and Cool + DHW), the null control rows (Heating, Auto, unmapped) unchanged",
+    _cw_rows == 160 and not _cw_bad,
+    f"rows={_cw_rows} bad_by_mode={ {m: sum(b[0] == m for b in _cw_bad) for m in _CW_MODES} }",
+)
+
+
+# The hand-back. A heating pass arms each writer (and the cycle writes the supply
+# switch off). The select turned to cooling restores each to its baseline once:
+# curve offset and topic to neutral 0, the valve to the 21 it read, the pump idled
+# off by the heating pass back on. It writes the supply switch nothing, and a
+# second cooling pass writes nothing. Null control: back to Heating, the pump, the
+# valve and the topic are written again (the curve entity's own rate guard holds).
+async def _cw_handback():
+    hass, coord = _cw_coord("Heating", displace=0.0)
+    await _cw_pass(coord, apply=True)
+    heat = _cw_writes(hass)
+    hass.states.set("select.hp_mode", FakeState("Cool", attributes={"options": _CW_OPTS}))
+    n0 = len(hass.services.calls)
+    await _cw_pass(coord, apply=True)
+    n1 = len(hass.services.calls)
+    back = hass.services.calls[n0:n1]
+    await _cw_pass(coord, apply=True)
+    n2 = len(hass.services.calls)
+    hass.states.set("select.hp_mode", FakeState("Heating", attributes={"options": _CW_OPTS}))
+    hass.states.set("switch.circ", FakeState("on"))
+    await _cw_pass(coord, apply=True)
+    return heat, back, n2 - n1, _cw_writes(hass, n2)
+
+
+_cw_hb = _ca_run(_cw_handback())
+R.check(
+    "the cooling hand-back: each armed space writer restored once to its baseline, the "
+    "supply switch untouched, nothing at the next cooling pass, the writers back in heating",
+    not isinstance(_cw_hb, str)
+    and _cw_hb[0] == {"pump": 1, "valve": 1, "ecl110": 1, "curve": 1, "supply": 1}
+    and sorted((c[1], (c[2] or {}).get("entity_id") or (c[2] or {}).get("topic"),
+                (c[2] or {}).get("value", (c[2] or {}).get("payload"))) for c in _cw_hb[1])
+    == [("publish", "ecl110/displace/set", "0"), ("set_value", "number.curve_off", 0),
+        ("set_value", "number.valve", 21), ("turn_on", "switch.circ", None)]
+    and _cw_hb[2] == 0
+    and (_cw_hb[3]["pump"], _cw_hb[3]["valve"], _cw_hb[3]["ecl110"]) == (1, 1, 1),
+    f"{_cw_hb}",
+)
+
+# The hand-back waits out a latched fault hold, as the stale one does. With the alarm
+# on for 11 minutes (past FAULT_HOLD_AFTER, latched by the production consult) and
+# the select turned to cooling, a pass restores nothing. Once the alarm clears, the
+# next pass hands the four back. Null control: the same install with no alarm hands them
+# back at the first cooling pass (the hand-back check above).
+async def _cw_fault_hold():
+    hass, coord = _cw_coord("Heating", displace=0.0, fault=True)
+    await _cw_pass(coord, apply=True)
+    hass.states.set("select.hp_mode", FakeState("Cool", attributes={"options": _CW_OPTS}))
+    seen = []
+    for alarm, since in (("on", -11), ("off", 0)):
+        hass.states.set("binary_sensor.fault", FakeState(alarm, last_updated=_CW_T0 + timedelta(minutes=since)))
+        held = _cw_fh.consult(coord.entry, coord.arbiter_inputs(), _CW_T0)
+        n0 = len(hass.services.calls)
+        await _cw_pass(coord, apply=True)
+        seen.append((held, sorted(_cw_writes(hass, n0).items())))
+    return seen
+
+
+_cw_fhb = _ca_run(_cw_fault_hold())
+_cw_four = sorted({"pump": 1, "valve": 1, "ecl110": 1, "curve": 1, "supply": 0}.items())
+R.check(
+    "the cooling hand-back is held while the fault hold latches, and lands once it clears",
+    _cw_fhb == [(True, sorted(dict.fromkeys(_CW_SURF, 0).items())), (False, _cw_four)],
+    f"{_cw_fhb}",
+)
+
+
+# The census of the enumeration rule (``grep -n register_consumer``): every registered
+# off-restore key carries a deliberate cooling disposition, and a key added without one
+# refuses here. The space circuit's are handed back; the supply switch and the space
+# set-point are the arbiter's own cooling guard (``pump_arbiter.desired``), the hot-water
+# loop and the frequency serve hot water in a cooling mode too, the row is a release.
+_CW_DISPOSITION = {
+    _cw_circ.SPACE: True, _cw_hc.CONSUMER: True, _cw_hc.MQTT_CONSUMER: True, _cw_nr.VALVE_RESTORE: True,
+    _cw_circ.DHW: False, _cw_nr.FREQUENCY_RESTORE: False,
+    _ca_pa.SUPPLY: False, _ca_pa.CONSUMER: False, _ca_pa.ROW: False,
+}
+R.check(
+    "every off-restore key has its cooling disposition, the space circuit's four handed back",
+    set(_cw_or._STALE) == set(_CW_DISPOSITION)
+    and {k: _cw_or._COOLING_RESTORES[k] for k in _cw_or._STALE} == _CW_DISPOSITION,
+    f"{sorted(_cw_or._STALE)} {_cw_or._COOLING_RESTORES}",
+)
+
+
 # --- R10-DRAW-MAP-EVIDENCE part B (design/R10-DRAW-MAP-EVIDENCE at 9aa450f5,
 # approved at design-verdict f10dd418, its notes r12 and r14 to r18, and the
 # owner's rulings of 2026-11-14). This is the power-response sweep, armed only by its

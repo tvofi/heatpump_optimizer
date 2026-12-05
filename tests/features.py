@@ -67849,7 +67849,7 @@ def _r11ar_space_drive(stale):
     from types import SimpleNamespace
     from heatpump_optimizer import coordinator as _cm
     from heatpump_optimizer.const import MODE_AUTO
-    coord = SimpleNamespace(_mode=MODE_AUTO, _plan_is_stale=lambda: stale,
+    coord = SimpleNamespace(_mode=MODE_AUTO, _plan_is_stale=lambda: stale, _pump_signals=None, arbiter_inputs=lambda: SimpleNamespace(hass=None, config={}),
                             _config=SimpleNamespace(space_circulation_pump_entity="switch.space_pump"))
     return _cm._space_pump_to_drive(coord), _cm._plan_let_go(coord)
 
