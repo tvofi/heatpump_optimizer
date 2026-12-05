@@ -2816,6 +2816,7 @@
     "tools/audit/seat/body_patch.sh",
     "tools/audit/seat/body_push.sh",
     "tools/audit/seat/carry_fold.py",
+    "tools/audit/seat/cloud_relay.sh",
     "tools/audit/seat/gh_read.py",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/record_row.py",
