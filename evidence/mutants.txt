@@ -1,6 +1,0 @@
-SURVIVED NULL
-KILLED space_site_no_fuel rc=1 2 FAIL lines
-KILLED dhw_site_no_fuel rc=1 2 FAIL lines
-KILLED space_result_no_fuel rc=1 3 FAIL lines
-KILLED dhw_result_no_fuel rc=1 3 FAIL lines
-KILLED horizon_no_price rc=1 5 FAIL lines

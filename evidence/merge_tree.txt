@@ -1,3 +1,29 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17028 + both deltas = 17056
+  max_class_loc: 7630 + both deltas = 7628
+  module_excess_loc: 21678 + both deltas = 21714
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides changed claims under different
+'claims-for:' stamps (base 10.1.18, this branch 10.2.0, incoming 10.1.18), so they describe different
+releases' diffs. Resolve it by hand: keep the claims that
+describe THIS branch's diff and delete the rest.
 LEDGER-MERGE: resolved tests/closures.json
-7854f1d1d00907fd6ca1c15d55d9bff118ed5345
-merge-tree rc=0
+  inert_reads.tests/harness_headers.py: merged as a set (1679 entries)
+  re-run the gate that owns this file before pushing
+c669d86c154ff094067d6d370ec49428cb2fca99
+tests/entities.py
+tests/golden/claimed_drift.txt
+
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/payload.py
+Auto-merging custom_components/heatpump_optimizer/sensor.py
+Auto-merging custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+CONFLICT (content): Merge conflict in tests/entities.py
+Auto-merging tests/features.py
+Auto-merging tests/golden/claimed_drift.txt
+CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+Auto-merging tests/structure_budgets.json
+exit=1

@@ -1,0 +1,137 @@
+19c19
+< index 3dc2c95fb0..7c4eb6096e 100644
+---
+> index 462f927048..c56a933baf 100644
+348c348
+< index dcaf82875c..c78f89cbbe 100644
+---
+> index 4a1b78c01a..29fbddfb41 100644
+359c359
+< @@ -2623,6 +2624,9 @@ class OptimizationResult:
+---
+> @@ -2624,6 +2625,9 @@ class OptimizationResult:
+369c369
+< @@ -3065,6 +3069,8 @@ class _Horizon:
+---
+> @@ -3066,6 +3070,8 @@ class _Horizon:
+378c378
+< @@ -3148,6 +3154,23 @@ class ForecastSeries:
+---
+> @@ -3149,6 +3155,23 @@ class ForecastSeries:
+402c402
+< @@ -3984,6 +4007,7 @@ class HeatPumpOptimizer:
+---
+> @@ -3985,6 +4008,7 @@ class HeatPumpOptimizer:
+410c410
+< @@ -4044,6 +4068,7 @@ class HeatPumpOptimizer:
+---
+> @@ -4045,6 +4069,7 @@ class HeatPumpOptimizer:
+418c418
+< @@ -4640,6 +4665,7 @@ class HeatPumpOptimizer:
+---
+> @@ -4635,6 +4660,7 @@ class HeatPumpOptimizer:
+426c426
+< @@ -5749,7 +5775,8 @@ class HeatPumpOptimizer:
+---
+> @@ -5744,7 +5770,8 @@ class HeatPumpOptimizer:
+436c436
+< @@ -5773,6 +5800,7 @@ class HeatPumpOptimizer:
+---
+> @@ -5768,6 +5795,7 @@ class HeatPumpOptimizer:
+444c444
+< @@ -6010,7 +6038,8 @@ class HeatPumpOptimizer:
+---
+> @@ -6005,7 +6033,8 @@ class HeatPumpOptimizer:
+454c454
+< @@ -6035,6 +6064,7 @@ class HeatPumpOptimizer:
+---
+> @@ -6030,6 +6059,7 @@ class HeatPumpOptimizer:
+462c462
+< @@ -6364,8 +6394,8 @@ class HeatPumpOptimizer:
+---
+> @@ -6359,8 +6389,8 @@ class HeatPumpOptimizer:
+501c501
+< index 4e444d43c5..04b0fd8fb5 100644
+---
+> index 4f31d1954f..f41c7e960c 100644
+504c504
+< @@ -56,7 +56,7 @@ from .entry_config import EntryConfig
+---
+> @@ -58,7 +58,7 @@ from .entry_config import EntryConfig
+513c513
+< @@ -565,9 +565,12 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+---
+> @@ -569,9 +569,12 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+1062c1062
+< index 0a981db0a7..5bbd617db7 100644
+---
+> index c5e9779178..13f75d4a1e 100644
+1065c1065
+< @@ -5787,6 +5787,7 @@
+---
+> @@ -5816,6 +5816,7 @@
+1074c1074
+< index 516c67863a..c0c7e157b6 100644
+---
+> index 63fc6ea0b8..21c061f1f6 100644
+1077c1077
+< @@ -3957,6 +3957,8 @@ def _p2_registry(sources):
+---
+> @@ -3971,6 +3971,8 @@ def _p2_registry(sources):
+1086c1086
+< @@ -13650,25 +13652,38 @@ from heatpump_optimizer.notifier import _monthly_receipt as _sav_receipt  # noqa
+---
+> @@ -13664,25 +13666,38 @@ from heatpump_optimizer.notifier import _monthly_receipt as _sav_receipt  # noqa
+1129c1129
+< @@ -13697,13 +13712,21 @@ _sav_bp_note = re.search(
+---
+> @@ -13711,13 +13726,21 @@ _sav_bp_note = re.search(
+1154c1154
+< @@ -13887,8 +13910,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
+---
+> @@ -13901,8 +13924,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
+1165c1165
+< @@ -44074,6 +44097,8 @@ _egb3_resolve = {
+---
+> @@ -44088,6 +44111,8 @@ _egb3_resolve = {
+1175c1175
+< index 57a3b41675..bcc622ddf6 100644
+---
+> index f7a9dd0e7e..5d43dbce07 100644
+1220c1220
+< index 8d14075f72..ba6b984338 100644
+---
+> index 9da7da0f7c..e1003029bb 100644
+1223c1223
+< @@ -2405,6 +2405,88 @@ R.check(
+---
+> @@ -2405,6 +2405,89 @@ R.check(
+1309,1311c1309,1312
+<  R.section("R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone")
+<  # Rests on outside pull request 3529 (Bankaifan's two descents). The stage
+<  # shipped the lower plan per stage call, and the hot-water re-plans after it
+---
+> +
+>  R.section("The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)")
+>  # A descent (optimizer._descent_pair) prices the capacity threshold as a
+>  # softplus DESCENT_HINGE_KW wide (tariff.threshold_excess); the objective a
+1886c1887
+< index cb970691c6..f22b2f85b4 100644
+---
+> index 0fdd14bca1..3ce0d408a5 100644
+1891,1892c1892,1893
+< - "class_excess_loc": 17034,
+< + "class_excess_loc": 17079,
+---
+> - "class_excess_loc": 17028,
+> + "class_excess_loc": 17073,
+1905,1906c1906,1907
+< - "module_excess_loc": 21792,
+< + "module_excess_loc": 21830,
+---
+> - "module_excess_loc": 21678,
+> + "module_excess_loc": 21716,
+1908c1909
+<   "recorded_at": "6c57eb2ee620db3000a8732ba3af5a8645a89745",
+---
+>   "recorded_at": "4fc133a3e55e8a48d0bf5fa118cbcbe7c992452e",
