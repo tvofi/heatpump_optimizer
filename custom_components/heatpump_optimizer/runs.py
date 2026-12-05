@@ -73,10 +73,12 @@ class Approach(NamedTuple):
     age_h: float | None
     bin_h: float
 
-    def entry_kwh(self, level: float) -> float:
+    def entry_kwh(self, level: float, p_max: float = np.inf) -> float:
         """The entry's energy above ``level``, kWh: what a run started from a
-        pause draws beyond its shipped level."""
-        return float(np.sum(np.maximum(self.entry - level, 0.0))) * self.bin_h
+        pause draws beyond its shipped level, each bin's excess under
+        ``p_max`` as :func:`received` adds it (an on/off pump, ``level`` at
+        ``p_max``, books none)."""
+        return float(np.sum(np.clip(self.entry - level, 0.0, max(p_max - level, 0.0)))) * self.bin_h
 
 
 #: One thing a step may do in a program: from the scalars of the cells it
