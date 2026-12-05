@@ -393,10 +393,11 @@ R.section("R11-D12-cooling-writers: the space circuit's writers leave the user's
 # P2-G3 (D12 survey pass 2): the space circulation pump, the heat-curve displace
 # (ECL110 topic and curve entity) and the valve target read the one predicate the
 # supply switch reads (``pump_arbiter.cooling_mode``, via ``coordinator._space_let_go``);
-# what they armed is handed back by ``off_restore.async_cycle`` on the
+# what they armed is handed back by ``supply_hold.cycle_pass`` on the
 # ``cooling=True`` keys. The writers run as the cycle and the step tick run them
 # (``_async_step_tail``) at a warm idle step, with a displace the plan asks.
 from heatpump_optimizer import circulation as _cw_circ  # noqa: E402
+from heatpump_optimizer import fault_hold as _cw_fh  # noqa: E402
 from heatpump_optimizer import heat_curve as _cw_hc  # noqa: E402
 from heatpump_optimizer import number_restore as _cw_nr  # noqa: E402
 from heatpump_optimizer import off_restore as _cw_or  # noqa: E402
@@ -408,7 +409,7 @@ _CW_SURF = {"pump": "switch.circ", "valve": "number.valve", "ecl110": "ecl110/di
 _CW_NUM = {"unit_of_measurement": "°C", "step": 1}
 
 
-def _cw_coord(mode, *, pump=True, valve=True, curve=True, dhw=False, zones=1, displace=-2.0):
+def _cw_coord(mode, *, pump=True, valve=True, curve=True, dhw=False, zones=1, displace=-2.0, fault=False):
     """A warm idle step (indoor 24.5, outdoor 24 C) on a fresh plan; ``mode`` the select's state, None unmapped."""
     hass = FakeHass({"sensor.indoor": FakeState("24.5", unit="°C"), "sensor.outdoor": FakeState("24.0", unit="°C"),
                      "switch.hp": FakeState("on"), "switch.circ": FakeState("on"),
@@ -426,6 +427,9 @@ def _cw_coord(mode, *, pump=True, valve=True, curve=True, dhw=False, zones=1, di
     if curve:
         cfg.update(ecl110_displace_set_topic="ecl110/displace/set", ecl110_displace_min=-5.0, ecl110_displace_max=5.0,
                    heat_curve_displace_entity="number.curve_off", heat_curve_target_kind="offset")
+    if fault:
+        cfg["heat_pump_fault_entity"] = "binary_sensor.fault"
+        hass.states.set("binary_sensor.fault", FakeState("off", last_updated=_CW_T0 - timedelta(hours=1)))
     if dhw:
         cfg.update(dhw_temp_entity="sensor.dhw", dhw_tank_volume=180.0)
         hass.states.set("sensor.dhw", FakeState("47", unit="°C"))
@@ -433,7 +437,8 @@ def _cw_coord(mode, *, pump=True, valve=True, curve=True, dhw=False, zones=1, di
         cfg.update(two_zone_mode="on", upper_floor_temp_entity="sensor.up", lower_floor_temp_entity="sensor.lo")
         hass.states.set("sensor.up", FakeState("24", unit="°C"))
         hass.states.set("sensor.lo", FakeState("24.2", unit="°C"))
-    coord = Coord(hass, FakeEntry(data=cfg))
+    # Each install its own entry: the off-restore record is persisted per entry id.
+    coord = Coord(hass, FakeEntry(data=cfg, entry_id=f"cw_{mode}_{pump}{valve}{curve}{dhw}{zones}{displace}{fault}"))
     coord._mode = "auto"
     coord._optimization_result = SimpleNamespace(
         power_schedule=[0.0] * 8, dhw_power_schedule=[0.0] * 8, optimal_setpoints=[21.0] * 8,
@@ -534,6 +539,34 @@ R.check(
     and (_cw_hb[3]["pump"], _cw_hb[3]["valve"], _cw_hb[3]["ecl110"]) == (1, 1, 1),
     f"{_cw_hb}",
 )
+
+# The hand-back waits out a latched fault hold, as the stale one does: the alarm on
+# for 11 minutes (past FAULT_HOLD_AFTER, latched by the production consult) and the
+# select turned to cooling, a pass restores nothing; the alarm cleared, the next
+# pass hands the four back. Null control: the same install with no alarm hands them
+# back at the first cooling pass (the hand-back check above).
+async def _cw_fault_hold():
+    hass, coord = _cw_coord("Heating", displace=0.0, fault=True)
+    await _cw_pass(coord, apply=True)
+    hass.states.set("select.hp_mode", FakeState("Cool", attributes={"options": _CW_OPTS}))
+    seen = []
+    for alarm, since in (("on", -11), ("off", 0)):
+        hass.states.set("binary_sensor.fault", FakeState(alarm, last_updated=_CW_T0 + timedelta(minutes=since)))
+        held = _cw_fh.consult(coord.entry, coord.arbiter_inputs(), _CW_T0)
+        n0 = len(hass.services.calls)
+        await _cw_pass(coord, apply=True)
+        seen.append((held, sorted(_cw_writes(hass, n0).items())))
+    return seen
+
+
+_cw_fhb = _ca_run(_cw_fault_hold())
+_cw_four = sorted({"pump": 1, "valve": 1, "ecl110": 1, "curve": 1, "supply": 0}.items())
+R.check(
+    "the cooling hand-back is held while the fault hold latches, and lands once it clears",
+    _cw_fhb == [(True, sorted(dict.fromkeys(_CW_SURF, 0).items())), (False, _cw_four)],
+    f"{_cw_fhb}",
+)
+
 
 # The census of the enumeration rule (``grep -n register_consumer``): every registered
 # off-restore key carries a deliberate cooling disposition, and a key added without one

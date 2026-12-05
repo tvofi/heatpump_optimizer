@@ -3399,16 +3399,8 @@ def _power_windows(coord: Any) -> tuple[list[float], list[float]]:
 
 
 def _space_pump_to_drive(coord: Any) -> str | None:
-    """The space pump entity to command, or None when it must be left alone.
-
-    None both when none is configured and when the plan is stale in a mode
-    that actuates it (#1449): `_apply_action` refuses a plan `_plan_is_stale`
-    has declared unfit, and the space pump reads the same retained plan --
-    its `idx` is the expired horizon's last step -- so it is held with it;
-    and while the pump's mode reads cooling (`_space_let_go`).
-    The VVC's half of the same method is not held: it follows the user's DHW
-    window schedule, which cannot go stale.
-    """
+    """The space pump entity to command, or None: none configured, or its writers let go
+    (`_space_let_go`, #1449). The VVC is not held: its DHW window schedule cannot go stale."""
     if _space_let_go(coord):
         return None
     entity = getattr(coord, "_ctx", coord)._config.space_circulation_pump_entity
@@ -3425,18 +3417,10 @@ def _plan_let_go(coord: Any) -> bool:
     return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
 
 
-def _cooling(coord: Any) -> bool:
-    """Whether the pump's mode reads cooling (``pump_arbiter.cooling_mode``, the
-    supply switch's and the set-point's predicate): the user's season."""
-    return pump_arbiter.cooling_mode(coord.arbiter_inputs(), coord._pump_signals) is not None
-
-
 def _space_let_go(coord: Any) -> bool:
-    """Whether the space circuit's writers -- its circulation pump, the valve
-    target and the heat-curve displace -- leave it alone: the plan let go, or
-    the user's cooling season (``supply_hold``), whose restore
-    ``off_restore.async_cycle`` runs on the ``cooling=True`` keys."""
-    return _plan_let_go(coord) or _cooling(coord)
+    """Whether the space circuit's writers (its pump, the valve, the displace) stop: the plan
+    let go, or the pump's mode reads cooling, the user's season (``supply_hold.cycle_pass``)."""
+    return _plan_let_go(coord) or pump_arbiter.cooling_mode(coord.arbiter_inputs(), coord._pump_signals) is not None
 
 
 def _tail_freeze(coord: Any) -> str | None:
@@ -7588,12 +7572,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off, a stale plan and a cooling mode write only the restore of what is still
-        # armed: a failed one's retry, and the hand-back on staleness or cooling, which
-        # a latched fault holds.
-        stale, held = _plan_let_go(self), fault_hold.held(self.entry)
-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF,
-                                      stale and not held, _cooling(self) and not held)
+        # Off and a stale plan write only the restore of what is still armed: a failed
+        # one's retry, and the hand-back on staleness, which a latched fault holds.
+        stale = _plan_let_go(self)
+        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
