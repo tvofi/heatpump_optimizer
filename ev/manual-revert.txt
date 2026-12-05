@@ -1,0 +1,6 @@
+ok   (5) null: class-less jobs overlap
+ok   (5) past class_wait_s records busy
+FAIL (5) a job that waited out a class peer keeps its full timeout_s
+ok   anchor m5_class_ignored occurs once in production, changes it, names a check of (5)
+FAIL anchor m5_wait_charged_to_run occurs once in production, changes it, names a check of (5)
+beatd self-test: 6 checks, 2 failed
