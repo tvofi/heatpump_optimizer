@@ -186,12 +186,15 @@ def space_reference_cop(
     return float(model.compute_cop_dhw(outdoor_c, supply_c))
 
 
-def observe_water(bias: Any, reader: Any, config: Any, run: str | None = None) -> None:
+def observe_water(
+    bias: Any, reader: Any, config: Any, running: bool | None = None, duty: str | None = None
+) -> None:
     """Fold this cycle's supply temperature and heat output into the flow-bias holder.
 
-    ``run`` is :func:`metered_run`'s answer for this cycle's signals.
+    ``running`` and ``duty`` are this cycle's, as :func:`metered_run` reads them.
     """
     temps = read_water_temps(reader)
+    run = metered_run(running, duty, probe_install(config).heat_sees_dhw)
     bias.observe_temps(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run)
     )

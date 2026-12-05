@@ -83958,6 +83958,34 @@ R.check(
     "the options step asks for the flow sensor beside the compressor frequency sensor",
     any(f.key == _fb_const.CONF_FLOW_METER_ENTITY and f.group == "compressor" for f in _fm_fields),
 )
+from heatpump_optimizer.config_flow import _flow_heat_probes as _fm_probes_rule  # noqa: E402
+
+_FM_K = (_fb_const.CONF_FLOW_METER_ENTITY, _fb_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+         _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+_fm_full = dict(zip(_FM_K, ("sensor.flow", "sensor.sup", "sensor.ret")))
+_FM_REFUSED = {"base": "flow_meter_needs_probes"}
+R.check(
+    "the options flow refuses a flow sensor without both water probes, on a page saving any "
+    "of the three; a cleared return slot refuses, a cleared flow sensor saves, and a page "
+    "saving none of them is not refused for a stored one (null control: all three save)",
+    _fm_probes_rule({_FM_K[0]: "sensor.flow"}, _fm_full) == {}
+    and _fm_probes_rule({_FM_K[2]: None}, {**_fm_full, _FM_K[2]: None}) == _FM_REFUSED
+    and _fm_probes_rule({_FM_K[0]: "sensor.flow"}, {_FM_K[0]: "sensor.flow", _FM_K[1]: "sensor.sup"}) == _FM_REFUSED
+    and _fm_probes_rule({_FM_K[0]: None}, {_FM_K[0]: None}) == {}
+    and _fm_probes_rule({"solar_radiation_entity": None}, {_FM_K[0]: "sensor.flow"}) == {},
+)
+from pathlib import Path as _fm_Path  # noqa: E402
+
+_fm_src = _fm_Path(__file__).resolve().parent.parent.joinpath(
+    "custom_components/heatpump_optimizer/coordinator.py").read_text()
+R.check(
+    "observe_water runs after this cycle's mode read and heat-energy observation, so its run "
+    "state reads this cycle's duty",
+    _fm_src.count("observe_water(self._flow_bias") == 1
+    and _fm_src.index("_observe_heat_energy(self, reader, _mode_now)")
+    < _fm_src.index("observe_water(self._flow_bias")
+    and _fm_src.index("self._pump_signals = pump_arbiter.own(") < _fm_src.index("observe_water(self._flow_bias"),
+)
 R.check(
     "an unknown flow unit is absent rather than guessed",
     _fm.read_heat_output_kw(*_fm_reader({}, "15.0", unit="gal/min")) is None,

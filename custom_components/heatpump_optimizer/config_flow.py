@@ -501,6 +501,7 @@ from .wood_fuel import wood_furnace_on
 from .entry_config import placed
 from . import cop_law
 from .thermal_model import (
+    FLOW_HEAT_KEYS,
     ThermalParameters,
     dhw_enabled_from_config,
     partload_derate_limit,
@@ -2394,6 +2395,18 @@ _WRITTEN_ENTITY_KEYS = (
 )
 
 
+def _flow_heat_probes(page: Mapping[str, Any], saved: Mapping[str, Any]) -> dict[str, str]:
+    """A flow meter needs both heat-pump water probes (``FLOW_HEAT_KEYS``).
+
+    Judged over the save merged onto the stored config, on the pages that save
+    any of the three, so a stored install missing one is told where it edits them.
+    """
+    keys = FLOW_HEAT_KEYS
+    if any(k in page for k in keys) and saved.get(keys[0]) and not all(saved.get(k) for k in keys):
+        return {"base": "flow_meter_needs_probes"}
+    return {}
+
+
 def _written_entity_collision(merged: Mapping[str, Any]) -> dict[str, str]:
     """The heat-curve entity may not be one the optimizer writes for another purpose.
 
@@ -3518,7 +3531,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             cleaned = _clear_absent(flat, step_id, merged) if clear else flat
             if check is not None:
                 errors = await check(cleaned, current)
-            errors = errors or _written_entity_collision(merged)
+            errors = errors or _written_entity_collision(merged) or _flow_heat_probes(cleaned, {**current, **cleaned})
             if not errors:
                 return await self._save_or_menu(
                     finish(cleaned, merged) if finish is not None else cleaned

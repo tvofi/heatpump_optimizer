@@ -1320,10 +1320,8 @@ class InstallCapability:
     ``writes`` is a subset of ``switch``, ``setpoint`` and ``frequency``.
     ``measured_power`` is a power entity. ``frequency`` is a frequency
     entity or sensor, read or write. ``measured_heat`` is a thermal power
-    entity, a heat counter (fold e) or ``flow_heat``: a flow meter with both
-    heat-pump water probes and neither of the other two, whose
-    flow x c_p x (supply - return) is then the measured heat
-    (``flow_meter.read_heat_output_kw``). ``heat_counter`` is the heat counter
+    entity, a heat counter (fold e) or ``flow_heat``: the flow meter with both
+    water probes and neither of those (``flow_meter``). ``heat_counter`` is the heat counter
     alone and ``electric_counter`` the electric counter its span divides by.
     ``heat_estimated`` and ``power_estimated``: the heat and the electrical
     figure a COP divides are a vendor's model, not a meter; ``heat_sees_dhw``:
@@ -1437,13 +1435,9 @@ def plan_step_runs(result: Any, i: int) -> bool:
     return planned_draw_runs(result.power_schedule[i], dhw[i] if i < len(dhw) else 0.0)
 
 
-#: The keys whose flow x c_p x (supply - return) is a measured heat: the flow
-#: meter and the heat pump's own two water probes, on the same water.
+#: The flow meter and the heat pump's two water probes: ``flow_heat``'s keys.
 FLOW_HEAT_KEYS: tuple[str, ...] = (
-    const.CONF_FLOW_METER_ENTITY,
-    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
-    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-)
+    const.CONF_FLOW_METER_ENTITY, const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
 
 
 def probe_install(config: Any) -> InstallCapability:

@@ -1338,10 +1338,8 @@ class InputReader:
     def read_flow_kg_s(self, key: str, *, min_kg_s: float | None = None) -> InputReading:
         """Read a water-flow entity and normalise it to kg/s (#2016).
 
-        An unknown unit and a negative reading are absent, not adopted.
-        ``min_kg_s``, given where the caller knows water must be moving (the
-        compressor running on the meter's duty, ``flow_meter.metered_run``):
-        a flow under it is ``no_flow``, a pump off, an air lock or a dead meter.
+        An unknown unit and a negative reading are absent, not adopted; a flow
+        under ``min_kg_s``, where water must move (``flow_meter.metered_run``), is ``no_flow``.
         """
         reading = self.read(key)
         if reading.value is None:
