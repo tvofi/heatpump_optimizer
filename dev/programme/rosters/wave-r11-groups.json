@@ -12809,6 +12809,60 @@
     "note": "cut 2026-12-05 by the land-ops seat: the body of R11-INSTR-head-readiness-P3 names part E as not built there (neither file is in that group's files) and no live group owns these three files",
     "pr": null
    }
+  },
+  {
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "measured heat source (flow_meter)",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "architect_note": "P2 of the approved design of R11-OWNER-FLOW-METER-HEAT (design/r11-owner-flow-meter-heat at 2651b7376e, design-verdict approve at that sha), items (d) and (f).",
+   "group": "R11-OWNER-FLOW-METER-HEAT-P2",
+   "after": [
+    "R11-OWNER-FLOW-METER-HEAT",
+    "R11-OUTSIDE-HYBRID-SOURCE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/flow_meter.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md"
+   ],
+   "carry": [],
+   "brief": "P2 of the approved design of R11-OWNER-FLOW-METER-HEAT (design/r11-owner-flow-meter-heat at 2651b7376e; design-verdict/r11-owner-flow-meter-heat approves that sha; P1, items (a) to (c), is built in R11-OWNER-FLOW-METER-HEAT and its head is handed off): item (d), the optional house-circuit flow meter read at the emitter node of thermal_model.py, with flow_meter.py reading it and coordinator.py passing the value and computing nothing, and item (f), the house supply and return probe slots that pre-fill from entities already configured on the same water, with the options-flow checks of the design's section (f) and its combination matrix rows for shared, partly shared and separate probes, each with its learner view and null control. No designer: the design is approved. Starts after R11-OUTSIDE-HYBRID-SOURCE part 1 merges, which owns the emitter-node law at the three valve sites; P2 adds no law and multiplies the emitter heat by the metered-over-modelled factor at the point those functions return it, as the design's composition paragraph states. The design's P2 harness (dev/audit/harnesses/r11_owner_flow_meter_house.py at acd3d9156f) and its figures are snapshots: re-run the harness at your own merge base and re-state each figure, and write the unconfigured-key null control first (an install with neither flow key reads exactly today's figures). Release note owed to the stamp: the design lists the re-anchoring that P1 causes on installs with a flow key, probes and no counter; P2 adds its own only if a pre-filled slot is stored, which the design forbids.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-owner-flow-meter-heat-p2",
+    "commit": null,
+    "last_step": null,
+    "next_step": null,
+    "note": "cut 2026-12-05 by the land-ops seat: the body of R11-OWNER-FLOW-METER-HEAT carries P2 (items d and f) as its second part and its own group is handed off; overlap admitted (R11-OWNER-FLOW-METER-HEAT, R11-OUTSIDE-HYBRID-SOURCE, R11-SEAM-product-text, R11-OWNER-LANGUAGES, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders): the second part of the approved design; the other groups sharing its files are P1 and the hybrid source group it follows",
+    "pr": null
+   }
   }
  ]
 }
