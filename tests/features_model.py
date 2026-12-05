@@ -647,10 +647,9 @@ def _tr_buffer_learn(room):
         asyncio.run(coord._async_learn_buffer_cooling(48.0))
     finally:
         _tr_dt.freeze(None)
-    return rates
+    return rates[0] if rates else float("nan")
 
 
-_tr_one = _tr_tm_model(8.0, "one zone, valve")
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
@@ -682,7 +681,9 @@ _TR_DRIVERS = {
     ("dhw_planner", "_tank_decay"): (lambda r: _tr_dp._tank_decay(_tr_p[r].dhw_store, 0.25)[1], "less"),
     ("dhw_planner", "DhwPlanner._baseline_dhw_economics"): (lambda r: float(_tr_baseline(r)[0]), "more"),
     ("dhw_planner", "DhwPlanner._dhw_window_floors"): (lambda r: float(np.max(_tr_floors(r))), "more"),
-    ("dhw_planner", "DhwPlanner._clamp_dhw_to_capacity"): (lambda r: float(np.sum(_tr_clamp(r))), "more"),
+    # Held on its ceiling, the clamp buys exactly the standing loss at 60 °C:
+    # the 8 °C room's (60 - 8) over the 20 °C room's (60 - 20), at one COP.
+    ("dhw_planner", "DhwPlanner._clamp_dhw_to_capacity"): (lambda r: float(_tr_clamp(r)[1]), "more"),
     ("dhw_learning", "DhwProfileLearner._standby_rate"): (lambda r: _tr_learner(r)[1], "more"),
     ("dhw_learning", "DhwProfileLearner.async_learn_cooling"): (lambda r: _tr_learner(r)[0], "less"),
     # The tank's room enters the held balance's tank row only, which fixes the
@@ -691,7 +692,7 @@ _TR_DRIVERS = {
         lambda r: astuple(_tr_sysid._held_state(_tr_tm_model(r), 21.0, -5.0))[:6], "inert"),
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
-        lambda r: _tr_buffer_learn(r)[0], "less"),
+        lambda r: _tr_buffer_learn(r), "less"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
@@ -708,6 +709,9 @@ for _tr_r in _TR_ROOMS:
 R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
         _tr_nodhw[0] == _tr_nodhw[1] == _tr_nodhw[2] and _tr_nodhw[0][0] == {} and _tr_nodhw[0][2] == 0.7,
         f"{_tr_nodhw}")
+_tr_hold = (_tr_clamp(8.0)[1], _tr_clamp(None)[1])
+R.check("on its ceiling the clamp buys the standing loss: 8 °C room / 20 °C room = (60 - 8) / (60 - 20)",
+        abs(_tr_hold[0] / _tr_hold[1] - 52.0 / 40.0) < 1e-9, f"{_tr_hold}")
 _tr_unread = sorted(set(_tr_readers()) ^ set(_TR_DRIVERS))
 R.check("the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)",
         not _tr_unread, f"{_tr_unread}")
