@@ -254,6 +254,11 @@ act on" — pricing and planning without actuating anything.
 | **Heat curve, stored parameter** | a controller with no volatile offset, whose stored curve setting is a `number` entity (kind *persistent*) | its value before the first write plus the displace, within ±3 K and at most 12 writes a day by default; that value written back when the optimizer is turned off or unloaded |
 | **Compressor frequency** | the compressor frequency exposed as a `number` entity (typically from Modbus or ESPHome) | the recommended frequency via `number.set_value` — but only once you switch the mode to Control |
 
+Which features each install gets — by its hot-water tank, buffer, wood or
+other secondary heat, cooling circuit, indoor sensors, zones and control path —
+is one table, generated from the code: [What works on your
+install](./docs/setup.md#before-you-start-what-works-on-your-install).
+
 The boundaries of each path — what it can reach and what it cannot — are
 collected in [Known limitations](#known-limitations) below, along with the
 limitations that apply to the integration as a whole.
@@ -268,7 +273,10 @@ in [docs/configuration.md](./docs/configuration.md).
 ## Known limitations
 
 What this integration will not do, in one place, so you can read it before
-installing rather than discover it after:
+installing rather than discover it after. Which feature needs which part of
+your install is in [What works on your
+install](./docs/setup.md#before-you-start-what-works-on-your-install); the
+list below is what no install gets, and the limits of each path:
 
 - **Heating, not cooling.** The whole model assumes heating; an interval that
   drew power while the house got colder "is not a noisy heating sample, it is
