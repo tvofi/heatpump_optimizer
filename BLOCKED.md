@@ -1,0 +1,9 @@
+# BLOCKED: R11-RELAY-UPDATE-CONFLICT (fixer-r11-relay-update-conflict)
+
+Question: carry 2 needs the relay's check-script prototype (the dispatch-s15-* STATE-HANDOFF files under $HPO_STATE_DIR/s14/seat/, design/r11-carry-relay-p12 section 5's precondition "the fixer takes the check-script prototype from the orchestrator"); it is in no tracked file and no state dir exists in this container. Push its text to a ref (e.g. dispatch/fixer-r11-relay-update-conflict, file PROTOTYPE.sh) so each behaviour becomes a cloud_relay.sh self-test row, or rule carry 2's prototype half dismissed or re-routed.
+
+State at the commit below this file (base 659e9bd5d7, unchanged on origin/main at the stop):
+- Carry 0 (design 3c) built: update_pr.sh exits 76 on a conflicting merge of the code head or main (pr_args.sh merge_or_conflict), printing `update_pr: CONFLICT main=<sha> merging <what>: <paths>`; cloud_relay.sh keeps the key with main's sha (cloud-handoff-failed.conflict) and reruns only when tip, body or main moves, owed `CONFLICT main=<sha12>: fixer reconcile`.
+- Carry 1 built: dispose on refs/heads/handoff/<topic> <sha> records that tip's refused keys (cloud-handoff-failed.disposed), not rerun nor re-owed; a stale handoff verdict's reason names its kind, and a blocked one is `fixer-round` on the level until disposed.
+- Carry 2's watch-mode half: no tracked code runs a second relay; the tracked `watch` subcommand stays (design section 5).
+- Evidence at this head: cloud_relay.sh --self-test 565 checks 0 failed; pr_args.sh --self-test 306 checks 0 failed (two rows flipped: main conflicting with the head now exits 76 CONFLICT, was STOPPED 1); mutant_run.py --spec dev/audit/harnesses/r11_relay_update_conflict_mutants.json: SURVIVED NULL, 8 of 8 KILLED; gate MODE: SCOPED 1 script (doc_claims.py, 449 passed); structure.py passed.
