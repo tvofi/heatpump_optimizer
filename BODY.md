@@ -109,6 +109,8 @@ none
 - Note 4 asks for `vacuous_probe.py` at the fixer head. It printed `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)`, so there is no rule A, B or C line to answer. Carry: dismissed: answered in this body.
 - The open decision from design §2, whether a re-route after expiry may keep the same owner and only move `due` forward, is left to the orchestrator; nothing here depends on it. Carry: R11-MUTATION-SURVIVOR-ROUTING
 
+- Carry 0 (from r11-ci-mutation-budget, body item 161aaefe) says the drain push does not re-record `max_unpinned_sites` down, because widening the ledger writer's grant beyond new `killed_by` rows and the survivor record is `pending owner confirmation`. Not built here. This PR leaves the grant as it is: `drain_write_set_problems` and `drain_push_problems` are unchanged, and the writer still modifies only `tests/mutation_survivors.json` in place, which now keeps `owner` and `since`. Re-recording the cap waits on that owner ruling. Carry: R11-MUTATION-SURVIVOR-ROUTING
+
 ## Friction
 
 - fixer.md: cost: the brief says `After: R11-CI-MUTATION-BUDGET`, but that predecessor has not merged. Its head is `handoff/r11-ci-mutation-budget` 6a9531af, the roster reads `not-started`, and the dispatch gave base 3f27f27d. Its diff touches `tests/mutation_table.py` and `nightly.yml` but neither `record_survivors` nor the `mutation-ledger-push` steps; its nearest hunk starts at the `slow:` job, 3 lines past this PR's insertion. `git merge-tree --write-tree 6a9531af HEAD` reports no conflict at aef5e4af. Carry: R11-MUTATION-SURVIVOR-ROUTING

@@ -1,5 +1,12 @@
-review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
-review-packet handoff: R11-MUTATION-SURVIVOR-ROUTING at aef5e4afa6ad, 1 live, 1 dispatched carries, 1 refused
-body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
-body_push: REFUSED REVIEW-PACKET
-exit 1
+CARRY-MISSING R11-MUTPIN-binary-sensor body item 7c405ce9: not in its brief or carries: '- To R11-MUTPIN-binary-sensor, R11-MUTPIN-pump-arbiter, R11-MUTPIN-frontend, R11-MUTPIN-drift and R1'
+CARRY-MISSING R11-MUTPIN-pump-arbiter body item 7c405ce9: not in its brief or carries: '- To R11-MUTPIN-binary-sensor, R11-MUTPIN-pump-arbiter, R11-MUTPIN-frontend, R11-MUTPIN-drift and R1'
+CARRY-MISSING R11-MUTPIN-frontend body item 7c405ce9: not in its brief or carries: '- To R11-MUTPIN-binary-sensor, R11-MUTPIN-pump-arbiter, R11-MUTPIN-frontend, R11-MUTPIN-drift and R1'
+CARRY-MISSING R11-MUTPIN-drift body item 7c405ce9: not in its brief or carries: '- To R11-MUTPIN-binary-sensor, R11-MUTPIN-pump-arbiter, R11-MUTPIN-frontend, R11-MUTPIN-drift and R1'
+CARRY-MISSING R11-MUTPIN-name-match body item 7c405ce9: not in its brief or carries: '- To R11-MUTPIN-binary-sensor, R11-MUTPIN-pump-arbiter, R11-MUTPIN-frontend, R11-MUTPIN-drift and R1'
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item 864d574d: not in its brief or carries: '- fixer.md: cost: the brief says `After: R11-CI-MUTATION-BUDGET`, but that predecessor has not merge'
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item d660df31: not in its brief or carries: '- fixer.md: cost: merge order with R11-MUTPIN-pump-arbiter (`handoff/r11-mutpin-pump-arbiter` 95ab2f'
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item dcf71ffa: not in its brief or carries: '- finding-propagation.md: cost: design §7 adds `tests/entities.py` and `tools/audit/enumerate.py` to'
+CARRY-LANDED: 8 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
