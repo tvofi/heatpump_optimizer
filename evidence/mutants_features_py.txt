@@ -1,0 +1,9 @@
+handback_always: rc=1 KILLED fails=2
+    FAIL the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state  [b
+    FAIL and the census sees the writers it clears: without the stores' fences, every read held at once differs  [unfenced differs in []]
+filter_stale_all: rc=1 KILLED fails=5
+    FAIL D16-s1-04: a second stale cycle writes nothing to the four restored entities, and the restore is recorded as plan_stale  [the only writes in that
+    FAIL D16-s1-04: a third stale cycle writes nothing at all  [({'switch.hp': 'off', 'number.freq': '45', 'number.valve': '18', 'switch.vvc': 'off'}, Tru
+    FAIL D16-s1-04: the hot-water circulation pump (a clock, not the plan) is not written by the stale cycle's restore  [({'switch.hp': 'off', 'number.fre
+    FAIL registry (b): a cycle with neither Off nor a stale plan restores nothing, and a stale plan restores the stale=True key only  [{'order': ['number.
+done

@@ -1,0 +1,4 @@
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+RESULT off_writes[cool]=0 count
+RESULT off_writes[heat]=1 count
+RESULT off_writes[cool_nocirc]=0 count

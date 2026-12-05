@@ -1,0 +1,57 @@
+space_let_go_no_cooling: rc=1 KILLED fails=3
+    FAIL every row of the matrix: the space writers write outside cooling and not in it (mode Cool and Cool + DHW), the null control rows (Heating, Auto, 
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+pump_gate_revert: rc=1 KILLED fails=3
+    FAIL every row of the matrix: the space writers write outside cooling and not in it (mode Cool and Cool + DHW), the null control rows (Heating, Auto, 
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+publish_gate_revert: rc=1 KILLED fails=3
+    FAIL every row of the matrix: the space writers write outside cooling and not in it (mode Cool and Cool + DHW), the null control rows (Heating, Auto, 
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+valve_gate_revert: rc=1 KILLED fails=3
+    FAIL every row of the matrix: the space writers write outside cooling and not in it (mode Cool and Cool + DHW), the null control rows (Heating, Auto, 
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+handback_deleted: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+handback_no_fault: rc=1 KILLED fails=1
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 1), ('ecl110', 1), ('pump', 1), ('suppl
+handback_always: rc=0 SURVIVED fails=0
+space_flag_off: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+dhw_flag_on: rc=1 KILLED fails=1
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+curve_flag_off: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+mqtt_flag_off: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+valve_flag_off: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+freq_flag_on: rc=1 KILLED fails=1
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+filter_cool_all: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+filter_stale_all: rc=0 SURVIVED fails=0
+filter_cool_dropped: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+only_ignored: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+release_cool_true: rc=1 KILLED fails=1
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+cycle_guard_stale_only: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
