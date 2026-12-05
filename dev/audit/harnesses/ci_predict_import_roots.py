@@ -14,8 +14,8 @@ origin/main) and by this tree's. One line per edge only one copy draws:
 
 R11-PREDICT-RESIDUE searches the importer's own directory after SEARCH and
 never for a directory holding a tracked `__init__.py`: a script's own
-directory is on sys.path, a package's is not. Against 0f18cf2491 at its
-head: files=2274 gained=643 lost=0 pkg_gained=0 stdlib_gained=0. `lost=0` is
+directory is on sys.path, a package's is not. With --base 0f18cf2491, at
+eab0b617ea: files=2274 gained=643 lost=0 pkg_gained=0 stdlib_gained=0. `lost=0` is
 the claim that no edge SEARCH resolved moved; the two package numbers are
 the claim that no edge was drawn where Python would import the standard
 library instead. `--quiet` prints the RESULT line alone.
