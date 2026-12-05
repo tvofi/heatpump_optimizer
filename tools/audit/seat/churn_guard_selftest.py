@@ -114,6 +114,12 @@ def cases(cg) -> "dict[str, bool]":
     res["boundary: a main merge exactly at the window floor counts"] = cg.counts(
         mk(created=NOW - 10 * H, commits=at_lo, failed={c[0]: ["tests / fast (3.14, 1/4)"] for c in at_lo}),
         REDS, NOW)["RR"] == 3
+    res["boundary: a push exactly at the window floor counts toward H72"] = cg.counts(
+        mk(created=NOW - 10 * H, commits=[[sha(960), NOW - H, "dev", False], [sha(961), NOW - 10 * H, "dev", False]]),
+        REDS, NOW)["H72"] == 2
+    at_now = mk(n=5, verdicts=[[NOW, "merge", sha(905), ""]])
+    res["boundary: a merge verdict stamped exactly now is the newest verdict at the head"] = (
+        cg.counts(at_now, REDS, NOW)["merge_at_head"] is True)
     res["LV null: the newest of two merge verdicts is at the head, whatever the list order"] = fired(cg, mk(
         verdicts=[[NOW - 9 * H, "merge", sha(77), ""], [NOW - 7 * H, "merge", sha(901), ""]])) == []
     at_v = mk(commits=[[sha(903), NOW - 5 * H, "dev", False], [sha(902), NOW - 6 * H, cg.BOT, False],
