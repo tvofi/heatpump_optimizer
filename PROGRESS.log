@@ -3,3 +3,4 @@
 1796499657 HB alive
 1796499675 CKPT setup done; cells.py --dump running for items 2,5 snapshot 048ea0af7520
 1796499931 CKPT item1 measured: curve offset/persistent write in cooling; freq guarded snapshot d4dc8c87c872
+1796500056 CKPT lead1 measured (curve learner unapplied); item1 on fix branch running snapshot 06c93046259a
