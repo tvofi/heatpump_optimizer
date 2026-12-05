@@ -1,0 +1,25 @@
+dhw_planner.py:824:LINE_REVERT KILLED by tests/features.py: TypeError: cannot unpack non-iterable NoneType object
+optimizer.py:5275:LINE_REVERT KILLED by tests/features.py: ValueError: too many values to unpack (expected 7, got 8)
+optimizer.py:5515:LINE_REVERT KILLED by tests/features.py: AttributeError: 'NoneType' object has no attribute 'dhw_temp_trajectory'
+optimizer.py:5989:LINE_REVERT KILLED by tests/features.py: AttributeError: 'NoneType' object has no attribute 'dhw_temp_trajectory'
+thermal_model.py:2144:LINE_REVERT KILLED by tests/features.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:2288:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:2301:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_valve_flow_set' is not defined. Did you mean: 'valve_flow_set'?
+thermal_model.py:3375:LINE_REVERT KILLED by tests/features.py: NameError: name '_valve_flow_set' is not defined. Did you mean: 'valve_flow_set'?
+thermal_model.py:3724:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_single_valve_rates' is not defined. Did you mean: 'single_valve_rates'?
+thermal_model.py:3726:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:3834:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:3913:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:3914:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:4013:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:4025:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:4042:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:4062:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:4179:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:4206:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:4206:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:4449:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?
+thermal_model.py:4513:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_valve_flow_set' is not defined. Did you mean: 'valve_flow_set'?
+thermal_model.py:4608:LINE_REVERT KILLED by tests/features_model.py: NameError: name '_single_valve_rates' is not defined. Did you mean: 'single_valve_rates'?
+thermal_model.py:4610:LINE_REVERT KILLED by tests/features_model.py: 1 of 49 FEATURE CHECKS (MODEL SEAM) FAILED
+thermal_model.py:4696:LINE_REVERT KILLED by tests/features_model.py: ValueError: too many values to unpack (expected 7, got 8)
