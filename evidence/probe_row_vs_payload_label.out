@@ -1,0 +1,3 @@
+RESULT A pre-line row: {'savings_sek': None, 'saving_wood_cost': 'not_counted'} receipt with price in force: {'saving_sek': None, 'saving_wood_cost': 'estimated'}
+RESULT B priced row: {'savings_sek': -80.0, 'saving_wood_cost': 'estimated', 'fuel_sek': {'wood': 120.0}} receipt with price gone: {'saving_sek': -80.0, 'saving_wood_cost': 'not_counted'}
+RESULT null A: {'saving_sek': None, 'saving_wood_cost': 'not_counted'} null B: {'saving_sek': -80.0, 'saving_wood_cost': 'estimated'}

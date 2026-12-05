@@ -1,0 +1,8 @@
+mutant_run: per-mutant timeout 438s = max(60, 3 x max(no recorded script, this host's baseline 146.1s))
+SURVIVED NULL
+KILLED m7_dhw_site_no_fuel
+KILLED m8_event_optional_off
+KILLED m9_coord_no_fuel_price
+KILLED m10_settlement_heat_ignored
+SURVIVED m11_price_needs_no_tank_probe
+SURVIVED m12_sensor_attr_dropped
