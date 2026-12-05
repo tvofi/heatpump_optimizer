@@ -937,14 +937,17 @@ async def set_block(
 ) -> None:
     """Start (``duration`` long), extend by ``extend``, or cancel a block.
 
-    ``CHANNEL_ALL`` is every channel the entry has, one expiry for each. A
-    live safety floor does not refuse the press: the block is held off
-    until it clears (``hold_off``).
+    ``CHANNEL_ALL`` is every channel the entry has, one expiry for each;
+    its ``extend`` adds to every live channel's block, so a channel the user
+    freed stays free. A live safety floor does not refuse the press: the
+    block is held off until it clears (``hold_off``).
     """
     await session_restored(coord)
     now = dt_util.now()
     held = held_for(coord)
     channels = (CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)) if channel == CHANNEL_ALL else (channel,)
+    if channel == CHANNEL_ALL and active and extend is not None:
+        channels = tuple(one for one in channels if held.block_active(one, now))
     for one in channels:
         held.set(one, active, now, block=True, duration=duration, extend=extend)
     await persist(coord)

@@ -425,6 +425,17 @@ def _block_panel_service() -> None:
     check("extend: 60 adds an hour to every live channel's block, the start kept",
           lambda: tank.blocked[SPACE] == tank.blocked[DHW] == end + H
           and tank.length_of(SPACE, block=True) == 7 * H)
+    # The design's "extend adds to every live channel's block" read from the
+    # freed side: a channel the user switched off mid-block stays free. The
+    # both-live case above is this check's null control.
+    for freed, kept, switch in ((DHW, SPACE, sw_dhw), (SPACE, DHW, sw_space)):
+        call(channel="all", block=True, entry_id="tank", duration=240)
+        _run(switch.async_turn_off())
+        end = tank.blocked[kept]
+        call(channel="all", block=True, entry_id="tank", extend=60)
+        check(f"extend after {freed}'s switch-off adds an hour to {kept} alone, {freed} stays free",
+              lambda: freed not in tank.blocked and tank.blocked[kept] == end + H
+              and not tank.full_block())
     call(channel="all", block=True, entry_id="tankless", duration=240)
     check("a tankless entry's panel block is its space block alone, a full block",
           lambda: tankless.length_of(SPACE, block=True) == 4 * H and DHW not in tankless.blocked)
