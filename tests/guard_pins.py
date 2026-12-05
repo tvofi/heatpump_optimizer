@@ -1197,13 +1197,13 @@ def _plant_pins() -> dict[str, bool]:
         ecl(0.0, 10.0, 24.0) == (10.0, 10.0) and ecl(0.0, 10.0, 1.5) == (10.0, 10.0))
     out["the ECL110 effective displace is held inside the range (D3-wave-36117bb3a189672b)"] = (
         ecl(-25.0, -29.0, 0.0) == (-20.0, -20.0) and ecl(25.0, 29.0, 0.0) == (20.0, 20.0))
-    # DHW hours of storage.
+    # DHW hours of storage, the tank standing in a room at ``amb``.
+    def coast(hot, cold, amb):
+        return TM(dataclasses.replace(ref.params, tank_room_temp=amb)).dhw_coast_hours(hot, cold)
     out["a tank at exactly ambient coasts 0 h (D3-wave-402ffd06ddbd856a)"] = (
-        ref.dhw_coast_hours(20.0, 10.0, 20.0) == 0.0
-        and ref.dhw_coast_hours(30.0, 10.0, 30.0) == 0.0)
+        coast(20.0, 10.0, 20.0) == 0.0 and coast(30.0, 10.0, 30.0) == 0.0)
     out["a tank below ambient coasts 0 h (D3-wave-d90533f4d17cfa14)"] = (
-        ref.dhw_coast_hours(10.0, 5.0, 20.0) == 0.0
-        and ref.dhw_coast_hours(15.0, 10.0, 20.0) == 0.0)
+        coast(10.0, 5.0, 20.0) == 0.0 and coast(15.0, 10.0, 20.0) == 0.0)
     slow = TM(ThermalParameters(dhw_cooling_rate=0.0))
     out["dhw_coast_hours is capped at 168 h for a near-lossless tank (D3-wave-011b9e2e975b5e98)"] = (
         slow.dhw_coast_hours(60.0, 40.0) == 168.0
