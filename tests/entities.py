@@ -37490,10 +37490,9 @@ try:
     _ng_cc = {"files": ["f0", "f1", "f2"],
               "scripts": {"tests/a.py": {"header": [0], "spans": {"c": [2, 9, -1]}}}}
     with _tempfile.TemporaryDirectory() as _ng_td:
+        _ng_env = throwaway_git_init(_ng_td, "-q")
         _ng_g = lambda *a: subprocess.run(  # noqa: E731
-            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=_ng_td,
-            capture_output=True, text=True).stdout.strip()
-        _ng_g("init", "-q")
+            ["git", *a], cwd=_ng_td, env=_ng_env, capture_output=True, text=True).stdout.strip()
         Path(_ng_td, "a").write_text("1")
         _ng_g("add", "a"), _ng_g("commit", "-qm", "a")
         _ng_c1 = _ng_g("rev-parse", "HEAD")

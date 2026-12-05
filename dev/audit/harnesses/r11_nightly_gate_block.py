@@ -27,6 +27,7 @@ from pathlib import Path  # noqa: F401
 sys.path[:0] = ["tests", "tests/hastub"]
 import mutation_table as _mut  # noqa: E402,F401
 import nightly_status as _nstatus  # noqa: E402,F401
+from throwaway_git import throwaway_git_init  # noqa: E402,F401 -- entities.py's import
 
 SRC = Path("tests/entities.py").read_text()
 BLOCKS = {
