@@ -1,0 +1,5 @@
+cloud_relay.sh stop-kinds at head 46f627b2ee66f2a019eb9c42d24d3f03ac964b84, scratch bare repo:
+K1 (2026-12-01): REFUSAL = "carry X not landed" / "body_push: REFUSED CARRY-LANDED" / "exit 4"
+B2 (2026-12-02): BLOCKED.md = "Question: none" / "body_push: handoff/t is at abc, this checkout at def; push the code, then the body"
+stop-kinds B2 K1  -> "CARRY-LANDED " rc=0
+stop-kinds B2 ''  -> "" rc=0   (null: no kept body)

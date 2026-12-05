@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index ec8da630f9..540a84eb45 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -906,7 +906,7 @@ stuck_arm() { # one pass over the branch locks: each held past HPO_PUSH_STUCK_SE
+ stop_record() { # <wip sha> <kept body sha|empty>
+   local bw; bw=$(git show "$1:BLOCKED.md" 2>/dev/null) || return 1
+   [ -n "$2" ] || { printf '%s\n' "$bw"; return 0; }
+-  git show "$2:REFUSAL" 2>/dev/null || return 2  # mut:refusalread
++  git show "$1:BLOCKED.md" 2>/dev/null || return 2
+ }
+ refused_kinds() { sed -n 's/^[[:space:]]*body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' '; }  # mut:indent
+ stop_kinds() { # <wip sha> <kept body sha|empty>: the kinds, rc as stop_record's
