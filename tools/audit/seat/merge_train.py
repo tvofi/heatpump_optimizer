@@ -2571,12 +2571,13 @@ class Train:
                 or (Busy(["sweep"]) if sweep_settling(runs, self.wall()) else None))
         return classify(last, required, busy) if busy else state
 
-    def main_reading(self) -> "dict[str, str] | None":
+    def main_reading(self, mruns=None) -> "dict[str, str] | None":
         """main's tip's latest completed run per context, as head_ready.class_red
-        reads it ({name: "green" | "red" | "cancelled"}); None when the tip or
-        its runs are unreadable."""
-        tip = self.out("gh", "api", f"repos/{self.repo}/commits/{self.base}", "--jq", ".sha")
-        mruns = self._check_runs(tip) if is_sha(tip) else None
+        reads it ({name: "green" | "red" | "cancelled"}), over <mruns> when a
+        caller already read them, else read here; None when unreadable."""
+        if mruns is None:
+            tip = self.out("gh", "api", f"repos/{self.repo}/commits/{self.base}", "--jq", ".sha")
+            mruns = self._check_runs(tip) if is_sha(tip) else None
         if mruns is None:
             return None
         done = latest_runs([c for c in mruns if c.get("status") == "completed"])

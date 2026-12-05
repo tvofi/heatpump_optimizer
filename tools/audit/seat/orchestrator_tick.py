@@ -1227,12 +1227,12 @@ class Tick:
                     return self.gh(argv[1:])
                 return self.git(argv[1:]) if argv[:1] == ["git"] else (1, "the tick runs gh and git only")
             self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None)
-            self._main_at = functools.cache(self._mt.main_reading)
+            tip = getattr(self, "_main_sha", "")  # the pass's own read; MAIN re-reads these runs as a 304
+            self._main_at = functools.cache(lambda: self._mt.main_reading(self.check_runs(tip) if mt.is_sha(tip) else None))
         return self._mt
 
     def _classify_reading(self, head: str, runs: list, req: list) -> tuple:
-        """merge_train's `classify_at` at <head> where no stage is judged (main's tip, the throughput
-        stall's listing); an unread classify falls to the raw `classify`: a red stays red."""
+        """merge_train's `classify_at` where no stage is judged (main's tip, the stall listing); unread: raw `classify`."""
         try:
             return self._train().classify_at(head, runs, req)
         except (mt.Stop, OSError, ValueError):
@@ -1898,8 +1898,8 @@ class Tick:
 
     # ---------------------------------------------------------------- MAIN
     def main(self) -> None:
-        S = "MAIN"
-        code, o = self.gh(["api", f"repos/{self.repo}/commits/main", "--jq", ".sha"])
+        S = "MAIN"  # the pass's own read of the tip when run() made one (the PRS gathering's too)
+        code, o = (0, self._main_sha) if getattr(self, "_main_sha", "") else self.gh(["api", f"repos/{self.repo}/commits/main", "--jq", ".sha"])
         tip = o.strip() if code == 0 else ""
         if not tip:
             self.unreadable(S, "main's tip", o.strip()[-120:] or "api read failed")
@@ -2848,8 +2848,8 @@ class Tick:
             self.sections.setdefault(s, [])
         req = None
         if "MAIN" in todo and "PRS" in todo:
-            code, o = self.gh(["api", f"repos/{self.repo}/commits/main",
-                               "--jq", ".sha"])
+            code, o = self.gh(["api", f"repos/{self.repo}/commits/main", "--jq", ".sha"])
+            self._main_sha = o.strip() if code == 0 else ""
             if code == 0 and o.strip():
                 req = self.required("MAIN")
             # the mandate read lands before PRS: the stale-review and
@@ -4488,6 +4488,7 @@ def self_test() -> int:
                 t = tick(prs=[pr_obj(79, H2), pr_obj(80, V)], runs_at={H2: [r_("tests", "failure"), r_("closures")],
                          V: [r_("tests"), r_("closures", "failure")], H1: [r_("tests", "failure"), r_("closures")]},
                          bodies={79: "## Red checks\n\ntests: x\n", 80: "## Red checks\n\nclosures: x\n"})
+                t._main_sha = H1  # the pass's own read of main's tip (run())
                 for p_ in (pr_obj(79, H2), pr_obj(80, V), pr_obj(79, H2)):
                     t.one_pr("PRS", p_, None, t.required("PRS"))
                 nr = lambda n: sorted({x["text"].rsplit(" (cause: ", 1)[-1] for x in t.findings
@@ -4497,8 +4498,8 @@ def self_test() -> int:
                 a_, f_ = check(f"part E one_pr reads head_ready's review answer: {label}", [
                     (f"#79 NOT REVIEWABLE causes {want79}", nr(79) == want79),
                     ("null: #80 NOT REVIEWABLE with cause red-introduced", nr(80) == ["red-introduced)"]),
-                    ("main's tip read once (its sha, one page of runs), #79 gathered once; the memo keyed (pull request, "
-                     "head), apart from _carries'", len(reads) == 3 and sorted(t._ready) == [(79, H2), (80, V)]
+                    ("main's tip runs read once on the pass's sha (no sha re-read), #79 gathered once; the memo keyed "
+                     "(pull request, head), apart from _carries'", len(reads) == 2 and sorted(t._ready) == [(79, H2), (80, V)]
                      and t._ready is not getattr(t, "_carry_memo", None))])
                 total, failed = total + a_, failed + f_
         finally:
