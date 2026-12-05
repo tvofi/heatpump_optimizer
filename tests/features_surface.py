@@ -2136,7 +2136,9 @@ _WC_WOOD_CFG = {
 _WC_PRICE = _wc_wf.wood_sek_per_kwh(600.0, "birch", "packed", 80.0)
 _WC_NO_SENSOR = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_VALVE_OUTLET_TEMP_ENTITY}
 _WC_NO_PRICE = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_PRICE_SEK_M3}
-_WC_NO_TOP = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_TANK_TOP_ENTITY}
+# Only the bottom probe: wood_fuel_ready takes either probe, so the price's own top-probe term is what refuses.
+_WC_NO_TOP = {**{k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_TANK_TOP_ENTITY},
+              _wc_const.CONF_WOOD_TANK_BOTTOM_ENTITY: "sensor.wood_bottom"}
 _wc_settle_cases = (
     _wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0),
     _wc_wf.wood_settlement(_WC_WOOD_CFG, False, 3.0),
@@ -2157,8 +2159,10 @@ R.check(
     repr(_wc_settle_cases),
 )
 R.check(
-    "the firewood price needs the wood-tank top probe: without it alone no price is in force, with it the price is",
-    _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP) is None and _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG) == _WC_PRICE,
+    "the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, "
+    "though the fuel setup is ready; with the top probe the price is",
+    _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP) is None and _wc_wf.wood_fuel_ready(_WC_NO_TOP)
+    and _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG) == _WC_PRICE,
     repr((_wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP), _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG))),
 )
 R.check(
