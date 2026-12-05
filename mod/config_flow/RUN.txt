@@ -1,0 +1,1 @@
+rc=killed secs=~7200 (session background limit; drain incomplete, no pins/survivors written; module NOT reported) host=Linux x86_64 nproc=4
