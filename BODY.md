@@ -1,4 +1,4 @@
-R11-SEAM-product-text (critical path): after this round's behaviour groups merged, every user-facing string says what the code does. Placeholders match across languages, and each language uses one copy style. The text ledger verifies it. The diff covers seven findings (D4-s2-02 is merged into D10-s2-03) and the group's four roster carries. This body describes only this diff against merge base 7eec6bb935.
+R11-SEAM-product-text (critical path): after this round's behaviour groups merged, every user-facing string says what the code does. Placeholders match across languages, and each language uses one copy style. The text ledger verifies it. The diff covers seven findings (D4-s2-02 is merged into D10-s2-03) and the group's four roster carries. This body describes only this diff; its figures were taken against merge base 7eec6bb935 unless a line names `3f27f27d60`, the merge base since the bot's `ci: merge main` (dcbc73664e).
 
 Refs #3780 #3798 #3746 #3747. The roster row lists these four under `issues` and none under `fixes`, so this PR closes none of them. After this diff, #3780 and #3798 have no remainder in this group's scope apart from the two `## Forward-carry` items. #3746 and #3747 list findings outside this group.
 
@@ -46,7 +46,7 @@ Pins:
   - `dev/audit/rounds/round11/D10/s2/exc_translations.py` judges such a key on every catalogue key it names.
   - `dev/audit/rounds/round11/D6/s6/ledger.py` counts an exception key as raised when an f-string template matches it.
   - D6-s6's facts/checks were ported earlier to this tree's signatures (`_prefill_schema`, the widget call, conditional entities, `arbiter_record.log_steps`, f-string attributes). Its heat-curve regex now reads `\(ECL110\)|Für Danfoss-ECL110`: that regex matches 3 at 92d38ecb and 0 at this head.
-- Structure: `class_excess_loc` 17034 -> 17031 and `module_excess_loc` 21683 -> 21680 are re-recorded downward. The cause is the three lines of the dead placeholder; the commit says so.
+- Structure: `class_excess_loc` 16995 -> 16992 and `module_excess_loc` 21671 -> 21668 are re-recorded downward (`git diff 7eec6bb935...3015b840ef -- tests/structure_budgets.json`; corrected from the figures review b8ea3ca6 found wrong). The bot's merge of main took main's table and dropped the `class_excess_loc` -3; `79f51041e9` re-records it against merge base `3f27f27d60`: `PYTHONPATH=tests/hastub python3 tests/structure.py` reads `class_excess_loc=16992` at `3f27f27d60` and `16989` at this head, and `STRUCTURE RATCHET PASSED` after the record. `module_excess_loc` reads 21667 in main's table, unmoved by this delta. The cause is the three lines of the dead placeholder; the commit says so.
 
 - Measured outside `## Figures`, because the instrument is this PR's own rule and has no in-tree command at the merge base. The `tests/features_surface.py` #3798 rules were sliced and run over both trees:
   - `{error}` slots across the four catalogues: 48 -> 12 (12 keys -> the coordinator's 3);
@@ -56,9 +56,23 @@ Pins:
 
 ## Head
 
-`565149cf7c7b59fff31e9809fd419b544d868412`. It adds one test-only commit pair to `906ea2f3c4`, the head review f1576f0f blocked as mutation-vacuous: `3c3dcde9af` and `565149cf7c`. Both touch only `tests/features_surface.py` and `tests/features_actuation.py`; no production line moved since `906ea2f3c4`. The merge base is `7eec6bb935`; `origin/main` was `004f30d3f5` at 2026-12-05T17:04Z, and `git merge-tree --write-tree origin/main HEAD` exits 0.
+`35d743ccd5b004887e684b5e8f5f635e5f45eeaa`. Delta for re-review from 3015b840ef53dab58b5a11d2786d7e2c0cf2c5c6: the bot's `ci: merge main` `dcbc73664e` (its tree equals 3015b840ef's plus main), then three commits: `bed802ccc5` and `35d743ccd5`, test-only, touching `tests/features_surface.py` alone (`git diff dcbc73664e 35d743ccd5 --stat -- tests/features_surface.py`: 1 file, 51 insertions, 1 deletion), and `79f51041e9`, the structure re-record below (`tests/structure_budgets.json` alone). No production line moved since `906ea2f3c4`: `git diff dcbc73664e 35d743ccd5 -- custom_components` is empty, and what `git diff 3015b840ef dcbc73664e` adds (67 files) is main's, brought in by the bot merge. The merge base is `3f27f27d60`; `origin/main` was `3f27f27d60` at 2026-12-05T23:15Z, and `git merge-tree --write-tree origin/main HEAD` exits 0.
 
 ## Mutation proof
+
+### Review b8ea3ca6's block, mutant by mutant
+
+The killing span is the new rows after "apply_manual_plan refuses a slot ending before it starts ..." in `tests/features_surface.py`: each other `manual_plan_<reason>` the service reaches (`invalid_slot`, `invalid_datetime` as text and as a non-text value, `slots_overlap`, `expiry_not_future`, `slot_beyond_window`) driven through `apply_manual_plan` and compared, key **and** placeholder values, with the call's own input; and `simulate_plan_no_prices` through `simulate_plan` on the span's planned entry with `_prices` cleared. Slot times carry an explicit `+00:00` offset, so the parsed slot's `isoformat()` is the caller's own string; the overlap and beyond-window rows send two slots, so naming the other slot is wrong.
+
+`python3 tools/audit/seat/mutant_run.py --probe --diff 3f27f27d60...HEAD --spec <the reviewer's four mutants> --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_surface.py'` at `35d743ccd5`:
+- `PROOF mp_overlap_next_start: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`. Fails on "apply_manual_plan refuses two overlapping slots as manual_plan_slots_overlap, filled with the call's own values (#3798)" [got `next_start` `2030-06-01T10:00:00+00:00`, want `2030-06-01T11:00:00+00:00`].
+- `PROOF mp_beyond_window_first_slot: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`. Fails on "apply_manual_plan refuses a second slot past the window as manual_plan_slot_beyond_window, filled with the call's own values (#3798)" [got the in-window slot's start, want the slot 22 h out].
+- `PROOF mp_nonstr_value_blank: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`. Fails on "apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)" [got `{'value': ''}`, want `{'value': '1030'}`].
+- `PROOF svc_no_prices_as_no_plan: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`. Fails on "simulate_plan with a plan but no prices is refused as simulate_plan_no_prices (#3798)" [`plan=True got ('simulate_plan_no_plan', {'entry_ids': 'test_entry'})`]. A fast gated script now kills it, so `tests/features.py:28608`'s kill is no longer the only one.
+
+`slots_not_a_list` has no row: `SERVICE_SCHEMA_APPLY_MANUAL_PLAN` reads the slots as `vol.Any(None, [dict])`, so a non-list never reaches the rule through `apply_manual_plan`, and its raise passes no placeholder, so no value can be wrong; its reason is pinned by the raise census (`manual_plan_reason_unkeyed`, `## Mutation proof`'s earlier rounds). `bed802ccc5` drove it through `parse_channel` instead, and that import of `heatpump_optimizer.manual_plan` made `dev/audit/harnesses/features_freeze.py` read the span's home as `tests/features_actuation.py`: `python3 dev/audit/harnesses/features_freeze.py --check` reads `FEATURES FREEZE: REFUSED (1 refusal(s))` at `79f51041e9` and `FEATURES FREEZE: HOLDS (0 refusal(s))` at `35d743ccd5`, which removes the row (`tests/entities.py`'s freeze check and its copy null control failed on that refusal at `79f51041e9`).
+
+Each mutant was also applied alone in a detached worktree and the script run whole: every one read `1 of 534 FEATURE CHECKS (surface) FAILED` at `bed802ccc5`, that one check being the row named above. Null control: the reviewer's `null_comment` (a comment added above `_simulate_refused`) read `ALL 534 FEATURE CHECKS (surface) PASSED` there; this head reads `ALL 533 FEATURE CHECKS (surface) PASSED`, and `features_surface.py` at `dcbc73664e` reads `ALL 526 ...`, the seven new rows being the difference. The four mutants survived that file (review b8ea3ca6, `ev/mutants.txt`), which is the control that these rows, not an older check, kill them.
 
 ### Review f1576f0f's survivors, and every line revert of the diff
 
@@ -76,7 +90,7 @@ The reviewer's five, each failing on the mutated line for the reason the fix sta
 `vacuous_probe.py` rule C, each production line the diff edits one-for-one, restored to its base text:
 - `button.py:274 LINE_REVERT`: `KILLED` by `tests/features_actuation.py` on "the diagnose button refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)".
 - `button.py:277 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "no translated error fills a placeholder from an exception's text (#3798)".
-- `coordinator.py:10961 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)".
+- `coordinator.py:10960 LINE_REVERT` (`:10961` before the bot merge moved it one line; `async_simulate`'s `return {"error": str(err), "rate_limited": False, **err.detail}`): `KILLED` by `tests/features_surface.py` on "simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)"; re-run at `bed802ccc5`: `PROOF custom_components/heatpump_optimizer/coordinator.py:10960 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`.
 - `dhw_schedule.py:395 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798)".
 - `quiet_windows.py:654 LINE_REVERT`: `SURVIVED`, equivalent: a return annotation (`-> Overlap | None` back to `-> str | None`) under `from __future__ import annotations` (quiet_windows.py, line 50), never evaluated at run time; the `Overlap` it returns is pinned by the overlap checks above.
 - `services.py:432 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "an off window overlapping a hot-water window is refused with the hot-water wording and the day's selector token (#1910, #3798)".
@@ -147,7 +161,7 @@ The card's clock-skew allowance (carry 3b245251): `APPLY_CLOCK_SKEW_MS = 2 * PLA
 ## Figures
 
 Each command was run at the merge base (`basewt`) and at this head with the head's copy of the harness. Counts are contention-immune.
-- D6-s6-01, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D6/s6/ledger.py`: `false_plus_stale` 13 -> 0 (`true` 1119 -> 1132).
+- D6-s6-01, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D6/s6/ledger.py`: `false_plus_stale` 13 -> 0 (`true` 1119 -> 1135; at `bed802ccc5`, merge base `3f27f27d60`, `RESULT true=1135`, `false=0`, `stale=0`; corrected from 1132, which review b8ea3ca6 found wrong).
 - D4-s3-06/07, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D4/s3/m3_text.py`:
   - `en_title_case_titles` 6 -> 0, `sv_title_case_titles` 3 -> 0;
   - `de_straight_spans` 31 -> 2, `en_typographic_spans` 8 -> 0, `sv_typographic_spans` 6 -> 0;
@@ -174,13 +188,15 @@ The axes this diff's behaviour reaches are the D12 ones a refusal or a label bra
 | no wood slots in the what-if | no wood key; other refusals keep their own keys | features_surface.py window checks |
 | a hot-water charge under way at the first step, and none | kept, and judged against the start temperature; the hysteresis help says so | entities.py R11-PRODUCT-TEXT-PINS (`drop_unstartable`) |
 | card hot-water reason labels, en/sv/de | say what `classify_dhw_steps` decides | entities.py; card.mjs |
+| a manual plan breaking each of its 7 rules (control surface: the plan the user arranges) | `manual_plan_<reason>`, filled with the call's own slot, value, times, expiry or window hours | features_surface.py, 7 driven rows (the list rule is refused by the service schema first) |
+| a what-if on a planned install with no prices | `simulate_plan_no_prices`, `{entry_ids}` | features_surface.py; features.py |
 | the diagnose worker down, action and button | `diagnose_interval_failed`, no worker text | features_surface.py; features_actuation.py |
 
 Not reached: buffer, mixing valve, emitters, zones, cooling and the control surface. The diff changes no branch on them; the two-zone and one-zone field refusals are unchanged keys and their features.py checks stand. Null control: installs not setting these keys keep their goldens byte-identical; `git diff 7eec6bb935...HEAD -- tests/golden/` is empty (command: `[ -z "$(git diff 7eec6bb935...HEAD -- tests/golden/)" ]`, exit 0; it would print the moved fixtures otherwise).
 
 ## Unpinned sites
 
-At `906ea2f3c4`, CI's `tests / mutation` drew 4 already-pinned sites and killed all 4 (review f1576f0f, `evidence/mutation-lane-tail.txt`). This delta adds no production line, so it adds no site; the line reverts of every edited production line are measured in `## Mutation proof`. The record below is of `d9e068d217`.
+This delta (`dcbc73664e..bed802ccc5`) adds no production line, so it adds no site. At `906ea2f3c4`, CI's `tests / mutation` drew 4 already-pinned sites and killed all 4 (review f1576f0f, `evidence/mutation-lane-tail.txt`). This delta adds no production line, so it adds no site; the line reverts of every edited production line are measured in `## Mutation proof`. The record below is of `d9e068d217`.
 
 At `d9e068d217` none of these was driven: `mutation-pins` refused on `tests/entities.py`'s red baseline (`## Red checks`, `tests / mutation`). The dispositions below stand as expectations until that run at this head.
 
@@ -204,6 +220,11 @@ At `d9e068d217` none of these was driven: `mutation-pins` refused on `tests/enti
 `python3 tools/audit/archscore/score.py --diff 53ff7caacbe4b5e1806c0df61f4209735a83f596` at fc0684e9f5 reads `Architecture score: dS +0.0000 NULL`. At dde4304df7 it read +0.0006 (`coord_footprint` 2476 -> 2475); putting the coordinator's three keys back to the base returned that line.
 
 ## Red checks
+
+Since the last handoff (`git rev-list` over this branch's commits, each one's `check-runs` read; `policy_lint.mjs --pr-body`'s red history lists the same names):
+- `tests / closures`, red at `49869ffbbb` (the merge of `565149cf7c`): `UNDER-SCOPED: tests/features_actuation.py really reads 13 file(s) the committed closure does not list`. The commit `565149cf7c` added a driven button check to `tests/features_actuation.py`, widening what it imports, and its seat ran prepr with `PREPR_SKIP_CLOSURES=1` (owner ruling: prepr runs scoped; closures-autofix repairs this red), so the closure was not re-derived locally. `closures-autofix` re-recorded it in `803b7b558d` (`ci: re-record closures`), where `tests / closures` is green, as at `3015b840ef`. The cheaper detector exists: prepr's closures step, which the owner ruling turns off in favour of the autofix (`ci-autofix.md`); no new countermeasure. This delta imports only modules already in `tests/features_surface.py`'s committed closure (`const.py`, `manual_plan.py`, read from `tests/closures.json`), and prepr's `ci predict` step at `35d743ccd5` reads "no closures, fast, governance or instrument red predicted against 3f27f27d600a".
+- `governance / instrument-self-tests`, red at `dcbc73664e` (the bot's merge of main), in the `body_push.sh` and trace-record self-tests: not in `merge_train.py owed-reds`, and this diff touches no path under `tools/` or `.github/` (`git diff --name-only 3f27f27d60...HEAD | grep -c '^tools/\|^\.github/'` prints 0), so no step the diff's scope selects is red.
+- Local runs at `35d743ccd5`: `python3 tests/closure.py select --diff dcbc73664e` reads `MODE: SCOPED -- 4 script(s) run, 36 scoped out` (with the body file moved out of the tree), naming `tests/doc_claims.py` (`ALL 450 checks PASSED`, at `79f51041e9`; this delta's later commit touches only `tests/features_surface.py`), `tests/entities.py` (`ALL 2923 ENTITY CHECKS PASSED`; at `79f51041e9` it read `2 of 2923 ENTITY CHECKS FAILED`, both the freeze refusal `## Mutation proof` names), `tests/features_surface.py` (`ALL 533 FEATURE CHECKS (surface) PASSED`) and `tests/structure.py` (`STRUCTURE RATCHET PASSED`); also `tests/manual_plan.py` (`ALL 132 manual plan checks PASSED`) and `tests/features_actuation.py` (`ALL 106 FEATURE CHECKS (ACTUATION SEAM) PASSED`) at `bed802ccc5`. `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh BODY.md` at `35d743ccd5`: rc=0.
 
 At `906ea2f3c4`, the head this delta builds on, the reviewer's classify read `GREEN 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 pending: none red: none` (review f1576f0f, `evidence/classify-2.txt`), so no red in `merge_train.py owed-reds` is owed an answer. The record below is of `d9e068d217`, an earlier head, and is kept as it was.
 
