@@ -716,6 +716,51 @@ R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates
 _tr_hold = (_tr_clamp(8.0)[1], _tr_clamp(None)[1])
 R.check("on its ceiling the clamp buys the standing loss: 8 °C room / 20 °C room = (60 - 8) / (60 - 20)",
         abs(_tr_hold[0] / _tr_hold[1] - 52.0 / 40.0) < 1e-9, f"{_tr_hold}")
+
+
+def _tr_sweep_at(room, dhw_min):
+    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                        options={_tr_const.CONF_TANK_ROOM_TEMP: room, _tr_const.CONF_DHW_MIN_TEMP: dhw_min},
+                                        entry_id=f"trw{room}{dhw_min}"))
+    coord._thermal_params.dhw_enabled = True
+    coord._prices = [{"total": 1.0}] * 24
+    return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
+
+
+# The sweep's standby is taken at the band's mean, 0.5 x (setpoint + minimum),
+# above the room: a 12 K colder room with a 24 K lower minimum prices the same.
+_tr_sweeps = (_tr_sweep_at(8.0, 16.0), _tr_sweep_at(20.0, 40.0))
+R.check("the setpoint sweep's standby depends on the band's mean height above the room alone",
+        _tr_sweeps[0] == _tr_sweeps[1], f"{_tr_sweeps}")
+
+
+def _tr_base_at(room, setpoint):
+    planner = _tr_planner(room)
+    return float(planner._baseline_dhw_economics(np.zeros(4), 4, setpoint, lambda x: float(np.sum(x)),
+                                                 np.zeros(4), np.zeros(4), np.zeros(4))[0][0])
+
+
+# A 30 °C setpoint (the services' minimum) in a 29.5, 30 and 35 °C room: half a
+# kelvin of standby, then none, and none again -- never a gain from the room.
+_tr_bases = [_tr_base_at(r, 30.0) for r in (29.5, 30.0, 35.0)]
+R.check("the always-hot baseline's standby stops at the room: a setpoint at or below it loses nothing",
+        _tr_bases[0] > _tr_bases[1] == _tr_bases[2], f"{_tr_bases}")
+
+
+def _tr_edge_ceiling():
+    """The charge ceiling in a 35 °C room, the pump's heat falling to the standing loss half a kelvin above it."""
+    opt = _tr_optimizer(35.0, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    p = opt.model.params
+    k = p.buffer_tank_heat_loss_coefficient / (9.0 * p.max_electrical_power)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **kw: k * (40.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+R.check("in a 35 °C room the charge ceiling closes where the heat meets the loss, 35.5 °C, not at the floor",
+        abs(_tr_edge_ceiling() - 35.5) < 1e-6, f"{_tr_edge_ceiling()!r}")
+_tr_decay = _tr_dp._tank_decay(_tr_p[None].dhw_store, 0.25)
+R.check("the planner's decay keeps less than all of a lossy store's heat per step",
+        0.0 < _tr_decay[0] < 1.0, f"{_tr_decay}")
 _tr_unread = sorted(set(_tr_readers()) ^ set(_TR_DRIVERS))
 R.check("the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)",
         not _tr_unread, f"{_tr_unread}")
