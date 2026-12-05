@@ -2625,13 +2625,14 @@ R.check(
     f"entry {[len(b) for b in _sv_c.entry[:3]]} age0 {_sv_c_age0} running {_sv_prof(running=True).running}",
 )
 
-# The profile's shape: two hours of entry bins, nine samples a bin (the
-# latest), and a stored 0.0 kW cell is a sample (only a negative one is not).
+# The profile's shape: two hours of entry bins, fifteen minutes of ramp
+# bins, nine samples a bin (the latest), and a stored 0.0 kW cell is a sample (only a negative one is not).
 _sv_deep = _sv_prof(entry=[[1.0] * 3 + [2.0] * 9], ramp=[[0.0, -1.0, 1.0]])
 R.check(
-    "approach profile: the entry spans two hours, a bin keeps its latest nine samples, a stored 0.0 cell is "
+    "approach profile: the entry spans two hours and the ramp fifteen minutes, a bin keeps its latest nine samples, a stored 0.0 cell is "
     "kept and a negative one dropped",
     len(_sa_ap.ApproachProfile().entry) * _sa_ap.BIN_MIN == 120.0
+    and len(_sa_ap.ApproachProfile().ramp) * _sa_ap.BIN_MIN == 15.0
     and list(_sv_deep.entry[0]) == [2.0] * 9 and list(_sv_deep.ramp[0]) == [0.0, 1.0],
     f"bins {len(_sa_ap.ApproachProfile().entry)} bin0 {list(_sv_deep.entry[0])} ramp0 {list(_sv_deep.ramp[0])}",
 )
@@ -2669,17 +2670,23 @@ R.check(
 # runs.received at its edges: an entry with no ramp learned is still read; a
 # shipped level above the entry's stays as shipped; a step exactly at the
 # running rule's draw is no run (edge_count's rule). Null: one above it is.
+# A step whose hot water already fills p_max takes no excess, never less than
+# shipped; an entry bin under the level adds no energy below it.
 _SV_BIN_H = _sa_ap.BIN_MIN / 60.0
 _sv_ent = _sa_runs.Approach(np.array([1.25, 1.0]), np.zeros(0), 0.0, _SV_BIN_H)
 _SV_RUN = _sa_runs.MIN_RUNNING_DRAW_KW
 _sv_rx = [_sa_runs.received(np.array([0.0, q]), 0.0, _sv_ent, dt=_SV_BIN_H, p_max=3.0)[1]
           for q in (0.53, 2.0, _SV_RUN, _SV_RUN + 0.01)]
+_sv_full = _sa_runs.received(np.array([0.0, 0.53]), np.array([0.0, 1.0]), _sv_ent, dt=_SV_BIN_H, p_max=1.2)[1]
+_sv_kwh = _sa_runs.Approach(np.array([1.25, 0.4]), np.zeros(0), 0.0, _SV_BIN_H).entry_kwh(0.53)
 R.check(
     "runs.received: an entry with no ramp is read; a level above the entry's stays shipped; a step at the "
-    "running rule's draw is no entry (null: above it is)",
+    "running rule's draw is no entry (null: above it is); a step whose hot water fills p_max stays shipped; an "
+    "entry bin under the level adds no energy",
     abs(_sv_rx[0] - 1.25) < 1e-12 and _sv_rx[1] == 2.0 and _sv_rx[2] == _SV_RUN
-    and abs(_sv_rx[3] - 1.25) < 1e-12 and _sa_runs.edge_count(np.array([0.0, _SV_RUN])) == 0,
-    str(_sv_rx),
+    and abs(_sv_rx[3] - 1.25) < 1e-12 and _sa_runs.edge_count(np.array([0.0, _SV_RUN])) == 0
+    and _sv_full == 0.53 and abs(_sv_kwh - (1.25 - 0.53) * _SV_BIN_H) < 1e-12,
+    f"{_sv_rx} full {_sv_full} kwh {_sv_kwh}",
 )
 
 # The solve's reader: no window, or evidence keyed to another configured
