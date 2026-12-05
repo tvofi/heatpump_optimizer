@@ -1,0 +1,20 @@
+  ok   coordinator_multiassigned_attrs 100 <= 100
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 11 <= 11
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7631 <= 7631
+  ok   max_method_loc 373 <= 373
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21716 <= 21716
+  ok   name_kept_members 38 <= 38
+  ok   seam_cut_total 414 <= 414
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
