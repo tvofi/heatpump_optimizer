@@ -7,10 +7,11 @@ A seam script of the R11-OWNER-FEATURES-SPLIT freeze
 by that harness's module table, is the `inputs` seam.
 
 The flow-heat span is R11-OWNER-FLOW-METER-HEAT part 1 (owner report, tvofi
-2026-12-04): a flow meter with both of the heat pump's water probes is a
-measured heat beside any electrical signal (``flow_meter.read_heat_output_kw``,
-``probe_install``'s ``flow_heat``), its run guard (``flow_meter.metered_run``,
-the reader's ``no_flow`` class), and the options flow's probe rule.
+2026-12-04). It pins that a flow meter with both of the heat pump's water
+probes is a measured heat beside any electrical signal
+(``flow_meter.read_heat_output_kw``, ``probe_install``'s ``flow_heat``). It
+also pins that heat's run guard (``flow_meter.metered_run``, the reader's
+``no_flow`` class) and the options flow's probe rule.
 """
 from __future__ import annotations
 
