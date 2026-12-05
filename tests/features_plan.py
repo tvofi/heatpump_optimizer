@@ -2305,11 +2305,12 @@ _HDR_DSP_STEPS = np.arange(96)
 _HDR_DSP_PRICES = 1.3 + 0.9 * np.sin(2 * np.pi * (_HDR_DSP_STEPS - 30) / 96.0)
 
 
+# The hot-water horizon is unbranched (``branch_descents=False``), as in
+# tests/features.py's ``_dsp_solve``: a branched horizon adds a commit call per
+# arm, each handed one relaxed plan, which the commit-stage checks do not read.
 def _hdr_dsp_solve(out_mean=2.0):
     """One full priced duty-cycle ``optimize`` with both descents, its hot-water
-    horizon unbranched (``branch_descents=False``, as ``tests/features.py``'s
-    ``_dsp_solve``): a branched horizon adds a commit call per arm, each
-    handed one relaxed plan, which the commit-stage checks below do not read."""
+    horizon unbranched."""
     params = ThermalParameters()
     params.mixing_valve_mode = "none"
     params.buffer_tank_volume = 750.0
