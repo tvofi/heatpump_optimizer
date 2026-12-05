@@ -1,5 +1,16 @@
-review_packet: REFUSE brief-carries: carry 5 is not named in the body (`Carry N`)
-review-packet handoff: R11-OUTSIDE-HYBRID-SOURCE at 759b97a991a9, 6 live, 6 dispatched carries, 1 refused
-body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
-body_push: REFUSED REVIEW-PACKET
+REFUSE ancestry reds: [code-scanning alerts NOT READ: FAIL closed: code-scanning/analyses page 1: HTTP 403] RED UNANSWERED (tests / closures tests / mutation tests / mutation-autofix tests / replay): ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `sweep_counts.py`, which is not in the tree. A carry to a file that does not exist is not a carry. (5 error line(s) in all)
+  ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `sweep_counts.py`, which is not in the tree. A carry to a file that does not exist is not a carry.
+  ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `cmp_counts.py`, which is not in the tree. A carry to a file that does not exist is not a carry.
+  ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `OUT.json`, which is not in the tree. A carry to a file that does not exist is not a carry.
+  ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `base.json`, which is not in the tree. A carry to a file that does not exist is not a carry.
+  ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `head.json`, which is not in the tree. A carry to a file that does not exist is not a carry.
+REFUSE pr-body: ERROR   [pr-body] /root/s/BODY.md: `## Forward-carry` names `sweep_counts.py`, which is not in the tree. A carry to a file that does not exist is not a carry. (5 error line(s) in all) -- no budget leaf raised over 7eec6bb935...759b97a991
+carry ok: CARRY-AUDIT: 7 finding item(s): 7 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster a371076135
+preflight ok
+figures ok: FIGURES: 7 resolved, 2 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 1231 line(s) added since 7eec6bb935f0 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
 exit 1
