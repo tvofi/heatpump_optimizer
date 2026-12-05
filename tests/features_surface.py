@@ -2220,10 +2220,10 @@ def _wc_receipt(rows: list, wood: dict) -> dict:
 
 
 # The receipt's label is its month row's (ledger _fuel_columns), never the price
-# in force when it fires: a priced month read once the price is gone, and a
-# month booked before the fuel line read once a price is in force (review
-# block on 7c412fc19c87). Each row is read under both payloads; the null is the
-# row whose label the payload agrees with, and a house without wood.
+# in force when it fires (review block on 7c412fc19c87). A priced month is read
+# once the price is gone. A month booked before the fuel line is read once a
+# price is in force. Each row is read under both payloads. The nulls are the
+# payload that agrees with the row, and a house without wood.
 _WC_PAYLOADS = ({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE},
                 {"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None})
 _wc_pre_line = _wc_month(None, wood=True)
