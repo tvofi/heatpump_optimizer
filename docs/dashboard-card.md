@@ -688,7 +688,9 @@ it estimated because burned firewood is not measured. Where the firewood price
 or the sensors the estimate needs (valve outlet temperature and wood-tank top
 temperature) are missing, the cost is not counted, the receipt and the table say
 the saving includes heat from wood and that its cost is not counted, and a month
-in which wood heated without a usable estimate states no saving. On a wood house the baseline is scaled to the meter over the hours
+in which wood heated without a usable estimate states no saving and is badged
+"firewood not counted" in the table. Each month's note follows that month's own
+row, not the price in force today. On a wood house the baseline is scaled to the meter over the hours
 wood did not heat, and only where too few of those were metered is it scaled
 by the whole month, upwards only. A month whose booked baseline used under
 half the energy the meter recorded (`METER_FLOOR` in `ledger.py`, over at least
