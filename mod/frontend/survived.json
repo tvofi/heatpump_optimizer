@@ -1,0 +1,6 @@
+{
+  "custom_components/heatpump_optimizer/frontend.py:_register_lovelace_resource BOOLOP 38740219": "            if other != base and other.endswith(f\"/{CARD_FILENAME}\"):",
+  "custom_components/heatpump_optimizer/frontend.py:_register_lovelace_resource BOOLOP 82edf9b6": "        if resources is None and isinstance(lovelace, dict):",
+  "custom_components/heatpump_optimizer/frontend.py:_register_lovelace_resource GUARD_OFF 6932e9fb": "        if lovelace is None:",
+  "custom_components/heatpump_optimizer/frontend.py:async_register_frontend GUARD_OFF 4d947b84": "    if hass.data.get(_FLAG):"
+}
