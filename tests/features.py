@@ -6961,7 +6961,7 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
         step_hours=7.0 + 0.25 * np.arange(powers.shape[1]))
     mism = []
     for b in range(powers.shape[0]):
-        r, s, u, l, buf, _, wood = m.simulate_trajectory(
+        r, s, u, l, buf, _, wood, _ = m.simulate_trajectory(
             st, powers[b], _WS(ot, wi, ra, so, hum, ext), dt_hours=0.25,
             step_hours=7.0 + 0.25 * np.arange(len(powers[b])))
         refs = (("room", batch["room"][b], r), ("slab", batch["slab"][b], s),
@@ -6990,7 +6990,7 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
     targets = np.full(n, 21.0)
 
     def space_obj(x):
-        rr, _, _, _, _, _, _ = m.simulate_trajectory(
+        rr, _, _, _, _, _, _, _ = m.simulate_trajectory(
             st, np.clip(x, 0.0, None), _WS(ot, wi, ra, so, hum, ext),
             dt_hours=0.25, step_hours=7.0 + 0.25 * np.arange(len(x)))
         room = rr[1:]
@@ -11262,8 +11262,8 @@ _tr280 = _m_valve.simulate_trajectory(
 )
 R.check(
     "simulate_trajectory returns the buffer trajectory",
-    len(_tr280) == 7 and _tr280[4] is not None and len(_tr280[4]) == 97,
-    "room, slab, upper, lower, buffer, refused, wood",
+    len(_tr280) == 8 and _tr280[4] is not None and len(_tr280[4]) == 97,
+    "room, slab, upper, lower, buffer, refused, wood, second source",
 )
 _r280, _s280, _u280, _l280, _buf280, *_ = _tr280
 _tc280 = float(_term(_r280, _s280, _u280, _l280, _buf280))
@@ -11518,7 +11518,7 @@ def _r4f_parity(m, st, label):
         dt_hours=0.25)
     mism = []
     for b in range(_r4f_pow.shape[0]):
-        r, s, u, l, buf, _, _ = m.simulate_trajectory(
+        r, s, u, l, buf, _, _, _ = m.simulate_trajectory(
             st, _r4f_pow[b],
             _WS(_r4f_deep, _r4f_calm, _r4f_calm, _r4f_calm), dt_hours=0.25)
         for name, arr, ref in (
@@ -11710,7 +11710,7 @@ _u_lo = _m_dp.effective_heat_loss_coefficient(
 )
 # The plant's own curve (R11-SEAM-two-zone-slab: the slab in series, the gains),
 # read from production rather than re-derived here.
-from heatpump_optimizer.thermal_model import _valve_draw_circuits as _vdc_c  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_draw_circuits as _vdc_c  # noqa: E402
 _fs_c = _vdc_c(_m_dp, _st_c, -5.0, 0.0, 0.0)[0][1]
 _tmix_c = min(50.0, _fs_c)
 _q_del = _mv.emitter_delivery(
@@ -11741,7 +11741,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 )
 
 
-from heatpump_optimizer.thermal_model import _valve_draw_circuits as _valve_draw_circuits_s  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_draw_circuits as _valve_draw_circuits_s  # noqa: E402
 
 
 def _storage_plan(price_profile, two_zone=True):
@@ -11784,7 +11784,7 @@ def _storage_plan(price_profile, two_zone=True):
         start_time=datetime(2026, 1, 15),
     ))
     pw = np.asarray(r.power_schedule)
-    _, _, _, _, buf, _, _ = m.simulate_trajectory(
+    _, _, _, _, buf, _, _, _ = m.simulate_trajectory(
         st, pw, _WS(outdoor, zeros, zeros, zeros), dt_hours=0.25)
     _storage_plan.curve = _valve_draw_circuits_s(m, st, -10.0, 0.0, 0.0)[0][1]
     night = float(pw[hours < 5].sum() * 0.25)
@@ -11860,7 +11860,7 @@ _ua_sz = (
 )
 # The plant's own curve (R11-VALVE-REFERENCE: the slab in series, the gains
 # offset), read rather than re-derived: this check pins the energy balance.
-from heatpump_optimizer.thermal_model import _valve_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.valve_store import valve_flow_set as _vfs_sz  # noqa: E402
 
 _fs_sz = _vfs_sz(
     _p_sz, None, -5.0,
@@ -12286,7 +12286,7 @@ def _ct_published(p):
     space = np.full(_CT_N, 1.5)
     dhw = np.zeros(_CT_N)
     dhw[8:12] = 3.0
-    *_, dhw_t, buf_t, _ = m.simulate_trajectory_with_dhw(
+    *_, dhw_t, buf_t, _, _ = m.simulate_trajectory_with_dhw(
         initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
                                    buffer_tank_temperature=55.0, dhw_temperature=55.0,
                                    outdoor_temperature=0.0),
@@ -12544,7 +12544,7 @@ R.check(
     "combi_store_of / _combi_dhw_exo off, unmet and on",
 )
 
-# The per-step buffer readers -- `buffer_tank_thermal_mass` through `_buffer_capacity`,
+# The per-step buffer readers -- `buffer_tank_thermal_mass` through `buffer_capacity`,
 # and the buffer UA's memo key -- read `buffer_store_volume` a few thousand times a
 # solve. Off the option it answers from the option's own field and evaluates no combi
 # predicate: with the predicate alone, stress.py's production-call channel read 1.053x
@@ -13112,7 +13112,7 @@ def _charge_case(need_kw, tank0=25.0):
     peak, what the first step refused, and what the slab received next."""
     from heatpump_optimizer import mixing_valve as _cc_mv
     from heatpump_optimizer.optimizer import _reference_cop
-    from heatpump_optimizer.thermal_model import valve_charge_demand
+    from heatpump_optimizer.valve_store import valve_charge_demand
 
     _cp = ThermalParameters(mixing_valve_mode=_cc_mv.MODE_MANUAL,
                             buffer_tank_volume=750.0, mixing_valve_target=23.0)
@@ -13156,7 +13156,7 @@ def _direct_slab_refused():
     from heatpump_optimizer import mixing_valve as _ds_mv
     from heatpump_optimizer.const import TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
     from heatpump_optimizer.optimizer import _reference_cop
-    from heatpump_optimizer.thermal_model import valve_charge_demand
+    from heatpump_optimizer.valve_store import valve_charge_demand
 
     _dp = ThermalParameters(two_zone_enabled=True, mixing_valve_mode=_ds_mv.MODE_MANUAL,
                             buffer_tank_volume=750.0,
@@ -13179,7 +13179,7 @@ R.check(
     f"a 1000 kW need refused {_ds_ref:.3f} kW; the tank ended at {_ds_tank:.2f} C",
 )
 
-# Only the charging direction is capped (`_single_valve_rates`'s headroom
+# Only the charging direction is capped (`single_valve_rates`'s headroom
 # floor): a tank read above buffer_max_temp cools at its physical rate, the
 # slab's delivery plus its standing loss, and refuses nothing.
 def _over_cap_coast():
@@ -13255,7 +13255,7 @@ def _single_valve_charge_landing():
     from heatpump_optimizer import mixing_valve as _sv_mv
     from heatpump_optimizer.optimizer import _thermostat_demand
     from heatpump_optimizer.thermal_model import (
-        _single_valve_rates, _valve_flow_set, _valve_ua,
+        single_valve_rates, valve_flow_set, valve_ua,
     )
 
     _sp = ThermalParameters(mixing_valve_mode=_sv_mv.MODE_MANUAL, buffer_tank_volume=750.0)
@@ -13265,8 +13265,8 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _ = _single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
-    return 26.0 + float(_sdt) * 0.25, _valve_flow_set(_sp, None, -5.0, _su, _valve_ua(_sp))
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
 _sv_tank, _sv_curve = _single_valve_charge_landing()
@@ -13458,12 +13458,12 @@ _ht_st = ThermalState(
     buffer_tank_temperature=60.0, outdoor_temperature=-5.0,
 )
 _ht_zero = np.zeros(24)
-_, _, _, _, _ht_open_buf, _, _ = _ht_m.simulate_trajectory(
+_, _, _, _, _ht_open_buf, _, _, _ = _ht_m.simulate_trajectory(
     _ht_st, _ht_zero, _WS(np.full(24, -5.0), _ht_zero, _ht_zero, _ht_zero),
     dt_hours=0.25, valve_targets=np.full(24, 23.0),
 )
 _ht_open_end = float(_ht_open_buf[-1])
-_, _, _, _, _ht_held_buf, _, _ = _ht_m.simulate_trajectory(
+_, _, _, _, _ht_held_buf, _, _, _ = _ht_m.simulate_trajectory(
     _ht_st, _ht_zero, _WS(np.full(24, -5.0), _ht_zero, _ht_zero, _ht_zero),
     dt_hours=0.25, valve_targets=np.full(24, 17.0),
 )
@@ -13525,7 +13525,7 @@ _cp, _cm, _copt, _cst, _cprices, _cout, _czeros = _cap_fixture()
 # The mechanism, directly: a full-power schedule against a near-full tank
 # must refuse heat, and the tighten helper must cut those steps' ceilings.
 _full = np.full(96, _cp.max_electrical_power)
-_, _, _, _, _, _full_refused, _ = _cm.simulate_trajectory(
+_, _, _, _, _, _full_refused, _, _ = _cm.simulate_trajectory(
     _cst, _full, _WS(_cout, _czeros, _czeros, _czeros), dt_hours=0.25
 )
 R.check(
@@ -13562,7 +13562,7 @@ _cres = _copt.optimize(inputs=solve_inputs(
     solar_radiation=_czeros,
     start_time=datetime(2026, 1, 15),
 ))
-_, _, _, _, _cres_buf, _cres_refused, _ = _cm.simulate_trajectory(
+_, _, _, _, _cres_buf, _cres_refused, _, _ = _cm.simulate_trajectory(
     _cst, np.asarray(_cres.power_schedule),
     _WS(_cout, _czeros, _czeros, _czeros), dt_hours=0.25,
 )
@@ -16894,7 +16894,7 @@ _w2t_ua_tot = (
 _w2t_ua_rad = _w2t_p_c.radiator_power_fraction * _w2t_ua_tot
 _w2t_ua_floor = (1.0 - _w2t_p_c.radiator_power_fraction) * _w2t_ua_tot
 # The plant's own curve, read from production (R11-SEAM-two-zone-slab).
-from heatpump_optimizer.thermal_model import _valve_draw_circuits as _w2t_vdc  # noqa: E402
+from heatpump_optimizer.valve_store import _valve_draw_circuits as _w2t_vdc  # noqa: E402
 _w2t_fs = _w2t_vdc(_w2t_m_c, _w2t_s0, -15.0, 0.0, 0.0)[0][1]
 _w2t_tmix = min(
     max(_w2t_s0.wood_tank_temperature, _w2t_s0.buffer_tank_temperature),
@@ -48939,7 +48939,7 @@ R.check(
 
 
 def _tz_unchanged():
-    from heatpump_optimizer.thermal_model import _valve_draw_circuits
+    from heatpump_optimizer.valve_store import _valve_draw_circuits
     from profiles import house as _tz_house
 
     _tz_carnot = ThermalParameters.from_config({
@@ -48988,7 +48988,7 @@ R.check(
 
 
 def _tz_curve_agrees():
-    from heatpump_optimizer.thermal_model import _valve_draw_circuits
+    from heatpump_optimizer.valve_store import _valve_draw_circuits
 
     _tz_out = {}
     for _tz_name, _tz_over in _TZ_SPLITS:
@@ -49055,7 +49055,7 @@ R.check(
 
 
 def _vr_curve_agrees():
-    from heatpump_optimizer.thermal_model import _valve_flow_set, _valve_ua
+    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
 
     _vr_cases = {
         "one-tank": _vr_one_tank(),
@@ -49070,7 +49070,7 @@ def _vr_curve_agrees():
         for _vr_outdoor in (5.0, -5.0, -15.0):
             _vr_out[(_vr_name, _vr_outdoor)] = (
                 _vr_model.flow_target_for_indoor(21.0, _vr_outdoor),
-                _valve_flow_set(_vr_p, 21.0, _vr_outdoor, _vr_u, _valve_ua(_vr_p)))
+                valve_flow_set(_vr_p, 21.0, _vr_outdoor, _vr_u, valve_ua(_vr_p)))
     return _vr_out
 
 
@@ -49084,11 +49084,11 @@ R.check(
 
 
 def _vr_mild_curve():
-    from heatpump_optimizer.thermal_model import _valve_flow_set, _valve_ua
+    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
 
     _vr_p = _vr_one_tank()
     _vr_u = ThermalModel(_vr_p).effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
-    return _vr_p.internal_gains, _vr_u * 0.5, _valve_flow_set(_vr_p, 21.0, 20.5, _vr_u, _valve_ua(_vr_p))
+    return _vr_p.internal_gains, _vr_u * 0.5, valve_flow_set(_vr_p, 21.0, 20.5, _vr_u, valve_ua(_vr_p))
 
 
 _vr_gains, _vr_loss, _vr_mild = _vr_mild_curve()
@@ -64923,7 +64923,7 @@ def _r7d203_coil_mismatches(wood_l):
     rates = opt.model.dhw_draw_rates(np.asarray(h.step_hours) % 24.0)
 
     def one_step(rate):
-        *_, wood = opt.model.simulate_trajectory_with_dhw(
+        *_, wood, _ = opt.model.simulate_trajectory_with_dhw(
             initial_state=_copy.deepcopy(h.initial_state),
             space_power_schedule=np.zeros(1), dhw_power_schedule=np.zeros(1),
             weather=WeatherSeries(
@@ -88521,7 +88521,7 @@ def _pli_tighten(derate):
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)
-    _, _, _, _, _, refused, _ = m.simulate_trajectory(st, np.minimum(full, caps), weather, dt_hours=0.25)
+    _, _, _, _, _, refused, _, _ = m.simulate_trajectory(st, np.minimum(full, caps), weather, dt_hours=0.25)
     return float(caps.min()), float(refused.max())
 
 
