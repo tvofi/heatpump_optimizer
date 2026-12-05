@@ -114,7 +114,7 @@ _RELEASES: dict[str, Release] = {}
 #: whether a stale plan restores it too.
 _STALE: dict[str, bool] = {}
 #: Consumer key -> whether the pump's mode reading cooling restores it too.
-_COOLING: dict[str, bool] = {}
+_COOLING_RESTORES: dict[str, bool] = {}
 
 
 def register_consumer(
@@ -127,7 +127,7 @@ def register_consumer(
     """
     _CONSUMERS[key] = factory
     _STALE[key] = stale
-    _COOLING[key] = cooling
+    _COOLING_RESTORES[key] = cooling
     if write is not None:
         _WRITERS[key] = write
 
@@ -372,14 +372,14 @@ async def async_cycle(
     """Once per cycle: restore what is still armed while the optimizer has let go.
 
     ``off`` (the mode is Off) restores every armed key, which retries a
-    restore that failed at the mode change (D16-s3-04); ``stale`` (the plan
-    is stale in a plan mode) restores the ``stale=True`` keys (D16-s1-04);
-    ``cooling`` (the pump's mode reads cooling) the ``cooling=True`` keys;
-    none writes nothing. Nothing armed is a dictionary test.
+    restore that failed at the mode change (D16-s3-04). ``stale`` (the plan
+    is stale in a plan mode) restores the ``stale=True`` keys (D16-s1-04),
+    and ``cooling`` (the pump's mode reads cooling) the ``cooling=True`` keys.
+    With none set nothing is written. Nothing armed is a dictionary test.
     """
     if not (off or stale or cooling) or not (await _armed_record(hass, entry)).armed:
         return 0
-    only = None if off else {k: (stale and _STALE[k]) or (cooling and _COOLING.get(k, False)) for k in _STALE}
+    only = None if off else {k: (stale and _STALE[k]) or (cooling and _COOLING_RESTORES.get(k, False)) for k in _STALE}
     return await async_restore(hass, entry, config, "mode_off" if off else "plan_stale" if stale else "cooling", only=only)
 
 

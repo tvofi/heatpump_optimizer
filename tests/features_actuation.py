@@ -390,10 +390,10 @@ for _ca_name, _ca_case, _ca_want in (
 
 
 R.section("R11-D12-cooling-writers: the space circuit's writers leave the user's cooling season alone")
-# P2-G3 (D12 survey pass 2): the space circulation pump, the heat-curve displace
+# P2-G3 (D12 survey pass 2). The space circulation pump, the heat-curve displace
 # (ECL110 topic and curve entity) and the valve target read the one predicate the
-# supply switch reads (``pump_arbiter.cooling_mode``, via ``coordinator._space_let_go``);
-# what they armed is handed back by ``supply_hold.cycle_pass`` on the
+# supply switch reads (``pump_arbiter.cooling_mode``, via ``coordinator._space_let_go``).
+# What they armed is handed back by ``supply_hold.cycle_pass`` on the
 # ``cooling=True`` keys. The writers run as the cycle and the step tick run them
 # (``_async_step_tail``) at a warm idle step, with a displace the plan asks.
 from heatpump_optimizer import circulation as _cw_circ  # noqa: E402
@@ -502,10 +502,10 @@ R.check(
 )
 
 
-# The hand-back: a heating pass arms each writer (and the cycle writes the supply
-# switch off), the select turned to cooling restores each to its baseline once
-# (curve offset and topic to neutral 0, the valve to the 21 it read, the pump
-# idled off by the heating pass back on) and writes the supply switch nothing; a
+# The hand-back. A heating pass arms each writer (and the cycle writes the supply
+# switch off). The select turned to cooling restores each to its baseline once:
+# curve offset and topic to neutral 0, the valve to the 21 it read, the pump idled
+# off by the heating pass back on. It writes the supply switch nothing, and a
 # second cooling pass writes nothing. Null control: back to Heating, the pump, the
 # valve and the topic are written again (the curve entity's own rate guard holds).
 async def _cw_handback():
@@ -540,10 +540,10 @@ R.check(
     f"{_cw_hb}",
 )
 
-# The hand-back waits out a latched fault hold, as the stale one does: the alarm on
-# for 11 minutes (past FAULT_HOLD_AFTER, latched by the production consult) and the
-# select turned to cooling, a pass restores nothing; the alarm cleared, the next
-# pass hands the four back. Null control: the same install with no alarm hands them
+# The hand-back waits out a latched fault hold, as the stale one does. With the alarm
+# on for 11 minutes (past FAULT_HOLD_AFTER, latched by the production consult) and
+# the select turned to cooling, a pass restores nothing. Once the alarm clears, the
+# next pass hands the four back. Null control: the same install with no alarm hands them
 # back at the first cooling pass (the hand-back check above).
 async def _cw_fault_hold():
     hass, coord = _cw_coord("Heating", displace=0.0, fault=True)
@@ -581,8 +581,8 @@ _CW_DISPOSITION = {
 R.check(
     "every off-restore key has its cooling disposition, the space circuit's four handed back",
     set(_cw_or._STALE) == set(_CW_DISPOSITION)
-    and {k: _cw_or._COOLING.get(k, False) for k in _cw_or._STALE} == _CW_DISPOSITION,
-    f"{sorted(_cw_or._STALE)} {_cw_or._COOLING}",
+    and {k: _cw_or._COOLING_RESTORES.get(k, False) for k in _cw_or._STALE} == _CW_DISPOSITION,
+    f"{sorted(_cw_or._STALE)} {_cw_or._COOLING_RESTORES}",
 )
 
 
