@@ -1598,6 +1598,8 @@ def debt_seat_covers(seat: str, module: str, scopes: dict | None = None) -> bool
 
 def owner_problem(owner: object, module: str) -> str | None:
     """Why `owner` is outside the offline grammar for a site in `module`."""
+    if owner is None:
+        return "no owner -- an accepted gap names who owes its killing check"
     if not isinstance(owner, str):
         return f"owner {owner!r} is not a string"
     if OWNER_GROUP.match(owner) or OWNER_ISSUE.match(owner):
@@ -1640,11 +1642,8 @@ def routing_problems(triage: dict, register: dict, today: date | None = None,
                            f"{entry.get('verdict')} verdict -- only an "
                            "accepted gap is owned and dated")
             continue
-        if owner is None:
-            out.append(f"{key}: gap verdict with no owner -- an accepted gap "
-                       "names who owes its killing check")
-        elif (why := owner_problem(owner, module)) is not None:
-            out.append(f"{key}: {why}")
+        if (why := owner_problem(owner, module)) is not None:
+            out.append(f"{key}: gap verdict: {why}")
         day = _iso_day(due)
         if day is None:
             out.append(f"{key}: gap verdict with due {due!r}, not a "
