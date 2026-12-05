@@ -11,3 +11,4 @@
 1796508675 HB alive
 1796508952 CKPT frontend 8 file(s)
 1796508956 SEAT frontend reported
+1796508959 HB module frontend rc=0 status=measured killed=3 survived=4
