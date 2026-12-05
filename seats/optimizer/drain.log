@@ -1,0 +1,40 @@
+MODULE DRAIN custom_components/heatpump_optimizer/optimizer.py: 93 unpinned site(s)
+  93 unpinned site(s) of 8837 candidate sites, 93 at the ratchet base HEAD^1; the ledger agrees with the deterministic inventory; this scope drives neither tests/harness_headers.py, tests/stress.py -- each measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011) -- and 17 recorded killed_by disposition(s) name one, so those pins stay in the ledger and this lane re-verifies none of them
+MUTATION TABLE -- scope full: every production module
+  SKIP tests/harness_headers.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+  SKIP tests/stress.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+DRAIN -- 93 of 93 unpinned site(s), whole anchors under --seed 20261205, to drive; 108 recorded survivor anchor(s) drawn last
+  93 mutant(s) over 114 file(s); drivers in play: tests/arch_score_head.py, tests/backtest.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/edge.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/manual_plan.py, tests/optimality.py, tests/plan_view.py, tests/solar_alignment.py, tests/structure.py, tests/typing_ruler.py, tests/validate.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'HEAD^1' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/optimizer.py:140 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  baseline tests/arch_score_head.py: rc=0 failed=0 51s
+  baseline tests/backtest.py: rc=0 failed=0 69s
+  baseline tests/block_duty.py: rc=0 failed=0 13s
+  baseline tests/env_drift.py: rc=0 failed=0 258s
+  baseline tests/boost_duration.py: rc=0 failed=0 1s
+  baseline tests/config_flow_steps.py: rc=0 failed=0 19s
+  baseline tests/cycle_lane.py: rc=0 failed=0 40s
+  baseline tests/debug_collect.py: rc=0 failed=0 1s
+  baseline tests/deployment_shape.py: rc=0 failed=0 2s
+  baseline tests/boost_drift_replay.py: rc=0 failed=0 207s
+  baseline tests/doc_claims.py: rc=0 failed=0 40s
+  baseline tests/edge.py: rc=0 failed=0 36s
+  baseline tests/features_actuation.py: rc=0 failed=0 2s
+  baseline tests/features_inputs.py: rc=0 failed=0 16s
+  baseline tests/features_model.py: rc=0 failed=0 1s
+  baseline tests/entities.py: rc=0 failed=0 867s
+  baseline tests/features.py: rc=0 failed=0 888s
+  baseline tests/features_surface.py: rc=0 failed=0 21s
+  baseline tests/features_plan.py: rc=0 failed=0 89s
+  baseline tests/guard_pins.py: rc=0 failed=0 7s
+  baseline tests/manual_plan.py: rc=0 failed=0 6s
+  baseline tests/plan_view.py: rc=0 failed=0 1s
+  baseline tests/solar_alignment.py: rc=0 failed=0 1s
+  baseline tests/finite_boundary.py: rc=0 failed=0 94s
+  baseline tests/structure.py: rc=0 failed=0 24s
+  baseline tests/typing_ruler.py: rc=0 failed=0 23s
+  baseline tests/validate.py: rc=0 failed=0 21s
+  baseline tests/wood_advisor.py: rc=0 failed=0 1s
+  baseline tests/optimality.py: rc=0 failed=0 133s
+
+MUTATION TABLE REFUSED -- the null control custom_components/heatpump_optimizer/optimizer.py:140 NULL_COMMENT was killed by tests/doc_claims.py (no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE custom_components/heatpump_optimizer/optimizer.py: long units 73 -> 74; new: "The share of the horizon's cheapest steps stored heat is bought back ..."; REFUSE scope total: long units 2275 -> 2276]). A comment-only edit changes no behaviour, so a driver that notices it is judging the diff rather than the code, and none of this run's kills can be told apart from that.
