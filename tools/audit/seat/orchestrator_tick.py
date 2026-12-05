@@ -4394,10 +4394,8 @@ def self_test() -> int:
                 (f"NOT REVIEWABLE {'names pr-contract' if want else 'absent'}",
                  (len(nr) == 1 and "pr-contract" in nr[0]) if want else not nr)])
             total, failed = total + a, failed + f
-        # carry 9 and P436 at the level that prints them: one_pr reads merge_train's deferral-aware
-        # classify_at through its one gathering (Train.readiness_facts). WAIT clears _red[n] and raises
-        # no NOT REVIEWABLE or race line; a RED read (null control) and an unread classify (mt.Stop:
-        # fail closed) keep the red and raise it.
+        # carry 9 and P436 through one_pr's one gathering: a classify_at WAIT clears _red[n] and raises no NOT REVIEWABLE
+        # or race line; a RED read (null control) and an unread classify (mt.Stop: fail closed) keep and raise it.
         def _stop(self, h, runs, req):
             raise mt.Stop("classify", "unread")
         _was9 = mt.Train.classify_at
@@ -5983,6 +5981,8 @@ def self_test() -> int:
             ("all eight sections measured",
              set(rep["sections"]) == {"TRAIN", "PRS", "ETA", "WORKERS",
                                       "PLAN", "MAIN", "STATE", "REPLAN"}),
+            ("part E (e1): one read of main's tip a pass, MAIN reusing run()'s",
+             sum("repos/o/r/commits/main" in c for c in t._gh.calls) == 1),
         ])
         total, failed = total + a, failed + f
 
