@@ -62778,6 +62778,100 @@ R.check(
     "a corpus device's hard-filter pool is empty, so the zero above would be "
     "the filter rather than the names",
 )
+
+
+# R11-MUTPIN-name-match: the matcher's guards and bounds, each read at the
+# input that separates it from its mutant. A call that raises is reported, not
+# raised, so a broken guard is a failed check rather than a crashed script.
+def _g7b3_call(fn, *args, **kwargs):
+    """``fn``'s value, or the exception it raised, as a comparable value."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001 -- the check names what was raised
+        return f"raised {type(exc).__name__}"
+
+
+R.check(
+    "a phrase with no words scores nothing against any name, and refuses no name",
+    _g7b3_call(_g7b3_nm.score_name, "outdoor temperature", "--") == 0.0
+    and _g7b3_call(_g7b3_nm.score_name, "outdoor temperature", "") == 0.0
+    and _g7b3_call(_g7b3_nm.score_name, "", "outdoor temperature") == 0.0,
+    f"words={_g7b3_call(_g7b3_nm.score_name, 'outdoor temperature', '--')!r} "
+    f"empty={_g7b3_call(_g7b3_nm.score_name, 'outdoor temperature', '')!r}",
+)
+# Two records are enough to read a device prefix from: their shared leading
+# run of words. One record has nothing to share it with.
+_g7b3_pair = [
+    _g7b3_record("sensor.rotenso_windmi_outlet_water_temperature_t1", "Outlet water temperature (T1)"),
+    _g7b3_record("sensor.rotenso_windmi_outdoor_temperature_t4", "Outdoor temperature (T4)"),
+]
+R.check(
+    "two records' shared leading words are the device name; one record has none",
+    _g7b3_call(_g7b3_nm._device_words, _g7b3_pair) == ("rotenso", "windmi")
+    and _g7b3_call(_g7b3_nm._device_words, _g7b3_pair[:1]) == (),
+    f"pair={_g7b3_call(_g7b3_nm._device_words, _g7b3_pair)!r} "
+    f"one={_g7b3_call(_g7b3_nm._device_words, _g7b3_pair[:1])!r}",
+)
+# An entity id that is the whole of another's leading run: the prefix stops
+# at the shorter one's end, wherever in the pool the shorter one sits.
+_g7b3_nested = [
+    _g7b3_record("sensor.pump_outdoor_temperature", "Outdoor temperature"),
+    _g7b3_record("sensor.pump", "Pump"),
+]
+R.check(
+    "an entity id that is another's leading words bounds the device prefix",
+    _g7b3_call(_g7b3_nm._device_words, _g7b3_nested) == ("pump",)
+    and _g7b3_call(_g7b3_nm._device_words, _g7b3_nested[::-1]) == ("pump",),
+    f"long-first={_g7b3_call(_g7b3_nm._device_words, _g7b3_nested)!r} "
+    f"short-first={_g7b3_call(_g7b3_nm._device_words, _g7b3_nested[::-1])!r}",
+)
+R.check(
+    "the device's own words are stripped from a name that starts with them, and "
+    "only from that one",
+    _g7b3_nm._names(_g7b3_pair[0], ("rotenso", "windmi"))
+    == ("outlet water temperature t 1", "outlet water temperature t 1")
+    and _g7b3_nm._names(_g7b3_pair[0], ())
+    == ("rotenso windmi outlet water temperature t 1", "outlet water temperature t 1"),
+    f"{_g7b3_nm._names(_g7b3_pair[0], ('rotenso', 'windmi'))!r}",
+)
+# The role's device class is part of the hard filter: a Celsius sensor named
+# exactly like the outdoor probe, but published with no temperature device
+# class, is not a candidate -- and the same record with the class is one.
+_g7b3_classless = [
+    _g7b3_record("sensor.cabin_outdoor_temperature", "Outdoor temperature", device_class=None),
+]
+_g7b3_classed = [_g7b3_classless[0]._replace(device_class="temperature")]
+R.check(
+    "a role's device class refuses a candidate that lacks it, name and unit notwithstanding",
+    _g7b3_nm.matches(_g7b3_classless) == []
+    and [hit.role for hit in _g7b3_nm.matches(_g7b3_classed)]
+    == [_g7_c.CONF_OUTDOOR_TEMP_ENTITY],
+    f"classless={_g7b3_nm.matches(_g7b3_classless)} classed={_g7b3_nm.matches(_g7b3_classed)}",
+)
+# The decision rule's two bounds are inclusive: a best score exactly on the
+# threshold, and a lead exactly the margin, each suggest. The scores are
+# dyadic, so the subtraction is exact and the boundary is the boundary.
+_g7b3_on_threshold = _g7b3_nm.matches(
+    _g7b3_classed, threshold=0.5, margin=0.25, name_score=lambda name, phrase: 0.5)
+_g7b3_lead = [
+    _g7b3_record("sensor.pump_alpha", "Alpha"),
+    _g7b3_record("sensor.pump_beta", "Beta"),
+]
+_g7b3_on_margin = _g7b3_nm.matches(
+    _g7b3_lead, threshold=0.5, margin=0.25,
+    name_score=lambda name, phrase: 0.75 if "alpha" in name else 0.5)
+R.check(
+    "a best score exactly on the threshold suggests",
+    [(hit.entity_id, hit.score, hit.runner_up) for hit in _g7b3_on_threshold]
+    == [("sensor.cabin_outdoor_temperature", 0.5, 0.0)],
+    f"{_g7b3_on_threshold}",
+)
+R.check(
+    "a lead over the runner-up exactly the margin suggests",
+    [(hit.entity_id, hit.score, hit.runner_up) for hit in _g7b3_on_margin]
+    == [("sensor.pump_alpha", 0.75, 0.5)],
+    f"{_g7b3_on_margin}",
+)
 # The words the pinned definitions use are the lists' own words, so a
 # definition renamed out of a list fails here rather than silently missing a
 # role. Read off the generated fixtures, never typed into this check.
