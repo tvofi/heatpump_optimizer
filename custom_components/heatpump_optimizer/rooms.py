@@ -91,6 +91,18 @@ def summarize(readings: Sequence[RoomReading]) -> RoomSummary | None:
     )
 
 
+def house_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
+    """The house's temperature as the list measures it, degC: the summary's
+    mean, read where no indoor thermometer reads (R11-D12-no-indoor-house).
+
+    None under the quorum, with no list, and on a two-zone model, whose house
+    is its upper floor while the list does not say which floor a room is on
+    (the reason :func:`gate` names ``two_zone``).
+    """
+    summary = None if two_zone else summarize(readings)
+    return None if summary is None else summary.mean_c
+
+
 _READINGS: WeakKeyDictionary[Any, tuple[RoomReading, ...]] = WeakKeyDictionary()
 
 

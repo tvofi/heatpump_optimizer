@@ -2558,6 +2558,29 @@ def tank_levels(
     )
 
 
+def house_level(
+    indoor: InputReading,
+    readings: Sequence[rooms.RoomReading],
+    result: OptimizationResult | None,
+    now: datetime,
+    two_zone: bool,
+) -> float | None:
+    """This cycle's house temperature, the field the indoor sensor writes;
+    ``None`` leaves it as it is (R11-D12-no-indoor-house).
+
+    The indoor reading; without an ok one the room list's mean
+    (``rooms.house_c``); without that the previous plan's own trajectory of
+    what the indoor sensor reads, as ``tank_levels`` seeds a tank. No reading,
+    no quorum and no plan gives ``None``.
+    """
+    if indoor.ok:
+        return indoor.value
+    if (mean_c := rooms.house_c(readings, two_zone)) is not None:
+        return mean_c
+    floors = result is not None and result.zone_trajectories(two_zone) is not None
+    return _open_loop_plan_value(result, "upper_temp_trajectory" if floors else "room_temp_trajectory", now)
+
+
 def _diagnose_payload(coord: "HeatPumpOptimizerCoordinator") -> tuple[Any, ...]:
     """Picklable diagnose args; the coordinator itself is not picklable."""
     record = coord._last_interval_record
@@ -6472,10 +6495,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         prior = ctx._current_state
         state = replace(prior)
         indoor = reader.read(CONF_INDOOR_TEMP_ENTITY)
-        if indoor.ok:
-            state.room_temperature = indoor.value
+        rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
+        house = house_level(indoor, rooms.readings_of(self), self._optimization_result, dt_util.now(),
+                            _ctx_of(self)._thermal_params.two_zone_enabled)
+        if house is not None:
+            state.room_temperature = house
             # For two-zone: indoor sensor is typically upper floor
-            state.upper_floor_temperature = indoor.value
+            state.upper_floor_temperature = house
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:
@@ -6590,7 +6616,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # INCLUDING the unreadable case: ``observe_temps`` clears what it is
         # not given, and a fresh supply reading gates the flow-bias fold.
         observe_water(self._flow_bias, reader, self.effective_config)
-        rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
 
         # The four heat-pump signals (v5.3.0), read through the same reader
         # as everything else, so all four appear in this cycle's health with
