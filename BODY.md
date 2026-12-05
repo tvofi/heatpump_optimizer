@@ -19,11 +19,22 @@ Design choices, with the alternatives each beat:
 
 ## Head
 
-`05e6703cf5413a24f21a21867fbd61e8a6bf0a7e`, five commits on merge base `659e9bd5d7f2812025ada5b60d014bd4dc65d0ce`, which is origin/main at 2026-12-04T23:41:13Z (`date -u`). `git merge-tree --write-tree origin/main HEAD` is clean. The code commit is 95c1492d9f; the four after it add the harness `dev/audit/harnesses/merge_collision_names.py` and its `tests/closures.json` classification (`tools/pr/ci_predict.py --apply-inert`) and its root walk, and `git diff --quiet 95c1492d9f 05e6703cf5 -- tools/audit/seat/` exits 0, so the self-test and mutant figures taken at 95c1492d9f describe this head's `tools/audit/seat/`.
+`516ab68c6924a1c47cecb9684a43907d0312e9dd`: one self-test commit on the reviewed head `14c1a0713f64da37cd68525c1dbd6a13e470028b`, whose merge base with main is `37086c73d85be71e3f64b801695be40ed9befa92` (the orchestrator's merge of main, e6d6c40939). origin/main is `9c5cb5692506b9885f595ba441d48199795ed6fa` at 2026-12-05T09:52:56Z (`date -u`), and `git merge-tree --write-tree origin/main HEAD` exits 0. The repair commit changes only `_introduced_self_test` and the P690 arms of `merge_train.py`'s self-test; no production line moved, so the build figures below taken at 95c1492d9f and 05e6703cf5 still describe the production code (`git diff 14c1a0713f 516ab68c69 -- tools/audit/seat/merge_train.py` is the 15 test lines alone).
+
+Repair of round 1's `mutation-vacuous` block (verdict/4103). Each named survivor now has a check that fails under it:
+- `ci_merge`'s `sha.group(1) == head` guard: the 674dc389 null arm's fake answered `git rev-parse` only for `{MC}^1`, so a run of the head itself fell back with or without the guard. The fake now answers any `<sha>^1` with the main commit, so only the guard produces the fall-back, and the arm also asserts that no `git rev-parse` ran.
+- `seen_mark`'s `rec.pop("head", None)`: a direct check that a `seen_mark` carrying no head drops the record's earlier head, with a null arm that one carrying a head records it. The reviewer read the line as unreachable as a defect at this head; it is pinned rather than answered as equivalent, since a stale head on a re-skipped record would re-admit it through `already_held`'s P690 arm.
+- `live_head`'s `is_sha` check: a direct check that a non-sha read (`HTTP 502: Server Error`) is None, with a null arm that a sha head is returned as read. `already_held` re-checks `is_sha`, so the mutant was equivalent end to end; `live_head`'s own docstring contract is what the check pins.
 
 ## Mutation proof
 
-Each mutant is one string replacement in `merge_train.py` in a detached worktree of 95c1492d9f, followed by `python3 tools/audit/seat/merge_train.py --self-test` in that worktree (`$SCRATCH/ev/mut.sh`, which reads rc and the `N checks, M failed` line). Unmutated: `919 checks, 0 failed` (888 at the base). All eight were KILLED:
+Round 2 (the repair), the verdict's three mutants as a spec (`$SCRATCH/spec.json`: one exact-string replacement each, the reviewer's ev/mut-*.txt texts):
+- `python3 tools/audit/seat/mutant_run.py --probe --diff 37086c73d85be71e3f64b801695be40ed9befa92...HEAD --spec $SCRATCH/spec.json --cmd 'python3 tools/audit/seat/merge_train.py --self-test'` at 516ab68c69 prints `PROOF cimerge-headguard`, `PROOF seenmark-pophead` and `PROOF livehead-shacheck` (each "killed by tools/audit/seat/merge_train.py, which the diff changed; green on the head and on an inert edit"), rc 0.
+- Before end, the same spec with `mutant_run.py --spec` at the reviewed head 14c1a0713f: `SURVIVED NULL`, `SURVIVED cimerge-headguard`, `SURVIVED seenmark-pophead`, `SURVIVED livehead-shacheck`, the verdict's reading.
+- Each mutant by hand at 516ab68c69 (replace, full self-test): `923 checks, 1 failed`, the failing arm respectively `674dc389 null: a run of the head itself (sha= the head) falls back to the merge base ...`, `P690: a seen_mark carrying no head drops the record's earlier head ...` and `P690: Train.live_head is None when the head read is not a sha ...`.
+
+Round 1, the build:
+Each mutant is one string replacement in `merge_train.py` in a detached worktree of 95c1492d9f, followed by `python3 tools/audit/seat/merge_train.py --self-test` in that worktree (`$SCRATCH/ev/mut.sh`, which reads rc and the `N checks, M failed` line). Unmutated: `919 checks, 0 failed` at 95c1492d9f (888 at its base 659e9bd5d7; 923 at 516ab68c69). All eight were KILLED:
 - P671 call: `if runs is not None and stale_poll(k) and any(` -> `if False and ...`. 2 failed: `P671: a required check-run queued over a completed run is re-run by the head wait at poll 3 ...` and `P671: a second stale pass ...`.
 - P671 once-bound: `if m.group(1) not in done:` -> `if True:`. 2 failed: `K15 (b): two stale check-runs over one workflow run re-run that run once ...` and `P671: a second stale pass at the same head re-runs nothing ...`.
 - P655: `self.release_worktrees(pr)` in `skip` -> `pass`. 1 failed: `P655: a skip releases the skipped entry's recarry worktree at the skip ...`.
@@ -41,13 +52,14 @@ Each mutant is one string replacement in `merge_train.py` in a detached worktree
 - P655: a skip of an entry whose worktree the run did not make removes nothing.
 - P690: the same skip with the head unchanged stays `ALREADY`. An unreadable live head holds. A record with no head holds, and the live head is not read (the arm raises if it is). A pending entry is still held.
 - P562: with no record PR, or with one still pending, the three refused attempts run as before (the P191 nulls, unchanged). Without `--bot-prs` nothing is swept.
-- 674dc389: an unreadable run, and a run whose `sha=` is the head itself, fall back to `git merge-base` and the head's table. The main-added step's red then counts, which is the base's behaviour.
+- 674dc389: an unreadable run, and a run whose `sha=` is the head itself, fall back to `git merge-base` and the head's table. The main-added step's red then counts, which is the base's behaviour. Since round 2 the fake answers `rev-parse <head>^1`, so the head-itself arm passes only through `ci_merge`'s guard (it asserts no `git rev-parse` ran).
+- Round 2's `live_head` and `seen_mark` checks each carry the null arm named under `## Head`: a sha head read is returned, and a mark carrying a head records it.
 - dd8248c8: the hotfix's text (the read through `owatch.`) is no collision. A name undefined in a parent is that parent's. Builtins, dunders, a function's `global` assignment, a later module assignment, an import, a def and a class are bound. A star import reads as none. The same grade over a merge text with no collision is green.
 
 ## Figures
 
-- Self-test: `python3 tools/audit/seat/merge_train.py --self-test` prints `919 checks, 0 failed` at 95c1492d9f. At the merge base it prints `888 checks, 0 failed`. `bash tools/audit/seat/train.sh --self-test` prints `train.sh self-test: ok (...)`.
-- Gate scope: `python3 tests/closure.py select --diff 659e9bd5d7` reads `MODE: SCOPED -- 2 script(s) run, 36 scoped out` (`tests/doc_claims.py`, `tests/entities.py`). `PYTHONPATH=tests/hastub python3 tests/doc_claims.py` prints `ALL 449 checks PASSED`. `PYTHONPATH=tests/hastub python3 tests/entities.py` prints `ALL 2896 ENTITY CHECKS PASSED`. `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`. `python3 tools/audit/archscore/score.py --diff 659e9bd5d7` prints `Architecture score: dS +0.0000 NULL`.
+- Self-test: `python3 tools/audit/seat/merge_train.py --self-test` prints `923 checks, 0 failed` at 516ab68c69, `919 checks, 0 failed` at 95c1492d9f and at 14c1a0713f (the verdict's ev/selftest-head.txt); the 4 added are round 2's checks. At the merge base it prints `888 checks, 0 failed`. `bash tools/audit/seat/train.sh --self-test` prints `train.sh self-test: ok (...)`.
+- Gate scope at 516ab68c69: `python3 tests/closure.py select --diff 37086c73d8` reads `MODE: SCOPED -- 2 script(s) run, 37 scoped out` (`tests/doc_claims.py`, `tests/entities.py`). `PYTHONPATH=tests/hastub python3 tests/doc_claims.py` prints `ALL 449 checks PASSED`. `PYTHONPATH=tests/hastub python3 tests/entities.py` prints `ALL 2896 ENTITY CHECKS PASSED`. `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`. `python3 tools/audit/archscore/score.py --diff 37086c73d8` prints `Architecture score: dS +0.0000 NULL`.
 - dd8248c8 on the real #3661 collision: `python3 dev/audit/harnesses/merge_collision_names.py pair 1f7c59ebc4 333aba9074`. 1f7c59ebc4 is main after #3651, which is the first parent of #3635's merge 31255c3289. 333aba9074 is #3635's head, the second parent. Git's merge tree cac8843768 is clean, and the command prints `tools/audit/seat/orchestrator_tick.py ['SEAT_WINDOW_MIN']` and `[]` for the other two .py files both sides changed. Null: the same three-way read with the hotfix head af7d2813's text as the merge prints `[]`.
 - dd8248c8 false-positive corpus: `python3 dev/audit/harnesses/merge_collision_names.py corpus 60` reads main's last 60 first-parent merges and the 24 .py files that both sides of one of them changed. It prints `merges read: 60; .py files changed on both sides: 24; findings: 0`. Its rule: each merge commit is the merge, and its two parents are the sides. The pair figure above is the control showing the same read does detect.
 - Carry 0, the cancel senders. Rule: `git grep -nE 'run", "cancel|run cancel|/cancel\b' -- tools .github ':!*.md'` at the base, less self-test rows. Every sender, with its disposition:
@@ -71,7 +83,7 @@ Each mutant is one string replacement in `merge_train.py` in a detached worktree
 
 ## Red checks
 
-none: no CI has run at 95c1492d9f. The required set `python3 tools/audit/seat/merge_train.py owed-reds` prints includes `tests / mutation`, `tests / typing` and `validate / validate-hacs`.
+none: at 14c1a0713f `merge_train.py classify 14c1a0713f64da37cd68525c1dbd6a13e470028b --pr 4103` printed `GREEN ... pending: none red: none` (the verdict's ev/classify.txt); no CI has run at 516ab68c69. The required set `python3 tools/audit/seat/merge_train.py owed-reds` prints includes `tests / mutation`, `tests / typing` and `validate / validate-hacs`.
 
 ## Forward-carry
 
