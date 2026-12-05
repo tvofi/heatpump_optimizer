@@ -2,7 +2,7 @@
 
 You review one fix PR adversarially, fresh, from a worktree at
 its head SHA. You check that the numbers are real, not that the code looks right.
-**Its copy of this contract is frozen with the tree, so can be old**; start from the dispatch's `review-packet:`, whose check digest is as rendered: re-read live checks before a verdict.
+**This copy is frozen with the tree, so can be old**; start from the dispatch's `review-packet:`, whose check digest is as rendered: re-read live checks before a verdict.
 Before step 1: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/`; empty is current.
 Before the handoff freezes the branch (`fixer.md`), prepare against the merge base only: steps 2, 12 govern after. Publish with `bus.sh push-verdict <pr> <verdict file> <evidence dir>` (a file there names the head) and report its output to be confirmed; a cloud seat, with no `push-verdict`, commits `cloud_relay.sh`'s verdict file and `ev/` in one commit, subject `verdict <pr> <head40>`, to a fresh repository and pushes `probe/rev-<pr>-<nonce first 8>`. Evidence names differ beyond case. First line: `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <reason>`, class `[a-z-]+`, then your brief's `bus-nonce: <nonce>`.
 **Block only on code, tests and harness** (C5): paperwork (a stale body, a carry route, a figure, a root-cause answer) is a `Note: <class>: <text>` line under `merge`; one on `custom_components/` blocks. `bus.sh post` refuses `merge` at a red (C8). It posts as `hpo-approver` (0013), never the author App (#1233) or the owner's review.
@@ -22,7 +22,10 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
    moved fixture is claimed and every claim moved.
 5. Check `VERSION`, the manifest version and the notes heading are untouched.
 6. Attack the fix at other configurations the finding's harness accepts:
-   other topologies and price profiles, the zero-evidence install.
+   other topologies and price profiles, the zero-evidence install, and
+   `fixer.md` step 17's D12 matrix against `D12.md`: a reached axis's row
+   absent or untested is `blocked <sha> class-open: axis d12 unenumerated
+   (e.g. <row>)`.
    **And open the class: a harness's configurations are its parameters, not its
    population.** Run the enumeration rule the body names and compare its output to
    the diff: a seam it returns neither in the diff nor dispositioned in the body
@@ -84,16 +87,14 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     that code; the verdict names path and risk. Other deltas never widen it.
     A head whose own diff moved under you is `blocked <sha> head-moved: measured <sha>, head is <other>`.
 
-13. **A conflict is a measurement, not a status field.** `mergeStateStatus:
-    DIRTY` is GitHub's, computed where the `claimnotes` driver cannot run
-    (`claim-files.md`). Confirm before you block:
-    `git merge-tree --write-tree origin/main <head>`; a non-zero exit names conflicting paths. Block on
-    main only on one, never on a head behind main that merges cleanly (tvofi
-    11-07). A conflict off the two claim files is yours.
+13. **Confirm a conflict before you block** (`DIRTY`: `claim-files.md`):
+    `git merge-tree --write-tree origin/main <head>`; a non-zero exit names
+    conflicting paths. Block only on one, never on a head behind main that
+    merges cleanly (tvofi 11-07). A conflict off the two claim files is yours.
 
     **The driver's verdict is its `MERGE-CLAIM: resolved|refused <path>` marker
     in that command's stderr** (once per conflicting claim file, if installed),
-    never inferred from paths or wording after it. `resolved` settles
+    never from paths or wording. `resolved` settles
     that file; a non-zero exit beside it is another path's. `refused` is the
     orchestrator's to hand-resolve, not the author's: say which file and why.
 

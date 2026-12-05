@@ -14,7 +14,12 @@
   compared before whose head is read, and every file of the train's
   `OUTSIDE_MAIN_COPIES` before the contract; a stale copy refuses `OUTSIDE
   REFUSE: ... is not origin/main's copy`. Before its CI wait it runs
-  `merge_train.py unstale` (below) at the head. `--self-test` also drives the whole
+  `merge_train.py unstale` (below) at the head. Then one
+  `merge_train.py classify --stage merge` decides (R11-INSTR-head-readiness
+  part D): ready proceeds, GitHub's UNSTABLE admitted exactly when every red
+  is non-required (the answer names each with its class); pending polls
+  (`HPO_MERGE_CLASSIFY_POLLS`, then `WAIT-EXHAUSTED`, exit 3); anything else
+  prints `NOT READY: <the line, its cause>` and exits 1. `--self-test` also drives the whole
   script offline over a scratch clone and a fake `gh`, so the `gh pr merge …
   --match-head-commit` line is pinned: replaced by `exit 0` it records no
   merge and the null control reddens (#2444).
