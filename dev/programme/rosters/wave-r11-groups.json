@@ -13476,7 +13476,10 @@
     "stage": "not-started",
     "branch": null,
     "note": "cut by board seat adf14e14 on the orchestrator's ruling under mandate 6893738184, 2026-12-05; designer first; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): coordinator.py shared: this group owns only the learners' evidence read; R11-D12-no-indoor-house owns the room read and runs first (after-edge)"
-   }
+   },
+   "carry": [
+    "From r11-d12-no-indoor-house, body item 978065f9: Carry 1: carried to R11-D12-no-indoor-learners, roster 8553d4a9; its seam includes `pump_arbiter._report_write`'s duty-switch `target_demand`, which reads the stand-in as a room. Carry: R11-D12-no-indoor-learners (items 978065f9)"
+   ]
   },
   {
    "group": "R11-D12-tank-ambient-entity",
