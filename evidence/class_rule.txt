@@ -1,0 +1,7 @@
+tools/audit/seat/handoff_push.sh:201:  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com merge_main_with_drivers "$WT" "$CODE" -q && git fetch -q origin main && merge_main_with_drivers "$WT" origin/main -q && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
+tools/audit/seat/handoff_push.sh:218:  merge_main_with_drivers "$WT" origin/main -q || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
+tools/audit/seat/open_pr.sh:150:MERGE_OK=; merge_main_with_drivers . origin/main -q && MERGE_OK=1
+tools/audit/seat/pr_args.sh:72:  merge_main_with_drivers "$w" "$r" "$@" || rc=$?
+tools/audit/seat/remerge_main.sh:52:  && git -C "$W" checkout -q -f -B "$BR" "$TIP" && step=merge && merge_main_with_drivers "$W" origin/main -q  # -B: a named branch, which app_push.sh accepts
+tools/audit/seat/update_pr.sh:92:if [ "$C" != "-" ]; then merge_or_conflict . $C "the authored code head $C" -q; NOTE="merges the authored code head \`$C\`"; fi  # mut:updcodeconflict
+tools/audit/seat/update_pr.sh:101:[ -z "$MAIN" ] || merge_or_conflict . origin/main origin/main -q  # mut:updconflict

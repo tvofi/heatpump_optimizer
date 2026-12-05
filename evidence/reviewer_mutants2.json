@@ -1,0 +1,38 @@
+[
+ {
+  "name": "disposeconflict",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
+  "new": "cut -f1 \"$hf.tries\" 2>/dev/null"
+ },
+ {
+  "name": "disposetries",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
+  "new": "cut -f1 \"$hf.conflict\" 2>/dev/null"
+ },
+ {
+  "name": "disposedcat",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "{ cat \"$hf\" 2>/dev/null; cut -f1",
+  "new": "{ cut -f1"
+ },
+ {
+  "name": "disposeanykey",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "awk -v p=\"${1#refs/heads/handoff/} $2 \" 'index($0, p) == 1'",
+  "new": "awk 1"
+ },
+ {
+  "name": "conflictclear",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "awk -F'\\t' -v k=\"$key\" '$1 != k' \"$f.conflict\" > \"$f.conflict.$$\"; mv -f \"$f.conflict.$$\" \"$f.conflict\"",
+  "new": ":"
+ },
+ {
+  "name": "conflictrecord",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "printf '%s\\t%s\\n' \"$key\" \"$cm\" >> \"$f.conflict\"; ",
+  "new": ""
+ }
+]
