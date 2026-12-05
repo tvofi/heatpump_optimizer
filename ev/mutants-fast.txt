@@ -1,0 +1,20 @@
+MUTANT manual_placeholders_dropped: SURVIVED
+   tests/features_surface.py rc=0 ['Traceback (most recent call last):']
+   tests/manual_plan.py rc=0 ['Traceback (most recent call last):', 'Traceback (most recent call last):', 'Traceback (most recent call last):']
+   tests/worker_deadlines.py rc=0 []
+MUTANT windows_token_dropped: SURVIVED
+   tests/features_surface.py rc=0 ['Traceback (most recent call last):']
+   tests/manual_plan.py rc=0 ['Traceback (most recent call last):', 'Traceback (most recent call last):', 'Traceback (most recent call last):']
+   tests/worker_deadlines.py rc=0 []
+MUTANT overlap_kind_fixed: SURVIVED
+   tests/features_surface.py rc=0 ['Traceback (most recent call last):']
+   tests/manual_plan.py rc=0 ['Traceback (most recent call last):', 'Traceback (most recent call last):', 'Traceback (most recent call last):']
+   tests/worker_deadlines.py rc=0 []
+MUTANT null_comment: SURVIVED
+   tests/features_surface.py rc=0 ['Traceback (most recent call last):']
+   tests/manual_plan.py rc=0 ['Traceback (most recent call last):', 'Traceback (most recent call last):', 'Traceback (most recent call last):']
+   tests/worker_deadlines.py rc=0 []
+MUTANT overlap_day_english: SURVIVED
+MUTANT dhw_reason_minute_as_hour: SURVIVED
+MUTANT dhw_token_message: SURVIVED
+MUTANT overlap_silent_as_hot_water: SURVIVED
