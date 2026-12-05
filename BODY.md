@@ -117,20 +117,20 @@ Each command was run at the merge base (`basewt`) and at this head with the head
 
 ## Unpinned sites
 
-`tools/pr/ci_predict.py` names 13 sites the diff adds, each with no ledger pin. Twelve are unchanged lines whose function was renamed or moved, or whose site hash shifted. This PR deletes their 13 stale pins under `tests/mutation_ledger/killed_by/`, and `mutation-autofix` pins each one afresh. The last line is new.
-- `coordinator.py` `async_simulate` RETURN_DEL `return {"error": str(err), "rate_limited": False}`: was `54d1fe9f~2`, killed by `tests/features.py`.
-- `dhw_schedule.py` `format_day_selector` (was `_format_day_selector`), each killed under the old name:
-  - GUARD_OFF `if len(days) == 7:` (`557d90ae`, `tests/features.py`);
-  - GUARD_OFF `if ordered == [0, 1, 2, 3, 4]:` (`709e45f5`, `tests/features.py`);
-  - GUARD_OFF `if ordered == [5, 6]:` (`7671c457`, `tests/features.py`);
-  - BOOLOP, CMP_BOUND and GUARD_OFF on `if run is not None and len(ordered) >= 3:` (`b6c11da7`, `tests/features.py`, `tests/guard_pins.py`, `tests/guard_pins.py`);
-  - RETURN_DEL on the `",".join(...)` return (`b73eba62`, `tests/guard_pins.py`).
-- `quiet_windows.py` `overlap_problem` GUARD_OFF `if _overlaps(window, other):`: was `8a6c7642` and `8a6c7642~2`, killed by `tests/features.py` and `tests/manual_plan.py`.
-- `services.py` `_simulate_refused`, which took these three lines out of `handle_simulate_plan`:
-  - GUARD_OFF `if error.startswith("invalid_windows:"):` (`a3984df5`, `tests/features.py`);
-  - GUARD_OFF `if error == "no_plan":` (`d91a14d4`, `tests/features.py`);
-  - GUARD_OFF `if error == "no_prices":` (`c59ef218`, `tests/features.py`).
-- New: `quiet_windows.py:647` `Overlap.__str__` RETURN_DEL. A deleted return makes `__str__` return None, so `str(overlap)` raises a TypeError in `tests/features.py`'s driven overlap check, which reads `"05:00" in str(overlap)`. The kill is expected but not measured; `mutation-autofix` records it.
+`tools/pr/ci_predict.py` names 13 sites the diff adds without a ledger pin. Twelve are unchanged lines whose function was renamed or moved, or whose site hash shifted. This PR deletes their 13 stale pins under `tests/mutation_ledger/killed_by/`. Each was killed before as named, and `mutation-autofix` pins it afresh. The thirteenth is a new line. None was driven locally: `tests/features.py` alone outran a 3600 s timeout at load 30-48.
+- `custom_components/heatpump_optimizer/coordinator.py:10969 RETURN_DEL` (`async_simulate`, `return {"error": str(err), "rate_limited": False}`): was `54d1fe9f~2`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:151 GUARD_OFF` (`format_day_selector`, was `_format_day_selector`, `if len(days) == 7:`): was `557d90ae`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:154 GUARD_OFF` (`if ordered == [0, 1, 2, 3, 4]:`): was `709e45f5`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:156 GUARD_OFF` (`if ordered == [5, 6]:`): was `7671c457`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:166 BOOLOP` (`if run is not None and len(ordered) >= 3:`): was `b6c11da7`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:166 CMP_BOUND` (same line): was `b6c11da7`, killed by `tests/guard_pins.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:166 GUARD_OFF` (same line): was `b6c11da7`, killed by `tests/guard_pins.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/dhw_schedule.py:168 RETURN_DEL` (the `",".join(...)` return): was `b73eba62`, killed by `tests/guard_pins.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/quiet_windows.py:685 GUARD_OFF` (`overlap_problem`, `if _overlaps(window, other):`): was `8a6c7642` and `8a6c7642~2`, killed by `tests/features.py` and `tests/manual_plan.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/services.py:464 GUARD_OFF` (`_simulate_refused`, which took the line out of `handle_simulate_plan`, `if error.startswith("invalid_windows:"):`): was `a3984df5`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/services.py:469 GUARD_OFF` (`if error == "no_plan":`): was `d91a14d4`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/services.py:478 GUARD_OFF` (`if error == "no_prices":`): was `c59ef218`, killed by `tests/features.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/quiet_windows.py:647 RETURN_DEL` (new, `Overlap.__str__`): unmeasured. A deleted return makes `__str__` return None, so `str(overlap)` raises a TypeError in `tests/features.py`'s driven overlap check (`"05:00" in str(overlap)`). The kill is expected but not measured; `mutation-autofix` pins it if it is killed, and otherwise lists it as a survivor.
 
 ## Architecture score
 
@@ -145,6 +145,7 @@ None expected.
 - The two `tests/entities.py` timing checks ("a measured script's late-writing descendant is waited for, not recorded as nodata" and its retry twin) failed once at load 60-135, and they read nothing this diff touches.
 - The local prepr refused on pinned graders for `release.yml`. The merge base's prepr reader causes that refusal, and main has since fixed it.
 - This diff deletes 13 stale `tests/mutation_ledger/killed_by` pins (`## Unpinned sites`).
+- One prepr run at this head predicted a `governance / wave-script` red. Its only line was the agreement lane's first-step output ("25 covered ..., 0 missing"), and the lane printed no `RESULT` line. Run again at this head against 37086c73d8, `tools/pr/ci_predict.py --base origin/main` predicts no red. The lane itself (`tools/policy/agreement_py.py`, then `tools/policy/agreement.mjs --py-json`) ends `RESULT divergent=0 unregistered=0 dead=0 refused=0` and `AGREEMENT ok`.
 
 ## Forward-carry
 
