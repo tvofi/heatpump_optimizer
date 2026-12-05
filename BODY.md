@@ -12,17 +12,23 @@ Alternatives not taken:
 
 ## Head
 
-`987059beb6cb4850df2ac00925a24fcbfbf49b97`. Its base is `659e9bd5d7f2812025ada5b60d014bd4dc65d0ce`. Main moved by one stamp commit since then: origin/main is `d0f1058f4fecaafce4090025eaaf76dec26daf62`, and `git merge-tree --write-tree origin/main HEAD` gives rc 0 with no conflict, so no merge was made. The head is the predecessor's evidence commits `fc1f90789f` and `cb71a841a0`, plus the removal of `BLOCKED.md`, which changes no code.
+`23cefd99192d1eba2b31e1b40de34b0fcf8a4abd`. Base: the reviewed head `b6828434784ff78884502f9398f20e3d417135e8` (round 1 blocked `mutation-vacuous: disposeconflict`, origin/verdict/4099); merge base with main `37086c73d85be71e3f64b801695be40ed9befa92`. origin/main is `0f18cf2491`; `git merge-tree --write-tree origin/main HEAD` rc 0, no conflict, so no merge was made.
+
+Round 2 repair, one commit: `cloud_relay.sh --self-test` gains a row group that runs the CONFLICT (76) stub once, disposes `refs/heads/handoff/topic-a` at its tip, and asserts the key is not owed with main unmoved, then moves main and asserts it is neither rerun (one run in three passes) nor owed. `disposeconflict` (the reviewer's mutant, dropping `"$hf.conflict"` from dispose's `# mut:disposerecord` line) joins `dev/audit/harnesses/r11_relay_update_conflict_mutants.json`. No production line changed.
 
 ## Mutation proof
 
-`mutant_run.py --list` draws no mutant from shell lines. So each target is a hand mutant in `dev/audit/harnesses/r11_relay_update_conflict_mutants.json`, which this PR lands so a later seat can rerun it. Each mutant is killed by the instrument's own self-test:
+`mutant_run.py --list` draws no mutant from shell lines, so each target is a hand mutant in `dev/audit/harnesses/r11_relay_update_conflict_mutants.json`, killed by the instrument's own self-test:
 
 `python3 tools/audit/seat/mutant_run.py --spec dev/audit/harnesses/r11_relay_update_conflict_mutants.json --cmd 'bash tools/audit/seat/cloud_relay.sh --self-test'`
 
-At the head, the run printed `SURVIVED NULL`, `KILLED conflictexit`, `KILLED conflictmain-hold`, `KILLED conflictmain-never`, `KILLED disposedkey` and `KILLED disposerecord`. The other three entries (`stalefixer`, `verdictkind`, `replayfixer`) were rerun as the spec's tail, because the first run hit this session's background time limit after `disposerecord`. The rerun took the spec's last three entries as its `--spec`, under the same `--cmd`, and printed `SURVIVED NULL`, `KILLED stalefixer`, `KILLED verdictkind` and `KILLED replayfixer`, rc 0. Together that is 8 of 8 KILLED at this head. The predecessor's run of the whole spec at `cb71a841a0`, the same code tree, printed `SURVIVED NULL` and 8 of 8 `KILLED`.
+At head `23cefd9919`: `SURVIVED NULL`, then `KILLED` for each of the 9 entries in one run: conflictexit, conflictmain-hold, conflictmain-never, disposedkey, disposerecord, stalefixer, verdictkind, replayfixer, disposeconflict.
 
-`update_pr.sh` and `pr_args.sh` are killed inside `bash tools/audit/seat/update_pr.sh --self-test`, which runs each `# mut:` line deleted against a copy:
+The block's mutant, failing test first. The reviewer's spec (`evidence/reviewer_mutants.json` of origin/verdict/4099: `disposeconflict`, `disposetries`) under the same `--cmd`:
+- at the reviewed head `b682843478`: `SURVIVED NULL`, `SURVIVED disposeconflict`, `KILLED disposetries` (the block, reproduced)
+- at head `23cefd9919`: `SURVIVED NULL`, `KILLED disposeconflict`, `KILLED disposetries`
+
+`update_pr.sh` and `pr_args.sh` are killed inside `bash tools/audit/seat/update_pr.sh --self-test`, which runs each `# mut:` line deleted against a copy, unchanged by this round:
 - `mut:updcodeconflict`: row `mutant mut:updcodeconflict (its line deleted): no 76`.
 - `mut:updconflict`: row `mutant mut:updconflict (its line deleted): no 76`.
 - `mut:conflictpaths`: row `mutant mut:conflictpaths (its line deleted): the installer's failure reads as a conflict`.
@@ -33,16 +39,18 @@ At the head, the run printed `SURVIVED NULL`, `KILLED conflictexit`, `KILLED con
 - `merge_or_conflict` has two controls. A clean merge returns 0 and merges (row `null control: a clean merge returns 0 and merges`). A failing driver installer, which leaves no conflicting path, keeps its own status and never returns 76.
 - The conflict hold: once main moves past the recorded sha, the conflicted key runs again, and a new handoff tip runs (the `conflictmain-never` mutant is the hold removed, and is killed).
 - The disposed skip: a refusal after the dispose, or a new body, is rerun and owed.
+- The disposed CONFLICT row: the same stub and passes with no dispose run again once main moves (row `  once main moves it runs again`, two runs), so the new row's one run is the dispose's effect; `disposeconflict` removing the `.conflict` arm is KILLED.
 - The stale verdict: a stale `merge` verdict is not `fixer-round`, and after its dispose the blocked line leaves the level.
 - The 2 flipped `pr_args.sh` rows show the base behaviour by name. Main conflicting with the head was `STOPPED`, rc 1, and is now `CONFLICT (76)`.
 
 ## Figures
 
-Measured at head `987059beb6`, base `659e9bd5d7`, origin/main `d0f1058f4f`, `date -u` 2026-12-05T01:05:56Z.
-- `bash tools/audit/seat/cloud_relay.sh --self-test`: `cloud_relay self-test: 565 checks, 0 failed`, rc 0. Rule: every `chk` row, each FAIL counted.
-- `bash tools/audit/seat/update_pr.sh --self-test`: `pr_args self-test: 306 checks, 0 failed`, rc 0. Rule: every `ck` row, each FAIL counted.
-- `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir <d>`: `MODE: SCOPED -- 1 script(s) run, 37 scoped out`. `scope.run` names `tests/doc_claims.py`; run with `PYTHONPATH=tests/hastub` it printed `ALL 449 checks PASSED`.
+Measured at head `23cefd9919`, merge base `37086c73d8`, origin/main `0f18cf2491`, `date -u` 2026-12-05T10:29:15Z.
+- `bash tools/audit/seat/cloud_relay.sh --self-test`: `cloud_relay self-test: 568 checks, 0 failed`, rc 0 (565 at `b682843478`; the 3 added rows are this round's). Rule: every `chk` row, each FAIL counted.
+- `bash tools/audit/seat/update_pr.sh --self-test`: `pr_args self-test: 306 checks, 0 failed`, rc 0, at `b682843478` (origin/verdict/4099 evidence); this round changes no line it reads.
+- `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir <d>`: `MODE: SCOPED -- 1 script(s) run, 38 scoped out`. `scope.run` names `tests/doc_claims.py`; with `PYTHONPATH=tests/hastub` it printed `ALL 449 checks PASSED`.
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- Dispose's recorded sources. Rule: the files `cut -f1`/`cat` read on the `# mut:disposerecord` line of `cloud_relay.sh`: `cloud-handoff-failed` (pinned by the `ancestry reds` and `unpinned sites` dispose rows), `.tries` (mutant `disposetries` KILLED), `.conflict` (mutant `disposeconflict` KILLED, this round's row).
 - Merge seams. Rule: `git grep -n 'merge_main_with_drivers \|merge_or_conflict ' -- tools`, less comments and self-test rows.
   - Closed here: `update_pr.sh:92` and `update_pr.sh:101`, the relay's one launched instrument (#4078's census: `cloud_relay.sh` launches `update_pr.sh` alone).
   - Hand-run, outside the relay's retry class (design section 5): `handoff_push.sh:201` and `:218`, `open_pr.sh:150` and `remerge_main.sh:52`. Each already stops naming its merge, and no relay arm reruns any of them.
