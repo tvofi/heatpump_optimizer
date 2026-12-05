@@ -513,6 +513,91 @@ R.check(
     and _in_probes_rule({_IN_K[0]: "sensor.flow"}, {_IN_K[0]: "sensor.flow"}) == {}
     and _in_probes_rule({"solar_radiation_entity": None}, {_IN_K[0]: "sensor.flow"}) == {},
 )
+# The measured_heat readers (``git grep -n "measured_heat\b" -- custom_components``)
+# in accuracy.py and the coordinator's COP fold move with flow heat. They move
+# as on a thermal-entity install: the heat-ask scale probe stops
+# (``MeasuredCop._admits``). A release resets it (``ScaleProbe.reset``),
+# dropping a due restore. The twin is the same install one probe short. 672 flat 1.5 kW asks drawn at 2.2 kW leave the
+# window's evidence unobtainable (R11-OUTSIDE-SELF-SETTING-PUMP's run).
+import random as _in_random  # noqa: E402
+
+from harness import FakeEntry as _InEntry  # noqa: E402
+from heatpump_optimizer import accuracy as _in_acc, draw_range as _in_drm  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _InCoord  # noqa: E402
+
+_IN_COP_CFG = {
+    "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor", _in_const.CONF_POWER_ENTITY: "sensor.pump_power",
+    "heat_pump_max_power": 4.0, "heat_pump_min_power": 1.0,
+}
+_IN_COP_ST = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("8.0", unit="°C"),
+              "sensor.pump_power": FakeState("2700", unit="W")}
+_in_rng = _in_random.Random(7)
+_in_flat = [(a, 2.2 * _in_rng.uniform(0.97, 1.03)) for a in (1.5 * _in_rng.uniform(0.98, 1.02) for _ in range(672))]
+
+
+def _in_cop(cfg, pairs=_in_flat, until=None, heat=None):
+    """A live coordinator on ``cfg`` fed ``pairs`` in the cycle's order (the draw fold,
+    then the COP learner), its flow heat ``heat``; stops on the verdict ``until``."""
+    c = cfg if isinstance(cfg, _InCoord) else _InCoord(FakeHass(dict(_IN_COP_ST)), _InEntry(data=dict(_IN_COP_CFG, **cfg)))
+    for asked, drawn in pairs:
+        c._current_action, c._measured_power = {"power": asked, "dhw_power": 0.0}, drawn
+        c._current_state.outdoor_temperature, c._flow_bias.heat_output_kw = 8.0, heat
+        _in_drm.fold(c._accuracy.draw, drawn, c._commanded_split(), c._thermal_params,
+                     frozen=False, distorted=False, defrost=False)
+        c._learn_measured_cop(c._accuracy.draw)
+        if c._measured_cop.scale_response == until:
+            break
+    return c
+
+
+def _in_cop_end(c):
+    m = c._measured_cop
+    return round(c._cop_scale, 4), m.scale_response, m.refusal, m.probe.base, m.probe.restore_due
+
+
+_in_n2_th = dict(_in_n2_null, **{_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"})
+_in_cop_runs = {k: _in_cop_end(_in_cop(cfg)) for k, cfg in
+                (("flow", _in_n2), ("thermal", _in_n2_th), ("one probe", _in_n2_null))}
+_in_unob = _in_cop(_in_n2_null)._accuracy.draw
+R.check(
+    "the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install "
+    "with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the "
+    "configured scale); one probe short, the probe runs and latches draw_off_ask",
+    _in_drm.ask_evidence(_in_unob) == _in_drm.ASK_UNOBTAINABLE
+    and not _in_acc.MeasuredCop._admits(_in_drm.ASK_UNOBTAINABLE, _in_unob, _in_probe(_in_n2).measured_heat)
+    and _in_acc.MeasuredCop._admits(_in_drm.ASK_UNOBTAINABLE, _in_unob, _in_probe(_in_n2_null).measured_heat)
+    and _in_cop_runs["flow"] == _in_cop_runs["thermal"] == (1.0, _in_acc.ASK_PENDING, "no_heat_reading", None, False)
+    and _in_cop_runs["one probe"][1:3] == (_in_acc.ASK_IGNORED, _in_acc.COP_REFUSED_OFF_ASK),
+    f"{_in_cop_runs}",
+)
+
+
+def _in_cop_upgrade(cfg, heat=None):
+    """The previous release's store (the one-probe twin latched draw_off_ask, its scale at a
+    dither level, the restore due) loaded on ``cfg`` with its window; one cycle."""
+    src = _in_cop(_in_n2_null, until=_in_acc.ASK_IGNORED)
+    c = _in_cop(cfg, pairs=[])
+    c._measured_cop, c._accuracy.draw = _in_acc.MeasuredCop.from_dict(src._measured_cop.as_dict()), src._accuracy.draw
+    c._apply_cop_scale(src._cop_scale)
+    loaded = _in_cop_end(c)
+    return loaded, _in_cop_end(_in_cop(c, pairs=[(1.5, 2.2)], heat=heat))
+
+
+_in_up = {k: _in_cop_upgrade(cfg) for k, cfg in (("flow", _in_n2), ("thermal", _in_n2_th), ("one probe", _in_n2_null))}
+_in_up_heat = _in_cop_upgrade(_in_n2, heat=6.0)
+R.check(
+    "release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat "
+    "install, resets the probe and drops the restore, the dither level kept, as the thermal-entity "
+    "twin does; one probe short, the restore is paid; a cycle reading flow heat walks the scale",
+    _in_up["flow"][0][1:] == (_in_acc.ASK_IGNORED, None, None, True)
+    and _in_up["flow"][0][0] in (0.9325, 1.0724)
+    and _in_up["flow"][1] == _in_up["thermal"][1] == (_in_up["flow"][0][0], _in_acc.ASK_PENDING, "tracking_gate", None, False)
+    and _in_up["one probe"][1][0] == 1.0 and not _in_up["one probe"][1][4]
+    and _in_up_heat[1][2] is None and _in_up_heat[1][0] != _in_up_heat[0][0],
+    f"{_in_up} {_in_up_heat}",
+)
+
 from pathlib import Path as _in_Path  # noqa: E402
 
 _in_src = _in_Path(__file__).resolve().parent.parent.joinpath(
