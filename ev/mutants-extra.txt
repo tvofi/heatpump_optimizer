@@ -1,0 +1,7 @@
+M15 rc=1 `bash tools/audit/seat/merge_pr.sh --self-test`: ['  FAIL a verdict the bus already posted for the head is not posted again, and the merge goes on (merged deadbeef)', "  FAIL a head the merge stage reads pending, then ready, is waited out and merges (STALE: a re-run did not clear #42's head)"] ['merge_pr self-test: 54 checks, 7 failed']
+M15 rc=0 `python3 -I tools/audit/seat/review_packet.py --self-test`: [] ['review_packet self-test: 147 checks, 0 failed']
+M15 rc=0 `python3 tools/audit/seat/cloud_dispatch.py --self-test`: [] ["roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits"]
+M16 rc=0 `bash tools/audit/seat/merge_pr.sh --self-test`: [] ['merge_pr self-test: 54 checks, 0 failed']
+M16 rc=0 `python3 -I tools/audit/seat/review_packet.py --self-test`: [] ['review_packet self-test: 147 checks, 0 failed']
+M16 rc=0 `python3 tools/audit/seat/cloud_dispatch.py --self-test`: [] ["roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits"]
+M17 rc=1: ["  FAIL R11-INSTR-head-readiness part D: Train.admit and queue_pre_flight.py's entry fetch the head through the one checked Train.fetch_head, never an unchecked fetch of their own"] ['merge_train self-test: 889 checks, 1 failed']
