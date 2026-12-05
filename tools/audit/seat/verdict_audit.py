@@ -20,20 +20,19 @@ Run from a checkout of the repository with origin fetched; reads only (`gh pr li
 `git ls-remote`, `git fetch`, `git show`).
 """
 import argparse, glob, json, os, re, subprocess, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import owed_watch  # noqa: E402 -- the fire ledger's one stamp grammar (owed_watch.fire_stamp)
 
 HELD_H = 12
 TRAIN_H = 3
-STAMP = re.compile(r"(?:- )?(?:FIRED )?(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)?Z")
 
 
 def recent_lines(lines, now):
-    """Fire-ledger lines whose UTC stamp, led by nothing, `FIRED ` or `- FIRED `, is at most HELD_H old."""
+    """Fire-ledger lines whose leading stamp (`owed_watch.fire_stamp`) is at most HELD_H old."""
     cut = now - HELD_H * 3600
-    out = []
-    for l in lines:
-        m = STAMP.match(l)
-        if m and time.mktime(time.strptime(m[1], "%Y-%m-%dT%H:%M")) - time.timezone >= cut:
-            out.append(l)
+    out = [l for l in lines if (w := owed_watch.fire_stamp(l)) and w.timestamp() >= cut]
     return "".join(x if x.endswith("\n") else x + "\n" for x in out)
 
 
@@ -158,6 +157,21 @@ def self_test():
     check("'- FIRED' prefix is kept and holds the PR", audit([pr(6, A, "fix/r10-x")], {}, {}, r, "", set(), never) == [])
     check("null control: FIRED line aged 13 h is not held", len(audit([pr(7, A, "fix/r10-x")], {}, {}, r, "", set(), never)) == 1)
     check("null control: a stampless FIRED line is ignored", len(audit([pr(8, A, "fix/r10-x")], {}, {}, r, "", set(), never)) == 1)
+    # one stamp grammar: every ledger shape ages here exactly as owed_watch.fired stamps it
+    # (a Z-less stamp, seconds or none, each lead); the window stays HELD_H
+    shapes = [f"{lead}2026-11-{dhm}{sec}{z} FIRED #9" for lead in ("", "- ", "FIRED ", "- FIRED ")
+              for dhm in ("06T10:00", "05T20:30", "06T03:00") for sec in ("", ":15") for z in ("Z", "")] + [
+              "FIRED no stamp #9", "2026-13-06T10:00Z FIRED #9"]
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False) as fh:
+        fh.write("\n".join(shapes) + "\n")
+    stamped = owed_watch.fired(fh.name)
+    os.unlink(fh.name)
+    want = "".join(l + "\n" for w, l in stamped if w and w.timestamp() >= now - HELD_H * 3600)
+    check("every ledger shape owed_watch stamps ages here alike: 32 of 50 inside 12 h",
+          recent_lines(shapes, now) == want and want.count("\n") == 32)
+    check("null control: 20 h later owed_watch still stamps 48, none is recent",
+          recent_lines(shapes, now + 20 * 3600) == "" and sum(w is not None for w, _ in stamped) == 48)
     print(f"verdict_audit self-test: {n} checks, {bad} failed")
     return 1 if bad else 0
 

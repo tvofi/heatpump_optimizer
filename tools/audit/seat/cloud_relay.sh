@@ -285,7 +285,7 @@ relay() { # <pr> <nonce> <head> [<topic>]: with a topic, the verdict was returne
       fi
     fi
     rkey="$ref $sha $cl"
-    cls=$(${HPO_RELAY_CLASSIFY:-python3 -I "$HERE/merge_train.py" classify} "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" 2>&1); crc=$?
+    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" 2>&1); crc=$?
     case $crc in
       0|4) pending_red_clear "$state" "$rkey"; echo "cloud_relay: pending-ci draft for #$pr: CI at $cl is now GREEN (classify rc $crc)$carried; relaying" ;;
       3) pending_red_clear "$state" "$rkey"; echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(sed -n 's/^WAIT *//p' <<< "$cls" | head -n 1) (classify WAIT); the draft posts when CI is green"; return 75 ;;
@@ -892,22 +892,42 @@ stuck_arm() { # one pass over the branch locks: each held past HPO_PUSH_STUCK_SE
 # dispatch whose handoff/ or handoff-wip/<topic> moved after the fire while handoff-body/<topic> did not (absent,
 # or no newer than the fire), and whose newest code commit is older than HPO_RELAY_NOBODY_SECS (default 3600), is
 #   OWED <utc> seat-no-return refs/heads/dispatch/fixer-<topic> <sha> NO BODY <topic> code <tip12> <age>min continuation
-# where the continuation is the owed fire; `pending fold` replaces it when the wip tip's BLOCKED.md names
-# `body_push: REFUSED CARRY-LANDED` alone, which carry_fold_arm folds. Its own listing: the refs are asked by name.
+# where the continuation is the owed fire; `pending fold` replaces it when the stop names
+# `body_push: REFUSED CARRY-LANDED` alone by stop_kinds, the reading carry_fold_arm folds on. Its own listing: the refs are asked by name.
+#
+# The stop record (R11-CARRY-FOLD-REFUSAL, R10-RCA-FIXER-NOBODY-STALL C2): a fixer stops by pushing BLOCKED.md to
+# handoff-wip/<topic>, in its own words; body_push.sh's refuse keeps the refused body on handoff-wip/<topic>-body
+# beside REFUSAL, the refusal as the instrument wrote it (the step's output, `body_push: REFUSED <KIND>`, `exit <rc>`).
+# stop_record prints the text a stop's kinds are read from: the kept body's REFUSAL, never the seat's prose; with no
+# kept body, BLOCKED.md, read for the level line only. rc 1: no BLOCKED.md at the wip tip (a step push, no stop);
+# rc 2: a kept body with no REFUSAL (kept before the record), which is folded by hand and never parsed. refused_kinds
+# takes a refusal line indented or not (a seat quoting body_push's output indents it: #3481's BLOCKED.md at 78b786f4).
+# Both objects are fetched by the caller.
+stop_record() { # <wip sha> <kept body sha|empty>
+  local bw; bw=$(git show "$1:BLOCKED.md" 2>/dev/null) || return 1
+  [ -n "$2" ] || { printf '%s\n' "$bw"; return 0; }
+  git show "$2:REFUSAL" 2>/dev/null || return 2  # mut:refusalread
+}
+refused_kinds() { sed -n 's/^[[:space:]]*body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' '; }  # mut:indent
+stop_kinds() { # <wip sha> <kept body sha|empty>: the kinds, rc as stop_record's
+  local r rc=0; r=$(stop_record "$1" "$2") || rc=$?
+  printf '%s\n' "$r" | refused_kinds; return $rc
+}
 nobody_owed() { # <topic> <fire epoch> <now>: prints the why, rc 0, when the fire is owed a body
-  local nb=${HPO_RELAY_NOBODY_SECS:-3600} rs r ct newest=0 tip= bct=0 wip= kinds
+  local nb=${HPO_RELAY_NOBODY_SECS:-3600} rs r ct newest=0 tip= bct=0 wip= kept= kinds
   case $nb in ''|*[!0-9]*) return 1;; esac
-  git ls-remote origin "refs/heads/handoff/$1" "refs/heads/handoff-wip/$1" "refs/heads/handoff-body/$1" > "$state/cloud-nb.$$" 2>/dev/null || { rm -f "$state/cloud-nb.$$"; return 1; }
+  git ls-remote origin "refs/heads/handoff/$1" "refs/heads/handoff-wip/$1" "refs/heads/handoff-body/$1" "refs/heads/handoff-wip/$1-body" > "$state/cloud-nb.$$" 2>/dev/null || { rm -f "$state/cloud-nb.$$"; return 1; }
   while read -r rs r; do
     git cat-file -e "$rs^{commit}" 2>/dev/null || git fetch -q origin "$r" 2>/dev/null
     ct=$(git log -1 --format=%ct "$rs" 2>/dev/null) || continue
     case $r in
       refs/heads/handoff-body/*) bct=$ct ;;
+      "refs/heads/handoff-wip/$1-body") kept=$rs ;;  # the kept body is no code push
       *) [ "$r" != "refs/heads/handoff-wip/$1" ] || wip=$rs; [ "$ct" -le "$newest" ] || { newest=$ct; tip=$rs; } ;;
     esac
   done < "$state/cloud-nb.$$"; rm -f "$state/cloud-nb.$$"
   [ "$newest" -gt "$2" ] && [ "$bct" -le "$2" ] && [ $(($3 - newest)) -gt "$nb" ] || return 1  # mut:nobodyage
-  kinds=$( [ -z "$wip" ] || git show "$wip:BLOCKED.md" 2>/dev/null | sed -n 's/^body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' ')
+  kinds=$( [ -z "$wip" ] || [ -z "$kept" ] || stop_kinds "$wip" "$kept")  # carry_fold_arm folds only a kept body's REFUSAL
   echo "NO BODY $1 code ${tip:0:12} $((($3 - newest) / 60))min $([ "$kinds" = "CARRY-LANDED " ] && echo pending fold || echo continuation)"
 }
 noreturn_arm() {
@@ -1018,12 +1038,12 @@ fold_superseded() { # <topic> <wip sha> <handoff-body sha|empty> <merged fix bra
   local w b; w=$(git log -1 --format=%ct "$2" 2>/dev/null) && b=$(git log -1 --format=%ct "$3" 2>/dev/null) || return 1
   [ "$b" -gt "$w" ]  # mut:foldlater
 }
-carry_fold_arm() { # one pass over handoff-wip/<topic> refs whose BLOCKED.md names CARRY-LANDED alone: fold the kept body's carries, re-run body_push.sh
-  # A cloud fixer may not write the roster, so body_push.sh's CARRY-LANDED refusal (exit 4; each refusal prints
-  # `body_push: REFUSED <KIND>` into the BLOCKED.md the fixer pushes) stranded it until a seat landed the carries
-  # by hand (4 times on 2026-11-06, twice more on 11-07). The refusal is folded only when it is the ONLY kind the
-  # BLOCKED.md names and the refused body is kept on handoff-wip/<topic>-body; any other BLOCKED.md prints a tick
-  # line and folds nothing. carry_fold.py is the designated roster writer; HPO_RELAY_FOLD / HPO_RELAY_BODYPUSH replace the two steps.
+carry_fold_arm() { # one pass over handoff-wip/<topic> stops whose kept body's REFUSAL names CARRY-LANDED alone: fold its carries, re-run body_push.sh
+  # A cloud fixer may not write the roster, so body_push.sh's CARRY-LANDED refusal (exit 4) stranded it until a seat
+  # landed the carries by hand (4 times on 2026-11-06, twice more on 11-07). A stop is a BLOCKED.md at handoff-wip/<topic>;
+  # its kinds are stop_kinds': the REFUSAL body_push.sh keeps beside the refused body on handoff-wip/<topic>-body, never
+  # the BLOCKED.md prose. It is folded only when CARRY-LANDED is the ONLY kind the REFUSAL names; a kept body with no
+  # REFUSAL is one `predates REFUSAL` line, never parsed; any other stop prints a tick line and folds nothing. carry_fold.py is the designated roster writer; HPO_RELAY_FOLD / HPO_RELAY_BODYPUSH replace the two steps.
   # Every judged (wip sha, body sha) is memoed in cloud-fold-judged, `<topic> <wip> <body|-> <outcome> <epoch> <blob|-> <handoff tip|-> [<OWED line>]`
   # (P580); a (topic, body) cloud-folded holds is skipped unmemoed. body_push.sh keeps every refused body as a NEW parentless
   # commit, so a failure memoed under the kept commit never hits again (r10-train-residue: four kept commits in an hour,
@@ -1034,7 +1054,7 @@ carry_fold_arm() { # one pass over handoff-wip/<topic> refs whose BLOCKED.md nam
   # fetch in this checkout overwrites, and only at that ref's ls-remote tip (P556). A topic fold_superseded reads as
   # moved on (a later handoff-body/<topic>, or fix/<topic>[-pr] merged into origin/main by a local git log) is skipped:
   # no level line, no fold, no memo.
-  local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} sha ref topic bw bsha kinds wt body why rc memo now mo me ml htip head mb mh blob fo fe fb fh fl rt
+  local state=${HPO_STATE_DIR:-$HOME/.local/state/hpo} sha ref topic bw bsha kinds wt body why rc memo now mo me ml htip head mb mh blob fo fe fb fh fl rt src
   git ls-remote origin 'refs/heads/handoff-wip/*' 'refs/heads/handoff/*' 'refs/heads/handoff-body/*' > "$state/cloud-wip.$$" \
     || { echo "cloud_relay: could not list handoff-wip refs; the carry-fold level stays as it was" >&2; rm -f "$state/cloud-wip.$$"; return 0; }
   memo=$state/cloud-fold-judged; now=$(date +%s)
@@ -1063,16 +1083,24 @@ carry_fold_arm() { # one pass over handoff-wip/<topic> refs whose BLOCKED.md nam
     fi
     blob=-
     [ -f "$state/cloud-folded" ] && grep -qxF "$topic $bsha" "$state/cloud-folded" && continue
-    git fetch -q origin "$ref" 2>/dev/null && bw=$(git show "$sha:BLOCKED.md" 2>/dev/null) || continue
-    kinds=$(printf '%s\n' "$bw" | sed -n 's/^body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' ')
+    git fetch -q origin "$ref" 2>/dev/null || continue
+    [ -z "$bsha" ] || git fetch -q origin "refs/heads/handoff-wip/$topic-body" 2>/dev/null \
+      || { echo "cloud_relay: could not fetch handoff-wip/$topic-body; nothing folded" >&2; continue; }
+    rc=0; bw=$(stop_record "$sha" "$bsha") || rc=$?
+    [ $rc != 1 ] || continue  # no BLOCKED.md: a step push, not a stop
+    if [ $rc = 2 ]; then  # mut:predates
+      why="kept body handoff-wip/$topic-body ${bsha:0:12} predates REFUSAL: fold by hand"; echo "cloud_relay: OWED carry-fold $topic ${sha:0:12} $why"
+      fold_judge "$memo.$$" "$state/cloud-level-fold.$$" "$topic" "$sha" "$bsha" blocked "$now" - "${htip:--}" "$(level_line carry-fold "$ref" "$sha" "$why")"; continue
+    fi
+    kinds=$(printf '%s\n' "$bw" | refused_kinds); src=REFUSAL; [ -n "$bsha" ] || src=BLOCKED.md
     if [ "$kinds" != "CARRY-LANDED " ] || [ -z "$bsha" ]; then  # mut:foldonly
-      why="BLOCKED.md names ${kinds:-no refusal line}${bsha:+; }${bsha:-and no kept body}: not CARRY-LANDED alone, nothing folded"
+      why="$src names ${kinds:-no refusal line}${bsha:+; }${bsha:-and no kept body}: not CARRY-LANDED alone, nothing folded"
       case " $kinds" in *" PREDICTOR "*) rt=$(owed_red_text "$topic" "$bw") && [ -n "$rt" ] && why="$why; $rt";; esac  # mut:owedred
       echo "cloud_relay: OWED carry-fold $topic ${sha:0:12} $why"
       fold_judge "$memo.$$" "$state/cloud-level-fold.$$" "$topic" "$sha" "$bsha" blocked "$now" - "${htip:--}" "$(level_line carry-fold "$ref" "$sha" "$why")"; continue
     fi
     body=$state/cloud-fold-$topic.md
-    git fetch -q origin "refs/heads/handoff-wip/$topic-body" 2>/dev/null && git show "$bsha:BODY.md" > "$body" 2>/dev/null \
+    git show "$bsha:BODY.md" > "$body" 2>/dev/null \
       || { echo "cloud_relay: no BODY.md at handoff-wip/$topic-body; nothing folded" >&2; continue; }
     blob=$(git rev-parse "$bsha:BODY.md" 2>/dev/null || echo -)
     rc=0; why=$(${HPO_RELAY_FOLD:-python3 -I "$HERE/carry_fold.py"} --body "$body" --topic "$topic" --worktree "$state/cloud-fold-wt" 2>&1) || rc=$?
@@ -1466,11 +1494,11 @@ EOF
   mkp() { mk 72 $h $h $n; rm -rf "$t/pr"; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "pc $h $((c=c+1))" > "$t/pr/ev/e"
     printf 'Fix review: merge %s\n\nbus-nonce: %s\npending-ci: tests / fast gate\n' "$h" "$n" > "$t/pr/verdict.md"
     git -C "$t/pr" add -A; git -C "$t/pr" commit -qm "verdict 72 $h"; git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/rev-72-${n:0:8}"; }
-  export HPO_RELAY_CLASSIFY=$clstub HPO_RELAY_PRHEAD=$phh; mkp
+  export HPO_CLASSIFY=$clstub HPO_RELAY_PRHEAD=$phh; mkp
   echo 3 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "a pending-ci draft over a WAIT head is held (rc 75), one HELD-PENDING-CI line naming the context" 0 test "$rc" = 75 -a -n "$(grep -m1 'HELD-PENDING-CI #72 .*tests / fast gate' <<< "$out")"
   chk "and nothing is pushed or recorded while it is held" 0 test ! -s "$t/pushed" -a ! -s "$t/state/cloud-relayed"
-  chk "classify was asked the head and the PR" 0 grep -qx "$h --repo tvofi/heatpump_optimizer --pr 72" "$t/classify.args"
+  chk "classify was asked the head and the PR" 0 grep -qx "classify $h --repo tvofi/heatpump_optimizer --pr 72" "$t/classify.args"
   echo 1 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "a pending-ci draft over a RED head is held (rc 75), naming the red, not refused (R10-REVIEW-DISPATCH-RESIDUE carry 23)" 0 test "$rc" = 75 -a -n "$(grep -m1 "HELD-PENDING-CI-RED #72 $h: tests / fast gate red: x (classify RED)" <<< "$out")"
   export HPO_RELAY_PRHEAD=$phm HPO_RELAY_CARRY=$cstubno; echo 0 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
@@ -1485,7 +1513,7 @@ EOF
   rm -f "$t/state/cloud-relayed" "$t/pushed" "$t/carry.args" "$t/classify.args"; mkp
   export HPO_RELAY_PRHEAD=$phm HPO_RELAY_CARRY=$cstubok; echo 0 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "moved head + review_carry CARRY + GREEN at the live head posts on #72, saying the verdict was carried" 0 test "$rc" = 0 -a "$(cat "$t/pushed")" = 72 -a -n "$(grep -m1 'GREEN.*verdict carried from' <<< "$out")"
-  chk "and review_carry was asked drafted head then live head, and classify the live head" 0 grep -qx "$h $PH --verdict-only" "$t/carry.args" -a "$(cut -d' ' -f1 "$t/classify.args")" = "$PH"
+  chk "and review_carry was asked drafted head then live head, and classify the live head" 0 grep -qx "$h $PH --verdict-only" "$t/carry.args" -a "$(cut -d' ' -f2 "$t/classify.args")" = "$PH"
   rm -f "$t/state/cloud-relayed" "$t/pushed"; mkp; export HPO_RELAY_CARRY=$cstubno; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "moved head + review_carry FRESH-REVIEW + GREEN refuses (rc 2), posts nothing, owes the re-dispatch" 0 test "$rc" = 2 -a ! -s "$t/pushed" -a -n "$(grep -m1 "^cloud_relay: OWED re-dispatch #72 $PH" <<< "$out")"
   export HPO_RELAY_CARRY=$cstubun; out=$(relay 72 $n $h 2>&1); rc=$?
@@ -1515,7 +1543,7 @@ EOF
   export HPO_RELAY_PENDING_RED_SECS=60; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "null control: a numeric bound at the same GREEN head posts" 0 test "$rc" = 0 -a "$(cat "$t/pushed")" = 72
   unset HPO_RELAY_PENDING_RED_SECS HPO_RELAY_CARRY; rm -f "$t/state/cloud-pending-red"
-  unset HPO_RELAY_CLASSIFY HPO_RELAY_PRHEAD
+  unset HPO_CLASSIFY HPO_RELAY_PRHEAD
   # the handoff arm (a bare origin holds PR branches, handoff/ and handoff-body/ refs)
   unset HPO_RELAY_PUSH; export HPO_RELAY_PUSH=$stub; LOG=$t/pass.log; : > "$LOG"; CONFIRM=
   prs=$t/prs.tsv; ustub=$t/ustub.sh; dstub=$t/dstub.sh; astub=$t/astub.sh; N40=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -2263,8 +2291,10 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   nrc dispatch/fixer-nb-body 10800; nrc handoff/nb-body 7200; nrc handoff-body/nb-body 1800
   nrc dispatch/fixer-nb-young 10800; nrc handoff-wip/nb-young 1800
   nrc dispatch/fixer-nb-old-body 10800; nrc handoff-body/nb-old-body 20000; nrc handoff-wip/nb-old-body 3660
-  printf 'Question: none\nbody_push: REFUSED CARRY-LANDED\n' > "$t/nr/BLOCKED.md"; git -C "$t/nr" add BLOCKED.md
-  nrc dispatch/fixer-nb-fold 10800; nrc handoff-wip/nb-fold 3660; git -C "$t/nr" rm -q --cached BLOCKED.md; rm -f "$t/nr/BLOCKED.md"
+  printf 'Question: none\n    body_push: REFUSED CARRY-LANDED\n' > "$t/nr/BLOCKED.md"; git -C "$t/nr" add BLOCKED.md
+  nrc dispatch/fixer-nb-fold 10800; nrc handoff-wip/nb-fold 3660; nrc dispatch/fixer-nb-nokept 10800; nrc handoff-wip/nb-nokept 3660
+  printf 'body_push: REFUSED CARRY-LANDED\nexit 4\n' > "$t/nr/REFUSAL"; git -C "$t/nr" add REFUSAL; nrc handoff-wip/nb-fold-body 3600
+  git -C "$t/nr" rm -q --cached BLOCKED.md REFUSAL; rm -f "$t/nr/BLOCKED.md" "$t/nr/REFUSAL"
   nrc dispatch/fixer-nb-win 300000; nrc handoff/nb-win 3660
   nro=$(noreturn_arm 2>&1)
   chk "carry 0: code pushed 61 min ago with no body since the fire is owed NO BODY ... continuation" 0 \
@@ -2272,10 +2302,11 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "carry 0: a body pushed 30 min ago, after the fire, is a return: silent" 1 grep -q "NO BODY nb-body " <<< "$nro"
   chk "carry 0: code 30 min old, under the bound, is silent" 1 grep -q "NO BODY nb-young " <<< "$nro"
   chk "carry 0: a body older than the fire is not a return: owed" 0 grep -q "NO BODY nb-old-body code " <<< "$nro"
-  chk "carry 0: a wip BLOCKED.md naming CARRY-LANDED alone is owed as the pending fold" 0 grep -qE "NO BODY nb-fold code [0-9a-f]{12} 6[12]min pending fold" <<< "$nro"
+  chk "carry 0: a stop whose kept body's REFUSAL names CARRY-LANDED alone is owed as the pending fold, its BLOCKED.md indented" 0 grep -qE "NO BODY nb-fold code [0-9a-f]{12} 6[12]min pending fold" <<< "$nro"
+  chk "null control: the same BLOCKED.md with no kept body is no pending fold (carry_fold_arm folds only a kept REFUSAL)" 0 grep -qE "NO BODY nb-nokept code [0-9a-f]{12} 6[12]min continuation" <<< "$nro"
   chk "carry 0: a fire past HPO_RELAY_NORETURN_WINDOW_SECS stays silent (the win fall-off, dr-nobody-gate)" 1 grep -q "nb-win" <<< "$nro"
   chk "carry 0: none of these is also SEAT ENDED NO RETURN (each moved code after its fire)" 1 grep -q "SEAT ENDED NO RETURN nb-" <<< "$nro"
-  for r in nb-code nb-body nb-young nb-old-body nb-fold nb-win; do git -C "$t/nro.git" update-ref -d "refs/heads/dispatch/fixer-$r"; done; LOG=$t/nr.log
+  for r in nb-code nb-body nb-young nb-old-body nb-fold nb-nokept nb-win; do git -C "$t/nro.git" update-ref -d "refs/heads/dispatch/fixer-$r"; done; LOG=$t/nr.log
   nrc dispatch/fixer-r10-agreement-bootstrap 10800; nrc handoff/r10-agreement-bootstrap-p1 3600
   nrc dispatch/fixer-r10-roster-ops 10800; nrc handoff/r10-roster-ops-2 3600
   nrc dispatch/fixer-r10-deeplink 10800; nrc handoff/r10-deeplink-census 3600
@@ -2320,16 +2351,20 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   # handoff-wip/<topic>-body, is folded (carry_fold.py) and re-pushed (body_push.sh); any other block prints a line and folds nothing.
   throwaway_git_init "$t/cf.git" -q --bare; throwaway_git_init "$t/cfw" -q; cd "$t/cfw" || exit 1
   git remote add origin "$t/cf.git"; LOG=$t/cf.log; : > "$LOG"; rm -rf "$t/state/cloud-folded"
-  cfref() { # cfref <ref> <file> <content>: a one-file orphan commit at <ref> on the origin
-    rm -rf "$t/cfx"; throwaway_git_init "$t/cfx" -q; printf '%s\n' "$3" > "$t/cfx/$2"; git -C "$t/cfx" add -A; git -C "$t/cfx" commit -qm x
+  cfref() { # cfref <ref> <file> <content> [<file> <content>]: a one- or two-file orphan commit at <ref> on the origin
+    rm -rf "$t/cfx"; throwaway_git_init "$t/cfx" -q; printf '%s\n' "$3" > "$t/cfx/$2"; [ $# -lt 5 ] || printf '%s\n' "$5" > "$t/cfx/$4"
+    git -C "$t/cfx" add -A; git -C "$t/cfx" commit -qm x
     git -C "$t/cf.git" fetch -qf "$t/cfx" "HEAD:refs/heads/$1"; }
+  # cfkept <topic> <body> [<record>]: the kept body body_push.sh's refuse writes, BODY.md beside its REFUSAL record (default CARRY-LANDED).
+  CFLANDED=$(printf 'landed-stub: carry 0 is not in its group\nbody_push: a carry above is not in its group'"'"'s brief or carries\nbody_push: REFUSED CARRY-LANDED\nexit 4')
+  cfkept() { cfref "handoff-wip/$1-body" BODY.md "$2" REFUSAL "${3:-$CFLANDED}"; }
   # The body_push.sh stand-in runs inside the fold's code worktree: it records that worktree's HEAD, and refuses topic cf-g.
   printf '#!/bin/bash\necho "$@" >> %s/folds\n' "$t" > "$t/foldstub"
   printf '#!/bin/bash\necho "$@" >> %s/bps\ngit rev-parse HEAD >> %s/heads\ngit for-each-ref refs/hpo-relay/fold/ >> %s/privrefs\n[ "$1" != cf-g ]\n' "$t" "$t" "$t" > "$t/bpstub"
   chmod +x "$t/foldstub" "$t/bpstub"; export HPO_RELAY_FOLD=$t/foldstub HPO_RELAY_BODYPUSH=$t/bpstub
   cftip() { git ls-remote origin "refs/heads/$1" | awk 'NF { print $1; exit }'; }
   cfref main code.txt "main's tip"; cfref handoff/cf-a code.txt "code A"
-  cfref handoff-wip/cf-a BLOCKED.md "$(printf 'the carries\nbody_push: REFUSED CARRY-LANDED')"; cfref handoff-wip/cf-a-body BODY.md "the body A"
+  cfref handoff-wip/cf-a BLOCKED.md "$(printf 'the carries\nbody_push: REFUSED CARRY-LANDED')"; cfkept cf-a "the body A"
   cfo=$(carry_fold_arm 2>&1)
   chk "null control (carry 14): a sequential fold pushes the body from a worktree at handoff/cf-a's tip" 0 grep -qx "$(cftip handoff/cf-a)" "$t/heads"
   chk "a CARRY-LANDED-only block is folded by carry_fold.py on the kept body" 0 grep -q -- "--topic cf-a " "$t/folds"
@@ -2341,27 +2376,27 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "a folded (topic, body) whose wip ref moved is not folded again" 0 test "$(grep -c -- '--topic cf-a ' "$t/folds")" = 1
   rm -f "$t/folds" "$t/bps"; carry_fold_arm >/dev/null 2>&1
   chk "a folded body is not folded twice (same topic and body sha)" 1 test -e "$t/folds"
-  cfref handoff-wip/cf-b BLOCKED.md "$(printf 'body_push: REFUSED CARRY-LANDED\nbody_push: REFUSED BODY-LINT')"; cfref handoff-wip/cf-b-body BODY.md "the body B"
+  cfref handoff-wip/cf-b BLOCKED.md "$(printf 'body_push: REFUSED CARRY-LANDED\nbody_push: REFUSED BODY-LINT')"; cfkept cf-b "the body B" "$(printf 'body_push: REFUSED CARRY-LANDED\nbody_push: REFUSED BODY-LINT\nexit 1')"
   rm -f "$t/folds" "$t/bps"; cfo=$(carry_fold_arm 2>&1)
   chk "null control: CARRY-LANDED plus another refusal folds nothing" 1 test -e "$t/folds"
   chk "... runs no body_push.sh" 1 test -e "$t/bps"
   chk "... and prints its tick line naming both kinds" 0 grep -q "OWED carry-fold cf-b .*BODY-LINT CARRY-LANDED" <<< "$cfo"
   chk "... which is on the level" 0 grep -q "carry-fold .*cf-b" "$LOG.level"
-  cfref handoff-wip/cf-c BLOCKED.md "the fixer is stuck on a design question"; cfref handoff-wip/cf-c-body BODY.md "the body C"
+  cfref handoff-wip/cf-c BLOCKED.md "the fixer is stuck on a design question"; cfkept cf-c "the body C" "$(printf 'body_push: REFUSE head-stale: ## Head does not name the code sha\nexit 1')"
   rm -f "$t/folds"; cfo=$(carry_fold_arm 2>&1)
-  chk "a block with no refusal line folds nothing and prints its line" 0 grep -q "OWED carry-fold cf-c .*no refusal line" <<< "$cfo"
+  chk "a kept REFUSAL with no refusal line (head-stale) folds nothing and prints its line" 0 grep -q "OWED carry-fold cf-c .*REFUSAL names no refusal line" <<< "$cfo"
   chk "... and ran no fold" 1 test -e "$t/folds"
-  printf '#!/bin/bash\nexit 1\n' > "$t/foldstub"; cfref handoff-wip/cf-d BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-d-body BODY.md "the body D"
+  printf '#!/bin/bash\nexit 1\n' > "$t/foldstub"; cfref handoff-wip/cf-d BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-d "the body D"
   rm -f "$t/bps"; cfo=$(carry_fold_arm 2>&1)
   chk "a fold that fails (rc 1) re-runs no body_push.sh and stays owed" 0 grep -q "OWED carry-fold cf-d .*carry_fold rc=1" <<< "$cfo"
   chk "... with no body_push" 1 test -e "$t/bps"
   # Carry 14 (P556): the fold's worktree is added at a private ref, never FETCH_HEAD, and the body is pushed only from handoff/<topic>'s tip.
   printf '#!/bin/bash\necho "$@" >> %s/folds\n' "$t" > "$t/foldstub"
-  cfref handoff/cf-e code.txt "code E"; cfref handoff-wip/cf-e BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-e-body BODY.md "the body E"
+  cfref handoff/cf-e code.txt "code E"; cfref handoff-wip/cf-e BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-e "the body E"
   rm -f "$t/heads"; cfo=$(git() { [ "$1 $2" != "worktree add" ] || command git fetch -q origin main; command git "$@"; }; carry_fold_arm 2>&1)
   chk "a fold with a concurrent fetch of main before its worktree add still pushes from handoff/cf-e's tip (carry 14)" 0 grep -qx "$(cftip handoff/cf-e)" "$t/heads"
   chk "... and never from main's tip" 1 grep -qx "$(cftip main)" "$t/heads"
-  cfref handoff/cf-f code.txt "code F"; cfref handoff-wip/cf-f BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-f-body BODY.md "the body F"
+  cfref handoff/cf-f code.txt "code F"; cfref handoff-wip/cf-f BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-f "the body F"
   : > "$t/bps"; cfo=$(git() { if [ "$1 $2" = "worktree add" ]; then command git fetch -q origin main; set -- "${@:1:$#-1}" FETCH_HEAD; fi; command git "$@"; }; carry_fold_arm 2>&1)
   chk "a fold worktree that lands off the handoff tip is OWED with both heads (carry 14)" 0 \
     grep -q "OWED carry-fold cf-f worktree at $(cftip main | cut -c1-12), handoff at $(cftip handoff/cf-f | cut -c1-12)" <<< "$cfo"
@@ -2374,11 +2409,11 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "... as does a failed fold's, inside its retry bound" 0 grep -q "carry-fold refs/heads/handoff-wip/cf-d .*carry_fold rc=1" "$LOG.level"
   chk "... and a mislanded worktree's" 0 grep -q "carry-fold refs/heads/handoff-wip/cf-f .*worktree at" "$LOG.level"
   chk "... and no judged topic is folded again" 1 test -e "$t/folds"
-  cfref handoff-wip/cf-c BLOCKED.md "the fixer is stuck on a second question"; cfref handoff-wip/cf-b-body BODY.md "the body B, again"
+  cfref handoff-wip/cf-c BLOCKED.md "the fixer is stuck on a second question"; cfkept cf-b "the body B, again" "$(printf 'body_push: REFUSED CARRY-LANDED\nbody_push: REFUSED BODY-LINT\nexit 1')"
   : > "$t/fetches"; cfo=$(git() { [ "$1" != fetch ] || echo "$*" >> "$t/fetches"; command git "$@"; }; carry_fold_arm 2>&1)
   chk "null control: a moved wip ref is judged again" 0 grep -q "handoff-wip/cf-c\$" "$t/fetches"
   chk "... as is a moved body ref" 0 grep -q "OWED carry-fold cf-b " <<< "$cfo"
-  cfref handoff/cf-g code.txt "code G"; cfref handoff-wip/cf-g BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-g-body BODY.md "the body G"
+  cfref handoff/cf-g code.txt "code G"; cfref handoff-wip/cf-g BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-g "the body G"
   rm -f "$t/folds"; cfo=$(carry_fold_arm 2>&1)
   chk "a body push that fails after the fold is OWED" 0 grep -q "OWED carry-fold cf-g .*body_push rc=1" <<< "$cfo"
   : > "$t/folds"; carry_fold_arm >/dev/null 2>&1
@@ -2389,13 +2424,13 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "... and retried once it is" 0 grep -q -- "--topic cf-g " "$t/folds"
   # The production body_push.sh line (no HPO_RELAY_BODYPUSH): HERE points at a stand-in body_push.sh that records its working tree's HEAD.
   mkdir -p "$t/fakehere"; printf '#!/bin/bash\necho "$@" >> %s/rbps\ngit rev-parse HEAD >> %s/rheads\n' "$t" "$t" > "$t/fakehere/body_push.sh"
-  cfref handoff/cf-i code.txt "code I"; cfref handoff-wip/cf-i BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-i-body BODY.md "the body I"
+  cfref handoff/cf-i code.txt "code I"; cfref handoff-wip/cf-i BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-i "the body I"
   : > "$t/rbps"; : > "$t/rheads"; cfo=$(unset HPO_RELAY_BODYPUSH; HERE=$t/fakehere; carry_fold_arm 2>&1)
   chk "the production body_push.sh line runs the script on the kept body (carry 14)" 0 grep -q "^cf-i .*cloud-fold-cf-i.md" "$t/rbps"
   chk "... inside the worktree at handoff/cf-i's tip, not the relay's own checkout" 0 grep -qx "$(cftip handoff/cf-i)" "$t/rheads"
   chk "... and never at main's tip" 1 grep -qx "$(cftip main)" "$t/rheads"
   # A CARRY-LANDED topic with no handoff/<topic> is OWED on the level, never recorded as folded or announced.
-  cfref handoff-wip/cf-h BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-h-body BODY.md "the body H"
+  cfref handoff-wip/cf-h BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-h "the body H"
   : > "$t/bps"; cfo=$(carry_fold_arm 2>&1)
   chk "a CARRY-LANDED topic with no handoff/<topic> is OWED" 0 grep -q "OWED carry-fold cf-h .*no handoff/cf-h" <<< "$cfo"
   chk "... on the level" 0 grep -q "carry-fold refs/heads/handoff-wip/cf-h .*no handoff/cf-h" "$LOG.level"
@@ -2406,23 +2441,23 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   # body with the same stop, BODY.md blob and handoff tip, and runs again when any of the three moves.
   printf '#!/bin/bash\necho "$@" >> %s/bpk\nexit 1\n' "$t" > "$t/bpfail"; chmod +x "$t/bpfail"; export HPO_RELAY_BODYPUSH=$t/bpfail
   : > "$t/bpk"; cfref handoff/cf-k code.txt "code K"; cfref handoff-wip/cf-k BLOCKED.md "body_push: REFUSED CARRY-LANDED"
-  cfref handoff-wip/cf-k-body BODY.md "the body K"
+  cfkept cf-k "the body K"
   cfo=$(carry_fold_arm 2>&1); kb1=$(cftip handoff-wip/cf-k-body)
   chk "null control (carry 17): a stop with no record runs body_push.sh as today" 1 test "$(grep -c '^cf-k ' "$t/bpk")" != 1
-  GIT_AUTHOR_DATE="2001-01-01T00:00:00Z" GIT_COMMITTER_DATE="2001-01-01T00:00:00Z" cfref handoff-wip/cf-k-body BODY.md "the body K"
+  GIT_AUTHOR_DATE="2001-01-01T00:00:00Z" GIT_COMMITTER_DATE="2001-01-01T00:00:00Z" cfkept cf-k "the body K"
   chk "the train-residue shape: the refused body is kept again as a new commit with the same BODY.md blob" 1 test "$(cftip handoff-wip/cf-k-body)" = "$kb1"
   cfo=$(carry_fold_arm 2>&1)
   chk "... and is not pushed again (same stop, blob and handoff tip)" 0 test "$(grep -c '^cf-k ' "$t/bpk")" = 1
   chk "... the tick line says OWED, unchanged since the first failure" 0 grep -q "OWED carry-fold cf-k unchanged since 20[0-9-]*T[0-9:]*Z: body_push rc=1" <<< "$cfo"
   chk "... and its OWED level line still stands" 0 grep -q "carry-fold refs/heads/handoff-wip/cf-k .*body_push rc=1" "$LOG.level"
-  cfref handoff-wip/cf-k-body BODY.md "the body K, edited"; carry_fold_arm >/dev/null 2>&1
+  cfkept cf-k "the body K, edited"; carry_fold_arm >/dev/null 2>&1
   chk "a changed BODY.md blob runs body_push.sh again" 0 test "$(grep -c '^cf-k ' "$t/bpk")" = 2
-  GIT_AUTHOR_DATE="2002-01-01T00:00:00Z" GIT_COMMITTER_DATE="2002-01-01T00:00:00Z" cfref handoff-wip/cf-k-body BODY.md "the body K, edited"; carry_fold_arm >/dev/null 2>&1
+  GIT_AUTHOR_DATE="2002-01-01T00:00:00Z" GIT_COMMITTER_DATE="2002-01-01T00:00:00Z" cfkept cf-k "the body K, edited"; carry_fold_arm >/dev/null 2>&1
   chk "null control: the edited body kept again as a new commit is skipped" 0 test "$(grep -c '^cf-k ' "$t/bpk")" = 2
-  GIT_AUTHOR_DATE="2003-01-01T00:00:00Z" GIT_COMMITTER_DATE="2003-01-01T00:00:00Z" cfref handoff-wip/cf-k-body BODY.md "the body K, edited"
+  GIT_AUTHOR_DATE="2003-01-01T00:00:00Z" GIT_COMMITTER_DATE="2003-01-01T00:00:00Z" cfkept cf-k "the body K, edited"
   cfref handoff/cf-k code.txt "code K, moved"; carry_fold_arm >/dev/null 2>&1
   chk "a moved handoff/<topic> tip with the same blob runs body_push.sh again" 0 test "$(grep -c '^cf-k ' "$t/bpk")" = 3
-  GIT_AUTHOR_DATE="2004-01-01T00:00:00Z" GIT_COMMITTER_DATE="2004-01-01T00:00:00Z" cfref handoff-wip/cf-k-body BODY.md "the body K, edited"
+  GIT_AUTHOR_DATE="2004-01-01T00:00:00Z" GIT_COMMITTER_DATE="2004-01-01T00:00:00Z" cfkept cf-k "the body K, edited"
   awk -v e=$(( $(date +%s) - 3601 )) '$1 == "cf-k" { $5 = e } 1' "$t/state/cloud-fold-judged" > "$t/memo" && mv "$t/memo" "$t/state/cloud-fold-judged"
   carry_fold_arm >/dev/null 2>&1
   chk "a record an hour old no longer stands over a new kept commit" 0 test "$(grep -c '^cf-k ' "$t/bpk")" = 4
@@ -2430,10 +2465,10 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   printf '#!/bin/bash\necho "$@" >> %s/fk\necho "fold refused"; exit 1\n' "$t" > "$t/foldfail"; chmod +x "$t/foldfail"
   fsave=${HPO_RELAY_FOLD:-}; export HPO_RELAY_FOLD=$t/foldfail; : > "$t/fk"
   cfref handoff/cf-f code.txt "code F"; cfref handoff-wip/cf-f BLOCKED.md "body_push: REFUSED CARRY-LANDED"
-  cfref handoff-wip/cf-f-body BODY.md "the body F"; carry_fold_arm >/dev/null 2>&1
+  cfkept cf-f "the body F"; carry_fold_arm >/dev/null 2>&1
   e0=$(( $(date +%s) - 1800 ))
   awk -v e=$e0 '$1 == "cf-f" { $5 = e } 1' "$t/state/cloud-fold-judged" > "$t/memo" && mv "$t/memo" "$t/state/cloud-fold-judged"
-  GIT_AUTHOR_DATE="2005-01-01T00:00:00Z" GIT_COMMITTER_DATE="2005-01-01T00:00:00Z" cfref handoff-wip/cf-f-body BODY.md "the body F"
+  GIT_AUTHOR_DATE="2005-01-01T00:00:00Z" GIT_COMMITTER_DATE="2005-01-01T00:00:00Z" cfkept cf-f "the body F"
   cfo=$(carry_fold_arm 2>&1)
   chk "a failed carry_fold.py (fold-failed) stands over a re-kept body with the same blob and handoff tip" 0 test "$(grep -c 'topic cf-f ' "$t/fk")" = 1
   chk "... its tick line says OWED, unchanged" 0 grep -q "OWED carry-fold cf-f unchanged since" <<< "$cfo"
@@ -2449,7 +2484,7 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   GIT_COMMITTER_DATE="2011-01-01T00:00:00Z" cfref handoff-body/cf-n BODY.md "the returned body N"
   GIT_COMMITTER_DATE="2012-01-01T00:00:00Z" cfref handoff-wip/cf-o BLOCKED.md "the fixer is stuck"
   GIT_COMMITTER_DATE="2011-01-01T00:00:00Z" cfref handoff-body/cf-o BODY.md "an earlier body O"
-  cfref handoff-wip/cf-p BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-p-body BODY.md "the body P"
+  cfref handoff-wip/cf-p BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfkept cf-p "the body P"
   cfref handoff-wip/cf-q BLOCKED.md "the fixer is stuck"
   rm -rf "$t/cfx"; throwaway_git_init "$t/cfx" -q; git -C "$t/cfx" commit -q --allow-empty -m base
   git -C "$t/cfx" commit -q --allow-empty -m side; git -C "$t/cfx" reset -q --hard HEAD~1
@@ -2477,6 +2512,23 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "null control: a PREDICTOR refusal naming no owed red adds no text and reads no check" 0 \
     test -z "$(grep 'cf-n.*owed red text' "$LOG.level")" -a ! -e "$t/state/cloud-owed-red-cf-n.md" -a ! -e "$t/fl.calls" -a -n "$(grep 'carry-fold refs/heads/handoff-wip/cf-n' "$LOG.level")"
   unset HPO_RELAY_OWED HPO_RELAY_FAILLOGS
+  # R11-CARRY-FOLD-REFUSAL (R10-RCA-FIXER-NOBODY-STALL C2): a stop's kinds are the kept body's REFUSAL, body_push.sh's
+  # record, never the seat's BLOCKED.md prose; BLOCKED.md is read only with no kept body, for the level, indented or not.
+  : > "$t/folds"
+  cfref handoff/cf-r code.txt "code R"; cfref handoff-wip/cf-r BLOCKED.md "$(printf 'Question: none\n    body_push: REFUSED CARRY-LANDED\n    exit 4')"; cfkept cf-r "the body R"
+  cfref handoff/cf-s code.txt "code S"; cfref handoff-wip/cf-s BLOCKED.md "body_push stopped on a carry the roster lacks; the kept body holds it"; cfkept cf-s "the body S"
+  cfref handoff/cf-t code.txt "code T"; cfref handoff-wip/cf-t BLOCKED.md "body_push: REFUSED CARRY-LANDED"; cfref handoff-wip/cf-t-body BODY.md "the body T"
+  cfref handoff-wip/cf-u BLOCKED.md "$(printf 'Question: none\n    body_push: REFUSED CARRY-LANDED')"
+  cfref handoff/cf-v code.txt "code V"; cfref handoff-wip/cf-v code.txt "a step push"; cfkept cf-v "the body V"
+  cfo=$(carry_fold_arm 2>&1)
+  chk "a kept REFUSAL naming CARRY-LANDED alone folds under an indented BLOCKED.md quote (#3481's shape, carry 7)" 0 grep -q -- "--topic cf-r " "$t/folds"
+  chk "... and under a BLOCKED.md of prose naming no refusal line (the r10-standing-contracts-p2 shape)" 0 grep -q -- "--topic cf-s " "$t/folds"
+  chk "null control: a kept body with no REFUSAL folds nothing, though its BLOCKED.md names CARRY-LANDED at column 0" 1 grep -q -- "--topic cf-t " "$t/folds"
+  chk "... and is one predates line on the level, folded by hand" 0 grep -q "carry-fold refs/heads/handoff-wip/cf-t [0-9a-f]* kept body handoff-wip/cf-t-body [0-9a-f]\{12\} predates REFUSAL: fold by hand$" "$LOG.level"
+  chk "an indented refusal line with no kept body is read for the level line (carry 7)" 0 grep -q "carry-fold refs/heads/handoff-wip/cf-u .*BLOCKED.md names CARRY-LANDED and no kept body" "$LOG.level"
+  chk "... and folds nothing" 1 grep -q -- "--topic cf-u " "$t/folds"
+  chk "a wip tip with no BLOCKED.md (a step push) folds nothing beside a kept REFUSAL" 1 grep -q -- "--topic cf-v " "$t/folds"
+  chk "... and is not on the level" 1 grep -q "handoff-wip/cf-v " "$LOG.level"
   unset HPO_RELAY_FOLD HPO_RELAY_BODYPUSH; cd "$t/w" || exit 1
   cd / && rm -rf "$t"
   echo "cloud_relay self-test: $((ok+bad)) checks, $bad failed"; [ "$bad" = 0 ]
@@ -2487,9 +2539,10 @@ case ${1:-} in
   held) shift; held "$@"; exit $?;;
   --watch) shift; watch "$@"; exit $?;;
   pass) shift; pass "$@"; exit $?;;
+  stop-kinds) shift; stop_kinds "$@"; exit $?;;  # <wip sha> <kept body sha|empty>, in the clone holding both: body_push.sh's self-test
   dispose) shift; [ "${1:-}" = --log ] && { LOG=${2:-}; shift 2; }; dispose "$@"; exit $?;;
   --confirm|--log) while [ $# -gt 0 ]; do case $1 in --confirm) CONFIRM=1; shift;; --log) LOG=${2:-}; shift 2;; *) break;; esac; done
     [ $# = 3 ] || { echo "usage: cloud_relay.sh [--confirm] [--log FILE] <pr> <nonce> <head40>" >&2; exit 2; }; relay "$1" "$2" "$3"; exit $?;;
-  ''|-*) echo "usage: cloud_relay.sh <pr> <nonce> <head40> | pass [--confirm] [--log FILE] [--loop [--interval N]] | dispose [--log FILE] <ref> <sha40> | --watch [--interval N] [--once] [--confirm] [--log FILE] | --self-test" >&2; exit 2;;
+  ''|-*) echo "usage: cloud_relay.sh <pr> <nonce> <head40> | pass [--confirm] [--log FILE] [--loop [--interval N]] | dispose [--log FILE] <ref> <sha40> | stop-kinds <wip sha> <kept body sha or ''> | --watch [--interval N] [--once] [--confirm] [--log FILE] | --self-test" >&2; exit 2;;
   *) [ $# = 3 ] || { echo "usage: cloud_relay.sh <pr> <nonce> <head40>" >&2; exit 2; }; relay "$1" "$2" "$3"; exit $?;;
 esac

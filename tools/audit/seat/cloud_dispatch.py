@@ -178,10 +178,9 @@ class Refusal(Exception):
     pass
 
 
-#: The roster key a role's model is ruled under: the group's `model` table, else its
-#: `<key>Model` field (roster_lib's shape). The values are the roster's, routed by
-#: judgement per group (tvofi 2026-10-24 card 9); this table only names the key. A
-#: role with no key (the probe, the design steps) has no ruling to enforce.
+#: The roster key a role's model is ruled under, read by `roster_lib.group_model`. The values
+#: are the roster's, routed by judgement per group (tvofi 2026-10-24 card 9); this table only
+#: names the key. A role with no key (the probe, the design steps) has no ruling to enforce.
 MODEL_KEY = {"fixer": "fixer", "reviewer": "reviewer"}
 
 
@@ -195,11 +194,10 @@ def model_refusal(role: str, group: dict, model: str) -> str | None:
     """Why `model` may not run `role` for `group`, in one line, or None when the roster
     rules no model for it or the model is of the family it rules."""
     key = MODEL_KEY.get(role)
-    table = group.get("model") if isinstance(group.get("model"), dict) else {}
-    ruled = key and (table.get(key) or group.get(f"{key}Model"))
+    ruled, field = roster_lib.group_model(group, key) if key else (None, "")
     if not ruled or _family(model) == _family(ruled):
         return None
-    return f"{group.get('group')} rules {ruled} for its {role} (roster model.{key}); --model {model} is not {ruled}"
+    return f"{group.get('group')} rules {ruled} for its {role} (roster {field}); --model {model} is not {ruled}"
 
 
 #: The family a carry-only (review_carry CARRY) or record-PR review runs on, whatever the
@@ -209,16 +207,15 @@ LIGHT_REVIEW_MODEL = "sonnet"
 
 def resolve_model(role: str, group: dict, *, carry_only: bool = False, record_pr: bool = False) -> tuple[str, str]:
     """The model a dispatch with no --model runs on, and the roster field it was read from
-    (`model.fixer`, `fixerModel`, or the light-review rule), never an opus default. A role
+    (`roster_lib.group_model`'s, or the light-review rule), never an opus default. A role
     the roster rules no model for refuses: a guess goes stale (the overlay's `model` is the
     flag path's, not a group's)."""
     if role == "reviewer" and (carry_only or record_pr):
         return LIGHT_REVIEW_MODEL, "carry-only review" if carry_only else "record-PR review"
     key = MODEL_KEY.get(role)
-    table = group.get("model") if isinstance(group.get("model"), dict) else {}
-    for field, val in ((f"model.{key}", table.get(key)), (f"{key}Model", group.get(f"{key}Model"))):
-        if key and val:
-            return val, f"roster {field}"
+    val, field = roster_lib.group_model(group, key) if key else (None, "")
+    if val:
+        return val, f"roster {field}"
     raise Refusal(f"{group.get('group')} rules no model for its {role} (roster model.{key}): pass --model")
 
 
@@ -1434,6 +1431,10 @@ def _group_checks(check) -> None:
             routed = dispatch_group("fixer", "R10-M", "", repo_dir=str(work), environ=env)
         check("a fixer dispatched with no model runs on the roster's fixer model and prints the model and the field it read",
               routed == "dispatch/fixer-r10-m" and "model sonnet for the fixer of R10-M, read from roster model.fixer" in errbuf.getvalue())
+        check("a string model is the fixer's (R10-REPLAY-OPEN-LOG's \"sonnet\"), read as review_strength reads it; not the reviewer's",
+              resolve_model("fixer", {"group": "R10-S", "model": "sonnet"}) == ("sonnet", "roster model")
+              and model_refusal("reviewer", {"group": "R10-S", "model": "sonnet"}, "claude-opus-5-5") is None
+              and "(roster model)" in (model_refusal("fixer", {"group": "R10-S", "model": "sonnet"}, "claude-opus-5-5") or ""))
         check("the legacy <role>Model field is read where the table is absent, and the field named",
               resolve_model("fixer", legacy) == ("opus", "roster fixerModel"))
         check("a roster ruling opus for the reviewer still resolves opus for a first-round review (null control)",
@@ -1494,7 +1495,7 @@ def _group_checks(check) -> None:
         # GREEN here; bus.sh's self-test drives its RED, WAIT and unreadable arms.
         classifier = Path(td) / "classifier"
         classifier.write_text('#!/bin/sh\necho "GREEN $2 pending: none red: none"\n')
-        env["HPO_BUS_CLASSIFY"] = f"sh {classifier}"
+        env["HPO_CLASSIFY"] = f"sh {classifier}"
         (work / "dev/programme/delivery").mkdir(parents=True)
         for n in (7, 81):
             (work / f"dev/programme/delivery/{n}.md").write_text(f"- [#{n}](x) **open**\n")
