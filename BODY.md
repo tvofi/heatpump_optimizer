@@ -59,6 +59,19 @@ Null control: E1, E5 and E10 are rows whose behaviour the repair must keep, and 
 
 ## Head
 
+cfe00ec2223d4ea474fa740300a00ea0e9c397db, measured 2026-12-05T23:20Z against origin/main 3f27f27d600a4427b574d282377658979ecb700f (merge base: 3f27f27d, `git merge-tree --write-tree origin/main HEAD` exits 0). It is three commits on the reviewed head aa887ab897d2695a613654a8a4f7d70875bbf4c5:
+- 55d64109c0992a27f34ce0583009171463248149, the merge of origin/main 3f27f27d600a4427b574d282377658979ecb700f into 7292082024b0fc977c91e036ee9e456aa2ab56b8 (parents in that order; `git diff aa887ab897d2695a613654a8a4f7d70875bbf4c5 7292082024b0fc977c91e036ee9e456aa2ab56b8` is empty, the same tree).
+- 980167ceaed968b1e656d978aa9df90e1e289e60, `python3 tests/structure.py --record` at the merge: `module_excess_loc` 21670 -> 21669 and `recorded_at`, the row structure.py names `IMPROVED AND NOT YET RECORDED` on the merged tree; no row raised.
+- cfe00ec2223d4ea474fa740300a00ea0e9c397db, the merge of aa887ab897d2695a613654a8a4f7d70875bbf4c5 into 980167ce (parents in that order), so the head fast-forwards from the PR head; `git diff --stat 980167ce cfe00ec2` is empty.
+
+Delta for re-review from aa887ab897d2695a613654a8a4f7d70875bbf4c5: the conflict resolution only.
+
+`git merge-tree --write-tree origin/main aa887ab8` exited 1 on one content conflict, `custom_components/heatpump_optimizer/supply_hold.py`, and only on its `from . import` line: main's 7ae5498a46 (#4114) imports `off_restore` for the cooling pass's hand-back, this branch imports `boost` for `block_link`. The resolution is the union, `from . import boost, fault_hold, issues, off_restore, pump_mode`. Every other hunk of the file merged without conflict: main's `cycle_pass` hand-back (`off_restore.async_cycle(..., cooling=True)` under `note_cooling(...) is not None and not fault_hold.held(entry)`) and this branch's `switch_reads_on`, `block_link` and the `link` gate in `gated`'s `gates` tuple are each byte-identical to their side (`git diff origin/main HEAD -- <file>` shows only this branch's hunks; `git diff 7292082024 55d64109 -- <file>` shows only #4114's). coordinator.py, the card, docs/configuration.md and tests/features.py auto-merged; structure_budgets.json merged through the ledgermerge driver.
+
+The two behaviours do not share a write: the cooling hand-back restores the `off_restore` keys registered `cooling=True` (rule `git grep -n "cooling=True" -- custom_components/`: `pump_mode.py` two keys, `heat_curve.py` two consumers), none of them the supply switch, which the block link alone writes in cooling.
+
+Previous rounds' head notes follow, describing 7292082024 and earlier.
+
 7292082024b0fc977c91e036ee9e456aa2ab56b8 on merge base a181b4980afbc8872e431c4f27b75932fdfd3599, measured 2026-12-05 against origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (`git merge-tree --write-tree origin/main HEAD` exits 0, so there is no re-merge). Four test-only commits sit on the reviewed head 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb and touch `tests/boost_duration.py` and `tests/block_duty.py` alone. Figures marked "at f60a011d" are round 2's and describe production lines this round does not change. Round 2's body named 37086c73 as the merge base. At 06b97f28 it is a181b498, because the bot merged main as 2309cdef. Corrected here.
 
 641b9599 (whose merge with the delivery-row commit b2c54e7d is the reviewed head) is a merge of origin/main 37086c73 (after #4013 and the v10.2.0 stamp) into b2c54e7d. The one file GitHub reported conflicting was `tests/structure_budgets.json`; locally its `ledgermerge` driver kept the lower value of each row, and `python3 tests/structure.py --record` at the merge head measured the same values, so only `recorded_at` moved (37086c73). `module_excess_loc` is 21675 (main 21676, branch 21677); no row raised. No production file conflicted.
@@ -66,6 +79,18 @@ Null control: E1, E5 and E10 are rows whose behaviour the repair must keep, and 
 The previous head, 6881775628, merged origin/main 86fe6ee5 into 77ad42b1. Main moved `coordinator._write_supply`'s supply chain into `supply_hold.gated`, which notes a write reason on the duty ledger. The branch's block link (`supply_hold.block_link`) is passed as `gated`'s `link` gate. It runs after `supply_write` and before `hold_supply`, the same order as at 77ad42b1, and a write it changes is noted `supply_hold`. `tests/block_duty.py` keeps both sides' sections (`_heat_block_panel` and main's `_ledger_kept`). Evidence 10 now reads the gate order from `supply_hold.gated`'s `gates` tuple; dropping the `link` gate from that tuple turns the check red.
 
 ## Mutation proof
+
+Round 4 (conflict repair; probes at 980167ce, whose tree is cfe00ec2's), one probe per side of the resolution, each with `PYTHONPATH=tests/hastub`:
+- `#4114`'s side, `--diff 7292082024b0fc977c91e036ee9e456aa2ab56b8...HEAD` (main's changes into this branch):
+  - `PROOF custom_components/heatpump_optimizer/supply_hold.py:76 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit` (the resolved import line without `off_restore`).
+  - `PROOF custom_components/heatpump_optimizer/supply_hold.py:288 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit` (the cooling hand-back dropped).
+- This branch's side, `--diff origin/main...HEAD`:
+  - `PROOF custom_components/heatpump_optimizer/supply_hold.py:76 LINE_REVERT: killed by tests/block_duty.py, which the diff changed; green on the head and on an inert edit` (the resolved import line without `boost`).
+  - `PROOF custom_components/heatpump_optimizer/supply_hold.py:222 LINE_REVERT: killed by tests/block_duty.py, which the diff changed; green on the head and on an inert edit` (the block link dropped from `gated`).
+No new check was needed: each side's existing checks fail when that side is dropped from the resolved file.
+- Main's #4114 removed 36 lines above them in `coordinator.py`, so two of this branch's earlier-proved line reverts sit at new numbers; re-run at 980167ce (cfe00ec2's tree) with `--diff origin/main...HEAD`:
+  - `PROOF custom_components/heatpump_optimizer/coordinator.py:7491 LINE_REVERT: killed by tests/block_duty.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/coordinator.py:7605 LINE_REVERT: killed by tests/block_duty.py, which the diff changed; green on the head and on an inert edit` (`gated`'s call with the `link` argument)
 
 Round 3 (D12 matrix): each new row kills a hand mutant of `_block_targets` (or of `handle_set_boost` for X3) that no other row kills. Rule for the table below: `tools/audit/seat/mutant_run.py --probe --diff 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb...HEAD --spec <spec> --cmd 'env PYTHONPATH=tests/hastub python3 tests/<script>'`, and a per-mutant run of both scripts in a `git archive` copy of the head, listing each `FAIL` line. All mutants edit production lines the delta does not add, so each probe also prints the advisory `rule C`. That is expected for a test-only repair that pins the round-2 predicate.
 
@@ -158,6 +183,15 @@ Each `green on the head and on an inert edit`, as `mutant_run.py --probe` prints
 - At the base, the new checks fail: `tests/boost_duration.py` 4 of 54 FAILED (the panel service raises `value must be one of ['dhw', 'space']`, and three length and mark checks fail). `tests/block_duty.py` raises `AttributeError: ... no attribute 'hold_off'` after failing "expiry at the end drops a space block and settles its learner tail" and "a due cycle holds the block off ...". `tests/card.mjs`, against the card at the base: 12 new `block:` checks fail, and the null control "no space block switch, no block row" passes.
 
 ## Figures
+
+Round 4 (conflict repair), at 980167ceaed968b1e656d978aa9df90e1e289e60 (tree of cfe00ec2), each with `PYTHONPATH=tests/hastub`:
+- `python3 tests/features.py`: ALL 6461 FEATURE CHECKS PASSED.
+- `python3 tests/features_actuation.py` (#4114's cooling-writer checks, among them "the cooling hand-back: each armed space writer restored once to its baseline ..." and "the cooling hand-back is held while the fault hold latches, and lands once it clears"): ALL 105 FEATURE CHECKS (ACTUATION SEAM) PASSED. `bash tools/audit/seat/cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_actuation.py`: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none.
+- `python3 tests/block_duty.py` (this PR's D12 rows for the block's cooling link, E9 among them, and the link's order in `gated`): ALL 249 BLOCK DUTY CHECKS PASSED. `python3 tests/boost_duration.py`: ALL 72 BOOST DURATION CHECKS PASSED. Both counts equal round 3's at 7292082024.
+- `python3 tests/structure.py` at the merge 55d64109 before the record: `1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED` (`module_excess_loc` 21670 -> 21669); after `--record`, at 980167ce: STRUCTURE RATCHET PASSED.
+- `python3 tests/closure.py select --diff 3f27f27d600a4427b574d282377658979ecb700f`: MODE: SCOPED -- 35 script(s) run, 5 scoped out. Per the owner's ruling only the scripts above ran locally; CI runs the rest.
+- `vacuous_probe.py` (fetched from `proto/vacuous-probe`) `--repo . --head HEAD --base 3f27f27d600a4427b574d282377658979ecb700f --body <this body>`: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (29 line revert(s), 0 hand-owed)`. Its null control is the same command on this body before the two re-numbered `coordinator.py` reverts were recorded: `FAIL ... rule A 0, B 0, C 2` (`coordinator.py:7491`, `:7605`).
+- `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh BODY.md` at cfe00ec2: rc=0; `PR-BODY: 0 error(s)`; CI PREDICT: no closures, fast, governance or instrument red predicted against 3f27f27d600a. The closures step is skipped by the owner's ruling (scoped prepr only), not by a failure.
 
 Round 3, at 7292082024b0fc977c91e036ee9e456aa2ab56b8:
 - `PYTHONPATH=tests/hastub python3 tests/boost_duration.py`: ALL 72 BOOST DURATION CHECKS PASSED (65 at 06b97f28, plus the seven rows E4 to E8, E10 and X3).
