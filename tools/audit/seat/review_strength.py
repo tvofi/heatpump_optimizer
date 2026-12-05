@@ -695,7 +695,7 @@ def self_test() -> int:
                  for g in json.loads(r.read_text())["groups"]]
         shapes = {(type(g.get("model")).__name__, "fixerModel" in g) for g in every}
         check(f"census: the fixer model review_strength strata read is the one cloud_dispatch runs, for all {len(every)} roster groups",
-              len(every) > 0 and {("dict", True), ("str", False), ("NoneType", True)} <= shapes
+              {("dict", True), ("str", False), ("NoneType", True)} <= shapes
               and [g["group"] for g in every if fixer_of(g) != dispatched(g)] == [])
         check("size: merged PR 5 reads its merge diff (160 lines, M<600); unmerged 6 its verdict head (20, S<150)",
               (f4[5]["size"], f4[6]["size"]) == ("M<600", "S<150"))
