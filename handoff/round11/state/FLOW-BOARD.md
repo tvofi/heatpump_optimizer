@@ -1,23 +1,23 @@
 # Flow board
 
-Window ends 2026-12-05T10:50:01+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-05T11:23:15+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
-| roster groups closed vs takt | 0 / 1.0 | 12 / 24.0 |
-| fly-ins closed | 0 | 16 |
-| main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 0 | 13 / 0 / 0 / 16 |
+| roster groups closed vs takt | 1 / 1.0 | 13 / 24.0 |
+| fly-ins closed | 1 | 16 |
+| main moves: group-carrying / record / roster-edit / fly-in | 3 / 0 / 0 / 1 | 13 / 0 / 0 / 16 |
 | first-pass fix-review yield | 4/8 (0.50) | 9/14 (0.64) |
-| blocked-class mix | architecture-unsound:1, code-defect:1, mutation-vacuous:2 | architecture-unsound:1, code-defect:1, main-conflict:1, mutation-vacuous:4, policy-text-broken:1 |
-| lead time per size (h, n/p50/max) | M n=1 p50=10.31 max=10.31 | L n=8 p50=26.43 max=79.67; M n=1 p50=10.31 max=10.31; S n=4 p50=18.28 max=18.52 |
+| blocked-class mix | architecture-unsound:1, code-defect:2, mutation-vacuous:2 | architecture-unsound:1, code-defect:2, main-conflict:1, mutation-vacuous:4, policy-text-broken:1 |
+| lead time per size (h, n/p50/max) | M n=1 p50=10.31 max=10.31; S n=2 p50=10.79 max=10.99 | L n=7 p50=26.43 max=79.67; M n=1 p50=10.31 max=10.31; S n=5 p50=10.99 max=18.52 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
 | A critical path | B product | C process | F fly-in |
 |---|---|---|---|
-| 2 | 28 | 0 | 0 |
+| 2 | 27 | 0 | 0 |
 
 ## Rules
 
