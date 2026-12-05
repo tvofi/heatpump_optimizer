@@ -1,0 +1,8 @@
+CELL space_circulation_pump	writes[cool]=0	writes[heat]=1
+CELL heat_curve_number_offset	writes[cool]=0	writes[heat]=0
+CELL heat_curve_ecl110_topic	writes[cool]=0	writes[heat]=2
+CELL mixing_valve_smart_write	writes[cool]=0	writes[heat]=1
+CELL frequency_control	writes[cool]=0	writes[heat]=0
+CELL space_setpoint_number	writes[cool]=0	writes[heat]=1
+CELL supply_switch	writes[cool]=0	writes[heat]=2
+RESULT writers_acting_in_cooling=0 count

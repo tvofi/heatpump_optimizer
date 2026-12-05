@@ -1,0 +1,2 @@
+rc 0
+RVPROBE persistent: ({'pump': 1, 'valve': 1, 'ecl110': 1, 'curve': 0, 'supply': 1}, [('turn_on', 'switch.circ', None), ('publish', 'ecl110/displace/set', '0'), ('set_value', 'number.valve', 21)], 0)

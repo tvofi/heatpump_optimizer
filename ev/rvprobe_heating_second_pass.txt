@@ -1,0 +1,6 @@
+== head rc 0
+RVPROBE second-heating-pass writes: {'pump': 0, 'valve': 0, 'ecl110': 1, 'curve': 0, 'supply': 1}
+RVPROBE calls: [('turn_off', 'switch.hp', None), ('publish', 'ecl110/displace/set', '-2')]
+== mutant handback_always rc 0
+RVPROBE second-heating-pass writes: {'pump': 0, 'valve': 2, 'ecl110': 2, 'curve': 2, 'supply': 1}
+RVPROBE calls: [('set_value', 'number.curve_off', 0), ('publish', 'ecl110/displace/set', '0'), ('set_value', 'number.valve', 21), ('turn_off', 'switch.hp', None), ('publish', 'ecl110/displace/set', '-2'), ('set_value', 'number.curve_off', -2), ('set_value', 'number.valve', 22)]
