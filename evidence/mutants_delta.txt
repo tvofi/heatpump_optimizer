@@ -1,0 +1,29 @@
+== head 06b97f28
+  ok   REVIEWER tankless: extend after the space switch-off starts no block
+  ok   REVIEWER tank: extend with both channels freed starts no block
+  ok   REVIEWER tankless: extend of a live space block adds an hour
+ALL 68 BOOST DURATION CHECKS PASSED
+== M1: +        return tuple(one for one in entry if held.block_active(one, now)) or entry
+-- tests/boost_duration.py: ALL 65 BOOST DURATION CHECKS PASSED
+-- tests/block_duty.py: ALL 248 BLOCK DUTY CHECKS PASSED
+-- reviewer copy:
+  FAIL REVIEWER tankless: extend after the space switch-off starts no block  [predicate false]
+  FAIL REVIEWER tank: extend with both channels freed starts no block  [predicate false]
+  ok   REVIEWER tankless: extend of a live space block adds an hour
+2 of 68 BOOST DURATION CHECKS FAILED
+== M2: +    if extending and len(entry) > 1:
+-- tests/boost_duration.py: ALL 65 BOOST DURATION CHECKS PASSED
+-- tests/block_duty.py: ALL 248 BLOCK DUTY CHECKS PASSED
+-- reviewer copy:
+  FAIL REVIEWER tankless: extend after the space switch-off starts no block  [predicate false]
+  ok   REVIEWER tank: extend with both channels freed starts no block
+  ok   REVIEWER tankless: extend of a live space block adds an hour
+1 of 68 BOOST DURATION CHECKS FAILED
+== M3: +    if False:
+-- tests/boost_duration.py: 2 of 65 BOOST DURATION CHECKS FAILED
+-- tests/block_duty.py: ALL 248 BLOCK DUTY CHECKS PASSED
+-- reviewer copy:
+  FAIL REVIEWER tankless: extend after the space switch-off starts no block  [predicate false]
+  FAIL REVIEWER tank: extend with both channels freed starts no block  [predicate false]
+  ok   REVIEWER tankless: extend of a live space block adds an hour
+4 of 68 BOOST DURATION CHECKS FAILED
