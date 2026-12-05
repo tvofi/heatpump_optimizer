@@ -21,7 +21,7 @@ from typing import Any
 
 from . import const
 from .flow_lift import read_water_temps
-from .heat_energy import SPACE
+from .heat_energy import SPACE, observed_duty
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, probe_install
 
 #: The least flow, kg/s (1.2 L/min), the meter reads as water moving while the
@@ -200,13 +200,15 @@ def space_reference_cop(
 
 
 def observe_water(
-    bias: Any, reader: Any, config: Any, running: bool | None = None, duty: str | None = None
+    bias: Any, reader: Any, config: Any, running: bool | None = None, signals: Any = None
 ) -> None:
     """Fold this cycle's supply temperature and heat output into the flow-bias holder.
 
-    ``running`` and ``duty`` are this cycle's, as :func:`metered_run` reads them.
+    ``running`` is the compressor's settled class and ``signals`` this cycle's
+    ``pump_signals`` read, whose duty :func:`metered_run` reads.
     """
     temps = read_water_temps(reader)
+    duty = None if signals is None else observed_duty(signals.mode.key, signals.mode_live)
     run = metered_run(running, duty, probe_install(config).heat_sees_dhw)
     bias.observe_temps(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run)
