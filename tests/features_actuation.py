@@ -581,7 +581,7 @@ _CW_DISPOSITION = {
 R.check(
     "every off-restore key has its cooling disposition, the space circuit's four handed back",
     set(_cw_or._STALE) == set(_CW_DISPOSITION)
-    and {k: _cw_or._COOLING_RESTORES.get(k, False) for k in _cw_or._STALE} == _CW_DISPOSITION,
+    and {k: _cw_or._COOLING_RESTORES[k] for k in _cw_or._STALE} == _CW_DISPOSITION,
     f"{sorted(_cw_or._STALE)} {_cw_or._COOLING_RESTORES}",
 )
 

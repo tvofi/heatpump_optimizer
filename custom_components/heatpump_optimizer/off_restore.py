@@ -136,6 +136,7 @@ def register_release(key: str, release: Release) -> None:
     """Make ``key`` restorable by ``release``, which owns what it writes and to which entities."""
     _RELEASES[key] = release
     _STALE[key] = False
+    _COOLING_RESTORES[key] = False
 
 
 @dataclass
@@ -379,7 +380,7 @@ async def async_cycle(
     """
     if not (off or stale or cooling) or not (await _armed_record(hass, entry)).armed:
         return 0
-    only = None if off else {k: (stale and _STALE[k]) or (cooling and _COOLING_RESTORES.get(k, False)) for k in _STALE}
+    only = None if off else {k: (stale and _STALE[k]) or (cooling and _COOLING_RESTORES[k]) for k in _STALE}
     return await async_restore(hass, entry, config, "mode_off" if off else "plan_stale" if stale else "cooling", only=only)
 
 
