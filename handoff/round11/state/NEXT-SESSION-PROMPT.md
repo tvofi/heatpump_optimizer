@@ -18,7 +18,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-CARRY-MERGE-TRAIN-P3 (stage in-progress, branch `fix/r11-carry-merge-train-p3`): `git fetch origin fix/r11-carry-merge-train-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-MERGE-TRAIN-P3 (stage carries-open, branch `fix/r11-carry-merge-train-p3`): `git fetch origin fix/r11-carry-merge-train-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-head-readiness-P3 (stage in-progress, branch `fix/r11-instr-head-readiness-p3`): `git fetch origin fix/r11-instr-head-readiness-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-FLOW-METER-HEAT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-HEAT-BLOCK (stage in-progress): no branch pushed yet, so nothing to fetch
