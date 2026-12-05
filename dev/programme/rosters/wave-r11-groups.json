@@ -708,7 +708,7 @@
     "branch": "handoff/r11-intake-r10-residue",
     "commit": null,
     "last_step": null,
-    "next_step": "plan revision 7: every open carry is moved, merged or routed to the owner by the lines of this queue; the group closes when the last mark lands",
+    "next_step": "done: all 178 carries marked (97 moved, 81 dismissed); nothing left to dispatch",
     "note": "un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12; plan revision 7 (plan/r11, CHANGES-R6.md) plans its open carries into round 11",
     "pr": null
    }
@@ -1042,7 +1042,7 @@
     "branch": "handoff/r11-pre-shared-files",
     "commit": "6d7d52709f803516e65be8d3fd101e26772c7e85",
     "last_step": null,
-    "next_step": "dispatch after the round 10 closure stamp; before round 11 finders",
+    "next_step": "done: merged #3708 and #3837; carries marked",
     "note": "intake: owner decision cards 2026-11-13 and his ruling the same day: fixed in the beginning of round 11 before the finders run; overlap admitted (R10-HOTFIX-FLOW-SETPOINT-STUCK, R10-HOTFIX-BOOST-FLOW-CEILING): owner ruling 2026-11-13: these card items are fixed in the beginning of round 11 before the finders run",
     "pr": 3708
    }
@@ -1114,7 +1114,7 @@
     "branch": "fix/r11-pre-handoff-bookkeeping-p2",
     "commit": "ef6363d5f291e2eaa60620b5ea12d8d5fb902478",
     "last_step": null,
-    "next_step": "dispatch after the round 10 closure stamp; before round 11 finders",
+    "next_step": "done: merged #3664 and #3719; carries marked",
     "note": "intake: owner decision cards 2026-11-13 and his ruling the same day: fixed in the beginning of round 11 before the finders run",
     "pr": 3664
    }
@@ -1938,7 +1938,7 @@
     "branch": "handoff/r11-outside-honest-dhw-runs",
     "commit": "274078eab0",
     "last_step": null,
-    "next_step": "designer (L, fable) when its last predecessor dispatches; design review; fixer only on Design review: approve",
+    "next_step": "done: merged #3805; carries marked (7 implemented, 8 moved)",
     "note": "overlap admitted (R11-PRE-SHARED-FILES, R11-OUTSIDE-HONEST-STARTS-RUNS-P2, R11-OUTSIDE-HONEST-STARTS-RUNS-P3): the note's group B, hot-water charges as runs in dhw_planner.py; shares tests/features.py and optimizer.py with distinct seams, merged in train order | set-files files ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'docs/architecture.md'] -> ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'docs/architecture.md', 'custom_components/heatpump_optimizer/runs.py'] (cite fix/r11-outside-honest-starts-runs@38c254f3fb)",
     "pr": 3805
    }
@@ -2043,7 +2043,7 @@
     "branch": "handoff/r11-pre-finder-contract",
     "commit": "46466bf42b629c2994057da0d2c330b21c0f8e4f",
     "last_step": null,
-    "next_step": "fire now; build at the approved eval/r11 sha when it lands; merge after the review commit",
+    "next_step": "done: merged #3621; 4 of 4 carries implemented",
     "note": "finder-critical: tvofi 2026-11-15, verbatim: \"As soon as everything that is critical to land before the finder phase, the finding phase can start in parallel with the remaining groups.\" Card E11-COMMON, ruled \"Accept both parts (Recommended)\". Cut 2026-11-15 by the round-11 finder-roster seat from the start evaluation at 7891b714f8.",
     "pr": 3621
    }
@@ -2616,7 +2616,7 @@
     "branch": "fix/r11-pre-security-privacy-p2",
     "commit": "99a4010e479f04af984c30a4b5cfc2f98d3736ad",
     "last_step": null,
-    "next_step": "designer revise running (23:11); owner 2026-11-15 ~23:25Z: the dimension is named DX0, outside the D0..Dn sequence, not D18; the design and every id pattern carry DX0 explicitly",
+    "next_step": "done: merged #3679, #3721 and #3739; 3 owner-act carries moved to R11-DX0-OWNER-ACTS",
     "note": "owner item tvofi 2026-11-15; design first; overlap admitted (R11-PRE-RULINGS-FILE): owner item tvofi 2026-11-15: security and privacy dimension, findings to the owner only",
     "pr": 3679
    }
@@ -3094,7 +3094,8 @@
     "From r11-seam-product-text, body item 311a3f2d: `system_identification_not_armed` still fills `{reason}` from `sysid.arm_refusal`'s English text (a fifth splice, outside the eight sites carry e1337980 named). Carry: R11-CLOSEOUT-CLEANUP (items 311a3f2d)",
     "From r11-seam-product-text, body item acc2eb62: The coordinator's `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed` still put an English cause (`str(err)`, Tibber's reason) into sv and de messages. Removing it contradicts the `tests/features.py` pin \"a core step raising becomes UpdateFailed, in the entity layer's own language\", which wants the cause in front of the user. Choosing between the two needs a decision this PR cannot take. Carry: R11-CLOSEOUT-CLEANUP (items acc2eb62)",
     "Moved from R11-CLOSEOUT-POLICY-FRICTION (pull request 4081 merged at 4b3e6a5922) by the carry-route seat, 2026-12-05, on the owner's instruction of 2026-12-04 that carries are always routed to live groups: the eight governance-cron friction issues that group owned are still open after its merge, so they are wired here, to the group they were split from on 2026-12-03. Pull request 4081 disposed the eight friction keys; the answered blocked-stop of that group (5731e827) rules that a key whose friction is measured in the window has its repair built, and a key with no measurement has the measurement recorded and its issue left open; #3313 and #3922 stay open until their window can be measured. At closeout, for each of #3313, #3314, #3369, #3637, #3656, #3706, #3922 and #3961: re-read the governance cron's friction figure for its key at your merge base; close the issue when the window shows the repair of 4081, and route it with the figure when it does not.",
-    "From r11-owner-flow-meter-heat, body item ae97f2f6: ci-autofix.md: cost: `tests/mutation_table.py`'s lazy baseline runs on a worker tree right after a mutant's restore, and `run_script` neither sets `PYTHONDONTWRITEBYTECODE` nor clears `__pycache__`. On this diff the four sites in one shard drew a red `features_inputs.py` baseline reading 0.02 kg/s as `no_flow`, which a mutated `MIN_RUN_FLOW_KG_S` produces, twice: CI's shard 1 at `85c3aba161` and `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 4` here; with `PYTHONDONTWRITEBYTECODE=1` the same command reads the baseline `rc=0` and pins all four. A sub-second driver after a same-width CONST mutant keeps a source of equal size and whole-second mtime, so the mutant's bytecode is plausibly reused; the stale `.pyc` itself was not inspected. Carry: R11-CLOSEOUT-CLEANUP (items ae97f2f6)"
+    "From r11-owner-flow-meter-heat, body item ae97f2f6: ci-autofix.md: cost: `tests/mutation_table.py`'s lazy baseline runs on a worker tree right after a mutant's restore, and `run_script` neither sets `PYTHONDONTWRITEBYTECODE` nor clears `__pycache__`. On this diff the four sites in one shard drew a red `features_inputs.py` baseline reading 0.02 kg/s as `no_flow`, which a mutated `MIN_RUN_FLOW_KG_S` produces, twice: CI's shard 1 at `85c3aba161` and `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 4` here; with `PYTHONDONTWRITEBYTECODE=1` the same command reads the baseline `rc=0` and pins all four. A sub-second driver after a same-width CONST mutant keeps a source of equal size and whole-second mtime, so the mutant's bytecode is plausibly reused; the stale `.pyc` itself was not inspected. Carry: R11-CLOSEOUT-CLEANUP (items ae97f2f6)",
+    "Moved from R11-INSTR-head-readiness-P3 carry 5 by the roster seat, 2026-12-05, on the coordinator's decision (instrument carries go to round-end instrument triage, owner ruling 2026-11-17; R11-TOOLCHAIN-FRESHNESS is already fired and would not see it). Text verbatim:\n\nFrom r11-carry-merge-train-p3, body item fba77d2f: R10-TRAIN-RESIDUE-P2 carry 14 (S14-FAILURE-LOGS-HIDES-OLDER-GATE, triage s6-batch159.md#P571), open at 659e9bd5d7: `tools/audit/seat/failure_logs.sh` reads one `check-runs?per_page=100` page with no pagination, so a red gate below page 1 is not listed. Re-measure at your own base. The carry's fake-gh two-page self-test and its null control stand."
    ],
    "resume": {
     "stage": "not-started",
@@ -3153,7 +3154,7 @@
     "branch": "fix/r11-outside-self-setting-pump-p2",
     "commit": "3f7f29e778e009f12a2008318b1f879f531ef3a1",
     "last_step": null,
-    "next_step": null,
+    "next_step": "done: merged #3662 and #3722; carries marked",
     "note": null,
     "pr": 3662
    }
@@ -3817,7 +3818,7 @@
     "branch": "handoff/r11-carry-drawmap",
     "commit": "35402f78175090abecbac8859c50d4d816ccd95b",
     "last_step": "carries folded, PR #3737",
-    "next_step": "dispatch the fixer; re-measure every carry first",
+    "next_step": "done: merged #3737, #4047, #4084; every carry marked (15 moved to done groups, 1 implemented)",
     "note": "created by the round-11 carry map from R10-DRAW-MAP-EVIDENCE carries 0,1,2,3,4,5,6,7,8,10,13,14,15,16,17; overlap admitted (R11-OUTSIDE-HONEST-DHW-RUNS): carry-map group for audit carries; shared files serialized behind their current owner by after-edge at dispatch",
     "pr": 3737
    },
@@ -3929,7 +3930,7 @@
     "branch": "handoff/r11-carry-merge-train",
     "commit": "9425e7af4f2d80f4562c9d073818686b22ab1eed",
     "last_step": "part 1 of 3 merged as pull request 4029 (146d8b114f); carries 0 to 4 settled",
-    "next_step": "dispatch the fixer; re-measure every carry first",
+    "next_step": "done: merged #4029, #4073; its 6 moved carries went to R11-CARRY-MERGE-TRAIN-P3",
     "note": "un-deferred on the owner confirming the ruling of 2026-12-02 for the instrument and policy carries (plan revision 7, CHANGES-R6.md, the question for the owner); it adds the carries R11-INTAKE-R10-RESIDUE held for this seam. Parts: its own carries keep their two parts; carries 0 and 69 are part 3 | set-files files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/seat/merge_train.py', 'tools/audit/seat/train.sh', 'tools/audit/merge_fastpath.py', 'tools/audit/merge_throughput.py', 'tools/ci/gate.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_pause.py'] | recut 2026-12-02: part 4 is the four carries R11-CLOSEOUT-CLEANUP held for this seam (its carries 0, 4 and 17 and carry 7 item 2)",
     "pr": 4073
    },
@@ -4150,7 +4151,7 @@
     "branch": "handoff/r11-carry-fixer-contract-p2",
     "commit": "d14f9888a431915ff1701e1df760220d8cb8da5d",
     "last_step": "part 2 merged as pull request 4020 (d14f9888a4); carries 0 to 7 settled",
-    "next_step": "dispatch part 3: carry 8 (item 7da00127, the fixer.md step 2 sentence forwarded by pull request 4034); re-measure it first; policy text, so it merges on owner review or under mandate 6893738184",
+    "next_step": "done: merged #4004, #4020, #4049; 9 of 9 carries implemented",
     "note": "un-deferred 2026-12-02 by owner ruling: nothing is deferred to round 12. Parts (plan revision 7): part 1, its own five carries, merged as pull request 4004 (merge fe561d0597); part 2 is 124 (designer.md), 153 (fixer.md) and 157 (mutant_run.py). fixer.md and designer.md each sit at their policy_budgets.json caps after part 1 (node tools/policy/policy_lint.mjs --budgets), so part 2 pays for every word it adds with a cut whose sentence has a second home a seat already loads, as pull request 4004 did, and raises a budget only under decision 0013",
     "pr": 4020
    },
@@ -5103,7 +5104,7 @@
     "branch": "handoff/r11-seam-dead-state",
     "commit": "43ec8e327349c28e65171974159cd0abb6ea6e11",
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
-    "next_step": "fixer per the architect note (ADR-001)",
+    "next_step": "done: merged #3931",
     "note": "overlap admitted (R11-PRODUCT-TEXT-PINS, R11-CARRY-DRAWMAP, R11-SEAM-kernel-step, R11-SEAM-kernel-layering): planned at P3 (plan/r11 819aa2e354, owner-approved 2026-11-18); hot-file order in its PLAN.json",
     "pr": 3931
    }
@@ -5354,7 +5355,7 @@
     "branch": "handoff/r11-seam-inputs-freshness",
     "commit": "aab57f4d165412907213bed8114149444a56ac23",
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
-    "next_step": "fixer per the architect note (ADR-001, ADR-002)",
+    "next_step": "done: merged #3930 and #4005; carries marked",
     "note": "overlap admitted (R11-PRODUCT-TEXT-PINS, R11-CARRY-DRAWMAP, R11-SEAM-kernel-step, R11-SEAM-kernel-layering, R11-SEAM-dead-state, R11-SEAM-plant-model, R11-SEAM-inputs-guards): planned at P3 (plan/r11 819aa2e354, owner-approved 2026-11-18); hot-file order in its PLAN.json",
     "pr": 3930
    },
@@ -5881,7 +5882,7 @@
     "branch": "handoff/r11-seam-actuation-writes",
     "commit": "f2d001c5ba0ae6ac0b6dc89529a2d93b45a4d920",
     "last_step": "merged",
-    "next_step": "fixer per the architect note (ADR-001, ADR-004)",
+    "next_step": "done: merged #3897; carries marked",
     "note": "overlap admitted (R11-PRODUCT-TEXT-PINS, R11-CARRY-DRAWMAP, R11-SEAM-kernel-step, R11-SEAM-dead-state, R11-SEAM-plant-model, R11-SEAM-inputs-guards, R11-SEAM-inputs-freshness, R11-SEAM-store, R11-SEAM-money, R11-SEAM-learners, R11-SEAM-actuation-release): planned at P3 (plan/r11 819aa2e354, owner-approved 2026-11-18); hot-file order in its PLAN.json",
     "pr": 3897
    }
@@ -6159,7 +6160,7 @@
     "branch": "handoff/r11-seam-config",
     "commit": "b36742b17b7ea229b859fb86a43e74a562bb847b",
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
-    "next_step": "fixer dispatched 2026-11-18T18:17Z (dispatch/fixer-r11-seam-config) on design approved at 45cf2dce82, plan revision 4",
+    "next_step": "done: merged #3742",
     "note": "overlap admitted (R11-PRODUCT-TEXT-PINS, R11-SEAM-kernel-step, R11-SEAM-kernel-layering, R11-SEAM-dead-state, R11-SEAM-plant-model, R11-SEAM-inputs-guards, R11-SEAM-inputs-freshness, R11-SEAM-money): planned at P3 (plan/r11 819aa2e354, owner-approved 2026-11-18); hot-file order in its PLAN.json",
     "pr": 3742
    }
@@ -6997,7 +6998,7 @@
     "branch": "handoff/r11-seam-comments-tests",
     "commit": "9e7abae6bbce9bc971393a5010ae099dfd9e6a90",
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
-    "next_step": "fixer per the architect note (ADR-010)",
+    "next_step": "done: merged #3808 and #3831",
     "note": null,
     "pr": 3808
    }
@@ -7367,7 +7368,7 @@
     "commit": "bdcfee6dcc",
     "branch": "handoff/r11-outside-rooms-3b",
     "last_step": null,
-    "next_step": "designer",
+    "next_step": "done: merged #3838; 2 of 2 carries implemented",
     "note": "owner item from #3616, tvofi 2026-11-15; carries e98789a8 and e82913fe moved from R11-OUTSIDE-ROOMS-P3; overlap admitted (R11-PRODUCT-TEXT-PINS, R11-SEAM-dead-state, R11-SEAM-cycle-reporting): carries e98789a8 and e82913fe from R11-OUTSIDE-ROOMS-P3: needs designer and design review (per-step room lift on the solve result); orchestrator decision under mandate 6893738184",
     "pr": 3838
    }
@@ -7418,7 +7419,7 @@
     "commit": "34c7a3f6100322063f675672cfdf51662ef53959",
     "branch": "handoff/r11-owner-card-external-heat",
     "last_step": null,
-    "next_step": "designer (S, light note) then fixer",
+    "next_step": "done: merged #3871; 1 of 1 carry implemented",
     "note": "owner item, tvofi 2026-11-21, via the orchestrator; not dispatched (open PRs 18, new groups start below 10); overlap admitted (R11-SEAM-inputs-freshness, R11-SEAM-learners, R11-SEAM-product-text, R11-ARCH-fabric-learner, R11-SEAM-two-zone-slab, R11-SEAM-wallclock-dst): owner item: a new pill state is a feature, not product-text verification; card file shared with R11-SEAM-product-text, features.py checks are additive",
     "pr": 3871
    }
@@ -7517,7 +7518,7 @@
     "commit": "6d57b453b2496799f874235108acc80738722f11",
     "branch": "handoff/r11-owner-frost-hold",
     "last_step": null,
-    "next_step": "fixer",
+    "next_step": "done: merged #3882; carries marked",
     "note": "owner priority, above every cap; stage build in progress; overlap admitted (R11-SEAM-dead-state, R11-SEAM-inputs-freshness, R11-SEAM-store, R11-SEAM-actuation-writes, R11-ARCH-cycle-surface, R11-ARCH-fabric-learner): owner item 2026-11-22: owner priority, above every cap",
     "pr": 3882
    }
@@ -7576,7 +7577,7 @@
     "commit": "e7c66fb4a447acfc5a30405da855cdcd5f467611",
     "branch": "handoff/r11-owner-fault-hold",
     "last_step": null,
-    "next_step": "fixer",
+    "next_step": "done: merged #3872 and #4003; carries marked",
     "note": "owner priority, above every cap; not started; overlap admitted (R11-SEAM-dead-state, R11-SEAM-inputs-freshness, R11-SEAM-store, R11-SEAM-actuation-writes, R11-ARCH-cycle-surface, R11-ARCH-fabric-learner): owner item 2026-11-22: owner priority, above every cap",
     "pr": 3872
    }
@@ -8375,7 +8376,7 @@
     "commit": "958c1df78f",
     "branch": "handoff/r11-carry-d0-continuation",
     "last_step": null,
-    "next_step": "dispatch the fixer: failing test first at a start where the continuation loses (35 C), the no-regression guard in the multi-start, the on/off sweep as control per carry",
+    "next_step": "done: merged #3960; 1 of 1 carry implemented",
     "note": "un-deferred by owner ruling tvofi 2026-11-28: product bug, fixed in round 11, not round 12",
     "pr": 3960
    }
@@ -9450,7 +9451,7 @@
     "branch": "handoff/r11-selftest-scope-p3",
     "commit": "59376231bf3c64b1791ab1c2ef2f04a1812fab0a",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
-    "next_step": "fixer on carry 8689c635, ruled 2026-11-29 (tvofi, chat, relayed by the coordinator; option 1, yes to both): D1 the selftest scope table file alone is exempt from code ownership, the rest of /tools/ci/ stays code-owned; D2 automerge admits a PR whose diff is that table file alone, from its own job, separate from record-autofix",
+    "next_step": "done: merged #3953 and #3972; carries marked",
     "note": null,
     "pr": 3953
    }
@@ -9583,7 +9584,7 @@
     "branch": "handoff/r11-d3-judge-retake",
     "commit": "91dff0fd91",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
-    "next_step": "cloud box per the carries; re-measure first",
+    "next_step": "done: merged #3976; 2 of 2 carries implemented",
     "note": "overlap admitted (R11-SEAM-cycle-reporting-p2, R11-D3-PINS-actuation, R11-D3-PINS-fabric, R11-D3-PINS-inputs, R11-D3-PINS-solver, R11-D3-PINS-sysid): orphan-carry rewire 2026-11-28: one new group per seam for carries whose group's fix merged; no unstarted group owns this seam",
     "pr": 3976
    }
@@ -9629,7 +9630,7 @@
     "branch": "handoff/r11-rca-class-i1",
     "commit": "6050fc1ffac213c67c990db959c7ba3d164889bb",
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
-    "next_step": "root-cause seat per the carry",
+    "next_step": "done: merged #3952; 1 of 1 carry implemented",
     "note": "2026-11-28 owner ruling tvofi (bring the five friction issues back into round 11): wired #3314 (mutation-vacuous) and #3369 (other untaught family) here from the emptied R11-INTAKE-R10-RESIDUE, because this is the open carry_receivable root-cause group for a recurring verdict class (mutants the gate does not kill, dev/audit/config/bugclasses.json); no round-end proposal triage group is open to receive them",
     "pr": 3952
    }
@@ -9856,7 +9857,7 @@
     "commit": "ce099b49a4e2722e6b1c343d6214ab33112dfb79",
     "branch": "fix/R11-ARBITER-PLANT",
     "last_step": null,
-    "next_step": "PR #3973 open on the approved design fec90d347c: review, then merge",
+    "next_step": "done: merged #3973, #4007 and #4030; carries marked",
     "note": "overlap admitted (R11-CARRY-D0-CONTINUATION): tests/features.py shared with other not-started round-11 groups; the extraction moves the arbiter plant out of it and the design note names the rebase order | set-field kind instrument -> refactor | set-field class instrument -> test",
     "pr": 3973
    }
@@ -10077,7 +10078,7 @@
     "branch": null,
     "commit": "a58a95e4a4a6af9113d493326de7aaf08950c87c",
     "last_step": null,
-    "next_step": "designer (L, opus): design first, its first step the measurement (decision 0014); fixer only on Design review: approve",
+    "next_step": "done: merged #3995; carries marked (3 dismissed, 1 moved to R11-SEAM-solver-coopt)",
     "note": "cut 2026-11-30 under mandate 6893738184 as the live owner of R11-CLOSEOUT-CLEANUP carries 20 and 22 (candidate stage seam) | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'tests/features.py', 'tests/golden/claimed_drift.txt', 'dev/audit/harnesses/r10_combi_tank.py', 'dev/audit/harnesses/r11_honest_dhw_runs.py', 'dev/audit/harnesses/r11_honest_starts_runs.py']",
     "pr": 3995
    }
@@ -10427,7 +10428,7 @@
     "branch": null,
     "commit": "37086c73d85be71e3f64b801695be40ed9befa92",
     "last_step": "triaged 2026-12-02 from outside #4002",
-    "next_step": "RE-FIRE NOTE (orchestrator, 2026-12-03). PR #4013 head e8a768e2: verdict/4013 is `blocked` at 98d90ba9 with 7 surviving mutants. The six budget raises were refused under the mandate: the body's own Raise justification shows Architecture score dS -2.0104 and lists payments still open (ThermalModel, the coordinator, the duplicated Carnot ratio). Kill the 7 surviving mutants (failing test first, mutation proof). Then pay for the raises by improving the architecture (move, delete, share or refactor code so that tools/audit/archscore/, run before and after, does not read worse), starting with the open payments the body lists; re-record the Raise justification with each payment tried and its `Architecture score: dS` line. If no payment exists that you judge sounder, STOP and ask via a blocked-stop; never push a raise unpaid. Hand off at the first clean prepr.",
+    "next_step": "done: merged #4013; its 3 carries moved to R11-OUTSIDE-COP-SOURCE-P2 (waiting on R11-OWNER-FLOW-METER-HEAT)",
     "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4013 (37086c73d8, part 1 of the design). Carries 0, 1 and 2 (part 2: the observed-COP sensor, the scale-anchor binding, the #4002 learning switch) moved to R11-OUTSIDE-COP-SOURCE-P2, which also lists #4002.",
     "pr": 4013
    },
@@ -11886,7 +11887,7 @@
     "branch": "fix/r11-owner-legal-packaging",
     "commit": "f213fba0a2d1a1d201e873d7decfd9e729c61d3d",
     "last_step": null,
-    "next_step": "dispatch the fixer; re-measure both workflows first",
+    "next_step": "done: merged #4058; 2 of 2 carries implemented",
     "note": "owner order 2026-12-03 (tvofi): fix all legal-risk gaps",
     "pr": 4058
    },
@@ -12148,18 +12149,18 @@
    "architect_note": "",
    "brief": "Part 3 of R11-CARRY-MERGE-TRAIN (part 1 merged as pull request 4029, part 2 is pull request 4073): the merge train's residue in tools/audit/seat/merge_train.py, train.sh, ci_pause.py and merge_pr.sh, carried below verbatim. Re-measure each carry at your own merge base and dismiss with the number any that main already answers; build the rest each with a failing self-test arm first, a mutation proof and a null control. A measurement owed by the seat holding the train logs (the BOT_HEAD count) is measured by that seat and dismissed or built with its number. Starts after part 2 (R11-CARRY-MERGE-TRAIN, pull request 4073) and R11-CARRY-TOOLCHAIN merge, both of which edit merge_train.py.",
    "carry": [
-    "Moved from R11-CARRY-MERGE-TRAIN carry 10 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 0 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Enabling `priority_cancel` needs the after measure this carry names (carry 27 of the same group, merged here). Text verbatim:\n\nFrom r10-ci-priority-pause, body item d76fe7a3: Carry 9 (item 7bd3e57f), name the process sending `@tvofi` cancels at live heads, then land P267's bounded pause or refuse at that seat's cancel path: the pause is built here (`ci_pause.py`, Carry 1) but the sender naming and the landing check against R10-TRAIN-MERGE-LOOP-2 were not established in this part; re-home it with the round-11 residue. Carry: R11-INTAKE-R10-RESIDUE (items d76fe7a3)",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 11 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 69 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r10-closeout-prep-p2, body item c0f01fa0: carry-201 entry 23 (file removed): #3288 (R10-TRAIN-MERGE-LOOP-2) body item 23779576, carried to R10-TRAIN-REJOIN-NO-RECARRY and passed on by its fixer: the count of BOT_HEAD stops in the train logs since 2026-10-20, and how many of those heads had their pull_request runs approved at refusal time -- The measure-first count of BOT_HEAD stops (and how many had approved pull_request runs at refusal time) is owed by the seat holding the train logs, not by a cloud fixer. Since R10-TRAIN-REJOIN-NO-RECARRY a non-strict ruleset no longer recarries a clean head, but a GITHUB_TOKEN tip is still recarried (Train.merges_as_is refuses a bot tip), so the BOT_HEAD arm the count would size is unchanged by that group. Carry: R11-INTAKE-R10-RESIDUE (items c0f01fa0)",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 12 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 0 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom r11-hotfix-tick-seat-window, body item dd8248c8: The merge-time undefined-name detector, lands in the round-end proposal set (`tools/audit/seat/merge_train.py`'s merge step is its candidate site), for the round-end proposal triage. Carry: R11-CLOSEOUT-CLEANUP (items dd8248c8)",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 13 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 4 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nInstrument residue left behind (carry census 2026-11-21), for the round-end instrument triage beside the deferred R11-CARRY-MERGE-TRAIN, which takes no carry (owner ruling 2026-11-17: instrument carries are not built mid-round; survivors are built next round). R10-TRAIN-RESIDUE-P2 carries 5 and 7 to 15, 18, 19, 21 and 22 (0-based, dev/programme/rosters/wave-r10-groups.json) are marked moved to R10-ROUND-PLAYBOOK-FINAL, whose re-home record (its carry 33) wrote them into the round-11 opening list for re-homing to the live owner of tools/audit/seat/merge_train.py; no round-11 group received them and the list on main no longer names them. The items, verbatim in that roster: rejoin-without-recarry; mergepr-defer (tools/audit/seat/merge_pr.sh's CI wait reads an edit run's deferral as RED where the train reads WAIT); the stale gate red read from an older run's check at a PR head; the four part-2 items of the 2026-11-11 dispatch and the three after PR 3424; TRAIN-ADD-START-TEXT (tools/audit/seat/train.sh, triage: dev/programme/triage/s6-batch212.md#P646); TRAIN-SKIP-RELEASES-WORKTREE (`release_worktrees`, triage: dev/programme/triage/s6-batch215.md#P655); TRAIN-WAIT-UNSTALE (`unstale`, triage: dev/programme/triage/s6-batch219.md#P671); and the skipped-entry re-admission in `already_held` (triage: dev/programme/triage/s6-batch228.md#P690). Some may be overtaken by later train merges: the triage re-measures each at its own base against main and drops what main already answers, with the null control each source carry names. Carry: R11-CLOSEOUT-CLEANUP",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 14 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 17 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom r11-repair-3942, body item 94574098: Carry 4, re-measured at ac9045c223 by reading `tools/audit/seat/`: merge_pr.sh deferral read is answered (classify rc 3 is WAIT); TRAIN-ADD-START-TEXT (train.sh header and the started-train sentence) open; TRAIN-SKIP-RELEASES-WORKTREE (`Train.skip` never calls `release_worktrees`) open; TRAIN-WAIT-UNSTALE (`unstale` only on the land path, not `wait_ci`) open; skipped-entry re-admission in `already_held` open; rejoin-without-recarry answered for PREFLIGHT_PARK, open for other skip classes; stale gate red from an older run's check open. Builds are instrument work for a later part. Carry: R11-CLOSEOUT-CLEANUP (items 94574098)",
-    "Moved from R11-CARRY-MERGE-TRAIN carry 15 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nSplit from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) PR 3682, item 674dc389: tools/audit/seat/merge_train.py's introduced read compares the head's self-test steps against the merge base's run, while CI runs the head merged into current main, so a step main added or broke later is attributed to the pull request; the base should be the main commit CI merged into. Re-measure each at your own base; drop what main already answers.",
-    "From r11-instr-head-readiness-p3, body item 5b2a78e0: Carry 2: confirm's signed-not-posted state and the carried live head are part B (#4068, `posted-verdict` read-back); the gate sweep re-running a newer review-event gate is design/R11-CARRY-MERGE-TRAIN part C's. Carry: dismissed: owned by design/R11-CARRY-MERGE-TRAIN part C per the approved design's section 1. A non-required red is named with its class on merge_pr.sh's `READY:` line; naming its owner is not derived by head_ready. Carry: R11-CARRY-MERGE-TRAIN-P3 (items 5b2a78e0)",
-    "From r11-instr-head-readiness-p3, body item 8b41b061: Carry 4: non-commit carry id and an unreadable roster ancestor (part C), the pre-flight fetch, `add`'s usage line and merge_pr.sh's proceed-then-exit-1 (part D) are closed here; merge_pr.sh's exit at UNSTABLE re-measured at the base by reading: `OPTIONAL-RED, proceeding` then `[ \"$st\" = CLEAN ] || [ \"$st\" = HAS_HOOKS ] || { echo \"not clean\"; exit 1; }`. The no-copies check at merge was not measured here (the design's evidence row D: a composed pair in the train's self-test repo, merge_train.py). Carry: R11-CARRY-MERGE-TRAIN-P3 (items 8b41b061)",
-    "From r11-instr-head-readiness-p3, body item 84f8c80c: Part D's other half, the three in-process `classify_at` readers of merge_train.py (`classify_cmd`'s legacy word, `pre_approval_refusal`, `rejoin`) and `Train.admit`/`policy_refusal` taking red and wait from the stage-train answer, is not built here: merge_train.py is R11-CARRY-MERGE-TRAIN-P3's next file. Carry: R11-CARRY-MERGE-TRAIN-P3 (items 84f8c80c)"
+    "Moved from R11-CARRY-MERGE-TRAIN carry 10 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 0 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Enabling `priority_cancel` needs the after measure this carry names (carry 27 of the same group, merged here). Text verbatim:\n\nFrom r10-ci-priority-pause, body item d76fe7a3: Carry 9 (item 7bd3e57f), name the process sending `@tvofi` cancels at live heads, then land P267's bounded pause or refuse at that seat's cancel path: the pause is built here (`ci_pause.py`, Carry 1) but the sender naming and the landing check against R10-TRAIN-MERGE-LOOP-2 were not established in this part; re-home it with the round-11 residue. Carry: R11-INTAKE-R10-RESIDUE (items d76fe7a3) [dismissed: #4103: carry 0 (P267 pause and cancel senders): pause built and wired (ci_pause.py, Train.pause_poll), every in-tree sender enumerated in the body Figures; a past cancel sender is in the organisation audit log only]",
+    "Moved from R11-CARRY-MERGE-TRAIN carry 11 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 69 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r10-closeout-prep-p2, body item c0f01fa0: carry-201 entry 23 (file removed): #3288 (R10-TRAIN-MERGE-LOOP-2) body item 23779576, carried to R10-TRAIN-REJOIN-NO-RECARRY and passed on by its fixer: the count of BOT_HEAD stops in the train logs since 2026-10-20, and how many of those heads had their pull_request runs approved at refusal time -- The measure-first count of BOT_HEAD stops (and how many had approved pull_request runs at refusal time) is owed by the seat holding the train logs, not by a cloud fixer. Since R10-TRAIN-REJOIN-NO-RECARRY a non-strict ruleset no longer recarries a clean head, but a GITHUB_TOKEN tip is still recarried (Train.merges_as_is refuses a bot tip), so the BOT_HEAD arm the count would size is unchanged by that group. Carry: R11-INTAKE-R10-RESIDUE (items c0f01fa0) [dismissed: #4103: carry 1 (BOT_HEAD stop count): owed by the train-log seat per the brief, not measurable by the fixer; the arm it sizes is unchanged at the base]",
+    "Moved from R11-CARRY-MERGE-TRAIN carry 12 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 0 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom r11-hotfix-tick-seat-window, body item dd8248c8: The merge-time undefined-name detector, lands in the round-end proposal set (`tools/audit/seat/merge_train.py`'s merge step is its candidate site), for the round-end proposal triage. Carry: R11-CLOSEOUT-CLEANUP (items dd8248c8) [implemented: 96ddd13eff266ad23ad932faf62b4c50d8704056]",
+    "Moved from R11-CARRY-MERGE-TRAIN carry 13 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 4 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nInstrument residue left behind (carry census 2026-11-21), for the round-end instrument triage beside the deferred R11-CARRY-MERGE-TRAIN, which takes no carry (owner ruling 2026-11-17: instrument carries are not built mid-round; survivors are built next round). R10-TRAIN-RESIDUE-P2 carries 5 and 7 to 15, 18, 19, 21 and 22 (0-based, dev/programme/rosters/wave-r10-groups.json) are marked moved to R10-ROUND-PLAYBOOK-FINAL, whose re-home record (its carry 33) wrote them into the round-11 opening list for re-homing to the live owner of tools/audit/seat/merge_train.py; no round-11 group received them and the list on main no longer names them. The items, verbatim in that roster: rejoin-without-recarry; mergepr-defer (tools/audit/seat/merge_pr.sh's CI wait reads an edit run's deferral as RED where the train reads WAIT); the stale gate red read from an older run's check at a PR head; the four part-2 items of the 2026-11-11 dispatch and the three after PR 3424; TRAIN-ADD-START-TEXT (tools/audit/seat/train.sh, triage: dev/programme/triage/s6-batch212.md#P646); TRAIN-SKIP-RELEASES-WORKTREE (`release_worktrees`, triage: dev/programme/triage/s6-batch215.md#P655); TRAIN-WAIT-UNSTALE (`unstale`, triage: dev/programme/triage/s6-batch219.md#P671); and the skipped-entry re-admission in `already_held` (triage: dev/programme/triage/s6-batch228.md#P690). Some may be overtaken by later train merges: the triage re-measures each at its own base against main and drops what main already answers, with the null control each source carry names. Carry: R11-CLOSEOUT-CLEANUP [implemented: 96ddd13eff266ad23ad932faf62b4c50d8704056]",
+    "Moved from R11-CARRY-MERGE-TRAIN carry 14 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-CLOSEOUT-CLEANUP carry 17 (0-based at roster dc7849173d) by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184). Text verbatim:\n\nFrom r11-repair-3942, body item 94574098: Carry 4, re-measured at ac9045c223 by reading `tools/audit/seat/`: merge_pr.sh deferral read is answered (classify rc 3 is WAIT); TRAIN-ADD-START-TEXT (train.sh header and the started-train sentence) open; TRAIN-SKIP-RELEASES-WORKTREE (`Train.skip` never calls `release_worktrees`) open; TRAIN-WAIT-UNSTALE (`unstale` only on the land path, not `wait_ci`) open; skipped-entry re-admission in `already_held` open; rejoin-without-recarry answered for PREFLIGHT_PARK, open for other skip classes; stale gate red from an older run's check open. Builds are instrument work for a later part. Carry: R11-CLOSEOUT-CLEANUP (items 94574098) [implemented: 96ddd13eff266ad23ad932faf62b4c50d8704056]",
+    "Moved from R11-CARRY-MERGE-TRAIN carry 15 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-CARRY-MERGE-TRAIN is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nSplit from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), item (2), by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(2) PR 3682, item 674dc389: tools/audit/seat/merge_train.py's introduced read compares the head's self-test steps against the merge base's run, while CI runs the head merged into current main, so a step main added or broke later is attributed to the pull request; the base should be the main commit CI merged into. Re-measure each at your own base; drop what main already answers. [implemented: 96ddd13eff266ad23ad932faf62b4c50d8704056]",
+    "From r11-instr-head-readiness-p3, body item 5b2a78e0: Carry 2: confirm's signed-not-posted state and the carried live head are part B (#4068, `posted-verdict` read-back); the gate sweep re-running a newer review-event gate is design/R11-CARRY-MERGE-TRAIN part C's. Carry: dismissed: owned by design/R11-CARRY-MERGE-TRAIN part C per the approved design's section 1. A non-required red is named with its class on merge_pr.sh's `READY:` line; naming its owner is not derived by head_ready. Carry: R11-CARRY-MERGE-TRAIN-P3 (items 5b2a78e0) [dismissed: owned by design/R11-CARRY-MERGE-TRAIN part C per the approved design section 1 (the carry text own disposition); not in #4103 scope]",
+    "From r11-instr-head-readiness-p3, body item 8b41b061: Carry 4: non-commit carry id and an unreadable roster ancestor (part C), the pre-flight fetch, `add`'s usage line and merge_pr.sh's proceed-then-exit-1 (part D) are closed here; merge_pr.sh's exit at UNSTABLE re-measured at the base by reading: `OPTIONAL-RED, proceeding` then `[ \"$st\" = CLEAN ] || [ \"$st\" = HAS_HOOKS ] || { echo \"not clean\"; exit 1; }`. The no-copies check at merge was not measured here (the design's evidence row D: a composed pair in the train's self-test repo, merge_train.py). Carry: R11-CARRY-MERGE-TRAIN-P3 (items 8b41b061) [moved: R11-TOOLCHAIN-FRESHNESS]",
+    "From r11-instr-head-readiness-p3, body item 84f8c80c: Part D's other half, the three in-process `classify_at` readers of merge_train.py (`classify_cmd`'s legacy word, `pre_approval_refusal`, `rejoin`) and `Train.admit`/`policy_refusal` taking red and wait from the stage-train answer, is not built here: merge_train.py is R11-CARRY-MERGE-TRAIN-P3's next file. Carry: R11-CARRY-MERGE-TRAIN-P3 (items 84f8c80c) [moved: R11-TOOLCHAIN-FRESHNESS]"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-carry-merge-train-p3",
     "commit": "96ddd13eff266ad23ad932faf62b4c50d8704056",
     "last_step": null,
@@ -12270,7 +12271,7 @@
     "Moved from R11-INSTR-head-readiness carry 2 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-INSTR-head-readiness is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nFrom the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the verdict that cannot post or is not seen (local filings P-R11-03, P-R11-37, P-R11-82 red-head, P-R11-C8-CARRY-HEAD residue, P-confirm-signed-not-posted, P-R11-GATE-SWEEP-REVIEW-LOOP, P-R11-80): pull request 3936 carried the C8 head; the residue is the named-red case above, a verdict signed locally that never reached the pull request and is reported as posted, and a gate sweep that re-runs a review-event gate newer than a green pull-request gate. Owed: confirm judges the carried live head through the predicate, reports signed-not-posted as its own state, and a self-caused non-required red is named with its owner rather than left on the merge.",
     "Moved from R11-INSTR-head-readiness carry 3 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-INSTR-head-readiness is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nFrom the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), three classifiers for one question (local filings P-R11-76, P-R11-APPROVAL-OWED-MISS, P-R11-RELAY-CLASSIFY-ENV, P-R11-RELAY-CARRY-PENDINGCI, P-R11-BODYPUSH-NAMED-RED; overlays approval-owed-classifier and named-red-classify): `HPO_BUS_CLASSIFY`, `HPO_PACKET_CLASSIFY` and `HPO_RELAY_CLASSIFY` each point an instrument at a local classifier; the relay's was unset in its loop's environment, so a carry on a pending-CI head was relayed as red. Ledger WORKAROUND cost: 20 min (approval owed missed), 25 min (relay pending CI), 45 min (handoff body pushed by hand on a named Linux-only red), 10 min (named-red classifier). Prototypes $HPO_STATE_DIR/r11/proto/approval-owed-miss and $HPO_STATE_DIR/r11/proto/named-red-classify.",
     "Moved from R11-INSTR-head-readiness carry 4 (0-based at roster 8d7c55cefa) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-INSTR-head-readiness is carries-open and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nFrom the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184), the packet and the train read a head differently (local filings P-R11-93, P-packet-carry-id-as-sha, P-R11-PACKET-ITEM-ID, P-preflight-fetch-pr-head, P-R11-FG5-TRAINADD, P-R11-NOCOPIES-AT-MERGE, P-R11-45): review_packet.py raises on a carry item id that is not a commit and on a roster ancestor that is not an object (13 ledger lines name a packet refused or unavailable); queue_pre_flight.py does not fetch the pull-request head, so a fork head or a just-pushed head reads as absent; a train add needs the verdict argument and says so only after refusing (prototype $HPO_STATE_DIR/r11/proto/trainadd, 6 min); the no-copies check runs at open and not at merge; merge_pr.sh printed that an optional red let it proceed and then exited 1 on the unstable merge state (2026-11-16, not re-measured at main: re-measure first).",
-    "From r11-carry-merge-train-p3, body item fba77d2f: R10-TRAIN-RESIDUE-P2 carry 14 (S14-FAILURE-LOGS-HIDES-OLDER-GATE, triage s6-batch159.md#P571), open at 659e9bd5d7: `tools/audit/seat/failure_logs.sh` reads one `check-runs?per_page=100` page with no pagination, so a red gate below page 1 is not listed. Re-measure at your own base. The carry's fake-gh two-page self-test and its null control stand. Carry: R11-INSTR-head-readiness-P3 (items fba77d2f)"
+    "From r11-carry-merge-train-p3, body item fba77d2f: R10-TRAIN-RESIDUE-P2 carry 14 (S14-FAILURE-LOGS-HIDES-OLDER-GATE, triage s6-batch159.md#P571), open at 659e9bd5d7: `tools/audit/seat/failure_logs.sh` reads one `check-runs?per_page=100` page with no pagination, so a red gate below page 1 is not listed. Re-measure at your own base. The carry's fake-gh two-page self-test and its null control stand. Carry: R11-INSTR-head-readiness-P3 (items fba77d2f) [moved: R11-CLOSEOUT-CLEANUP]"
    ],
    "resume": {
     "stage": "carries-open",
