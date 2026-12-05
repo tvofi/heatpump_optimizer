@@ -29,7 +29,9 @@ import numpy as np
 from harness import FakeEntry, FakeHass, Results
 
 from heatpump_optimizer import const as _tr_const
+from heatpump_optimizer import config_flow as _tr_cf
 from heatpump_optimizer import cop_law as _cm_law
+from heatpump_optimizer import entry_config as _tr_ec
 from heatpump_optimizer import dhw_planner as _tr_dp
 from heatpump_optimizer import mixing_valve as _tr_mv
 from heatpump_optimizer import optimizer as _tr_opt
@@ -448,6 +450,16 @@ R.check("the option reads into the parameters and the hot-water store; unset is 
         and _tr_const.DEFAULT_TANK_ROOM_TEMP == _tr_const.DHW_COOLING_REFERENCE_AMBIENT_TEMP,
         f"{[(_tr_p[r].tank_room_temp, _tr_p[r].dhw_store.ambient_c) for r in _TR_ROOMS]}")
 
+_tr_field = [f for f in _tr_cf._OPTION_FIELDS if f.key == _tr_const.CONF_TANK_ROOM_TEMP]
+R.check("the options flow asks for the room once, on the heat-storage page, -10..35 °C, default the reference room",
+        [(f.step, f.group, f.default, f.widget.config["min"], f.widget.config["max"]) for f in _tr_field]
+        == [("building", "plant_room", 20.0, -10, 35)], f"{_tr_field}")
+R.check("a stored non-number repairs to its number, or to the reference room when it is none",
+        _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "12.5", "x": 1})
+        == {_tr_const.CONF_TANK_ROOM_TEMP: 12.5}
+        and _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "cellar"})
+        == {_tr_const.CONF_TANK_ROOM_TEMP: 20.0},
+        f"{_tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: '12.5'})}")
 _TR_W = 8
 _tr_weather = _tr_tm.WeatherSeries(outdoor_temps=np.full(_TR_W, -5.0), wind_speeds=np.zeros(_TR_W),
                                    precipitation=np.zeros(_TR_W), solar_radiation=np.zeros(_TR_W),
@@ -462,9 +474,13 @@ _TR_PLANTS = {
     "two zones, valve, wood tank": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
                                     "mixing_valve_mode": _tr_mv.MODE_MANUAL, "wood_tank_configured": True,
                                     "wood_tank_volume": 1000.0},
-    "two zones, valve, combi": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
+    "two zones, valve, combi": {"two_zone_enabled": True, "buffer_tank_volume": 300.0, "dhw_enabled": True,
                                 "mixing_valve_mode": _tr_mv.MODE_MANUAL, "dhw_combi_tank_enabled": True},
 }
+
+_tr_combi_flags = (_tr_p[8.0].dhw_store.combi, _tr_params(8.0, **_TR_PLANTS["two zones, valve, combi"]).dhw_store.combi)
+R.check("the room rides the store without moving its combi flag (separate tank: no; combi: yes)",
+        _tr_combi_flags == (False, True), f"{_tr_combi_flags}")
 
 
 def _tr_state(wood):
@@ -542,6 +558,17 @@ def _tr_learner(room):
                          heating_active=lambda: False, external_heat_active=lambda: False)
     asyncio.run(learner.async_learn_cooling(50.0, 49.0, 2.0))
     return learner.cooling_rate, learner._standby_rate(50.0)
+
+
+# Standing loss is a function of the tank's height above its room alone: half a
+# kelvin above it, the modelled standby rate is half a kelvin's share of the
+# reference difference, in either room.
+_tr_half = [_TrLearner(FakeHass(), f"trh{r}", lambda r=r: _tr_params(r, dhw_enabled=True),
+                       publish=lambda *a, **k: None, frozen=lambda *a, **k: None, heating_active=lambda: False,
+                       external_heat_active=lambda: False)._standby_rate(r + 0.5) for r in (20.0, 8.0)]
+R.check("half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room",
+        _tr_half == [_tr_params(None).dhw_cooling_rate * 0.5 / _tr_const.DHW_COOLING_REFERENCE_DELTA] * 2,
+        f"{_tr_half}")
 
 
 def _tr_ceiling(room):

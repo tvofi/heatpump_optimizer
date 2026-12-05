@@ -125,8 +125,8 @@ def _tank_decay(store: DhwStore, dt: float) -> tuple[float, float]:
     kept, guarded so an absurdly leaky tank or a long step cannot make it negative (unstable), and
     the standby gain from the room around the store. The one copy the LP, the run-up walk and the
     floor repair share; the caller guarantees a positive capacity."""
-    ua, c_dhw = store.ua_kw_per_c, store.capacity_kwh_per_c
-    return float(np.clip(1.0 - ua * dt / c_dhw, 0.0, 1.0)), ua * store.ambient_c * dt / c_dhw
+    ua, c_dhw, room = store.ua_kw_per_c, store.capacity_kwh_per_c, store.ambient_c
+    return float(np.clip(1.0 - ua * dt / c_dhw, 0.0, 1.0)), ua * room * dt / c_dhw
 
 
 def _exo_at(exo_kw: np.ndarray | None, i: int) -> float:

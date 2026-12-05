@@ -540,7 +540,8 @@ class DhwProfileLearner:
             UA/C = -ln((T_end - T_amb) / (T_start - T_amb)) / Δt
 
         Scaled to the reference condition that gives a cooling rate in °C/h
-        directly comparable to the configured default.
+        directly comparable to the configured default. ``T_amb`` is ``tank_room_temp``;
+        a conductance at the reference *difference*, the rate survives a room change.
 
         Any hot water drawn during the interval inflates the estimate, which is
         why the result is folded in as a lower envelope rather than a plain

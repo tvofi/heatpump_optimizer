@@ -130,10 +130,8 @@ _LOGGER = logging.getLogger(__name__)
 # re-exported here so the many uses below read unchanged.
 WATER_SPECIFIC_HEAT: float = _WATER_SPECIFIC_HEAT
 
-# Air temperature around the storage tanks -- DHW, buffer and wood alike -- when
-# the entry names none: the indoor room the cooling-rate reference states. Every
-# tank's standing loss is taken against ``ThermalParameters.tank_room_temp``
-# (#1741), which defaults to it.
+# The storage tanks' room when the entry names none; every standing loss is taken
+# against ``ThermalParameters.tank_room_temp`` (#1741), which defaults to it.
 TANK_ROOM_AMBIENT_TEMP: float = DEFAULT_TANK_ROOM_TEMP
 
 # Physical floor for the thermal-mass stores the per-step model divides by.
@@ -515,9 +513,7 @@ class ThermalParameters:
     # The cold-water inlet (annual mean): the one default `from_config` and
     # the options flow also read, so moving it moves every site at once.
     dhw_inlet_temp: float = DEFAULT_DHW_INLET_TEMP  # °C
-    #: The air around every storage tank, °C (``CONF_TANK_ROOM_TEMP``): DHW,
-    #: buffer, wood and combi lose standby heat to it alike.
-    tank_room_temp: float = TANK_ROOM_AMBIENT_TEMP
+    tank_room_temp: float = TANK_ROOM_AMBIENT_TEMP  # °C air every tank loses standby heat to
     #: Seasonal swing amplitude, °C; 0 keeps the inlet constant year-round.
     dhw_inlet_seasonal_amplitude: float = 0.0
     #: The inlet the coordinator resolved for "now" (live sensor, or the
@@ -994,7 +990,6 @@ class ThermalParameters:
             # enable hot water on an entry that has none.
             "dhw_inlet_temp": "DHW_INLET_TEMP",
             "dhw_inlet_seasonal_amplitude": "DHW_INLET_SEASONAL_AMPLITUDE",
-            # Every tank's room; like the inlet, it enables no tank.
             "tank_room_temp": "TANK_ROOM_TEMP",
             "greywater_recovery": "GREYWATER_RECOVERY",
             "dhw_legionella_min_interval_days": "DHW_LEGIONELLA_MIN_INTERVAL_DAYS",
@@ -3669,17 +3664,15 @@ class ThermalModel:
         self,
         from_temp: float,
         to_temp: float,
-        ambient_temp: float | None = None,
     ) -> float:
         """Hours of pure standby decay between two tank temperatures.
 
-        Exact solution of ``C·dT/dt = -UA·(T - T_ambient)``:
+        Exact solution of ``C·dT/dt = -UA·(T - T_ambient)``, the store's room:
 
             t = (C / UA) · ln((T_from - T_amb) / (T_to - T_amb))
 
         Returns 0 when the tank is already at or below the target, and the
         model's horizon cap when the tank barely loses heat at all.
-        ``ambient_temp`` None reads the store's own room.
         """
         p = self.params
         if to_temp >= from_temp:
@@ -3689,10 +3682,8 @@ class ThermalModel:
         # disagreement, not a guard. A zero coefficient is the only guard left.
         store = p.dhw_store
         c_dhw, ua = store.capacity_kwh_per_c, store.ua_kw_per_c
-        if ambient_temp is None:
-            ambient_temp = store.ambient_c
-        hot = from_temp - ambient_temp
-        cold = to_temp - ambient_temp
+        hot = from_temp - store.ambient_c
+        cold = to_temp - store.ambient_c
         if hot <= 0.0:
             return 0.0
         if cold <= 0.0 or ua <= 0.0:
@@ -3705,7 +3696,6 @@ class ThermalModel:
         dhw_temp: float,
         dhw_power_thermal: float,
         hour_of_day: float,
-        ambient_temp: float | None = None,
         dt_hours: float = 0.25,
         draw_power: float | None = None,
         exo_kw: float = 0.0,
@@ -3717,26 +3707,23 @@ class ThermalModel:
             dhw_temp: Current DHW tank temperature (°C)
             dhw_power_thermal: Thermal power from HP to DHW (kW)
             hour_of_day: Current hour (0-24) for draw pattern
-            ambient_temp: Ambient temperature near the tank (°C); None reads
-                the store's own room.
             dt_hours: Time step (hours)
             draw_power: Pre-computed nominal draw power (kW); avoids recomputing
                 the hourly pattern inside hot optimization loops.
             exo_kw: In combi, the space side's net flux into the shared store.
-            store: The parameters' ``dhw_store``, hoisted by a walk; None reads it.
+            store: The parameters' ``dhw_store`` (its room included), hoisted by a walk; None reads it.
 
         Returns:
             New DHW tank temperature (°C); the refused, floor-injected and
             debited heat of the step are booked on the ``_step_dhw_*`` ledgers.
         """
         q_draw = self.dhw_draw_rate(hour_of_day) if draw_power is None else draw_power
-        if store is None:
-            store = self.params.dhw_store
+        store = self.params.dhw_store if store is None else store
         (new_temp, self._step_dhw_refused, self._step_dhw_floor_injected,
          self._step_dhw_draw_kw) = store_step(
             store, dhw_temp,
             dhw_power_thermal + exo_kw if exo_kw else dhw_power_thermal,
-            q_draw, store.ambient_c if ambient_temp is None else ambient_temp, dt_hours,
+            q_draw, store.ambient_c, dt_hours,
         )
         return new_temp
 

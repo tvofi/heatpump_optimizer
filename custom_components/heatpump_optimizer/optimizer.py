@@ -3775,8 +3775,7 @@ class HeatPumpOptimizer:
             solar_mean,
         )
         return stored_heat_survival(
-            params.buffer_tank_heat_loss_coefficient, float(cap), demand,
-            params.tank_room_temp,
+            params.buffer_tank_heat_loss_coefficient, float(cap), demand, params.tank_room_temp,
         )
 
     def _terminal_cost(
