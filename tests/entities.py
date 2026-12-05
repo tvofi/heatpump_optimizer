@@ -39816,10 +39816,10 @@ try:
         _lg_git("commit", "-q", "-m", f"roster r{n}")
         _lg_git("checkout", "-q", "main")
 
-    def _lg_run():
+    def _lg_run(register=None):
         out = _io.StringIO()
         with _contextlib.redirect_stdout(out):
-            rc = _mut.write_live_groups(str(_LG_DIR / "live.json"), _LG_DIR / "here")
+            rc = _mut.nightly_routing("2026-12-10", _LG_DIR / "here", triage={}, register=register or {})
         return rc, out.getvalue().split(":", 1)[0]
 
     _LG_GOT = [_lg_run()]
@@ -39830,7 +39830,9 @@ try:
                      "brief": f"rows: {_RT_ARB}."},
                     {"group": "R11-DONE", "files": ["b.py"], "resume": {"stage": "done"}}])
     _LG_GOT.append(_lg_run())
-    _LG_GOT.append(json.loads((_LG_DIR / "live.json").read_text()))
+    _LG_GOT.append(_mut.live_groups(_LG_DIR / "here"))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-DONE"}}))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-LIVE"}}))
 except Exception as _lg_exc:  # noqa: BLE001 -- one red check, never a partial run
     _LG_GOT = [f"{type(_lg_exc).__name__}: {_lg_exc}"]
 finally:
@@ -39838,8 +39840,8 @@ finally:
 R.check(
     "the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty",
     _LG_GOT == [(1, "LIVE GROUPS UNREADABLE"), (1, "LIVE GROUPS EMPTY"), (0, "LIVE GROUPS"),
-                {"R11-LIVE": ["a.py", _RT_ARB]}],
-    f"(no ref, r10 newest and closed, r11 live, written) -> {_LG_GOT}",
+                {"R11-LIVE": ["a.py", _RT_ARB]}, (1, "LIVE GROUPS"), (0, "LIVE GROUPS")],
+    f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live) -> {_LG_GOT}",
 )
 
 # Wired: the push job grades routing on a fresh main after the report, from
@@ -39849,11 +39851,10 @@ R.check(
     "the nightly ledger push grades survivor routing on main after its report",
     _ml_push.find("- name: Report whether the slice reached main") < _ml_push.find(
         "- name: Grade the survivor routing on main")
-    and "m.write_live_groups(sys.argv[1])" in _rt_step
-    and '--routing --today "$(date -u +%F)"' in _rt_step
-    and '--live-groups "$RUNNER_TEMP/live-groups.json"' in _rt_step
+    and "sys.exit(m.nightly_routing(sys.argv[1]))" in _rt_step
+    and '"$(date -u +%F)"' in _rt_step
     and "set -euo pipefail" in _rt_step and "git reset -q --hard origin/main" in _rt_step,
-    "report, then live groups and --routing on the run date, fail-fast",
+    "report, then nightly_routing on the run date, fail-fast",
 )
 
 # The token never reaches a log unmasked (#1848 B3): the mint step masks the

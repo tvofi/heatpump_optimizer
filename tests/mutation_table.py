@@ -1703,7 +1703,7 @@ def live_groups(repo: Path | None = None, remote: str = "origin") -> dict:
     is fetched and its newest `wave-r<N>-groups.json` read (`roster_lib`).
     A remote with no such ref, a failed fetch or an unreadable roster raise
     ValueError naming the cause; an empty result is returned for the caller
-    -- `routing_problems` -- to refuse.
+    -- `nightly_routing`, `routing_problems` -- to refuse.
     """
     repo = repo or ROOT
     sys.path.insert(0, str(ROOT / "tools/audit/seat"))
@@ -1739,11 +1739,14 @@ def live_groups(repo: Path | None = None, remote: str = "origin") -> dict:
     return out
 
 
-def write_live_groups(out: str, repo: Path | None = None,
-                      remote: str = "origin") -> int:
-    """The Nightly step's half: `live_groups` to `out` as JSON; 1 with the
-    cause printed when it cannot be read or is empty, so liveness is never
-    graded against nothing."""
+def nightly_routing(today: str, repo: Path | None = None,
+                    remote: str = "origin", triage: dict | None = None,
+                    register: dict | None = None) -> int:
+    """The Nightly's routing grade: `live_groups` from `remote`, then
+    `routing_report` on `today` over this checkout's ledger and record
+    (`triage`, `register` override them). 1 with the cause printed when the
+    live list cannot be read or is empty, so liveness is never graded
+    against nothing."""
     try:
         live = live_groups(repo, remote)
     except ValueError as exc:
@@ -1753,9 +1756,14 @@ def write_live_groups(out: str, repo: Path | None = None,
         print("LIVE GROUPS EMPTY: the newest round roster has no "
               "carry_receivable group")
         return 1
-    Path(out).write_text(json.dumps(live, indent=2, sort_keys=True) + "\n")
-    print(f"LIVE GROUPS: {len(live)} -> {out}")
-    return 0
+    day = _iso_day(today)
+    if day is None:
+        print(f"ROUTING DATE {today!r} is not a YYYY-MM-DD date")
+        return 1
+    print(f"LIVE GROUPS: {len(live)}")
+    return routing_report(
+        load_budgets().get("survivor_triage", {}) if triage is None else triage,
+        load_survivors() if register is None else register, day, live)
 
 
 def head_day() -> date:
@@ -4198,8 +4206,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --routing: the reference date (default: "
                          "HEAD's committer date, UTC)")
     ap.add_argument("--live-groups", metavar="FILE",
-                    help="with --routing: write_live_groups' JSON; a bare-ID "
-                         "owner no live group holds is refused")
+                    help="with --routing: a JSON {group: [names]} of the live "
+                         "roster groups (`live_groups`); a bare-ID owner no "
+                         "live group holds is refused")
     ap.add_argument("--selftest-pin-drive", action="store_true",
                     help="run the pin-equality oracle and the split's "
                          "timing pair on a synthetic fixture "

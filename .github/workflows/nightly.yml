@@ -476,10 +476,8 @@ jobs:
           set -euo pipefail
           git fetch -q origin main
           git reset -q --hard origin/main
-          python3 -I -c 'import sys; sys.path.append("tests"); import mutation_table as m; sys.exit(m.write_live_groups(sys.argv[1]))' \
-            "$RUNNER_TEMP/live-groups.json"
-          python3 -I tests/mutation_table.py --routing --today "$(date -u +%F)" \
-            --live-groups "$RUNNER_TEMP/live-groups.json"
+          python3 -I -c 'import sys; sys.path.append("tests"); import mutation_table as m; sys.exit(m.nightly_routing(sys.argv[1]))' \
+            "$(date -u +%F)"
 
   slow:
     if: github.event_name != 'push' && inputs.lanes != 'beat'
