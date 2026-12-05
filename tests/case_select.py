@@ -1747,10 +1747,14 @@ def _self_test() -> int:
           rc == 0 and got == merge_tables(base_t, ours_t, theirs_t), (rc, got[:300]))
     live = load()
     bad = index_refusals(live) if live else ["unreadable"]
-    planted = dict(json.loads(base_t), files=json.loads(base_t)["files"][:-1])
+    fx = json.loads(base_t)
+    hdr = dict(fx, scripts={"tests/x.py": dict(fx["scripts"]["tests/x.py"], header=[len(fx["files"])])})
+    neg = dict(fx, scripts={"tests/x.py": dict(fx["scripts"]["tests/x.py"], header=[-1])})
+    plants = [index_refusals(dict(fx, files=fx["files"][:-1])), index_refusals(hdr), index_refusals(neg)]
     check("the committed table indexes only inside its own `files` (a hand prune shifts and overruns them); "
-          "null control: the fixture with its last path dropped is refused",
-          bad == [] and index_refusals(planted) != [] and index_refusals(json.loads(base_t)) == [], bad[:5])
+          "null control: a span past the end, a header past the end and a negative header are each refused",
+          bad == [] and plants == [["tests/x.py t: 1"], ["tests/x.py header: 2"], ["tests/x.py header: -1"]]
+          and index_refusals(fx) == [], (bad[:5], plants))
     failed = results.count(False)
     print(f"CASE-SELECT SELF-TEST: {'PASSED' if not failed else f'{failed} FAILED'} ({len(results)} checks)")
     return 1 if failed else 0
