@@ -1,0 +1,4 @@
+  File "/root/wtbase/tests/features_inputs.py", line 330, in _in_a
+    return _in.read_heat_output_kw(r, cfg, run=run), _in_probe(cfg)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+TypeError: read_heat_output_kw() got an unexpected keyword argument 'run'
