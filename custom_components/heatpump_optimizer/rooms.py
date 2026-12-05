@@ -95,11 +95,11 @@ def house_c(readings: Sequence[RoomReading], two_zone: bool, fallback_c: float) 
     """The house's temperature where no indoor thermometer reads, degC
     (R11-D12-no-indoor-house).
 
-    The summary's mean; under the quorum, with no list, or on a two-zone
-    model, whose house is its upper floor while the list does not say which
-    floor a room is on (:func:`gate`'s ``two_zone``), ``fallback_c``: the
-    previous plan's own value for now, as a tank without a probe is seeded,
-    else the value held.
+    The summary's mean. Under the quorum, with no list, or on a two-zone
+    model, ``fallback_c``: the previous plan's own value for now (as a tank
+    without a probe is seeded), else the value held. A two-zone house is its
+    upper floor, and the list does not say which floor a room is on
+    (:func:`gate`'s ``two_zone``).
     """
     summary = None if two_zone else summarize(readings)
     return fallback_c if summary is None else summary.mean_c

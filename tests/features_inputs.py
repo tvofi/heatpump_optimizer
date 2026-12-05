@@ -288,10 +288,10 @@ R.check(
 # P2-G1 (D12 survey pass 2): with no indoor reading ``state.room_temperature``
 # kept ThermalState's 21.0 default, and the solve's start, the room lift's
 # house, the space-pump rail and away's recovery read it as the house.
-# ``coordinator.house_level`` is now the one seed: the indoor reading; without
-# one the room list's mean under its quorum (``rooms.house_c``, single zone
-# only); without that the previous plan's trajectory of the indoor sensor, as a
-# tank is seeded; with none of them the field is left as it is.
+# ``coordinator.house_level`` is now the one seed. It takes the indoor reading.
+# Without one it takes the room list's mean under its quorum (``rooms.house_c``,
+# single zone only). Without that it takes the previous plan's trajectory of
+# the indoor sensor, as a tank is seeded, and with none of them the value held.
 R.section("R11-D12-no-indoor-house: the house with no indoor reading")
 import asyncio as _nh_aio  # noqa: E402
 from harness import FakeEntry as _NhEntry, FakeHass as _NhHass, FakeState as _NhState  # noqa: E402
