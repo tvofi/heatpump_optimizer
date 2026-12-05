@@ -28414,7 +28414,7 @@ _svc_check(
 # below on a spec that is genuinely malformed.
 _svc_corner_hass = FakeHass()
 _seed_prices(_svc_corner_hass)  # #924
-_svc_corner_entry = FakeEntry(data=_LC_DATA, entry_id="corner_windows")
+_svc_corner_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True}, entry_id="corner_windows")
 _asyncio.run(_ha_setup_entry(_integ, _svc_corner_hass, _svc_corner_entry))
 _svc_corner_coord = _svc_corner_entry.runtime_data
 _svc_corner_out = _svc_call(
@@ -28665,7 +28665,7 @@ R.check(
 )
 _svc_valid_hass = FakeHass()
 _seed_prices(_svc_valid_hass)  # #924
-_svc_valid_entry = FakeEntry(data=_LC_DATA, entry_id="valid_windows")
+_svc_valid_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True}, entry_id="valid_windows")
 _asyncio.run(_ha_setup_entry(_integ, _svc_valid_hass, _svc_valid_entry))
 _svc_out = _svc_call(
     _svc_valid_hass, "set_thermal_parameters", {"dhw_windows": "06-07"}
