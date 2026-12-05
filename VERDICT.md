@@ -1,42 +1,31 @@
-Fix review: blocked 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 mutation-vacuous: 5 mutants on lines this PR adds survive features.py, features_surface.py and manual_plan.py (dhw_schedule.py:183 reason, dhw_schedule.py:189 token, quiet_windows.py:683 kind, quiet_windows.py:689 day, services.py:490 wood key)
+Fix review: merge 565149cf7c7b59fff31e9809fd419b544d868412
 
-bus-nonce: f691ded3d0513ccb6081fa5122d3fabd
+bus-nonce: 2c5877cc44380eab05f76ebbd5f7ddb7
 
-## Block
+## Round
 
-Round 1 (first review of this PR; no --reviewed-head).
+Round 2, a delta review: `git diff 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 565149cf7c7b59fff31e9809fd419b544d868412` touches only `tests/features_surface.py` (+146) and `tests/features_actuation.py` (+46). There is no production delta, so the scope does not widen (fix-review.md step 12). No pull request exists yet, so there is no review packet and no CI run at this head to read; `merge_train.py owed-reds` is recorded in `ev/owed-reds.txt`, and no check run exists to owe an answer.
 
-The #3798 fix states that each window refusal is worded by the rule the text broke, filled only with the user's own text, and that each wood and overlap refusal has a key of its own. Five single-line mutants of that production code survive every driver that reads those lines. Each turns a translated refusal wrong or puts English back into it. I applied each one by itself in a separate worktree at the head (`ev/drive.py`, `ev/lane.sh`) and restored it afterwards:
+## Prior block resolved
 
-- `dhw_schedule.py:183` `reason="invalid_minute"` -> `reason="invalid_hour"`: a bad minute is now worded as a bad hour. SURVIVED tests/features.py (rc=0), tests/features_surface.py and tests/manual_plan.py. Only `windows_invalid_hour` is driven end to end. No test parses a bad minute, a bad time, an empty or one-sided range, or a selector without a range, and then reads `err.reason`. The census refuses only a reason with no catalogue key, never a wrong key that exists.
-- `dhw_schedule.py:189` `token=token` -> `token=f"Invalid hour in '{token}'"`: the English message is spliced back into `{token}` in sv and de, which is exactly #3798. SURVIVED the same three. `_et_check` compares placeholder names, never their values. The except-bound-name census reads only services.py, so a splice at the raise site in dhw_schedule.py is invisible to it.
-- `quiet_windows.py:683` `("silent", windows_for_day(s_weekly, ...))` -> `("hot_water", ...)`: an off window that overlaps a silent window is refused with the hot-water wording. SURVIVED the same three. Only `quiet_windows_overlap_hot_water` is driven. `quiet_windows_overlap_silent` appears only in `_ET_KEYS`, and no check reads `Overlap.kind`.
-- `quiet_windows.py:689` `Overlap(..., format_day_selector([day]), _DAY_NAMES[day])` -> `_DAY_NAMES[day], _DAY_NAMES[day]`: the English day name ("Monday") fills `{day}` in sv and de. SURVIVED the same three. No check reads `Overlap.day`.
-- `services.py:490` `if error in WOOD_SLOT_ERRORS` -> `if False`: both wood refusals fall back to `simulate_plan_failed`, and the two new wood keys are never raised. SURVIVED the same three. The `error` codes are checked at the coordinator (features.py:51132, :51145), but no check drives `simulate_plan` with a wood override through the service and reads the key.
+Review f1576f0f (review/4104) blocked 906ea2f3 as mutation-vacuous on five survivors. Each was applied alone at this head, both touched scripts were run, and the file was restored (driver `ev/mutants.py`, output `ev/mutants.txt`):
 
-The body's `## Mutation proof` driver runs sliced copies of the PR's own rules (`../mutants.py`, `../slices.py`, out of tree, never landed: fix-review step 9). Its mutants rename or drop keys, which the census catches. None of them swaps a reason for another valid one or changes a placeholder value. CI's `tests / mutation` drew 4 already-pinned sites, all killed (`ev/mutation-lane-tail.txt`), so it evaluated none of these lines.
+- RESULT dhw_schedule.py:183 `reason="invalid_minute"` -> `"invalid_hour"`: KILLED, "apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute ..." got `('windows_invalid_hour', {'token': '06:75'})`.
+- RESULT dhw_schedule.py:189 `token=token` -> `token=f"Invalid hour in '{token}'"`: KILLED by 4 checks (apply_schedule dhw_windows, set_thermal_parameters quiet_off_windows, simulate_plan quiet_silent_windows and dhw_windows), each failing on English text in `{token}`.
+- RESULT quiet_windows.py:683 `("silent", ...)` -> `("hot_water", ...)`: KILLED, the silent-kind overlap check got `quiet_windows_overlap_hot_water`.
+- RESULT quiet_windows.py:689 `format_day_selector([day])` -> `_DAY_NAMES[day]`: KILLED by both overlap checks (`{day}` read "Tuesday" and "Wednesday", not "Tu" and "We").
+- RESULT services.py:490 `if error in WOOD_SLOT_ERRORS` -> `if False`: KILLED by both wood checks, which got `simulate_plan_failed` with `plan=True` (a real solve ran, so the failure is the key rule and not a missing plan).
+- RESULT null: a comment-only edit on services.py:490 SURVIVED. The unmutated head reads `ALL 526 FEATURE CHECKS (surface) PASSED` and `ALL 102 FEATURE CHECKS (ACTUATION SEAM) PASSED` (`ev/surface-head.txt`, `ev/actuation-head.txt`).
 
-The repair is one driven check per reason, kind and wood code, asserting key and placeholder values: for example `{"token": "25"}` and `{"day": "Mo"}`, and `simulate_plan_wood_fuel_not_ready` from the service. Rerun these five mutants afterwards.
-
-The same gap, on the D12 axes (owner order 2026-12-04/05): the body carries no combination matrix. Two reachable rows have no test: secondary heat (wood) present, with a wood refusal through `simulate_plan`; and an install whose quiet off window overlaps a silent window while no hot-water window is set (the silent-kind row). Each row is untested, as the wood and kind survivors above show: class-open: axis d12 unenumerated (e.g. wood-configured simulate_plan refusal; silent-only overlap). The null control holds: the diff touches no golden or claim file (`git diff 7eec6bb935...HEAD -- tests/golden/` is empty), and CI's replay is green.
-
-## Findings
-
-none beyond the block
+Each kill fails on the mutated rule's own key or placeholder value, the reason the body states.
 
 ## Evidence
 
-- RESULT head=906ea2f3c48e77e3ce27dc8b7e92282b531a9695, matching the PR head re-read before the verdict (`ev/HEAD.txt`).
-- RESULT classify: `GREEN 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 pending: none red: none`, at the start and again before the verdict (`ev/classify-1.txt`, `ev/classify-2.txt`). No red, so no `## Red checks` answer is owed.
-- RESULT merge-tree: `git merge-tree --write-tree origin/main 906ea2f3c48e77e3ce27dc8b7e92282b531a9695` rc=0, so the head merges with origin/main 3d17024009 without conflict (`ev/merge-tree.txt`).
-- RESULT killed by my mutants (`ev/mutants-features.txt`):
-  - `services.py` `translation_placeholders=err.placeholders` -> `{}`: KILLED by features.py, "apply_manual_plan with an invalid slot raises a translatable error [placeholders=[] want=['end', 'start']]".
-  - `_windows_refused` placeholders -> `{}`: KILLED by features.py, on the window refusal checks.
-  - `coordinator.py` `**err.detail` dropped: KILLED by features.py.
-- RESULT the 4 lines above survived features_surface.py and manual_plan.py, and so did a comment-only null mutant (`ev/mutants-fast.txt`). Their kill is in features.py.
-- RESULT fix reverted: with production at merge base 7eec6bb935 and tests at the head, tests/features_surface.py stops at import (`ImportError: WOOD_SLOT_ERRORS`, `ev/fix-reverted-features_surface.txt`). So the pinned span does not pass with the fix reverted, though it fails at import, not on a rule.
-- RESULT step 14: the structure re-record is earned by the change. `tests/structure.py` at the head gives `class_excess_loc=16992` and `module_excess_loc=21668`. With the three `tibber_info` lines restored, it gives `FAIL class_excess_loc 16995 > 16992 (+3)` and `FAIL module_excess_loc 21671 > 21668 (+3)` (`ev/structure-head.txt`, `ev/structure-null.txt`).
-- RESULT step 5: `VERSION`, `manifest.json` and `RELEASE_NOTES.md` are untouched in the three-dot diff. No golden or claim file moved.
-- Roles: main's fix-review.md has moved since the merge base. I applied main's text, including step 6's D12 clause.
-- Not re-derived: the body's `## Figures` (the finder-harness counts) and its `{error}` slot count of 48 -> 12. The block does not turn on them.
-- Not run: `cloud-setup.sh --kernels`. The surviving mutants are on text and refusal paths with no solve, and a survivor under one kernel is a survivor.
+- RESULT vacuous_probe.py (proto/vacuous-probe) at this head, base 7eec6bb935: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (19 line revert(s), 0 hand-owed)` (`ev/vacuous-probe.txt`).
+- RESULT fix reverted: with `custom_components/` restored to the merge base under this head's tests, `tests/features_surface.py` exits 1 at import (`ImportError: cannot import name 'WOOD_SLOT_ERRORS'`), so no new check passes with the fix reverted (`ev/reverted-fix-surface.txt`). The per-line reverts are the probe's rule C, above.
+- RESULT kernels: `cloud-setup.sh --kernels python3 tests/features_surface.py` reads `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels-surface.txt`). The wood rows run a real solve, so the kernel sweep covers them.
+- RESULT `git merge-tree --write-tree origin/main 565149cf7c7b59fff31e9809fd419b544d868412` exit 0 at origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (`ev/merge-tree.txt`).
+- RESULT VERSION, manifest, RELEASE_NOTES.md and tests/golden/ are untouched against merge base 7eec6bb935 (`ev/untouched.txt` is empty above its footer), so no golden moved and no claim is owed.
+- RESULT D12: the body's matrix lists the delta's rows: the silent and hot-water overlap kinds, the 6 hot-water window reasons, the quiet-window refusal through 3 services, the wood fuel missing and 0 l rows, and the diagnose worker down through both the action and the button. Each is a check this head runs and passes. The mutants above move them. Buffer, mixing valve, emitters, zones, cooling and the control surface are not reached by any branch the diff edits.
+- RESULT the body's head (`## Head`) is 565149cf7c7b59fff31e9809fd419b544d868412, the head measured here.
+- The body's own Carry 4 (buffer named a tank, to R11-CLOSEOUT-CLEANUP) belongs to the fixer and was already routed. This delta does not change it.
