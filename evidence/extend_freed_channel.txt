@@ -1,7 +1,0 @@
-Probe at 7aa7a9a41683d30601b68b3d404511b592a090f9 (BoostState.set, the call boost.set_block makes once per channel for CHANNEL_ALL):
-  NOW = 12:00; both channels blocked 4 h (panel, duration=240); 13:00 block_dhw switch off; 14:00 panel +1 h (channel all, block true, extend 60)
-  after switch-off {'space': 16:00}
-  after +1h {'space': 17:00, 'dhw': 15:00}  block_length {'space': 5h, 'dhw': 1h}
-Null control: with both channels live, the same +1 h extends both to end + 1 h (tests/boost_duration.py "extend: 60 adds an hour to every live channel's block, the start kept", green).
-Path: boost.set_block loops `channels = CHANNELS ...` -> held.set(one, active, now, block=True, extend=extend) -> BoostState.extend: `if start is None or not live: self.set(channel, True, now, block=block, duration=delta)`, so a freed channel starts a fresh 1 h block.
-Approved design c8db6534 design.md line 26: "`extend` adds to every live channel's block".
