@@ -37473,6 +37473,73 @@ R.check(
     "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
     f"skipped lanes) -> {_NG_GOT}",
 )
+# The gate's own inputs and outputs: a lane's measured closure (a script's
+# recorded closure, its case closures' indexed files, `drivers_of`'s scripts),
+# git's answer in a scratch repository (an ancestor's diff, and None off the
+# ancestry), the step outputs, and the two subcommands end to end.
+try:
+    _ng_decl = {"common": ["g"], "lanes": {"x": {"drivers_of": ["custom_components/*"],
+                                                 "scripts": ["tests/c.py"], "paths": ["h"]}}}
+    _ng_cl = {"closures": {"tests/a.py": ["custom_components/p.py", "q"], "tests/b.py": ["r"],
+                           "tests/c.py": ["s"]}}
+    _ng_cc = {"files": ["f0", "f1", "f2"],
+              "scripts": {"tests/a.py": {"header": [0], "spans": {"c": [2, 9, -1]}}}}
+    with _tempfile.TemporaryDirectory() as _ng_td:
+        _ng_g = lambda *a: subprocess.run(  # noqa: E731
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=_ng_td,
+            capture_output=True, text=True).stdout.strip()
+        _ng_g("init", "-q")
+        Path(_ng_td, "a").write_text("1")
+        _ng_g("add", "a"), _ng_g("commit", "-qm", "a")
+        _ng_c1 = _ng_g("rev-parse", "HEAD")
+        Path(_ng_td, "b").write_text("2")
+        _ng_g("add", "b"), _ng_g("commit", "-qm", "b")
+        _ng_c2 = _ng_g("rev-parse", "HEAD")
+        _ng_git = [_ng.git_changed(_ng_c1, _ng_c2, Path(_ng_td)),
+                   _ng.git_changed(_ng_c2, _ng_c1, Path(_ng_td)),
+                   _ng.git_changed("f" * 40, _ng_c2, Path(_ng_td))]
+        Path(_ng_td, "l.json").write_text("[1]")
+        _ng_rec_out = Path(_ng_td, "o", "r.json")
+        _ng_main_rc = _ng.main(["record", "--record", str(Path(_ng_td, "none")),
+                                "--out", str(_ng_rec_out), "--sha", "s", "--ha", "v",
+                                "--run", "5", "--ran", "slow", "nightly-ha (stable)"])
+        _ng_gho = Path(_ng_td, "gho")
+        _ng.main(["decide", "--record", str(_ng_rec_out), "--sha", "s", "--ha", "v",
+                  "--forced", "--github-output", str(_ng_gho)])
+        _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
+                  _ng_main_rc, json.loads(_ng_rec_out.read_text()),
+                  dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
+    _ng_half = {_l: (_l != "slow", "") for _l in _ng.LANES}
+    _NG_IO = [
+        _ng.lane_paths("x", _ng_cl, _ng_cc, _ng_decl)
+        == ({"tests/a.py", "custom_components/p.py", "q", "f0", "f2", "tests/c.py", "s"},
+            ["g", "h"]),
+        _ng_git == [["b"], None, None],
+        _ng_io[:3] == [None, None, 0],
+        _ng_io[3] == {"sha": "s", "ha": "v", "lanes": {"slow": {"sha": "s", "run": "5"},
+                                                         "nightly-ha (stable)": {"sha": "s", "run": "5"}}},
+        {_k: _v for _k, _v in _ng_io[4].items() if _k != "summary"}
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "true", "ha": "true",
+            "ha_images": '["floor", "stable"]', "unchanged": "false", "satisfied": "{}"},
+        _ng.outputs(_ng_half, _NG_REC, False, "b", "v")
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "false", "ha": "true",
+            "ha_images": '["floor", "stable"]', "unchanged": "false",
+            "summary": "NIGHTLY GATE mutation-nightly=run mutation-ledger=run slow=skip "
+                       "nightly-ha (stable)=run nightly-ha (floor)=run mutation-ledger-plan=run "
+                       "mutation-ledger-push=run",
+            "satisfied": json.dumps({"slow": {"job": "slow", "run": "7", "sha": "a" * 40}},
+                                    sort_keys=True)},
+        _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
+        and _ng.new_record(_NG_REC, "b", "2026.12.0", "9", [])["ha"] == "2026.12.0",
+    ]
+except Exception as _ng_io_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_IO = [f"{type(_ng_io_exc).__name__}: {_ng_io_exc}"]
+R.check(
+    "the nightly gate's closures, git reads, outputs and subcommands",
+    _NG_IO == [True] * 7,
+    "(lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record file, "
+    f"forced decide outputs, a skip's outputs and notice, ha kept only when proven) -> {_NG_IO}",
+)
 R.check(
     "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",
     _NG_REPORT == [{"slow": "run 7 at aaaaaaa"}, {}, {}, {}, True, "PASSED", "ABSENT"],

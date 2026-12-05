@@ -18,6 +18,7 @@ from __future__ import annotations
 import importlib.util as _importlib_util
 import json  # noqa: F401 -- the blocks read it
 import re  # noqa: F401
+import subprocess  # noqa: F401
 import sys
 import tempfile as _tempfile  # noqa: F401
 from datetime import UTC, datetime  # noqa: F401
@@ -29,7 +30,7 @@ import nightly_status as _nstatus  # noqa: E402,F401
 
 SRC = Path("tests/entities.py").read_text()
 BLOCKS = {
-    "gate": ("# The nightly change gate (owner order", 2),
+    "gate": ("# The nightly change gate (owner order", 3),
     "plan": ("# The drain plan (R11-CI-MUTATION-BUDGET)", 1),
     "total": ("# The one-way total (carry of 2026-12-05)", 1),
 }

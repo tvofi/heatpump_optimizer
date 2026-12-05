@@ -124,14 +124,14 @@ def decide(record: dict | None, sha: str, ha: str, changed, paths: dict,
     return out, False
 
 
-def git_changed(base: str, sha: str):
+def git_changed(base: str, sha: str, cwd: Path = ROOT):
     """`changed` for `decide`, from git; None off the ancestry line."""
     ok = subprocess.run(["git", "merge-base", "--is-ancestor", base, sha],
-                        cwd=ROOT, capture_output=True)
+                        cwd=cwd, capture_output=True)
     if ok.returncode != 0:
         return None
     out = subprocess.run(["git", "diff", "--name-only", f"{base}..{sha}"],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=cwd, capture_output=True, text=True)
     return out.stdout.split() if out.returncode == 0 else None
 
 
