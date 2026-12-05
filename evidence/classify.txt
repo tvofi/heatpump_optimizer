@@ -1,2 +1,2 @@
-APPROVAL-OWED 7c412fc19c872178e519f21ffbb4494943c0f940 3 budget raise(s), first tests/structure_budgets.json: class_excess_loc: 17011 -> 17056 (a cap went up): a raise is the owner's (0013): tvofi's approval is on 1646741c6d49, not this head 7c412fc19c87: an approval covers only the commit it was given on
+APPROVAL-OWED 18a499c9f19caf153b93fa46edb117a6551571b6 3 budget raise(s), first tests/structure_budgets.json: class_excess_loc: 16995 -> 17040 (a cap went up): a raise is the owner's (0013): tvofi's approval is on 1646741c6d49, not this head 18a499c9f19c: an approval covers only the commit it was given on
 rc=4
