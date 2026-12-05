@@ -399,6 +399,9 @@ jobs:
         run: |
           set -uo pipefail
           status=""
+          # The day a new survivor row is first recorded (`since`), which
+          # the routing step below ages.
+          export RUN_DAY="$(date -u +%F)"
           if [ -z "$TOKEN" ]; then
             status="skip-no-writer"
           else
@@ -422,7 +425,7 @@ jobs:
               at = ""
           changed = m.drain_changed(at, head)
           status = m.apply_drained(pins, head, changed)
-          if status in m.DRAIN_QUIET and m.record_survivors(pins, os.environ["GITHUB_RUN_ID"],
+          if status in m.DRAIN_QUIET and m.record_survivors(pins, os.environ["GITHUB_RUN_ID"], os.environ["RUN_DAY"],
                                                             m.unpinned_sites(m.load_budgets(), m.inventory())):
               status = "changed"
           if status == "changed":
@@ -458,6 +461,25 @@ jobs:
         run: |
           python3 -I -c 'import sys; sys.path.append("tests"); import mutation_table as m; sys.exit(m.drain_report(sys.argv[1]))' \
             "${{ steps.record.outputs.status }}"
+
+      # Survivor routing on the main the push left: every register row is
+      # owned within ROUTING_AGE_DAYS of its `since`, every accepted gap is
+      # owned and inside its `due`, and every group owner is a live,
+      # carry_receivable group of the newest round roster, read from the
+      # highest handoff/audit-r<N>-roster ref (which the checkout does not
+      # carry). An unreadable roster or an empty live list is red with its
+      # cause, never a pass. After the push, so a routing red never holds back
+      # the night's kills; nightly-status reads it as a non-blocking red.
+      - name: Grade the survivor routing on main
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          git reset -q --hard origin/main
+          python3 -I -c 'import sys; sys.path.append("tests"); import mutation_table as m; sys.exit(m.write_live_groups(sys.argv[1]))' \
+            "$RUNNER_TEMP/live-groups.json"
+          python3 -I tests/mutation_table.py --routing --today "$(date -u +%F)" \
+            --live-groups "$RUNNER_TEMP/live-groups.json"
 
   slow:
     if: github.event_name != 'push' && inputs.lanes != 'beat'
