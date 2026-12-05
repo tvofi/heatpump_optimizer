@@ -16,20 +16,15 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-CARRY-BEAT-RECORD (stage in-progress, branch `fix/r11-carry-beat-record`): `git fetch origin fix/r11-carry-beat-record && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-product-text (stage in-progress, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OUTSIDE-COP-SOURCE (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-SEAM-combi-split (stage in-progress, branch `handoff/r11-seam-combi-split`): `git fetch origin handoff/r11-seam-combi-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-RECUT-drawmap-band (stage carries-open, branch `fix/r11-recut-drawmap-band`): `git fetch origin fix/r11-recut-drawmap-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CLOSEOUT-POLICY-FRICTION (stage carries-open, branch `fix/r11-closeout-policy-friction`): `git fetch origin fix/r11-closeout-policy-friction && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CARRY-MERGE-TRAIN-P3 (stage in-progress, branch `fix/r11-carry-merge-train-p3`): `git fetch origin fix/r11-carry-merge-train-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-TICK-OWED-P2 (stage carries-open, branch `fix/r11-carry-tick-owed-p2`): `git fetch origin fix/r11-carry-tick-owed-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-HEAT-BLOCK (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-RELAY-UPDATE-CONFLICT (stage in-progress, branch `fix/r11-relay-update-conflict`): `git fetch origin fix/r11-relay-update-conflict && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CARRY-FOLD-REFUSAL (stage carries-open, branch `fix/r11-carry-fold-refusal`): `git fetch origin fix/r11-carry-fold-refusal && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-DISPATCH-STOP-TEXT (stage carries-open, branch `fix/r11-dispatch-stop-text`): `git fetch origin fix/r11-dispatch-stop-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D12-survey-p2 (stage in-progress, branch `survey/r11-d12-generalization-p2`): `git fetch origin survey/r11-d12-generalization-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-BEAT-RECORD, R11-CARRY-FOLD-REFUSAL, R11-CARRY-MERGE-TRAIN-P3, R11-CARRY-TICK-OWED-P2, R11-CLOSEOUT-POLICY-FRICTION, R11-DHW-SHORT-RELEASE-WRITER, R11-DISPATCH-STOP-TEXT, R11-DX0-OWNER-ACTS, R11-INSTR-head-readiness-P3, R11-INSTR-head-readiness-P4, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-RECUT-drawmap-band, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-combi-split, R11-SEAM-product-text
+Ready next (after-edges satisfied; nothing open constrains them): R11-CARRY-BEAT-RECORD, R11-CARRY-MERGE-TRAIN-P3, R11-CARRY-TOOLCHAIN-HELD, R11-D12-card-buffer-label, R11-D12-survey-p2, R11-D12-tank-ambient, R11-D12-wood-hp-tank-probe, R11-DHW-SHORT-RELEASE-WRITER, R11-DX0-OWNER-ACTS, R11-INSTR-head-readiness-P3, R11-INSTR-head-readiness-P4, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-combi-split, R11-SEAM-product-text
 
 ## Resume steps
 
