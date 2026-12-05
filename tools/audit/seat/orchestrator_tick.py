@@ -4493,11 +4493,12 @@ def self_test() -> int:
                 nr = lambda n: sorted({x["text"].rsplit(" (cause: ", 1)[-1] for x in t.findings
                                        if x["text"].startswith(f"#{n}: NOT REVIEWABLE")})
                 reads = [c for c in t._gh.calls if any(a.endswith("/commits/main") or f"commits/{H1}/" in a for a in c)]
+                reads += [c for c in t._git.calls if c == ["fetch", "-q", "origin", H2]]  # the gathering's own fetch
                 a_, f_ = check(f"part E one_pr reads head_ready's review answer: {label}", [
                     (f"#79 NOT REVIEWABLE causes {want79}", nr(79) == want79),
                     ("null: #80 NOT REVIEWABLE with cause red-introduced", nr(80) == ["red-introduced)"]),
-                    ("main's tip read once (its sha, one page of runs); the memo keyed (pull request, head), apart "
-                     "from _carries'", len(reads) == 2 and sorted(t._ready) == [(79, H2), (80, V)]
+                    ("main's tip read once (its sha, one page of runs), #79 gathered once; the memo keyed (pull request, "
+                     "head), apart from _carries'", len(reads) == 3 and sorted(t._ready) == [(79, H2), (80, V)]
                      and t._ready is not getattr(t, "_carry_memo", None))])
                 total, failed = total + a_, failed + f_
         finally:
