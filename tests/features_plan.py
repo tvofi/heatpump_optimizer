@@ -2756,20 +2756,25 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
     opt = _sa_om.HeatPumpOptimizer(
         _sa_om.ThermalModel(params), cfg or _sa_dc.replace(_sa_om.OptimizationConfig(), clamp_planned_levels=True))
     n, seen, arms, booked, pairs = opt.config.n_steps, [], [], [], []
-    real, real_owd, real_lo, real_cand, real_msm = (
-        opt.model.simulate_trajectory, opt._optimize_with_dhw, _sa_om._lowest_arm, _sa_runs.candidates,
-        _sa_om._multi_start_minimize)
+    real, real_dhw, real_owd, real_lo, real_cand, real_msm = (
+        opt.model.simulate_trajectory, opt.model.simulate_trajectory_with_dhw, opt._optimize_with_dhw,
+        _sa_om._lowest_arm, _sa_runs.candidates, _sa_om._multi_start_minimize)
 
     def msm(objective, candidates, bounds, args=(), *a, **k):
         pairs.append((objective, k.get("batch_objective"), args))
         return real_msm(objective, candidates, bounds, args, *a, **k)
 
-    def spy(*a, **k):
-        out = real(*a, **k)
-        seen.append((np.array(k.get("power_schedule")), np.array(out[0])))
-        return out
+    def spy(sim, key):
+        def run(*a, **k):
+            out = sim(*a, **k)
+            seen.append((np.array(k.get(key)), [np.asarray(o) for o in out if o is not None]))
+            return out
+        return run
 
-    opt.model.simulate_trajectory = spy
+    # A combi store's walk is the joint one, and its room, fed from the store through the valve, can
+    # read the same on another space draw: the store's trajectory identifies the walk too.
+    opt.model.simulate_trajectory = spy(real, "power_schedule")
+    opt.model.simulate_trajectory_with_dhw = spy(real_dhw, "space_power_schedule")
     if branch:  # every descent arm through every stage call, forced as the R11-SEAM-solver-coopt checks force it
         opt._optimize_with_dhw = lambda h, planner: real_owd(_hdr_with(h, branch_descents=True), planner)
     state = _sa_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
@@ -2779,8 +2784,11 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
             _sa_mk.patch.object(_sa_runs, "candidates", lambda *a, **k: booked.append(k.get("entry_kwh")) or real_cand(*a, **k)), \
             _sa_mk.patch.object(_sa_om, "_multi_start_minimize", msm):
         result = opt.optimize(inputs=_sa_dc.replace(inputs, approach=approach))
-    # The published simulation: the call whose room trajectory the result carries.
-    published = [p for p, room in seen if np.array_equal(room, np.asarray(result.room_temp_trajectory))]
+    # The published simulation: the call whose room trajectory, and store trajectory where one is
+    # published, the result carries.
+    room, store = np.asarray(result.room_temp_trajectory), np.asarray(result.buffer_temp_trajectory)
+    published = [p for p, out in seen if np.array_equal(out[0], room)
+                 and (store.size == 0 or any(np.array_equal(o, store) for o in out))]
     hot = result.dhw_power_schedule is not None and len(result.dhw_power_schedule) > 0
     return _sa_NS(space=np.asarray(result.power_schedule), hot=hot,
                   dhw=np.asarray(result.dhw_power_schedule, dtype=float) if hot else np.zeros(n),
