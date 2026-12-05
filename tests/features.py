@@ -83854,6 +83854,22 @@ R.check(
     f"{_fm_a_thermal} {_fm_a_counter}",
 )
 
+# n2: an install whose measured heat is the flow meter's now gets the measured
+# heat's three readings; the same config without the return probe keeps today's.
+from heatpump_optimizer.thermal_model import UNMETERED_POWER_FREEZE as _FM_UPF  # noqa: E402
+
+_fm_n2 = _fm_reader({}, "0.2")[1]
+_fm_n2_null = {k: v for k, v in _fm_n2.items() if k != _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
+R.check(
+    "n2: flow heat lifts the unmetered-power freeze for a measured interval and refuses a "
+    "cop_sample with no reading; one probe short, the freeze stands and the sample is False",
+    _fm.replay_freeze(_FM_UPF, _fm_n2, 3.0) is None
+    and _fm.replay_freeze(_FM_UPF, _fm_n2, None) == _FM_UPF
+    and _fm_probe(_fm_n2).cop_sample(None, False) is None
+    and _fm.replay_freeze(_FM_UPF, _fm_n2_null, 3.0) == _FM_UPF
+    and _fm_probe(_fm_n2_null).cop_sample(None, False) is False,
+)
+
 # (c) the run guard. ``metered_run``'s rule, every cell, and the reading table:
 # stopped is 0.0 at any flow, a hot-water run past a space-side meter None with
 # no problem, a metered run under 0.02 kg/s None with the ``no_flow`` problem.
