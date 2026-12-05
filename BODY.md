@@ -56,7 +56,7 @@ Pins:
 
 ## Head
 
-`9600de31dcf41d5aadec8ad629b7c0fdb202c39f`. This head merges origin/main 37086c73d8; the merge base before it was 53ff7caacb. `tools/pr/ci_predict.py --base origin/main` predicts no closures, fast, governance or instrument red. Measured 2026-12-05T02:35Z.
+`a73b9ffda9bcc19cc8c05c396b6f81ad8c47d675`. It adds one commit to `d9e068d217` (`ci: pin killed mutants`, the bot's pin of `coordinator.py:10969 RETURN_DEL`), which repairs the CI reds at `d9e068d217` (`## Red checks`). The code reviewed before is unchanged: the commit touches `tests/entities.py`'s card-table reader and `dev/programme/carries/carry-1645.json` only. The merge base is `37086c73d8`; `origin/main` was `2d6151ee67` at 2026-12-05T10:25Z.
 
 ## Mutation proof
 
@@ -117,6 +117,8 @@ Each command was run at the merge base (`basewt`) and at this head with the head
 
 ## Unpinned sites
 
+At `d9e068d217` none of these was driven: `mutation-pins` refused on `tests/entities.py`'s red baseline (`## Red checks`, `tests / mutation`). The dispositions below stand as expectations until that run at this head.
+
 `tools/pr/ci_predict.py` names 13 sites the diff adds without a ledger pin. Twelve are unchanged lines whose function was renamed or moved, or whose site hash shifted. This PR deletes their 13 stale pins under `tests/mutation_ledger/killed_by/`. Each was killed before as named, and `mutation-autofix` pins it afresh. The thirteenth is a new line. None was driven locally: `tests/features.py` alone outran a 3600 s timeout at load 30-48.
 - `custom_components/heatpump_optimizer/coordinator.py:10969 RETURN_DEL` (`async_simulate`, `return {"error": str(err), "rate_limited": False}`): was `54d1fe9f~2`, killed by `tests/features.py`; pinned by `mutation-autofix`.
 - `custom_components/heatpump_optimizer/dhw_schedule.py:151 GUARD_OFF` (`format_day_selector`, was `_format_day_selector`, `if len(days) == 7:`): was `557d90ae`, killed by `tests/features.py`; pinned by `mutation-autofix`.
@@ -138,14 +140,21 @@ Each command was run at the merge base (`basewt`) and at this head with the head
 
 ## Red checks
 
-None expected.
-- At this merged head, these passed: features_freeze (HOLDS), the structure ratchet, features_surface 511, doc_claims 450, worker_deadlines, manual_plan 132, guard_pins 444, config_flow_steps 765 and card.mjs.
+The required checks red at `d9e068d217`, each with its cause and where it is answered. `gate` aggregates them.
+- `tests / fast (3.14, 1/4)`: `tests/entities.py` stopped at import with `OSError: [Errno 7] Argument list too long: 'node'`. `_pt_card_tables`, added by this PR, passed the card's `STRINGS` table to `node -e` as one argument of 159616 bytes. Linux caps one argument at 131072 bytes (`MAX_ARG_STRLEN`). macOS has no per-argument cap, so the local runs on macOS could not see it. Fixed in `a73b9ffda9`: the script goes to `node -` on stdin. Evidence: at this head, `PYTHONPATH=tests/hastub python3 tests/entities.py` reads 2921 of 2922 checks ok (the run took 3000 s at load 26-54); the one FAIL is the late-writing-descendant timing check, the load-sensitive check noted below, which reads nothing this diff touches, and every R11-SEAM-product-text rule reads ok. Run as `node -e` and as `node -` on stdin, the table parses to equal JSON (3 languages: de, en, sv). The cheaper detector is a Linux run of the script before the handoff, and no seat on macOS has one. A static check that refuses a file-sized `-e` argument would be a tooling change, which the freeze leaves to the round-end proposal triage.
+- `tests / coverage-ratchet`: `config_flow.py` 99.90 % against its 100 % record, and `__init__.py` 90.91 % and `climate.py` 93.84 % under the 95 % floor. The `tests / coverage` job ran `tests/entities.py exit=1 wall=59s`, so every check after its import-time crash went unrun, and the lines only those checks reach went uncovered. This PR deletes three lines from `config_flow.py` and adds none to the other two modules, so it can lower no line's coverage there. No repair beyond the one above; CI re-measures it at this head.
+- `tests / mutation`: `MUTATION TABLE REFUSED`, 12 added unpinned sites (`## Unpinned sites`). The three `mutation-pins` shards drove nothing: each read "the baseline is already red in tests/entities.py, so no mutant's verdict means anything", with the same `OSError`. `mutation-autofix` then read `skip-not-allowed`, the loop guard on a `ci: pin killed mutants` head. With `tests/entities.py` repaired, the shards drive these sites at this head and `mutation-autofix` pins each kill (`ci-autofix.md`). Unmeasured until that run; a site it does not kill is named as a survivor and owed by this group.
+- `tests / briefs`: `dev/programme/carries/carry-1645.json` carry 0: "tests/doc_claims.py:479: 'check_simulate_plan_fields' not found near tests/doc_claims.py:479; found at 2 places". This PR's `import fnmatch` moved `tests/doc_claims.py` down one line. The carry's two pins now read `:480` and `:571`, the same offsets from `check_initial_setup_menu` and `check_simulate_plan_fields` as at the merge base. Evidence: `node tools/policy/brief_lint.mjs dev/programme/carries/carry-1645.json` reads `TOTAL: 0 error(s)` at this head. With the old file at this head it reads `TOTAL: 1 error(s)`, the CI line. The cheaper detector is that same command, which `prepr.sh` step 3f runs only when a pinned path changed, and `tests/doc_claims.py` is not one.
+- `pr-contract / pr-contract`: the body did not name the four reds above. This section names them.
+
+Local runs from the previous handoff, at `9600de31dc` and before:
+- At `9600de31dc`, these passed: features_freeze (HOLDS), the structure ratchet, features_surface 511, doc_claims 450, worker_deadlines, manual_plan 132, guard_pins 444, config_flow_steps 765 and card.mjs.
 - `tests/features.py` ran 5508 checks at load 30-48 with no FAIL, then hit the local 3600 s timeout. It passed all 6461 at f831daf89a, before the merge.
 - At 9fca1d6546, features_actuation 101, features_plan 107, debug_collect 194, validate and md_tables passed.
 - The two `tests/entities.py` timing checks ("a measured script's late-writing descendant is waited for, not recorded as nodata" and its retry twin) failed once at load 60-135, and they read nothing this diff touches.
 - The local prepr refused on pinned graders for `release.yml`. The merge base's prepr reader causes that refusal, and main has since fixed it.
 - This diff deletes 13 stale `tests/mutation_ledger/killed_by` pins (`## Unpinned sites`).
-- One prepr run at this head predicted a `governance / wave-script` red. Its only line was the agreement lane's first-step output ("25 covered ..., 0 missing"), and the lane printed no `RESULT` line. Run again at this head against 37086c73d8, `tools/pr/ci_predict.py --base origin/main` predicts no red. The lane itself (`tools/policy/agreement_py.py`, then `tools/policy/agreement.mjs --py-json`) ends `RESULT divergent=0 unregistered=0 dead=0 refused=0` and `AGREEMENT ok`.
+- One prepr run at `9600de31dc` predicted a `governance / wave-script` red. Its only line was the agreement lane's first-step output ("25 covered ..., 0 missing"), and the lane printed no `RESULT` line. Run again at `9600de31dc` against 37086c73d8, `tools/pr/ci_predict.py --base origin/main` predicts no red. The lane itself (`tools/policy/agreement_py.py`, then `tools/policy/agreement.mjs --py-json`) ends `RESULT divergent=0 unregistered=0 dead=0 refused=0` and `AGREEMENT ok`.
 
 ## Forward-carry
 
@@ -161,3 +170,4 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
