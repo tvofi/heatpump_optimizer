@@ -1,0 +1,10 @@
+mutant_run: per-mutant timeout 518s = max(60, 3 x max(tests/card.mjs recorded 172s, this host's baseline 137.2s))
+PROOF LINE_REVERT_bufTitle: killed by tests/card.mjs, which the diff changed; green on the head and on an inert edit
+ADVISORY LINE_REVERT_bufTitle rule C: the mutant edits no line the diff added, so its kill pins a neighbour
+PROOF PREDICATE_NEGATE: killed by tests/card.mjs, which the diff changed; green on the head and on an inert edit
+ADVISORY PREDICATE_NEGATE rule C: the mutant edits no line the diff added, so its kill pins a neighbour
+PROOF BOX_TITLE_REVERT: killed by tests/card.mjs, which the diff changed; green on the head and on an inert edit
+ADVISORY BOX_TITLE_REVERT rule C: the mutant edits no line the diff added, so its kill pins a neighbour
+PROOF EN_STRING_DROP: killed by tests/card.mjs, which the diff changed; green on the head and on an inert edit
+ADVISORY EN_STRING_DROP rule C: the mutant edits no line the diff added, so its kill pins a neighbour
+rc=0

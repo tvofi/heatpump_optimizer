@@ -1,0 +1,6 @@
+[
+ {"name":"LINE_REVERT_bufTitle","file":"custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","old":"  const bufTitle = buf.is_store ? tankTitle : L(\"setup.box_system_water\");","new":"  const bufTitle = tankTitle;"},
+ {"name":"PREDICATE_NEGATE","file":"custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","old":"  const bufTitle = buf.is_store ? tankTitle : L(\"setup.box_system_water\");","new":"  const bufTitle = !buf.is_store ? tankTitle : L(\"setup.box_system_water\");"},
+ {"name":"BOX_TITLE_REVERT","file":"custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","old":"  box(1, `${bufTitle} (${Math.round(buf.volume_l || 0)} L)`,","new":"  box(1, `${tankTitle} (${Math.round(buf.volume_l || 0)} L)`,"},
+ {"name":"EN_STRING_DROP","file":"custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","old":"    \"setup.box_system_water\": \"System water\",\n","new":""}
+]
