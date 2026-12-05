@@ -492,6 +492,9 @@ def _block_panel_service() -> None:
     check("a single channel's block with a length is refused, translated",
           lambda: refused(channel=DHW, block=True, entry_id="tank", duration=360) == "block_length_needs_all"
           and refused(channel=SPACE, block=True, entry_id="tank", extend=60) == "block_length_needs_all")
+    check("D12 X3 tankless: a hot-water block is refused like a hot-water boost, nothing blocked",
+          lambda: refused(channel=DHW, block=True, entry_id="tankless") == "boost_no_hot_water"
+          and DHW not in tankless.blocked)
     check("channel all without block is refused, translated",
           lambda: refused(channel="all", entry_id="tank", duration=240) == "boost_all_needs_block")
     check("a panel length outside the bounds is refused, translated",
