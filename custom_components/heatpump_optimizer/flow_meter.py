@@ -22,7 +22,7 @@ from typing import Any
 from . import const
 from .flow_lift import read_water_temps
 from .heat_energy import SPACE
-from .thermal_model import UNMETERED_POWER_FREEZE, probe_install
+from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, probe_install
 
 #: The least flow, kg/s (1.2 L/min), the meter reads as water moving while the
 #: compressor runs on a duty it sees: below it the loop's pump is off, air-locked
@@ -57,6 +57,19 @@ def metered_run(running: bool | None, duty: str | None, sees_dhw: bool) -> str |
     if sees_dhw or duty == SPACE:
         return RUN_METERED
     return None if duty is None else RUN_UNSEEN
+
+
+def needs_probes(page: Any, saved: Any) -> dict[str, str]:
+    """The options flow's refusal of a flow meter without both water probes.
+
+    ``saved`` is the save merged onto the stored config; judged only on a page
+    (``page``) saving any of ``FLOW_HEAT_KEYS``, so a stored install missing
+    one is told where it edits them.
+    """
+    flow, *probes = FLOW_HEAT_KEYS
+    if any(k in page for k in FLOW_HEAT_KEYS) and saved.get(flow) and not all(map(saved.get, probes)):
+        return {"base": "flow_meter_needs_probes"}
+    return {}
 
 
 def thermal_output_kw(

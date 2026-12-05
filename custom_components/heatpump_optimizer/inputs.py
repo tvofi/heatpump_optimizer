@@ -1080,12 +1080,7 @@ class InputReader:
     def _age_minutes(self, state: Any) -> float | None:
         """Minutes since the sensor last reported, or ``None`` if not knowable.
 
-        ``last_reported`` is preferred where Home Assistant provides it:
-        ``last_updated`` only moves when the state *object* changes, so a live
-        sensor re-reporting an unchanged value — a stable tank overnight — was
-        flagged stale while a genuinely dead sensor looked no different. A dead
-        sensor stops reporting too, so the fail-closed intent is preserved.
-        The chain and the comparison are :func:`state_age`'s.
+        The stamp chain (:func:`state_stamp`) and the comparison are :func:`state_age`'s.
         """
         age = state_age(state, self._utcnow())
         # A stamp ahead of now is not freshness. Clamping to 0.0 made a
@@ -1303,8 +1298,7 @@ class InputReader:
         )
         flag = parse_bool(reading.text, strict=strict_now)
         if flag is None:
-            if reading.problem is None:
-                reading.problem = "not_boolean"
+            _set_problem(reading, "not_boolean")
             return reading
         # Set even on a stale reading, mirroring ``read`` keeping ``value``:
         # ``ok`` is already False, and a caller that deliberately wants the
@@ -1321,8 +1315,7 @@ class InputReader:
         converted = normalize_power_kw(reading.value, state_unit(state))
         if converted is None:
             reading.value = None
-            if reading.problem is None:
-                reading.problem = "unknown_unit"
+            _set_problem(reading, "unknown_unit")
             return reading
         reading.value = converted
         return reading

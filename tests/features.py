@@ -83958,7 +83958,7 @@ R.check(
     "the options step asks for the flow sensor beside the compressor frequency sensor",
     any(f.key == _fb_const.CONF_FLOW_METER_ENTITY and f.group == "compressor" for f in _fm_fields),
 )
-from heatpump_optimizer.config_flow import _flow_heat_probes as _fm_probes_rule  # noqa: E402
+from heatpump_optimizer.flow_meter import needs_probes as _fm_probes_rule  # noqa: E402
 
 _FM_K = (_fb_const.CONF_FLOW_METER_ENTITY, _fb_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
          _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
