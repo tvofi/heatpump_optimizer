@@ -13,13 +13,13 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-CARRY-BEAT-RECORD (stage in-progress, branch `fix/r11-carry-beat-record`): `git fetch origin fix/r11-carry-beat-record && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CARRY-BEAT-RECORD (stage carries-open, branch `fix/r11-carry-beat-record`): `git fetch origin fix/r11-carry-beat-record && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-product-text (stage in-progress, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage in-progress, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-CARRY-MERGE-TRAIN-P3 (stage carries-open, branch `fix/r11-carry-merge-train-p3`): `git fetch origin fix/r11-carry-merge-train-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-INSTR-head-readiness-P3 (stage in-progress, branch `fix/r11-instr-head-readiness-p3`): `git fetch origin fix/r11-instr-head-readiness-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-INSTR-head-readiness-P3 (stage carries-open, branch `fix/r11-instr-head-readiness-p3`): `git fetch origin fix/r11-instr-head-readiness-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-FLOW-METER-HEAT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-HEAT-BLOCK (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-RELAY-UPDATE-CONFLICT (stage in-progress, branch `fix/r11-relay-update-conflict`): `git fetch origin fix/r11-relay-update-conflict && git worktree add --detach $SEAT/wt FETCH_HEAD`
