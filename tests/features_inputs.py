@@ -587,6 +587,19 @@ R.check(
 )
 
 
+# arbiter_inputs reads the disinfection memo by attribute (the payment for the
+# house_measured line): True only on a True memo, never on None.
+_nh_dis = _nh_cycle(None, None)
+_nh_memo = {}
+for _nh_m in (None, False, True):
+    _nh_dis._legionella.disinfect.memo = _nh_m
+    _nh_memo[_nh_m] = _nh_dis.arbiter_inputs().disinfecting
+R.check(
+    "R11-D12-no-indoor-house: the arbiter's disinfecting flag is the legionella guard's memo, True only on True",
+    _nh_memo == {None: False, False: False, True: True},
+    str(_nh_memo),
+)
+
 # Boost's room floor (the space block releases at 15.0 + 0.3 degC) at 5 degC
 # outside: a plan at 15.0 is the stand-in with no quorum, not a room at the floor.
 _NH_ROOMS_FLOOR = {"climate.a": 15.0, "climate.b": 15.2}
