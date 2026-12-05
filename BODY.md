@@ -23,15 +23,66 @@ Round 2 repair (verdict `verdict/4097`, blocked at 7aa7a9a4, architecture-unsoun
 
 Alternatives measured and why each lost: (1) the filter inline in `set_block`, a function handed the coordinator: `score.py --diff 7aa7a9a4` read coord_footprint 2471 -> 2473, dS -0.0012 WORSENS. (2) a `BoostState` method: `tests/structure.py` read class_excess_loc 17011 -> 17015 against a zero-headroom budget. (3) changing `BoostState.extend`'s "off, start one of `delta`": that rule is also the single-channel boost's (`set_channel`), which the verdict does not block. Taken: a pure module function over the `BoostState`, coord_footprint 2471 -> 2467.
 
+
+Round 3 repair (verdict `verdict/4097`, blocked at 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb, `class-open: axis d12 unenumerated`): the extend filter in `boost._block_targets` was correct but untested on the rows where no channel is live after it, so the reviewer's M1 (`... or entry`) and M2 (`if extending and len(entry) > 1:`) survived both scripts. No production line changes: `git diff 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb HEAD -- custom_components/ tests/golden/` is empty. The repair adds `tests/boost_duration.py`'s `_extend_matrix` and row X3, and `tests/block_duty.py`'s `_d12_matrix` row E9. Together they drive every row of the matrix below through `set_boost` (the switch's `async_turn_off` frees a channel, as the user would).
+
+### D12 combination matrix of `set_block` / `_block_targets`
+
+Axes: the setup inputs `set_block` and `_block_targets` read. The rule is `awk '/^def _block_targets/,/^async def set_extheat_block_ignored/' custom_components/heatpump_optimizer/boost.py | grep -oE "[a-z_]+\(coord\)|coord\.[a-z_]+|held\.[a-z_]+" | sort | uniq -c`. It returns one setup read, `has_hot_water(coord)`, which is the DHW axis: tank and combi both read true, tankless reads false. It returns one state read, `held.block_active`, which reads `BoostState.blocked` alone (`block_active`'s body). The other reads are `held_for`, `session_restored`, `persist`, `held.set` and `coord.async_request_refresh`. Buffer, secondary heat, mixing valve, control surface, emitters, zones and each optional sensor are not read here, so no row is drawn for them: the target set is the same with each present or absent. A block's effect per setup downstream of the targets is the round-1 `_d12_matrix` rows, which this delta does not change. Cooling is read downstream at the supply link, and the row where the filter decides it (E9) is drawn.
+
+The values the code distinguishes: channel `all`/single; press start/extend/cancel; per channel at the press, live (`block_active` true: running, or held off by a floor) or not live (freed by its switch, lapsed but not yet expired, boosted, never pressed). Rows:
+
+| row | setup | test name | expected | result |
+|---|---|---|---|---|
+| E1 | tank, all, extend, both live | `boost_duration` "extend: 60 adds an hour to every live channel's block, the start kept" | both +1 h | ok |
+| E2 | tank, all, extend, space live, DHW freed | `boost_duration` "extend after dhw's switch-off adds an hour to space alone, dhw stays free" | space +1 h, DHW free | ok |
+| E3 | tank, all, extend, DHW live, space freed | `boost_duration` "extend after space's switch-off adds an hour to dhw alone, space stays free" | DHW +1 h, space free | ok |
+| E4 | tank, all, extend, both freed | `boost_duration` "D12 E4 tank, both channels freed: extend starts no block" | no block | ok |
+| E5 | tankless, all, extend, space live (null control) | `boost_duration` "D12 E5 tankless, space block live (null control): extend adds the hour" | space +1 h | ok |
+| E6 | tankless, all, extend, space freed | `boost_duration` "D12 E6 tankless, space block freed: extend starts no block" | no block | ok |
+| E7 | tank, all, extend, space live, DHW lapsed unexpired | `boost_duration` "D12 E7 tank, hot water's block lapsed unexpired: ..." | space +1 h, DHW's lapsed end kept | ok |
+| E8 | tank, all, extend, space boosted, DHW live | `boost_duration` "D12 E8 tank, space boosted beside a hot-water block: ..." | DHW +1 h, the boost kept, no space block | ok |
+| E9 | cooling, tankless, all, extend, space freed (and live, its null control) | `block_duty` "D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; ..." | freed: the link writes no OFF; live: the supply stays OFF | ok |
+| E10 | tank, all, extend, space held off by a floor, DHW live | `boost_duration` "D12 E10 tank, space block held off by a floor: ..." | both +1 h | ok |
+| S1 | tank, all, start | `boost_duration` "a six-hour panel block blocks space and hot water for six hours each" | both blocked 6 h | ok |
+| S2 | tankless, all, start | `boost_duration` "a tankless entry's panel block is its space block alone, a full block" | space alone | ok |
+| C1 | tank, all, cancel | `boost_duration` "active: false clears both channels" | both cleared | ok |
+| C2 | tankless, all, cancel | equivalent to C1 and S2: the same `return entry` line with `entry = (space,)`. E6's freed state is reached through the space switch's cancel. | space cleared | equivalent |
+| X1 | tank, single channel, start or cancel | `boost_duration` "null control: a single channel's lengthless block is the switch's two hours, unstored length"; `block_duty`'s switch rows | that channel alone | ok |
+| X2 | any entry, single channel, extend or length | `boost_duration` "a single channel's block with a length is refused, translated" | refused `block_length_needs_all` before `set_block` | ok |
+| X3 | tankless, single DHW block | `boost_duration` "D12 X3 tankless: a hot-water block is refused like a hot-water boost, nothing blocked" | refused `boost_no_hot_water` | ok |
+| — | cooling, tank, all, extend, both freed | equivalent to E9: the same empty target set as E4, so no full block and no OFF | no OFF | equivalent |
+| — | cooling, tank, all, extend, one freed | not a full block (`full_block` needs every channel), so the round-1 check "invariant: a single-channel space block keeps heat_pump_on and the plan's mode" applies | no OFF | equivalent |
+| — | lapsed or boosted on a tankless entry | equivalent to E6: `block_active` is false for each, and E7/E8 pin that on the tank | no block | equivalent |
+
+Null control: E1, E5 and E10 are rows whose behaviour the repair must keep, and each passes with the repair reverted. The production and golden diff of this delta is empty, so no install's goldens move.
+
 ## Head
 
-f60a011da214271ace09e7cdf809054132e2eee2 on origin/main 37086c73d85be71e3f64b801695be40ed9befa92 (the merge base; `git merge-tree --write-tree origin/main HEAD` against origin/main 0f18cf24 exits 0, so no re-merge), measured 2026-12-05. Four commits on the reviewed head 7aa7a9a41683d30601b68b3d404511b592a090f9, touching `boost.py` (`set_block`, the new `_block_targets`), `tests/boost_duration.py` and four new `tests/mutation_ledger/killed_by/boost.py/` pins only. Every figure below that names f60a011d was taken at a37b8639, the head before the pin commit, which adds only ledger JSON; the pin figure itself was taken at f60a011d. Figures marked "at 641b9599" are the previous round's and describe files this repair does not touch.
+7292082024b0fc977c91e036ee9e456aa2ab56b8 on merge base a181b4980afbc8872e431c4f27b75932fdfd3599, measured 2026-12-05 against origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (`git merge-tree --write-tree origin/main HEAD` exits 0, so there is no re-merge). Four test-only commits sit on the reviewed head 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb and touch `tests/boost_duration.py` and `tests/block_duty.py` alone. Figures marked "at f60a011d" are round 2's and describe production lines this round does not change. Round 2's body named 37086c73 as the merge base. At 06b97f28 it is a181b498, because the bot merged main as 2309cdef. Corrected here.
 
 641b9599 (whose merge with the delivery-row commit b2c54e7d is the reviewed head) is a merge of origin/main 37086c73 (after #4013 and the v10.2.0 stamp) into b2c54e7d. The one file GitHub reported conflicting was `tests/structure_budgets.json`; locally its `ledgermerge` driver kept the lower value of each row, and `python3 tests/structure.py --record` at the merge head measured the same values, so only `recorded_at` moved (37086c73). `module_excess_loc` is 21675 (main 21676, branch 21677); no row raised. No production file conflicted.
 
 The previous head, 6881775628, merged origin/main 86fe6ee5 into 77ad42b1. Main moved `coordinator._write_supply`'s supply chain into `supply_hold.gated`, which notes a write reason on the duty ledger. The branch's block link (`supply_hold.block_link`) is passed as `gated`'s `link` gate. It runs after `supply_write` and before `hold_supply`, the same order as at 77ad42b1, and a write it changes is noted `supply_hold`. `tests/block_duty.py` keeps both sides' sections (`_heat_block_panel` and main's `_ledger_kept`). Evidence 10 now reads the gate order from `supply_hold.gated`'s `gates` tuple; dropping the `link` gate from that tuple turns the check red.
 
 ## Mutation proof
+
+Round 3 (D12 matrix): each new row kills a hand mutant of `_block_targets` (or of `handle_set_boost` for X3) that no other row kills. Rule for the table below: `tools/audit/seat/mutant_run.py --probe --diff 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb...HEAD --spec <spec> --cmd 'env PYTHONPATH=tests/hastub python3 tests/<script>'`, and a per-mutant run of both scripts in a `git archive` copy of the head, listing each `FAIL` line. All mutants edit production lines the delta does not add, so each probe also prints the advisory `rule C`. That is expected for a test-only repair that pins the round-2 predicate.
+
+| mutant (edit to `boost.py`'s `_block_targets` return or guard) | probe | FAIL rows, both scripts |
+|---|---|---|
+| M1t `... held.block_active(one, now)) or (entry if len(entry) > 1 else ())` | `PROOF M1t_tank_both_freed_reblocks: killed by tests/boost_duration.py, which the diff changed; green on the head and on an inert edit` | E4 only |
+| M2 `if extending and len(entry) > 1:` (the reviewer's) | `PROOF M2_tankless_unfiltered: killed by tests/boost_duration.py, ...` and `PROOF M2_tankless_unfiltered: killed by tests/block_duty.py, ...` | E6, E9 |
+| M4 `held.blocked.get(one) is not None` (key presence, not liveness) | `PROOF M4_key_presence_not_liveness: killed by tests/boost_duration.py, ...` | E7 only |
+| M5 `held.block_active(one, now) or held.active(one, now)` | `PROOF M5_boost_counts_as_live: killed by tests/boost_duration.py, ...` | E8 only |
+| M6 `held.block_active(one, now) and len(entry) > 1` | `PROOF M6_tankless_live_dropped: killed by tests/boost_duration.py, ...` | E5 only |
+| M7 `held.block_in_force(one, now)` (a held-off block not live) | `PROOF M7_held_off_not_live: killed by tests/boost_duration.py, ...` | E10 only |
+| M8 `services.py` `if active and channel == boost.CHANNEL_DHW and tankless and not block:` | `PROOF M8_tankless_dhw_block_admitted: killed by tests/boost_duration.py, ...` | X3 only |
+| M1 `... or entry` (the reviewer's) | run, not probed (M1t is its tank half) | E4, E6, E9 |
+| M3 `if False:` (the extension filter off) | round 2's `:935 GUARD_OFF` PROOF | E2, E3, E4, E6, E7, E8, E9 |
+
+The repair reverted is the test files at this head on a `git archive` of 7aa7a9a4, round 2's base production. There `tests/boost_duration.py` prints `6 of 71 BOOST DURATION CHECKS FAILED` (E2, E3, E4, E6, E7, E8) and `tests/block_duty.py` prints `1 of 249 BLOCK DUTY CHECKS FAILED` (E9). The script then had 71 checks: X3 came one commit later and pins main's refusal, not the repair. E1, E5 and E10 pass there, and they are the matrix's null controls (behaviour the repair keeps). No other pinned row passes with the repair reverted.
+
 
 Round 2 repair: `mutant_run.py --list --diff 7aa7a9a41683d30601b68b3d404511b592a090f9...HEAD` draws eight sites; each probed with `--probe --mutant '<site>' --cmd 'env PYTHONPATH=tests/hastub python3 tests/boost_duration.py'`, none survived:
 
@@ -45,6 +96,38 @@ Round 2 repair: `mutant_run.py --list --diff 7aa7a9a41683d30601b68b3d404511b592a
 - `PROOF custom_components/heatpump_optimizer/boost.py:937 RETURN_DEL: killed by tests/boost_duration.py, which the diff changed; green on the head and on an inert edit`
 
 `:935 GUARD_OFF` (the extension filter off) and `:936 RETURN_DEL` are the repair's predicate: the freed channel is re-blocked.
+
+Rule C sweep, the round note's `vacuous_probe.py --repo . --head HEAD --base a181b4980afbc8872e431c4f27b75932fdfd3599 --body <this body>` at the head. Before this sweep it printed `rule A 0, B 0, C 26` (29 line reverts). The reviewer's round-2 Residual named the 26, all on round-1 lines. Each of the 29 reverts in its `--spec-out` was run by `mutant_run.py --spec <spec> --cmd 'env PYTHONPATH=tests/hastub python3 tests/<script>'`, `tests/boost_duration.py` first, then `tests/block_duty.py` over its survivors, then `tests/features_surface.py` over theirs. Each run printed `SURVIVED NULL` first. The killing script per line:
+
+- boost.py:243 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:334 LINE_REVERT: killed by tests/boost_duration.py
+- boost.py:444 LINE_REVERT: killed by tests/boost_duration.py
+- boost.py:445 LINE_REVERT: killed by tests/boost_duration.py
+- boost.py:639 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:659 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:708 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:960 LINE_REVERT: killed by tests/boost_duration.py
+- boost.py:1029 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:1041 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:1044 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:1050 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:1064 LINE_REVERT: killed by tests/block_duty.py
+- boost.py:1068 LINE_REVERT: killed by tests/block_duty.py
+- coordinator.py:7492 LINE_REVERT: killed by tests/block_duty.py
+- coordinator.py:7606 LINE_REVERT: killed by tests/block_duty.py
+- payload.py:147 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:1430 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:1431 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:1461 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:1467 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:1989 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:2063 LINE_REVERT: killed by tests/block_duty.py
+- pump_arbiter.py:2064 LINE_REVERT: killed by tests/block_duty.py
+- services.py:208 LINE_REVERT: killed by tests/boost_duration.py
+- supply_hold.py:222 LINE_REVERT: killed by tests/block_duty.py
+- switch.py:216 LINE_REVERT: killed by tests/boost_duration.py
+- switch.py:217 LINE_REVERT: killed by tests/boost_duration.py
+- services.py:688 LINE_REVERT: killed by tests/entities.py (run `--in-place`: a `git archive` copy cannot run `tests/entities.py`, whose unedited run there exited 1 and read `UNMEASURED NULL`)
 
 Round 1, each drawn as `LINE_REVERT` by `python3 tools/audit/seat/mutant_run.py --list --diff $(git merge-base origin/main HEAD)...HEAD` and probed with `--probe --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/<script>'`:
 
@@ -64,6 +147,8 @@ Each `green on the head and on an inert edit`, as `mutant_run.py --probe` prints
 
 ## Null control
 
+- Round 3: the null-control rows E1 (tank, both live), E5 (tankless, live) and E10 (tank, held off) are green at the head and on the reverted production. Each new row's mutant leaves all three green except its own (M6 reds E5 alone, M7 reds E10 alone). E9's own null control is the live tankless extension over cooling: the supply stays OFF (`links["live"] == (False, False)`), green under every mutant. `git diff --quiet 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb HEAD -- custom_components/ tests/golden/ && echo PRODUCTION+GOLDEN DIFF EMPTY` prints `PRODUCTION+GOLDEN DIFF EMPTY`, so an install that sets none of this PR's keys computes what it computed at 06b97f28.
+
 - Round 2: the freed-channel checks "extend after dhw's switch-off adds an hour to space alone, dhw stays free" and its swapped twin in `tests/boost_duration.py` have as null control the both-live check "extend: 60 adds an hour to every live channel's block, the start kept", green at both ends. With this commit's `tests/boost_duration.py` copied onto a `git archive` of 7aa7a9a4, the two new checks FAIL (`2 of 65 BOOST DURATION CHECKS FAILED`) and the both-live one passes; at the head `ALL 65 BOOST DURATION CHECKS PASSED`. This is the verdict's `ev/extend_freed_channel.txt` measurement driven through the user's path (the block switch's `async_turn_off`, then `set_boost{all, block, extend: 60}`) rather than `BoostState.set`, where the fix does not sit.
 
 - No block pressed: `tests/block_duty.py`'s D12 rows apply the overlay with no block. Each row asserts the action equals the plan base byte for byte. "null control: with no block and no mark the link passes cooling's None" covers the supply link.
@@ -73,6 +158,17 @@ Each `green on the head and on an inert edit`, as `mutant_run.py --probe` prints
 - At the base, the new checks fail: `tests/boost_duration.py` 4 of 54 FAILED (the panel service raises `value must be one of ['dhw', 'space']`, and three length and mark checks fail). `tests/block_duty.py` raises `AttributeError: ... no attribute 'hold_off'` after failing "expiry at the end drops a space block and settles its learner tail" and "a due cycle holds the block off ...". `tests/card.mjs`, against the card at the base: 12 new `block:` checks fail, and the null control "no space block switch, no block row" passes.
 
 ## Figures
+
+Round 3, at 7292082024b0fc977c91e036ee9e456aa2ab56b8:
+- `PYTHONPATH=tests/hastub python3 tests/boost_duration.py`: ALL 72 BOOST DURATION CHECKS PASSED (65 at 06b97f28, plus the seven rows E4 to E8, E10 and X3).
+- `PYTHONPATH=tests/hastub python3 tests/block_duty.py`: ALL 249 BLOCK DUTY CHECKS PASSED (248 plus E9).
+- `bash tools/audit/seat/cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/boost_duration.py`, and the same for `tests/block_duty.py`: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none (each).
+- `python3 tests/closure.py select --diff 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb` (this round's delta): MODE: SCOPED -- 4 script(s) run, 36 scoped out. The four `scope.run` names: `tests/boost_duration.py` and `tests/block_duty.py` above, `tests/doc_claims.py` ALL 449 checks PASSED, and `tests/entities.py` ALL 2896 ENTITY CHECKS PASSED. `tests/doc_claims.py` first refused the extend matrix's docstring (comment ratchet, a sentence over 40 words, long units 2275 -> 2276), and the second commit split it.
+- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED, no row moved (a test-only delta).
+- `git diff --stat 06b97f2806c3bbbf9fc4a8efe2fd15a7cf2b0adb HEAD`: `tests/block_duty.py` and `tests/boost_duration.py` only.
+- `vacuous_probe.py` (fetched from `proto/vacuous-probe`) `--repo . --head HEAD --base a181b4980afbc8872e431c4f27b75932fdfd3599 --body <this body>`: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (29 line revert(s), 0 hand-owed)`. Its null control is the same command on this body before the rule C sweep was added: `FAIL ... rule A 0, B 0, C 26`.
+
+Round 2, at f60a011d (unchanged production; not re-taken):
 
 - `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base 7aa7a9a41683d30601b68b3d404511b592a090f9 --scripts tests/boost_duration.py`: PIN KILLED: 4 pinned, 0 left unpinned (`_block_targets` `:933`/`:935` GUARD_OFF, `:937` RETURN_DEL, `set_block` `:959` BOOLOP), the four sites prepr.sh's ci predict read as `tests / mutation ADDED UNPINNED`.
 - `python3 tools/audit/archscore/score.py --diff 37086c73d85be71e3f64b801695be40ed9befa92` at f60a011da214271ace09e7cdf809054132e2eee2: Architecture score: dS +0.0029 IMPROVES, coord_footprint 2472 -> 2467.
@@ -94,6 +190,8 @@ Each `green on the head and on an inert edit`, as `mutant_run.py --probe` prints
 
 
 ## Unpinned sites
+
+The line numbers below are round 1's tree. At this head, every line revert the probe draws is killed (`## Mutation proof`, rule C sweep). That includes `services.py:688`, killed by `tests/entities.py`, and `coordinator.py:7606`, killed by `tests/block_duty.py`, the line that is now `gated`'s call.
 
 `prepr.sh`'s diff-mutant pass (`MUTANT_CMD` block_duty and boost_duration) left these `LINE_REVERT` sites alive. Each disposition:
 - `custom_components/heatpump_optimizer/boost.py:812`, `custom_components/heatpump_optimizer/coordinator.py:7606`, `custom_components/heatpump_optimizer/pump_arbiter.py:1424`: docstring lines. The revert changes no behaviour (equivalent mutant).
