@@ -12,9 +12,12 @@ Alternatives not taken:
 
 ## Head
 
-`23cefd99192d1eba2b31e1b40de34b0fcf8a4abd`. Base: the reviewed head `b6828434784ff78884502f9398f20e3d417135e8` (round 1 blocked `mutation-vacuous: disposeconflict`, origin/verdict/4099); merge base with main `37086c73d85be71e3f64b801695be40ed9befa92`. origin/main is `0f18cf2491`; `git merge-tree --write-tree origin/main HEAD` rc 0, no conflict, so no merge was made.
+`9477cbbb85388410c6e36e6f966c564c20568095`. Base: the reviewed head `bb63f4218f57e26c13414f6b3583c46d8e08bd1e` (round 2 blocked `mutation-vacuous: disposeanykey, conflictclear`, origin/verdict/4099); merge base with main `37086c73d85be71e3f64b801695be40ed9befa92`. origin/main is `004f30d3f5`; `git merge-tree --write-tree origin/main HEAD` rc 0, no conflict, so no merge was made.
 
-Round 2 repair, one commit: `cloud_relay.sh --self-test` gains a row group that runs the CONFLICT (76) stub once, disposes `refs/heads/handoff/topic-a` at its tip, and asserts the key is not owed with main unmoved, then moves main and asserts it is neither rerun (one run in three passes) nor owed. `disposeconflict` (the reviewer's mutant, dropping `"$hf.conflict"` from dispose's `# mut:disposerecord` line) joins `dev/audit/harnesses/r11_relay_update_conflict_mutants.json`. No production line changed.
+Round 3 repair, one commit, no production line changed:
+- `disposeanykey`: `cloud_relay.sh --self-test` gains a row that records an `unpinned sites` refusal at `handoff/topic-a`'s tip `$HS2`, moves the tip to `$HS3` with a body naming it, records the same refusal there, then disposes `refs/heads/handoff/topic-a $HS2`. It asserts the `$HS3` refusal is still owed on the level, and that `cloud-handoff-failed.disposed` holds only `$HS2`'s key. The tip and body are restored to `$HS2` after it.
+- `conflictclear`: after the existing row `  once main moves it runs again`, a row asserts `cloud-handoff-failed.conflict` holds the key once, naming the new main `$HS2` (the drop removes the `M0` entry before the rerun appends the new one).
+- Both mutants join `dev/audit/harnesses/r11_relay_update_conflict_mutants.json`.
 
 ## Mutation proof
 
@@ -22,7 +25,12 @@ Round 2 repair, one commit: `cloud_relay.sh --self-test` gains a row group that 
 
 `python3 tools/audit/seat/mutant_run.py --spec dev/audit/harnesses/r11_relay_update_conflict_mutants.json --cmd 'bash tools/audit/seat/cloud_relay.sh --self-test'`
 
-At head `23cefd9919`: `SURVIVED NULL`, then `KILLED` for each of the 9 entries in one run: conflictexit, conflictmain-hold, conflictmain-never, disposedkey, disposerecord, stalefixer, verdictkind, replayfixer, disposeconflict.
+At head `23cefd9919` (round 2): `SURVIVED NULL`, then `KILLED` for each of the 9 entries in one run: conflictexit, conflictmain-hold, conflictmain-never, disposedkey, disposerecord, stalefixer, verdictkind, replayfixer, disposeconflict.
+
+The round-3 block's mutants, failing test first. Spec: the two new entries of `dev/audit/harnesses/r11_relay_update_conflict_mutants.json` (`disposeanykey`, `conflictclear`), same `--cmd`:
+- at the reviewed head `bb63f4218f`: `SURVIVED NULL`, `SURVIVED disposeanykey`, `SURVIVED conflictclear` (origin/verdict/4099 `evidence/mutants_reviewer.txt`, the block)
+- at head `9477cbbb85`: `SURVIVED NULL`, `KILLED disposeanykey`, `KILLED conflictclear`, rc 0 (the spec filtered to those two entries by name, `jq`-equivalent, into a scratch file)
+- Each mutant applied by hand to a `git archive HEAD` copy, the self-test's FAIL lines: `disposeanykey`: 2 failed, `a dispose at one tip leaves another tip's refusal owed (mut:disposeanykey)` and `  and records only the disposed tip's key`; `conflictclear`: 1 failed, `  and .conflict holds that key once, at the new main: the stale entry is dropped (mut:conflictclear)`; the unmutated head: 571 checks, 0 failed.
 
 The block's mutant, failing test first. The reviewer's spec (`evidence/reviewer_mutants.json` of origin/verdict/4099: `disposeconflict`, `disposetries`) under the same `--cmd`:
 - at the reviewed head `b682843478`: `SURVIVED NULL`, `SURVIVED disposeconflict`, `KILLED disposetries` (the block, reproduced)
@@ -41,16 +49,19 @@ The block's mutant, failing test first. The reviewer's spec (`evidence/reviewer_
 - The disposed skip: a refusal after the dispose, or a new body, is rerun and owed.
 - The disposed CONFLICT row: the same stub and passes with no dispose run again once main moves (row `  once main moves it runs again`, two runs), so the new row's one run is the dispose's effect; `disposeconflict` removing the `.conflict` arm is KILLED.
 - The stale verdict: a stale `merge` verdict is not `fixer-round`, and after its dispose the blocked line leaves the level.
+- The dispose scope row: the same dispose with no second tip disposes every key (the earlier rows), so the `$HS3` line staying owed is the filter's effect; `awk 1` in its place records `$HS3`'s key too and the row fails.
+- The conflict drop row: `  once main moves it runs again` (two runs) holds with or without the drop, since readers take the last line; the new row reads the file itself, which holds two lines without the drop.
 - The 2 flipped `pr_args.sh` rows show the base behaviour by name. Main conflicting with the head was `STOPPED`, rc 1, and is now `CONFLICT (76)`.
 
 ## Figures
 
-Measured at head `23cefd9919`, merge base `37086c73d8`, origin/main `0f18cf2491`, `date -u` 2026-12-05T10:29:15Z.
-- `bash tools/audit/seat/cloud_relay.sh --self-test`: `cloud_relay self-test: 568 checks, 0 failed`, rc 0 (565 at `b682843478`; the 3 added rows are this round's). Rule: every `chk` row, each FAIL counted.
+Measured at head `9477cbbb85`, merge base `37086c73d8`, origin/main `004f30d3f5`, `date -u` 2026-12-05T19:08:09Z.
+- `bash tools/audit/seat/cloud_relay.sh --self-test`: `cloud_relay self-test: 571 checks, 0 failed`, rc 0 (568 at `bb63f4218f`; the 3 added rows are this round's). Rule: every `chk` row, each FAIL counted.
 - `bash tools/audit/seat/update_pr.sh --self-test`: `pr_args self-test: 306 checks, 0 failed`, rc 0, at `b682843478` (origin/verdict/4099 evidence); this round changes no line it reads.
-- `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir <d>`: `MODE: SCOPED -- 1 script(s) run, 38 scoped out`. `scope.run` names `tests/doc_claims.py`; with `PYTHONPATH=tests/hastub` it printed `ALL 449 checks PASSED`.
+- `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir <d>`: `MODE: SCOPED -- 1 script(s) run, 38 scoped out`. `scope.run` names `tests/doc_claims.py`; with `PYTHONPATH=tests/hastub` it printed `ALL 449 checks PASSED` at this head.
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
-- Dispose's recorded sources. Rule: the files `cut -f1`/`cat` read on the `# mut:disposerecord` line of `cloud_relay.sh`: `cloud-handoff-failed` (pinned by the `ancestry reds` and `unpinned sites` dispose rows), `.tries` (mutant `disposetries` KILLED), `.conflict` (mutant `disposeconflict` KILLED, this round's row).
+- `PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh BODY.md` at `9477cbbb85`: every code step ok (`ci predict` included); its one refusal was this body's `## Friction` grammar. The body-only rerun with `PREPR_SKIP_CODE=1` printed `PRE-PR: 9477cbbb85388410c6e36e6f966c564c20568095 ... rc=0`.
+- Dispose's recorded sources. Rule: the files `cut -f1`/`cat` read on the `# mut:disposerecord` line of `cloud_relay.sh`: `cloud-handoff-failed` (pinned by the `ancestry reds` and `unpinned sites` dispose rows), `.tries` (mutant `disposetries` KILLED), `.conflict` (mutant `disposeconflict` KILLED, round 2's row); the prefix filter scoping them to the disposed tip: mutant `disposeanykey` KILLED, this round's row.
 - Merge seams. Rule: `git grep -n 'merge_main_with_drivers \|merge_or_conflict ' -- tools`, less comments and self-test rows.
   - Closed here: `update_pr.sh:92` and `update_pr.sh:101`, the relay's one launched instrument (#4078's census: `cloud_relay.sh` launches `update_pr.sh` alone).
   - Hand-run, outside the relay's retry class (design section 5): `handoff_push.sh:201` and `:218`, `open_pr.sh:150` and `remerge_main.sh:52`. Each already stops naming its merge, and no relay arm reruns any of them.
@@ -75,9 +86,10 @@ none
 
 ## Friction
 
-none
+fixer-step-5: cost: the first `PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` run at `9477cbbb85` refused `ci predict` on one arm, `SELFTEST SCOPE PARTIAL trace bg-update-pr.trace (step update-pr): its first process never exited`, the traced update-pr self-test cut short on this host; `python3 -I tools/ci/selftest_scope.py precheck --base 37086c73d85be71e3f64b801695be40ed9befa92` run alone printed `3 step(s) traced ['cloud-relay', 'pr-args', 'update-pr'], 0 refusal(s)`, rc 0, and the second prepr run passed `ci predict`, about 40 minutes spent. Carry: dismissed: a host timing artefact of the traced recording, no tracked line involved
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
