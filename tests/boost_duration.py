@@ -359,11 +359,11 @@ def _one_helper() -> None:
 
 
 def _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw) -> None:
-    """D12 rows of ``_block_targets``' extend arm that the freed-side loop
-    above leaves: an extension adds to the live blocks alone, so a channel
-    not live (freed, lapsed, boosted) stays as it was, and a tankless entry
-    with its space block freed starts nothing. The live tankless row is the
-    null control: its extension adds the hour."""
+    """D12 rows of ``_block_targets``' extend arm past the freed-side loop.
+
+    An extension adds to the live blocks alone. A channel not live (freed,
+    lapsed, boosted) stays as it was. A tankless entry with its space block
+    freed starts nothing. The live tankless row is the null control."""
     call(channel="all", block=True, entry_id="tank", duration=240)
     _run(sw_space.async_turn_off())
     _run(sw_dhw.async_turn_off())
