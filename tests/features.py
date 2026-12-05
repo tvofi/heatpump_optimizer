@@ -42914,15 +42914,15 @@ try:
     _ger_empty = _asyncio.run(
         _ger_hass.services.async_call(_DOMAIN, "apply_schedule", _ger_id))
     _ger_set = _asyncio.run(_ger_hass.services.async_call(
-        _DOMAIN, "apply_schedule", {**_ger_id, "dhw_windows": "06:00-07:00"}))
+        _DOMAIN, "apply_schedule", {**_ger_id, "day_start_hour": 6}))
 except _ET_HAE as _ger_refused:
     _ger_empty = _ger_set = _ger_refused
 R.check(
     "apply_schedule on a known, loaded entry still answers an empty call and "
     "applies a valid one (the D10-s1-51 census's null control)",
     _ger_empty == {"updated": {}, "reason": "nothing to apply"}
-    and _ger_set == {"updated": {_ger_entry.entry_id: {"dhw_windows": "06:00-07:00"}}}
-    and _ger_entry.options.get("dhw_windows") == "06:00-07:00",
+    and _ger_set == {"updated": {_ger_entry.entry_id: {"day_start_hour": 6}}}
+    and _ger_entry.options.get("day_start_hour") == 6,
     f"empty: {_ger_empty!r}; set: {_ger_set!r}",
 )
 
