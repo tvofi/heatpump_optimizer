@@ -10425,7 +10425,7 @@
     "commit": "37086c73d85be71e3f64b801695be40ed9befa92",
     "last_step": "triaged 2026-12-02 from outside #4002",
     "next_step": "RE-FIRE NOTE (orchestrator, 2026-12-03). PR #4013 head e8a768e2: verdict/4013 is `blocked` at 98d90ba9 with 7 surviving mutants. The six budget raises were refused under the mandate: the body's own Raise justification shows Architecture score dS -2.0104 and lists payments still open (ThermalModel, the coordinator, the duplicated Carnot ratio). Kill the 7 surviving mutants (failing test first, mutation proof). Then pay for the raises by improving the architecture (move, delete, share or refactor code so that tools/audit/archscore/, run before and after, does not read worse), starting with the open payments the body lists; re-record the Raise justification with each payment tried and its `Architecture score: dS` line. If no payment exists that you judge sounder, STOP and ask via a blocked-stop; never push a raise unpaid. Hand off at the first clean prepr.",
-    "note": "outside #4002; folds into round 11; overlap: R11-SEAM-learners (accuracy.py, coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-DUTY-LEDGER-KEPT): outside #4002 triaged 2026-12-02 (Fable triage seat); new feature, design first; retry after source field added",
+    "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4013 (37086c73d8, part 1 of the design). Carries 0, 1 and 2 (part 2: the observed-COP sensor, the scale-anchor binding, the #4002 learning switch) moved to R11-OUTSIDE-COP-SOURCE-P2, which also lists #4002.",
     "pr": 4013
    },
    "source": "outside"
@@ -11076,7 +11076,7 @@
     "commit": "b7083dd4a9c5c1c8a74534a437b523badc85f360",
     "last_step": null,
     "next_step": "carry 1 (f2abf2d0, e97e01d8) waits on the owner's debug-week diagnostics download (#3106); carry 0 built by #4047",
-    "note": null,
+    "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4047 (b7083dd4a9). No pending carry (carry 0 implemented by 4047, carry 1 dismissed on the owner's 2026-12-04 delegation); its issue 3106 is closed.",
     "pr": 4047
    }
   },
@@ -12050,7 +12050,7 @@
     "commit": "4b3e6a5922471d048b057d02befe11b04fcc4c8c",
     "last_step": null,
     "next_step": "blocked-stop 5731e827 answered: build a repair for every friction key whose friction is measured in the window; for keys with no measurement, record the measurement and leave the issue open. #3313 and #3922 stay open until their window can be measured.",
-    "note": "created 2026-12-03 by the roster seat on tvofi's order, split from R11-CLOSEOUT-CLEANUP; overlap admitted (R11-CARRY-PREDICT-P2): owner order tvofi 2026-12-03: split the closeout so the 8 policy-friction issues run now; only the bug-class re-run waits for round end | set-files files ['tools/policy/policy_lint.mjs'] -> ['tools/policy/policy_lint.mjs', 'dev/governance/config/policy_budgets.json', 'dev/governance/config/corpus_excluded.json', 'dev/audit/README.md']",
+    "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4081 (4b3e6a5922). No pending carry (carries 0-2 dismissed by 4081, 3-4 moved to R11-CLOSEOUT-CLEANUP earlier); its eight open friction issues (3313, 3314, 3369, 3637, 3656, 3706, 3922, 3961) are wired to R11-CLOSEOUT-CLEANUP with a carry stating the disposition.",
     "pr": 4081
    },
    "carry": [
@@ -12217,7 +12217,7 @@
     "commit": "2d6151ee6755c3b477828f2bac966286e4f02a7f",
     "last_step": null,
     "next_step": "fixer dispatched on dispatch/fixer-<topic> 2026-12-05 (owner ruling 2026-12-04: instrument groups may be built mid-round; lifted from the 12-15 hold)",
-    "note": null,
+    "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4102 (2d6151ee67). Carries 0, 1 and 2 implemented by 4102; carries 3 and 4 (forwarded by 4098: the workflow-pipeline design input and the carry weight, both decision-held) moved to R11-CARRY-TOOLCHAIN-HELD.",
     "pr": 4102
    },
    "source": "programme"
@@ -12547,7 +12547,7 @@
     "commit": "d9347be5be62e27ec7a0629dad9342f6696afc30",
     "last_step": null,
     "next_step": "fixer dispatched on dispatch/fixer-<topic> 2026-12-05 (owner ruling 2026-12-04: instrument groups may be built mid-round; lifted from the 12-15 hold)",
-    "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request owns this seam; carries 5, 7 and 8 of R11-CARRY-TOOLCHAIN (its design's part C); overlap admitted (R11-INSTR-head-readiness-P3, R11-RELAY-UPDATE-CONFLICT, R11-TOOLCHAIN-FRESHNESS): cloud_relay.sh is a hot file; the carry-fold arm is a seam no other group is chartered to change",
+    "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4101 (d9347be5be). Carries 0, 1 and 2 implemented by 4101.",
     "pr": 4101
    },
    "source": "programme"
@@ -12598,7 +12598,7 @@
     "commit": "0f18cf249141b5fe7554bac6497b3bccc3cb2892",
     "last_step": null,
     "next_step": "fixer dispatched on dispatch/fixer-<topic> 2026-12-05 (owner ruling 2026-12-04: instrument groups may be built mid-round; lifted from the 12-15 hold)",
-    "note": null,
+    "note": "done 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: a merged group never sits carries-open): own work merged as pull request 4098 (0f18cf2491). Carries 0-3 implemented by 4098; carries 4, 5 and 6 (decision-held) moved to R11-CARRY-TOOLCHAIN-HELD.",
     "pr": 4098
    },
    "source": "programme"
