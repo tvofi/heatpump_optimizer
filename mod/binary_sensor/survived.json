@@ -1,0 +1,4 @@
+{
+  "custom_components/heatpump_optimizer/binary_sensor.py:MoldFloorBreachBinarySensor._plan_outdoor_now CMP_BOUND 689fc3e1": "            if dt_util.as_utc(start) <= now < dt_util.as_utc(end):",
+  "custom_components/heatpump_optimizer/binary_sensor.py:MoldFloorBreachBinarySensor.is_on CMP_BOUND 2837b3da": "        return bool(shortfall is not None and shortfall >= self._margin_c())"
+}
