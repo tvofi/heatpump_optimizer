@@ -1,0 +1,5 @@
+CARRY-MISSING R11-D12-tank-ambient body item 19bc2919: not in its brief or carries: '- Outdoor placement: a buffer standing outdoors needs a room that follows the outdoor sensor per ste'
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
