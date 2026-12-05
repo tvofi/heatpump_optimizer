@@ -538,10 +538,10 @@ R.check(
 # counts as cold. With neither an indoor reading nor a room quorum the house is
 # house_level's stand-in -- here the plan's own 21.0, equal to its set-point, so
 # a rail reading it as a room sees no deficit. ``ArbiterInputs.house_measured``
-# is that unknown. Matrix: indoor present/absent x room quorum yes/no, -15 degC
-# outside, a plan at 21.0 (two zones: the rooms are no floor's, so no quorum
-# measures the house); each cell drives block_cold_lease, boost's space
-# floor and the hot-water lease past its cap from one real cycle's inputs.
+# is that unknown. Matrix: indoor present/absent x room quorum yes/no, at
+# -15 degC outside with a plan at 21.0. On two zones no room quorum measures
+# the house, since the rooms are no floor's. Each cell drives block_cold_lease,
+# boost's space floor and the hot-water lease past its cap from one real cycle.
 from heatpump_optimizer import pump_arbiter as _nh_pa  # noqa: E402
 from heatpump_optimizer import boost as _nh_boost  # noqa: E402
 _NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
