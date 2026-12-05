@@ -11028,7 +11028,7 @@
     "branch": "fix/r11-recut-dhw-charge-heat",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch the designer; the fixer only on Design review: approve",
+    "next_step": "fixer (size M, no designer per brief 15:26Z) after #3907 (R11-OUTSIDE-START-APPROACH) merges",
     "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells, R11-SEAM-combi-split, R11-RECUT-cop-ask-band): recut 2026-12-02: carries 5, 17 and 18 of R11-SEAM-learners (issue 3769); heat_energy.py and coordinator.py are shared with R11-SEAM-combi-split, an after-edge"
    }
   },
@@ -12501,7 +12501,7 @@
     "Part D's other half, the three in-process `classify_at` readers of merge_train.py (`classify_cmd`'s legacy word, `pre_approval_refusal`, `rejoin`) and `Train.admit`/`policy_refusal` taking red and wait from the stage-train answer, is not built here: merge_train.py is R11-CARRY-MERGE-TRAIN-P3's next file. Carry: R11-TOOLCHAIN-FRESHNESS (item 51f57968, supersedes R11-CARRY-MERGE-TRAIN-P3)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-toolchain-freshness",
     "commit": null,
     "last_step": null,
@@ -12650,7 +12650,7 @@
     "From pull request 4062 (r11-carry-predict-pr), review 7410434628 item a1da47c6, routed by its body to R11-CARRY-PREDICT, which was carries-open, so it never landed on the roster (carry_audit pr 4062 prints it BAD-DEST); routed here by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups. Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\n- Review 7410434628 residual (carry 9's settle window is narrower than the 4637 s gap measured on fc11b95d8a) goes to the group that owns `tools/pr/prepr.sh`'s ancestry read. Carry: R11-CARRY-PREDICT (item a1da47c6, supersedes R11-CARRY-PREDICT-P2) [dismissed: held with this group for round-end instrument triage (ruling 2026-11-17), not built mid-round; the text stays here verbatim]"
    ],
    "resume": {
-    "stage": "deferred",
+    "stage": "review",
     "branch": "fix/r11-predict-residue",
     "commit": null,
     "last_step": null,
@@ -13337,7 +13337,7 @@
    ],
    "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G1 (MEASURED, high), design first, size M: on an install with no indoor temperature entity, state.room_temperature is never written and stays at ThermalState's default 21.0, and the solve's start state, rooms.resolve's house_c (whose house_unknown gate fires only on a non-finite value), the space-pump zone-near-floor rail and the curve learner's miss all read it as the measured house, while the same cycle publishes reading_ok.upper_floor_temperature False. The survey's rooms-no-indoor harness (Appendix A) shows rooms 4 K colder leave the plan's start at 21.0 and the planned space energy unchanged at 42.75 kWh. Seat: the designer chooses what the house is with no indoor sensor (room-list summary, open-loop trajectory, or a named refusal) and the fixer builds it at the one owner, the cycle's input read in coordinator._update_current_state, read by every consumer. Readers to cover: rooms.resolve and floor_limits, the space-pump rail, the curve learner's comfort evidence, away.estimate_recovery_hours, the climate entity's availability, and the solve's start state. Combination matrix: indoor sensor mapped, absent, or mapped but stale; room list none, one room, several rooms with quorum met and not met; lift on and off; one zone and two zones (a two-zone install gates the lift); away on and off; curve learner on and off; space circulation pump mapped and absent. Null control: with an indoor sensor mapped every golden is byte-identical (the survey's indoor_21 arm). Perturbation: cold against warm rooms with no indoor sensor must move the start state. Failing test first: rooms-no-indoor harness's no_indoor_rooms_cold arm must not plan from 21.0.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): overlap admitted: coordinator.py is shared; this group owns the room read in _update_current_state, a span none of the named groups edits"
    }
@@ -13378,7 +13378,7 @@
    ],
    "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G2 (MEASURED, high), direct fix, size S: the card's what-if editor's save as my schedule calls the apply_schedule service (services.py handle_apply_schedule), which writes dhw_windows and dhw_min_temperature onto an entry with no hot water, so the plan then heats a tank that does not exist and the pump arbiter actuates a DHW channel: wrong money. Fix at the service: apply the options flow's presence-pair rule (config_flow._DHW_PRESENCE_PAIR_DEFAULTS, shared, never copied) so an install with no hot water drops or refuses the hot-water keys; and the card hides the what-if hot-water group and lane when setup_topology.dhw is false. Failing tests first: the survey's apply-schedule-dhw harness (Appendix A), arm presence_entry, must read dhw_after=0; a tests/card.mjs check that wi-win-start and slots.lane_dhw are absent under dhw false. Combination matrix: hot water present and absent; a tank and a combi store; schedule saved with and without hot-water windows. Null control: on an install with hot water the saved schedule is byte-identical to today's.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "note": "overlap admitted (R11-OWNER-LANGUAGES): overlap admitted: the card file is shared; this group edits only the what-if panel's hot-water group and lane"
    }
@@ -13418,7 +13418,7 @@
    ],
    "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G3 (MEASURED, high), direct fix, size M: three actuator writers act while the pump's mode reads cooling, against the policy R11-OWNER-COOLING-GUARD stated for the switch alone (no switch-on while the mode reads cooling): the circulation-pump drive (coordinator._async_drive_pumps), the published current action (async_publish_current_action) and heat_curve.publish, plus the valve write. Fix: one predicate, cooling_mode, read by every writer that off_restore.register_consumer registers (the enumeration rule: grep -n register_consumer over custom_components/heatpump_optimizer/*.py), never a per-writer copy. Failing test first: the survey's cooling-writers harness (Appendix A): writes under cooling is 0 for each writer whose writes under heating is above 0, the heat column unchanged. Combination matrix: mode entity mapped (heating, cooling, auto) and absent; with and without hot water; one and two zones; curve surface present and absent; space circulation pump mapped and absent. Null control: under heating every writer's writes are unchanged. Out of scope: an install with no mode entity cannot see cooling (pump_arbiter), a product request; the frequency writer under cooling plus hot water is a lead only.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-house): overlap admitted: coordinator.py and heat_curve.py are shared; this group adds one cooling_mode predicate read at the registered writers' entry"
    }
