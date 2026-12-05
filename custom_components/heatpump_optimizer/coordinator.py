@@ -4113,10 +4113,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             defrosting=self._pump_signals.defrosting,
             opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
-            disinfecting=getattr(
-                getattr(self._legionella, "disinfect", None), "memo", None
-            )
-            is True,
+            disinfecting=self._legionella.disinfect.memo is True,
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
             or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_zone_enabled) is not None,

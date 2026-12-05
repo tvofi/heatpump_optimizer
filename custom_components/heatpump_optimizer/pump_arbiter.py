@@ -367,12 +367,11 @@ class ArbiterInputs:
     draw: Any = None
     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
     outdoor_c: float | None = None
-    #: Whether ``state.room_temperature`` is measured (the indoor reading or the
-    #: room list's mean), not ``coordinator.house_level``'s stand-in (R11-D12-no-indoor-house).
+    #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
 
     def room_c(self) -> float | None:
-        """The room the cold rails judge, °C; ``None`` is unknown, as a stand-in is."""
+        """The room the rails judge, °C; ``None`` is unknown, as a stand-in is (R11-D12-no-indoor-house)."""
         return getattr(self.state, "room_temperature", None) if self.house_measured else None
 
 
@@ -1456,21 +1455,18 @@ def _without_block(coord: Any, duty: str | None, now: datetime) -> str | None:
 
 
 def block_cold_lease(inp: ArbiterInputs, now: datetime) -> bool:
-    """Whether the cold rail would hand space heat back.
-
-    Outdoor below :data:`COLD_RAIL_C` and the room below the plan's
-    temperature for this step — the pair :func:`_leased` consults, without
-    the lease timer. An unknown room or plan while it is that cold counts,
-    so a block cannot keep space heat off on a missing reading.
-    """
+    """Whether the cold rail would hand space heat back: outdoor below :data:`COLD_RAIL_C`
+    and :func:`_below_plan`, without :func:`_leased`'s timer, so a block cannot keep space heat off on a missing reading."""
     outdoor = getattr(inp.state, "outdoor_temperature", None)
     if outdoor is None or float(outdoor) >= COLD_RAIL_C:
         return False
-    room = inp.room_c()
-    planned = _planned_room(None if inp.plan_stale else inp.plan, now)
-    if room is None or planned is None:
-        return True
-    return float(room) < float(planned)
+    return _below_plan(inp, None if inp.plan_stale else inp.plan, now)
+
+
+def _below_plan(inp: ArbiterInputs, plan: Any, now: datetime) -> bool:
+    """The room under ``plan``'s set-point for this step; an unknown room or plan counts as under."""
+    room, planned = inp.room_c(), _planned_room(plan, now)
+    return room is None or planned is None or float(room) < float(planned)
 
 
 def ran_kw(inp: ArbiterInputs) -> float:
@@ -1499,10 +1495,7 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datet
     cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
     if now - held.dhw_since <= timedelta(minutes=cap):
         return duty
-    room = inp.room_c()
-    planned = _planned_room(inp.plan, now)
-    warm = room is not None and planned is not None and float(room) >= float(planned)
-    return duty if warm else None
+    return None if _below_plan(inp, inp.plan, now) else duty
 
 
 def _differs(slot: str, observed: Any, value: Any) -> bool:
