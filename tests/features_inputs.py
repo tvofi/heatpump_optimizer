@@ -560,16 +560,24 @@ _in_n2_th = dict(_in_n2_null, **{_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.th
 _in_cop_runs = {k: _in_cop_end(_in_cop(cfg)) for k, cfg in
                 (("flow", _in_n2), ("thermal", _in_n2_th), ("one probe", _in_n2_null))}
 _in_unob = _in_cop(_in_n2_null)._accuracy.draw
+# The frequency row reads no power, so its fold refuses before any reader (unreachable there).
+_in_hz = _InCoord(FakeHass(dict(_IN_COP_ST)), _InEntry(data={
+    k: v for k, v in dict(_IN_COP_CFG, **_in_n2, **{_in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}).items()
+    if k != _in_const.CONF_POWER_ENTITY}))
+_in_hz._measured_power = None
+_in_hz_fold = (_in_hz._fold_measured_cop(_in_unob), _in_hz._measured_cop.probe.dither.rows, _in_hz._measured_cop.probe.base)
 R.check(
     "the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install "
     "with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the "
-    "configured scale); one probe short, the probe runs and latches draw_off_ask",
+    "configured scale); one probe short, the probe runs and latches draw_off_ask; a frequency "
+    "signal without a power meter refuses no_measured_power first",
     _in_drm.ask_evidence(_in_unob) == _in_drm.ASK_UNOBTAINABLE
     and not _in_acc.MeasuredCop._admits(_in_drm.ASK_UNOBTAINABLE, _in_unob, _in_probe(_in_n2).measured_heat)
     and _in_acc.MeasuredCop._admits(_in_drm.ASK_UNOBTAINABLE, _in_unob, _in_probe(_in_n2_null).measured_heat)
     and _in_cop_runs["flow"] == _in_cop_runs["thermal"] == (1.0, _in_acc.ASK_PENDING, "no_heat_reading", None, False)
-    and _in_cop_runs["one probe"][1:3] == (_in_acc.ASK_IGNORED, _in_acc.COP_REFUSED_OFF_ASK),
-    f"{_in_cop_runs}",
+    and _in_cop_runs["one probe"][1:3] == (_in_acc.ASK_IGNORED, _in_acc.COP_REFUSED_OFF_ASK)
+    and _in_hz_fold == (_in_acc.COP_REFUSED_NO_POWER, 0, None),
+    f"{_in_cop_runs} {_in_hz_fold}",
 )
 
 
