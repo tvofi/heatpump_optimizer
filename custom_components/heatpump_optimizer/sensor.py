@@ -58,7 +58,7 @@ from .entry_config import EntryConfig
 from .payload import Payload
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
-from .wood_fuel import saving_includes_wood
+from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:
     _SensorMixinBase = HeatPumpOptimizerEntity
@@ -569,9 +569,12 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
             "receipts": data.get("receipts") or [],
             "plan_replay": data.get("plan_replay"),
             # The state is the metered saving the receipt states: with wood
-            # configured it includes wood's heat and not firewood's cost.
+            # configured it includes wood's heat, and ``saving_wood_cost``
+            # says whether firewood's estimated cost is subtracted.
             "saving_includes_wood": saving_includes_wood(data),
         }
+        if (wood_cost := saving_wood_cost(data)) is not None:
+            attrs["saving_wood_cost"] = wood_cost
         waiting = self._waiting_for
         if waiting is not None:
             attrs["waiting_for"] = waiting
