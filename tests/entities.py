@@ -39126,6 +39126,65 @@ R.check(
     f"pin-merge writes none) -> {_SH_GOT}",
 )
 
+# The drain plan (R11-CI-MUTATION-BUDGET): one runner pays the baselines and
+# deals the night's whole anchors to the shards by the sweep `drive_pool`
+# charges at admission, so a shard draws what its budget can drive. Six
+# one-site anchors of 4 s each (two drivers, 2 s a run) over two shards of
+# 10 s: each shard takes two (8 s), the fifth and sixth fit neither, and the
+# deal alternates. A traced reach that never ran one site's line takes that
+# driver's run off the charge (`reach_skip`, drive_pool's `free`), so a third
+# anchor fits; a run longer than the budget fits no shard however empty. A
+# plan of another head or shard count is refused, so the shard falls back to
+# `drain_pool` -- the null control: no plan, main's draw.
+_PL_CL = {"tests/x.py": ["p.py"], "tests/y.py": ["p.py"]}
+_PL_UN = [_dp_site(f"p.py:g CLAMP_DROP c{i}", "p.py", 60 + i) for i in range(6)]
+try:
+    _PL_GROUPS = _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py", "tests/y.py"], 3)
+    _PL_SEC = {"tests/x.py": 2.0, "tests/y.py": 2.0}
+    _pl_sl, _pl_ld = _mut.plan_slices(_PL_GROUPS, 2, 10.0, 5.0, _PL_SEC, {})
+    _PL_ORDER = [g[0]["anchor"] for g in _PL_GROUPS]
+    _PL_SAVED_EX = dict(_mut._EXECUTABLE)
+    _mut._EXECUTABLE["p.py"] = set(range(60, 66))
+    _PL_REACH = {"rc": 0, "foreign": [], "untraced": [], "reads": [],
+                 "processes": {"started": 1, "recorded": 1},
+                 "hits": {"p.py": [60 + i for i in range(6)
+                                   if f"c{i}" != _PL_ORDER[0].split()[-1]]}}
+    _pl_rsl, _pl_rld = _mut.plan_slices(_PL_GROUPS, 2, 10.0, 5.0, _PL_SEC,
+                                        {"tests/y.py": _PL_REACH})
+    _mut._EXECUTABLE.clear()
+    _mut._EXECUTABLE.update(_PL_SAVED_EX)
+    _pl_long = _mut.plan_slices(_PL_GROUPS, 2, 100.0, 1.5, _PL_SEC, {})
+    with _tempfile.TemporaryDirectory() as _pl_td:
+        _mut.write_plan(Path(_pl_td), "h" * 40, _pl_sl, _pl_ld,
+                        {"tests/x.py": _mut.ScriptRun(0, 0, 2.04)}, {"tests/x.py": None})
+        _pl_path = str(Path(_pl_td) / _mut.PLAN_NAME)
+        _pl_ok, _ = _mut.load_plan(_pl_path, "h" * 40, (2, 2))
+        _PL_REFUSED = [_mut.load_plan(_pl_path, "g" * 40, (2, 2))[0],
+                       _mut.load_plan(_pl_path, "h" * 40, (1, 3))[0],
+                       _mut.load_plan(str(Path(_pl_td) / "none"), "h" * 40, (1, 2))[0],
+                       _mut.load_plan(None, "h" * 40, (1, 2))[0]]
+    _PL_GOT = [
+        _pl_sl == [_PL_ORDER[0:4:2], _PL_ORDER[1:4:2]] and _pl_ld == [8.0, 8.0],
+        sum(map(len, _pl_rsl)) == 5 and _pl_rld == [10.0, 8.0],
+        _pl_long[0] == [[], []],
+        [m["anchor"] for m in _mut.plan_pool(_pl_ok, 2, _PL_GROUPS[1:])] == _PL_ORDER[1:4:2],
+        _pl_ok["baselines"] == {"tests/x.py": [0, 0, 2.0]}
+        and _mut.ScriptRun(*_pl_ok["baselines"]["tests/x.py"]).seconds == 2.0,
+        _PL_REFUSED == [None, None, None, None],
+        [m["anchor"] for g in _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py"], 3) for m in g]
+        == [m["anchor"] for m in _mut.drain_pool(_PL_UN, _PL_CL, ["tests/x.py"], 3, 99)],
+    ]
+except Exception as _pl_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _PL_GOT = [f"{type(_pl_exc).__name__}: {_pl_exc}"]
+R.check(
+    "the drain plan deals whole anchors by their charged sweep under each shard's budget; "
+    "a plan of another head or shard count is refused (the draw falls back to drain_pool)",
+    _PL_GOT == [True] * 7,
+    "(balanced deal at 8 s of 10, reach-skipped run frees a third anchor, a run over "
+    "the budget fits nowhere, shard 2's sites in order, baselines round-trip, "
+    f"stale/absent plans refused, drain_order is drain_pool's walk) -> {_PL_GOT}",
+)
+
 # The push half. On the measured head every pin applies once and a second
 # apply writes nothing; on a main that moved, a pin lands while its killer's
 # closure still holds the mutated module and its line is unchanged, whatever
