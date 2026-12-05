@@ -1,0 +1,23 @@
+C_circ81: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+C_circ85: rc=1 KILLED fails=0
+    tail: TypeError: _register() missing 1 required positional argument: 'cooling'
+C_hc153: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+C_nr37: rc=1 KILLED fails=3
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
+    FAIL every off-restore key has its cooling disposition, the space circuit's four handed back  [['circulation_dhw', 'circulation_space', 'compressor_fr
+C_or316: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [TypeError("async_restore() got an unexpected keyword argum
+C_or330: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [NameError("name 'stale_only' is not defined")]
+C_or381: rc=1 KILLED fails=2
+    FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the 
+    FAIL the cooling hand-back is held while the fault hold latches, and lands once it clears  [[(True, [('curve', 0), ('ecl110', 0), ('pump', 0), ('suppl
