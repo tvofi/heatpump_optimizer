@@ -690,6 +690,7 @@ const STRINGS = {
     // setup diagram boxes and captions
     "setup.box_hp_tank": "Heat pump tank",
     "setup.box_buffer_tank": "Buffer tank",
+    "setup.box_system_water": "System water",
     "setup.box_4way_valve": "4-way mixing valve",
     "setup.box_mixing_valve": "Mixing valve",
     "setup.box_outside": "Outside",
@@ -1582,6 +1583,7 @@ const STRINGS = {
 
     "setup.box_hp_tank": "Värmepumpstank",
     "setup.box_buffer_tank": "Ackumulatortank",
+    "setup.box_system_water": "Systemvatten",
     "setup.box_4way_valve": "4-vägs shuntventil",
     "setup.box_mixing_valve": "Shuntventil",
     "setup.box_outside": "Ute",
@@ -2341,6 +2343,7 @@ const STRINGS = {
     "places.slab_shunt": "Estrich-Beimischung",
     "setup.box_hp_tank": "Wärmepumpenspeicher",
     "setup.box_buffer_tank": "Pufferspeicher",
+    "setup.box_system_water": "Systemwasser",
     "setup.box_4way_valve": "4-Wege-Mischventil",
     "setup.box_mixing_valve": "Mischventil",
     "setup.box_outside": "Außen",
@@ -4472,7 +4475,10 @@ function setupSvgHtml(topo, ctx) {
     box(1, `${valveTitle} (${esc(String(topo.valve_mode))})`,
       ["mixing_valve"]);
   }
-  box(1, `${tankTitle} (${Math.round(buf.volume_l || 0)} L)`,
+  // Water the optimizer cannot plan around -- no buffer at all is modelled as
+  // 35 L of loop water -- is named by that role, not as a tank (R11 D12 G6).
+  const bufTitle = buf.is_store ? tankTitle : L("setup.box_system_water");
+  box(1, `${bufTitle} (${Math.round(buf.volume_l || 0)} L)`,
     ["buffer_tank"], bufExtra);
   // Where a coil is possible at all -- a wood tank and a hot water tank --
   // the hot water box says which of the three states it is in, in words, so

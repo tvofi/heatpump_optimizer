@@ -5646,6 +5646,81 @@ const restartStates = (patch = {}) => {
     ]) === "" && sharedTooltipHtml([row("space_power", 1.2, T0)]) === "");
 }
 
+// --- Scenario: a buffer that is not a store is drawn as system water (R11 D12 G6)
+// `describe_setup` always publishes the buffer's volume and the pump-to-buffer
+// edge, and a plant with no buffer tank is modelled as 35 L of loop water
+// (`buffer.is_store` false). The box used to carry the tank title on every
+// install; it now names the modelled role wherever `is_store` is false, keeps
+// the caption the valve axis picks, and leaves a store install's text alone.
+// The matrix: store or not x mixing valve present or absent x wood, hot water
+// and lower zone each present or absent, plus the two-tank layout's title. A
+// store without a valve is unreachable (`buffer_is_store` needs a throttling
+// valve), so that arm is not drawn.
+{
+  const setupPage = (topo) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const su = build(states);
+    su._onCardClick({});
+    su.dialog.page = "setup";
+    su._render();
+    return collect(su.shadowRoot).join("\n");
+  };
+  const rows = [];
+  for (const store of [true, false]) {
+    for (const valve of ["manual", "none"]) {
+      if (store && valve === "none") continue;
+      for (const wood of [true, false]) {
+        for (const dhw of [true, false]) {
+          for (const twoZone of [true, false]) {
+            rows.push({ store, valve, wood, dhw, twoZone, twoTank: false });
+          }
+        }
+      }
+    }
+  }
+  rows.push({ store: true, valve: "manual", wood: true, dhw: true,
+    twoZone: true, twoTank: true });
+  rows.push({ store: false, valve: "manual", wood: true, dhw: true,
+    twoZone: true, twoTank: true });
+  const failed = [];
+  for (const r of rows) {
+    const vol = r.store ? 750 : 35;
+    const edges = [["heat_pump", "buffer_tank"]];
+    if (r.valve !== "none") edges.push(["buffer_tank", "mixing_valve"]);
+    if (r.wood) edges.push(["wood_tank", "buffer_tank"]);
+    if (r.dhw) edges.push(["heat_pump", "dhw_tank"]);
+    const page = setupPage({
+      two_zone: r.twoZone, dhw: r.dhw, valve_mode: r.valve,
+      two_tank_modelled: r.twoTank,
+      buffer: { volume_l: vol, is_store: r.store, max_temp: 70 },
+      wood: r.wood ? { present: true, volume_l: 500 } : { present: false },
+      edges, slots: [],
+    });
+    const tankTitle = r.twoTank ? "Heat pump tank" : "Buffer tank";
+    const caption = r.valve === "none"
+      ? "no mixing valve: delivery is not throttled"
+      : r.store ? "stores up to 70 °C" : "too small to store";
+    const want = {
+      title: r.store
+        ? page.includes(`${tankTitle} (${vol} L)`)
+          && !page.includes("System water")
+        : page.includes(`System water (${vol} L)`)
+          && !/Buffer tank \(|Heat pump tank \(/.test(page),
+      // A caption wraps to the box's width: read it with the tags gone.
+      caption: page.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
+        .includes(caption),
+      wood: page.includes("Wood furnace tank (500 L)") === r.wood,
+      dhw: page.includes("Hot water tank") === r.dhw,
+      lower: page.includes("Lower floor (slab)") === r.twoZone,
+    };
+    const bad = Object.keys(want).filter((k) => !want[k]);
+    if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")}`);
+  }
+  check(`every row of the buffer matrix draws its role (${rows.length} rows)`,
+    rows.length === 26 && failed.length === 0, failed.join("; "));
+}
+
 // --- Scenario: the Outside box and the plan's real irradiance (T3b) --------
 // With no radiation sensor configured the plan still runs on Open-Meteo or
 // weather-derived irradiance every cycle; the setup diagram used to call
