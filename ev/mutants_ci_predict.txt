@@ -1,0 +1,12 @@
+M1-no-own-root: rc=1 fails=10
+    FAIL a bare-name import executed in process makes seat/grammar.py UNDER-SCOPED INERT (fail-before)
+    FAIL and neither arm reads seat/grammar.py as INERT READS or pairs it for --apply-inert
+    FAIL a bare-name import executed in process makes seat/nested.py UNDER-SCOPED INERT (fail-before)
+    FAIL and neither arm reads seat/nested.py as INERT READS or pairs it for --apply-inert
+    FAIL a bare-name import executed in process makes seat/spelled.py UNDER-SCOPED INERT (fail-before)
+    FAIL and neither arm reads seat/spelled.py as INERT READS or pairs it for --apply-inert
+    FAIL a bare-name import executed in process makes seat/sub/leaf.py UNDER-SCOPED INERT (fail-before)
+    FAIL the executing script is named for its --single re-record
+    FAIL its repair line names INERT_EXCEPT, not --apply-inert
+    FAIL null control: the same edge to a non-INERT target is plain UNDER-SCOPED, unpaired
+M2-no-pkg-guard: rc=0 fails=0
