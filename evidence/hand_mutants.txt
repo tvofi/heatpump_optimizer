@@ -1,0 +1,6 @@
+head 6afe7c97e4f808a7a50b7463b8b1e4163e252ef1, valve_store.py series_lift, each run PYTHONPATH=tests/hastub:tests:custom_components python3 tests/features_model.py, file restored after
+M1 return temperature, `* spread_ratio` dropped: 5 of 49 FEATURE CHECKS (MODEL SEAM) FAILED (body: 3)
+M2 share numerator, np.minimum(tank_c, lift_c) -> tank_c: 4 of 49 FAILED (body: 3)
+M3 capacity clip, src * clip -> src: 4 of 49 FAILED (body: 3)
+M4 share denominator (reviewer's own), span_k + 1.0: 6 of 49 FAILED
+single-zone valve, wood_tank_configured True/False, uncapped source, tank 23, 8 steps: layout single_tank_valve both; source 10.3668 kWh both (row exercised by reviewer only; no committed check)
