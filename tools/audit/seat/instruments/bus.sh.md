@@ -39,7 +39,7 @@
   `bus: PENDING <head> waits on: <names>` and exits 3; none of them mints or
   records. An unreadable answer refuses and records nothing; APPROVAL-OWED (rc 4:
   the red is only a budget raise's approval, which follows the review) dispatches
-  and prints its line (`$HPO_BUS_CLASSIFY` replaces the command in self-tests).
+  and prints its line (`$HPO_CLASSIFY`, read in merge_train.py, replaces the command for every caller in self-tests).
   Pending and not-ready heads are also read by `dev/audit/rca/inherited_red.py`
   (R11-CIRED-INHERITED, against the main the head's run merged, which the
   classifier's red-at-main's-tip class does not read; `$HPO_BUS_INHERITED` in

@@ -273,6 +273,20 @@ merge bot PRs automatically"; run and batch):
 
 from __future__ import annotations
 
+import os
+import sys
+
+if __name__ == "__main__" and sys.argv[1:2] == ["classify"] and os.environ.get("HPO_CLASSIFY"):
+    # THE classify hook (R11-INSTR-head-readiness, design section 2 A): every caller
+    # (bus.sh, cloud_relay.sh, merge_pr.sh, ci-watch.sh, review_packet.py) runs this
+    # file, so one variable replaces the command for all of them, a caller's own
+    # environment never the one that misses it. Read before the imports below, so a
+    # stubbed call costs an interpreter start and not this module's load.
+    import shlex
+    _hook = shlex.split(os.environ["HPO_CLASSIFY"])
+    _env = {k: v for k, v in os.environ.items() if k != "HPO_CLASSIFY"}
+    os.execvpe(_hook[0], [*_hook, *sys.argv[1:]], _env)
+
 import argparse
 import ast
 import contextlib
@@ -281,11 +295,9 @@ import fcntl
 import functools
 import io
 import json
-import os
 import re
 import signal
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -4538,6 +4550,18 @@ class Train:
             raise Stop("proof", f"could not read {RULESET}'s required contexts; no proof is judged against a guessed list")
         return names
 
+    def fetch_head(self, pr: int, h: str) -> None:
+        """<h>, the head of <pr>, fetched into this clone, checked: the train's
+        admission and queue_pre_flight.py's `entry` read it locally, and a head
+        just pushed, or a fork's (only under refs/pull/<pr>/head), is absent
+        until fetched, which a merge-base read misreports as `PARK files`
+        (R11-INSTR-head-readiness part D). A Stop when neither fetch lands it."""
+        if not self.run(["git", "fetch", "-q", "origin", h])[0]:
+            return
+        code, out = self.run(["git", "fetch", "-q", "origin", f"refs/pull/{pr}/head"])
+        if code or self.run(["git", "cat-file", "-e", f"{h}^{{commit}}"])[0]:
+            raise Stop("head", f"could not fetch #{pr}'s head {h[:12]} from origin: {out.strip()[-160:]}")
+
     def admit(self, item: dict, base: str, graders: list[str], mf, head_req: list[str]) -> dict:
         """The pull request as a batch entry: its head, its own files, and the
         merge_fastpath classes that route it serial (empty: it joins the batch).
@@ -4557,7 +4581,7 @@ class Train:
         # turn, once the batch's own merges moved main, is the App push. A head
         # still containing main then is refused there, as before.
         bot = self.bot_tip(h)
-        self.run(["git", "fetch", "-q", "origin", h])
+        self.fetch_head(pr, h)
         files = self.git("diff", "--no-renames", "--name-only", self.git("merge-base", base, h), h).split()
         measured = self.structure_measured(pr, h, base, files)
         route = sorted({c for f in files if (c := mf.file_class(f, graders, measured))} | ({BOT_ROUTE} if bot else set()))
@@ -8721,9 +8745,18 @@ def _gate_reader_barrier_self_test(check) -> None:
           and rollup_red_after_pass([stamped("gate", "SUCCESS", G2), stamped("gate", "FAILURE", G1),
                                      stamped("other", "FAILURE", "2026-11-12T12:00:00Z")], "gate") is False
           and rollup_red_after_pass([stamped("gate", "SUCCESS", ""), stamped("gate", "FAILURE", G2)], "gate") is False)
+    import inspect
+    check("R11-INSTR-head-readiness part D: Train.admit and queue_pre_flight.py's entry fetch the head through "
+          "the one checked Train.fetch_head, never an unchecked fetch of their own",
+          "self.fetch_head(pr, h)" in inspect.getsource(Train.admit)
+          and '"fetch", "-q", "origin", h])' not in inspect.getsource(Train.admit)
+          and "self.t.fetch_head(pr, h)" in (ROOT / "tools/audit/seat/queue_pre_flight.py").read_text())
     sh = (ROOT / "tools/audit/seat/merge_pr.sh").read_text()
-    check("P436 barrier: merge_pr.sh's raw latest-check red read is followed by a classify WAIT-wait before RED",
-          sh.index('conclusion=="failure"') < sh.index("merge_train.py} classify") < sh.index('echo "RED: $red"'))
+    check("P436 barrier (R11-INSTR-head-readiness part D): merge_pr.sh reads no check run of its own; its one "
+          "decision is the merge stage's classify, whose WAIT-wait precedes NOT READY",
+          "check-runs" not in sh.split("[ \"${1:-}\" = --self-test ]")[-1]
+          and sh.index("merge_train.py classify \"$S\"") < sh.index('[ "$crc" = 3 ] && { echo "WAIT-EXHAUSTED')
+          < sh.index('echo "NOT READY: $cls"') and "--stage merge" in sh)
 
 
 def _rollup_draft_self_test(check) -> None:
@@ -12886,6 +12919,8 @@ def _parser() -> argparse.ArgumentParser:
                    help="a stamp's queue: the record pull requests every other queue holds HELD-FOR-STAMP "
                         "join it, so they merge in one batch before the tag (carry 15)")
     ad = sub.add_parser("add", parents=[common, train_opts],
+                        usage="merge_train.py add <pr> <verdict> [options] [-- train.sh flags]; <verdict> is owed "
+                              "except by --remove, and by --front on a spooled entry",
                         help="load one verdicted pull request into the state dir's live train (its next "
                              "batch), or start that train; the train.sh flags follow `--`")
     ad.add_argument("pr", type=int)
