@@ -45505,6 +45505,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
+        # R11-SEAM-product-text (#3798): a diagnosis the user asked for that the
+        # worker could not run, its cause logged instead of spliced into the
+        # translated refusal; one line per press or service call.
+        ("services.py", "handle_diagnose_interval"): 1, ("button.py", "async_press"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
