@@ -1,0 +1,5 @@
+CARRY-MISSING R11-D12-apply-schedule-dhw body item add2e33b: not in its brief or carries: '- `set_thermal_parameters` stores `dhw_windows` or `dhw_tank_volume` on a tank-less entry and turns '
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
