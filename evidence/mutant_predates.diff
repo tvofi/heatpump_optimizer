@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index ec8da630f9..6a4f19ff45 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -1088,7 +1088,7 @@ carry_fold_arm() { # one pass over handoff-wip/<topic> stops whose kept body's R
+       || { echo "cloud_relay: could not fetch handoff-wip/$topic-body; nothing folded" >&2; continue; }
+     rc=0; bw=$(stop_record "$sha" "$bsha") || rc=$?
+     [ $rc != 1 ] || continue  # no BLOCKED.md: a step push, not a stop
+-    if [ $rc = 2 ]; then  # mut:predates
++    if false; then  # mut:predates
+       why="kept body handoff-wip/$topic-body ${bsha:0:12} predates REFUSAL: fold by hand"; echo "cloud_relay: OWED carry-fold $topic ${sha:0:12} $why"
+       fold_judge "$memo.$$" "$state/cloud-level-fold.$$" "$topic" "$sha" "$bsha" blocked "$now" - "${htip:--}" "$(level_line carry-fold "$ref" "$sha" "$why")"; continue
+     fi

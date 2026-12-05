@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index ec8da630f9..9a671e0762 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -927,7 +927,7 @@ nobody_owed() { # <topic> <fire epoch> <now>: prints the why, rc 0, when the fir
+     esac
+   done < "$state/cloud-nb.$$"; rm -f "$state/cloud-nb.$$"
+   [ "$newest" -gt "$2" ] && [ "$bct" -le "$2" ] && [ $(($3 - newest)) -gt "$nb" ] || return 1  # mut:nobodyage
+-  kinds=$( [ -z "$wip" ] || [ -z "$kept" ] || stop_kinds "$wip" "$kept")  # carry_fold_arm folds only a kept body's REFUSAL
++  kinds=$( [ -z "$wip" ] || stop_kinds "$wip" "")  # carry_fold_arm folds only a kept body's REFUSAL
+   echo "NO BODY $1 code ${tip:0:12} $((($3 - newest) / 60))min $([ "$kinds" = "CARRY-LANDED " ] && echo pending fold || echo continuation)"
+ }
+ noreturn_arm() {

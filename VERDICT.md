@@ -1,0 +1,28 @@
+Fix review: merge 46f627b2ee66f2a019eb9c42d24d3f03ac964b84
+
+bus-nonce: 18762b24a5f3e9fb5d3972b1c6fca2da
+
+## Scope
+
+Round 1 (no prior verdict), full review of `git diff 37086c73d8...46f627b2ee` (merge base 37086c73d85be71e3f64b801695be40ed9befa92). No `custom_components/` path in the diff, so no `--kernels` run is owed. Role contracts unchanged between the merge base and origin/main (`git diff <mb>...origin/main -- dev/governance/roles/` empty).
+
+## Evidence
+
+- RESULT ci: `merge_train.py classify 46f627b2ee --pr 4101` prints `GREEN 46f627b2ee66f2a019eb9c42d24d3f03ac964b84 pending: none red: none` (exit 0, ev/classify.log). Review packet gate digest green; packet refusals none; packet carry_audit at the head 0 items.
+- RESULT merge: `git merge-tree --write-tree origin/main 46f627b2ee` exits 0 (ev/merge_tree.txt): no conflict.
+- RESULT stamp: `VERSION`, the manifest and `RELEASE_NOTES.md` untouched (three-dot diff over them is empty). No golden or claim file in the diff, so step 4 has nothing to compare.
+- RESULT figures, re-derived at the head in a detached worktree: `body_push.sh --self-test` prints `body_push self-test: 76 checks, 0 failed`; `cloud_relay.sh --self-test` prints `cloud_relay self-test: 558 checks, 0 failed` (ev/cloud_relay_selftest_head.log), at the head itself, not at 7f61b4f6d0 as the body ran it; `dev/audit/harnesses/r11_fold_refusal_domain.sh` prints `corpus 480, read CARRY-LANDED alone: 15`, `--base` prints `corpus 480, read CARRY-LANDED alone: 3`. All match the body.
+- RESULT class: the parse-site enumerator in `## Figures` re-run: `cloud_relay.sh:2` at origin/main, `cloud_relay.sh:1` at the head. Widened by my own rule, `git grep -n "body_push: REFUSED"` over the whole head tree outside the writer and relay: only the harness, prose (RCA, triage, rosters, audit corpora), the `cloud_dispatch.py:346` instruction text and the two instrument pages; no other parser of the grammar. The class is closed at the one reader.
+- RESULT mutation (my targeted mutants, each one line, diffs in ev/mutant_*.diff): `refused_kinds` `^[[:space:]]*` back to `^` -> 558 checks, 1 failed (the indented no-kept-body level line); `stop_record` reading `$1:BLOCKED.md` in place of `$2:REFUSAL` -> 3 failed (prose-BLOCKED fold, the predates null control, the predates level line); the predates branch replaced by `if false` -> 1 failed; `nobody_owed` reading a stop with no kept body -> 1 failed (the no-pending-fold null); `keep_refused`'s `body-lines "$krec"` arm deleted -> body_push `76 checks, 1 failed` (`PRIVACY: a clean body whose refusal record ... names this host keeps nothing either`). Every mutant killed. `body_push.sh --self-test`'s own `MUTANT mut:refusal` arms (one per refusal kind) and `mut:keep` passed at the head. CI's `tests / mutation` is green; the diff adds no `.py` line, so it drew no mutant from this diff, as the body says.
+- RESULT design: matches section C of design/r11-carry-toolchain at 19ccdd8060 (REFUSAL written by `keep_refused` from the step's output and exit code; the kinds read from `<bsha>:REFUSAL` when a kept body exists; `predates REFUSAL` level line, never parsed; BLOCKED.md read only for the level line and `owed_red_text`, widened to `^[[:space:]]*` and nothing else; never folds from BLOCKED.md). The four print-keep-exit copies become one `refuse`; no architectural breach found in the added lines.
+- RESULT harness: the finder's harness is the committed `r11_fold_refusal_domain.sh`, the fixer's own build (disclosed as such in the body under step 8); its null arm (`--base`) moves 15 -> 3 under its own perturbation, so it is not void.
+- RESULT owed reds: classify reports no red at the head; no `## Red checks` answer is owed.
+- RESULT carries: carry 0's dismissal (`fold_superseded`, cf-n..cf-q at the base) and carry 2's RCA dismissal (`dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md` present) hold at the head; `## Forward-carry: none` is consistent with the diff.
+
+## Findings
+
+- Follow-up: a stop's kinds are read from whatever REFUSAL the kept body `handoff-wip/<topic>-body` holds, with no check that the kept body belongs to the stop being read. `drop_keep` deletes the kept body only after a successful push, and the exits before `refuse` (body_push.sh:280, :292, :295 handoff/checkout mismatch, :302 identity guard) keep nothing, so an older CARRY-LANDED REFUSAL survives a later stop whose BLOCKED.md names a different cause. Measured: a REFUSAL `body_push: REFUSED CARRY-LANDED` committed 2026-12-01 beside a BLOCKED.md committed 2026-12-02 whose prose names a checkout mismatch: `cloud_relay.sh stop-kinds <B2> <K1>` prints `CARRY-LANDED`, rc 0; the same stop with no kept body prints nothing (the null). So `carry_fold_arm` folds the older body's carries and re-runs body_push for a stop that was not a CARRY-LANDED refusal (at the base, that stop's own BLOCKED.md decided and folded nothing). The approved design's section C specifies this reading and names no freshness rule, so it is not a block here; the impact is bounded (the folded carries were the earlier body's owed carries, and the re-run body_push refuses `head-stale` against a moved handoff tip). A freshness precondition (the kept body's commit not older than the wip tip's BLOCKED.md, or the kept body dropped at every body_push exit) is owed to the relay's fold-arm seam. Carry: R11-RELAY-UPDATE-CONFLICT
+
+## Notes
+
+- Note: figure-provenance: the body ran the `cloud_relay.sh` self-test and its four mutants at 7f61b4f6d0 (file identical to the head's); I re-ran both the self-test and my own four relay mutants at the head itself, so those figures are now taken at 46f627b2ee.

@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index ec8da630f9..a902d9721c 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -908,7 +908,7 @@ stop_record() { # <wip sha> <kept body sha|empty>
+   [ -n "$2" ] || { printf '%s\n' "$bw"; return 0; }
+   git show "$2:REFUSAL" 2>/dev/null || return 2  # mut:refusalread
+ }
+-refused_kinds() { sed -n 's/^[[:space:]]*body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' '; }  # mut:indent
++refused_kinds() { sed -n 's/^body_push: REFUSED \([A-Z-]*\)[[:space:]]*$/\1/p' | sort -u | tr '\n' ' '; }  # mut:indent
+ stop_kinds() { # <wip sha> <kept body sha|empty>: the kinds, rc as stop_record's
+   local r rc=0; r=$(stop_record "$1" "$2") || rc=$?
+   printf '%s\n' "$r" | refused_kinds; return $rc
