@@ -13366,7 +13366,9 @@
    },
    "findings": [],
    "architect_note": "",
-   "carry": [],
+   "carry": [
+    "From r11-d12-apply-schedule-dhw, body item add2e33b: `set_thermal_parameters` stores `dhw_windows` or `dhw_tank_volume` on a tank-less entry and turns hot water on (figure above). Its schema documents both as tank parameters of an expert service, and the options flow's own rule reads a deliberately entered non-default value as an answer. So whether an explicit `dhw_tank_volume` there should configure hot water, or be dropped or refused as `apply_schedule` now does, is a ruling, not a fix this group may choose. No live group but this one owns `services.py`. Carry: R11-D12-apply-schedule-dhw (items add2e33b)"
+   ],
    "source": "audit",
    "group": "R11-D12-apply-schedule-dhw",
    "size": "S",
