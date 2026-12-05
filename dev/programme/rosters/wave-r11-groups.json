@@ -12203,9 +12203,9 @@
     "From r11-dispatch-stop-text, body item 96a764e5: `dev/programme/rosters/wave-r11-groups.json`, the same brief: Carry 5 and Carry 6 (design D (vi), a roster `kind: text` carry weight the roster format cannot hold; every roster carry is a plain string): pending the orchestrator's ruling whether the weight lands as a roster field (roster_lib, brief_lint) or is dropped. Carry: R11-CARRY-TICK-OWED-P2 (items 96a764e5)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-tick-owed-p2",
-    "commit": null,
+    "commit": "2d6151ee6755c3b477828f2bac966286e4f02a7f",
     "last_step": null,
     "next_step": "fixer dispatched on dispatch/fixer-<topic> 2026-12-05 (owner ruling 2026-12-04: instrument groups may be built mid-round; lifted from the 12-15 hold)",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 10 and 11 of R11-CARRY-TICK-OWED",
