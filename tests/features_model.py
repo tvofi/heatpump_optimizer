@@ -577,6 +577,10 @@ _tr_half = [_TrLearner(FakeHass(), f"trh{r}", lambda r=r: _tr_params(r, dhw_enab
 R.check("half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room",
         _tr_half == [_tr_params(None).dhw_cooling_rate * 0.5 / _tr_const.DHW_COOLING_REFERENCE_DELTA] * 2,
         f"{_tr_half}")
+_tr_below = _TrLearner(FakeHass(), "trb8", lambda: _tr_params(8.0, dhw_enabled=True), publish=None, frozen=None,
+                       heating_active=None, external_heat_active=None)._standby_rate(7.0)
+R.check("a tank below its room is modelled with no standby cooling, never a negative one", _tr_below == 0.0,
+        f"{_tr_below}")
 
 
 def _tr_ceiling(room):
