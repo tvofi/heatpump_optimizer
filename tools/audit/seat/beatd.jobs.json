@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "class_wait_s": 60,
+  "class_wait_s": 900,
   "jobs": [
     {
       "name": "tick-digest",
