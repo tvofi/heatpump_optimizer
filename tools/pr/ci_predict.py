@@ -1960,7 +1960,8 @@ def import_arm_self_test() -> int:
     """`under_scoped` and `inert_siblings` over a throwaway repository: an
     INERT module newly imported, by bare name from its own directory, by a
     file a closure executes (#3345's `import topic_grammar` from roster_sync.py,
-    loaded in process by tests/entities.py) is UNDER-SCOPED INERT and never an
+    loaded in process by tests/entities.py; and the `from m import n` and
+    `from d import m` spellings) is UNDER-SCOPED INERT and never an
     `--apply-inert` pair, under either arm (fail-before: unresolved, the
     sibling arm read it INERT READS); a new INERT sibling nothing imports
     stays INERT READS and paired (null control), as does a non-INERT target's
@@ -1997,9 +1998,13 @@ def import_arm_self_test() -> int:
         g("add", "-A")
         g("commit", "-qm", "base")
         base = g("rev-parse", "HEAD")
-        (tmp / "seat" / "host.py").write_text("import sys\nimport dep\nimport grammar\n")
+        (tmp / "seat" / "host.py").write_text("import sys\nimport dep\nimport grammar\n"
+                                              "from spelled import X\nfrom sub import leaf\n")
         (tmp / "seat" / "grammar.py").write_text("import nested\n")
         (tmp / "seat" / "nested.py").write_text("")
+        (tmp / "seat" / "spelled.py").write_text("X = 1\n")
+        (tmp / "seat" / "sub").mkdir()
+        (tmp / "seat" / "sub" / "leaf.py").write_text("")
         (tmp / "seat" / "loose.py").write_text("")
         g("add", "-A")
         g("commit", "-qm", "head")
@@ -2012,13 +2017,19 @@ def import_arm_self_test() -> int:
         sib = inert_siblings(changed, inert_reads, stub, pairs,
                              imported=inert_imports(tmp, base, changed, tracked, closures, stub))
         lines = [ln for _, ln in us + sib]
-        for f in ("seat/grammar.py", "seat/nested.py"):
+        for f in ("seat/grammar.py", "seat/nested.py", "seat/spelled.py", "seat/sub/leaf.py"):
             check(f"a bare-name import executed in process makes {f} UNDER-SCOPED INERT (fail-before)",
-                  any(ln.startswith(f"UNDER-SCOPED INERT {f}: ") for ln in lines))
+                  f"UNDER-SCOPED INERT {f}: read by 1 script(s) whose closure omits it (tests/s.py), "
+                  "a new import from seat/host.py" in lines)
             check(f"and neither arm reads {f} as INERT READS or pairs it for --apply-inert",
                   not any(ln.startswith("INERT READS") and f in ln for ln in lines)
                   and ("tests/s.py", f) not in pairs)
         check("the executing script is named for its --single re-record", scripts == {"tests/s.py"})
+        fix = "an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` cannot"
+        check("its repair line names INERT_EXCEPT, not --apply-inert",
+              any(ln.startswith(fix) and "INERT_EXCEPT" in ln for ln in repairs(tmp, us + sib, set())))
+        check("null control: no UNDER-SCOPED INERT line, no such repair line",
+              not any(ln.startswith(fix) for ln in repairs(tmp, sib, set())))
         check("null control: a new INERT sibling nothing imports stays INERT READS and paired",
               any(ln.startswith("INERT READS tests/s.py: seat/loose.py") for ln in lines)
               and ("tests/s.py", "seat/loose.py") in pairs)
