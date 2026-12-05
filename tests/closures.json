@@ -5668,6 +5668,7 @@
    "dev/audit/harnesses/r10_ci_layout_u5/run_part.py",
    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
    "dev/audit/rounds/round6/D11/fix/codeowners_gap.py",
+   "tests/case_closures.json",
    "tools/audit/seat/beat_jobs.py",
    "tools/audit/seat/beat_jobs_selftest.py",
    "tools/audit/seat/beatd.py",
@@ -7569,7 +7570,7 @@
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 6.5
+   "seconds": 15.5
   },
   "tests/md_tables.mjs": {
    "rc": 0,
@@ -7605,7 +7606,7 @@
   },
   "tests/validate.py": {
    "rc": 0,
-   "seconds": 21.5
+   "seconds": 61.0
   },
   "tests/wood_advisor.py": {
    "rc": 0,
