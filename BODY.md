@@ -24,13 +24,17 @@ The brief's carries:
 
 ## Head
 
-b13c6c2b1d14df1d2ba4b4491f9c723f3fc854c3. Merge base and origin/main are both 6c57eb2ee620, stamped 2026-12-04T03:39Z.
+efbd2d06d1e234aece11c8f24e80c2d9b839a9df. It merges origin/main 37086c73d85b (the v10.2.0 stamp d0f1058f4f and #4013) into the PR's previous head 9822eebb8858. Merge base and origin/main are both 37086c73d85b.
 
-The orchestrator's head b13c6c2b1d14 builds on this pass's 2b2dad0cbd. It merges mutation-autofix's pin commit 72fcdd6784 and origin/main, and re-records the budgets.
+The merge had two conflicts, resolved by hand:
+- `tests/golden/claimed_drift.txt`: the claim set is restated under `claims-for: 10.2.0`. It keeps only this diff's `coord_all_features` claim. Main's `config_flow` claim belongs to #4013's diff and is already in the base.
+- `tests/entities.py`: the `_egb3_resolve` table is the union of both sides. It keeps the branch's `wood_fuel_price(ctx._config)` row and main's `cop_law.basis_view(...)` row (#4002). The merged file has no conflict markers and parses.
+
+Nothing else in the code changed over 9822eebb8858. The structure deltas against the new base are the same as before: +45, +1 and +38.
+
+Earlier head history: b13c6c2b1d14 builds on this pass's 2b2dad0cbd. It merges mutation-autofix's pin commit 72fcdd6784 and origin/main, and re-records the budgets.
 Its tree equals this seat's own merge 969b47d9c6d9 except `tests/structure_budgets.json`'s `recorded_at` line: `git diff --stat 969b47d9c6d9 b13c6c2b1d14` printed `1 file changed, 1 insertion(+), 1 deletion(-)`.
 The figures below were taken at 969b47d9c6d9. `python3 tests/structure.py` re-run at b13c6c2b1d14 printed the same three rows.
-
-origin/main is merged into the branch. With this clone's merge drivers, `git merge-tree` reported no conflict. `body_push.sh`'s predictor refused anyway (`PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into e648b60aaeb6`), because GitHub merges without those drivers. The merge resolves `tests/structure_budgets.json` through the ledger driver. The gate, the score and the harness below were re-taken at the merged head.
 
 This repair pass adds four commits and the merge on top of 1770cd9de831:
 - **The comment ratchet's long unit is split.** The wood floor's comment in `tests/features_surface.py` is now four sentences, each under 40 words.
@@ -112,10 +116,10 @@ none: the pin run above printed `0 left unpinned` against the ratchet base 18026
 
 ## Raise justification
 
-The budgets at this head, against the merge base's `tests/structure_budgets.json`, are:
-- `class_excess_loc` 17045 -> 17090.
-- `max_class_loc` 7630 -> 7631.
-- `module_excess_loc` 21797 -> 21835.
+The budgets at this head, against the merge base's (37086c73d85b) `tests/structure_budgets.json`, are:
+- `class_excess_loc` 17011 -> 17056.
+- `max_class_loc` 7627 -> 7628.
+- `module_excess_loc` 21676 -> 21714.
 
 They are raised under mandate 6893738184 (tvofi, scope all, from 2026-11-15T11:38Z until 2026-12-15T12:00Z). Each class's and module's excess was measured by its span past `GOD_CLASS_LOC_LIMIT` 300 and `MODULE_LOC_LIMIT` 2000, at the base and at this head.
 
@@ -136,7 +140,7 @@ Payments tried: five in all, two taken, each listed under the raise it addresses
   - The payment tried is the one above, at faa1de042661: it read 21834, not taken for the same reason.
   - Not taken: computing the planned fuel inside `_build_result`. The saving is logged before the builder runs, so each solve would compute the fuel twice.
 
-Architecture score: dS +0.0000 NULL (`score.py --diff` against the merge base: 180261f94a32 before this pass's payments and after them, and 6c57eb2ee620 at the merged head).
+Architecture score: dS +0.0000 NULL (`score.py --diff` against the merge base: 180261f94a32 before this pass's payments and after them, and 6c57eb2ee620 at the merged head). Re-run at efbd2d06d1e2 against the new merge base 37086c73d85b: `Architecture score: dS +0.0000 NULL`.
 
 ## Forward-carry
 
@@ -154,3 +158,8 @@ Architecture score: dS +0.0000 NULL (`score.py --diff` against the merge base: 1
 
 - dispatch-resume: stale: this seat's PROMPT.md (82d4aadcf476) named head 69c36b44489d and no step ref. Its `handoff-wip/r11-owner-wood-cost-saving` already held the prior dispatch's chain at afd3f4ff7e, which merges that same head. The seat built the group a second time before its fast-forward push refused, and then resumed the chain. Carry: dismissed: recorded for the orchestrator's round-end friction count; the step ref is the resume point the brief already names
 - handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held the prior pass's resolved BLOCKED commit f9f2043d9492, which is not an ancestor of the pull request's head. Deleting the ref was refused. Each step was therefore pushed as a two-parent wrapper commit, its tree the step's and its parents the previous tip and the step, so every push fast-forwards. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving`
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
