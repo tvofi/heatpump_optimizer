@@ -52,5 +52,17 @@
   "file": "tools/audit/seat/cloud_relay.sh",
   "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
   "new": "cut -f1 \"$hf.tries\" 2>/dev/null"
+ },
+ {
+  "name": "disposeanykey",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "awk -v p=\"${1#refs/heads/handoff/} $2 \" 'index($0, p) == 1'",
+  "new": "awk 1"
+ },
+ {
+  "name": "conflictclear",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "awk -F'\\t' -v k=\"$key\" '$1 != k' \"$f.conflict\" > \"$f.conflict.$$\"; mv -f \"$f.conflict.$$\" \"$f.conflict\"",
+  "new": ":"
  }
 ]
