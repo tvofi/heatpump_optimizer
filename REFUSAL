@@ -1,5 +1,5 @@
-CARRY-MISSING R11-D12-apply-schedule-dhw body item add2e33b: not in its brief or carries: '- `set_thermal_parameters` stores `dhw_windows` or `dhw_tank_volume` on a tank-less entry and turns '
-CARRY-LANDED: 1 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
+review-packet handoff: R11-D12-apply-schedule-dhw at 2ca0490d9a8a, 1 live, 1 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
