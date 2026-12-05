@@ -11,9 +11,24 @@ Alternatives. (1) The tick builds head_ready's Facts itself: lost, a second gath
 
 ## Head
 
-9a63d95573c95291a23afd0172b34853c0bcd500, on merge base 0f18cf249141b5fe7554bac6497b3bccc3cb2892 (origin/main at 3d17024009, 2026-12-05 15:01 UTC; `git merge-tree --write-tree origin/main HEAD` reports no conflict, so not merged). Figures name the sha each was taken at where it is not this head: fcae99ce15 is the previous fixer session's tip, 0393b3bcfd adds the three killing checks below, 9a63d95573 the closures repair alone.
+754c9cfdefee0a08eba19bb98cdbc0f8ae87bcda, on merge base 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (origin/main at 004f30d3f5, read 2026-12-05 UTC; `git merge-tree --write-tree origin/main HEAD` reports no conflict, so not merged). It is the frozen head 736c71fe20 plus one repair commit; figures below the repair's own name the sha each was taken at: fcae99ce15 the previous fixer session's tip, 0393b3bcfd the three killing checks, 9a63d95573 the closures repair alone.
+
+## Repair (754c9cfdef)
+
+CI run 47556671659, job `tests / fast (3.14, 2/4)` (job 145789768531), was red at 736c71fe20 on `1 of 2896 ENTITY CHECKS FAILED`: countermeasure B's check (`every bash -c / sh -c a check runs carries errexit ...`) read `without errexit=['tools/audit/seat/open_driver.py:launch']`. Cause: 9a63d95573 put open_driver.py in `INERT_EXCEPT`, so it entered `_SHELL_DOMAIN` (tracked and not INERT), and `World.launch` built `["bash", "-c", cmd, ...]` with no errexit. The repair gives `launch` errexit (`["bash", "-e", "-c", cmd, ...]`) and makes the shell text errexit-safe: `s=0; bash "$o" "$@" > "$l" 2>&1 || s=$?; echo $s > "$r"`, so a failing opener still writes its status to the `.rc` file that `run_pass` reads (`int(rcf.read_text().strip() or -1)`) rather than leaving none, which the pass would read as -1 once the pid is gone. `INERT_EXCEPT`'s entry stays: the tick's self-test reads open_driver.py. The self-test gains a failing-opener arm (`exit 3` -> rc file `3`, log written).
+
+Alternatives. (1) List `("tools/audit/seat/open_driver.py", "launch")` in `_SHELL_NOT_A_STEP` ("runs open_pr.sh, no `run:` block"): lost, it adds an allow-list entry (fixer.md step 14) where a route change needs none, and it edits tests/entities.py where the repair needs only the file at fault. (2) `-e` alone with the old text: lost, under errexit a failing opener ends the shell before `echo $? > "$r"`, so every failed open would read rc -1; the new self-test arm reads that (`FAIL launch: a failing opener's rc file reads its status 3`).
 
 ## Mutation proof
+
+Repair (754c9cfdef), each `python3 tools/audit/seat/mutant_run.py --probe --diff 736c71fe20...HEAD --spec <F>`:
+
+- Dropping the errexit (`argv = ["bash", "-e", "-c", cmd,` to `argv = ["bash", "-c", cmd,`), `--in-place --cmd 'python3 tests/case_select.py run tests/entities.py --sample'` with `PYTHONPATH=tests/hastub`: `VACUOUS drop-errexit rule A: killed by tests/case_select.py, tests/entities.py, none of which the diff added or changed` (rc 1). The mutant is killed: the sample run is red under it and green at the head and on the probe's inert edit. Rule A reads only that the killing check is not a file this repair changes: it is countermeasure B, the check CI turned red, which the repair deliberately leaves as it is (alternative (1) above). The kill is the proof the brief asks, that dropping the errexit re-reddens the check
+- Dropping the status capture (`> "$l" 2>&1 || s=$?; echo $s` to `> "$l" 2>&1; echo $s`), `--cmd 'python3 -I tools/audit/seat/open_driver.py --self-test'`: `PROOF drop-status-capture: killed by tools/audit/seat/open_driver.py, which the diff changed; green on the head and on an inert edit`.
+
+Failing test first: `PYTHONPATH=tests/hastub python3 tests/case_select.py run tests/entities.py --sample` at 736c71fe20 printed `FAIL every \`bash -c\` / \`sh -c\` a check runs carries errexit ... sites=21 without errexit=['tools/audit/seat/open_driver.py:launch'] listed and unused=[] plants missed=[]` and `1 of 2896 ENTITY CHECKS FAILED` (exit 1), the CI line reproduced; at 754c9cfdef the same command prints that check `ok` and `ALL 2896 ENTITY CHECKS PASSED` (exit 0).
+
+Part E (the frozen head's own proof, unchanged by the repair):
 
 Each a `python3 tools/audit/seat/mutant_run.py --probe --diff 0f18cf2491...HEAD` run at the head, the design's evidence-row targets first:
 
@@ -47,6 +62,8 @@ At the head, each reader's null beside its failing case, all green:
 
 ## Figures
 
+- Repair, at 754c9cfdef: `python3 -I tools/audit/seat/open_driver.py --self-test` `open_driver self-test: 116 checks, 0 failed`; with the capture mutant applied by hand, `116 checks, 1 failed` (`FAIL launch: a failing opener's rc file reads its status 3`). `python3 -I tools/audit/seat/orchestrator_tick.py --self-test` `424 checks, 0 failed`. The entities sample run is under `## Mutation proof`. `python3 tests/structure.py`: STRUCTURE RATCHET PASSED. Scope: `python3 tests/closure.py select --diff 004f30d3f5 --workdir <d>` prints `MODE: FULL` (reason: tests/closure.py changes the gate itself), so the scripts the repair reaches were run by hand: entities.py (open_driver.py is in its closure through `INERT_EXCEPT`) and the two self-tests above.
+- Repair, the class: countermeasure B's own enumeration (`_shell_c_sites` over `_SHELL_DOMAIN`) at 754c9cfdef reads every `-c` shell literal of every tracked non-INERT `.py` under tests/ and tools/; its line in the entities run above is `ok`, i.e. no site without errexit outside `_SHELL_NOT_A_STEP`, and at 736c71fe20 it named exactly one, open_driver.py:launch.
 - Self-tests at fcae99ce15: `python3 -I tools/audit/seat/orchestrator_tick.py --self-test` 424 checks, 0 failed (at 0393b3bcfd); `python3 -I tools/audit/seat/proof_watch.py --self-test` 52 checks, 0 failed; `python3 -I tools/audit/seat/ledger.py --self-test` 133 checks, 0 failed; `python3 -I tools/audit/seat/head_ready.py --self-test` 13 checks, 0 failed; `python3 tools/audit/seat/merge_train.py --self-test` 889 checks, 0 failed.
 - E size: `wc -l tools/audit/seat/orchestrator_tick.py` 6134 at the merge base, 6131 at the head. Other files, base then head: merge_train.py 12687, 12726; ledger.py 1629, 1683; proof_watch.py 869, 924 (`git show <rev>:<path> | wc -l`). merge_train.py's rise is `main_reading`, `pr_body` and `stage_answer` taken out of `readiness` for callers holding one gathering, and its part E self-test case; design note n1 (merge_train.py net lines fall) is the group's across parts A and D.
 - Design note e1: the tick self-test's full pass, `sum("repos/o/r/commits/main" in c for c in t._gh.calls) == 1` (one read of main's tip a pass); the part E case's `run(only=["PRS", "MAIN"])` plus a second one_pr of #79 makes exactly four reads (`len(reads) == 4`: one `commits/main`, main's tip runs once by the gathering and once by MAIN's own conditional read, one fetch of #79's head), so a second gathering or a re-read of main's runs by it reads five.
@@ -60,6 +77,10 @@ At the head, each reader's null beside its failing case, all green:
 
 ## Unpinned sites
 
+Repair (754c9cfdef): `python3 tools/audit/seat/mutant_run.py --report-only --diff 736c71fe20...HEAD --cmd 'python3 -I tools/audit/seat/open_driver.py --self-test'` drew 11 mutants, 6 killed (both production lines, `open_driver.py:227 STMT_DEL` and `:228 STMT_DEL`, among them), 5 survived, all in the new self-test arm: `open_driver_selftest.py:550 CONST_SWAP`, `:551 GUARD_OFF`, `:553 CONST_SWAP` are the rc-file poll loop's bound, early exit and sleep, which change only how long the arm waits for a file the launcher writes in well under its 10 s; `:554 CALL_DEL` and `:555 CALL_DEL` are the arm's two `check(...)` calls, a self-test check line each, no production behaviour; the rc check's subject is killed through `drop-status-capture` (PROOF above).
+
+Part E:
+
 `prepr.sh`'s diff mutants at 9a63d95573 (`MUTANT_CMD` the tick self-test, copy mode) report 13 survivors. Nine sit in files that self-test does not run and are killed by their own file's self-test, each with its `PROOF` line under `## Mutation proof`: `merge_train.py:9818 LINE_REVERT`, `:9834 LINE_REVERT`, `:9834 RETURN_DEL`, `:9834 CONST_SWAP`; `proof_watch.py:388 LINE_REVERT`, `:388 GUARD_OFF`; `head_ready.py:191 STMT_DEL`; `ledger.py:825 CMP_BOUND`, `:1374 CONST_SWAP`. The other four:
 - `orchestrator_tick.py:4409 LINE_REVERT` and `:4409 STMT_DEL`: the carry 9 / P436 case's `check(...)` call, its label text (the revert) and the call itself (the deletion leaves the previous case's tallies): a self-test check line, no production behaviour.
 - `orchestrator_tick.py:4499 STMT_DEL`: the part E case's `finally: hr.decide = _dec`, which restores the module function after the case; no later check reads `head_ready.decide` under a copy of the table, so the deletion changes no verdict. Self-test hygiene, no production behaviour.
@@ -67,11 +88,12 @@ At the head, each reader's null beside its failing case, all green:
 
 ## Red checks
 
-none
+- `tests / fast (3.14)` (job `tests / fast (3.14, 2/4)`, run 47556671659, at 736c71fe20): the PR's own defect, repaired in 754c9cfdef (`## Repair`). Cheaper detector: countermeasure B's read is an AST walk over the domain's sources, but it runs only inside tests/entities.py, which the gate scope of this diff (`MODE: FULL`, left to CI by fixer.md step 5) did not run locally; a check run where `INERT_EXCEPT` or `INERT` moves, before CI, would have caught it. Process state (c): the scoped-gate rule was followed and a FULL scope hands every script to CI. The countermeasure and its cost test are the root-cause seat's (defect-root-cause.md step 2), not built in this repair.
 
 ## Forward-carry
 
 - Carry 0 (items ac46115a: part E, orchestrator_tick.py's review and merge readers and proof_watch.py's `required_state`): built in this pull request. Carry: dismissed: closed in this pull request
+- Carry 1 (the roster's landing note for the same part E, group R11-INSTR-head-readiness-P4 appended on handoff/audit-r11-roster at cfe7478860): the same item as carry 0, built in this pull request. Carry: dismissed: closed in this pull request
 - Design notes e1 (the tick's call budget does not rise) and e2 (the `_ready` memo apart from `_carries`'): built and pinned in this pull request. Carry: dismissed: closed in this pull request
 
 ## Friction
