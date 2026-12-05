@@ -130,7 +130,6 @@ ROOT = Path(__file__).resolve().parents[3]
 RULESET = "main-protect-checks"
 STUCK_FACTOR = 2  # a lane pending past this many critical-path medians is stuck (ETA and WAITING share it)
 RECUT_BLOCKED = 3          # the owner's three-round rule: the third blocked verdict owes a re-cut
-GATE_CONTEXTS = {"gate", "pr-contract"}  # the contexts an early-gate race reddens
 #: Per merge_train.py (its self-test pins the two equal): under the umbrella
 #: the one required context, `gate`, is written by a dispatch too, so nothing
 #: is PR-only (R10-CI-LAYOUT P2b).
@@ -1221,8 +1220,7 @@ class Tick:
                       + " ".join(f"{k}={v}" for k, v in sorted(closed.items())))
 
     def _train(self):
-        """merge_train's Train over this tick's gh and git, one per pass; main's tip
-        is read through it at most once per pass (`_main_at`)."""
+        """merge_train's Train over this tick's gh and git, one per pass, main's tip read once (`_main_at`)."""
         if "_mt" not in self.__dict__:
             def run(argv, cwd=None, stdin=None):
                 if argv[:1] == ["gh"]:
@@ -1233,21 +1231,18 @@ class Tick:
         return self._mt
 
     def _classify_reading(self, head: str, runs: list, req: list) -> tuple:
-        """merge_train's `classify_at` at <head> (a gate red beside a busy run or a
-        settling sweep is WAIT) where no stage is judged: main's tip and the throughput
-        stall's listing. An unread classify falls to the raw `classify`: a red stays red."""
+        """merge_train's `classify_at` at <head> where no stage is judged (main's tip, the throughput
+        stall's listing); an unread classify falls to the raw `classify`: a red stays red."""
         try:
             return self._train().classify_at(head, runs, req)
         except (mt.Stop, OSError, ValueError):
             return mt.classify(self.latest(runs or []), req, mt.FINAL)
 
     def _readiness(self, pr: dict, runs: list, req: list) -> tuple:
-        """`Train.readiness_facts` at <pr>'s head (R11-INSTR-head-readiness part E), the
-        one gathering the review and merge readers decide from, over one_pr's runs and
-        the list row, memoised per (pull request, head) for the pass (not `_carries`'
-        memo): (head_ready.Facts | None, classify state, pending, red). An inherited
-        required red is named by the body's `## Red checks`. A head that cannot be
-        fetched, or a failed read, is no Facts and `_classify_reading`'s state."""
+        """`Train.readiness_facts` at <pr>'s head over one_pr's runs and list row (R11-INSTR-head-readiness
+        part E), the review and merge readers' one gathering, memoised per (pull request, head) apart from
+        `_carries`': (head_ready.Facts | None, classify state, pending, red). An inherited required red is
+        named by `## Red checks`; an unfetched head or a failed read is no Facts, `_classify_reading`'s state."""
         key, memo = (pr["number"], pr.get("headRefOid") or ""), self.__dict__.setdefault("_ready", {})
         if key in memo:
             return memo[key]
@@ -1258,15 +1253,18 @@ class Tick:
         except (mt.Stop, OSError, ValueError):
             got = None
         if got and "inherited" in got[0].required_reds.values():
-            sect = (lambda c, o: self.body_section(o, "Red checks") if c == 0 else "")(*self._body(key[0]))
+            sect = self._red_checks(key[0])[0] or ""
             got = (dataclasses.replace(got[0], named=frozenset(r for r in got[0].required_reds if r in sect)), *got[1:])
         memo[key] = got or (None, *self._classify_reading(key[1], runs, req))
         return memo[key]
 
-    def _body(self, n: int) -> tuple:
-        """#<n>'s body as (code, text), read once per pass."""
-        return self.__dict__.setdefault("_bodies", {}).get(n) or self._bodies.setdefault(
-            n, self.gh(["pr", "view", str(n), "--repo", self.repo, "--json", "body", "--jq", ".body"]))
+    def _red_checks(self, n: int) -> tuple:
+        """#<n>'s `## Red checks` section, read once per pass: (section, "") or (None, why) unreadable."""
+        memo = self.__dict__.setdefault("_bodies", {})
+        if n not in memo:
+            code, o = self.gh(["pr", "view", str(n), "--repo", self.repo, "--json", "body", "--jq", ".body"])
+            memo[n] = (None, o.strip()[-100:]) if code else (self.body_section(o, "Red checks"), "")
+        return memo[n]
 
     def one_pr(self, S: str, pr: dict, verdict: "str | None",
                required: "list[str] | None") -> None:
@@ -1274,6 +1272,7 @@ class Tick:
         runs = self.check_runs(head)
         self._unsettled = getattr(self, "_unsettled", {})
         req = (getattr(self, "_req_pr", None) or required) if required is not None else None
+        got = self._readiness(pr, runs, req) if runs and req is not None else None  # the one gathering
         if runs is None:
             self.unreadable(S, f"check runs at #{n}", "api read failed")
             run, red = [], []
@@ -1282,10 +1281,7 @@ class Tick:
             latest = self.latest(runs)
             _, run, red = self.judge(latest)
             self._unsettled[n] = bool(run or red or not runs)
-            self._red = getattr(self, "_red", {})
-            self._red[n] = list(red)
-            if red and required is not None and self._readiness(pr, runs, req)[1] != "red":
-                self._red[n] = []
+            self.__dict__.setdefault("_red", {})[n] = [] if got and got[1] != "red" else list(red)  # classify keeps
             if not runs:
                 self.line(S, f"#{n}: ZERO check runs at head (the bot-push "
                              "shape: run approve_held_runs.sh, not a fixer)",
@@ -1303,21 +1299,15 @@ class Tick:
                                  f"{', '.join(absent)} (settled? re-dispatch)",
                               flag=True)
         if run and runs:
-            pend = getattr(self, "_pending", None)
-            if pend is None:
-                pend = self._pending = {}
             lat = self.latest(runs)
-            for nm in run:
-                pend[(n, nm)] = (lat[nm].get("started_at"), head)
-        if red and required is not None:
-            facts, _st, _pd, req_red = self._readiness(pr, runs or [], req)
+            self.__dict__.setdefault("_pending", {}).update({(n, nm): (lat[nm].get("started_at"), head) for nm in run})
+        ans = mt.stage_answer(got[0], "review") if got and got[0] else None
+        if red and got:
             lg = _module("ledger_tick", "tools/audit/seat/ledger.py")
-            text = lg.review_level(n, head, facts, mt.stage_answer(facts, "review") if facts else None,
-                                   req_red, run, GATE_CONTEXTS) if lg else None
+            text = lg.review_level(n, head, got[0], ans, got[3], run) if lg else None
             if text or lg is None:
                 self.line(S, text or "UNREADABLE: review level (tools/audit/seat/ledger.py absent)", flag=True)
-        if red:
-            latest = self.latest(runs or [])
+        if red:  # judged from `latest`, read above
             for name in red:
                 if (latest.get(name, {}).get("conclusion") or "") in NONSTANDARD:
                     self.line(S, f"#{n}: rerun {name} on PR #{n} "
@@ -1326,11 +1316,8 @@ class Tick:
                                  "invisibly", flag=True)
         # GREEN is `classify_at`'s reading over the required contexts (P436's barrier;
         # carry 2): every lane concluded green also reads WAIT while a required one has no run.
-        reading = self._readiness(pr, runs, req) if not run and not red and runs and req is not None else None
-        ans = mt.stage_answer(reading[0], "review") if reading is not None and reading[0] is not None else None
-        waits = [*(reading[2] if reading is not None else ()),
-                 *(w for w in (ans.waits if ans is not None and ans.answer == "pending" else ())
-                   if w not in reading[2])]
+        reading = got if not run and not red else None
+        waits = ans.waits if ans is not None and ans.answer == "pending" else reading[2] if reading else ()
         # RED names only the reds classify keeps (`_red`); a gate red it defers
         # (WAIT beside a busy run) reads RUN, never RED (carry 1 (i)).
         kept = self._red.get(n, red) if runs is not None else red
@@ -1344,12 +1331,11 @@ class Tick:
         owed = mt.judged(mt.gating_names(req)) if req is not None else red
         owed_red = [r for r in red if r in owed]
         if owed_red:
-            code, o = self._body(n)
-            if code:
-                self.unreadable(S, f"body of #{n}", o.strip()[-100:])
+            sect, why = self._red_checks(n)
+            if sect is None:
+                self.unreadable(S, f"body of #{n}", why)
             else:
-                missing = [r for r in owed_red
-                           if r not in self.body_section(o, "Red checks")]
+                missing = [r for r in owed_red if r not in sect]
                 if missing:
                     self.line(S, f"#{n}: RED unanswered in ## Red checks: "
                                  f"{', '.join(missing)}", flag=True)
@@ -3134,13 +3120,6 @@ def self_test() -> int:
         git.on(("--first-parent", f"-{UNRECORDED_SCAN}"), out=fp_log(merges))
         git.on(("--merges", "--format=%H %s"), out=two)
         git.on(("--first-parent",), out=fp_log(rows))
-        git.on(("grep",), rc=0 if grep_rows else 1, out=grep_rows or "")
-        git.on(f"origin/main:{PLAN}", out=plan_text)
-        git.on(("show", "-s"), out=head_commit_at or iso(NOW - datetime.timedelta(hours=2)))
-        git.on(("--format=%H %ct %s",),
-               out=f"{policy_now or 'f' * 40} {int(NOW.timestamp())} the policy subject")
-        git.on(("rev-list", "--count", f"{handover}..origin/main"),
-               out=str(behind_handover))
         git.on(("cat-file", "-e"), rc=1)  # rows missing unless a stub says otherwise
         kw.setdefault("relay_log", os.devnull)  # hermetic: never the host's relay log
         if "state_dir" not in kw:  # nor its opener's state: a present, empty open-driver dir
@@ -4497,34 +4476,28 @@ def self_test() -> int:
                  (len(gr) == 1 and "gate-sweep.yml" in gr[0] and "GATE_WAIT_MAX_S" not in gr[0]) if want else not gr),
                 ("NOT REVIEWABLE " + ("absent" if want else "present"), bool(nr) != want)])
             total, failed = total + a_, failed + f_
-        # R11-INSTR-head-readiness part E: one_pr's review line is head_ready's stage-review answer
-        # over the one gathering, memoised per (pull request, head). #79's required red is also red at
-        # main's tip and named in the body: NOT REVIEWABLE under today's row R, reviewable with row R's
-        # review cell flipped in a copy of the table; null: #80's red only at the head is NOT REVIEWABLE
-        # under both. e1/e2: the pass reads main's tip once, a second one_pr at a head gathers nothing.
+        # R11-INSTR-head-readiness part E: one_pr's review line is head_ready's review answer. #79's red, also
+        # red at main's tip and named, is NOT REVIEWABLE under today's row R, reviewable with its review cell
+        # flipped; null: #80's red only at the head is NOT REVIEWABLE under both. e1/e2: main's tip read once.
         import head_ready as hr
-        _dec = hr.decide
-        flip = tuple((c, {**cells, "review": (hr.READY, None), "verdict": (hr.READY, None)})
-                     if c == "inherited-named" else (c, cells) for c, cells in hr.TABLE)
+        _dec, r_ = hr.decide, (lambda x, c="success": run_obj(x, conclusion=c))
+        flip = tuple((c, {**v, "review": (hr.READY, None)}) if c == "inherited-named" else (c, v) for c, v in hr.TABLE)
         try:
-            for label, table, want79 in (("row R today", None, "red-inherited"), ("row R flipped", flip, None)):
+            for label, table, want79 in (("row R today", None, ["red-inherited)"]), ("row R flipped", flip, [])):
                 hr.decide = _dec if table is None else (lambda f, s, table=table: _dec(f, s, table))
-                t = tick(prs=[pr_obj(79, H2), pr_obj(80, V)], runs_at={
-                    H2: [run_obj("tests", conclusion="failure"), run_obj("closures")],
-                    V: [run_obj("tests"), run_obj("closures", conclusion="failure")],
-                    H1: [run_obj("tests", conclusion="failure"), run_obj("closures")]},
-                    bodies={79: "## Red checks\n\ntests: x\n", 80: "## Red checks\n\nclosures: x\n"})
+                t = tick(prs=[pr_obj(79, H2), pr_obj(80, V)], runs_at={H2: [r_("tests", "failure"), r_("closures")],
+                         V: [r_("tests"), r_("closures", "failure")], H1: [r_("tests", "failure"), r_("closures")]},
+                         bodies={79: "## Red checks\n\ntests: x\n", 80: "## Red checks\n\nclosures: x\n"})
                 for p_ in (pr_obj(79, H2), pr_obj(80, V), pr_obj(79, H2)):
                     t.one_pr("PRS", p_, None, t.required("PRS"))
                 nr = lambda n: sorted({x["text"].rsplit(" (cause: ", 1)[-1] for x in t.findings
                                        if x["text"].startswith(f"#{n}: NOT REVIEWABLE")})
                 reads = [c for c in t._gh.calls if any(a.endswith("/commits/main") or f"commits/{H1}/" in a for a in c)]
                 a_, f_ = check(f"part E one_pr reads head_ready's review answer: {label}", [
-                    ("#79 NOT REVIEWABLE " + (f"with cause {want79}" if want79 else "absent"),
-                     nr(79) == ([f"{want79})"] if want79 else [])),
+                    (f"#79 NOT REVIEWABLE causes {want79}", nr(79) == want79),
                     ("null: #80 NOT REVIEWABLE with cause red-introduced", nr(80) == ["red-introduced)"]),
-                    ("main's tip read once (its sha, one page of runs); the memo keyed (pull request, head), "
-                     "apart from _carries'", len(reads) == 2 and sorted(t._ready) == [(79, H2), (80, V)]
+                    ("main's tip read once (its sha, one page of runs); the memo keyed (pull request, head), apart "
+                     "from _carries'", len(reads) == 2 and sorted(t._ready) == [(79, H2), (80, V)]
                      and t._ready is not getattr(t, "_carry_memo", None))])
                 total, failed = total + a_, failed + f_
         finally:
@@ -5342,24 +5315,18 @@ def self_test() -> int:
         ], unsettled=(68, 69))
         otx = [l["text"] for l in owed]
         lvl = lambda n: [x for x in otx if x.startswith(("APPROVAL-OWED", "UNLEVELLED", "MERGE-READY")) and f"#{n} " in x]
-        # R11-INSTR-head-readiness part E level: the tick passes the merge stage's word (one_pr's
-        # gathering) where the level read the merge state alone. A merge verdict at an UNSTABLE head
-        # whose required red main's tip cannot class (unread) prints no MERGE-READY; null: the
-        # same head green prints MERGE-READY before and after.
-        for label, concl, want in (("a required red, main's tip unread", "failure", False),
-                                   ("null: the head green", "success", True)):
+        # Part E level: the tick passes one_pr's merge-stage word beside the merge state. An UNSTABLE merge-verdicted
+        # head whose required red main's tip cannot class (unread) prints no MERGE-READY; null: green prints it.
+        for label, concl, want in (("a required red, main unread", "failure", False), ("null: green", "success", True)):
             b81 = [pr_obj(81, h(81), ms="UNSTABLE")]
-            t = tick(prs=b81, gh_extra=[("commits/main", 1, "HTTP 502"),
-                                        ((f"issues/81/comments?per_page=100",), 0,
-                                         json.dumps([vc(181, f"Fix review: merge {h(81)}")]))],
-                     runs_at={h(81): [run_obj("tests", conclusion=concl), run_obj("closures")]},
-                     bodies={81: "## Red checks\n\ntests: x\n"})
+            t = tick(prs=b81, runs_at={h(81): [run_obj("tests", conclusion=concl), run_obj("closures")]},
+                     gh_extra=[("commits/main", 1, "HTTP 502"), (("issues/81/comments?per_page=100",), 0,
+                                                                 json.dumps([vc(181, f"Fix review: merge {h(81)}")]))])
             t.one_pr("PRS", b81[0], None, t.required("PRS"))
-            t._unsettled = {}  # the level's own word decides, not one_pr's unsettled skip
+            t._unsettled = {}  # the level's word decides, not one_pr's unsettled skip
             t.verdict_levels("PRS", b81)
-            mr = [l["text"] for l in t.sections.get("PRS", []) if l["text"].startswith("MERGE-READY: #81 ")]
-            a_, f_ = check(f"part E level: {label}", [
-                ("MERGE-READY " + ("printed" if want else "absent"), bool(mr) == want)])
+            a_, f_ = check(f"part E level: {label}", [("MERGE-READY " + ("printed" if want else "absent"), want == any(
+                l["text"].startswith("MERGE-READY: #81 ") for l in t.sections.get("PRS", [])))])
             total, failed = total + a_, failed + f_
         # P328: REVIEW STALLED, git only. {pr: minutes since the dispatch ref's tip}
         (tmp / "bus-st").mkdir()

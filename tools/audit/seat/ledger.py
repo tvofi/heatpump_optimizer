@@ -804,7 +804,11 @@ def record_owed(prs: list, now: datetime.datetime, record_prefix: str = "record/
 STALL_MINUTES = 90  # P328: p95 dispatch-to-verdict is 70 min; 90 fires on ~2.6% of reviews
 
 
-def review_level(n: int, head: str, facts, answer, red: list, run: list, gate_contexts) -> "str | None":
+#: The contexts an early-gate race reddens (review_level's gate race).
+GATE_CONTEXTS = frozenset({"gate", "pr-contract"})
+
+
+def review_level(n: int, head: str, facts, answer, red: list, run: list) -> "str | None":
     """The review level of a head carrying a red (R11-INSTR-head-readiness part E): head_ready's
     stage-review <answer> over <facts> (merge_train's Train.readiness_facts), or both None when
     the gathering failed, then <red> (the raw required reds) decides, never ready. <run> names
@@ -818,7 +822,7 @@ def review_level(n: int, head: str, facts, answer, red: list, run: list, gate_co
                 f"mandate (0013) -- not its fixer (K15 (d)): {facts.approval}")
     if answer is not None and answer.answer != "not-ready" or not names:
         return None
-    if run and set(names) <= set(gate_contexts):
+    if run and set(names) <= GATE_CONTEXTS:
         return (f"#{n}: gate race at {head[:8]}: {', '.join(names)} red while {', '.join(run)} still run -- "
                 "a deferral red the gate sweep (gate-sweep.yml) re-runs once they settle: no hand re-run")
     return (f"#{n}: NOT REVIEWABLE at {head[:8]}: required {', '.join(names)} concluded red -- back to its "
