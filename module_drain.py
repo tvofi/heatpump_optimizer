@@ -36,6 +36,20 @@ if n == 0:
         fh.write("skip-nothing-drivable\n")
     sys.exit(0)
 m.unpinned_sites = _only
-sys.exit(m.main(["--scope", "full", "--drain", out, "--max", str(n), "--jobs", jobs,
+import slice_ckpt  # noqa: E402  per-mutant checkpoint + time slice (kit 2026-12-06)
+import subprocess  # noqa: E402
+import shutil  # noqa: E402
+
+_head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+_st = slice_ckpt.install(m, os.environ.get("MUTPIN_CKPT"), _head, float(os.environ.get("MUTPIN_SLICE_END") or 0))
+print(f"CKPT {os.environ.get('MUTPIN_CKPT')}: {len(_st.done)} recorded driver run(s) at {_head[:10]}", flush=True)
+_rc = m.main(["--scope", "full", "--drain", out, "--max", str(n), "--jobs", jobs,
                  "--seed", "20261205",
-                 "--pool-seconds", os.path.join(os.path.dirname(out.rstrip("/")), "pool_seconds.json")]))
+                 "--pool-seconds", os.path.join(os.path.dirname(out.rstrip("/")), "pool_seconds.json")])
+print(f"SLICE replayed={_st.replayed} fresh={_st.fresh} sliced={_st.sliced}", flush=True)
+if _st.sliced:
+    # a partial measurement is not a module result: drop it, keep only the checkpoint, and say so
+    shutil.rmtree(out, ignore_errors=True)
+    print("SLICE-END: time slice reached; checkpoint kept, module unreported -- re-fire resumes", flush=True)
+    sys.exit(75)
+sys.exit(_rc)

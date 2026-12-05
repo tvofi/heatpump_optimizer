@@ -31,6 +31,12 @@ production code, no test, no verdict, and you open no pull request.
      code: closure drivers, baselines, null control, kill rule, write_drain).
    - `tools/audit/seat/mutant_run.py` drives spec or diff mutants and records nothing, so it is the
      group fixers' proof tool here, not the stock driver.
+   - Time slice (kit 2026-12-06): the cloud session kills a background command at 7200 s, so the runner
+     checkpoints every driver run and stops at 6600 s. It appends each (mutant, driver) verdict to
+     `ckpt/<module>.jsonl` under the comms tree, pushed with the heartbeat every 5 min; a re-fire restores it
+     and replays recorded runs (slice_ckpt.py). At 6600 s no new run starts, the partial result is dropped, the
+     module stays unreported and PROGRESS reads `HB SLICE-END resume <module>`. Do not run anything by hand to
+     finish it, and never raise MUTPIN_SLICE_SECS. A SLICE-END is not a failure and not a refusal.
 5. Comms (cloud comms standard, box_comms.sh). The runner already does all of this; you watch it.
    - Heartbeat every 10 min on `refs/heads/handoff-wip/finder-r11-mutpin-<bNN>` (PROGRESS.log).
    - Checkpoint after each module (its pins.json, survivors.txt, survived.json, status, head, drain.log).
@@ -42,6 +48,8 @@ production code, no test, no verdict, and you open no pull request.
    - It holds `mod/<module>/` with write_drain's files plus RUN.txt, and HEAD_MEASURED.
    - Then it heartbeats DONE.
    - Verify with `git ls-remote origin refs/heads/handoff/mutpin-<bNN>`.
+   - After a SLICE-END the result ref holds only the modules reported so far; end with the line the runner
+     printed, `SLICED <bNN>: ... re-fire resumes`, then the RETURNED line. The orchestrator re-fires you.
    - End your session with one line: `RETURNED <sha> handoff/mutpin-<bNN> modules=<n> killed=<k> survived=<s> secs=<t>`.
 7. A refusal (`MUTATION TABLE REFUSED`, a red baseline, a null control that did not survive) is a result,
    not a reason to patch anything. Its drain.log is checkpointed. Note it on the final line and continue
