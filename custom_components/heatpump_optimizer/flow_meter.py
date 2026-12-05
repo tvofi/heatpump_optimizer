@@ -6,11 +6,11 @@ learner never mixes two. A delivered-heat counter (#2261) ranks first: it
 integrates the compressor's cycling, which a point reading samples, and it
 answers per span (``heat_energy``), so a cycle reads ``None`` from it. A
 thermal power entity (#1955 fold e) is the direct reading at one instant.
-Without a heat meter, thermal output is flow x c_p x (supply - return) (#2016): the
-stand-in for the signals an install does not have, so a power entity or a
-frequency entity or sensor each outrank it
-(:func:`~.thermal_model.probe_install`). An install with none of the three
-keys reads exactly what it read before.
+Without either, a flow meter with both of the heat pump's water probes gives
+flow x c_p x (supply - return) (#2016), a measured heat ranked above every
+inference (``probe_install``'s ``flow_heat``), whatever electrical signal the
+install has. The meter sits in the heat-pump loop, on the probes' water. An
+install with none of the keys reads exactly what it read before.
 
 Kept free of Home Assistant imports so it can be unit-tested directly, like
 ``flow_lift``.
@@ -21,20 +21,62 @@ from typing import Any
 
 from . import const
 from .flow_lift import read_water_temps
+from .heat_energy import SPACE
 from .thermal_model import UNMETERED_POWER_FREEZE, probe_install
+
+#: The least flow, kg/s (1.2 L/min), the meter reads as water moving while the
+#: compressor runs on a duty it sees: below it the loop's pump is off, air-locked
+#: or the meter dead, and the reading is the input problem ``no_flow``.
+MIN_RUN_FLOW_KG_S = 0.02
+
+#: :func:`metered_run`'s answers. ``None`` is a compressor whose state is not
+#: known, which reads today's rule.
+RUN_METERED = "metered"
+RUN_STOPPED = "stopped"
+RUN_UNSEEN = "unseen"
+
+
+def metered_run(running: bool | None, duty: str | None, sees_dhw: bool) -> str | None:
+    """What the flow meter's water carries of the compressor's heat this cycle.
+
+    ``running``: the compressor's settled class (``running_signal.running_now``),
+    ``None`` unknown. ``duty``: the observed duty (``heat_energy.observed_duty``),
+    ``None`` for a combined or unobserved mode. ``sees_dhw``: the meter sits
+    before the hot-water diverter (``CONF_HEAT_METER_SEES_DHW``).
+
+    Stopped is :data:`RUN_STOPPED`: no heat, at any circulation. Running on a
+    duty the meter sees is :data:`RUN_METERED`. Running on hot water past a
+    space-side meter is :data:`RUN_UNSEEN`: that leg carries none of the heat,
+    a missing figure and no fault. Running on an unknown duty, and an unknown
+    compressor, are ``None``.
+    """
+    if running is None:
+        return None
+    if not running:
+        return RUN_STOPPED
+    if sees_dhw or duty == SPACE:
+        return RUN_METERED
+    return None if duty is None else RUN_UNSEEN
 
 
 def thermal_output_kw(
     flow_kg_s: float | None,
     supply_c: float | None,
     return_c: float | None,
+    run: str | None = None,
 ) -> float | None:
     """Heat handed to the water in kW, or ``None`` with any input missing.
 
-    A supply no warmer than the return is no output: the pump is idle, or
-    the probes are crossed, and a negative kW is not a measurement.
+    ``run`` is :func:`metered_run`'s answer: a stopped compressor hands the
+    water nothing, a hot-water run past a space-side meter is not on this
+    water. Otherwise a supply no warmer than the return is no output (a
+    defrost, or the probes crossed): a negative kW is not a measurement.
     """
     if flow_kg_s is None or supply_c is None or return_c is None:
+        return None
+    if run == RUN_STOPPED:
+        return 0.0
+    if run == RUN_UNSEEN:
         return None
     drop = supply_c - return_c
     return (
@@ -48,35 +90,36 @@ def read_heat_output_kw(
     reader: Any,
     config: Any,
     temps: tuple[float | None, float | None] | None = None,
+    run: str | None = None,
 ) -> float | None:
     """This cycle's thermal output, or ``None`` when it is not to be used.
 
     A configured heat counter answers alone and per span, so ``None`` here. A
     configured thermal entity answers alone: its reading in kW, ``None``
-    when unusable or negative. Otherwise the flow meter: ``temps`` is the
-    cycle's (supply, return) when already read, so the two slots are not
-    read twice. ``None`` when the flow key is unset, when a power or
-    frequency signal exists, or when the flow, supply or return cannot be
-    read.
+    when unusable or negative. Otherwise the flow meter with both water
+    probes (``probe_install``'s ``flow_heat``): ``temps`` is the cycle's
+    (supply, return) when already read, so the two slots are not read twice;
+    ``run`` is :func:`metered_run`'s, and on a metered run a flow under
+    :data:`MIN_RUN_FLOW_KG_S` is the reader's ``no_flow`` problem and
+    ``None``. ``None`` without a source, or when the flow, supply or return
+    cannot be read.
     """
     cfg = config or {}
-    cap = probe_install(cfg)
     if cfg.get(const.CONF_HEAT_ENERGY_ENTITY):
         return None
-    if cap.measured_heat:
+    if cfg.get(const.CONF_THERMAL_POWER_ENTITY):
         heat = reader.read_power_kw(const.CONF_THERMAL_POWER_ENTITY)
         kw = heat.value if heat.ok else None
         return kw if kw is not None and kw >= 0.0 else None
-    if (
-        not cfg.get(const.CONF_FLOW_METER_ENTITY)
-        or cap.measured_power
-        or cap.frequency
-    ):
+    if not probe_install(cfg).flow_heat:
         return None
-    flow = reader.read_flow_kg_s(const.CONF_FLOW_METER_ENTITY)
+    flow = reader.read_flow_kg_s(
+        const.CONF_FLOW_METER_ENTITY,
+        min_kg_s=MIN_RUN_FLOW_KG_S if run == RUN_METERED else None,
+    )
     supply, returned = temps or read_water_temps(reader)
     return thermal_output_kw(
-        flow.value if flow.ok else None, supply, returned
+        flow.value if flow.ok else None, supply, returned, run
     )
 
 
@@ -92,7 +135,7 @@ def replay_freeze(
     interval whose delivered heat a thermal entity measured (``heat_kw``,
     the replay's own figure) replays that heat instead, so the reason is
     gone. Every other reason stands, and so does this one for an interval
-    without a measurement or an install whose figure is the flow meter's.
+    without a measurement.
     """
     lifted = (
         frozen == UNMETERED_POWER_FREEZE
@@ -143,9 +186,12 @@ def space_reference_cop(
     return float(model.compute_cop_dhw(outdoor_c, supply_c))
 
 
-def observe_water(bias: Any, reader: Any, config: Any) -> None:
-    """Fold this cycle's supply temperature and flow output into the flow-bias holder."""
+def observe_water(bias: Any, reader: Any, config: Any, run: str | None = None) -> None:
+    """Fold this cycle's supply temperature and heat output into the flow-bias holder.
+
+    ``run`` is :func:`metered_run`'s answer for this cycle's signals.
+    """
     temps = read_water_temps(reader)
     bias.observe_temps(
-        temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps)
+        temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run)
     )

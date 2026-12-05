@@ -339,7 +339,7 @@ from .freq_control import (
     resolve_reading,
 )
 from .flow_lift import FlowCurveBias, curve_supply_temp
-from .flow_meter import cop_evidence, observe_water, replay_freeze, space_reference_cop
+from .flow_meter import cop_evidence, metered_run, observe_water, replay_freeze, space_reference_cop
 from .power_guard import GuardState, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
@@ -1119,6 +1119,16 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
     )) is not None:
         return float(state.slab_temperature)
     return _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", now)
+
+
+def _metered_run(coord: Any) -> str | None:
+    """This cycle's ``flow_meter.metered_run``: the compressor's settled class, the observed duty, the meter's side."""
+    signals = coord._pump_signals
+    return metered_run(
+        running_signal.running_now(running_signal.signal_for(coord)),
+        heat_energy.observed_duty(signals.mode.key, signals.mode_live),
+        probe_install(coord.effective_config).heat_sees_dhw,
+    )
 
 
 def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
@@ -6585,11 +6595,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.wood_tank_temperature = None
         _ctx_of(self).publish(self, state)
 
-        # The pump's own supply and return water (#1067; the reader's rules
-        # are in ``flow_meter.observe_water``). Written every cycle
-        # INCLUDING the unreadable case: ``observe_temps`` clears what it is
-        # not given, and a fresh supply reading gates the flow-bias fold.
-        observe_water(self._flow_bias, reader, self.effective_config)
         rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
 
         # The four heat-pump signals (v5.3.0), read through the same reader
@@ -6618,6 +6623,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pump_mode_last_good = self._pump_signals.mode
             self._pump_mode_last_good_at = _mode_now
         _observe_heat_energy(self, reader, _mode_now)
+        # The pump's own water (#1067; ``flow_meter.observe_water``), after the
+        # mode read its run state reads. Written every cycle INCLUDING the
+        # unreadable case: ``observe_temps`` clears what it is not given.
+        observe_water(self._flow_bias, reader, self.effective_config, _metered_run(self))
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook

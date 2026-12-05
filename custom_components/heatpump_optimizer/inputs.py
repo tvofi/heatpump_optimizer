@@ -1335,10 +1335,13 @@ class InputReader:
             return None
         return state_power_kw(self.hass.states.get(entity_id), sign=sign)
 
-    def read_flow_kg_s(self, key: str) -> InputReading:
+    def read_flow_kg_s(self, key: str, *, min_kg_s: float | None = None) -> InputReading:
         """Read a water-flow entity and normalise it to kg/s (#2016).
 
         An unknown unit and a negative reading are absent, not adopted.
+        ``min_kg_s``, given where the caller knows water must be moving (the
+        compressor running on the meter's duty, ``flow_meter.metered_run``):
+        a flow under it is ``no_flow``, a pump off, an air lock or a dead meter.
         """
         reading = self.read(key)
         if reading.value is None:
@@ -1350,6 +1353,8 @@ class InputReader:
             _set_problem(reading, "unknown_unit" if converted is None else "implausible")
             return reading
         reading.value = converted
+        if min_kg_s is not None and converted < min_kg_s:
+            _set_problem(reading, "no_flow")
         return reading
 
 
@@ -1536,6 +1541,7 @@ def stale_summary(health: InputHealth) -> str:
 PROBLEM_WORDS: dict[str, str] = {
     "implausible": "outside its plausible range",
     "missing_entity": "entity not found",
+    "no_flow": "no flow while the compressor runs",
     "not_boolean": "not a yes/no flag",
     "not_numeric": "not a number",
     "stale": "stale",

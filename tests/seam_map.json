@@ -227,6 +227,7 @@
   "async_update_thermal_params": "core",
   "configured_dhw_windows": "dhw",
   "coordinator._async_save_restored": "learning",
+  "coordinator._metered_run": "core",
   "coordinator._restored_stores": "learning",
   "coordinator.async_factory_reset": "learning",
   "coordinator._async_rewrite_entry": "learning",

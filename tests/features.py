@@ -83775,7 +83775,7 @@ R.check(
 )
 
 
-def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1):
+def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1, sup="45.0", ret="40.0"):
     states = {
         # Polled: re-reported ``flow_age_min`` ago (#2234's on-change flow
         # holding 0 is current at any age).
@@ -83783,8 +83783,8 @@ def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1):
             flow_state, last_updated=minutes_ago(flow_age_min + 3, NOW),
             last_reported=minutes_ago(flow_age_min, NOW), unit=unit
         ),
-        "sensor.sup": FakeState("45.0", last_updated=minutes_ago(1, NOW), unit="°C"),
-        "sensor.ret": FakeState("40.0", last_updated=minutes_ago(1, NOW), unit="°C"),
+        "sensor.sup": FakeState(sup, last_updated=minutes_ago(1, NOW), unit="°C"),
+        "sensor.ret": FakeState(ret, last_updated=minutes_ago(1, NOW), unit="°C"),
     }
     full = {
         _fb_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
@@ -83814,12 +83814,122 @@ R.check(
         for bad in ("unavailable", "unknown", "-3.0", "nan")
     ),
 )
+# R11-OWNER-FLOW-METER-HEAT (a): flow heat is a measured heat, ranked above the
+# electrical signals rather than beneath them. 0.2 kg/s over 40 -> 35 degC is
+# the production ``thermal_output_kw``'s figure on every arm; the base read
+# ``None`` on the power and frequency arms.
+_fm_ah = _fm.thermal_output_kw(0.2, 40.0, 35.0)
+
+
+def _fm_a(extra, run=None):
+    r, cfg = _fm_reader(extra, "0.2", unit="kg/s", sup="40.0", ret="35.0")
+    return _fm.read_heat_output_kw(r, cfg, run=run), _fm_probe(cfg)
+
+
+from heatpump_optimizer.thermal_model import probe_install as _fm_probe  # noqa: E402
+
+_fm_a_arms = {
+    "power": _fm_a({_fb_const.CONF_POWER_ENTITY: "sensor.p"}),
+    "frequency": _fm_a({_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}),
+    "neither": _fm_a({}),
+}
 R.check(
-    "a power or a frequency signal keeps the estimate off (the signal outranks the flow meter)",
-    _fm.read_heat_output_kw(*_fm_reader({_fb_const.CONF_POWER_ENTITY: "sensor.p"}, "15.0")) is None
-    and _fm.read_heat_output_kw(
-        *_fm_reader({_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, "15.0")
-    ) is None,
+    "a flow meter with both probes reads its heat beside a power or frequency signal, "
+    "and the install measures heat (flow_heat), on every arm",
+    _fm_ah is not None
+    and all(kw == _fm_ah and cap.measured_heat and cap.flow_heat for kw, cap in _fm_a_arms.values()),
+    f"{_fm_ah} {_fm_a_arms}",
+)
+_fm_a_thermal = _fm_a({_fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"})
+_fm_a_counter = _fm_a({_fb_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hkwh"})
+_fm_a_noret = _fm_reader({}, "0.2", unit="kg/s")
+_fm_a_noret[1].pop(_fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+R.check(
+    "the thermal entity and the counter each outrank the flow meter and answer alone "
+    "(an unread thermal entity is None, never the flow's figure); one probe is no flow heat",
+    _fm_a_thermal[0] is None and not _fm_a_thermal[1].flow_heat and _fm_a_thermal[1].measured_heat
+    and _fm_a_counter[0] is None and not _fm_a_counter[1].flow_heat
+    and _fm.read_heat_output_kw(*_fm_a_noret) is None
+    and not _fm_probe(_fm_a_noret[1]).flow_heat and not _fm_probe(_fm_a_noret[1]).measured_heat,
+    f"{_fm_a_thermal} {_fm_a_counter}",
+)
+
+# (c) the run guard. ``metered_run``'s rule, every cell, and the reading table:
+# stopped is 0.0 at any flow, a hot-water run past a space-side meter None with
+# no problem, a metered run under 0.02 kg/s None with the ``no_flow`` problem.
+_FM_SP, _FM_DHW = "space", "dhw"
+_fm_runs = {
+    (r_, d_, s_): _fm.metered_run(r_, d_, s_)
+    for r_ in (None, False, True) for d_ in (None, _FM_SP, _FM_DHW) for s_ in (False, True)
+}
+_fm_runs_want = {
+    k: (None if k[0] is None else _fm.RUN_STOPPED if not k[0]
+        else _fm.RUN_METERED if k[2] or k[1] == _FM_SP
+        else None if k[1] is None else _fm.RUN_UNSEEN)
+    for k in _fm_runs
+}
+R.check(
+    "metered_run: unknown compressor None; stopped; running on a seen duty metered; "
+    "running on hot water past a space-side meter unseen; an unknown duty there None",
+    _fm_runs == _fm_runs_want
+    and _fm.metered_run(True, _FM_DHW, False) == _fm.RUN_UNSEEN
+    and _fm.metered_run(True, _FM_DHW, True) == _fm.RUN_METERED
+    and _fm.metered_run(False, _FM_SP, True) == _fm.RUN_STOPPED,
+    f"{_fm_runs}",
+)
+
+
+def _fm_c(flow, run, sees=False):
+    extra = {_fb_const.CONF_POWER_ENTITY: "sensor.p"}
+    if sees:
+        extra[_fb_const.CONF_HEAT_METER_SEES_DHW] = True
+    r, cfg = _fm_reader(extra, flow, unit="kg/s")
+    kw = _fm.read_heat_output_kw(r, cfg, run=run)
+    return kw, r.health.readings[_fb_const.CONF_FLOW_METER_ENTITY].problem
+
+
+_fm_hi = _fm.thermal_output_kw(0.3, 45.0, 40.0)
+_fm_cells = {
+    ("metered", "0.0"): _fm_c("0.0", _fm.RUN_METERED),
+    ("metered", "0.019"): _fm_c("0.019", _fm.RUN_METERED),
+    ("metered", "0.02"): _fm_c("0.02", _fm.RUN_METERED),
+    ("metered", "0.3"): _fm_c("0.3", _fm.RUN_METERED),
+    ("stopped", "0.0"): _fm_c("0.0", _fm.RUN_STOPPED),
+    ("stopped", "0.3"): _fm_c("0.3", _fm.RUN_STOPPED),
+    ("unseen", "0.0"): _fm_c("0.0", _fm.RUN_UNSEEN),
+    ("unseen", "0.3"): _fm_c("0.3", _fm.RUN_UNSEEN),
+    ("none", "0.0"): _fm_c("0.0", None),
+    ("none", "0.3"): _fm_c("0.3", None),
+}
+R.check(
+    "the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop "
+    "rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0); unseen is None with no "
+    "problem; an unknown run is today's rule (0 flow a measured 0.0)",
+    _fm_cells[("metered", "0.0")] == (None, "no_flow")
+    and _fm_cells[("metered", "0.019")] == (None, "no_flow")
+    and _fm_cells[("metered", "0.02")] == (_fm.thermal_output_kw(0.02, 45.0, 40.0), None)
+    and _fm_cells[("metered", "0.3")] == (_fm_hi, None)
+    and _fm_cells[("stopped", "0.0")] == (0.0, None)
+    and _fm_cells[("stopped", "0.3")] == (0.0, None)
+    and _fm_cells[("unseen", "0.0")] == (None, None)
+    and _fm_cells[("unseen", "0.3")] == (None, None)
+    and _fm_cells[("none", "0.0")] == (0.0, None)
+    and _fm_cells[("none", "0.3")] == (_fm_hi, None),
+    f"{_fm_cells}",
+)
+_fm_dhw_space = _fm_c("0.0", _fm.metered_run(True, _FM_DHW, False))
+_fm_dhw_seen = _fm_c("0.0", _fm.metered_run(True, _FM_DHW, True), sees=True)
+R.check(
+    "a hot-water run on a space-side meter at zero flow reads None and no problem; "
+    "with the meter declared to see hot water the same flow is the no_flow problem",
+    _fm_dhw_space == (None, None) and _fm_dhw_seen == (None, "no_flow"),
+    f"{_fm_dhw_space} {_fm_dhw_seen}",
+)
+_fm_dr, _fm_dcfg = _fm_reader({_fb_const.CONF_POWER_ENTITY: "sensor.p"}, "0.3", unit="kg/s", sup="38.0")
+R.check(
+    "a metered run whose supply is no warmer than the return (defrost) stays None, no problem",
+    _fm.read_heat_output_kw(_fm_dr, _fm_dcfg, run=_fm.RUN_METERED) is None
+    and _fm_dr.health.readings[_fb_const.CONF_FLOW_METER_ENTITY].problem is None,
 )
 _fm_unset = _fm_reader({}, "15.0")
 _fm_unset[1].pop(_fb_const.CONF_FLOW_METER_ENTITY)
