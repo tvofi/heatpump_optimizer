@@ -1,4 +1,4 @@
-R11-SEAM-product-text (critical path): after this round's behaviour groups merged, every user-facing string says what the code does. Placeholders match across languages, and each language uses one copy style. The text ledger verifies it. The diff covers seven findings (D4-s2-02 is merged into D10-s2-03) and the group's four roster carries. This body describes only this diff against merge base 53ff7caacb.
+R11-SEAM-product-text (critical path): after this round's behaviour groups merged, every user-facing string says what the code does. Placeholders match across languages, and each language uses one copy style. The text ledger verifies it. The diff covers seven findings (D4-s2-02 is merged into D10-s2-03) and the group's four roster carries. This body describes only this diff against merge base 7eec6bb935.
 
 Refs #3780 #3798 #3746 #3747. The roster row lists these four under `issues` and none under `fixes`, so this PR closes none of them. After this diff, #3780 and #3798 have no remainder in this group's scope apart from the two `## Forward-carry` items. #3746 and #3747 list findings outside this group.
 
@@ -56,9 +56,51 @@ Pins:
 
 ## Head
 
-`a73b9ffda9bcc19cc8c05c396b6f81ad8c47d675`. It adds one commit to `d9e068d217` (`ci: pin killed mutants`, the bot's pin of `coordinator.py:10969 RETURN_DEL`), which repairs the CI reds at `d9e068d217` (`## Red checks`). The code reviewed before is unchanged: the commit touches `tests/entities.py`'s card-table reader and `dev/programme/carries/carry-1645.json` only. The merge base is `37086c73d8`; `origin/main` was `2d6151ee67` at 2026-12-05T10:25Z.
+`565149cf7c7b59fff31e9809fd419b544d868412`. It adds one test-only commit pair to `906ea2f3c4`, the head review f1576f0f blocked as mutation-vacuous: `3c3dcde9af` and `565149cf7c`. Both touch only `tests/features_surface.py` and `tests/features_actuation.py`; no production line moved since `906ea2f3c4`. The merge base is `7eec6bb935`; `origin/main` was `004f30d3f5` at 2026-12-05T17:04Z, and `git merge-tree --write-tree origin/main HEAD` exits 0.
 
 ## Mutation proof
+
+### Review f1576f0f's survivors, and every line revert of the diff
+
+Each mutant below was applied by itself to the working tree at this head and restored after; the driver is the reviewer's own `evidence/drive.py` from `review/4104` (named mutants) and a line-number driver over `vacuous_probe.py --spec-out` (line reverts), each running the in-tree scripts `PYTHONPATH=tests/hastub python3 tests/features_surface.py` and `tests/features_actuation.py`. The killing check is the new span tail "R11-SEAM-product-text: a refusal carries no English text (#3798)": each window reason, overlap kind, wood code, manual-plan rule and diagnose failure driven through its service (the button through `DiagnoseIntervalButton.async_press`) and read for its translation key **and its placeholder values**.
+
+The reviewer's five, each failing on the mutated line for the reason the fix states:
+- `dhw_schedule.py:183` `reason="invalid_minute"` -> `"invalid_hour"`: `KILLED` on "apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute, filled with the user's own token (#3798) [got ('windows_invalid_hour', {'token': '06:75'})]".
+- `dhw_schedule.py:189` `token=token` -> `token=f"Invalid hour in '{token}'"`: `KILLED` on "apply_schedule refuses dhw_windows '25-99' as windows_invalid_hour ... [got ('windows_invalid_hour', {'token': "Invalid hour in '25'"})]".
+- `quiet_windows.py:683` `("silent", ...)` -> `("hot_water", ...)`: `KILLED` on "an off window overlapping only a silent window is refused with the silent wording and the day's selector token [got ('quiet_windows_overlap_hot_water', ...)]".
+- `quiet_windows.py:689` `format_day_selector([day])` -> `_DAY_NAMES[day]`: `KILLED` on the same check and its hot-water sibling (`{day}` reads "Tuesday", not "Tu").
+- `services.py:490` `if error in WOOD_SLOT_ERRORS` -> `if False`: `KILLED` on both "simulate_plan with wood slots (... no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready / simulate_plan_invalid_wood_slots [got ('simulate_plan_failed', ...)]".
+- The reviewer's `coord_detail_dropped` (`coordinator.py` `**err.detail` dropped): `KILLED` in `features_surface.py` too, on "simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour [got ('KeyError', "'error_reason'")]".
+- Null: the reviewer's comment-only `null_comment` mutant `SURVIVED`; the unmutated head reads `ALL 526 FEATURE CHECKS (surface) PASSED` and `ALL 102 FEATURE CHECKS (ACTUATION SEAM) PASSED`.
+
+`vacuous_probe.py` rule C, each production line the diff edits one-for-one, restored to its base text:
+- `button.py:274 LINE_REVERT`: `KILLED` by `tests/features_actuation.py` on "the diagnose button refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)".
+- `button.py:277 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "no translated error fills a placeholder from an exception's text (#3798)".
+- `coordinator.py:10961 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)".
+- `dhw_schedule.py:395 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798)".
+- `quiet_windows.py:654 LINE_REVERT`: `SURVIVED`, equivalent: a return annotation (`-> Overlap | None` back to `-> str | None`) under `from __future__ import annotations` (quiet_windows.py, line 50), never evaluated at run time; the `Overlap` it returns is pinned by the overlap checks above.
+- `services.py:432 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "an off window overlapping a hot-water window is refused with the hot-water wording and the day's selector token (#1910, #3798)".
+- `services.py:866 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "set_thermal_parameters refuses quiet_off_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)".
+- `services.py:950 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)".
+- `services.py:958 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)".
+- `services.py:1286 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)".
+- `services.py:1287 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "no translated error fills a placeholder from an exception's text (#3798)".
+- `services.py:1414 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)".
+- `services.py:1417 LINE_REVERT`: `KILLED` by `tests/features_surface.py` on "the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)".
+- `wood_fuel.py:349 LINE_REVERT`: `SURVIVED`, equivalent: the base text returns the literal the head's constant holds (`INVALID_WOOD_SLOTS == 'invalid_wood_slots'` and `WOOD_FUEL_NOT_READY == 'wood_fuel_not_ready'` both print `True` at this head; null: `INVALID_WOOD_SLOTS == 'wood_fuel_not_ready'` prints `False`), so no program can tell the two apart. The constants exist so `services.py` keys a refusal on the same names (`WOOD_SLOT_ERRORS`), which the wood checks above pin.
+- `wood_fuel.py:352 LINE_REVERT`: `SURVIVED`, equivalent: the base text returns the literal the head's constant holds (`INVALID_WOOD_SLOTS == 'invalid_wood_slots'` and `WOOD_FUEL_NOT_READY == 'wood_fuel_not_ready'` both print `True` at this head; null: `INVALID_WOOD_SLOTS == 'wood_fuel_not_ready'` prints `False`), so no program can tell the two apart. The constants exist so `services.py` keys a refusal on the same names (`WOOD_SLOT_ERRORS`), which the wood checks above pin.
+- `wood_fuel.py:356 LINE_REVERT`: `SURVIVED`, equivalent: the base text returns the literal the head's constant holds (`INVALID_WOOD_SLOTS == 'invalid_wood_slots'` and `WOOD_FUEL_NOT_READY == 'wood_fuel_not_ready'` both print `True` at this head; null: `INVALID_WOOD_SLOTS == 'wood_fuel_not_ready'` prints `False`), so no program can tell the two apart. The constants exist so `services.py` keys a refusal on the same names (`WOOD_SLOT_ERRORS`), which the wood checks above pin.
+- `wood_fuel.py:360 LINE_REVERT`: `SURVIVED`, equivalent: the base text returns the literal the head's constant holds (`INVALID_WOOD_SLOTS == 'invalid_wood_slots'` and `WOOD_FUEL_NOT_READY == 'wood_fuel_not_ready'` both print `True` at this head; null: `INVALID_WOOD_SLOTS == 'wood_fuel_not_ready'` prints `False`), so no program can tell the two apart. The constants exist so `services.py` keys a refusal on the same names (`WOOD_SLOT_ERRORS`), which the wood checks above pin.
+- `wood_fuel.py:412 LINE_REVERT`: `SURVIVED`, equivalent: the base text returns the literal the head's constant holds (`INVALID_WOOD_SLOTS == 'invalid_wood_slots'` and `WOOD_FUEL_NOT_READY == 'wood_fuel_not_ready'` both print `True` at this head; null: `INVALID_WOOD_SLOTS == 'wood_fuel_not_ready'` prints `False`), so no program can tell the two apart. The constants exist so `services.py` keys a refusal on the same names (`WOOD_SLOT_ERRORS`), which the wood checks above pin.
+- `wood_fuel.py:414 LINE_REVERT`: `SURVIVED`, equivalent: the base text returns the literal the head's constant holds (`INVALID_WOOD_SLOTS == 'invalid_wood_slots'` and `WOOD_FUEL_NOT_READY == 'wood_fuel_not_ready'` both print `True` at this head; null: `INVALID_WOOD_SLOTS == 'wood_fuel_not_ready'` prints `False`), so no program can tell the two apart. The constants exist so `services.py` keys a refusal on the same names (`WOOD_SLOT_ERRORS`), which the wood checks above pin.
+
+Five of those kills are not the edit's own rule failing, and are recorded as such: `services.py:432`, `:866` and `:950` restore an argument `_refuse_quiet` no longer takes (a `TypeError`), `dhw_schedule.py:395` a name the head renamed (a `NameError`), and `services.py:958` the error string where `_simulate_refused` now takes the whole answer (a `TypeError`). Their edits' rules are pinned by value instead: each service's window refusal is `windows_<reason>` with its token (the 6 + 3 window checks), and a refused what-if keeps its own key and placeholders (the wood and `dhw_windows` checks).
+
+The diagnose kills are read from `tests/features_surface.py` and `tests/features_actuation.py`, not `tests/worker_deadlines.py`: that file defines `run(R, ...)` for `tests/features.py` and, run on its own, exits 0 having checked nothing.
+
+Fix reverted: production at the merge base with these tests stops `tests/features_surface.py` at import (`ImportError: WOOD_SLOT_ERRORS`, the reviewer's `evidence/fix-reverted-features_surface.txt`); each line revert above is the per-line form of that control, failing on a check, not an import.
+
+### Earlier rounds
 
 Driver: `../mutants.py`, which applies each mutant in a separate worktree at this head and runs this PR's new checks sliced verbatim from `tests/entities.py` and `tests/features_surface.py` (`../slices.py`). The full scripts are the gate.
 
@@ -115,7 +157,30 @@ Each command was run at the merge base (`basewt`) and at this head with the head
 - D10-s2-03, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D10/s2/exc_translations.py`: `bad` 0 -> 0 (`sites` 44 -> 39). Unported, the harness reads 4 at this head, all "non-literal key" on the reason-built keys. The port reads them, and the features_surface census pins each key's placeholders.
 - D4-s2-02, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D4/s2/services_icons.py`: `exception_strings_missing` 0 -> 0, `exception_placeholders_unsupplied` 0 -> 0.
 
+### D12 combination matrix
+
+The axes this diff's behaviour reaches are the D12 ones a refusal or a label branches on: hot water (DHW windows stored, set by the call, or none; a charge under way or not), secondary heat (wood slots with wood fuel configured or not), and the quiet windows (silent, off). Every row is driven at this head; the command is `PYTHONPATH=tests/hastub python3 <script>`.
+
+| row | behaviour | test |
+|---|---|---|
+| no hot-water window stored, off window over a silent window | `quiet_windows_overlap_silent`, `{day}` = "Tu" | features_surface.py, silent-kind check |
+| hot-water window set by the call, off window over it | `quiet_windows_overlap_hot_water`, `{day}` = "We" | features_surface.py; features.py's driven overlap check |
+| hot-water spec malformed, each of the 6 rules | `windows_<reason>`, `{token}` = the broken part | features_surface.py, 6 checks |
+| quiet spec malformed, through each of apply_schedule, set_thermal_parameters, simulate_plan | `windows_invalid_hour`, `{token}` = "25" | features_surface.py; features.py |
+| hot-water spec malformed in a what-if (judged by the coordinator) | `windows_invalid_hour`, `{token}` = "25" | features_surface.py |
+| wood slots, no wood fuel configured | `simulate_plan_wood_fuel_not_ready` | features_surface.py, through the service after a real solve |
+| wood slots of 0 l | `simulate_plan_invalid_wood_slots` | features_surface.py; features.py `_g9_zero` (wood configured, coordinator) |
+| wood configured, valid slots | the what-if prices wood, no refusal | features.py `_g9` checks (unchanged) |
+| no wood slots in the what-if | no wood key; other refusals keep their own keys | features_surface.py window checks |
+| a hot-water charge under way at the first step, and none | kept, and judged against the start temperature; the hysteresis help says so | entities.py R11-PRODUCT-TEXT-PINS (`drop_unstartable`) |
+| card hot-water reason labels, en/sv/de | say what `classify_dhw_steps` decides | entities.py; card.mjs |
+| the diagnose worker down, action and button | `diagnose_interval_failed`, no worker text | features_surface.py; features_actuation.py |
+
+Not reached: buffer, mixing valve, emitters, zones, cooling and the control surface. The diff changes no branch on them; the two-zone and one-zone field refusals are unchanged keys and their features.py checks stand. Null control: installs not setting these keys keep their goldens byte-identical; `git diff 7eec6bb935...HEAD -- tests/golden/` is empty (command: `[ -z "$(git diff 7eec6bb935...HEAD -- tests/golden/)" ]`, exit 0; it would print the moved fixtures otherwise).
+
 ## Unpinned sites
+
+At `906ea2f3c4`, CI's `tests / mutation` drew 4 already-pinned sites and killed all 4 (review f1576f0f, `evidence/mutation-lane-tail.txt`). This delta adds no production line, so it adds no site; the line reverts of every edited production line are measured in `## Mutation proof`. The record below is of `d9e068d217`.
 
 At `d9e068d217` none of these was driven: `mutation-pins` refused on `tests/entities.py`'s red baseline (`## Red checks`, `tests / mutation`). The dispositions below stand as expectations until that run at this head.
 
@@ -140,6 +205,9 @@ At `d9e068d217` none of these was driven: `mutation-pins` refused on `tests/enti
 
 ## Red checks
 
+At `906ea2f3c4`, the head this delta builds on, the reviewer's classify read `GREEN 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 pending: none red: none` (review f1576f0f, `evidence/classify-2.txt`), so no red in `merge_train.py owed-reds` is owed an answer. The record below is of `d9e068d217`, an earlier head, and is kept as it was.
+
+
 The required checks red at `d9e068d217`, each with its cause and where it is answered. `gate` aggregates them.
 - `tests / fast (3.14, 1/4)`: `tests/entities.py` stopped at import with `OSError: [Errno 7] Argument list too long: 'node'`. `_pt_card_tables`, added by this PR, passed the card's `STRINGS` table to `node -e` as one argument of 159616 bytes. Linux caps one argument at 131072 bytes (`MAX_ARG_STRLEN`). macOS has no per-argument cap, so the local runs on macOS could not see it. Fixed in `a73b9ffda9`: the script goes to `node -` on stdin. Evidence: at this head, `PYTHONPATH=tests/hastub python3 tests/entities.py` reads 2921 of 2922 checks ok (the run took 3000 s at load 26-54); the one FAIL is the late-writing-descendant timing check, the load-sensitive check noted below, which reads nothing this diff touches, and every R11-SEAM-product-text rule reads ok. Run as `node -e` and as `node -` on stdin, the table parses to equal JSON (3 languages: de, en, sv). The cheaper detector is a Linux run of the script before the handoff, and no seat on macOS has one. A static check that refuses a file-sized `-e` argument would be a tooling change, which the freeze leaves to the round-end proposal triage.
 - `tests / coverage-ratchet`: `config_flow.py` 99.90 % against its 100 % record, and `__init__.py` 90.91 % and `climate.py` 93.84 % under the 95 % floor. The `tests / coverage` job ran `tests/entities.py exit=1 wall=59s`, so every check after its import-time crash went unrun, and the lines only those checks reach went uncovered. This PR deletes three lines from `config_flow.py` and adds none to the other two modules, so it can lower no line's coverage there. No repair beyond the one above; CI re-measures it at this head.
@@ -161,6 +229,7 @@ Local runs from the previous handoff, at `9600de31dc` and before:
 - `system_identification_not_armed` still fills `{reason}` from `sysid.arm_refusal`'s English text (a fifth splice, outside the eight sites carry e1337980 named). Carry: R11-CLOSEOUT-CLEANUP
 - The coordinator's `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed` still put an English cause (`str(err)`, Tibber's reason) into sv and de messages. Removing it contradicts the `tests/features.py` pin "a core step raising becomes UpdateFailed, in the entity layer's own language", which wants the cause in front of the user. Choosing between the two needs a decision this PR cannot take. Carry: R11-CLOSEOUT-CLEANUP
 - R11-OWNER-LANGUAGES: a new language cannot ship without its own quote-style rule. `tests/entities.py` requires `set(_PT_STYLE_BAD) == set(SHIPPED_LANGS)`, and its English-label and sentence-case rules take a language-keyed table. Carry: R11-OWNER-LANGUAGES
+- Carry 4 (0240ce36): the buffer node is still named a tank where `is_store` is false, in `render_text_summary`'s tank line (topology.py), the card's `places.buffer_tank` label and the buffer-temperature slot label. Not done here: this head is under review for the mutation block alone, and the card's buffer label is the file R11-D12-card-buffer-label has in flight under the same `buffer.is_store` rule, so a second edit of it here would collide with that group's diff. Carry: R11-CLOSEOUT-CLEANUP
 
 ## Friction
 
