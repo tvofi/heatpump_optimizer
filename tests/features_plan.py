@@ -2726,14 +2726,37 @@ R.check(
     f"{_sa_sr[2]}",
 )
 
-# The published trajectory simulates the received draw the objective scored:
+# The published trajectory simulates the received draw the objective scored,
+# on every plant row the received draw reaches (D12, owner order 2026-12-04/05):
 # the simulation whose room trajectory a full solve publishes is runs.received
-# of the plan it ships. Null: with no approach it is the shipped plan itself.
-def _sa_solve(approach, dhw=False):
+# of the plan it ships, through a priced stop's share where the solve scored one
+# (duty_legs.delivered_space). Each row learns its approach at its own floor
+# (series D scaled), so no row reads as another configured range. Null per row:
+# with no approach the walk simulates the shipped plan, through the same share.
+from unittest import mock as _sa_mk  # noqa: E402
+from heatpump_optimizer import duty_legs as _sa_dl  # noqa: E402
+
+_SA_TP, _SA_MOD = _sa_om.ThermalParameters, {"min_electrical_power": 0.53, "max_electrical_power": 3.0}
+
+
+def _sa_scaled(params):
+    """Five series-D runs scaled to ``params``' floor: the window, the time after, solve_approach's answer."""
+    d, k = _sa_dr.DrawRange(), params.min_electrical_power / 0.53
+    t = _sa_feed(d, [(0.02, 0.0, 0.0)], params=params)
+    for _ in range(5):
+        t = _sa_feed(d, [(w * k, a * k, h) for w, a, h in _sa_run()], t, params)
+    return d, t, _sa_dr.solve_approach(d, params, t)
+
+
+def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
+    """One full ``optimize`` of ``params``' plant: the shipped plans, the space draw its published walk
+    simulated, the stop's availability it scored, the branch flag each ``_lowest_arm`` call ran with,
+    and the entry energy each ``runs.candidates`` call booked."""
     opt = _sa_om.HeatPumpOptimizer(
-        _sa_om.ThermalModel(_sa_dc.replace(_sa_om.ThermalParameters(), min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=dhw)),
-        _sa_dc.replace(_sa_om.OptimizationConfig(), clamp_planned_levels=True))
-    n, seen, real = opt.config.n_steps, [], opt.model.simulate_trajectory
+        _sa_om.ThermalModel(params), cfg or _sa_dc.replace(_sa_om.OptimizationConfig(), clamp_planned_levels=True))
+    n, seen, arms, booked = opt.config.n_steps, [], [], []
+    real, real_owd, real_lo, real_cand = (
+        opt.model.simulate_trajectory, opt._optimize_with_dhw, _sa_om._lowest_arm, _sa_runs.candidates)
 
     def spy(*a, **k):
         out = real(*a, **k)
@@ -2741,26 +2764,83 @@ def _sa_solve(approach, dhw=False):
         return out
 
     opt.model.simulate_trajectory = spy
-    state = _sa_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=9.0)
+    if branch:  # every descent arm through every stage call, forced as the R11-SEAM-solver-coopt checks force it
+        opt._optimize_with_dhw = lambda h, planner: real_owd(_hdr_with(h, branch_descents=True), planner)
+    state = _sa_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
     inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
-                          outdoor_temps=np.full(n, 9.0), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
-    result = opt.optimize(inputs=_sa_dc.replace(inputs, approach=approach))
+                          outdoor_temps=np.full(n, out_c), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
+    with _sa_mk.patch.object(_sa_om, "_lowest_arm", lambda o, through, b: arms.append(b) or real_lo(o, through, b)), \
+            _sa_mk.patch.object(_sa_runs, "candidates", lambda *a, **k: booked.append(k.get("entry_kwh")) or real_cand(*a, **k)):
+        result = opt.optimize(inputs=_sa_dc.replace(inputs, approach=approach))
     # The published simulation: the call whose room trajectory the result carries.
     published = [p for p, room in seen if np.array_equal(room, np.asarray(result.room_temp_trajectory))]
-    return np.asarray(result.power_schedule), published[-1] if published else None
+    hot = result.dhw_power_schedule is not None and len(result.dhw_power_schedule) > 0
+    return _sa_NS(space=np.asarray(result.power_schedule), hot=hot,
+                  dhw=np.asarray(result.dhw_power_schedule, dtype=float) if hot else np.zeros(n),
+                  published=published[-1] if published else None, avail=opt._space_avail,
+                  floor=_sa_om._duty_floor(opt), arms=arms, booked=booked)
 
 
-for _sa_hw in (False, True):
-    _sa_ship1, _sa_pub1 = _sa_solve(_sa_a, _sa_hw)
-    _sa_ship0, _sa_pub0 = _sa_solve(None, _sa_hw)
+def _sa_walked(s, approach, p_max):
+    """What a published walk simulates: runs.received of the shipped plan, then a scored stop's share."""
+    got = _sa_runs.received(s.space, s.dhw, approach, dt=0.25, p_max=p_max)
+    return got if s.avail is None or not s.hot else _sa_dl.delivered_space(got, s.dhw, s.avail, s.floor)
+
+
+_sa_dsc = _sa_om.OptimizationConfig(cycling_cost=0.3)
+_sa_dsc.duty_switch_stop_probability, _sa_dsc.duty_switch_off_seconds = (1.0, 0.0), (501.0, 0.0)
+_sa_dsc.duty_switch_unlatched = (False, False)
+# name, plant, solve options. The buffer row's house is at 0 C: at 9 C its buffer carries the day and no run ships.
+_SA_ROWS = [
+    ("space-only solve", _SA_TP(dhw_enabled=False, **_SA_MOD), {}),
+    ("hot-water solve", _SA_TP(dhw_enabled=True, **_SA_MOD), {}),
+    ("combi hot-water store", _SA_TP(
+        dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0, buffer_tank_volume=504.0,
+        mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
+    ("buffer tank behind a valve", _SA_TP(buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {"out_c": 0.0}),
+    ("two zones behind a mixing valve", _SA_TP(
+        two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {}),
+    ("on/off pump, min == max", _SA_TP(min_electrical_power=1.25, max_electrical_power=1.25), {}),
+    ("each descent arm under a priced stop, branch_descents=True", _SA_TP(
+        buffer_tank_volume=750.0, mixing_valve_mode="none", dhw_enabled=True, min_electrical_power=1.5,
+        max_electrical_power=5.5), {"cfg": _sa_dsc, "branch": True}),
+]
+_sa_plants = {}
+for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
+    _sa_rd, _sa_rt, _sa_ra = _sa_scaled(_sa_p)
+    _sa_s1, _sa_s0 = _sa_solve(_sa_ra, _sa_p, **_sa_kw), _sa_solve(None, _sa_p, **_sa_kw)
+    _sa_plants[_sa_name] = (_sa_p, _sa_rd, _sa_rt, _sa_ra, _sa_s1, _sa_s0)
+    _sa_pm = _sa_p.max_electrical_power
     R.check(
         f"the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped "
-        f"plan ({'hot-water' if _sa_hw else 'space-only'} solve)",
-        _sa_pub1 is not None and _sa_pub0 is not None
-        and np.allclose(_sa_pub1, _sa_runs.received(_sa_ship1, 0.0, _sa_a, dt=0.25, p_max=3.0))
-        and not np.allclose(_sa_pub1, _sa_ship1) and np.allclose(_sa_pub0, _sa_ship0),
-        f"published {_sa_pub1} shipped {np.round(_sa_ship1[:8], 3)}",
+        f"plan ({_sa_name})",
+        _sa_ra is not None and _sa_s1.published is not None and _sa_s0.published is not None
+        and np.allclose(_sa_s1.published, _sa_walked(_sa_s1, _sa_ra, _sa_pm))
+        and not np.allclose(_sa_s1.published, _sa_walked(_sa_s1, None, _sa_pm))
+        and np.allclose(_sa_s0.published, _sa_walked(_sa_s0, None, _sa_pm))
+        and float(np.max(_sa_s1.published)) <= _sa_pm + 1e-9
+        and (all(_sa_s1.arms + _sa_s0.arms) if _sa_kw.get("branch") else not any(_sa_s1.arms + _sa_s0.arms))
+        and bool(_sa_s1.arms) == bool(_sa_s0.arms) == _sa_s1.hot,
+        f"published {None if _sa_s1.published is None else np.round(_sa_s1.published[:8], 3)} shipped "
+        f"{np.round(_sa_s1.space[:8], 3)} arms {_sa_s1.arms}",
     )
+
+# The run generator books the entry energy runs.received adds: each bin's excess
+# under the configured maximum, so an on/off pump (min == max), whose received
+# entry is capped at its level, books none and its band stamp shows none, while
+# a modulating one books the entry's. Null: no approach books nothing.
+_sa_ofp, _sa_ofd, _sa_oft, _sa_ofa, _sa_of1, _sa_of0 = _sa_plants["on/off pump, min == max"]
+_sa_mdp, _, _, _sa_mda, _sa_md1, _sa_md0 = _sa_plants["space-only solve"]
+_sa_ofband = _sa_dr.solve_band(_sa_ofd, _sa_ofp, _sa_NS(plan_writes_power=lambda: False), _sa_oft).as_dict()
+R.check(
+    "the run generator books the entry energy runs.received adds: none on an on/off pump (min == max), whose "
+    "band stamp shows none, the entry's above the floor on a modulating one; none with no approach",
+    bool(_sa_of1.booked) and all(b == 0.0 for b in _sa_of1.booked) and _sa_ofa.entry_kwh(1.25) > 0.0
+    and _sa_ofband["approach_kwh"] == 0.0
+    and bool(_sa_md1.booked) and all(b == _sa_mda.entry_kwh(_sa_runs.floor_kw(0.53)) > 0.0 for b in _sa_md1.booked)
+    and all(b == 0.0 for b in _sa_of0.booked + _sa_md0.booked),
+    f"on/off {_sa_of1.booked[:2]} band {_sa_ofband['approach_kwh']} modulating {_sa_md1.booked[:2]} null {_sa_md0.booked[:2]}",
+)
 
 # 7, the coordinator's wiring: the pending prediction it files for the live
 # step carries the expected draw (the accuracy sample's predicted power, the
@@ -2859,6 +2939,47 @@ R.check(
     "learned the tracking gate skips it (spike s3)",
     _sa_fab1[0] == _sa_fab1[1] and _sa_fab0[0] is None,
     f"kept {_sa_fab1} null {_sa_fab0}",
+)
+
+# The power meter row (D12): the coordinator's own fold (_record_accuracy, the
+# pending prediction's split and the meter read at its close) learns the
+# approach where a meter is mapped; where none is (_measured_power None, as the
+# power reading leaves it) it learns none, so every solve reads no approach, and
+# its run clock still runs. A dwell the meter saw on hot water moves only the
+# clock, so a space run after a charge is an entry on either row.
+def _sa_cycle(c, split, drawn, t, charged=False):
+    """One settled interval through the coordinator's fold: filed at ``t``, the meter read at ``t`` + 5 min."""
+    c._pending_prediction = {"when": datetime.fromtimestamp(t, timezone.utc), "split": split,
+                             "power": sum(split), "flow_command": None, "mode": None}
+    c._measured_power = drawn
+    with _sa_frozen_now(t + _SA_STEP_S), _sa_mk.patch("heatpump_optimizer.heat_energy.ran_hot_water", lambda a: charged):
+        c._record_accuracy()
+    return t + _SA_STEP_S
+
+
+def _sa_metered(mapped):
+    c = _t2_coord(**({"heat_pump_power_entity": "sensor.hp_power"} if mapped else {}))
+    params = getattr(c, "_ctx", c)._thermal_params
+    k, read = params.min_electrical_power / 0.53, (lambda kw: kw) if mapped else (lambda kw: None)
+    t = _sa_cycle(c, (0.0, 0.0), read(0.02), 1.0e9)
+    for _ in range(5):
+        for w, a, h in _sa_run():
+            t = _sa_cycle(c, (a * k, h), read(w * k), t)
+    learned = _sa_dr.solve_approach(c._accuracy.draw, params, t)
+    t = _sa_cycle(c, (0.53 * k, 0.0), read(0.53 * k), t)
+    t = _sa_cycle(c, (0.0, 1.0), read(1.4 * k), t, charged=True)
+    entry = t
+    _sa_cycle(c, (0.53 * k, 0.0), read(1.25 * k), t)
+    return learned, c._accuracy.draw.approach.entered_s == entry, c._accuracy.draw.approach.running
+
+
+_sa_mt1, _sa_mt0 = _sa_metered(True), _sa_metered(False)
+R.check(
+    "the coordinator's fold learns the approach with a power meter mapped and none with it omitted, whose run "
+    "clock still runs; a space run after a dwell the meter saw on hot water is an entry on both",
+    _sa_mt1[0] is not None and _sa_mt1[0].entry.size > 0 and _sa_mt1[1]
+    and _sa_mt0[0] is None and _sa_mt0[1] and _sa_mt0[2] is True,
+    f"mapped {_sa_mt1} omitted {_sa_mt0}",
 )
 
 # The plan's band stamp carries the learned entry energy, and the status
