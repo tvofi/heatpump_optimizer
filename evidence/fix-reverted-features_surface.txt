@@ -1,0 +1,3 @@
+    from heatpump_optimizer.services import WOOD_SLOT_ERRORS as _sp_wood  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name 'WOOD_SLOT_ERRORS' from 'heatpump_optimizer.services' (/root/wt-revert/custom_components/heatpump_optimizer/services.py)
