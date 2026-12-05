@@ -37,7 +37,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
 from .payload import InputProblem, Payload
 from .issues import set_issue
-from .wood_fuel import saving_includes_wood, saving_wood_cost
+from .wood_fuel import saving_includes_wood
 from .store import QuarantiningStore, load_mapping, save_held
 
 NOTIFIER_STORE_VERSION = 1
@@ -113,8 +113,11 @@ def _monthly_receipt(data: Payload) -> Detected:
         "saving_includes_wood": saving_includes_wood(data),
         # The reference booked under the meter floor: no saving, and why.
         "saving_below_meter_floor": bool(saving and saving.get("below_meter_floor")),
-        # With wood configured, whether firewood's estimated cost is subtracted.
-        **({} if (wood_cost := saving_wood_cost(data)) is None else {"saving_wood_cost": wood_cost}),
+        # With wood configured, whether firewood's estimated cost is subtracted:
+        # the month row's own label (``ledger.MonthlyLedger._fuel_columns``), never
+        # the price in force now, which may postdate the month.
+        **({} if (wood_cost := (saving or {}).get("saving_wood_cost")) is None
+           else {"saving_wood_cost": wood_cost}),
     })}
 
 

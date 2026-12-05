@@ -2136,6 +2136,7 @@ _WC_WOOD_CFG = {
 _WC_PRICE = _wc_wf.wood_sek_per_kwh(600.0, "birch", "packed", 80.0)
 _WC_NO_SENSOR = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_VALVE_OUTLET_TEMP_ENTITY}
 _WC_NO_PRICE = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_PRICE_SEK_M3}
+_WC_NO_TOP = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_TANK_TOP_ENTITY}
 _wc_settle_cases = (
     _wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0),
     _wc_wf.wood_settlement(_WC_WOOD_CFG, False, 3.0),
@@ -2154,6 +2155,11 @@ R.check(
         {"wood_heated": None},
     ),
     repr(_wc_settle_cases),
+)
+R.check(
+    "the firewood price needs the wood-tank top probe: without it alone no price is in force, with it the price is",
+    _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP) is None and _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG) == _WC_PRICE,
+    repr((_wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP), _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG))),
 )
 R.check(
     "saving_wood_cost: estimated with a price, not_counted without, None without wood",
@@ -2202,29 +2208,42 @@ R.check(
 )
 
 
-def _wc_receipt(wood: dict) -> dict:
-    """The monthly receipt event's data for January's row and ``wood``'s payload keys."""
+def _wc_receipt(rows: list, wood: dict) -> dict:
+    """The monthly receipt event's data for January's ``rows`` and ``wood``'s payload keys."""
     data = {"insight": {"monthly_report": {"month": "2026-01", "total_sek": 10.0}},
-            "savings_months": _wc_bare, "currency": "SEK", **wood}
+            "savings_months": rows, "currency": "SEK", **wood}
     return _wc_notifier._monthly_receipt(data)["receipt"].data
 
 
-_wc_events = (
-    _wc_receipt({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}).get("saving_wood_cost", "ABSENT"),
-    _wc_receipt({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None}).get("saving_wood_cost", "ABSENT"),
-    _wc_receipt({}).get("saving_wood_cost", "ABSENT"),
-)
+# The receipt's label is its month row's (ledger _fuel_columns), never the price
+# in force when it fires: a priced month read once the price is gone, and a
+# month booked before the fuel line read once a price is in force (review
+# block on 7c412fc19c87). Each row is read under both payloads; the null is the
+# row whose label the payload agrees with, and a house without wood.
+_WC_PAYLOADS = ({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE},
+                {"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None})
+_wc_pre_line = _wc_month(None, wood=True)
+_wc_events = tuple(
+    tuple(_wc_receipt(rows, wood).get("saving_wood_cost", "ABSENT") for wood in (*_WC_PAYLOADS, {}))
+    + (rows[0].get("saving_wood_cost", "ABSENT"), _wc_receipt(rows, _WC_PAYLOADS[0])["saving_sek"])
+    for rows in (_wc_priced, _wc_pre_line, _wc_bare))
 R.check(
-    "the receipt event says estimated or not_counted on a wood house and omits saving_wood_cost without wood, "
+    "the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated "
+    "beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; "
     "an optional key of the fired data",
-    _wc_events == ("estimated", "not_counted", "ABSENT")
+    _wc_events == (
+        ("estimated",) * 4 + (_wc_priced[0]["savings_sek"],),
+        ("not_counted",) * 4 + (None,),
+        ("ABSENT",) * 4 + (_wc_bare[0]["savings_sek"],),
+    )
+    and _wc_priced[0]["savings_sek"] is not None
     and "saving_wood_cost" in _wc_notifier.OPTIONAL_EVENT_DATA
     and "saving_wood_cost" in _wc_notifier.EVENT_DATA[_wc_notifier.EVENT_MONTHLY_RECEIPT],
     repr(_wc_events),
 )
 _wc_fired = tuple(
-    _wc_notifier._event_data(_wc_notifier.EVENT_MONTHLY_RECEIPT, _wc_receipt(wood))
-    for wood in ({}, {"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE}))
+    _wc_notifier._event_data(_wc_notifier.EVENT_MONTHLY_RECEIPT, _wc_receipt(rows, wood))
+    for rows, wood in ((_wc_bare, {}), (_wc_priced, _WC_PAYLOADS[0])))
 R.check(
     "the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set",
     "saving_wood_cost" not in _wc_fired[0] and _wc_fired[1]["saving_wood_cost"] == "estimated"
@@ -2311,6 +2330,45 @@ R.check(
     "the fuel basis is one fold on the month's first booking, as the reference basis is",
     _wc_basis_led.months["2026-01"]["meta"].get(_wc_ledger.FUEL_BASIS_META) == {"sum": 1.0, "count": 1},
     repr(_wc_basis_led.months["2026-01"]["meta"]),
+)
+# Wood configured mid-month: the month's first bookings carried no wood keys, so
+# its later wood bookings stamp no fuel basis and the month states no saving.
+# Null: the same bookings with wood keys from the first.
+_wc_mid = (_wc_ledger.MonthlyLedger(), _wc_ledger.MonthlyLedger())
+for _i in range(400):
+    for _led, _late in zip(_wc_mid, (True, False)):
+        _snap = {} if _late and _i < 200 else _wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0)
+        _led.observe_spot_and_settle_savings(datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=15 * _i),
+                                             1.0, {"power": 1.6, "baseline_kw": 2.0, **_snap}, 0.4, 0.25)
+_wc_mid_rows = tuple(led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), wood_configured=True)[0]
+                     for led in _wc_mid)
+R.check(
+    "a month whose wood was configured after its first booking stamps no fuel basis and states no saving; "
+    "booked with wood from the first, the same month is estimated",
+    _wc_ledger.FUEL_BASIS_META not in _wc_mid[0].months["2026-01"]["meta"]
+    and _wc_mid_rows[0]["saving_wood_cost"] == "not_counted" and _wc_mid_rows[0]["savings_sek"] is None
+    and _wc_mid_rows[1]["saving_wood_cost"] == "estimated" and _wc_mid_rows[1]["savings_sek"] is not None,
+    repr(_wc_mid_rows),
+)
+# The open month is an estimate: its fuel scales by coverage_factor, as its two
+# columns do, so the saving subtracts the scaled fuel. Read mid-month the factor
+# is not 1, which every closed-month check above leaves unread.
+_wc_open_led = _wc_ledger.MonthlyLedger()
+for _i in range(400):
+    _wc_open_led.observe_spot_and_settle_savings(
+        datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=15 * _i), 1.0,
+        {"power": 1.6, "baseline_kw": 2.0, **_wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0)}, 0.4, 0.25)
+_wc_open_now = datetime(2026, 1, 5, 4, tzinfo=timezone.utc)
+_wc_open_factor = _wc_ledger.coverage_factor(_wc_open_led.months["2026-01"]["meta"], _wc_open_now)
+_wc_open_row = _wc_open_led.savings_months(_wc_open_now, wood_configured=True)[0]
+_wc_open_fuel = _wc_open_led.line("2026-01", _wc_ledger.FUEL_LINE_PREFIX + "wood")["sek"]
+R.check(
+    "the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that",
+    _wc_open_row["estimated"] and _wc_open_factor is not None and abs(_wc_open_factor - 1.0) > 0.5
+    and _wc_open_row["fuel_sek"] == {"wood": round(_wc_open_fuel * _wc_open_factor, 2)}
+    and abs(_wc_open_row["savings_sek"] - (_wc_open_row["baseline_sek"] - _wc_open_row["actual_sek"]
+                                           - _wc_open_fuel * _wc_open_factor)) <= 0.011,
+    repr((_wc_open_factor, _wc_open_fuel, _wc_open_row)),
 )
 # The wood floor (design section 5, arm M1): every interval wood-heated, so
 # the calibration takes the floor branch. Over b x u x o it is never further

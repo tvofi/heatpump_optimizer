@@ -13659,19 +13659,23 @@ R.check(
     f"{sorted(c.__name__ for c in _wfe_classes - _wfe_seen)}",
 )
 # R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04): the reference has no wood, so on
-# a house with wood configured the entity's saving says it includes wood's heat
-# and not firewood's cost, by the receipt event's one definition. The null
-# controls: no wood_fuel at all, and wood not configured, both state False.
+# a house with wood configured the entity's saving says it includes wood's heat,
+# by the receipt event's one definition. The receipt labels firewood's cost by
+# its month row; the rows where row and price in force disagree are the null
+# controls for that. No wood_fuel at all, and wood not configured, state False.
 from heatpump_optimizer.notifier import _monthly_receipt as _sav_receipt  # noqa: E402
 from heatpump_optimizer import notifier as _sav_notifier  # noqa: E402
 
 
-def _sav_wood(fuel, price=None):
+def _sav_wood(fuel, price=None, row_cost=None):
     data = {k: v for k, v in _ATTR_RICH.items() if k != "wood_fuel"}
     if fuel is not None:
         data["wood_fuel"] = fuel
     if price is not None:
         data["wood_fuel_sek_per_kwh"] = price
+    if row_cost is not None:
+        data["savings_months"] = [{**data["savings_months"][0], "saving_wood_cost": row_cost},
+                                  *data["savings_months"][1:]]
     attrs = sensor.MonthlySavingsSensor(FakeCoordinator(data), ENTRY).extra_state_attributes
     month = data["savings_months"][0]["month"]
     event = _sav_receipt({**data, "insight": {"monthly_report": {"month": month}}})
@@ -13684,17 +13688,22 @@ def _sav_wood(fuel, price=None):
 
 
 _sav_wood_cases = (
-    _sav_wood({"ready": True, "show_whatif": True}, 0.5),
-    _sav_wood({"ready": True, "show_whatif": True}),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "not_counted"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "not_counted"),
     _sav_wood({"ready": False, "show_whatif": False}),
     _sav_wood(None),
 )
 R.check(
     "MonthlySavingsSensor states that a wood house's saving includes wood's heat, as the receipt event does; "
-    "False without wood; saving_wood_cost is estimated with a firewood price, not_counted without, absent without wood",
+    "False without wood; the sensor's saving_wood_cost is estimated with a firewood price in force, not_counted "
+    "without, absent without wood; the receipt's is its month row's, whatever price is in force",
     _sav_wood_cases == (
         (True, True, "estimated", "estimated"),
         (True, True, "not_counted", "not_counted"),
+        (True, True, "not_counted", "estimated"),
+        (True, True, "estimated", "not_counted"),
         (False, False, "ABSENT", "ABSENT"),
         (False, False, "ABSENT", "ABSENT"),
     ),
