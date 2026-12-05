@@ -1,3 +1,0 @@
-MUTANT declglobal: 'and x.is_declared_global():' -> 'and False:'
-rc=1
-merge_train self-test: 919 checks, 1 failed

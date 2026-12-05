@@ -1,4 +1,5 @@
+HEAD fe2f3c2da39e1578a8bb6e792e69b945c0d0a357
 MUTANT seenmark-pophead: '        rec.pop("head", None)
 ' -> ''
-rc=0
-merge_train self-test: 919 checks, 0 failed
+rc=1
+merge_train self-test: 923 checks, 1 failed

@@ -552,7 +552,7 @@
   ok   carry 2: job_log passes the flag first, reads without it only where gh does not know the flag, and returns None for a read that fails otherwise (one call, no retry)
   ok   carry 2 null: through the same reader, a gate red on a non-infra job is never re-run
   ok   V142 blocking null: a gate that does not qualify is not re-run and main stops red as today
-/tmp/wt-head/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:927: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+/tmp/tmp.sfzPd8TrUu/mut-unmutated/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:927: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
   ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
   ok   batch null control: two clean pull requests are proved once and both merge, the base's tree equal to P_i after each
   ok   the proof is pushed to batch/<tag>-1 and every DISPATCH workflow runs on that branch
@@ -911,6 +911,10 @@ REFUSE add: --auto is the started train's flags; give it or `-- <train.sh flags>
   ok   P690 null: add at v with the head unchanged is ALREADY, rc 0, nothing spooled
   ok   P690: add at v after the head moved passes the hold to admit_add, whose carry says yes: ADDED
   ok   P690: a content-changing move is refused by admit_add's carry rule (ADD REFUSED carry)
+  ok   P690: Train.live_head is None when the head read is not a sha (a failed read is never a head)
+  ok   P690 null: Train.live_head returns a sha head as read
+  ok   P690: a seen_mark carrying no head drops the record's earlier head (no stale head outlives its skip)
+  ok   P690 null: a seen_mark carrying a head records it
   ok   dd8248c8: the #3661 shape -- one side removes a module name, the other adds a read -- is a collision
   ok   dd8248c8 null: the hotfix's text (the read through the owner module) is no collision
   ok   dd8248c8 null: an undefined name already in a parent is that parent's, not the merge's
@@ -920,5 +924,4 @@ REFUSE add: --auto is the started train's flags; give it or `-- <train.sh flags>
   ok   dd8248c8: Train.undefined_collisions reads only .py files both sides changed, at the merge and each side
   ok   dd8248c8: the merge-tree grade runs the detector and reads its finding red, beside a green policy_lint
   ok   dd8248c8 null: the same grade over a merge text with no collision is green
-merge_train self-test: 919 checks, 0 failed
-rc=0
+merge_train self-test: 923 checks, 0 failed
