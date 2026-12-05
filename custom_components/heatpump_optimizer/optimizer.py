@@ -59,7 +59,6 @@ from . import mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
-    DHW_COOLING_REFERENCE_AMBIENT_TEMP,
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
@@ -93,7 +92,6 @@ from .payload import (
 )
 from .thermal_model import (
     CHANNEL_ACTIVE_KW,
-    TANK_ROOM_AMBIENT_TEMP,
     ThermalModel,
     ThermalParameters,
     ThermalState,
@@ -1357,7 +1355,7 @@ def _thermostat_demand(
         )
     if p.two_zone_enabled:
         need += p.buffer_tank_heat_loss_coefficient * max(
-            0.0, state.buffer_tank_temperature - TANK_ROOM_AMBIENT_TEMP
+            0.0, state.buffer_tank_temperature - p.tank_room_temp
         )
     return need
 
@@ -3316,7 +3314,7 @@ def hold_demand_kw(
 
 
 def stored_heat_survival(
-    ua: float, cap: float, demand: float, ambient: float = DHW_COOLING_REFERENCE_AMBIENT_TEMP
+    ua: float, cap: float, demand: float, ambient: float
 ) -> float:
     """Fraction of tank heat left at the horizon end the next window can use.
 
@@ -3776,7 +3774,8 @@ class HeatPumpOptimizer:
             solar_mean,
         )
         return stored_heat_survival(
-            params.buffer_tank_heat_loss_coefficient, float(cap), demand
+            params.buffer_tank_heat_loss_coefficient, float(cap), demand,
+            params.tank_room_temp,
         )
 
     def _terminal_cost(
@@ -6207,7 +6206,7 @@ class HeatPumpOptimizer:
                 out_mean, "buffer", store_temp=temp, humidity=humidity
             )
             heat: float = delivered_heat_kw(p, cop, p.max_electrical_power)
-            return heat - q_house - ua_tank * max(0.0, temp - TANK_ROOM_AMBIENT_TEMP)
+            return heat - q_house - ua_tank * max(0.0, temp - p.tank_room_temp)
 
         if net(hi) > 0.0:
             return hi

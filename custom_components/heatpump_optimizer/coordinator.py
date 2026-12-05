@@ -352,7 +352,6 @@ from .wood_fuel import (
     wood_fuel_from_parts,
 )
 from .thermal_model import (
-    TANK_ROOM_AMBIENT_TEMP,
     ThermalModel,
     ThermalParameters,
     ThermalState,
@@ -4419,13 +4418,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the candidate stores at, so the term is candidate-independent and
         # cannot disturb the ranking.
         draw_day_kwh = params.dhw_draw_power * 24.0
+        store = params.dhw_store
         candidates: list[DhwCandidate] = []
         best: DhwCandidate | None = None
         for setpoint in range(48, 61, 2):
             t = float(setpoint)
             standby_kwh = (
-                params.dhw_store.ua_kw_per_c
-                * max(0.5 * (t + params.dhw_min_temp) - TANK_ROOM_AMBIENT_TEMP, 0.0)
+                store.ua_kw_per_c
+                * max(0.5 * (t + params.dhw_min_temp) - store.ambient_c, 0.0)
                 * 24.0
             )
             cop = max(float(self._thermal_model.compute_cop_dhw(outdoor, t)), 0.5)
@@ -5531,7 +5531,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         fold = fold_buffer_cooling(
-            self._buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_cooling_bounds()
+            self._buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_cooling_bounds(),
+            getattr(self, "_ctx", self)._thermal_params.tank_room_temp,
         )
         if fold is None:
             return

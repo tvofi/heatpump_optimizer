@@ -45,7 +45,6 @@ from .dhw_start import dhw_start_temps, place_startable, startable_steps
 from .heat_energy import recount_dhw
 from .manual_plan import _pin_is_free
 from .thermal_model import (
-    TANK_ROOM_AMBIENT_TEMP,
     DhwStore,
     ThermalModel,
     ThermalParameters,
@@ -121,12 +120,13 @@ _DHW_REFILL_WINDOW_HOURS = 6.0
 _DHW_MIN_RUN_CHUNK = 8
 
 
-def _tank_decay(ua: float, dt: float, c_dhw: float) -> tuple[float, float]:
-    """The tank's per-step recursion ``T' = decay * T + gain - draw``: the share of stored heat kept,
-    guarded so an absurdly leaky tank or a long step cannot make it negative (unstable), and the
-    standby gain from the room around the tank. The one copy the LP, the run-up walk and the
-    floor repair share."""
-    return float(np.clip(1.0 - ua * dt / c_dhw, 0.0, 1.0)), ua * TANK_ROOM_AMBIENT_TEMP * dt / c_dhw
+def _tank_decay(store: DhwStore, dt: float) -> tuple[float, float]:
+    """The store's per-step recursion ``T' = decay * T + gain - draw``: the share of stored heat
+    kept, guarded so an absurdly leaky tank or a long step cannot make it negative (unstable), and
+    the standby gain from the room around the store. The one copy the LP, the run-up walk and the
+    floor repair share; the caller guarantees a positive capacity."""
+    ua, c_dhw = store.ua_kw_per_c, store.capacity_kwh_per_c
+    return float(np.clip(1.0 - ua * dt / c_dhw, 0.0, 1.0)), ua * store.ambient_c * dt / c_dhw
 
 
 def _exo_at(exo_kw: np.ndarray | None, i: int) -> float:
@@ -304,7 +304,7 @@ class _DhwPlanContext:
     @property
     def tank_decay(self) -> tuple[float, float]:
         """The store's per-step ``_tank_decay`` (share kept, standby gain), for a positive capacity."""
-        return _tank_decay(self.store.ua_kw_per_c, self.dt, self.c_dhw)
+        return _tank_decay(self.store, self.dt)
 
     def coast(self, draw_rates: np.ndarray, i: int, temp: Any) -> Any:
         """The linear store one step on from ``temp`` with no charge: what it
@@ -435,9 +435,8 @@ class DhwPlanner:
             ),
             1e-3,
         )
-        standby_loss = p.dhw_store.ua_kw_per_c * max(
-            dhw_setpoint - TANK_ROOM_AMBIENT_TEMP, 0.0
-        )
+        store = p.dhw_store
+        standby_loss = store.ua_kw_per_c * max(dhw_setpoint - store.ambient_c, 0.0)
         # The reference house has no wood side, so no refill coil: whatever the
         # coil saves counts in the saving (owner ruling, 2026-11-04).
         baseline_dhw = np.full(
@@ -674,7 +673,7 @@ class DhwPlanner:
         if c_dhw > 0.0 and legionella_step is not None and n_steps > 0 and (
             boost_top > float(store.charge_max_temp)
         ):
-            decay, gain = _tank_decay(store.ua_kw_per_c, dt, c_dhw)
+            decay, gain = _tank_decay(store, dt)
             everyday = float(store.charge_max_temp)
             max_temp[legionella_step] = boost_top
 
@@ -939,7 +938,7 @@ class DhwPlanner:
                         )
             standby_energy = (
                 store.ua_kw_per_c
-                * max(0.5 * (dhw_setpoint + dhw_min_temp) - TANK_ROOM_AMBIENT_TEMP, 0.0)
+                * max(0.5 * (dhw_setpoint + dhw_min_temp) - store.ambient_c, 0.0)
                 * window_hours
             )
             needed_delta = (draw_energy + standby_energy) / c_dhw if c_dhw else 0.0
@@ -1882,7 +1881,7 @@ class DhwPlanner:
             # so the hours after a disinfection cycle stay closed to
             # re-heating exactly as before.
             q_draw = float(draw_rates[i]) * dhw_draw_scale(store.tap_temp_for_store(temp), inlet)
-            q_loss = ua * (temp - TANK_ROOM_AMBIENT_TEMP)
+            q_loss = ua * (temp - store.ambient_c)
             headroom_c = float(ceiling[i]) - temp
             exo_i = _exo_at(exo_kw, i)
             allowed = power_for_heat_per_cop_kw(

@@ -4116,9 +4116,8 @@ def _svc_caps(initial):
 def _svc_ceiling(cop):
     """_buffer_charge_ceiling with no house draw (25 C outside), no standby loss (the tank's
     room hotter than the tank) and the pump's COP answered by ``cop(store_temp)``."""
-    import heatpump_optimizer.optimizer as om
     o = _svc_opt()
-    with mock.patch.object(om, "TANK_ROOM_AMBIENT_TEMP", 100.0), mock.patch.object(
+    with mock.patch.object(o.model.params, "tank_room_temp", 100.0), mock.patch.object(
             o.model, "marginal_cop", lambda *a, store_temp, **k: cop(store_temp)):
         return o._buffer_charge_ceiling(25.0)
 
