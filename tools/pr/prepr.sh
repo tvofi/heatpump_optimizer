@@ -3612,7 +3612,7 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   st $? 3 "a body already naming mutation is left alone"; cmp -s "$PDX/gn.md" "$PDX/gn1.md"; st $? 0 "byte-identical"
   printf '## Red checks\n\n- `fast (3.14)`: answered.\n\n## Friction\n\nnone\n' > "$PDX/fr.md"
   fill_red "$PDX/fr.md" "$PDX/sites" "$ZERO" >/dev/null
-  awk '/^## Red checks/{f=1} f' "$PDX/fr.md" | head -5 | grep -c -e 'fast (3.14)' -e '^- `tests / mutation` at 000000000000: red by construction on the 3 site' >"$PDX/n"
+  awk '/^## Red checks/{f=1} f && n++ < 5' "$PDX/fr.md" | grep -c -e 'fast (3.14)' -e '^- `tests / mutation` at 000000000000: red by construction on the 3 site' >"$PDX/n"
   st "$(cat "$PDX/n")" 2 "a section with an answer keeps it and gains the line below it, naming the check \`tests / mutation\` as pr-contract does"
   printf '## Red checks\n\n- `mutation` at 000000000000: answered.\n\n## Friction\n\nnone\n' > "$PDX/fm.md"
   fill_red "$PDX/fm.md" "$PDX/sites" "$ZERO" >/dev/null; st $? 0 "a section naming only the job \`mutation\` gains the full-name line: pr-contract refuses the short name"
