@@ -12,3 +12,4 @@
 1796509274 HB alive
 1796509878 HB alive
 1796510482 HB alive
+1796511049 HB KILLED external_heat: session background limit (7200s) killed the runner mid-drain at ~2h; no pins/survivors written; STOP+NOTE in force, no further module started; nothing pushed to handoff/mutpin-b05
