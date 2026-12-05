@@ -13427,6 +13427,50 @@
     "branch": null,
     "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-house): overlap admitted: coordinator.py and heat_curve.py are shared; this group adds one cooling_mode predicate read at the registered writers' entry"
    }
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "Learner evidence on an install with no indoor sensor: which room evidence (if any) the house-heat-loss, curve-comfort and lead-time-accuracy learners take when only room thermometers exist. Learner evidence semantics: designed first (L).",
+   "source": "audit",
+   "group": "R11-D12-no-indoor-learners",
+   "size": "L",
+   "after": [
+    "R11-D12-no-indoor-house"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "custom_components/heatpump_optimizer/curve_learning.py",
+    "custom_components/heatpump_optimizer/comfort_learning.py",
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "Cut 2026-12-05 from R11-D12-no-indoor-house Carry 1 (body item 6208b744, kept body handoff-wip/r11-d12-no-indoor-house-body d0c99db3): the learners (house heat loss through learner_room_unread, curve comfort, lead-time accuracy) learn nothing on a room-thermometer install with no indoor sensor; they are fitted to the indoor sensor, and the plan's value would replay the plan's own prediction. Ruling: orchestrator under mandate 6893738184, 2026-12-05: a group of its own in round 11, under the owner's D12 generalisation order (2026-12-04/05), an owner item; designed first (learner evidence semantics, L), the design note routed to design review as usual. The designer states the behaviour change in plain terms for the owner's read before build: which learners learn on such an install, from which evidence (for example the rooms' mean under the room-quorum rule), what each learner's published output does before and after, and what stays unlearned. The design measures the candidate evidence at both ends of its input range (one room, many rooms; quorum met and not met) with a null control on an install that has an indoor sensor, and carries the D12 combination matrix (indoor present/absent x room quorum yes/no x each learner). After R11-D12-no-indoor-house, which owns the room read in coordinator._update_current_state.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut by board seat adf14e14 on the orchestrator's ruling under mandate 6893738184, 2026-12-05; designer first; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): coordinator.py shared: this group owns only the learners' evidence read; R11-D12-no-indoor-house owns the room read and runs first (after-edge)"
+   }
   }
  ]
 }
