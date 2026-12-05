@@ -65970,6 +65970,64 @@ R.check(
     and not getattr(_pa_man.hass, "issues", []),
     f"{_pa_man.set_modes=} {_pa_man.writes()=}",
 )
+
+
+# The echo window is half-open, as _edited reads it: a differing reading at
+# exactly ECHO_GRACE_S after the write is past it and written back; one a
+# second earlier is not.
+def _pa_grace_pass(seconds):
+    coord = _PaCoord(_PA_TUYA)
+    _pa_run(coord, 0)
+    coord.device("number.dhw_set", "48")
+    coord.device("number.water_set", "25")
+    coord.device("select.pump_mode", "Heating")
+    coord.hass.services.calls.clear()
+    _pa_aio.run(_pa.apply(coord, _PA_T0 + timedelta(seconds=seconds)))
+    return coord.writes()
+
+
+_pa_grace_at = _pa_grace_pass(_pa.ECHO_GRACE_S)
+_pa_grace_in = _pa_grace_pass(_pa.ECHO_GRACE_S - 1.0)
+R.check(
+    "a differing reading at exactly the echo window's end is written back; one a second inside it is not",
+    _pa_grace_at == [("select", "select_option", "DHW (Hot Water)")] and _pa_grace_in == [],
+    f"at {_pa_grace_at} / inside {_pa_grace_in}",
+)
+# A set-point reading exactly SETPOINT_TOLERANCE from the write is held, the
+# inclusive band _cut_of and the misdeclared-indoor bound read too; a larger
+# gap differs. Two doubles differ by exactly fl(0.3) only below about 0.5
+# degC (the ulp of a larger value is coarser than fl(0.3)'s last bit), so the
+# edge is driven with the write at 0.0.
+R.check(
+    "a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs",
+    not _pa._differs("space_setpoint", _pa.SETPOINT_TOLERANCE, 0.0)
+    and _pa._differs("space_setpoint", 0.5, 0.0),
+    f"{_pa._differs('space_setpoint', _pa.SETPOINT_TOLERANCE, 0.0)=}",
+)
+
+
+# The lease's warm test is inclusive: a room exactly at the plan's
+# temperature is not cold, as block_cold_lease reads the same pair, so the
+# lease keeps hot water; a room just below it is released.
+def _pa_warm_lease(room):
+    coord = _PaCoord(_PA_TUYA, duties="d" + "-" * 11)
+    coord._current_state.room_temperature = room
+    _pa_settled(coord, 0)
+    _pa_settled(coord, 89)
+    _pa_run(coord, 91)
+    return coord.writes()
+
+
+_pa_warm_at = _pa_warm_lease(21.0)
+_pa_warm_below = _pa_warm_lease(20.9)
+R.check(
+    "a room exactly at the plan's temperature keeps the DHW-only lease past it; "
+    "one 0.1 K below is handed Heating + DHW",
+    _pa_warm_at == []
+    and ("select", "select_option", "Heating + DHW") in _pa_warm_below,
+    f"at {_pa_warm_at} / below {_pa_warm_below}",
+)
+
 _pa_man.device("select.pump_mode", "DHW (Hot Water)")
 _pa_man.hass.services.calls.clear()
 _pa_run(_pa_man, 2)
