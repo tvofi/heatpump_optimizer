@@ -1379,6 +1379,8 @@ def self_test() -> int:
                   f"NOT REVIEWABLE at {C[:8]}: required tests concluded red -- back to its fixer, never a reviewer "
                   "(K15 (d)) (cause: red-inherited)")
               and rl(rf_({"gate": "unread"}), ra_("not-ready", "unread"), ["gate"], ["coverage"]).startswith("#1: gate race")
+              and rl(rf_({"gate": "unread", "pr-contract": "unread"}), ra_("not-ready", "unread"), [], ["coverage"])
+              .startswith("#1: gate race")
               and rl(rf_({"gate": "unread"}), ra_("not-ready", "unread"), ["gate"], []).startswith("#1: NOT REVIEWABLE")
               and rl(rf_({}, "m: 3 -> 4"), ra_("ready", "approval"), ["gate"], []).endswith("(K15 (d)): m: 3 -> 4")
               and rl(None, None, ["tests"], []).endswith("(cause: unread)")

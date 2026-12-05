@@ -4510,6 +4510,24 @@ def self_test() -> int:
             a_, f_ = check(f"carry 2 one_pr state line: {label}", [
                 (f"the line reads {want}", got == [f"#78 [fix/78] {want}"])])
             total, failed = total + a_, failed + f_
+        # Part E: a failed gathering falls to `_classify_reading`, whose WAIT names its pending contexts
+        # (not its reds); null: a green classify reads GREEN.
+        def _unread(self, *a, **k):
+            raise mt.Stop("head", "unread")
+        _was_rf, _was_ca = mt.Train.readiness_facts, mt.Train.classify_at
+        try:
+            mt.Train.readiness_facts = _unread
+            for label, got_, want in (("WAIT names classify's pending", ("wait", ["closures"], ["tests"]), "WAIT:closures"),
+                                      ("null: a green classify reads GREEN", ("green", [], []), "GREEN")):
+                mt.Train.classify_at = lambda self, h, runs, req, got_=got_: got_
+                t = tick(prs=[pr_obj(78, H1)], runs_at={H1: both})
+                t.one_pr("PRS", pr_obj(78, H1), None, t.required("PRS"))
+                got = [l["text"] for l in t.sections["PRS"] if l["text"].startswith("#78 [fix/78] ")]
+                a_, f_ = check(f"part E one_pr, the gathering unread: {label}", [
+                    (f"the line reads {want}", got == [f"#78 [fix/78] {want}"])])
+                total, failed = total + a_, failed + f_
+        finally:
+            mt.Train.readiness_facts, mt.Train.classify_at = _was_rf, _was_ca
         q78 = tmp / "q78.json"
         q78.write_text(json.dumps([{"pr": 78, "verdict": H1}]))
         for label, runs, want in (("a required context with no run is no stall", [run_obj("tests")], False),
