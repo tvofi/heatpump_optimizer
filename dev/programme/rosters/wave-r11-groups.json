@@ -12796,7 +12796,9 @@
     "tools/audit/seat/proof_watch.py",
     "tools/audit/seat/ledger.py"
    ],
-   "carry": [],
+   "carry": [
+    "From r11-instr-head-readiness-p3, body item ac46115a: Part E (orchestrator_tick.py's review and merge readers, proof_watch.py's `required_state`), a split part the approved plan names, is not built here: neither file is in this group's roster files. Carry: R11-INSTR-head-readiness-P4 (items ac46115a)"
+   ],
    "brief": "Part E of the approved design of R11-INSTR-head-readiness (design 63adc2d194, section 2 part E; design-verdict/R11-INSTR-head-readiness approves it; parts A, B, C and D are merged or handed off in R11-INSTR-head-readiness and R11-INSTR-head-readiness-P3, whose handed-off head takes no carry): the tick's review and merge readers in tools/audit/seat/orchestrator_tick.py and the merge-stage reader in tools/audit/seat/proof_watch.py (its required_state) call head_ready's gathering method instead of each deriving red and pending from check runs, under the design's section 0 rule (no new arm; the tick shrinks by extraction), and the merge-level function moves into tools/audit/seat/ledger.py as the design's section 2 part E states. No designer: the design is approved. Built on the merged heads of R11-CARRY-MERGE-TRAIN and R11-CARRY-TICK-OWED, re-reading both diffs at dispatch; the line numbers the design cites are the design's snapshot, so re-measure each at your own merge base. Failing self-test first, mutation proof and a null control for each reader, as the design's part A null control. The owner's open question about row R (whether a named unrelated red blocks review and merge) is the owner's; no cell of that row changes in this group.",
    "resume": {
     "stage": "not-started",
