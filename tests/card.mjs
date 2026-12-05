@@ -3191,13 +3191,16 @@ check("the hand-scheduled reason has a label",
   // is the month row's own: the sensor's attribute, which follows the price in
   // force now, is set to the other label and must not move a note. The null
   // control is the page above: no wood, no note and no badge.
-  const rcpWood = (lang, rowCost) => {
+  // removed: wood taken out of the config after the month was booked, so the
+  // sensor carries no label and the plan no wood view; only the row does.
+  const rcpWood = (lang, rowCost, removed = false) => {
     const st = JSON.parse(JSON.stringify(rcpStates));
     const sav = st["sensor.heat_pump_optimizer_monthly_savings"].attributes;
     sav.saving_wood_cost = rowCost === "estimated" ? "not_counted" : "estimated";
     Object.assign(sav.savings_months[0], { saving_wood_cost: rowCost },
       rowCost === "not_counted" ? { savings_sek: null, savings_pct: null } : {});
-    st[DEFAULT_SPACE].attributes.wood_fuel = { ready: true, cheaper: false, show_whatif: true, slots: [] };
+    if (removed) delete sav.saving_wood_cost;
+    else st[DEFAULT_SPACE].attributes.wood_fuel = { ready: true, cheaper: false, show_whatif: true, slots: [] };
     const c = build(st);
     c.hass = { states: st, language: lang };
     c._onCardClick({});
@@ -3230,6 +3233,11 @@ check("the hand-scheduled reason has a label",
     `${rcpWoodEstEn.join("|")} || ${rcpWoodEstSv.join("|")}`);
   check("no wood note and no wood badge without wood",
     rcpWoodNotes(rcpPage).join("") === "");
+  const rcpWoodGone = ["not_counted", "estimated"].map((cost) => rcpWoodNotes(rcpWood("en", cost, true)).join("|"));
+  check("a month booked with wood keeps its note and badge once wood is removed from the config, by its own row",
+    rcpWoodGone[0] === rcpWoodUnEn.join("|") && rcpWoodGone[1] === rcpWoodEstEn.join("|") &&
+    /Saved 148\.00 SEK/.test(rcpWood("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted", true)),
+    rcpWoodGone.join(" || "));
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.
