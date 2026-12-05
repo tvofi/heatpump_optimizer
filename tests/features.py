@@ -2241,83 +2241,45 @@ R.check(
 )
 
 
-# The wood arm (R11-D12-wood-hp-tank-probe, survey gap G1): ``hp_tank_temp``
-# is the useful floor of the wood energy and the reference of the
-# displacement. The detector's contract is zero when a needed sensor is
-# missing, so the level is a buffer probe reading ok (or, in combi, the hot
-# water probe reading the same store), or the two-tank model's own plan
-# state; otherwise None. Wood 70/60 degC (mean 65), outlet 55.
+# The wood arm (R11-D12-wood-hp-tank-probe, D12 G1): ``hp_tank_temp`` is a probe reading ok (combi: either probe of the
+# one store) or the two-tank model's plan state, else None ("zero when any needed sensor is missing"). Wood 70/60, outlet 55.
 def _r10bo_wood_expect(hp):
     if hp is None:
         return None, 0.0, 0.0
-    energy = (max(0.0, 65.0 - (hp + _r10bo_eh.WOOD_TANK_MIN_MARGIN))
-              * 1000.0 * _r10bo_eh.WATER_SPECIFIC_HEAT)
+    energy = max(0.0, 65.0 - (hp + _r10bo_eh.WOOD_TANK_MIN_MARGIN)) * 1000.0 * _r10bo_eh.WATER_SPECIFIC_HEAT
     return round(energy, 6), round(min(1.0, max(0.0, (55.0 - hp) / (70.0 - hp))), 6), None
 
 
-#: The two-tank model needs a throttling valve (the rig's), two zones and a
-#: wood-tank probe (``topology_layout_valid``); combi needs a store-sized
-#: buffer (the rig's 500 L) and hot water on.
-_r11wp_two_tank = {"two_zone_mode": "on", "topology_layout": "two_tank_4way"}
-_r11wp_combi = {"dhw_combi_tank_enabled": True, "dhw_enabled": True}
-
-
 def _r11wp(wood=True, **kw):
-    """(hp_tank_temp per cycle, (energy, displacement, free heat or None), two-tank, combi)."""
     _, _, obs, coord = _r10bo_run(wood=wood, **kw)
     st, p = coord._external_heat.state, getattr(coord, "_ctx", coord)._thermal_params
-    out = (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6),
-           round(st.displacement, 6), 0.0 if st.free_heat_kw == 0.0 else None)
-    return [o.hp_tank_temp for o in obs], out, p.two_tank_modelled, p.combi_tank_active
+    return ([o.hp_tank_temp for o in obs], (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6), round(
+        st.displacement, 6), 0.0 if st.free_heat_kw == 0.0 else None), p.two_tank_modelled, p.combi_tank_active)
 
 
-# (arm, rig arguments, hp_tank_temp per cycle, two-tank, combi). The plan seeds
-# 41.0 and 43.0 at the two cycles; the base passed the seed, or the 40 degC
-# default with no plan, wherever no probe read.
-_r11wp_rows = (
-    ("probe_ok", dict(probe=38.0), [38.0, 38.0], False, False),
-    ("probe_ok_two_tank", dict(probe=38.0, extra=_r11wp_two_tank), [38.0, 38.0], True, False),
-    ("probe_unavailable", dict(probe="unavailable"), [None, None], False, False),
-    ("probe_unavailable_two_tank", dict(probe="unavailable", extra=_r11wp_two_tank),
-     [41.0, 43.0], True, False),
-    ("unmapped_seed", {}, [None, None], False, False),
-    ("unmapped_no_plan", dict(trajectory=()), [None, None], False, False),
-    ("two_tank_seed", dict(extra=_r11wp_two_tank), [41.0, 43.0], True, False),
-    ("two_tank_no_plan", dict(trajectory=(), extra=_r11wp_two_tank), [None, None], True, False),
-    ("combi_dhw_probe", dict(dhw_probe=47.0, extra=_r11wp_combi), [47.0, 47.0], False, True),
-    ("combi_buffer_probe", dict(probe=38.0, dhw_probe=47.0, extra=_r11wp_combi),
-     [38.0, 38.0], False, True),
-    ("combi_no_probe", dict(extra=_r11wp_combi), [None, None], False, True),
-)
-_r11wp_got = {arm: _r11wp(**kw) for arm, kw, *_ in _r11wp_rows}
-_r11wp_bad = [
-    (arm, _r11wp_got[arm], hp, tt, cb) for arm, _kw, hp, tt, cb in _r11wp_rows
-    if _r11wp_got[arm] != (hp, _r10bo_wood_expect(hp[-1]), tt, cb)
-]
-R.check(
-    "R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe "
-    "reading or the two-tank model's plan state, else None, and wood energy, "
-    "displacement and free heat follow it (each matrix row)",
-    not _r11wp_bad,
-    "rows off (arm, got, want hp, two-tank, combi)=%r" % (_r11wp_bad,),
-)
-# Gated off: the detector's free heat is zero on both ends whatever the level;
-# with no wood probes at all (no furnace) every output is as at base.
-_r11wp_off = {
-    "furnace_off": _r11wp(extra={"wood_furnace_enabled": False}),
-    "detection_off": _r11wp(extra={"external_heat_detection_enabled": False}),
-    "furnace_off_probe": _r11wp(probe=38.0, extra={"wood_furnace_enabled": False}),
-    "no_wood_probes": _r11wp(wood=False),
-}
-R.check(
-    "R11-D12-wood-hp-tank-probe: a gated-off detector hands the solve no free "
-    "heat, and an install with no wood probes publishes no wood energy",
-    all(out[1:] == (0.0, 0.0) for _hp, out, *_ in _r11wp_off.values())
-    and _r11wp_off["no_wood_probes"][1] == (None, 0.0, 0.0)
-    and _r11wp_off["furnace_off"][0] == [None, None]
-    and _r11wp_off["furnace_off_probe"][1][0] == _r10bo_wood_expect(38.0)[0],
-    "off arms=%r" % (_r11wp_off,),
-)
+# Rows (arm, rig arguments, hp_tank_temp per cycle, two-tank, combi); plan seeds 41.0, 43.0; the rig's valve and 500 L buffer.
+_r11wp_tt, _r11wp_cb = {"two_zone_mode": "on", "topology_layout": "two_tank_4way"}, {"dhw_combi_tank_enabled": True, "dhw_enabled": True}
+_r11wp_bad = [(arm, got, hp) for arm, kw, hp, tt, cb in (
+    ("probe_ok", dict(probe=38.0), [38.0] * 2, False, False),
+    ("probe_ok_two_tank", dict(probe=38.0, extra=_r11wp_tt), [38.0] * 2, True, False),
+    ("probe_unavailable", dict(probe="unavailable"), [None] * 2, False, False),
+    ("probe_unavailable_two_tank", dict(probe="unavailable", extra=_r11wp_tt), [41.0, 43.0], True, False),
+    ("unmapped_seed", {}, [None] * 2, False, False),
+    ("unmapped_no_plan", dict(trajectory=()), [None] * 2, False, False),
+    ("two_tank_seed", dict(extra=_r11wp_tt), [41.0, 43.0], True, False),
+    ("two_tank_no_plan", dict(trajectory=(), extra=_r11wp_tt), [None] * 2, True, False),
+    ("combi_dhw_probe", dict(dhw_probe=47.0, extra=_r11wp_cb), [47.0] * 2, False, True),
+    ("combi_buffer_probe", dict(probe=38.0, dhw_probe=47.0, extra=_r11wp_cb), [38.0] * 2, False, True),
+    ("combi_no_probe", dict(extra=_r11wp_cb), [None] * 2, False, True),
+) if (got := _r11wp(**kw)) != (hp, _r10bo_wood_expect(hp[-1]), tt, cb)]
+R.check("R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, "
+        "else None, and wood energy, displacement and free heat follow it (each matrix row)", not _r11wp_bad, "rows off=%r" % (_r11wp_bad,))
+_r11wp_off = {arm: _r11wp(**kw) for arm, kw in (
+    ("furnace_off", dict(extra={"wood_furnace_enabled": False})), ("no_wood_probes", dict(wood=False)),
+    ("detection_off", dict(extra={"external_heat_detection_enabled": False})), ("furnace_off_probe", dict(probe=38.0, extra={"wood_furnace_enabled": False})))}
+R.check("R11-D12-wood-hp-tank-probe: a gated-off detector hands the solve no free heat whatever the level, and an install with no wood probes publishes no wood energy",
+        all(out[1:] == (0.0, 0.0) for _hp, out, *_ in _r11wp_off.values()) and _r11wp_off["furnace_off"][0] == [None] * 2 and _r11wp_off[
+            "no_wood_probes"][1][0] is None and _r11wp_off["furnace_off_probe"][1][0] == _r10bo_wood_expect(38.0)[0], "off arms=%r" % (_r11wp_off,))
 
 # --- R10-DEMAND-OVERBOOK (#2499): the slab advances by the heat delivered ----
 R.section("R10-DEMAND-OVERBOOK: the unsensed slab advances by metered heat (#2499)")
