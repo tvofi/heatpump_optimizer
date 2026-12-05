@@ -19,8 +19,11 @@ entities whose baseline is a computed row registers a release function
 instead (:func:`register_release`), armed as a neutral entry. Restores run
 in registration order, and :func:`async_cycle` runs them from every cycle:
 all of them while the mode is Off, which retries a restore that failed and
-catches a write that raced the mode change, and those registered
-``stale=True`` while the plan is stale, when the cycle stops actuating.
+catches a write that raced the mode change, those registered
+``stale=True`` while the plan is stale, when the cycle stops actuating, and
+those registered ``cooling=True`` while the pump's mode reads cooling: the
+space circuit's entities, which the user's season takes back
+(``supply_hold``).
 
 **Baseline.** A consumer with a fixed ``neutral`` (the heat curve's offset
 kind: 0) is restored to it, on the entity its current config names; its armed
@@ -110,15 +113,21 @@ _RELEASES: dict[str, Release] = {}
 #: Every registered key in registration order, the order restores run in ->
 #: whether a stale plan restores it too.
 _STALE: dict[str, bool] = {}
+#: Consumer key -> whether the pump's mode reading cooling restores it too.
+_COOLING: dict[str, bool] = {}
 
 
-def register_consumer(key: str, factory: Factory, write: Writer | None = None, *, stale: bool = False) -> None:
+def register_consumer(
+    key: str, factory: Factory, write: Writer | None = None, *, stale: bool = False, cooling: bool = False,
+) -> None:
     """Make ``key`` restorable: ``factory(config)`` is its restorer, or None unconfigured.
 
     ``stale``: restored on a stale plan too, for an entity whose command is cut from the plan.
+    ``cooling``: restored while the pump's mode reads cooling, for an entity of the space circuit.
     """
     _CONSUMERS[key] = factory
     _STALE[key] = stale
+    _COOLING[key] = cooling
     if write is not None:
         _WRITERS[key] = write
 
@@ -303,13 +312,13 @@ async def _land(
 
 async def async_restore(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str,
-    *, stale_only: bool = False,
+    *, only: Mapping[str, bool] | None = None,
 ) -> int:
     """Restore every armed consumer; the number of restores that landed.
 
     Called on the transition into ``MODE_OFF``, from ``async_unload_entry``
-    and by :func:`async_cycle`; ``stale_only`` keeps it to the consumers a
-    stale plan restores. In registration order, one attempt per key, a key
+    and by :func:`async_cycle`; ``only`` keeps it to the keys it maps to
+    True. In registration order, one attempt per key, a key
     whose restore is in flight left to that restore; saved only when the
     armed set changed. A consumer no longer configured is disarmed
     unwritten: its entity is no longer the optimizer's to write.
@@ -317,7 +326,7 @@ async def async_restore(
     held = await _armed_record(hass, entry)
     before, sent = dict(held.armed), 0
     for key in [k for k in _STALE if k in before] + [k for k in before if k not in _STALE]:
-        if key in held.busy or key not in held.armed or (stale_only and not _STALE.get(key)):
+        if key in held.busy or key not in held.armed or (only is not None and not only.get(key)):
             continue
         held.busy.add(key)
         try:
@@ -357,18 +366,21 @@ async def _restore_key(
 
 
 async def async_cycle(
-    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, off: bool, stale: bool
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, off: bool, stale: bool,
+    cooling: bool = False,
 ) -> int:
     """Once per cycle: restore what is still armed while the optimizer has let go.
 
     ``off`` (the mode is Off) restores every armed key, which retries a
     restore that failed at the mode change (D16-s3-04); ``stale`` (the plan
     is stale in a plan mode) restores the ``stale=True`` keys (D16-s1-04);
-    neither writes nothing. Nothing armed is a dictionary test.
+    ``cooling`` (the pump's mode reads cooling) the ``cooling=True`` keys;
+    none writes nothing. Nothing armed is a dictionary test.
     """
-    if not (off or stale) or not (await _armed_record(hass, entry)).armed:
+    if not (off or stale or cooling) or not (await _armed_record(hass, entry)).armed:
         return 0
-    return await async_restore(hass, entry, config, "mode_off" if off else "plan_stale", stale_only=not off)
+    only = None if off else {k: (stale and _STALE[k]) or (cooling and _COOLING.get(k, False)) for k in _STALE}
+    return await async_restore(hass, entry, config, "mode_off" if off else "plan_stale" if stale else "cooling", only=only)
 
 
 async def async_mode_change(

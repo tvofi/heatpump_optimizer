@@ -3404,11 +3404,12 @@ def _space_pump_to_drive(coord: Any) -> str | None:
     None both when none is configured and when the plan is stale in a mode
     that actuates it (#1449): `_apply_action` refuses a plan `_plan_is_stale`
     has declared unfit, and the space pump reads the same retained plan --
-    its `idx` is the expired horizon's last step -- so it is held with it.
+    its `idx` is the expired horizon's last step -- so it is held with it;
+    and while the pump's mode reads cooling (`_space_let_go`).
     The VVC's half of the same method is not held: it follows the user's DHW
     window schedule, which cannot go stale.
     """
-    if _plan_let_go(coord):
+    if _space_let_go(coord):
         return None
     entity = getattr(coord, "_ctx", coord)._config.space_circulation_pump_entity
     return str(entity) if entity else None
@@ -3422,6 +3423,20 @@ def _plan_let_go(coord: Any) -> bool:
     written on it, and ``off_restore.async_cycle`` hands them back.
     """
     return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
+
+
+def _cooling(coord: Any) -> bool:
+    """Whether the pump's mode reads cooling (``pump_arbiter.cooling_mode``, the
+    supply switch's and the set-point's predicate): the user's season."""
+    return pump_arbiter.cooling_mode(coord.arbiter_inputs(), coord._pump_signals) is not None
+
+
+def _space_let_go(coord: Any) -> bool:
+    """Whether the space circuit's writers -- its circulation pump, the valve
+    target and the heat-curve displace -- leave it alone: the plan let go, or
+    the user's cooling season (``supply_hold``), whose restore
+    ``off_restore.async_cycle`` runs on the ``cooling=True`` keys."""
+    return _plan_let_go(coord) or _cooling(coord)
 
 
 def _tail_freeze(coord: Any) -> str | None:
@@ -7469,7 +7484,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
-        if not (action := self._current_action) or self._mode == MODE_OFF or _plan_let_go(self):
+        if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
             return
         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
@@ -7513,7 +7528,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _plan_let_go(self):
+        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
             return
         entity_id = ctx._config.mixing_valve_write_entity
         if not entity_id:
@@ -7573,10 +7588,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off and a stale plan write only the restore of what is still armed: a failed
-        # one's retry, and the hand-back on staleness, which a latched fault holds.
-        stale = _plan_let_go(self)
-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
+        # Off, a stale plan and a cooling mode write only the restore of what is still
+        # armed: a failed one's retry, and the hand-back on staleness or cooling, which
+        # a latched fault holds.
+        stale, held = _plan_let_go(self), fault_hold.held(self.entry)
+        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF,
+                                      stale and not held, _cooling(self) and not held)
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
