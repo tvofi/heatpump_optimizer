@@ -1,0 +1,11 @@
+KILLED   A group_model legacy-before-table | roster_lib:rc1:FAIL group_model: model.<role> first, a string model is the fixer's only, then <role>Model; none is (None, '') ; cloud_dispatch:rc0:roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lag ; plan_table:rc1:plan_table: live overlay names no roster group: ['R9-NOPE'] ; review_strength:rc0:review_strength self-test: 146 checks, 0 failed
+KILLED   B string model for every role | roster_lib:rc1:FAIL group_model: model.<role> first, a string model is the fixer's only, then <role>Model; none is (None, '') ; cloud_dispatch:rc1:roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lag
+KILLED   C fire_stamp no except | owed_watch:rc1:ValueError: month must be in 1..12, not 13 ; sweep_gantt:rc1:ValueError: month must be in 1..12, not 13 ; verdict_audit:rc1:ValueError: month must be in 1..12, not 13
+KILLED   D FIRED_STAMP drop FIRED lead | owed_watch:rc1:roster_lib: origin/handoff/audit-r11-roster is absent in this clone (fetch it); reading origin/main, which lag ; sweep_gantt:rc1:AssertionError: (['2026-11-06T10:00Z FIRED G-S', '2026-11-06T10:00 FIRED G-S', '2026-11-06T10:00:15Z FIRED G-S ; verdict_audit:rc1:verdict_audit self-test: 20 checks, 4 failed
+KILLED   E row_group exact only | review_strength:rc1:review_strength self-test: 146 checks, 1 failed
+KILLED   F row_group shortest prefix first | review_strength:rc1:review_strength self-test: 146 checks, 1 failed
+KILLED   G row_group first match only | review_strength:rc1:review_strength self-test: 146 checks, 1 failed
+SURVIVED H recent_fired > not >= | sweep_gantt:rc0:sweep_gantt self-test: 18 checks, 0 failed
+KILLED   I model_refusal never refuses | cloud_dispatch:rc1:roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lag
+KILLED   J plan_table roles swapped | plan_table:rc1:plan_table: live overlay names no roster group: ['R9-NOPE']
+SURVIVED K verdict_audit >= to > | verdict_audit:rc0:verdict_audit self-test: 20 checks, 0 failed
