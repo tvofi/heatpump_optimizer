@@ -13024,7 +13024,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "fixer fired 12:24Z, 2026-12-05"
+    "note": "fixer fired 12:24Z, 2026-12-05",
+    "pr": 4112
    },
    "carry": [],
    "source": "audit",
