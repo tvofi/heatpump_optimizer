@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run tests/entities.py's nightly-gate and drain-plan checks alone, exit 1 on a red.
 
-    python3 dev/audit/harnesses/r11_nightly_gate_block.py [gate|plan|total]...
+    python3 dev/audit/harnesses/r11_nightly_gate_block.py [gate|drain|plan|total]...
 
 entities.py runs every check in one process for tens of minutes; a mutant of
 tools/ci/nightly_gate.py or of the drain plan in tests/mutation_table.py needs
@@ -31,6 +31,7 @@ import nightly_status as _nstatus  # noqa: E402,F401
 SRC = Path("tests/entities.py").read_text()
 BLOCKS = {
     "gate": ("# The nightly change gate (owner order", 3),
+    "drain": ("# --drain (R9 F10.5)", 1),
     "plan": ("# The drain plan (R11-CI-MUTATION-BUDGET)", 1),
     "total": ("# The one-way total (carry of 2026-12-05)", 1),
 }

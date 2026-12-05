@@ -39344,6 +39344,8 @@ try:
         _pl_ok["baselines"] == {"tests/x.py": [0, 0, 2.0]}
         and _mut.ScriptRun(*_pl_ok["baselines"]["tests/x.py"]).seconds == 2.0,
         _PL_REFUSED == [None, None, None, None],
+        _mut.anchor_cost([dict(_PL_UN[0], drivers=["tests/stress.py", "tests/x.py"])],
+                         {"tests/stress.py": 100.0, "tests/x.py": 2.0}, {}) == 2.0,
         [m["anchor"] for g in _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py"], 3) for m in g]
         == [m["anchor"] for m in _mut.drain_pool(_PL_UN, _PL_CL, ["tests/x.py"], 3, 99)],
     ]
@@ -39352,10 +39354,11 @@ except Exception as _pl_exc:  # noqa: BLE001 -- one red check, never a partial r
 R.check(
     "the drain plan deals whole anchors by their charged sweep under each shard's budget; "
     "a plan of another head or shard count is refused (the draw falls back to drain_pool)",
-    _PL_GOT == [True] * 7,
+    _PL_GOT == [True] * 8,
     "(balanced deal at 8 s of 10, reach-skipped run frees a third anchor, a run over "
     "the budget fits nowhere, shard 2's sites in order, baselines round-trip, "
-    f"stale/absent plans refused, drain_order is drain_pool's walk) -> {_PL_GOT}",
+    f"stale/absent plans refused, an EXCLUSIVE driver uncharged, drain_order is drain_pool's "
+    f"walk) -> {_PL_GOT}",
 )
 
 # The push half. On the measured head every pin applies once and a second
