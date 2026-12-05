@@ -58,6 +58,9 @@ def _span(start: str, checks: int) -> str:
 
 
 def main(argv: list[str]) -> int:
+    s = SRC.index('_ng_spec = _cig_util.spec_from_file_location(')
+    exec("import importlib.util as _cig_util\n"  # noqa: S102 -- the tree's own import
+         + SRC[s:SRC.index("_ng_spec.loader.exec_module(_ng)\n", s) + 33], globals())
     exec(_span(PRELUDE[0], 1), globals())  # noqa: S102 -- the tree's own checks
     s = SRC.index(PRELUDE[1])
     exec(SRC[s:SRC.index("}\n", s) + 2], globals())  # noqa: S102

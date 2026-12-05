@@ -24091,9 +24091,17 @@ R.check(
 # the resolved tag, never the raw input.
 _NHA_FLOOR = [s for s in _NHA_STEPS if "tests/ha_floor.py verify" in s]
 _NHA_RESOLVE = [s for s in _NHA_STEPS if "id: tag\n" in s]
+_ng_spec = _cig_util.spec_from_file_location("nightly_gate", "tools/ci/nightly_gate.py")
+_ng = _cig_util.module_from_spec(_ng_spec)
+_ng_spec.loader.exec_module(_ng)
+# nightly.yml's arms are the change gate's `ha_images`, which a forced night
+# (every arm owed) reads as both.
 _NHA_MATRICES = [
-    _j.split("image: [", 1)[-1].split("]", 1)[0]
-    for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))
+    _NHA_JOB.split("image: [", 1)[-1].split("]", 1)[0],
+    json.loads(_ng.outputs({_l: (True, "") for _l in _ng.LANES}, None, False, "s", "v")
+               ["ha_images"])
+    if "image: ${{ fromJSON(needs.nightly-gate.outputs.ha_images) }}"
+    in _workflow_job(_NIGHTLY_YML, "nightly-ha") else None,
 ]
 R.check(
     "nightly-ha re-asks the floor-names snapshot in the floor's own image",
@@ -24105,7 +24113,7 @@ R.check(
 R.check(
     "both nightly-ha matrices run exactly the floor and the latest stable, and "
     "the floor arm's tag is the one hacs.json declares, read by the action",
-    _NHA_MATRICES == ['"floor", "stable"', '"floor", "stable"']
+    _NHA_MATRICES == ['"floor", "stable"', ["floor", "stable"]]
     and len(_NHA_RESOLVE) == 1
     and 'json.load(open("hacs.json"))["homeassistant"]' in _NHA_RESOLVE[0]
     and '"$IMAGE" = floor' in _NHA_RESOLVE[0]
@@ -37415,9 +37423,6 @@ R.check(
 # lane; no record, a last sha off main's ancestry, or a forced run (the gate
 # disabled) runs every lane. The reporter half: a lane the gate skipped is
 # satisfied only by the recorded run showing that job green at that sha.
-_ng_spec = _importlib_util.spec_from_file_location("nightly_gate", "tools/ci/nightly_gate.py")
-_ng = _importlib_util.module_from_spec(_ng_spec)
-_ng_spec.loader.exec_module(_ng)
 try:
     _NG_PATHS = _ng.all_paths()
     _NG_REC = {"sha": "a" * 40, "ha": "2026.12.0",
@@ -39529,11 +39534,12 @@ R.check(
 _dr_at = _MUT_BODY.find("    if args.drain:\n        head = ")
 R.check(
     "--drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched",
-    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,\n" in _MUT_BODY
+    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max,\n" in _MUT_BODY
+    and "plan, why = load_plan(args.plan, _rev(ROOT, \"HEAD\") or \"\", shard)" in _MUT_BODY
     and "status = write_drain(Path(args.drain), entries, head, survivors,\n" in _MUT_BODY
     and 'how="--drain"' in _MUT_BODY
     and 0 < _dr_at < _MUT_BODY.find("        budgets.setdefault(\"killed_by\", {}).update(entries)")
-    and "and not (args.pin_killed or args.drain or args.anchor)):" in _MUT_BODY,
+    and "and not (args.pin_killed or args.drain or args.anchor\n" in _MUT_BODY,
     f"drain branch at {_dr_at}",
 )
 
@@ -39546,7 +39552,8 @@ _ml_push = _workflow_job(_NIGHTLY_YML, "mutation-ledger-push")
 _ML_MISSING = [w for w, job in (
     ('--scope full --drain "$out" --shard ${{ matrix.shard }}/4', _ml_meas),
     ("--max 80 --jobs 4", _ml_meas),
-    ("--budget-minutes 270", _ml_meas),
+    ("--budget-minutes 200", _ml_meas),
+    ('--plan "$RUNNER_TEMP/drain-plan/plan.json"', _ml_meas),
     ("shard: [1, 2, 3, 4]", _ml_meas),
     ("pattern: mutation-ledger-*", _ml_push),
     ("m.merge_pin_shards(sys.argv[1], sys.argv[2])", _ml_push),
@@ -39587,7 +39594,8 @@ _REACH: list = []
 try:
     for _rv in _NIGHTLY_EVENTS:
         for _rr in ("refs/heads/main", "refs/heads/fix/x"):
-            _rx = {"github.event_name": _rv, "github.ref": _rr, "inputs.lanes": "all"}
+            _rx = {"github.event_name": _rv, "github.ref": _rr, "inputs.lanes": "all",
+                   **_ns_gate_open(_NIGHTLY_YML)}
             _r_meas = _gh_eval(_gh_if(_ml_meas), _rx)
             _r_push = _gh_eval(_gh_if(_ml_push), {
                 **_rx, "needs.mutation-ledger.result": "success" if _r_meas else "skipped"})
@@ -39637,7 +39645,8 @@ try:
                                        "needs.closure-scope.outputs.nightly_ha": _nf})
             # nightly.yml lists push, schedule and dispatch alone.
             _ngot_n = _nv in _NIGHTLY_EVENTS and _gh_eval(
-                _NHA_NIGHT_IF, {"github.event_name": _nv, "inputs.lanes": "all"})
+                _NHA_NIGHT_IF, {"github.event_name": _nv, "inputs.lanes": "all",
+                                **_ns_gate_open(_NIGHTLY_YML)})
             _nwant = _nv == "pull_request" and _nf == "true"
             _nwant_n = _nv in ("schedule", "workflow_dispatch")
             if (_ngot, _ngot_n) != (_nwant, _nwant_n):
@@ -42059,7 +42068,8 @@ R.check(
 # pull request's pin step only to a base program that has the flag.
 _MUT_BW_MISSING = [(j, w) for j, w in (
     ("mutation-nightly", "--budget-minutes 270"),
-    ("mutation-ledger", "--budget-minutes 270"),
+    ("mutation-ledger", "--budget-minutes 200"),
+    ("mutation-ledger-plan", "--budget-minutes 200"),
     ("mutation-pins", "&& budget=(--budget-minutes 260)"),
     ("mutation-pins", '"${budget[@]}" "${shard[@]}" 2>&1 | tee "$RUNNER_TEMP/pin-run.txt"'),
     # The budget's ceilings, derived 2026-10-09 from the draw_range-class
