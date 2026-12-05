@@ -1,0 +1,8 @@
+MUT [sum(not verdict_first(repo_dir, c).endswith(SEAT_REFUSED)] ->   FAIL a seat-refused verdict is not a round: the next design reviewer is told the same round
+  FAIL a revise of any other class still counts as a round and still dispatches the designer (null control)
+cloud_dispatch self-test: 226 checks, 2 failed
+MUT [return first if first.startswith("Design blocked:") else ""] -> 
+MUT [return r.stdout.partition("\n")[0] if r.returncode == 0 else ""] ->   FAIL a designer is refused over a design reviewer's seat-refused verdict, which names the reviewer to re-dispatch
+  FAIL a seat-refused verdict is not a round: the next design reviewer is told the same round
+  FAIL a revise of any other class still counts as a round and still dispatches the designer (null control)
+cloud_dispatch self-test: 226 checks, 3 failed
