@@ -486,6 +486,26 @@ def _d12_matrix() -> None:
     check("D12 room sensor absent: cold lease holds the block off; outdoor absent too: nothing does",
           lambda: boost_mod.block_release_reason(None, "space", NOW, _snap(state=no_room)) == boost_mod.RELEASE_COLD
           and boost_mod.block_release_reason(None, "space", NOW, _snap(state=no_out)) is None)
+    # D12 E9: cooling x tankless, the row the extend filter protects: with the
+    # space block freed, an extension starts no full block, so the link writes
+    # no OFF over cooling. Null control: the same extension over a live block keeps it OFF.
+    cfg = {"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": "switch.hp"}
+    links = {}
+    for row, free in (("freed", True), ("live", False)):
+        c = _panel_coord(dhw=False, config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("on")})
+        _press_all(c, hours=4)
+        _applied(c)
+        first = _link(c, None)
+        if free:
+            asyncio.run(boost_mod.set_block(c, "space", False, refresh=False))
+            _applied(c)
+            first = (first, _link(c, "off"), _link(c, "on"))
+        _press_all(c, extend=H)
+        _applied(c)
+        links[row] = (first, _link(c, "off" if not free else "on"))
+    check("D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; "
+          "null control: over a live block the supply stays OFF",
+          lambda: links["freed"] == ((False, True, None), None) and links["live"] == (False, False))
 
 
 def main() -> int:

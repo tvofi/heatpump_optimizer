@@ -358,6 +358,45 @@ def _one_helper() -> None:
           lambda: asked == 1 and direct.refreshes == 1)
 
 
+def _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw) -> None:
+    """D12 rows of ``_block_targets``' extend arm that the freed-side loop
+    above leaves: an extension adds to the live blocks alone, so a channel
+    not live (freed, lapsed, boosted) stays as it was, and a tankless entry
+    with its space block freed starts nothing. The live tankless row is the
+    null control: its extension adds the hour."""
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    _run(sw_space.async_turn_off())
+    _run(sw_dhw.async_turn_off())
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E4 tank, both channels freed: extend starts no block",
+          lambda: tank.blocked == {} and not tank.full_block())
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    lapsed = dt_mod.now() - M
+    tank.blocked[DHW] = lapsed
+    end = tank.blocked[SPACE]
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E7 tank, hot water's block lapsed unexpired: extend adds to space alone, the lapsed end kept",
+          lambda: tank.blocked.get(DHW) == lapsed and tank.blocked[SPACE] == end + H)
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    call(channel=SPACE, entry_id="tank", duration=60)
+    boost_end, end = tank.until[SPACE], tank.blocked[DHW]
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E8 tank, space boosted beside a hot-water block: extend adds to hot water alone, the boost kept",
+          lambda: tank.until.get(SPACE) == boost_end and SPACE not in tank.blocked
+          and tank.blocked[DHW] == end + H)
+    call(channel="all", block=True, entry_id="tank", active=False)
+    call(channel=SPACE, entry_id="tank", active=False)
+    sw_tl = switch_mod.BlockSpaceSwitch(coords["tankless"], coords["tankless"].entry)
+    end = tankless.blocked[SPACE]
+    call(channel="all", block=True, entry_id="tankless", extend=60)
+    check("D12 E5 tankless, space block live (null control): extend adds the hour",
+          lambda: tankless.blocked[SPACE] == end + H and DHW not in tankless.blocked)
+    _run(sw_tl.async_turn_off())
+    call(channel="all", block=True, entry_id="tankless", extend=60)
+    check("D12 E6 tankless, space block freed: extend starts no block",
+          lambda: tankless.blocked == {})
+
+
 def _tail() -> None:
     tails = {m: _rounded_hours(boost_mod.settle_tail(None if m is None else m * M))
              for m in (None, 120, 180, 240, 480, 600)}
@@ -439,6 +478,7 @@ def _block_panel_service() -> None:
     call(channel="all", block=True, entry_id="tankless", duration=240)
     check("a tankless entry's panel block is its space block alone, a full block",
           lambda: tankless.length_of(SPACE, block=True) == 4 * H and DHW not in tankless.blocked)
+    _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw)
     call(channel="all", block=True, entry_id="tank", active=False)
     check("active: false clears both channels",
           lambda: tank.blocked == {} and tank.block_length == {})
