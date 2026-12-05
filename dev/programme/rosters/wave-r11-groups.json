@@ -13285,6 +13285,47 @@
     "From pull request 4014 (r11-seam-combi-split, merged at a181b4980a), its body's Red checks item routed to R11-INSTR-mutation-proof, which is done (pull request 4034) and takes no carry; routed here by the carry-route seat, 2026-12-05, on the owner's instruction of 2026-12-04 that carries are always routed to live groups. Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\n- `tests / mutation` (job 144322181839, at 36ee0cea99; job 144188252003 before it read the same): `MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 5 not started for --budget-minutes`, the five NOT RUN being heat_energy.py:306 CMP_BOUND, heat_energy.py:302 GUARD_OFF, optimizer.py:6771 GUARD_OFF, optimizer.py:6776 GUARD_OFF and heat_energy.py:306 RETURN_DEL. Cause: `drive_pool` (tests/mutation_table.py) charges each site its whole serial sweep plus the EXCLUSIVE tail at admission (5804 s shared plus 5283 s reserved for tests/stress.py and tests/harness_headers.py, 11087 s per site against 7200 s), so the five sites cannot start within `--budget-minutes 120` at any head; instrument owner R11-INSTR-mutation-proof (#4034, which added the budget). Measured by a manual lane run, no tracked tooling changed: in a clean detached worktree at 36ee0cea991a23477d29149002a3c5c3b83b78c6, the lane's own command with only the budget raised, `python3 tests/mutation_table.py --scope changed --base 2bccf085c19e7ea56403f848fe6a77a41edd8a39 --max 10 --jobs 3 --budget-minutes 900` (base = the CI merge's origin/main; no PYTHONPATH, as the lane step sets none), 2026-12-03T20:01:29Z to 20:29:37Z, exit 0: `MUTATION TABLE PASSED`, `0 survivor(s) of 5 evaluated = 0.0%, cap 20.0%`, no site NOT RUN. Null control `heat_energy.py:48 NULL_COMMENT` survived every driver (baseline tests/env_drift.py rc=0, tests/features_inputs.py rc=0, tests/guard_pins.py rc=0, each null surviving), so a kill is not the driver's own red. Per site, `PIN RE-VERIFICATION: 5 reproduced, 0 not reproduced, 0 not re-verified`: heat_energy.py:302 GUARD_OFF, heat_energy.py:306 CMP_BOUND and heat_energy.py:306 RETURN_DEL killed by tests/features_inputs.py; optimizer.py:6771 GUARD_OFF killed by tests/features_inputs.py; optimizer.py:6776 GUARD_OFF killed by tests/guard_pins.py. These agree with the reviewer's hand kills and with each site's `killed_by` row written by mutation-autofix on this branch, so no ledger change rides this handoff. Cheaper detector: the admission arithmetic, under a second (`evidence/admit_sim.py` on handoff-wip at fa561a4a41), belongs in the instrument's own admission self-test, not this group. In the lane the five sites are unmeasured: heat_energy.py:306 CMP_BOUND, heat_energy.py:302 GUARD_OFF, optimizer.py:6771 GUARD_OFF, optimizer.py:6776 GUARD_OFF and heat_energy.py:306 RETURN_DEL, each NOT RUN because `drive_pool` charges a site its serial sweep plus the EXCLUSIVE tail at admission, more than the 120-minute `--budget-minutes` #4034 set; an instrument cause outside this diff, not built here (instrument freeze). Carry: R11-INSTR-mutation-proof"
    ],
    "source": "programme"
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "Cycle input read: what the house state is on an install with no indoor sensor. One owner (coordinator._update_current_state) decides it; every reader takes that one answer. The choice (room-list summary under its quorum rule, the open-loop plan value as buffer and slab use, or a named refusal) is a product decision and moves the climate entity's availability, so it is designed first.",
+   "carry": [],
+   "source": "audit",
+   "group": "R11-D12-no-indoor-house",
+   "size": "M",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/rooms.py",
+    "custom_components/heatpump_optimizer/climate.py"
+   ],
+   "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G1 (MEASURED, high), design first, size M: on an install with no indoor temperature entity, state.room_temperature is never written and stays at ThermalState's default 21.0, and the solve's start state, rooms.resolve's house_c (whose house_unknown gate fires only on a non-finite value), the space-pump zone-near-floor rail and the curve learner's miss all read it as the measured house, while the same cycle publishes reading_ok.upper_floor_temperature False. The survey's rooms-no-indoor harness (Appendix A) shows rooms 4 K colder leave the plan's start at 21.0 and the planned space energy unchanged at 42.75 kWh. Seat: the designer chooses what the house is with no indoor sensor (room-list summary, open-loop trajectory, or a named refusal) and the fixer builds it at the one owner, the cycle's input read in coordinator._update_current_state, read by every consumer. Readers to cover: rooms.resolve and floor_limits, the space-pump rail, the curve learner's comfort evidence, away.estimate_recovery_hours, the climate entity's availability, and the solve's start state. Combination matrix: indoor sensor mapped, absent, or mapped but stale; room list none, one room, several rooms with quorum met and not met; lift on and off; one zone and two zones (a two-zone install gates the lift); away on and off; curve learner on and off; space circulation pump mapped and absent. Null control: with an indoor sensor mapped every golden is byte-identical (the survey's indoor_21 arm). Perturbation: cold against warm rooms with no indoor sensor must move the start state. Failing test first: rooms-no-indoor harness's no_indoor_rooms_cold arm must not plan from 21.0.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): overlap admitted: coordinator.py is shared; this group owns the room read in _update_current_state, a span none of the named groups edits"
+   }
   }
  ]
 }
