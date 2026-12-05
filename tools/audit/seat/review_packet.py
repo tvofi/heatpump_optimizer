@@ -1809,6 +1809,7 @@ def _self_test() -> int:
     check("C wiring: gather and handoff read the landed carries and the hot files through landed_reading and "
           "hot_reading, and an unset train state is an unread boarded fact (None), not an empty train",
           unset_boarded is None and "landed_reading(cites, carries_at, on_roster)" in g_src
+          and "unlanded, roster_adv = [], []" in g_src
           and "hot_reading(hot_file_refusals(" in g_src and "landed_reading(landed_cites(body)" in h_src
           and "hot_reading(handoff_hot(" in h_src)
     print(f"review_packet self-test: {passed + failed} checks, {failed} failed")

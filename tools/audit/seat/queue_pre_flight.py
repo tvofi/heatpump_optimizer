@@ -327,7 +327,7 @@ def _self_test() -> int:
             if "--carry" in a:
                 return 0, world.get("carry", "CARRY: yes only automatic merges")
             if argv[:2] == ["git", "fetch"]:
-                if world.get("origin_lacks"):
+                if world.get("origin_lacks") or (world.get("sha_unadvertised") and "refs/pull/" not in a):
                     return 128, "fatal: couldn't find remote ref"
                 world["fetched"] = True
                 return 0, ""
@@ -411,6 +411,12 @@ def _self_test() -> int:
     _w = {"absent": True}
     check("D pre-flight: a head absent from this clone and present at origin is fetched first and passes "
           "(it read `PARK files`, a missing merge base, unfetched)", go(_w) == ("PASS", "", "") and _w.get("fetched"))
+    _w = {"absent": True, "sha_unadvertised": True}
+    _plain = {}
+    check("D pre-flight: a head origin serves only under refs/pull/<pr>/head (a fork's) is fetched there and "
+          "passes; null: a head the sha fetch lands reads no pull ref at all",
+          go(_w) == ("PASS", "", "") and any("refs/pull/7/head" in c for c in _w["calls"])
+          and go(_plain) == ("PASS", "", "") and not any("refs/pull/" in c for c in _plain["calls"]))
     _w = {"absent": True, "origin_lacks": True}
     check("D pre-flight null: a head absent at origin too still parks, on the head it could not fetch",
           go(_w)[:2] == ("PARK", "head") and "could not fetch #7's head" in go(_w)[2])

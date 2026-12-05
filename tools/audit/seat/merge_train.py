@@ -8343,6 +8343,12 @@ def _gate_reader_barrier_self_test(check) -> None:
           and rollup_red_after_pass([stamped("gate", "SUCCESS", G2), stamped("gate", "FAILURE", G1),
                                      stamped("other", "FAILURE", "2026-11-12T12:00:00Z")], "gate") is False
           and rollup_red_after_pass([stamped("gate", "SUCCESS", ""), stamped("gate", "FAILURE", G2)], "gate") is False)
+    import inspect
+    check("R11-INSTR-head-readiness part D: Train.admit and queue_pre_flight.py's entry fetch the head through "
+          "the one checked Train.fetch_head, never an unchecked fetch of their own",
+          "self.fetch_head(pr, h)" in inspect.getsource(Train.admit)
+          and '"fetch", "-q", "origin", h])' not in inspect.getsource(Train.admit)
+          and "self.t.fetch_head(pr, h)" in (ROOT / "tools/audit/seat/queue_pre_flight.py").read_text())
     sh = (ROOT / "tools/audit/seat/merge_pr.sh").read_text()
     check("P436 barrier (R11-INSTR-head-readiness part D): merge_pr.sh reads no check run of its own; its one "
           "decision is the merge stage's classify, whose WAIT-wait precedes NOT READY",

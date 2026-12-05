@@ -10171,6 +10171,7 @@
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/proof_watch.py",
     "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/review_carry.py",
     "tools/audit/seat/review_packet.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
