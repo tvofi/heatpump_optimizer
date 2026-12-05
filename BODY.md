@@ -24,9 +24,19 @@ The brief's carries:
 
 ## Head
 
-2b2dad0cbdf69047ecf0f4892bcb8a740fc93073. Merge base 180261f94a32. Measured against origin/main e648b60aaeb6 and stamped 2026-12-04T02:56Z. `git merge-tree --write-tree origin/main HEAD` reports no conflict, so main is not merged.
+efbd2d06d1e234aece11c8f24e80c2d9b839a9df. It merges origin/main 37086c73d85b (the v10.2.0 stamp d0f1058f4f and #4013) into the PR's previous head 9822eebb8858. Merge base and origin/main are both 37086c73d85b.
 
-This repair pass adds four commits on top of 1770cd9de831:
+The merge had two conflicts, resolved by hand:
+- `tests/golden/claimed_drift.txt`: the claim set is restated under `claims-for: 10.2.0`. It keeps only this diff's `coord_all_features` claim. Main's `config_flow` claim belongs to #4013's diff and is already in the base.
+- `tests/entities.py`: the `_egb3_resolve` table is the union of both sides. It keeps the branch's `wood_fuel_price(ctx._config)` row and main's `cop_law.basis_view(...)` row (#4002). The merged file has no conflict markers and parses.
+
+Nothing else in the code changed over 9822eebb8858. The structure deltas against the new base are the same as before: +45, +1 and +38.
+
+Earlier head history: b13c6c2b1d14 builds on this pass's 2b2dad0cbd. It merges mutation-autofix's pin commit 72fcdd6784 and origin/main, and re-records the budgets.
+Its tree equals this seat's own merge 969b47d9c6d9 except `tests/structure_budgets.json`'s `recorded_at` line: `git diff --stat 969b47d9c6d9 b13c6c2b1d14` printed `1 file changed, 1 insertion(+), 1 deletion(-)`.
+The figures below were taken at 969b47d9c6d9. `python3 tests/structure.py` re-run at b13c6c2b1d14 printed the same three rows.
+
+This repair pass adds four commits and the merge on top of 1770cd9de831:
 - **The comment ratchet's long unit is split.** The wood floor's comment in `tests/features_surface.py` is now four sentences, each under 40 words.
 - **Ledger coercion.** The ledger's grid fee and fuel-entry checks now read `const.finite_float`, the coercion `ledger.py` already imports. Its local copy `_finite` is deleted. `class_excess_loc` is re-recorded 17092 -> 17091.
 - **Stale pin dropped.** The fee line's main-side BOOLOP pin (`observe_spot_and_settle_savings.BOOLOP.81ee8fec`) named a site the inventory no longer generates, so it is removed.
@@ -71,20 +81,20 @@ none: the pin run above printed `0 left unpinned` against the ratchet base 18026
 
 ## Figures
 
-- **Scoped gate:** `python3 tests/closure.py select --diff 180261f94a3212996580a1c5b39755ccaf406769 --workdir <dir>` printed `MODE: SCOPED -- 33 script(s) run, 5 scoped out`.
-  - Every `scope.run` script ran at this head with `PYTHONPATH=tests/hastub GOLDEN_MODE=drift GOLDEN_REF=180261f94a32`, four in parallel, and 32 exited 0.
-  - `tests/stress.py` exited 1 in that parallel run, with two CPU-ratio checks: "its report costs less than one reference solve" (76.2 ms vs 34.1 ms) and the sweep's 53.79x against its 52.44x budget.
-  - Re-run alone on the idle host, it printed `ALL 122 STRESS CHECKS PASSED`, exit 0. The parallel run's three neighbours shared the four cores that `stress.py` uses as its own ruler.
+- **Scoped gate:** `python3 tests/closure.py select --diff 6c57eb2ee620db3000a8732ba3af5a8645a89745 --workdir <dir>` printed `MODE: SCOPED -- 33 script(s) run, 5 scoped out`.
+  - Every `scope.run` script ran at this head with `PYTHONPATH=tests/hastub GOLDEN_MODE=drift GOLDEN_REF=6c57eb2ee620`, and all 33 exited 0. `tests/features.py` printed `ALL 6461 FEATURE CHECKS PASSED`.
+  - `tests/stress.py` ran alone after the other 32, which ran four at a time, and printed `ALL 122 STRESS CHECKS PASSED`.
+  - Before the merge, at 2b2dad0cbd, `stress.py` had run inside the parallel batch and exited 1 on two CPU-ratio checks: "its report costs less than one reference solve" (76.2 ms vs 34.1 ms) and the sweep's 53.79x against its 52.44x budget. Run alone on the idle host it passed, because `stress.py` times its ruler on the same cores the batch shared.
 - **Comment ratchet:** `python3 tests/doc_claims.py` printed `ALL 449 checks PASSED`. At 1770cd9de831 it printed `1 of 449 checks FAILED` (`REFUSE tests/features_surface.py: long units 0 -> 1`), its null control.
 - **Seam script:** `PYTHONPATH=tests/hastub python3 tests/features_surface.py` printed `ALL 520 FEATURE CHECKS (surface) PASSED`. That is 517 plus the three survivor checks.
-- **Harness:** `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_wood_cost_saving.py` (sha1 2a1df62eb512daddf6b4aba13c55955228c9b642) exited 0 at this head. Its RESULT lines are unchanged from 89ea39b7f1e0:
+- **Harness:** `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_wood_cost_saving.py` (sha1 2a1df62eb512daddf6b4aba13c55955228c9b642) exited 0 at this head. Its RESULT lines, compared with `diff` against the run at 2b2dad0cbd, are identical, and match 89ea39b7f1e0's:
   - `plan space.drop: ok drop 3.552632 price*kWh 3.552632 (kWh 9.000, price 0.394737)` and `space.doubled: ok drop x2 7.105263 vs 2x 7.105263`.
   - `space.plan_unmoved: ok objective 15.756973297359364 vs 15.756973297359364`, and the same four on the DHW path.
   - `ledger wood_line: ok line {'kwh': 18.75, 'sek': 7.401315789473684}`.
   - `design_condition_counterexample b=0.8 u=0.2 o=0.2: floor 24.00 uncal 24.00 raw 0.00`.
   - At the merge base the harness exits 1 (`AttributeError: ... 'wood_fuel_sek_per_kwh'`), because the base has no fuel path.
-- **Structure:** `python3 tests/structure.py` at this head printed `class_excess_loc=17091`, `max_class_loc=7631` and `module_excess_loc=21836`.
-- **Architecture score:** `python3 tools/audit/archscore/score.py --diff 180261f94a3212996580a1c5b39755ccaf406769` printed `Architecture score: dS +0.0000 NULL`. `score.py --diff 1770cd9de831f8ee5cf8cacbeca54eff604fb184 HEAD` (this pass alone) printed `dS +0.0000 NULL`.
+- **Structure:** `python3 tests/structure.py` at this head printed `class_excess_loc=17090`, `max_class_loc=7631` and `module_excess_loc=21835`.
+- **Architecture score:** `python3 tools/audit/archscore/score.py --diff 6c57eb2ee620db3000a8732ba3af5a8645a89745` printed `Architecture score: dS +0.0000 NULL`. `score.py --diff 1770cd9de831f8ee5cf8cacbeca54eff604fb184 HEAD` (this pass alone) printed `dS +0.0000 NULL`.
 - **Replay:** `tests/replay.py --fixture <tree>/tests/replay/synthetic-dhw-only.json` ran on one host, alternating base, head, base, head, with nothing else running. Base is `git archive 180261f94a32`, head this tree.
 
   | run | ruler | cpu_ratio | budget |
@@ -106,10 +116,10 @@ none: the pin run above printed `0 left unpinned` against the ratchet base 18026
 
 ## Raise justification
 
-The budgets at this head, against the merge base's `tests/structure_budgets.json`, are:
-- `class_excess_loc` 17046 -> 17091.
-- `max_class_loc` 7630 -> 7631.
-- `module_excess_loc` 21798 -> 21836.
+The budgets at this head, against the merge base's (37086c73d85b) `tests/structure_budgets.json`, are:
+- `class_excess_loc` 17011 -> 17056.
+- `max_class_loc` 7627 -> 7628.
+- `module_excess_loc` 21676 -> 21714.
 
 They are raised under mandate 6893738184 (tvofi, scope all, from 2026-11-15T11:38Z until 2026-12-15T12:00Z). Each class's and module's excess was measured by its span past `GOD_CLASS_LOC_LIMIT` 300 and `MODULE_LOC_LIMIT` 2000, at the base and at this head.
 
@@ -130,7 +140,7 @@ Payments tried: five in all, two taken, each listed under the raise it addresses
   - The payment tried is the one above, at faa1de042661: it read 21834, not taken for the same reason.
   - Not taken: computing the planned fuel inside `_build_result`. The saving is logged before the builder runs, so each solve would compute the fuel twice.
 
-Architecture score: dS +0.0000 NULL (`score.py --diff 180261f94a3212996580a1c5b39755ccaf406769` at this head, before this pass's payments and after them).
+Architecture score: dS +0.0000 NULL (`score.py --diff` against the merge base: 180261f94a32 before this pass's payments and after them, and 6c57eb2ee620 at the merged head). Re-run at efbd2d06d1e2 against the new merge base 37086c73d85b: `Architecture score: dS +0.0000 NULL`.
 
 ## Forward-carry
 
