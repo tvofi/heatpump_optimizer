@@ -1,0 +1,18 @@
+review_carry: 6015337d7 -> 3d2f5634e  main=origin/main
+  branch-only commits: 14
+  why: 808f05d8a111d4011780ccb40f78c2663b2c3cbf is not the automatic merge of its parents
+  7a5da466f  Merge remote-tracking branch 'origin/main' into fix/r11-seam-combi-split
+  5ee95b2fc  R11-SEAM-combi-split: pin each descent arm's combi hot-water fraction (failing first)
+  fd22f7a1a  R11-SEAM-combi-split: _arm_state carries the combi hot-water fraction with each descent arm
+  a4a01272f  closures: prune tests/features_inputs.py's phantom hastub helpers/typing.py, which main deleted (closure.py prune)
+  3054bbd49  Merge remote-tracking branch 'origin/main' into fix/r11-seam-combi-split
+  b1e78b386  structure: record class_excess_loc 17028 -> 17012 and module_excess_loc 21675 -> 21673 on the tree merged with main
+  0d2fc24a8  mutation ledger: drop the two dd84d80c pins on _publish_breach_reports' removed 'if steps > 0:' guard (the breach is one np.max(initial=0.0) now; guard_pins dd84d80c still pins its value)
+  24c792caf  Merge commit '0d2fc24a8634a5eb6e59ca463ff1aa4af02e424a' into fix/r11-seam-combi-split
+  355b28771  Merge remote-tracking branch 'origin/main' into fix/r11-seam-combi-split
+  cdd437603  ci: pin killed mutants
+  72a296c8d  ci: re-record closures
+  808f05d8a  Merge origin/main 37086c73d8 into fix/r11-seam-combi-split
+  fd094f60e  Merge commit '808f05d8a111d4011780ccb40f78c2663b2c3cbf' into fix/r11-seam-combi-split
+  3d2f5634e  ci: re-record closures
+review_carry: FRESH-REVIEW
