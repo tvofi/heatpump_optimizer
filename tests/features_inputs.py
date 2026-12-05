@@ -293,18 +293,11 @@ R.check(
 # single zone only). Without that it takes the previous plan's trajectory of
 # the indoor sensor, as a tank is seeded, and with none of them the value held.
 R.section("R11-D12-no-indoor-house: the house with no indoor reading")
-import asyncio as _nh_aio  # noqa: E402
-from harness import FakeEntry as _NhEntry, FakeHass as _NhHass, FakeState as _NhState  # noqa: E402
-from homeassistant.util import dt as _nh_dt  # noqa: E402
 from heatpump_optimizer import coordinator as _nh_cm  # noqa: E402
 from heatpump_optimizer import rooms as _nh_rooms  # noqa: E402
 from heatpump_optimizer import away as _nh_away  # noqa: E402
 from heatpump_optimizer.inputs import InputReading as _NhReading  # noqa: E402
-from heatpump_optimizer.optimizer import OptimizationResult as _NhResult  # noqa: E402
-from heatpump_optimizer.const import CONF_ROOM_TEMPERATURE_ENTITIES as _NH_KEY  # noqa: E402
-
-#: The rig's instant and solve: floor 19.0, day target 21.0 at noon.
-_NH_NOW = datetime(2026, 2, 1, 12, 0, 0, tzinfo=UTC)
+from plants import _NH_NOW, _NH_ROOMS_COLD, _NH_ROOMS_WARM, _nh_await, _nh_cycle, _nh_plan  # noqa: E402
 
 
 def _nh_room(entity, temp, target, problem=None):
@@ -313,18 +306,6 @@ def _nh_room(entity, temp, target, problem=None):
                                  hvac_mode="heat", problem=problem)
 
 
-def _nh_await(c, method):
-    """Run one coordinator coroutine at _NH_NOW; keep what escaped it on ``c._nh_err``."""
-    _nh_dt.freeze(_NH_NOW)
-    c._nh_err = None
-    try:
-        _nh_aio.run(getattr(c, method)())
-    except Exception as err:  # noqa: BLE001
-        c._nh_err = err
-    finally:
-        _nh_dt.freeze(None)
-    return c
-
 _NH_OK = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0)
 _NH_ABSENT = _NhReading(key="indoor", entity_id=None, problem="not_configured")
 _NH_STALE = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0, problem="stale")
@@ -332,18 +313,6 @@ _NH_COLD = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", 17.5, 22.0)
 _NH_WARM = (_nh_room("climate.a", 22.5, 22.0), _nh_room("climate.b", 23.0, 22.0))
 _NH_NOQUORUM = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", None, 22.0, problem="stale"),
                 _nh_room("climate.c", None, 22.0, problem="unavailable"))
-
-
-def _nh_plan(room, upper=(), start=_NH_NOW):
-    """A previous plan carrying room (and floor) trajectories from ``start``."""
-    n = len(room)
-    return _NhResult(
-        power_schedule=[0.0] * n, room_temp_trajectory=list(room), slab_temp_trajectory=list(room),
-        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[0.0] * n,
-        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
-        optimal_setpoints=list(room), status="optimal",
-        upper_temp_trajectory=list(upper), lower_temp_trajectory=list(upper),
-    )
 
 
 _NH_PLAN = _nh_plan([20.0, 20.4, 20.8])
@@ -380,33 +349,6 @@ R.check(
 )
 
 
-def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None, **config):
-    """One ``_update_current_state`` at _NH_NOW; ``indoor`` None leaves the slot unmapped."""
-    states = {"sensor.outdoor": _NhState("5.0", unit="°C", last_updated=_NH_NOW)}
-    cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
-    if indoor is not None:
-        cfg["indoor_temp_entity"] = "sensor.indoor"
-        states["sensor.indoor"] = _NhState(
-            f"{indoor}", unit="°C", last_updated=_NH_NOW - timedelta(days=30 if stale else 0))
-    if rooms is not None:
-        cfg[_NH_KEY] = list(rooms)
-        for entity, temp in rooms.items():
-            states[entity] = _NhState("heat", last_updated=_NH_NOW, attributes={
-                "current_temperature": temp, "temperature": 22.0, "hvac_action": "heating"})
-    c = _nh_cm.HeatPumpOptimizerCoordinator(
-        _NhHass(states), _NhEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg}))
-    c._snapshots_loaded = True
-    if two_zone:
-        getattr(c, "_ctx", c)._thermal_params.two_zone_enabled = True
-    c._optimization_result = plan
-    _nh_await(c, "_update_current_state")
-    s = getattr(c, "_ctx", c)._current_state
-    c._nh = (s.room_temperature, s.upper_floor_temperature, c._reading_ok(_nh_cm.CONF_INDOOR_TEMP_ENTITY))
-    return c
-
-
-_NH_ROOMS_COLD = {"climate.a": 17.0, "climate.b": 17.5}
-_NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
 _nh_cyc = {
     "indoor 21, rooms cold": _nh_cycle(21.0, _NH_ROOMS_COLD),
     "absent, rooms cold": _nh_cycle(None, _NH_ROOMS_COLD),
@@ -534,6 +476,5 @@ R.check(
     _nh_curve == {"absent": -1.75, "indoor 21": 2.0, "absent, a room unread": None},
     str(_nh_curve),
 )
-
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
