@@ -744,9 +744,8 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
 RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
 
-# Shown on the expert page while the questionnaire is armed. English here
-# is the fallback; the translated text lives beside the page's own strings.
-# Shown on the expert page while the questionnaire is armed. Home Assistant
+# Shown on the expert page while the questionnaire is armed, English the
+# fallback. Home Assistant
 # validates strings.json against a fixed schema, and a step may only carry
 # title/description/data/data_description/menu_options/submit/sections -- a
 # free-standing sentence under the step is rejected by hassfest. A
