@@ -1,0 +1,16 @@
+tests/features_surface.py rc=0
+tests/manual_plan.py rc=0
+tests/features.py rc=0
+done
+--- features_surface: 0 FAIL lines; tail:
+  ok   the {error}-slot rule reads a service key that regains the slot
+
+ALL 511 FEATURE CHECKS (surface) PASSED
+--- manual_plan: 0 FAIL lines; tail:
+  ok   a just-solved handover still publishes age 0.0 (null control)
+
+ALL 132 manual plan checks PASSED
+--- features: 0 FAIL lines; tail:
+  ok   a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)
+
+ALL 6461 FEATURE CHECKS PASSED

@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index f2faad06d9..e72b97319f 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -487,7 +487,7 @@ def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantEr
+         f"The what-if simulation could not run for {entry_ids}",
+         translation_domain=DOMAIN,
+         translation_key=(
+-            f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
++            f"simulate_plan_{error}" if False else "simulate_plan_failed"
+         ),
+         translation_placeholders={"entry_ids": entry_ids},
+     )

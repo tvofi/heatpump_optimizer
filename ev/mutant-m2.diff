@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_schedule.py b/custom_components/heatpump_optimizer/dhw_schedule.py
+index 9509a26c4b..01a1c7b3c0 100644
+--- a/custom_components/heatpump_optimizer/dhw_schedule.py
++++ b/custom_components/heatpump_optimizer/dhw_schedule.py
+@@ -186,7 +186,7 @@ def _parse_time(token: str) -> float:
+         return 24.0
+     if hour > 23:
+         raise DHWWindowError(
+-            f"Invalid hour in '{token}'", reason="invalid_hour", token=token
++            f"Invalid hour in '{token}'", reason="invalid_hour", token=f"Invalid hour in '{token}'"
+         )
+     return hour + minute / 60.0
+ 

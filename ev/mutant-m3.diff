@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/quiet_windows.py b/custom_components/heatpump_optimizer/quiet_windows.py
+index 7c8b3a5860..47417fc075 100644
+--- a/custom_components/heatpump_optimizer/quiet_windows.py
++++ b/custom_components/heatpump_optimizer/quiet_windows.py
+@@ -680,7 +680,7 @@ def overlap_problem(
+         if off_day:
+             for window in off_day:
+                 for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win)),
+-                                     ("silent", windows_for_day(s_weekly, day, s_win))):
++                                     ("hot_water", windows_for_day(s_weekly, day, s_win))):
+                     for other in others:
+                         if _overlaps(window, other):
+                             return Overlap(

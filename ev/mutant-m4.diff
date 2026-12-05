@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/quiet_windows.py b/custom_components/heatpump_optimizer/quiet_windows.py
+index 7c8b3a5860..8fb0d6b06d 100644
+--- a/custom_components/heatpump_optimizer/quiet_windows.py
++++ b/custom_components/heatpump_optimizer/quiet_windows.py
+@@ -686,7 +686,7 @@ def overlap_problem(
+                             return Overlap(
+                                 kind, f"{_fmt(window[0])}-{_fmt(window[1])}",
+                                 f"{_fmt(other[0])}-{_fmt(other[1])}",
+-                                format_day_selector([day]), _DAY_NAMES[day],
++                                _DAY_NAMES[day], _DAY_NAMES[day],
+                             )
+     return None
+ 
