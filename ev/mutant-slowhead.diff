@@ -1,0 +1,12 @@
+diff --git a/tools/pr/prepr.sh b/tools/pr/prepr.sh
+index aaee8c1062..43fe4690a1 100755
+--- a/tools/pr/prepr.sh
++++ b/tools/pr/prepr.sh
+@@ -2276,6 +2276,7 @@ if [ "${1:-}" = "--self-test" ]; then
+   ) >/dev/null 2>&1
+   cat >"$RA/gh" <<'EOS'
+ #!/bin/bash
++sleep 0.07
+ # serves $REDFIX/<sha>.json through the jq filter prepr passed, like gh api
+ set -u
+ filter=""; url=""; prev=""
