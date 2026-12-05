@@ -10225,9 +10225,16 @@
     ".claude/workflows/web-fix-wave.js",
     "dev/audit/rounds/round10/D13/yield-probe.md",
     "dev/governance/roles/fix-review.md",
+    "dev/programme/rosters/wave-r10-groups.json",
+    "dev/programme/rosters/wave-r11-groups.json",
+    "dev/programme/rosters/wave-r9-groups.json",
     "tests/throwaway_git.py",
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/token_ledger.py",
     "tools/audit/seat/topic_grammar.py"
    ],
    "probes": [
@@ -10241,6 +10248,7 @@
     "tools/audit/seat"
    ],
    "dirs": [
+    "dev/programme/rosters",
     "tests",
     "tools/audit/seat"
    ],
