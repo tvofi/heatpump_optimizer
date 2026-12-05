@@ -857,6 +857,8 @@ class LearningView(TypedDict, total=False):
     lower_floor_loss_learned: bool
     learner_progress: dict[str, LearnerProgress]
     cop_scale: float
+    #: ``map`` while a user performance map is the COP law the scale multiplies; absent on the nameplate (#4002).
+    cop_basis: str
     cop_samples: int
     measured_cop: float | None
     #: When ``measured_cop`` folded (ISO), the latest interval's refusal code,
