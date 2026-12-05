@@ -1,6 +1,6 @@
 """The cases and mutants of churn_guard.py's self-test, kept beside it.
 
-Run through `churn_guard.py --self-test`, which governance.yml's
+Run through churn_guard.py's own flag, which governance.yml's
 gantt-and-verdict-audit step names. Hermetic: the rules, the emission and the
 action run in-process on literal worlds with the train's stop read and live-train
 read injected; the reader runs over a throwaway origin with gh and owed-reds
