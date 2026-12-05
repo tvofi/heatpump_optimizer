@@ -1,0 +1,2 @@
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.const' has no attribute 'CONF_TANK_ROOM_TEMP'. Did you mean: 'CONF_TARGET_TEMP'?

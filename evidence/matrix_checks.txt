@@ -1,0 +1,11 @@
+1: a colder room ends every modelled buffer colder
+1: in an 8 °C room the batch twin still equals
+1: a colder room ends the wood tank colder
+1: a colder room ends every hot-water store colder
+1: the room rides the store without moving its combi flag
+1: on its ceiling the clamp buys the standing loss
+1: no hot-water tank: no sweep in any room
+1: half a kelvin above its room
+1: a stored non-number repairs
+1: null control: every plant
+1: the census drives exactly the readers

@@ -1,0 +1,7 @@
+      1 governance / record skipped
+      1 kernel-points skipped
+      1 tests / ci-ratchet skipped
+      1 tests / claims-autofix skipped
+      1 tests / closures-autofix skipped
+      1 tests / mutation-autofix skipped
+      1 tests / mutation-pins skipped
