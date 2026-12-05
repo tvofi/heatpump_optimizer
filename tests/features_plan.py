@@ -2592,6 +2592,116 @@ R.check(
     str(_sa_b),
 )
 
+# The learner's and the reader's edges the checks above leave open (#3907's
+# mutation repair): each a value the profile, runs.received or the solve's
+# reader holds at an edge of its domain, beside the null that moves it.
+_SV_CFG = (0.53, 3.0)
+
+
+def _sv_obs(prof, drawn, split, t):
+    return prof.observe(drawn, split, 0.53, t, t + 300.0, sample=True, standby_kw=0.25,
+                        tolerance=0.15, config=_SV_CFG)
+
+
+def _sv_prof(entry=(), ramp=(), **extra):
+    return _sa_ap.ApproachProfile.from_dict(
+        {"config": list(_SV_CFG), "entry": [list(b) for b in entry], "ramp": [list(b) for b in ramp], **extra})
+
+
+# The run clock: a stamp one float step short of a bin's edge reads into that
+# bin (the age slack), the age at the entry instant is 0, not unknown; a
+# stored live run with no entry stamp reads unknown.
+_SV_T = 1.7e9
+_sv_c = _sa_ap.ApproachProfile()
+for _sv_k, _sv_split in enumerate([(0.0, 0.0), (0.53, 0.0), (0.53, 0.0)]):
+    _sv_obs(_sv_c, 1.2, _sv_split, _SV_T + (_sv_k - 1) * 300.0)
+_sv_c_age0 = _sv_c.age_h(_SV_T)
+_sv_obs(_sv_c, 1.2, (0.53, 0.0), float(np.nextafter(_SV_T + 600.0, 0.0)))
+R.check(
+    "approach clock: a stamp one float step before a bin's edge reads into that bin; the age at the entry "
+    "instant is 0.0; a stored live run without its entry stamp reads not running",
+    [len(b) for b in _sv_c.entry[:3]] == [1, 1, 1] and _sv_c_age0 == 0.0
+    and _sv_prof(running=True).running is None and _sv_prof(running=True, entered_s=_SV_T).running is True,
+    f"entry {[len(b) for b in _sv_c.entry[:3]]} age0 {_sv_c_age0} running {_sv_prof(running=True).running}",
+)
+
+# The profile's shape: two hours of entry bins, nine samples a bin (the
+# latest), and a stored 0.0 kW cell is a sample (only a negative one is not).
+_sv_deep = _sv_prof(entry=[[1.0] * 3 + [2.0] * 9], ramp=[[0.0, -1.0, 1.0]])
+R.check(
+    "approach profile: the entry spans two hours, a bin keeps its latest nine samples, a stored 0.0 cell is "
+    "kept and a negative one dropped",
+    len(_sa_ap.ApproachProfile().entry) * _sa_ap.BIN_MIN == 120.0
+    and list(_sv_deep.entry[0]) == [2.0] * 9 and list(_sv_deep.ramp[0]) == [0.0, 1.0],
+    f"bins {len(_sa_ap.ApproachProfile().entry)} bin0 {list(_sv_deep.entry[0])} ramp0 {list(_sv_deep.ramp[0])}",
+)
+
+# Reading levels: a bin exactly at the floor's tolerance ends the profile;
+# no floor (0.0) or no profile reads none. Null: the same bins one step
+# above the edge read a level each.
+_SV_EDGE = (1.0 + 0.15) * 0.53
+_sv_at = _sv_prof(entry=[[_SV_EDGE] * 3, [1.0] * 3], ramp=[[_SV_EDGE] * 3])
+_sv_above = _sv_prof(entry=[[_SV_EDGE + 0.01] * 3, [1.0] * 3], ramp=[[_SV_EDGE + 0.01] * 3])
+R.check(
+    "approach levels: a bin at the tolerance's edge ends the entry and the ramp (null: one above reads a level "
+    "each); a zero floor and no profile read none",
+    _sa_ap.entry_levels(_sv_at, 0.53, 0.15).size == 0 and _sa_ap.ramp_levels(_sv_at, 0.53, 0.15).size == 0
+    and _sa_ap.entry_levels(_sv_above, 0.53, 0.15).size == 2 and _sa_ap.ramp_levels(_sv_above, 0.53, 0.15).size == 1
+    and _sa_ap.entry_levels(_sv_above, 0.0, 0.15).size == 0 and _sa_ap.ramp_levels(_sv_above, 0.0, 0.15).size == 0
+    and _sa_ap.entry_levels(None, 0.53, 0.15).size == 0 and _sa_ap.ramp_levels(None, 0.53, 0.15).size == 0,
+    f"at {_sa_ap.entry_levels(_sv_at, 0.53, 0.15)} above {_sa_ap.entry_levels(_sv_above, 0.53, 0.15)}",
+)
+
+# A hot-water charge straight after a space run is no wind-down sample: it
+# asks something. Null: the same interval asking nothing is one.
+_sv_runs = []
+for _sv_dhw in (1.0, 0.0):
+    _sv_p = _sa_ap.ApproachProfile()
+    _sv_obs(_sv_p, 0.02, (0.0, 0.0), _SV_T)
+    _sv_obs(_sv_p, 1.2, (0.53, 0.0), _SV_T + 300.0)
+    _sv_runs.append((_sv_obs(_sv_p, 1.5, (0.0, _sv_dhw), _SV_T + 600.0), len(_sv_p.ramp[0])))
+R.check(
+    "a charge right after a space run folds no ramp sample; the same interval asking nothing does",
+    _sv_runs == [(None, 0), ("ramp", 1)],
+    str(_sv_runs),
+)
+
+# runs.received at its edges: an entry with no ramp learned is still read; a
+# shipped level above the entry's stays as shipped; a step exactly at the
+# running rule's draw is no run (edge_count's rule). Null: one above it is.
+_SV_BIN_H = _sa_ap.BIN_MIN / 60.0
+_sv_ent = _sa_runs.Approach(np.array([1.25, 1.0]), np.zeros(0), 0.0, _SV_BIN_H)
+_SV_RUN = _sa_runs.MIN_RUNNING_DRAW_KW
+_sv_rx = [_sa_runs.received(np.array([0.0, q]), 0.0, _sv_ent, dt=_SV_BIN_H, p_max=3.0)[1]
+          for q in (0.53, 2.0, _SV_RUN, _SV_RUN + 0.01)]
+R.check(
+    "runs.received: an entry with no ramp is read; a level above the entry's stays shipped; a step at the "
+    "running rule's draw is no entry (null: above it is)",
+    abs(_sv_rx[0] - 1.25) < 1e-12 and _sv_rx[1] == 2.0 and _sv_rx[2] == _SV_RUN
+    and abs(_sv_rx[3] - 1.25) < 1e-12 and _sa_runs.edge_count(np.array([0.0, _SV_RUN])) == 0,
+    str(_sv_rx),
+)
+
+# The solve's reader: no window, or evidence keyed to another configured
+# range, reads no approach; an entry learned with no wind-down (every pause
+# at standby) is read; a published schedule that is empty or absent is
+# returned as it is. Null: the same window under its own range reads one.
+_sv_ne, _sv_net = _sa_learned(ramp=0.02)
+_sv_ne_a = _sa_dr.solve_approach(_sv_ne, _SA_P, _sv_net)
+_sv_empty: list = []
+_sv_now = datetime.fromtimestamp(_sa_t, timezone.utc)
+R.check(
+    "solve_approach: none without a window or under another configured range (null: its own reads one); an "
+    "entry with no ramp learned is read; an empty or absent published schedule is returned as it is",
+    _sa_dr.solve_approach(None, _SA_P, _sa_t) is None
+    and _sa_dr.solve_approach(_sa_d, _sa_NS(min_electrical_power=0.6, max_electrical_power=3.0), _sa_t) is None
+    and _sa_dr.solve_approach(_sa_d, _SA_P, _sa_t) is not None
+    and _sv_ne_a is not None and _sv_ne_a.ramp.size == 0 and _sv_ne_a.entry.size > 0
+    and _sa_dr.received_schedule(_sa_d, _SA_P, _sv_empty, _sv_empty, _sv_now, 0.25) is _sv_empty
+    and _sa_dr.received_schedule(_sa_d, _SA_P, None, None, _sv_now, 0.25) is None,
+    f"no-ramp {_sv_ne_a}",
+)
+
 # 1. The objective: _shipped_and_received hands the true objective the received
 # draw, and a descent and an install with no approach the shipped one.
 _sa_opt = _sa_om.HeatPumpOptimizer(
