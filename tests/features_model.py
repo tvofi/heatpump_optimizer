@@ -790,6 +790,22 @@ R.check("the reference thermostat buys a buffer's loss above its room only: half
         _tr_thermo[0] == _tr_thermo[2]
         and abs((_tr_thermo[1] - _tr_thermo[0]) - 0.5 * _tr_thermo_m.params.buffer_tank_heat_loss_coefficient) < 1e-12,
         f"{_tr_thermo}")
+
+
+def _tr_ready_at(room, dhw_min):
+    planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0, dhw_min_temp=dhw_min)
+    windows, _ = planner._effective_dhw_windows()
+    ready = planner._dhw_window_floors(planner.model.params, windows, np.arange(96) * 0.25 % 24.0,
+                                       None, 0.25, 96, None)[6]
+    return ready[ready > 0.0] - dhw_min
+
+
+# The ready floor's standby is taken at the band's mean above the room, like the
+# sweep's: a 12 K colder room with a 24 K lower minimum asks the same rise.
+_tr_readies = (_tr_ready_at(8.0, 16.0), _tr_ready_at(20.0, 40.0))
+R.check("the ready floor's standby depends on the band's mean height above the room alone",
+        len(_tr_readies[0]) > 0 and np.allclose(_tr_readies[0], _tr_readies[1], rtol=0.0, atol=1e-9),
+        f"{_tr_readies}")
 _tr_unread = sorted(set(_tr_readers()) ^ set(_TR_DRIVERS))
 R.check("the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)",
         not _tr_unread, f"{_tr_unread}")
