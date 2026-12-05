@@ -547,8 +547,9 @@ from heatpump_optimizer import boost as _nh_boost  # noqa: E402
 _NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
 
 
-def _nh_rails(indoor, rooms, two_zone=False):
-    c = _nh_cycle(indoor, rooms, two_zone=two_zone, outdoor=-15.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+def _nh_rails(indoor, rooms, two_zone=False, outdoor=-15.0, plan_c=21.0):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone, outdoor=outdoor,
+                  plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
     inp = c.arbiter_inputs()
     held = _nh_pa.ArbiterState()
     held.dhw_since = _NH_NOW - timedelta(hours=2)
@@ -585,5 +586,19 @@ R.check(
     str(_nh_rail_cells),
 )
 
+
+# Boost's room floor (the space block releases at 15.0 + 0.3 degC) at 5 degC
+# outside: a plan at 15.0 is the stand-in with no quorum, not a room at the floor.
+_NH_ROOMS_FLOOR = {"climate.a": 15.0, "climate.b": 15.2}
+_nh_floor = {k: _nh_rails(i, r, outdoor=5.0, plan_c=15.0)[2] for k, i, r in (
+    ("indoor 15", 15.0, _NH_ROOMS_NOQUORUM), ("absent, quorum at the floor", None, _NH_ROOMS_FLOOR),
+    ("absent, no quorum", None, _NH_ROOMS_NOQUORUM))}
+R.check(
+    "R11-D12-no-indoor-house: boost's room floor releases the space block on a measured house at "
+    "the floor (indoor or room quorum), never on the plan's stand-in",
+    _nh_floor == {"indoor 15": _nh_boost.RELEASE_ROOM, "absent, quorum at the floor": _nh_boost.RELEASE_ROOM,
+                  "absent, no quorum": None},
+    str(_nh_floor),
+)
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
