@@ -4499,8 +4499,8 @@ def self_test() -> int:
                     (f"#79 NOT REVIEWABLE causes {want79}", nr(79) == want79),
                     ("null: #80 NOT REVIEWABLE with cause red-introduced", nr(80) == ["red-introduced)"]),
                     ("main's tip runs read once on the pass's sha (no sha re-read), #79 gathered once; the memo keyed "
-                     "(pull request, head), apart from _carries'", len(reads) == 2 and sorted(t._ready) == [(79, H2), (80, V)]
-                     and t._ready is not getattr(t, "_carry_memo", None))])
+                     "(pull request, head), apart from _carries'", len(reads) == 2 and sorted(getattr(t, "_ready", {})) ==
+                     [(79, H2), (80, V)] and getattr(t, "_ready", None) is not getattr(t, "_carry_memo", None))])
                 total, failed = total + a_, failed + f_
         finally:
             hr.decide = _dec
