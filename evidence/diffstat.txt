@@ -1,6 +1,0 @@
- dev/programme/HANDOVER.md              | 20 ++++----
- dev/programme/delivery/4079.md         |  1 +
- tools/audit/seat/beat_jobs_selftest.py |  6 +++
- tools/audit/seat/beatd.jobs.json       |  2 +-
- tools/audit/seat/record_beat.py        | 87 +++++++++++++++++++++++++++++++++-
- 5 files changed, 103 insertions(+), 13 deletions(-)

@@ -1,0 +1,9 @@
+ok   (5) class jobs never interleave
+ok   (5) null: class-less jobs overlap
+ok   (5) past class_wait_s records busy
+ok   (5) a job that waited out a class peer keeps its full timeout_s
+ok   anchor m5_class_ignored occurs once in production, changes it, names a check of (5)
+ok   anchor m5_wait_charged_to_run occurs once in production, changes it, names a check of (5)
+ok   mutant m5_class_ignored turns (5) 'class jobs never interleave' red
+ok   mutant m5_wait_charged_to_run turns (5) 'a job that waited out a class peer keeps its full timeout_s' red
+beatd self-test: 8 checks, 0 failed
