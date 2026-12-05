@@ -13556,13 +13556,14 @@
    "architect_note": "A generated, static supported-installs table in the user docs: rows are features, columns the install axes that gate them, cells from the code's own gates with a check that fails on drift. Designed first (M); final stage at the round-end docs pass.",
    "source": "user",
    "group": "R11-DOCS-SUPPORTED-INSTALLS",
-   "size": "M",
+   "size": "L",
    "after": [
     "R11-D12-no-indoor-house",
     "R11-D12-no-indoor-learners",
     "R11-D12-apply-schedule-dhw",
     "R11-D12-cooling-writers",
     "R11-D12-tank-ambient",
+    "R11-D12-tank-ambient-entity",
     "R11-D12-wood-hp-tank-probe",
     "R11-D12-card-buffer-label",
     "R11-D12-wood-plant",
@@ -13583,7 +13584,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "designer (M) now on design/r11-docs-supported-installs; design review; fixer only on Design review: approve and after every after-edge, in the round-end docs pass",
-    "note": "owner item, tvofi 2026-12-05, via the orchestrator; created by the roster seat; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity): README.md and docs/setup.md, docs/configuration.md are shared with R11-SEAM-docs and the open D12 and owner groups; this group writes one generated table and its link, after-edged behind them, and R11-SEAM-docs verifies it last",
+    "note": "owner item, tvofi 2026-12-05, via the orchestrator; created by the roster seat; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity): README.md and docs/setup.md, docs/configuration.md are shared with R11-SEAM-docs and the open D12 and owner groups; this group writes one generated table and its link, after-edged behind them, and R11-SEAM-docs verifies it last | set-size M -> L (cite handoff/audit-r11-roster@dd87deb546dbe3f043b89f23e0df9c00dc1508ca)",
     "pr": null
    }
   }
