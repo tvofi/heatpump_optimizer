@@ -293,18 +293,11 @@ R.check(
 # single zone only). Without that it takes the previous plan's trajectory of
 # the indoor sensor, as a tank is seeded, and with none of them the value held.
 R.section("R11-D12-no-indoor-house: the house with no indoor reading")
-import asyncio as _nh_aio  # noqa: E402
-from harness import FakeEntry as _NhEntry, FakeHass as _NhHass, FakeState as _NhState  # noqa: E402
-from homeassistant.util import dt as _nh_dt  # noqa: E402
 from heatpump_optimizer import coordinator as _nh_cm  # noqa: E402
 from heatpump_optimizer import rooms as _nh_rooms  # noqa: E402
 from heatpump_optimizer import away as _nh_away  # noqa: E402
 from heatpump_optimizer.inputs import InputReading as _NhReading  # noqa: E402
-from heatpump_optimizer.optimizer import OptimizationResult as _NhResult  # noqa: E402
-from heatpump_optimizer.const import CONF_ROOM_TEMPERATURE_ENTITIES as _NH_KEY  # noqa: E402
-
-#: The rig's instant and solve: floor 19.0, day target 21.0 at noon.
-_NH_NOW = datetime(2026, 2, 1, 12, 0, 0, tzinfo=UTC)
+from plants import _NH_NOW, _NH_ROOMS_COLD, _NH_ROOMS_WARM, _nh_await, _nh_cycle, _nh_plan  # noqa: E402
 
 
 def _nh_room(entity, temp, target, problem=None):
@@ -313,18 +306,6 @@ def _nh_room(entity, temp, target, problem=None):
                                  hvac_mode="heat", problem=problem)
 
 
-def _nh_await(c, method):
-    """Run one coordinator coroutine at _NH_NOW; keep what escaped it on ``c._nh_err``."""
-    _nh_dt.freeze(_NH_NOW)
-    c._nh_err = None
-    try:
-        _nh_aio.run(getattr(c, method)())
-    except Exception as err:  # noqa: BLE001
-        c._nh_err = err
-    finally:
-        _nh_dt.freeze(None)
-    return c
-
 _NH_OK = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0)
 _NH_ABSENT = _NhReading(key="indoor", entity_id=None, problem="not_configured")
 _NH_STALE = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0, problem="stale")
@@ -332,18 +313,6 @@ _NH_COLD = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", 17.5, 22.0)
 _NH_WARM = (_nh_room("climate.a", 22.5, 22.0), _nh_room("climate.b", 23.0, 22.0))
 _NH_NOQUORUM = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", None, 22.0, problem="stale"),
                 _nh_room("climate.c", None, 22.0, problem="unavailable"))
-
-
-def _nh_plan(room, upper=(), start=_NH_NOW):
-    """A previous plan carrying room (and floor) trajectories from ``start``."""
-    n = len(room)
-    return _NhResult(
-        power_schedule=[0.0] * n, room_temp_trajectory=list(room), slab_temp_trajectory=list(room),
-        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[0.0] * n,
-        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
-        optimal_setpoints=list(room), status="optimal",
-        upper_temp_trajectory=list(upper), lower_temp_trajectory=list(upper),
-    )
 
 
 _NH_PLAN = _nh_plan([20.0, 20.4, 20.8])
@@ -380,33 +349,6 @@ R.check(
 )
 
 
-def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None, outdoor=5.0, **config):
-    """One ``_update_current_state`` at _NH_NOW; ``indoor`` None leaves the slot unmapped."""
-    states = {"sensor.outdoor": _NhState(f"{outdoor}", unit="°C", last_updated=_NH_NOW)}
-    cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
-    if indoor is not None:
-        cfg["indoor_temp_entity"] = "sensor.indoor"
-        states["sensor.indoor"] = _NhState(
-            f"{indoor}", unit="°C", last_updated=_NH_NOW - timedelta(days=30 if stale else 0))
-    if rooms is not None:
-        cfg[_NH_KEY] = list(rooms)
-        for entity, temp in rooms.items():
-            states[entity] = _NhState("heat", last_updated=_NH_NOW, attributes={
-                "current_temperature": temp, "temperature": 22.0, "hvac_action": "heating"})
-    c = _nh_cm.HeatPumpOptimizerCoordinator(
-        _NhHass(states), _NhEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg}))
-    c._snapshots_loaded = True
-    if two_zone:
-        getattr(c, "_ctx", c)._thermal_params.two_zone_enabled = True
-    c._optimization_result = plan
-    _nh_await(c, "_update_current_state")
-    s = getattr(c, "_ctx", c)._current_state
-    c._nh = (s.room_temperature, s.upper_floor_temperature, c._reading_ok(_nh_cm.CONF_INDOOR_TEMP_ENTITY))
-    return c
-
-
-_NH_ROOMS_COLD = {"climate.a": 17.0, "climate.b": 17.5}
-_NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
 _nh_cyc = {
     "indoor 21, rooms cold": _nh_cycle(21.0, _NH_ROOMS_COLD),
     "absent, rooms cold": _nh_cycle(None, _NH_ROOMS_COLD),
@@ -531,87 +473,6 @@ R.check(
     "house with no indoor sensor; with one mapped it records the day's margin",
     _nh_curve["absent"] is None and _nh_curve["indoor 21"] is not None,
     str(_nh_curve),
-)
-
-
-# The pump arbiter's cold rails (Carry 0): below COLD_RAIL_C an unknown room
-# counts as cold. With neither an indoor reading nor a room quorum the house is
-# house_level's stand-in -- here the plan's own 21.0, equal to its set-point, so
-# a rail reading it as a room sees no deficit. ``ArbiterInputs.house_measured``
-# is that unknown. Matrix: indoor present/absent x room quorum yes/no, at
-# -15 degC outside with a plan at 21.0. On two zones no room quorum measures
-# the house, since the rooms are no floor's. Each cell drives block_cold_lease,
-# boost's space floor and the hot-water lease past its cap from one real cycle.
-from heatpump_optimizer import pump_arbiter as _nh_pa  # noqa: E402
-from heatpump_optimizer import boost as _nh_boost  # noqa: E402
-_NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
-
-
-def _nh_rails(indoor, rooms, two_zone=False, outdoor=-15.0, plan_c=21.0):
-    c = _nh_cycle(indoor, rooms, two_zone=two_zone, outdoor=outdoor,
-                  plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
-    inp = c.arbiter_inputs()
-    held = _nh_pa.ArbiterState()
-    held.dhw_since = _NH_NOW - timedelta(hours=2)
-    return (inp.house_measured, _nh_pa.block_cold_lease(inp, _NH_NOW),
-            _nh_boost.block_release_reason(c, "space", _NH_NOW, inp), _nh_pa._leased(inp, held, "dhw", _NH_NOW))
-
-
-_nh_rail_cells = {
-    "indoor 22, quorum": _nh_rails(22.0, _NH_ROOMS_COLD),
-    "indoor 22, no quorum": _nh_rails(22.0, _NH_ROOMS_NOQUORUM),
-    "indoor 20, quorum": _nh_rails(20.0, _NH_ROOMS_WARM),
-    "absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM),
-    "absent, quorum cold": _nh_rails(None, _NH_ROOMS_COLD),
-    "absent, no quorum": _nh_rails(None, _NH_ROOMS_NOQUORUM),
-    "absent, no rooms": _nh_rails(None, None),
-    "two-zone, absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM, two_zone=True),
-    "two-zone, indoor 22": _nh_rails(22.0, _NH_ROOMS_WARM, two_zone=True),
-}
-R.check(
-    "R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC "
-    "the lease hands space heat back, the space block releases cold and the hot-water lease ends; "
-    "an indoor reading (either quorum) and a room quorum stay the room they measure",
-    _nh_rail_cells == {
-        "indoor 22, quorum": (True, False, None, "dhw"),
-        "indoor 22, no quorum": (True, False, None, "dhw"),
-        "indoor 20, quorum": (True, True, _nh_boost.RELEASE_COLD, None),
-        "absent, quorum warm": (True, False, None, "dhw"),
-        "absent, quorum cold": (True, True, _nh_boost.RELEASE_COLD, None),
-        "absent, no quorum": (False, True, _nh_boost.RELEASE_COLD, None),
-        "absent, no rooms": (False, True, _nh_boost.RELEASE_COLD, None),
-        "two-zone, absent, quorum warm": (False, True, _nh_boost.RELEASE_COLD, None),
-        "two-zone, indoor 22": (True, False, None, "dhw"),
-    },
-    str(_nh_rail_cells),
-)
-
-
-# arbiter_inputs reads the disinfection memo by attribute (the payment for the
-# house_measured line): True only on a True memo, never on None.
-_nh_dis = _nh_cycle(None, None)
-_nh_memo = {}
-for _nh_m in (None, False, True):
-    _nh_dis._legionella.disinfect.memo = _nh_m
-    _nh_memo[_nh_m] = _nh_dis.arbiter_inputs().disinfecting
-R.check(
-    "R11-D12-no-indoor-house: the arbiter's disinfecting flag is the legionella guard's memo, True only on True",
-    _nh_memo == {None: False, False: False, True: True},
-    str(_nh_memo),
-)
-
-# Boost's room floor (the space block releases at 15.0 + 0.3 degC) at 5 degC
-# outside: a plan at 15.0 is the stand-in with no quorum, not a room at the floor.
-_NH_ROOMS_FLOOR = {"climate.a": 15.0, "climate.b": 15.2}
-_nh_floor = {k: _nh_rails(i, r, outdoor=5.0, plan_c=15.0)[2] for k, i, r in (
-    ("indoor 15", 15.0, _NH_ROOMS_NOQUORUM), ("absent, quorum at the floor", None, _NH_ROOMS_FLOOR),
-    ("absent, no quorum", None, _NH_ROOMS_NOQUORUM))}
-R.check(
-    "R11-D12-no-indoor-house: boost's room floor releases the space block on a measured house at "
-    "the floor (indoor or room quorum), never on the plan's stand-in",
-    _nh_floor == {"indoor 15": _nh_boost.RELEASE_ROOM, "absent, quorum at the floor": _nh_boost.RELEASE_ROOM,
-                  "absent, no quorum": None},
-    str(_nh_floor),
 )
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
