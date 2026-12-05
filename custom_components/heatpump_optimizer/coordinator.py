@@ -3399,16 +3399,9 @@ def _power_windows(coord: Any) -> tuple[list[float], list[float]]:
 
 
 def _space_pump_to_drive(coord: Any) -> str | None:
-    """The space pump entity to command, or None when it must be left alone.
-
-    None both when none is configured and when the plan is stale in a mode
-    that actuates it (#1449): `_apply_action` refuses a plan `_plan_is_stale`
-    has declared unfit, and the space pump reads the same retained plan --
-    its `idx` is the expired horizon's last step -- so it is held with it.
-    The VVC's half of the same method is not held: it follows the user's DHW
-    window schedule, which cannot go stale.
-    """
-    if _plan_let_go(coord):
+    """The space pump entity to command, or None: none configured, or its writers let go
+    (`_space_let_go`, #1449). The VVC is not held: its DHW window schedule cannot go stale."""
+    if _space_let_go(coord):
         return None
     entity = getattr(coord, "_ctx", coord)._config.space_circulation_pump_entity
     return str(entity) if entity else None
@@ -3422,6 +3415,12 @@ def _plan_let_go(coord: Any) -> bool:
     written on it, and ``off_restore.async_cycle`` hands them back.
     """
     return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
+
+
+def _space_let_go(coord: Any) -> bool:
+    """Whether the space circuit's writers (its pump, the valve, the displace) stop: the plan
+    let go, or the pump's mode reads cooling, the user's season (``supply_hold.cycle_pass``)."""
+    return _plan_let_go(coord) or pump_arbiter.cooling_mode(coord.arbiter_inputs(), coord._pump_signals) is not None
 
 
 def _tail_freeze(coord: Any) -> str | None:
@@ -7468,7 +7467,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
-        if not (action := self._current_action) or self._mode == MODE_OFF or _plan_let_go(self):
+        if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
             return
         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
@@ -7512,7 +7511,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _plan_let_go(self):
+        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
             return
         entity_id = ctx._config.mixing_valve_write_entity
         if not entity_id:
