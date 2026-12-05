@@ -3,8 +3,9 @@
 The compressor frequency (``freq_control.FrequencyWatchdog``) and the mixing
 valve's target (``mixing_valve.ValveTarget``) are each restored to the
 reading captured before the first write, on Off, on unload and on a stale
-plan. A restore that lands empties its owner's record, so the first command
-after it is sent whatever was last sent.
+plan; the valve also while the pump's mode reads cooling. A restore that
+lands empties its owner's record, so the first command after it is sent
+whatever was last sent.
 
 The owners are kept per config entry, as :mod:`off_restore` keys everything,
 so the restore reaches them with no coordinator.
@@ -26,14 +27,14 @@ FREQUENCY_RESTORE = "compressor_frequency"
 VALVE_RESTORE = "mixing_valve_target"
 
 
-def _register_number_restore(key: str, entity_of: Any, restored: Any, write: Any, reading: Any) -> None:
+def _register_number_restore(key: str, entity_of: Any, restored: Any, write: Any, reading: Any, *, cooling: bool) -> None:
     """Register the entity ``entity_of(config)`` under ``key``; ``restored`` empties its owner's record."""
     def restorer(config: Any) -> off_restore.Restorer | None:
         entity_id = entity_of(EntryConfig.from_mapping(config))
         return off_restore.Restorer(
             str(entity_id), write, baseline_of=reading, restored=restored, write_unread=True) if entity_id else None
 
-    off_restore.register_consumer(key, restorer, write, stale=True)
+    off_restore.register_consumer(key, restorer, write, stale=True, cooling=cooling)
 
 
 #: Config entry -> the two numbers' write owners, set by the entry's
@@ -62,5 +63,7 @@ def _number_reading(hass: HomeAssistant, entity_id: str) -> float | None:
     return value
 
 
-_register_number_restore(FREQUENCY_RESTORE, lambda c: c.compressor_freq_entity, _frequency_restored, write_setpoint, _number_reading)
-_register_number_restore(VALVE_RESTORE, lambda c: c.mixing_valve_write_entity, _valve_restored, write_setpoint_c, read_setpoint)
+_register_number_restore(FREQUENCY_RESTORE, lambda c: c.compressor_freq_entity, _frequency_restored, write_setpoint, _number_reading,
+                         cooling=False)  # the compressor serves hot water in cooling too
+_register_number_restore(VALVE_RESTORE, lambda c: c.mixing_valve_write_entity, _valve_restored, write_setpoint_c, read_setpoint,
+                         cooling=True)  # the space circuit's

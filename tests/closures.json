@@ -5858,6 +5858,7 @@
    "dev/audit/harnesses/learner_freeze_mutants.py",
    "dev/audit/harnesses/learner_inputs_swap.py",
    "dev/audit/harnesses/livehead_cancels.py",
+   "dev/audit/harnesses/merge_collision_names.py",
    "dev/audit/harnesses/merge_subject_guard_block.mjs",
    "dev/audit/harnesses/mode_legs.py",
    "dev/audit/harnesses/mutant_guard.py",
