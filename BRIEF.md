@@ -37,6 +37,9 @@ production code, no test, no verdict, and you open no pull request.
      and replays recorded runs (slice_ckpt.py). At 6600 s no new run starts, the partial result is dropped, the
      module stays unreported and PROGRESS reads `HB SLICE-END resume <module>`. Do not run anything by hand to
      finish it, and never raise MUTPIN_SLICE_SECS. A SLICE-END is not a failure and not a refusal.
+   - Owned modules (kit 2026-12-06): `box_run.sh` does not run a module another box owns. A line
+     `<batch> <module>` in the kit's skip.txt, or a module already reported (`mod/<module>/status`) on another
+     box's `handoff/mutpin-*` ref, marks its seat `skipped` and moves on; the owner's result stands.
 5. Comms (cloud comms standard, box_comms.sh). The runner already does all of this; you watch it.
    - Heartbeat every 10 min on `refs/heads/handoff-wip/finder-r11-mutpin-<bNN>` (PROGRESS.log).
    - Checkpoint after each module (its pins.json, survivors.txt, survived.json, status, head, drain.log).

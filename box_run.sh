@@ -19,9 +19,24 @@ $C init | tee "$RES/init.txt"
 START=$(date +%s); export MUTPIN_SLICE_END=$((START + ${MUTPIN_SLICE_SECS:-6600}))
 CKDIR=$HOME/.boxcomms-r11-$BOX/tree/ckpt; mkdir -p "$CKDIR"; SLICED=0
 ( $C loop 300 >"$RES/loop.out" 2>&1 ) & LOOP=$!
+# a module another box owns is not run twice: listed in this kit's skip.txt (`<batch> <module>`), or already
+# reported by another box's results ref (owned_elsewhere). Its seat is marked skipped, which is terminal.
+owned_elsewhere() {
+  local sha ref
+  while read -r sha ref; do
+    [ "$ref" = "refs/heads/handoff/mutpin-$BID" ] && continue
+    git -C "$REPO" fetch -q origin "$sha" 2>/dev/null || continue
+    if git -C "$REPO" ls-tree -r --name-only "$sha" 2>/dev/null | grep -qx "mod/$1/status"; then echo "${ref##*/}"; return 0; fi
+  done < <(git -C "$REPO" ls-remote origin 'refs/heads/handoff/mutpin-*')
+  return 1
+}
 for mod in ${MODS//,/ }; do
   base=$(basename "$mod" .py)
   if [ -f "$RES/mod/$base/status" ] || grep -qx "reported $base" "$RES/init.txt"; then echo "skip $base (reported)"; continue; fi
+  if grep -qx "$BID $base" "$KIT/skip.txt" 2>/dev/null; then
+    echo "skip $base (owned by another box: skip.txt)"; $C status "$base" skipped; continue; fi
+  if owner=$(owned_elsewhere "$base"); then
+    echo "skip $base (reported by $owner)"; $C status "$base" skipped; continue; fi
   $C gate "$base"; g=$?
   [ $g = 3 ] && { echo "STOPPED by inbox"; break; }
   [ $g = 1 ] && continue
