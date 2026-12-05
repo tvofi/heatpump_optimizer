@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_cycle GUARD_OFF 4e85e78b",
+  "old": "    if not (off or stale or cooling) or not (await _armed_record(hass, entry)).armed:",
+  "reason": "Equivalent (GUARD_OFF, the guard -> `if False:`), measured at the R11-D12-cooling-writers head with tools/audit/seat/mutant_run.py --probe over tests/features_actuation.py: survived. The guard is the no-op fast path the docstring names (`Nothing armed is a dictionary test`). With it gone and none of off, stale or cooling set, the call reaches async_restore with `only` mapping every registered key to False (the map is built over _STALE, every key async_restore orders, and a key absent from it reads None), so no key is restored, `restores` and `last_restore` keep their values and nothing is saved; with off, stale or cooling set the guard passes in both arms. The one difference is that the per-entry record is loaded on a cycle that restores nothing, a cost and not an output. Its predecessor (anchor 338c972b, text `if not (off or stale) or ...`) was killable because a stale-only restore ran with neither flag set; the `only` map this diff introduces removed that path.",
+  "verdict": "equivalent"
+}
