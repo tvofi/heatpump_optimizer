@@ -384,6 +384,13 @@ def _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw) -> None:
     check("D12 E8 tank, space boosted beside a hot-water block: extend adds to hot water alone, the boost kept",
           lambda: tank.until.get(SPACE) == boost_end and SPACE not in tank.blocked
           and tank.blocked[DHW] == end + H)
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    tank.held_off[SPACE] = (boost_mod.RELEASE_ROOM, dt_mod.now())
+    ends = dict(tank.blocked)
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E10 tank, space block held off by a floor: extend adds an hour to both, the held-off one kept",
+          lambda: tank.blocked == {one: end + H for one, end in ends.items()} and len(ends) == 2)
+    tank.held_off.clear()
     call(channel="all", block=True, entry_id="tank", active=False)
     call(channel=SPACE, entry_id="tank", active=False)
     sw_tl = switch_mod.BlockSpaceSwitch(coords["tankless"], coords["tankless"].entry)
