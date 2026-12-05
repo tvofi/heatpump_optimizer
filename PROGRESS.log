@@ -14,3 +14,4 @@
 1796510478 HB alive
 1796511053 CKPT comfort_band 2 file(s)
 1796511056 SEAT comfort_band killed-unfinished
+1796511059 HB module comfort_band killed unfinished at the session limit (no status, killed=0 survived=0 recorded); STOP obeyed, no further module
