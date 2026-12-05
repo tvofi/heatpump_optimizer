@@ -1,0 +1,8 @@
+{
+  "custom_components/heatpump_optimizer/name_match.py:_device_words CLAMP_DROP 4979b537": "        while keep < min(len(common), len(run)) and common[keep] == run[keep]:",
+  "custom_components/heatpump_optimizer/name_match.py:_device_words CMP_BOUND c558a347": "    if len(records) < 2:",
+  "custom_components/heatpump_optimizer/name_match.py:_names GUARD_OFF d3d6f9cc": "        if device and words[: len(device)] == device:",
+  "custom_components/heatpump_optimizer/name_match.py:_passes GUARD_OFF 9e954a9e": "    if role.device_classes and (record.device_class or \"\").lower() not in role.device_classes:",
+  "custom_components/heatpump_optimizer/name_match.py:matches CMP_BOUND 1a9c0b53": "        if best >= threshold and best - runner_up >= margin:",
+  "custom_components/heatpump_optimizer/name_match.py:score_name GUARD_OFF 9f3c78a6": "    if not wanted or not name:"
+}

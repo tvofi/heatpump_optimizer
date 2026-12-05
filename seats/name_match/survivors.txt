@@ -1,0 +1,7 @@
+custom_components/heatpump_optimizer/name_match.py:349 GUARD_OFF
+custom_components/heatpump_optimizer/name_match.py:315 CMP_BOUND
+custom_components/heatpump_optimizer/name_match.py:339 GUARD_OFF
+custom_components/heatpump_optimizer/name_match.py:409 CMP_BOUND
+custom_components/heatpump_optimizer/name_match.py:409 CMP_BOUND
+custom_components/heatpump_optimizer/name_match.py:321 CLAMP_DROP
+custom_components/heatpump_optimizer/name_match.py:299 GUARD_OFF
