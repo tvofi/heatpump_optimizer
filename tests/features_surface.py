@@ -2269,6 +2269,8 @@ def _tk_refusal(service, data):
             "heatpump_optimizer", service, data, blocking=True, return_response=True)))
     except _AdHomeAssistantError as err:
         return (err.translation_key, dict(err.translation_placeholders or {}))
+    except Exception as err:  # noqa: BLE001 - an untranslated raise IS the finding
+        return (type(err).__name__, str(err))
 
 
 for _tk_spec, _tk_want in (
@@ -2333,5 +2335,65 @@ for _tk_slot_row, _tk_key in (
         f"plan={_tk_planned} got {_tk_got!r}",
     )
 
+
+# The same window refusal through the two other services that take quiet
+# windows, and a manual-plan refusal: each is its rule's own key, filled with
+# the call's own values.
+for _tk_service, _tk_data in (
+    ("set_thermal_parameters", {"quiet_off_windows": "25-99"}),
+    ("simulate_plan", {"quiet_silent_windows": "25-99"}),
+    # A hot-water spec is judged by the what-if itself, not before it: the
+    # coordinator's answer carries the reason and the token the service words.
+    ("simulate_plan", {"dhw_windows": "25-99"}),
+):
+    _tk_got = _tk_refusal(_tk_service, _tk_data)
+    R.check(
+        f"{_tk_service} refuses {sorted(_tk_data)[0]} '25-99' as windows_invalid_hour, "
+        "filled with the user's own token (#3798)",
+        _tk_got == ("windows_invalid_hour", {"token": "25"}), f"got {_tk_got!r}",
+    )
+_tk_got = _tk_refusal("apply_manual_plan", {
+    "expires_at": "2031-01-01T00:00:00",
+    "space_slots": [{"start": "2030-06-01T10:00:00", "end": "2030-06-01T09:00:00"}]})
+_tk_want = ("manual_plan_end_not_after_start",
+            {"start": "2030-06-01T10:00:00", "end": "2030-06-01T09:00:00"})
+R.check(
+    "apply_manual_plan refuses a slot ending before it starts with its rule's own "
+    "key, filled with the slot's own times (#3798)",
+    _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
+)
+
+# The diagnosis, when the worker cannot run it: the worker's English goes to
+# the log, never into the refusal -- not into a placeholder and not into the
+# English fallback str(err) returns. The button's twin of this check is in
+# tests/features_actuation.py, the button's seam.
+_TK_WORKER_TEXT = "process worker cannot start: tk-planted"
+from heatpump_optimizer.coordinator import ProcessWorkerUnavailable as _TkWorkerDown  # noqa: E402
+
+
+async def _tk_worker_down():
+    raise _TkWorkerDown(_TK_WORKER_TEXT)
+
+
+_tk_coord = _tk_entry.runtime_data
+_tk_coord.async_diagnose_interval = _tk_worker_down
+try:
+    _fl_aio.run(_tk_hass.services.async_call(
+        "heatpump_optimizer", "diagnose_interval", {}, blocking=True, return_response=True))
+    _tk_action = None
+except Exception as _tk_err:  # noqa: BLE001 - the refusal IS the measurement
+    _tk_action = _tk_err
+finally:
+    del _tk_coord.async_diagnose_interval
+R.check(
+    "the diagnose_interval action refuses a worker failure as diagnose_interval_failed "
+    "with no worker text in its placeholders or its English fallback (#3798)",
+    isinstance(_tk_action, _AdHomeAssistantError)
+    and _tk_action.translation_key == "diagnose_interval_failed"
+    and dict(_tk_action.translation_placeholders or {}) == _tk_ids
+    and "tk-planted" not in str(_tk_action),
+    f"raised {type(_tk_action).__name__}: key={getattr(_tk_action, 'translation_key', None)!r} "
+    f"placeholders={getattr(_tk_action, 'translation_placeholders', None)!r} str={str(_tk_action)!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
