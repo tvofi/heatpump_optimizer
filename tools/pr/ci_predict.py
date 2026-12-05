@@ -131,11 +131,14 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
     except SyntaxError:
         return set()
     here = Path(path).parent
-    # A script run directly has its own directory as sys.path[0], and a tool
-    # puts its own there before a bare-name sibling import (roster_sync.py's
-    # `import topic_grammar`, #3345): a root, searched first, as Python does.
+    # A script run directly has its own directory on sys.path, and a tool puts
+    # its own there before a bare-name sibling import (roster_sync.py's
+    # `import topic_grammar`, #3345): a root, searched after SEARCH so no edge
+    # SEARCH resolves moves. A package's directory is on no sys.path: its
+    # `from datetime import` is the standard library's, not its datetime.py.
     own = "" if str(here) == "." else str(here)
-    search = (own, *(r for r in SEARCH if r != own))
+    pkg = f"{own}/__init__.py" if own else "__init__.py"
+    search = SEARCH if own in SEARCH or pkg in tracked else (*SEARCH, own)
     found: set[str] = set()
 
     def resolve(parts: list[str], roots) -> None:
