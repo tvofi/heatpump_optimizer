@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/root/wtb/dev/audit/harnesses/r11_owner_wood_cost_saving.py", line 95, in <module>
-    PRICE = wood_fuel.wood_fuel_sek_per_kwh(WOOD_CFG)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: module 'heatpump_optimizer.wood_fuel' has no attribute 'wood_fuel_sek_per_kwh'. Did you mean: 'wood_sek_per_kwh'?

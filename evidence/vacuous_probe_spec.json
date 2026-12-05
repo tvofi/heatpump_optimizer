@@ -1,0 +1,68 @@
+[
+ {
+  "name": "coordinator.py:9886:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),",
+  "new": "            \"wood_heated\": self._external_heat.state.heating() if wood_furnace_on(ctx._config) else None,"
+ },
+ {
+  "name": "ledger.py:221:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "    if savings_sek is None or baseline_sek <= 0.01:",
+  "new": "    if baseline_sek <= 0.01:"
+ },
+ {
+  "name": "ledger.py:368:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "        pending: Mapping[str, Any],",
+  "new": "        pending: dict[str, float | None],"
+ },
+ {
+  "name": "ledger.py:386:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "        fee_per_kwh = finite_float(pending.get(\"grid_fee\"), 0.0)",
+  "new": "        fee = pending.get(\"grid_fee\")"
+ },
+ {
+  "name": "ledger.py:387:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "        first = \"savings_baseline\" not in self.months.get(month_key(when), {}).get(\"lines\", {})",
+  "new": "        fee_per_kwh = float(fee) if isinstance(fee, (int, float)) and math.isfinite(fee) else 0.0"
+ },
+ {
+  "name": "ledger.py:410:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "    ) -> bool:",
+  "new": "    ) -> None:"
+ },
+ {
+  "name": "ledger.py:425:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "            return False",
+  "new": "            return"
+ },
+ {
+  "name": "ledger.py:590:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "            stated = None if old_basis or below_floor or unpriced else saved",
+  "new": "            withheld = old_basis or below_floor"
+ },
+ {
+  "name": "ledger.py:596:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "                    \"savings_sek\": stated,",
+  "new": "                    \"savings_sek\": None if withheld else saved,"
+ },
+ {
+  "name": "ledger.py:597:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/ledger.py",
+  "old": "                    \"savings_pct\": savings_pct(baseline_sek, stated),",
+  "new": "                    \"savings_pct\": None if withheld else savings_pct(baseline_sek, saved),"
+ },
+ {
+  "name": "notifier.py:324:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/notifier.py",
+  "old": "                        _event_data(occurrence.event, fields),",
+  "new": "                        {k: fields.get(k) for k in EVENT_DATA[occurrence.event]},"
+ }
+]

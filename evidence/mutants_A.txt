@@ -1,8 +1,0 @@
-mutant_run: per-mutant timeout 445s = max(60, 3 x max(no recorded script, this host's baseline 148.4s))
-SURVIVED NULL
-KILLED m1_ledger_saved_no_fuel
-SURVIVED m2_fuel_unscaled_by_factor
-KILLED m3_book_fuel_no_dt
-SURVIVED m4_basis_stamp_every_booking
-KILLED m5_planned_no_dt
-KILLED m6_space_site_no_fuel
