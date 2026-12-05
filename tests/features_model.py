@@ -376,4 +376,67 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
 
+# ---------------------------------------------------------------------------
+# R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
+# box from the answer the model derives its slab store from rather than from
+# the box's position. The single-zone house is modelled from the lower answer
+# (`presets.derive`'s loop emitter), so the house's emitter is that answer,
+# pinned here against the model's own slab mass. An answer not given, or not
+# one of `presets.EMITTERS`, is None. With no answer at all the field is
+# absent. That is the null control: an install that never answered describes
+# itself, and so renders its goldens, as before, and the card draws the
+# positional picture.
+# ---------------------------------------------------------------------------
+R.section("R11 D12 P2-G4: the setup description publishes each zone's emitter")
+
+from heatpump_optimizer import const as _ze_const  # noqa: E402
+from heatpump_optimizer import presets as _ze_presets  # noqa: E402
+from heatpump_optimizer import topology as _ze_topo  # noqa: E402
+
+
+def _ze(two_zone, **answers):
+    cfg = {"two_zone_mode": "on" if two_zone else "off"}
+    for k, v in answers.items():
+        cfg[{"upper": _ze_const.CONF_UPPER_EMITTER, "lower": _ze_const.CONF_LOWER_EMITTER}[k]] = v
+    return _ze_topo.describe_setup(cfg).get("zone_emitters")
+
+
+_ze_rows = {
+    (two, up, lo): _ze(two, **{k: v for k, v in (("upper", up), ("lower", lo)) if v is not None})
+    for two in (False, True)
+    for up in (*_ze_presets.EMITTERS, None, "steam")
+    for lo in (*_ze_presets.EMITTERS, None, "steam")
+}
+
+
+def _ze_want(two, up, lo):
+    def ok(a):
+        return a if a in _ze_presets.EMITTERS else None
+    want = {"upper_zone": ok(up), "lower_zone": ok(lo)} if two else {"upper_zone": ok(lo), "lower_zone": None}
+    return want if any(want.values()) else None
+
+
+R.check(
+    f"zone emitters: every row of the matrix publishes each drawn zone's answer ({len(_ze_rows)} rows)",
+    len(_ze_rows) == 32 and all(v == _ze_want(*k) for k, v in _ze_rows.items()),
+    str([(k, v) for k, v in _ze_rows.items() if v != _ze_want(*k)][:4]),
+)
+
+
+def _ze_slab(up, lo):
+    return _ze_presets.derive(_ze_presets.BuildingPreset(upper_emitter=up, lower_emitter=lo).validate())[
+        "slab_thermal_mass"]
+
+
+R.check(
+    "zone emitters: the single-zone house is drawn from the answer the model reads "
+    "(the slab follows the lower answer, never the upper)",
+    _ze(False, upper="floor", lower="radiators")["upper_zone"] == "radiators"
+    and _ze_slab("floor", "radiators") == _ze_slab("radiators", "radiators")
+    and _ze_slab("floor", "radiators") != _ze_slab("floor", "floor"),
+    f"{_ze(False, upper='floor', lower='radiators')} "
+    f"{_ze_slab('floor', 'radiators')} {_ze_slab('radiators', 'radiators')} {_ze_slab('floor', 'floor')}",
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
