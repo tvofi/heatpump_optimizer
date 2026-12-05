@@ -2038,6 +2038,20 @@ def import_arm_self_test() -> int:
         us = under_scoped(tmp, base, changed, tracked, closures, {}, stub, pairs, set())
         check("null control: the same edge to a non-INERT target is plain UNDER-SCOPED, unpaired",
               any(ln.startswith("UNDER-SCOPED seat/grammar.py: ") for _, ln in us) and not pairs)
+        # The own-directory root's two guards: a package directory is on no
+        # sys.path, and SEARCH is searched before the own directory.
+        pkg = {"pkg/__init__.py", "pkg/datetime.py", "pkg/m.py"}
+        check("a package's `from datetime import x` draws no edge to its own datetime.py",
+              imported_paths("from datetime import x\n", "pkg/m.py", pkg) == set())
+        check("null control: the same directory with no __init__.py is a script's own root",
+              imported_paths("from datetime import x\n", "pkg/m.py", pkg - {"pkg/__init__.py"})
+              == {"pkg/datetime.py"})
+        both = {"tools/x/s.py", "tools/x/helper.py", "tests/helper.py"}
+        check("a name both a SEARCH root and the own directory resolve takes the SEARCH root's",
+              imported_paths("import helper\n", "tools/x/s.py", both) == {"tests/helper.py"})
+        check("null control: with no SEARCH candidate the own directory resolves it",
+              imported_paths("import helper\n", "tools/x/s.py", both - {"tests/helper.py"})
+              == {"tools/x/helper.py"})
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return bad
