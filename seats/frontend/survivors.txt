@@ -1,0 +1,4 @@
+custom_components/heatpump_optimizer/frontend.py:135 BOOLOP
+custom_components/heatpump_optimizer/frontend.py:79 GUARD_OFF
+custom_components/heatpump_optimizer/frontend.py:189 GUARD_OFF
+custom_components/heatpump_optimizer/frontend.py:87 BOOLOP
