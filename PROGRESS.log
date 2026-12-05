@@ -14,3 +14,4 @@
 1796510514 HB alive
 1796511089 CKPT config_flow 2 file(s)
 1796511092 SEAT config_flow incomplete
+1796511095 HB module config_flow INCOMPLETE: killed at 2h session limit after baselines+null control; inbox STOP/NOTE obeyed, no new module started
