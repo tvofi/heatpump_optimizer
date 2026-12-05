@@ -2719,36 +2719,99 @@ R.check(
 )
 
 # ``_lowest_arm`` alone, with a ``through`` that records the state each arm
-# starts from and leaves its own.
-_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement")
+# starts from and leaves its own, the combi store's hot-water fraction among it,
+# and keeps what the production arm keeps (``_arm_state``; before it, the
+# availability and the requirement alone).
+_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement",
+                              _combi_dhw_fraction="entry fraction")
 _sco_lo_seen = []
 
 
 def _sco_lo_through(arm, first):
-    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement))
+    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement,
+                         _sco_lo_opt._combi_dhw_fraction))
     if first is not None and not first:
         first.append("the both arm's first stage call")
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
-    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm,
-                           kept=(f"avail {arm}", f"requirement {arm}"))
+    _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
+    kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
+    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm, kept=kept)
 
 
 _sco_lo = getattr(_sco_om, "_lowest_arm", None)
 _sco_lo_branched = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, True)
-_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement)
+_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement, _sco_lo_opt._combi_dhw_fraction)
 _sco_lo_entries = list(_sco_lo_seen)
 _sco_lo_seen.clear()
 _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
+_sco_lo_opt._combi_dhw_fraction = "entry fraction"
 _sco_lo_plain = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, False)
 R.check(
-    "each descent arm starts from the solve's entry availability and requirement, the lowest "
-    "ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)",
+    "each descent arm starts from the solve's entry availability, requirement and combi hot-water "
+    "fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone "
+    "(R11-SEAM-solver-coopt, R11-SEAM-combi-split)",
     _sco_lo is not None
     and [a for a, *_ in _sco_lo_entries] == ["both", "operand", "unpriced"]
-    and all(entry[1:] == ("entry avail", "entry requirement") for entry in _sco_lo_entries)
-    and _sco_lo_branched.arm == "operand" and _sco_lo_state == ("avail operand", "requirement operand")
+    and all(entry[1:] == ("entry avail", "entry requirement", "entry fraction") for entry in _sco_lo_entries)
+    and _sco_lo_branched.arm == "operand"
+    and _sco_lo_state == ("avail operand", "requirement operand", "fraction operand")
     and [a for a, *_ in _sco_lo_seen] == ["both"] and _sco_lo_plain.arm == "both",
     f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
+)
+# The same on a combi store's solve. The flux exchange inside ``_co_optimize``
+# sets the fraction, so each arm leaves its own; the published fraction and the
+# baseline it prices must be the shipped arm's. No combi store branches in
+# production (its store needs a throttling valve, whose cap repair keeps the first
+# solve unbranched), so the branch is forced at ``_optimize_with_dhw``. On the
+# scan's house at price phase 30 the both arm ships on a tie with the operand
+# and the unpriced arm runs last, with another fraction.
+_sco_cb_real_lo, _sco_cb_seen = _sco_om._lowest_arm, []
+
+
+def _sco_cb_lo(opt, through, branch):
+    arms = []
+
+    def spy(arm, first):
+        got = through(arm, first)
+        arms.append((got, opt._combi_dhw_fraction))
+        return got
+
+    shipped = _sco_cb_real_lo(opt, spy, branch)
+    _sco_cb_seen.append((branch, [f for got, f in arms if got is shipped], opt._combi_dhw_fraction,
+                         [f for _, f in arms]))
+    return shipped
+
+
+def _sco_cb_branched(self, h, planner):
+    return _sco_real_owd(self, _hdr_with(h, branch_descents=True), planner)
+
+
+_sco_cb_params = _sco_om.ThermalParameters(
+    dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0,
+    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0,
+    min_electrical_power=1.5, max_electrical_power=5.5)
+_sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
+_sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
+_sco_cb_out = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
+_sco_om._lowest_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_lo, _sco_cb_branched
+try:
+    _sco_cb = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_cb_params), _sco_cb_cfg).optimize(
+        inputs=solve_inputs(
+            initial_state=_sco_om.ThermalState(
+                room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+                slab_temperature=21.0, outdoor_temperature=float(_sco_cb_out[0]), buffer_tank_temperature=45.0,
+                dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
+            prices=1.3 + 0.9 * np.sin(2 * np.pi * (_SCO_STEPS - 30) / 96.0), outdoor_temps=_sco_cb_out,
+            start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+finally:
+    _sco_om._lowest_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_real_lo, _sco_real_owd
+R.check(
+    "a branched combi solve keeps the shipped arm's hot-water fraction, not the last arm's, "
+    "and publishes the last solve's (R11-SEAM-combi-split)",
+    bool(_sco_cb_seen) and all(branch and kept[:1] == [left] for branch, kept, left, _ in _sco_cb_seen)
+    and any(len(set(fractions)) > 1 and fractions[-1] != kept[0] for _, kept, _, fractions in _sco_cb_seen)
+    and _sco_cb.combi_dhw_fraction == _sco_cb_seen[-1][2],
+    f"{_sco_cb_seen} published {_sco_cb.combi_dhw_fraction}",
 )
 _sco_flags = []
 
