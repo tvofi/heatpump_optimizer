@@ -1,5 +1,1 @@
   MODE: SCOPED -- 2 script(s) run, 37 scoped out.
-  MODE: FULL -- every test script runs, nothing is scoped out.
-at 05e6703cf5 --diff 659e9bd5d7:   MODE: SCOPED -- 2 script(s) run, 36 scoped out.
-95c1492d9f..05e6703cf5 tools/audit/seat/: identical
-05e6703cf5..head: PR files identical

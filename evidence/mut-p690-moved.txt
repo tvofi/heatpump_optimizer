@@ -1,0 +1,4 @@
+HEAD fe2f3c2da39e1578a8bb6e792e69b945c0d0a357
+MUTANT p690-moved: 'if is_sha(now or "") and now != rec["head"]:' -> 'if False:'
+rc=1
+merge_train self-test: 923 checks, 3 failed
