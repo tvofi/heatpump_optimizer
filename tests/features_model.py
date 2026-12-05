@@ -22,6 +22,7 @@ import tokenize
 from dataclasses import astuple, replace
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -761,6 +762,27 @@ R.check("in a 35 °C room the charge ceiling closes where the heat meets the los
 _tr_decay = _tr_dp._tank_decay(_tr_p[None].dhw_store, 0.25)
 R.check("the planner's decay keeps less than all of a lossy store's heat per step",
         0.0 < _tr_decay[0] < 1.0, f"{_tr_decay}")
+
+
+def _tr_runup(room):
+    """The legionella run-up floor the step before a noon cycle needs, the tank idle and undrawn."""
+    params = _tr_params(room, dhw_enabled=True)
+    planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
+    horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
+    return planner._dhw_legionella_ceilings(
+        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        legionella_due=True, legionella_hour=12.0, legionella_step=48).runup_temps[47]
+
+
+_tr_runups = (_tr_runup(None), _tr_runup(20.0), _tr_runup(8.0))
+R.check("the legionella run-up must start hotter in a colder room, and reads the reference room unset",
+        _tr_runups[0] == _tr_runups[1] < _tr_runups[2], f"{_tr_runups}")
+_tr_ctx = _tr_dp._DhwPlanContext(prices=np.zeros(4), import_prices=np.zeros(4), outdoor_temps=np.zeros(4),
+                                 humidity=None, n_steps=4, dt=0.25, store=_tr_p[8.0].dhw_store, p_dhw_max=2.0,
+                                 min_run_power=0.5, max_lead_steps=4)
+R.check("the planners' shared context decays its store toward the store's own room",
+        _tr_ctx.tank_decay == _tr_dp._tank_decay(_tr_p[8.0].dhw_store, 0.25) != _tr_dp._tank_decay(_tr_p[None].dhw_store, 0.25),
+        f"{_tr_ctx.tank_decay}")
 _tr_unread = sorted(set(_tr_readers()) ^ set(_TR_DRIVERS))
 R.check("the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)",
         not _tr_unread, f"{_tr_unread}")
