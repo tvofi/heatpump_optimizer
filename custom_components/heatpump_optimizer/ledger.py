@@ -34,6 +34,7 @@ from .payload import (
     REASON_UNTAGGED,
     SavingsMonth,
 )
+from .wood_fuel import WOOD_SOURCE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -246,6 +247,16 @@ def applied_calibration(
     if wood_free is not None:
         return wood_free, "wood_free"
     return max(1.0, measured), "wood_floor"
+
+
+def wood_month(month: Mapping[str, Any], wood_configured: bool) -> bool:
+    """Whether a month's row reads as wood's: wood is configured, or its record
+    holds what only a wood house's snapshot books. That is its fuel basis, a
+    wood-free pair, a wood fuel line or wood's unpriced hours. Removing wood
+    later leaves the row as booked."""
+    lines, meta = month.get("lines") or {}, month.get("meta") or {}
+    return (wood_configured or FUEL_BASIS_META in meta or SAVINGS_WOOD_FREE_LINES[0] in lines
+            or FUEL_LINE_PREFIX + WOOD_SOURCE in lines or WOOD_SOURCE + UNPRICED_META_SUFFIX in meta)
 
 
 def below_meter_floor(booked_kwh: float, metered_kwh: float) -> bool:
@@ -548,8 +559,8 @@ class MonthlyLedger:
         reference has no wood, so a heat source's heat counts in the saving.
         Its booked fuel (``FUEL_LINE_PREFIX``, published per source as
         ``fuel_sek``) is subtracted from it (owner ruling, 2026-12-02). A month
-        with unpriced hours of a source states no saving. With wood configured
-        the row says how firewood's cost is counted, ``saving_wood_cost``.
+        with unpriced hours of a source states no saving. With wood configured or booked (``wood_month``),
+        the row calibrates as wood's and ``saving_wood_cost`` says how firewood's cost is counted.
         The plan's stored-heat change settles into ``baseline_sek``
         (owner ruling, 2026-11-04; ``SAVINGS_STORED_LINE``); ``comfort_sek``, in
         the saving and published beside it, scales as the thermostat does. The
@@ -567,8 +578,9 @@ class MonthlyLedger:
             lines = self.months[key].get("lines") or {}
             if "savings_baseline" not in lines:
                 continue
+            wood = wood_month(self.months[key], wood_configured)
             calibration, calibration_basis = applied_calibration(
-                self.meter_calibration(key), self.meter_calibration(key, wood_free=True), wood_configured)
+                self.meter_calibration(key), self.meter_calibration(key, wood_free=True), wood)
             scale = 1.0 if calibration is None else calibration
             actual, cop = self.line(key, "savings_actual"), self.meta_mean(key, STEADY_COP_META)
             stored_sek = 0.0 if cop is None or actual["kwh"] <= 0 else scale * (
@@ -582,7 +594,7 @@ class MonthlyLedger:
                 continue
             baseline_sek, actual_sek = round(baseline_sek * factor, 2), round(actual_sek * factor, 2)
             stored_sek, comfort_sek = stored_sek * factor, comfort_sek * factor
-            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood_configured)
+            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood)
             saved = round(baseline_sek - actual_sek - fuel_sek, 2)
             old_basis = self.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
             # The booked lines, never the calibrated column, which cancels the meter.
@@ -607,7 +619,7 @@ class MonthlyLedger:
             )
         return rows
 
-    def _fuel_columns(self, key: str, factor: float, wood_configured: bool) -> tuple[float, bool, SavingsMonth]:
+    def _fuel_columns(self, key: str, factor: float, wood: bool) -> tuple[float, bool, SavingsMonth]:
         """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
         ``factor`` and never by calibration. Also whether a source heated
         unpriced, or a wood month predates its line (``FUEL_BASIS_META``),
@@ -618,9 +630,9 @@ class MonthlyLedger:
                 for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
         meta = month.get("meta") or {}
         unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta) or (
-            wood_configured and FUEL_BASIS_META not in meta)
+            wood and FUEL_BASIS_META not in meta)
         extra: SavingsMonth = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
-        if wood_configured:
+        if wood:
             extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
         return sum(fuel.values()), unpriced, extra
 

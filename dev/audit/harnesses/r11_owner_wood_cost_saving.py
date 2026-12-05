@@ -25,6 +25,13 @@ and exiting non-zero on a failed assertion:
   floor <= raw wherever u - o >= |b - 1|. Ties are printed, never counted.
   The design's stated second condition (u >= |b - 1|) is printed as a
   counter-example where it fails.
+* ``removed``: the D12 row wood removed after months were booked with it
+  (review block on 18a499c9f19c). Each month kind the ledger can book with
+  wood (priced, unpriced, fireless, detector off; wood configured mid-month
+  with a fire, without one, unpriced; a wood-floor month) is read with wood
+  configured and removed: the two rows must be equal and labelled. The
+  domain is every mark ``ledger.wood_month`` reads, each alone. Null: a month
+  with no wood record carries no label with wood removed.
 """
 from __future__ import annotations
 
@@ -155,6 +162,43 @@ def arm_ledger() -> None:
           f"gap {horizon - line['kwh']:.3f}")
 
 
+# -- removed ------------------------------------------------------------------
+
+def removed_month(snapshot: dict, late: bool = False, actual: float = 0.4) -> ledger.MonthlyLedger:
+    """January of 400 quarter-hours at 1.6 kW planned, 2.0 kW reference; with
+    ``late`` the first 200 book no wood keys (wood configured mid-month)."""
+    led = ledger.MonthlyLedger()
+    t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    for i in range(400):
+        snap = {} if late and i < 200 else snapshot
+        led.observe_spot_and_settle_savings(t0 + timedelta(minutes=15 * i), 1.0,
+                                            {"power": 1.6, "baseline_kw": 2.0, **snap}, actual, 0.25)
+    return led
+
+
+def arm_removed() -> None:
+    no_valve = {k: v for k, v in WOOD_CFG.items() if k != const.CONF_VALVE_OUTLET_TEMP_ENTITY}
+    no_detect = {**WOOD_CFG, const.CONF_EXTERNAL_HEAT_ENABLED: False, const.CONF_DHW_WOOD_COIL_ENABLED: True}
+    kinds = {
+        "priced": removed_month(wood_fuel.wood_settlement(WOOD_CFG, True, 3.0)),
+        "unpriced": removed_month(wood_fuel.wood_settlement(no_valve, True, 3.0)),
+        "fireless": removed_month(wood_fuel.wood_settlement(WOOD_CFG, False, 0.0)),
+        "detector_off": removed_month(wood_fuel.wood_settlement(no_detect, False, 0.0)),
+        "mid_fire": removed_month(wood_fuel.wood_settlement(WOOD_CFG, True, 3.0), late=True),
+        "mid_fireless": removed_month(wood_fuel.wood_settlement(WOOD_CFG, False, 0.0), late=True),
+        "mid_unpriced": removed_month(wood_fuel.wood_settlement(no_valve, True, 3.0), late=True),
+        "floor": removed_month({"wood_heated": True}, actual=0.32),
+    }
+    now = datetime(2026, 2, 10, tzinfo=timezone.utc)
+    for name, led in kinds.items():
+        kept, gone = (led.savings_months(now, wood_configured=w)[0] for w in (True, False))
+        result("removed", name, kept == gone and "saving_wood_cost" in gone,
+               f"label {gone.get('saving_wood_cost', 'ABSENT')} saving {gone['savings_sek']} "
+               f"fuel {gone.get('fuel_sek')} basis {gone['calibration_basis']}")
+    plain = removed_month({}).savings_months(now, wood_configured=False)[0]
+    result("removed", "null_no_record", "saving_wood_cost" not in plain, f"label {plain.get('saving_wood_cost', 'ABSENT')}")
+
+
 # -- floor --------------------------------------------------------------------
 
 def floor_month(b: float, u: float, o: float) -> tuple[float, float, float]:
@@ -190,5 +234,6 @@ if __name__ == "__main__":
     arm_plan()
     arm_ledger()
     arm_floor()
+    arm_removed()
     print(f"RESULT summary: {len(FAILS)} failed {FAILS}")
     sys.exit(1 if FAILS else 0)
