@@ -1,0 +1,8 @@
+== wtbase 7eec6bb935
+flow+probes+power: measured_heat=False MeasuredCop._admits(ASK_UNOBTAINABLE, draw, measured_heat)=True
+flow+probes+freq: measured_heat=False MeasuredCop._admits(ASK_UNOBTAINABLE, draw, measured_heat)=True
+null: power only: measured_heat=False MeasuredCop._admits(ASK_UNOBTAINABLE, draw, measured_heat)=True
+== wt 1b6f9d5d60
+flow+probes+power: measured_heat=True MeasuredCop._admits(ASK_UNOBTAINABLE, draw, measured_heat)=False
+flow+probes+freq: measured_heat=True MeasuredCop._admits(ASK_UNOBTAINABLE, draw, measured_heat)=False
+null: power only: measured_heat=False MeasuredCop._admits(ASK_UNOBTAINABLE, draw, measured_heat)=True

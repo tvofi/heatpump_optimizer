@@ -1,0 +1,3 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/flow_meter.py:125 -- no result in the body for the line restored to its base text ('if cap.measured_heat:'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/flow_meter.py:216 -- no result in the body for the line restored to its base text ('temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 5 changed production file(s); rule A 0, B 0, C 2 (4 line revert(s), 0 hand-owed)
