@@ -157,4 +157,4 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   the diagnose button refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
 
 ALL 102 FEATURE CHECKS (ACTUATION SEAM) PASSED
-exit=0
+rc=0

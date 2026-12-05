@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/rev/wt/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+  File "/tmp/claude-0/nw/custom_components/heatpump_optimizer/store.py", line 861, in save_held
     await save()
-  File "/tmp/claude-0/rev/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/claude-0/nw/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/rev/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/nw/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -828,31 +828,8 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
 -- R11-SEAM-product-text: a refusal carries no English text (#3798)
-  ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
-  ok   the census reads an unkeyed reason and an extra placeholder as unworded
-  ok   each wood refusal the what-if answers with is a simulate_plan key of its own
-  ok   no translated error fills a placeholder from an exception's text (#3798)
-  ok   the exception-read rule reads str(err) and err itself, and passes err.placeholders
-  ok   no exception message keeps an {error} slot for English text but the coordinator's three update-cycle causes (#3798)
-  ok   the {error}-slot rule reads a service key that regains the slot
-No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-  ok   apply_schedule refuses dhw_windows 'ab-07:00' as windows_invalid_time, filled with the user's own token (#3798)
-  ok   apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute, filled with the user's own token (#3798)
-  ok   apply_schedule refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
-  ok   apply_schedule refuses dhw_windows 'Mo' as windows_selector_without_range, filled with the user's own token (#3798)
-  ok   apply_schedule refuses dhw_windows '07:00' as windows_invalid_range, filled with the user's own token (#3798)
-  ok   apply_schedule refuses dhw_windows '07:00-07:00' as windows_empty_range, filled with the user's own token (#3798)
-  ok   an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798)
-  ok   an off window overlapping a hot-water window is refused with the hot-water wording and the day's selector token (#1910, #3798)
-No weather forecast available — using current conditions. Predictive optimization will be limited.
-  ok   simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
-  ok   simulate_plan with wood slots (0.0 l, no wood fuel configured) is refused as simulate_plan_invalid_wood_slots (#3798)
-  ok   set_thermal_parameters refuses quiet_off_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
-  ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
-  ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
-  ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
-The interval diagnosis could not run for test_entry: process worker cannot start: tk-planted
-  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
-
-ALL 526 FEATURE CHECKS (surface) PASSED
-exit=0
+Traceback (most recent call last):
+  File "/tmp/claude-0/nw/tests/features_surface.py", line 2125, in <module>
+    from heatpump_optimizer.services import WOOD_SLOT_ERRORS as _sp_wood  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name 'WOOD_SLOT_ERRORS' from 'heatpump_optimizer.services' (/tmp/claude-0/nw/custom_components/heatpump_optimizer/services.py)
