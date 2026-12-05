@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:_grid_refusal RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Alive under `mutation_table.py --pin-killed --scripts tests/features_model.py,tests/config_flow_steps.py` at 8397b20bb0. Deleting this `return None` leaves the function to fall off its end, which returns `None`: the same value on the same path, the only one that reaches the line.",
+  "verdict": "equivalent"
+}
