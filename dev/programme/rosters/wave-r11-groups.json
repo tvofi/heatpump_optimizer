@@ -11580,9 +11580,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 2026-12-02): triage the mutation survivors and write killing tests. Scope: the unpinned sites (`unpinned_sites` in tests/mutation_table.py) that a nightly mutation-ledger shard reported in its survivors list, starting with the production modules carrying the most: optimizer.py, coordinator.py, thermal_model.py, dhw_planner.py, sysid.py and sensor.py, then the rest in descending order. For each site: a test asserting the behaviour the mutant breaks, added to the script that drives that module, proven by running the mutant (tools/audit/seat/mutant_run.py) killed after and alive before; or, where no observable behaviour separates it, a survivor_triage row with verdict equivalent or gap and the reason. Survivor triage stays a seat's judgement per site (ci-autofix.md): never a script that writes verdicts in bulk. A test that re-implements the production formula pins nothing (tests/README.md). Null control: a killing test passes on unmutated main. Measure before and after with `python3 tests/mutation_table.py` (the unpinned count) at your own merge base; read the survivor lists from the latest nightly artifacts, re-measured, never carried. Split into one PR per module batch if the diff grows past review size.",
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "branch": "fix/r11-d3-mutant-survivors",
-    "commit": null,
+    "commit": "36856a0ac55ff7d5904e4626954426248909bfcf",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first; #4032 credit was wrong (R11-INSTR-ref-names)",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184)",
@@ -12512,7 +12512,7 @@
     "last_step": null,
     "next_step": "fixer running (trig_01UpeBWU, fired 2026-12-05T16:34Z); reviewer on handoff",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request owns this seam; carries 0 and 1 of R11-CARRY-TOOLCHAIN (its design's parts A and B); overlap admitted (R11-CARRY-MERGE-TRAIN-P3, R11-INSTR-head-readiness-P3, R11-RELAY-UPDATE-CONFLICT): merge_train.py, merge_pr.sh and cloud_relay.sh are hot files; distinct seams (toolchain freshness and the main mirror against the train residue and head readiness); after-edge on R11-CARRY-MERGE-TRAIN-P3",
-    "pr": null
+    "pr": 4117
    },
    "source": "programme"
   },
@@ -12832,7 +12832,7 @@
     "last_step": null,
     "next_step": null,
     "note": "fixer at work: pushing to handoff-wip/r11-instr-head-readiness-p4 (9b889ab586 at 11:57Z, 2026-12-05)",
-    "pr": null
+    "pr": 4115
    }
   },
   {
@@ -13178,7 +13178,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "fixer fired 12:24Z, 2026-12-05"
+    "note": "fixer fired 12:24Z, 2026-12-05",
+    "pr": 4116
    },
    "carry": [
     "D12 survey pass 2 gap P2-G4 (MEASURED, cosmetic), from handoff-body/r11-d12-survey-p2 at 3a1d949694, to land with this group's G6 in one fixer: the card's setup diagram labels the zone emitters from the box's position, not the configured emitter, so an underfloor single-zone install shows radiators. Fix: topology.describe_setup publishes each zone's emitter and the card types the box from it (files topology.py, www/heatpump-optimizer-card.js, tests/card.mjs). Failing test: the survey's emitter-card harness reaches badge_mismatch_total 0 (5 today). Null control: a radiator zone's picture is unchanged."
@@ -13348,7 +13349,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): overlap admitted: coordinator.py is shared; this group owns the room read in _update_current_state, a span none of the named groups edits"
+    "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant): overlap admitted: coordinator.py is shared; this group owns the room read in _update_current_state, a span none of the named groups edits",
+    "pr": 4120
    }
   },
   {
@@ -13391,7 +13393,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "overlap admitted (R11-OWNER-LANGUAGES): overlap admitted: the card file is shared; this group edits only the what-if panel's hot-water group and lane"
+    "note": "overlap admitted (R11-OWNER-LANGUAGES): overlap admitted: the card file is shared; this group edits only the what-if panel's hot-water group and lane",
+    "pr": 4118
    }
   },
   {
@@ -13429,9 +13432,10 @@
    ],
    "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G3 (MEASURED, high), direct fix, size M: three actuator writers act while the pump's mode reads cooling, against the policy R11-OWNER-COOLING-GUARD stated for the switch alone (no switch-on while the mode reads cooling): the circulation-pump drive (coordinator._async_drive_pumps), the published current action (async_publish_current_action) and heat_curve.publish, plus the valve write. Fix: one predicate, cooling_mode, read by every writer that off_restore.register_consumer registers (the enumeration rule: grep -n register_consumer over custom_components/heatpump_optimizer/*.py), never a per-writer copy. Failing test first: the survey's cooling-writers harness (Appendix A): writes under cooling is 0 for each writer whose writes under heating is above 0, the heat column unchanged. Combination matrix: mode entity mapped (heating, cooling, auto) and absent; with and without hot water; one and two zones; curve surface present and absent; space circulation pump mapped and absent. Null control: under heating every writer's writes are unchanged. Out of scope: an install with no mode entity cannot see cooling (pump_arbiter), a product request; the frequency writer under cooling plus hot water is a lead only.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-house): overlap admitted: coordinator.py and heat_curve.py are shared; this group adds one cooling_mode predicate read at the registered writers' entry"
+    "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-house): overlap admitted: coordinator.py and heat_curve.py are shared; this group adds one cooling_mode predicate read at the registered writers' entry",
+    "commit": "3f27f27d600a4427b574d282377658979ecb700f"
    }
   },
   {
@@ -13729,13 +13733,13 @@
    "carry": [],
    "source": "programme",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "fixer (cloud, Linux), then reviewer, merge on the train",
     "note": "main defect hotfix, freeze-exempt; created by the wake2000 local seat on the orchestrator's dispatch 2026-12-05T20:05Z",
-    "pr": null
+    "pr": 4119
    }
   },
   {
@@ -13776,13 +13780,13 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/climate.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 1 site(s), whose pins this group's PR lands, and left 0 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/climate` in commit c9b20323bd4666ac613f47a8b8de3e6169292245 (refs/heads/handoff-wip/finder-r11-mutpin-b18). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-climate): none. Surviving sites from the box run (triage_key form): . Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-mutpin-climate",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
     "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-D3-MUTANT-SURVIVORS, R11-MUTATION-SURVIVOR-ROUTING): per-module mutation test debt, disjoint ledger rows",
-    "pr": null
+    "pr": 4121
    },
    "carry": []
   },
