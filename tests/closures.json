@@ -3274,6 +3274,7 @@
    "tests/hastub/homeassistant/helpers/aiohttp_client.py",
    "tests/hastub/homeassistant/helpers/config_validation.py",
    "tests/hastub/homeassistant/helpers/device_registry.py",
+   "tests/hastub/homeassistant/helpers/dispatcher.py",
    "tests/hastub/homeassistant/helpers/entity.py",
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
@@ -7292,7 +7293,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 12.8
+   "seconds": 36.7
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7316,7 +7317,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 45.3
+   "seconds": 129.5
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -7368,7 +7369,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 84.6
+   "seconds": 190.4
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7380,11 +7381,11 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 12.3
+   "seconds": 25.3
   },
   "tests/ha_contract.py": {
    "rc": 0,
-   "seconds": 0.2
+   "seconds": 0.5
   },
   "tests/harness_headers.py": {
    "rc": 0,
@@ -7392,7 +7393,7 @@
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 8.3
+   "seconds": 19.7
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7420,7 +7421,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 764.4
+   "seconds": 1763.7
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7428,7 +7429,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.3
+   "seconds": 0.8
   },
   "tests/validate.py": {
    "rc": 0,
